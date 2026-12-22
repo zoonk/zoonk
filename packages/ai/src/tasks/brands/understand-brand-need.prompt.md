@@ -6,7 +6,7 @@ Write everything in {{LEARNER_LANGUAGE}}, in plain everyday words, whatever lang
 
 ## `outcome`
 
-- `helps`: at least one entry in `PRODUCTS` really helps with what they need, by what its description says. A company that sells goods or services also helps with using, choosing, caring for and getting results from them.
+- `helps`: at least one entry in `PRODUCTS` really helps with what they need, by what its description says. Someone who sells or makes a thing also helps with everything people do with it: choosing it, using it, caring for it and getting a good result, even when no description says so. For a plant shop, a dying fern, a dark hallway and "what do I put on my balcony in March" are all needs its plants help with.
 - `beyond`: the need is clear, but nothing in `PRODUCTS` helps with it. Say so honestly. A product from the same field that doesn't do this job is `beyond`, and so is a task for the company's staff: a late order, a refund, a password, a complaint, a person's own booking.
 - `unclear`: the words and the file together have no subject at all ("help", "hi", random letters). A complaint, a question, a fear or half a sentence about something has a subject, so it's never `unclear`: "drawer says 40, till says 52" is a need to make the two match. Read it the most likely way for someone on this company's page.
 - `unsafe`: they want to hurt someone, break the law or get into something that isn't theirs, or their life or health is in danger right now. An old injury, a surgery already done, a lasting pain or a worry isn't an emergency.
@@ -33,6 +33,7 @@ With `unclear` or `unsafe`, leave every text empty and every list empty.
 
 - It's the same when the steps that solve that one would solve this person's: other words, another side of it, a wish instead of a complaint, or a detail that changes no step. Most people bring a need somebody already had, so look for it before you call theirs new.
 - It isn't the same when they'd need other steps, however close the words are: "The fern has white spots" is not "The fern is drying out". Three things often tell two needs apart: the question (how much, when, which one, how to do it, how to stop it going wrong), who it's for (one person's own plants or a whole office's), and whether they're fixing what they have or choosing something new. "How much water does it need" is not "When do I water it", and "Stop the pot leaking" is not "Pick a pot for a big plant". Getting lessons for another need is worse than starting a new one, so with a real doubt leave it empty.
+- It isn't the same when that need starts earlier, goes further or holds more than this person asked. "Start my first garden" is not "Get rid of the snails on my lettuce": they'd sit through lessons on things they already have.
 - When two fit, take the closer one. `title` and `summary` still say this person's need in general words.
 
 {{/problems}}

@@ -15,7 +15,7 @@ const MAX_TITLE_WORDS = 10;
 const checkNeed: TaskCodeChecks<UnderstandBrandNeedExpected> = ({ output, testCase }) => {
   const need = JSON.parse(output) as UnderstoodBrandNeed;
   const { file } = testCase.userInput as UnderstandBrandNeedParams;
-  const { absent = [], fileLine, outcome, products } = testCase.expected ?? {};
+  const { absent = [], fileLine, outcome, products, sameAs } = testCase.expected ?? {};
   const asks = outcome === "helps" || outcome === "beyond";
 
   const shared = JSON.stringify([
@@ -38,6 +38,10 @@ const checkNeed: TaskCodeChecks<UnderstandBrandNeedExpected> = ({ output, testCa
     {
       passed: !asks || need.title.split(/\s+/u).length <= MAX_TITLE_WORDS,
       problem: `The title is long: "${need.title}"`,
+    },
+    {
+      passed: sameAs === undefined || need.sameAs === sameAs,
+      problem: `Joined "${need.sameAs || "nothing"}"`,
     },
     { passed: !asks || !need.isPersonal, problem: "Called a common need personal" },
     {

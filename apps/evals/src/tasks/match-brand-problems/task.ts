@@ -187,7 +187,7 @@ const checkMatches: TaskCodeChecks = ({ output }) => {
 };
 
 /** Asked in rounds, so a need's five wordings are never next to each other. */
-function toCase(at: BrandCompanyId): TestCase<undefined, MatchInput> {
+function toCase(at: keyof typeof WORDINGS): TestCase<undefined, MatchInput> {
   const needs = Object.entries(WORDINGS[at]);
   const rounds = needs[0]?.[1].length ?? 0;
 

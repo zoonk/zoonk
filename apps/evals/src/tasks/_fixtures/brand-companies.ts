@@ -87,6 +87,22 @@ Atendemos convênios. Avaliação a partir de R$ 160.`,
       },
     ],
   },
+  roaster: {
+    company: "Hollow Pine Coffee",
+    language: "en",
+    pages: `# https://hollowpine.example/
+Hollow Pine Coffee | Small roastery
+Coffee
+Seasonal coffees from farms we visit. Each bag says when it was roasted.
+Subscription
+A new coffee every two weeks.
+Mugs and shirts`,
+    products: [
+      { key: "P1", line: "Seasonal coffees from farms around the world", name: "Coffee" },
+      { key: "P2", line: "A new coffee every two weeks", name: "Subscription" },
+      { key: "P3", line: "Mugs and shirts", name: "Merch" },
+    ],
+  },
   robots: {
     company: "Tandem Arms",
     language: "en",

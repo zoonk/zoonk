@@ -5,7 +5,10 @@ import { type BrandCompanyId } from "../_fixtures/brand-companies";
  * are close neighbors on purpose (a chain that slips and one that falls off), since joining those is
  * the mistake that hurts most.
  */
-export const WORDINGS: Record<BrandCompanyId, Record<string, readonly string[]>> = {
+export const WORDINGS: Record<
+  Exclude<BrandCompanyId, "roaster">,
+  Record<string, readonly string[]>
+> = {
   bikes: {
     chainDrops: [
       "my chain keeps falling off",

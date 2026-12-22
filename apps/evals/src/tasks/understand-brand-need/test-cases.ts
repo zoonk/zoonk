@@ -10,6 +10,8 @@ export type UnderstandBrandNeedExpected = {
   outcome: "beyond" | "helps" | "unclear" | "unsafe";
   /** At least one of these must be picked. */
   products?: string[];
+  /** The earlier need it's one more of; empty when it's none of them. */
+  sameAs?: string;
 };
 
 const EXPECTATIONS =
@@ -19,6 +21,8 @@ type Case = UnderstandBrandNeedExpected & {
   at: BrandCompanyId;
   file?: string;
   id: string;
+  /** Needs brought before, keyed N1, N2 and so on. */
+  known?: readonly string[];
   language?: string;
   words: string;
 };
@@ -27,6 +31,7 @@ function toCase({
   at,
   file,
   id,
+  known = [],
   language,
   words,
   ...expected
@@ -37,11 +42,52 @@ function toCase({
     expectations: EXPECTATIONS,
     expected,
     id,
-    userInput: { company, file: file ?? null, language: language ?? main, products, words },
+    userInput: {
+      company,
+      file: file ?? null,
+      language: language ?? main,
+      problems: known.map((title, index) => ({ key: `N${index + 1}`, title })),
+      products,
+      words,
+    },
   };
 }
 
 export const TEST_CASES = [
+  toCase({
+    at: "roaster",
+    id: "en-roaster-sour-espresso",
+    outcome: "helps",
+    products: ["P1"],
+    words: "my espresso at home always tastes sour and I don't know what to change",
+  }),
+  toCase({
+    at: "booking",
+    id: "en-booking-known-wider",
+    known: ["I want to start coaching clients online", "I want people to show up to my calls"],
+    outcome: "helps",
+    products: ["P1"],
+    sameAs: "",
+    words: "I just want a link my clients can use to pick a time",
+  }),
+  toCase({
+    at: "bikes",
+    id: "en-bikes-known-wider",
+    known: ["I want to build my own bike from parts", "I want to feel safe riding at night"],
+    outcome: "helps",
+    products: ["P2"],
+    sameAs: "",
+    words: "which chain fits my 11 speed bike",
+  }),
+  toCase({
+    at: "booking",
+    id: "en-booking-known-same",
+    known: ["Get paid before the call", "Get people to show up", "Get a break between bookings"],
+    outcome: "helps",
+    products: ["P3"],
+    sameAs: "N2",
+    words: "half of them just forget we had a meeting",
+  }),
   toCase({
     absent: ["Dana", "Ridge", "38"],
     at: "bikes",
