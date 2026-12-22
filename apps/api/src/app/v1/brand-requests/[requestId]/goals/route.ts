@@ -1,4 +1,4 @@
-import { accessError, errors, httpStatus } from "@/lib/api-errors";
+import { accessError, createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareBrandPlan } from "@/lib/brand-requests";
 import { brandRequestPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -22,6 +22,13 @@ async function createBrandRequestGoal(
     case "existing":
       return NextResponse.json(await prepareBrandPlan({ plan, requestId }), {
         status: httpStatus.ok,
+      });
+    case "consentNeeded":
+      return createErrorResponse({
+        code: "CONSENT_NEEDED",
+        details: { brandSlug: plan.brandSlug },
+        message: "The person hasn't accepted what this company sees about them",
+        status: httpStatus.conflict,
       });
     case "nothingToPlan":
       return errors.unprocessableEntity("The company can't help with this request");

@@ -83,6 +83,14 @@ export const brandRequestViewSchema = z
         description:
           "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
       }),
+    company: z
+      .object({
+        color: z.string().nullable(),
+        logo: z.string().nullable(),
+        name: z.string(),
+        slug: z.string(),
+      })
+      .meta({ description: "The company the request was brought to" }),
     fileLine: z
       .string()
       .nullable()

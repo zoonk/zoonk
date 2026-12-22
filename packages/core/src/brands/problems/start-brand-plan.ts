@@ -10,7 +10,8 @@ import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-view
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
 import { setActiveGoal } from "../../goals/_utils/set-active-goal";
-import { getLearnerSession } from "../../users/get-session";
+import { type LearnerSession, getLearnerSession } from "../../users/get-session";
+import { findBrandSubscription } from "../sites/subscription";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget } from "./_utils/request-view";
 import { type AnswerCourse, ensureAnswerCourse } from "./answer-course";
@@ -19,6 +20,7 @@ import { type AnswerTarget } from "./brand-request-contract";
 export type StartBrandPlanResult =
   | { goal: { id: string }; status: "created" | "existing"; userId: string }
   | RefusedUsage
+  | { brandSlug: string; status: "consentNeeded" }
   | { status: "nothingToPlan" | "notFound" | "unauthorized" };
 
 function toGoalDraft({
@@ -58,9 +60,68 @@ async function readPlanTitle({
 }
 
 /**
+ * On a company's own site nobody gets this far without its notice. At zoonk.com an account accepts
+ * it here first, since a subscribed company sees who learns with it. A guest shares nothing.
+ */
+async function findMissingConsent({
+  organizationId,
+  session,
+}: {
+  organizationId: string;
+  session: LearnerSession;
+}): Promise<string | null> {
+  if (session.site || session.user.isAnonymous) {
+    return null;
+  }
+
+  const [subscription, person, organization] = await Promise.all([
+    findBrandSubscription({ organizationId }),
+    prisma.brandPerson.findUnique({
+      where: { organizationUser: { organizationId, userId: session.user.id } },
+    }),
+    prisma.organization.findUniqueOrThrow({
+      select: { slug: true },
+      where: { id: organizationId },
+    }),
+  ]);
+
+  return subscription && !person?.consentedAt ? organization.slug : null;
+}
+
+/**
+ * Opens a plan already under way. Someone who starts at zoonk.com studies there, so their Today
+ * turns to it; a company's own site never moves it.
+ */
+async function makeCurrent({
+  goalId,
+  organizationId,
+  session,
+}: {
+  goalId: string;
+  organizationId: string;
+  session: LearnerSession;
+}): Promise<void> {
+  const userId = session.user.id;
+
+  await prisma.$transaction(async (tx) => {
+    await setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId });
+
+    if (!session.site) {
+      await setActiveGoal(tx, { activeGoalId: goalId, userId });
+    }
+  });
+
+  revalidateCacheTags([
+    getAllowanceCacheTag(userId),
+    getGoalsCacheTag(userId),
+    getLearningProfileCacheTag(userId),
+  ]);
+}
+
+/**
  * Starts the plan of an understood request, on the company the person asked. The plan is exactly
  * the answer's chapter, which may still be being named. The same problem brought again opens the
- * plan already under way there; the person's goals at zoonk.com are never looked at or moved.
+ * plan already under way there.
  */
 export async function startBrandPlan({
   requestId,
@@ -88,6 +149,12 @@ export async function startBrandPlan({
   }
 
   const { organizationId } = draft;
+  const brandSlug = await findMissingConsent({ organizationId, session });
+
+  if (brandSlug) {
+    return { brandSlug, status: "consentNeeded" };
+  }
+
   const userId = session.user.id;
   const viewer = await getEntitlementViewer();
 
@@ -116,21 +183,12 @@ export async function startBrandPlan({
   });
 
   if (decision.status === "existing") {
-    await prisma.$transaction((tx) =>
-      setActiveGoal(tx, { activeGoalId: decision.goalId, organizationId, userId }),
-    );
-
-    revalidateCacheTags([getGoalsCacheTag(userId)]);
+    await makeCurrent({ goalId: decision.goalId, organizationId, session });
     return { goal: { id: decision.goalId }, status: "existing", userId };
   }
 
   if (decision.status === "allowed") {
-    revalidateCacheTags([
-      getAllowanceCacheTag(userId),
-      getGoalsCacheTag(userId),
-      getLearningProfileCacheTag(userId),
-    ]);
-
+    await makeCurrent({ goalId, organizationId, session });
     return { goal: { id: goalId }, status: "created", userId };
   }
 
