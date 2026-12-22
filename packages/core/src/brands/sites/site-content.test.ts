@@ -56,6 +56,44 @@ describe("what a company's site shows", () => {
     ).resolves.toBeNull();
   });
 
+  it("lists a large catalog whole, in the page's order, so its newest product is never lost", async () => {
+    const { organization, page, product } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const place = { language: "en", organizationId };
+
+    const added = await prisma.product.createManyAndReturn({
+      data: Array.from({ length: 120 }, (_, index) => ({
+        createdAt: new Date(Date.now() + index),
+        description: "One of many.",
+        model: "test",
+        name: `Item ${index}`,
+        normalizedName: `item ${index}`,
+        organizationId,
+        promptVersion: "test",
+        runId: "test",
+        slug: `item-${index}`,
+        website: "https://example.com",
+      })),
+    });
+
+    const newest = added.at(-1);
+
+    await prisma.brandPage.update({
+      data: { productLines: [{ line: "Out this week.", productId: newest?.id }] },
+      where: { id: page.id },
+    });
+
+    const listed = await listSiteProducts(place);
+
+    expect(listed).toHaveLength(121);
+    expect(listed[0]).toMatchObject({ id: newest?.id, line: "Out this week." });
+    expect(listed[1]).toMatchObject({ id: product.id, line: null });
+
+    await expect(searchSite({ ...place, query: "item 118" })).resolves.toMatchObject({
+      products: [{ name: "Item 118" }],
+    });
+  });
+
   it("finds a company's own things by name, and never another company's", async () => {
     const [mine, other] = await Promise.all([
       brandSiteFixture({ name: "Halden Lamps" }),

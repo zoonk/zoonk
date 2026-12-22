@@ -3,17 +3,14 @@ import { prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
-import { z } from "zod";
 import { siteTag } from "../../cache/tags";
 import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
 import { PUBLIC_ANSWER, PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
+import { listCompanyProducts } from "../products/list-company-products";
 
 type Place = { language: string; organizationId: string };
 
-const productLinesSchema = z.array(z.object({ line: z.string(), productId: z.string() }));
-
 const NEWS_LIMIT = 50;
-const PRODUCTS_LIMIT = 100;
 const PROBLEMS_LIMIT = 500;
 const USES_LIMIT = 50;
 
@@ -33,29 +30,8 @@ export async function listSiteProducts({ language, organizationId }: Place) {
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const [products, page] = await Promise.all([
-    prisma.product.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, imageUrl: true, name: true, slug: true },
-      take: PRODUCTS_LIMIT,
-      where: { archivedAt: null, organizationId },
-    }),
-    prisma.brandPage.findUnique({
-      select: { productLines: true },
-      where: { organizationLanguage: { language, organizationId } },
-    }),
-  ]);
-
-  const lines = productLinesSchema.safeParse(page?.productLines).data ?? [];
-  const places = new Map(lines.map(({ productId }, index) => [productId, index]));
-  const words = new Map(lines.map(({ line, productId }) => [productId, line]));
-
-  return products
-    .map((product) => ({ ...product, line: words.get(product.id) ?? null }))
-    .toSorted(
-      (first, second) =>
-        (places.get(first.id) ?? lines.length) - (places.get(second.id) ?? lines.length),
-    );
+  const products = await listCompanyProducts({ language, organizationId });
+  return products.map(({ description: _description, ...product }) => product);
 }
 
 export type SiteProduct = Awaited<ReturnType<typeof listSiteProducts>>[number];
