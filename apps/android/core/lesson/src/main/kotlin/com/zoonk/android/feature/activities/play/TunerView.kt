@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.play.drawing.InstrumentCanvas
 import com.zoonk.android.feature.activities.play.drawing.stringWidths
@@ -67,12 +71,11 @@ internal fun TunerView(
             val margin = pageMargin()
             val frame = Modifier.widthIn(max = WIDEST).fillMaxSize().padding(horizontal = margin, vertical = 16.dp)
             val gap = min(maxHeight * 0.04f, 32.dp)
-            val mark = min(min(maxWidth * 0.44f, maxHeight * 0.4f), 320.dp)
 
             // A phone on its side has no height for all of it, one above the other.
             if (maxHeight < SHORT && maxWidth > maxHeight) {
                 Row(frame, horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AskedString(strings, tuning, words, mark, Modifier.weight(1f).fillMaxHeight())
+                    AskedString(strings, tuning, words, Modifier.weight(1f).fillMaxHeight())
                     Column(Modifier.weight(1f), Arrangement.spacedBy(gap), Alignment.CenterHorizontally) {
                         TunerTitle(tuning.turn)
                         Needle(tuning)
@@ -82,7 +85,7 @@ internal fun TunerView(
             } else {
                 Column(frame, Arrangement.spacedBy(gap), Alignment.CenterHorizontally) {
                     TunerTitle(tuning.turn)
-                    AskedString(strings, tuning, words, mark, Modifier.weight(1f).fillMaxWidth())
+                    AskedString(strings, tuning, words, Modifier.weight(1f).fillMaxWidth())
                     Needle(tuning)
                     Strings(strings, tuning, words)
                 }
@@ -105,35 +108,46 @@ private fun TunerTitle(turn: Turn?) =
         }
     }
 
-/** The string's name, beside which one to pluck and, once it settles, which way to turn its peg. */
+/** The string's name, which way to turn its peg once it settles, and beside them which one to pluck. */
 @Composable
 private fun AskedString(
     strings: List<OpenString>,
     tuning: TuningView,
     words: PlayWords,
-    /** As wide as the mark beside the name is, where there's room. */
-    mark: Dp,
     modifier: Modifier,
 ) = BoxWithConstraints(modifier) {
-    val side = min(mark, min(maxWidth / 2, maxHeight))
     val turn = tuning.turn
-    val nameHeight = min(maxHeight * 0.8f, NAME)
+    val nameHeight = maxHeight * 0.4f
     val nameWidth = maxWidth / 2 - 24.dp
+    val mark = min(maxWidth * 0.28f, 144.dp)
+    val drawing = min(min(maxWidth * 0.44f, maxHeight * 0.8f), 320.dp)
 
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
+                if (turn != null && turn != Turn.Loosen) TurnMark(turn, mark)
+            }
             StepName(words.string(strings[tuning.current]), nameHeight, nameWidth)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                if (turn == Turn.Loosen) TurnMark(turn, mark)
+            }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            if (turn == null) {
-                StringToPluck(strings, tuning.current, words, Modifier.size(side))
-            } else {
-                val tint = if (turn == Turn.Done) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
-                Icon(painterResource(turn.icon), contentDescription = null, modifier = Modifier.size(side), tint = tint)
-            }
+            StringToPluck(strings, tuning.current, words, Modifier.size(drawing))
         }
     }
 }
+
+@Composable
+private fun TurnMark(
+    turn: Turn,
+    largest: Dp,
+) = Icon(
+    painterResource(turn.icon),
+    contentDescription = null,
+    modifier = Modifier.sizeIn(maxWidth = largest, maxHeight = largest).aspectRatio(1f).scale(SYMBOL_SCALE),
+    tint = if (turn == Turn.Done) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,
+)
 
 /** The strings as they lie on the neck, with an open ring on the one to pluck. */
 @Composable
@@ -262,7 +276,15 @@ private fun Strings(
                     if (isTuned) {
                         Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(22.dp), tint = ink)
                     } else {
-                        Text(words.string(string), color = ink, style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false)
+                        Text(
+                            words.string(string),
+                            Modifier.padding(horizontal = 4.dp),
+                            color = ink,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
             }
@@ -313,6 +335,8 @@ private const val LETTER_SIZE = 18f
 private const val LETTER_X = 16f
 private const val RING_RADIUS = 8f
 private const val RING_WIDTH = 4f
+
+/** A symbol's ink takes two thirds of its box. */
+private const val SYMBOL_SCALE = 1.5f
 private val WIDEST = 896.dp
 private val SHORT = 360.dp
-private val NAME = 240.dp
