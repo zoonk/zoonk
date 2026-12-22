@@ -442,7 +442,6 @@ private struct LessonPlayerContent: View {
             Task { await store.load() }
           }
           .lonePage()
-          .reportsShownFailure(.lesson, when: refusal == .failed)
         } else if state.phase == .completed, let completion = state.completion {
           let chapter = completionChapter(completion)
           let next = store.lesson.flatMap { chapter?.value?.nextPlannedLesson(after: $0.id) }
