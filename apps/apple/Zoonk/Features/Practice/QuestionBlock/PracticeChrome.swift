@@ -798,6 +798,9 @@ struct PracticeLoadFailureView: View {
         retry()
       }
       .reportsShownFailure(error == .unavailable ? reports : nil)
+      .transformEnvironment(\.needsLatestApp) { needs in
+        if error == .updateNeeded { needs = true }
+      }
     }
   }
 }

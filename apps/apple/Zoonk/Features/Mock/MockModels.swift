@@ -367,6 +367,11 @@ struct MockEssay: Hashable, Decodable, Sendable, Identifiable {
 }
 
 struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
+  /// One this version doesn't know shows its answers as they are written.
+  enum Format: String, OmittableAPIContent, Sendable {
+    case multipleChoice, numeric, trueFalse, typed
+  }
+
   enum Outcome: String, Decodable, Sendable {
     case blank
     case partial
@@ -379,7 +384,7 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var context: String?
   var correctAnswer: String?
   var explanation: String?
-  var format: String
+  var format: Format?
   var image: PracticeImage?
   var itemId: String
   var learnerAnswer: String?

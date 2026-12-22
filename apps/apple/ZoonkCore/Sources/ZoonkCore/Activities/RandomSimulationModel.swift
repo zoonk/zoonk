@@ -41,10 +41,12 @@ public enum RandomSimulationFields: Decodable, Hashable, Sendable {
           count: try container.decode(Int.self, forKey: .count),
           sides: try container.decode(Int.self, forKey: .sides),
           hit: try container.decode(Hit.self, forKey: .hit))
-      default:
+      case "sharedBirthday":
         self = .sharedBirthday(
           people: try container.decode(Int.self, forKey: .people),
           days: try container.decode(Int.self, forKey: .days))
+      default:
+        throw UnsupportedAPIEnum()
       }
     }
   }
@@ -60,12 +62,15 @@ public enum RandomSimulationFields: Decodable, Hashable, Sendable {
     public init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
 
-      if try container.decode(String.self, forKey: .kind) == "proportion" {
+      switch try container.decode(String.self, forKey: .kind) {
+      case "proportion":
         self = .proportion(try container.decode(Double.self, forKey: .proportion))
-      } else {
+      case "mean":
         self = .mean(
           try container.decode(Double.self, forKey: .mean),
           sd: try container.decode(Double.self, forKey: .sd))
+      default:
+        throw UnsupportedAPIEnum()
       }
     }
   }
@@ -98,13 +103,14 @@ public enum RandomSimulationFields: Decodable, Hashable, Sendable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     let runs = try container.decode(Int.self, forKey: .runs)
 
-    if try container.decode(String.self, forKey: .mode) == "chance" {
+    switch try container.decode(String.self, forKey: .mode) {
+    case "chance":
       self = .chance(
         Chance(
           hitLabel: try container.decode(String.self, forKey: .hitLabel),
           model: try container.decode(Model.self, forKey: .model), runs: runs,
           trialLabel: try container.decode(String.self, forKey: .trialLabel)))
-    } else {
+    case "sampling":
       self = .sampling(
         Sampling(
           population: try container.decode(Population.self, forKey: .population),
@@ -112,6 +118,8 @@ public enum RandomSimulationFields: Decodable, Hashable, Sendable {
           runs: runs, sampleSizes: try container.decode([Int].self, forKey: .sampleSizes),
           sizeLabel: try container.decodeIfPresent(String.self, forKey: .sizeLabel),
           unit: try container.decodeIfPresent(String.self, forKey: .unit)))
+    default:
+      throw UnsupportedAPIEnum()
     }
   }
 }

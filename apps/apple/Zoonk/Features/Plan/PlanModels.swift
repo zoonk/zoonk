@@ -587,12 +587,25 @@ struct PlanEnd: Decodable, Equatable, Sendable {
   let certificates: Certificates?
 }
 
+/// How often the exam asks a topic: only `high` is said, as "Asked a lot".
+enum TopicFrequency: String, OmittableAPIContent, Sendable {
+  case high, low, medium
+}
+
 struct LanguageStanding: Decodable, Equatable, Sendable {
-  struct Level: Decodable, Equatable, Sendable {
+  struct Level: OmittableAPIContent, Equatable, Sendable {
+    enum Skill: String, Decodable, Sendable {
+      case listening, reading, speaking, writing
+    }
+
+    enum Trend: String, OmittableAPIContent, Sendable {
+      case down, same, up
+    }
+
     let label: String
     let score: Double
-    let skill: String
-    let trend: String
+    let skill: Skill
+    let trend: Trend?
   }
 
   struct Target: Decodable, Equatable, Sendable {
@@ -811,7 +824,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   struct Topic: Decodable, Equatable, Identifiable, Sendable {
     let chapters: [Chapter]
     /// `high` reads "Appears a lot".
-    let frequency: String?
+    let frequency: TopicFrequency?
     let heading: String?
     let name: String
     let notPlannedReason: String?

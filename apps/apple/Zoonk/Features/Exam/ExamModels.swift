@@ -41,11 +41,11 @@ struct ExamView: Hashable, Decodable, Sendable {
     struct Subject: Hashable, Decodable, Sendable, Identifiable {
       struct Topic: Hashable, Decodable, Sendable {
         var appearances: Int?
-        var frequency: String?
+        var frequency: TopicFrequency?
         var name: String
       }
 
-      var frequency: String?
+      var frequency: TopicFrequency?
       var group: String?
       var name: String
       var qualifyingParts: [QualifyingPart]?

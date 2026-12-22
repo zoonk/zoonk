@@ -1,7 +1,10 @@
 import Foundation
 
 struct ChapterMindMap: Decodable, Equatable, Identifiable, Sendable {
-  enum Status: String, Decodable, Sendable {
+  enum Status: String, UnknownAPIValue, Sendable {
+    /// Nothing to offer about a map in a state this version doesn't know.
+    static let unrecognized = Self.unavailable
+
     case available
     case drawing
     case failed

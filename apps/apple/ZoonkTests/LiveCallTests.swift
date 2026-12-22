@@ -217,6 +217,23 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(call.failure, .dropped)
   }
 
+  /// It can't talk to a model added after it, so the call says it didn't connect and gives its time
+  /// back, instead of ringing on.
+  func testACallTakenByAModelThisBuildDoesntKnowDoesntConnect() async throws {
+    let transport = FakeTransport()
+    let server = FakeServer(takenBy: .unrecognized)
+    let call = LiveCall(conversation: .fixture(), client: server.client(transport))
+
+    await call.start()
+
+    XCTAssertEqual(call.phase, .failed)
+    XCTAssertEqual(call.failure, .connect)
+    try await waitForTestCondition("The call's time wasn't given back") {
+      server.ended == ["connection-1"]
+    }
+    XCTAssertTrue(transport.isClosed)
+  }
+
   func testLeavingWhileCallingCancelsTheStart() async {
     let transport = FakeTransport()
     let server = FakeServer()
@@ -701,7 +718,9 @@ final class FakeTransport: LiveCallTransport {
     return "offer"
   }
 
-  func accept(_ answer: LiveCallAnswer) async throws {}
+  func accept(_ answer: LiveCallAnswer) async throws {
+    _ = try answer.makeWire()
+  }
 
   func say(_ text: String) {
     sent.append(text)
@@ -743,6 +762,7 @@ final class FakeTransport: LiveCallTransport {
 final class FakeServer {
   private var reservations: [CallReservation?]
   var microphone: Bool
+  private let model: LiveCallAnswer._ProtocolPayload
   private let talkSeconds: Int
   private let continuesCall: Bool
   private(set) var connects = 0
@@ -760,8 +780,10 @@ final class FakeServer {
 
   init(
     reservations: [CallReservation?] = [], microphone: Bool = true, talkSeconds: Int = 120,
-    continuesCall: Bool = false, holdsChecks: Bool = false, holdsConnects: Bool = false
+    continuesCall: Bool = false, holdsChecks: Bool = false, holdsConnects: Bool = false,
+    takenBy model: LiveCallAnswer._ProtocolPayload = .geminiLive
   ) {
+    self.model = model
     self.continuesCall = continuesCall
     self.holdsChecks = holdsChecks
     self.holdsConnects = holdsConnects
@@ -805,7 +827,7 @@ final class FakeServer {
       redeem: { connectionId, _, turns in
         self.redeemed.append(connectionId)
         self.redeemedTurns.append(turns)
-        return .init(_protocol: .geminiLive, sdp: "answer")
+        return .init(_protocol: self.model, sdp: "answer")
       },
       end: { connectionId in
         self.ended.append(connectionId)

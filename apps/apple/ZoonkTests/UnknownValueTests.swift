@@ -22,8 +22,12 @@ final class UnknownValueTests: XCTestCase {
     case leftOut
     /// The lesson's screen says to update the app or go on without it.
     case screenSkipped
-    /// The screen gets the value as one it doesn't know. `Fixtures/unknown-values-checked.json` says
-    /// what it draws, for each field where someone looked.
+    /// The screen gets the value as one it doesn't know, and `UnknownValueScreens` saw it draw the
+    /// rest without it.
+    case drawnWithout
+    /// The learner's file holds what the API sent.
+    case keptAsSent
+    /// The screen gets the value as one it doesn't know, and nothing says what it draws.
     case passedOn
     /// As one of the values it does know.
     case taken(as: String)
@@ -34,7 +38,9 @@ final class UnknownValueTests: XCTestCase {
     /// The answer made from the contract didn't read even with a value the app knows.
     case unreadable(String)
 
-    var isHandled: Bool { [.unread, .rowSkipped, .leftOut, .screenSkipped].contains(self) }
+    var isHandled: Bool {
+      [.unread, .rowSkipped, .leftOut, .screenSkipped, .drawnWithout, .keptAsSent].contains(self)
+    }
   }
 
   func testNewValuesReachTheScreenAsDeclared() async throws {
@@ -45,14 +51,12 @@ final class UnknownValueTests: XCTestCase {
     }
 
     let handled = Set(try names(in: "../unknown-values.json", as: [String].self))
-    let checked = try names(in: "Fixtures/unknown-values-checked.json", as: [String: String].self)
     let asked = try names(in: "../unknown-values-asked.json", as: [String: [String]].self)
     let reasons = Set(asked.values.joined())
 
     for (name, found) in outcomes.sorted(by: { $0.key < $1.key }) {
       let unhandled = found.filter { _, outcome in
         !outcome.isHandled && outcome != .unseen
-          && !(outcome == .passedOn && checked[name] != nil)
       }
 
       if handled.contains(name) {
@@ -71,7 +75,8 @@ final class UnknownValueTests: XCTestCase {
     }
 
     XCTAssertEqual(handled.intersection(reasons), [], "A field is handled or asked about")
-    XCTAssertEqual(Set(checked.keys).subtracting(handled), [], "What was checked is handled")
+    let checked = await UnknownValueScreens.fields
+    XCTAssertEqual(checked.subtracting(handled), [], "What was checked is handled")
     XCTAssertEqual(
       handled.union(reasons).subtracting(outcomes.keys), [], "The contract has no such field")
   }
@@ -92,6 +97,12 @@ final class UnknownValueTests: XCTestCase {
 
   // MARK: The sweep
 
+  /// What the app got from the JSON it was sent, only ever read.
+  struct Answer: @unchecked Sendable {
+    let got: Any
+    let sent: Data
+  }
+
   /// Each field's outcome in each operation that sends it.
   private func sweep() async throws -> [String: [String: Outcome]] {
     let contract = try Contract()
@@ -108,8 +119,10 @@ final class UnknownValueTests: XCTestCase {
       for try await (operation, found) in group {
         for (name, outcome) in found {
           // The same field can sit in two places of one answer: the worse one counts.
-          let known = outcomes[name]?[operation]
-          if known?.isHandled != false { outcomes[name, default: [:]][operation] = outcome }
+          let known = outcomes[name]?[operation] ?? .unseen
+          if known.isHandled || known == .unseen, outcome != .unseen || known == .unseen {
+            outcomes[name, default: [:]][operation] = outcome
+          }
         }
       }
 
@@ -119,22 +132,35 @@ final class UnknownValueTests: XCTestCase {
 
   @concurrent
   private static func outcomes(
-    of operation: String, in contract: Contract, read: @escaping ContractReader
+    of operation: String, in contract: Contract, read reader: @escaping ContractReader
   ) async throws -> [(String, Outcome)] {
     var outcomes: [(String, Outcome)] = []
 
     for answer in contract.answers(of: operation) {
-      func result(_ site: Contract.Site?, _ change: Contract.Change? = nil) async throws -> String {
+      func read(_ site: Contract.Site, _ change: Contract.Change?) async throws -> Answer {
         let made = contract.answer(answer.schema, site: site, change: change)
         let json = try JSONSerialization.data(withJSONObject: made, options: .fragmentsAllowed)
         let clients = APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!,
           transport: ContractServer(json: json, status: answer.status))
-        return described(try await read(clients))
+        return Answer(got: try await reader(clients), sent: json)
+      }
+
+      func result(_ site: Contract.Site, _ change: Contract.Change?) async throws -> String {
+        described(try await read(site, change).got)
       }
 
       for site in contract.sites(in: answer.schema, named: operation) {
-        let outcome = try await outcome(of: site, result: result)
+        var outcome = try await outcome(of: site, result: result)
+
+        if !outcome.isHandled, let new = try? await read(site, .value(Contract.unknownValue)) {
+          if let file = new.got as? String, try json(Data(file.utf8)) == json(new.sent) {
+            outcome = .keptAsSent
+          } else if await UnknownValueScreens.leavesOut(site.name, in: new) == true {
+            outcome = .drawnWithout
+          }
+        }
+
         outcomes.append((site.name, outcome))
       }
     }
@@ -143,7 +169,7 @@ final class UnknownValueTests: XCTestCase {
   }
 
   private static func outcome(
-    of site: Contract.Site, result: (Contract.Site?, Contract.Change?) async throws -> String
+    of site: Contract.Site, result: (Contract.Site, Contract.Change?) async throws -> String
   ) async throws -> Outcome {
     let known: String
 
@@ -159,16 +185,28 @@ final class UnknownValueTests: XCTestCase {
       let change = Contract.Change.absent(after: index + 1)
 
       switch step {
-      case .item, .field(_, isOptional: true):
+      case .item, .field:
         guard (try? await result(site, change)) == new else { continue }
-        if new == known { return .unseen }
-        return step == .item ? .rowSkipped : .leftOut
-      case .branch, .entry, .field:
+        guard new == known else { return step == .item ? .rowSkipped : .leftOut }
+        if case .field(_, isOptional: false) = step { continue }
+        return await isLeftUnread(site, known: known, result: result) ? .unread : .unseen
+      case .branch, .entry:
         continue
       }
     }
 
-    if new.contains("unsupported"), !known.contains("unsupported") { return .screenSkipped }
+    if new.ranges(of: "unsupported").count > known.ranges(of: "unsupported").count {
+      return .screenSkipped
+    }
+
+    // The app reads it as nothing where the API always sends something.
+    if let value = site.known.first,
+      known.ranges(of: ":\(value)").contains(where: {
+        known.replacingCharacters(in: $0, with: ":nil") == new
+      })
+    {
+      return .leftOut
+    }
 
     var taken: [String] = []
 
@@ -176,9 +214,42 @@ final class UnknownValueTests: XCTestCase {
       if (try? await result(site, .value(value))) == new { taken.append(value) }
     }
 
-    if site.tag != nil, known == new { taken = Array(site.known.prefix(1)) }
+    if site.tag != nil, known == new {
+      // Not even the known one shows when the app can't draw the example around it.
+      guard !known.contains("unsupported") else { return .unseen }
+      taken = Array(site.known.prefix(1))
+    }
     if taken.count == site.known.count, taken.count > 1 { return .unread }
     return taken.first.map { .taken(as: $0) } ?? .passedOn
+  }
+
+  private static func json(_ data: Data) throws -> NSObject? {
+    try JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? NSObject
+  }
+
+  /// Whether the app shows what's around a value that never changes what it gets. A lesson's
+  /// content and a mistake practice are read by types that take each part or leave it, whatever the
+  /// values beside it, so there it means nothing reads the value. Elsewhere a screen may read it
+  /// only in another state.
+  private static func isLeftUnread(
+    _ site: Contract.Site, known: String,
+    result: (Contract.Site, Contract.Change?) async throws -> String
+  ) async -> Bool {
+    guard
+      site.within.contains(
+        where: ["PlayableLibraryStep", "TutorFigureContent", "MistakePractice"].contains)
+    else {
+      return false
+    }
+
+    for index in site.steps.indices.reversed() where !site.steps[index].isBranch {
+      guard let without = try? await result(site, .absent(after: index + 1)), without != known
+      else { continue }
+      // Its row went because the app can't draw the example around it.
+      return known.ranges(of: "unsupported").count <= without.ranges(of: "unsupported").count
+    }
+
+    return false
   }
 
   /// A line for each field, for reading what every one becomes.
@@ -197,6 +268,19 @@ final class UnknownValueTests: XCTestCase {
     let value =
       (value as? LessonStep).map { ActivityRendererRegistry.app.playable($0) as Any } ?? value
     let mirror = Mirror(reflecting: value)
+
+    // What an activity's canvas or a figure draws from, not the JSON it came in.
+    if let content = value as? ActivityExploreContent {
+      let drawing = ActivityRendererRegistry.app.drawing(content)
+      return "\(content.template)(\(drawing.map(described) ?? "unsupported"))"
+    }
+    if let content = value as? ActivityStepContent {
+      let drawing = ActivityRendererRegistry.app.renderer(for: content.template)?
+        .drawing(content.payload)
+      let asked = mirror.children.filter { $0.label != "payload" }
+      return "\(drawing.map(described) ?? "unsupported"),"
+        + asked.map { "\($0.label ?? ""):\(described($0.value))" }.joined(separator: ",")
+    }
 
     switch mirror.displayStyle {
     case .optional:

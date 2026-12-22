@@ -6,7 +6,7 @@ extension ActivityRenderer {
     grade: { content, answer in
       (try? content.fields(as: RegionFields.self))?.matches(answer) == true
     },
-    canAnswer: { (fields: MapExplorerFields) in
+    canDraw: { (fields: MapExplorerFields) in
       if let target = fields.target {
         let names = RegionFields.names(fields.baseMapId)
         return target.ids.allSatisfy { names[$0] != nil }

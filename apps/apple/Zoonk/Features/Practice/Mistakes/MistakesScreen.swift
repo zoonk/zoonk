@@ -436,8 +436,8 @@ private struct MistakeEntryView: View {
 
     VStack(alignment: .leading, spacing: 12) {
       AccessibilityStack {
-        if let cause = causeLabel {
-          Chip(Text(cause), systemImage: causeIcon, filled: true)
+        if let cause = mistake.cause?.value1, let label = cause.label {
+          Chip(Text(label), systemImage: cause.symbol, filled: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
@@ -524,52 +524,6 @@ private struct MistakeEntryView: View {
     let date = mistake.status == .fixed ? (mistake.fixedAt ?? mistake.createdAt) : mistake.createdAt
     return PlanDate.momentDay(date)
   }
-
-  private var causeIcon: String {
-    switch mistake.cause?.value1 {
-    case .gap: "lightbulb"
-    case .guess: "hand.raised"
-    case .misread: "eye"
-    case .time: "timer"
-    case .trap: "exclamationmark.triangle"
-    case .unrecognized, nil: "circle.dashed"
-    }
-  }
-
-  private var causeLabel: String? {
-    switch mistake.cause?.value1 {
-    case .gap:
-      String(
-        localized: "Didn’t know it", table: "Practice",
-        comment:
-          "Why the learner got a question wrong: they didn't know the content yet. Not missing course content."
-      )
-    case .misread:
-      String(
-        localized: "Misread", table: "Practice",
-        comment:
-          "Why the learner got a question wrong: they misread the question.")
-    case .trap:
-      String(
-        localized: "Fell for a trap", table: "Practice",
-        comment:
-          "Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question."
-      )
-    case .time:
-      String(
-        localized: "Ran out of time", table: "Practice",
-        comment:
-          "Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time."
-      )
-    case .guess:
-      String(
-        localized: "Guessed", table: "Practice",
-        comment:
-          "Why the learner got a question wrong, as a short tag on a mistake card: they guessed.")
-    case .unrecognized, nil:
-      nil
-    }
-  }
 }
 
 /// What the learner answered, or the right answer, after the fact: the answer option's result
@@ -643,6 +597,54 @@ private struct PatternRow: View {
         Image(systemName: pattern.isTypos ? "keyboard" : "sparkles")
           .foregroundStyle(pattern.isTypos ? Color.mutedForeground : Color.warning)
       }
+    }
+  }
+}
+
+extension Components.Schemas.MistakeCause {
+  var symbol: String {
+    switch self {
+    case .gap: "lightbulb"
+    case .guess: "hand.raised"
+    case .misread: "eye"
+    case .time: "timer"
+    case .trap: "exclamationmark.triangle"
+    case .unrecognized: "circle.dashed"
+    }
+  }
+
+  var label: String? {
+    switch self {
+    case .gap:
+      String(
+        localized: "Didn’t know it", table: "Practice",
+        comment:
+          "Why the learner got a question wrong: they didn't know the content yet. Not missing course content."
+      )
+    case .misread:
+      String(
+        localized: "Misread", table: "Practice",
+        comment:
+          "Why the learner got a question wrong: they misread the question.")
+    case .trap:
+      String(
+        localized: "Fell for a trap", table: "Practice",
+        comment:
+          "Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question."
+      )
+    case .time:
+      String(
+        localized: "Ran out of time", table: "Practice",
+        comment:
+          "Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time."
+      )
+    case .guess:
+      String(
+        localized: "Guessed", table: "Practice",
+        comment:
+          "Why the learner got a question wrong, as a short tag on a mistake card: they guessed.")
+    case .unrecognized:
+      nil
     }
   }
 }

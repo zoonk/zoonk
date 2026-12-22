@@ -70,20 +70,23 @@ public enum PatternTesterFields: Decodable, Hashable, Sendable {
     let hints = try container.decode([Hint].self, forKey: .hints)
     let solution = try container.decode(String.self, forKey: .solution)
 
-    if try container.decode(String.self, forKey: .mode) == "regex" {
+    switch try container.decode(String.self, forKey: .mode) {
+    case "regex":
       self = .regex(
         Regex(
           task: task, hints: hints,
           shouldMatch: try container.decode([String].self, forKey: .shouldMatch),
           shouldNotMatch: try container.decode([String].self, forKey: .shouldNotMatch),
           solution: solution))
-    } else {
+    case "formula":
       self = .formula(
         Formula(
           task: task, hints: hints,
           examples: try container.decode([Example].self, forKey: .examples),
           solution: solution,
           tolerance: try container.decode(ActivityCheck.Tolerance.self, forKey: .tolerance)))
+    default:
+      throw UnsupportedAPIEnum()
     }
   }
 
