@@ -42,6 +42,11 @@ describe("a site that sells no subscription", () => {
     );
 
     await expect.element(page.getByText("You’ve used your free lessons")).toBeInTheDocument();
+
+    await expect
+      .element(page.getByText("That’s all the goals you can study at once"))
+      .toBeInTheDocument();
+
     await expect.element(page.getByRole("link", { name: "See plan" })).toBeVisible();
     expect(document.body.textContent).not.toMatch(/subscri/iu);
   });

@@ -54,6 +54,7 @@ export function GoalLimitNotice({ limit }: { limit: GoalLimit }) {
           <PlanLink className={buttonVariants({ size: "sm", variant: "outline" })} />
         )
       }
+      isLimit
       provisional={words.provisional}
       title={words.title}
     >
