@@ -17,6 +17,7 @@ export type StaffWrite = {
     | "makeBrandPages"
     | "removeBrandPage"
     | "mergeSkill"
+    | "nameBrandPage"
     | "redraftSetAsideLesson"
     | "regenerateLessons"
     | "renameCourse"

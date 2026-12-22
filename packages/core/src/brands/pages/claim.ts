@@ -7,7 +7,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
-import { checkName, lockNames } from "./address";
+import { checkName, isNameOfDomain, lockNames } from "./address";
 import { giveBrandPage, openClaimDispute, tellAboutClaim } from "./claim-disputes";
 import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
 import { proofInstructions } from "./proofs";
@@ -16,9 +16,29 @@ import { startPages } from "./start-pages";
 const REPLY_BYTES = 16;
 
 /**
+ * What's wrong with the address they picked for a page nobody runs yet: `unrelated` doesn't come
+ * from their website. The one we kept for the page, or staff gave it, is always theirs to take.
+ */
+async function findNameProblem({ context, tx }: { context: Context; tx: TransactionClient }) {
+  const { domain, row, slug } = context;
+
+  if (row.claimedAt) {
+    return null;
+  }
+
+  if (slug !== row.organization.slug && !isNameOfDomain({ domain, slug })) {
+    return "unrelated" as const;
+  }
+
+  const name = await checkName({ organizationId: row.organizationId, slug, tx });
+  return name === "available" ? null : name;
+}
+
+/**
  * Starts proving that this person may run a company's page. `sent` mailed a code; `proof` is a
  * record, file or tag for the website, checked by `finishBrandClaim` as often as they ask.
- * `hasOwner` means only a proof on the website counts now, and `yours` that they already run it.
+ * `hasOwner` means only a proof on the website counts now, as `mailLimited` does for a day once the
+ * company's domain got too many codes, and `yours` that they already run it.
  */
 export async function beginBrandClaim(input: Claim) {
   const context = await claimContext(input);
@@ -27,18 +47,18 @@ export async function beginBrandClaim(input: Claim) {
     return context;
   }
 
-  const { domain, email, slug } = context;
-  const { method, organizationId } = input;
-  const availability = await checkName({ organizationId, slug, tx: prisma });
+  const { domain, email } = context;
+  const { method } = input;
+  const nameProblem = await findNameProblem({ context, tx: prisma });
 
-  if (!context.row.claimedAt && availability !== "available") {
-    return { status: availability };
+  if (nameProblem) {
+    return { status: nameProblem };
   }
 
   const proof = await saveProof({ context, method });
 
-  if (!proof) {
-    return { status: "limited" as const };
+  if (proof.status !== "saved") {
+    return proof;
   }
 
   const { expiresAt, id, token } = proof;
@@ -130,10 +150,10 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
       return { status: "changed" as const };
     }
 
-    const availability = await checkName({ organizationId, slug, tx });
+    const nameProblem = await findNameProblem({ context, tx });
 
-    if (!fresh.claimedAt && availability !== "available") {
-      return { status: availability };
+    if (nameProblem) {
+      return { status: nameProblem };
     }
 
     const used = await tx.verification.deleteMany({
@@ -182,10 +202,10 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   const { method, organizationId } = input;
 
   // Before the code is spent, so a name someone just took doesn't cost them another email.
-  const availability = await checkName({ organizationId, slug: context.slug, tx: prisma });
+  const nameProblem = await findNameProblem({ context, tx: prisma });
 
-  if (!row.claimedAt && availability !== "available") {
-    return { status: availability };
+  if (nameProblem) {
+    return { status: nameProblem };
   }
 
   const proof = await checkProof({ ...input, context });
