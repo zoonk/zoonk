@@ -4,10 +4,11 @@ import { type BrandDocumentAudience, type BrandDocumentTopic } from "@zoonk/db/e
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { getAnswerChapterKey } from "./answer-chapter";
 import { findAnsweringCompany, selectCompanyPages } from "./company-pages";
-import { pickAnswerPages } from "./pick-answer-pages";
+import { countUnreadDocuments, pickAnswerPages } from "./pick-answer-pages";
 
 const PRODUCT = "Tighten the rack with a 5 mm key.";
 const CULTURE = "Everyone rides the first hour of the week.";
@@ -160,5 +161,25 @@ describe(pickAnswerPages, () => {
     ]);
 
     await expect(readFor(course.id)).resolves.toStrictEqual([TEAM]);
+  });
+});
+
+describe(countUnreadDocuments, () => {
+  it("counts what was just added for the course's readers, and nothing a reading left behind", async () => {
+    const { answer, organization } = await brandSiteFixture();
+    const added = { organizationId: organization.id, origin: "site" as const };
+
+    await prisma.brandDocument.createMany({
+      data: [
+        { ...added, title: "Just added" },
+        { ...added, state: "reading" as const, title: "Being read" },
+        { ...added, audience: "team" as const, title: "The team's" },
+        { ...added, readAt: new Date(), state: "reading" as const, title: "Read again" },
+        { ...added, state: "failed" as const, title: "Blocked" },
+        { ...added, createdAt: new Date(Date.now() - MS_PER_HOUR), title: "Stopped" },
+      ],
+    });
+
+    await expect(countUnreadDocuments(answer.course.id)).resolves.toBe(2);
   });
 });

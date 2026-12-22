@@ -31,10 +31,14 @@ export async function readDocumentAgainAction(documentId: string) {
   return { status };
 }
 
+/** `removed` only once nothing new can be written from it. */
 export async function removeDocumentAction(id: string) {
-  const { status } = await publishBrandChanges({
+  const result = await publishBrandChanges({
     input: { fixes: [{ changes: [{ archive: true, id, model: "BrandDocument" }] }] },
   });
 
-  return { status };
+  const isRemoved =
+    result.status === "published" && result.fixes.every((fix) => fix.status === "applied");
+
+  return { status: isRemoved ? ("removed" as const) : ("failed" as const) };
 }

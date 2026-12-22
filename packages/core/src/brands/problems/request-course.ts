@@ -2,11 +2,10 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
-import { createTeamCourse, oweTeamCourse } from "../courses/create-team-course";
+import { createTeamCourse, oweTeamCourse, oweWriting } from "../courses/create-team-course";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { ensureAnswerCourse } from "./answer-course";
 import { MAX_COURSE_WORDS } from "./brand-request-contract";
@@ -78,16 +77,21 @@ async function findOrCreateProblem(
   return problem.id;
 }
 
-async function owe({ problemId, userId }: { problemId: string } & Pick<BrandActor, "userId">) {
-  await prisma.$transaction(async (tx) => {
-    await tx.brandProblem.update({ data: { answerable: true }, where: { id: problemId } });
+/** Null when the problem has nothing to answer. */
+async function writeForCustomers({
+  problemId,
+  userId,
+}: { problemId: string } & Pick<BrandActor, "userId">): Promise<string | null> {
+  await prisma.brandProblem.update({ data: { answerable: true }, where: { id: problemId } });
+  const course = await ensureAnswerCourse({ id: problemId, kind: "problem" });
 
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { problemId }, kind: "answerBrandProblem" }],
-      userId,
-    });
-  });
+  if (!course) {
+    return null;
+  }
+
+  const { courseId } = course;
+  await prisma.$transaction((tx) => oweWriting(tx, { courseId, userId }));
+  return courseId;
 }
 
 /** Null when the course asked for again isn't one of the company's. */
@@ -151,7 +155,6 @@ export async function requestCourse({
     return { status: "notFound" };
   }
 
-  await owe({ problemId, userId: editor.userId });
-  const course = await ensureAnswerCourse({ id: problemId, kind: "problem" });
-  return course ? { courseId: course.courseId, status: "ready" } : { status: "invalid" };
+  const courseId = await writeForCustomers({ problemId, userId: editor.userId });
+  return courseId ? { courseId, status: "ready" } : { status: "invalid" };
 }

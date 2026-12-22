@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
 import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
 import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
@@ -34,6 +35,9 @@ vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({
 }));
 
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
+
+/** The course looks again this often while its document is read. */
+const READING_POLL_MS = 5000;
 
 const CHECK = {
   options: [
@@ -215,13 +219,10 @@ describe("a company's plan", () => {
       },
     });
 
+    const { courseId = "" } = (await ensureAnswerCourse({ id: problem.id, kind: "problem" })) ?? {};
+
     await prisma.followUp.create({
-      data: {
-        input: { problemId: problem.id },
-        key: problem.id,
-        kind: "answerBrandProblem",
-        userId: owner.id,
-      },
+      data: { input: { courseId }, key: courseId, kind: "writeBrandCourse", userId: owner.id },
     });
 
     await start(followUpsWorkflow, [{ userId: owner.id }]);
@@ -245,7 +246,7 @@ describe("a company's plan", () => {
     ).resolves.toBe(4);
   });
 
-  it("names the lessons of a course for the team alone, and keeps them there", async () => {
+  it("names the lessons of a course for the team alone, once its document is read", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
 
@@ -256,7 +257,19 @@ describe("a company's plan", () => {
       userId: owner.id,
     });
 
+    const document = await prisma.brandDocument.create({
+      data: { audience: "team", organizationId, origin: "upload", title: "Playbook.pdf" },
+    });
+
     await start(followUpsWorkflow, [{ userId: owner.id }]);
+    await setTimeout(READING_POLL_MS);
+
+    expect(writeTeamPath).not.toHaveBeenCalled();
+
+    await prisma.brandDocument.update({
+      data: { readAt: new Date(), state: "ready" },
+      where: { id: document.id },
+    });
 
     await vi.waitFor(
       async () => {

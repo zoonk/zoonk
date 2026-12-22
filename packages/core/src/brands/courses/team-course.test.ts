@@ -7,6 +7,8 @@ import { approveOnZoonk, signInAs } from "../../_test-utils/brand-member";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { getPathLink } from "../../plans/get-plan-link";
+import { getBrandPerson } from "../people/get-brand-person";
+import { listBrandPeople } from "../people/list-brand-people";
 import { SECRET, readHistory, studied, teamCourse } from "./_test-utils/team-course";
 import { startTeamCourse } from "./start-team-course";
 
@@ -87,6 +89,38 @@ describe(startTeamCourse, () => {
     });
 
     await expect(getPathLink(planId)).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("shows the company what a teammate studies only once they agree to it, like anyone's", async () => {
+    const { answer, organizationId, owner, teammate } = await teamCourse();
+    const { id: personId } = teammate.user;
+
+    await signInAs(teammate.user);
+    await startTeamCourse({ courseId: answer.courseId, organizationId });
+    await signInAs(owner);
+
+    const { title } = await prisma.course.findUniqueOrThrow({ where: { id: answer.courseId } });
+
+    await expect(getBrandPerson({ organizationId, personId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({
+      people: [],
+      unnamed: 1,
+    });
+
+    const person = { consentedAt: new Date() };
+
+    await prisma.brandPerson.upsert({
+      create: { ...person, organizationId, userId: personId },
+      update: person,
+      where: { organizationUser: { organizationId, userId: personId } },
+    });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({
+      people: [{ id: personId, learning: { title } }],
+    });
   });
 
   it("is gone the moment someone leaves, for them alone", async () => {

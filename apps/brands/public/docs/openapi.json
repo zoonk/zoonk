@@ -1155,9 +1155,17 @@
                             "maximum": 9007199254740991
                           },
                           "started": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "null for a team-only course, where a number could give away who started"
                           }
                         },
                         "required": [

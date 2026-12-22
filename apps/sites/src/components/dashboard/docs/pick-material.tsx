@@ -5,12 +5,12 @@ import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { type Material, isReadableFile } from "./send-document";
+import { type Material } from "./send-document";
+import { useReadableFiles } from "./use-readable-files";
 
 const EXAMPLE = "help.example.com";
 const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
@@ -21,17 +21,14 @@ export function PickMaterial({ onPick }: { onPick: (material: Material) => void 
   const id = useId();
   const [url, setUrl] = useState("");
   const [over, setOver] = useState(false);
+  const readFiles = useReadableFiles();
   const typed = url.trim();
 
   function take(file: File | undefined) {
-    if (!file) {
-      return;
-    }
+    const [material] = readFiles(file ? [file] : []);
 
-    if (isReadableFile(file)) {
-      onPick({ file, kind: "file" });
-    } else {
-      showErrorToast(t("Use a PDF, Word, PowerPoint, text or image file up to 20 MB."));
+    if (material) {
+      onPick(material);
     }
   }
 

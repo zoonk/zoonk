@@ -15,6 +15,7 @@ import {
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
 import { getPrivateReaderId, isPrivateScope } from "../../library/private-to";
+import { ANSWERED_PROBLEM } from "./_utils/answered-problem";
 import { type Asked, readAsked } from "./_utils/asked";
 import { ANSWER_LEVEL, getAnswerChapterKey } from "./answer-chapter";
 import { type AnswerTarget } from "./brand-request-contract";
@@ -229,6 +230,24 @@ export async function finishAnswerCourse({
     getCourseCurriculumCacheTag(courseId),
     ...(await getChapterCacheTags(chapterId)),
   ]);
+}
+
+/** Internal workflow bridge: what a course its company asked for answers. */
+export async function findCourseTarget(courseId: string): Promise<AnswerTarget | null> {
+  const course = await prisma.course.findUnique({
+    include: { brandProblems: { select: { id: true }, take: 1, where: ANSWERED_PROBLEM } },
+    where: { id: courseId },
+  });
+
+  const [problem] = course?.brandProblems ?? [];
+
+  if (problem) {
+    return { id: problem.id, kind: "problem" };
+  }
+
+  return course?.visibility === "private" && course.organizationId
+    ? { id: courseId, kind: "team" }
+    : null;
 }
 
 /** Internal: the plan's goal was authorized. The answer a goal's course is, for its run to wait on. */
