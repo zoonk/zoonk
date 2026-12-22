@@ -569,9 +569,9 @@
   /*
    * Forced colors (Windows' contrast themes) drop every shadow, and a focus ring is one, so there
    * focus is an outline, over a control's own `outline-none`. It goes where the ring would: on the
-   * box around a see-through control or a grouped field, the code field's next slot, a list's
-   * current row, and inside an edge that would cut it. A title or a region that only a script
-   * focuses, and that draws no ring, stays bare.
+   * box around a see-through control or a grouped field, the code field's next slot, the row a
+   * search's arrow keys are on, and inside an edge that would cut it. A title or a region that only
+   * a script focuses, and that draws no ring, stays bare.
    */
   @media (forced-colors: active) {
     :focus-visible:not(
@@ -587,8 +587,11 @@
     [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
     [data-slot="slider-thumb"]:has(:focus-visible),
     [data-slot="input-otp-slot"][data-active="true"],
-    [data-slot="command-item"][data-highlighted],
-    [role="option"][data-active] {
+    [data-slot="command-search-field"]:has(
+      [data-slot="command-input"]:focus-visible:not([aria-activedescendant])
+    ),
+    :root:has([data-slot="command-input"]:focus-visible)
+      :is([data-slot="command-item"][data-highlighted], [role="option"][data-active]) {
       outline: 2px solid Highlight !important;
       outline-offset: 1px;
     }

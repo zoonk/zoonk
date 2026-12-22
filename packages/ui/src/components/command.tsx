@@ -71,8 +71,8 @@ function CommandDialog({
               }
               ref={popupRef}
               className={cn(
-                "flex h-full w-full flex-col overflow-hidden pt-[env(safe-area-inset-top)] outline-hidden",
-                "sm:bg-popover sm:text-popover-foreground sm:ring-input sm:max-w-column sm:h-auto sm:max-h-full sm:rounded-xl sm:pt-0 sm:ring-1 sm:ring-inset",
+                "flex h-full w-full flex-col overflow-hidden pt-[env(safe-area-inset-top)]",
+                "sm:bg-popover sm:text-popover-foreground sm:ring-input sm:max-w-column sm:h-auto sm:max-h-full sm:rounded-xl sm:pt-0 sm:ring-1 sm:ring-inset sm:forced-colors:border",
                 "sm:dark:ring-foreground/20",
                 className,
               )}
@@ -141,7 +141,7 @@ function CommandInput({
     >
       <CommandSearchField
         autoFocus
-        className="sm:h-13 sm:gap-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-5 sm:has-[input:focus-visible]:ring-0"
+        className="sm:h-13 sm:gap-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-5 sm:-outline-offset-2 sm:has-[input:focus-visible]:ring-0"
         {...props}
       >
         <DialogClose
@@ -197,7 +197,7 @@ function CommandList({
 function CommandGroup({ className, ...props }: AutocompleteGroupProps) {
   return (
     <Autocomplete.Group
-      className={cn("text-foreground w-full max-w-full min-w-0 overflow-hidden sm:p-1", className)}
+      className={cn("text-foreground w-full max-w-full min-w-0 sm:p-1", className)}
       data-slot="command-group"
       {...props}
     />
@@ -226,7 +226,7 @@ function CommandItem({ className, ...props }: AutocompleteItemProps) {
   return (
     <CommandOption
       className={cn(
-        "group/command-item relative flex min-h-11 w-full max-w-full min-w-0 cursor-default items-center gap-3 overflow-hidden py-2 text-sm outline-none select-none sm:rounded-lg sm:px-2.5",
+        "group/command-item relative flex min-h-11 w-full max-w-full min-w-0 cursor-default items-center gap-3 overflow-hidden py-2 text-sm outline-none select-none max-sm:outline-offset-4 sm:rounded-lg sm:px-2.5",
         "sm:data-highlighted:bg-muted data-highlighted:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
         "pointer-fine:data-highlighted:after:ring-input pointer-fine:data-highlighted:after:text-muted-foreground pointer-fine:data-highlighted:after:text-2xs max-sm:after:hidden pointer-fine:data-highlighted:after:ml-auto pointer-fine:data-highlighted:after:rounded-sm pointer-fine:data-highlighted:after:px-1 pointer-fine:data-highlighted:after:font-mono pointer-fine:data-highlighted:after:ring-1 pointer-fine:data-highlighted:after:content-['⏎']",
         "[&>svg]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
