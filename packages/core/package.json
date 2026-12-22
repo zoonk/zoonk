@@ -44,6 +44,7 @@
     "./brands/pages/preview": "./src/brands/pages/preview.ts",
     "./brands/pages/read-brand-icon": "./src/brands/pages/read-brand-icon.ts",
     "./brands/pages/read-brand-site": "./src/brands/pages/read-brand-site.ts",
+    "./brands/problems/brand-request-contract": "./src/brands/problems/brand-request-contract.ts",
     "./brands/sites/companies": "./src/brands/sites/companies.ts",
     "./brands/sites/consent": "./src/brands/sites/consent.ts",
     "./brands/sites/get-site": "./src/brands/sites/get-site.ts",

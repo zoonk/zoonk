@@ -1824,6 +1824,7 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "Ciao! Sono {name}, il tuo socio di studio con l’IA. Dimmi cosa vuoi imparare e creerò il tuo piano."
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -3094,6 +3095,45 @@ msgstr "Mostra le vittorie meno recenti"
 msgctxt "IYHV78"
 msgid "Challenge wins"
 msgstr "Sfide vinte"
+
+#: src/company/problem-box.tsx
+#: src/onboarding/entry/goal-box.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "Voglio"
+
+#: src/company/problem-box.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr ""
+
+#. The name of a line saying what we saw in the photo a person sent.
+#: src/company/request-facts.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr ""
+
+#: src/company/request-facts.tsx
+msgctxt "aLfvFu"
+msgid "Your files"
+msgstr ""
+
+#: src/company/request-facts.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr ""
+
+#. The name of a line with what a person wants to get done, on a company's page.
+#: src/company/request-facts.tsx
+msgctxt "BUxbAO"
+msgid "Your goal"
+msgstr ""
+
+#. The title over a company's products that help with what a person wants to get done.
+#: src/company/request-facts.tsx
+msgctxt "aUDDkG"
+msgid "What will help"
+msgstr ""
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -9311,11 +9351,6 @@ msgstr "Non siamo riusciti a salvare il tuo materiale."
 msgctxt "YCuHYq"
 msgid "get ready for the SAT, speak Spanish…"
 msgstr "prepararmi alla Maturità, parlare inglese…"
-
-#: src/onboarding/entry/goal-box.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
 
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
