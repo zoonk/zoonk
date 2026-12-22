@@ -1,4 +1,4 @@
-import { type Page } from "@playwright/test";
+import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { siteAccount } from "./site-account";
@@ -18,21 +18,52 @@ async function ownCompany() {
 }
 
 /** Keeps what the page sends from here on waiting, until it's let go. */
-async function holdActions(page: Page, answer: (body: string) => string = (body) => body) {
+async function holdActions(page: Page, send: (route: Route) => Promise<void>) {
   const gate = Promise.withResolvers<null>();
 
   await page.route("**/dashboard/**", async (route) => {
-    if (route.request().method() !== "POST") {
+    if (route.request().method() === "POST") {
+      await gate.promise;
+      await send(route);
+    } else {
       await route.continue();
-      return;
     }
-
-    await gate.promise;
-    const response = await route.fetch();
-    await route.fulfill({ body: answer(await response.text()), response });
   });
 
   return () => gate.resolve(null);
+}
+
+/**
+ * No model answers in these tests, so the server's own refusal arrives as the answer it would have
+ * been. It's sent to the test server by name: only the browser knows where a company's address is.
+ */
+async function answerWith({
+  baseURL,
+  route,
+  text,
+}: {
+  baseURL: string;
+  route: Route;
+  text: string;
+}) {
+  const sent = new URL(route.request().url());
+  const { pathname, search } = sent;
+
+  const response = await route.fetch({
+    headers: {
+      ...(await route.request().allHeaders()),
+      host: sent.host,
+      "x-forwarded-proto": "https",
+    },
+    url: `${baseURL}${pathname}${search}`,
+  });
+
+  const body = await response.text();
+
+  await route.fulfill({
+    body: body.replace(/\{"status":"\w+"\}/u, JSON.stringify({ status: "ready", text })),
+    response,
+  });
 }
 
 test("keeps what someone typed when a teammate changed it first, and takes no edit it wouldn't save", async ({
@@ -55,7 +86,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
     where: { id: words.id },
   });
 
-  const letGo = await holdActions(page);
+  const letGo = await holdActions(page, (route) => route.continue());
   await publish.click();
 
   await expect(question).toBeDisabled();
@@ -78,6 +109,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
 });
 
 test("never puts a late AI answer over what someone typed meanwhile", async ({
+  baseURL,
   page,
   visitSite,
 }) => {
@@ -92,9 +124,8 @@ test("never puts a late AI answer over what someone typed meanwhile", async ({
   const line = page.getByRole("textbox", { name: "New text" });
   const request = page.getByRole("textbox", { name: "Say what to change" });
 
-  // No model answers here, so the server's own refusal arrives as the answer it would have been.
-  const letGo = await holdActions(page, (body) =>
-    body.replace(/\{"status":"\w+"\}/u, '{"status":"ready","text":"The old suggestion"}'),
+  const letGo = await holdActions(page, (route) =>
+    answerWith({ baseURL: baseURL ?? "", route, text: "The old suggestion" }),
   );
 
   await request.fill("Make it shorter");
