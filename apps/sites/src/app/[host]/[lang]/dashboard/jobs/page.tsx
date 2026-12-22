@@ -23,7 +23,7 @@ async function readJobs({ searchParams }: Pick<Props, "searchParams">) {
 
 async function Jobs({ searchParams }: Pick<Props, "searchParams">) {
   const [t, answer] = await Promise.all([getExtracted(), readJobs({ searchParams })]);
-  const { domain, jobs, jobsPage, page, pages, paysJobPrep, role, siteId, subscribed } = answer;
+  const { domain, jobs, jobsPage, page, pages, paysJobPrep, role, subscribed } = answer;
   const isEmpty = jobs.length === 0 && page === 1;
 
   if (!subscribed) {
@@ -51,9 +51,9 @@ async function Jobs({ searchParams }: Pick<Props, "searchParams">) {
       {role !== "member" && (
         <JobsOptions
           domain={domain}
+          isOwner={role === "owner"}
           jobsPage={jobsPage}
           paysJobPrep={paysJobPrep}
-          siteId={siteId}
         />
       )}
       {(jobsPage?.state === "reading" || jobsPage?.state === "arriving") && <ReadingRefresh />}

@@ -105,6 +105,7 @@
     "./brands/openings/jobs-page": "./src/brands/openings/jobs-page.ts",
     "./brands/openings/list-company-jobs": "./src/brands/openings/list-company-jobs.ts",
     "./brands/openings/owed-postings": "./src/brands/openings/owed-postings.ts",
+    "./brands/openings/pay-for-applicants": "./src/brands/openings/pay-for-applicants.ts",
     "./brands/openings/read-posting": "./src/brands/openings/read-posting.ts",
     "./brands/pages/address": "./src/brands/pages/address.ts",
     "./brands/pages/brand-page-claims": "./src/brands/pages/brand-page-claims.ts",
