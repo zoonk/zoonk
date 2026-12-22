@@ -27,7 +27,11 @@ Put it in a file:
   "fixes": [
     {
       "changes": [
-        { "model": "Course", "id": "COURSE_ID", "set": { "title": "Returns and repairs" } }
+        {
+          "model": "Course",
+          "id": "COURSE_ID",
+          "set": { "title": "Returns and repairs" }
+        }
       ]
     }
   ]
