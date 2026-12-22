@@ -89,7 +89,7 @@ function fix(params: {
     language: "en",
     lesson,
     level: "beginner",
-    model: "anthropic/claude-opus-5.5",
+    model: "anthropic/claude-opus-5.6",
     problems: [{ problem: "Too long.", screen: 1, source: "check" }],
     shortAnswers: params.shortAnswers,
     spec: spec(params.screenCount),
@@ -178,7 +178,7 @@ describe(fixLessonDraft, () => {
         screens: [explanation("Independent fact"), activity, explanation("Another fact")],
       },
       level: "beginner",
-      model: "anthropic/claude-opus-5.5",
+      model: "anthropic/claude-opus-5.6",
       problems: [{ problem: "Missing fields", screen: 1, source: "check" }],
       spec: plan,
     });

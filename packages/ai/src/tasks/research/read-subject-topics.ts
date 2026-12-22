@@ -20,7 +20,8 @@ import { type SubjectTopics, type TopicSubject, toReadableTopics } from "./subje
  * humanities matrix's description items as topics under its contents in 2 of 3 runs, copied as few
  * as 32 of the codifier's topics word for word, and once left out parts of the Judiciária and TI
  * specialties. On the earlier prompt, Luna at medium, Claude Haiku 5.5 and Claude Sonnet 5.5 all
- * got the matrix wrong too. A topic left out is lost to every learner of the exam, so Flash, with
+ * got the matrix wrong too, and DeepSeek V4.1 Flash 1214, right in 41 of 42 runs at $7.38/1k, did
+ * once in 3 (22 Dec 2026). A topic left out is lost to every learner of the exam, so Flash, with
  * Terra when Flash fails or refuses.
  */
 const defaultModel = "google/gemini-3.8-flash";

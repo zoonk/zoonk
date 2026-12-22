@@ -67,20 +67,23 @@ function localSpendTag(): string {
 }
 
 /**
- * Every gateway call from a contributor's machine passes here. It goes out only with the
+ * Every gateway call from a contributor's machine carries these headers. It goes out only with the
  * local AI key, whose budget AI Gateway enforces across machines (a Vercel login's spend has
  * none), and carries its branch as a reporting tag. A stop is a non-retryable error, since the
  * Gateway SDK retries unknown fetch failures.
  */
+export function toLocalGatewayHeaders(init?: HeadersInit): Headers {
+  const headers = new Headers(init);
+
+  if (headers.get("ai-gateway-auth-method") === "oidc" || !headers.get("authorization")) {
+    throw new GatewayInvalidRequestError({ message: MISSING_LOCAL_KEY });
+  }
+
+  headers.set("ai-reporting-tags", localSpendTag());
+  return headers;
+}
+
 export function withLocalGateway(send: typeof fetch = globalThis.fetch): typeof fetch {
-  return async (input, init) => {
-    const headers = new Headers(init?.headers);
-
-    if (headers.get("ai-gateway-auth-method") === "oidc" || !headers.get("authorization")) {
-      throw new GatewayInvalidRequestError({ message: MISSING_LOCAL_KEY });
-    }
-
-    headers.set("ai-reporting-tags", localSpendTag());
-    return send(input, { ...init, headers });
-  };
+  return async (input, init) =>
+    send(input, { ...init, headers: toLocalGatewayHeaders(init?.headers) });
 }

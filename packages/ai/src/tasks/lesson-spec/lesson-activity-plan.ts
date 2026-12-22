@@ -23,10 +23,11 @@ const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRule
  * The planner's own chain: these are its activity rules, applied to a plan it once wrote. On 11
  * cases × 2 runs (9 Dec 2026), Sol scored 9.63 at $20/1k, Terra 9.23 at $10, Gemini 3.8 Flash 8.87
  * at $26 and Opus 5.5 8.70 at $70, every plan valid. Opus stays the route off OpenAI until a blind
- * read shows Flash as good.
+ * read shows Flash as good; Opus 5.6 won 2 of 6 plans from 5.5 in a blind read and tied 4 (22 Dec
+ * 2026).
  */
 const defaultModel = "openai/gpt-6.1-sol";
-const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.6"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a tool is chosen. */
 const schema = z.object({

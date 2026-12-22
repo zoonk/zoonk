@@ -1,0 +1,1 @@
+Zoonk 2.13: Try it yourself, right in the lesson. Two product screens lean on a blue background: an exercise that asks you to set the discount so a bike costs 140, with a slider and a hint, and a drawing of a mug beside the lesson's example. Zu, the green study buddy, peeks out from behind them.

@@ -11,7 +11,7 @@ import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
 import { isPricedFromOutputs, recordCalls } from "../spend-meter";
 import { assertPromptsCurrent } from "../stale-prompts";
-import { getTestCaseRunId, pricingRuns } from "../test-case-runs";
+import { getTestCaseRunId, getTestCaseRunIds, pricingRuns } from "../test-case-runs";
 import { type RegisteredTask } from "../types";
 import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
@@ -299,9 +299,11 @@ async function freeze(options: PrepareOptions) {
     throw new Error("Unknown selected case.");
   }
 
+  const runIds = new Set(getTestCaseRunIds({ runsPerTestCase: options.runs, testCases: cases }));
+
   const [challenger, incumbent, controls] = await Promise.all([
-    source(task.id, options.challenger),
-    options.incumbent ? source(task.id, options.incumbent) : null,
+    source(task.id, options.challenger, runIds),
+    options.incumbent ? source(task.id, options.incumbent, runIds) : null,
     readOptional(
       path.join("datasets", "controls", `${identifier.parse(options.bank)}.json`),
       controlsSchema,

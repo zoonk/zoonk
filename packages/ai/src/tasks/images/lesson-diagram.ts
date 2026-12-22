@@ -13,7 +13,8 @@ import promptTemplate from "./lesson-diagram.prompt.md";
  * drawings were usable 45 of 48 times at 20 s p50 and Gemini 3.8 Flash's 40 at 13 s. On an earlier
  * wording of the prompt, Luna's were usable 42 of 48 times at 32 s and Haiku's 40 of 45, and Opus
  * broke off its SVG's JSON in 26 of 48 runs, so no Claude model backs it up. Medium reasoning
- * doubled Terra's cost and time without better drawings. A drawing costs $0.005 to $0.01.
+ * doubled Terra's cost and time without better drawings. A drawing costs $0.005 to $0.01. QuiverAI's
+ * Arrow 2.5 Telos drew 5 usable of 10 at $0.018 each (21 Dec 2026), and may train on prompts.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

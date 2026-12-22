@@ -15,9 +15,10 @@ import rulesTemplate from "./statute-drills.prompt.md";
  * Drills are written once per law and shared, so the right law outweighs cost: on 6 cases (8 Nov
  * 2026), Terra scored 9.81 at $8.54/1k and Sonnet 5.5 9.27 at $35.05/1k; Luna at high reasoning
  * misquoted clauses and Flash Lite keyed supported statements false.
+ * Sonnet 5.6 replaced 5.5 (22 Dec 2026): all 20 keys of its 4 sets held, at $24/1k and 12 s p50.
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["anthropic/claude-sonnet-5.5"] as const;
+const fallbackModels = ["anthropic/claude-sonnet-5.6"] as const;
 
 const MIN_COUNT = 1;
 const MAX_COUNT = 20;

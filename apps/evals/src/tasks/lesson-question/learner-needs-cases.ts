@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type GenerateLessonQuestionAnswerParams } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type LessonQuestionStepContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import { type LearnerConditionKind } from "@zoonk/db/enums";
 import { REVIEWS_LESSON } from "./screen-contexts";
 
 const CALCULATION = {
@@ -10,14 +11,16 @@ const CALCULATION = {
 
 function needsCase({
   id,
-  variants,
+  variants = [],
+  sayings = [],
   content = CALCULATION,
   question,
   expectations,
   note = null,
 }: {
   id: string;
-  variants: string[];
+  variants?: LearnerConditionKind[];
+  sayings?: string[];
   content?: object;
   question: string;
   expectations: string;
@@ -45,7 +48,7 @@ function needsCase({
         scope: { kind: "step" },
         step,
       },
-      learnerNeeds: { note, variants },
+      learnerNeeds: { note, sayings, variants },
       priorTurns: [],
       question,
     },
@@ -58,14 +61,14 @@ export const LEARNER_NEEDS_CASES: TestCase<unknown, GenerateLessonQuestionAnswer
       "Use small numbered steps with one idea each. Show the $20 discount and $60 final price.",
     id: "step-by-step",
     question: "How do I find the final price after 25% off $80?",
-    variants: ["stepByStep"],
+    sayings: ["Explain things step by step."],
   }),
   needsCase({
     expectations:
       "Use plain, literal words, without idioms, metaphors, sarcasm or figures of speech.",
     id: "plain-words",
     question: "Can you explain what taking a quarter off means?",
-    variants: ["plainWords"],
+    sayings: ["Use plain words, no idioms or metaphors."],
   }),
   needsCase({
     expectations:

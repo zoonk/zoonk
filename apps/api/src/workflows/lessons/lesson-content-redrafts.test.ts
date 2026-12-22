@@ -24,7 +24,7 @@ const recordedSpec = recordedOutput<RecordedSpec>("lesson-spec");
 const recordedDraft = recordedOutput<RecordedDraft>("lesson-draft");
 
 const SOL = "openai/gpt-6-sol";
-const OPUS = "anthropic/claude-opus-5.5";
+const OPUS = "anthropic/claude-opus-5.6";
 
 const heldBack: RecordedDraft = {
   ...recordedDraft,

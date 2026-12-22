@@ -14,21 +14,24 @@ import { pickReviewers } from "../../_utils/model-family";
  * GPT-6.3 Astra caught all 50 error runs to GPT-6 Astra's 47 but blocked 15 of 36 clean runs to 1,
  * mostly over points the verifier found true but minor. A block that a fix and two redrafts don't
  * clear sets a live lesson aside, and 6.3 has no flex tier ($43/1k against GPT-6 Astra's $28/1k on
- * flex), so GPT-6 Astra stays.
+ * flex), so GPT-6 Astra stays. Opus 5.6 judged 20 of 27 cases right to Opus 5.5's 16, at $41/1k
+ * against $47, holding good lessons but passing no bad one (22 Dec 2026), so it backs both up.
  */
 const WRITTEN_REVIEWERS = [
   "openai/gpt-6-astra",
   "openai/gpt-6.1-sol",
-  "anthropic/claude-opus-5.5",
+  "anthropic/claude-opus-5.6",
 ] as const;
 
 /**
  * Luna writes alphabet lessons; Sonnet 5.5 blocked all 20 planted mistakes in the review eval (9 Oct
  * 2026). Gemini 4 Hydrogen tied it (6 of 6 caught, no clean holds) on 18 Nov 2026 at $25.75/1k
- * against $15.22/1k, with a 39 s p95 against 8 s.
+ * against $15.22/1k, with a 39 s p95 against 8 s. Sonnet 5.6 caught all 12 planted runs and passed
+ * all 6 clean ones (21 Dec 2026, 3 lessons x 6 runs); side by side it ties Sonnet 5.5 on every run at
+ * $18.36/1k against $16.61, so the newer one reviews now.
  */
 const ALPHABET_REVIEWERS = [
-  "anthropic/claude-sonnet-5.5",
+  "anthropic/claude-sonnet-5.6",
   "google/gemini-3.8-flash",
   "openai/gpt-6.1-sol",
 ] as const;
@@ -45,9 +48,11 @@ const ALPHABET_REVIEWERS = [
  * 34 clean runs, not over a respelling ($37, 20 s p95); Flash caught 13 of 15 respellings ($20). Luna,
  * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), and
  * GPT-6.3 Astra caught all 60 slips but blocked 28 of 34 clean runs at $36/1k to Opus's $39/1k
- * (11 Dec 2026), so no OpenAI model reviews these lessons.
+ * (11 Dec 2026), so no OpenAI model reviews these lessons. Side by side on 30 cases at medium (22 Dec
+ * 2026), Opus 5.6 and 5.5 each judged 28 right: 5.6 caught all 20 bad lessons and held 2 clean ones,
+ * 5.5 caught 19 and held 1, at $44 against $46 per 1k and 15 s p95 against 19 s.
  */
-const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.5", "google/gemini-3.8-flash"] as const;
+const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.6", "google/gemini-3.8-flash"] as const;
 
 const REVIEWERS = {
   alphabet: ALPHABET_REVIEWERS,

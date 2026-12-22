@@ -49,7 +49,7 @@ type ScopeModels = { fallbackModels: readonly string[]; model: string };
  * run on these cases.
  */
 const PRIVATE_LESSON_SPEC_MODELS: ScopeModels = {
-  fallbackModels: ["anthropic/claude-opus-5.5"],
+  fallbackModels: ["anthropic/claude-opus-5.6"],
   model: "openai/gpt-6.1-terra",
 };
 

@@ -24,13 +24,16 @@ import { compareMindMapText } from "./mind-map-text";
  * drawings it reported 11 of 26 wrong words and flagged 10 right ones where Hydrogen reported 22 and
  * flagged none, and on the Korean map it missed "원저" for "원자". GPT-6.1 Terra reported 40 of the
  * 58, Gemini Decision 2 46 with 4 right words flagged, and Gemini 3.5 Flash Lite writes accented
- * letters as HTML entities ("aacute"), flagging 27 right words.
+ * letters as HTML entities ("aacute"), flagging 27 right words. On the Japanese, Korean, Polish and
+ * Turkish drawings (21 Dec 2026, 2 runs), Gemini Helium made the same calls as Hydrogen on every
+ * read, missed one more of the wrong words and flagged one right word on a map it failed anyway, at
+ * $5.14 per 1k against $9.43 over all 35 drawings and 3.2 s p50 against 6.4 s.
  */
 const defaultModel = "google/gemini-3.8-flash";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 
-const MARK_READER_MODEL = "google/gemini-4-hydrogen";
+const MARK_READER_MODEL = "google/gemini-helium";
 const MARK_READER_FALLBACKS = ["google/gemini-3.8-flash", "openai/gpt-6.1-terra"] as const;
 const MARK_READER_LOCALES: ReadonlySet<SupportedLocale> = new Set(["ja", "ko", "pl", "tr"]);
 

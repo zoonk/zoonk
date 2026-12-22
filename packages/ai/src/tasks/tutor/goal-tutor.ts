@@ -45,10 +45,11 @@ import learnerNeedsPrompt from "./learner-needs.prompt.md";
 
 /**
  * Luna matched Gemini 3.8 Flash on the goal-tutor eval at a twentieth of the cost (7 Oct 2026),
- * with 91% of its input read from OpenAI's prompt cache on real threads.
+ * with 91% of its input read from OpenAI's prompt cache on real threads. On 4 cases Sonnet 5.6
+ * proposed what the learner asked for, as 5.5 did, at 4.1 s p50 against 6.7 s (22 Dec 2026).
  */
 export const GOAL_TUTOR_MODEL = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.5"] as const;
+const fallbackModels = ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.6"] as const;
 const GOAL_TUTOR_TASK = "goal-tutor";
 
 /**

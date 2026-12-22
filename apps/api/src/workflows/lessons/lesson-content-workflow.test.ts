@@ -85,7 +85,7 @@ describe(lessonContentWorkflow, () => {
     vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(recordedDraft));
 
     vi.mocked(checkLessonQuality).mockResolvedValue(
-      taskResult({ issues: [] }, "anthropic/claude-opus-5.5"),
+      taskResult({ issues: [] }, "anthropic/claude-opus-5.6"),
     );
   });
 
@@ -713,7 +713,7 @@ describe(lessonContentWorkflow, () => {
     ]);
 
     expect(vi.mocked(generateLessonSpec).mock.calls[0]?.[0]).toMatchObject({
-      fallbackModels: ["anthropic/claude-opus-5.5"],
+      fallbackModels: ["anthropic/claude-opus-5.6"],
       model: "openai/gpt-6.1-terra",
     });
 
