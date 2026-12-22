@@ -3,11 +3,12 @@ import Synchronization
 
 /// Runs an `InstrumentListener` off the main thread on sound as it's captured. Each change of
 /// question splits the sound where it was made: what came before belongs to the old question, and
-/// its answers never arrive once the new one is asked.
+/// its answers never arrive once the new one is asked, except a strum in time.
 @MainActor
 public final class LiveListener {
   private let worker: Worker
   private var question = 0
+  private var target: ListenTarget?
 
   public init(
     sampleRate: Double, onEvents: @escaping @MainActor ([ListenerEvent]) -> Void
@@ -25,22 +26,26 @@ public final class LiveListener {
   }
 
   public func setTarget(_ target: ListenTarget?) {
+    if !target.keepsStrum(of: self.target) { question += 1 }
+    self.target = target
     change { $0.setTarget(target) }
   }
 
   /// Stops judging while the app itself makes a sound.
   public func pause() {
+    question += 1
     change { $0.pause() }
   }
 
   /// Judges only what starts from here on; a note still ringing doesn't count.
   public func resume() {
+    question += 1
     change { $0.resume() }
   }
 
   /// No event arrives after this.
   public func stop() {
-    change { $0.setTarget(nil) }
+    setTarget(nil)
     worker.stop()
   }
 
@@ -58,7 +63,6 @@ public final class LiveListener {
   }
 
   private func change(_ apply: @escaping @Sendable (inout InstrumentListener) -> Void) {
-    question += 1
     worker.change(question: question, apply)
   }
 }

@@ -5,8 +5,6 @@ public struct PlayTimeline: Hashable, Sendable {
   /// The learner sees where the hands go before the count starts.
   private static let ready = 1.5
   private static let fewestClicks = 3
-  /// A chord is judged this long after it's strummed, so its step can't give way sooner.
-  private static let chordVerdict = 0.65
 
   public let beat: Double
   /// When each click of the count-in falls.
@@ -33,20 +31,12 @@ public struct PlayTimeline: Hashable, Sendable {
       index == from || index == 0 ? .infinity : steps[index - 1].beats * beat
     }
 
-    func earlier(_ index: Int) -> Double {
-      if index > 0, case .chord = steps[index - 1].sound {
-        return max(0, min(early, before(index) - Self.chordVerdict))
-      }
-
-      return min(early, before(index) / 3)
-    }
-
     self.beat = beat
     self.from = from
     self.starts = Array(starts.dropLast())
     clicks = (0..<Int(count.rounded(.up))).map { firstAt - lead + Double($0) * beat }
     endsAt = starts.last ?? firstAt
-    opens = steps.indices.map { starts[$0] - earlier($0) }
+    opens = steps.indices.map { starts[$0] - min(early, before($0) / 3) }
     shows = steps.indices.map { starts[$0] - min(beat, before($0) / 2) }
   }
 

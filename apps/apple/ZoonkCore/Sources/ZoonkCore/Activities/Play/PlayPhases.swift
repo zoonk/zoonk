@@ -81,6 +81,8 @@ final class TimedPhase: PlayPhase {
   private static let opening = 0.06
   /// The learner's last note gets this long to be heard.
   private static let tail = 0.4
+  /// A chord is judged this long after it's strummed, so it isn't marked as missed sooner.
+  private static let chordVerdict = 0.65
 
   private unowned let session: PlaySession
   private let before: [PlayWork.Mark]
@@ -102,7 +104,7 @@ final class TimedPhase: PlayPhase {
       part: session.part, from: before.count, early: Double(limits.earlyMs) / 1000,
       now: session.now())
     self.timeline = timeline
-    session.listen(for: steps[open].target(transpose: session.work.transpose))
+    listen(to: steps[open])
     session.step = open
     session.timeline = timeline
     session.speaker.click(at: timeline.clicks)
@@ -121,17 +123,32 @@ final class TimedPhase: PlayPhase {
     }
   }
 
+  /// A rest asks for nothing, so the chord before it can still get its answer.
+  private func listen(to step: PlayStep) {
+    if let target = step.target(transpose: session.work.transpose, inTime: true) {
+      session.listen(for: target)
+    }
+  }
+
   private func mark(_ index: Int) -> PlayWork.Mark {
     if steps[index].isRest { return .rest }
     if isAlong { return .along }
     return heard.contains(index) ? .heard : .missed
   }
 
-  /// Up to the last step whose moment is over, or that was already heard.
+  /// When a step can't be heard anymore.
+  private func closes(_ index: Int) -> Double {
+    guard steps.indices.contains(index + 1) else { return .infinity }
+    if isAlong { return timeline.starts[index + 1] }
+    if case .chord = steps[index].sound { return timeline.opens[index + 1] + Self.chordVerdict }
+    return timeline.opens[index + 1]
+  }
+
+  /// Up to the first step that isn't heard and still could be.
   private func marks(at now: Double, isOver: Bool) -> [PlayWork.Mark] {
-    let current = timeline.step(at: now, by: isAlong ? \.starts : \.opens)
-    let until = isOver || heard.contains(current) ? current + 1 : current
-    return (timeline.from..<until).map(mark)
+    (timeline.from..<steps.count)
+      .prefix { isOver || heard.contains($0) || now >= closes($0) }
+      .map(mark)
   }
 
   func hear(_ events: [ListenerEvent], midi: Double?, at now: Double) {
@@ -141,7 +158,12 @@ final class TimedPhase: PlayPhase {
       if case .start(let at) = event {
         started.insert(timeline.step(at: at, by: \.opens))
       } else if event.matches(session.score.limits) {
-        heard.insert(current)
+        // A chord's answer can come once the next one is already due.
+        if case .chord = event {
+          heard.insert(timeline.step(at: event.at, by: \.opens))
+        } else {
+          heard.insert(current)
+        }
       }
     }
 
@@ -168,7 +190,7 @@ final class TimedPhase: PlayPhase {
 
     if opened != open {
       open = opened
-      session.listen(for: steps[open].target(transpose: session.work.transpose))
+      listen(to: steps[open])
     }
 
     let shown = timeline.step(at: now, by: \.shows)

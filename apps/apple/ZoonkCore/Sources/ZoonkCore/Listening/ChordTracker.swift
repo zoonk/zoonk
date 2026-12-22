@@ -1,17 +1,24 @@
 struct HeardChord {
   let check: ChordCheck
+  /// Its last string: what brushes the strings just before a strum isn't when it was played.
   let at: Double
 }
 
 /// Judges one strum at a time, once a slow strum's last string has had time to ring.
 struct ChordTracker {
+  /// What a strum is judged against, even once the next chord is asked for.
+  struct Asked {
+    let pitchClasses: [Int]
+    let inTime: Bool
+  }
+
   struct Moment {
-    let asked: [Int]
     let latest: (Int) -> [Double]
     let now: Double
   }
 
   private struct Strum {
+    var asked: Asked
     let at: Double
     var isDone = false
     var lastString: Double
@@ -29,15 +36,16 @@ struct ChordTracker {
     spectrum = NoteSpectrum(sampleRate: sampleRate)
   }
 
-  mutating func attack(at start: Double, _ moment: Moment) -> HeardChord? {
+  mutating func attack(at start: Double, asked: Asked, _ moment: Moment) -> HeardChord? {
     if let strum, !strum.isDone, start - strum.lastString < ChordLimits.strumGapSeconds {
+      self.strum?.asked = asked
       self.strum?.lastString = start
       self.strum?.readings = []
       return nil
     }
 
     let heard = cutShort(moment)
-    strum = Strum(at: start, lastString: start)
+    strum = Strum(asked: asked, at: start, lastString: start)
     return heard
   }
 
@@ -55,7 +63,7 @@ struct ChordTracker {
     }
 
     read(strum, moment)
-    return since < ChordLimits.decideSeconds ? nil : judge(asked: moment.asked)
+    return since < ChordLimits.decideSeconds ? nil : judge()
   }
 
   mutating func reset() {
@@ -71,7 +79,7 @@ struct ChordTracker {
     }
 
     read(strum, moment)
-    let heard = judge(asked: moment.asked)
+    let heard = judge()
     return heard?.check.isRight == true ? heard : nil
   }
 
@@ -81,7 +89,7 @@ struct ChordTracker {
     self.strum?.readings.append(notes.chances(in: bins))
   }
 
-  private mutating func judge(asked: [Int]) -> HeardChord? {
+  private mutating func judge() -> HeardChord? {
     guard let strum else {
       return nil
     }
@@ -90,9 +98,10 @@ struct ChordTracker {
       strum.readings.reduce(0) { $0 + $1[note] } / Double(strum.readings.count)
     }
 
-    let check = ChordCheck(asked: asked, chances: chances)
+    let check = ChordCheck(
+      asked: strum.asked.pitchClasses, inTime: strum.asked.inTime, chances: chances)
     self.strum?.isDone = true
     return check.sounding.count < ChordLimits.minSounding
-      ? nil : HeardChord(check: check, at: strum.at)
+      ? nil : HeardChord(check: check, at: strum.lastString)
   }
 }

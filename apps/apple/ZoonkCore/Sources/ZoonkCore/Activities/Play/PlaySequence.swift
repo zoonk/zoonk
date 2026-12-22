@@ -38,10 +38,12 @@ extension PlayStep {
     }
   }
 
-  func target(transpose: Int?) -> ListenTarget? {
+  /// `inTime` when the music goes on whether or not it was right.
+  func target(transpose: Int?, inTime: Bool = false) -> ListenTarget? {
     switch sound {
     case .note(_, let midi, _): .note(midi: midi + (transpose ?? 0))
-    case .chord(_, _, _, _, let pitchClasses, _): .chord(pitchClasses: pitchClasses)
+    case .chord(_, _, _, _, let pitchClasses, _):
+      .chord(pitchClasses: pitchClasses, inTime: inTime)
     case .rest: nil
     }
   }

@@ -1,10 +1,18 @@
 import Foundation
 
 public enum ListenTarget: Equatable, Sendable {
-  case chord(pitchClasses: [Int])
+  /// `inTime`: the music goes on whether or not it was right.
+  case chord(pitchClasses: [Int], inTime: Bool = false)
   case note(midi: Int)
   /// Only when each sound starts: claps, taps, drums, strums.
   case rhythm
+}
+
+extension ListenTarget? {
+  /// In time, a strum is judged by the chord asked when it began, even once the next is asked.
+  func keepsStrum(of before: ListenTarget?) -> Bool {
+    if case .chord(_, inTime: true) = self, case .chord = before { true } else { false }
+  }
 }
 
 /// `at` and `heardAt` count seconds of microphone input.
@@ -51,9 +59,11 @@ public struct InstrumentListener {
     ListenerReading(level: level, midi: notes.steadyPitch, seconds: Double(heard) / sampleRate)
   }
 
+  /// Drops what still sounds, except a strum in time.
   public mutating func setTarget(_ next: ListenTarget?) {
+    let keepsStrum = next.keepsStrum(of: target)
     target = next
-    reset()
+    if !keepsStrum { reset() }
   }
 
   /// Stops judging while the app itself makes a sound.
@@ -100,7 +110,7 @@ public struct InstrumentListener {
     level = levels.read(pending)
 
     let now = Double(heard) / sampleRate
-    let isStart = onsets.read(latest(Frame.onsetWindow)) && level.isPlaying
+    let isStart = onsets.read(latest(Frame.onsetWindow), isPlaying: level.isPlaying)
 
     if isPaused {
       return readNote(now)
@@ -113,8 +123,8 @@ public struct InstrumentListener {
       notes.attack()
     }
 
-    let strum = isStart && level.riseDb >= LevelLimits.strikeRiseDb ? at : nil
-    return (isStart ? [.start(at: at)] : []) + readNote(now) + readChord(now, strum: strum)
+    let start = isStart ? at : nil
+    return (isStart ? [.start(at: at)] : []) + readNote(now) + readChord(now, start: start)
   }
 
   private mutating func readNote(_ now: Double) -> [ListenerEvent] {
@@ -138,15 +148,25 @@ public struct InstrumentListener {
     return note.map { [.note($0, at: lastStart, heardAt: now)] } ?? []
   }
 
-  private mutating func readChord(_ now: Double, strum: Double?) -> [ListenerEvent] {
-    guard case .chord(let asked) = target else {
+  private mutating func readChord(_ now: Double, start: Double?) -> [ListenerEvent] {
+    guard case .chord(let pitchClasses, let inTime) = target else {
       return []
     }
 
     let history = history
     let moment = ChordTracker.Moment(
-      asked: asked, latest: { Array(history.suffix($0)) }, now: now)
-    let chord = if let strum { chords.attack(at: strum, moment) } else { chords.hop(moment) }
+      latest: { Array(history.suffix($0)) }, now: now)
+    let asked = ChordTracker.Asked(pitchClasses: pitchClasses, inTime: inTime)
+    // The same chord strummed again over its own ring gets little louder.
+    let isStrum = inTime || level.riseDb >= LevelLimits.strikeRiseDb
+
+    let chord =
+      if let start, isStrum {
+        chords.attack(at: start, asked: asked, moment)
+      } else {
+        chords.hop(moment)
+      }
+
     return chord.map { [.chord($0.check, at: $0.at, heardAt: now)] } ?? []
   }
 }
