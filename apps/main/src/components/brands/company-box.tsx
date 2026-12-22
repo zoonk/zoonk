@@ -1,94 +1,52 @@
 "use client";
 
 import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
-import {
-  GoalField,
-  GoalFieldExample,
-  GoalFieldLabel,
-  GoalFieldSubmit,
-  GoalFieldText,
-} from "@zoonk/learn/onboarding/entry/goal-field";
-import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
+import { ToolBox } from "@zoonk/learn/tools/tool-box";
+import { useProblemBox } from "@zoonk/learner-web/company/problem-start";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
-import { safeAsync } from "@zoonk/utils/error";
-import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
-import { useRef, useTransition } from "react";
+import { type ReactNode } from "react";
+import { TOOL_BAR_CLASS_NAMES, ToolBar } from "../tools/tool-bar";
+import { ToolNoteSlot } from "../tools/tool-note-slot";
+import { ToolAttachmentsSlot } from "../tools/use-tool-attachments";
 
-const FIELD_ID = "company-problem";
-const EXAMPLE_ID = "company-problem-example";
-const NOTE_ID = "company-problem-note";
-const MAX_WORDS = 2000;
-
-/** A company's question answered on its public page: what's sent opens as what we understood. */
+/**
+ * A company's question answered on its public page, in words, a file or a link: the box of its own
+ * site, drawn as the public site's bar. What's sent opens as what we understood.
+ */
 export function CompanyBox({
-  children,
   companySlug,
   example,
+  note,
 }: {
-  /** The line under the box. */
-  children: React.ReactNode;
   companySlug: string;
   example: string;
+  /** The line under the box, whose place a refusal takes. */
+  note: ReactNode;
 }) {
   const t = useExtracted("publicGoal");
-  const field = useRef<HTMLTextAreaElement>(null);
   const signUpHref = useSignUpHref();
-  const problem = useSendProblem({ companySlug });
-  const [sending, startSending] = useTransition();
+  const { box, error } = useProblemBox({ companySlug });
 
   return (
-    <div className="st-start">
-      <div className="st-bar">
-        <GoalField
-          action={(data) => {
-            const words = parseFormField(data, "words")?.trim();
+    <div className="st-start flex flex-col gap-3" data-slot="company-box">
+      <ToolBar bar>
+        <ToolBox
+          attachLabel={t("Add a file or link")}
+          box={box}
+          chips={<ToolAttachmentsSlot box={box} part="chips" standalone />}
+          classNames={TOOL_BAR_CLASS_NAMES}
+          example={example}
+          label={t("I want to")}
+          submit={t("Build my plan")}
+        />
+      </ToolBar>
 
-            if (!words) {
-              field.current?.focus();
-              return;
-            }
-
-            startSending(async () => {
-              const { error } = await safeAsync(() => problem.send({ words }));
-
-              if (error) {
-                problem.fail();
-              }
-            });
-          }}
-          aria-busy={sending}
-          className="st-bar-form"
-          noValidate
-        >
-          <div className="st-bar-say">
-            <GoalFieldLabel className="st-bar-label" htmlFor={FIELD_ID}>
-              {t("I want to")}
-            </GoalFieldLabel>
-            <div className="st-bar-words group/goal">
-              <GoalFieldExample id={EXAMPLE_ID}>{example}</GoalFieldExample>
-              <GoalFieldText
-                aria-describedby={`${EXAMPLE_ID} ${NOTE_ID}`}
-                className="col-start-1 row-start-1 contain-inline-size"
-                id={FIELD_ID}
-                maxLength={MAX_WORDS}
-                name="words"
-                placeholder=" "
-                readOnly={sending}
-                ref={field}
-              />
-            </div>
-          </div>
-          <GoalFieldSubmit busy={sending} className="st-bar-go">
-            {t("Build my plan")}
-          </GoalFieldSubmit>
-        </GoalField>
-      </div>
-      <p className="st-note" id={NOTE_ID}>
-        {children}
-      </p>
-      {/* It reads the clock, which a page written ahead of time can't, so it waits for a failure. */}
-      {problem.error && <GoalErrorAlert error={problem.error} signUpHref={signUpHref} />}
+      <ToolNoteSlot
+        note={note}
+        notices={<ToolAttachmentsSlot box={box} part="notices" standalone />}
+        refused={error && <GoalErrorAlert error={error} signUpHref={signUpHref} />}
+      />
     </div>
   );
 }
