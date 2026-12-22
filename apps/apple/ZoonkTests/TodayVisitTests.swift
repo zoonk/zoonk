@@ -16,6 +16,7 @@ final class TodayVisitTests: XCTestCase {
     try await visit.activate(String(localized: "Choose", table: "Plan"))
     try await visit.activate("Spanish")
     try await visit.server.waitForHeldRequest()
+    let sheet = try XCTUnwrap(visit.window.rootViewController?.presentedViewController)
 
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
@@ -31,6 +32,9 @@ final class TodayVisitTests: XCTestCase {
     try await waitForTestCondition("Could not retry the same answer in the open sheet") {
       await visit.server.writes.filter { $0 == "createPlanExamChoice" }.count == 2
     }
+    XCTAssertTrue(
+      visit.window.rootViewController?.presentedViewController === sheet,
+      "A resize closed the sheet, and another opened in its place")
   }
 
   func testTodayShowsAStoppedRebuildEvenWhenTheSummaryHasNotSeenIt() async throws {

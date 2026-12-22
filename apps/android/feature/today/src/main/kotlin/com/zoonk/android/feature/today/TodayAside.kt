@@ -9,7 +9,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
@@ -26,12 +30,31 @@ import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.api.models.WeeklyRecap
 
+/** Which of the aside's rows have their sheet open, kept above the panes: unfolding moves the rows to another one. */
+internal class TodaySheets(
+    val limit: MutableState<Boolean>,
+    val missions: MutableState<Boolean>,
+    val onboardingMissions: MutableState<Boolean>,
+    val week: MutableState<Boolean>,
+)
+
+@Composable
+internal fun rememberTodaySheets(model: TodayModel): TodaySheets {
+    // By whether its row shows, so one that went with its sheet open comes back closed.
+    val limit = key(model.allowance != null) { rememberSaveable { mutableStateOf(false) } }
+    val missions = key(model.read.missions.isNotEmpty()) { rememberSaveable { mutableStateOf(false) } }
+    val onboardingMissions = key(model.onboardingMissions != null) { rememberSaveable { mutableStateOf(false) } }
+    val week = rememberSaveable { mutableStateOf(false) }
+    return remember(limit, missions, onboardingMissions, week) { TodaySheets(limit, missions, onboardingMissions, week) }
+}
+
 /** What the aside needs beyond the goal: values the screen reads, and where its rows lead. */
 internal class TodayAsideState(
     val buddy: BuddyLook,
     val buddyName: String,
     val practice: @Composable () -> Unit,
     val notice: @Composable (SuggestionLayout, onDismissed: () -> Unit) -> Unit,
+    val sheets: TodaySheets,
     val canStart: () -> Boolean,
     val onMission: (MissionOpens) -> Unit,
     /** The tap Today waits for and the one that failed, read where a mission row shows them. */

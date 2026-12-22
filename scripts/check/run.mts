@@ -33,6 +33,7 @@ const CHECKS: Check[][] = [
     { command: "pnpm perf:styles", name: "stylesheets" },
   ],
   [
+    { command: "node scripts/deploy/store-contract.mts", name: "apps in the stores" },
     { command: "pnpm agent-rules:check", name: "agent rules" },
     { command: "pnpm --filter evals eval:languages", name: "eval languages" },
   ],

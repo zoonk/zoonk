@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -160,6 +161,7 @@ internal class Slot(
     val state: SlotState,
     val layout: SuggestionLayout,
     val focus: SlotFocus,
+    val examPicks: Map<String, MutableState<List<String>>>,
 ) {
     val answered: SlotResult? get() = state.answered(edits)
 
@@ -232,10 +234,11 @@ internal fun PlanSuggestionSlot(
     modifier: Modifier = Modifier,
     host: SlotHost = SlotHost(),
     state: SlotState = remember { SlotState() },
+    examPicks: Map<String, MutableState<List<String>>> = emptyMap(),
 ) {
     val items = slotItemsLeft(page, host, state)
     val focus = remember { SlotFocus() }
-    val slot = Slot(page, edits, links, host, state, layout, focus)
+    val slot = Slot(page, edits, links, host, state, layout, focus, examPicks)
     val answered = slot.answered
     val index = state.position.coerceIn(0, (items.size - 1).coerceAtLeast(0))
     val item = answered?.item ?: items.getOrNull(index)
@@ -301,6 +304,7 @@ private fun SlotSuggestion(
                 saving = edits.askedExamChoice(item.choice.group) != null,
                 answer = slot.shownAnswer(item),
                 onChoose = { subjects -> edits.chooseExamOption(item.choice.group, subjects, PlanAsker.SuggestedChoice(item)) },
+                picks = slot.examPicks[item.choice.group] ?: rememberExamChoicePicks(item.choice),
             )
         }
 

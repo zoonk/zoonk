@@ -320,42 +320,9 @@ private struct SuggestionLineLabelStyle: LabelStyle {
   }
 }
 
-/// Main's `SuggestionOpen`: "View", which opens the whole suggestion in a sheet, its answers
-/// ending the sheet in its bottom bar. An answer that replaces the line takes the button away, and
-/// the sheet closes with it. `isOpen` keeps it open across a fold where the screen owns that state.
-struct SuggestionOpen<Content: View, Actions: View>: View {
-  var isOpen: Binding<Bool>?
-  var note: BarNote?
-  /// What opening it leads to, where "View" would say less, such as the exam card's.
-  var label: Text?
-  /// Runs once the sheet is gone, so a choice made in it can open another sheet.
-  var onDismiss: (() -> Void)?
-  @ViewBuilder let content: Content
-  @ViewBuilder let actions: Actions
-
-  @State private var isOpenHere = false
-
-  private var shown: Binding<Bool> { isOpen ?? $isOpenHere }
-
-  var body: some View {
-    SuggestionViewButton(label: label) {
-      shown.wrappedValue = true
-    }
-    .sheet(isPresented: shown, onDismiss: onDismiss) {
-      SuggestionSheet {
-        SuggestionSheetBody(note: note) {
-          content
-        } actions: {
-          actions
-        }
-      }
-      .zoonkSheet()
-    }
-  }
-}
-
-/// `SuggestionOpen`'s "View", for a screen that presents the sheet itself, above panes that a
-/// resize or a fold rebuilds.
+/// Main's `SuggestionOpen`: "View", which opens the whole suggestion in its `SuggestionSheet`. The
+/// screen presents that from above its panes: a resize or a fold draws the line again, and a sheet
+/// the line presented closes with it.
 struct SuggestionViewButton: View {
   var label: Text?
   let action: () -> Void
@@ -369,7 +336,7 @@ struct SuggestionViewButton: View {
   }
 }
 
-/// `SuggestionOpen`'s sheet: the whole suggestion, as tall as what it holds, closed with its close
+/// A suggestion's sheet: the whole suggestion, as tall as what it holds, closed with its close
 /// button or by any place opened from it, such as a finished plan's next course. Its content is a
 /// `SuggestionSheetBody`, so it ends the way the app's other sheets do; taller than the screen, it
 /// stops at the top and its words scroll.
@@ -478,14 +445,6 @@ private struct BodyRoom: Equatable {
 extension SuggestionSheetBody where Actions == EmptyView {
   init(@ViewBuilder content: () -> Content) {
     self.init(content: content) {
-      EmptyView()
-    }
-  }
-}
-
-extension SuggestionOpen where Actions == EmptyView {
-  init(isOpen: Binding<Bool>? = nil, @ViewBuilder content: () -> Content) {
-    self.init(isOpen: isOpen, content: content) {
       EmptyView()
     }
   }

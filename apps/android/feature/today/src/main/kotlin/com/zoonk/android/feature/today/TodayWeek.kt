@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,12 +39,14 @@ internal fun TodayWeekRow(
     recap: Resource<WeeklyRecap>?,
     modifier: Modifier,
     navigate: (AppRoute) -> Unit,
+    opened: MutableState<Boolean>,
     full: Boolean = false,
 ) {
     val studied = remember(week) { StudiedWeek(week.days.map { StudiedDay(it.date, it.studied) }, week.today) }
     SheetRow(
         title = daysThisWeek(studied),
         row = { open -> if (full) WeekSection(studied, Modifier, open) else WeekRow(studied, modifier, open) },
+        opened = opened,
     ) { close ->
         TodayWeekSheet(week, recap) {
             close()

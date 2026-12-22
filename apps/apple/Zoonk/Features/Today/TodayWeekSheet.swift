@@ -16,24 +16,26 @@ struct TodayWeekSheet: View {
   private var hasBegun: Bool { seconds > 0 || week.daysStudied > 0 }
 
   var body: some View {
-    if hasBegun {
-      let recap = store.weeklyRecap(goalID: goalID, day: week.today)
+    DetailsSheet(title: Text(week.title)) {
+      if hasBegun {
+        let recap = store.weeklyRecap(goalID: goalID, day: week.today)
 
-      Section {
-        readouts(recap.value, failed: hasFailed(recap))
-          .listRowSeparator(.hidden)
-          .loads(recap, refreshable: false)
-        WeekColumns(week: week)
-          .listRowSeparator(.hidden)
-      }
+        Section {
+          readouts(recap.value, failed: hasFailed(recap))
+            .listRowSeparator(.hidden)
+            .loads(recap, refreshable: false)
+          WeekColumns(week: week)
+            .listRowSeparator(.hidden)
+        }
 
-      Section {
-        added(recap)
-      }
-    } else {
-      Section {
-        WeekColumns(week: week)
-          .listRowSeparator(.hidden)
+        Section {
+          added(recap)
+        }
+      } else {
+        Section {
+          WeekColumns(week: week)
+            .listRowSeparator(.hidden)
+        }
       }
     }
   }
