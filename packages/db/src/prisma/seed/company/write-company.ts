@@ -120,7 +120,7 @@ async function writeProduct(prisma: PrismaClient, organizationId: string): Promi
 
   const data = {
     customersKnow: "They already do paid work for customers and send bills by hand.",
-    description: "Marlowick Invoices sends invoices and reminds customers before they're due.",
+    description: "Marlowick Invoices sends invoices and reminds customers before they’re due.",
     name,
     normalizedName: "marlowickinvoices",
     organizationId,
@@ -202,6 +202,8 @@ async function writeProblem({
     language: LANGUAGE,
     organizationId,
     starterPosition: 0,
+    // The dashboard lists what someone asked or a support ticket brought.
+    ticketCount: 12,
     ...SEED_PROVENANCE,
   };
 
@@ -224,7 +226,7 @@ async function writeOpening(prisma: PrismaClient, organizationId: string): Promi
     asks: {
       [LANGUAGE]: [
         "Answer customers by email and chat, in plain words",
-        "Find out why an invoice wasn't paid",
+        "Find out why an invoice wasn’t paid",
         "Tell the product team what customers keep asking for",
       ],
     },

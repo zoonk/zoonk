@@ -3,7 +3,7 @@ import { outlineLesson, skill, withPractice } from "../library/content";
 import { type SeedCourse } from "../library/types";
 
 export const PAID_ON_TIME = {
-  summary: "Customers pay late, so there isn't always money when bills are due.",
+  summary: "Customers pay late, so there isn’t always money when bills are due.",
   title: "get paid on time",
 };
 
