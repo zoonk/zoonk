@@ -6,6 +6,11 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr "Jobs"
+
 #: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
@@ -616,6 +621,7 @@ msgstr "Monthly limit reached"
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
@@ -1300,6 +1306,36 @@ msgctxt "490lok"
 msgid "Use your own address"
 msgstr "Use your own address"
 
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "-vvKbq"
+msgid "That isn’t about this line. Say how it should read."
+msgstr "That isn’t about this line. Say how it should read."
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "0lIumK"
+msgid "Your monthly limit is full. You can still type the change yourself."
+msgstr "Your monthly limit is full. You can still type the change yourself."
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "rzYQ6t"
+msgid "Say what to change"
+msgstr "Say what to change"
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "fhLI1U"
+msgid "Say what to change…"
+msgstr "Say what to change…"
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "8_DW2b"
+msgid "Rewrite this line"
+msgstr "Rewrite this line"
+
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+msgctxt "b5rrDz"
+msgid "New text"
+msgstr "New text"
+
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "iwp2S0"
 msgid "Screens"
@@ -1333,11 +1369,6 @@ msgstr "Publish"
 msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "Right answer"
-
-#: src/components/dashboard/lesson-editor/screen-card.tsx
-msgctxt "b5rrDz"
-msgid "New text"
-msgstr "New text"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
