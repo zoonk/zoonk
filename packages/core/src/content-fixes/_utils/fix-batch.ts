@@ -12,6 +12,7 @@ import {
 } from "./prepare-content-fix";
 import { prepareContentFixes } from "./prepare-content-fixes";
 import { reviewBudgetProblem } from "./review-budget";
+import { withoutTeamOnly } from "./team-only-batches";
 
 /** `userId` is null for a change Zoonk itself found, such as a new release. */
 export type FixProposer = { clientId: string; userId: string | null };
@@ -191,9 +192,10 @@ export async function storeBatch<Refused = never>({
 type RevertTarget = { batchId?: string; fixId?: string };
 
 async function findApplied(input: RevertTarget, scope: FixScope) {
-  const fixes = await prisma.contentFix.findMany({
+  const found = await prisma.contentFix.findMany({
     orderBy: { id: "asc" },
     select: {
+      batchId: true,
       changes: true,
       decidedAt: true,
       id: true,
@@ -211,6 +213,7 @@ async function findApplied(input: RevertTarget, scope: FixScope) {
     },
   });
 
+  const fixes = scope.kind === "company" ? await withoutTeamOnly(found, scope) : found;
   const name = input.fixId ? `fix ${input.fixId}` : `batch ${input.batchId ?? ""}`;
   const applied = fixes.filter((fix) => fix.status === "applied");
 

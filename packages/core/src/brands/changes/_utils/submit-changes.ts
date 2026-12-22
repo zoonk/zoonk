@@ -22,8 +22,8 @@ export type SubmitRefusal =
 
 export type Submission = { proposals: ProposedFix[]; requestKey?: string };
 
-export function companyScope({ organizationId }: BrandActor): FixScope {
-  return { kind: "company", organizationId };
+export function companyScope({ organizationId, seesTeam }: BrandActor): FixScope {
+  return { kind: "company", organizationId, seesTeam };
 }
 
 function describeIssues(error: z.ZodError): string {

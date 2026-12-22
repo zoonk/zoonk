@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { goalsSeenBy } from "../../_utils/team-only";
 import { type PlanName, sharedGoals, toPlanName } from "./named-people";
 
 export type PersonLearning = PlanName & { done: number; id: string; total: number };
@@ -6,9 +7,11 @@ export type PersonLearning = PlanName & { done: number; id: string; total: numbe
 /** How far they are in each thing they learn with the company, never what they know. */
 export async function listLearning({
   organizationId,
+  seesTeam = true,
   userId,
 }: {
   organizationId: string;
+  seesTeam?: boolean;
   userId: string;
 }): Promise<PersonLearning[]> {
   const goals = await prisma.goal.findMany({
@@ -23,7 +26,7 @@ export async function listLearning({
       },
     },
     orderBy: { updatedAt: "desc" },
-    where: { ...sharedGoals(organizationId), userId },
+    where: { ...sharedGoals(organizationId), userId, ...goalsSeenBy({ seesTeam }) },
   });
 
   return goals.map(({ id, plan, ...goal }) => {

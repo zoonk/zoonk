@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { documentsSeenBy } from "../../_utils/team-only";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
@@ -51,6 +52,7 @@ export const listProducts = defineCapability({
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, products: rows }, status: "ok" };
   },
+  summary: "Your products",
   title: "Products",
 });
 
@@ -71,18 +73,22 @@ export const listDocuments = defineCapability({
         readAt: z.iso.datetime().nullable().meta({ description: "null until it's read" }),
         title: z.string(),
         topic: z.enum(BrandDocumentTopic),
-        url: z.string().nullable(),
+        url: z.string().nullable().meta({ description: "null for a file" }),
       }),
     ),
     nextPage: nextPageSchema,
   }),
   path: "/documents",
   role: "member",
-  run: async ({ organizationId }, { archived, page }) => {
+  run: async (actor, { archived, page }) => {
     const found = await prisma.brandDocument.findMany({
       include: { _count: { select: { sources: true } } },
       orderBy: { id: "desc" },
-      where: { organizationId, ...whereArchived(archived) },
+      where: {
+        organizationId: actor.organizationId,
+        ...documentsSeenBy(actor),
+        ...whereArchived(archived),
+      },
       ...readPage(page),
     });
 
@@ -94,12 +100,15 @@ export const listDocuments = defineCapability({
           ...row,
           pages: _count.sources,
           readAt: readAt?.toISOString() ?? null,
+          // A file's address is its place in our private storage.
+          url: row.origin === "upload" ? null : row.url,
         })),
         nextPage,
       },
       status: "ok",
     };
   },
+  summary: "What your lessons are written from",
   title: "Documents",
 });
 
@@ -143,5 +152,6 @@ export const listOpenings = defineCapability({
       status: "ok",
     };
   },
+  summary: "Your job openings",
   title: "Job openings",
 });

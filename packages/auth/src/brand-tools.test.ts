@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { CURSOR_CLIENT_ID } from "@zoonk/utils/company-ai-tools";
 import { describe, expect, it, vi } from "vitest";
 import {
   TOOL_CLIENT_ID,
@@ -13,7 +14,6 @@ import {
   BRAND_PROPOSE_SCOPE,
   BRAND_READ_SCOPE,
   CONNECT_PATH,
-  CURSOR_CLIENT_ID,
 } from "./brand-access-contract";
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "./cli-login-contract";
 import { oAuthServer } from "./plugins/oauth";

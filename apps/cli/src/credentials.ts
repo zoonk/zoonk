@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { CliError } from "./errors.ts";
+import { type Program } from "./program.ts";
 
 /**
  * `maybeRotatedAt`: when a refresh whose answer never arrived was sent, so the server may have
@@ -17,7 +18,9 @@ export type StoredLogin = {
   replaySeconds?: number;
 };
 
-export type LoginPlace = { file: string; origin: string };
+export type LoginPlace = { file: string; origin: string; program: Program };
+
+type StoredPlace = Omit<LoginPlace, "program">;
 
 type LoginChange<T> = { result: T; save?: StoredLogin | null };
 
@@ -57,9 +60,9 @@ const UPSERT_LOGIN = `
     maybe_rotated_at = excluded.maybe_rotated_at,
     replay_seconds = excluded.replay_seconds`;
 
-export function credentialsPath(environment: NodeJS.ProcessEnv): string {
+export function credentialsPath(environment: NodeJS.ProcessEnv, { credentials }: Program): string {
   const configHome = environment.XDG_CONFIG_HOME || join(homedir(), ".config");
-  return join(configHome, "zoonk", "credentials.db");
+  return join(configHome, "zoonk", credentials);
 }
 
 /** RFC 6750's token characters, so a token can't break a header or a line of output. */
@@ -186,7 +189,7 @@ function beginImmediate(database: DatabaseSync) {
   }
 }
 
-export function readLogin({ file, origin }: LoginPlace): StoredLogin | null {
+export function readLogin({ file, origin }: StoredPlace): StoredLogin | null {
   const database = openCredentials(file);
 
   try {
@@ -206,7 +209,7 @@ export async function changeLogin<T>({
   change,
   file,
   origin,
-}: LoginPlace & { change: (stored: StoredLogin | null) => Promise<LoginChange<T>> }): Promise<T> {
+}: StoredPlace & { change: (stored: StoredLogin | null) => Promise<LoginChange<T>> }): Promise<T> {
   const database = openCredentials(file);
 
   try {
@@ -231,6 +234,6 @@ export async function changeLogin<T>({
   }
 }
 
-export function saveLogin({ file, login, origin }: LoginPlace & { login: StoredLogin }) {
+export function saveLogin({ file, login, origin }: StoredPlace & { login: StoredLogin }) {
   return changeLogin({ change: async () => ({ result: login, save: login }), file, origin });
 }

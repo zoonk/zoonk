@@ -174,6 +174,83 @@ msgctxt "EqVBHq"
 msgid "What do customers ask you?"
 msgstr ""
 
+#. Where a company's page lives, such as acme.zoonk.app.
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "hlKq2j"
+msgid "Open ChatGPT"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "9v7BZj"
+msgid "In Plugins, choose + and Add custom MCP server."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "mg6TYL"
+msgid "Name it Zoonk, paste the address and choose OAuth."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "Cvc_sP"
+msgid "Review the warning, choose Create as a plugin and install it."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "F5NB4h"
+msgid "Open Grok"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "QqyR09"
+msgid "In Connectors, choose New Connector, then Custom."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "zPrmXE"
+msgid "Paste the address and sign in."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "9WyylR"
+msgid "Command"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "OXTc_1"
+msgid "Command line guide"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "yfYyvt"
+msgid "Run the command in your terminal."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "24QwmD"
+msgid "Open the link and enter the code from your terminal."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/components/dashboard/settings/connected-tools.tsx
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "xualGm"
+msgid "Command line"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "D8dVD8"
+msgid "Your AI tools"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "SQKc76"
 msgid "Make every lesson free"
@@ -198,13 +275,6 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "wI229C"
 msgid "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
-msgstr ""
-
-#. Where a company's page lives, such as acme.zoonk.app.
-#: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "e6Ph5-"
-msgid "Address"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
@@ -524,6 +594,7 @@ msgstr ""
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -1300,6 +1371,12 @@ msgid "Build my plan"
 msgstr ""
 
 #: src/components/dashboard/people-list.tsx
+#: src/components/dashboard/person-learning.tsx
+msgctxt "4oqkt-"
+msgid "A personal plan"
+msgstr ""
+
+#: src/components/dashboard/people-list.tsx
 #: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
@@ -1339,6 +1416,11 @@ msgstr ""
 #: src/components/dashboard/person-facts.tsx
 msgctxt "4E_YOa"
 msgid "Lessons done"
+msgstr ""
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "rjSUY7"
+msgid "Follows you since"
 msgstr ""
 
 #: src/components/dashboard/person-facts.tsx
@@ -1385,6 +1467,35 @@ msgstr ""
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "gGl4E5"
 msgid "Waiting for your records"
+msgstr ""
+
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "ipTA5m"
+msgid "Last used today"
+msgstr ""
+
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "opiE3d"
+msgid "Last used {date}"
+msgstr ""
+
+#. Title over the AI tools a company already uses.
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "IvjoDS"
+msgid "Connected"
+msgstr ""
+
+#: src/components/dashboard/settings/disconnect-tool.tsx
+msgctxt "JP1HeQ"
+msgid "Disconnect {name}"
+msgstr ""
+
+#. Stops an AI tool from reaching a company's page.
+#. Stops using a company's own web address.
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
 msgstr ""
 
 #: src/components/dashboard/settings/invite-form.tsx
@@ -1444,12 +1555,6 @@ msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr ""
 
-#. Stops using a company's own web address.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "qj1uhz"
-msgid "Disconnect"
-msgstr ""
-
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "-U6ozc"
@@ -1503,9 +1608,9 @@ msgctxt "zINlao"
 msgid "Owner"
 msgstr ""
 
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "D8dVD8"
-msgid "Your AI tools"
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "fg1Emc"
+msgid "Let your tools see team-only courses and docs"
 msgstr ""
 
 #: src/components/dashboard/settings/team-list.tsx
@@ -1538,6 +1643,16 @@ msgctxt "OKhxcB"
 msgid "{name} (you)"
 msgstr ""
 
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr ""
+
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "xZC1Ms"
+msgid "Connect a tool"
+msgstr ""
+
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -1567,6 +1682,11 @@ msgstr ""
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "93YB2C"
 msgid "Subscribe to see names and emails as new learners join."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "b7N3rn"
+msgid "Subscribe to work on your page from your own AI."
 msgstr ""
 
 #: src/components/dashboard/ticket-import.tsx

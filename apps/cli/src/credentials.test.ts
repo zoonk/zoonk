@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { changeLogin, credentialsPath, readLogin, saveLogin } from "./credentials.ts";
+import { STAFF } from "./program.ts";
 
 const PRODUCTION = "https://api.zoonk.com";
 const LOCAL = "http://api.zoonk.localhost:1355";
@@ -12,7 +13,7 @@ const directories: string[] = [];
 function createCredentialsFile(): string {
   const configHome = mkdtempSync(join(tmpdir(), "zoonk-cli-"));
   directories.push(configHome);
-  return credentialsPath({ XDG_CONFIG_HOME: configHome });
+  return credentialsPath({ XDG_CONFIG_HOME: configHome }, STAFF);
 }
 
 function login(name: string) {
