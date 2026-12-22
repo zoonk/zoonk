@@ -25,9 +25,6 @@ const JPEG_QUALITY = 97;
 /** Device pixels for each of the stage's own: 4K wide, 1080 × 1920 tall. */
 const SCALES = { tall: 1, wide: 2 } as const;
 const DRAFT_SCALE = 0.5;
-/** Pages drawing at once. More than a few at 4K, and Chrome leaves tiles out of some frames, with no error. */
-const WORKERS = 6;
-const WORKERS_4K = 2;
 /** FFmpeg's own encoder pushes hard drum hits 3 dB over the mix, into clipping. Apple's doesn't. */
 const AAC = process.platform === "darwin" ? "aac_at" : "aac";
 
@@ -44,7 +41,7 @@ const { values } = parseArgs({
     scale: { type: "string" },
     still: { multiple: true, type: "string" },
     to: { type: "string" },
-    workers: { type: "string" },
+    workers: { default: "6", type: "string" },
   },
 });
 
@@ -98,7 +95,12 @@ function named(shots: Shot[], name: string) {
 }
 
 const browser = await chromium.launch({
-  args: ["--allow-file-access-from-files", "--force-color-profile=srgb"],
+  args: [
+    "--allow-file-access-from-files",
+    "--force-color-profile=srgb",
+    // Without it, a busy Chrome hands over a 4K frame with tiles still missing, and no error.
+    "--run-all-compositor-stages-before-draw",
+  ],
 });
 
 async function saveStills(wanted: string[]) {
@@ -113,17 +115,14 @@ async function saveStills(wanted: string[]) {
   await mkdir(out, { recursive: true });
 
   await Promise.all(
-    Array.from(
-      { length: Math.min(jobs.length, Number(values.workers ?? WORKERS_4K)) },
-      async () => {
-        const page = await openStage(browser, cut, Number(values.scale ?? 1), film.paper);
+    Array.from({ length: Math.min(jobs.length, Number(values.workers)) }, async () => {
+      const page = await openStage(browser, cut, Number(values.scale ?? 1), film.paper);
 
-        for (let job = jobs.shift(); job?.shot; job = jobs.shift()) {
-          await drawFrame(page, job.shot.draw(moment(job.beat)));
-          await page.screenshot({ path: join(out, `${job.shot.name}-${job.beat}.png`) });
-        }
-      },
-    ),
+      for (let job = jobs.shift(); job?.shot; job = jobs.shift()) {
+        await drawFrame(page, job.shot.draw(moment(job.beat)));
+        await page.screenshot({ path: join(out, `${job.shot.name}-${job.beat}.png`) });
+      }
+    }),
   );
 }
 
@@ -151,8 +150,7 @@ const timeline = () =>
 
 async function drawFrames(folder: string) {
   const frames = timeline();
-  const fallback = cut === "wide" && !values.draft ? WORKERS_4K : WORKERS;
-  const workers = Number(values.workers ?? fallback);
+  const workers = Number(values.workers);
   const share = Math.ceil(frames.length / workers);
 
   await Promise.all(
