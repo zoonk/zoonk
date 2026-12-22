@@ -383,6 +383,12 @@ final class PlacementTestShots: XCTestCase {
         screen.testTask(name: Text(verbatim: "Test what you know")) {}
       }
       .environment(AppRouter())
+      .environment(
+        LearnerSummaryStore(
+          api: LearnerSummaryAPI(
+            clients: .live(baseURL: URL(string: "https://api.zoonk.test")!)),
+          cache: AppCache(session: .preview()))
+      )
       .zoonkStyles()
       .preferredColorScheme(scheme))
     window.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
