@@ -10,9 +10,9 @@ import { cacheTag } from "next/cache";
 import { Fragment, Suspense } from "react";
 import { LazyCallClient } from "../call/lazy-call-client";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
-import { MainStoryHost } from "../components/session/main-story-host";
+import { LearnerStoryHost } from "../components/session/learner-story-host";
 import { TaskStudyBlockSkip } from "../components/session/task-study-block-skip";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -64,7 +64,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
         : { intro: call.intro, title: call.intro.title, topics: [] };
 
     return (
-      <MainLearnProvider>
+      <LearnerProvider>
         <TaskStudyBlockSkip offer={skip}>
           <Fragment key={call.status}>
             <LazyCallClient
@@ -76,7 +76,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
             />
           </Fragment>
         </TaskStudyBlockSkip>
-      </MainLearnProvider>
+      </LearnerProvider>
     );
   }
 
@@ -112,24 +112,24 @@ async function CheckpointContent({ params, searchParams }: Props) {
   }
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <TaskStudyBlockSkip offer={skip}>
         <DrawnMath content={checkpoint}>
-          <MainStoryHost buddy={tutor.buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
+          <LearnerStoryHost buddy={tutor.buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
             <CheckpointClient
               buddy={tutor.buddy}
               checkpoint={checkpoint}
               continueHref={sessionReturn.continueHref}
               soundsEnabled={profile?.soundsEnabled ?? true}
             />
-          </MainStoryHost>
+          </LearnerStoryHost>
         </DrawnMath>
       </TaskStudyBlockSkip>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 
-export function CheckpointView(props: Props) {
+export function CheckpointPage(props: Props) {
   return (
     <Suspense fallback={<CheckpointSkeleton />}>
       <CheckpointContent {...props} />

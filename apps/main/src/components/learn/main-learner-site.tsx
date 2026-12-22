@@ -5,9 +5,7 @@ import {
   type LearnerSite,
   LearnerSiteProvider,
 } from "@zoonk/learner-web/components/learn/learner-site";
-import { preloadLessonPlayer } from "@zoonk/learner-web/explain/lesson-player-code";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
-import { preloadToday } from "@zoonk/learner-web/today/today-client-code";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import dynamic from "next/dynamic";
 
@@ -38,8 +36,6 @@ const MAIN_SITE: LearnerSite = {
     subscription: getMenu("subscription").url,
     support: getMenu("support").url,
   },
-  preloadLessonPlayer,
-  preloadToday,
   privacyHref: "/privacy",
   upgradeHref: getMenu("subscription").url,
 };

@@ -1,8 +1,8 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
-import { MainFeedbackProvider } from "@zoonk/learner-web/components/feedback/main-feedback-provider";
-import { MainSpeechProvider } from "@zoonk/learner-web/components/speech/main-speech-provider";
+import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
+import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
 import { RenamedEntries } from "@zoonk/learner-web/onboarding/renamed-entries";
@@ -147,9 +147,9 @@ function AppCommandPaletteSlot() {
 
 function SiteProviders({ children }: { children: React.ReactNode }) {
   return (
-    <MainFeedbackProvider>
+    <LearnerFeedbackProvider>
       <MainLearnerSite>{children}</MainLearnerSite>
-    </MainFeedbackProvider>
+    </LearnerFeedbackProvider>
   );
 }
 
@@ -175,7 +175,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <NuqsAdapter>
           <ClientMessagesProvider scope="shell">
             <SiteProviders>
-              <MainSpeechProvider>{children}</MainSpeechProvider>
+              <LearnerSpeechProvider>{children}</LearnerSpeechProvider>
               <AppCommandPaletteSlot />
               <AccountDeletedToast />
             </SiteProviders>

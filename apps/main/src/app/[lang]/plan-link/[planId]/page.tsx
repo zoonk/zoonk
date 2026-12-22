@@ -12,7 +12,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
-import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { Link, redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getPlanLinkStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { getHeldGoals } from "@zoonk/learner-web/lib/goals/held-goals";
@@ -39,7 +39,7 @@ const READOUT_CLASS =
 function LearnScope({ children }: { children: React.ReactNode }) {
   return (
     <ClientMessagesProvider scope="learn">
-      <MainLearnProvider>{children}</MainLearnProvider>
+      <LearnerProvider>{children}</LearnerProvider>
     </ClientMessagesProvider>
   );
 }

@@ -148,7 +148,7 @@ type Facts = Pick<
 >;
 
 /**
- * Up next as Main opens, skips and waits for it, on the session's own screen (`rereads`) and as the
+ * Up next as the app opens, skips and waits for it, on the session's own screen (`rereads`) and as the
  * last screen of a task's story.
  */
 export function GoalUpNext({

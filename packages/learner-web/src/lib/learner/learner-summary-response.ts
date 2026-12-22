@@ -19,7 +19,7 @@ export async function fetchLearnerSummary(): Promise<Snapshot> {
     throw new Error(`The learner summary read failed with ${response.status}`);
   }
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Main's own route answers with this shape.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The app's own route answers with this shape.
   const body = (await response.json()) as LearnerSummaryResponse;
 
   return body.status === "ready"

@@ -12,7 +12,7 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -75,10 +75,10 @@ async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
 
 export function MindMapStudyPage({ searchParams }: Props) {
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <Suspense fallback={<StudySkeleton />}>
         <StudyBody searchParams={searchParams} />
       </Suspense>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
