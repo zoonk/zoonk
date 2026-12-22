@@ -4,14 +4,14 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 
-export type OutlineLesson = {
+type OutlineLesson = {
   id: string;
   /** Its screens are written. Until then the first person who reaches it starts them. */
   isWritten: boolean;
   title: string;
 };
 
-export type OutlineChapter = {
+type OutlineChapter = {
   /** Its place's area and level, which moving chapters keeps. */
   area: string | null;
   id: string;

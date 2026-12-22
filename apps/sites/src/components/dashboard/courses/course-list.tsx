@@ -33,11 +33,14 @@ export function CourseList({ courses }: { courses: ListedCourse[] }) {
               )}
             </ListRowTitle>
           </ListRowContent>
-          <ListRowTrailing>
-            {teamOnly
-              ? t("Your team only")
-              : t("{count, plural, one {# person} other {# people}}", { count: people })}
-          </ListRowTrailing>
+          {teamOnly && (
+            <ListRowTrailing className="font-sans">{t("Your team only")}</ListRowTrailing>
+          )}
+          {!teamOnly && people > 0 && (
+            <ListRowTrailing>
+              {t("{count, plural, one {# person} other {# people}}", { count: people })}
+            </ListRowTrailing>
+          )}
         </ListRowLink>
       ))}
     </ListGroup>

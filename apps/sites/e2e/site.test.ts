@@ -1,31 +1,10 @@
-import { randomUUID } from "node:crypto";
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { prisma } from "@zoonk/db";
 import { listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { type Account, CURRENT, ELSEWHERE, PERSONAL, siteAccount, siteToken } from "./site-account";
+import { fillRoute, siteRoutes } from "./site-routes";
 import { expect, test } from "./test";
-
-const routes = readdirSync(join(process.cwd(), "src/app/[host]/[lang]"), {
-  encoding: "utf8",
-  recursive: true,
-})
-  .filter((file) => file.endsWith("page.tsx"))
-  .map((file) =>
-    file
-      .split("/")
-      .filter((part) => !(part.startsWith("(") || part === "page.tsx"))
-      .join("/"),
-  );
-
-function fill(route: string, ids: Record<string, string | undefined>) {
-  return route.replaceAll(
-    /\[(?<key>[^/]+?)\]/gu,
-    (_match, key: string) => ids[key] ?? randomUUID(),
-  );
-}
 
 for (const custom of [false, true]) {
   test.describe(custom ? "custom domain" : "company subdomain", () => {
@@ -80,10 +59,10 @@ for (const custom of [false, true]) {
       expect(secrets.filter((secret) => (headers + body).includes(secret))).toStrictEqual([]);
     });
 
-    routes.forEach((route) => {
+    siteRoutes.forEach((route) => {
       test(`scopes /${route}`, async ({ baseURL, page, request, visitSite }) => {
         const origin = await visitSite({ cookie, host });
-        const path = fill(route, account.ids);
+        const path = fillRoute(route, account.ids);
 
         // Everything the server sends, a screen the page then leaves included.
         const sent = await request.get(`${baseURL}/${path}`, {
@@ -148,13 +127,13 @@ for (const { persona, state } of [
 
     const failures: string[] = [];
 
-    for (const route of routes) {
+    for (const route of siteRoutes) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- One page after another.
       const page = await context.newPage();
       page.on("pageerror", (error) => failures.push(`${route} ${error.message}`));
 
       // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
-      await page.goto(`${origin}/${fill(route, ids)}`);
+      await page.goto(`${origin}/${fillRoute(route, ids)}`);
 
       // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
       if (await page.getByText("This page didn’t load").count()) {

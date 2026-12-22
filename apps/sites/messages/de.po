@@ -79,6 +79,7 @@ msgid "Older changes"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
