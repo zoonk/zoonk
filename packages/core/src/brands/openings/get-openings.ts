@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { siteTag } from "../sites/get-site";
+import { findBrandSubscription } from "../sites/subscription";
 import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";
 
 const asksSchema = z.record(z.string(), z.array(z.string()));
@@ -19,7 +20,7 @@ function toSummary({ id, place, slug, team, title }: BrandOpeningSummary): Brand
 /** A company whose page anyone can open. A page nobody claimed is private, its jobs included. */
 function findPublicCompany(brandSlug: string) {
   return prisma.organization.findFirst({
-    select: { id: true },
+    select: { brandSite: { select: { paysJobPrep: true } }, id: true },
     where: {
       brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
       slug: brandSlug,
@@ -67,9 +68,12 @@ export async function getBrandOpening({
 
   cacheTag(siteTag(company.id));
 
-  const opening = await prisma.brandOpening.findUnique({
-    where: { organizationSlug: { organizationId: company.id, slug: openingSlug } },
-  });
+  const [opening, subscription] = await Promise.all([
+    prisma.brandOpening.findUnique({
+      where: { organizationSlug: { organizationId: company.id, slug: openingSlug } },
+    }),
+    findBrandSubscription({ organizationId: company.id }),
+  ]);
 
   return (
     opening && {
@@ -77,6 +81,7 @@ export async function getBrandOpening({
       applyUrl: opening.applyUrl,
       asks: readAsks({ asks: opening.asks, language }),
       isOpen: opening.status === "open",
+      isPaidByCompany: Boolean(company.brandSite?.paysJobPrep && subscription),
     }
   );
 }

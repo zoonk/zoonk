@@ -15,7 +15,7 @@ import {
   tooManyRequestsResponse,
 } from "../schemas/responses";
 
-const brandPlanSchema = z
+export const brandPlanSchema = z
   .object({
     generationId: z
       .string()

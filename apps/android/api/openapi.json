@@ -25348,6 +25348,160 @@
         }
       }
     },
+    "/brands/{brandSlug}/openings/{openingSlug}/goals": {
+      "post": {
+        "description": "Starts the plan that prepares the person for a job, or opens the one they have: up to 10 lessons, first on how the company works, then on what the job asks for, ending in a practice interview. It becomes their current goal. The company sees that they're preparing, never what they answer. It counts against the goal limits.",
+        "operationId": "createBrandOpeningGoal",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Prepare for a company's job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The plan already under way",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The plan it started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "`PLUS_REQUIRED`: the company doesn't pay for this (`isPaidByCompany`), so it takes the person's own Plus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them, which its site asks once at /continue on zoonk.com. `OPENING_CLOSED`: the company closed the job. Nothing is started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/brands": {
       "get": {
         "description": "The brands the person follows, newest news first, and the others they could.",
@@ -32846,6 +33000,25 @@
         "required": [
           "revision",
           "sourceIds"
+        ],
+        "additionalProperties": false
+      },
+      "OpeningPlanInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 10,
+            "description": "The person's app language. One the company doesn't offer gets its main one"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "language"
         ],
         "additionalProperties": false
       },
@@ -67748,6 +67921,10 @@
           "isOpen": {
             "type": "boolean",
             "description": "False once the company closed it. Plans people started from it stay"
+          },
+          "isPaidByCompany": {
+            "type": "boolean",
+            "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
           }
         },
         "required": [
@@ -67758,7 +67935,28 @@
           "title",
           "applyUrl",
           "asks",
-          "isOpen"
+          "isOpen",
+          "isPaidByCompany"
+        ],
+        "additionalProperties": false
+      },
+      "BrandPlan": {
+        "type": "object",
+        "properties": {
+          "generationId": {
+            "nullable": true,
+            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
+            "type": "string"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "generationId",
+          "goalId"
         ],
         "additionalProperties": false
       },
@@ -68141,26 +68339,6 @@
           "products",
           "status",
           "words"
-        ],
-        "additionalProperties": false
-      },
-      "BrandPlan": {
-        "type": "object",
-        "properties": {
-          "generationId": {
-            "nullable": true,
-            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
-            "type": "string"
-          },
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "generationId",
-          "goalId"
         ],
         "additionalProperties": false
       },

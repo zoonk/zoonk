@@ -90,3 +90,19 @@ export const brandOpeningPathParamsSchema = brandPathParamsSchema
 export const brandOpeningListSchema = z
   .object({ openings: z.array(brandOpeningSummarySchema) })
   .meta({ id: "BrandOpeningList" });
+
+const MAX_TIME_ZONE_LENGTH = 200;
+
+export const openingPlanInputSchema = z
+  .object({
+    language: z
+      .string()
+      .min(2)
+      .max(10)
+      .meta({
+        description: "The person's app language. One the company doesn't offer gets its main one",
+      }),
+    timeZone: z.string().max(MAX_TIME_ZONE_LENGTH).optional(),
+  })
+  .strict()
+  .meta({ id: "OpeningPlanInput" });

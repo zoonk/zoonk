@@ -31,6 +31,12 @@ export const brandOpeningSchema = brandOpeningSummarySchema
     isOpen: z
       .boolean()
       .meta({ description: "False once the company closed it. Plans people started from it stay" }),
+    isPaidByCompany: z
+      .boolean()
+      .meta({
+        description:
+          "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus",
+      }),
   })
   .meta({ id: "BrandOpening" });
 

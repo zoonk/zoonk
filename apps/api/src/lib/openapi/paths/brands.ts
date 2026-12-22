@@ -11,18 +11,22 @@ import {
   brandOpeningListSchema,
   brandOpeningPathParamsSchema,
   followedBrandListSchema,
+  openingPlanInputSchema,
 } from "../schemas/brands";
 import { brandPathParamsSchema } from "../schemas/paths";
 import {
   authenticatedErrors,
   authenticatedResourceErrors,
   errorResponse,
+  guestRefusalResponse,
   jsonBody,
   jsonResponse,
   notFoundResponse,
+  tooManyRequestsResponse,
   validationErrorResponse,
 } from "../schemas/responses";
 import { PUBLIC_SECURITY } from "../security";
+import { brandPlanSchema } from "./brand-requests";
 
 export const brandPaths = {
   "/brands": {
@@ -81,6 +85,29 @@ export const brandPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Get a company's job",
+    },
+  },
+  "/brands/{brandSlug}/openings/{openingSlug}/goals": {
+    post: {
+      description:
+        "Starts the plan that prepares the person for a job, or opens the one they have: up to 10 lessons, first on how the company works, then on what the job asks for, ending in a practice interview. It becomes their current goal. The company sees that they're preparing, never what they answer. It counts against the goal limits.",
+      operationId: "createBrandOpeningGoal",
+      requestBody: jsonBody(openingPlanInputSchema),
+      requestParams: { path: brandOpeningPathParamsSchema },
+      responses: {
+        "200": jsonResponse(brandPlanSchema, "The plan already under way"),
+        "201": jsonResponse(brandPlanSchema, "The plan it started"),
+        ...authenticatedResourceErrors,
+        "402": errorResponse(
+          "`PLUS_REQUIRED`: the company doesn't pay for this (`isPaidByCompany`), so it takes the person's own Plus",
+        ),
+        "403": guestRefusalResponse,
+        "409": errorResponse(
+          "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them, which its site asks once at /continue on zoonk.com. `OPENING_CLOSED`: the company closed the job. Nothing is started",
+        ),
+        "429": tooManyRequestsResponse,
+      },
+      summary: "Prepare for a company's job",
     },
   },
   "/me/brands": {
