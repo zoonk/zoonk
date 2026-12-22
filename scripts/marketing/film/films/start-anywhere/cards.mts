@@ -74,7 +74,7 @@ export function plan(now: Moment): Layer[] {
     return [];
   }
 
-  const { width, x, y } = CARD[cutOf(now)];
+  const { top, width, x, y } = CARD[cutOf(now)];
   const size = width / 360;
   const down = Math.exp(-(((beat - BEATS.start - 0.05) / 0.14) ** 2));
   const lift = (1 - shown) * 220 - Math.sin(beat * 0.8) * 4;
@@ -85,13 +85,13 @@ export function plan(now: Moment): Layer[] {
       id: "plan-line",
       on: BEATS.plan + 0.4,
       out: BEATS.start + 0.2,
-      size: pick(118, 74),
-      x: pick(110, 356),
+      size: pick(118, 80),
+      x: pick(110, 340),
       y: pick(110, 262),
     }),
     {
-      height: 497 * size,
-      html: `<div style="height:${497 * size}px;border-radius:${22 * size}px;background:#fff"></div>`,
+      height: (497 - top) * size,
+      html: `<div style="height:${(497 - top) * size}px;border-radius:${22 * size}px;background:#fff"></div>`,
       id: "card",
       opacity: shown,
       shadow: 30,
@@ -100,7 +100,7 @@ export function plan(now: Moment): Layer[] {
       y: y + lift,
     },
     {
-      html: `<div style="overflow:hidden;border-radius:${18 * size}px"><img src="${asset("plan")}"></div>`,
+      html: `<div style="overflow:hidden;border-radius:${18 * size}px"><img src="${asset("plan")}" style="margin-top:${-top * size}px"></div>`,
       id: "plan",
       opacity: shown,
       width: width - 12,
@@ -114,7 +114,7 @@ export function plan(now: Moment): Layer[] {
       scale: 1 - down * 0.05,
       width: 328 * size,
       x: x + 16 * size,
-      y: y + 431 * size + lift,
+      y: y + (431 - top) * size + lift,
     },
   ];
 }
@@ -132,11 +132,11 @@ export function captions(now: Moment): Layer[] {
       align: pick("left", "center"),
       color: INK,
       id: `say-${name}`,
-      on: open + 0.9,
+      on: open + 0.7,
       out: close - 0.3,
-      size: pick(lang === "en" ? 108 : 92, Math.min(78, 1650 / text.length)),
-      x: pick(88, 540),
-      y: pick(540 - text.split("\n").length * 54, 264),
+      size: pick(lang === "en" ? 100 : 96, Math.min(80, 1700 / text.length)),
+      x: pick(60, 540),
+      y: pick(540 - text.split("\n").length * 56, 264),
     });
   });
 }
@@ -165,7 +165,7 @@ export function ending(now: Moment): Layer[] {
       align: "center",
       color: INK,
       id: "address",
-      on: BEATS.end + 1,
+      on: BEATS.end + 0.4,
       size: pick(72, 76),
       x: now.width / 2 + pick(44, 46),
       y: stop.y + pick(150, 170),
@@ -188,7 +188,7 @@ export function mark(now: Moment) {
   const stop = STOP[cutOf(now)][lang];
   const size = pick(74, 78);
 
-  return `<g opacity="${ramp(beat, BEATS.end + 0.8, BEATS.end + 1.3)}" transform="translate(${now.width / 2 - pick(218, 232)} ${stop.y + pick(152, 172)}) scale(${size / 1024})"><path d="${brain}" fill="${INK}"/><path d="${bolt}" fill="${IVORY}"/></g>`;
+  return `<g opacity="${ramp(beat, BEATS.end + 0.3, BEATS.end + 0.8)}" transform="translate(${now.width / 2 - pick(218, 232)} ${stop.y + pick(152, 172)}) scale(${size / 1024})"><path d="${brain}" fill="${INK}"/><path d="${bolt}" fill="${IVORY}"/></g>`;
 }
 
 /** The first line, which shrinks with the page it's written on, and the line under the sky. */
@@ -202,14 +202,14 @@ export function lines(now: Moment, view: View): Layer[] {
     ...words(now, question, {
       color: INK,
       id: "question",
-      on: question.split(/\s/u).map((_, index) => (index < 2 ? -1 : 0.4) + index * 0.2),
-      out: BEATS.out + 0.3,
-      size: pick(lang === "en" ? 96 : 92, 158),
-      x: DOT[cut].x + pick(46, 0) - pick(0, 14),
-      y: DOT[cut].y - pick(56, -50),
+      on: question.split(/\s/u).map((_, index) => (index < 2 ? -1 : index * 0.16 - 0.1)),
+      out: BEATS.out + 0.5,
+      size: pick(lang === "en" ? 236 : 214, 184),
+      x: DOT[cut].x - pick(20, 18),
+      y: DOT[cut].y + pick(54, 50),
     }).map((layer) => ({
       ...layer,
-      origin: `${pick(-46, 14)}px ${pick(56, -50)}px`,
+      origin: `${pick(20, 18)}px ${pick(-54, -50)}px`,
       scale: view.zoom / 1.24,
       x: layer.x + (middle.x - DOT[cut].x),
       y: layer.y + (middle.y - DOT[cut].y),

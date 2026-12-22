@@ -11,29 +11,14 @@
       "text": "Instrumental, exactly 120 BPM, 4/4, D major. Joyful contemporary classical minimalism played live by a chamber orchestra in a warm hall: interlocking marimba, piano and pizzicato strings in running eighth notes, bassoon and clarinet countermelody, then violins and french horns opening out wide over it. Organic, human, bright, full of wonder and quick on its feet. Real players, real room. Moving from the first beat to the last. Not epic trailer music, no booms, no synths, no vocals, no fade."
     },
     {
-      "id": "disco",
-      "seconds": 40,
-      "text": "Instrumental, exactly 120 BPM, 4/4, D major. Lush 1970s orchestral disco soul recorded live to tape: sweeping string section runs, french horn melody, tight dry drum kit with open hi-hats, melodic electric bass, clavinet, handclaps, harp glissandos. Euphoric, elegant and witty. Full band from the first beat to the last. No vocals, no synth pads, no fade."
-    },
-    {
       "id": "swell",
       "seconds": 14,
       "text": "Instrumental, exactly 120 BPM, D major. A live orchestra's single long crescendo: it begins as one solo violin holding one soft high note alone, then cellos, woodwinds in quick rising arpeggios, harp, horns and rolling timpani pile in, rushing upward and louder for eight seconds until the whole orchestra lands together on one radiant, wide D major chord and lets it ring. Real players, real hall. No drum kit, no synths, no trailer booms, no vocals."
     },
     {
-      "id": "swell2",
-      "seconds": 14,
-      "text": "Instrumental, D major, 120 BPM. One held note on a glass harmonica. Then an accelerating, swirling upward rush of piano, marimba, strings and flutes in sixteenth notes, more and more players joining, like a flock of birds taking off, ending at eight seconds on a huge glowing D major chord by full orchestra with cymbals, which rings. Live acoustic recording, joyful, no synths, no vocals."
-    },
-    {
       "id": "flight",
       "seconds": 32,
       "text": "Instrumental, exactly 120 BPM, 4/4, D major. A soaring flying theme played by a live symphony orchestra: violins racing in sixteenth notes, french horns singing one bold, wide, hopeful melody over them, sparkling harp, celesta and flutes, warm basses, timpani and orchestral cymbals on the downbeats. The joy of seeing the whole world from above for the first time. Full orchestra from the first beat to the last, big hall, real players. No drum kit, no synths, no trailer booms, no choir, no vocals, no intro, no fade."
-    },
-    {
-      "id": "groove",
-      "seconds": 32,
-      "text": "Instrumental, exactly 120 BPM, 4/4, D major. A string quartet playing funk with a live drummer: tight pizzicato and short bowed riffs, a dry breakbeat, upright bass, marimba, handclaps, a cheeky clarinet answer every fourth bar. Clever, quick, adult and catchy. Recorded live in a small wooden room. Same energy from the first beat to the last. No synths, no vocals, no whistling, no ukulele, no intro, no fade."
     },
     {
       "id": "held",
@@ -123,6 +108,21 @@
       "seconds": 4,
       "text": "Low powerful hum of a gigantic spinning object in space, slowly swelling, awe, no melody"
     },
-    { "id": "ping", "seconds": 1.2, "text": "One small clear sonar ping with a round soft tail" }
+    { "id": "ping", "seconds": 1.2, "text": "One small clear sonar ping with a round soft tail" },
+    {
+      "id": "weight",
+      "seconds": 0.8,
+      "text": "One small brass weight lifted off a balance scale, clean short metal clink, close, dry"
+    },
+    {
+      "id": "tilt",
+      "seconds": 1.0,
+      "text": "Old brass balance scale tipping to one side, short soft mechanical creak that settles, close, dry"
+    },
+    {
+      "id": "light",
+      "seconds": 2.0,
+      "text": "One star lighting up: a warm glassy shimmer that blooms quickly with a soft low thump, no melody"
+    }
   ]
 }

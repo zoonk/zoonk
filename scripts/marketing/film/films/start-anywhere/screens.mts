@@ -8,16 +8,27 @@ import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
 import { type Lang, frame, openPhone } from "../../../social/pieces.mts";
 import { pick } from "../../../store/capture-demos.mts";
-import { DRAG, dragged } from "./triangle.mts";
-import { REPLY, STORY, TRIANGLE } from "./words.mts";
+import { SLIDE, SWING } from "./moves.mts";
+import { BALL, REPLY, STORY } from "./words.mts";
 
 const SETTLE_MS = 500;
 const VERDICT_MS = 1200;
 const QUICK_MS = 60;
 const TALL = 960;
 
-/** Left and right by turns: two bags off each side, then one weight. */
-const SCALE_TAPS = [0, 2, 0, 2, 1, 3];
+/** Two bags off each side happens before the film's lesson starts, at 2x + 1 = 7. */
+const BEFORE = [0, 2, 0, 2];
+
+/** One weight off the left, which tips the scale, then one off the right, which levels it. */
+const TAPS = [
+  ["tip", 1],
+  ["level", 3],
+] as const;
+
+const SPLIT = 4;
+
+/** How long the app's own scale takes to swing. */
+const SWING_MS = 500;
 
 type Shoot = (
   name: string,
@@ -38,6 +49,29 @@ function mark(node: Element, name: string) {
   if (node instanceof HTMLElement || node instanceof SVGElement) {
     node.dataset.film = name;
   }
+}
+
+/** Holds the scale at a moment of its swing, or lets it go. Runs in the page. */
+function hold(moment: number | null) {
+  for (const motion of document.getAnimations()) {
+    if (moment === null) {
+      motion.play();
+    } else if (motion instanceof CSSTransition && motion.transitionProperty === "transform") {
+      motion.pause();
+      motion.currentTime = moment;
+    }
+  }
+}
+
+/** Takes a picture at each step of the app's own swing, then lets it finish. */
+async function swing(page: Page, take: (step: number) => Promise<void>) {
+  for (let step = 0; step <= SWING.steps; step += 1) {
+    await page.evaluate(hold, (step / SWING.steps) * SWING_MS);
+    await take(step);
+  }
+
+  await page.evaluate(hold, null);
+  await page.waitForTimeout(SETTLE_MS);
 }
 
 /** Puts this film's own sample words where a screen's sample words are. */
@@ -92,43 +126,51 @@ const screens: Screen[] = [
   {
     async steps(page, shoot) {
       const taps = page.locator("[data-slot=balance-controls] button");
-
-      const both = async (index: number) => {
-        await shoot(`scale-${index}`, { pad: 6, show: "[data-film=scale]" });
-        await shoot(`keys-${index}`, { show: "[data-film=keys]" });
-      };
+      const scale = { pad: 6, show: "[data-film=scale]" };
+      const keys = { show: "[data-film=keys]" };
 
       const canvas = page.locator("[data-slot=activity-canvas]");
       await canvas.locator("svg").first().evaluate(mark, "scale");
       await canvas.locator("p").first().evaluate(mark, "scale");
       await canvas.locator("[data-slot=balance-controls] > div").first().evaluate(mark, "keys");
-
       await shoot("scale-title", { show: slots("question-title") });
-      await both(0);
 
-      for (const [index, tap] of SCALE_TAPS.entries()) {
+      for (const tap of BEFORE) {
         await taps.nth(tap).click();
-        await page.waitForTimeout(VERDICT_MS);
-        await both(index + 1);
+        await page.waitForTimeout(SETTLE_MS);
       }
 
-      const split = taps.nth(SCALE_TAPS.length - 2);
+      await shoot("scale-start", scale);
+      await shoot("keys-start", keys);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+
+      for (const [name, tap] of TAPS) {
+        await taps.nth(tap).click();
+        await swing(page, (step) => shoot(`scale-${name}-${step}`, scale));
+        await shoot(`keys-${name}`, keys);
+      }
+
+      const split = taps.nth(SPLIT);
       await split.evaluate(mark, "split");
       await shoot("split", { show: "[data-film=split]" });
       await split.click();
       await page.waitForTimeout(VERDICT_MS);
-      await both(SCALE_TAPS.length + 1);
+      await shoot("scale-solved", scale);
+      await page.locator("[data-slot=activity-numeric-check] input").first().fill("3");
+      await check(page);
+      await shoot("scale-verdict", verdict);
     },
     view: "store#balance",
   },
   {
     height: 646,
     async steps(page, shoot, lang) {
-      const both = async (index: number) => {
-        await shoot(`talk-${index}`, { pad: 12, show: slots("reply-partner", "word-answer") });
-        await shoot(`bank-${index}`, { pad: 12, show: slots("word-bank") });
+      const both = async (name: number | string) => {
+        await shoot(`say-${name}`, { pad: 4, show: slots("word-answer") });
+        await shoot(`bank-${name}`, { pad: 4, show: slots("word-bank") });
       };
 
+      await shoot("who", { pad: 4, show: slots("reply-partner", "bubble") });
       await both(0);
 
       for (const [index, word] of REPLY[lang].entries()) {
@@ -138,55 +180,37 @@ const screens: Screen[] = [
       }
 
       await check(page);
-      await shoot("talk-right", { pad: 12, show: slots("reply-partner", "word-answer") });
+      await shoot("say-right", { pad: 4, show: slots("word-answer") });
       await shoot("talk-verdict", verdict);
     },
     view: "lesson-dialogue",
   },
   {
     async steps(page, shoot, lang) {
-      const { prompt, question } = TRIANGLE[lang];
-      const canvas = page.locator("[data-slot=activity-canvas]");
-      const corner = canvas.getByRole("slider").nth(1);
-      const box = await corner.boundingBox();
-
-      if (!box) {
-        throw new Error("The triangle has no corner to drag");
+      for (const [from, to] of Object.entries(BALL[lang])) {
+        await rewrite(page, from, to);
       }
 
-      await rewrite(page, "Move a corner and watch the angles.", prompt);
-      await rewrite(page, "What do the three angles add up to?", question);
-      await canvas.locator("svg").first().evaluate(mark, "triangle");
+      const angle = page.locator("[data-slot=slider]").first();
+      await angle.evaluate(mark, "angle");
+      const arc = { pad: 4, show: `${slots("activity-output-readouts")},[data-film=angle]` };
+      await shoot("arc-title", { show: slots("question-title") });
+      await angle.locator("input").focus();
 
-      const both = async (name: number | string) => {
-        await shoot(`triangle-${name}`, { show: "[data-film=triangle]" });
-        await shoot(`sum-${name}`, { show: slots("activity-readout") });
-      };
-
-      await shoot("triangle-title", { show: slots("question-title") });
-      const [left, top] = [box.x + box.width / 2, box.y + box.height / 2];
-      await page.mouse.move(left, top);
-      await page.mouse.down();
-
-      for (let step = 0; step <= DRAG.steps; step += 1) {
-        const { x, y } = dragged(step / DRAG.steps);
-        await page.mouse.move(left + x, top + y);
+      for (let degrees = SLIDE.from; degrees <= SLIDE.past; degrees += 1) {
         await page.waitForTimeout(QUICK_MS);
-        await both(step);
+        await shoot(`arc-${degrees}`, arc);
+        await page.keyboard.press("ArrowRight");
       }
 
-      await page.mouse.up();
-      const ask = { show: slots("activity-numeric-check") };
-      const answer = page.locator("[data-slot=activity-numeric-check] input").first();
-      await shoot("ask-0", ask);
-      await answer.fill("180");
-      await answer.blur();
-      await shoot("ask-1", ask);
+      for (let degrees: number = SLIDE.past + 1; degrees > SLIDE.best; degrees -= 1) {
+        await page.keyboard.press("ArrowLeft");
+      }
+
       await check(page);
-      await both("right");
-      await shoot("triangle-verdict", verdict);
+      await shoot("arc-verdict", verdict);
     },
-    view: "store#move.geometryBoard",
+    view: "store#move.formulaModel-simulation",
   },
 ];
 

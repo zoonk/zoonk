@@ -3,7 +3,7 @@
 import { type Moment } from "../../stage.mts";
 import { type Key, clamp, lean, mix, ramp } from "../../start-anywhere/camera.mts";
 import { BEATS } from "./beats.mts";
-import { DOT, STOP, WINDOW, cutOf } from "./frame.mts";
+import { DOT, HOMES, STOP, WINDOW, cutOf } from "./frame.mts";
 import { EDGE, STARS } from "./map.mts";
 import { along, stops } from "./path.mts";
 
@@ -30,6 +30,23 @@ function follow(now: Moment): Key[] {
       zoom: now.pick(0.0135, 0.0098) * mix(1, 1.18, near),
     };
   });
+}
+
+/** Out of one lesson, a look at the sky with both stars in it, and into the next. */
+function hop(now: Moment, from: "scale" | "talk", to: "exam" | "talk"): Key[] {
+  const { lit, land, close, leave } = BEATS[to];
+  const [start, end] = [HOMES[from], HOMES[to]];
+  const zoom = now.pick(0.0078, 0.0068);
+  const between = { x: mix(start.x, end.x, 0.72), y: mix(start.y, end.y, 0.72) };
+  const middle = now.pick<readonly [number, number]>([1000, 470], [540, 760]);
+  const lens = [WINDOW[cutOf(now)].x, WINDOW[cutOf(now)].y] as const;
+
+  return [
+    { at: lit, ease: lean(1.6, 2.2), spot: middle, zoom, ...between },
+    { at: leave, ease: linear, spot: middle, zoom: zoom * 1.05, ...between },
+    { at: land, ease: lean(1.8, 2), spot: lens, zoom: 1, ...end },
+    { at: close - 0.2, ease: linear, spot: lens, zoom: 1.04, ...end },
+  ];
 }
 
 const cameras = new Map<string, Key[]>();
@@ -65,24 +82,22 @@ export function camera(now: Moment): Key[] {
     },
     ...follow(now),
     {
-      at: BEATS.plan + 1.6,
-      spot: pick([992, 372], [186, 420]),
+      at: BEATS.plan + 1.4,
+      spot: pick([992, 372], [140, 330]),
       ...last,
-      zoom: pick(0.0038, 0.0036),
+      zoom: pick(0.0038, 0.0034),
     },
     {
       at: BEATS.start,
       ease: linear,
-      spot: pick([992, 372], [186, 420]),
+      spot: pick([992, 372], [140, 330]),
       ...last,
-      zoom: pick(0.0039, 0.00368),
+      zoom: pick(0.0039, 0.00347),
     },
-    { ...STARS.first, at: 42, ease: lean(1.5, 2.2), spot: lens, zoom: 1 },
-    { ...STARS.first, at: BEATS.scale.close - 0.2, ease: linear, spot: lens, zoom: 1.05 },
-    { ...STARS.talk, at: 52.2, ease: lean(1.7, 2), spot: lens, zoom: 1 },
-    { ...STARS.talk, at: BEATS.talk.close - 0.2, ease: linear, spot: lens, zoom: 1.05 },
-    { ...STARS.exam, at: 62.7, ease: lean(1.7, 2), spot: lens, zoom: 1 },
-    { ...STARS.exam, at: BEATS.exam.close - 0.1, ease: linear, spot: lens, zoom: 1.04 },
+    { ...STARS.first, at: BEATS.scale.land, ease: lean(1.5, 2.2), spot: lens, zoom: 1 },
+    { ...STARS.first, at: BEATS.scale.close - 0.2, ease: linear, spot: lens, zoom: 1.04 },
+    ...hop(now, "scale", "talk"),
+    ...hop(now, "talk", "exam"),
     {
       ...STARS.first,
       at: BEATS.end - 0.4,

@@ -6,7 +6,12 @@ import { INK, RED } from "./sky.mts";
 
 export type Spot = { x: number; y: number };
 
+/** Placed by what it shows. The circle around that can sit lower or to a side, and run out of the frame. */
 export type Lens = Spot & {
+  /** How far the circle's center ends up from the content's. */
+  eye: Spot;
+  /** Where on the rim the red sweep starts, in degrees: the side the frame shows. */
+  from: number;
   /** How open it is, from 0 to 1. */
   open: number;
   radius: number;
@@ -19,10 +24,16 @@ type Piece = { height: number; id: string; src: string; width: number; x: number
 
 const FULL = Math.PI * 2;
 
+/** The circle's center in the frame. It moves out as the window opens. */
+export const eyeOf = ({ eye, open, scale, x, y }: Lens): Spot => ({
+  x: x + eye.x * open * scale,
+  y: y + eye.y * open * scale,
+});
+
 /** The window's own layers move and grow as one around its center. */
 function within(lens: Lens, { height, id, width, x, y }: Omit<Piece, "src">, html: string): Layer {
   return {
-    clip: `circle(${(lens.radius * lens.open).toFixed(1)}px at ${(-x).toFixed(1)}px ${(-y).toFixed(1)}px)`,
+    clip: `circle(${(lens.radius * lens.open).toFixed(1)}px at ${(lens.eye.x * lens.open - x).toFixed(1)}px ${(lens.eye.y * lens.open - y).toFixed(1)}px)`,
     height,
     html,
     id,
@@ -53,19 +64,20 @@ export function rim(now: Moment, lens: Lens, done: number) {
     return "";
   }
 
+  const { x, y } = eyeOf(lens);
   const size = lens.radius * lens.open * lens.scale;
-  const ticks = 96;
+  const ticks = Math.round(size / 40) * 8;
 
   const dial = Array.from({ length: ticks }, (_, index) => {
     const angle = (index / ticks) * FULL + now.beat * 0.03;
     const [near, far] = [size + 20, size + (index % 8 === 0 ? 46 : 32)];
 
-    return `M${(lens.x + Math.cos(angle) * near).toFixed(1)} ${(lens.y + Math.sin(angle) * near).toFixed(1)}L${(lens.x + Math.cos(angle) * far).toFixed(1)} ${(lens.y + Math.sin(angle) * far).toFixed(1)}`;
+    return `M${(x + Math.cos(angle) * near).toFixed(1)} ${(y + Math.sin(angle) * near).toFixed(1)}L${(x + Math.cos(angle) * far).toFixed(1)} ${(y + Math.sin(angle) * far).toFixed(1)}`;
   }).join("");
 
   const around = FULL * (size + 8);
 
-  return `<g fill="none" stroke="${INK}" opacity="${clamp(lens.open * 2)}"><circle cx="${lens.x}" cy="${lens.y}" r="${size}" stroke-width="3"/><path d="${dial}" stroke-width="2" opacity=".5"/></g>${done > 0 ? `<circle cx="${lens.x}" cy="${lens.y}" r="${size + 8}" fill="none" stroke="${RED}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${around * done} ${around}" transform="rotate(-90 ${lens.x} ${lens.y})"/>` : ""}`;
+  return `<g fill="none" stroke="${INK}" opacity="${clamp(lens.open * 2)}"><circle cx="${x}" cy="${y}" r="${size}" stroke-width="3"/><path d="${dial}" stroke-width="2" opacity=".5"/></g>${done > 0 ? `<circle cx="${x}" cy="${y}" r="${size + 8}" fill="none" stroke="${RED}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${around * done} ${around}" transform="rotate(${lens.from - done * 180} ${x} ${y})"/>` : ""}`;
 }
 
 type Touch = Spot & { at: number };

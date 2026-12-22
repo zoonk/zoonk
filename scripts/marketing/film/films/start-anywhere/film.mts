@@ -7,6 +7,7 @@ import { INK } from "../../start-anywhere/sky.mts";
 import { atlas } from "./atlas.mts";
 import { BEATS } from "./beats.mts";
 import { captions, ending, goal, lines, mark, plan } from "./cards.mts";
+import { cover } from "./cover.mts";
 import { camera } from "./flight.mts";
 import { STOP, cutOf } from "./frame.mts";
 import { lensAt, you } from "./learner.mts";
@@ -20,8 +21,7 @@ const presses = (lang: Lang) => [
   ...BEATS.scale.taps,
   BEATS.scale.split,
   ...BEATS.talk.taps[lang],
-  BEATS.exam.drag[0],
-  BEATS.exam.answer,
+  BEATS.exam.slide[0],
   BEATS.end,
   BEATS.end + 2,
   BEATS.end + 4,
@@ -71,7 +71,7 @@ function draw(now: Moment): Picture {
   // While the whole sky falls into it, the sky is the dot.
   const hidden = beat > BEATS.exam.close + 0.9 && !finished;
   const pulse = 1 + 0.1 * Math.sin((beat / 2) * Math.PI) * Number(beat < BEATS.out);
-  const size = (lesson ? pick(24, 25) : pick(17, 19)) * pulse;
+  const size = (lesson ? pick(30, 30) : pick(17, 19)) * pulse;
 
   const learner = [
     lesson ? rim(now, lens, ramp(beat, lesson.right, lesson.right + 0.9)) : "",
@@ -97,16 +97,16 @@ function draw(now: Moment): Picture {
 /** Named stretches of the one move, so a cue or a draft can start from any of them. */
 const stretches = [
   ["question", 0],
-  ["out", 4],
+  ["out", 3],
   ["sky", BEATS.sky],
   ["goal", BEATS.goal],
   ["path", BEATS.path],
-  ["plan", 32],
-  ["dive", 39],
-  ["scale", 42],
-  ["talk", 52],
-  ["exam", 62],
-  ["back", 67],
+  ["plan", 29],
+  ["dive", 35],
+  ["scale", 37],
+  ["talk", 45],
+  ["exam", 57],
+  ["back", 66],
   ["end", BEATS.end],
 ] as const;
 
@@ -117,4 +117,4 @@ const shots: Shot[] = stretches.map(([name, start], index) => ({
 }));
 
 /** @lintignore The renderer imports the film it's asked for. */
-export const film: Film = { bpm: 120, fps: 60, shots };
+export const film: Film = { bpm: 120, fps: 60, shots, stills: [cover] };

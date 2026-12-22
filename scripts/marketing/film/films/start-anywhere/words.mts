@@ -33,17 +33,16 @@ export const REPLY = {
   pt: ["to", "the", "Natural", "History", "Museum", "please"],
 } as const satisfies Record<Lang, readonly string[]>;
 
-/** The triangle's own sample words. */
-export const TRIANGLE = {
-  en: {
-    prompt: "Move a corner and watch the angles.",
-    question: "What do the three angles add up to?",
-  },
+/** The ball's sample words, by the ones the app's own sample has. */
+export const BALL = {
+  en: { "Move the angle and watch where the ball lands.": "Which angle sends the ball farthest?" },
   pt: {
-    prompt: "Mova um vértice e observe os ângulos.",
-    question: "Quanto dá a soma dos três ângulos?",
+    "Lands at": "Distância",
+    "Launch angle": "Ângulo",
+    "Move the angle and watch where the ball lands.": "Qual ângulo leva a bola mais longe?",
+    "Peak height": "Altura máxima",
   },
-} as const satisfies Record<Lang, { prompt: string; question: string }>;
+} as const satisfies Record<Lang, Record<string, string>>;
 
 /** Every line on the film. Portuguese is written, not translated: its last line plays on "ponto", the dot. */
 export const LINES = {
@@ -53,7 +52,7 @@ export const LINES = {
     exam: "Or ace\nthe SAT.",
     goal: "Where do you want to go?",
     plan: { tall: "Your plan,\nstep by step.", wide: "Your plan,\nstep by step." },
-    question: { tall: "OK, but\nwhat is a\nvariable?", wide: "OK, but what is a variable?" },
+    question: { tall: "OK, but\nwhat is a\nvariable?", wide: "OK, but what\nis a variable?" },
     scale: "First,\nmeet x.",
     sky: "Everything\nyou could learn.",
     talk: "Or take\na taxi in\nSpanish.",
@@ -64,10 +63,10 @@ export const LINES = {
     exam: "Ou mande bem\nno Enem.",
     goal: "Aonde você quer chegar?",
     plan: { tall: "Seu plano,\npasso a passo.", wide: "Seu plano,\npasso a passo." },
-    question: { tall: "Tá, mas o\nque é uma\nvariável?", wide: "Tá, mas o que é uma variável?" },
+    question: { tall: "Tá, mas o\nque é uma\nvariável?", wide: "Tá, mas o que\né uma variável?" },
     scale: "Primeiro,\no tal do x.",
     sky: "Tudo o que você\npode aprender.",
-    talk: "Ou pegue\num táxi\nem inglês.",
+    talk: "Ou se vire\nem inglês.",
   },
 } as const satisfies Record<Lang, Record<string, string | { tall: string; wide: string }>>;
 
@@ -134,10 +133,10 @@ export const SUBJECTS = {
     "Engineering",
     "Biology",
     "Philosophy",
-    "Music",
+    "Psychology",
     "Medicine",
     "History",
-    "Law",
+    "Sociology",
   ],
   pt: [
     "Física",
@@ -148,10 +147,10 @@ export const SUBJECTS = {
     "Engenharia",
     "Biologia",
     "Filosofia",
-    "Música",
+    "Psicologia",
     "Medicina",
     "História",
-    "Direito",
+    "Sociologia",
   ],
 } as const;
 
@@ -161,24 +160,30 @@ export const SKY = {
     atom: "Quantum physics",
     bubble: "Languages",
     flask: "Organic chemistry",
-    guitar: "Guitar",
+    globe: "Geography",
     helix: "Genetics",
-    knight: "Chess",
+    note: "Music theory",
     saturn: "Planets",
-    ship: "Navigation",
+    scales: "Law",
     temple: "Ancient Greece",
   },
   pt: {
     atom: "Física quântica",
     bubble: "Idiomas",
     flask: "Química orgânica",
-    guitar: "Violão",
+    globe: "Geografia",
     helix: "Genética",
-    knight: "Xadrez",
+    note: "Teoria musical",
     saturn: "Planetas",
-    ship: "Navegação",
+    scales: "Direito",
     temple: "Grécia Antiga",
   },
+} as const;
+
+/** The names of the other two stars, as they light up. */
+export const BEACONS = {
+  en: { exam: "SAT", talk: "Spanish" },
+  pt: { exam: "Enem", talk: "Inglês" },
 } as const;
 
 /** From a variable to a black hole, each stop needing the one before it. */

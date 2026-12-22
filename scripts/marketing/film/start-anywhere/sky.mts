@@ -61,7 +61,11 @@ export function cloud(
 const SIZES = [1.1, 1.3, 1.6, 2.1, 3, 4.2, 6, 8.5];
 const LIGHTS = [0.38, 0.66, 1];
 
-/** Every star as a dot, or as a streak while the camera moves. */
+/** From this size a streak has a head and a point, or it would look like a dash. */
+const LARGE = 2;
+const LONGEST = 130;
+
+/** Every star as a dot. While the camera moves it leaves a tail, which thins out to nothing. */
 export function stars(
   points: readonly Star[],
   {
@@ -73,7 +77,8 @@ export function stars(
     view,
   }: { beat: number; before: View; color: string; light: number; unit: number; view: View },
 ) {
-  const paths = SIZES.map(() => LIGHTS.map(() => ""));
+  const dots = SIZES.map(() => LIGHTS.map(() => ""));
+  const tails = LIGHTS.map(() => "");
   const edge = 30;
 
   for (const { hue, rise, size, x, y } of points) {
@@ -86,25 +91,42 @@ export function stars(
       spot.y > -edge &&
       spot.y < view.height + edge
     ) {
-      const wide = clamp(size * spot.scale * unit, 1.1, 9);
-      const place = SIZES.findLastIndex((value) => value <= wide);
-      const flicker = Math.sin(beat * (0.5 + hue * 1.7) + hue * 60);
-      const bright = clamp(Math.floor(hue * 3 + flicker * 0.7), 0, 2);
-      const row = paths[Math.max(0, place)];
       const old = project(before, x, y, rise);
       const moved = old.away > 0 ? Math.hypot(old.x - spot.x, old.y - spot.y) : 0;
-      const kept = moved > 160 ? 160 / moved : 1;
+      const still = clamp(size * spot.scale * unit, 1.1, 7);
+      // A fast star's light is spread along its way, so it's smaller and dimmer than a still one.
+      const wide = still / (1 + (moved / 90) * (still / 3));
 
-      const tail =
-        moved > 0.6 ? `L${fix(mix(spot.x, old.x, kept))} ${fix(mix(spot.y, old.y, kept))}` : "h0";
+      const place = Math.max(
+        0,
+        SIZES.findLastIndex((value) => value <= wide),
+      );
 
-      if (row) {
-        row[bright] += `M${fix(spot.x)} ${fix(spot.y)}${tail}`;
+      const flicker = Math.sin(beat * (0.5 + hue * 1.7) + hue * 60);
+      const fast = Number(moved > 25 && still > LARGE);
+      const bright = clamp(Math.floor(hue * 3 + flicker * 0.7) - fast, 0, 2);
+      const kept = moved > LONGEST ? LONGEST / moved : 1;
+      const [endX, endY] = [mix(spot.x, old.x, kept), mix(spot.y, old.y, kept)];
+      const head = `M${fix(spot.x)} ${fix(spot.y)}`;
+      const row = dots[place];
+
+      if (row && moved > 1.5 && wide > LARGE) {
+        const [across, down] = [
+          (-(old.y - spot.y) / moved) * wide * 0.5,
+          ((old.x - spot.x) / moved) * wide * 0.5,
+        ];
+
+        tails[bright] +=
+          `M${fix(spot.x + across)} ${fix(spot.y + down)}L${fix(endX)} ${fix(endY)}L${fix(spot.x - across)} ${fix(spot.y - down)}Z`;
+
+        row[bright] += `${head}h0`;
+      } else if (row) {
+        row[bright] += moved > 0.6 ? `${head}L${fix(endX)} ${fix(endY)}` : `${head}h0`;
       }
     }
   }
 
-  const drawn = paths.flatMap((row, size) =>
+  const drawn = dots.flatMap((row, size) =>
     row.map((path, level) => ({
       opacity: (LIGHTS[level] ?? 1) * light,
       path,
@@ -121,8 +143,15 @@ export function stars(
       )
       .join("");
 
+  const trails = tails
+    .map(
+      (path, level) =>
+        `<path d="${path}" opacity="${((LIGHTS[level] ?? 1) * light * 0.7).toFixed(3)}"/>`,
+    )
+    .join("");
+
   const large = drawn.filter(({ wide }) => wide >= 3);
-  return `<g fill="none" stroke="${color}" stroke-linecap="round"><g filter="url(#soft)">${lines(large, 3.4, 0.75)}</g>${lines(drawn, 1, 1)}</g>`;
+  return `<g fill="${color}">${trails}</g><g fill="none" stroke="${color}" stroke-linecap="round"><g filter="url(#soft)">${lines(large, 3.2, 0.7)}</g>${lines(drawn, 1, 1)}</g>`;
 }
 
 /** Thin rings and rays around a point. Rings double in size, so some are always in the frame. */

@@ -19,12 +19,12 @@ export const HOLE_SIZE = 11.5 * UNIT;
 export const at = (x: number, y: number): Place => ({ x: x * UNIT, y: y * UNIT });
 
 /** The stars that open: the first question, a language and an exam. */
-export const STARS = { exam: at(118, 84), first: at(0, 0), talk: at(-66, 58) } as const;
+export const STARS = { exam: at(56, 150), first: at(0, 0), talk: at(-66, 58) } as const;
 
 export const FAR = [
   ...cloud(3, 16_500, { far: 660 * UNIT, near: 3.4 * UNIT }),
-  ...cloud(5, 700, { far: 60 * UNIT, near: 3.4 * UNIT, ...STARS.talk }),
-  ...cloud(8, 700, { far: 60 * UNIT, near: 3.4 * UNIT, ...STARS.exam }),
+  ...cloud(5, 2400, { far: 150 * UNIT, near: 3.4 * UNIT, ...STARS.talk }),
+  ...cloud(8, 2400, { far: 150 * UNIT, near: 3.4 * UNIT, ...STARS.exam }),
 ];
 
 type Page = Place & { count: number; seed: number; size: number };
@@ -163,31 +163,31 @@ const within = (zoom: number, low: number, high: number) =>
   clamp(Math.log(zoom / low) / 0.5 + 1) * clamp(Math.log(high / zoom) / 0.35 + 1);
 
 const NEAR_SPOTS = [
-  [-300, -190],
-  [250, -260],
-  [-560, 60],
-  [420, 230],
-  [-60, -370],
-  [-190, 290],
-  [760, -170],
-  [-760, -300],
+  [300, -170],
+  [760, -205],
+  [1190, -130],
+  [1330, 210],
+  [110, 610],
+  [560, 640],
+  [1010, 600],
+  [-440, 260],
 ] as const;
 
 const NEAR_TALL = [
-  [-250, -330],
-  [130, -430],
-  [-330, 210],
-  [90, 400],
-  [-130, -640],
-  [-270, 560],
-  [170, 700],
-  [60, -820],
+  [90, -330],
+  [430, -240],
+  [330, -430],
+  [560, -120],
+  [60, 800],
+  [420, 730],
+  [230, 930],
+  [250, -620],
 ] as const;
 
 /** Names on the pages, each at the zoom where there's room to read it. */
 export function names(now: Moment, view: View, { quiet, shown }: { quiet: number; shown: number }) {
   const { beat, lang, pick } = now;
-  const size = pick(30, 34);
+  const size = pick(32, 38);
   const near = pick<readonly (readonly [number, number])[]>(NEAR_SPOTS, NEAR_TALL);
   const drawn: string[] = [];
   const close = within(view.zoom, 0.62, 3) * quiet;
@@ -203,7 +203,7 @@ export function names(now: Moment, view: View, { quiet, shown }: { quiet: number
 
   for (const [index, text] of NEAR[lang].entries()) {
     const [x, y] = near[index] ?? [0, 0];
-    const here = beat < BEATS.goal ? ramp(beat, 3 + index * 0.28, 3.8 + index * 0.28) : 1;
+    const here = beat < BEATS.goal ? ramp(beat, 1.1 + index * 0.26, 1.7 + index * 0.26) : 1;
     write(text, { x, y }, close * here);
   }
 
@@ -253,26 +253,26 @@ type Drawn = { name: FigureName; size: number; tilt?: number; x: number; y: numb
 
 const FIGURES_AT: Record<"tall" | "wide", readonly Drawn[]> = {
   tall: [
-    { name: "guitar", size: 40, tilt: 0.4, x: -78, y: -112 },
+    { name: "note", size: 40, tilt: 0.12, x: -78, y: -112 },
     { name: "atom", size: 34, x: 80, y: -128 },
     { name: "saturn", size: 32, x: 80, y: -34 },
     { name: "helix", size: 32, tilt: 0.45, x: -86, y: -10 },
-    { name: "ship", size: 30, x: -80, y: 158 },
+    { name: "globe", size: 30, x: -80, y: 158 },
     { name: "bubble", size: 26, x: 2, y: 150 },
-    { name: "knight", size: 32, x: 82, y: 164 },
+    { name: "scales", size: 32, x: 82, y: 164 },
     { name: "temple", size: 31, x: -42, y: 236 },
     { name: "flask", size: 29, x: 48, y: 238 },
   ],
   wide: [
-    { name: "guitar", size: 50, tilt: 0.62, x: -148, y: -40 },
+    { name: "note", size: 50, tilt: 0.12, x: -148, y: -40 },
     { name: "helix", size: 30, tilt: 0.5, x: -92, y: -74 },
     { name: "saturn", size: 34, x: -38, y: -52 },
     { name: "atom", size: 36, x: 40, y: -64 },
-    { name: "flask", size: 26, tilt: 0.15, x: 116, y: -78 },
-    { name: "bubble", size: 26, x: 92, y: 20 },
-    { name: "ship", size: 30, x: 170, y: -24 },
-    { name: "temple", size: 29, x: 122, y: 72 },
-    { name: "knight", size: 32, x: 188, y: 62 },
+    { name: "flask", size: 25, tilt: 0.15, x: 110, y: -76 },
+    { name: "bubble", size: 25, x: 90, y: 14 },
+    { name: "globe", size: 27, x: 176, y: -14 },
+    { name: "temple", size: 26, x: 122, y: 78 },
+    { name: "scales", size: 32, x: 188, y: 62 },
   ],
 };
 
@@ -287,7 +287,7 @@ export function constellations(now: Moment, view: View) {
 
   // Behind the path they step back, so the red is what's read.
   const calm =
-    1 - 0.7 * ramp(beat, BEATS.goal, BEATS.goal + 1) - 0.2 * ramp(beat, BEATS.path, BEATS.path + 1);
+    1 - 0.7 * ramp(beat, BEATS.goal, BEATS.goal + 1) - 0.3 * ramp(beat, BEATS.path, BEATS.path + 1);
 
   return pick(FIGURES_AT.wide, FIGURES_AT.tall)
     .map(({ name, size, tilt, x, y }, index) => {
@@ -300,11 +300,11 @@ export function constellations(now: Moment, view: View) {
         {
           anchor: "middle",
           color: CREAM,
-          light: far * calm * 0.85 * drawn,
-          size: pick(28, 30),
-          weight: 500,
+          light: far * calm * 0.95 * drawn,
+          size: pick(30, 37),
+          weight: 600,
           x: spot.x,
-          y: spot.y + 36,
+          y: spot.y + pick(36, 44),
         },
       )}`;
     })

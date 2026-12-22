@@ -10,15 +10,15 @@ import { STARS } from "./map.mts";
 import { CARETS, STORY } from "./words.mts";
 
 const button = (now: Moment) => {
-  const { width, x, y } = CARD[cutOf(now)];
+  const { top, width, x, y } = CARD[cutOf(now)];
   const size = width / 360;
-  return { x: x + 262 * size, y: y + (431 + 22) * size };
+  return { x: x + 262 * size, y: y + (431 + 22 - top) * size };
 };
 
 export const GOAL = { tall: { width: 840, y: 640 }, wide: { width: 1080, y: 430 } } as const;
 
 export const typed = ({ beat, lang }: Moment) =>
-  Math.round(clamp((beat - BEATS.goal - 0.9) / 2.7) * STORY[lang].goal.length);
+  Math.round(clamp((beat - BEATS.goal - 0.6) / 2.4) * STORY[lang].goal.length);
 
 /** Just after the last letter typed: the learner's dot is the cursor. */
 function caretOf(now: Moment): Spot {
@@ -26,6 +26,21 @@ function caretOf(now: Moment): Spot {
   const size = width / 328;
   const at = CARETS[now.lang][typed(now)] ?? 0;
   return { x: (now.width - width) / 2 + (at + 11) * size, y: y + 34.5 * size };
+}
+
+/** Between two lessons the dot leaps from the star it leaves to the one that lights up. */
+function hop({ beat }: Moment, view: View): Spot {
+  const [from, to] =
+    beat < BEATS.talk.close ? (["scale", "talk"] as const) : (["talk", "exam"] as const);
+
+  const gone = ramp(beat, LESSONS[from].close + 0.75, BEATS[to].lit);
+  const start = project(view, HOMES[from].x, HOMES[from].y);
+  const end = project(view, HOMES[to].x, HOMES[to].y);
+
+  return {
+    x: mix(start.x, end.x, gone),
+    y: mix(start.y, end.y, gone) - Math.sin(gone * Math.PI) * 130,
+  };
 }
 
 /** The learner's dot: at home on the map, out to press what the app shows, and inside each lesson. */
@@ -54,7 +69,7 @@ export function you(now: Moment, view: View, lens: Lens, open: Lesson | undefine
   }
 
   if (beat > BEATS.scale.close) {
-    return { x: lens.x, y: lens.y };
+    return hop(now, view);
   }
 
   const press = PRESS[cutOf(now)];
@@ -90,6 +105,8 @@ export function lensAt(now: Moment, view: View) {
 
   const lens: Lens = {
     ...(lesson ? { x: spot.x, y: spot.y } : { x: WINDOW[cut].x, y: WINDOW[cut].y }),
+    eye: WINDOW[cut].eye,
+    from: WINDOW[cut].from,
     open: lesson ? opened(lesson, beat) : 0,
     radius: WINDOW[cut].radius,
     scale: lesson ? mix(1, view.zoom, clamp((view.zoom - 0.9) * 10)) : 1,
