@@ -50,7 +50,6 @@ export {
   LOW_DISK_FREE_BYTES,
   changedSince,
   findBuildOutputs,
-  outputOwner,
   shouldSkipAutomaticSweep,
 } from "./sweep-outputs.mts";
 

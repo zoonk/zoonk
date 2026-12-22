@@ -155,7 +155,6 @@ export async function requireDevelopmentDatabase(worktree: string): Promise<URL 
   return url;
 }
 
-/** Each database is managed on its own server. */
 export function markDatabase({
   database,
   ready,

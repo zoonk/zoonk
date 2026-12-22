@@ -7,7 +7,6 @@ import {
   LOW_DISK_FREE_BYTES,
   changedSince,
   findBuildOutputs,
-  outputOwner,
   shouldSkipAutomaticSweep,
 } from "./sweep.mts";
 
@@ -112,14 +111,6 @@ describe(findBuildOutputs, () => {
     const root = makeTree(["apps/main/node_modules/zod/"]);
 
     expect(findBuildOutputs({ inWorktree: false, root, skip: new Set([root]) })).toStrictEqual([]);
-  });
-});
-
-describe(outputOwner, () => {
-  it("names the app a nested build belongs to, not the worktree an agent's session sits in", () => {
-    expect(outputOwner({ output: "/wt/apps/apple/ZoonkCore/.build", worktree: "/wt" })).toBe(
-      "/wt/apps/apple",
-    );
   });
 });
 

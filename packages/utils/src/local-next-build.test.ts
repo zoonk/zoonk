@@ -2,13 +2,11 @@ import { describe, expect, it } from "vitest";
 import { localNextBuildExperimental } from "./local-next-build";
 
 describe(localNextBuildExperimental, () => {
-  it("seeds a local build's cache and applies the queue core budget", () => {
+  it("seeds a local build's cache, never a dev server's, and applies the queue core budget", () => {
     expect(
       localNextBuildExperimental({ NODE_ENV: "production", ZOONK_QUEUE_CORES: "6" }),
     ).toStrictEqual({ cpus: 6, turbopackSeedCacheFromWorktree: true });
-  });
 
-  it("starts a dev server's cache empty, so worktrees don't pass on gigabytes to each other", () => {
     expect(localNextBuildExperimental({ NODE_ENV: "development" })).toStrictEqual({});
   });
 
