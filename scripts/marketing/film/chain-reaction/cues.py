@@ -19,7 +19,7 @@ FILM = Path(__file__).resolve().parents[1] / "films/chain-reaction"
 RATE = 48000
 BEAT = physics.BEAT
 # The film's shots, as beats. The picture never cuts: they only give words and sounds a place to start from.
-SHOTS = {"press": 0, "history": 7, "gravity": 12, "algebra": 23, "music": 28, "speak": 34, "exam": 43, "end": 52}
+SHOTS = {"press": 0, "history": 8, "gravity": 13, "algebra": 22, "music": 28, "speak": 34, "exam": 43, "end": 52}
 
 
 def load(path):
@@ -110,6 +110,9 @@ def main(audio):
     made(0, "run-weight", -17, rolling(rail, lambda t: np.column_stack([t * 0, t * 0, run.weight(t) * 4]), 0.0, down))
     add(down / BEAT, "fx/stop", -8, -4)
     add(physics.PRESS, "fx/tap", -5)
+    add(physics.PRESS + 0.3, "app/mission", -9)
+    # The cradle settles back, a breath before it lets the ball go.
+    add(physics.PRESS + 1.2, "fx/stop", -15, -6)
     add(physics.LOOSE - 0.1, "fx/latch", -9)
     made(physics.LOOSE, "run-first", -14, rolling(rail, run.ball_one, run.one.start, run.one.end))
 
@@ -138,12 +141,14 @@ def main(audio):
     made(run.four.start / BEAT, "run-fourth", -17, rolling(rail, run.ball_three, run.four.start, run.four.end))
     for i, step in enumerate((0, 4, 7, 12, 14, 16, 19, 24)):
         sound = string(261.63 * 2 ** (step / 12))
-        made(run.strike(i) / BEAT, f"string-{i}", -8, tuple(sound * s for s in side(np.array(run.keys[i]), 185.0)))
+        made(run.strike(i) / BEAT, f"string-{i}", -12, tuple(sound * s for s in side(np.array(run.keys[i]), 185.0)))
+    t = np.arange(physics.NOTES * BEAT, physics.TALK * BEAT, 0.005)
+    under = t[np.argmax(run.four.at(t)[:, 0] + physics.BALL > run.keys[-1] + 17.0)]
+    add(under / BEAT, "fx/latch", -14, -3)
     add(physics.TALK, "fx/playkey", -7)
     add(physics.TALK + 0.2, "fx/reels", -24)
-    add(physics.TALK + 0.6, {"en": "vo/sirvo", "pt": "vo/getyou"}, -2, 0, "phone")
-    add(physics.TALK + 3.3, {"en": "vo/cafe", "pt": "vo/coffee"}, -2)
-    add(physics.TALK + 6.4, {"en": "vo/llevar", "pt": "vo/togo"}, -3, 0, "phone")
+    add(physics.TALK + 0.4, {"en": "vo/sirvo", "pt": "vo/getyou"}, -2, 0, "phone")
+    add(physics.TALK + 3.2, {"en": "vo/cafe", "pt": "vo/coffee"}, -2)
     add(physics.GATE, "fx/stop", -8)
     for i, beat in enumerate(physics.TICKS):
         add(beat, "fx/ratchet", -5 + i, i)

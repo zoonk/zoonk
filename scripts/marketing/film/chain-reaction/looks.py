@@ -14,7 +14,7 @@ PLAIN = {
     "glass": (0.72, 0.78, 0.8), "cobalt": (0.02, 0.09, 0.62), "black": (0.04, 0.04, 0.045),
     "ivory": (0.86, 0.85, 0.82), "ink": (0.03, 0.03, 0.03), "cork": (0.45, 0.36, 0.28),
     "felt": (0.82, 0.8, 0.76), "tape": (0.12, 0.09, 0.08), "rubber": (0.06, 0.06, 0.06),
-    "maple": (0.66, 0.6, 0.52), "lip": (0.6, 0.68, 0.7),
+    "maple": (0.66, 0.6, 0.52), "lip": (0.6, 0.68, 0.7), "alloy": (0.55, 0.56, 0.58),
 }
 MADE = {}
 
@@ -27,8 +27,36 @@ def get(name):
     return MADE[name]
 
 
+SCREENS = []
+
+
+def screens_off():
+    """For the picture without its screens: each is a sheet of black glass that mirrors the room a little."""
+    for look in SCREENS:
+        look.node_tree.nodes.clear()
+        out = look.node_tree.nodes.new("ShaderNodeOutputMaterial")
+        glass = look.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
+        glass.inputs["Base Color"].default_value = (0.002, 0.002, 0.002, 1)
+        glass.inputs["Roughness"].default_value = 0.06
+        look.node_tree.links.new(glass.outputs[0], out.inputs[0])
+
+
+def screens_only():
+    """For the screens by themselves: everything else is black, and still covers what it stands in front of."""
+    for look in bpy.data.materials:
+        if look in SCREENS or not look.node_tree:
+            continue
+        look.node_tree.nodes.clear()
+        out = look.node_tree.nodes.new("ShaderNodeOutputMaterial")
+        kind = "ShaderNodeBsdfTransparent" if look.name in ("glass", "lip") else "ShaderNodeEmission"
+        plain = look.node_tree.nodes.new(kind)
+        if kind == "ShaderNodeEmission":
+            plain.inputs["Strength"].default_value = 0
+        look.node_tree.links.new(plain.outputs[0], out.inputs[0])
+
+
 def screen(name, picture):
-    """A lit screen showing one picture. The final adds its light in a pass of its own, per language."""
+    """A lit screen showing one picture. The final draws them in a pass of their own, one per language."""
     look = bpy.data.materials.new(name)
     look.diffuse_color = (1, 1, 1, 1)
     tree = look.node_tree
@@ -42,6 +70,7 @@ def screen(name, picture):
     tree.links.new(image.outputs[0], light.inputs[0])
     tree.nodes.active = image
     MADE[name] = look
+    SCREENS.append(look)
     return look
 
 
@@ -148,7 +177,7 @@ def wood(name, folder, size, turn, value, strength, hue, low, high, edge=False):
     warm = p.add("Mix", data_type="RGBA", blend_type="MULTIPLY")
     warm.inputs[0].default_value = 1
     p.link(grain, warm.inputs[6])
-    warm.inputs[7].default_value = (0.93, 0.82, 0.64, 1)
+    warm.inputs[7].default_value = (0.89, 0.88, 0.78, 1)
     grain = warm.outputs[2]
     # Slow changes in tone, as sheets of birch have.
     drift = p.scale(p.noise(p.spot(60, stretch=(0.4, 1, 1)), 1.0, 2.0), 0.88, 1.1, 0.3, 0.7)
@@ -239,8 +268,9 @@ def real(folder):
     wood("wall", folder, 150, (0, QUARTER, 0), 0.95, 1.0, 0.5, 0.5, 0.75)
     wood("maple", folder, 30, (0, QUARTER, 0), 0.98, 1.1, 0.49, 0.3, 0.5)
     Paint("floor", folder).set(Base_Color=(0.05, 0.04, 0.034, 1), Roughness=0.6)
-    metal("brass", folder, (0.60, 0.46, 0.25), 0.24, 0.5, 0.3)
+    metal("brass", folder, (0.57, 0.46, 0.29), 0.24, 0.5, 0.3)
     metal("steel", folder, (0.55, 0.56, 0.57), 0.16, 0.4, 0.16)
+    metal("alloy", folder, (0.74, 0.75, 0.75), 0.42, 0.62, 0.35, 0.2)
     ball = metal("ball", folder, (0.75, 0.74, 0.72), 0.035, 0.16, 0.0, 0.8)
     ball.set(Metallic=1.0)
     glass(folder)
@@ -256,7 +286,7 @@ def real(folder):
     where = cork.spot(9)
     cork.color(cork.grade(cork.picture("Cork004/Cork004_2K-JPG_Color.jpg", where, False), 0.49, 0.85, 0.9))
     cork.bump(cork.picture("Cork004/Cork004_2K-JPG_Displacement.jpg", where), 0.8, 0.05)
-    felt = Paint("felt", folder).set(Base_Color=(0.74, 0.66, 0.53, 1), Roughness=0.95, Sheen_Weight=0.5, Sheen_Roughness=0.4)
+    felt = Paint("felt", folder).set(Base_Color=(0.80, 0.76, 0.68, 1), Roughness=0.95, Sheen_Weight=0.5, Sheen_Roughness=0.4)
     # Pressed wool: a soft lumpy surface under short fibers.
     fibers = felt.math("ADD", felt.picture("Fabric034/Fabric034_2K-JPG_Displacement.jpg", felt.spot(2.2)), felt.math("MULTIPLY", felt.noise(felt.spot(0.05), 1.0, 6.0), 0.6))
     felt.bump(fibers, 1.0, 0.05)

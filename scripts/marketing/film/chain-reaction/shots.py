@@ -1,7 +1,8 @@
 """The one camera move, staged twice: a wide frame and a tall one.
 
 Each stop is (beat, what it looks at, turn, height, distance): `turn` is degrees round from the front, `height` degrees
-up, `distance` in centimeters. What it looks at is a point, or a ball and how far from it.
+up, `distance` in centimeters. What it looks at is a point, a part of the machine and how far from it, or a ball and how
+far from that.
 """
 
 import numpy as np
@@ -13,91 +14,105 @@ from kit import TIMES
 LENS = 50.0
 
 WIDE = [
-    (0.0, (3.2, 0, 42.6), -9, 7, 43),
-    (3.7, (3.2, 0, 42.4), -5, 8, 39),
-    (5.4, ("one", (3, 0, 1.5)), 6, 22, 42),
-    (7.4, (32, -11, 35), 24, 30, 42),
-    (9.0, (48, -4, 34), 12, 38, 60),
-    (10.8, (64, 8, 35), 0, 32, 52),
-    (12.8, (92, 3, 30), -6, 30, 60),
-    (16.5, (98, 0, 28), 6, 36, 58),
-    (20.8, (99, 0, 23), 12, 26, 54),
-    (22.6, (112, 0, 17), 4, 12, 56),
-    (24.1, (135, 2, 20.6), -4, 5, 75),
-    (26.4, (142.5, 5, 27.4), -1, 4, 53),
-    (28.4, (165, 4, 23.5), -20, 12, 54),
-    (30.2, (182, 6, 23.5), -36, 15, 46),
-    (32.2, (203, 6, 21), -22, 12, 52),
-    (35.2, (238, 5, 21), -9, 7, 56),
-    (37.6, (256, 5, 22), -2, 6, 54),
-    (41.0, (268, 5, 21.6), 3, 5, 43),
-    (44.6, (293, 4, 22), -3, 5, 46),
-    (48.8, (295, 3, 22), 1, 6, 44),
-    (50.6, (309, 1, 19), 6, 10, 52),
-    (52.2, (315, 0, 19), 8, 12, 58),
-    (56.6, (190, 0, 24), 3, 12, 330),
-    (60.0, (158, 0, 37), 0, 15, 505),
-    (72.0, (158, 0, 37), 0, 14, 484),
+    (0.0, (2.6, 0, 42.6), -7, 6, 34),
+    (4.8, (2.3, 0, 42.8), -3, 6, 31),
+    (6.6, ("one", (2.5, 0, 1.2)), 10, 24, 33),
+    (8.3, (30.5, -12, 35), 26, 26, 30),
+    (9.7, (48, -8.5, 34.5), 16, 32, 36),
+    (11.1, (54, 4.5, 34.5), 4, 30, 36),
+    (12.3, (71.5, 12, 35.6), -6, 22, 29),
+    (13.7, (95, 2, 31.5), -6, 32, 47),
+    (17.0, (98, 0.6, 29), 4, 36, 43),
+    (20.4, (98.5, 0.6, 23), 9, 27, 42),
+    (21.6, (106, 1, 15.5), 1, 11, 42),
+    (23.0, ("scale", (-5, 2, 14.6)), -2, 6, 54),
+    (25.0, ("scale", (-5, 2, 14.8)), 0, 5, 52),
+    (26.6, ("three", (4, 3, 2)), -20, 11, 38),
+    (28.3, ("three", (3, 4.5, 4.6)), -32, 14, 36),
+    (30.0, ("three", (1.5, 4.5, 4.6)), -36, 14, 35),
+    (31.7, ("three", (1, 4, 4.6)), -30, 13, 36),
+    (33.6, ("three", (4, 3, 5)), -14, 9, 42),
+    (35.8, ("play", (10, 6, 24.6)), -7, 6, 45),
+    (37.2, ("play", (15.5, 6, 24.6)), -3, 5, 44),
+    (39.4, ("play", (22, 6, 23.6)), 2, 5, 38),
+    (42.4, ("play", (26, 6, 23.4)), 3, 5, 37),
+    (44.6, ("gate", (8.8, 4, 23.4)), -2, 5, 41),
+    (48.9, ("gate", (9.4, 4, 23.4)), 1, 5, 39),
+    (50.6, ("three", (8, 1, 2.5)), 7, 9, 42),
+    (52.3, ("gate", (30, 0, 19.5)), 12, 11, 44),
+    (56.6, ("gate", (-20, 0, 21)), 46, 17, 150),
+    (60.0, ("gate", (-52, 0, 21)), 62, 19, 268),
+    (68.0, ("gate", (-52, 0, 21)), 60, 18.5, 258),
 ]
 
 TALL = [
-    (0.0, (1.6, 0, 39.6), -10, 9, 50),
-    (3.6, (1.6, 0, 39.4), -5, 10, 44),
-    (5.4, ("one", (1, 0, 0)), 8, 26, 50),
-    (7.4, (31, -10, 33.5), 32, 36, 48),
-    (9.0, (46, -3, 33), 22, 46, 72),
-    (10.8, (65, 7, 34), 8, 40, 60),
-    (12.8, (90, 4, 30), -4, 38, 70),
-    (16.5, (98, 0, 26), 6, 42, 84),
-    (20.8, (98.5, 0, 21), 12, 28, 72),
-    (22.6, (110, 0, 16), 4, 14, 62),
-    (24.0, (131.5, 2, 21), -6, 7, 80),
-    (26.4, (142, 4, 25), -4, 6, 62),
-    (28.4, (164, 4, 23), -34, 18, 60),
-    (30.2, (182, 6, 23), -48, 20, 54),
-    (32.2, (203, 6, 20), -34, 16, 60),
-    (35.2, (238, 6, 21), -14, 9, 66),
-    (37.6, (256, 6, 23.5), -2, 7, 84),
-    (41.0, (267, 5, 22.5), 6, 7, 52),
-    (44.6, (294.5, 4, 23), -4, 6, 62),
-    (48.8, (297, 3, 23), 0, 7, 58),
-    (50.6, (309, 1, 20), 10, 14, 58),
-    (52.2, (316, 0, 19), 20, 18, 64),
-    (56.6, (262, 0, 22), 52, 24, 210),
-    (60.0, (222, 2, 58), 63, 25, 330),
-    (72.0, (222, 2, 58), 61, 24, 318),
+    (0.0, (2.4, 0, 41.2), -7, 7, 36),
+    (4.8, (2.2, 0, 41.4), -3, 7, 33),
+    (6.6, ("one", (1.2, 0, 0.6)), -14, 32, 29),
+    (8.3, (30, -12, 35), -44, 33, 37),
+    (9.8, (48, -6, 34), -38, 40, 46),
+    (11.3, (58, 5, 35), -30, 37, 44),
+    (12.4, (72, 12, 35.5), -20, 30, 42),
+    (13.8, (96, 1.5, 31), -8, 50, 57),
+    (17.0, (98, 0.6, 27.5), 4, 54, 52),
+    (20.4, (98.5, 0.6, 22.5), 6, 32, 49),
+    (21.6, (105, 0.6, 14), -12, 15, 46),
+    (23.0, ("scale", (-1.2, 2, 23.6)), -20, 10, 61),
+    (25.0, ("scale", (-0.5, 2, 23.6)), -16, 9, 58),
+    (26.9, ("keys", (-3, 4, 21)), -34, 17, 44),
+    (28.3, ("three", (1.5, 4, 4)), -45, 20, 40),
+    (30.0, ("three", (1, 4, 4)), -48, 20, 39),
+    (31.7, ("three", (1, 4, 4)), -42, 18, 40),
+    (33.6, ("three", (2.5, 3, 4)), -22, 12, 43),
+    (35.8, ("play", (8, 6, 23)), -14, 9, 50),
+    (37.4, ("play", (15, 6, 23.5)), -6, 7, 52),
+    (39.4, ("play", (20.5, 6, 25)), 1, 6, 41),
+    (42.4, ("play", (22, 6, 25)), 4, 6, 39),
+    (44.6, ("gate", (6.4, 4, 32.6)), -6, 6, 50),
+    (48.9, ("gate", (6.8, 4, 32.4)), 0, 6, 48),
+    (50.6, ("three", (4, 1, 3)), 22, 16, 44),
+    (52.3, ("gate", (33.5, 0, 19.5)), 24, 16, 50),
+    (56.6, ("gate", (-6, 0, 25)), 54, 22, 150),
+    (60.0, ("gate", (-46, -9, 44)), 70, 24, 262),
+    (68.0, ("gate", (-46, -9, 44)), 68, 23, 252),
 ]
 
 
 # What the lens is focused on, from which beat, and its f-number.
 FOCUS = [
-    (0.0, (0.5, -1.0, 41), 9),
-    (4.4, "one", 7),
-    (7.4, "fall", 8),
-    (11.2, "two", 8),
-    (24.6, (143, 8.3, 30), 9),
-    (27.6, "three", 13),
-    (33.6, "three", 9),
-    (37.2, (271, 7, 23), 10),
-    (43.6, (302, 5, 24), 11),
-    (49.6, "three", 8),
-    (54.0, (160, 0, 20), 5.6),
+    (0.0, ("phone", (0.5, -1.0, 42)), 10),
+    (5.4, "one", 8),
+    (8.2, "fall", 13),
+    (12.1, "two", 9),
+    (22.4, "algebra phone", 13),
+    (25.9, "three", 13),
+    (34.6, "three", 10),
+    (36.6, "call phone", 12),
+    (43.2, "exam phone", 14),
+    (49.6, "three", 9),
+    (54.0, ("gate", (-30, 0, 18)), 11),
 ]
 
 
-def focus(run, look, spot):
+def anchors(run):
+    """The machine's parts a stop can be placed from. Only `x` moves with them."""
+    return {"phone": 0.0, "scale": run.pivot[0], "keys": run.keys[0], "play": run.play, "gate": run.gate}
+
+
+def focus(run, look, spot, phones):
     """How far the lens is focused and its f-number, easing from one thing to the next."""
     way = (look - spot) / np.linalg.norm(look - spot, axis=1)[:, None]
     line = run.dominoes
     fall = np.stack([np.interp(TIMES, line.hits, line.spots[:, i]) for i in (0, 1)] + [np.full(len(TIMES), physics.PLINTH + 2)], 1)
-    things = {"one": run.ball_one(TIMES), "two": run.ball_two(TIMES), "three": run.ball_three(TIMES), "fall": fall}
+    parts = anchors(run)
+    things = {**{name: np.array(at) for name, at in phones.items()}, "one": run.ball_one(TIMES), "two": run.ball_two(TIMES), "three": run.ball_three(TIMES), "fall": fall}
     beats = TIMES / physics.BEAT
     far = stop = None
     for beat, what, number in FOCUS:
-        at = things[what] if isinstance(what, str) else np.array(what, float)
+        at = things[what] if isinstance(what, str) else np.array(what[1], float) + (parts[what[0]], 0, 0)
         depth = ((at - spot) * way).sum(1)
         # The front of the ball, not its middle.
-        depth = depth - physics.BALL * 0.8 if isinstance(what, str) else depth
+        depth = depth - physics.BALL * 0.8 if what in ("one", "two", "three") else depth
         blend = physics.smooth((beats - beat) / 1.1)
         far = depth if far is None else far * (1 - blend) + depth * blend
         stop = np.full(len(TIMES), float(number)) if stop is None else stop * (1 - blend) + number * blend
@@ -119,9 +134,11 @@ def move(run, cut):
     knots = np.array([s[0] for s in stops])
     marks = []
     for beat, look, *_ in stops:
-        if isinstance(look[0], str):
+        if look[0] in ("one", "two", "three"):
             ball = {"one": run.ball_one, "two": run.ball_two, "three": run.ball_three}[look[0]]
             marks.append(ball(np.array([beat * physics.BEAT]))[0] + look[1])
+        elif isinstance(look[0], str):
+            marks.append(np.array(look[1], float) + (anchors(run)[look[0]], 0, 0))
         else:
             marks.append(np.array(look, float))
     marks = np.array(marks)

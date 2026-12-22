@@ -25,12 +25,6 @@
       "instructions": "An American adult ordering coffee in Spanish and pleased with how well it went. Clear, relaxed, natural speed, with a light American accent."
     },
     {
-      "id": "llevar",
-      "voice": "Kore",
-      "text": "¿Para aquí o para llevar?",
-      "instructions": "A friendly young barista in Mexico City behind a busy counter, quick, natural and warm. Native Mexican Spanish."
-    },
-    {
       "id": "getyou",
       "voice": "Kore",
       "text": "Hi! What can I get you?",
@@ -41,12 +35,6 @@
       "voice": "Puck",
       "text": "A coffee with milk, please.",
       "instructions": "A Brazilian adult ordering coffee in English and pleased with how well it went. Clear, relaxed, natural speed, with a light Brazilian accent."
-    },
-    {
-      "id": "togo",
-      "voice": "Kore",
-      "text": "For here or to go?",
-      "instructions": "A friendly young barista in London behind a busy counter, quick, natural and warm. British English."
     }
   ],
   "fx": [

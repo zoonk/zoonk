@@ -9,7 +9,7 @@ export const WORDS = {
     gravity: "Gravity",
     history: "History",
     music: "Music",
-    plain: "Learn anything, one step at a time.",
+    plain: "Learn anything,\none step at a time.",
     speak: "Speaking Spanish",
   },
   pt: {
@@ -19,7 +19,7 @@ export const WORDS = {
     gravity: "Gravidade",
     history: "História",
     music: "Música",
-    plain: "Aprenda de tudo, um passo de cada vez.",
+    plain: "Aprenda de tudo,\num passo de cada vez.",
     speak: "Falar inglês",
   },
 } as const satisfies Record<Lang, Record<string, string>>;

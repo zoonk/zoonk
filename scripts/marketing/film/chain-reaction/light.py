@@ -11,6 +11,8 @@ import shots
 
 # Where the sun stands: degrees round from the front, to the left, and degrees up.
 SUN = (-50, 34)
+# A shutter of 108 degrees: the ball streaks and the machines stay sharp.
+SHUTTER = 0.3
 
 
 def pane(name, center, turn, size, gap):
@@ -39,8 +41,38 @@ def leaves(center, turn, count=260):
         leaf.visible_camera = leaf.visible_glossy = leaf.visible_transmission = False
 
 
+def engine(scene, samples):
+    """Cycles on the graphics card."""
+    scene.render.engine = "CYCLES"
+    cycles = scene.cycles
+    settings = bpy.context.preferences.addons["cycles"].preferences
+    settings.compute_device_type = "METAL"
+    settings.refresh_devices()
+    for device in settings.devices:
+        device.use = device.type == "METAL"
+    cycles.device = "GPU"
+    cycles.samples, cycles.use_adaptive_sampling, cycles.adaptive_threshold = samples, True, 0.02
+    cycles.use_denoising, cycles.denoiser, cycles.denoising_use_gpu = True, "OPENIMAGEDENOISE", True
+    scene.render.use_persistent_data = True
+    scene.render.use_motion_blur, scene.render.motion_blur_shutter = True, SHUTTER
+    scene.camera.data.dof.use_dof = True
+    scene.camera.data.dof.aperture_blades = 9
+
+
+def screens(scene, chosen):
+    """Only the phones' screens, on black, in the same lens: white stays white and the app keeps its contrast."""
+    looks.screens_only()
+    scene.world = bpy.data.worlds.new("dark")
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
+    engine(scene, max(24, chosen.samples // 2))
+    scene.cycles.max_bounces = 0
+    scene.cycles.transparent_max_bounces = 16
+    scene.view_settings.view_transform = "Standard"
+
+
 def up(scene, chosen):
     looks.real(chosen.textures)
+    looks.screens_off()
     world = bpy.data.worlds.new("room")
     scene.world = world
     tree = world.node_tree
@@ -53,48 +85,36 @@ def up(scene, chosen):
     # Blue sky fills the shade the warm sun leaves.
     cool = tree.nodes.new("ShaderNodeMix")
     cool.data_type, cool.blend_type = "RGBA", "MULTIPLY"
-    cool.inputs[0].default_value, cool.inputs[7].default_value = 1, (0.8, 0.95, 1.2, 1)
+    cool.inputs[0].default_value, cool.inputs[7].default_value = 1, (0.66, 0.94, 1.45, 1)
     tree.links.new(sky.outputs[0], cool.inputs[6])
     tree.links.new(cool.outputs[2], tree.nodes["Background"].inputs[0])
-    tree.nodes["Background"].inputs[1].default_value = 0.34
+    tree.nodes["Background"].inputs[1].default_value = 0.17
 
     around, height = np.radians(SUN[0]), np.radians(SUN[1])
     way = Vector((np.sin(around) * np.cos(height), -np.cos(around) * np.cos(height), np.sin(height)))
     data = bpy.data.lights.new("sun", "SUN")
-    data.energy, data.angle, data.color = 14.0, np.radians(0.8), (1.0, 0.77, 0.52)
+    data.energy, data.angle, data.color = 17.0, np.radians(0.32), (1.0, 0.85, 0.68)
     sun = bpy.data.objects.new("sun", data)
     scene.collection.objects.link(sun)
     sun.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
     # Windows all along the room, so light and shade cross every machine.
     face = (0, 0, around)
     for i in range(9):
-        spot = Vector((-90 + i * 74, 0, 28)) + way * 330
+        spot = Vector((-90 + i * 74, 0, 34)) + way * 330
         pane("window", spot, face, (52, 128), (17.4, 32, 3.4))
         side = Vector((np.cos(around), np.sin(around), 0))
-        kit.box("pier", (24, 6, 260), "floor", 0, at=spot + side * 38, turn=face).visible_camera = False
-    for x in (20, 190, 330):
+        # The wall between two windows, and the one over them, which keeps the sun off the top of the back wall.
+        for size, at in (((15, 6, 260), side * 32), ((64, 6, 400), Vector((0, 0, 263)))):
+            wall = kit.box("window wall", size, "floor", 0, at=spot + at, turn=face)
+            wall.visible_camera = wall.visible_glossy = wall.visible_diffuse = False
+    for x in (20, 190, 400):
         leaves(Vector((x, 0, 52)) + way * 420, face, 130)
 
-    render = scene.render
-    render.engine = "CYCLES"
+    engine(scene, chosen.samples)
     cycles = scene.cycles
-    settings = bpy.context.preferences.addons["cycles"].preferences
-    settings.compute_device_type = "METAL"
-    settings.refresh_devices()
-    for device in settings.devices:
-        device.use = device.type == "METAL"
-    cycles.device = "GPU"
-    cycles.samples, cycles.use_adaptive_sampling, cycles.adaptive_threshold = chosen.samples, True, 0.02
-    cycles.use_denoising, cycles.denoiser, cycles.denoising_use_gpu = True, "OPENIMAGEDENOISE", True
     cycles.max_bounces, cycles.diffuse_bounces, cycles.glossy_bounces = 10, 3, 5
     cycles.transmission_bounces, cycles.transparent_max_bounces = 10, 12
     cycles.caustics_reflective = cycles.caustics_refractive = False
     cycles.sample_clamp_indirect, cycles.blur_glossy = 6.0, 0.6
-    render.use_persistent_data = True
-    render.use_motion_blur, render.motion_blur_shutter = True, 0.4
     view = scene.view_settings
-    view.view_transform, view.look, view.exposure = "AgX", "AgX - Medium High Contrast", chosen.exposure
-
-    camera = scene.camera.data
-    camera.dof.use_dof = True
-    camera.dof.aperture_blades = 9
+    view.view_transform, view.look, view.exposure = "AgX", "AgX - High Contrast", chosen.exposure

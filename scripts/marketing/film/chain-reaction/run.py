@@ -101,11 +101,11 @@ class Roll:
 
 # When each thing happens, in beats.
 PRESS = 3.0
-LOOSE = 4.0
-TOPPLE = 7.0
-TOPPLED = 11.0
-PAN = 24.0
-TRIP = 25.0
+LOOSE = 5.0
+TOPPLE = 8.0
+TOPPLED = 12.0
+PAN = 23.0
+TRIP = 24.0
 NOTES = 28.0
 TALK = 36.0
 GATE = 44.0
@@ -278,20 +278,21 @@ class Run:
         self.three = Roll([out[:2], (self.pan_x - 3.0, self.pan_y)], out[2], 38.0, [(0, leave + self.fall + self.elbow), (None, PAN * t - drop)])
 
         # The balance starts tipped, since one side weighs more, and the ball makes both sides equal.
-        self.pivot = np.array([self.pan_x + 13, self.pan_y])
-        self.arm = 13.0
-        self.tilt0 = np.radians(12)
+        self.arm = 9.0
+        self.hang = 10.0
+        self.pivot = np.array([self.pan_x + self.arm, self.pan_y])
+        self.tilt0 = np.radians(16)
         # What a pan's floor is under the beam's end, so the ball drops two centimeters onto it.
         self.level = self.three.z[-1] - BALL - G * drop**2 / 2 - self.arm * np.sin(self.tilt0)
 
         # Ball four: let go by the balance, over the piano's levers, past the tape and up to the exam's gate.
-        start = self.pan_x + 13 + self.arm + 6.5
+        start = self.pan_x + 2 * self.arm + 6.5
         speed = 16.8
         self.space = speed * t / 2
         self.keys = [start + speed * (NOTES - TRIP) * t / 2 + i * self.space for i in range(8)]
         y = 0.6
         self.play = self.keys[-1] + 34.0
-        self.gate = self.play + 52.0
+        self.gate = self.play + 46.0
         self.four = Roll(
             [(start, y), (start + 30, y), (self.play, y), (self.play + 20, y - 2.5), (self.play + 40, y - 1.0), (self.gate, y)],
             19.5,

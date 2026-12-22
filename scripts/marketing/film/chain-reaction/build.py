@@ -1,7 +1,7 @@
 """Builds the machine and renders frames of it.
 
 Blender --background --factory-startup --python build.py -- --assets <folder> --out <folder> [--cut wide] [--lang en]
-  [--look grey|final] [--frames 0:864] [--every 1] [--size 960] [--save <file.blend>]
+  [--look grey|final|screens] [--frames 0:864] [--every 1] [--size 960] [--save <file.blend>]
 """
 
 import argparse
@@ -29,7 +29,7 @@ def options():
         parser.add_argument(f"--{name}", default=value)
     for name, value in (("every", 1), ("size", 960), ("samples", 128), ("room", 0)):
         parser.add_argument(f"--{name}", type=int, default=value)
-    parser.add_argument("--exposure", type=float, default=0.42)
+    parser.add_argument("--exposure", type=float, default=0.34)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
 
@@ -38,6 +38,7 @@ def camera(run, cut):
     thing = bpy.data.objects.new("camera", data)
     bpy.context.scene.collection.objects.link(thing)
     data.lens, data.sensor_width, data.clip_start, data.clip_end = shots.LENS, 36, 0.5, 5000
+    bpy.context.view_layer.update()
     look, spot = shots.move(run, cut)
     turns = [(Vector(a - b)).to_track_quat("-Z", "Y") for a, b in zip(look, spot)]
     turns = np.array([tuple(q) for q in turns])
@@ -47,7 +48,7 @@ def camera(run, cut):
     thing.rotation_mode = "QUATERNION"
     kit.key(thing, "location", spot)
     kit.key(thing, "rotation_quaternion", turns)
-    far, stop = shots.focus(run, look, spot)
+    far, stop = shots.focus(run, look, spot, {thing.name: thing.matrix_world.translation for thing in bpy.data.objects if thing.name.endswith("phone") and not thing.parent})
     kit.key(data, "dof.focus_distance", far)
     # The scene is in centimeters and Blender reads meters, so an f-number is a hundredth of the lens's.
     kit.key(data, "dof.aperture_fstop", stop / 100)
@@ -73,7 +74,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     run = physics.Run()
-    machines.everything(run, Path(chosen.assets) / chosen.lang)
+    machines.everything(run, Path(chosen.assets) / chosen.lang, chosen.cut)
     camera(run, chosen.cut)
     across, down = SHAPES[chosen.cut]
     render = scene.render
@@ -87,7 +88,8 @@ def main():
     else:
         import light
 
-        light.up(scene, chosen)
+        # `final` is everything but the screens' light, and `screens` is only that.
+        (light.screens if chosen.look == "screens" else light.up)(scene, chosen)
     print(f"built in {time.time() - began:.1f} s, {len(bpy.data.objects)} objects")
     if chosen.save:
         bpy.ops.wm.save_as_mainfile(filepath=chosen.save)

@@ -17,7 +17,7 @@ const SETTLE_MS = 700;
 const VERDICT_MS = 1200;
 const TIMEOUT_MS = 10_000;
 /** A phone's whole screen, on the narrow side so its words are large. */
-const PHONE = { height: 659, width: 312 };
+const PHONE = { height: 591, width: 280 };
 
 const PLAN = { en: "languagePlan", pt: "pt-BR" } as const;
 const CALL = { en: "store#call.en-US", pt: "store#call" } as const;
@@ -70,7 +70,7 @@ async function start(page: Page, lang: Lang) {
       const field = document.querySelector<HTMLElement>("[data-slot=goal-field]");
       const heading = document.createElement("h1");
       heading.className = "text-3xl font-semibold tracking-tight text-balance";
-      heading.style.cssText = "margin: 64px 0 22px; font-size: 34px; line-height: 1.12";
+      heading.style.cssText = "margin: 52px 0 18px; font-size: 32px; line-height: 1.12";
       heading.textContent = title;
       const button = document.createElement("button");
       button.className = "bg-primary text-primary-foreground rounded-xl font-medium";
@@ -113,7 +113,7 @@ const screens: Screen[] = [
   { name: "ready", view: () => "store#ready.languagePlan" },
   { act: take([0]), name: "balance-0", view: () => "store#balance" },
   { act: take([0, 1]), name: "balance-1", view: () => "store#balance" },
-  ...[1, 2, 3].map((lines) => ({
+  ...[1, 2].map((lines) => ({
     act: upTo(lines),
     name: `call-${lines}`,
     view: (lang: Lang) => CALL[lang],

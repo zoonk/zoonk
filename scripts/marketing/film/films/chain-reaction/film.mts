@@ -49,12 +49,12 @@ type Word = { from: number; to: number; word: keyof (typeof WORDS)["en"] };
 
 /** One word per machine, there while the ball is. */
 const NAMES: readonly Word[] = [
-  { from: 7.25, to: 11.75, word: "history" },
-  { from: 13, to: 21.75, word: "gravity" },
-  { from: 23.25, to: 27.5, word: "algebra" },
+  { from: 8.25, to: 12.5, word: "history" },
+  { from: 13.5, to: 21, word: "gravity" },
+  { from: 22, to: 27.25, word: "algebra" },
   { from: 28, to: 33.25, word: "music" },
-  { from: 35.75, to: 43, word: "speak" },
-  { from: 44, to: 51.25, word: "exam" },
+  { from: 35.75, to: 42.5, word: "speak" },
+  { from: 43.75, to: 51.25, word: "exam" },
 ];
 
 function name(now: Moment, beat: number): Layer[] {
@@ -86,61 +86,65 @@ function name(now: Moment, beat: number): Layer[] {
 }
 
 const TITLE = 56.5;
-const PLAIN = 59.5;
-const ADDRESS = 61.5;
-const INK = "#2b1a0c";
+const PLAIN = 58.75;
+const ADDRESS = 61;
 
-/** The close: the title on the wall over the whole table, what the app does, and where. */
+/** White words on the wall, line by line. */
+const text = (size: number, weight: number, body: string) =>
+  `<div style="font-size:${size}px;font-weight:${weight};letter-spacing:-.045em;line-height:1.02;color:#fff;width:max-content;white-space:nowrap;text-shadow:0 2px 30px rgb(30 18 6 / .5)">${body.replaceAll("\n", "<br>")}</div>`;
+
+/** The close: the title on the shaded wall over the table, what the app does, and where. */
 function close(now: Moment, beat: number): Layer[] {
-  const { lang, pick } = now;
+  const { height, lang, pick, width } = now;
   const words = WORDS[lang];
+  const shown = ease((beat - TITLE) / 1.6);
 
-  const line = (id: string, from: number, html: string, x: number, y: number): Layer[] => {
+  if (shown <= 0) {
+    return [];
+  }
+
+  // Wide, the words fill the wall's side of the frame. Tall, they start under the app's tabs.
+  const x = pick(790, 120);
+  const fit = pick(1050, 840);
+
+  const line = (id: string, from: number, html: string, y: number): Layer[] => {
     const come = ease((beat - from) / 1.2);
 
     return come > 0
-      ? [
-          {
-            fit: pick(1720, 840),
-            html,
-            id,
-            opacity: come,
-            width: pick(1720, 840),
-            x,
-            y: y + (1 - come) * 24,
-          },
-        ]
+      ? [{ fit, html, id, opacity: come, width: 1200, x, y: y + (1 - come) * 24 }]
       : [];
   };
 
-  const text = (size: number, weight: number, body: string) =>
-    `<div style="font-size:${size}px;font-weight:${weight};letter-spacing:-.045em;line-height:1.04;color:${INK};width:max-content;margin:${pick("0 auto", "0")};white-space:nowrap">${body}</div>`;
-
   return [
-    ...line(
-      "title",
-      TITLE,
-      text(pick(132, 112), 700, words.end.replace("\n", pick(" ", "<br>"))),
-      pick(100, 120),
-      pick(120, 285),
-    ),
-    ...line("plain", PLAIN, text(pick(54, 46), 500, words.plain), pick(100, 120), pick(290, 540)),
+    {
+      height,
+      html: `<div style="width:100%;height:${height}px;background:${pick(
+        "radial-gradient(75% 95% at 88% 0%, rgb(24 13 4 / .62), rgb(24 13 4 / .4) 45%, transparent)",
+        "linear-gradient(rgb(24 13 4 / .6) 18%, rgb(24 13 4 / .4) 36%, transparent 56%)",
+      )}"></div>`,
+      id: "close",
+      opacity: shown,
+      width,
+      x: 0,
+      y: 0,
+    },
+    ...line("title", TITLE, text(pick(138, 120), 700, words.end), pick(84, 285)),
+    ...line("plain", PLAIN, text(pick(70, 74), 560, words.plain), pick(396, 560)),
     ...line(
       "address",
       ADDRESS,
-      `<div style="display:flex;gap:16px;align-items:center;justify-content:${pick("center", "flex-start")};font-size:${pick(56, 56)}px;font-weight:700;letter-spacing:-.045em;color:${INK}"><img src="data:image/svg+xml;base64,${icon}" style="width:64px">zoonk.com</div>`,
-      pick(100, 120),
-      pick(388, 625),
+      `<div style="display:flex;gap:16px;align-items:center;width:max-content;font-size:${pick(58, 62)}px;font-weight:700;letter-spacing:-.045em;color:#fff;text-shadow:0 2px 30px rgb(30 18 6 / .5)"><img src="data:image/svg+xml;base64,${icon}" style="width:66px;filter:invert(1)">zoonk.com</div>`,
+      pick(580, 750),
     ),
   ];
 }
 
 /** Where words and sounds start from. The picture runs through them without a cut. */
 const SHOTS = [
-  ["press", 7],
+  ["press", 8],
   ["history", 5],
-  ["gravity", 11],
-  ["algebra", 5],
+  ["gravity", 9],
+  ["algebra", 6],
   ["music", 6],
   ["speak", 9],
   ["exam", 9],
