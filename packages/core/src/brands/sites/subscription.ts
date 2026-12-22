@@ -46,7 +46,14 @@ export async function findBrandSubscription({
 
   return db.subscription.findFirst({
     orderBy: { id: "desc" },
-    select: { id: true, periodEnd: true, periodStart: true, status: true },
+    select: {
+      cancelAt: true,
+      cancelAtPeriodEnd: true,
+      id: true,
+      periodEnd: true,
+      periodStart: true,
+      status: true,
+    },
     where: { ...liveSubscriptionWhere(now ?? new Date()), referenceId: organizationId },
   });
 }

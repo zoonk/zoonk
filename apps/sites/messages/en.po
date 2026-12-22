@@ -119,6 +119,34 @@ msgctxt "eh54Fj"
 msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
 msgstr "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
 
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "kcbhp4"
+msgid "{company}’s lessons are back on {date}"
+msgstr "{company}’s lessons are back on {date}"
+
+#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "HTjojy"
+msgid "Until then"
+msgstr "Until then"
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "s79EOG"
+msgid "Your own Zoonk plan"
+msgstr "Your own Zoonk plan"
+
+#. Over how many lessons someone's own plan still has this month.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr "This month"
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "USKsNT"
+msgid "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
+msgstr "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
+
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
 msgctxt "LBBI_l"
@@ -302,6 +330,7 @@ msgid "That code didn’t work. Send a new one."
 msgstr "That code didn’t work. Send a new one."
 
 #: src/components/claim-words.ts
+#: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
 msgstr "Something went wrong. Try again in a moment."
@@ -816,6 +845,17 @@ msgstr "We’ve made all the pages we can today. Try again tomorrow."
 msgctxt "VgIr19"
 msgid "We couldn’t make your page. Try again."
 msgstr "We couldn’t make your page. Try again."
+
+#: src/components/keep-going-button.tsx
+msgctxt "JiaScE"
+msgid "Keep going"
+msgstr "Keep going"
+
+#. On an address where no company has a page: opens the site where a company makes its own.
+#: src/components/no-company.tsx
+msgctxt "Luivr0"
+msgid "Make a page for your company"
+msgstr "Make a page for your company"
 
 #: src/components/page-arriving.tsx
 msgctxt "LIVM_k"
