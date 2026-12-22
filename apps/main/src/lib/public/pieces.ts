@@ -57,7 +57,7 @@ export const SCREEN_PIECES = {
   lessonWorked: stage("lesson-worked"),
   level: { cut: ABOVE_BUTTON, screen: "level-result" },
   mapLibrary: { cut: ABOVE_BUTTON, screen: "mind-maps-page" },
-  memory: { screen: "tutor-memory" },
+  memory: { screen: "tutor-memory", through: "[data-slot=page-section]" },
   mockResult: { screen: "mock-result" },
   mockReview: { screen: "mock-review" },
   notebook: { screen: "notebook", through: "[data-slot=mistake-entry]" },

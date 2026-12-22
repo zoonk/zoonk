@@ -4883,9 +4883,9 @@ msgid "See what it remembers about you, change any of it, or turn memory off."
 msgstr "Veja o que ele lembra sobre você, altere o que quiser ou desative a memória."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.ZmWCst"
-msgid "What the tutor remembers about a learner: what helps them learn, what they do and what they like to watch."
-msgstr "O que o professor lembra sobre quem está aprendendo: o que ajuda essa pessoa a aprender, o que ela faz e o que gosta de assistir."
+msgctxt "marketing.H8UXnk"
+msgid "What the tutor remembers about a learner: a worked example first helps, what they mix up and the examples they like."
+msgstr "O que o professor lembra sobre quem está aprendendo: que um exemplo resolvido ajuda no começo, o que costuma confundir e de quais exemplos gosta."
 
 #. On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx

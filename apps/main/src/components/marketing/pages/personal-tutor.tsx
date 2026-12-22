@@ -177,7 +177,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
           <Scene height={960} phone={690}>
             <Piece
               alt={t(
-                "What the tutor remembers about a learner: what helps them learn, what they do and what they like to watch.",
+                "What the tutor remembers about a learner: a worked example first helps, what they mix up and the examples they like.",
               )}
               at={[0, 100, 440, 3]}
               name="memory"

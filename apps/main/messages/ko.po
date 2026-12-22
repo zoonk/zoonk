@@ -4883,9 +4883,9 @@ msgid "See what it remembers about you, change any of it, or turn memory off."
 msgstr "기억하는 내용을 확인하고 원하는 대로 바꾸거나 메모리를 끌 수 있어요."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.ZmWCst"
-msgid "What the tutor remembers about a learner: what helps them learn, what they do and what they like to watch."
-msgstr "개인 튜터가 학습자에 대해 기억하는 내용: 학습에 도움이 되는 것, 학습자가 하는 일, 즐겨 보는 콘텐츠"
+msgctxt "marketing.H8UXnk"
+msgid "What the tutor remembers about a learner: a worked example first helps, what they mix up and the examples they like."
+msgstr "튜터가 학습자에 대해 기억하는 내용: 풀이 예시를 먼저 보면 도움이 된다는 점, 헷갈리는 내용, 좋아하는 예시."
 
 #. On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx
