@@ -37,7 +37,11 @@ async function Address() {
     <>
       <AddressList address={`${company.slug}.zoonk.app`} own={own} />
       {domain.status === "ready" && own?.state !== "live" && (
-        <PendingRecords domain={domain.managedAt} records={domain.records} />
+        <PendingRecords
+          domain={domain.managedAt}
+          records={domain.records}
+          recordsMissing={domain.recordsMissing}
+        />
       )}
       {!own && (subscribed ? <ConnectDomain /> : <SubscribeInvite reason="domain" />)}
     </>

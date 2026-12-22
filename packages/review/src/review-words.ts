@@ -1,0 +1,32 @@
+import {
+  type ReviewItem,
+  type ReviewPart,
+  type ReviewedChange,
+} from "@zoonk/core/brands/changes/get-brand-change-review";
+
+type ListOf = Extract<ReviewItem, { kind: "list" }>["of"];
+type PresenceChange = Extract<ReviewItem, { kind: "presence" }>["change"];
+type ScreenChange = Extract<ReviewItem, { kind: "screen" }>["change"];
+
+/** Every word a review shows, in the reader's language. The app that draws one passes them in. */
+export type ReviewWords = {
+  drawing: string;
+  drawingFailed: string;
+  ideas: string;
+  lists: Record<ListOf, string>;
+  moved: string;
+  noLongerRight: string;
+  nowRight: string;
+  parts: Record<ReviewPart, string>;
+  pictures: { added: string; removed: string };
+  presence: Record<PresenceChange, string>;
+  right: string;
+  screens: Record<ScreenChange, string>;
+  /** What a change is about when it has no title of its own. */
+  units: Partial<Record<ReviewedChange["unit"], string>>;
+  unseen: string;
+  /** Names for stored values, such as a language's code. */
+  values: Partial<Record<ReviewPart, Partial<Record<string, string>>>>;
+  languages: Partial<Record<string, string>>;
+  words: string;
+};

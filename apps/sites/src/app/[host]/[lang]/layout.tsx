@@ -1,12 +1,7 @@
+import { NoCompany } from "@/components/no-company";
 import { SitePalette } from "@/components/site-palette";
 import { getAllMessages } from "@/i18n/messages";
-import {
-  getCompanySite,
-  getSiteLanguages,
-  keepToSiteLanguages,
-  readSitePage,
-  toCompany,
-} from "@/lib/site";
+import { getSiteLanguages, keepToSiteLanguages, readSitePage, toCompany } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -64,10 +59,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function SiteFrame({ children }: { children: React.ReactNode }) {
-  const [site, segment] = await Promise.all([getCompanySite(), host()]);
+  const [site, segment] = await Promise.all([getRequestSite(), host()]);
 
   if (segment !== "site") {
     notFound();
+  }
+
+  if (!site) {
+    return <NoCompany />;
   }
 
   await keepToSiteLanguages(site);
@@ -86,6 +85,7 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
         languages: getSiteLanguages(site),
         pages: site.claimed ? pages : [],
       }}
+      searchable={site.state === "ready"}
     >
       <LearnerProvider>
         <LearnerSpeechProvider>

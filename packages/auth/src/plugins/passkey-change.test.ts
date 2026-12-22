@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import {
   passkeyFixture,
@@ -14,6 +14,10 @@ import {
   makeRestoreKey,
 } from "../restore-keys/_test-utils/restore-key-authenticator";
 import { baseAuthConfig, baseAuthPlugins, fullPlugins } from "../server";
+import { sendVerificationOTP } from "./otp";
+
+/** Email delivery requires Next's request context. */
+vi.mock("./otp", () => ({ sendVerificationOTP: vi.fn() }));
 
 const auth = betterAuth({
   ...baseAuthConfig,
@@ -66,6 +70,19 @@ async function signUp(existingEmail?: string) {
     : await request("/sign-up/email", { email, name: "Staff", password });
 
   const { user } = body as { user: { id: string } };
+  await prisma.user.update({ data: { emailVerified: true }, where: { id: user.id } });
+
+  /** Signs in again with a code sent to this address, as the page does before a first passkey. */
+  async function enterCode() {
+    await request("/email-otp/send-verification-otp", { email, type: "sign-in" });
+    const sent = vi.mocked(sendVerificationOTP).mock.calls.findLast(([to]) => to.email === email);
+    return request("/sign-in/email-otp", { email, otp: sent?.[0].otp });
+  }
+
+  async function registerFirst(key: RestoreKeyAuthenticator) {
+    await enterCode();
+    return register(key);
+  }
 
   async function register(key: RestoreKeyAuthenticator) {
     const options = await request("/passkey/generate-register-options");
@@ -95,17 +112,23 @@ async function signUp(existingEmail?: string) {
     return prisma.passkey.findMany({ orderBy: { createdAt: "asc" }, where: { userId: user.id } });
   }
 
-  return { confirm, email, passkeys, register, request, userId: user.id };
+  return { confirm, email, enterCode, passkeys, register, registerFirst, request, userId: user.id };
 }
 
 describe("passkey changes", () => {
-  it("takes an account's first passkey with the session alone, and no second one without a confirmation", async () => {
+  it("takes an account's first passkey only after an emailed code, and no second one with it", async () => {
     const browser = await signUp();
 
     await expect(
       browser.request("/passkey-change/options", { action: "add" }),
     ).resolves.toStrictEqual({ body: { options: null }, status: 200 });
 
+    await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({
+      body: { code: "PASSKEY_CONFIRMATION_REQUIRED" },
+      status: 403,
+    });
+
+    await expect(browser.enterCode()).resolves.toMatchObject({ status: 200 });
     await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
 
     await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({
@@ -113,13 +136,25 @@ describe("passkey changes", () => {
       status: 403,
     });
 
+    await browser.enterCode();
+
+    await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
     await expect(browser.passkeys()).resolves.toHaveLength(1);
+  });
+
+  it("gives a code's first passkey to the session that entered it", async () => {
+    const other = await signUp();
+    const browser = await signUp(other.email);
+    await browser.enterCode();
+
+    await expect(other.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
+    await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
   });
 
   it("adds one more passkey for each confirmation from an existing one", async () => {
     const browser = await signUp();
     const first = makeRestoreKey();
-    await browser.register(first);
+    await browser.registerFirst(first);
 
     await expect(browser.confirm({ action: "add" }, first)).resolves.toMatchObject({ status: 200 });
     await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
@@ -130,7 +165,7 @@ describe("passkey changes", () => {
   it("lets only the session that confirmed spend the confirmation", async () => {
     const browser = await signUp();
     const first = makeRestoreKey();
-    await browser.register(first);
+    await browser.registerFirst(first);
     const other = await signUp(browser.email);
 
     await expect(browser.confirm({ action: "add" }, first)).resolves.toMatchObject({ status: 200 });
@@ -148,7 +183,7 @@ describe("passkey changes", () => {
     const [browser, stranger] = await Promise.all([signUp(), signUp()]);
     const first = makeRestoreKey();
     const theirs = makeRestoreKey();
-    await Promise.all([browser.register(first), stranger.register(theirs)]);
+    await Promise.all([browser.registerFirst(first), stranger.registerFirst(theirs)]);
     const change = { action: "add" } as const;
 
     await expect(browser.confirm(change, first, false)).resolves.toMatchObject({
@@ -174,6 +209,7 @@ describe("passkey changes", () => {
 
   it("refuses a registration started before the account had its first passkey", async () => {
     const browser = await signUp();
+    await browser.enterCode();
     const started = await browser.request("/passkey/generate-register-options");
     const { challenge } = started.body as { challenge: string };
     await passkeyFixture(browser.userId);
@@ -190,7 +226,7 @@ describe("passkey changes", () => {
   it("deletes only the passkey a confirmation names", async () => {
     const browser = await signUp();
     const first = makeRestoreKey();
-    await browser.register(first);
+    await browser.registerFirst(first);
     await browser.confirm({ action: "add" }, first);
     await browser.register(makeRestoreKey());
     const [kept, deleted] = await browser.passkeys();
@@ -226,9 +262,9 @@ describe("staff authority", () => {
   ] as const)("blocks the unused authority-changing endpoint %s", async (path) => {
     const admin = await signUp();
     await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
-    await admin.register(makeRestoreKey());
+    await admin.registerFirst(makeRestoreKey());
     const agent = await signUp();
-    await agent.register(makeRestoreKey());
+    await agent.registerFirst(makeRestoreKey());
     const email = `blocked-staff-${randomUUID()}@example.test`;
 
     const bodies = {
@@ -270,9 +306,9 @@ describe("staff authority restoration", () => {
   it("cannot unban a revoked admin through a browser session", async () => {
     const admin = await signUp();
     await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
-    await admin.register(makeRestoreKey());
+    await admin.registerFirst(makeRestoreKey());
     const revoked = await signUp();
-    await revoked.register(makeRestoreKey());
+    await revoked.registerFirst(makeRestoreKey());
 
     await prisma.user.update({
       data: { banReason: "Staff access revoked", banned: true, role: "admin" },

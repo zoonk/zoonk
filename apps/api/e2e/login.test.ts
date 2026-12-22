@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { holdScripts } from "@zoonk/e2e/hydration";
-import { cleanupVerifications, getOTPForEmail } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 

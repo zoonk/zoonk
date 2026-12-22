@@ -21,9 +21,11 @@ import { useOptimistic, useTransition } from "react";
 
 /** The languages a company's page is offered in. The one it was made in always stays. */
 export function LanguageSwitches({
+  asked,
   enabled,
   written,
 }: {
+  asked: { language: string; people: number }[];
   /** The first is the main one. */
   enabled: string[];
   /** The languages the page's words are ready in. */
@@ -49,17 +51,33 @@ export function LanguageSwitches({
     });
   }
 
+  const count = (language: string) =>
+    asked.find((entry) => entry.language === language)?.people ?? 0;
+
+  // Never by what's on, so a row stays under the finger that switches it.
+  const listed = SUPPORTED_LOCALES.toSorted(
+    (left, right) => Number(right === main) - Number(left === main) || count(right) - count(left),
+  );
+
   function toNote(language: string): string | null {
     if (language === main) {
       return t({ description: "The language a company's page was made in.", message: "Main" });
     }
 
-    return enabled.includes(language) && !written.includes(language) ? t("Being written") : null;
+    if (enabled.includes(language) && !written.includes(language)) {
+      return t("Being written");
+    }
+
+    const people = count(language);
+
+    return people > 0
+      ? t("{people, plural, one {# person asked in it} other {# people asked in it}}", { people })
+      : null;
   }
 
   return (
     <ListGroup>
-      {SUPPORTED_LOCALES.map((language) => {
+      {listed.map((language) => {
         const name = getLanguageName({ targetLanguage: language, userLanguage: locale });
         const note = toNote(language);
 

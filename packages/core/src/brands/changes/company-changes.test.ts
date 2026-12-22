@@ -192,7 +192,8 @@ describe("what the approver reads", () => {
 
     const [shown] = review.changes;
 
-    expect(shown?.items).not.toStrictEqual([]);
+    // Something archived or removed is named by its title or shown by its words.
+    expect(shown?.title ?? shown?.items.find((item) => item.kind !== "presence")).toBeTruthy();
 
     const read = collectJsonStrings(shown).join("\n");
     const known = new Set([...collectJsonStrings(world), ...NOT_READ]);

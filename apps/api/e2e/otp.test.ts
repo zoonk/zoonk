@@ -1,7 +1,8 @@
 import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { cleanupVerifications, disconnectDb, getOTPForEmail } from "./helpers/db";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
+import { cleanupVerifications, disconnectDb } from "./helpers/db";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 const REDIRECT_URL = `${E2E_MAIN_APP_URL}/test`;

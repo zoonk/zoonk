@@ -56,7 +56,16 @@ export function ConnectDomain() {
 }
 
 /** What a connected address still waits for: its records, and a check once they're added. */
-export function PendingRecords({ domain, records }: { domain: string; records: DomainRecord[] }) {
+export function PendingRecords({
+  domain,
+  records,
+  recordsMissing,
+}: {
+  domain: string;
+  records: DomainRecord[];
+  /** More are needed, and they couldn't be read this time. */
+  recordsMissing: boolean;
+}) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
 
@@ -82,6 +91,11 @@ export function PendingRecords({ domain, records }: { domain: string; records: D
           <RecordCard key={`${record.type} ${record.name}`} record={record} />
         ))}
       </div>
+      {recordsMissing && (
+        <p className="text-muted-foreground text-sm">
+          {t("We couldn’t load the other records. Come back in a few minutes.")}
+        </p>
+      )}
       <Button busy={pending} className="self-start" onClick={check} variant="outline">
         {t({ description: "Looks for the DNS records a company added.", message: "Check now" })}
       </Button>

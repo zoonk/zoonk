@@ -43,6 +43,7 @@ function keepStudySession({
 
 export function createAdapters({
   goalId,
+  hasOwnExamples,
   learnerId,
   lessonId,
   startsForGoalId,
@@ -53,6 +54,8 @@ export function createAdapters({
 }: {
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
+  /** Examples written from what Zoonk remembers of the learner, which a company's site never reads. */
+  hasOwnExamples: boolean;
   opening: LessonOpening;
   onOpened: (destination: LessonStartDestination) => void;
   learnerId: string | null;
@@ -73,13 +76,12 @@ export function createAdapters({
         timeZone: getLocalTimeZone(),
       }),
     explainAnswer: requestAnswerExplanation,
-    getExampleLine,
     getLessonFigures: () => getLessonFiguresAction(lessonId),
     getLessonPictures: (stepIds) => getLessonPicturesAction(lessonId, stepIds),
     gradeSpokenAnswer: (input) => requestSpokenGrade({ ...input, studySessionId: visit.sessionId }),
     hint: requestActivityHint,
-    requestExampleLine,
     runCode: requestCodeRun,
+    ...(hasOwnExamples && { getExampleLine, requestExampleLine }),
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&

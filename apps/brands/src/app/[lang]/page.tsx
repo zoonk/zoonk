@@ -1,4 +1,4 @@
-import { AIIdea } from "@/components/ai-idea";
+import { AIIdea } from "@/components/home-ai-idea";
 import { HomeExamples } from "@/components/home-examples";
 import {
   DocsIdea,

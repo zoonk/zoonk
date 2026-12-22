@@ -1,8 +1,7 @@
 import "@/app/utilities.css";
+import { AccountFrame } from "@/components/account/account-frame";
 import { getMyCompanies } from "@zoonk/core/brands/sites/companies";
-import { Avatar, AvatarFallback } from "@zoonk/ui/components/avatar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -56,26 +55,19 @@ async function Companies() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col p-5">
-      <header className="flex items-center justify-between">
-        <ZoonkLogo className="size-7" />
-        <Avatar>
-          <AvatarFallback>{name[0]}</AvatarFallback>
-        </Avatar>
-      </header>
-      <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
-        <h1 className="text-title text-balance">{t("Which company?")}</h1>
-        <ul className="flex flex-col gap-2">
-          {companies.map(({ color, hostname, id, logo, name: company }) => (
-            <li key={id}>
-              <CompanyLink color={color} company={company} hostname={hostname} logo={logo} />
-            </li>
-          ))}
-        </ul>
-      </main>
-    </div>
+    <AccountFrame person={{ name }}>
+      <h1 className="text-title text-balance">{t("Which company?")}</h1>
+      <ul className="flex flex-col gap-2">
+        {companies.map(({ color, hostname, id, logo, name: company }) => (
+          <li key={id}>
+            <CompanyLink color={color} company={company} hostname={hostname} logo={logo} />
+          </li>
+        ))}
+      </ul>
+    </AccountFrame>
   );
 }
+
 export default function CompanyPage() {
   return (
     <Suspense>
