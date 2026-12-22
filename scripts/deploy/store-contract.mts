@@ -13,8 +13,8 @@ const ROOT = resolve(import.meta.dirname, "../..");
 
 /** The code that calls the API in each app. */
 const SOURCES = {
-  Android: ":(glob)apps/android/**/src/main/**/*.kt",
-  iOS: ":(glob)apps/apple/Zoonk*/**/*.swift",
+  Android: [":(glob)apps/android/**/src/main/**/*.kt"],
+  iOS: [":(glob)apps/apple/Zoonk/**/*.swift", ":(glob)apps/apple/ZoonkCore/Sources/**/*.swift"],
 };
 
 /** The builds that count, under the release both were built from. */
@@ -22,8 +22,8 @@ const buildsSchema = z.array(
   z.strictObject({
     Android: z.string().optional(),
     contract: z.string(),
-    /** Values and variants added since, such as `stage=dayAfter`, that someone saw these builds read without losing a screen. */
-    handledValues: z.array(z.string()),
+    /** Each question the check asked (`stage=dayAfter`) and the operations where these builds were read to handle it. */
+    handled: z.record(z.string(), z.array(z.string())),
     iOS: z.string().optional(),
     release: z.string(),
   }),
@@ -46,9 +46,12 @@ export type ContractChange = z.infer<typeof changesSchema>[number];
 
 const BREAKING = 3;
 
-/** What every store build reads without trouble: a field it doesn't know and a looser limit. */
+/** What every store build reads without trouble: a field it doesn't know and a looser limit, except a shorter list. */
 const READABLE =
-  /^response-.*(?:-property-added|-additional-properties-widened|-pattern-changed|-pattern-removed|-increased|-decreased|-unset)$/u;
+  /^response-(?!.*-min-items-).*(?:-property-added|-additional-properties-widened|-pattern-changed|-pattern-removed|-increased|-decreased|-unset)$/u;
+
+/** Changes oasdiff calls harmless: iOS fails on a success status it doesn't know, and a renamed optional field just vanishes. */
+const HARMFUL = new Set(["response-optional-property-removed", "response-success-status-added"]);
 
 type Schema = Record<string, unknown>;
 
@@ -106,8 +109,8 @@ function comparable(contract: string): string {
     return objects.length > 1 && tag
       ? {
           oneOf: variants.map((variant) =>
-            objects.includes(variant)
-              ? { allOf: [variant], title: `${tag}=${values(variant, tag).join("|")}` }
+            values(variant, tag).length === 1
+              ? { allOf: [variant], title: `${tag}=${String(values(variant, tag)[0])}` }
               : variant,
           ),
         }
@@ -127,12 +130,12 @@ function comparable(contract: string): string {
   );
 }
 
-function unreadable({ id, level }: ContractChange) {
-  return level === BREAKING && !READABLE.test(id);
+function matters({ id, level }: ContractChange) {
+  return HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
 }
 
-/** What an app built from `released` can't read in answers to `current`, or sends that `current` refuses. */
-export function breakingChanges({ current, released }: { current: string; released: string }) {
+/** What may stop an app built from `released` from working with `current`. */
+export function contractChanges({ current, released }: { current: string; released: string }) {
   const folder = mkdtempSync(join(tmpdir(), "zoonk-store-contract-"));
 
   try {
@@ -146,42 +149,63 @@ export function breakingChanges({ current, released }: { current: string; releas
 
     const output = execFileSync(
       process.execPath,
-      [cli, "breaking", `${before}`, `${after}`, "--flatten-allof", "--format", "json"],
+      [cli, "changelog", `${before}`, `${after}`, "--flatten-allof", "--format", "json"],
       { encoding: "utf8", maxBuffer: OUTPUT_LIMIT },
     );
 
-    return changesSchema.parse(JSON.parse(output)).filter((change) => unreadable(change));
+    return changesSchema.parse(JSON.parse(output)).filter((change) => matters(change));
   } finally {
     rmSync(folder, { force: true, recursive: true });
   }
 }
 
-/**
- * The values or tagged variants an answer gained, such as `stage=dayAfter`. How a build reads one it doesn't know depends on
- * the screen: an iOS model with no fallback for it loses everything it's part of, up to the whole page.
- */
-export function newValues({ id, text }: ContractChange): string[] {
-  if (id.endsWith("-one-of-added")) {
-    const [, added = ""] = text.split("`");
-    return Array.from(added.matchAll(/subschema #\d+: (?<tag>[^,]+)/gu), (match) => match[1] ?? "");
-  }
-
-  const added =
-    /^added the new `(?<value>[^`]*)` enum value to the `(?:[^`]*\/)?(?<field>[^`/]+)` response/u.exec(
-      text,
-    );
-
-  return added?.groups ? [`${added.groups.field}=${added.groups.value}`] : [];
+/** The words in an app's source, which tell the operations it calls: by generated name, or by an address it builds itself. */
+export function sourceWords(source: string): Set<string> {
+  return new Set(source.match(/[\w-]+/gu));
 }
 
-/** Whether an app's source calls the operation a change is in, by its generated name or its address. */
-export function calls(source: string, { operationId, path }: ContractChange): boolean {
-  if (!operationId || !path) {
-    return true;
+function callsByName(words: Set<string>, { operationId }: ContractChange) {
+  return !operationId || words.has(operationId);
+}
+
+export function calls(words: Set<string>, change: ContractChange): boolean {
+  const address = (change.path ?? "").split("/").filter((part) => part && !part.startsWith("{"));
+  return callsByName(words, change) || address.every((part) => words.has(part));
+}
+
+/** The field a change is in: `stage` for `exam/oneOf[subschema #1: kind=exam]/stage/items`. */
+function field(path: string) {
+  const parts = path.replaceAll(/\w+Of\[[^\]]*\]/gu, "").split("/");
+  return parts.findLast((part) => part && part !== "items") ?? path;
+}
+
+/**
+ * What to look up in the release's code when the contract alone can't say what a change does there, or null when it breaks
+ * the app. An iOS model with no fallback for a new value loses everything it's part of, up to the whole page.
+ */
+export function question(change: ContractChange, words: Set<string>): string | null {
+  const { id, text } = change;
+  const [, first = "", , second = ""] = text.split("`");
+
+  if (id.endsWith("-one-of-added")) {
+    return /subschema #\d+: (?<tag>[^,]+)/u.exec(first)?.groups?.tag ?? null;
   }
 
-  const address = path.slice(1).replaceAll(/\{[^}]+\}/gu, '[^"/]+');
-  return new RegExp(`\\b${operationId}\\b|${address}`, "u").test(source);
+  if (id === "response-property-enum-value-added") {
+    return `${field(second)}=${first}`;
+  }
+
+  if (id.startsWith("response-property-min-items-")) {
+    return `${field(first)} minItems`;
+  }
+
+  if (id === "response-optional-property-removed") {
+    return `${field(first)} removed`;
+  }
+
+  return /^api-(?:path-)?removed/u.test(id) && !callsByName(words, change)
+    ? "operation removed"
+    : null;
 }
 
 function git(...args: string[]) {
@@ -204,7 +228,7 @@ function apps(builds: StoreBuilds) {
   return (["iOS", "Android"] as const).filter((app) => builds[app]);
 }
 
-function names(builds: StoreBuilds) {
+function buildNames(builds: StoreBuilds) {
   return apps(builds)
     .map((app) => `${app} ${builds[app]}`)
     .join(" and ");
@@ -215,31 +239,31 @@ function operation({ operation: method, path }: ContractChange) {
 }
 
 function problems(builds: StoreBuilds, current: string) {
-  const { contract, handledValues, release } = builds;
+  const { contract, handled, release } = builds;
   fetchRelease(release);
-  const changes = breakingChanges({ current, released: git("show", `${release}:${contract}`) });
 
-  if (changes.length === 0) {
-    return { broken: [], unseen: [] };
-  }
+  const words = sourceWords(
+    git("grep", "-h", "", release, "--", ...apps(builds).flatMap((app) => SOURCES[app])),
+  );
 
-  const source = git("grep", "-h", "", release, "--", ...apps(builds).map((app) => SOURCES[app]));
-  const called = changes.filter((change) => calls(source, change));
+  const changes = contractChanges({ current, released: git("show", `${release}:${contract}`) })
+    .filter((change) => calls(words, change))
+    .map((change) => ({
+      asked: question(change, words),
+      line: `${operation(change)}: ${change.text}`,
+      operation: operation(change),
+    }));
 
-  const values = called.flatMap((change) =>
-    newValues(change).map((value) => ({ operation: operation(change), value })),
+  const open = changes.filter(
+    ({ asked, operation: name }) => asked && !handled[asked]?.includes(name),
   );
 
   return {
-    broken: called
-      .filter((change) => newValues(change).length === 0)
-      .map((change) => `${operation(change)}: ${change.text}`),
-    unseen: [...Map.groupBy(values, ({ value }) => value)]
-      .filter(([value]) => !handledValues.includes(value))
-      .map(
-        ([value, uses]) =>
-          `${value} in ${[...new Set(uses.map((use) => use.operation))].join(", ")}`,
-      ),
+    broken: changes.filter(({ asked }) => !asked).map(({ line }) => line),
+    questions: [...Map.groupBy(open, ({ asked }) => asked)].map(
+      ([asked, uses]) =>
+        `${JSON.stringify(asked)}: ${JSON.stringify([...new Set(uses.map((use) => use.operation))])}`,
+    ),
   };
 }
 
@@ -250,8 +274,8 @@ function section(title: string, lines: string[], advice: string) {
 }
 
 function report(builds: StoreBuilds, current: string): string {
-  const { broken, unseen } = problems(builds, current);
-  const name = `${names(builds)}, built from ${builds.release},`;
+  const { broken, questions } = problems(builds, current);
+  const name = `${buildNames(builds)}, built from ${builds.release},`;
 
   return [
     section(
@@ -260,9 +284,9 @@ function report(builds: StoreBuilds, current: string): string {
       'Learners have these apps installed and we can\'t make them update. Keep every operation, field and value they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Add no mapping layer and no version switch.',
     ),
     section(
-      `error: ${name} don't know these new values:`,
-      unseen,
-      `Read how that release's iOS and Android code handles each one (git grep <type> ${builds.release} -- apps/apple apps/android): an iOS model with no fallback fails the whole screen. Keep a value they can't read out of their answers. When they show something sensible, add it to handledValues in ${BUILDS}.`,
+      `error: ${name} may lose something with this API contract:`,
+      questions,
+      `Read how that release's iOS and Android code handles each one (git grep <type> ${builds.release} -- apps/apple apps/android). An iOS model with no fallback for a new value fails its whole screen. Keep what they can't handle as it was. When both show something sensible, copy the line into "handled" in ${BUILDS}.`,
     ),
   ].join("");
 }
@@ -278,7 +302,7 @@ if (import.meta.main) {
     process.exitCode = 1;
   } else {
     process.stdout.write(
-      `The apps in the stores can read this API contract: ${releases.map((builds) => names(builds)).join(", ")}.\n`,
+      `The apps in the stores can read this API contract: ${releases.map((builds) => buildNames(builds)).join(", ")}.\n`,
     );
   }
 }

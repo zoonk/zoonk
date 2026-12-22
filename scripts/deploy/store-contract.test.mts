@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breakingChanges, calls, newValues } from "./store-contract.mts";
+import { calls, contractChanges, question, sourceWords } from "./store-contract.mts";
 
 const stage = { enum: ["dayBefore", "examDay"], type: "string" };
 
@@ -12,20 +12,27 @@ const choice = {
 
 const typed = {
   additionalProperties: false,
-  properties: { kind: { enum: ["typed"], type: "string" }, text: { type: "string" } },
+  properties: { kind: { enum: ["typed", "spoken"], type: "string" }, text: { type: "string" } },
   required: ["kind", "text"],
   type: "object",
 };
 
 const unknown = {
-  properties: { kind: { enum: ["choice", "typed", "__unknown_api_union_tag__"], type: "string" } },
+  properties: {
+    kind: { enum: ["choice", "typed", "spoken", "__unknown_api_union_tag__"], type: "string" },
+  },
   required: ["kind"],
   type: "object",
 };
 
 const exam = {
   additionalProperties: false,
-  properties: { day: { type: "string" }, stage },
+  properties: {
+    day: { type: "string" },
+    place: { type: "string" },
+    stage,
+    tips: { items: { type: "string" }, minItems: 2, type: "array" },
+  },
   required: ["day", "stage"],
   type: "object",
 };
@@ -50,6 +57,8 @@ const released = {
   Typed: typed,
   Unknown: unknown,
 };
+
+const CALLED = sourceWords("api.getToday() api.startToday()");
 
 function content(name: string) {
   return { "application/json": { schema: { $ref: `#/components/schemas/${name}` } } };
@@ -78,7 +87,7 @@ function contract(schemas: Record<string, unknown>, paths: Record<string, unknow
 }
 
 function changes(schemas: Record<string, unknown>, paths?: Record<string, unknown>) {
-  return breakingChanges({
+  return contractChanges({
     current: contract({ ...released, ...schemas }, paths),
     released: contract(released),
   });
@@ -106,7 +115,9 @@ describe("An app in a store loses a screen or an action", () => {
   it.each([
     [
       "a required field leaves a nullable object",
-      { Exam: { ...exam, properties: { day: exam.properties.day }, required: ["day"] } },
+      {
+        Exam: { ...exam, properties: { ...exam.properties, stage: undefined }, required: ["day"] },
+      },
       "exam/stage",
     ],
     ["a required field may be missing", { Exam: { ...exam, required: ["day"] } }, "exam/stage"],
@@ -139,13 +150,22 @@ describe("An app in a store loses a screen or an action", () => {
     const found = changes(schemas);
 
     expect(found.map(({ text }) => text).join("\n")).toContain(field);
-    expect(found.flatMap((change) => newValues(change))).toStrictEqual([]);
+    expect(found.map((change) => question(change, CALLED)).filter(Boolean)).toStrictEqual([]);
   });
 
-  it("when an operation it calls is gone", () => {
+  it("when an operation it calls is gone, or succeeds with a status it doesn't know", () => {
     const [gone] = changes({}, { "/today": {} });
+    const today = { content: content("Today"), description: "Today" };
 
-    expect(gone).toMatchObject({ operationId: "getToday" });
+    const status = changes(
+      {},
+      { "/today": { get: { operationId: "getToday", responses: { "200": today, "202": today } } } },
+    ).find(({ operation }) => operation === "GET");
+
+    for (const change of [gone, status]) {
+      expect(change).toMatchObject({ operationId: "getToday" });
+      expect(change && question(change, CALLED)).toBeNull();
+    }
   });
 });
 
@@ -157,8 +177,8 @@ describe("An app in a store keeps working", () => {
       {
         Exam: {
           ...exam,
-          properties: { ...exam.properties, place: { type: "string" } },
-          required: ["day", "stage", "place"],
+          properties: { ...exam.properties, room: { type: "string" } },
+          required: ["day", "stage", "room"],
         },
       },
     ],
@@ -168,51 +188,93 @@ describe("An app in a store keeps working", () => {
   });
 });
 
-describe("The check", () => {
-  it("asks how an app in a store reads a value or a variant it doesn't know", () => {
-    const drawn = {
-      ...typed,
-      properties: { kind: { enum: ["drawn"], type: "string" }, text: { type: "string" } },
-    };
+describe("Someone reads the release's code", () => {
+  const drawn = {
+    ...typed,
+    properties: { kind: { enum: ["drawn"], type: "string" }, text: { type: "string" } },
+  };
 
-    const { answer, exam: moment } = released.Today.properties;
+  const { answer, exam: moment } = released.Today.properties;
 
-    const found = changes({
-      Drawn: drawn,
-      Exam: {
-        ...exam,
-        properties: {
-          ...exam.properties,
-          stage: { enum: ["dayBefore", "examDay", "dayAfter"], type: "string" },
+  it.each([
+    [
+      "an answer gains a value",
+      {
+        Exam: {
+          ...exam,
+          properties: {
+            ...exam.properties,
+            stage: { ...stage, enum: [...stage.enum, "dayAfter"] },
+          },
         },
       },
-      Today: {
-        ...released.Today,
-        properties: {
-          answer: { oneOf: [...answer.oneOf, { $ref: "#/components/schemas/Drawn" }] },
-          exam: moment,
-        },
-      },
-    });
-
-    expect(found.flatMap((change) => newValues(change)).toSorted()).toStrictEqual([
-      "kind=drawn",
       "stage=dayAfter",
-    ]);
+    ],
+    [
+      "a variant with several values gains one",
+      {
+        Typed: {
+          ...typed,
+          properties: {
+            ...typed.properties,
+            kind: { enum: ["typed", "spoken", "sung"], type: "string" },
+          },
+        },
+      },
+      "kind=sung",
+    ],
+    [
+      "an answer gains a variant",
+      {
+        Drawn: drawn,
+        Today: {
+          ...released.Today,
+          properties: {
+            answer: { oneOf: [...answer.oneOf, { $ref: "#/components/schemas/Drawn" }] },
+            exam: moment,
+          },
+        },
+      },
+      "kind=drawn",
+    ],
+    [
+      "a list may be shorter",
+      {
+        Exam: {
+          ...exam,
+          properties: { ...exam.properties, tips: { ...exam.properties.tips, minItems: 1 } },
+        },
+      },
+      "tips minItems",
+    ],
+    [
+      "an optional field goes, which a rename does too",
+      { Exam: { ...exam, properties: { ...exam.properties, place: undefined } } },
+      "place removed",
+    ],
+  ])("when %s", (_name, schemas, asked) => {
+    expect(changes(schemas).map((change) => question(change, CALLED))).toStrictEqual([asked]);
   });
+});
 
-  it("counts an operation an app calls by name or by address, and no other", () => {
-    const change = {
-      id: "api-path-removed-without-deprecation",
-      level: 3,
-      operation: "GET",
-      operationId: "streamGenerationEvents",
-      path: "/generations/{generationId}/events",
-      text: "API path removed",
-    };
+describe("An operation counts", () => {
+  const change = {
+    id: "api-path-removed-without-deprecation",
+    level: 3,
+    operation: "GET",
+    operationId: "exportMock",
+    path: "/mocks/{blockId}/export",
+    text: "API path removed",
+  };
 
-    expect(calls("api.client().streamGenerationEvents(id)", change)).toBe(true);
-    expect(calls('.addPathSegments("generations/$id/events")', change)).toBe(true);
-    expect(calls("api.client().getGeneration(id)", change)).toBe(false);
+  it("when an app calls it by name, or by an address it builds in pieces", () => {
+    const pieces = sourceWords(
+      '.addPathSegment("mocks").addPathSegment(id).addPathSegment("export")',
+    );
+
+    expect(calls(sourceWords("api.client().exportMock(id)"), change)).toBe(true);
+    expect(calls(pieces, change)).toBe(true);
+    expect(question(change, pieces)).toBe("operation removed");
+    expect(calls(sourceWords("api.client().getMock(id)"), change)).toBe(false);
   });
 });

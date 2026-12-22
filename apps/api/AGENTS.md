@@ -11,10 +11,10 @@
 
 ## Apps in the stores
 
-A learner's installed iPhone or Android app keeps reading production after every deploy, and we can't make them update: there's no minimum version, and the apps ask for an update only at a step they can't show. `apps/store-builds.json` lists the builds that count, and `pnpm openapi:check` compares the contract with the one each was built from.
+A learner's installed iPhone or Android app keeps reading production after every deploy, and we can't make them update: there's no minimum version, and the apps ask for an update only where they meet content they can't show. `apps/store-builds.json` lists the builds that count, and `pnpm openapi:check` compares the contract with the one each was built from.
 
 - Keep every operation, field and value those builds use. A removed feature answers "nothing" in the shape they know (`null` or an empty list), with no mapping layer and no version switch.
-- A new enum value or union variant can lose a whole screen on iOS, whose hand-written models have no fallback for most of them. The check stops at each one until someone reads how the listed release handles it; `handledValues` records the ones it shows sensibly.
+- A new enum value or union variant can lose a whole screen on iOS, whose hand-written models have no fallback for most of them. The check asks about each one, and about a shorter list or a dropped optional field, for every operation that sends it: read how the listed release handles it there, then record it under `handled`.
 - The check sees shapes only. A new error code, a changed meaning or another protocol behind the same address (such as a live call's provider) passes it, so read the release's code for those.
 - Add a build when it's submitted, since it can go live on approval, under the release it was built from.
 - A build stops counting when a newer one is live in its store and Sentry shows no sessions from it for 30 days (`sentry release list zoonk/zoonk-ios --period 30d`, or `zoonk/zoonk-android`). Take it out of the file, then delete what the API kept only for it.
