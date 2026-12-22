@@ -4,6 +4,7 @@ import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
+import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteTag } from "./get-site";
 
 type Place = { language: string; organizationId: string };
@@ -46,7 +47,7 @@ export async function listSiteProducts({ language, organizationId }: Place) {
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: { id: true, imageUrl: true, name: true, slug: true },
       take: PRODUCTS_LIMIT,
-      where: { organizationId },
+      where: { archivedAt: null, organizationId },
     }),
     prisma.brandPage.findUnique({
       select: { productLines: true },
@@ -109,7 +110,7 @@ export async function getSiteProduct({
         orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
         select: { problem: { select: ANSWER_SELECT } },
         take: USES_LIMIT,
-        where: { problem: { answerable: true, language, organizationId } },
+        where: { problem: { ...ANSWERED_PROBLEM, language, organizationId } },
       },
       id: true,
       imageUrl: true,
@@ -122,7 +123,7 @@ export async function getSiteProduct({
       },
       slug: true,
     },
-    where: { organizationSlug: { organizationId, slug: productSlug } },
+    where: { archivedAt: null, organizationSlug: { organizationId, slug: productSlug } },
   });
 
   return (
@@ -151,7 +152,7 @@ async function listSiteProblems({ language, organizationId }: Place) {
     orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
     select: { id: true, title: true },
     take: PROBLEMS_LIMIT,
-    where: { answerable: true, language, organizationId },
+    where: { ...ANSWERED_PROBLEM, language, organizationId },
   });
 }
 
@@ -165,7 +166,7 @@ export async function listSiteNews({ organizationId }: Pick<Place, "organization
     orderBy: [{ releasedAt: "desc" }, { id: "desc" }],
     select: { ...RELEASE_SELECT, product: { select: { imageUrl: true, name: true, slug: true } } },
     take: NEWS_LIMIT,
-    where: { ...releasedBy(new Date()), product: { organizationId } },
+    where: { ...releasedBy(new Date()), product: { archivedAt: null, organizationId } },
   });
 
   return releases.flatMap(({ product, ...release }) =>
@@ -194,6 +195,7 @@ export async function searchSite({ language, organizationId, query }: Place & { 
       take: SEARCH_LIMIT,
       where: {
         contentStatus: "completed",
+        homeChapter: { homeCourse: { archivedAt: null } },
         language,
         normalizedTitle: { contains: escapeLike(words) },
         organizationId,
