@@ -85,9 +85,9 @@ export function plan(now: Moment): Layer[] {
       id: "plan-line",
       on: BEATS.plan + 0.4,
       out: BEATS.start + 0.2,
-      size: pick(118, 80),
+      size: pick(118, 74),
       x: pick(110, 356),
-      y: pick(110, 264),
+      y: pick(110, 262),
     }),
     {
       height: 497 * size,

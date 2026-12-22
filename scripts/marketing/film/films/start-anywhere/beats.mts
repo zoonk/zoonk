@@ -3,7 +3,7 @@
 export const BEATS = {
   build: 23,
   end: 71,
-  exam: { answer: 65.6, close: 68, drag: [62.9, 65], open: 61.5, right: 66.1 },
+  exam: { answer: 65.1, close: 68.1, drag: [62.8, 64.6], open: 61.4, right: 66.4 },
   goal: 18,
   out: 4.4,
   path: 24,
