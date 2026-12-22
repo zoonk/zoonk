@@ -58,6 +58,8 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
   ]
 
   func testAMissedCheckKeepsWhatWasOnTheScreenInPlace() async throws {
+    // Every board at three sizes takes over four minutes on CI's runner.
+    executionTimeAllowance = 600
     try await readsWhatVoiceOverReads()
     let boards = try Self.boards()
     XCTAssertGreaterThan(boards.count, 40, "The fixtures lost their boards")

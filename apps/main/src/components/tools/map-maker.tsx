@@ -10,6 +10,7 @@ import {
   retryMindMapAction,
 } from "@/lib/mind-maps/make-mind-map-action";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
+import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
@@ -105,11 +106,7 @@ function RefusalLine({ refusal, standalone }: { refusal: Refusal; standalone: bo
     ) : null;
   }
 
-  return (
-    <p className="text-destructive-text text-sm" role="alert">
-      {t("We couldn’t start your map. Try again.")}
-    </p>
-  );
+  return <ChangeSaveError>{t("We couldn’t start your map. Try again.")}</ChangeSaveError>;
 }
 
 /**
