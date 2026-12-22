@@ -1303,12 +1303,18 @@ importers:
       acorn:
         specifier: 8.19.2
         version: 8.19.2
+      csv-parse:
+        specifier: 7.0.3
+        version: 7.0.3
       d3-geo:
         specifier: 3.1.2
         version: 3.1.2
       fflate:
         specifier: 0.8.4
         version: 0.8.4
+      free-email-domains:
+        specifier: 1.16.43
+        version: 1.16.43
       jose:
         specifier: 'catalog:'
         version: 6.3.1
@@ -6492,6 +6498,9 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
+  csv-parse@7.0.3:
+    resolution: {integrity: sha512-YFd3QM/yo17vH91L1IOZuvl09zM0zEEtdfTcOCKWcMdM++MNaQSyp09slXyFCLaPXvHstQFx/xC8myiFHSMUvw==}
+
   cytoscape-cose-bilkent@4.1.0:
     resolution: {integrity: sha512-wgQlVIUJF13Quxiv5e1gstZ08rnZj2XaLHGoFMYXz7SkNfCDOOteKBE6SYRfA9WxxI/iBc3ajfDoc6hb/MRAHQ==}
     peerDependencies:
@@ -7040,6 +7049,10 @@ packages:
     resolution: {integrity: sha512-jGtjZLVw6OXvfwqxrxYBc+x+CxmOcMT/KjZagmkrYCQTEtQxJPablRqZPFSNq75drNsHsadjb1djIsE9KE705w==}
     engines: {node: ^20.12.0 || >=22}
     hasBin: true
+
+  free-email-domains@1.16.43:
+    resolution: {integrity: sha512-U75NyLHXFe2YFzdkd5YPdbJ1N+Nt+M5qGHswavNu6IGVHHulzjp6DrSv/gw2/q2G88tEeJQvM6V653XIPjIXwQ==}
+    engines: {node: '>= 18'}
 
   fs-extra@11.4.1:
     resolution: {integrity: sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==}
@@ -13298,6 +13311,8 @@ snapshots:
 
   csstype@3.2.4: {}
 
+  csv-parse@7.0.3: {}
+
   cytoscape-cose-bilkent@4.1.0(cytoscape@3.35.1):
     dependencies:
       cose-base: 1.0.3
@@ -13932,6 +13947,8 @@ snapshots:
       zod: 4.6.7
     transitivePeerDependencies:
       - '@clack/prompts'
+
+  free-email-domains@1.16.43: {}
 
   fs-extra@11.4.1:
     dependencies:

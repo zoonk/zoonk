@@ -51,7 +51,11 @@ export async function copyBrandLogo({
 
   await prisma.organization.updateMany({
     data: { logo },
-    where: { id: organizationId, logo: null },
+    where: {
+      OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+      id: organizationId,
+      logo: null,
+    },
   });
 }
 
@@ -76,6 +80,12 @@ export async function copyProductImage({
 
   await prisma.product.updateMany({
     data: { imageUrl: copied },
-    where: { id: productId, imageUrl: null },
+    where: {
+      id: productId,
+      imageUrl: null,
+      organization: {
+        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+      },
+    },
   });
 }

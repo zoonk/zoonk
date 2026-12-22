@@ -45,6 +45,7 @@
     "./tasks/audio/voice-listening-script": "./src/tasks/audio/voice-listening-script.ts",
     "./tasks/brands/brand-site-kind": "./src/tasks/brands/brand-site-kind.ts",
     "./tasks/brands/check-brand-explorer": "./src/tasks/brands/check-brand-explorer.ts",
+    "./tasks/brands/group-brand-tickets": "./src/tasks/brands/group-brand-tickets.ts",
     "./tasks/brands/search-brand-site": "./src/tasks/brands/search-brand-site.ts",
     "./tasks/brands/write-brand-explorer": "./src/tasks/brands/write-brand-explorer.ts",
     "./tasks/brands/write-brand-page": "./src/tasks/brands/write-brand-page.ts",

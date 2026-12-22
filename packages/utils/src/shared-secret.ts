@@ -26,3 +26,6 @@ export function matchesSharedSecret(
 
 /** The header the blog's server sends its newsletter signups with, holding `NEWSLETTER_SIGNUP_SECRET`. */
 export const NEWSLETTER_SECRET_HEADER = "x-zoonk-newsletter-secret";
+
+/** The header the companies' landing site asks for a page with, holding `BRAND_PAGES_SECRET`. */
+export const BRAND_PAGES_SECRET_HEADER = "x-zoonk-brand-pages-secret";

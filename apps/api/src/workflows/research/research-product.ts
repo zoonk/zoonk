@@ -174,6 +174,10 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
     },
   });
 
+  if (!saved) {
+    return null;
+  }
+
   await copyMedia({
     iconUrl: sites.brand.iconUrl,
     imageUrl: sites.product.imageUrl,
