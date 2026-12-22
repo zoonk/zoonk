@@ -1,7 +1,7 @@
 import { type Tune } from "./contract";
 import { line } from "./tune-steps";
 
-export const tunes = [
+const tunes = [
   {
     beatsPerBar: 4,
     first: line("3 2 1:2 | 3 2 1:2"),

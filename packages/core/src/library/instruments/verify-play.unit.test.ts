@@ -11,10 +11,10 @@ import { listPlannerTemplates } from "../activities/writer-templates";
 import { type FrettedInstrument } from "./contract";
 import { findInstrument } from "./find-instrument";
 import { type PlayFields, partSkillKey, playFieldsSchema } from "./play-contract";
-import { scorePlay } from "./score-play";
+import { scorePlay, scorePlayOn } from "./score-play";
 import { tuneSteps } from "./tune-steps";
 import { findTune } from "./tunes";
-import { verifyPlay, verifyPlayOn } from "./verify-play";
+import { verifyPlay } from "./verify-play";
 
 const sets = { guitar: activityContentFixtures.play, ...engineModeFixtures.play };
 
@@ -171,10 +171,10 @@ describe(verifyPlay, () => {
         chord.root === "E" ? { ...chord, ...shape } : chord,
       );
 
-      return messages(verifyPlayOn({ ...guitar, chords }, set));
+      return messages(scorePlayOn({ ...guitar, chords }, set).problems);
     }
 
-    expect(verifyPlayOn(guitar, set)).toStrictEqual([]);
+    expect(verifyPlay(set)).toStrictEqual([]);
     expect(withEminor({ frets: [0, 2, 2, 1, 0, 0] })).toContain("doesn't sound the chord");
     expect(withEminor({ fingers: [null, 2, null, null, null, null] })).toContain("no finger");
 
