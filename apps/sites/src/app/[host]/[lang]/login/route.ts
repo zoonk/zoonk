@@ -3,6 +3,9 @@ import { siteLoginState } from "@zoonk/auth/site-login";
 import { startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import { SAVE_PLAN_PARAM } from "@zoonk/core/brands/sites/sign-in-company";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
@@ -22,6 +25,10 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
   const locale = getSupportedLocaleFromLanguage(lang);
   const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next")) ?? "/today";
 
+  const learner = await getLearnerSession();
+  // Someone who already has a plan here signs up to keep it.
+  const saves = Boolean(learner?.user.isAnonymous && (await getActiveGoalId()));
+
   if (!site.custom) {
     const target =
       site.subscribed && !DASHBOARD.test(next)
@@ -29,7 +36,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
         : next;
 
     return startOneTimeTokenLogin({
-      callbackPath: `/auth/callback?next=${encodeURIComponent(target)}`,
+      callbackPath: `/auth/callback?next=${encodeURIComponent(target)}${saves ? `&${SAVE_PLAN_PARAM}=1` : ""}`,
       expired: request.nextUrl.searchParams.has("error"),
       locale,
       request,
@@ -44,6 +51,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
     host: site.hostname,
     locale,
     state,
+    ...(saves && { [SAVE_PLAN_PARAM]: "1" }),
   }).toString();
 
   const response = NextResponse.redirect(destination);

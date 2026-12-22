@@ -7,6 +7,7 @@ import { MICROS_PER_CENT, toCents } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
 import { openPeriod, readLimit } from "./_utils/period";
+import { resumeCompanyWork } from "./resume-company-work";
 
 const MAX_LIMIT_CENTS = 100_000_000;
 
@@ -27,8 +28,8 @@ export const setMonthlyLimit = defineBrandAction({
   },
   returnPath: DASHBOARD_PATHS.billing,
   role: "owner",
-  run: ({ organizationId }, { limitCents }) =>
-    prisma.$transaction(async (tx) => {
+  async run({ organizationId }, { limitCents }) {
+    await prisma.$transaction(async (tx) => {
       await lockBill(tx, organizationId);
       const limit = limitCents === null ? null : BigInt(limitCents) * BigInt(MICROS_PER_CENT);
 
@@ -43,7 +44,9 @@ export const setMonthlyLimit = defineBrandAction({
 
         await noteBill(tx, { limit, period });
       }
+    });
 
-      return { status: "done" };
-    }),
+    await resumeCompanyWork(organizationId);
+    return { status: "done" };
+  },
 });

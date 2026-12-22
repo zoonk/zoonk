@@ -42,12 +42,30 @@ describe("tenant routing", () => {
     },
   );
 
-  it("keeps public pages separate but shares the built learner shell", async () => {
+  it("serves every company's pages from one built shell", async () => {
     const home = await proxy(request("/", "CEDAR.ZOONK.APP."));
     const today = await proxy(request("/pt/today"));
 
-    expect(home.headers.get("x-middleware-rewrite")).toContain("/cedar.zoonk.app/en");
+    expect(home.headers.get("x-middleware-rewrite")).toContain("/site/en");
     expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/today");
+  });
+
+  it("keeps a language written in the address, whatever the browser asks for", async () => {
+    const english = new NextRequest("https://cedar.zoonk.app/en/today", {
+      headers: { "accept-language": "pt-BR", host: "cedar.zoonk.app" },
+    });
+
+    const response = await proxy(english);
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toContain("/site/en/today");
+  });
+
+  it("answers crawlers with the requesting company's own files", async () => {
+    const response = await proxy(request("/robots.txt"));
+
+    expect(response.headers.get("x-middleware-rewrite")).toMatch(/\/api\/robots$/u);
+    expect(response.headers.get("x-middleware-request-x-zoonk-site")).toBe("cedar.zoonk.app");
   });
 
   it("sends the reserved sign-in address to the membership chooser", async () => {
@@ -84,6 +102,22 @@ describe("tenant routing", () => {
     await expect(read("cedar.example")).resolves.toBeNull();
   });
 
+  it("refuses a write another company's page sends with the learner's session", async () => {
+    const response = await proxy(
+      new NextRequest("https://cedar.zoonk.app/v1/feedback", {
+        headers: {
+          cookie: `${getSessionCookieName({ secure: true })}=token`,
+          host: "cedar.zoonk.app",
+          origin: "https://other.zoonk.app",
+        },
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("x-middleware-request-cookie")).toBeNull();
+  });
+
   it.each(["127.0.0.1", "api.zoonk.app", "a.b.zoonk.app"])("refuses %s", async (host) => {
     const response = await proxy(request("/", host));
 
@@ -92,7 +126,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );
@@ -107,8 +141,8 @@ function siteRoute(path: string) {
       !path.includes("certificates")) ||
     path.startsWith("library/lessons/") ||
     [
-      // The rest of `brands` is Zoonk's own list of companies, which a company's site never opens.
       "brands/[brandSlug]/requests",
+      "me/brands/[brandId]/follow",
       "me/completed-lessons",
       "me/summary",
       "me/learning-profile",

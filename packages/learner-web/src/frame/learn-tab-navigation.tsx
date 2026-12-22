@@ -10,10 +10,10 @@ import {
   type LearnTabMissions,
 } from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
-import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
+import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
@@ -22,7 +22,7 @@ import { useTabMissions } from "../lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
 
-const TAB_ROOTS = new Set<string>(["buddy", "plan", "today"]);
+const TAB_ROOTS = new Set<string>(["buddy", "news", "plan", "products", "today"]);
 
 function useIsOnboarding(): boolean {
   return useSelectedLayoutSegments().includes("(onboarding)");
@@ -65,6 +65,7 @@ function CurrentSideTabs({ buddy, missions }: TabsProps) {
 /** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
 function CurrentBottomTabs({ buddy, missions }: TabsProps) {
   const activeTab = getPhoneTab(usePathname());
+  const { openSearch } = useLearnerSite();
 
   if (useIsOnboarding()) {
     return null;
@@ -75,7 +76,7 @@ function CurrentBottomTabs({ buddy, missions }: TabsProps) {
       activeTab={activeTab}
       buddy={buddy}
       missions={missions}
-      onSearch={openCommandPalette}
+      onSearch={openSearch}
     />
   );
 }
@@ -135,6 +136,7 @@ export function LearnSideTabs() {
 
 function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
   const { buddy, missions } = useFrameTabs(learner);
+  const { openSearch } = useLearnerSite();
 
   return (
     <Suspense
@@ -144,7 +146,7 @@ function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
             activeTab={null}
             buddy={buddy}
             missions={missions}
-            onSearch={openCommandPalette}
+            onSearch={openSearch}
           />
         </div>
       }

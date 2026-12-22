@@ -250,7 +250,7 @@ function BottomTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & {
 export function LearnBottomNavigation({
   onSearch,
   ...props
-}: LearnNavigationProps & { onSearch: () => void }) {
+}: LearnNavigationProps & { onSearch?: () => void }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -261,9 +261,11 @@ export function LearnBottomNavigation({
           <BottomTab {...props} tab={tab} />
         </TabBarSlot>
       ))}
-      <TabBarSlot>
-        <TabBarSearch onSearch={onSearch} />
-      </TabBarSlot>
+      {onSearch && (
+        <TabBarSlot>
+          <TabBarSearch onSearch={onSearch} />
+        </TabBarSlot>
+      )}
     </TabBar>
   );
 }

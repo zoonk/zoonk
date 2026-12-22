@@ -1,0 +1,121 @@
+"use server";
+
+import { beginBrandClaim, finishBrandClaim } from "@zoonk/core/brands/pages/claim";
+import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
+import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
+import { startPages } from "@zoonk/core/brands/pages/start-pages";
+import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
+import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
+import { siteUrl } from "@zoonk/core/brands/sites/site-url";
+import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+
+const MAX_WORDS = 2000;
+const MAX_FILES = 5;
+const MAX_FIELD = 320;
+
+const descriptionSchema = z.object({
+  sourceIds: z.array(uuidSchema()).max(MAX_FILES),
+  words: z.string().max(MAX_WORDS),
+});
+
+/** Writes the page of a site we couldn't read from what its company says about itself. */
+export async function describePageAction(input: unknown) {
+  const parsed = descriptionSchema.safeParse(input);
+
+  if (!parsed.success) {
+    await logRefusedInput("describePageAction", parsed.error);
+    return { status: "invalid" as const };
+  }
+
+  if (await isBotGuest()) {
+    return { status: "limited" as const };
+  }
+
+  const result = await describeBrandPage(parsed.data);
+
+  if (result.status !== "accepted") {
+    return { status: result.status };
+  }
+
+  await startPages([result.job]);
+  return { status: "accepted" as const };
+}
+
+/** Starts a page's writing again when its first start was lost; one still being written goes on. */
+export async function resumePageAction() {
+  if (!(await isBotGuest())) {
+    await resumeBrandPage();
+  }
+}
+
+const claimSchema = z.object({
+  email: z.string().max(MAX_FIELD).optional(),
+  method: z.enum(["dns", "email", "file", "tag"]),
+  slug: z.string().trim().toLowerCase().max(MAX_FIELD),
+});
+
+/** The company is always the one whose page this is, never one the browser names. */
+export async function beginClaimAction(input: unknown) {
+  const parsed = claimSchema.safeParse(input);
+  const site = await getRequestSite();
+
+  if (!parsed.success || !site) {
+    await logRefusedInput("beginClaimAction", parsed.error);
+    return { status: "refused" as const };
+  }
+
+  const result = await beginBrandClaim({ ...parsed.data, organizationId: site.organizationId });
+
+  return result.status === "yours"
+    ? { status: "yours" as const, url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }) }
+    : result;
+}
+
+const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
+
+export async function finishClaimAction(input: unknown) {
+  const parsed = proofSchema.safeParse(input);
+  const site = await getRequestSite();
+
+  if (!parsed.success || !site) {
+    await logRefusedInput("finishClaimAction", parsed.error);
+    return { status: "refused" as const };
+  }
+
+  const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
+
+  // Already finished, such as in another tab.
+  if (result.status === "yours") {
+    return {
+      status: "claimed" as const,
+      url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }),
+    };
+  }
+
+  if (result.status !== "claimed") {
+    return { status: result.status };
+  }
+
+  // A page with nothing on it yet goes on being made where its owner already is.
+  const path = site.state === "ready" ? DASHBOARD_PATHS.home : "/";
+  return { status: "claimed" as const, url: siteUrl({ path, slug: result.slug }) };
+}
+
+const searchSchema = z.object({
+  language: z.enum(SUPPORTED_LOCALES),
+  query: z.string().max(MAX_FIELD),
+});
+
+export async function searchSiteAction(input: unknown): Promise<SiteSearchResults | null> {
+  const parsed = searchSchema.safeParse(input);
+  const site = await getRequestSite();
+
+  return parsed.success && site
+    ? searchSite({ ...parsed.data, organizationId: site.organizationId })
+    : null;
+}
