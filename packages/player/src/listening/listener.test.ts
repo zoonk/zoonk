@@ -1,24 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readListeningFixture } from "../_test-utils/read-listening-fixture";
 import expected from "./fixtures/expected.json";
 import { type ListenTarget, type ListenerEvent, createListener } from "./listener";
 
-const WAV = { dataOffset: 44, fullScale: 32_768, rateOffset: 24, sampleBytes: 2 };
-
-function readWav(name: string) {
-  const file = readFileSync(new URL(`fixtures/${name}.wav`, import.meta.url));
-  const count = (file.length - WAV.dataOffset) / WAV.sampleBytes;
-
-  const samples = Float32Array.from(
-    { length: count },
-    (_, i) => file.readInt16LE(WAV.dataOffset + i * WAV.sampleBytes) / WAV.fullScale,
-  );
-
-  return { sampleRate: file.readUInt32LE(WAV.rateOffset), samples };
-}
-
 function answersTo({ sound, target }: { sound: string; target: ListenTarget }) {
-  const { sampleRate, samples } = readWav(sound);
+  const { sampleRate, samples } = readListeningFixture(sound);
   const listener = createListener({ sampleRate });
   listener.setTarget(target);
   return listener.push(samples);
@@ -64,7 +50,7 @@ describe("listening to an instrument", () => {
   });
 
   it("never credits a sound the app is making, even while it rings on", () => {
-    const { sampleRate, samples } = readWav("piano-a3");
+    const { sampleRate, samples } = readListeningFixture("piano-a3");
     const listener = createListener({ sampleRate });
     const half = Math.floor(samples.length / 2);
     listener.setTarget({ kind: "note", midi: A3 });
@@ -76,7 +62,7 @@ describe("listening to an instrument", () => {
   });
 
   it("never credits a note still ringing from the question before", () => {
-    const { sampleRate, samples } = readWav("piano-a3");
+    const { sampleRate, samples } = readListeningFixture("piano-a3");
     const listener = createListener({ sampleRate });
     const half = Math.floor(samples.length / 2);
     listener.setTarget({ kind: "note", midi: A3 + 1 });

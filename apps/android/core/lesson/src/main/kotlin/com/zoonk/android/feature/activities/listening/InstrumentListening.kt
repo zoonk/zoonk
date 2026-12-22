@@ -24,7 +24,7 @@ import com.zoonk.android.feature.activities.music.MusicClock
 
 /** What the microphone heard in the newest 21 ms or so. */
 class Heard(
-    /** Only answers to the target set now: one judged for an earlier target never arrives. */
+    /** Only answers to the target set now: one judged for an earlier target never arrives, except a strum in time. */
     val events: List<ListenerEvent>,
     val reading: ListenerReading,
     /** When the microphone's second 0 sounded, on [MusicClock], to place an event beside the app's own sounds. */
@@ -120,7 +120,9 @@ class InstrumentListening(
     private class Asked(
         val target: ListenTarget?,
         val isPaused: Boolean,
-    )
+    ) {
+        fun takesAnswersTo(before: Asked) = this === before || (!isPaused && !before.isPaused && target.keepsStrumOf(before.target))
+    }
 
     /** The thread that owns the microphone: it opens it, judges what it reads and lets it go. */
     private inner class Capture : Thread("InstrumentListening") {
@@ -156,7 +158,13 @@ class InstrumentListening(
 
                 if (current !== applied) {
                     listener.setTarget(current.target)
-                    if (current.isPaused) listener.pause() else listener.resume()
+                    if (current.isPaused != applied?.isPaused) {
+                        if (current.isPaused) {
+                            listener.pause()
+                        } else {
+                            listener.resume()
+                        }
+                    }
                     applied = current
                 }
 
@@ -166,7 +174,7 @@ class InstrumentListening(
 
                 toMain {
                     status = Status.Listening
-                    onHeard?.invoke(Heard(if (current === asked) events else emptyList(), reading, opened))
+                    onHeard?.invoke(Heard(if (asked.takesAnswersTo(current)) events else emptyList(), reading, opened))
                 }
             }
         }

@@ -93,6 +93,14 @@ class InstrumentListeningTest {
         assertEquals(emptyList<ListenerEvent>(), answers)
     }
 
+    @Test
+    fun aStrumInTimeStillGetsItsAnswerOnceTheNextIsAsked() {
+        listening.setTarget(C_MAJOR.copy(inTime = true))
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(listOf(true), answers.map { it.check.isRight })
+    }
+
     private companion object {
         const val TIMEOUT_SECONDS = 20L
         val C_MAJOR = ListenTarget.Chord(listOf(0, 4, 7))

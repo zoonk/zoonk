@@ -95,8 +95,8 @@ class PlaySessionTest {
         ): ListenerEvent =
             when (val target = asked) {
                 is ListenTarget.Chord -> {
-                    val foreign = if (match == NoteMatch.Right) emptyList() else listOf(1)
-                    ListenerEvent.Chord(0.0, 0.0, ChordCheck(foreign, missing, sounding = emptyList()))
+                    val isRight = match == NoteMatch.Right
+                    ListenerEvent.Chord(0.0, 0.0, ChordCheck(foreign = emptyList(), isRight, missing, sounding = emptyList()))
                 }
 
                 else -> {

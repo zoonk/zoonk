@@ -33,9 +33,6 @@ data class PlayTimeline(
         private const val LATE_SHARE = 3
         private const val MS_PER_MINUTE = 60_000.0
 
-        /** A chord is judged this long after it's strummed, so its step can't give way sooner. */
-        private const val CHORD_VERDICT_MS = 650
-
         fun of(
             part: PlayPart,
             from: Int,
@@ -56,20 +53,13 @@ data class PlayTimeline(
                     (steps.getOrNull(index - 1)?.beats ?: 0.0) * beatMs
                 }
             }
-            val earlyOf = { index: Int ->
-                if (steps.getOrNull(index - 1) is PlayStep.Chord) {
-                    max(0.0, min(earlyMs.toDouble(), beforeMs(index) - CHORD_VERDICT_MS))
-                } else {
-                    min(earlyMs.toDouble(), beforeMs(index) / LATE_SHARE)
-                }
-            }
 
             return PlayTimeline(
                 beatMs = beatMs,
                 clicks = List(ceil(count).toInt()) { firstAt + (it - count) * beatMs },
                 endsAt = starts.last(),
                 from = from,
-                opens = steps.indices.map { starts[it] - earlyOf(it) },
+                opens = steps.indices.map { starts[it] - min(earlyMs.toDouble(), beforeMs(it) / LATE_SHARE) },
                 shows = steps.indices.map { starts[it] - min(beatMs, beforeMs(it) / 2) },
                 starts = starts.dropLast(1),
             )
