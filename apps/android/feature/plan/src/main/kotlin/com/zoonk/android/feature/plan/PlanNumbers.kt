@@ -164,7 +164,13 @@ private fun EstimatedScoreBlock(
     val score = preparation.estimatedScore
     val mocks = preparation.components.mocks
     preparation.writtenProjection?.let { projection ->
-        WrittenProjectionScore(projection, preparation.estimatesScore != false, score?.mocks?.toInt(), score?.let { estimateSource(it, mocks) }, writeNow)
+        WrittenProjectionScore(
+            projection,
+            preparation.estimatesScore != false,
+            score?.mocks?.toInt(),
+            score?.let { estimateSource(it, mocks) },
+            writeNow,
+        )
         return
     }
     if (score == null) {

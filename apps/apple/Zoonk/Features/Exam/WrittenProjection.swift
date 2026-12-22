@@ -89,7 +89,8 @@ struct WrittenProjectionSections: View {
       if estimatesScore || projection.objective != nil {
         ScoreRow(
           name: Text("Objective test", tableName: "Plan"),
-          range: projection.objective, max: projection.objectiveMax, scale: projection.objectiveScale,
+          range: projection.objective, max: projection.objectiveMax,
+          scale: projection.objectiveScale,
           primary: projection.combined == nil
         ) {
           if projection.objective != nil {

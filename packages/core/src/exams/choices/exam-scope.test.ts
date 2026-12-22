@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
-import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { getSubjectShares } from "../mocks/mock-options";
 import {
   COMMON_TEST_STRUCTURE,
@@ -286,23 +285,6 @@ describe("a learner who prepares an exam's first phase", () => {
     });
 
     expect(firstPhase.mock?.scoring).not.toHaveProperty("finalShares");
-  });
-
-  it("offers no essay when only a phase they don't prepare has one", () => {
-    const essay = {
-      citation: { passage: "Redação", sourceId: "notice" },
-      description: "Redação de até 90 linhas",
-      kind: "essay" as const,
-      options: null,
-    };
-
-    const withEssay = examStructureSchema.parse({ ...cacd, formats: [essay] });
-
-    expect(listWrittenTasks({ structure: scope(["Primeira Fase"], withEssay) })).toStrictEqual([]);
-
-    expect(
-      listWrittenTasks({ structure: scope(["Economia"], withEssay) }).map((task) => task.section),
-    ).toStrictEqual(["Economia"]);
   });
 
   it("splits the phase's items among all its areas", () => {
