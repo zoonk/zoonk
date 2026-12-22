@@ -12,12 +12,16 @@ const ASK_EVERY_MS = 4000;
 
 /** What a course without its lessons yet is waiting for, watched until they're named. */
 export function OutlineState({
+  id,
   outline,
   problemId,
-}: Pick<BrandCourseDetail, "outline" | "problemId">) {
+  teamOnly,
+}: Pick<BrandCourseDetail, "id" | "outline" | "problemId" | "teamOnly">) {
   const t = useExtracted();
   const router = useRouter();
   const { starting, write } = useWriteCourse();
+
+  const again = teamOnly ? { courseId: id } : problemId && { problemId };
 
   usePoll({
     active: outline === "writing",
@@ -38,8 +42,8 @@ export function OutlineState({
   return outline === "failed" ? (
     <div className="flex flex-col items-start gap-4">
       <p>{t("We couldn’t plan these lessons.")}</p>
-      {problemId && (
-        <Button busy={starting} onClick={() => write({ problemId })} variant="outline">
+      {again && (
+        <Button busy={starting} onClick={() => write(again)} variant="outline">
           {t("Try again")}
         </Button>
       )}

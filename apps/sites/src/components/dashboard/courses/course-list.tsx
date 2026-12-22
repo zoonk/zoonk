@@ -9,6 +9,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { WaitingDot } from "./waiting-dot";
 
 /** Every course with how many people started it. A dot marks one with a change to approve. */
 export function CourseList({ courses }: { courses: ListedCourse[] }) {
@@ -24,13 +25,7 @@ export function CourseList({ courses }: { courses: ListedCourse[] }) {
           <ListRowContent>
             <ListRowTitle lang={language}>
               {title}
-              {hasWaiting && (
-                <span
-                  aria-label={t("A change is waiting")}
-                  className="bg-warning ms-2 inline-block size-2 rounded-full align-middle"
-                  role="img"
-                />
-              )}
+              {hasWaiting && <WaitingDot />}
             </ListRowTitle>
           </ListRowContent>
           <ListRowTrailing>

@@ -17,7 +17,9 @@ import { DashboardChildPage } from "../dashboard-page";
 import { OrderDrawer } from "./order-drawer";
 import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
+import { StudyCourseBar } from "./study-course-bar";
 import { type CoursePart, useCourseEdits } from "./use-course-edits";
+import { WaitingDot } from "./waiting-dot";
 
 const MAX_TITLE = 120;
 
@@ -53,7 +55,10 @@ function LessonRows({
 
         const title = (
           <ListRowContent>
-            <ListRowTitle>{lesson.title}</ListRowTitle>
+            <ListRowTitle>
+              {lesson.title}
+              {lesson.hasWaiting && <WaitingDot />}
+            </ListRowTitle>
           </ListRowContent>
         );
 
@@ -128,7 +133,12 @@ export function CourseScreen({
       {course.teamOnly && (
         <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>
       )}
-      <OutlineState outline={course.outline} problemId={course.problemId} />
+      <OutlineState
+        id={id}
+        outline={course.outline}
+        problemId={course.problemId}
+        teamOnly={course.teamOnly}
+      />
       {course.outline === "ready" &&
         chapters.map((chapter) => (
           <PageSection key={chapter.id}>
@@ -187,6 +197,7 @@ export function CourseScreen({
         />
       )}
       {children}
+      {canEdit && course.teamOnly && course.outline === "ready" && <StudyCourseBar courseId={id} />}
     </DashboardChildPage>
   );
 }
