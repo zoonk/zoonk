@@ -12729,6 +12729,11 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "Deine Ziele"
 
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.GuLJJS"
+msgid ", current goal. Switch goal"
+msgstr ", aktuelles Ziel. Ziel wechseln"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12760,11 +12765,6 @@ msgstr "Wir konnten dieses Ziel nicht starten. Versuch es noch einmal."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "Kurze Erklärungen"
-
-#: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.GuLJJS"
-msgid ", current goal. Switch goal"
-msgstr ", aktuelles Ziel. Ziel wechseln"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

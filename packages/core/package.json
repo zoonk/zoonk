@@ -82,6 +82,7 @@
     "./brands/sites/get-site": "./src/brands/sites/get-site.ts",
     "./brands/sites/host": "./src/brands/sites/host.ts",
     "./brands/sites/request": "./src/brands/sites/request.ts",
+    "./brands/sites/sign-in-company": "./src/brands/sites/sign-in-company.ts",
     "./brands/sites/sign-in": "./src/brands/sites/sign-in.ts",
     "./brands/sites/site-content": "./src/brands/sites/site-content.ts",
     "./brands/sites/site-url": "./src/brands/sites/site-url.ts",

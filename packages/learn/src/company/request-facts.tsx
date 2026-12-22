@@ -1,6 +1,7 @@
 "use client";
 
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
 import {
@@ -12,7 +13,6 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionTitle } from "../_components/page";
-import { ProductMark } from "./company-mark";
 import { Fact, FactList } from "./step-screen";
 
 type SentFile = BrandRequestView["files"][number];

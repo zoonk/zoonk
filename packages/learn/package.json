@@ -142,7 +142,6 @@
     "./collection/collection-screen": "./src/collection/collection-screen.tsx",
     "./collection/collection-skeleton": "./src/collection/collection-skeleton.tsx",
     "./collection/use-challenge-wins-label": "./src/collection/use-challenge-wins-label.ts",
-    "./company/company-mark": "./src/company/company-mark.tsx",
     "./company/problem-box": "./src/company/problem-box.tsx",
     "./company/request-facts": "./src/company/request-facts.tsx",
     "./company/step-screen": "./src/company/step-screen.tsx",

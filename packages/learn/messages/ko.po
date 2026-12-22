@@ -12729,6 +12729,11 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "내 목표"
 
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.GuLJJS"
+msgid ", current goal. Switch goal"
+msgstr ", 현재 목표. 목표 바꾸기"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12760,11 +12765,6 @@ msgstr "이 목표를 시작하지 못했어요. 다시 시도해 보세요."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "간단한 설명"
-
-#: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.GuLJJS"
-msgid ", current goal. Switch goal"
-msgstr ", 현재 목표. 목표 바꾸기"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

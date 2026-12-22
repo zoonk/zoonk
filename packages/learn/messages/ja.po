@@ -12729,6 +12729,11 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "目標"
 
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.GuLJJS"
+msgid ", current goal. Switch goal"
+msgstr "、現在の目標。目標を切り替える"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12760,11 +12765,6 @@ msgstr "この目標を始められませんでした。もう一度お試しく
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "クイック解説"
-
-#: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.GuLJJS"
-msgid ", current goal. Switch goal"
-msgstr "、現在の目標。目標を切り替える"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

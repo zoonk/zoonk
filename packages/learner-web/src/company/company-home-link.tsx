@@ -1,6 +1,6 @@
 "use client";
 
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type SiteCompany, useLearnerSite } from "../components/learn/learner-site";
 import { Link } from "../i18n/navigation";
