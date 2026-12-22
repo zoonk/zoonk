@@ -32,7 +32,7 @@ function PracticeWordButton({
         "focus-visible:ring-ring/50 me-1.5 inline-block rounded-md px-1 outline-none focus-visible:ring-[3px]",
         "bg-destructive/10 hover:bg-destructive/15",
         isSelected &&
-          "bg-destructive/20 hover:bg-destructive/20 contrast-more:ring-destructive contrast-more:ring-2",
+          "bg-destructive/20 forced-fill hover:bg-destructive/20 contrast-more:ring-destructive contrast-more:ring-2",
       )}
       onClick={onSelect}
       type="button"

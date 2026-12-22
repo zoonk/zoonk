@@ -12,9 +12,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -107,15 +109,21 @@ private fun workLine(moment: ExamMoment): String? {
     }
 }
 
+/** What's ticked of [items], kept above the panes where unfolding moves the checklist to another one. */
+@Composable
+fun rememberExamChecklist(items: List<ExamMoment.Checklist>): MutableState<Set<ExamMoment.Checklist>> =
+    key(items.map { it.value }) { rememberSaveable { mutableStateOf(emptySet()) } }
+
 /** Nothing is saved: it's a calm reminder, never a test. */
 @Composable
 fun ExamChecklist(
     items: List<ExamMoment.Checklist>,
     tools: List<String>,
+    ticked: MutableState<Set<ExamMoment.Checklist>> = rememberExamChecklist(items),
 ) {
     val supported = items.filterNot { it == ExamMoment.Checklist.UNKNOWN_DEFAULT_OPEN_API }
     if (supported.isEmpty()) return
-    var done by remember(items) { mutableStateOf(emptySet<ExamMoment.Checklist>()) }
+    var done by ticked
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(

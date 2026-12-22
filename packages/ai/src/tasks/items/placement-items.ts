@@ -34,7 +34,9 @@ import { formatUsedSituations, getSituationSeed } from "./used-situations";
  * call of its own fixed (10 Dec 2026); no Claude model has run placement since. Match-pair and
  * order items skip the key solve, so their keys reach learners as written: Gemini 3.8 Flash at
  * high had 26 of 65 such keys flagged, Gemini 4 Neon 6 of 31 and Terra 5 of 46. Right keys come
- * first here, so Neon ($337/1k, 137 s p50) is the route off OpenAI.
+ * first here, so Neon ($337/1k, 137 s p50) is the route off OpenAI. Gemini Helium costs less than half
+ * of Neon's price and wait, but explained something false on 4 of 26 keys to Neon's 0 of 22 (22 Dec
+ * 2026).
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "high";

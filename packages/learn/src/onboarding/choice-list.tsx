@@ -40,7 +40,7 @@ const CHOICE_ROW_WITH_ATTACHED_CLASS = "before:-bottom-px before:rounded-b-none"
 /** Starts where the row's words do, whether or not a number key's column comes first. */
 const CHOICE_ATTACHED_CLASS = cn(
   CHOICE_PICKED_ROW_CLASS,
-  "relative isolate flex pb-3",
+  "data-highlighted:before:forced-bar relative isolate flex pb-3",
   "before:-inset-s-bleed before:-inset-e-bleed before:pointer-events-none before:absolute before:top-0 before:bottom-0.5 before:-z-10 before:rounded-b-lg",
 );
 

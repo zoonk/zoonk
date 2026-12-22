@@ -1,3 +1,4 @@
+import { SHARED_LIBRARY_IMAGE } from "@/lib/image-files";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type Reasoning } from "@zoonk/ai/provider-options";
@@ -176,6 +177,7 @@ async function generate({
 }: LessonDiagramInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
   const { data, ...run } = await generateLessonDiagram({
     ...input,
+    analytics: SHARED_LIBRARY_IMAGE,
     model,
     palette: PALETTE,
     reasoning,

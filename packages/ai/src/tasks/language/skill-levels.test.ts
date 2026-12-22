@@ -69,7 +69,7 @@ describe(classifySkillLevels, () => {
     expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
       model: "openai/gpt-6-luna",
       providerOptions: {
-        gateway: { models: ["google/gemini-4-neon"] },
+        gateway: { models: ["google/gemini-helium"] },
         google: { thinkingConfig: { thinkingLevel: "low" } },
         openai: { reasoningEffort: "medium" },
       },

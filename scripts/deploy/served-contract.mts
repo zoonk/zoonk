@@ -72,7 +72,9 @@ if (import.meta.main) {
   const served = releases.join(" or ");
 
   if (releases.length > 0 && differing.length === 0) {
-    process.stdout.write(`${contract} matches ${served}, what production runs.\n`);
+    process.stdout.write(
+      `${contract} matches ${served}, what production runs. When you submit this build to its store, add it to apps/store-builds.json.\n`,
+    );
   } else {
     process.stderr.write(
       releases.length === 0

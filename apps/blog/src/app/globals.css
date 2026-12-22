@@ -3,6 +3,6 @@
 @import "@zoonk/ui/styles/posters.css";
 @import "@zoonk/ui/styles/site-frame.css";
 @import "./blog.css";
+@import "./kit.sources.css";
 
 @source "../../";
-@source "../../../../packages/ui/src";

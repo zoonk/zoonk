@@ -25,7 +25,10 @@ export function CoverageBar({
   return (
     <span
       aria-hidden="true"
-      className={cn("bg-surface-3 rounded-meter flex h-1.5 w-full overflow-hidden", className)}
+      className={cn(
+        "bg-surface-3 rounded-meter flex h-1.5 w-full overflow-hidden forced-color-adjust-none",
+        className,
+      )}
       data-slot="coverage-bar"
     >
       <span className="bg-success h-full" style={{ width: `${studiedShare * PERCENT}%` }} />

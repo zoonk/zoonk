@@ -15,7 +15,8 @@ import promptTemplate from "./check-level-test-questions.prompt.md";
  * questions at $2.68 per 1,000 checks, 6.3 s p50; Gemini 4 Carbon caught all and kept all at
  * $12.72, 7.3 s. Gemini 4 Neon caught all but dropped 10 good C1 questions at $29.90; Ergo 1.0
  * missed a flaw and dropped 20. Earlier (11 Nov), Gemini 3.8 Flash, Luna, Haiku and Sonnet each
- * missed flaws. The writer is Anthropic's, so the check isn't.
+ * missed flaws. Gemini Helium at low, over 3 runs (22 Dec 2026), dropped good B2 and C1 questions in
+ * 5 of 45 checks, for $11.41. The writer is Anthropic's, so the check isn't.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

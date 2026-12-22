@@ -171,9 +171,6 @@
 
   /// A goal's block as Today lists it, with the missions and the week under it.
   struct DebugTodaySet: View {
-    @State private var showsMissions = false
-    @State private var showsWeek = false
-
     private let next = DebugGoalNext.midBlock
 
     var body: some View {
@@ -189,8 +186,8 @@
         }
 
         Section {
-          MissionsRow(missions: DebugGoalNext.missions, isOpen: $showsMissions) { _ in }
-          WeekRow(week: DebugGoalNext.week, isOpen: $showsWeek) { EmptyView() }
+          MissionsRow(missions: DebugGoalNext.missions) {}
+          WeekRow(week: DebugGoalNext.week) {}
         }
       }
       .navigationBarTitleDisplayMode(.inline)

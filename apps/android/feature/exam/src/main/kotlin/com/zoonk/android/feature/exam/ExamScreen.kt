@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -194,18 +195,19 @@ private fun ExamPage(
     navigator: AppNavigator,
     listState: LazyListState,
 ) {
+    val sheets = rememberExamSheets()
     // The day before, on the day and after it, the exam leads the page and the mock exams are one row.
     val entry = exam.isLastDays && options?.options?.isNotEmpty() == true
     val mocks: (@Composable () -> Unit)? =
         if (exam.isLastDays && (exam.hasMockColumns || entry)) {
-            { MocksRow(exam, entry, navigator) }
+            { MocksRow(exam, entry, navigator, sheets.mocks) }
         } else {
             null
         }
     val aside: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
             if (!exam.isLastDays) ExamSubjects(exam)
-            ExamAboutRows(exam, mocks)
+            ExamAboutRows(exam, sheets, mocks)
         }
     }
 
@@ -310,11 +312,13 @@ private fun MocksRow(
     exam: ExamView,
     entry: Boolean,
     navigator: AppNavigator,
+    opened: MutableState<Boolean>,
 ) {
     val taken = exam.mocks.size
     SheetRow(
         R.drawable.ic_timer,
         stringResource(R.string.exam_mocks_title),
+        opened = opened,
         trailing = if (taken > 0) ({ Text(pluralStringResource(R.plurals.exam_mocks_taken, taken, taken)) }) else null,
     ) {
         if (exam.hasMockColumns) MockColumnsChart(exam, navigator)

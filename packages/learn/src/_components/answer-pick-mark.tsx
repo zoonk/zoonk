@@ -66,7 +66,13 @@ export function PickMark({
             className={cn("size-2 rounded-full bg-current", PICKED_CLASS, !picked && "invisible")}
           />
         ) : (
-          <CheckIcon className={cn("size-3.5", PICKED_CLASS, !picked && "invisible")} />
+          <CheckIcon
+            className={cn(
+              "size-3.5 forced-colors:text-[HighlightText]",
+              PICKED_CLASS,
+              !picked && "invisible",
+            )}
+          />
         )}
       </span>
     </LineMarker>

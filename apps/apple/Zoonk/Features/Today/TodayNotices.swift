@@ -32,14 +32,12 @@ struct TodaySourceChangeSection: View {
 /// Main's `TodayExamChoice`: equal options, one under the other in their order. Once picked, it
 /// says what the plan studies, with Undo.
 struct TodayExamChoiceSection: View {
-  @Environment(PlanStore.self) private var plans
-
-  let goalID: String
   let choice: TodayView.ExamChoice?
-  /// Kept above the panes, so folding keeps the answer and the options ticked.
-  @Binding var editor: PlanEditor?
+  /// Today's, kept above the panes with the options ticked, so folding keeps both.
+  let editor: PlanEditor?
   @Binding var draft: [String]
-  @State private var isOpen = false
+  let open: () -> Void
+  let pick: ([String]) -> Void
 
   var body: some View {
     if let editor, case .applied(let change, let sentence) = editor.latest {
@@ -58,37 +56,19 @@ struct TodayExamChoiceSection: View {
         failure
       }
     } else if let choice {
-      let title = Text.examChoiceQuestion(
-        group: choice.group, take: choice.take, unavailable: choice.unavailable)
-      TodayPrompt(
-        isOpen: $isOpen, mark: "signpost.right",
+      TodayPromptSection(
+        mark: "signpost.right",
         label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options"),
-        failed: editor?.failed == true
+        failed: editor?.failed == true, open: open
       ) {
-        title
+        Text.examChoiceQuestion(choice)
       } details: {
-        SuggestionHeader(title)
-        ExamChoiceAnswers(
-          group: choice.group, options: choice.options, take: choice.take,
-          unavailable: choice.unavailable, draft: $draft
-        ) { pick($0, in: choice.group) }
-        .disabled(editor?.isSaving == true)
+        TodayExamChoiceOptions(
+          choice: choice, isSaving: editor?.isSaving == true, draft: $draft, pick: pick)
       } actions: {
-        save(choice)
+        TodayExamChoiceSave(
+          choice: choice, isSaving: editor?.isSaving == true, draft: draft, pick: pick)
       }
-    }
-  }
-
-  @ViewBuilder
-  private func save(_ choice: TodayView.ExamChoice) -> some View {
-    if choice.take > 1 {
-      Button {
-        pick(draft, in: choice.group)
-      } label: {
-        Text("Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
-      }
-      .mainActionUnlessBarHoldsOne()
-      .disabled(draft.isEmpty || editor?.isSaving == true)
     }
   }
 
@@ -105,54 +85,84 @@ struct TodayExamChoiceSection: View {
       UndoRefusedLine()
     }
   }
+}
 
-  private func pick(_ subjects: [String], in group: String) {
-    let editor = editor ?? PlanEditor(goalId: goalID, store: plans)
-    self.editor = editor
+struct TodayExamChoiceSheet: View {
+  let choice: TodayView.ExamChoice
+  let editor: PlanEditor?
+  @Binding var draft: [String]
+  let pick: ([String]) -> Void
 
-    let result = String(
-      localized: "\(subjects.formatted(.list(type: .and))) is in your plan.", table: "Today",
-      comment: "After an exam choice, the subject or list of subjects the learner picked")
-    editor.run {
-      if await editor.chooseExamOptions(subjects, in: group, sentence: result),
-        case .applied(_, let sentence) = editor.latest
-      {
-        isOpen = false
-        announcePolitely(sentence)
-      }
+  var body: some View {
+    TodayPromptSheet(failed: editor?.failed == true) {
+      TodayExamChoiceOptions(
+        choice: choice, isSaving: editor?.isSaving == true, draft: $draft, pick: pick)
+    } actions: {
+      TodayExamChoiceSave(
+        choice: choice, isSaving: editor?.isSaving == true, draft: draft, pick: pick)
     }
   }
 }
 
-private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {
-  @Binding var isOpen: Bool
-  let mark: String
-  var label: Text?
+private struct TodayExamChoiceOptions: View {
+  let choice: TodayView.ExamChoice
+  let isSaving: Bool
+  @Binding var draft: [String]
+  let pick: ([String]) -> Void
+
+  var body: some View {
+    SuggestionHeader(Text.examChoiceQuestion(choice))
+    ExamChoiceAnswers(
+      group: choice.group, options: choice.options, take: choice.take,
+      unavailable: choice.unavailable, draft: $draft, choose: pick
+    )
+    .disabled(isSaving)
+  }
+}
+
+private struct TodayExamChoiceSave: View {
+  let choice: TodayView.ExamChoice
+  let isSaving: Bool
+  let draft: [String]
+  let pick: ([String]) -> Void
+
+  var body: some View {
+    if choice.take > 1 {
+      Button {
+        pick(draft)
+      } label: {
+        Text("Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
+      }
+      .mainActionUnlessBarHoldsOne()
+      .disabled(draft.isEmpty || isSaving)
+    }
+  }
+}
+
+extension Text {
+  fileprivate static func examChoiceQuestion(_ choice: TodayView.ExamChoice) -> Text {
+    examChoiceQuestion(group: choice.group, take: choice.take, unavailable: choice.unavailable)
+  }
+}
+
+/// A prompt's sheet, which Today presents.
+private struct TodayPromptSheet<Details: View, Actions: View>: View {
   var failed = false
-  @ViewBuilder let summary: Summary
+  var tracksInsets = true
   @ViewBuilder let details: Details
   @ViewBuilder let actions: Actions
 
   var body: some View {
-    TodayPromptSection(mark: mark, label: label, failed: failed) {
-      isOpen = true
-    } summary: {
-      summary
-    } details: {
-      details
-    } actions: {
-      actions
-    }
-    .sheet(isPresented: $isOpen) {
-      SuggestionSheet {
-        SuggestionSheetBody(note: failed ? BarNote(SuggestionSaveError.message) : nil) {
-          details
-        } actions: {
-          actions
-        }
+    SuggestionSheet {
+      SuggestionSheetBody(
+        note: failed ? BarNote(SuggestionSaveError.message) : nil, tracksInsets: tracksInsets
+      ) {
+        details
+      } actions: {
+        actions
       }
-      .zoonkSheet()
     }
+    .zoonkSheet()
   }
 }
 
@@ -243,7 +253,6 @@ struct TodayUploadRequestSection: View {
   let composer: MaterialComposer
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
-  /// Opens `TodayUploadRequestSheet`, which Today presents from above its list.
   let open: () -> Void
   let onAnswered: (AttachedSource) -> Void
   /// Once reading the answer ends: readable, or with nothing to read on it.
@@ -329,8 +338,6 @@ struct TodayUploadRequestSection: View {
   }
 }
 
-/// The ask in its sheet. Today presents it from above its list: presented by the row, it was drawn
-/// again as the keyboard resized the list, which dropped the box's focus.
 struct TodayUploadRequestSheet: View {
   let request: TodayView.UploadRequest
   let answer: AnsweredUpload?
@@ -339,19 +346,13 @@ struct TodayUploadRequestSheet: View {
   let onAnswered: (AttachedSource) -> Void
 
   var body: some View {
-    SuggestionSheet {
-      SuggestionSheetBody(
-        note: dismissal.outcome == false ? BarNote(SuggestionSaveError.message) : nil,
-        tracksInsets: false
-      ) {
-        TodayUploadForm(
-          request: request, answer: answer, composer: composer, dismissal: dismissal,
-          onAnswered: onAnswered)
-      } actions: {
-        TodayUploadNotNow(request: request, composer: composer, dismissal: dismissal)
-      }
+    TodayPromptSheet(failed: dismissal.outcome == false, tracksInsets: false) {
+      TodayUploadForm(
+        request: request, answer: answer, composer: composer, dismissal: dismissal,
+        onAnswered: onAnswered)
+    } actions: {
+      TodayUploadNotNow(request: request, composer: composer, dismissal: dismissal)
     }
-    .zoonkSheet()
   }
 }
 
@@ -569,97 +570,92 @@ extension TodayView.UploadRequest {
 /// hasn't started it. Answered with "Not now", it stays while the learner is here to say what the
 /// answer did; gone for any other reason, such as a test taken since, it's gone here too.
 struct TodayFocusTestSection: View {
-  let goalID: String
   let offer: FocusTestSummary.Size?
   /// Kept by Today for the visit, since Today stops holding the suggestion once it's dismissed;
   /// true once Not now saved.
   let dismissal: VisitRequest<Bool>
-  let onAnswer: () -> Void
-
-  @Environment(AppRouter.self) private var router
-  @Environment(PlanStore.self) private var plans
-  @State private var kept: FocusTestSummary.Size?
-  @State private var isOpen = false
+  let open: () -> Void
+  let start: () -> Void
+  let dismiss: () -> Void
 
   private var dismissed: Bool { dismissal.outcome == true }
 
   var body: some View {
-    let shown = offer ?? (dismissal.isRunning ? kept : nil)
-
-    if dismissed || shown != nil {
+    if dismissed || offer != nil {
       Group {
         if dismissed {
           Section {
             TodayAnswer(text: String(localized: Self.noted), mark: "scope") { EmptyView() }
           }
-        } else if let shown {
-          TodayPrompt(isOpen: $isOpen, mark: "scope", failed: dismissal.outcome == false) {
+        } else if let offer {
+          TodayPromptSection(mark: "scope", failed: dismissal.outcome == false, open: open) {
             Text(
               "The Focus test shows what to study most.", tableName: "Today",
               comment: "Today's suggestion of the Focus test, in one line")
           } details: {
-            details(shown)
+            TodayFocusTestDetails(offer: offer)
           } actions: {
-            SuggestionActions {
-              Button {
-                isOpen = false
-                router.open(.focusTest(goalId: goalID, startsTest: true))
-              } label: {
-                Text(FocusTestCopy.start)
-              }
-              .mainActionUnlessBarHoldsOne()
-              .disabled(dismissal.isRunning)
-            } other: {
-              BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
-                Text(FocusTestCopy.notNow)
-              }
-              .buttonStyle(.outline)
-            }
+            TodayFocusTestActions(isDismissing: dismissal.isRunning, start: start, dismiss: dismiss)
           }
         }
       }
       .announcesStatus(dismissed ? String(localized: Self.noted) : nil)
-      .onAppear { kept = offer ?? kept }
-      .onChange(of: offer) { kept = offer ?? kept }
     }
   }
 
   private static let noted = LocalizedStringResource(
     "You can take the test from your plan.", table: "Today",
     comment: "After the learner dismissed Today's suggestion of the Focus test")
+}
 
-  @ViewBuilder
-  private func details(_ shown: FocusTestSummary.Size) -> some View {
+struct TodayFocusTestSheet: View {
+  let offer: FocusTestSummary.Size
+  let dismissal: VisitRequest<Bool>
+  let start: () -> Void
+  let dismiss: () -> Void
+
+  var body: some View {
+    TodayPromptSheet(failed: dismissal.outcome == false) {
+      TodayFocusTestDetails(offer: offer)
+    } actions: {
+      TodayFocusTestActions(isDismissing: dismissal.isRunning, start: start, dismiss: dismiss)
+    }
+  }
+}
+
+private struct TodayFocusTestDetails: View {
+  let offer: FocusTestSummary.Size
+
+  var body: some View {
     SuggestionHeader(Text(FocusTestCopy.title(findsFocus: true)))
 
     SuggestionDescription(
       Text(
-        "A \(studyDuration(minutes: shown.minutes)) test shows what you already know, so more of your time goes to what you need most. It never removes a subject.",
+        "A \(studyDuration(minutes: offer.minutes)) test shows what you already know, so more of your time goes to what you need most. It never removes a subject.",
         tableName: "Today",
         comment:
           "What the Focus test is and why, on Today; the argument is how long it takes, such as \"15 min\""
       ))
   }
+}
 
-  private func dismiss() {
-    guard !dismissal.isRunning else {
-      return
-    }
+private struct TodayFocusTestActions: View {
+  let isDismissing: Bool
+  let start: () -> Void
+  let dismiss: () -> Void
 
-    onAnswer()
-
-    dismissal.run { [plans, goalID] in
-      switch await plans.updateFocusTest(
-        goalId: goalID, FocusTestControls(suggestion: .dismissed))
-      {
-      case .done: true
-      case .failed: false
-      case .obsolete: nil
+  var body: some View {
+    SuggestionActions {
+      Button(action: start) {
+        Text(FocusTestCopy.start)
       }
-    } then: { dismissed in
-      if dismissed == true {
-        isOpen = false
+      .mainActionUnlessBarHoldsOne()
+      .disabled(isDismissing)
+    } other: {
+      BusyButton(isBusy: isDismissing, action: dismiss) {
+        Text(FocusTestCopy.notNow)
       }
+      .buttonStyle(.outline)
     }
   }
 }
@@ -667,41 +663,45 @@ struct TodayFocusTestSection: View {
 /// The exam's last days and "How did it go?", a suggestion like the others: its line, then a sheet
 /// with the day's checklist and the way to the exam.
 struct TodayExamMomentSection: View {
-  @Environment(AppRouter.self) private var router
-  @State private var isOpen = false
-
   let moment: ExamMoment
   /// Kept above the panes while the learner stays, as the Exam screen keeps its own.
   @Binding var checked: Set<ExamView.ChecklistItem>
+  let open: () -> Void
+  let openExam: () -> Void
 
   var body: some View {
     let words = moment.words
 
-    TodayPrompt(isOpen: $isOpen, mark: moment.icon, label: openLabel) {
+    TodayPromptSection(mark: moment.icon, label: moment.openLabel, open: open) {
       Text(words.title)
     } details: {
-      details(words)
+      TodayExamMomentDetails(moment: moment, words: words, checked: $checked)
     } actions: {
-      Button {
-        isOpen = false
-        router.open(.exam())
-      } label: {
-        openLabel
-      }
-      .mainActionUnlessBarHoldsOne()
+      TodayExamMomentAction(moment: moment, openExam: openExam)
     }
   }
+}
 
-  private var openLabel: Text {
-    moment.stage == .afterExam
-      ? Text(
-        "Add your result", tableName: "Today",
-        comment: "Opens the exam to add the official result")
-      : Text("See your exam", tableName: "Today", comment: "Opens the exam")
+struct TodayExamMomentSheet: View {
+  let moment: ExamMoment
+  @Binding var checked: Set<ExamView.ChecklistItem>
+  let openExam: () -> Void
+
+  var body: some View {
+    TodayPromptSheet {
+      TodayExamMomentDetails(moment: moment, words: moment.words, checked: $checked)
+    } actions: {
+      TodayExamMomentAction(moment: moment, openExam: openExam)
+    }
   }
+}
 
-  @ViewBuilder
-  private func details(_ words: ExamMoment.Words) -> some View {
+private struct TodayExamMomentDetails: View {
+  let moment: ExamMoment
+  let words: ExamMoment.Words
+  @Binding var checked: Set<ExamView.ChecklistItem>
+
+  var body: some View {
     SuggestionHeader(Text(words.title))
 
     if let day = moment.dayFacts {
@@ -720,5 +720,27 @@ struct TodayExamMomentSection: View {
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
     }
+  }
+}
+
+private struct TodayExamMomentAction: View {
+  let moment: ExamMoment
+  let openExam: () -> Void
+
+  var body: some View {
+    Button(action: openExam) {
+      moment.openLabel
+    }
+    .mainActionUnlessBarHoldsOne()
+  }
+}
+
+extension ExamMoment {
+  fileprivate var openLabel: Text {
+    stage == .afterExam
+      ? Text(
+        "Add your result", tableName: "Today",
+        comment: "Opens the exam to add the official result")
+      : Text("See your exam", tableName: "Today", comment: "Opens the exam")
   }
 }

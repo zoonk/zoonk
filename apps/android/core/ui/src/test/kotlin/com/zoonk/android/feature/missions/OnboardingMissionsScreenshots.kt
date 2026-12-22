@@ -133,7 +133,7 @@ class OnboardingMissionsScreenshots {
 
     @Composable
     private fun Row(missions: OnboardingMissions) {
-        OnboardingMissionsRow(missions, BuddyLook(), "Zu", ACTIONS, Modifier.bleed(LIST_ITEM_INSET))
+        OnboardingMissionsRow(missions, BuddyLook(), "Zu", Modifier.bleed(LIST_ITEM_INSET)) {}
     }
 
     @Composable
