@@ -46,7 +46,6 @@ enum AnalyticsEvent: Equatable {
   /// arriving: a proxy for the wait the learner heard.
   struct CallEnded: Equatable {
     let conversationKind: LanguageConversation.KindPayload
-    let delegations: Int
     let durationSeconds: Int
     let learnerTurns: Int
     let reason: LiveCall.EndReason
@@ -185,7 +184,7 @@ enum AnalyticsEvent: Equatable {
       ["lesson_id": lessonID, "step_kind": stepKind, "verdict": verdict]
     case .callEnded(let call):
       [
-        "conversation_kind": call.conversationKind.analyticsName, "delegations": call.delegations,
+        "conversation_kind": call.conversationKind.analyticsName,
         "duration_seconds": call.durationSeconds, "learner_turns": call.learnerTurns,
         "reason": call.reason.rawValue, "reply_gap_max_ms": orNull(call.replyGapMaxMs),
         "reply_gap_median_ms": orNull(call.replyGapMedianMs), "slow_replies": call.slowReplies,
