@@ -1,9 +1,9 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { AiTaskName } from "@/components/ai-task-name";
-import { BarList } from "@/components/bar-list";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { getUserAiSpend } from "@/data/ai/get-user-ai-spend";
 import { formatUsd } from "@/lib/ai-format";
+import { BarList } from "@zoonk/ui/components/bar-list";
 import { sumOf } from "@zoonk/utils/number";
 import { CpuIcon, HashIcon } from "lucide-react";
 

@@ -2,7 +2,6 @@ import { AdminJson } from "@/components/admin-json";
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { BarList } from "@/components/bar-list";
 import { type AdminExam } from "@/data/exams/get-exam";
 import { formatCount } from "@/lib/format";
 import {
@@ -12,6 +11,7 @@ import {
   topicFrequencySchema,
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { type TopicFrequencyLevel } from "@zoonk/core/library/exams/blueprint-past-contract";
+import { BarList } from "@zoonk/ui/components/bar-list";
 import { TableCell } from "@zoonk/ui/components/table";
 
 const SECTION_COLUMNS: AdminTableColumn[] = [
