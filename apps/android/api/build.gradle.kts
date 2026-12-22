@@ -115,6 +115,7 @@ val bundleCatalogs =
             into("com/zoonk/api")
             rename { "map-regions.json" }
         }
+        from(isolated.rootProject.projectDirectory.file("../../packages/player/src/listening/note-weights.json")) { into("com/zoonk/api") }
         into(layout.buildDirectory.dir("generated/catalogs"))
     }
 

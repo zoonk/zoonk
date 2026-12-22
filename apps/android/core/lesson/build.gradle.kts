@@ -24,6 +24,13 @@ val runProgress =
         .file("../../packages/player/src/activities/_utils/run-progress.ts")
         .asFile
 
+// The web listener's sounds and the answers each must get.
+val listeningFixtures =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/player/src/listening/fixtures")
+        .asFile
+
 tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.listeningFixtures", listeningFixtures)
     fixturePath("zoonk.runProgress", runProgress)
 }
