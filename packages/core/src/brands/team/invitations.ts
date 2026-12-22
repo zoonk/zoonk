@@ -18,7 +18,7 @@ function findOpenInvitation(db: TransactionClient, { email, id }: { email: strin
       user: { select: { name: true } },
     },
     where: {
-      email: { equals: email, mode: "insensitive" },
+      email: email.toLowerCase(),
       expiresAt: { gt: new Date() },
       id,
       organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
@@ -129,7 +129,10 @@ export async function joinTeam(
   });
 }
 
-/** The company's people and who's invited. Only an owner changes it, but anyone on it sees it. */
+/**
+ * The company's people and who's invited. Anyone on the team sees it; only an owner changes it, so
+ * only they get an invitation's id.
+ */
 export async function getTeam(organizationId?: string) {
   const actor = await getBrandActor({ organizationId, role: "member" });
 
@@ -152,10 +155,14 @@ export async function getTeam(organizationId?: string) {
     }),
   ]);
 
+  const canChange = holdsRole(actor.role, "owner");
+
   return {
-    canChange: holdsRole(actor.role, "owner"),
-    invitations: invitations.map(({ role, ...invitation }) => ({
-      ...invitation,
+    canChange,
+    invitations: invitations.map(({ email, expiresAt, id, role }) => ({
+      email,
+      expiresAt,
+      id: canChange ? id : null,
       role: readBrandRole(role ?? "") ?? "member",
     })),
     members: members.flatMap(({ id, role, user, userId }) => {

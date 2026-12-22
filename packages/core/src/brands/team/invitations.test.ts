@@ -50,7 +50,8 @@ describe(joinTeam, () => {
 
   it("refuses anyone but the proved owner of the address it was sent to", async () => {
     const [sent, unproved] = await Promise.all([invited(), invited("owner", false)]);
-    const stranger = await userFixture();
+    const pattern = sent.user.email.replaceAll("-", "_");
+    const stranger = await userFixture({ email: pattern });
     await prisma.user.update({ data: { emailVerified: true }, where: { id: stranger.id } });
 
     await signInAs(stranger);

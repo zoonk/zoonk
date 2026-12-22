@@ -95,55 +95,82 @@ function roleOf(path: readonly string[]): ReviewLine["role"] {
     : "text";
 }
 
-/**
- * Every line of a screen or a question in reading order, changed or not, so a change is read where
- * it sits. A value a person doesn't read, such as an id, shows only when it's text that changed.
- */
-export function toReviewLines({
-  after,
-  before,
-  parents = { after, before },
-  path = [],
-}: {
+type Leaf = {
   after: unknown;
   before: unknown;
-  parents?: { after: unknown; before: unknown };
-  path?: readonly string[];
-}): ReviewLine[] {
+  parents: { after: unknown; before: unknown };
+  path: readonly string[];
+};
+
+function toLeaves({ after, before, parents, path }: Leaf): Leaf[] {
   const keys = [...new Set([...keysOf(before), ...keysOf(after)])];
 
-  if (keys.length > 0) {
-    const isList = Array.isArray(before) || Array.isArray(after);
-    const ordered = isList ? keys : keys.toSorted((left, right) => rankOf(left) - rankOf(right));
-
-    return ordered.flatMap((key) =>
-      toReviewLines({
-        after: entry(after, key),
-        before: entry(before, key),
-        parents: { after, before },
-        path: [...path, key],
-      }),
-    );
+  if (keys.length === 0) {
+    return [{ after, before, parents, path }];
   }
 
+  const isList = Array.isArray(before) || Array.isArray(after);
+  const ordered = isList ? keys : keys.toSorted((left, right) => rankOf(left) - rankOf(right));
+
+  return ordered.flatMap((key) =>
+    toLeaves({
+      after: entry(after, key),
+      before: entry(before, key),
+      parents: { after, before },
+      path: [...path, key],
+    }),
+  );
+}
+
+function toLine({ after, before, parents, path }: Leaf): ReviewLine | null {
   const [was, is] = [textOf(before), textOf(after)];
   const key = path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
-  const isRead = READ_KEYS.has(key);
 
-  if ((was === null && is === null) || (!isRead && (key === "id" || isDeepStrictEqual(was, is)))) {
-    return [];
+  if ((was === null && is === null) || key === "id" || (!READ_KEYS.has(key) && was === is)) {
+    return null;
   }
 
   const role = roleOf(path);
 
-  return [
-    {
-      after: is,
-      before: was,
-      correct: role === "answer" ? correctness(parents.before, parents.after) : null,
-      role,
-    },
-  ];
+  return {
+    after: is,
+    before: was,
+    correct: role === "answer" ? correctness(parents.before, parents.after) : null,
+    role,
+  };
+}
+
+const KEYED_TEXT: Partial<Record<string, string>> = { isCorrect: "text", isTrue: "statement" };
+
+/** A changed value no line tells: anything but text, except a right answer beside its own words. */
+function isUnseen(leaf: Leaf): boolean {
+  if (isDeepStrictEqual(leaf.before ?? null, leaf.after ?? null) || toLine(leaf)) {
+    return false;
+  }
+
+  const words = KEYED_TEXT[leaf.path.at(-1) ?? ""];
+
+  return !(
+    words &&
+    [leaf.parents.after, leaf.parents.before].some((side) => typeof entry(side, words) === "string")
+  );
+}
+
+/**
+ * Every line of a screen or a question in reading order, changed or not, so a change is read where
+ * it sits, and whether something changes that no line tells, such as how an activity works.
+ */
+export function readScreen({ after, before }: { after: unknown; before: unknown }): {
+  hasUnseen: boolean;
+  lines: ReviewLine[];
+} {
+  const leaves = toLeaves({ after, before, parents: { after, before }, path: [] });
+
+  return {
+    // A screen added or removed whole has nothing to compare with.
+    hasUnseen: after !== null && before !== null && leaves.some((leaf) => isUnseen(leaf)),
+    lines: leaves.flatMap((leaf) => toLine(leaf) ?? []),
+  };
 }
 
 export function changesLine({ after, before, correct }: ReviewLine): boolean {

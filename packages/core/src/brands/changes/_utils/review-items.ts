@@ -5,14 +5,16 @@ import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { createdItems } from "./created-items";
 import { type ReviewNames, type ReviewPicture } from "./review-names";
-import { type ReviewLine, changesLine, toReviewLines } from "./screen-lines";
+import { type ReviewLine, changesLine, readScreen } from "./screen-lines";
 
 /** What a changed text is, for a screen to name in the reader's language. */
 export type ReviewPart =
   | "applyUrl"
   | "audience"
   | "canDo"
+  | "chapter"
   | "color"
+  | "course"
   | "description"
   | "example"
   | "explorer"
@@ -45,6 +47,8 @@ export type ReviewItem =
       picture: { after: ReviewPicture | null; before: ReviewPicture | null };
       /** From 1, in the lesson as it will be, or as it was for a removed one. */
       position: number;
+      /** Where it was, when it moves among the screens that stay. */
+      was: number | null;
     }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
   | {
@@ -58,7 +62,9 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "applyUrl",
   "audience",
   "canDo",
+  "chapter",
   "color",
+  "course",
   "description",
   "example",
   "explorer",
@@ -95,8 +101,8 @@ function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem
     return [{ after, before, kind: "field", part }];
   }
 
-  return toReviewLines({ after, before })
-    .filter((line) => changesLine(line))
+  return readScreen({ after, before })
+    .lines.filter((line) => changesLine(line))
     .map((line) => ({ after: line.after, before: line.before, kind: "field", part }));
 }
 
@@ -106,24 +112,27 @@ function screenItem({
   names,
   pictures,
   position,
+  was = null,
 }: {
   after: unknown;
   before: unknown;
   names: ReviewNames;
   pictures: { after: string | null; before: string | null };
   position: number;
-}): ReviewItem {
+  was?: number | null;
+}): Extract<ReviewItem, { kind: "screen" }> {
   const pictureOf = (id: string | null) => (id ? (names.pictures.get(id) ?? null) : null);
   const kept = before === null ? "added" : "changed";
-  const lines = toReviewLines({ after, before });
+  const { hasUnseen, lines } = readScreen({ after, before });
 
   return {
     change: after === null ? "removed" : kept,
-    hasUnseen: !isDeepStrictEqual(before, after) && !lines.some((line) => changesLine(line)),
+    hasUnseen,
     kind: "screen",
     lines,
     picture: { after: pictureOf(pictures.after), before: pictureOf(pictures.before) },
     position,
+    was,
   };
 }
 
@@ -154,47 +163,76 @@ function idsOf(value: unknown): string[] {
 }
 
 type ScreensChange = Extract<StoredChange, { op: "setScreens" }>;
+type SnapshotScreen = ScreensChange["after"]["screens"][number];
+
+/** What a screen shows beside its words and picture: its source, its options' pictures and its marks. */
+function extrasOf({ marks, optionPictures, sourceId, sourcePage }: SnapshotScreen) {
+  return { marks, optionPictures, sourceId, sourcePage };
+}
+
+/** Each kept screen's old position, when its place among the kept ones isn't the one it had. */
+function findMoved(kept: readonly SnapshotScreen[]): Map<string, number> {
+  const before = kept.toSorted((left, right) => left.position - right.position);
+
+  return new Map(
+    kept.flatMap((screen, index) =>
+      before[index]?.id === screen.id ? [] : [[screen.id, screen.position + 1] as const],
+    ),
+  );
+}
 
 function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewItem[] {
-  const kept = change.proposal?.screens.map((entry) => ("id" in entry ? entry.id : null)) ?? [];
   const old = new Map(change.before.screens.map((screen) => [screen.id, screen]));
 
+  // An undo builds every screen again, so each is compared with the one it takes the place of.
+  const previous = change.after.screens.map((_, index) => {
+    const entry = change.proposal?.screens[index];
+    const proposedId = entry && "id" in entry ? entry.id : null;
+    const id = change.proposal ? proposedId : change.before.screens[index]?.id;
+    return id ? (old.get(id) ?? null) : null;
+  });
+
+  const kept = previous.filter((screen) => screen !== null);
+  const keptIds = new Set(kept.map((screen) => screen.id));
+  const moved = findMoved(kept);
+
   const shown = change.after.screens.flatMap((screen, index) => {
-    // An undo builds every screen again, so each is compared with the one it takes the place of.
-    const previousId = change.proposal ? kept[index] : change.before.screens[index]?.id;
-    const previous = previousId ? old.get(previousId) : undefined;
+    const from = previous[index] ?? null;
 
     const item = screenItem({
       after: screen.content,
-      before: previous?.content ?? null,
+      before: from?.content ?? null,
       names,
-      pictures: { after: screen.mediaAssetId, before: previous?.mediaAssetId ?? null },
+      pictures: { after: screen.mediaAssetId, before: from?.mediaAssetId ?? null },
       position: index + 1,
+      was: from ? (moved.get(from.id) ?? null) : null,
     });
 
+    const changesExtras = from !== null && !isDeepStrictEqual(extrasOf(from), extrasOf(screen));
+
     const stays =
-      previous !== undefined &&
-      previous.mediaAssetId === screen.mediaAssetId &&
-      isDeepStrictEqual(previous.content, screen.content);
+      from !== null &&
+      item.was === null &&
+      !changesExtras &&
+      from.mediaAssetId === screen.mediaAssetId &&
+      isDeepStrictEqual(from.content, screen.content);
 
-    return stays ? [] : [item];
+    return stays ? [] : [{ ...item, hasUnseen: item.hasUnseen || changesExtras }];
   });
-
-  const removed = change.proposal
-    ? change.before.screens.filter((screen) => !kept.includes(screen.id))
-    : change.before.screens.slice(change.after.screens.length);
 
   return [
     ...shown,
-    ...removed.map((screen) =>
-      screenItem({
-        after: null,
-        before: screen.content,
-        names,
-        pictures: { after: null, before: screen.mediaAssetId },
-        position: screen.position + 1,
-      }),
-    ),
+    ...change.before.screens
+      .filter((screen) => !keptIds.has(screen.id))
+      .map((screen) =>
+        screenItem({
+          after: null,
+          before: screen.content,
+          names,
+          pictures: { after: null, before: screen.mediaAssetId },
+          position: screen.position + 1,
+        }),
+      ),
   ];
 }
 
@@ -235,6 +273,7 @@ export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewI
           lines: [],
           picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
           position: (names.screens.get(change.id)?.position ?? 0) + 1,
+          was: null,
         },
       ];
     }
