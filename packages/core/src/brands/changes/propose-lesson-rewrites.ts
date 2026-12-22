@@ -24,10 +24,17 @@ function toRequestKey({ courseId, source }: { courseId?: string; source: Source 
   return ["rewrite", source.kind, source.id, source.version, courseId].filter(Boolean).join(":");
 }
 
-/** What an older version of the same document asked for gives way to this one. */
+/**
+ * A newer change to the same document takes the place of what an older one asked for these lessons.
+ * The older proposal's other lessons still wait: another of its pages changed those.
+ */
 function closeOlder(
   tx: TransactionClient,
-  { organizationId, source }: { organizationId: string; source: Source },
+  {
+    lessonIds,
+    organizationId,
+    source,
+  }: { lessonIds: readonly string[]; organizationId: string; source: Source },
 ) {
   return tx.contentFix.updateMany({
     data: { decidedAt: new Date(), status: "withdrawn" },
@@ -38,6 +45,8 @@ function closeOlder(
       organizationId,
       proposerClientId: REWRITE_CLIENT,
       status: "proposed",
+      unit: "lesson",
+      unitId: { in: [...lessonIds] },
     },
   });
 }
@@ -102,7 +111,11 @@ async function propose({
       });
 
       if (!earlier && source.kind === "document") {
-        await closeOlder(tx, { organizationId, source });
+        await closeOlder(tx, {
+          lessonIds: batch.prepared.map(({ fix }) => fix.unit.id),
+          organizationId,
+          source,
+        });
       }
 
       return earlier;

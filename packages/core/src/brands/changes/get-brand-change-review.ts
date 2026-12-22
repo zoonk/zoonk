@@ -58,6 +58,9 @@ export type BrandChangeReview = {
   waitingIds: string[];
 };
 
+/** The rewrites a company pays for, or would; one turned down or replaced costs nothing. */
+const WRITTEN_AGAIN: ReadonlySet<ContentFixStatus> = new Set(["applied", "approved", "proposed"]);
+
 function mediaState(media: unknown): ReviewedChange["media"] {
   const results = new Set(readContentFixMedia(media).map(({ result }) => result));
 
@@ -128,7 +131,10 @@ export async function getBrandChangeReview({
         }),
   ]);
 
-  const rewrites = parsed.flatMap((fix) => fix.changes.filter((change) => change.op === "rewrite"));
+  const rewrites = parsed
+    .filter((fix) => WRITTEN_AGAIN.has(fix.status))
+    .flatMap((fix) => fix.changes.filter((change) => change.op === "rewrite"));
+
   const waiting = fixes.filter((fix) => fix.status === "proposed" && fix.mediaOwedAt === null);
 
   return {

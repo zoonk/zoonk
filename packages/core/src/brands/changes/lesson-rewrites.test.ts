@@ -130,6 +130,32 @@ describe(proposeLessonRewrites, () => {
     ]);
   });
 
+  it("replaces only the lessons a newer change names, and leaves the others waiting", async () => {
+    const world = await companyWorld();
+    const { lessonId, otherLessonId } = world;
+    const monday = batchOf(await documentChanged(world, "v2", [lessonId, otherLessonId]));
+    const tuesday = batchOf(await documentChanged(world, "v3", [otherLessonId]));
+    await signInAs(world.owner);
+
+    const [older, newer] = await Promise.all(
+      [monday, tuesday].map((batchId) => getBrandChangeReview({ batchId })),
+    );
+
+    const fixes = await prisma.contentFix.findMany({
+      orderBy: { id: "asc" },
+      where: { organizationId: world.organizationId },
+    });
+
+    expect(fixes.map(({ status, unitId }) => ({ status, unitId }))).toStrictEqual([
+      { status: "proposed", unitId: lessonId },
+      { status: "withdrawn", unitId: otherLessonId },
+      { status: "proposed", unitId: otherLessonId },
+    ]);
+
+    expect(older).toMatchObject({ costCents: 50, waitingIds: [fixes[0]?.id] });
+    expect(newer).toMatchObject({ costCents: 50, waitingIds: [fixes[2]?.id] });
+  });
+
   it("asks only about the company's own lessons, and only a company that subscribes", async () => {
     const [world, other, unpaid] = await Promise.all([
       companyWorld(),

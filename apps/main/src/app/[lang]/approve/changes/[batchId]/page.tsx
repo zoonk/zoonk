@@ -106,6 +106,13 @@ async function ProposedBy({ proposer, via }: Pick<BrandChangeReview, "proposer" 
   );
 }
 
+/** While some wait, one a newer change took the place of has nothing left to decide. */
+function listShown({ changes, finishing, waitingIds }: BrandChangeReview) {
+  return waitingIds.length > 0 || finishing
+    ? changes.filter((change) => change.status !== "withdrawn")
+    : changes;
+}
+
 /** One outcome for all is the title's to say. */
 async function getOutcomes(changes: BrandChangeReview["changes"]) {
   const t = await getExtracted();
@@ -132,12 +139,13 @@ async function Review({ params }: Props) {
     return <MissingApproval person={session?.user ?? null} />;
   }
 
-  const { canApprove, changes, company, costCents, finishing, hasPasskey, reason } = review;
+  const { canApprove, company, costCents, finishing, hasPasskey, reason } = review;
+  const changes = listShown(review);
 
   const [t, words, title, outcomes] = await Promise.all([
     getExtracted(),
     getReviewWords(),
-    getTitle(review),
+    getTitle({ ...review, changes }),
     getOutcomes(changes),
   ]);
 
