@@ -71,7 +71,7 @@ async function forgetHeard(
  */
 async function blankHistory(
   tx: TransactionClient,
-  { goalIds, lessonIds, organizationId, userIds }: Copied,
+  { goalIds, lessonIds, mistakeIds, organizationId, userIds }: Copied,
 ): Promise<void> {
   await tx.studySessionBlock.updateMany({
     data: { canDo: null, payload: {} },
@@ -113,9 +113,12 @@ async function blankHistory(
     WHERE grade.user_id = ANY(${userIds}::uuid[]) AND grade.result IS NOT NULL
       AND (
         EXISTS (
-          SELECT 1 FROM items item
-          WHERE item.id = grade.question_id AND item.organization_id = ${organizationId}::uuid
-            AND item.team_only
+          SELECT 1 FROM items item JOIN skills skill ON skill.id = item.skill_id
+          WHERE item.id = grade.question_id
+            AND (skill.id = ANY(${mistakeIds}::uuid[])
+              OR (item.organization_id = ${organizationId}::uuid AND item.team_only)
+              OR (skill.organization_id = ${organizationId}::uuid AND skill.owner_id IS NULL
+                AND skill.visibility = 'private'))
         )
         OR EXISTS (
           SELECT 1 FROM library_steps step JOIN library_lessons lesson ON lesson.id = step.lesson_id
@@ -130,12 +133,51 @@ async function blankHistory(
 }
 
 /**
+ * Going deeper in a plan of their own can take a lesson written from the team's. The change that
+ * placed it, and what the plan was before one, name it too.
+ */
+async function forgetInOwnPlans(
+  tx: TransactionClient,
+  { lessonIds, userIds }: Copied,
+): Promise<void> {
+  if (lessonIds.length === 0) {
+    return;
+  }
+
+  await tx.$executeRaw`
+    DELETE FROM plan_change_snapshots snapshot
+    USING plan_changes change, plans plan, goals goal
+    WHERE change.id = snapshot.change_id AND plan.id = change.plan_id AND goal.id = plan.goal_id
+      AND goal.user_id = ANY(${userIds}::uuid[])
+      AND EXISTS (
+        SELECT 1 FROM unnest(${lessonIds}::text[]) AS lesson(id)
+        WHERE strpos(snapshot.plan::text, lesson.id) > 0
+      )
+  `;
+
+  await tx.$executeRaw`
+    DELETE FROM plan_changes change
+    USING plans plan, goals goal
+    WHERE plan.id = change.plan_id AND goal.id = plan.goal_id
+      AND goal.user_id = ANY(${userIds}::uuid[])
+      AND EXISTS (
+        SELECT 1 FROM unnest(${lessonIds}::text[]) AS lesson(id)
+        WHERE strpos(change.payload::text, lesson.id) > 0
+      )
+  `;
+
+  await tx.planItem.deleteMany({
+    where: { lessonId: { in: [...lessonIds] }, plan: { goal: { userId: { in: [...userIds] } } } },
+  });
+}
+
+/**
  * Takes the team's words out of every copy a person who left it keeps, before the lessons and
  * questions they point at are gone. A new table that copies a title, a question or a sentence for
  * one person is cleared here; `findWordsKept` looks through all of them.
  */
 export async function forgetCopiedWords(tx: TransactionClient, copied: Copied): Promise<void> {
-  const { lessonIds, mistakeIds, organizationId, userIds } = copied;
+  const { mistakeIds, organizationId, userIds } = copied;
   const userId = { in: [...userIds] };
 
   await forgetSaves(tx, copied);
@@ -150,7 +192,5 @@ export async function forgetCopiedWords(tx: TransactionClient, copied: Copied): 
     where: { mistakeIds: { hasSome: [...mistakeIds] }, userId },
   });
 
-  await tx.planItem.deleteMany({
-    where: { lessonId: { in: [...lessonIds] }, plan: { goal: { userId } } },
-  });
+  await forgetInOwnPlans(tx, copied);
 }

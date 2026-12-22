@@ -26,6 +26,8 @@ const WORDS_COPIED_IN = [
   "mistake_practice_rounds",
   "mistakes",
   "model_grades",
+  "plan_change_snapshots",
+  "plan_changes",
   "plan_items",
   "saved_lessons",
   "saved_mind_maps",
@@ -209,7 +211,7 @@ describe(startTeamCourse, () => {
         prisma.modelGrade.count(theirs),
         prisma.studySession.count(theirs),
       ]),
-    ).resolves.toStrictEqual([4, 1, 1]);
+    ).resolves.toStrictEqual([4, 3, 1]);
 
     await signInAs(teammate.user);
 
