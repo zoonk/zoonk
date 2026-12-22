@@ -17,7 +17,7 @@ FILM = Path(__file__).resolve().parent
 sys.path.insert(0, str(FILM.parents[1] / "chain-reaction"))
 
 import run as physics
-from sounds import RATE, load, rolling, save, side, soften, steady, string
+from sounds import RATE, ease, load, rolling, save, side, soften, steady, string
 
 BEAT = physics.BEAT
 
@@ -94,11 +94,18 @@ def main(audio):
 
     made(run.two.start / BEAT, "run-second", -16, rolling(rail, run.ball_two, run.two.start, run.two.end))
     circling = rolling(glass, run.ball_two, run.funnel.enter, run.funnel.leave, 98.0, 0.6)
+    # Glass rings around 1.3 kHz, and the ball's speed turns that into a whistle. So the ring is held back,
+    # and the sound darkens as the ball sinks into the neck.
+    clear = [ease(ease(one, 1350, -15, 0.8), 330, 6, 0.9) for one in circling]
+    deep = physics.smooth(np.linspace(0, 1, len(circling[0])) * 1.5 - 0.5) * 0.8
+    circling = [one * (1 - deep) + ease(one, 2200, -24, 1.3) * deep for one in clear]
     # Nearer the camera is louder, so every turn can be heard, quicker and quicker.
     t = np.linspace(run.funnel.enter, run.funnel.leave, len(circling[0]))
     near = 0.78 - 0.22 * np.sin(np.interp(t - run.funnel.enter, run.funnel.track[:, 0], run.funnel.track[:, 2]))
     made(run.funnel.enter / BEAT, "run-funnel", -14, tuple(one * near for one in circling))
-    add(run.funnel.leave / BEAT, "fx/drop", -12)
+    # The drop into the neck is glass on steel at its sharpest, right where the ear is already full.
+    clink = ease(load(folder / "drop.mp3"), 3200, -14, 0.9)
+    made(run.funnel.leave / BEAT, "run-drop", -17, (clink, clink))
     made(run.three.start / BEAT, "run-third", -17, rolling(rail, run.ball_two, run.three.start, run.three.end))
     add(physics.PAN, "fx/pan", -6)
     add(physics.PAN + 1.6, "app/right", -17)

@@ -53,6 +53,13 @@ def soften(sound, top):
     return np.fft.irfft(np.fft.rfft(sound) * dip / (1 + (pitches / top) ** 4), len(sound))
 
 
+def ease(sound, pitch, level, width=1.0):
+    """Turns one part of a sound's range up or down: by `level` dB around `pitch`, `width` octaves to each side."""
+    pitches = np.fft.rfftfreq(len(sound), 1 / RATE)
+    bell = np.exp(-((np.log2(np.maximum(pitches, 1) / pitch) / width) ** 2))
+    return np.fft.irfft(np.fft.rfft(sound) * 10 ** (level * bell / 20), len(sound))
+
+
 def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
     """The sound of a ball between two times: louder and higher as it speeds up."""
     t = np.arange(int((end - start) * RATE)) / RATE + start

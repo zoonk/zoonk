@@ -17,7 +17,7 @@ You press one button and one thing leads to another. A brass finger taps "Build 
 
 - One camera move with no cut, in 34 seconds. It tracks the ball, so the ball stays sharp under a 108-degree shutter.
 - Every hit lands on a beat at 120 BPM. The track's dry clicks slip in under the funnel, its strings come after the last hammer, and the band enters on the right answer.
-- Sounds are recordings, shaped by the ball's own speed: synthesized rolling, dominoes and notes were the first thing viewers called fake. Ease 3 to 6 kHz on anything steel, and let the rolling step back under a voice.
+- Sounds are recordings, shaped by the ball's own speed: synthesized rolling, dominoes and notes were the first thing viewers called fake. "Shrill" can sit lower than it sounds: here it was glass ringing near 1.3 kHz, so look at the spectrum before cutting. Let the rolling step back under a voice.
 
 ## Covers
 

@@ -23,7 +23,7 @@
     ["history", 0.0, "fx/run-dominoes", -12],
     ["history", 4.213, "fx/run-second", -16],
     ["gravity", 0.172, "fx/run-funnel", -14],
-    ["gravity", 6.74, "fx/drop", -12],
+    ["gravity", 6.74, "fx/run-drop", -17],
     ["gravity", 7.261, "fx/run-third", -17],
     ["algebra", 1.0, "fx/pan", -6],
     ["algebra", 2.6, "app/right", -17],
