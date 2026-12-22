@@ -22,7 +22,7 @@ import { useTabMissions } from "../lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
 
-const TAB_ROOTS = new Set<string>(["buddy", "news", "plan", "products", "today"]);
+const TAB_ROOTS = new Set<string>(["buddy", "jobs", "news", "plan", "products", "today"]);
 
 function useIsOnboarding(): boolean {
   return useSelectedLayoutSegments().includes("(onboarding)");

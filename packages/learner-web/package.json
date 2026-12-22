@@ -34,6 +34,7 @@
     "./challenge/challenge-page": "./src/challenge/challenge-page.tsx",
     "./checkpoint/checkpoint-page": "./src/checkpoint/checkpoint-page.tsx",
     "./company/company-home-link": "./src/company/company-home-link.tsx",
+    "./company/job-client": "./src/company/job-client.tsx",
     "./company/lessons-back": "./src/company/lessons-back.tsx",
     "./company/problem-start": "./src/company/problem-start.tsx",
     "./company/request-client": "./src/company/request-client.tsx",
