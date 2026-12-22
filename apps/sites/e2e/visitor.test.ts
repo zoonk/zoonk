@@ -61,7 +61,7 @@ test("a problem the company can't solve says so, and changing it keeps the words
 });
 
 test("a page nobody has claimed exists only for whoever has its link", async ({
-  baseURL = "",
+  baseURL,
   page,
   request,
 }) => {
@@ -73,7 +73,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 
   const files = await Promise.all(
     ["/robots.txt", "/sitemap.xml", "/share-card"].map((path) =>
-      request.get(baseURL + path, { headers: { host: company.host } }),
+      request.get(`${baseURL}${path}`, { headers: { host: company.host } }),
     ),
   );
 
@@ -90,7 +90,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 });
 
 test("a claimed page is found at the company's own address, in the languages it offers", async ({
-  baseURL = "",
+  baseURL,
   page,
   request,
 }) => {
