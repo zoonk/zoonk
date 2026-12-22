@@ -16,6 +16,7 @@ const SITE: LearnerSite = {
   places: {},
   preloadLessonPlayer: nothingToPreload,
   preloadToday: nothingToPreload,
+  privacyHref: "https://www.zoonk.com/privacy",
 };
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {

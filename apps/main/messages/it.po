@@ -30,7 +30,6 @@ msgid "Start a goal"
 msgstr "Inizia un obiettivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
@@ -39,10 +38,8 @@ msgid "Pricing"
 msgstr "Prezzi"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
 #: src/app/[lang]/device/page.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-lesson-button.tsx
@@ -63,7 +60,6 @@ msgid "bug, problem, report, idea, suggestion, feature request, contact"
 msgstr "bug, errore, problema, segnalazione, idea, suggerimento, richiesta di funzionalità, contatto"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
 msgstr "Invia feedback"
@@ -97,7 +93,6 @@ msgid "Help"
 msgstr "Aiuto"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
 msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "Il tuo piano"
@@ -149,17 +144,12 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Chiedi"
 
-#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Nuovo obiettivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/lessons/page.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
@@ -193,11 +183,8 @@ msgid "Start a new goal"
 msgstr "Inizia un nuovo obiettivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
 #: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-#: src/app/[lang]/session/page.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Oggi"
@@ -236,7 +223,6 @@ msgid "Collection"
 msgstr "Collezione"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
@@ -250,7 +236,6 @@ msgid "Certificates"
 msgstr "Certificati"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/exam/page.tsx
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "9HjIgh"
@@ -258,14 +243,12 @@ msgid "Your exam"
 msgstr "Il tuo esame"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Parlato"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 #: src/app/[lang]/mind-maps/study/page.tsx
@@ -280,7 +263,6 @@ msgid "Weekly summary"
 msgstr "Riepilogo settimanale"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
 msgctxt "H3eDAS"
@@ -382,7 +364,6 @@ msgid "Couldn’t open your next step. Try again."
 msgstr "Non siamo riusciti ad aprire il passaggio successivo. Riprova."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
 #: src/components/catalog/course-progress.tsx
 msgctxt "o1VjoE"
 msgid "We couldn’t switch goals. Try again."
@@ -407,7 +388,6 @@ msgid "Cancel"
 msgstr "Annulla"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
@@ -427,89 +407,6 @@ msgstr "spostati"
 msgctxt "-9qP4Y"
 msgid "open"
 msgstr "apri"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "Vai al contenuto"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "gvxNIt"
-msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
-msgstr "Dicci cosa vuoi imparare e prepareremo le tue lezioni fino a farti raggiungere il tuo obiettivo."
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "Inizia con un obiettivo"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/mock/[blockId]/page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Simulazione d’esame"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "Studio"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "Menu"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/catalog-site/catalog-list.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "Corsi"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, livello {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "6b2CRH"
-msgid "User menu"
-msgstr "Menu utente"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Livello {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "Ospite"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Cerca"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "Barra laterale"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "Comprimi la barra laterale"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "Espandi la barra laterale"
 
 #: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
 #: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
@@ -595,7 +492,6 @@ msgid "Mock exam, timed like the real one"
 msgstr "Simulazione, con gli stessi tempi dell’esame reale"
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/studio-plans.tsx
@@ -613,6 +509,11 @@ msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
 
+#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
+msgctxt "gvxNIt"
+msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
+msgstr "Dicci cosa vuoi imparare e prepareremo le tue lezioni fino a farti raggiungere il tuo obiettivo."
+
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
@@ -622,170 +523,6 @@ msgstr "Il tuo piano in breve"
 msgctxt "M-d2lK"
 msgid "Calls in the language you’re learning, at your level."
 msgstr "Conversazioni nella lingua che stai imparando, al tuo livello."
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "Spiegazione rapida"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continua"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Le prossime lezioni, i ripassi e gli esercizi per il tuo obiettivo."
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "Il tuo promemoria di studio era per {goal}."
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "Cambia"
-
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "Hai completato il tuo obiettivo {goal}."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "In pausa"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "Vedi il tuo risultato"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "Il risultato del test è pronto"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "Continua il test"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "Un obiettivo che hai iniziato"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "Non hai finito di configurare questo obiettivo."
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "-3M8u-"
-msgid "Focus test"
-msgstr "Test delle priorità"
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "ko7e4v"
-msgid "Quick questions that find where your study time should go"
-msgstr "Domande rapide per capire a cosa dedicare il tuo tempo di studio"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "2n6ZiC"
-msgid "Language level test"
-msgstr "Test di livello linguistico"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Ye4GUJ"
-msgid "Find your level and skip what you know"
-msgstr "Scopri il tuo livello e salta ciò che sai già"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "QZI9sA"
-msgid "Test what you know"
-msgstr "Verifica ciò che sai"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "42QSqg"
-msgid "Skip lessons you already know"
-msgstr "Salta le lezioni che conosci già"
-
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
-msgctxt "5IXcDF"
-msgid "Your lessons in order, a few at a time."
-msgstr "Le tue lezioni in ordine, poche alla volta."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8Dn3GJ"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
-msgstr "{chapters, plural, one {# capitolo} other {# capitoli}} · {lessons, plural, one {# lezione} other {# lezioni}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Cr5XrH"
-msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
-msgstr "{count, plural, one {e # altro capitolo} other {e # altri capitoli}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "vdOiSM"
-msgid "Your plan starts at this chapter and follows the course from there."
-msgstr "Il tuo piano parte da questo capitolo e da lì segue il corso."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "Quanto ne sai già?"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Vkso7b"
-msgid "Your plan follows this course."
-msgstr "Il tuo piano segue questo corso."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
-msgctxt "1bImNc"
-msgid "Starting your plan…"
-msgstr "Stiamo avviando il tuo piano…"
-
-#. [course-heading] Page title for starting the named course as a learning goal.
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "6e3fLf"
-msgid "Start {course}"
-msgstr "Inizia {course}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "9m9h0p"
-msgid "Start a course"
-msgstr "Inizia un corso"
-
-#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "qHRoxo"
-msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
-msgstr "Questo corso è in {courseLanguage}. Le tue lezioni saranno in {language}."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Inizia gratis, non serve un account."
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "1XuOI3"
-msgid "Write what you want to achieve in your own words. Zoonk asks only what’s missing and builds your plan. Start free, no account needed."
-msgstr "Scrivi con parole tue cosa vuoi raggiungere. Zoonk ti chiede solo le informazioni che mancano e prepara il tuo piano. Inizia gratis, senza bisogno di un account."
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "G4ZsrK"
-msgid "Start with your goal"
-msgstr "Inizia dal tuo obiettivo"
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
@@ -1503,6 +1240,11 @@ msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Tutte le cinture ottenute"
 
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Livello {level}"
+
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "CBM6im"
@@ -1768,6 +1510,15 @@ msgstr "{chapter}: corso {course}"
 msgctxt "mHs85k"
 msgid "This course is also in {language}."
 msgstr "Questo corso è disponibile anche in {language}."
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/catalog-site/catalog-list.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Corsi"
 
 #. On a course's page, over its first lessons: a few minutes after starting, the learner is already doing something. <em> marks the part on its own line.
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
@@ -2134,115 +1885,6 @@ msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "La tua risposta"
 
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "UOYMne"
-msgid "Build a plan for {course}"
-msgstr "Crea un piano per {course}"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "CJ4yhP"
-msgid "Build a plan for the whole subject"
-msgstr "Crea un piano per tutta la materia"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "Voglio capire a fondo {topic}"
-
-#: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
-msgctxt "iRb1ZD"
-msgid "Learn something else"
-msgstr "Impara qualcos’altro"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Riprova"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "z5JvPm"
-msgid "We couldn’t open the lesson. Try again, or log in to keep going."
-msgstr "Non siamo riusciti ad aprire la lezione. Riprova o accedi per continuare."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "ZGpU-B"
-msgid "Opening your lesson"
-msgstr "Stiamo aprendo la tua lezione"
-
-#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "9VWjJv"
-msgid "Ready to start now"
-msgstr "Puoi iniziare subito"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "P0sSfc"
-msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
-msgstr "{count, plural, one {Ripassa # concetto} other {Ripassa # concetti}}"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-route-frame.tsx
-msgctxt "A6lEGi"
-msgid "About this lesson"
-msgstr "Su questa lezione"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Stiamo preparando la tua lezione"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "RV5w7O"
-msgid "This lesson isn’t ready yet"
-msgstr "Questa lezione non è ancora pronta"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "La tua lezione è pronta"
-
-#. [start-button] Button to start a lesson once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Inizia"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "x0ieQd"
-msgid "We couldn’t get this lesson ready"
-msgstr "Non siamo riusciti a preparare questa lezione"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "Ci serve qualche minuto per prepararla."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "clDFQB"
-msgid "It keeps going if you leave."
-msgstr "Continuiamo anche se esci."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "Prepara"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
-msgctxt "iCO2M8"
-msgid "Writing lesson 1"
-msgstr "Preparazione della lezione 1"
-
-#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Vedi il piano"
-
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -2263,6 +1905,11 @@ msgstr "{title}: una mappa mentale"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Esercitati sugli errori"
+
+#: src/app/[lang]/mock/[blockId]/page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Simulazione d’esame"
 
 #: src/app/[lang]/pattern/[patternId]/page.tsx
 msgctxt "KS_o38"
@@ -2452,8 +2099,13 @@ msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
 msgstr "Non siamo riusciti a farti accedere."
 
+#: src/app/auth/callback/route.ts
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Riprova"
+
 #: src/app/global-not-found.tsx
-#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Pagina non trovata"
@@ -6771,6 +6423,21 @@ msgstr "Hai ancora domande? <link>Chiedi a noi</link>."
 msgctxt "uUjwhB"
 msgid "Common questions"
 msgstr "Domande frequenti"
+
+#: src/components/public/start-free-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Inizia gratis, non serve un account."
+
+#: src/components/public/start-lesson-button.tsx
+msgctxt "z5JvPm"
+msgid "We couldn’t open the lesson. Try again, or log in to keep going."
+msgstr "Non siamo riusciti ad aprire la lezione. Riprova o accedi per continuare."
+
+#: src/components/public/start-lesson-button.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "Stiamo aprendo la tua lezione"
 
 #: src/components/tools/ask-box.tsx
 msgctxt "askBox.d82w2J"

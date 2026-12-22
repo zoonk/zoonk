@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import {
   PROFILE_QUESTIONS,
@@ -6,6 +5,7 @@ import {
   isProfileQuestion,
 } from "@zoonk/core/profile/questions/profile-question-rules";
 import { Page } from "@zoonk/learn/_components/page";
+import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
 import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";

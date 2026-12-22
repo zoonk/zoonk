@@ -1,6 +1,5 @@
 "use client";
 
-import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
 import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-planless";
@@ -18,6 +17,7 @@ import { claimCourseCertificateAction } from "@zoonk/learner-web/components/lear
 import { recordCertificateClaimArrival } from "@zoonk/learner-web/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { renameGoalAction, setGoalStatusAction } from "@zoonk/learner-web/frame/goal-status-action";
+import { LearnGoalMenu } from "@zoonk/learner-web/frame/learn-goal-menu";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { getPlanFocusTestHref } from "@zoonk/learner-web/lib/focus-test/focus-test-href";
 import { readGoalGenerationId } from "@zoonk/learner-web/lib/goals/read-goal-generation-id";

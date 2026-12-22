@@ -12,14 +12,14 @@ import {
 } from "@zoonk/learn/_components/page";
 import { toMindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
+import { LearnNoGoal } from "@zoonk/learner-web/frame/learn-no-goal";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { DetailHero, DetailHeroText } from "@zoonk/ui/components/detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNoGoal } from "../_components/learn-no-goal";
-import { LearnNotFound } from "../_components/learn-not-found";
 import { MindMapsClient, OwnMindMapsClient } from "./mind-maps-client";
 
 export async function generateMetadata(): Promise<Metadata> {

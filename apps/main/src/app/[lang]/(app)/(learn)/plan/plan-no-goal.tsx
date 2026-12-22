@@ -7,8 +7,8 @@ import {
   PageTitle,
 } from "@zoonk/learn/_components/page";
 import { MoreSection } from "@zoonk/learn/journey/plan-sections";
+import { LearnNoGoal } from "@zoonk/learner-web/frame/learn-no-goal";
 import { getExtracted } from "next-intl/server";
-import { LearnNoGoal } from "../_components/learn-no-goal";
 import { PlanGoalStart } from "./plan-goal-start";
 
 /** On a phone, the way to Mind maps, which every learner has, with or without a plan. */

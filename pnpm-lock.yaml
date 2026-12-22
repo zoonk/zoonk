@@ -1654,6 +1654,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
+      '@zoonk/testing':
+        specifier: workspace:*
+        version: link:../testing
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig

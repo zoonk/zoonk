@@ -2,12 +2,12 @@ import { MockChooserClient } from "@/app/[lang]/mock/mock-chooser-client";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { LearnNoGoal } from "@zoonk/learner-web/frame/learn-no-goal";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
-import { LearnNoGoal } from "../../_components/learn-no-goal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();

@@ -1,8 +1,11 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { SolutionPage, getSolutionMetadata } from "@/components/marketing/solution-page";
 import { SOLUTION_CONTENT } from "@/components/marketing/solutions/solution-content";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { SOLUTION_SLUGS, isSolutionSlug } from "@/lib/public/marketing-pages";
+import {
+  NotFoundPage,
+  getNotFoundMetadata,
+} from "@zoonk/learner-web/components/errors/not-found-page";
 import { type Metadata } from "next";
 
 type Props = PageProps<"/[lang]/solutions/[slug]">;

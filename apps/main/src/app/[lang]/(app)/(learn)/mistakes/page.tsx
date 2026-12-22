@@ -6,10 +6,10 @@ import { MistakesNotebookBar } from "@zoonk/learn/mistakes/mistakes-notebook";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
 import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNotFound } from "../_components/learn-not-found";
 import { MistakesNotebookClient } from "./mistakes-notebook-client";
 
 type Props = PageProps<"/[lang]/mistakes">;

@@ -30,7 +30,6 @@ msgid "Start a goal"
 msgstr "목표 시작하기"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
@@ -39,10 +38,8 @@ msgid "Pricing"
 msgstr "요금제"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
 #: src/app/[lang]/device/page.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-lesson-button.tsx
@@ -63,7 +60,6 @@ msgid "bug, problem, report, idea, suggestion, feature request, contact"
 msgstr "bug, 버그, 오류, 문제, 신고, 제보, 아이디어, 제안, 기능 요청, 문의"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
 msgstr "의견 보내기"
@@ -97,7 +93,6 @@ msgid "Help"
 msgstr "도움 요청"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
 msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "내 계획"
@@ -149,17 +144,12 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "물어보기"
 
-#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "새 목표"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/lessons/page.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
@@ -193,11 +183,8 @@ msgid "Start a new goal"
 msgstr "새 목표 시작하기"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
 #: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-#: src/app/[lang]/session/page.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
@@ -236,7 +223,6 @@ msgid "Collection"
 msgstr "컬렉션"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
@@ -250,7 +236,6 @@ msgid "Certificates"
 msgstr "인증서"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/exam/page.tsx
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "9HjIgh"
@@ -258,14 +243,12 @@ msgid "Your exam"
 msgstr "내 시험"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "말하기"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 #: src/app/[lang]/mind-maps/study/page.tsx
@@ -280,7 +263,6 @@ msgid "Weekly summary"
 msgstr "주간 요약"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
 msgctxt "H3eDAS"
@@ -382,7 +364,6 @@ msgid "Couldn’t open your next step. Try again."
 msgstr "다음 단계를 열지 못했어요. 다시 시도해 보세요."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
 #: src/components/catalog/course-progress.tsx
 msgctxt "o1VjoE"
 msgid "We couldn’t switch goals. Try again."
@@ -407,7 +388,6 @@ msgid "Cancel"
 msgstr "취소"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
@@ -427,89 +407,6 @@ msgstr "이동"
 msgctxt "-9qP4Y"
 msgid "open"
 msgstr "열기"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "본문으로 바로 가기"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "gvxNIt"
-msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
-msgstr "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "목표부터 정해 보세요"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/mock/[blockId]/page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "모의고사"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "학습"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "메뉴"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/catalog-site/catalog-list.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "코스"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, 레벨 {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "6b2CRH"
-msgid "User menu"
-msgstr "사용자 메뉴"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "레벨 {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "게스트"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "검색"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "사이드바"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "사이드바 접기"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "사이드바 펼치기"
 
 #: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
 #: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
@@ -595,7 +492,6 @@ msgid "Mock exam, timed like the real one"
 msgstr "실제 시험과 제한 시간이 같은 모의고사"
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/studio-plans.tsx
@@ -613,6 +509,11 @@ msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
 
+#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
+msgctxt "gvxNIt"
+msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
+msgstr "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
+
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
@@ -622,170 +523,6 @@ msgstr "내 계획 한눈에 보기"
 msgctxt "M-d2lK"
 msgid "Calls in the language you’re learning, at your level."
 msgstr "배우는 언어로 수준에 맞게 대화해요."
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "짧은 설명"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "계속하기"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "목표에 맞는 다음 레슨과 복습, 연습이에요."
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "학습 알림은 {goal} 목표에 대한 알림이었어요."
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "바꾸기"
-
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "{goal} 목표를 완료했어요."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "일시 중지됨"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "결과 보기"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "테스트 결과가 나왔어요"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "테스트 계속하기"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "시작한 목표"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "아직 목표 설정을 마치지 않았어요."
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "-3M8u-"
-msgid "Focus test"
-msgstr "집중 진단"
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "ko7e4v"
-msgid "Quick questions that find where your study time should go"
-msgstr "짧은 문제로 어떤 부분에 학습 시간을 써야 할지 알아봐요"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "2n6ZiC"
-msgid "Language level test"
-msgstr "언어 레벨 테스트"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Ye4GUJ"
-msgid "Find your level and skip what you know"
-msgstr "레벨을 확인하고 이미 아는 내용은 건너뛰기"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "QZI9sA"
-msgid "Test what you know"
-msgstr "아는 내용 확인하기"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "42QSqg"
-msgid "Skip lessons you already know"
-msgstr "이미 아는 레슨은 건너뛰기"
-
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
-msgctxt "5IXcDF"
-msgid "Your lessons in order, a few at a time."
-msgstr "레슨을 순서대로 몇 개씩 공부해요."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8Dn3GJ"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
-msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Cr5XrH"
-msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
-msgstr "{count, plural, other {외 챕터 #개}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "vdOiSM"
-msgid "Your plan starts at this chapter and follows the course from there."
-msgstr "이 챕터부터 계획을 시작해 코스를 이어서 공부해요."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "이미 어느 정도 알고 있나요?"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Vkso7b"
-msgid "Your plan follows this course."
-msgstr "이 코스에 맞춰 계획을 세워요."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
-msgctxt "1bImNc"
-msgid "Starting your plan…"
-msgstr "계획을 준비하고 있어요…"
-
-#. [course-heading] Page title for starting the named course as a learning goal.
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "6e3fLf"
-msgid "Start {course}"
-msgstr "{course} 시작하기"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "9m9h0p"
-msgid "Start a course"
-msgstr "코스 시작하기"
-
-#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "qHRoxo"
-msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
-msgstr "이 코스는 {courseLanguage}로 진행돼요. 레슨은 {language}로 진행돼요."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "계정 없이 무료로 시작해 보세요."
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "1XuOI3"
-msgid "Write what you want to achieve in your own words. Zoonk asks only what’s missing and builds your plan. Start free, no account needed."
-msgstr "이루고 싶은 것을 편한 말로 적어 주세요. Zoonk가 빠진 내용만 물어보고 계획을 만들어요. 무료로 시작할 수 있고 계정도 필요 없어요."
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "G4ZsrK"
-msgid "Start with your goal"
-msgstr "목표부터 시작하기"
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
@@ -1503,6 +1240,11 @@ msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "모든 띠 획득"
 
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "레벨 {level}"
+
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "CBM6im"
@@ -1768,6 +1510,15 @@ msgstr "{chapter}: {course} 코스"
 msgctxt "mHs85k"
 msgid "This course is also in {language}."
 msgstr "이 코스의 {language} 버전도 있어요."
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/catalog-site/catalog-list.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "코스"
 
 #. On a course's page, over its first lessons: a few minutes after starting, the learner is already doing something. <em> marks the part on its own line.
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
@@ -2134,115 +1885,6 @@ msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "내 답"
 
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "UOYMne"
-msgid "Build a plan for {course}"
-msgstr "{course} 학습 계획 세우기"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "CJ4yhP"
-msgid "Build a plan for the whole subject"
-msgstr "과목 전체 학습 계획 세우기"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "{topic}에 대해 깊이 이해하고 싶어요"
-
-#: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
-msgctxt "iRb1ZD"
-msgid "Learn something else"
-msgstr "다른 것 배우기"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "다시 시도"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "z5JvPm"
-msgid "We couldn’t open the lesson. Try again, or log in to keep going."
-msgstr "레슨을 열지 못했어요. 다시 시도해 보거나 로그인해서 계속해 보세요."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "ZGpU-B"
-msgid "Opening your lesson"
-msgstr "레슨을 열고 있어요"
-
-#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "9VWjJv"
-msgid "Ready to start now"
-msgstr "지금 시작할 수 있어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "P0sSfc"
-msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
-msgstr "{count, plural, other {개념 #개 복습하기}}"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-route-frame.tsx
-msgctxt "A6lEGi"
-msgid "About this lesson"
-msgstr "이 레슨에 대해"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "레슨을 준비하고 있어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "RV5w7O"
-msgid "This lesson isn’t ready yet"
-msgstr "이 레슨은 아직 준비되지 않았어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "레슨이 준비됐어요"
-
-#. [start-button] Button to start a lesson once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "시작"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "x0ieQd"
-msgid "We couldn’t get this lesson ready"
-msgstr "이 레슨을 준비하지 못했어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "준비하는 데 몇 분 정도 걸려요."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "clDFQB"
-msgid "It keeps going if you leave."
-msgstr "화면을 나가도 계속 진행돼요."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "준비하기"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
-msgctxt "iCO2M8"
-msgid "Writing lesson 1"
-msgstr "첫 레슨을 만들고 있어요"
-
-#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "계획 보기"
-
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -2263,6 +1905,11 @@ msgstr "{title}: 마인드맵"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "틀린 문제 연습"
+
+#: src/app/[lang]/mock/[blockId]/page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "모의고사"
 
 #: src/app/[lang]/pattern/[patternId]/page.tsx
 msgctxt "KS_o38"
@@ -2452,8 +2099,13 @@ msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
 msgstr "로그인하지 못했어요."
 
+#: src/app/auth/callback/route.ts
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
 #: src/app/global-not-found.tsx
-#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"
@@ -6771,6 +6423,21 @@ msgstr "궁금한 점이 더 있나요? <link>문의</link>해 주세요."
 msgctxt "uUjwhB"
 msgid "Common questions"
 msgstr "자주 묻는 질문"
+
+#: src/components/public/start-free-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "계정 없이 무료로 시작해 보세요."
+
+#: src/components/public/start-lesson-button.tsx
+msgctxt "z5JvPm"
+msgid "We couldn’t open the lesson. Try again, or log in to keep going."
+msgstr "레슨을 열지 못했어요. 다시 시도해 보거나 로그인해서 계속해 보세요."
+
+#: src/components/public/start-lesson-button.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "레슨을 열고 있어요"
 
 #: src/components/tools/ask-box.tsx
 msgctxt "askBox.d82w2J"

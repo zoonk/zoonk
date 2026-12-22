@@ -5,11 +5,11 @@ import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-save
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
 import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { encodeCursor } from "@zoonk/utils/offset-cursor";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNotFound } from "../_components/learn-not-found";
 import { LessonsClient } from "./lessons-client";
 
 export async function generateMetadata(): Promise<Metadata> {

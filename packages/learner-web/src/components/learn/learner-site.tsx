@@ -27,6 +27,8 @@ export type LearnerSite = {
   name: string;
   /** What a missing page offers to look for what it was; nothing when left out. */
   notFoundSearch?: ComponentType;
+  /** The policy the visitor is asked to agree with. */
+  privacyHref: string;
   places: Partial<Record<SitePlace, string>>;
   /** Loads the lesson player ahead of a tap on a written lesson. */
   preloadLessonPlayer: () => void;

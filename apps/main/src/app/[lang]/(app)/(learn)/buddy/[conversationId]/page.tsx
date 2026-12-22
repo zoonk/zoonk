@@ -1,7 +1,7 @@
 import { getBuddyConversationGoalId } from "@zoonk/core/lesson-questions/get-buddy-conversation-goal";
 import { getSession } from "@zoonk/core/users/get-session";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { Suspense } from "react";
-import { LearnNotFound } from "../../_components/learn-not-found";
 import { type BuddyPageRead, handOverBuddyPage } from "../buddy-first-page";
 import { findBuddyGoal, readBuddyConversation } from "../buddy-goal";
 import { BuddyPage } from "../buddy-pages";

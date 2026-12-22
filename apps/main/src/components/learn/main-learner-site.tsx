@@ -1,13 +1,13 @@
 "use client";
 
-import { preloadToday } from "@/app/[lang]/(app)/(learn)/today/today-client-code";
-import { preloadLessonPlayer } from "@/app/[lang]/explain/[goalId]/lesson-player-code";
 import { SiteLogo } from "@/components/public/site-logo";
 import {
   type LearnerSite,
   LearnerSiteProvider,
 } from "@zoonk/learner-web/components/learn/learner-site";
+import { preloadLessonPlayer } from "@zoonk/learner-web/explain/lesson-player-code";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { preloadToday } from "@zoonk/learner-web/today/today-client-code";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import dynamic from "next/dynamic";
 
@@ -35,6 +35,7 @@ const MAIN_SITE: LearnerSite = {
   },
   preloadLessonPlayer,
   preloadToday,
+  privacyHref: "/privacy",
   upgradeHref: getMenu("subscription").url,
 };
 

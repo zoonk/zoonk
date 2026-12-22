@@ -20,6 +20,8 @@ msgstr "Défi"
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
 #: src/components/login-bar-link.tsx
+#: src/frame/learn-sidebar.tsx
+#: src/lesson/lesson-guest-gate.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Se connecter"
@@ -37,16 +39,19 @@ msgid "Log out"
 msgstr "Se déconnecter"
 
 #: src/components/account/search-dropdown-item.tsx
+#: src/frame/learn-sidebar-links.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Rechercher ou poser une question…"
 
 #: src/components/account/user-avatar-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
 msgctxt "6b2CRH"
 msgid "User menu"
 msgstr "Menu utilisateur"
 
 #: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
 msgctxt "5Wwopw"
 msgid "Pricing"
 msgstr "Tarifs"
@@ -63,6 +68,7 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "Statistiques"
@@ -112,11 +118,13 @@ msgid "Log in to continue"
 msgstr "Connecte-toi pour continuer"
 
 #: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Créer mon plan"
 
 #: src/components/course-start/course-start-failure.tsx
+#: src/lesson/see-plan-press.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Voir le plan"
@@ -127,6 +135,8 @@ msgid "Subscribe"
 msgstr "S’abonner"
 
 #: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-wait-note.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
@@ -135,6 +145,11 @@ msgstr "Réessayer"
 msgctxt "ndvSzU"
 msgid "We couldn’t start this course."
 msgstr "Nous n’avons pas pu démarrer ce cours."
+
+#: src/components/errors/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Page introuvable"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -177,6 +192,9 @@ msgid "This page isn’t here"
 msgstr "Cette page n’existe pas"
 
 #: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Aujourd’hui"
@@ -216,6 +234,129 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Accepter"
 
+#: src/explain/explain-client.tsx
+msgctxt "UOYMne"
+msgid "Build a plan for {course}"
+msgstr "Préparer un plan pour {course}"
+
+#: src/explain/explain-client.tsx
+msgctxt "CJ4yhP"
+msgid "Build a plan for the whole subject"
+msgstr "Créer un plan pour toute la matière"
+
+#: src/explain/explain-client.tsx
+msgctxt "xuyfqZ"
+msgid "I want to understand {topic} in depth"
+msgstr "Je veux comprendre {topic} en profondeur"
+
+#: src/frame/learn-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Aller au contenu"
+
+#: src/frame/learn-no-goal.tsx
+msgctxt "gvxNIt"
+msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
+msgstr "Dis-nous ce que tu veux apprendre et nous préparerons tes leçons jusqu’à ce que tu atteignes ton objectif."
+
+#: src/frame/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Commence par un objectif"
+
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
+#: src/frame/learn-no-goal.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-goal-paused.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "Nouvel objectif"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "Carnet d’erreurs"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "Cartes mentales"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Examen blanc"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Ton examen"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "Expression orale"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Tes leçons"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "Étudier"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "Menu"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Cours"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, niveau {level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Niveau {level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "Invité"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "G5YSJR"
+msgid "Send feedback"
+msgstr "Donner ton avis"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Barre latérale"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "Réduire la barre latérale"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "Développer la barre latérale"
+
 #: src/frame/stats-pages.ts
 msgctxt "y1Qr81"
 msgid "Level"
@@ -242,6 +383,100 @@ msgctxt "BCauSf"
 msgid "Patterns"
 msgstr "Tendances"
 
+#: src/lesson/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "Apprendre autre chose"
+
+#: src/lesson/guest-plan-start.tsx
+#: src/onboarding/course-start-screen.tsx
+msgctxt "1bImNc"
+msgid "Starting your plan…"
+msgstr "Démarrage de ton plan…"
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "z5JvPm"
+msgid "We couldn’t open the lesson. Try again, or log in to keep going."
+msgstr "Impossible d’ouvrir la leçon. Réessaie ou connecte-toi pour continuer."
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "Ouverture de ta leçon"
+
+#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "9VWjJv"
+msgid "Ready to start now"
+msgstr "Disponible dès maintenant"
+
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "P0sSfc"
+msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
+msgstr "{count, plural, one {Réviser # idée} other {Réviser # idées}}"
+
+#: src/lesson/lesson-route-frame.tsx
+msgctxt "A6lEGi"
+msgid "About this lesson"
+msgstr "À propos de cette leçon"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "uaZ--2"
+msgid "Getting your lesson ready"
+msgstr "Préparation de ta leçon"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "Cette leçon n’est pas encore prête"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "4Wktrz"
+msgid "Your lesson is ready"
+msgstr "Ta leçon est prête"
+
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Commencer"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "x0ieQd"
+msgid "We couldn’t get this lesson ready"
+msgstr "Nous n’avons pas pu préparer cette leçon"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "UjSkiv"
+msgid "Getting it ready takes a few minutes."
+msgstr "La préparation prend quelques minutes."
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "La préparation continue même si tu pars."
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "Préparer"
+
+#: src/lesson/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "Préparation de la leçon 1"
+
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-page.tsx
+#: src/today/today-setup.tsx
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continuer"
+
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
@@ -263,3 +498,161 @@ msgstr "Annuler"
 msgctxt "EptiEN"
 msgid "Nothing to skip: your plan already skips these lessons."
 msgstr "Rien à sauter : ton plan les a déjà sautées."
+
+#. [course-heading] Page title for starting the named course as a learning goal.
+#: src/onboarding/course-start-page.tsx
+msgctxt "6e3fLf"
+msgid "Start {course}"
+msgstr "Commencer {course}"
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "9m9h0p"
+msgid "Start a course"
+msgstr "Commencer un cours"
+
+#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
+#: src/onboarding/course-start-page.tsx
+msgctxt "qHRoxo"
+msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
+msgstr "Ce cours est en {courseLanguage}. Tes leçons seront en {language}."
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Commence gratuitement, sans compte."
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "8Dn3GJ"
+msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
+msgstr "{chapters, plural, one {# chapitre} other {# chapitres}} · {lessons, plural, one {# leçon} other {# leçons}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Cr5XrH"
+msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
+msgstr "{count, plural, one {et # chapitre de plus} other {et # chapitres de plus}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "vdOiSM"
+msgid "Your plan starts at this chapter and follows the course from there."
+msgstr "Ton plan commence à ce chapitre et suit le cours à partir de là."
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "8s-b4U"
+msgid "How much do you already know?"
+msgstr "À quel point connais-tu déjà le sujet ?"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Vkso7b"
+msgid "Your plan follows this course."
+msgstr "Ton plan suit ce cours."
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "-3M8u-"
+msgid "Focus test"
+msgstr "Test de priorités"
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "ko7e4v"
+msgid "Quick questions that find where your study time should go"
+msgstr "Des questions rapides pour savoir à quoi consacrer ton temps d’étude"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "Test de niveau de langue"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "Ye4GUJ"
+msgid "Find your level and skip what you know"
+msgstr "Trouve ton niveau et saute ce que tu connais"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "Ton plan"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "5IXcDF"
+msgid "Your lessons in order, a few at a time."
+msgstr "Tes leçons dans l’ordre, quelques-unes à la fois."
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "QZI9sA"
+msgid "Test what you know"
+msgstr "Tester tes connaissances"
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "42QSqg"
+msgid "Skip lessons you already know"
+msgstr "Saute les leçons que tu connais déjà"
+
+#: src/onboarding/start-page.tsx
+msgctxt "1XuOI3"
+msgid "Write what you want to achieve in your own words. Zoonk asks only what’s missing and builds your plan. Start free, no account needed."
+msgstr "Écris avec tes propres mots ce que tu veux accomplir. Zoonk te demande seulement les informations qui manquent et prépare ton plan. Commence gratuitement, sans compte."
+
+#: src/onboarding/start-page.tsx
+msgctxt "G4ZsrK"
+msgid "Start with your goal"
+msgstr "Commencer par ton objectif"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "Ton rappel d’étude concernait {goal}."
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "Changer"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "Impossible de changer d’objectif. Réessaie."
+
+#: src/today/today-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "Tu as atteint ton objectif {goal}."
+
+#. [status] Today's title while the learner's goal is paused.
+#: src/today/today-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "En pause"
+
+#: src/today/today-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "Explication rapide"
+
+#: src/today/today-page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "Tes prochaines leçons, révisions et entraînements pour atteindre ton objectif."
+
+#: src/today/today-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Voir ton résultat"
+
+#: src/today/today-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Ton résultat au test est prêt"
+
+#: src/today/today-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Continuer ton test"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "Un objectif que tu as commencé"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "Tu n’as pas terminé de définir cet objectif."

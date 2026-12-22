@@ -8,11 +8,11 @@ import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllab
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
 import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
 import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNotFound } from "../../../_components/learn-not-found";
 import { isCurrentUnit } from "../../units/[chapterId]/current-unit";
 import { UnitScreenClient } from "../../units/[chapterId]/unit-screen-client";
 import { ChapterScreenClient } from "./chapter-screen-client";

@@ -4,11 +4,11 @@ import { ExamOptionsMenu } from "@zoonk/learn/exam/exam-screen";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
 import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
+import { LearnNoGoal } from "@zoonk/learner-web/frame/learn-no-goal";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNoGoal } from "../_components/learn-no-goal";
-import { LearnNotFound } from "../_components/learn-not-found";
 import { ExamScreenClient } from "./exam-screen-client";
 
 export async function generateMetadata(): Promise<Metadata> {

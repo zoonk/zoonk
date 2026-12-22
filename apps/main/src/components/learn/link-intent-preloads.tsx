@@ -1,7 +1,7 @@
 "use client";
 
 import { preloadScoreChart } from "@/app/[lang]/(app)/(stats)/score/score-chart-code";
-import { preloadLessonPlayer } from "@/app/[lang]/explain/[goalId]/lesson-player-code";
+import { preloadLessonPlayer } from "@zoonk/learner-web/explain/lesson-player-code";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { useEffect } from "react";
 

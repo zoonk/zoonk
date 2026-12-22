@@ -3,14 +3,14 @@ import { listUnitCalls } from "@zoonk/core/language/conversations/list-unit-call
 import { getSpeakingPaper } from "@zoonk/core/language/exam-speaking/get-speaking-paper";
 import { Page, PageTitle } from "@zoonk/learn/_components/page";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
+import { LearnNoGoal } from "@zoonk/learner-web/frame/learn-no-goal";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
-import { LearnNoGoal } from "../_components/learn-no-goal";
-import { LearnNotFound } from "../_components/learn-not-found";
 import { SpeakingClient } from "./speaking-client";
 
 export async function generateMetadata(): Promise<Metadata> {

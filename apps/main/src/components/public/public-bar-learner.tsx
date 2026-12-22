@@ -1,7 +1,7 @@
 "use client";
 
-import { PendingGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/pending-goal-menu";
 import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
+import { PendingGoalMenu } from "@zoonk/learner-web/frame/pending-goal-menu";
 import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";

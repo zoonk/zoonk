@@ -3,11 +3,11 @@ import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
 import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNotFound } from "../../../_components/learn-not-found";
 import { isCurrentUnit } from "./current-unit";
 import { UnitScreenClient } from "./unit-screen-client";
 

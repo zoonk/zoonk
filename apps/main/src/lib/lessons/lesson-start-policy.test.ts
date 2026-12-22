@@ -20,7 +20,7 @@ const LESSON = "766616a9-d57d-40b3-891f-067742f5837e";
 const OPENING = { goalId: "289775ed-1f10-4589-9c4d-e429b219deaa", stopKey: `lesson:${LESSON}` };
 
 async function startModule() {
-  return import("@/app/[lang]/learn/[lessonId]/start-library-lesson");
+  return import("@zoonk/learner-web/lesson/start-library-lesson");
 }
 
 describe("the lesson adapter's study-start policy", () => {

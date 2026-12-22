@@ -1,5 +1,5 @@
 // The frames Main composes around the learn routes on a phone, with no-op learn adapters
-// (apps/main/src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx, learn-goal-menu.tsx, learn-bar-end.tsx).
+// (packages/learner-web/src/frame/learn-frame.tsx, learn-goal-menu.tsx, learn-bar-end.tsx).
 import { type LearnBuddy } from "@repo/packages/learn/src/buddies/use-buddy-name.ts";
 import {
   type LearnAdapters,

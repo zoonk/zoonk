@@ -2,8 +2,8 @@ import { LinkIntentPreloads } from "@/components/learn/link-intent-preloads";
 import { VisitorBarLinks } from "@/components/public/visitor-bar-links";
 import { VisitorStartButton } from "@/components/public/visitor-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+import { LearnFrame } from "@zoonk/learner-web/frame/learn-frame";
 import { CommandPaletteScope } from "../app-command-palette";
-import { LearnFrame } from "./(learn)/_components/learn-frame";
 import "@/app/utilities.css";
 
 /** One frame, so the sidebar and bars stay mounted and each page's prefetch carries just its own content. */

@@ -1,1 +1,4 @@
-export { default } from "@/lib/not-here-yet";
+export {
+  LearnLessonPage as default,
+  getLearnLessonMetadata as generateMetadata,
+} from "@zoonk/learner-web/lesson/lesson-page";

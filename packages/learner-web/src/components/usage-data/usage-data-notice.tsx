@@ -7,13 +7,20 @@ import { LegalLink } from "../../i18n/navigation";
 import { hasSessionHint } from "../../lib/learner/session-hint";
 import { chooseUsageDataSharing } from "../../lib/usage-data/usage-data-choice";
 import { USAGE_NOTICE_ATTRIBUTE } from "../../lib/usage-data/usage-notice-script";
+import { useLearnerSite } from "../learn/learner-site";
 
-function PrivacyLink(chunks: React.ReactNode) {
+function PrivacyLink({ children }: { children: React.ReactNode }) {
+  const { privacyHref } = useLearnerSite();
+
   return (
-    <LegalLink className="hover:text-foreground soft-link" href="/privacy">
-      {chunks}
+    <LegalLink className="hover:text-foreground soft-link" href={privacyHref}>
+      {children}
     </LegalLink>
   );
+}
+
+function privacyLink(chunks: React.ReactNode) {
+  return <PrivacyLink>{chunks}</PrivacyLink>;
 }
 
 function choose(share: boolean) {
@@ -43,7 +50,7 @@ export function UsageDataNotice({ className }: { className: string }) {
         <p className="text-muted-foreground text-sm">
           {t.rich(
             "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>",
-            { link: PrivacyLink },
+            { link: privacyLink },
           )}
         </p>
 
