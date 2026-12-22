@@ -44,6 +44,16 @@ describe("tenant routing", () => {
     expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/today");
   });
 
+  it("sends the reserved sign-in address to the membership chooser", async () => {
+    const response = await proxy(request("/login?next=//other.example", "www.zoonk.app"));
+
+    expect(response.headers.get("location")).toMatch(/\/companies$/u);
+
+    const landing = await proxy(request("/", "www.zoonk.app"));
+
+    expect(landing.headers.get("location")).toBe("https://brands.zoonk.com/");
+  });
+
   it("never trusts the caller's host on API calls", async () => {
     const response = await proxy(request("/v1/me/summary"));
 

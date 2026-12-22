@@ -12,8 +12,9 @@ import { requestSiteHost } from "./request";
 import { siteToken } from "./site-auth";
 
 export async function getSignInSite() {
-  const host = requestSiteHost(await headers());
-  return host ? findLiveSite(host) : null;
+  const request = await headers();
+  const host = requestSiteHost(request);
+  return host ? findLiveSite(host, request) : null;
 }
 
 export async function completeSiteSignIn({ code, verifier }: { code: string; verifier: string }) {

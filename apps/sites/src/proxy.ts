@@ -1,8 +1,13 @@
 import { hostnameOf, siteAddress } from "@zoonk/core/brands/sites/host";
-import { SITE_COOKIE, siteHeaders } from "@zoonk/core/brands/sites/request";
+import {
+  PREVIEW_COOKIE,
+  PREVIEW_HEADER,
+  SITE_COOKIE,
+  siteHeaders,
+} from "@zoonk/core/brands/sites/request";
 import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
 import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
-import { API_URL } from "@zoonk/utils/url";
+import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -32,6 +37,12 @@ async function proxyApi(request: NextRequest, host: string) {
     }
   }
 
+  const previewKey = request.cookies.get(PREVIEW_COOKIE)?.value;
+
+  if (previewKey) {
+    headers.set(PREVIEW_HEADER, previewKey);
+  }
+
   const authorization = token ? `Bearer ${token}` : request.headers.get("authorization");
 
   if (authorization) {
@@ -47,18 +58,15 @@ async function proxyApi(request: NextRequest, host: string) {
   return NextResponse.rewrite(new URL(pathname + search, API_URL), { request: { headers } });
 }
 
-export default function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/api/cache/tags") {
-    return NextResponse.next();
-  }
-
-  const authority = request.headers.get("host") ?? request.nextUrl.host;
-  const host = hostnameOf(authority);
-
-  if (host === "zoonk.app" || host === "www.zoonk.app") {
-    return NextResponse.redirect("https://brands.zoonk.com", PERMANENT);
-  }
-
+function getAddress({
+  authority,
+  host,
+  request,
+}: {
+  authority: string;
+  host: string | null;
+  request: NextRequest;
+}) {
   const preview =
     process.env.VERCEL_ENV === "preview" &&
     (host?.endsWith("-zoonk.vercel.app") || host === "sites.zoonk.dev");
@@ -69,6 +77,26 @@ export default function proxy(request: NextRequest) {
   const previewHost = slug ? `${slug}.zoonk.app` : "";
   const address = siteAddress(preview ? previewHost : authority);
 
+  return { address, switched };
+}
+
+export default function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/api/cache/tags") {
+    return NextResponse.next();
+  }
+
+  const authority = request.headers.get("host") ?? request.nextUrl.host;
+  const host = hostnameOf(authority);
+
+  if (host === "www.zoonk.app" && request.nextUrl.pathname === "/login") {
+    return NextResponse.redirect(new URL("/companies", MAIN_URL));
+  }
+
+  if (host === "zoonk.app" || host === "www.zoonk.app") {
+    return NextResponse.redirect("https://brands.zoonk.com", PERMANENT);
+  }
+
+  const { address, switched } = getAddress({ authority, host, request });
   const { pathname } = request.nextUrl;
 
   if (!address || /%(?:2f|5c|25)/iu.test(pathname)) {
@@ -114,6 +142,7 @@ function routeSite({
 }) {
   const { pathname } = request.nextUrl;
   const headers = new Headers(request.headers);
+  headers.delete(PREVIEW_HEADER);
   headers.set("x-forwarded-host", authority);
   headers.set("x-forwarded-proto", request.nextUrl.protocol.slice(0, -1));
 

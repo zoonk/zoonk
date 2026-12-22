@@ -15,9 +15,10 @@ import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { getLearnerSession, getMemberSession, getSession } from "../../users/get-session";
+import { getMyCompanies } from "./companies";
 import { continueToSite, getSiteConsent } from "./consent";
-import { getSite } from "./get-site";
-import { siteHeaders } from "./request";
+import { getRequestSite, getSite } from "./get-site";
+import { PREVIEW_COOKIE, PREVIEW_HEADER, siteHeaders } from "./request";
 import { findBrandSubscription } from "./subscription";
 
 vi.unmock("../../users/get-session");
@@ -32,6 +33,72 @@ function visit(host: string, forwarded?: string) {
 }
 
 describe("Company boundaries", () => {
+  it("admits a guest only to the unclaimed company whose link they hold", async () => {
+    const [first, second] = await Promise.all([
+      brandSiteFixture({ site: { claimedAt: null, state: "reading" } }),
+      brandSiteFixture({ site: { claimedAt: null } }),
+    ]);
+
+    const host = `${first.organization.slug}.zoonk.app`;
+    const { previewKey } = first.site;
+
+    account.mockResolvedValue({
+      session: { id: randomUUID() },
+      user: { ...first.owner, isAnonymous: true },
+    });
+
+    visit(host);
+
+    await expect(getRequestSite()).resolves.toBeNull();
+    await expect(getLearnerSession()).resolves.toBeNull();
+
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({ cookie: `${PREVIEW_COOKIE}=${previewKey}`, host }),
+    );
+
+    await expect(getRequestSite()).resolves.toMatchObject({ claimed: false, state: "reading" });
+    await expect(getLearnerSession()).resolves.toMatchObject({ site: { hostname: host } });
+
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({ host: "api.zoonk.com", ...siteHeaders(host), [PREVIEW_HEADER]: previewKey }),
+    );
+
+    await expect(getLearnerSession()).resolves.toMatchObject({ site: { hostname: host } });
+
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        cookie: `${PREVIEW_COOKIE}=${previewKey}`,
+        host: `${second.organization.slug}.zoonk.app`,
+      }),
+    );
+
+    await expect(getRequestSite()).resolves.toBeNull();
+    await expect(getLearnerSession()).resolves.toBeNull();
+  });
+
+  it("offers only the member's live companies and drops an address when membership ends", async () => {
+    const [first, second] = await Promise.all([brandSiteFixture(), brandSiteFixture()]);
+    const userId = first.owner.id;
+    account.mockResolvedValue({ session: { id: randomUUID() }, user: first.owner });
+    visit("www.zoonk.com");
+
+    const member = await prisma.member.create({
+      data: { organizationId: second.organization.id, role: "member", userId },
+    });
+
+    const choices = await getMyCompanies();
+
+    expect(choices?.companies.map((company) => company.hostname).toSorted()).toStrictEqual(
+      [first, second].map(({ organization }) => `${organization.slug}.zoonk.app`).toSorted(),
+    );
+
+    await prisma.member.delete({ where: { id: member.id } });
+
+    await expect(getMyCompanies()).resolves.toMatchObject({
+      companies: [{ id: first.organization.id }],
+    });
+  });
+
   it("keeps selected goals apart through switching and finishing, including through the API", async () => {
     const [{ organization, owner }, other] = await Promise.all([
       brandSiteFixture(),
