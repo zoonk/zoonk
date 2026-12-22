@@ -8,10 +8,10 @@ import {
 import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { startLanguageConversation } from "@zoonk/core/language/conversations/start-language-conversation";
-import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
-import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { getString } from "@zoonk/utils/json";
-import { readConnectionRefusal } from "../conversation/[conversationId]/connection-refusal";
+import { readConnectionRefusal } from "../conversation/connection-refusal";
+import { postAsLearner } from "../lib/api/learner-api";
+import { logRefusedInput } from "../lib/refused-input";
 
 export async function prepareCallAction(body: CallPreparation) {
   const input = callPreparationSchema.safeParse(body);

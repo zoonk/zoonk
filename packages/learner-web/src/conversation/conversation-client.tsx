@@ -8,14 +8,14 @@ import {
   ConversationScreen,
   type TappedCallAudio,
 } from "@zoonk/learn/language/conversation/conversation-screen";
-import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { type CallOrigin, callHref } from "@zoonk/learner-web/lib/language/call-href";
-import { readLearnerSummaryAgain } from "@zoonk/learner-web/lib/learner/learner-store";
 import { AskCallTutorButton } from "@zoonk/player/questions/ask-call-tutor-button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo, useState } from "react";
+import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { useRouter } from "../i18n/navigation";
+import { type CallOrigin, callHref } from "../lib/language/call-href";
+import { readLearnerSummaryAgain } from "../lib/learner/learner-store";
 import {
   checkObjectivesAction,
   completeConversationAction,

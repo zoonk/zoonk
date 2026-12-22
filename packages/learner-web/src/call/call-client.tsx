@@ -5,18 +5,18 @@ import { type LanguageConversationView } from "@zoonk/core/language/conversation
 import { CallPreview, type Preview } from "@zoonk/learn/language/conversation/call-preview";
 import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
 import { useCallLeave } from "@zoonk/learn/language/conversation/use-call-leave";
-import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
-import { type CallOrigin, callHref } from "@zoonk/learner-web/lib/language/call-href";
-import { runWhenIdle } from "@zoonk/learner-web/lib/run-when-idle";
-import { answerHere, stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { type ConversationClient } from "../conversation/[conversationId]/conversation-client";
+import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { type ConversationClient } from "../conversation/conversation-client";
+import { useRouter } from "../i18n/navigation";
+import { noteAppWrite } from "../lib/http/app-write-ledger";
+import { type CallOrigin, callHref } from "../lib/language/call-href";
+import { runWhenIdle } from "../lib/run-when-idle";
+import { answerHere, stayingHere } from "../lib/session/tap-answer";
 import { prepareCallAction, startCallAction } from "./call-actions";
 
 function loadConversationClient() {
-  return import("../conversation/[conversationId]/conversation-client")
+  return import("../conversation/conversation-client")
     .then((mod) => mod.ConversationClient)
     .catch(() => null);
 }

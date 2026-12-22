@@ -10,12 +10,12 @@ import {
   languageConversationSetupSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
-import { routing } from "@zoonk/learner-web/i18n/routing";
-import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
-import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { hasLocale } from "next-intl";
 import { revalidatePath } from "next/cache";
+import { routing } from "../i18n/routing";
+import { postAsLearner } from "../lib/api/learner-api";
+import { logRefusedInput } from "../lib/refused-input";
 import { readConnectionRefusal } from "./connection-refusal";
 
 /** Reserves through the API so every transport has a durable deadline receipt before SDP. */

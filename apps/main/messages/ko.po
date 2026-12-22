@@ -1954,12 +1954,6 @@ msgctxt "marketing.qBLsIO"
 msgid "Start at your level."
 msgstr "내 수준에서 시작해 보세요."
 
-#: src/app/[lang]/call/page.tsx
-#: src/app/[lang]/conversation/[conversationId]/page.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "대화"
-
 #: src/app/[lang]/challenge/[planItemId]/page.tsx
 msgctxt "9MidH4"
 msgid "Challenge"

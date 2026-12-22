@@ -1,10 +1,10 @@
 "use client";
 
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
-import { useTutorConfig } from "@zoonk/learner-web/lib/learn/tutor-config";
-import { useTutorCards } from "@zoonk/learner-web/lib/learn/use-tutor-cards";
 import { CallTutorDrawer } from "@zoonk/player/questions/call-tutor-drawer";
+import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { useTutorConfig } from "../lib/learn/tutor-config";
+import { useTutorCards } from "../lib/learn/use-tutor-cards";
 
 export function ConversationTutorDrawer({
   call,

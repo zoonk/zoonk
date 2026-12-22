@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/call/call-view.tsx
+#: src/conversation/conversation-view.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "Conversa"
+
 #: src/checkpoint/checkpoint-view.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
