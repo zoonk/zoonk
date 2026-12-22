@@ -47,6 +47,7 @@ const START_TIMEOUT_MS = 15_000;
 const SITE_TEXT = `Fernwood Kilns makes the Ember kiln for home potters. ${"Fire clay evenly at home. ".repeat(20)}`;
 
 const WORDS = {
+  example: "glaze a bowl evenly",
   lessons: ["Why pots crack in the kiln"],
   name: "Fernwood Kilns",
   problems: ["My pots crack in the kiln"],

@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -7,7 +8,8 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
-import { fillPromptLanguages } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
+import { COMPANY_BOX_LABELS } from "./company-box-label";
 import promptTemplate from "./write-brand-page.prompt.md";
 
 /**
@@ -25,12 +27,16 @@ const schema = z.object({
   name: z.string(),
   question: z.string(),
   problems: z.array(z.string()),
+  example: z.string(),
   products: z.array(
     z.object({ line: z.string(), name: z.string(), quote: z.string(), uses: z.array(z.string()) }),
   ),
   lessons: z.array(z.string()),
 });
 /* oxlint-enable sort-keys */
+
+/** The screen puts an ellipsis after the example. */
+const CLOSING_MARK = /[\s.。…!！]+$/u;
 
 export type BrandPageWords = z.infer<typeof schema>;
 
@@ -52,6 +58,7 @@ function toLines(lines: readonly string[]): string[] {
 
 function repair(words: BrandPageWords): BrandPageWords {
   return {
+    example: toPlainLine(words.example).replace(CLOSING_MARK, ""),
     lessons: toLines(words.lessons),
     name: toPlainLine(words.name),
     problems: toLines(words.problems),
@@ -79,9 +86,16 @@ export async function writeBrandPage({
     learnerLanguage: language,
     targetLanguage: language,
     template: promptTemplate,
-  });
+  }).replaceAll(
+    "{{BOX_LABEL}}",
+    () => COMPANY_BOX_LABELS[getContentLocale(language) ?? DEFAULT_LOCALE],
+  );
 
-  const userPrompt = formatUntrustedInput({ DOMAIN: domain, PAGES: pages });
+  /** Last, after the pages: a site in Japanese otherwise got its Korean and Turkish pages in Japanese. */
+  const userPrompt = [
+    formatUntrustedInput({ DOMAIN: domain, PAGES: pages }),
+    `Write the page in ${getPromptLanguageName({ language })}.`,
+  ].join("\n\n");
 
   const providerOptions = buildProviderOptions({
     fallbackModels,

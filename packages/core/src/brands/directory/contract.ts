@@ -52,7 +52,10 @@ export const brandProfileSchema = brandSummarySchema
     example: z
       .string()
       .nullable()
-      .meta({ description: "Something its customers want to get done, in the words they'd type" }),
+      .meta({
+        description:
+          'The rest of a sentence that starts with "I want to": something its customers get done',
+      }),
     problems: z
       .array(z.object({ id: uuidSchema(), title: z.string() }))
       .meta({
