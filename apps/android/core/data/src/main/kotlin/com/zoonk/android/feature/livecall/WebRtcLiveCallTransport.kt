@@ -3,6 +3,8 @@ package com.zoonk.android.feature.livecall
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import com.zoonk.api.models.LiveCallSdpResponse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -28,8 +30,8 @@ import kotlin.coroutines.resumeWithException
 import kotlin.math.sqrt
 
 /**
- * One call straight between this device and Google. The offer needs an `events` data channel, and
- * Google then opens its own with that label, which carries every event and takes the app's messages.
+ * One call straight between this device and the model our server picked. The offer needs an `events`
+ * data channel, which carries GPT-Live's call; Gemini Live opens one of its own with that label for its.
  * The peer is created per call and released when it closes; WebRTC calls its observers on its own
  * threads, so each is posted to the main thread. The learner's voice is read from the microphone's
  * level after echo cancellation, in the peer's stats.
@@ -44,7 +46,7 @@ class WebRtcLiveCallTransport(
     private val route = CallAudioRoute(this.context)
     private var connection: PeerConnection? = null
     private val channels = mutableListOf<DataChannel>()
-    private val events = LiveCallEventReader()
+    private var wire: LiveCallWire? = null
     private var source: AudioSource? = null
     private var track: AudioTrack? = null
     private val gathered = CompletableDeferred<Unit>()
@@ -58,6 +60,13 @@ class WebRtcLiveCallTransport(
                     if (source != null) onMain { hear(source) }
                 }
                 main.postDelayed(this, VOICE_SAMPLE_MS)
+            }
+        }
+    private val tick =
+        object : Runnable {
+            override fun run() {
+                main.postDelayed(this, TICK_MS)
+                wire?.let { deliver(it.tick(SystemClock.elapsedRealtime())) }
             }
         }
     private var closed = false
@@ -89,17 +98,19 @@ class WebRtcLiveCallTransport(
         return peer.localDescription.description
     }
 
-    override suspend fun accept(answer: String) {
+    override suspend fun accept(answer: LiveCallSdpResponse) {
         val peer = connection
         check(peer != null && !closed) { "The call closed" }
-        peer.describe { setRemoteDescription(it, SessionDescription(SessionDescription.Type.ANSWER, answer)) }
+        // The model speaks only once the app has its answer, so the wire is there before its first message.
+        wire = liveCallWire(answer.protocol)
+        main.postDelayed(tick, TICK_MS)
+        peer.describe { setRemoteDescription(it, SessionDescription(SessionDescription.Type.ANSWER, answer.sdp)) }
         if (microphone) main.post(listen)
     }
 
-    override fun sendText(text: String): Boolean {
-        val open = channels.lastOrNull()?.takeIf { it.state() == DataChannel.State.OPEN } ?: return false
-        return open.send(DataChannel.Buffer(ByteBuffer.wrap(inputMessage(text).encodeToByteArray()), false))
-    }
+    override fun say(text: String) = send(wire?.say(text))
+
+    override fun instruct(text: String) = send(wire?.instruct(text))
 
     override fun setMuted(muted: Boolean) {
         track?.setEnabled(!muted)
@@ -110,6 +121,7 @@ class WebRtcLiveCallTransport(
         closed = true
         main.removeCallbacks(lostAfterGrace)
         main.removeCallbacks(listen)
+        main.removeCallbacks(tick)
         gathered.complete(Unit)
         channels.forEach {
             it.unregisterObserver()
@@ -130,7 +142,18 @@ class WebRtcLiveCallTransport(
         if (!closed) signals.onLost()
     }
 
-    /** The latest channel is the call's: Google's own, once it opened it. */
+    private fun send(message: String?): Boolean {
+        val open = channels.lastOrNull()?.takeIf { it.state() == DataChannel.State.OPEN }
+        if (message == null || open == null) return false
+        return open.send(DataChannel.Buffer(ByteBuffer.wrap(message.encodeToByteArray()), false))
+    }
+
+    private fun deliver(step: WireStep) {
+        step.replies.forEach(::send)
+        step.events.forEach { if (!closed) signals.onEvent(it) }
+    }
+
+    /** The latest channel is the call's: Google's own once it opened it, or the one we offered. */
     private fun listenTo(channel: DataChannel) {
         channels += channel
         channel.registerObserver(ChannelObserver(channel))
@@ -207,7 +230,7 @@ class WebRtcLiveCallTransport(
         override fun onMessage(buffer: DataChannel.Buffer) {
             // The buffer is WebRTC's only while this runs.
             val text = ByteArray(buffer.data.remaining()).also(buffer.data::get).decodeToString()
-            onMain { events.read(text).forEach { if (!closed) signals.onEvent(it) } }
+            onMain { wire?.let { deliver(it.read(text, SystemClock.elapsedRealtime())) } }
         }
 
         override fun onBufferedAmountChange(previousAmount: Long) = Unit
@@ -218,6 +241,8 @@ class WebRtcLiveCallTransport(
 
         /** A disconnected peer gets this long to come back before the call counts as lost. */
         const val DISCONNECT_GRACE_MS = 5000L
+
+        const val TICK_MS = 250L
 
         const val VOICE_SAMPLE_MS = 200L
 

@@ -15,6 +15,7 @@ import com.zoonk.api.models.LanguageConversationObjectiveCheckInput
 import com.zoonk.api.models.LanguageConversationSetup
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LiveCallSdpInput
+import com.zoonk.api.models.LiveCallSdpResponse
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,14 +30,14 @@ interface LiveCallClient {
     suspend fun connect(): CallReservation
 
     /**
-     * The server's SDP answer to [offer]; it creates the session with its own model, instructions and
-     * voice, and a session that continues the call carries on from [turns], the call so far.
+     * The server's answer to [offer], which says which model took the call; it creates the session with
+     * its own instructions and voice, and one that continues the call carries on from [turns], the call so far.
      */
     suspend fun redeem(
         connectionId: UUID,
         offer: String,
         turns: List<LanguageConversationTurn>,
-    ): String
+    ): LiveCallSdpResponse
 
     /** Tells the server the learner left the call. Best effort: one it didn't hear about settles at the next call or its deadline. */
     suspend fun end(connectionId: UUID)
@@ -174,13 +175,13 @@ class LiveConversationCalls(
         connectionId: UUID,
         offer: String,
         turns: List<LanguageConversationTurn>,
-    ): String {
+    ): LiveCallSdpResponse {
         val input = LiveCallSdpInput(sdp = offer, turns = turns.takeIf { it.isNotEmpty() })
         val answer =
             cache.request { session ->
                 perform { api.clients(session).language.answerConversationCall(conversationId, connectionId, input) }
             }
-        return (answer as? MutationResult.Done)?.value?.sdp ?: throw IllegalStateException("The call's answer didn't come")
+        return (answer as? MutationResult.Done)?.value ?: throw IllegalStateException("The call's answer didn't come")
     }
 
     override suspend fun end(connectionId: UUID) {

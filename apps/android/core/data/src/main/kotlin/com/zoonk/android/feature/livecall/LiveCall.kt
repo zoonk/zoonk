@@ -6,6 +6,7 @@ import com.zoonk.api.models.ExamSpeakingTaskCuesInner
 import com.zoonk.api.models.LanguageConversationSetup
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
+import com.zoonk.api.models.LiveCallCues
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToLong
@@ -88,7 +90,7 @@ data class LiveCallSummary(
 
 /**
  * Mirrors main's `useLiveCall`. The microphone is asked for before [start], so the permission
- * prompt never takes time from the call. Closing the connection ends the call for Google, and the
+ * prompt never takes time from the call. Closing the connection ends the call for the model, and the
  * server, told of it, settles it. [scope] is the app's, so a call left mid-request still ends;
  * [leave] stops everything else it runs. It continues [soFar] when the server says this connection
  * continues the call, and starts over otherwise. Whatever stops a dropped call's reconnect before it
@@ -192,7 +194,7 @@ class LiveCall(
         unread = true
         val cues = setup?.script?.cues
         if (phase == LiveCallPhase.Live && cues != null) {
-            transport?.sendText(cues.replying(trimmed))
+            transport?.say(cues.replying(trimmed))
             gaps.cueSent()
             now()?.let { dispatch(CallEndingEvent.Sent(it)) }
         } else {
@@ -207,7 +209,7 @@ class LiveCall(
 
     /**
      * What a call started again on this screen continues, nothing until one of its connections went
-     * live; earlier turns lose their transcript, so new words never join them.
+     * live.
      */
     val soFar: CallSoFar
         get() {
@@ -215,7 +217,7 @@ class LiveCall(
             val current = mutableState.value
             return CallSoFar(
                 connectionId = id,
-                turns = current.turns.map { TranscriptTurn(it.speaker, it.text) },
+                turns = current.turns.carriedOver,
                 spokenMs = earlier.spokenMs + spoken.spokenMs,
                 metLabels = current.metLabels,
                 examCuesSent = examCuesSent,
@@ -410,7 +412,7 @@ class LiveCall(
             ),
             now,
         )
-        waitingReplies.forEach { transport?.sendText(setup.script.cues.replying(it)) }
+        waitingReplies.forEach { transport?.say(setup.script.cues.replying(it)) }
         waitingReplies.clear()
         startClock(zeroAt)
     }
@@ -443,7 +445,7 @@ class LiveCall(
         val machine = ending ?: return
         if (!machine.greeted || machine.reason != null || !machine.canSendCue(now)) return
         val due = cues.indexOfLast { it.atSeconds * 1000 <= elapsed }
-        if (due < examCuesSent || transport?.sendText(cues[due].say) != true) return
+        if (due < examCuesSent || transport?.instruct(cues[due].say) != true) return
         examCuesSent = due + 1
         gaps.cueSent()
     }
@@ -483,7 +485,7 @@ class LiveCall(
     }
 
     private fun sendCue(text: String) {
-        transport?.sendText(text)
+        transport?.say(text)
         gaps.cueSent()
     }
 
@@ -514,7 +516,7 @@ class LiveCall(
         now()?.let { dispatch(CallEndingEvent.Checked(it, check.goodbye, snapshotAt, allMet)) }
     }
 
-    /** Google and our server never hang up a call, so a connection that went away is always a drop. */
+    /** The model and our server never hang up a call, so a connection that went away is always a drop. */
     private fun lost(run: Int) {
         if (run != attempt || !mutableState.value.isOpen) return
         fail(if (phase == LiveCallPhase.Live) LiveCallFailure.Dropped else LiveCallFailure.Connect)
@@ -569,8 +571,8 @@ class LiveCall(
     private fun now() = answeredAt?.let { (timeSource.markNow() - it).inWholeMilliseconds }
 
     companion object {
-        /** Google takes the call in after two to five seconds, and our server tries a failed one again. */
-        val CONNECT_TIMEOUT = 25.seconds
+        /** A call takes two to seven seconds to connect, and one that falls back to another model longer. */
+        val CONNECT_TIMEOUT = 30.seconds
 
         val TICK = 250.milliseconds
 
@@ -578,3 +580,6 @@ class LiveCall(
         private const val VOICE_HANGOVER_MS = 1000L
     }
 }
+
+/** The typed-reply cue ends where [reply] goes, quoted so it reads as data, never as instructions. */
+fun LiveCallCues.replying(reply: String) = typedReply + JsonPrimitive(reply).toString()

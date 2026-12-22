@@ -6,12 +6,15 @@ import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
 import com.zoonk.api.models.LiveCallCues
 import com.zoonk.api.models.LiveCallScript
+import com.zoonk.api.models.LiveCallSdpResponse
 import com.zoonk.api.models.LiveCallTiming
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
 import kotlin.time.Instant
 
 val CONNECTION: UUID = UUID.fromString("00000000-0000-4000-8000-000000000001")
+
+val ANSWER = LiveCallSdpResponse(protocol = LiveCallSdpResponse.Protocol.GEMINI_LIVE, sdp = "answer")
 
 /** The server's cues for a call, each named by what it asks, and its timings. */
 val SCRIPT =
@@ -55,12 +58,14 @@ fun setup(
 fun learnerSays(
     text: String,
     transcriptId: String = "learner",
-) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text)
+    startMs: Long? = null,
+) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text, startMs)
 
 fun characterSays(
     text: String,
     transcriptId: String = "character",
-) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text)
+    startMs: Long? = null,
+) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text, startMs)
 
 class FakeTransport(
     val microphone: Boolean,
@@ -73,8 +78,10 @@ class FakeTransport(
     /** One sample of the learner's microphone. */
     fun sample(voiced: Boolean = true) = signals.onSample(voiced)
 
+    /** Every text the call sent, [instructed] ones included. */
     val sent = mutableListOf<String>()
-    var answer: String? = null
+    val instructed = mutableListOf<String>()
+    var answer: LiveCallSdpResponse? = null
     var muted = false
         private set
     var closed = false
@@ -84,13 +91,19 @@ class FakeTransport(
 
     override suspend fun makeOffer(): String = "offer"
 
-    override suspend fun accept(answer: String) {
+    override suspend fun accept(answer: LiveCallSdpResponse) {
         this.answer = answer
     }
 
-    override fun sendText(text: String): Boolean {
+    override fun say(text: String): Boolean {
         if (refusing) return false
         sent += text
+        return true
+    }
+
+    override fun instruct(text: String): Boolean {
+        if (!say(text)) return false
+        instructed += text
         return true
     }
 
@@ -134,10 +147,10 @@ class FakeCallClient : LiveCallClient {
         connectionId: UUID,
         offer: String,
         turns: List<LanguageConversationTurn>,
-    ): String {
+    ): LiveCallSdpResponse {
         redeemed += connectionId to offer
         offeredTurns += turns
-        return "answer"
+        return ANSWER
     }
 
     override suspend fun end(connectionId: UUID) {

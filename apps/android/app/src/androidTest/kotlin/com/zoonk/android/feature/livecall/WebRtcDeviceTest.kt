@@ -3,6 +3,8 @@ package com.zoonk.android.feature.livecall
 import android.media.AudioManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.zoonk.api.models.LiveCallSdpResponse
+import com.zoonk.api.models.LiveCallSdpResponse.Protocol
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -22,7 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.nio.ByteBuffer
 
-/** WebRTC's native library, the offer Google answers and the call audio, which only a device has. */
+/** WebRTC's native library, the offer a model answers and the call audio, which only a device has. */
 @RunWith(AndroidJUnit4::class)
 class WebRtcDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -67,11 +69,11 @@ class WebRtcDeviceTest {
             val offer = withTimeout(OFFER_TIMEOUT_MS) { transport.makeOffer() }
             val remote = AnsweringPeer()
 
-            transport.accept(withTimeout(OFFER_TIMEOUT_MS) { remote.answer(offer) })
+            transport.accept(LiveCallSdpResponse(Protocol.GEMINI_LIVE, withTimeout(OFFER_TIMEOUT_MS) { remote.answer(offer) }))
             assertEquals(LiveCallEvent.Connected, withTimeout(CONNECT_TIMEOUT_MS) { heard.receive() })
             assertEquals(LiveCallEvent.TurnStarted, heard.receive())
-            assertTrue(transport.sendText("Say hello."))
-            assertEquals(inputMessage("Say hello."), withTimeout(CONNECT_TIMEOUT_MS) { remote.received.await() })
+            assertTrue(transport.say("Say hello."))
+            assertEquals(GeminiLiveWire().say("Say hello."), withTimeout(CONNECT_TIMEOUT_MS) { remote.received.await() })
 
             remote.closeEvents()
             withTimeout(CONNECT_TIMEOUT_MS) { lost.await() }

@@ -1,17 +1,23 @@
 package com.zoonk.android.feature.livecall
 
+import com.zoonk.api.models.LiveCallSdpResponse
+
 /** One call's peer. Its events, loss and microphone samples arrive on the main thread. */
 interface LiveCallTransport {
     suspend fun makeOffer(): String
 
-    suspend fun accept(answer: String)
+    /** The answer says which model took the call, and so which wire the call speaks. */
+    suspend fun accept(answer: LiveCallSdpResponse)
 
-    /** Whether the channel took [text]: one closing with a lost connection refuses it. */
-    fun sendText(text: String): Boolean
+    /** Has the character say something now. False when the channel refused it, as one closing with a lost connection does. */
+    fun say(text: String): Boolean
+
+    /** Gives an exam's timed instruction, refused as [say] is. */
+    fun instruct(text: String): Boolean
 
     fun setMuted(muted: Boolean)
 
-    /** Closing the connection is what ends the call for Google: our server then settles it. */
+    /** Closing the connection is what ends the call for the model: our server then settles it. */
     fun close()
 }
 

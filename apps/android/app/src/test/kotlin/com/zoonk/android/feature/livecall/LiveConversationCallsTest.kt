@@ -6,6 +6,9 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitPeriod
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
@@ -13,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -74,7 +78,7 @@ class LiveConversationCallsTest {
                         MockResponse
                             .Builder()
                             .code(201)
-                            .body("""{"sdp":"answer"}""")
+                            .body("""{"protocol":"gpt-live","sdp":"answer"}""")
                             .build()
                 }
             val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
@@ -90,6 +94,42 @@ class LiveConversationCallsTest {
             )
             assertEquals("""{"sdp":"offer"}""", server.takeRequest(1, TimeUnit.SECONDS)?.body?.utf8())
         }
+
+    @Test
+    fun refusalsReadAsMainReadsThem() {
+        fun refused(
+            code: String,
+            details: String? = null,
+        ) = CallReservation.refused(
+            code,
+            details?.let(Json::parseToJsonElement),
+            receivedAt = java.time.Instant.parse("2026-11-15T12:00:00Z"),
+        )
+
+        assertEquals(CallReservation.CallsPaused, refused("CALLS_PAUSED"))
+        assertEquals(CallReservation.CallInProgress, refused("CALL_IN_PROGRESS"))
+        assertEquals(CallReservation.PreviousConnectionClosing, refused("PREVIOUS_CONNECTION_CLOSING"))
+        assertEquals(CallReservation.PlusRequired, refused("PLUS_REQUIRED"))
+        assertEquals(CallReservation.Ended, refused("CONVERSATION_ENDED"))
+        assertEquals(
+            CallReservation.Limited(
+                Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days, java.time.Instant.parse("2026-12-20T12:00:00Z")),
+            ),
+            refused("CONVERSATION_LIMIT_REACHED", """{"availableAt":"2026-12-20T12:00:00.000Z","period":"rolling30Days","tier":"free"}"""),
+        )
+        assertEquals(
+            CallReservation.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days)),
+            refused("CONVERSATION_LIMIT_REACHED", """{"availableAt":"2026-11-15T11:59:59.000Z","period":"rolling30Days","tier":"free"}"""),
+        )
+        assertEquals(CallReservation.Failed, refused("CONVERSATION_LIMIT_REACHED", """{"period":"week","tier":"free"}"""))
+        assertEquals(CallReservation.Ended, refused("CONNECTION_LIMIT_REACHED", """{"period":"conversation"}"""))
+        assertEquals(
+            CallReservation.Limited(Limit.Reached(LimitTier.Plus, LimitPeriod.Day)),
+            refused("CONNECTION_LIMIT_REACHED", """{"period":"day"}"""),
+        )
+        assertEquals(CallReservation.Limited(Limit.Reached(LimitTier.Guest, LimitPeriod.Total)), refused("SIGN_UP_REQUIRED"))
+        assertEquals(CallReservation.Failed, refused("SOMETHING_ELSE"))
+    }
 
     private companion object {
         val SETUP = ApiJson.encodeToString(setup())

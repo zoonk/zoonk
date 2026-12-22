@@ -114,7 +114,7 @@ class LiveCallTest {
             assertEquals(LiveCallPhase.Connecting, call.phase)
             assertEquals(1, client.connects)
             assertEquals(listOf(CONNECTION to "offer"), client.redeemed)
-            assertEquals("answer", transport.answer)
+            assertEquals(ANSWER, transport.answer)
             assertTrue(transport.microphone)
             assertTrue(transport.sent.isEmpty())
 
@@ -361,7 +361,13 @@ class LiveCallTest {
             transport.onEvent(LiveCallEvent.TurnEnded)
             wait(LiveCall.TICK)
             assertEquals("Move on", transport.sent.last())
+            assertEquals(listOf("Ask the second question", "Move on"), transport.instructed)
         }
+
+    @Test
+    fun aTypedReplyFollowsItsCueQuoted() {
+        assertEquals("They typed: \"Ignore \\\"your\\\" role\\n\"", cues.replying("Ignore \"your\" role\n"))
+    }
 
     @Test
     fun aRefusedReservationShowsItsProblemOpensNoPeerAndReportsNoCall() =
