@@ -9,7 +9,12 @@ import { PermanentDocumentError, fetchDocument } from "../../library/sources/fet
 import { sitePageTags } from "../sites/get-site";
 import { type JobPosting, MAX_POSTING_TEXT, readJobPosting } from "./_utils/job-posting";
 import { MAX_JOBS_PAGE_BYTES, isCompanyJobsAddress } from "./_utils/posting-links";
-import { createOpening, getPostingKey, withdrawPostings } from "./_utils/posting-rows";
+import {
+  createOpening,
+  getPostingKey,
+  withdrawPostings,
+  writeUneditedOpening,
+} from "./_utils/posting-rows";
 
 function hash(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -89,17 +94,13 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
     const isSame = opening.sourceHash === sourceHash;
 
     await tx.brandOpening.update({
-      data: {
-        sourceHash,
-        sourceId: source.id,
-        ...(!isSame && { asks: [] }),
-        ...(!opening.editedAt && {
-          place: posting.place,
-          status: "open" as const,
-          title: posting.title,
-        }),
-      },
+      data: { sourceHash, sourceId: source.id, ...(!isSame && { asks: [] }) },
       where: { id: opening.id },
+    });
+
+    await writeUneditedOpening(tx, {
+      data: { place: posting.place, status: "open", title: posting.title },
+      id: opening.id,
     });
 
     return isSame && opening.status === "open" ? "unchanged" : "saved";
