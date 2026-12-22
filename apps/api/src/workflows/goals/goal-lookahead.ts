@@ -14,38 +14,26 @@ import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
   createGoalGenerationManifestStep,
   readGoalLearnerStep,
-  readPlanOpeningTokenStep,
 } from "./steps/goal-lookahead-steps";
 
 const OUTLINE_POLL = "5s";
 const MAX_OUTLINE_POLLS = 48;
 const FOLLOW_POLLS = 60;
 
-type Opening = {
-  learner: GoalLearner | null;
-  preparation: GoalPreparation | null;
-  token: string | null;
-};
+type Opening = { learner: GoalLearner | null; preparation: GoalPreparation | null };
 
 /**
  * The plan's opening as the goal's learner has it now: a guest who makes an account while the plan
  * is built gets the account's lessons, not the guest's spent allowance.
  */
-async function readOpening(goalId: string, previous?: Opening): Promise<Opening> {
-  const [token, learner] = await Promise.all([
-    readPlanOpeningTokenStep(goalId),
-    readGoalLearnerStep(goalId),
-  ]);
-
-  if (previous?.token === token && previous.learner?.userId === learner?.userId) {
-    return previous;
-  }
+async function readOpening(goalId: string): Promise<Opening> {
+  const learner = await readGoalLearnerStep(goalId);
 
   const preparation = learner
     ? await listGoalPreparationStep({ goalId, userId: learner.userId })
     : null;
 
-  return { learner, preparation, token };
+  return { learner, preparation };
 }
 
 function waitForOpening(goalId: string): Promise<Opening> {
@@ -54,7 +42,7 @@ function waitForOpening(goalId: string): Promise<Opening> {
       !preparation ||
       preparation.plannedLessonIds.length > 0 ||
       preparation.standInSkillIds.length === 0,
-    run: (previous) => readOpening(goalId, previous),
+    run: () => readOpening(goalId),
     times: MAX_OUTLINE_POLLS,
     wait: () => sleep(OUTLINE_POLL),
   });
@@ -190,9 +178,9 @@ export async function followPlanStart({
     done: ({ opening, started: followed }) =>
       Boolean(opening?.learner?.isGuest) && followed.length > started.length,
     run: async (previous = initial) => {
-      const opening = await readOpening(goalId, previous.opening);
+      const opening = await readOpening(goalId);
 
-      if (opening === previous.opening || !opening.learner || !opening.preparation) {
+      if (!opening.learner || !opening.preparation) {
         return { opening, started: previous.started };
       }
 

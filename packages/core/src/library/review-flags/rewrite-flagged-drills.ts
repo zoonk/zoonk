@@ -3,12 +3,13 @@ import {
   STATUTE_DRILL_OPTION_COUNT,
   type StatuteDrill,
 } from "@zoonk/ai/tasks/items/statute-drills";
+import { prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type KeyCheckedItem } from "../items/check-item-keys";
 import { checkItem } from "../items/item-checks";
 import { toStoredItem } from "../items/item-content";
 import { repairItem } from "../items/item-repairs";
+import { lockItems } from "../items/lock-items";
 import { reconcileItemReviewFlags } from "../sources/content-review-flags";
 import { type FlaggedDrillGroup, recordFailedDrillRewrites } from "./flagged-content";
 
@@ -47,16 +48,11 @@ export async function replaceFlaggedDrills({
     return problems.length === 0 ? [{ item, itemId }] : [];
   });
 
-  await writePlanInputs(async (tx) => {
-    const rewritten = await tx.item.findMany({
-      select: { examBlueprintId: true, skillId: true },
-      where: { id: { in: pairs.map(({ itemId }) => itemId) } },
-    });
-
-    await lockPlanSourceWrite(tx, {
-      blueprintIds: [...new Set(rewritten.flatMap(({ examBlueprintId }) => examBlueprintId ?? []))],
-      skillIds: [...new Set(rewritten.map(({ skillId }) => skillId))],
-    });
+  await prisma.$transaction(async (tx) => {
+    await lockItems(
+      tx,
+      pairs.map(({ itemId }) => itemId),
+    );
 
     await Promise.all(
       pairs.map(({ item, itemId }, index) =>

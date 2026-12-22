@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { linkGoalSkillPrerequisites } from "./save-goal-skills";
 
@@ -65,44 +63,6 @@ describe(linkGoalSkillPrerequisites, () => {
     await expect(listPrerequisiteIds(first.id)).resolves.toStrictEqual([previous.id]);
   });
 
-  it("marks every dependent layout stale once while publishing a graph", async () => {
-    const [first, second, user] = await Promise.all([
-      skillFixture(),
-      skillFixture(),
-      userFixture(),
-    ]);
-
-    const goals = await Promise.all([
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const plans = await Promise.all(
-      goals.map((goal, index) =>
-        planFixture({
-          goalId: goal.id,
-          sourceSkillIds: index === 0 ? [first.id, second.id] : [second.id],
-        }),
-      ),
-    );
-
-    await linkGoalSkillPrerequisites({
-      idsByKey: { first: first.id, second: second.id },
-      skills: [graphSkill("first"), graphSkill("second", ["first"])],
-    });
-
-    const saved = await prisma.plan.findMany({
-      where: { id: { in: plans.map((plan) => plan.id) } },
-    });
-
-    expect(
-      saved.map(({ inputVersion, sourceVersion }) => ({ inputVersion, sourceVersion })),
-    ).toStrictEqual([
-      { inputVersion: 0, sourceVersion: 1 },
-      { inputVersion: 0, sourceVersion: 1 },
-    ]);
-  });
-
   it("keeps the links another goal's graph saved between skills this graph resolved to", async () => {
     const [caseStudy, project, portfolio] = await Promise.all([
       skillFixture(),
@@ -160,25 +120,5 @@ describe(linkGoalSkillPrerequisites, () => {
         where: { skillId_prerequisiteId: { prerequisiteId: first.id, skillId: skill.id } },
       }),
     ).resolves.toMatchObject({ createdAt });
-  });
-
-  it("leaves plans on a skill alone when a graph adds no link to it", async () => {
-    const [reused, base, user] = await Promise.all([skillFixture(), skillFixture(), userFixture()]);
-
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: base.id, skillId: reused.id },
-    });
-
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [reused.id] });
-
-    await linkGoalSkillPrerequisites({
-      idsByKey: { base: base.id, reused: reused.id },
-      skills: [graphSkill("reused", ["base"])],
-    });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      sourceVersion: plan.sourceVersion,
-    });
   });
 });

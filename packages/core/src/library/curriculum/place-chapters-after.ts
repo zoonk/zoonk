@@ -1,8 +1,7 @@
 import "server-only";
-import { type CourseLevel } from "@zoonk/db";
+import { type CourseLevel, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
 const POSITION_OFFSET = 1_000_000;
 
@@ -46,7 +45,7 @@ export async function placeChaptersAfter({
     return;
   }
 
-  const reordered = await writePlanInputs(async (tx) => {
+  const reordered = await prisma.$transaction(async (tx) => {
     const placements = await tx.courseChapter.findMany({
       orderBy: { position: "asc" },
       select: { chapterId: true },
@@ -60,8 +59,6 @@ export async function placeChaptersAfter({
     if (moved.length === 0) {
       return false;
     }
-
-    await lockPlanSourceWrite(tx, { chapterIds: moved });
 
     await tx.courseChapter.updateMany({
       data: { position: { increment: POSITION_OFFSET } },

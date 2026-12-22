@@ -7,16 +7,9 @@ import {
   type PlanGenerationManifest,
   createPlanGenerationManifest,
   readPlanFirstLessonSkill,
-  readPlanOpeningToken,
 } from "@zoonk/core/lookahead/speculative-lessons";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
-
-export async function readPlanOpeningTokenStep(goalId: string): Promise<string | null> {
-  "use step";
-
-  return readPlanOpeningToken(goalId);
-}
 
 export async function readGoalLearnerStep(goalId: string): Promise<GoalLearner | null> {
   "use step";

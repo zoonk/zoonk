@@ -13,7 +13,6 @@ import { revalidateCourseContent } from "../../../cache/revalidate-course-conten
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
 import { claimLibraryGeneration, finishLibraryGeneration } from "../../claims/generation-claim";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { createLibraryLesson } from "../../lessons/create-library-lesson";
@@ -151,12 +150,10 @@ export async function publishAlphabetLesson({
   });
 
   const { error } = await safeAsync(() =>
-    writePlanInputs(async (tx) => {
+    prisma.$transaction(async (tx) => {
       if (!(await tx.lesson.findFirst({ select: { id: true }, where: claim }))) {
         throw new AlphabetClaimLostError();
       }
-
-      await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
 
       const claimed = await tx.lesson.updateMany({
         data: { contentStatus: "completed", setAsideAt: null, ...toProvenanceData(provenance) },
