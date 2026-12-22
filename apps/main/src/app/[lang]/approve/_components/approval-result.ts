@@ -1,0 +1,19 @@
+import { type PasskeyApprovalOptions } from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { type BrandActionProblem } from "@zoonk/core/brands/approvals/define-brand-action";
+
+export type ApprovalProblem =
+  | BrandActionProblem
+  | "approvalRefused"
+  | "changed"
+  | "failed"
+  | "forbidden"
+  | "subscriptionNeeded"
+  | "unauthorized";
+
+export type ApprovalResult =
+  | { options: PasskeyApprovalOptions; status: "approvalNeeded" }
+  | { returnTo: string; status: "done" }
+  | { status: "needsPasskey" }
+  /** The page itself shows what happened. */
+  | { status: "partly" }
+  | { problem: ApprovalProblem; status: "problem" };

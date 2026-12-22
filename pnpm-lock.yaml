@@ -453,15 +453,15 @@ importers:
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
+      '@zoonk/review':
+        specifier: workspace:*
+        version: link:../../packages/review
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
-      diff:
-        specifier: 9.0.0
-        version: 9.0.0
       lucide-react:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -990,6 +990,9 @@ importers:
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
+      '@zoonk/review':
+        specifier: workspace:*
+        version: link:../../packages/review
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -1766,6 +1769,9 @@ importers:
       '@zoonk/player':
         specifier: workspace:*
         version: link:../player
+      '@zoonk/review':
+        specifier: workspace:*
+        version: link:../review
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../ui
@@ -1961,6 +1967,40 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/review:
+    dependencies:
+      '@zoonk/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@zoonk/core':
+        specifier: workspace:*
+        version: link:../core
+      '@zoonk/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@zoonk/utils':
+        specifier: workspace:*
+        version: link:../utils
+      diff:
+        specifier: 9.0.0
+        version: 9.0.0
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@zoonk/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages/testing:
     dependencies:

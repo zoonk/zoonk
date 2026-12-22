@@ -8,6 +8,7 @@ import {
   sessionMiddleware,
 } from "better-auth/api";
 import {
+  allowFirstPasskey,
   confirmPasskeyChange,
   createPasskeyChangeOptions,
   spendPasskeyConfirmation,
@@ -54,14 +55,23 @@ const requireConfirmation = createAuthMiddleware(async (context) => {
   ) {
     throw new APIError("FORBIDDEN", {
       code: PASSKEY_CHANGE_ERROR_CODES.confirmationRequired,
-      message: "Confirm with a passkey you already have before adding or deleting one.",
+      message:
+        "Confirm with a passkey you already have, or with a code we email for your first one.",
     });
   }
 });
 
+const allowFirstAfterCode = createAuthMiddleware(async (context) => {
+  const { newSession } = context.context;
+
+  if (newSession) {
+    await allowFirstPasskey({ sessionId: newSession.session.id, userId: newSession.user.id });
+  }
+});
+
 /**
- * Once an account has a passkey, adding or deleting one takes a confirmation from an existing
- * passkey, which only the person holding it can give.
+ * Adding or deleting a passkey takes a confirmation from an existing one, which only the person
+ * holding it can give. An account's first passkey takes a code just sent to its email.
  */
 export function passkeyChangePlugin() {
   return {
@@ -100,6 +110,12 @@ export function passkeyChangePlugin() {
       ),
     },
     hooks: {
+      after: [
+        {
+          handler: allowFirstAfterCode,
+          matcher: (context) => context.path === "/sign-in/email-otp",
+        },
+      ],
       before: [
         {
           handler: requireConfirmation,
