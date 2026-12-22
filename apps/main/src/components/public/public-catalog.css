@@ -1007,3 +1007,81 @@
     translate: 50% 0;
   }
 }
+
+/* ================= the brands: a mark, a name and its line ================= */
+.st-brand-list {
+  scroll-margin-top: var(--st-header);
+}
+
+.st-brands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(56 * var(--u)) calc(40 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  @media (40rem <= width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.st-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-radius: 20px;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 4px var(--st-paper),
+      0 0 0 6px var(--st-accent);
+  }
+}
+
+.st .st-brand-mark {
+  width: 80px;
+  height: 80px;
+}
+
+.st-brand-words {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+
+  & > b {
+    font-size: 21px;
+    line-height: 28px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+
+  & > span {
+    color: var(--st-muted);
+    text-wrap: pretty;
+  }
+}
+
+.st-brands-close {
+  padding-block: calc(140 * var(--u)) calc(180 * var(--u));
+}
+
+.st-brands-go {
+  margin-top: calc(44 * var(--u));
+  background: #fff;
+  color: #10121e;
+  gap: 6px;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 28px;
+  }
+}
