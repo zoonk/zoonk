@@ -3,12 +3,6 @@
 import { logRefusedInput } from "@/lib/refused-input";
 import { readBlockStop } from "@/lib/session/read-stop-skip";
 import { startStopAction } from "@/lib/session/stop-actions";
-import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
-import {
-  type MemoryInsightAnswerInput,
-  type MemoryInsightView,
-  memoryInsightAnswerSchema,
-} from "@zoonk/core/memory/memory-contract";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
@@ -88,31 +82,4 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   }
 
   return { moment: serializeStudyBlockCompletion(result.completion), status: "finished" };
-}
-
-const insightAnswerSchema = memoryInsightAnswerSchema.extend({ insightId: uuidSchema() });
-
-export async function answerMemoryInsightAction(
-  input: MemoryInsightAnswerInput & { insightId: string },
-): Promise<MemoryInsightView | null> {
-  const parsed = insightAnswerSchema.safeParse(input);
-
-  if (!parsed.success) {
-    await logRefusedInput("answerMemoryInsightAction", parsed.error);
-    return null;
-  }
-
-  const { data: result, error } = await safeAsync(() =>
-    respondToMemoryInsight({
-      input: { status: parsed.data.status },
-      insightId: parsed.data.insightId,
-    }),
-  );
-
-  if (error) {
-    reportFailure("Failed to answer a memory insight", { error, key: "answerMemoryInsightAction" });
-    return null;
-  }
-
-  return result.status === "updated" ? result.insight : null;
 }

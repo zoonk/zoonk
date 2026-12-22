@@ -667,18 +667,6 @@ private struct BuddyContent: View {
         Image(systemName: "brain")
       }
     }
-
-    Divider()
-
-    Button {
-      places.open(.logbook)
-    } label: {
-      Label {
-        Text("Weekly summary", tableName: "Buddy", comment: "Opens the week's logbook")
-      } icon: {
-        Image(systemName: "calendar")
-      }
-    }
   }
 }
 

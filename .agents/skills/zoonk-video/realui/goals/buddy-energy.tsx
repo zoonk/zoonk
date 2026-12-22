@@ -154,12 +154,7 @@ export function BuddyTab({ lang, q }: { lang: Lang; q: URLSearchParams }) {
           tools: actions<TutorToolActions>({}),
         })}
         conversations={NO_CONVERSATIONS}
-        hrefs={{
-          collection: "/collection",
-          energy: "/energy",
-          logbook: "/logbook",
-          memory: "/settings/memory",
-        }}
+        hrefs={{ collection: "/collection", energy: "/energy", memory: "/settings/memory" }}
         situation={{ hasMistake: true, hasToday: true }}
         status={status}
       >

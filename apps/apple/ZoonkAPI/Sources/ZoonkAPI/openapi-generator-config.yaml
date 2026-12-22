@@ -38,7 +38,6 @@ filter:
     - addBackToPlan
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
     - answerTestOut
@@ -133,7 +132,6 @@ filter:
     - getChapterQuestionThread
     - getCheckpoint
     - getCourse
-    - getCurrentMemoryInsight
     - getCurrentUser
     - getCurrentUserActivity
     - getCurrentUserAllowance

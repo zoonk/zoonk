@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "3baf20dc3d72193648f809499fbe1fa5886b58916f121a1796251d2a98198cfa",
   "tutor_offer_home_country_saved": "873fce3c04093c687f8e379133c868d179627344396306931909716047046016",
   "tutor_offer_home_country_title": "d7e4a8c2beb1d4e0b379cc821b157af5e2b2be14ea8ee04b6a3190928baba5ea",
-  "tutor_offer_logbook": "80595a35567b06081aef0b93ba266c7df7ecbaf06842e0323a9c44bfdf5aa804",
-  "tutor_offer_logbook_description": "32558e47123d98e8a4401a68876527a4a5c96e9eaae1b5e47580f072f8ab3346",
   "tutor_offer_manage": "eb3c140c1d224562464a233737f204d4b00902468f3e368c4d9b3ced10520ab3",
   "tutor_offer_memory": "2b0ace53108ee9041fec1b110021346fb91983d25cba6f5da779bf9181667b30",
   "tutor_offer_memory_description": "0f39d60fd46f7a259f974b7f152ea14b3bd21ac2972461701e019df8b9cc16b8",
@@ -302,8 +300,6 @@
         <item quantity="many">Powiedz jeszcze raz %d słów</item>
         <item quantity="other">Powiedz jeszcze raz %d słów</item>
     </plurals>
-    <string name="tutor_offer_logbook">Dziennik nauki</string>
-    <string name="tutor_offer_logbook_description">Twoja nauka w tym tygodniu na tle poprzedniego i kolejne kroki.</string>
     <string name="tutor_offer_memory">Pamięć</string>
     <string name="tutor_offer_memory_description">Możesz zobaczyć, poprawić lub usunąć to, co twój kumpel o tobie pamięta.</string>
     <string name="tutor_offer_stats">Statystyki</string>

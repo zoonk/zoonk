@@ -26,7 +26,6 @@
   "search_language": "fa7d8b35d725d19fa470aefda52f3ec4b453f7c17dc4051a8b89291407d3d8b4",
   "search_log_in": "b606b2dd5f6687076e10fb8378a708276d86ea57df70f5a187289c32abf00387",
   "search_log_out": "e0b47d2b70c139bbfd7bfbff49ca11819f31e254df2031399ecf2b711b3c7995",
-  "search_logbook": "a9076aca4e05fdb7882c8cfcc5255e9b4c92194bd168fdc06fc9316145a970a5",
   "search_memory": "fba78b99f64c387b4ab4879e5e61d45ac97af5c3de10df3dc40abb53f8981880",
   "search_mistakes_notebook": "8936539c3590448bbdf11a6dbdf2f226149a9a60ab6073204b7965d7a2ddc1da",
   "search_mock_exam": "a24b42a6d175d6020c095a460505ba6d42f68fd8052be5d2ce457045c7790933",
@@ -73,7 +72,6 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">badge, trofeo, medaglia</string>
     <string name="search_mistakes_notebook">Quaderno degli errori</string>
-    <string name="search_logbook">Riepilogo settimanale</string>
     <string name="search_switch_goal">Passa a %1$s</string>
     <string name="search_mock_exam">Simulazione %1$s</string>
     <string name="search_home">Pagina iniziale</string>

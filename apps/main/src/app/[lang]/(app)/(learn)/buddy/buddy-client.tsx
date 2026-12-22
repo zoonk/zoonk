@@ -26,7 +26,6 @@ import { useBuddyConversations } from "./use-buddy-conversations";
 const HREFS: BuddyHrefs = {
   collection: "/collection",
   energy: "/energy",
-  logbook: "/logbook",
   memory: "/settings/memory",
 };
 

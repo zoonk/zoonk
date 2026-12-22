@@ -36,10 +36,6 @@ struct TodayGoalView: View {
   @State private var answeredUpload: AnsweredUpload?
   @State private var uploadDismissal = VisitRequest<Bool>()
   @State private var isUploadOpen = false
-  /// Today stops carrying an insight once it's answered, so its card keeps it to show the answer.
-  @State private var answeredInsight: MemoryInsight?
-  @State private var answeredInsightIDs: Set<String> = []
-  @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var rereadForLessonsAt: Date?
   @State private var undoSkip = VisitRequest<Bool>()
@@ -88,7 +84,6 @@ struct TodayGoalView: View {
     .onChange(of: settledNotice) {
       if shownNotice == nil {
         shownNotice = settledNotice
-        countNotice()
       }
     }
     .onChange(of: examChoice != nil) {
@@ -144,7 +139,6 @@ struct TodayGoalView: View {
       examChoice?.cancel()
       focusTestDismissal.leave()
       rebuildRetry.leave()
-      insightAnswer.leave()
       uploadDismissal.leave()
       undoSkip.leave()
     }
@@ -310,21 +304,6 @@ struct TodayGoalView: View {
   @ViewBuilder
   private var notice: some View {
     switch shownNotice ?? view.notice {
-    case .insight:
-      if let insight = view.insight ?? answeredInsight {
-        Section {
-          MemoryInsightCard(
-            insight: insight,
-            answered: Binding(
-              get: { answeredInsightIDs.contains(insight.id) },
-              set: { _ in answeredInsightIDs.insert(insight.id) }),
-            saving: insightAnswer
-          ) {
-            holdShownNotice()
-            answeredInsight = insight
-          }
-        }
-      }
     case .practice:
       TodayLanguagePracticeSection(view: view, language: language)
     case .sourceChange:
@@ -549,7 +528,6 @@ struct TodayGoalView: View {
   private func holdShownNotice() {
     if shownNotice == nil {
       shownNotice = view.notice
-      countNotice()
     }
   }
 
@@ -561,22 +539,7 @@ struct TodayGoalView: View {
     examChoiceDraft = []
     tapTask.outcome = nil
     answeredUpload = nil
-    answeredInsight = nil
-    answeredInsightIDs = []
     UsageAnalytics.track(.todayViewed)
-    countNotice()
-  }
-
-  /// Once a visit, as main's notices count when they mount: folding redraws the panes, not the visit.
-  private func countNotice() {
-    switch shownNotice {
-    case .insight:
-      if let insight = view.insight.flatMap(AnalyticsEvent.Insight.init) {
-        UsageAnalytics.track(.insightShown(insight))
-      }
-    default:
-      break
-    }
   }
 }
 

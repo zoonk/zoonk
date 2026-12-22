@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "69040f01770f7e5b6874cbf5e886fad2d483323ae83c2512caba173e5dfa3d5c",
   "tutor_offer_home_country_saved": "bc324101a539f0a3148e57bd7a1ebccf3446d7f3db0be7c25dafc3106c30dbbb",
   "tutor_offer_home_country_title": "e3c7ce6f7b707524877bb0c51f7fde1f2d21056d93d7c41c88dc7162c2f07277",
-  "tutor_offer_logbook": "52fd336542c96caaf71adbde892c48b0eceb64139abcc8d26abf158a8043abb0",
-  "tutor_offer_logbook_description": "77ef2deb64b2767760907bbcbd9860a6bfeeeb196a3c712359ee6c6ce6c17cb0",
   "tutor_offer_manage": "dffa2e5a712f91f10cff1609989ceeacfc467bae22637dcc465cf5448d941c65",
   "tutor_offer_memory": "155213c0a47f41d8bdf42c5ccc4226b3db62362bf7f8877089d6b6c03f46135f",
   "tutor_offer_memory_description": "3c0c0a9c7ebc39a18a4d4ddd3fb9b786c9b43f4e3f5c0b59c7a14948f2cc726f",
@@ -299,8 +297,6 @@
         <item quantity="many">Redis %d mots</item>
         <item quantity="other">Redis %d mots</item>
     </plurals>
-    <string name="tutor_offer_logbook">Journal de bord</string>
-    <string name="tutor_offer_logbook_description">Ce que tu as fait cette semaine par rapport à la semaine dernière, et la suite.</string>
     <string name="tutor_offer_memory">Mémoire</string>
     <string name="tutor_offer_memory_description">Consulte, corrige ou supprime ce que ton binôme retient sur toi.</string>
     <string name="tutor_offer_stats">Statistiques</string>

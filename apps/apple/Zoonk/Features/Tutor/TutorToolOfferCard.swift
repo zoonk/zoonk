@@ -14,7 +14,6 @@ enum TutorPlace: Hashable, Sendable {
   case mistakes
   case pronunciation(goalId: String)
   case statistics
-  case logbook
   case memory
   case energy
   /// A practice call the buddy offered, to set up before it starts.
@@ -158,7 +157,7 @@ struct TutorToolOfferCard: View {
     let open = Text("Open", tableName: "Tutor", comment: "Opens the app place the buddy offered")
 
     switch offer {
-    case .TutorToolOfferUnknown: return nil
+    case .TutorToolOfferLogbook, .TutorToolOfferUnknown: return nil
     case .TutorToolOfferStartGoal(let start):
       // Older offers have no topic, so they name the card and quote the learner's words instead.
       let topic = start.topic.flatMap { $0.isEmpty ? nil : $0 }
@@ -313,13 +312,6 @@ struct TutorToolOfferCard: View {
         description: Text(
           "Energy, belt, right answers and when you study best.", tableName: "Tutor"),
         action: .open(open, .statistics))
-    case .TutorToolOfferLogbook:
-      return Content(
-        tile: .symbol("book.pages"),
-        title: Text("Logbook", tableName: "Tutor"),
-        description: Text(
-          "What you did this week next to the last, and what comes next.", tableName: "Tutor"),
-        action: .open(open, .logbook))
     case .TutorToolOfferMemory:
       return Content(
         tile: .symbol("brain"),

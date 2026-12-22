@@ -95,7 +95,6 @@ enum AppLink: Equatable {
     case (3, "content", "chapters", let chapterId): return .route(.chapter(chapterId: chapterId))
     case (3, "content", "units", let chapterId): return .route(.languageUnit(chapterId: chapterId))
     case (1, "session", _, _): return value("block").map { .block(blockId: $0) } ?? .route(.session)
-    case (1, "logbook", _, _): return .route(.logbook)
     case (1, "collection", _, _): return .route(.collection)
     case (2, "learn", let lessonId, _):
       // A lesson linked as a stop of a goal is started with it, never on its own.

@@ -1,4 +1,4 @@
-import { type TutorToolOffer } from "../tutor-tool-offer-contract";
+import { type NewToolOffer } from "../tutor-tool-offer-contract";
 
 type UnavailableReason =
   /** The goal already uses that country. */
@@ -23,6 +23,6 @@ type UnavailableReason =
   | "unavailable";
 
 export type TutorToolResult =
-  | { offer: TutorToolOffer; status: "offered" }
+  | { offer: NewToolOffer; status: "offered" }
   | { reason: UnavailableReason; status: "unavailable" }
   | { status: "notFound" | "unauthorized" };

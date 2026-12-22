@@ -26,7 +26,6 @@
   "search_language": "5c410d61cca1bafbb650f51bc5415d3856b1aaa6a555f33910f8af667749f805",
   "search_log_in": "5c95c0355b3187f66e47c87fad815fced6c79120830b1d67ad1fd82c72b4d718",
   "search_log_out": "4d6253604bca79745a0ed7b8b0192716db44f1037f2f826b475657aa1c7030ab",
-  "search_logbook": "52110a20fee2c2453d9d71302f702fb24833075dee95d003c2759dc890233a17",
   "search_memory": "eb17045bd8fe49153fa663eb86a435ebdf678ce72d6550398b9bacb53826ce9f",
   "search_mistakes_notebook": "be5822f43ac7293403013be718998b013928f731ae2a0eb48ce4ae3d7a2abd16",
   "search_mock_exam": "82e11a238cb3a7d7ea52db141d9d73fec29e1438e2a087d991c7dd0dd7c50eee",
@@ -73,7 +72,6 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">배지, 트로피, 메달</string>
     <string name="search_mistakes_notebook">오답 노트</string>
-    <string name="search_logbook">주간 요약</string>
     <string name="search_switch_goal">%1$s(으)로 전환하기</string>
     <string name="search_mock_exam">%1$s회 모의고사</string>
     <string name="search_home">홈</string>

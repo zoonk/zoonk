@@ -90,7 +90,6 @@ import { liveConversationTask } from "./live-conversation/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
-import { memoryInsightTask } from "./memory-insight/task";
 import { memoryReconcileTask } from "./memory-reconcile/task";
 import { memoryRelevanceTask } from "./memory-relevance/task";
 import { mindMapCheckTask } from "./mind-map-check/task";
@@ -277,7 +276,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryGateTask,
       memoryReconcileTask,
       memoryRelevanceTask,
-      memoryInsightTask,
       suggestProfileToolsTask,
       backgroundPlacementTask,
       practitionerAudienceTask,

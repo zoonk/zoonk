@@ -229,10 +229,6 @@ object AppLink {
                         )
                     }
 
-                    "logbook" -> {
-                        AppRoute.Logbook
-                    }
-
                     "focus-test" -> {
                         AppRoute.FocusTest(goalId = query["goal"])
                     }

@@ -85,8 +85,6 @@ extension TutorPlaces {
         router.open(.statistics())
       case .energy:
         router.open(.statistics(section: .energy))
-      case .logbook:
-        router.open(.logbook)
       }
     }
   }

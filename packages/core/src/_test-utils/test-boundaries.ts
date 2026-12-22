@@ -128,7 +128,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/material/cite-material": { citeMaterial: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-extraction": { extractMemoryFacts: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-gate": { gateMemoryFact: vi.fn() },
-  "@zoonk/ai/tasks/memory/memory-insight": { generateMemoryInsight: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-reconcile": { reconcileMemoryFact: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-relevance": { selectRelevantMemoryFacts: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-check": { checkMindMapImage: vi.fn() },

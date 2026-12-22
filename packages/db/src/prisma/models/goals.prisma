@@ -136,7 +136,7 @@ model Goal {
   studySessions              StudySession[]
   activeProfile              UserLearningProfile?
   goalSources                GoalSource[]
-  memoryInsights             MemoryInsight[]
+  memoryInsights             MemoryInsight[]         @ignore
   learnerCallScenarios       LearnerCallScenario[]
   languageConversations      LanguageConversation[]
   mistakePatterns            MistakePattern[]

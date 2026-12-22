@@ -51,7 +51,6 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Lesson: ["identityKey"],
   LessonQuestionThread: ["subjectKey"],
   MediaAsset: ["reuseKey"],
-  MemoryInsight: ["inputHash"],
   Milestone: ["key"],
   MindMap: ["identityKey"],
   Plan: ["inputsKey"],

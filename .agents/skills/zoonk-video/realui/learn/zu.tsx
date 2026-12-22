@@ -193,7 +193,6 @@ function ZuTab({ lang, q, state }: ViewProps) {
               chooseFocus: "#",
               chooseMock: "#",
               course: noopHref,
-              logbook: "/logbook",
               memory: "/settings/memory",
               mistakes: "/mistakes",
               pronunciation: "/speaking",
@@ -203,12 +202,7 @@ function ZuTab({ lang, q, state }: ViewProps) {
           }),
         }}
         conversations={conversationList(lang)}
-        hrefs={{
-          collection: "/collection",
-          energy: "/energy",
-          logbook: "/logbook",
-          memory: "/settings/memory",
-        }}
+        hrefs={{ collection: "/collection", energy: "/energy", memory: "/settings/memory" }}
         situation={{ hasMistake: false, hasToday: true }}
         status={status}
       >

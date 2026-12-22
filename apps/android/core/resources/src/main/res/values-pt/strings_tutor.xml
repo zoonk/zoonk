@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "a2ea13003e739df0a8e3edbeed1289eb05381adf33ff83a5e854030ab88aab4c",
   "tutor_offer_home_country_saved": "e021c7668cd81a250c6ac5570306ef5945e03bc54e54c8462fdeb2258b98188a",
   "tutor_offer_home_country_title": "710875d8b42511d927f1cd035e9923fd3747000ecc87db54ed77f69351166faa",
-  "tutor_offer_logbook": "5d8334e623e93f7c46f612e3db40fbd0f2123def71dd1b03f7144b651aa46049",
-  "tutor_offer_logbook_description": "9fdcea8287e586b460d7e915bdb6896001889ccfef6d68252e8107f80c896256",
   "tutor_offer_manage": "2a8d52085f59490101751a021f437eb7cada2637961986799e0ac8adb52c9804",
   "tutor_offer_memory": "15841997435827ffb42f7cbf26716f573046d8290a7d72dbe1776b27d2c3b312",
   "tutor_offer_memory_description": "2e07bdfa9718c2abf644fda9fa955578f144fe5f9f715da1ac330ca8bb15a732",
@@ -299,8 +297,6 @@
         <item quantity="many">Repita %d palavras</item>
         <item quantity="other">Repita %d palavras</item>
     </plurals>
-    <string name="tutor_offer_logbook">Diário de bordo</string>
-    <string name="tutor_offer_logbook_description">O que você fez nesta semana em comparação com a anterior e o que vem a seguir.</string>
     <string name="tutor_offer_memory">Memória</string>
     <string name="tutor_offer_memory_description">Veja, corrija ou apague o que seu colega lembra sobre você.</string>
     <string name="tutor_offer_stats">Estatísticas</string>

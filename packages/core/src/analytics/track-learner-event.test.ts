@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trackServerEvent } from "./server";
 import { trackLearnerEvents } from "./track-learner-event";
 
-const EVENT = { name: "Logbook Viewed" } as const;
+const EVENT = { name: "Home Viewed" } as const;
 
 async function setup() {
   const user = await userFixture();

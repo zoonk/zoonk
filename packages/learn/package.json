@@ -354,7 +354,6 @@
     "./visuals/lesson-visual": "./src/visuals/lesson-visual.tsx",
     "./visuals/map-parts": "./src/visuals/map-parts.tsx",
     "./wait/wait-strip": "./src/wait/wait-strip.tsx",
-    "./week/logbook-screen": "./src/week/logbook-screen.tsx",
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
     "./writing/writing-criteria": "./src/writing/writing-criteria.tsx",
     "./writing/writing-draft-choice": "./src/writing/writing-draft-choice.ts",

@@ -1,10 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
-import { type ActivitySkill } from "./activity-signals";
-import { loadKnownSkillIds } from "./prerequisite-chain";
+import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { type NamedSkill, loadKnownSkillIds } from "./prerequisite-chain";
 
-type ChapterGapSkills = { id: string; skills: ActivitySkill[]; title: string };
+type ChapterGapSkills = { id: string; skills: NamedSkill[]; title: string };
 
 const SKILL_SELECT = { select: { id: true, mergedIntoId: true, name: true } } as const;
 

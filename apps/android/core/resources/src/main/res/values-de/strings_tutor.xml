@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "6d4475a6ded759b5fc24d7c6e7abda47fc7971c183deeadf6716f212d26f09e1",
   "tutor_offer_home_country_saved": "4a3b138923485032e85b8dc1eca9a715676e0a52fdcb9cb20d8ae0554989ca96",
   "tutor_offer_home_country_title": "77bb6fae04746bc03beea6bd90740625c549831b9b4ae80d7bef17f2824d740e",
-  "tutor_offer_logbook": "0b37ccdc1df31b596b3384259f9472465010c210cfebeec51019023878e0f22c",
-  "tutor_offer_logbook_description": "858e09ec84d6a75fd503cf6047dd38fe6481f4088ff35d2ba911f6ba140353f1",
   "tutor_offer_manage": "464ebf4851ccaff156675a11e62da5612cb8278a60ddcd2975684367124bcaf7",
   "tutor_offer_memory": "3258f756cff36c4aa2cb173adc5084e8c30a09230b37f75df9e07665087cc399",
   "tutor_offer_memory_description": "43f7a2a2e1dc06f920c9a4bd48cc67f1cad1dbc0864c0fa4b90b8b9bb39f44e6",
@@ -296,8 +294,6 @@
         <item quantity="one">Sag %d Wort noch einmal</item>
         <item quantity="other">Sag %d Wörter noch einmal</item>
     </plurals>
-    <string name="tutor_offer_logbook">Logbuch</string>
-    <string name="tutor_offer_logbook_description">Was du diese Woche im Vergleich zur letzten gemacht hast und was als Nächstes kommt.</string>
     <string name="tutor_offer_memory">Gedächtnis</string>
     <string name="tutor_offer_memory_description">Sieh dir an, was dein Buddy über dich weiß, und korrigiere oder lösche es.</string>
     <string name="tutor_offer_stats">Statistik</string>

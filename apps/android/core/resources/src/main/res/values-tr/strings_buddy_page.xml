@@ -22,14 +22,12 @@
   "buddy_page_suggest_focus": "ea0193b34cfc12a872b39c701329a9588680a91032c0adeb2eb8156d217809b0",
   "buddy_page_suggest_known": "bab6b0d456e1bd22ea4bef0d0670de2bbac29db536b1cbe38c5a57275508a626",
   "buddy_page_suggest_mistake": "42095af45cb070bab7faccc2960bbba8cb703911887539b6e95d05c2c234fc4c",
-  "buddy_page_suggest_next": "bf9ad7c43782bf58ea423ac507f9949fa80765313c59867ab7a172481856014a",
-  "buddy_page_weekly_summary": "875397e26f6319ebe504f6c2c88afebcfdddb11d498049d3a17d5175f2ea316e"
+  "buddy_page_suggest_next": "bf9ad7c43782bf58ea423ac507f9949fa80765313c59867ab7a172481856014a"
 }
 -->
 <resources>
     <string name="buddy_page_change">%1$s yerine başka bir arkadaş seç</string>
     <string name="buddy_page_choose">Arkadaşını seç</string>
-    <string name="buddy_page_weekly_summary">Haftalık özet</string>
     <string name="buddy_page_past_conversations">Geçmiş yazışmalar</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Merhaba! Ben %1$s, yapay zekâ ders arkadaşın. Bana istediğini sor ya da planında neyi değiştirmemi istediğini söyle.</string>

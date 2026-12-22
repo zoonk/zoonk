@@ -1,5 +1,4 @@
-import { type MemoryFact, type MemoryInsight, type Milestone, prisma } from "@zoonk/db";
-import { toUTCMidnight } from "@zoonk/utils/date";
+import { type MemoryFact, type Milestone, prisma } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
 export async function memoryFactFixture(
@@ -7,20 +6,6 @@ export async function memoryFactFixture(
 ) {
   return prisma.memoryFact.create({
     data: { category: "goals", origin: "said", statement: "Wants to pass a test exam", ...attrs },
-  });
-}
-
-export async function memoryInsightFixture(
-  attrs: FixtureAttrs<MemoryInsight, "payload"> & Pick<MemoryInsight, "userId">,
-) {
-  return prisma.memoryInsight.create({
-    data: {
-      inputHash: `test-hash-${crypto.randomUUID()}`,
-      kind: "tip",
-      localDate: toUTCMidnight(new Date()),
-      message: "Try a two-minute break before the last questions.",
-      ...attrs,
-    },
   });
 }
 

@@ -5156,64 +5156,6 @@
         }
       }
     },
-    "Logbook" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logbuch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitácora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Journal de bord"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diario di bordo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習記録"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습 일지"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dziennik nauki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diário de bordo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışma günlüğü"
-          }
-        }
-      }
-    },
     "lower priority" : {
       "localizations" : {
         "de" : {
@@ -9175,64 +9117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu üniteyi bitirince neler yapabileceğim?"
-          }
-        }
-      }
-    },
-    "What you did this week next to the last, and what comes next." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du diese Woche im Vergleich zur letzten gemacht hast und was als Nächstes kommt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que hiciste esta semana en comparación con la anterior y lo que sigue."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que tu as fait cette semaine par rapport à la semaine dernière, et la suite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa hai fatto questa settimana rispetto alla scorsa e cosa ti aspetta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週と先週の学習を見比べ、これからの予定を確認できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 주에 한 일을 지난주와 비교하고, 다음에 할 일을 확인할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja nauka w tym tygodniu na tle poprzedniego i kolejne kroki."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você fez nesta semana em comparação com a anterior e o que vem a seguir."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hafta ve geçen hafta yaptıklarının karşılaştırması ve sırada neler olduğu."
           }
         }
       }

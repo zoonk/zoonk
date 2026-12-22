@@ -1,14 +1,15 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
-import { type ActivitySkill } from "./activity-signals";
+import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { FEW_LESSONS, type PrerequisiteEdge } from "./gap-size";
 
 const MAX_DEPTH = FEW_LESSONS + 1;
 
 const MAX_SKILLS = 40;
 
-export type PrerequisiteGraph = { edges: PrerequisiteEdge[]; skills: Map<string, ActivitySkill> };
+export type NamedSkill = { id: string; name: string };
+
+export type PrerequisiteGraph = { edges: PrerequisiteEdge[]; skills: Map<string, NamedSkill> };
 
 export async function loadKnownSkillIds({
   skillIds,
@@ -74,7 +75,7 @@ async function walk({
       ],
       skills: new Map([
         ...graph.skills,
-        ...kept.map((row): [string, ActivitySkill] => [row.prerequisite.id, row.prerequisite]),
+        ...kept.map((row): [string, NamedSkill] => [row.prerequisite.id, row.prerequisite]),
       ]),
     },
     userId,

@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "6a05fc5a63782d15ee107a83fa5a2587f04ecf72b0153ae9fa73922748da81fa",
   "tutor_offer_home_country_saved": "1e4741e3664c741ac73bed8060eaa325449a6eb845bd572fa22c8b1cacddcd6d",
   "tutor_offer_home_country_title": "6780258adfbba139ee1efb1c8e2a1e3d73f1199a61f349a0ac3cdfe794a138f7",
-  "tutor_offer_logbook": "1b6e3c0845a0387d0298a167ce69a072aee4504985fd5ace83c4c7f3b1ba92f1",
-  "tutor_offer_logbook_description": "78961d89bd80884a54e6651f6b5dbf3bcd5dd66846164acf58125cab54d3205a",
   "tutor_offer_manage": "08663edebad949480acce71052bbceb65c354aea61acd804c4f9313012893a35",
   "tutor_offer_memory": "17f182ad954d3850ae86a771c857603ffc7bcd5008161cef4defc04e02343020",
   "tutor_offer_memory_description": "6e169211866e5782b195ec8a771624029fcb507bb9d91ece847bf633a3622047",
@@ -293,8 +291,6 @@
     <plurals name="tutor_offer_pronunciation">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
-    <string name="tutor_offer_logbook">학습 일지</string>
-    <string name="tutor_offer_logbook_description">이번 주에 한 일을 지난주와 비교하고, 다음에 할 일을 확인할 수 있어요.</string>
     <string name="tutor_offer_memory">메모리</string>
     <string name="tutor_offer_memory_description">짝꿍이 기억하는 내 정보를 확인하고 수정하거나 삭제할 수 있어요.</string>
     <string name="tutor_offer_stats">통계</string>

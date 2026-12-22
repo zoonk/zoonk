@@ -22,14 +22,12 @@
   "buddy_page_suggest_focus": "e2366061876326583dcb5cafe28e71a97f039372a95e321e95f60bfb46ed4677",
   "buddy_page_suggest_known": "95212209035f173b19de290e94756c2f7c190a84e134633b5d9d50f504a74fc7",
   "buddy_page_suggest_mistake": "6ce0e7b334621452e9068fb7b9a05fc054da1eaff23f1149c999755aed5690b8",
-  "buddy_page_suggest_next": "8b21d9e54cc3f9a665251c00f831f4e3ca2db07284e6e218783d635b7bea8bd0",
-  "buddy_page_weekly_summary": "04b4c99226f3160d4ac894b1498c9e197d829909a32017db2514044bf25c073e"
+  "buddy_page_suggest_next": "8b21d9e54cc3f9a665251c00f831f4e3ca2db07284e6e218783d635b7bea8bd0"
 }
 -->
 <resources>
     <string name="buddy_page_change">%1$sを変える</string>
     <string name="buddy_page_choose">相棒を選ぶ</string>
-    <string name="buddy_page_weekly_summary">週間まとめ</string>
     <string name="buddy_page_past_conversations">過去のチャット</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。何でも聞いてください。学習計画で変えたいことも教えてください。</string>

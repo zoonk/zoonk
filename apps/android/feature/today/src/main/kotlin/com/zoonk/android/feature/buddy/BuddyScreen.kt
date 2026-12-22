@@ -426,8 +426,8 @@ private fun BuddyNameMenu(
                 },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_psychology), contentDescription = null) },
             )
-            HorizontalDivider()
             onConversations?.let {
+                HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.buddy_page_past_conversations)) },
                     onClick = {
@@ -437,14 +437,6 @@ private fun BuddyNameMenu(
                     leadingIcon = { Icon(painterResource(R.drawable.ic_forum), contentDescription = null) },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.buddy_page_weekly_summary)) },
-                onClick = {
-                    open = false
-                    navigator.open(AppRoute.Logbook)
-                },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_event_note), contentDescription = null) },
-            )
             if (onDelete != null) {
                 HorizontalDivider()
                 DropdownMenuItem(

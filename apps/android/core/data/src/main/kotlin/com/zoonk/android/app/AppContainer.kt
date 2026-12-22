@@ -355,8 +355,10 @@ class AppContainer private constructor(
     val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =
         RecapStore(
-            api = { session, goalId, timeZone ->
-                perform { api.clients(session).milestones.getCurrentUserWeeklyRecap(goalId = goalId, timeZone = timeZone) }
+            api = { session, goalId, day, timeZone ->
+                perform {
+                    api.clients(session).milestones.getCurrentUserWeeklyRecap(goalId = goalId, timeZone = timeZone, weekStart = day)
+                }
             },
             cache = cache,
             timeZone = timeZone,

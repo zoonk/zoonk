@@ -26,7 +26,6 @@
   "search_language": "e96d8b0c338ed3d039c71f9c25959459ab79a5c479f9685ba2f599dad086fd54",
   "search_log_in": "40c1ab1a9b6d2c77399d38c27e2ea20b0d99213e19c7128c4e76983f9644a6bd",
   "search_log_out": "b8d651a6bce909534d5b11b61a77f7d77dd529fb2183e51e3d6cc28091f6e118",
-  "search_logbook": "08908fc2f1ec1ad10d650b4b784322275254dda34caa5479162912512fb15b90",
   "search_memory": "957d292f5f00fa7ec032f929eb3b54926b2f83a03a1d67a019cb67060572c3de",
   "search_mistakes_notebook": "ae0cf89a447481b53a80a739fc7a8ea987c69ff96663a1bbf07efcb3bfc05f09",
   "search_mock_exam": "1fba93e75e5a2c279988bd6c50cae15d1d872b9232a271fcc435881f75b8c89b",
@@ -73,7 +72,6 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">insignias, trofeo, medalla</string>
     <string name="search_mistakes_notebook">Cuaderno de errores</string>
-    <string name="search_logbook">Resumen semanal</string>
     <string name="search_switch_goal">Cambiar a %1$s</string>
     <string name="search_mock_exam">Simulacro de examen %1$s</string>
     <string name="search_home">Página de inicio</string>

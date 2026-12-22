@@ -81,13 +81,11 @@
 - “Stage” (the plan’s numbered part, “Stage 2”): “aşama” (“2. aşama”)
 - “Mock exam”, including speaking mocks: “deneme sınavı”, never just “deneme”, which is a try
 - The placement test, whatever the English calls it (“level test”, “placement”, an exam's “diagnostic”): “seviye tespit testi”, never “seviye belirleme” or a bare “seviye testi”
-- “Logbook”: “Çalışma günlüğü”
 - “Fading” (needs review): “Tekrar edilecek”
 - “Overview” (a course level): “Genel bakış”
 - “Beginner” / “Intermediate” / “Advanced” (course levels): “Başlangıç” / “Orta seviye” / “İleri seviye”
 - “Quick lesson”: “Hızlı ders”
 - “Focus test”: “Odak testi”
-- “Weekly summary”: “Haftalık özet”
 - “Full review”: “Genel tekrar”; spaced review: “tekrar”
 - Belts: “kuşak”, not “kemer”; “Purple belt”: “Mor kuşak”
 

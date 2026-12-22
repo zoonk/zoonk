@@ -1,27 +1,30 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { loadSkillLessons } from "../../../plans/_utils/planner-lessons";
-import { parsePlanGraph } from "../../../plans/path/plan-state";
-import { type PlannerLesson } from "../../../plans/path/plan-units";
-import { type ActivitySkill } from "./activity-signals";
+import { parsePlanGraph } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 import {
   countGapLessons,
   findSkillChapterId,
   isChapterSized,
   orderPrerequisiteChain,
 } from "./gap-size";
-import { type PrerequisiteGraph, loadUnlearnedPrerequisites } from "./prerequisite-chain";
+import { loadSkillLessons } from "./planner-lessons";
+import {
+  type NamedSkill,
+  type PrerequisiteGraph,
+  loadUnlearnedPrerequisites,
+} from "./prerequisite-chain";
 import { loadChapterGapSkills } from "./prerequisite-chapters";
 
 const MAX_GAPS = 5;
 
-type GapSkill = ActivitySkill & { lessons: number };
+type GapSkill = NamedSkill & { lessons: number };
 
 export type PrerequisiteGap = {
-  beforeSkill: ActivitySkill;
+  beforeSkill: NamedSkill;
   chapter: { id: string; title: string } | null;
   lessons: number;
-  skill: ActivitySkill;
+  skill: NamedSkill;
   skills: GapSkill[];
 };
 
@@ -34,7 +37,7 @@ async function loadPlanFootprint({
   goalSkills,
 }: {
   goalId: string;
-  goalSkills: readonly ActivitySkill[];
+  goalSkills: readonly NamedSkill[];
 }): Promise<PlanFootprint> {
   const plan = await prisma.plan.findUnique({
     select: { graph: true, items: { select: { lessonId: true } } },
@@ -54,7 +57,7 @@ function findRoots({
   weakSkills,
 }: {
   graph: PrerequisiteGraph;
-  weakSkills: readonly ActivitySkill[];
+  weakSkills: readonly NamedSkill[];
 }): GapRoot[] {
   const roots = weakSkills.flatMap((beforeSkill) =>
     graph.edges
@@ -81,7 +84,7 @@ function toGap({
   footprint: PlanFootprint;
   lessons: readonly PlannerLesson[];
   root: GapRoot;
-  skills: readonly ActivitySkill[];
+  skills: readonly NamedSkill[];
 }): PrerequisiteGap {
   const count = countGapLessons({
     lessons,
@@ -162,8 +165,8 @@ export async function loadPrerequisiteGaps({
   weakSkills,
 }: {
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language" | "userId">;
-  goalSkills: readonly ActivitySkill[];
-  weakSkills: readonly ActivitySkill[];
+  goalSkills: readonly NamedSkill[];
+  weakSkills: readonly NamedSkill[];
 }): Promise<PrerequisiteGap[]> {
   if (weakSkills.length === 0) {
     return [];

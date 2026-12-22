@@ -69,7 +69,6 @@ msgstr "두뇌력"
 #: src/onboarding/steps/reveal-body.tsx
 #: src/session/session-shell.tsx
 #: src/session/up-next.tsx
-#: src/week/logbook-sections.tsx
 msgctxt "nC-1Um"
 msgid "Up next"
 msgstr "다음"
@@ -363,7 +362,6 @@ msgstr "계속하기"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "시작"
@@ -706,6 +704,7 @@ msgstr "내 계획에 포함"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
+#: src/today/today-week-added.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -1999,12 +1998,6 @@ msgid "Past conversations"
 msgstr "지난 채팅"
 
 #: src/buddies/buddy-menu.tsx
-#: src/today/today-week-sheet.tsx
-msgctxt "ca-yU-"
-msgid "Weekly summary"
-msgstr "주간 요약"
-
-#: src/buddies/buddy-menu.tsx
 msgctxt "9eR0Qp"
 msgid "Delete conversation"
 msgstr "채팅 삭제"
@@ -3081,6 +3074,7 @@ msgstr "레슨을 완료하면 여기에 표시돼요. 언제든 다시 해 볼 
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
+#: src/today/today-week-added.tsx
 msgctxt "eFuLTR"
 msgid "Couldn’t load the list."
 msgstr "목록을 불러오지 못했어요."
@@ -3285,16 +3279,6 @@ msgstr "오답 노트"
 msgctxt "QuYMQ2"
 msgid "{count, plural, one {Say # word again} other {Say # words again}}"
 msgstr "{count, plural, other {단어 #개 다시 소리 내어 말하기}}"
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "Kadbny"
-msgid "What you did this week next to the last, and what comes next."
-msgstr "이번 주에 한 일을 지난주와 비교하고, 다음에 할 일을 확인할 수 있어요."
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "_qTRbZ"
-msgid "Logbook"
-msgstr "학습 일지"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Kvxbfx"
@@ -4077,6 +4061,7 @@ msgstr "오답 하나당 정답 점수의 {share}만큼 감점돼요"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
+#: src/today/today-week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -13203,21 +13188,6 @@ msgctxt "o0jPow"
 msgid "Your exam is over. Keep studying, or archive this goal?"
 msgstr "시험이 끝났어요. 계속 공부할까요, 이 목표를 보관할까요?"
 
-#: src/today/today-insight.tsx
-msgctxt "HEEfpS"
-msgid "From your recent answers"
-msgstr "최근 답변을 바탕으로"
-
-#: src/today/today-insight.tsx
-msgctxt "zzKKt8"
-msgid "Noted."
-msgstr "확인했어요."
-
-#: src/today/today-insight.tsx
-msgctxt "NYTGIb"
-msgid "Got it"
-msgstr "확인"
-
 #: src/today/today-next-wait.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -13228,6 +13198,44 @@ msgstr "다음 레슨을 준비하고 있어요…"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, other {#개 남음}}"
+
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#: src/today/today-week-added.tsx
+msgctxt "oXgNDY"
+msgid "{time} more"
+msgstr "{time} 더"
+
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#: src/today/today-week-added.tsx
+msgctxt "_DUZki"
+msgid "{count, number} more"
+msgstr "{count, number}개 더"
+
+#: src/today/today-week-added.tsx
+msgctxt "t1zI4h"
+msgid "New topics"
+msgstr "새로 배운 주제"
+
+#: src/today/today-week-added.tsx
+msgctxt "IWrblK"
+msgid "Reviews done"
+msgstr "완료한 복습"
+
+#: src/today/today-week-added.tsx
+msgctxt "mioNGq"
+msgid "Mistakes fixed"
+msgstr "고친 문제"
+
+#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
+#: src/today/today-week-added.tsx
+msgctxt "HZneUP"
+msgid "{topic} · {from} to {to}"
+msgstr "{topic} · {from}에서 {to}로"
+
+#: src/today/today-week-added.tsx
+msgctxt "YZYqtB"
+msgid "Most improved"
+msgstr "실력이 가장 늘어난 주제"
 
 #. After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.
 #: src/tools/tool-attachments.tsx
@@ -13308,79 +13316,6 @@ msgstr "약 {time}"
 msgctxt "tmcr8K"
 msgid "Lesson 1 · {time}"
 msgstr "레슨 1 · {time}"
-
-#: src/week/logbook-sections.tsx
-msgctxt "H2q9r9"
-msgid "{count, plural, =0 {# days studied} one {# day studied} other {# days studied}}"
-msgstr "{count, plural, =0 {#일 학습} other {#일 학습}}"
-
-#: src/week/logbook-sections.tsx
-msgctxt "E0UW5r"
-msgid "What a week, {name}!"
-msgstr "{name}님, 멋진 한 주였어요!"
-
-#: src/week/logbook-sections.tsx
-msgctxt "7-xkic"
-msgid "What a week!"
-msgstr "멋진 한 주였어요!"
-
-#: src/week/logbook-sections.tsx
-msgctxt "OSDyvJ"
-msgid "A quiet week"
-msgstr "조용한 한 주"
-
-#: src/week/logbook-sections.tsx
-msgctxt "Zjsbqs"
-msgid "Your first weekly summary comes this Sunday"
-msgstr "첫 주간 요약은 이번 일요일에 나와요"
-
-#: src/week/logbook-sections.tsx
-msgctxt "uJ3xDF"
-msgid "You finished {name}."
-msgstr "{name}을(를) 마쳤어요."
-
-#: src/week/logbook-sections.tsx
-msgctxt "Cm3HO1"
-msgid "Every week starts fresh."
-msgstr "매주가 새로운 시작이에요."
-
-#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
-#: src/week/logbook-sections.tsx
-msgctxt "oXgNDY"
-msgid "{time} more"
-msgstr "{time} 더"
-
-#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
-#: src/week/logbook-sections.tsx
-msgctxt "_DUZki"
-msgid "{count, number} more"
-msgstr "{count, number}개 더"
-
-#: src/week/logbook-sections.tsx
-msgctxt "t1zI4h"
-msgid "New topics"
-msgstr "새로 배운 주제"
-
-#: src/week/logbook-sections.tsx
-msgctxt "IWrblK"
-msgid "Reviews done"
-msgstr "완료한 복습"
-
-#: src/week/logbook-sections.tsx
-msgctxt "mioNGq"
-msgid "Mistakes fixed"
-msgstr "고친 문제"
-
-#: src/week/logbook-sections.tsx
-msgctxt "YZYqtB"
-msgid "Most improved"
-msgstr "실력이 가장 늘어난 주제"
-
-#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
-#: src/week/logbook-sections.tsx
-msgctxt "HZneUP"
-msgid "{topic} · {from} to {to}"
-msgstr "{topic} · {from}에서 {to}로"
 
 #. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx

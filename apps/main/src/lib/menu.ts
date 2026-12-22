@@ -50,7 +50,6 @@ const menu = {
   journey: { icon: MapIcon, url: "/plan" },
   lessons: { icon: HistoryIcon, url: "/lessons" },
   level: { icon: Brain, url: "/level" },
-  logbook: { icon: CalendarCheckIcon, url: "/logbook" },
   login: { icon: LogIn, url: "/login" },
   memory: { icon: BrainCircuitIcon, url: "/settings/memory" },
   mindMaps: { icon: NetworkIcon, url: "/mind-maps" },

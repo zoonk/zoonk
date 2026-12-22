@@ -83,7 +83,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "member-coverage": "Finds members of a complete list the plan leaves out",
   "memory-extraction": "Picks out lasting facts about a learner",
   "memory-gate": "Decides whether a fact is worth remembering",
-  "memory-insight": "Turns a week of study into one tip",
   "memory-reconcile": "Decides whether a new fact replaces an old one",
   "memory-relevance": "Decides whether a task should read a remembered fact",
   "mind-map-check": "Checks a chapter's mind map",

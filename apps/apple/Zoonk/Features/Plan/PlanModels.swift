@@ -1013,18 +1013,6 @@ enum PlanDate {
     format(isoDate, .sentence, today: today)
   }
 
-  /// "Nov 3 – 9", with the year when either end isn't in this year.
-  static func range(from start: String, to end: String, today: String) -> String {
-    guard let first = date(start), let last = date(end), first <= last else {
-      return start
-    }
-
-    let style = Date.IntervalFormatStyle(locale: .appLanguage, timeZone: .gmt)
-      .month(.abbreviated).day()
-    let anotherYear = inAnotherYear(start, today: today) || inAnotherYear(end, today: today)
-    return (first..<last).formatted(anotherYear ? style.year() : style)
-  }
-
   /// The learner's own calendar day, for a screen whose response carries no `today`.
   static func today(_ now: Date = .now, in timeZone: TimeZone = .current) -> String {
     LessonTodayChoices.day(of: now, in: timeZone)

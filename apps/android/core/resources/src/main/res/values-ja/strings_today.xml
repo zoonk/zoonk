@@ -20,14 +20,11 @@
   "today_exam_in_days_estimate": "804bfdacbdfd670820a48660025021293ebbe073d83ba2e62abb315d2cfa6e8f",
   "today_finished_goal": "44b37ccd0984c6b38671bff3300c85010c2933320686fa7003748fd07e525d12",
   "today_get_lessons": "3dcc7b804b8c0e679547ef1a1fea583b499cdb633f988eee333cb978f19ac3b1",
-  "today_insight_got_it": "d4ee0c5c3ae78f299fec30b41a90f4890a489cddd7c597c420c2b600f9468ca1",
-  "today_insight_label": "1308838b71558b39bd9c87ffe237b82d97f29c89e2f53f9a0fb166cb90527d04",
   "today_lesson_skipped": "31a2e404276da177768b40e9aeaad8c968f6955acee7a0dce7404212e1d0b750",
   "today_missions_row": "d5d66b476013e9e9ee70463b0ed6d40cf9d055ee926b03739362c28904a7b6e8",
   "today_mistakes_notebook": "ac592af7b759c937bf273984b5bcbaed0246737a29dd1d0b0bbb976a282b8d66",
   "today_next_lessons": "ab4ad78f8dfc3d452e71e88baf6a04ef3ee7f5a4a1de71ea5abdf445edc60729",
   "today_next_preparing": "99e3db3d6fc3df7aebd127fac65a88dabbca4f3d34f53b15b8bbff5da3b20f44",
-  "today_noted": "3f841ee338d5fb3ef3c1f1d38f4f30710c4aca42440911d518be5adde9203ca5",
   "today_notice_exam": "4276446a612d60ded2fb121da245d629a39be05fa203f3b9f3ef3de03ffbec70",
   "today_notice_exam_choice": "287f434fd4ee0a75aa9254af652a43388e958879a04a80a206fe94592aeb7aed",
   "today_open_failed": "9032c6f24a8c020c925cbed07be4d80411c47946af828947082ebf167a3eded9",
@@ -59,8 +56,7 @@
   "today_week_days": "18670b6770a3f76334df95762ded7dd9fac89f7553431734d89b0368454b5d01",
   "today_week_studied": "8ead90c8c430212f18230f528d0bebda25aa5f1038f71fa02ef4f68b8be6bfed",
   "today_week_title": "28b8ec9aa2598852abf6bd06dec0bc89dfee2a24e9cbcae47cd184d7467cb133",
-  "today_week_today": "e7abd163b411d0fdd28c3c41e4d2e8cca2344f8118b29f4cef8b309f2a3a18b7",
-  "today_weekly_summary": "352cfa1fe6cbe5c1e7fbc2d39194133b2cc60244d818824fc2b3bfc3012eb593"
+  "today_week_today": "e7abd163b411d0fdd28c3c41e4d2e8cca2344f8118b29f4cef8b309f2a3a18b7"
 }
 -->
 <resources>
@@ -118,9 +114,6 @@
     <string name="today_take_mock">模試を受ける</string>
     <string name="today_continue_mock">模試を再開する</string>
     <string name="today_notice_exam">試験</string>
-    <string name="today_insight_label">最近の回答から</string>
-    <string name="today_insight_got_it">OK</string>
-    <string name="today_noted">わかりました。</string>
     <string name="today_undo">元に戻す</string>
     <string name="today_notice_exam_choice">試験の選択</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
@@ -146,8 +139,6 @@
     <string name="today_step_more_options">%1$sのその他のオプション</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">ミッション</string>
-    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
-    <string name="today_weekly_summary">週間まとめ</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">一時停止中</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->

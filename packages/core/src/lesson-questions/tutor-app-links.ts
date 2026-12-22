@@ -9,7 +9,6 @@ const TUTOR_PAGE_PATHS = {
   energy: "/energy",
   exam: "/exam",
   level: "/level",
-  logbook: "/logbook",
   memory: "/settings/memory",
   mindMaps: "/mind-maps",
   mistakes: "/mistakes",

@@ -1,6 +1,6 @@
 import { getBrowserLocale } from "@/i18n/locale";
 import { type TutorAnswerRun } from "@zoonk/core/lesson-questions/tutor-answer";
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
+import { type NewToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
@@ -22,7 +22,6 @@ export async function loadConfirmationWords(language: string) {
     essay: (subject: string) =>
       t("Below you can see when your plan practices {subject}.", { subject }),
     homeCountry: t("Below you can save where you live for new goals and your examples."),
-    logbook: t("Below is your week in review."),
     memory: t("Below you can see and change what I remember about you."),
     mistakes: t("Below is your mistakes notebook, with practice for each one."),
     mockExam: t("Below you can choose a mock exam to take now."),
@@ -37,7 +36,7 @@ export async function loadConfirmationWords(language: string) {
 
 export type ConfirmationWords = Awaited<ReturnType<typeof loadConfirmationWords>>;
 
-function describeOffer({ offer, words }: { offer: TutorToolOffer; words: ConfirmationWords }) {
+function describeOffer({ offer, words }: { offer: NewToolOffer; words: ConfirmationWords }) {
   switch (offer.kind) {
     case "chapterTest":
       return words.chapterTest(offer.chapterTitle);
@@ -47,7 +46,6 @@ function describeOffer({ offer, words }: { offer: TutorToolOffer; words: Confirm
     case "homeCountry":
     case "chooseFocus":
     case "conversationCall":
-    case "logbook":
     case "memory":
     case "mistakes":
     case "mockExam":

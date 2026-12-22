@@ -22,14 +22,12 @@
   "buddy_page_suggest_focus": "4c82896edb1a31b160dd6838e78bbbb4081b95d6b1ba25698b0a120629bc8c5d",
   "buddy_page_suggest_known": "c048dacccba7626562416b53ac996509effff98df064be06966004e556cff397",
   "buddy_page_suggest_mistake": "e666c51c5b448be7ef49a73ecb20740826b5dc518a88374d686e0d9f3272603e",
-  "buddy_page_suggest_next": "0d11afc0b8604e310e16f29f67bcadda9c502945b6b8d96a566237ac34e9e916",
-  "buddy_page_weekly_summary": "09d398fccbfb4788f6fd25688bf2e3bd0daf534ea8645bccfa55765b8ae0f4f9"
+  "buddy_page_suggest_next": "0d11afc0b8604e310e16f29f67bcadda9c502945b6b8d96a566237ac34e9e916"
 }
 -->
 <resources>
     <string name="buddy_page_change">%1$s wechseln</string>
     <string name="buddy_page_choose">Wähle deinen Buddy</string>
-    <string name="buddy_page_weekly_summary">Wochenrückblick</string>
     <string name="buddy_page_past_conversations">Frühere Chats</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Hallo! Ich bin %1$s, dein KI-Lernbuddy. Frag mich, was du möchtest, oder sag mir, was sich an deinem Plan ändern soll.</string>

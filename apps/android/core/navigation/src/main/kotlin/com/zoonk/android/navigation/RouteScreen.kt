@@ -66,8 +66,6 @@ val AppRoute.screen: String
 
             is AppRoute.Session, is AppRoute.QuestionBlock -> "session"
 
-            AppRoute.Logbook -> "logbook"
-
             is AppRoute.Lesson -> "learn"
 
             is AppRoute.Pattern -> "pattern"

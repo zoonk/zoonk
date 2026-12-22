@@ -69,7 +69,6 @@ msgstr "BP"
 #: src/onboarding/steps/reveal-body.tsx
 #: src/session/session-shell.tsx
 #: src/session/up-next.tsx
-#: src/week/logbook-sections.tsx
 msgctxt "nC-1Um"
 msgid "Up next"
 msgstr "Als Nächstes"
@@ -363,7 +362,6 @@ msgstr "Weiter"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Starten"
@@ -706,6 +704,7 @@ msgstr "In deinem Plan"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
+#: src/today/today-week-added.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -1999,12 +1998,6 @@ msgid "Past conversations"
 msgstr "Frühere Chats"
 
 #: src/buddies/buddy-menu.tsx
-#: src/today/today-week-sheet.tsx
-msgctxt "ca-yU-"
-msgid "Weekly summary"
-msgstr "Wochenrückblick"
-
-#: src/buddies/buddy-menu.tsx
 msgctxt "9eR0Qp"
 msgid "Delete conversation"
 msgstr "Chat löschen"
@@ -3081,6 +3074,7 @@ msgstr "Hier findest du deine abgeschlossenen Lektionen und kannst sie jederzeit
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
+#: src/today/today-week-added.tsx
 msgctxt "eFuLTR"
 msgid "Couldn’t load the list."
 msgstr "Wir konnten die Liste nicht laden."
@@ -3285,16 +3279,6 @@ msgstr "Fehlerheft"
 msgctxt "QuYMQ2"
 msgid "{count, plural, one {Say # word again} other {Say # words again}}"
 msgstr "{count, plural, one {Sag # Wort noch einmal} other {Sag # Wörter noch einmal}}"
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "Kadbny"
-msgid "What you did this week next to the last, and what comes next."
-msgstr "Was du diese Woche im Vergleich zur letzten gemacht hast und was als Nächstes kommt."
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "_qTRbZ"
-msgid "Logbook"
-msgstr "Logbuch"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Kvxbfx"
@@ -4077,6 +4061,7 @@ msgstr "Eine falsche Antwort kostet {share} der Punkte einer richtigen Antwort"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
+#: src/today/today-week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -13203,21 +13188,6 @@ msgctxt "o0jPow"
 msgid "Your exam is over. Keep studying, or archive this goal?"
 msgstr "Deine Prüfung ist vorbei. Weiterlernen oder dieses Ziel archivieren?"
 
-#: src/today/today-insight.tsx
-msgctxt "HEEfpS"
-msgid "From your recent answers"
-msgstr "Aus deinen letzten Antworten"
-
-#: src/today/today-insight.tsx
-msgctxt "zzKKt8"
-msgid "Noted."
-msgstr "Alles klar."
-
-#: src/today/today-insight.tsx
-msgctxt "NYTGIb"
-msgid "Got it"
-msgstr "Verstanden"
-
 #: src/today/today-next-wait.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -13228,6 +13198,44 @@ msgstr "Deine nächsten Lektionen werden vorbereitet…"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, other {# übrig}}"
+
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#: src/today/today-week-added.tsx
+msgctxt "oXgNDY"
+msgid "{time} more"
+msgstr "{time} mehr"
+
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#: src/today/today-week-added.tsx
+msgctxt "_DUZki"
+msgid "{count, number} more"
+msgstr "{count, number} mehr"
+
+#: src/today/today-week-added.tsx
+msgctxt "t1zI4h"
+msgid "New topics"
+msgstr "Neue Themen"
+
+#: src/today/today-week-added.tsx
+msgctxt "IWrblK"
+msgid "Reviews done"
+msgstr "Abgeschlossene Wiederholungen"
+
+#: src/today/today-week-added.tsx
+msgctxt "mioNGq"
+msgid "Mistakes fixed"
+msgstr "Korrigierte Fehler"
+
+#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
+#: src/today/today-week-added.tsx
+msgctxt "HZneUP"
+msgid "{topic} · {from} to {to}"
+msgstr "{topic} · von {from} auf {to}"
+
+#: src/today/today-week-added.tsx
+msgctxt "YZYqtB"
+msgid "Most improved"
+msgstr "Größter Fortschritt"
 
 #. After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.
 #: src/tools/tool-attachments.tsx
@@ -13308,79 +13316,6 @@ msgstr "etwa {time}"
 msgctxt "tmcr8K"
 msgid "Lesson 1 · {time}"
 msgstr "Lektion 1 · {time}"
-
-#: src/week/logbook-sections.tsx
-msgctxt "H2q9r9"
-msgid "{count, plural, =0 {# days studied} one {# day studied} other {# days studied}}"
-msgstr "{count, plural, =0 {# Tage gelernt} one {# Tag gelernt} other {# Tage gelernt}}"
-
-#: src/week/logbook-sections.tsx
-msgctxt "E0UW5r"
-msgid "What a week, {name}!"
-msgstr "Was für eine Woche, {name}!"
-
-#: src/week/logbook-sections.tsx
-msgctxt "7-xkic"
-msgid "What a week!"
-msgstr "Was für eine Woche!"
-
-#: src/week/logbook-sections.tsx
-msgctxt "OSDyvJ"
-msgid "A quiet week"
-msgstr "Eine ruhige Woche"
-
-#: src/week/logbook-sections.tsx
-msgctxt "Zjsbqs"
-msgid "Your first weekly summary comes this Sunday"
-msgstr "Diesen Sonntag bekommst du deinen ersten Wochenrückblick"
-
-#: src/week/logbook-sections.tsx
-msgctxt "uJ3xDF"
-msgid "You finished {name}."
-msgstr "Du hast {name} abgeschlossen."
-
-#: src/week/logbook-sections.tsx
-msgctxt "Cm3HO1"
-msgid "Every week starts fresh."
-msgstr "Jede Woche ist ein neuer Anfang."
-
-#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
-#: src/week/logbook-sections.tsx
-msgctxt "oXgNDY"
-msgid "{time} more"
-msgstr "{time} mehr"
-
-#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
-#: src/week/logbook-sections.tsx
-msgctxt "_DUZki"
-msgid "{count, number} more"
-msgstr "{count, number} mehr"
-
-#: src/week/logbook-sections.tsx
-msgctxt "t1zI4h"
-msgid "New topics"
-msgstr "Neue Themen"
-
-#: src/week/logbook-sections.tsx
-msgctxt "IWrblK"
-msgid "Reviews done"
-msgstr "Abgeschlossene Wiederholungen"
-
-#: src/week/logbook-sections.tsx
-msgctxt "mioNGq"
-msgid "Mistakes fixed"
-msgstr "Korrigierte Fehler"
-
-#: src/week/logbook-sections.tsx
-msgctxt "YZYqtB"
-msgid "Most improved"
-msgstr "Größter Fortschritt"
-
-#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
-#: src/week/logbook-sections.tsx
-msgctxt "HZneUP"
-msgid "{topic} · {from} to {to}"
-msgstr "{topic} · von {from} auf {to}"
 
 #. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx

@@ -26,7 +26,6 @@
   "search_language": "fd93dc7cdc6c062d6cbfdfe570a5beceed1a28f511b0966796178e6dc383020a",
   "search_log_in": "c2bfe6a860aa9aebadb80f34176385d14d4b3d069aa60f41eab3bb67fe22ae51",
   "search_log_out": "fec3ff5a23cc12c2645aabdd063f196d4f4ea6904b2fa4c2c731b32a00f17894",
-  "search_logbook": "4cedd1d8606fdb5b0b281182f246d09d221c03c95b40280da2c7a74e5c1d0a40",
   "search_memory": "0abbb4ff06bb92345c2e03538cc5da249f941b93d4f5248be32fca3157ab1715",
   "search_mistakes_notebook": "b2e0a243e5968126c3edbf799f9de0be40f1b11770faf04183f14ecba3fbe19d",
   "search_mock_exam": "18501470e626ed1a78aa2ba2cde47ff9e1e8a8c5b8829bd2e23480a8f4d6d76e",
@@ -73,7 +72,6 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">rozetler, kupa, madalya</string>
     <string name="search_mistakes_notebook">Yanlış defteri</string>
-    <string name="search_logbook">Haftalık özet</string>
     <string name="search_switch_goal">%1$s hedefine geç</string>
     <string name="search_mock_exam">Deneme sınavı %1$s</string>
     <string name="search_home">Ana sayfaya git</string>

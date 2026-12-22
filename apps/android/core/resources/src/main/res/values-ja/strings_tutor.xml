@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "4c077194f67247de9c7809d3c038e33066b5345bc849cbf4a6ed6f2fe0661b94",
   "tutor_offer_home_country_saved": "2c688b4f5b1cfa4ebf7102afbd41264725d587e1cf592bd8b87566546df699ee",
   "tutor_offer_home_country_title": "f961b925b2900eb774ea4ff26c61055b1785cb397bb4b9117c345d23f083348b",
-  "tutor_offer_logbook": "844b8b10292964b75de201c44c134f51944d4014e21da958d89035fac9db2583",
-  "tutor_offer_logbook_description": "f30c04bddce1b8bf54ad793be0f8b5a3ae84b360e5efbfcebd0adc2e7f7ac4b0",
   "tutor_offer_manage": "3f7e78abdc035303ae91875e69ba702cf93843dac002a46c5868b5fc68e142d7",
   "tutor_offer_memory": "2c0932036c3dee2334177bdb90f045932cf653583531f787262dd49d6b95be5b",
   "tutor_offer_memory_description": "2fc21694d509dc4bc5cfdab68b88a0a5cfa9f65cfed9ff7b4492459764adf442",
@@ -293,8 +291,6 @@
     <plurals name="tutor_offer_pronunciation">
         <item quantity="other">%d語をもう一度声に出して言う</item>
     </plurals>
-    <string name="tutor_offer_logbook">学習記録</string>
-    <string name="tutor_offer_logbook_description">今週と先週の学習を見比べ、これからの予定を確認できます。</string>
     <string name="tutor_offer_memory">メモリ</string>
     <string name="tutor_offer_memory_description">相棒が覚えている自分の情報を確認・修正・削除できます。</string>
     <string name="tutor_offer_stats">統計</string>

@@ -23,7 +23,6 @@ enum AppRoute: Hashable, Identifiable {
   case search
 
   case session
-  case logbook
   /// The buddy's glasses and Challenge wins, pushed over the buddy.
   case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a

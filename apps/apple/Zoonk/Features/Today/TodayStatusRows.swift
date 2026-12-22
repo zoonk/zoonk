@@ -123,8 +123,8 @@ struct TodayStatusSection<Lead: View>: View {
   }
 
   private var weekSheet: some View {
-    TodayWeekSheet(week: view.week) {
-      close(\.week, then: .open(.logbook))
+    TodayWeekSheet(goalID: view.goal.id, week: view.week) {
+      close(\.week, then: .open(.collection))
     }
   }
 
@@ -252,66 +252,5 @@ private struct TodayLimitRow: View {
       localized: "\(allowance.left) left", table: "Today", locale: .appLanguage,
       comment:
         "On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.")
-  }
-}
-
-private struct TodayWeekSheet: View {
-  let week: StudiedWeek
-  let openSummary: () -> Void
-
-  var body: some View {
-    Section {
-      ForEach(week.days, id: \.date) { day in
-        WeekDayRow(day: day, isToday: day.date == week.today)
-      }
-    }
-
-    Section {
-      Button(action: openSummary) {
-        ListRow(Text("Weekly summary", tableName: "Today", comment: "Opens the week's summary")) {
-          Image(systemName: "book.pages")
-        } trailing: {
-          EmptyView()
-        }
-        .disclosureChevron()
-      }
-      .tint(.primary)
-    }
-  }
-}
-
-private struct WeekDayRow: View {
-  let day: StudiedWeek.Day
-  let isToday: Bool
-
-  @ScaledMetric(relativeTo: .body) private var ringSize = 16.0
-
-  var body: some View {
-    let weekday = Text(verbatim: PlanDate.weekdayName(day.date).labelCased())
-    let isQuiet = !day.studied && !isToday
-
-    RowLayout(valuePart: time.map { .text(Text(verbatim: $0)) } ?? .inferred) {
-      StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
-    } words: {
-      weekday
-        .layoutPart(.label, text: weekday)
-        .typeStyle(.rowTitle.weight(isQuiet ? .regular : .medium))
-        .foregroundStyle(isQuiet ? Color.mutedForeground : Color(.foreground))
-    } value: {
-      if let time {
-        Text(verbatim: time)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(StudiedDayRing.status(studied: day.studied, isToday: isToday))
-  }
-
-  /// Whole minutes, so a day with any time never reads as none.
-  private var time: String? {
-    day.seconds.flatMap { seconds in
-      seconds > 0 ? studyDuration(minutes: Int((Double(seconds) / 60).rounded(.up))) : nil
-    }
   }
 }

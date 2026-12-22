@@ -20,14 +20,11 @@
   "today_exam_in_days_estimate": "5db63de32b8bfec95683f6315a8659bf09f6b0c9cecee6ccaa0b237f6f823b33",
   "today_finished_goal": "5c6fb32d13eb4d00c0a0a747715ec1b4f2b63c6360cf2bd573534b45b19ee6a0",
   "today_get_lessons": "42d711efe633838a96be601bdf5b1742b0cd7d97da962c4257105fa3e520b6bd",
-  "today_insight_got_it": "98c9816c5fa06040d65dda9c7bf8c765e033e38fd8014d70779c2092e3137146",
-  "today_insight_label": "302b9c2add769edbb76983452013c938a774439acc71717d88fa54e3d47d98c2",
   "today_lesson_skipped": "1677ade0e73649563e779268373df30f8014aac6d058411e1c7dde467524541c",
   "today_missions_row": "744cd85e78382420cb7e7133827ad13fcdbdebbf45670ae1893e6dc0f91fa2d5",
   "today_mistakes_notebook": "607690686e6d99b3d3657370c402bca72522bc438a8aeba76e1039ec6855c8be",
   "today_next_lessons": "e0e09679114a72ba5a91ae89cfc3afeac34e9c33bf13d52e587fb6b7c1e73bfc",
   "today_next_preparing": "efaf09b287289d5861cb0d2b06b7f526da81372a1b41e6ee02f55a415ffc83e5",
-  "today_noted": "bf1c0ae5d4ebf8f997e3cc30d131e08dedb148acaf1e2d237ce6131b1d9856d2",
   "today_notice_exam": "d6822564c10e1d83f257a8abed6cb2dbfe144e68fd6357e06570539558bd3504",
   "today_notice_exam_choice": "abcdac4188136cd6218af19e781f65bbd3c145a839b070f33a07038e907eb530",
   "today_open_failed": "ef736fd63b62672b2b63291b2fa89eea098ae6b24f6dcf29e98723e4fd5c879e",
@@ -59,8 +56,7 @@
   "today_week_days": "646e24d9d79f48f933b746c72b0ad7968f03a1c35a039d756fe72ecc1ef36ae5",
   "today_week_studied": "baeab8c6b50b476370fdd19015287e843d1369f23bf915f6cbfe2552d4615eda",
   "today_week_title": "e09406b7563fb74cbbac62a00097c5e4bbe454b1828eae0dcbcc6dc3e4186bfd",
-  "today_week_today": "6452260abc6076eb832d3790bc43d66762bede4df66d57dee50707985caa5079",
-  "today_weekly_summary": "ece4ac6392e906e12a3dd27790c21dd0ab92e1a53910a195cf405cf9a7201c43"
+  "today_week_today": "6452260abc6076eb832d3790bc43d66762bede4df66d57dee50707985caa5079"
 }
 -->
 <resources>
@@ -124,9 +120,6 @@
     <string name="today_take_mock">Passer un examen blanc</string>
     <string name="today_continue_mock">Reprendre ton examen blanc</string>
     <string name="today_notice_exam">Ton examen</string>
-    <string name="today_insight_label">D’après tes réponses récentes</string>
-    <string name="today_insight_got_it">Compris</string>
-    <string name="today_noted">C’est noté.</string>
     <string name="today_undo">Annuler</string>
     <string name="today_notice_exam_choice">Choix d’examen</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
@@ -152,8 +145,6 @@
     <string name="today_step_more_options">Plus d’options pour %1$s</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Missions</string>
-    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
-    <string name="today_weekly_summary">Bilan de la semaine</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">En pause</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->

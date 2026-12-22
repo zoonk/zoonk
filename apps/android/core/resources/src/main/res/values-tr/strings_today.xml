@@ -20,14 +20,11 @@
   "today_exam_in_days_estimate": "f7a503c168deddd42e925f0e42ca7cc9c3d722968552698af2d9575a69164339",
   "today_finished_goal": "e6f730d2cb179059c05a34be8d856a7c0e0ffcc18606be18dffaec4724efa385",
   "today_get_lessons": "00e44abf3860f90de2b44777bb56997cf57ee1219a5d7ef9f4dd5ab47cac1b6c",
-  "today_insight_got_it": "4434999aa9d8ec6025e1948d66a96338b8367dc86381559029b9974088e8f620",
-  "today_insight_label": "cef89ba231b8e1193f4240e3be23d7e8bf8d05e0b03025e94499e8766e9c54df",
   "today_lesson_skipped": "e8e1150ebe4092f9b95cb26ced0a28449fbb5541a53616bb552fcd8b6df601e3",
   "today_missions_row": "a1d903b08e280a29706baede0910f08e0f4f467b2c0000ec4418a0b117ee4f0b",
   "today_mistakes_notebook": "c3276dd08db2994543e26630c8e509f767662dd9a0658336c03ac72a040f6361",
   "today_next_lessons": "ce3bb7f0eae0149985e0aac4f043eeae7f50a1c0ea5fd288b161500b4274fe67",
   "today_next_preparing": "8d655355a39be862a8f4f7b39ae79f7b1fddb93c4190d0987a335cf45be41bce",
-  "today_noted": "d0f09a2c379e55683c9bd7625e77434b96a2b93cd7ea43bc039abd828bb4dd89",
   "today_notice_exam": "49ee926be59232528f05e86f44000a7d403d11bf48a0022f17b9c634658be8cc",
   "today_notice_exam_choice": "3f4b50a0239217c9b91f1965855734fd0d5ca108a54750d5e766ee33eff6d804",
   "today_open_failed": "527e1698fc0e339b926d0d93b3d297e09703574b2f25ad9faae3e42c09752e21",
@@ -59,8 +56,7 @@
   "today_week_days": "581ae655a7654d33f97e0c8f9f442f0f96614f78597fdba8bb099550a5783fff",
   "today_week_studied": "eb90b260135f311fcbe031b70fe7354776653f2b1eb2197f5bc366830aa8609e",
   "today_week_title": "669ecfac32cf096f0afe9b5aaac65a77d30818a60f6dbb2572c8e052d89f7611",
-  "today_week_today": "6171d3ad348fd59992f32bfe067aba4d120864ac26ce5001e18a4ea9b37f89e5",
-  "today_weekly_summary": "5dc034341f26c734a5411761e6f743ef220593533bbc683167960cffd5ad547a"
+  "today_week_today": "6171d3ad348fd59992f32bfe067aba4d120864ac26ce5001e18a4ea9b37f89e5"
 }
 -->
 <resources>
@@ -121,9 +117,6 @@
     <string name="today_take_mock">Deneme sınavına gir</string>
     <string name="today_continue_mock">Deneme sınavına devam et</string>
     <string name="today_notice_exam">Sınavın</string>
-    <string name="today_insight_label">Son cevaplarına göre</string>
-    <string name="today_insight_got_it">Tamam</string>
-    <string name="today_noted">Not aldık.</string>
     <string name="today_undo">Geri al</string>
     <string name="today_notice_exam_choice">Sınav seçimi</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
@@ -149,8 +142,6 @@
     <string name="today_step_more_options">%1$s için diğer seçenekler</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Görevler</string>
-    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
-    <string name="today_weekly_summary">Haftalık özet</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Duraklatıldı</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->

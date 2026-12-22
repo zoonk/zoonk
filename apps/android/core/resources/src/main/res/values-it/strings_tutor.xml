@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "c825a5c053ee57d5456044784609a33775171470aea94fa0a81e1503c348d444",
   "tutor_offer_home_country_saved": "6ebc41f8d48667ed074a1f1e073bd78efbedc1a0fadd6210a0388912cc75bec7",
   "tutor_offer_home_country_title": "0176d28501b7f17a4df1e3adc1d0dbc5a1e36f5b18ba0b4d72845dca37ac027f",
-  "tutor_offer_logbook": "d7911c2560f923fd01882e6d8d47ee6bf730c329a00068b7879266156d6b4656",
-  "tutor_offer_logbook_description": "3ca205b56c41528f18a73ba0ee15e841c2ba13b3f22b1fd70e8bb017c971fbee",
   "tutor_offer_manage": "5788c57568c8fa08c0f3770ec23818fcd6d36916ca2ea80b7d6aa13334809d59",
   "tutor_offer_memory": "8196b1069e9075c93b10eeb7f1891625da88bf6489b590f49a5da010b1a53508",
   "tutor_offer_memory_description": "fd183b6d66e4d1094cba5d1695254f48eaf474944e97d8b950f90485a112bdce",
@@ -299,8 +297,6 @@
         <item quantity="many">Di’ di nuovo %d parole</item>
         <item quantity="other">Di’ di nuovo %d parole</item>
     </plurals>
-    <string name="tutor_offer_logbook">Diario di bordo</string>
-    <string name="tutor_offer_logbook_description">Cosa hai fatto questa settimana rispetto alla scorsa e cosa ti aspetta.</string>
     <string name="tutor_offer_memory">Memoria</string>
     <string name="tutor_offer_memory_description">Vedi, correggi o elimina ciò che il tuo socio ricorda di te.</string>
     <string name="tutor_offer_stats">Statistiche</string>

@@ -55,11 +55,9 @@
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
 - “Stage” (the plan’s numbered part, “Stage 2”): “phase” (“Phase 2”), not “étape”
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”
-- “Logbook”: “Journal de bord”
 - “Fading” (needs review): “À revoir”
 - “Overview” (course level): “Vue d’ensemble”
 - “Focus test”: “Test de priorités”
-- “Weekly summary”: “Bilan de la semaine”
 
 ## Plan terminology
 

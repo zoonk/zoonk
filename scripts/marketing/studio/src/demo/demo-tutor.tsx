@@ -36,7 +36,6 @@ const CARD_ACTIONS: Parameters<typeof getTutorCards>[0] = {
       chooseFocus: () => "#",
       chooseMock: "#",
       course: () => "#",
-      logbook: "#",
       memory: "#",
       mistakes: "#",
       pronunciation: "#",

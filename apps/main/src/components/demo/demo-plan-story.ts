@@ -41,7 +41,6 @@ export function toFirstToday({ block, following, lessonsTotal }: FirstStage): Go
     ...base,
     allowance: null,
     exam: null,
-    insight: null,
     next: {
       ...next,
       block: { ...next.block, stops: [...lessons, closer], title: block.title },

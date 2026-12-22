@@ -23,7 +23,6 @@ type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review"
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
-type InsightKind = "tip";
 type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
@@ -189,7 +188,6 @@ type LearningEvents = {
 };
 
 type MemoryEvents = {
-  "Insight Shown": { insight: InsightKind };
   "Memory Updated": {
     category: MemoryCategory;
     change: "added" | "deleted" | "updated";
@@ -202,7 +200,6 @@ type MechanicsEvents = {
   "Capsule Opened": { days_since_sealed: number; lesson_id: string | null };
   "Ceremony Shown": { ceremony: "belt" | "buddy_stage" | "glasses" };
   "Hyperdrive Reached": { multiplier: number };
-  "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { mission: MissionKind | "new" };
   /**
@@ -319,8 +316,6 @@ export type ServerAnalyticsEvent =
   | { name: "Profile Questions Skipped"; properties: { remaining: number } };
 
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
-
-export const INSIGHT_EVENT_KINDS = { tip: "tip" } as const;
 
 /** A call's kind as its events name it. */
 export const CONVERSATION_EVENT_KINDS = {

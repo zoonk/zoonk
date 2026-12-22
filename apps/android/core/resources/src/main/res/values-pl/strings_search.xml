@@ -26,7 +26,6 @@
   "search_language": "96d730c9ee3058f9bf817fb52c1accf75405c69e025f039882fe0567df7ec0cd",
   "search_log_in": "29f21f167507f75d875f3152883f700ff728fffba7ea3bca68cbf3b15114bbb7",
   "search_log_out": "e5329059f2d543cf02c39aa6e5b12ab4d6546899e3306e7bd65eac7c5a7e9dbe",
-  "search_logbook": "8742e238eb082135c1203d3a2a2f52145c9afb760076e37a84d5ad7a9586538e",
   "search_memory": "f7c920d96d638b09b78b903e64a3c73d495c40ed67088a15b86481806ea621f4",
   "search_mistakes_notebook": "9645157f74a0650962f52143104c195fe8b50fbf708672332266a3085939ecba",
   "search_mock_exam": "a87178b433944030f2f0c56bb6def3f58267129de76921d3c22cfcef1cc762f4",
@@ -73,7 +72,6 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">odznaki, trofeum, medal</string>
     <string name="search_mistakes_notebook">Zeszyt błędów</string>
-    <string name="search_logbook">Podsumowanie tygodnia</string>
     <string name="search_switch_goal">Przełącz na cel: %1$s</string>
     <string name="search_mock_exam">Egzamin próbny %1$s</string>
     <string name="search_home">Strona główna</string>

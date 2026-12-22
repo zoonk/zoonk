@@ -29,7 +29,7 @@ protocol StudyAPIClient: Sendable {
     -> UploadAnswer
   func dismissUploadRequest(token: String, goalID: String) async throws
   func markMilestoneShown(token: String, milestoneID: String) async throws
-  func getWeeklyRecap(token: String, goalID: String?) async throws -> WeeklyRecap
+  func getWeeklyRecap(token: String, goalID: String, day: String) async throws -> WeeklyRecap
   func getLanguageToday(token: String, goalID: String) async throws -> LanguageTodayView
 }
 
@@ -332,11 +332,13 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func getWeeklyRecap(token: String, goalID: String?) async throws -> WeeklyRecap {
+  func getWeeklyRecap(token: String, goalID: String, day: String) async throws -> WeeklyRecap {
     try await clients.perform(token: token) { client in
-      switch try await client.getCurrentUserWeeklyRecap(query: .init(goalId: goalID)) {
+      switch try await client.getCurrentUserWeeklyRecap(
+        query: .init(goalId: goalID, timeZone: TimeZone.current.identifier, weekStart: day))
+      {
       case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
+        return try response.body.json
       case .unauthorized:
         throw APIError.unauthorized
       default:

@@ -20,14 +20,11 @@
   "today_exam_in_days_estimate": "baec77f432125eef9667681ea2db67409d20e6bbc75ff563ee76c4d17a2fdc4f",
   "today_finished_goal": "ce5ba91f81694456cd9a56b7846ff5255a0f41a50956ba324b4fd46066f1bfbc",
   "today_get_lessons": "f0116cb681c06c5ef72038b336ca6ea4398c11f0d6dee4da456ce99a18966fa1",
-  "today_insight_got_it": "3bccb6f1196c270c1c0232cd10530f77930cbb6ea08b4ab17fb7e1fea8040bca",
-  "today_insight_label": "ce9856a765013f07de7a205aa28308f05496dd0ee3f503be83cc62ff616a82f7",
   "today_lesson_skipped": "b17652155f31c17259df5e8644e49b61cad5178275c703428b6be0d490d279eb",
   "today_missions_row": "7c68c2e45cbcdc01e146c4bf47fc842ff8075c748265f69ac4c224c1b634be9d",
   "today_mistakes_notebook": "536f561cc0979f2b969c6ff8b749d4d8d047f6c6bec7976d43d5c946be14994f",
   "today_next_lessons": "6b98cecef5454150239646c0a24587166816b7f548d6930aefee6205a37e8caf",
   "today_next_preparing": "fd588388d04b2f5ef036d931557ce87a84d4c85cfaf7586142a7c5d7c2ce5aca",
-  "today_noted": "2b5ce92a8f019993a9d8e6c06c89145854356caeed0346c4ec6e14d76d642d0a",
   "today_notice_exam": "e8bdbd634e6c09a9c0b9a02aefd78ddf2e9d82213dca08e3aa9b4d1078816488",
   "today_notice_exam_choice": "1a6128a9e8f80daaa49bffb279506931c21ea783d612d2ef893db87a08684e53",
   "today_open_failed": "14f087ffbc80a4eedfc4d49c377068fbc9c58304a222bfd731865a177a020aff",
@@ -59,8 +56,7 @@
   "today_week_days": "315d1e0692bf341612f8a520dc0a962a5461cd9365159905b2bb865957960052",
   "today_week_studied": "2e8e1380a392a8ced01ac804dc0936b35111b5b9060ecb3534fdf47c6f341fab",
   "today_week_title": "69c73d6b209af2719c1cb16cffd62f677350f9fcc54d46498d0f956a245f3cbd",
-  "today_week_today": "466545306f1e52f21300eb9badf0d5907674d881ce84a9ee93648517bc89c990",
-  "today_weekly_summary": "719a423c24c9dbe389d36d92bad78dabd57dd1b8f4981f0e3b6c69aaf1e5eca6"
+  "today_week_today": "466545306f1e52f21300eb9badf0d5907674d881ce84a9ee93648517bc89c990"
 }
 -->
 <resources>
@@ -121,9 +117,6 @@
     <string name="today_take_mock">Probeprüfung machen</string>
     <string name="today_continue_mock">Probeprüfung fortsetzen</string>
     <string name="today_notice_exam">Deine Prüfung</string>
-    <string name="today_insight_label">Aus deinen letzten Antworten</string>
-    <string name="today_insight_got_it">Verstanden</string>
-    <string name="today_noted">Alles klar.</string>
     <string name="today_undo">Rückgängig machen</string>
     <string name="today_notice_exam_choice">Prüfungsauswahl</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
@@ -149,8 +142,6 @@
     <string name="today_step_more_options">Weitere Optionen für %1$s</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Missionen</string>
-    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
-    <string name="today_weekly_summary">Wochenrückblick</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Pausiert</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->

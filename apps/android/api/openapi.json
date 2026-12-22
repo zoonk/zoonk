@@ -18861,183 +18861,6 @@
         }
       }
     },
-    "/me/memory/insights/current": {
-      "get": {
-        "description": "The study tip from the learner's recent answers that Today shows after a session, until the learner answers it. At most one a day; null when there is none.",
-        "operationId": "getCurrentMemoryInsight",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get the current memory insight",
-        "tags": [
-          "Memory"
-        ],
-        "parameters": [
-          {
-            "in": "query",
-            "name": "goalId",
-            "schema": {
-              "description": "Only insights for this goal",
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Only insights for this goal"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The current insight, or null",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CurrentMemoryInsight"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/me/memory/insights/{insightId}": {
-      "patch": {
-        "description": "Accepts or dismisses an insight.",
-        "operationId": "answerMemoryInsight",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Answer a memory insight",
-        "tags": [
-          "Memory"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "insightId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Memory insight ID"
-            },
-            "required": true,
-            "description": "Memory insight ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemoryInsightAnswer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The answered insight",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemoryInsightResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The insight was already answered. Error code: MEMORY_INSIGHT_ALREADY_ANSWERED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/me/buddy": {
       "get": {
         "description": "The buddy's page: its Energy and whether it naps, is awake or glows, its stage and the Brain Power to the next one, today's missions, what it ate this week and the glasses. Learners without a saved choice get Zu with round glasses and picked false.",
@@ -27045,7 +26868,7 @@
     },
     "/today": {
       "get": {
-        "description": "What comes next, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
+        "description": "What comes next, the goal's missions and the learner-local week. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
         "operationId": "getToday",
         "security": [
           {
@@ -30650,24 +30473,6 @@
           "context"
         ],
         "description": "Goals, background, routine, preferences, learning or context"
-      },
-      "MemoryInsightAnswer": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "accepted",
-              "dismissed"
-            ],
-            "description": "accepted acknowledges the tip; dismissed closes it",
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "additionalProperties": false
       },
       "SaveMindMap": {
         "type": "object",
@@ -59094,84 +58899,6 @@
         ],
         "additionalProperties": false
       },
-      "CurrentMemoryInsight": {
-        "type": "object",
-        "properties": {
-          "insight": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MemoryInsight"
-              }
-            ]
-          }
-        },
-        "required": [
-          "insight"
-        ],
-        "additionalProperties": false
-      },
-      "MemoryInsight": {
-        "type": "object",
-        "properties": {
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "goalId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "tip"
-            ],
-            "description": "A study tip"
-          },
-          "message": {
-            "type": "string",
-            "description": "One or two sentences in the learner's language"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "accepted",
-              "dismissed"
-            ]
-          }
-        },
-        "required": [
-          "createdAt",
-          "goalId",
-          "id",
-          "kind",
-          "message",
-          "status"
-        ],
-        "additionalProperties": false
-      },
-      "MemoryInsightResult": {
-        "type": "object",
-        "properties": {
-          "insight": {
-            "$ref": "#/components/schemas/MemoryInsight"
-          }
-        },
-        "required": [
-          "insight"
-        ],
-        "additionalProperties": false
-      },
       "BuddyStatus": {
         "type": "object",
         "properties": {
@@ -66943,7 +66670,6 @@
               "exam",
               "examChoice",
               "focusTest",
-              "insight",
               "practice",
               "rebuild",
               "sourceChange",
@@ -67019,7 +66745,6 @@
           },
           "insight": {
             "nullable": true,
-            "description": "At most one insight from recent study, until it's answered",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MemoryInsight"
@@ -67255,6 +66980,53 @@
           "stage",
           "timeZone",
           "tools"
+        ],
+        "additionalProperties": false
+      },
+      "MemoryInsight": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "goalId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tip"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "dismissed"
+            ]
+          }
+        },
+        "required": [
+          "createdAt",
+          "goalId",
+          "id",
+          "kind",
+          "message",
+          "status"
         ],
         "additionalProperties": false
       },

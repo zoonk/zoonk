@@ -186,7 +186,6 @@ function buildToday({
       kind: "learn",
       title: career.title,
     },
-    insight: null,
     lessonStatus: Object.fromEntries(lessonStops.map((stop) => [stop.lessonId, "ready"])),
     missions: dayMissions({ lang, lessonDone: lessonDoneToday, next }),
     next,
@@ -205,7 +204,6 @@ const ACTIONS = actions<TodayActions>({
   lessonsHref: "/lessons",
   missionLinks: MISSION_LINKS,
   mistakesHref: "/mistakes",
-  weekSummaryHref: "/logbook",
 });
 
 /** Moves the page so a part below the first screen shows, as a learner scrolling to it would. */

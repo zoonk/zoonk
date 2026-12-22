@@ -93,8 +93,6 @@
   "tutor_offer_home_country_description": "4dfe142b2a93f8758f4040039e2543dbf8c1b06a1ac2f70aa3f6abc3f541861a",
   "tutor_offer_home_country_saved": "fab2dea53508ab0b4cb0ce99f1bb2e5bfb2ec7a9d4b3b8ce84e74a78696c2e9f",
   "tutor_offer_home_country_title": "ebcedf228817ced55bebbe9eace67eed1c21ca80e1d614701fab2195db464b2a",
-  "tutor_offer_logbook": "9edd1ef149ed0976a2ebb56f79475a4955320c451ffe1eb55ab32670c8f69cf8",
-  "tutor_offer_logbook_description": "1e653811a081dc546ba1a90e64ede14c4a24a4009e560b13243ff014501f9279",
   "tutor_offer_manage": "de797e742950fbebbfd64c927389ee43d88b3a0fb5407d2bd9157df831c8f304",
   "tutor_offer_memory": "0746288b715619333d34f0f285632eb482683847b7832bfd1842b4917aec3a76",
   "tutor_offer_memory_description": "cf958ce1b6cdbf35b8f7af5cd552187a91a70dcf66ad0a99db3540dce57fbdf8",
@@ -296,8 +294,6 @@
         <item quantity="one">%d kelimeyi tekrar söyle</item>
         <item quantity="other">%d kelimeyi tekrar söyle</item>
     </plurals>
-    <string name="tutor_offer_logbook">Çalışma günlüğü</string>
-    <string name="tutor_offer_logbook_description">Bu hafta ve geçen hafta yaptıklarının karşılaştırması ve sırada neler olduğu.</string>
     <string name="tutor_offer_memory">Bellek</string>
     <string name="tutor_offer_memory_description">Arkadaşının senin hakkında hatırladıklarını gör, düzelt veya sil.</string>
     <string name="tutor_offer_stats">İstatistikler</string>

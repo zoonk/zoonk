@@ -95,7 +95,6 @@ export const TASK_WAITS = {
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",
-  "memory-insight": "later",
   "memory-reconcile": "later",
   "memory-relevance": "learner",
   "mind-map-check": "later",

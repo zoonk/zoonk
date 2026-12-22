@@ -2,14 +2,7 @@
 
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
-import {
-  BrainIcon,
-  ChartColumnIcon,
-  MicIcon,
-  NotebookTextIcon,
-  PlusIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { BrainIcon, ChartColumnIcon, MicIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { KindDot } from "../_components/kind-tile";
 import { useLearnRoutes } from "../learn-context";
@@ -175,16 +168,11 @@ export function PlaceOffer({
   kind,
 }: {
   href: string;
-  kind: Offer<"logbook" | "memory" | "stats">["kind"];
+  kind: Offer<"memory" | "stats">["kind"];
 }) {
   const t = useExtracted();
 
   const places = {
-    logbook: {
-      description: t("What you did this week next to the last, and what comes next."),
-      icon: <NotebookTextIcon />,
-      title: t("Logbook"),
-    },
     memory: {
       description: t("See, correct or delete what your buddy remembers about you."),
       icon: <BrainIcon />,

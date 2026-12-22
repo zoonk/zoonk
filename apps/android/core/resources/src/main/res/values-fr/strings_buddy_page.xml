@@ -22,14 +22,12 @@
   "buddy_page_suggest_focus": "a1ba23907dfe5d05ade7ffea4d7f0e16e713447c1e0036a5f154582cecd8acb2",
   "buddy_page_suggest_known": "c98062cf6fe51f16a5e635754f720b87fb5e3836fa262369858592b44477a21b",
   "buddy_page_suggest_mistake": "79f43d3493cd44e29974463b3701f376ccfd132f6defc444ea42736a28d4a878",
-  "buddy_page_suggest_next": "162c048c3822b6391b26fd8a4709f8acb6b58c035428552a61e0a2ae293e9593",
-  "buddy_page_weekly_summary": "d2a31ace4f247079c07357813aee69ed272c13c72f5be3f04158a931d73f6f32"
+  "buddy_page_suggest_next": "162c048c3822b6391b26fd8a4709f8acb6b58c035428552a61e0a2ae293e9593"
 }
 -->
 <resources>
     <string name="buddy_page_change">Remplacer %1$s</string>
     <string name="buddy_page_choose">Choisis ton binôme</string>
-    <string name="buddy_page_weekly_summary">Bilan de la semaine</string>
     <string name="buddy_page_past_conversations">Anciennes discussions</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Salut ! Moi, c’est %1$s, ton binôme d’étude IA. Pose-moi toutes tes questions ou dis-moi ce que tu veux changer dans ton plan.</string>

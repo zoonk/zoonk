@@ -249,9 +249,6 @@ sealed interface AppRoute : NavKey {
         val blockId: String,
     ) : AppRoute
 
-    @Serializable
-    data object Logbook : AppRoute
-
     /**
      * `firstAnswer` is the option a visitor picked on the lesson's public page, checked as the first step.
      * `fromCatalog`: opened from a public catalog page, so a guest's lesson ends with "Build my plan"; opened
@@ -551,7 +548,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart,
             -> Presentation.Section(AppSection.Onboarding)
 
-            is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook, is AppRoute.Lesson,
+            is AppRoute.Session, is AppRoute.QuestionBlock, is AppRoute.Lesson,
             is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
@@ -583,7 +580,7 @@ val AppRoute.requirement: Requirement
             AppRoute.AboutYou, AppRoute.HowYouLearn, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
-            is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,
+            is AppRoute.Session, is AppRoute.QuestionBlock,
             AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,

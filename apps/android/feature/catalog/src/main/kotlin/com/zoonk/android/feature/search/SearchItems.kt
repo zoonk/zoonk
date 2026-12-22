@@ -314,12 +314,6 @@ private fun learnerGroups(
                 PlaceIcon.MindMaps.icon,
             ).takeIf { places?.mindMaps == true },
             SearchItem(
-                "logbook",
-                stringResource(R.string.search_logbook),
-                SearchAction.Open(AppRoute.Logbook),
-                R.drawable.ic_event_available,
-            ),
-            SearchItem(
                 "stats",
                 stringResource(R.string.navigation_statistics),
                 SearchAction.Open(AppRoute.Statistics),

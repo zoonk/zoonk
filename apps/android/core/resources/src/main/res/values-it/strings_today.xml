@@ -20,14 +20,11 @@
   "today_exam_in_days_estimate": "a560cd123c54b646f7f60fb82cb4a55b5cf7f390a690779c97298f9639fd41b3",
   "today_finished_goal": "ac89596f5f64633a7d33322519f15ce9e6a77e5686a6df0a9571a46593f7962e",
   "today_get_lessons": "cb03d4d37c813187f5603397caf69cd896fecb9d3fc5dec1a3c165fe44e7ff50",
-  "today_insight_got_it": "7c737d5f6c3a3f6e54a2d4cebf2466617dbb69dc51fba3b752641918b2507f46",
-  "today_insight_label": "c3fc49d9a22cfc34d0ce56bf8b7bf3d2943b313351b1ce7bc7a53850fe2f48d4",
   "today_lesson_skipped": "31a80efe2a7f723654de2f3c3b76b29a3288085450616cdfe01baa1c9a23b4dd",
   "today_missions_row": "c411131a0acdf5070624eeb8d98218ca60dfbc7c034c73cfb550cbb4804142f5",
   "today_mistakes_notebook": "4a3231ab7d8714bc7364e13703c0b36d45da08733bd50bbc2292ad9a5f199fa0",
   "today_next_lessons": "872f9cdd95e60e170681e43511ffbb29d845ce70364fd58600e30791740638b0",
   "today_next_preparing": "4cc86a44c299eb4d4023c63734be0c14e8617918831679323527da8cc93a0e84",
-  "today_noted": "f9a86746e61a3255640674d7dc4dc2cce06d12aa4b16ec0325138ad5bb345523",
   "today_notice_exam": "7a7672946cc757c64f876d61e5489443c7dd9678db44196906a52c15ff7e2f34",
   "today_notice_exam_choice": "0a50a70e25b2b7fe706ada2d9fd3d02ce58bad6b2a995546b84050207b747486",
   "today_open_failed": "6fb9804c5c6bdfed5120315150e084f2172adc98b833d5374efa62b37bcf7c74",
@@ -59,8 +56,7 @@
   "today_week_days": "abed9842664873db79bb5492246c47c623a326844e3c4a2a8b1e19ef66b51424",
   "today_week_studied": "f951d556d83618adeba8e9abd716784e35e053fc7d9cd9816a1dd5c79410ce72",
   "today_week_title": "ab3f253af7be6a571448e020fa9274d9fc290ad7454b9c88d0a5d8088663f3ad",
-  "today_week_today": "77d910238a5ea6ed9a0e5c01f0f2d3353595ccd28c5d2d37eed79bef7ea63125",
-  "today_weekly_summary": "d075a7871ade8bcc6e291b12fad7b6de23325e7e1a6ef607cf3c7ba5a685eb89"
+  "today_week_today": "77d910238a5ea6ed9a0e5c01f0f2d3353595ccd28c5d2d37eed79bef7ea63125"
 }
 -->
 <resources>
@@ -124,9 +120,6 @@
     <string name="today_take_mock">Fai una simulazione</string>
     <string name="today_continue_mock">Riprendi la simulazione</string>
     <string name="today_notice_exam">Il tuo esame</string>
-    <string name="today_insight_label">Dalle tue risposte recenti</string>
-    <string name="today_insight_got_it">Capito</string>
-    <string name="today_noted">Ricevuto.</string>
     <string name="today_undo">Annulla</string>
     <string name="today_notice_exam_choice">Scelta dell’esame</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
@@ -152,8 +145,6 @@
     <string name="today_step_more_options">Altre opzioni per %1$s</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Missioni</string>
-    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
-    <string name="today_weekly_summary">Riepilogo settimanale</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">In pausa</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->

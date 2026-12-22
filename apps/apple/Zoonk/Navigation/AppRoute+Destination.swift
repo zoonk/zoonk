@@ -132,8 +132,6 @@ extension AppRoute {
         .catalogDestinations()
     case .session:
       SessionScreen()
-    case .logbook:
-      LogbookScreen()
     case .collection:
       CollectionScreen()
         .detailLayout()
