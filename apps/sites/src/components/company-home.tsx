@@ -3,12 +3,14 @@ import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteProduct } from "@zoonk/core/brands/sites/site-content";
 import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { WantLabel } from "@zoonk/learn/company/want-label";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { ActivityExplore } from "@zoonk/player/activities/activity-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getExtracted } from "next-intl/server";
 import { NewsList } from "./news-list";
+import { PieceSlot } from "./piece-slot";
 import { SitePageFrame } from "./site-page";
 import { StarterList } from "./starter-list";
 
@@ -73,25 +75,30 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
           <ProblemStart companySlug={site.slug} example={page?.example ?? ""} />
         </div>
 
-        {page?.piece && <Piece {...page.piece} />}
+        <PieceSlot
+          piece={page?.piece && <Piece {...page.piece} />}
+          writtenAt={page?.writtenAt ?? null}
+        >
+          {products.length > 0 && site.claimed && (
+            <ProductLinks products={products.slice(0, HOME_PRODUCTS)} />
+          )}
 
-        {products.length > 0 && site.claimed && (
-          <ProductLinks products={products.slice(0, HOME_PRODUCTS)} />
-        )}
+          {page && page.starters.length > 0 && (
+            <PageSection>
+              <PageSectionTitle className="text-base">
+                <WantLabel />
+              </PageSectionTitle>
+              <StarterList companySlug={site.slug} starters={page.starters} />
+            </PageSection>
+          )}
 
-        {page && page.starters.length > 0 && (
-          <PageSection>
-            <PageSectionTitle className="text-base">{t("I want to")}</PageSectionTitle>
-            <StarterList companySlug={site.slug} starters={page.starters} />
-          </PageSection>
-        )}
-
-        {news.length > 0 && site.claimed && (
-          <PageSection>
-            <PageSectionTitle className="text-base">{t("What’s new")}</PageSectionTitle>
-            <NewsList news={news.slice(0, HOME_NEWS)} />
-          </PageSection>
-        )}
+          {news.length > 0 && site.claimed && (
+            <PageSection>
+              <PageSectionTitle className="text-base">{t("What’s new")}</PageSectionTitle>
+              <NewsList news={news.slice(0, HOME_NEWS)} />
+            </PageSection>
+          )}
+        </PieceSlot>
       </main>
     </SitePageFrame>
   );

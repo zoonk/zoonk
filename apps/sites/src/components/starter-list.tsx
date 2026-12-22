@@ -12,6 +12,7 @@ import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
 import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { safeAsync } from "@zoonk/utils/error";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -22,10 +23,6 @@ type Starter = {
   lessons?: number | null;
   title: string;
 };
-
-function capitalize(title: string): string {
-  return title.charAt(0).toUpperCase() + title.slice(1);
-}
 
 /** What people learn to do with what the company makes; a press starts there, with nothing to type. */
 export function StarterList({
@@ -65,7 +62,7 @@ export function StarterList({
               <BookOpenIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{capitalize(title)}</ListRowTitle>
+              <ListRowTitle>{capitalizeFirst(title)}</ListRowTitle>
             </ListRowContent>
             {lessons ? (
               <ListRowTrailing>

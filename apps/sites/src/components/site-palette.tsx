@@ -4,6 +4,7 @@ import { isDashboardPath } from "@/lib/dashboard-path";
 import { searchSiteAction } from "@/lib/page-actions";
 import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useWantLabel } from "@zoonk/learn/company/want-label";
 import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -69,6 +70,7 @@ function useOwnPages(): Item[] {
 
 function useGroups({ query, results }: { query: string; results: SiteSearchResults }): Group[] {
   const t = useExtracted();
+  const wantLabel = useWantLabel();
   const own = useOwnPages();
 
   const company = useCompanyPages().map(({ icon, label, url }): Item => ({
@@ -112,7 +114,7 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
         })),
         ...(words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : []),
       ],
-      label: t("I want to"),
+      label: wantLabel,
     },
   ];
 

@@ -81,11 +81,16 @@ const COMPANY_QUERY = {
   value: String.raw`(?:https?://[a-z0-9-]+\.(?:zoonk\.app|localhost)[:/].*|.*api(?:/|%2[Ff])site-login.*)`,
 };
 
-const companyLoginRewrites = [
-  { has: [LOCALE_QUERY, COMPANY_QUERY], source: "/auth/login" },
-  { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: "/auth/login" },
-  { has: [COMPANY_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
-].map((rule) => ({ ...rule, destination: "/auth/:locale/login/company" }));
+const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|setup)";
+
+const companyAuthRewrites = [
+  { has: [LOCALE_QUERY, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
+  { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
+  {
+    has: [COMPANY_QUERY],
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup)`,
+  },
+].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
 
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
@@ -166,7 +171,7 @@ const nextConfig: NextConfig = {
     afterFiles: [],
     beforeFiles: [
       ...signedInRewrites,
-      ...companyLoginRewrites,
+      ...companyAuthRewrites,
       ...expiredLoginRewrites,
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },

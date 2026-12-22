@@ -6,10 +6,17 @@ import {
   type SiteCompany,
 } from "@zoonk/learner-web/components/learn/learner-site";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { SITE_URL } from "@zoonk/utils/url";
 import { useMemo } from "react";
 
-function toLearnerSite(company: SiteCompany): LearnerSite {
+function toLearnerSite({
+  company,
+  searchable,
+}: {
+  company: SiteCompany;
+  searchable: boolean;
+}): LearnerSite {
   const { color, logo, name } = company;
 
   function CompanyLogo({ className }: { className?: string }) {
@@ -21,6 +28,7 @@ function toLearnerSite(company: SiteCompany): LearnerSite {
     homeHref: "/",
     logo: CompanyLogo,
     name,
+    openSearch: searchable ? openCommandPalette : undefined,
     // The account covers every site, so its own pages stay on zoonk.com.
     places: {
       certificates: `${SITE_URL}/certificates`,
@@ -35,10 +43,13 @@ function toLearnerSite(company: SiteCompany): LearnerSite {
 export function SiteProvider({
   children,
   company,
+  searchable,
 }: {
   children: React.ReactNode;
   company: SiteCompany;
+  /** Whether the page has its search, which opens on its products and lessons. */
+  searchable: boolean;
 }) {
-  const site = useMemo(() => toLearnerSite(company), [company]);
+  const site = useMemo(() => toLearnerSite({ company, searchable }), [company, searchable]);
   return <LearnerSiteProvider site={site}>{children}</LearnerSiteProvider>;
 }
