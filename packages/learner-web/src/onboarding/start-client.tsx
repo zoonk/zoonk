@@ -9,12 +9,14 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
+import { JobStepProvider } from "@zoonk/learn/onboarding/entry/job-step";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
 import { HeldGoalsProvider } from "@zoonk/learn/shell/goal-slots";
 import { getString } from "@zoonk/utils/json";
 import { useRef } from "react";
+import { JobUnderstood } from "../company/job-understood";
 import { ReadyLessons } from "../components/learn/ready-lessons";
 import { useMenuStartsGoal } from "../frame/switcher-goals";
 import { sendFromBrowser } from "../lib/api/browser-api";
@@ -26,6 +28,10 @@ import { useResetWhenDone } from "../lib/use-reset-when-done";
 import { WorkflowRunFollower } from "../lib/workflow/workflow-run-follower";
 import { useStartActions, useWebOnboardingRoutes } from "./onboarding-client-actions";
 import { useOnboardingNavigation } from "./use-onboarding-navigation";
+
+const drawJob: React.ComponentProps<typeof JobStepProvider>["value"] = (step) => (
+  <JobUnderstood {...step} />
+);
 
 /**
  * The goal menu's own "New goal" shows in a phone's bar and in the open sidebar; the page says
@@ -52,9 +58,11 @@ function StartProviders({
   refresh,
 }: React.ComponentProps<typeof AllowanceProvider> & { learner: LearnerSummaryState }) {
   return (
-    <AllowanceProvider allowance={allowance} refresh={refresh}>
-      <HeldGoalsProvider value={readHeldGoals(learner)}>{children}</HeldGoalsProvider>
-    </AllowanceProvider>
+    <JobStepProvider value={drawJob}>
+      <AllowanceProvider allowance={allowance} refresh={refresh}>
+        <HeldGoalsProvider value={readHeldGoals(learner)}>{children}</HeldGoalsProvider>
+      </AllowanceProvider>
+    </JobStepProvider>
   );
 }
 

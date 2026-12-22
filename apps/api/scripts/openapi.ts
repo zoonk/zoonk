@@ -4,6 +4,7 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { codeLanguageCatalog } from "@zoonk/core/library/activities/programs/program-languages";
 import { createBrandOpenAPIDocument } from "../src/lib/brand-tools/brand-openapi";
 import { createCliManifest } from "../src/lib/brand-tools/cli-manifest";
+import { createToolsDoc } from "../src/lib/brand-tools/tools-doc";
 import { createOpenAPIDocument } from "../src/lib/openapi/create-document";
 import { prepareNativeEnums } from "./native-enum-tags";
 
@@ -31,15 +32,23 @@ function serializeOpenAPIDocument(platform: keyof typeof OPENAPI_ARTIFACT_PATHS)
   return `${JSON.stringify(document, null, 2)}\n`;
 }
 
+function toJson(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
 /** The companies' API and what's made from it: their docs publish the document, and their CLI reads its commands. */
 const BRAND_ARTIFACTS = [
   {
-    create: createBrandOpenAPIDocument,
+    create: () => toJson(createBrandOpenAPIDocument()),
     path: resolve(import.meta.dirname, "../../brands/public/docs/openapi.json"),
   },
   {
-    create: createCliManifest,
+    create: () => toJson(createCliManifest()),
     path: resolve(import.meta.dirname, "../../cli/src/brand-commands.json"),
+  },
+  {
+    create: createToolsDoc,
+    path: resolve(import.meta.dirname, "../../brands/public/docs/tools.md"),
   },
 ];
 
@@ -63,10 +72,7 @@ async function main() {
     ];
   });
 
-  const brandArtifacts = BRAND_ARTIFACTS.map(({ create, path }) => ({
-    content: `${JSON.stringify(create(), null, 2)}\n`,
-    path,
-  }));
+  const brandArtifacts = BRAND_ARTIFACTS.map(({ create, path }) => ({ content: create(), path }));
 
   const save = process.argv.includes("--check") ? checkArtifact : writeFile;
 

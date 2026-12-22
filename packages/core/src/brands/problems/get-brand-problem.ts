@@ -12,7 +12,13 @@ export type { ProblemWords } from "./_utils/problem-words";
 export type BrandProblemDetail = ProblemSummary & {
   /** The course that answers it. `isReady` once it has its lessons; null until someone asks for one. */
   course: { id: string; isReady: boolean; title: string } | null;
+  /** The problems merged into this one, each of which can be taken out again. */
+  merged: { id: string; title: string }[];
+  /** The problem this one was merged into, which it counts under. */
+  mergedInto: { id: string; title: string } | null;
 };
+
+const COURSE_SELECT = { archivedAt: true, id: true, outlineStatus: true, title: true } as const;
 
 /**
  * One problem people brought. Whose words they are shows only to a subscribed company, and only for
@@ -57,7 +63,12 @@ export async function getBrandProblem({
     `,
     prisma.brandProblem.findFirst({
       include: {
-        course: { select: { archivedAt: true, id: true, outlineStatus: true, title: true } },
+        course: { select: COURSE_SELECT },
+        merged: {
+          orderBy: { title: "asc" },
+          select: { course: { select: COURSE_SELECT }, id: true, title: true },
+        },
+        mergedInto: { select: { id: true, title: true } },
       },
       where: own,
     }),
@@ -68,7 +79,10 @@ export async function getBrandProblem({
   }
 
   const page = toListPage(askedPage);
-  const course = row.course?.archivedAt ? null : row.course;
+
+  const course = [row, ...row.merged]
+    .map((part) => part.course)
+    .find((answer) => answer && !answer.archivedAt && answer.outlineStatus !== "failed");
 
   const { pages, words } = reader.subscribed
     ? await listWords({ organizationId: reader.organizationId, page, problemId })
@@ -78,14 +92,15 @@ export async function getBrandProblem({
     page,
     pages,
     problem: {
-      course:
-        course && course.outlineStatus !== "failed"
-          ? { id: course.id, isReady: course.outlineStatus === "completed", title: course.title }
-          : null,
+      course: course
+        ? { id: course.id, isReady: course.outlineStatus === "completed", title: course.title }
+        : null,
       id: row.id,
       language: row.language,
+      merged: row.merged.map(({ id, title }) => ({ id, title })),
+      mergedInto: row.mergedInto,
       people: asked?.people ?? 0,
-      tickets: row.ticketCount,
+      tickets: asked?.tickets ?? 0,
       title: row.title,
     },
     status: "ready",

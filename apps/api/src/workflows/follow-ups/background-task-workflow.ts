@@ -1,6 +1,7 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { readOpenings } from "../brands/openings/openings-workflow";
 import { answerForCompany } from "../brands/problems/answer-for-company";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
@@ -161,6 +162,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return answerForCompany({ id: task.input.problemId, kind: "problem" });
     case "writeBrandCourse":
       return answerForCompany({ id: task.input.courseId, kind: "team" });
+    case "readJobsPage":
+      return readOpenings(task.input.organizationId);
     case "endWebPlusBesideStore":
       return endWebPlusBesideStoreStep(userId);
     case "askToCancelSecondStorePlus":

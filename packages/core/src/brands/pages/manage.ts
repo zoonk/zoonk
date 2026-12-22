@@ -4,10 +4,12 @@ import { type BrandSite, prisma } from "@zoonk/db";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { getBrandActor } from "../_utils/brand-actor";
+import { endPlanOfRemovedPage } from "../billing/handle-company-event";
 import { expireDomain, tryRemoval } from "../domains/lifecycle";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
@@ -239,7 +241,10 @@ export async function removeBrandPage({
   revalidateCourseContent([
     ...sitePageTags(organizationId),
     siteHostTag(`${result.slug}.zoonk.app`),
+    COURSE_LIST_CACHE_TAG,
   ]);
+
+  await endPlanOfRemovedPage(organizationId);
 
   if (result.brandDomain) {
     expireDomain(result.brandDomain);

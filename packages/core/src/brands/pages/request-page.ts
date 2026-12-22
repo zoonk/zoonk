@@ -4,9 +4,10 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { type BrandSite, type Organization, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { siteTag } from "../../cache/tags";
 import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { siteHostTag, siteTag } from "../sites/get-site";
+import { siteHostTag } from "../sites/get-site";
 import { checkName, companyAddress, lockNames, reserveName } from "./address";
 import { startPages } from "./start-pages";
 

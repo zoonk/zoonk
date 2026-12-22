@@ -41,3 +41,24 @@ export const brandOpeningSchema = brandOpeningSummarySchema
   .meta({ id: "BrandOpening" });
 
 export type BrandOpeningView = z.infer<typeof brandOpeningSchema>;
+
+/** The open job someone named in their own words, with the company it's at. */
+export const namedOpeningSchema = z
+  .object({
+    company: z.object({
+      color: z.string().nullable(),
+      domain: z
+        .string()
+        .meta({
+          description:
+            "The website the company proved is its own, unlike its name, which it writes itself",
+        }),
+      logo: z.string().nullable(),
+      name: z.string(),
+      slug: z.string(),
+    }),
+    opening: brandOpeningSchema,
+  })
+  .meta({ id: "NamedOpening" });
+
+export type NamedOpening = z.infer<typeof namedOpeningSchema>;

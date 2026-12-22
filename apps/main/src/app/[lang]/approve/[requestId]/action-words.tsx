@@ -101,6 +101,16 @@ async function getWordsByKind(): Promise<WordsByKind> {
           ? t("Remove your monthly limit?")
           : t("Limit your bill to {price} a month?", { price: price(toCents) }),
     }),
+    setToolsSeeTeam: ({ allowed }) =>
+      allowed
+        ? {
+            after: t("Everything in them can then reach the companies that make those tools."),
+            title: t("Let your AI tools see team-only courses and docs?"),
+          }
+        : {
+            after: t("It applies to every tool right away."),
+            title: t("Keep team-only courses and docs away from your AI tools?"),
+          },
     subscribeCompany: ({ monthlyCents, resumes }) =>
       resumes
         ? {

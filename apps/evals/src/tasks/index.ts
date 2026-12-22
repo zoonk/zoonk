@@ -116,6 +116,7 @@ import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readDataTableTask } from "./read-data-table/task";
+import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
@@ -140,11 +141,13 @@ import { understandGoalTask } from "./understand-goal/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
+import { writeBrandCultureTask } from "./write-brand-culture/task";
 import { writeBrandExplorerTask } from "./write-brand-explorer/task";
 import { writeBrandPageTask } from "./write-brand-page/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
+import { writeOpeningPathTask } from "./write-opening-path/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
@@ -165,6 +168,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       groupBrandTicketsTask,
       writeBrandExplorerTask,
       writeBrandPageTask,
+      writeBrandCultureTask,
+      writeOpeningPathTask,
+      readJobPostingTask,
       changingFactsTask,
       goalSpecificityTask,
       goalOpeningTask,

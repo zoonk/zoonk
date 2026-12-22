@@ -14,6 +14,8 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   command: string;
   /** Says what it does and when to use it, for an AI choosing among them. */
   description: string;
+  /** Ends something that was there, so an AI's app can ask its person first. */
+  destructive?: boolean;
   /** `propose` stores something for a person to approve. Nothing here changes what people see. */
   effect: "propose" | "read";
   input: Input;
@@ -30,13 +32,16 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
     actor: BrandActor,
     input: z.output<Input>,
   ) => Promise<CapabilityResult<z.input<z.ZodType<Output>>>>;
+  /** For a person picking from a list; `description` is for an AI. */
+  summary: string;
   title: string;
 };
 
 export type BrandCapability = Omit<
   CapabilitySpec<z.ZodObject, unknown>,
-  "input" | "method" | "open" | "output" | "run"
+  "destructive" | "input" | "method" | "open" | "output" | "run"
 > & {
+  destructive: boolean;
   input: z.ZodObject;
   method: "GET" | "POST";
   open: boolean;
@@ -50,6 +55,7 @@ export function defineCapability<Input extends z.ZodObject, Output>(
 ): BrandCapability {
   return {
     ...spec,
+    destructive: spec.destructive ?? false,
     method: spec.method ?? "GET",
     open: spec.open ?? false,
     run: async (actor, input) => {

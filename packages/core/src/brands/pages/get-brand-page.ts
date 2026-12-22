@@ -5,9 +5,9 @@ import {
 } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
+import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { siteTag } from "../sites/get-site";
 import { type BrandRole } from "../team/roles";
 
 export type BrandPageWords = {

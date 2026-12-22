@@ -20,11 +20,12 @@ msgstr "Follow {brand}?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
-msgctxt "kzjD7o"
-msgid "{brand} sees your name and email."
-msgstr "{brand} sees your name and email."
+msgctxt "4L1ktz"
+msgid "{brand} sees your name and email. Adults only."
+msgstr "{brand} sees your name and email. Adults only."
 
 #: src/brands/follow-button.tsx
+#: src/brands/shared-companies-section.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancel"
@@ -138,6 +139,16 @@ msgstr "Lessons"
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Products"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "Counted together with"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "No longer counted together with"
 
 #. Beside an item whose place in a list changes.
 #: src/brands/review-words.ts
@@ -475,6 +486,33 @@ msgstr "About {price} of AI usage, on your company’s bill."
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
 msgstr "Your monthly limit is full, so they wait until there’s room."
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "Stop sharing with {brand}"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr "Stop sharing"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "E11diQ"
+msgid "Stop sharing with {brand}?"
+msgstr "Stop sharing with {brand}?"
+
+#. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
+#: src/brands/shared-companies-section.tsx
+msgctxt "22tIvE"
+msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
+msgstr "{brand} no longer sees you. You keep your plans on zoonk.com."
+
+#. Over the companies the person shares their details with, in Settings, Privacy.
+#: src/brands/shared-companies-section.tsx
+msgctxt "3IInif"
+msgid "Companies"
+msgstr "Companies"
 
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx

@@ -1,6 +1,6 @@
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
-import { type FixScope } from "../_utils/fix-scope";
+import { type FixScope, isForTeam } from "../_utils/fix-scope";
 import {
   type FixUnit,
   type Json,
@@ -10,6 +10,9 @@ import {
 } from "../_utils/resolved-change";
 import { type FixContext, type PlanRoots, defineFixHandler, idSchema } from "./fix-handler";
 import { newRowId } from "./new-row-ids";
+
+const TEAM_IS_OFF =
+  "This company keeps team-only content away from AI tools. An owner can allow it in its settings, under Your AI tools.";
 
 type Created<Model extends string, Row> = {
   id: string;
@@ -59,7 +62,12 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       return refuse(`Only a company adds a ${spec.model} this way.`);
     }
 
-    const { organizationId } = scope;
+    const { organizationId, seesTeam } = scope;
+
+    if (!seesTeam && isForTeam(fields)) {
+      return refuse(TEAM_IS_OFF);
+    }
+
     const prepared = await spec.prepare(db, { allocated: allocated?.row, fields, organizationId });
 
     if ("problem" in prepared) {

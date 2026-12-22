@@ -35,6 +35,8 @@ model BrandSite {
   paysJobPrep        Boolean          @default(false) @map("pays_job_prep")
   /// The whole monthly bill, the subscription included. Null when the company set no limit.
   monthlyLimitMicros BigInt?          @map("monthly_limit_micros")
+  /// The company lets its team's AI tools read and suggest changes to what only its team sees.
+  toolsSeeTeam       Boolean          @default(false) @map("tools_see_team")
   /// The company's jobs page, which openings are read from.
   jobsUrl            String?          @map("jobs_url")
   /// The jobs page as it was last read, so an unchanged one is never read by a model again.
@@ -174,12 +176,18 @@ model BrandProblem {
   generatedAt      DateTime?             @map("generated_at")
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  /// The problem it's the same as, which it counts under. Its people, tickets and course stay its own,
+  /// so emptying this undoes the merge.
+  mergedIntoId     String?               @map("merged_into_id") @db.Uuid
+  mergedInto       BrandProblem?         @relation("MergedProblems", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  merged           BrandProblem[]        @relation("MergedProblems")
   products         BrandProblemProduct[]
   goals            Goal[]
   onboardingDrafts OnboardingDraft[]
 
   @@unique([organizationId, language, identityKey], name: "organizationLanguageIdentity")
   @@index([courseId])
+  @@index([mergedIntoId])
   @@map("brand_problems")
 }
 
@@ -363,7 +371,8 @@ model BrandBillNotice {
 }
 
 /// Admitted work a company pays for, made before the work starts. The person, goal and lesson are
-/// plain ids, so the bill outlives them.
+/// plain ids, so the bill outlives them. Deleting an account clears the person and goal, and the
+/// person inside `workKey`.
 model BrandHold {
   id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
   /// Names the piece of work, so a retry finds its hold instead of holding twice.
@@ -383,6 +392,7 @@ model BrandHold {
 
   @@index([periodId, settledAt])
   @@index([settledAt, createdAt])
+  @@index([userId])
   @@map("brand_holds")
 }
 
@@ -391,8 +401,8 @@ enum BrandChargeKind {
   lesson
 }
 
-/// One line of a company's bill, never changed once written. `sourceKey` is the AI call's run, or
-/// the person and lesson of a first finish. Its ids are plain, so the bill outlives them.
+/// One line of a company's bill, never changed once written, so it never says whose work it was.
+/// `sourceKey` is the AI call's run, or the hold of a first finish.
 model BrandCharge {
   id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId String          @map("organization_id") @db.Uuid
@@ -401,8 +411,6 @@ model BrandCharge {
   periodId       String          @map("period_id") @db.Uuid
   period         BrandPeriod     @relation(fields: [periodId], references: [id], onDelete: Restrict)
   amountMicros   Int             @map("amount_micros")
-  userId         String?         @map("user_id") @db.Uuid
-  goalId         String?         @map("goal_id") @db.Uuid
   lessonId       String?         @map("lesson_id") @db.Uuid
   occurredAt     DateTime        @map("occurred_at")
   createdAt      DateTime        @default(now()) @map("created_at")

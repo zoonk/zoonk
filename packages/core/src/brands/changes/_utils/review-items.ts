@@ -21,6 +21,7 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "language",
   "name",
   "origin",
+  "paysJobPrep",
   "place",
   "product",
   "question",
@@ -39,21 +40,39 @@ function isPlain(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem[] {
+/** A switch reads as text, so its words can say what each side means. */
+function toPlain(value: unknown): unknown {
+  return typeof value === "boolean" ? String(value) : value;
+}
+
+function toFieldItem(field: string, was: unknown, is: unknown): ReviewItem[] {
   const part = isPart(field) ? field : null;
+  const [before, after] = [toPlain(was), toPlain(is)];
 
   if (field === "languages") {
-    const [was, is] = [z.array(z.string()).parse(before), z.array(z.string()).parse(after)];
-    return [{ after: is, before: was, kind: "list", of: "languages" }];
+    const listed = z.array(z.string());
+
+    return [
+      { after: listed.parse(after), before: listed.parse(before), kind: "list", of: "languages" },
+    ];
   }
 
   if (isPlain(before) && isPlain(after)) {
     return [{ after, before, kind: "field", part }];
   }
 
-  return readScreen({ after, before })
-    .lines.filter((line) => changesLine(line))
-    .map((line) => ({ after: line.after, before: line.before, kind: "field", part }));
+  const { hasUnseen, lines } = readScreen({ after, before });
+  const changed = lines.filter((line) => changesLine(line));
+
+  return [
+    ...changed.map((line) => ({
+      after: line.after,
+      before: line.before,
+      kind: "field" as const,
+      part,
+    })),
+    ...(hasUnseen || changed.length === 0 ? [{ kind: "unseen" as const }] : []),
+  ];
 }
 
 function lineOf(value: unknown): { line: string; productId: string }[] {
@@ -168,6 +187,13 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
           position: (screen?.position ?? 0) + 1,
         }),
       ];
+    }
+
+    if (field.field === "mergedIntoId") {
+      const nameOf = (id: unknown) =>
+        typeof id === "string" ? (names.titles.get(id) ?? "") : null;
+
+      return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
     }
 
     return field.field === "productLines"

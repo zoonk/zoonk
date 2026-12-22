@@ -1,9 +1,11 @@
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { removeBrandPage } from "../pages/manage";
+import { findBrandSubscription } from "../sites/subscription";
 import { claimBillNotices } from "./bill-notices";
 import { chargeHold } from "./charges";
 import {
@@ -20,6 +22,10 @@ const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 // Stripe is an external service; the ledger it's checked against is real.
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+vi.mock("../../staff/staff-write-approval", () => ({
+  approveStaffWrite: vi.fn(async () => ({ status: "ready" })),
 }));
 
 const LIVE_DAYS = 29;
@@ -49,6 +55,7 @@ async function subscribedCompany(days = LIVE_DAYS) {
     clientId: "dashboard",
     organizationId,
     role: "owner",
+    seesTeam: true,
     slug: organization.slug,
     userId: owner.id,
   } as const;
@@ -106,6 +113,10 @@ const BOTH_LINES = [
   ["AI usage", 38],
   ["Finished lessons (1)", 10],
 ];
+
+function findPlan(stripeSubscriptionId: string) {
+  return prisma.subscription.findFirstOrThrow({ where: { stripeSubscriptionId } });
+}
 
 describe("a company's invoices", () => {
   beforeEach(() => {
@@ -213,6 +224,74 @@ describe("a company's invoices", () => {
     expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
   });
 
+  it("ends the plan at once when the page is taken down, for good, with one last invoice", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+
+    await expect(removeBrandPage({ organizationId })).resolves.toStrictEqual({ status: "removed" });
+
+    const own = fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ status: "canceled" });
+    expect(own).toMatchObject([{ status: "open" }]);
+    expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
+    expect(fake.rows.refunds).toHaveLength(0);
+
+    // Someone puts the page back, and Stripe repeats itself.
+    await prisma.brandSite.update({ data: { removedAt: null }, where: { organizationId } });
+    await handleCompanyEvent(companyEvent("subscription", subscriptionId));
+    fake.forgetKeys();
+    await reconcileCompanyBill(organizationId);
+
+    await expect(findBrandSubscription({ organizationId })).resolves.toBeNull();
+    expect(fake.rows.invoices.filter((invoice) => invoice.metadata.periodId)).toHaveLength(1);
+  });
+
+  it("takes the page down when Stripe doesn't answer, and ends the plan on the next hourly run", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+
+    const { cancel } = fake.client.subscriptions;
+
+    fake.client.subscriptions.cancel = async () => {
+      throw new Error("socket hang up");
+    };
+
+    await expect(removeBrandPage({ organizationId })).resolves.toStrictEqual({ status: "removed" });
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ status: "active" });
+
+    fake.client.subscriptions.cancel = cancel;
+
+    await expect(listBilledCompanies()).resolves.toContain(organizationId);
+
+    await Promise.all([reconcileCompanyBill(organizationId), reconcileCompanyBill(organizationId)]);
+
+    const own = fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ status: "canceled" });
+    expect(own).toHaveLength(1);
+    expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
+  });
+
+  it("ends a checkout paid after the page was taken down, and gives its money back", async () => {
+    const { customer, organizationId, subscriptionId } = await subscribedCompany();
+    await fake.client.subscriptions.cancel(subscriptionId);
+    await handleCompanyEvent(companyEvent("subscription", subscriptionId));
+
+    await prisma.brandSite.update({
+      data: { removedAt: new Date(Date.now() - MS_PER_MINUTE) },
+      where: { organizationId },
+    });
+
+    const late = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    const completed = companyEvent("checkout.session", late.id);
+    await handleCompanyEvent(completed);
+    await handleCompanyEvent(completed);
+
+    await expect(findPlan(late.id)).resolves.toMatchObject({ status: "canceled" });
+    expect(fake.rows.refunds).toHaveLength(1);
+  });
+
   it("keeps paying for a week after a failed renewal, and tells the owners once", async () => {
     // The failed renewal began a period six days ago.
     const { organizationId, subscriptionId } = await subscribedCompany(DAYS_IN_MONTH + 6);
@@ -294,6 +373,7 @@ describe("a company's invoices", () => {
       clientId: "dashboard",
       organizationId,
       role: "owner",
+      seesTeam: true,
       slug: organization.slug,
       userId: owner.id,
     } as const;

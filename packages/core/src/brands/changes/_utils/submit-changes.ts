@@ -22,8 +22,8 @@ export type SubmitRefusal =
 
 export type Submission = { proposals: ProposedFix[]; requestKey?: string };
 
-export function companyScope({ organizationId }: BrandActor): FixScope {
-  return { kind: "company", organizationId };
+export function companyScope({ organizationId, seesTeam }: BrandActor): FixScope {
+  return { kind: "company", organizationId, seesTeam };
 }
 
 function describeIssues(error: z.ZodError): string {
@@ -96,7 +96,7 @@ async function hasTooManyWaiting(
   return waiting.length >= MAX_WAITING_BATCHES;
 }
 
-/** The company's name, color and languages take an admin, as its settings do. */
+/** The company's name and settings take an admin. */
 const ADMIN_MODELS: ReadonlySet<string> = new Set(["BrandSite", "Organization"]);
 
 export function needsAdmin(changes: readonly { model: string }[]): boolean {

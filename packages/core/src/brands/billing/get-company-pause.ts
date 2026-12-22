@@ -1,10 +1,9 @@
 import "server-only";
 import { cacheTag } from "next/cache";
-import { getAllowanceCacheTag } from "../../cache/tags";
+import { getAllowanceCacheTag, siteTag } from "../../cache/tags";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { getLearnerSession } from "../../users/get-session";
-import { siteTag } from "../sites/get-site";
 import { findPauseEnd } from "./_utils/pause-end";
 
 export type CompanyPause = {

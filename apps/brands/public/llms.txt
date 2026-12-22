@@ -1,0 +1,26 @@
+# Zoonk for Brands
+
+> A company types its website and gets a learning page. Its customers bring a problem and get a short course that uses its products. The company runs the page from a dashboard, or from its own AI over MCP at https://api.zoonk.com/mcp: tools read and suggest, and a person approves with a passkey.
+
+## Docs
+
+- [Run your page from your own AI](https://brands.zoonk.com/docs/index.md): what it is and how to connect
+- [Connect Claude](https://brands.zoonk.com/docs/claude.md): Claude and Claude Code
+- [Connect ChatGPT](https://brands.zoonk.com/docs/chatgpt.md)
+- [Connect Grok](https://brands.zoonk.com/docs/grok.md): Grok and Grok in the terminal
+- [Connect Cursor](https://brands.zoonk.com/docs/cursor.md)
+- [Command line](https://brands.zoonk.com/docs/command-line.md): `npx zoonk`
+- [What you can ask](https://brands.zoonk.com/docs/asking.md): examples, and what stays with a person
+- [How approval works](https://brands.zoonk.com/docs/approving.md): what a tool can reach, and customers' own text
+- [Everything a tool can do](https://brands.zoonk.com/docs/tools.md): each MCP tool, command and API address
+- [API](https://brands.zoonk.com/docs/api.md): sign-in, scopes and errors
+- [OpenAPI document](https://brands.zoonk.com/docs/openapi.json)
+
+## Skill
+
+- [zoonk-brands](https://brands.zoonk.com/.well-known/agent-skills/zoonk-brands/SKILL.md): the order to work in
+
+## Pages
+
+- [Home](https://brands.zoonk.com/)
+- [Pricing](https://brands.zoonk.com/pricing)

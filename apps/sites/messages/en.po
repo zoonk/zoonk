@@ -27,6 +27,11 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Products"
 
+#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "Stop sharing with {brand}"
+
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -174,6 +179,88 @@ msgctxt "EqVBHq"
 msgid "What do customers ask you?"
 msgstr "What do customers ask you?"
 
+#. Where a company's page lives, such as acme.zoonk.app.
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr "Address"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "hlKq2j"
+msgid "Open ChatGPT"
+msgstr "Open ChatGPT"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "9v7BZj"
+msgid "In Plugins, choose + and Add custom MCP server."
+msgstr "In Plugins, choose + and Add custom MCP server."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "mg6TYL"
+msgid "Name it Zoonk, paste the address and choose OAuth."
+msgstr "Name it Zoonk, paste the address and choose OAuth."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "Cvc_sP"
+msgid "Review the warning, choose Create as a plugin and install it."
+msgstr "Review the warning, choose Create as a plugin and install it."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "XcIh2I"
+msgid "Log in to Zoonk and pick your company."
+msgstr "Log in to Zoonk and pick your company."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "F5NB4h"
+msgid "Open Grok"
+msgstr "Open Grok"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "QqyR09"
+msgid "In Connectors, choose New Connector, then Custom."
+msgstr "In Connectors, choose New Connector, then Custom."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "au9EIi"
+msgid "Paste the address."
+msgstr "Paste the address."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "9WyylR"
+msgid "Command"
+msgstr "Command"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "OXTc_1"
+msgid "Command line guide"
+msgstr "Command line guide"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "sqFK9S"
+msgid "Run the command in your terminal. You need Node.js 24 or later."
+msgstr "Run the command in your terminal. You need Node.js 24 or later."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "ZxDOzJ"
+msgid "Your browser opens. Check that it shows the same code, and approve."
+msgstr "Your browser opens. Check that it shows the same code, and approve."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/components/dashboard/settings/connected-tools.tsx
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "xualGm"
+msgid "Command line"
+msgstr "Command line"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "D8dVD8"
+msgid "Your AI tools"
+msgstr "Your AI tools"
+
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "SQKc76"
 msgid "Make every lesson free"
@@ -199,13 +286,6 @@ msgstr "Billing"
 msgctxt "wI229C"
 msgid "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
 msgstr "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
-
-#. Where a company's page lives, such as acme.zoonk.app.
-#: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "e6Ph5-"
-msgid "Address"
-msgstr "Address"
 
 #: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
 #: src/components/dashboard/settings/settings-list.tsx
@@ -492,17 +572,29 @@ msgid "Add a tag to your home page"
 msgstr "Add a tag to your home page"
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2T2jTI"
-msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
+msgstr "about {count, plural, one {# person} other {# people}}"
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-msgctxt "R4XjFT"
-msgid "{tickets, plural, one {# ticket} other {# tickets}}"
-msgstr "{tickets, plural, one {# ticket} other {# tickets}}"
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{count, plural, =0 {# people} one {# person} other {# people}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Cifwbm"
+msgid "about {count, plural, one {# ticket} other {# tickets}}"
+msgstr "about {count, plural, one {# ticket} other {# tickets}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Zl8CGj"
+msgid "{count, plural, one {# ticket} other {# tickets}}"
+msgstr "{count, plural, one {# ticket} other {# tickets}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "about {count, plural, one {# person or ticket} other {# people and tickets}}"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "fsRH-J"
@@ -524,6 +616,7 @@ msgstr "Monthly limit reached"
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -679,6 +772,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Added"
 
+#. Two problems count as one now.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "9O0Gdr"
+msgid "Merged"
+msgstr "Merged"
+
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "0OqCZG"
 msgid "New order"
@@ -707,6 +806,13 @@ msgstr "Brought back"
 msgctxt "AxgRz5"
 msgid "New version"
 msgstr "New version"
+
+#. Two problems no longer count as one.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "-cif1G"
+msgid "Separated"
+msgstr "Separated"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jJ5Eva"
@@ -842,6 +948,13 @@ msgstr "Title"
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Rename"
+
+#. Downloads a course's lessons as a file.
+#: src/components/dashboard/courses/export-lessons.tsx
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr "Export"
 
 #: src/components/dashboard/courses/order-drawer.tsx
 msgctxt "jvo0vs"
@@ -1161,11 +1274,6 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Download"
 
-#: src/components/dashboard/export-people.tsx
-msgctxt "SVwJTM"
-msgid "Export"
-msgstr "Export"
-
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
 msgid "address"
@@ -1252,6 +1360,48 @@ msgctxt "k9hDFZ"
 msgid "Previous page"
 msgstr "Previous page"
 
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "tkoDC3"
+msgid "Which one is it the same as?"
+msgstr "Which one is it the same as?"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "aDVpgV"
+msgid "Search problems"
+msgstr "Search problems"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "VcxM-8"
+msgid "Search…"
+msgstr "Search…"
+
+#. Counts two problems that are the same as one.
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "NLSvjh"
+msgid "Merge"
+msgstr "Merge"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "XBTGMM"
+msgid "Merged into “{title}”"
+msgstr "Merged into “{title}”"
+
+#. Stops counting two problems as one.
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "hRpt8V"
+msgid "Separate"
+msgstr "Separate"
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "Counted together with"
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ZfsCPb"
+msgid "Also counts"
+msgstr "Also counts"
+
 #: src/components/dashboard/more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
@@ -1300,6 +1450,12 @@ msgid "Build my plan"
 msgstr "Build my plan"
 
 #: src/components/dashboard/people-list.tsx
+#: src/components/dashboard/person-learning.tsx
+msgctxt "4oqkt-"
+msgid "A personal plan"
+msgstr "A personal plan"
+
+#: src/components/dashboard/people-list.tsx
 #: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
@@ -1340,6 +1496,11 @@ msgstr "Asked"
 msgctxt "4E_YOa"
 msgid "Lessons done"
 msgstr "Lessons done"
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "rjSUY7"
+msgid "Follows you since"
+msgstr "Follows you since"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "-eH89J"
@@ -1386,6 +1547,35 @@ msgstr "Being disconnected"
 msgctxt "gGl4E5"
 msgid "Waiting for your records"
 msgstr "Waiting for your records"
+
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "ipTA5m"
+msgid "Last used today"
+msgstr "Last used today"
+
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "opiE3d"
+msgid "Last used {date}"
+msgstr "Last used {date}"
+
+#. Title over the AI tools a company already uses.
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "IvjoDS"
+msgid "Connected"
+msgstr "Connected"
+
+#: src/components/dashboard/settings/disconnect-tool.tsx
+msgctxt "JP1HeQ"
+msgid "Disconnect {name}"
+msgstr "Disconnect {name}"
+
+#. Stops an AI tool from reaching a company's page.
+#. Stops using a company's own web address.
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr "Disconnect"
 
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "SMZ_xh"
@@ -1444,12 +1634,6 @@ msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "Disconnect {hostname}"
 
-#. Stops using a company's own web address.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "qj1uhz"
-msgid "Disconnect"
-msgstr "Disconnect"
-
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "-U6ozc"
@@ -1503,10 +1687,10 @@ msgctxt "zINlao"
 msgid "Owner"
 msgstr "Owner"
 
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "D8dVD8"
-msgid "Your AI tools"
-msgstr "Your AI tools"
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "fg1Emc"
+msgid "Let your tools see team-only courses and docs"
+msgstr "Let your tools see team-only courses and docs"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
@@ -1538,6 +1722,28 @@ msgctxt "OKhxcB"
 msgid "{name} (you)"
 msgstr "{name} (you)"
 
+#. An example of what a company asks its own AI, such as Claude, about its Zoonk page.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "-k0v4I"
+msgid "Add our new return policy to the course. And what did customers struggle with this week?"
+msgstr "Add our new return policy to the course. And what did customers struggle with this week?"
+
+#. The AI's answer: it lists what customers struggled with (not shown), and the return policy waits for someone on the company's team.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "j8YcCd"
+msgid "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
+msgstr "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
+
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "Opens in a new tab"
+
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "xZC1Ms"
+msgid "Connect a tool"
+msgstr "Connect a tool"
+
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -1568,6 +1774,11 @@ msgstr "Subscribe to change your page and its courses."
 msgctxt "93YB2C"
 msgid "Subscribe to see names and emails as new learners join."
 msgstr "Subscribe to see names and emails as new learners join."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "b7N3rn"
+msgid "Subscribe to work on your page from your own AI."
+msgstr "Subscribe to work on your page from your own AI."
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "T4loxC"
@@ -1699,6 +1910,11 @@ msgstr "Last 7 days"
 msgctxt "aSJ85-"
 msgid "Week of {day}"
 msgstr "Week of {day}"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{people, plural, =0 {# people} one {# person} other {# people}}"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "2cXbbP"
@@ -1923,6 +2139,12 @@ msgstr "Privacy"
 msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Terms"
+
+#. At the foot of a company's page: the page is only for adults.
+#: src/components/site-footer.tsx
+msgctxt "pbV587"
+msgid "Adults only"
+msgstr "Adults only"
 
 #: src/components/site-menu.tsx
 #: src/components/site-palette.tsx

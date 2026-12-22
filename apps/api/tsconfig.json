@@ -8,6 +8,7 @@
   "extends": "@zoonk/tsconfig/nextjs.json",
   "include": [
     "src/app/.well-known/oauth-*/**/*.ts",
+    "src/app/.well-known/openai-apps-challenge/route.ts",
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",

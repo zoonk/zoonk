@@ -214,6 +214,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return startMindMapRequest(followUp.input.learnerMapId);
     case "answerBrandProblem":
     case "writeBrandCourse":
+    case "readJobsPage":
     case "gradeMockEssays":
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":

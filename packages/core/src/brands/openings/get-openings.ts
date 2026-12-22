@@ -1,12 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
-import { z } from "zod";
-import { siteTag } from "../sites/get-site";
+import { siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
+import { asksSchema } from "./_utils/asks";
 import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";
-
-const asksSchema = z.record(z.string(), z.array(z.string()));
 
 /** What the posting asks for, by the language it was read in. */
 function readAsks({ asks, language }: { asks: unknown; language: string }): string[] {

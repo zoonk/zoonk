@@ -2,6 +2,7 @@ import {
   brandSummarySchema,
   followableBrandSchema,
   followedBrandSchema,
+  sharedCompanySchema,
 } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
 import { planAgreedSchema } from "@zoonk/core/brands/problems/brand-request-contract";
@@ -59,6 +60,10 @@ export const followedBrandListSchema = z
       .meta({ description: "Brands the person doesn't follow, companies that subscribe first" }),
   })
   .meta({ id: "FollowedBrandList" });
+
+export const sharedCompanyListSchema = z
+  .object({ companies: z.array(sharedCompanySchema).meta({ description: "By name" }) })
+  .meta({ id: "SharedCompanyList" });
 
 export const brandNewsItemSchema = z
   .object({

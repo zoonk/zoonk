@@ -63,6 +63,7 @@ export const listProblems = defineCapability({
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, problems: rows }, status: "ok" };
   },
+  summary: "What customers struggle with, most common first",
   title: "Problems",
 });
 
@@ -127,7 +128,7 @@ export const getProblem = defineCapability({
           name: product.name,
         })),
         summary: problem.summary,
-        tickets: problem.ticketCount,
+        tickets: asked?.tickets ?? 0,
         title: problem.title,
         wrote: words.map(({ askedAt, person, words: wrote }) => ({
           [CUSTOMER_TEXT_KEY]: { name: person.name, words: wrote },
@@ -138,5 +139,6 @@ export const getProblem = defineCapability({
       status: "ok",
     };
   },
+  summary: "One problem, and what people wrote about it",
   title: "Problem",
 });

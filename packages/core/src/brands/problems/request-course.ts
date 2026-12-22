@@ -7,6 +7,7 @@ import { getProblemIdentityKey } from "../../library/identity/kinds/problem-iden
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { createTeamCourse, oweTeamCourse } from "../courses/create-team-course";
+import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { ensureAnswerCourse } from "./answer-course";
 import { MAX_COURSE_WORDS } from "./brand-request-contract";
 
@@ -143,7 +144,8 @@ export async function requestCourse({
     return courseId ? { courseId, status: "ready" } : { status: "notFound" };
   }
 
-  const problemId = await findOrCreateProblem(parsed.data, editor.organizationId);
+  const askedId = await findOrCreateProblem(parsed.data, editor.organizationId);
+  const problemId = askedId && (await findAnsweringProblemId(askedId));
 
   if (!problemId) {
     return { status: "notFound" };
