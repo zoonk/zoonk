@@ -5,6 +5,16 @@
 
 /* ================= a tool's box as the bar ================= */
 .st .st-tool-form {
+  /* The box is a container in the app; here its parts answer the bar's width, as the form does. */
+  container-type: normal;
+  flex-wrap: wrap;
+
+  /* Beside a paperclip, a long language's label needs a second line. */
+  & .st-bar-label {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
   & .st-bar-controls {
     flex: none;
     display: flex;
@@ -28,11 +38,24 @@
     }
   }
 
-  /* What the visitor attached sits after their words, before the paperclip. */
+  /* What the visitor attached takes the row under their words, so it never narrows them. */
   & [data-slot="goal-material"] {
+    order: 1;
     flex: none;
-    max-width: 40%;
-    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* In a tight row the words get the key hint's room. */
+@container (width <= 600px) {
+  .st .st-tool-form {
+    & .st-bar-go {
+      padding-inline: 20px;
+    }
+
+    & [data-slot="key-hint"] {
+      display: none;
+    }
   }
 }
 
@@ -48,8 +71,8 @@
     }
 
     & [data-slot="goal-material"] {
-      max-width: none;
-      padding: 0 4px 4px;
+      order: 0;
+      padding: 0 8px 4px;
     }
   }
 }
