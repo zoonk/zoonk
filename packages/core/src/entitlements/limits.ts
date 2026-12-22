@@ -61,10 +61,11 @@ export function getLiveCallCostMicros(seconds: number): number {
 }
 
 /** What a call holding these talk seconds reserves, with its overhead and its wrap-up. */
-export function getLiveCallReservationMicros(talkSeconds: number): number {
-  return getLiveCallCostMicros(
-    talkSeconds + LIVE_CALL_WRAP_UP_SECONDS + LIVE_CALL_OVERHEAD_SECONDS,
-  );
+export function getLiveCallReservationMicros(
+  talkSeconds: number,
+  getCostMicros = getLiveCallCostMicros,
+): number {
+  return getCostMicros(talkSeconds + LIVE_CALL_WRAP_UP_SECONDS + LIVE_CALL_OVERHEAD_SECONDS);
 }
 
 export const FREE_LESSON_LIMIT = 20;

@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
+import { createGptLiveSession } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import {
   closeLiveCallSession,
   connectLiveCallSession,
@@ -32,6 +33,7 @@ import { connectLanguageConversation } from "./connect-language-conversation";
 import { type ConversationTurn, type LanguageConversationSetup } from "./conversation-contract";
 import { endLanguageConversationConnection } from "./end-language-conversation-connection";
 import { endLiveCall } from "./end-live-call";
+import { connectGptLiveCall, redeemGptLiveSdp } from "./gpt-live/gpt-live-calls";
 import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
 import { startLanguageConversation } from "./start-language-conversation";
 
@@ -430,6 +432,51 @@ describe("live calls", () => {
       limit: { limit: TWO_MINUTES, period: "day", resource: "callSeconds", tier: "free" },
       status: "limitReached",
     });
+  });
+
+  it("[1] opens no talk window for a start v2.13.0's server wrote before OpenAI refused it", async () => {
+    const { conversation, user } = await learner();
+
+    await liveCallHistoryFixture({
+      conversationId: conversation.id,
+      endReason: "refused",
+      heldSeconds: TWO_MINUTES,
+      startedAt: new Date(),
+      userId: user.id,
+    });
+
+    await expect(reserved(conversation.id)).resolves.toMatchObject({
+      continuesCall: false,
+      talkSeconds: TWO_MINUTES,
+    });
+  });
+
+  it("tells only GPT-Live never to delegate: Gemini Live has nothing to delegate to", async () => {
+    const { conversation } = await learner();
+    await live(conversation.id);
+
+    expect(lastCreation()?.instructions).not.toContain("Delegation policy:");
+
+    const other = await learner();
+
+    const setup = await connectGptLiveCall({
+      conversationId: other.conversation.id,
+      scheduleDeadline: async () => null,
+    });
+
+    if (setup.status !== "ready") {
+      throw new Error(`Expected a reservation, got ${setup.status}`);
+    }
+
+    await redeemGptLiveSdp({
+      connectionId: setup.setup.connectionId,
+      conversationId: other.conversation.id,
+      input: { sdp: "test-offer" },
+    });
+
+    expect(vi.mocked(createGptLiveSession).mock.lastCall?.[0].instructions).toContain(
+      "Delegation policy:",
+    );
   });
 
   it("[1] keeps a talk window's end however many times, and at whatever fraction of a second, the call reconnects", async () => {

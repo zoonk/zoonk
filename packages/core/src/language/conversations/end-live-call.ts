@@ -4,7 +4,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { getEndingCharge, secondsBetween } from "./_utils/live-call-money";
-import { getLiveCallProvider } from "./_utils/live-call-providers";
+import { type LiveCallClosing, getLiveCallProvider } from "./_utils/live-call-providers";
 import { settleLiveCall } from "./_utils/settle-live-call";
 
 /** `held`: an app is still connected, and only that app can end the call. */
@@ -16,30 +16,31 @@ export type EndLiveCallResult = { status: "ended" | "held" | "notFound" };
  * for that when nothing else did, and a call nobody came back to is free.
  */
 function getLiveUntil({
+  closing,
   connection: { lastActiveAt, startedAt },
-  hungUp,
   now,
   reason,
 }: {
+  closing: LiveCallClosing | null;
   connection: LiveCallConnection;
-  hungUp: boolean;
   now: Date;
   reason: LiveCallEndReason;
 }): Date {
-  if (hungUp || reason === "learner" || reason === "completion") {
+  if (closing === "hungUp" || reason === "learner" || reason === "completion") {
     return now;
   }
 
-  return lastActiveAt ?? (reason === "reconnect" ? now : (startedAt ?? now));
+  const backAtOnce = reason === "reconnect" && closing !== "alreadyEnded";
+  return lastActiveAt ?? (backAtOnce ? now : (startedAt ?? now));
 }
 
 async function settle({
+  closing,
   connection,
-  hungUp,
   reason,
 }: {
+  closing: LiveCallClosing | null;
   connection: LiveCallConnection;
-  hungUp: boolean;
   reason: LiveCallEndReason;
 }): Promise<{ costMicros: number; seconds: number } | "moved" | null> {
   return prisma.$transaction(async (transaction) => {
@@ -54,7 +55,7 @@ async function settle({
     }
 
     const now = new Date();
-    const liveUntil = getLiveUntil({ connection: current, hungUp, now, reason });
+    const liveUntil = getLiveUntil({ closing, connection: current, now, reason });
     const charge = getEndingCharge({ connection: current, liveUntil, now });
 
     const settled = await settleLiveCall({
@@ -94,8 +95,9 @@ export async function endLiveCall({
 
   const provider = getLiveCallProvider(connection.liveModel);
 
-  const closing =
-    connection.providerSessionId && (await provider.close(connection.providerSessionId));
+  const closing = connection.providerSessionId
+    ? await provider.close(connection.providerSessionId)
+    : null;
 
   if (closing === "held") {
     await prisma.liveCallConnection.updateMany({
@@ -106,7 +108,7 @@ export async function endLiveCall({
     return { status: "held" };
   }
 
-  const settled = await settle({ connection, hungUp: closing === "hungUp", reason });
+  const settled = await settle({ closing, connection, reason });
 
   // The provider was given the call meanwhile, so what it said before, or wasn't asked, no longer holds.
   if (settled === "moved") {

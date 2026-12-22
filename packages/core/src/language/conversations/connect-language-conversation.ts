@@ -117,7 +117,12 @@ export async function connectLanguageConversation({
     return previous;
   }
 
-  const result = await claimLiveCallUsageForViewer({ conversationId, now: new Date(), viewer });
+  const result = await claimLiveCallUsageForViewer({
+    conversationId,
+    now: new Date(),
+    provider,
+    viewer,
+  });
 
   if (result.status !== "reserved") {
     return result;

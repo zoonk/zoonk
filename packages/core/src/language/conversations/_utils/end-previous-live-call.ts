@@ -34,7 +34,12 @@ export async function endPreviousLiveCall({
       };
 
       // Hanging up a call that's on would cut the learner off there, so they say so first.
-      if (elsewhere && !takeover && connection.state === "live" && canServerHangUp(connection)) {
+      if (
+        elsewhere &&
+        !takeover &&
+        connection.state !== "reserved" &&
+        canServerHangUp(connection)
+      ) {
         return refusal;
       }
 

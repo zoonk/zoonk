@@ -5,6 +5,10 @@ import {
   getTalkEndsAt,
 } from "../../language/conversations/_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "../../language/conversations/_utils/live-call-plus";
+import {
+  type LiveCallProvider,
+  geminiLive,
+} from "../../language/conversations/_utils/live-call-providers";
 import { settleLiveCall } from "../../language/conversations/_utils/settle-live-call";
 import {
   type LiveCallRefusal,
@@ -46,7 +50,11 @@ async function requestCall({
 }): Promise<RequestedCall | null> {
   const connected = await transaction.liveCallConnection.findMany({
     orderBy: { createdAt: "asc" },
-    where: { conversationId: conversation.id, startedAt: { not: null } },
+    where: {
+      conversationId: conversation.id,
+      providerSessionId: { not: null },
+      startedAt: { not: null },
+    },
   });
 
   const windowEndsAt = connected.reduce<number | null>(
@@ -131,11 +139,13 @@ async function newConnectionId(transaction: TransactionClient): Promise<string> 
 export async function reserveLiveCall({
   conversationId,
   now,
+  provider = geminiLive,
   transaction,
   viewer,
 }: {
   conversationId: string;
   now: Date;
+  provider?: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
@@ -180,12 +190,13 @@ export async function reserveLiveCall({
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({ ...call, conversation, now, transaction, viewer });
+  return holdCallTime({ ...call, conversation, now, provider, transaction, viewer });
 }
 
 async function holdCallTime({
   conversation,
   now,
+  provider,
   reconnect,
   seconds,
   transaction,
@@ -193,13 +204,16 @@ async function holdCallTime({
 }: RequestedCall & {
   conversation: LanguageConversation;
   now: Date;
+  provider: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
   const id = await newConnectionId(transaction);
+  const costMicros = getLiveCallReservationMicros(seconds, provider.getCostMicros);
 
   const { decision } = await claimUsageInTransaction({
     continuing: reconnect,
+    costMicros,
     generated: false,
     kind: "conversation",
     now,
@@ -217,11 +231,12 @@ async function holdCallTime({
     data: {
       continuesCall: reconnect,
       conversationId: conversation.id,
-      costMicros: getLiveCallReservationMicros(seconds),
+      costMicros,
       createdAt: now,
       deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
       heldSeconds: seconds,
       id,
+      liveModel: provider.model,
       userId: viewer.userId,
     },
   });

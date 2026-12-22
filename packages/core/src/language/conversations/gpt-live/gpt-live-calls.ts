@@ -1,6 +1,7 @@
 import "server-only";
 import { getGptLiveVoice } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
 import { prisma } from "@zoonk/db";
+import { canServerHangUp } from "../_utils/live-call-providers";
 import {
   type ConnectLanguageConversationResult,
   connectLanguageConversation,
@@ -61,6 +62,15 @@ export async function connectGptLiveCall({
     takeover,
   });
 
+  if (result.status === "callInProgress") {
+    const held = await prisma.liveCallConnection.findUniqueOrThrow({
+      where: { id: result.connectionId },
+    });
+
+    // These apps answer a call in progress with "Start here", which can't end a Gemini Live call.
+    return canServerHangUp(held) ? result : { status: "previousConnectionClosing" };
+  }
+
   if (result.status !== "ready") {
     return result;
   }
@@ -97,7 +107,9 @@ export async function endGptLiveCall(call: {
   connectionId: string;
   conversationId: string;
 }): Promise<
-  Exclude<EndLanguageConversationConnectionResult, { status: "ended" }> | GptLiveEndResponse
+  | Exclude<EndLanguageConversationConnectionResult, { status: "ended" }>
+  | GptLiveEndResponse
+  | { status: "previousConnectionClosing" }
 > {
   const result = await endLanguageConversationConnection(call);
 
@@ -105,9 +117,12 @@ export async function endGptLiveCall(call: {
     return result;
   }
 
-  const { endReason } = await prisma.liveCallConnection.findUniqueOrThrow({
+  const { endReason, state } = await prisma.liveCallConnection.findUniqueOrThrow({
     where: { id: call.connectionId },
   });
 
-  return { endReason, status: "closed" };
+  // These apps take a "closed" for the end of it and never ask again.
+  return state === "ended"
+    ? { endReason, status: "closed" }
+    : { status: "previousConnectionClosing" };
 }

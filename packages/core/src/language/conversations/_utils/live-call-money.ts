@@ -66,7 +66,8 @@ export function getTalkEndsAt(
 }
 
 /**
- * Google bills nothing before the app has its answer. The learner pays for the part of the live time
+ * Google bills nothing before the app has its answer, and a call without a session cost its learner
+ * nothing. The learner pays for the part of the live time
  * inside the talk window, never the wrap-up after it; the cost runs until Google says it's over.
  */
 export function getEndingCharge({
@@ -88,6 +89,6 @@ export function getEndingCharge({
 
   return {
     costMicros: getCostSince({ liveModel: connection.liveModel, now, startedAt }),
-    learnerSeconds: secondsBetween(startedAt, talkUntil),
+    learnerSeconds: connection.providerSessionId ? secondsBetween(startedAt, talkUntil) : 0,
   };
 }

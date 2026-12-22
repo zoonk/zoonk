@@ -8,14 +8,14 @@ import {
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { type LiveCallProvider } from "../_utils/live-call-providers";
+import { type LiveCallClosing, type LiveCallProvider } from "../_utils/live-call-providers";
 
 /**
  * OpenAI can answer 503 even for a session it already closed, so a hangup it doesn't confirm still
- * ends the call: waiting for proof would block the learner's next call for good. Measured: a session
- * whose app vanished closed itself about 28 s later, and the apps hang up at the hard stop.
+ * ends the call, as if someone was on it: waiting for proof would block the learner's next call for
+ * good. Measured: a session whose app vanished closed itself about 28 s later.
  */
-async function close(sessionId: string): Promise<"ended" | "hungUp"> {
+async function close(sessionId: string): Promise<LiveCallClosing> {
   const { data, error } = await safeAsync(() => hangUpGptLiveSession(sessionId));
 
   if (error) {
@@ -25,7 +25,7 @@ async function close(sessionId: string): Promise<"ended" | "hungUp"> {
     });
   }
 
-  return data === "hungUp" ? "hungUp" : "ended";
+  return data ?? "hungUp";
 }
 
 const MINUTE_COST_MICROS = 50_000;
@@ -36,6 +36,7 @@ const CALL_CHECKS_COST_MICROS = 10_000;
 const LEAST_BILLED_SECONDS = 15;
 
 export const gptLive: LiveCallProvider = {
+  billsFromCreation: true,
   close,
   delegates: true,
   getCostMicros: (seconds) =>

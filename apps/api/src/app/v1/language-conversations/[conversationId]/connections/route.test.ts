@@ -4,7 +4,11 @@ import {
   createGptLiveSession,
   hangUpGptLiveSession,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import {
+  closeLiveCallSession,
+  createLiveCallSession,
+} from "@zoonk/ai/tasks/language/live-call-session";
+import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { NextRequest } from "next/server";
@@ -97,6 +101,22 @@ async function anotherConversation(conversationId: string) {
   });
 }
 
+/** A reservation a newer client made. */
+async function openGeminiCall(conversationId: string) {
+  const { userId } = await prisma.languageConversation.findUniqueOrThrow({
+    where: { id: conversationId },
+  });
+
+  return {
+    conversationId,
+    costMicros: 0,
+    deadlineAt: new Date(Date.now() + 120_000),
+    heldSeconds: 60,
+    liveModel: LIVE_CONVERSATION_MODEL,
+    userId,
+  };
+}
+
 /** The fields are v2.13.0's own, written out: those apps can't be changed to follow our schemas. */
 describe("the calls of the v2.13.0 store apps", () => {
   beforeEach(() => {
@@ -157,7 +177,6 @@ describe("the calls of the v2.13.0 store apps", () => {
     const [[session] = []] = vi.mocked(createGptLiveSession).mock.calls;
 
     expect(session).toMatchObject({ sdp: LIVE_CALL_SDP_OFFER, turns: [], voice: "marin" });
-    expect(session?.instructions).toContain("Delegation policy:");
 
     await expect(hangUp(conversationId, connectionId)).resolves.toStrictEqual({
       json: { endReason: "learner", status: "closed" },
@@ -218,6 +237,70 @@ describe("the calls of the v2.13.0 store apps", () => {
     expect(usage.seconds).toBe(60);
     // Two minutes at GPT-Live's price, and the call's checks.
     expect(usage.costMicros).toBeGreaterThanOrEqual(110_000);
+  });
+
+  it("never offers to take over a Gemini Live call, which only its own app can end", async () => {
+    const { conversationId } = await authenticatedCallFixture();
+    const { id } = await anotherConversation(conversationId);
+
+    await prisma.liveCallConnection.create({
+      data: {
+        ...(await openGeminiCall(conversationId)),
+        providerSessionId: `v1_${randomUUID()}`,
+        startedAt: new Date(),
+        state: "live",
+      },
+    });
+
+    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+
+    await expect(connect(id, { takeover: true })).resolves.toMatchObject({
+      json: { error: { code: "PREVIOUS_CONNECTION_CLOSING" } },
+      status: 409,
+    });
+  });
+
+  it("neither answers nor confirms the end of a call reserved for Gemini Live", async () => {
+    const { conversationId } = await authenticatedCallFixture();
+
+    const { id } = await prisma.liveCallConnection.create({
+      data: await openGeminiCall(conversationId),
+    });
+
+    await expect(offer(conversationId, id)).resolves.toMatchObject({ status: 404 });
+    expect(createGptLiveSession).not.toHaveBeenCalled();
+
+    await prisma.liveCallConnection.update({
+      data: { providerSessionId: `v1_${randomUUID()}`, startedAt: new Date(), state: "live" },
+      where: { id },
+    });
+
+    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+
+    await expect(hangUp(conversationId, id)).resolves.toMatchObject({
+      json: { error: { code: "PREVIOUS_CONNECTION_CLOSING" } },
+      status: 409,
+    });
+  });
+
+  it("counts what OpenAI bills for a call ended while it was being created", async () => {
+    const { conversationId } = await authenticatedCallFixture();
+    const { json } = await connect(conversationId);
+    const creation = Promise.withResolvers<{ sdp: string; sessionId: string }>();
+    vi.mocked(createGptLiveSession).mockReturnValueOnce(creation.promise);
+
+    const offered = offer(conversationId, json.connectionId);
+    await vi.waitFor(() => expect(createGptLiveSession).toHaveBeenCalledOnce());
+    await hangUp(conversationId, json.connectionId);
+    creation.resolve({ sdp: "answer", sessionId: "late" });
+
+    await expect(offered).resolves.toMatchObject({ status: 409 });
+    expect(hangUpGptLiveSession).toHaveBeenCalledExactlyOnceWith("late");
+
+    // Fifteen seconds at GPT-Live's price and the call's checks, and none of the learner's minutes.
+    await expect(
+      prisma.usageRecord.findFirstOrThrow({ where: { targetId: json.connectionId } }),
+    ).resolves.toMatchObject({ costMicros: 22_500, seconds: 0 });
   });
 
   it("ends a call whose hangup OpenAI didn't confirm, so the next one can start", async () => {

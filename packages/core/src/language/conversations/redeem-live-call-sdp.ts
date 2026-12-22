@@ -16,6 +16,7 @@ import {
   type LiveCallProvider,
   type StartingLiveCall,
   geminiLive,
+  getLiveCallProvider,
 } from "./_utils/live-call-providers";
 import { type LiveCallSdpInput } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
@@ -92,7 +93,10 @@ async function prepareCreation({
       readCallNote({ conversationId, now, transaction, userId }),
     ]);
 
-    if (!connection || !conversation) {
+    const reservedHere =
+      connection !== null && getLiveCallProvider(connection.liveModel) === provider;
+
+    if (!reservedHere || !conversation) {
       return unchanged({ status: "notFound" as const });
     }
 
@@ -129,7 +133,7 @@ async function prepareCreation({
     }
 
     const starting = await transaction.liveCallConnection.update({
-      data: { liveModel: provider.model, state: "starting" },
+      data: { startedAt: provider.billsFromCreation ? lockedAt : null, state: "starting" },
       where: { id: connection.id },
     });
 
@@ -219,7 +223,11 @@ async function connectApp({
   );
 
   const live =
-    answer && (await moveStart({ ...start, data: { startedAt: new Date(), state: "live" } }));
+    answer &&
+    (await moveStart({
+      ...start,
+      data: { startedAt: connection.startedAt ?? new Date(), state: "live" },
+    }));
 
   return live ? answer : null;
 }

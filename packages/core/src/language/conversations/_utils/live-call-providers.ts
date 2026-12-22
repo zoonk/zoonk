@@ -15,6 +15,8 @@ import { getLiveCallCostMicros } from "../../../entitlements/limits";
 import { type ConversationTurn } from "../conversation-contract";
 import { gptLive } from "../gpt-live/gpt-live-provider";
 
+export type LiveCallClosing = "alreadyEnded" | "ended" | "held" | "hungUp";
+
 export type StartingLiveCall = {
   instructions: string;
   opening: string;
@@ -33,11 +35,13 @@ type LiveCallUsage = {
 };
 
 export type LiveCallProvider = {
+  /** Its clock starts as the session is asked for, so a start that fails can cost too. */
+  billsFromCreation: boolean;
   /**
-   * `hungUp`: someone was on it until now. `held`: an app still is, and only that app can end the
-   * call. Rejects without proof.
+   * `hungUp`: someone was on it until now. `alreadyEnded`: nobody has been for a while. `held`: an
+   * app still is, and only that app can end the call. Rejects without proof.
    */
-  close: (sessionId: string) => Promise<"ended" | "held" | "hungUp">;
+  close: (sessionId: string) => Promise<LiveCallClosing>;
   delegates: boolean;
   getCostMicros: (seconds: number) => number;
   isAvailable: () => boolean;
@@ -51,6 +55,7 @@ export type LiveCallProvider = {
 };
 
 export const geminiLive: LiveCallProvider = {
+  billsFromCreation: false,
   close: closeLiveCallSession,
   delegates: false,
   getCostMicros: getLiveCallCostMicros,
