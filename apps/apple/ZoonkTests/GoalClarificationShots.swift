@@ -318,7 +318,7 @@ private struct ClarificationServer: ClientTransport {
       ]
       understanding = """
         {"status":"goals","goals":[{"breadth":"bounded","contentCountry":null,"countryDependent":false,\
-        "cutoff":null,"examDates":[],"languageAim":null,"regionChoices":[],"scriptChoices":[],\
+        "cutoff":null,"examDates":[],"instrumentChoices":[],"languageAim":null,"regionChoices":[],"scriptChoices":[],\
         "subjectIsDiscipline":false,"suggested":[],"draft":{"kind":"learn","language":"en",\
         "prompt":"\(prompt)","title":"Developer support interview",\
         "displayName":"Developer support interview","details":{"purpose":"interview",\
@@ -406,7 +406,7 @@ private final class FreeAnswerServer: ClientTransport, Sendable {
     }
     let goal = """
       {"status":"goals","goals":[{"breadth":"bounded","contentCountry":null,"countryDependent":false,\
-      "cutoff":null,"examDates":[],"languageAim":null,"regionChoices":[],"scriptChoices":[],\
+      "cutoff":null,"examDates":[],"instrumentChoices":[],"languageAim":null,"regionChoices":[],"scriptChoices":[],\
       "subjectIsDiscipline":false,"suggested":[],"draft":{"kind":"learn","language":"en",\
       "prompt":"\(Self.prompt)","title":"Nursing at work","displayName":"Nursing at work",\
       "details":{}}}]}
