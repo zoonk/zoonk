@@ -26,6 +26,7 @@ function useProblemWords() {
       alreadyMember: t("They’re already on the team."),
       alreadySubscribed: t("You’re already subscribed."),
       gone: t("This changed since you opened the page. Reload it and try again."),
+      languageAdded: t("Your page is already in this language."),
       lastOwner: t("Make someone else an owner first."),
       unavailable: t("Subscribing isn’t open yet. Try again soon."),
     }[answer.problem];

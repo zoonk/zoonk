@@ -1,0 +1,145 @@
+import { type Page, type Route } from "@playwright/test";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { siteAccount } from "./site-account";
+import { expect, test } from "./test";
+import { subscribeCompany } from "./visited-company";
+
+async function ownCompany() {
+  const [account, company] = await Promise.all([siteAccount(), brandSiteFixture()]);
+  const organizationId = company.organization.id;
+
+  await Promise.all([
+    subscribeCompany(organizationId),
+    prisma.member.create({ data: { organizationId, role: "owner", userId: account.userId } }),
+  ]);
+
+  return { ...company, cookie: account.cookies, host: `${company.organization.slug}.zoonk.app` };
+}
+
+/** Keeps what the page sends from here on waiting, until it's let go. */
+async function holdActions(page: Page, send: (route: Route) => Promise<void>) {
+  const gate = Promise.withResolvers<null>();
+
+  await page.route("**/dashboard/**", async (route) => {
+    if (route.request().method() === "POST") {
+      await gate.promise;
+      await send(route);
+    } else {
+      await route.continue();
+    }
+  });
+
+  return () => gate.resolve(null);
+}
+
+/**
+ * No model answers in these tests, so the server's own refusal arrives as the answer it would have
+ * been. It's sent to the test server by name: only the browser knows where a company's address is.
+ */
+async function answerWith({
+  baseURL,
+  route,
+  text,
+}: {
+  baseURL: string;
+  route: Route;
+  text: string;
+}) {
+  const sent = new URL(route.request().url());
+  const { pathname, search } = sent;
+
+  const response = await route.fetch({
+    headers: {
+      ...(await route.request().allHeaders()),
+      host: sent.host,
+      "x-forwarded-proto": "https",
+    },
+    url: `${baseURL}${pathname}${search}`,
+  });
+
+  const body = await response.text();
+
+  await route.fulfill({
+    body: body.replace(/\{"status":"\w+"\}/u, JSON.stringify({ status: "ready", text })),
+    response,
+  });
+}
+
+test("keeps what someone typed when a teammate changed it first, and takes no edit it wouldn't save", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, page: words } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/settings/page`);
+
+  const question = page.getByRole("textbox", { name: "Your question" });
+  const example = page.getByRole("textbox", { name: "Example answer" });
+  const publish = page.getByRole("button", { name: "Publish" });
+
+  await question.fill("Which bill is late?");
+  await example.fill("chase a late bill");
+
+  await prisma.brandPage.update({
+    data: { question: "Who owes you money?" },
+    where: { id: words.id },
+  });
+
+  const letGo = await holdActions(page, (route) => route.continue());
+  await publish.click();
+
+  await expect(question).toBeDisabled();
+  await expect(example).toBeDisabled();
+
+  letGo();
+
+  await expect(page.getByText("changed this to “Who owes you money?”")).toBeVisible();
+  await expect(question).toHaveValue("Which bill is late?");
+
+  await expect
+    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .toMatchObject({ example: "chase a late bill", question: "Who owes you money?" });
+
+  await publish.click();
+
+  await expect
+    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .toMatchObject({ question: "Which bill is late?" });
+});
+
+test("never puts a late AI answer over what someone typed meanwhile", async ({
+  baseURL,
+  page,
+  visitSite,
+}) => {
+  const { answer, cookie, host } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+
+  await page.goto(
+    `${origin}/dashboard/courses/${answer.course.id}/${answer.lessons[0]?.lesson.id}`,
+  );
+
+  await page.getByRole("button", { name: "Change this line" }).first().click();
+  const line = page.getByRole("textbox", { name: "New text" });
+  const request = page.getByRole("textbox", { name: "Say what to change" });
+
+  const letGo = await holdActions(page, (route) =>
+    answerWith({ baseURL: baseURL ?? "", route, text: "The old suggestion" }),
+  );
+
+  await request.fill("Make it shorter");
+  await request.press("Enter");
+  await line.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("My better version");
+  letGo();
+
+  await expect(page.getByRole("button", { name: "Rewrite this line" })).toBeEnabled();
+  await expect(line).toHaveText("My better version");
+  await expect(request).toHaveValue("Make it shorter");
+
+  await request.press("Enter");
+
+  await expect(line).toHaveText("The old suggestion");
+});

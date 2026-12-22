@@ -2,24 +2,29 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { getBrandEditor } from "../_utils/brand-actor";
-import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
-import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { type PublishAnswer } from "../changes/publish-answer";
+import { publishEdits } from "../changes/publish-edits";
 
-/** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
-const editSchema = z.strictObject({
+const fieldsSchema = z.strictObject({
   color: z.string().nullable().optional(),
   example: z.string().optional(),
-  explorer: z.unknown().optional(),
-  language: z.string(),
+  explorer: z.json().optional(),
   name: z.string().optional(),
   question: z.string().optional(),
 });
 
-/** What a person changed on their company's page. A field left out stays as it is. */
-export type BrandPageEdit = z.infer<typeof editSchema>;
+/** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
+const editSchema = z.strictObject({ language: z.string(), set: fieldsSchema, was: fieldsSchema });
 
-function hasFields(fields: object): boolean {
-  return Object.values(fields).some((value) => value !== undefined);
+/** What a person changed on their company's page, and what each of those fields said before. */
+type BrandPageEdit = z.infer<typeof editSchema>;
+
+type Fields = BrandPageEdit["set"];
+
+function pick(fields: Fields, names: readonly (keyof Fields)[]) {
+  return Object.fromEntries(
+    names.flatMap((name) => (fields[name] === undefined ? [] : [[name, fields[name]]])),
+  );
 }
 
 /**
@@ -44,7 +49,7 @@ export async function publishBrandPage({
     return { status: "invalid" };
   }
 
-  const { color, language, name, ...words } = parsed.data;
+  const { language, set, was } = parsed.data;
   const id = editor.organizationId;
 
   const [site, page] = await Promise.all([
@@ -55,25 +60,17 @@ export async function publishBrandPage({
     }),
   ]);
 
-  const changes = [
-    { id, model: "Organization", set: { name } },
-    { id: site.id, model: "BrandSite", set: { color } },
-    ...(page ? [{ id: page.id, model: "BrandPage", set: words }] : []),
-  ].filter((change) => hasFields(change.set));
+  const rows = [
+    { fields: ["name"] as const, id, model: "Organization" },
+    { fields: ["color"] as const, id: site.id, model: "BrandSite" },
+    ...(page
+      ? [{ fields: ["example", "explorer", "question"] as const, id: page.id, model: "BrandPage" }]
+      : []),
+  ];
 
-  const result = await publishBrandChanges({
-    input: {
-      fixes: changes.map(({ set, ...change }) => ({
-        changes: [
-          {
-            ...change,
-            set: Object.fromEntries(Object.entries(set).filter(([, value]) => value !== undefined)),
-          },
-        ],
-      })),
-    },
-    organizationId,
-  });
+  const edits = rows
+    .map(({ fields, ...row }) => ({ ...row, set: pick(set, fields), was: pick(was, fields) }))
+    .filter((row) => Object.keys(row.set).length > 0);
 
-  return toPublishAnswer(result);
+  return publishEdits({ edits, organizationId });
 }

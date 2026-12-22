@@ -8,7 +8,10 @@ import { getRoom, openPeriod, readLimit } from "./_utils/period";
 
 export type HoldAsk = { id: string; micros: number; work: HoldWork };
 
-function getHeldLeft(hold: Pick<BrandHold, "heldMicros" | "settledAt" | "settledMicros">): number {
+/** What the work may still take of what was set aside for it. */
+export function getHeldLeft(
+  hold: Pick<BrandHold, "heldMicros" | "settledAt" | "settledMicros">,
+): number {
   return hold.settledAt ? 0 : Math.max(0, hold.heldMicros - (hold.settledMicros ?? 0));
 }
 
@@ -231,8 +234,8 @@ export async function endHold(
 }
 
 /** The work ended, whether it wrote anything or never ran. Later calls of its own still count. */
-export async function settleHold(holdId: string): Promise<void> {
-  const found = await prisma.brandHold.findUnique({
+export async function settleHoldInWrite(tx: TransactionClient, holdId: string): Promise<void> {
+  const found = await tx.brandHold.findUnique({
     select: { organizationId: true, settledAt: true },
     where: { id: holdId },
   });
@@ -241,9 +244,11 @@ export async function settleHold(holdId: string): Promise<void> {
     return;
   }
 
-  await prisma.$transaction(async (tx) => {
-    await lockBill(tx, found.organizationId);
-    const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
-    await endHold(tx, { hold, now: new Date() });
-  });
+  await lockBill(tx, found.organizationId);
+  const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
+  await endHold(tx, { hold, now: new Date() });
+}
+
+export async function settleHold(holdId: string): Promise<void> {
+  await prisma.$transaction((tx) => settleHoldInWrite(tx, holdId));
 }

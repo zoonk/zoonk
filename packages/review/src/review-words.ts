@@ -1,4 +1,5 @@
 import {
+  type NewMedia,
   type ReviewItem,
   type ReviewPart,
   type ReviewedChange,
@@ -14,6 +15,8 @@ export type ReviewWords = {
   drawingFailed: string;
   ideas: string;
   lists: Record<ListOf, string>;
+  /** Over a picture, recording or icon a change brings, before and once it's made. */
+  newMedia: Record<"made" | "needed", Record<NewMedia["kind"], string>>;
   merges: { into: string; out: string };
   moved: string;
   newChapter: string;

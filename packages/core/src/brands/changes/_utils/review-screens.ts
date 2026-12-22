@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { isJsonObject } from "@zoonk/utils/json";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
@@ -78,6 +79,12 @@ function lessonPartItems({ after, before }: ScreensChange): ReviewItem[] {
   });
 }
 
+function withoutImage(content: unknown): unknown {
+  return isJsonObject(content)
+    ? Object.fromEntries(Object.entries(content).filter(([key]) => key !== "image"))
+    : content;
+}
+
 export function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewItem[] {
   const old = new Map(change.before.screens.map((screen) => [screen.id, screen]));
 
@@ -93,12 +100,18 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Re
   const keptIds = new Set(kept.map((screen) => screen.id));
   const moved = findMoved(kept);
 
+  // A picture being drawn is listed with the change's new media, description included.
+  const drawn = new Set(
+    change.mediaLinks?.flatMap((link) => (link.target === "picture" ? [link.position] : [])),
+  );
+
   const shown = change.after.screens.flatMap((screen, index) => {
+    const read = drawn.has(index) ? withoutImage : (content: unknown) => content;
     const from = previous[index] ?? null;
 
     const item = screenItem({
-      after: screen.content,
-      before: from?.content ?? null,
+      after: read(screen.content),
+      before: read(from?.content ?? null),
       names,
       pictures: { after: screen.mediaAssetId, before: from?.mediaAssetId ?? null },
       position: index + 1,

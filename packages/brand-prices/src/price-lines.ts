@@ -1,11 +1,17 @@
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
-import { BRAND_PRICES } from "./amounts";
+import { BRAND_PRICES, type BrandAmounts } from "./amounts";
 
 type PriceLine = { name: string; note?: string; price: string };
 
-/** What a company pays, in the words every screen with a price uses. */
-export function useBrandPriceLines(locale: string): {
+/**
+ * What a company pays, in the words every screen with a price uses. An approval passes the `amounts`
+ * it signs.
+ */
+export function useBrandPriceLines(
+  locale: string,
+  amounts: BrandAmounts = BRAND_PRICES,
+): {
   ai: PriceLine;
   lesson: PriceLine;
   /** `per` follows the amount in large type, where `name` would lead a list. */
@@ -29,7 +35,7 @@ export function useBrandPriceLines(locale: string): {
       price: t({
         description: "An estimated price, such as About $0.60.",
         message: "About {price}",
-        values: { price: price(BRAND_PRICES.newLessonAi) },
+        values: { price: price(amounts.newLessonAi) },
       }),
     },
     lesson: {
@@ -43,7 +49,7 @@ export function useBrandPriceLines(locale: string): {
           "Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.",
         message: "Once per person",
       }),
-      price: price(BRAND_PRICES.finishedLesson),
+      price: price(amounts.finishedLesson),
     },
     month: {
       name: t({
@@ -54,7 +60,7 @@ export function useBrandPriceLines(locale: string): {
         description: "Beside a company's monthly price in large type: “$49 a month”.",
         message: "a month",
       }),
-      price: price(BRAND_PRICES.month),
+      price: price(amounts.month),
     },
   };
 }

@@ -120,6 +120,9 @@ const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   list_people: NOTHING,
   list_problems: NOTHING,
   list_products: NOTHING,
+  prepare_monthly_limit: () => ({ limitCents: 7500 }),
+  prepare_page_language: () => ({ language: "es" }),
+  prepare_pay_for_applicants: NOTHING,
   propose_changes: renameCourse,
   undo_changes: ({ batchId }) => ({ batchId }),
   withdraw_changes: ({ batchId }) => ({ batchId }),
@@ -729,6 +732,28 @@ describe("suggesting changes", () => {
       approveAt,
       changes: [{ status: "proposed" }],
     });
+  });
+
+  it("finds the same undo again, though nothing is left to undo", async () => {
+    const own = await scene();
+    await signInAs(own.owner);
+
+    const published = await publishBrandChanges({
+      input: renameCourse(own),
+      organizationId: own.organizationId,
+    });
+
+    await connectTool({ organizationId: own.organizationId, user: own.owner });
+
+    const request = {
+      batchId: "batchId" in published ? published.batchId : "",
+      requestKey: "put-it-back",
+    };
+
+    const first = await readData("undo_changes", request);
+
+    await expect(readData("undo_changes", request)).resolves.toStrictEqual(first);
+    expect(first).toMatchObject({ approveAt: expect.stringContaining("/approve/changes/") });
   });
 
   it("stops a tool that keeps suggesting, and says where they wait", async () => {

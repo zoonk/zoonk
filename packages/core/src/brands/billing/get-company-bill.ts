@@ -39,7 +39,12 @@ function toPlanStatus(subscription: Subscription | null): CompanyPlanStatus {
 async function countWaiting(organizationId: string): Promise<CompanyMonth["waiting"]> {
   const [changes, flagged, approved] = await Promise.all([
     prisma.contentFix.count({
-      where: { mediaOwedAt: { not: null }, organizationId, status: "proposed" },
+      where: {
+        mediaOwedAt: { not: null },
+        mediaUnconfirmed: false,
+        organizationId,
+        status: "proposed",
+      },
     }),
     prisma.lesson.findMany({
       select: { id: true },

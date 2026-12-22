@@ -1,14 +1,72 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import {
+  type BrandActor,
+  type BrandRefusal,
+  DASHBOARD_CLIENT,
+  getBrandActor,
+} from "../_utils/brand-actor";
 import { bindBrandAction, requestIdentifier } from "./_utils/stored-request";
 import { BRAND_ACTIONS, type BrandActionInput } from "./brand-actions";
 import { type BrandActionRefusal } from "./define-brand-action";
 
 /** Long enough to set up a first passkey on the way. */
 const REQUEST_MS = 1_800_000;
+/** Someone whose AI prepared it may be away from the screen. */
+const TOOL_REQUEST_MS = MS_PER_DAY;
+
+type StoredAction =
+  | { status: "invalid" }
+  | BrandActionRefusal
+  | { expiresAt: Date; status: "approvalNeeded"; url: string };
+
+/**
+ * Internal: `actor` was checked for this company and this action's role. Only that same person can
+ * open and sign it, also when a tool of theirs prepared it.
+ */
+export async function storeBrandAction(
+  actor: BrandActor,
+  action: BrandActionInput,
+): Promise<StoredAction> {
+  const bound = bindBrandAction(action);
+
+  if (!bound) {
+    return { status: "invalid" };
+  }
+
+  const current = await bound.read(actor);
+
+  if (current.status === "refused") {
+    return current;
+  }
+
+  const requestId = randomUUID();
+  const isTool = actor.clientId !== DASHBOARD_CLIENT;
+  const expiresAt = new Date(Date.now() + (isTool ? TOOL_REQUEST_MS : REQUEST_MS));
+
+  await prisma.verification.create({
+    data: {
+      expiresAt,
+      identifier: requestIdentifier(requestId),
+      value: JSON.stringify({
+        action: { input: bound.input, kind: action.kind },
+        ...(isTool && { clientId: actor.clientId }),
+        organizationId: actor.organizationId,
+        status: "waiting",
+        userId: actor.userId,
+      }),
+    },
+  });
+
+  return {
+    expiresAt,
+    status: "approvalNeeded",
+    url: new URL(`/approve/${requestId}`, MAIN_URL).toString(),
+  };
+}
 
 /**
  * Asks to do something that needs a passkey. Nothing happens yet: `url` is the page on zoonk.com
@@ -23,44 +81,7 @@ export async function requestBrandAction({
   action: BrandActionInput;
   /** Needed only away from the company's own site, whose address already names it. */
   organizationId?: string;
-}): Promise<
-  | BrandRefusal
-  | { status: "invalid" }
-  | BrandActionRefusal
-  | { status: "approvalNeeded"; url: string }
-> {
+}): Promise<BrandRefusal | StoredAction> {
   const actor = await getBrandActor({ organizationId, role: BRAND_ACTIONS[action.kind].role });
-
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
-  const bound = bindBrandAction(action);
-
-  if (!bound) {
-    return { status: "invalid" };
-  }
-
-  const current = await bound.read(actor);
-
-  if (current.status === "refused") {
-    return current;
-  }
-
-  const requestId = randomUUID();
-
-  await prisma.verification.create({
-    data: {
-      expiresAt: new Date(Date.now() + REQUEST_MS),
-      identifier: requestIdentifier(requestId),
-      value: JSON.stringify({
-        action: { input: bound.input, kind: action.kind },
-        organizationId: actor.organizationId,
-        status: "waiting",
-        userId: actor.userId,
-      }),
-    },
-  });
-
-  return { status: "approvalNeeded", url: new URL(`/approve/${requestId}`, MAIN_URL).toString() };
+  return actor.status === "ready" ? storeBrandAction(actor, action) : actor;
 }

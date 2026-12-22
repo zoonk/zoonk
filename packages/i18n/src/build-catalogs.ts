@@ -3,7 +3,13 @@ import { fileURLToPath } from "node:url";
 
 const catalogWorkspaces = {
   api: [".", "../../packages/player"],
-  main: [".", "../../packages/player", "../../packages/learn", "../../packages/learner-web"],
+  main: [
+    ".",
+    "../../packages/player",
+    "../../packages/learn",
+    "../../packages/learner-web",
+    "../../packages/brand-prices",
+  ],
   sites: [
     ".",
     "../../packages/player",

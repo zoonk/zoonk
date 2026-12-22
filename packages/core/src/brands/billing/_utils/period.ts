@@ -17,12 +17,24 @@ export async function openPeriod(
   const { periodEnd: endsAt, periodStart: startsAt } = subscription;
 
   const period = await tx.brandPeriod.upsert({
-    create: { endsAt, organizationId, startsAt },
+    create: { endsAt, organizationId, startsAt, subscriptionId: subscription.id },
     update: {},
-    where: { organizationStart: { organizationId, startsAt } },
+    where: { subscriptionStart: { startsAt, subscriptionId: subscription.id } },
   });
 
   return period.closedAt ? null : period;
+}
+
+/**
+ * Where work a closed bill admitted goes: the next bill of the same plan. Null once that plan has
+ * none, even when the company took a new plan since, so the rest of the work is ours.
+ */
+export async function findNextPeriod(
+  tx: TransactionClient,
+  { now, period }: { now: Date; period: BrandPeriod },
+): Promise<BrandPeriod | null> {
+  const next = await openPeriod(tx, { now, organizationId: period.organizationId });
+  return next?.subscriptionId === period.subscriptionId ? next : null;
 }
 
 export async function readLimit(

@@ -8,7 +8,7 @@ import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { getBrandActor } from "../_utils/brand-actor";
+import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { endPlanOfLostPage } from "../billing/handle-company-event";
 import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
@@ -126,66 +126,73 @@ export async function getStaffPageLink(organizationId: string) {
   return url.toString();
 }
 
-export async function setBrandLanguages({
-  organizationId,
-  languages,
-}: {
-  organizationId?: string;
-  languages: string[];
-}) {
-  const actor = await getBrandActor({ organizationId, role: "admin" });
+type LanguageSwitch = { language: string; on: boolean };
 
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
-  if (!languages.every((language) => isValidLocale(language))) {
-    return { status: "invalid" as const };
-  }
-
-  const id = actor.organizationId;
-
-  const result = await withTeamLocked(id, async (tx) => {
+/** Internal: the caller checked the person and the language. One not written yet starts being written. */
+export async function switchLanguage(
+  { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
+  { language, on }: LanguageSwitch,
+) {
+  const result = await withTeamLocked(organizationId, async (tx) => {
     const row = await tx.brandSite.findUnique({
       where: {
-        organization: {
-          members: { some: { role: { in: ["admin", "owner"] }, userId: actor.userId } },
-        },
-        organizationId: id,
+        organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
+        organizationId,
         removedAt: null,
         state: "ready",
       },
     });
 
-    const primary = row?.languages[0];
+    const [primary, ...others] = row?.languages ?? [];
 
     if (!primary) {
       return { status: "notFound" as const };
     }
 
-    const enabled = [...new Set([primary, ...languages])];
+    const kept = others.filter((code) => code !== language);
+    const enabled = on && language !== primary ? [primary, ...kept, language] : [primary, ...kept];
 
     const pages = await tx.brandPage.findMany({
       select: { language: true },
-      where: { organizationId: id },
+      where: { organizationId },
     });
 
-    await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId: id } });
+    await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId } });
 
     const jobs = enabled
-      .filter((language) => !pages.some((page) => page.language === language))
-      .map((language) => ({ language, organizationId: id }));
+      .filter((code) => !pages.some((page) => page.language === code))
+      .map((code) => ({ language: code, organizationId }));
 
     return { jobs, status: "saved" as const };
   });
 
-  revalidateCourseContent(sitePageTags(id));
+  revalidateCourseContent(sitePageTags(organizationId));
 
   if (result.status === "saved") {
     await startPages(result.jobs);
   }
 
   return result;
+}
+
+/**
+ * Offers the page in one more language, or in one less. The page's main language always stays. Only
+ * what the person switched is sent, so two admins never undo each other's.
+ */
+export async function setBrandLanguage({
+  language,
+  on,
+  organizationId,
+}: LanguageSwitch & { organizationId?: string }) {
+  const actor = await getBrandActor({ organizationId, role: "admin" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  return isValidLocale(language)
+    ? switchLanguage(actor, { language, on })
+    : { status: "invalid" as const };
 }
 
 export async function removeBrandPage({

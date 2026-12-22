@@ -11,14 +11,25 @@ const SMALL_MEDIA_MICROS = 10_000;
 /**
  * Before the pictures and audio a change needs are made. A company pays for its own changes', so
  * while its limit is full, or once its plan ended, they wait and the follow-up that owes them stays.
+ * What a tool asked for waits for a person's yes first.
  */
 export async function holdFixMedia(
   fixId: string,
 ): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
   const fix = await prisma.contentFix.findUnique({
-    select: { media: true, mediaOwedAt: true, organizationId: true, status: true },
+    select: {
+      media: true,
+      mediaOwedAt: true,
+      mediaUnconfirmed: true,
+      organizationId: true,
+      status: true,
+    },
     where: { id: fixId },
   });
+
+  if (fix?.mediaUnconfirmed) {
+    return { status: "waiting" };
+  }
 
   // Staff's changes are Zoonk's, and one already decided makes nothing.
   if (
