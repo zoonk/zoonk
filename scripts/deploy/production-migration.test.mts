@@ -13,6 +13,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
   vi.stubEnv("DEPLOY_SHA", RELEASING);
 });
 

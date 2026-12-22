@@ -51,6 +51,10 @@
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
     "apps/blog": { "project": ["src/**/*.{ts,tsx,mdx}!"] },
+    "apps/brands": {
+      "entry": [".eloqnt/config.ts", "e2e/fake-api.mts"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.{ts,mts}"]
+    },
     "apps/evals": { "entry": ["scripts/*.{ts,mts}!"] },
     "apps/mailbox": { "project": ["src/**/*.{ts,tsx,css}!", "!src/server/**!"] },
     "apps/main": {
@@ -72,6 +76,7 @@
     "packages/auth": {
       "project": ["src/**/*.ts!", "!**/_test-utils/**!", "!src/{e2e,testing}.ts"]
     },
+    "packages/brand-prices": { "entry": [".eloqnt/config.ts"] },
     "packages/core": {
       "entry": [
         "scripts/build-sandbox-bases.ts!",

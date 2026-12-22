@@ -1,0 +1,159 @@
+{
+  "screens": {
+    "bikes": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/bikes/en-dark-b9a490e3.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/bikes/en-light-573a1eb3.webp",
+          "width": 1080
+        }
+      }
+    },
+    "booking": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/booking/en-dark-b349415f.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/booking/en-light-287f37fd.webp",
+          "width": 1080
+        }
+      }
+    },
+    "docs": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docs/en-dark-572c09cd.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docs/en-light-376dc5cc.webp",
+          "width": 1080
+        }
+      }
+    },
+    "job": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/job/en-dark-072f3c62.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/job/en-light-4d0853ec.webp",
+          "width": 1080
+        }
+      }
+    },
+    "jobPlan": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/jobPlan/en-dark-ebe8811d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/jobPlan/en-light-85c5454c.webp",
+          "width": 1080
+        }
+      }
+    },
+    "newCourse": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newCourse/en-dark-8db00211.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newCourse/en-light-49a96dce.webp",
+          "width": 1080
+        }
+      }
+    },
+    "people": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/people/en-dark-9465d545.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/people/en-light-5216559b.webp",
+          "width": 1080
+        }
+      }
+    },
+    "problems": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/problems/en-dark-b2d924ef.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/problems/en-light-db8421df.webp",
+          "width": 1080
+        }
+      }
+    },
+    "roastery": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/roastery/en-dark-5491328c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/roastery/en-light-39741caf.webp",
+          "width": 1080
+        }
+      }
+    },
+    "robots": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/robots/en-dark-163b87f4.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/robots/en-light-76b36991.webp",
+          "width": 1080
+        }
+      }
+    },
+    "understood": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/understood/en-dark-68844da6.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/understood/en-light-fefb1888.webp",
+          "width": 1080
+        }
+      }
+    }
+  },
+  "shareCards": { "en": "/marketing/share-card/en.jpg" }
+}

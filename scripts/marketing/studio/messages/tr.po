@@ -130,6 +130,436 @@ msgctxt "marketing.JoN8Mn"
 msgid "Requires Zoonk Plus"
 msgstr "Zoonk Plus gerekir"
 
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.kdAhOr"
+msgid "Guests abroad see no free times"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.3Ret8M"
+msgid "Problems"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.ZugmWa"
+msgid "Book a room with the meeting"
+msgstr ""
+
+#. Over problems a company's customers have that no lesson answers yet.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.vzZDNU"
+msgid "Needs a lesson"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.OJ6_Uk"
+msgid "Share meetings across a team"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.cKNjZP"
+msgid "Stop people booking at the last minute"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.8MvcwB"
+msgid "Take payment before a call"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.NdjxQd"
+msgid "Send a reminder by text"
+msgstr ""
+
+#. Over problems a company's customers have that a lesson already answers.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.jBT2Gq"
+msgid "Has a lesson"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.Tpy00S"
+msgid "People"
+msgstr ""
+
+#. Downloads the list of people.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.SVwJTM"
+msgid "Export"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.2XDuH4"
+msgid "Everyone"
+msgstr ""
+
+#. People who follow a company to hear what's new.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.cPIKU2"
+msgid "Following"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.2_2yg-"
+msgid "Add"
+msgstr ""
+
+#. A company's documents.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo._6_sPX"
+msgid "Docs"
+msgstr ""
+
+#. A document's file name.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.oN8x5T"
+msgid "Support playbook.pdf"
+msgstr ""
+
+#. Only the company's team sees this document.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.viXE32"
+msgid "Private"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.m826WB"
+msgid "New course"
+msgstr ""
+
+#. Finishes “People will be able to”, as an example of a course to ask for.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.Smgdyb"
+msgid "book guests in other time zones…"
+msgstr ""
+
+#. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.rWYmbM"
+msgid "People will be able to"
+msgstr ""
+
+#. Over things a company's customers ask for, each finishing the sentence.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.NHLtYW"
+msgid "People keep asking to"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.l1Znog"
+msgid "Let guests abroad book me"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.Cv7xkS"
+msgid "Connect two calendars"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.fz0z4c"
+msgid "Plan"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.QU002v"
+msgid "How app subscriptions work"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.Iu96z2"
+msgid "What your product does"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.HhGO2o"
+msgid "Find out why a purchase failed"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.AVa5HE"
+msgid "Answer an upset developer"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.TalwEL"
+msgid "Practice interview"
+msgstr ""
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.TY987a"
+msgid "Developer Support Engineer"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.F8Dbf1"
+msgid "Your bike shop"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.XTQiEh"
+msgid "Your booking app"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.lvutaP"
+msgid "Your company"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.crqK-_"
+msgid "Your roastery"
+msgstr ""
+
+#. A made-up company that makes robots.
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.totIUj"
+msgid "Your robots"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.ejEGdx"
+msgid "Home"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.R85gsW"
+msgid "Courses"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.I5NMJ8"
+msgid "More"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.zWgbGg"
+msgid "Today"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.xmcVZ0"
+msgid "Search"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.mibtMa"
+msgid "Add a file or link"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.a9Ylns"
+msgid "make iced coffee that isn’t watery…"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.lnZvgd"
+msgid "I want to"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Lm22xE"
+msgid "What do you want your coffee to taste like?"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.E_LbZs"
+msgid "load a machine overnight…"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.cvr2V8"
+msgid "What do you want to automate?"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.9pb2fs"
+msgid "get paid before every call…"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.xAcgfq"
+msgid "What do you want to schedule?"
+msgstr ""
+
+#. A photo's file name.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.8EAUfV"
+msgid "my-chain.jpg"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.141KTD"
+msgid "stop my chain slipping on hills"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.qYRSfL"
+msgid "What do you want to fix?"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.z0Gr_R"
+msgid "Here’s what we understood"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.BUxbAO"
+msgid "Your goal"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.PHD0uD"
+msgid "Stop the chain slipping on hills"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ojy0Aw"
+msgid "Your photo"
+msgstr ""
+
+#. What was read from a photo of a bike's chain and gears.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.yiXkqg"
+msgid "The middle ring looks worn"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.aUDDkG"
+msgid "What will help"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.3C8MCN"
+msgid "Chain checker"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.pS0WH9"
+msgid "See how worn it is"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.j5zNcZ"
+msgid "A new chain"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.cXnq4H"
+msgid "Pick one that fits your gears"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.BeYU44"
+msgid "Chain tool"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ew4ad3"
+msgid "Swap it at home"
+msgstr ""
+
+#. Where a job is done.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ujaB7H"
+msgid "Where"
+msgstr ""
+
+#. A job done from home.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.JJBzhX"
+msgid "Remote"
+msgstr ""
+
+#. The team a job is in.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.wsUmh9"
+msgid "Team"
+msgstr ""
+
+#. A company's customer support team.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.HqRNN8"
+msgid "Support"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.x6gKF7"
+msgid "What you’d do"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ft0TQM"
+msgid "Answer app developers"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.jhePPC"
+msgid "Turn answers into docs"
+msgstr ""
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.RSYh_h"
+msgid "You, in Berlin"
+msgstr ""
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.OT08i2"
+msgid "Your guest, in São Paulo"
+msgstr ""
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.-ACR1E"
+msgid "Find hours that work in both cities"
+msgstr ""
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.-khQS7"
+msgid "How strong do you like it?"
+msgstr ""
+
+#. How strong a coffee is.
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.r0q_a1"
+msgid "Balanced"
+msgstr ""
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.79UOw1"
+msgid "20 g coffee, 320 g water"
+msgstr ""
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.M7KMFG"
+msgid "Move the robot until it reaches both boxes"
+msgstr ""
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr ""
+
+#. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.lQDr1k"
+msgid "Type your website. <em>Get your academy.</em>"
+msgstr ""
+
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.YekgnB"

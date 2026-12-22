@@ -14,7 +14,6 @@ export const STILLS_ROOT =
   process.env.ZOONK_STILLS_ROOT ?? resolve(import.meta.dirname, "../../apps/main");
 const LIGHTEST_INK = 200;
 const MAX_FRAME_BYTES = 8_000_000;
-const STILLS = join(STILLS_ROOT, "public/marketing/stills");
 
 /** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
 const SCALE = 2;
@@ -75,12 +74,22 @@ export async function saveFrame({
  * 3f9a1c2e.webp`, so a new capture gets a new address that no image cache has seen. The capture it
  * replaces is deleted.
  */
-export async function save({ image, name }: { image: Buffer; name: string }): Promise<StillFile> {
+export async function save({
+  image,
+  name,
+  root = STILLS_ROOT,
+}: {
+  image: Buffer;
+  name: string;
+  /** The app whose pages draw it. */
+  root?: string;
+}): Promise<StillFile> {
   const webp = await sharp(image).webp({ quality: QUALITY }).toBuffer();
   const { height, width } = await sharp(webp).metadata();
   const hash = createHash("sha256").update(webp).digest("hex").slice(0, HASH_LENGTH);
   const file = `${name}-${hash}.webp`;
-  const folder = join(STILLS, dirname(name));
+  const stills = join(root, "public/marketing/stills");
+  const folder = join(stills, dirname(name));
 
   const earlier = new RegExp(
     `^${RegExp.escape(basename(name))}-[0-9a-f]{${HASH_LENGTH}}\\.webp$`,
@@ -96,7 +105,7 @@ export async function save({ image, name }: { image: Buffer; name: string }): Pr
       .map((entry) => rm(join(folder, entry))),
   );
 
-  await writeFile(join(STILLS, file), webp);
+  await writeFile(join(stills, file), webp);
   return { height, src: `/marketing/stills/${file}`, width };
 }
 

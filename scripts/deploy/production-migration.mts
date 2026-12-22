@@ -16,7 +16,7 @@ const servedDeploymentSchema = z.object({
  */
 export async function prepareProductionMigration(): Promise<void> {
   const served = await Promise.all(
-    PROJECTS.map(async (project) => ({
+    PROJECTS.filter(({ database }) => database).map(async (project) => ({
       deployment: servedDeploymentSchema.parse(
         await vercel({ path: `/v13/deployments/${project.productionDomain}` }),
       ),
