@@ -346,10 +346,11 @@ private struct GoalSteps: View {
       && view.guide.state(.personalize) == .current
   }
 
-  /// Main's: the About you questions open behind their intro, the first time they come up.
+  /// Main's: the About you questions open behind their intro, which a learner who answered or skipped
+  /// one already knows.
   private var showsAboutYouIntro: Bool {
     step.profileQuestion != nil && !answersAboutYou && view.guide.aboutYouQuestions > 0
-      && !flow.answers.history.contains { $0.profileQuestion != nil }
+      && !view.profile.questions.contains { $0.status != nil }
   }
 
   /// Answered, a step leaves `required`, and Back still opens it as it was asked: an exam's country
@@ -359,10 +360,10 @@ private struct GoalSteps: View {
       || (step == .contentCountry && view.goal.kind == .exam)
   }
 
-  /// A dash for each question the learner was told about. One the goal can't be planned without has
-  /// none.
+  /// A dash for each question the learner was told about, once they chose Personalize. One the goal
+  /// can't be planned without has none.
   private var progress: SetupProgress? {
-    guard !showsOverview, !isRequired(step) else { return nil }
+    guard tailor || personalizes, !isRequired(step) else { return nil }
     return SetupProgress(
       current: step, answered: flow.answers.answeredThisVisit, steps: stepsAhead,
       isLanguage: view.goal.kind == .language)
