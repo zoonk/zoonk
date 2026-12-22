@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.activities.play.drawing.litInk
+import com.zoonk.android.feature.activities.play.drawing.hintInk
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -90,7 +90,7 @@ internal fun StepChip(
     nameAt: () -> Int = { 0 },
 ) {
     val own = stepInk(state)
-    val look = if (isHinted) StepInk(MaterialTheme.zoonk.warning, litInk().ink, own.edge) else own
+    val look = if (isHinted) StepInk(hintInk().fill, MaterialTheme.colorScheme.onPrimaryFixed, own.edge) else own
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val edge = look.edge
 

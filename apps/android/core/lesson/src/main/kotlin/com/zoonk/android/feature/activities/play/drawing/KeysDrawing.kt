@@ -65,7 +65,7 @@ internal fun KeysDrawing(
             size: Size,
             corner: CornerRadius,
         ) {
-            if (light != null && midi in lit) drawRoundRect(colors.hint, topLeft, size, corner, alpha = light.alpha)
+            if (light != null && midi in lit) shine(light, topLeft, size, corner)
         }
 
         window.whites.forEachIndexed { index, midi ->

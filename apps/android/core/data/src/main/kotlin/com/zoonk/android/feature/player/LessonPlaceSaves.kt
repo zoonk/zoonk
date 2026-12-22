@@ -28,6 +28,8 @@ import kotlin.time.TimeSource
 class LessonPlaceSaves(
     private val api: LessonPlayerApi,
     private val cache: AppCache,
+    /** A place kept without a signal reached the server, so a copy of its lesson read before that is behind. */
+    private val onLate: (lessonId: String) -> Unit = {},
 ) {
     private val lock = Mutex()
 
@@ -35,9 +37,6 @@ class LessonPlaceSaves(
     private var sentAt: TimeMark? = null
     private var later: Job? = null
     private var isWaiting = false
-
-    /** Each lesson's latest place the server took, by its account: a lesson read just before doesn't have it. */
-    private val taken = mutableMapOf<Pair<String, String>, LessonPlace>()
 
     fun reconnect(
         drafts: DraftStore,
@@ -92,7 +91,7 @@ class LessonPlaceSaves(
         cache.scope.launch { resend(drafts, session, lessonId) }
     }
 
-    /** What this device knows of a lesson's place, sent or not. */
+    /** A lesson's latest place that only this device has. */
     suspend fun latest(
         drafts: DraftStore,
         session: AuthenticatedSession,
@@ -104,7 +103,6 @@ class LessonPlaceSaves(
             .filterKeys { it.substringBefore('/') == lessonId }
             .map { (_, entry) -> ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry).place }
             .maxByOrNull { it.draft?.revision ?: 0 }
-            ?: taken[session.accountId to lessonId]
     }
 
     suspend fun resend(
@@ -118,7 +116,11 @@ class LessonPlaceSaves(
             val lesson = key.substringBefore('/')
             if (lessonId == null || lessonId == lesson) {
                 val input = ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry)
-                if (!send(drafts, session, lesson, input)) unsent[input.runId] = input.place
+                if (!send(drafts, session, lesson, input)) {
+                    unsent[input.runId] = input.place
+                } else if (lessonId == null) {
+                    onLate(lesson)
+                }
             }
         }
         return unsent
@@ -136,7 +138,6 @@ class LessonPlaceSaves(
         sentAt = TimeSource.Monotonic.markNow()
         val sent = cache.mutate(invalidating = setOf(DataDomain.UserProgress), shows = null) { api.place(session, lessonId, input) }
         if (sent !is MutationResult.Done && !(sent is MutationResult.Failed && sent.status in setOf(400, 404))) return false
-        if (sent is MutationResult.Done) taken[session.accountId to lessonId] = input.place
         lock.withLock {
             val pending = drafts.places(session)
             val key = "$lessonId/${input.runId}"

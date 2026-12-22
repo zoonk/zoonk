@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.zoonk.android.feature.activities.music.MusicLabels
 import com.zoonk.android.feature.activities.play.PlaySet
 import com.zoonk.android.feature.activities.play.Position
+import kotlin.math.abs
+import kotlin.math.min
 
 @Composable
 internal fun NeckDrawing(
@@ -77,13 +79,8 @@ private fun InstrumentScope.neckLight(
         val y = layout.yOf(string)
 
         if (!isChord) {
-            drawLine(
-                colors.hint,
-                Offset(layout.nutX, y),
-                Offset(layout.endX, y),
-                widths[string] + STRING_ROOM,
-                alpha = light.alpha,
-            )
+            val height = widths[string] + STRING_ROOM
+            shine(light, Offset(min(layout.nutX, layout.endX), y - height / 2), Size(abs(layout.endX - layout.nutX), height))
         }
 
         when {

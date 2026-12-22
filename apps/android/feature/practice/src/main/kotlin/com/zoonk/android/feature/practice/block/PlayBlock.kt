@@ -108,7 +108,7 @@ private fun PlayBlockSet(
     val isDone = snapshot.stage == PlayStage.Done
     val isPlaying = !isDone && (work.isStarted || model.isOpening)
 
-    LaunchedEffect(work) { if (work.isStarted) viewModel.keep(work) }
+    LaunchedEffect(work, isDone) { if (work.isStarted) viewModel.keep(work, isDone) }
     LifecycleStartEffect(viewModel) { onStopOrDispose { viewModel.flush() } }
 
     PlayFrame(

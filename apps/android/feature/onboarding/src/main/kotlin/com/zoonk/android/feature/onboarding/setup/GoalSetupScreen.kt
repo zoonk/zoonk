@@ -266,8 +266,10 @@ fun GoalSetupScreen(
                     ProvideTextStyle(MaterialTheme.typography.titleSmall) { TestTitle(testing) }
                 }
 
-                // The overview asks nothing yet, and a required question has nothing to skip.
-                view != null && (frame == SetupFrame.Optional || frame == SetupFrame.AboutYou) -> {
+                // Only behind Personalize, whose card counted the questions: not on coming back to them later, on the
+                // overview, which asks nothing yet, or on a required question, which has nothing to skip.
+                view != null && (vm.tailor || route.personalize || vm.overviewPassed) &&
+                    (frame == SetupFrame.Optional || frame == SetupFrame.AboutYou) -> {
                     vm.progress(view)?.let { StepDots(it.total, it.answered) }
                 }
             }
