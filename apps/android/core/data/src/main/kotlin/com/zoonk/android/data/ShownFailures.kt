@@ -15,6 +15,14 @@ enum class ShownFailure(
     SignInFailed("a sign-in that didn't go through"),
 }
 
+/** The iOS app's names, so both apps' reports say which button failed the same way. */
+enum class SignInProvider(
+    val label: String,
+) {
+    Apple("Sign in with Apple"),
+    Google("Sign in with Google"),
+}
+
 /**
  * One issue per [kind] and [screen], as main groups them; [status] and [code] are the API's answer, when there was one.
  * [operation] is the request that failed, and [cause] says why when it wasn't the API's refusal, such as an answer that
@@ -72,6 +80,13 @@ object ShownFailures {
             ),
         )
     }
+
+    /** For a sign-in that failed on the device or at the provider, before any request of ours. */
+    fun report(
+        failure: ShownFailure,
+        provider: SignInProvider,
+        cause: String,
+    ) = send(ShownFailureReport(failure.kind, screen, operation = provider.label, cause = cause))
 
     /** For a failure that isn't a request's, such as a run that stopped. */
     fun report(failure: ShownFailure) = send(ShownFailureReport(failure.kind, screen))
