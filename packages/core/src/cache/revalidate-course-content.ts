@@ -1,5 +1,6 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
@@ -54,23 +55,30 @@ export function revalidateCourseContent(tags: readonly string[]): void {
 export async function notifyCourseContent(tags: readonly string[]): Promise<void> {
   const current = process.env.ZOONK_APP;
   const sitesUrl = process.env.SITES_APP_URL;
+  const ownAccess = await getApiDeploymentHeaders();
 
   await Promise.all([
-    current !== "main" &&
-      notify({ app: "Main", bypass: process.env.MAIN_CACHE_BYPASS_SECRET, tags, url: MAIN_URL }),
+    current !== "main" && notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
+    // The Sites project trusts these apps' own deployments, so it needs no shared bypass.
     current !== "sites" &&
       sitesUrl &&
-      notify({ app: "Sites", bypass: process.env.SITES_CACHE_BYPASS_SECRET, tags, url: sitesUrl }),
+      notify({ access: ownAccess, app: "Sites", tags, url: sitesUrl }),
   ]);
 }
+
+function mainAccess(): Record<string, string> {
+  const bypass = process.env.MAIN_CACHE_BYPASS_SECRET;
+  return bypass ? { "x-vercel-protection-bypass": bypass } : {};
+}
+
 async function notify({
+  access,
   app,
-  bypass,
   tags,
   url,
 }: {
+  access: Record<string, string>;
   app: string;
-  bypass: string | undefined;
   tags: readonly string[];
   url: string;
 }) {
@@ -86,7 +94,7 @@ async function notify({
     headers: {
       [COURSE_CACHE_SECRET_HEADER]: secret,
       "content-type": "application/json",
-      ...(bypass && { "x-vercel-protection-bypass": bypass }),
+      ...access,
     },
     method: "POST",
     redirect: "error",

@@ -301,6 +301,11 @@ msgid "Your AI tools"
 msgstr "Your AI tools"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "ZSt_nO"
+msgid "Confirming your payment"
+msgstr "Confirming your payment"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "SQKc76"
 msgid "Make every lesson free"
 msgstr "Make every lesson free"
@@ -694,6 +699,11 @@ msgstr "Card and invoices"
 msgctxt "UWVETE"
 msgid "Cancel subscription"
 msgstr "Cancel subscription"
+
+#: src/components/dashboard/billing/confirming-payment.tsx
+msgctxt "MRtFVt"
+msgid "You can leave this page."
+msgstr "You can leave this page."
 
 #. An invoice that isn't paid yet.
 #: src/components/dashboard/billing/invoice-list.tsx

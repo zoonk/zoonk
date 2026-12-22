@@ -9,7 +9,20 @@ import { PROJECTS, requiredEnv } from "./config.mts";
 export type Target = "preview" | "staging" | "production";
 export type Project = (typeof PROJECTS)[number];
 
-export type PreviewAccess = { brandPagesSecret: string; cache: CourseCacheAccess };
+export type PreviewAccess = {
+  authSecret: string;
+  brandPagesSecret: string;
+  cache: CourseCacheAccess;
+  followUpSecret: string;
+};
+
+/** Invented: what companies really pay is set in each project. Without one nobody can subscribe. */
+const PREVIEW_AI_PRICE = "2";
+
+/** One value every app of a preview works out alike, and no other preview has. */
+function previewSecret(use: string): string {
+  return createHmac("sha256", requiredEnv("DATABASE_URL")).update(use).digest("hex");
+}
 
 export function getProject(app: Project["app"]): Project {
   const project = PROJECTS.find((candidate) => candidate.app === app);
@@ -23,10 +36,10 @@ export function getProject(app: Project["app"]): Project {
 
 export async function getPreviewAccess(): Promise<PreviewAccess> {
   return {
-    brandPagesSecret: createHmac("sha256", requiredEnv("DATABASE_URL"))
-      .update("brand-pages-secret")
-      .digest("hex"),
+    authSecret: previewSecret("auth-secret"),
+    brandPagesSecret: previewSecret("brand-pages-secret"),
     cache: await getPreviewCacheAccess(),
+    followUpSecret: previewSecret("app-follow-up-secret"),
   };
 }
 
@@ -48,6 +61,26 @@ export type AppUrls = {
   sitesAppUrl: string;
 };
 
+/**
+ * Empty lets a preview use the address of its own deployment. Main names the one people open it at:
+ * a passkey is bound to that address, and a company's owners approve with one.
+ */
+function getOwnDomain({
+  mainAppUrl,
+  project,
+  target,
+}: {
+  mainAppUrl: string;
+  project: Project;
+  target: Target;
+}): string {
+  if (target === "preview") {
+    return project.app === "main" ? new URL(mainAppUrl).host : "";
+  }
+
+  return target === "production" ? project.productionDomain : project.stagingDomain;
+}
+
 /** A project without a database is a static site: it gets where the API is, and nothing it could read. */
 export function getAppEnv({
   access,
@@ -60,12 +93,11 @@ export function getAppEnv({
   target: Target;
   urls: AppUrls;
 }) {
-  const domain = target === "production" ? project.productionDomain : project.stagingDomain;
   const makesBrandPages = project.app === "api" || project.app === "brands";
 
   const shared = {
     NEXT_PUBLIC_API_URL: target === "preview" && project.app === "api" ? "" : apiUrl,
-    NEXT_PUBLIC_APP_DOMAIN: target === "preview" ? "" : domain,
+    NEXT_PUBLIC_APP_DOMAIN: getOwnDomain({ mainAppUrl, project, target }),
     ...(access && makesBrandPages ? { BRAND_PAGES_SECRET: access.brandPagesSecret } : {}),
   };
 
@@ -75,6 +107,13 @@ export function getAppEnv({
 
   return {
     ...shared,
+    ...(access
+      ? {
+          APP_FOLLOW_UP_SECRET: access.followUpSecret,
+          BETTER_AUTH_SECRET: access.authSecret,
+          BRAND_AI_PRICE: PREVIEW_AI_PRICE,
+        }
+      : {}),
     DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),
     DATABASE_URL_UNPOOLED: requiredEnv("DATABASE_URL_UNPOOLED"),
     ...(project.app === "api" ? { ADMIN_APP_URL: adminAppUrl } : {}),
@@ -82,7 +121,7 @@ export function getAppEnv({
     ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
-    ...(project.app === "sites" ? {} : { SITES_APP_URL: sitesAppUrl }),
+    SITES_APP_URL: sitesAppUrl,
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };
 }
