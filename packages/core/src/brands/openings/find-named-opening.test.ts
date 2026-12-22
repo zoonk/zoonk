@@ -26,7 +26,7 @@ async function company({
 
   await prisma.brandOpening.createMany({
     data: Object.entries(titles).map(([slug, title]) => ({
-      applyUrl: "https://halden.com/apply",
+      applyUrl: "https://halden.example/apply",
       asks: { en: ["Answer riders"] },
       organizationId: organization.id,
       slug,

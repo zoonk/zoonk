@@ -26,7 +26,11 @@ async function applicant({
       data: [
         { asks: { en: ["Repair brakes"] }, slug: "mechanic", title: "Workshop Mechanic" },
         { slug: "buyer", status: "closed" as const, title: "Parts Buyer" },
-      ].map((opening) => ({ ...opening, applyUrl: "https://halden.com/apply", organizationId })),
+      ].map((opening) => ({
+        ...opening,
+        applyUrl: "https://halden.example/apply",
+        organizationId,
+      })),
     }),
   ]);
 
