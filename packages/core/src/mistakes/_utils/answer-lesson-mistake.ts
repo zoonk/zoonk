@@ -266,7 +266,7 @@ async function answerStoredLessonMistake({
   const isCorrect = savedIsCorrect ?? drilled.isCorrect;
 
   const lessonResult = toCheckResult({
-    savedMistake: !unknown && !isCorrect,
+    savedMistake: mistake.ruleId !== undefined && !isCorrect,
     verdict: {
       ...verdict,
       checked: !unknown,

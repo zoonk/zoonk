@@ -131,10 +131,12 @@ struct MistakePracticeGrade: Equatable {
   var lessonResult: LessonStepResult? = nil
   var workedSteps: [String] = []
 
-  /// What ends the verdict's line: the entry is fixed, or waits for a right answer on another day.
+  /// What ends the verdict's line: the entry is fixed or waits for a right answer on another day, or
+  /// a new question's miss joined the notebook.
   var notebookMark: VerdictSave? {
     if !fixedMistakeIds.isEmpty && lessonResult?.isCorrect != false { return .fixed }
-    return requiresLaterDay ? .later : nil
+    if requiresLaterDay { return .later }
+    return lessonResult?.savedMistake == true ? .saved : nil
   }
 }
 

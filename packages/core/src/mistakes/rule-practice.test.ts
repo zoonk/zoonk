@@ -221,7 +221,7 @@ describe("practicing mistakes that share a rule", () => {
     });
 
     await expect(answer(await read(), { right: false })).resolves.toMatchObject({
-      feedback: { isCorrect: false },
+      feedback: { isCorrect: false, lessonResult: { savedMistake: true } },
       status: "ready",
     });
 
@@ -230,6 +230,17 @@ describe("practicing mistakes that share a rule", () => {
 
     expect(missed).toMatchObject({ practiceAvailable: true, status: "open" });
     expect(notebook.rules).toMatchObject([{ mistakeIds: [first.id, second.id, missed?.id] }]);
+
+    // Only a new question joins the notebook: an old mistake is already there.
+    await answer(await read(), { right: true });
+    const old = await read();
+
+    expect(old.practice[0]?.mistakeId).toBe(first.id);
+
+    await expect(answer(old, { right: false })).resolves.toMatchObject({
+      feedback: { isCorrect: false, lessonResult: { savedMistake: false } },
+      status: "ready",
+    });
   });
 
   it("leaves a rule out of practice on another skill, so no miss lands on the wrong one", async () => {
