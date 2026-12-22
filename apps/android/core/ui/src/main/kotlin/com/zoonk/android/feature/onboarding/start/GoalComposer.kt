@@ -67,6 +67,7 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
+import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -262,6 +263,7 @@ fun MaterialChips(
     onRemove: ((String) -> Unit)? = null,
     onOpen: ((String) -> Unit)? = null,
 ) {
+    HoldsWork(onRemove != null && chips.isNotEmpty())
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         chips.forEach { shown -> key(shown.chip.key) { MaterialChipView(shown, onRemove, onOpen) } }
     }

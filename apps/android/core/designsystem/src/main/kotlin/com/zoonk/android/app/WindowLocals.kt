@@ -2,6 +2,8 @@ package com.zoonk.android.app
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -36,6 +38,39 @@ class SnackbarLayer {
 }
 
 val LocalSnackbarLayer = staticCompositionLocalOf { SnackbarLayer() }
+
+/**
+ * What the learner has open or unsaved in this window beside its pages and tasks: a sheet, a dialog, a menu, words typed
+ * and not sent. What asks something of its own (a rating, an update) waits until there's none.
+ */
+class OpenWork {
+    private var held by mutableIntStateOf(0)
+
+    val isOpen: Boolean get() = held > 0
+
+    fun hold() {
+        held++
+    }
+
+    fun release() {
+        held--
+    }
+}
+
+val LocalOpenWork = staticCompositionLocalOf { OpenWork() }
+
+/** Counts as [OpenWork] while it's composed and [isOpen]: the shared sheets, dialogs, menus and fields say it themselves. */
+@Composable
+fun HoldsWork(isOpen: Boolean = true) {
+    val work = LocalOpenWork.current
+
+    if (isOpen) {
+        DisposableEffect(work) {
+            work.hold()
+            onDispose { work.release() }
+        }
+    }
+}
 
 /** How the shell shows its navigation, so a page's own controls leave out what its drawer already has. */
 val LocalNavigationSuiteType = staticCompositionLocalOf { NavigationSuiteType.None }

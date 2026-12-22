@@ -9,7 +9,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import com.google.android.play.core.review.ReviewManagerFactory
-import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.navigation.AppNavigator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
@@ -22,15 +21,17 @@ import kotlin.time.Duration.Companion.seconds
  */
 @Composable
 internal fun AsksForRating(
-    ratings: RatingRequests,
+    app: AppContainer,
     navigator: AppNavigator,
 ) {
     val activity = LocalActivity.current ?: return
+    val ratings = app.ratings
     val due by ratings.isDue.collectAsStateWithLifecycle()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val layer = LocalSnackbarLayer.current
+    val work = LocalOpenWork.current
+    val isUpdateDue by app.updates.isShown.collectAsStateWithLifecycle()
 
-    fun settled() = due && !navigator.isTaskOpen && !layer.isCovered && lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+    fun settled() = due && !navigator.isTaskOpen && !work.isOpen && !isUpdateDue && lifecycle.isAtLeast(Lifecycle.State.RESUMED)
 
     if (!settled()) return
 
