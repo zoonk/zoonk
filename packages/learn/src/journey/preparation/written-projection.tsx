@@ -194,11 +194,13 @@ function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) 
  * still missing otherwise. Never 0, never the objective's percent copied.
  */
 export function WrittenProjectionScore({
+  estimatesScore = true,
   goalId,
   mocks,
   projection,
   source,
 }: {
+  estimatesScore?: boolean;
   goalId: string;
   mocks?: number;
   projection: WrittenProjection;
@@ -217,17 +219,19 @@ export function WrittenProjectionScore({
       )}
 
       <div className="flex flex-col [&>div+div]:border-t">
-        <ScoreRow
-          max={projection.objectiveMax}
-          name={t("Objective test")}
-          primary={!projection.combined}
-          range={projection.objective}
-          scale={projection.objectiveScale}
-        >
-          {projection.objective && (
-            <ObjectiveSource mocks={mocks} projection={projection} source={source} />
-          )}
-        </ScoreRow>
+        {(estimatesScore || projection.objective) && (
+          <ScoreRow
+            max={projection.objectiveMax}
+            name={t("Objective test")}
+            primary={!projection.combined}
+            range={projection.objective}
+            scale={projection.objectiveScale}
+          >
+            {projection.objective && (
+              <ObjectiveSource mocks={mocks} projection={projection} source={source} />
+            )}
+          </ScoreRow>
+        )}
         {projection.parts.map((part) => (
           <ScoreRow
             decimals={part.decimals}

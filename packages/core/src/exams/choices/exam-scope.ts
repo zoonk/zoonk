@@ -209,9 +209,13 @@ export function scopeSections({
     const found = findSubjectSections({ sections: names, structure: whole, subject });
     const isOnly = found.length === 0 && objective.length === 1;
 
+    const linked = sections.flatMap(({ name, tasks }) =>
+      tasks?.some((task) => task.subjects?.includes(subject.name)) ? [name] : [],
+    );
+
     return isOnly && !isWrittenOnly({ structure, subject })
-      ? objective.map(({ name }) => name)
-      : found;
+      ? [...objective.map(({ name }) => name), ...linked]
+      : [...found, ...linked];
   };
 
   if (!structure.subjects.some((subject) => kept.has(subject.name) && asking(subject).length > 0)) {

@@ -95,6 +95,7 @@ struct PlanStandingSheet: View {
     if let projection = preparation.writtenProjection {
       WrittenProjectionSections(
         projection: projection, goalId: context.goal.id,
+        estimatesScore: preparation.estimatesScore != false,
         mocks: preparation.estimatedScore?.mocks,
         recentSource: preparation.estimatedScore.map { estimateSource($0, preparation) })
     } else if let score = preparation.estimatedScore {
@@ -106,7 +107,8 @@ struct PlanStandingSheet: View {
         }
         .accessibilityElement(children: .combine)
       }
-    } else if preparation.components.mocks.kind == "mockExams",
+    } else if preparation.estimatesScore != false,
+      preparation.components.mocks.kind == "mockExams",
       (preparation.components.mocks.taken ?? 0) > 0
     {
       Section {
