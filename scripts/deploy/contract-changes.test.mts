@@ -467,7 +467,7 @@ describe("The fields an app handles any new value of", () => {
     expect(added.map((change) => question(change))).toStrictEqual(["grade=drawing"]);
   });
 
-  it.each(["android"])("exist in the contract, for %s", (app) => {
+  it.each(["android", "apple"])("exist in the contract, for %s", (app) => {
     const openapi = z.record(z.string(), z.unknown()).parse(readJson("apps/api/openapi.json"));
     const fields = z.array(z.string()).parse(readJson(`apps/${app}/unknown-values.json`));
 
