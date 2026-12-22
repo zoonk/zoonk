@@ -56,7 +56,7 @@ const mark = (x: number, y: number, size: number) =>
   `<g transform="translate(${x} ${y}) scale(${size / 1024})"><path d="${brain}" fill="${COLORS.ink}"/><path d="${bolt}" fill="${COLORS.cream}"/></g>`;
 
 /** The first frame again, with nothing after it but the cursor, keeping the beat. */
-export const close = shot("close", 10, (now) => {
+export const close = shot("close", 9, (now) => {
   const { beat, pick } = now;
   const { rows, size, x, y } = opening(now);
   const last = cursor(rows.at(-1) ?? "", size, x, y + (rows.length - 1) * size * 0.95);

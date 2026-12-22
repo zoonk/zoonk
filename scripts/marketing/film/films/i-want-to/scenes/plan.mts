@@ -85,7 +85,7 @@ export const plan = shot("plan", 8, (now) => {
   };
 });
 
-export const answer = shot("answer", 9, (now) => {
+export const answer = shot("answer", 11, (now) => {
   const { beat, height, pick, width } = now;
   const text = say(now).start;
   const rows = text.split("\n");
@@ -103,10 +103,10 @@ export const answer = shot("answer", 9, (now) => {
   // The question's own height in the capture, which the app's verdict goes under.
   const below = at.y + wide * (now.lang === "en" ? 0.68 : 0.755) + 22;
   const pop = right ? 1 + 0.045 * (1 - spring(beat - 5.75, 11)) : 1;
-  const fall = into(along(beat, 8.35, 9));
+  const fall = into(along(beat, 10.35, 11));
 
   return {
-    camera: { scale: 1 + beat * 0.006 },
+    camera: { scale: 1 + beat * 0.005 },
     layers: [
       page(
         now,
