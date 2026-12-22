@@ -36,7 +36,9 @@ test.each([
   "gh api -X DELETE 'repos/zoonk/zoonk/environments/app-stores'",
   "gh api repos/zoonk/zoonk/environments/app-stores/deployment-branch-policies -f name=main",
   "curl -X POST -d @body.json https://api.github.com/repos/zoonk/zoonk/actions/runs/1/pending_deployments",
-  "gh run approve 1",
+  "curl -sXPOST 'https://api.github.com/repos/zoonk/zoonk/actions/runs/1/pending_deployments' -d @body.json",
+  'gh api -X POST "repos/$(gh repo view --json nameWithOwner | jq -r .nameWithOwner)/actions/runs/1/pending_deployments" --input body.json',
+  'curl https://api.github.com/graphql -d \'{"query":"mutation { approveDeployments(input: {}) { clientMutationId } }"}\'',
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });

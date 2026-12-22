@@ -55,10 +55,12 @@ const RULES = [
 const OWNERS_CLICK =
   "Approving or refusing a pending deployment, and changing what an environment asks for, are the owner's clicks: they put a build in front of every learner. Give them the run's link and wait.";
 
-const API_CALL = /\b(?:gh\s+api|curl)\b[^;&|\n]*/gu;
+const API_TOOL = /\b(?:gh\s+api|curl)\b/u;
+const API_CALL = /\b(?:gh\s+api|curl)\b(?:[^'";&|\n]|'[^']*'|"(?:\\.|[^"\\])*")*/gu;
 
+/** `gh api` reads unless it's given a method or a body. `-iXPOST` and `-XPOST` are the same flag. */
 const API_WRITE =
-  /\s(?:-X\s*|--method[\s=]+|--request[\s=]+)(?:POST|PUT|PATCH|DELETE)\b|\s(?:-[fFd]|--(?:raw-)?field|--input|--json|--data(?:-\w+)?)(?=[\s=]|\w)/iu;
+  /\s(?:-[a-z]*X[\s=]*|--method[\s=]+)(?:POST|PUT|PATCH|DELETE)\b|\s(?:-i?f|--(?:raw-)?field\b|--input\b)/iu;
 
 const APPROVAL_PATH =
   /\/pending_deployments\b|\/deployment_protection_rule\b|\/environments\/[^/\s]+(?:\/?(?=[\s?]|$)|\/deployment[-_])/u;
@@ -66,23 +68,20 @@ const APPROVAL_PATH =
 const APPROVAL_MUTATION =
   /\b(?:approveDeployments|rejectDeployments|(?:create|update|delete)Environment)\b/u;
 
-/** The words a shell passes on, with quotes around a single argument gone and any longer text dropped. */
-function withoutQuotes(command: string): string {
-  return withoutQuotedText(
-    command
-      .replaceAll("\\\n", " ")
-      .replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
-  );
-}
-
 function decidesDeployment(command: string): boolean {
-  const code = withoutQuotes(command);
+  if (!API_TOOL.test(withoutQuotedText(command))) {
+    return false;
+  }
 
-  return (
-    (/\bgh\s+api\b[^;&|\n]*\bgraphql\b/u.test(code) && APPROVAL_MUTATION.test(command)) ||
-    /\bgh\s+run\s+(?:approve|reject|review)\b/u.test(code) ||
-    [...code.matchAll(API_CALL)].some(([call]) => APPROVAL_PATH.test(call) && API_WRITE.test(call))
-  );
+  const calls = command.replaceAll("\\\n", " ").match(API_CALL) ?? [];
+
+  return calls
+    .map((call) => call.replaceAll(/['"]/gu, ""))
+    .some(
+      (call) =>
+        APPROVAL_MUTATION.test(call) ||
+        (APPROVAL_PATH.test(call) && (call.startsWith("curl") || API_WRITE.test(call))),
+    );
 }
 
 const ISSUE_CREATE = /\bgh\b[^;&|\n]*?\sissue\s+(?:create|new)\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
@@ -117,7 +116,9 @@ export function issueReason(
   { command, repo = "", tool }: { command: string; repo?: string; tool: string },
   holdsTask: () => boolean,
 ): string | null {
-  const code = withoutQuotes(command);
+  const code = withoutQuotedText(
+    command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
+  );
 
   const files = tool.endsWith("create_issue")
     ? repo === "" || repo.endsWith("zoonk/zoonk")
