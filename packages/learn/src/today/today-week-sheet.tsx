@@ -79,7 +79,7 @@ export function TodayWeekSheet() {
   return (
     <div className="flex flex-col gap-6">
       {begun && (
-        <div className="flex flex-wrap gap-x-10 gap-y-4">
+        <div className="flex flex-wrap items-baseline gap-x-10 gap-y-4">
           <p className="flex flex-col gap-1">
             <BigQuantity>{formatDuration(toMinutes(seconds))}</BigQuantity>
             <WeekGain of="minutes" state={state} />

@@ -44,8 +44,11 @@ struct TodayWeekSheet: View {
   /// time, or the questions when only they grew.
   private func readouts(_ resource: Resource<WeeklyRecap>) -> some View {
     let recap = resource.value
+    let failed = if case .failed = resource.state { true } else { false }
 
-    return FlowLayout(spacing: 40, alignment: .top, rowSpacing: 16) {
+    return FlowLayout(
+      spacing: 40, alignment: failed ? .firstTextBaseline : .top, rowSpacing: 16
+    ) {
       VStack(alignment: .leading, spacing: 4) {
         BigQuantity(studyDuration(minutes: wholeMinutes(seconds)))
 
@@ -66,7 +69,7 @@ struct TodayWeekSheet: View {
               localized: "\(recap.week.questions) questions", table: "Session",
               comment:
                 "[practice-count] The number of practice or challenge questions outside an exam."))
-        } else if case .failed = resource.state {
+        } else if failed {
           failure { await resource.refresh() }
         } else {
           RoundedRectangle(cornerRadius: 12)
