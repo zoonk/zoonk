@@ -1,5 +1,6 @@
 "use client";
 
+import { publishPageAction } from "@/lib/dashboard/change-actions";
 import { drawPieceAction } from "@/lib/dashboard/page-actions";
 import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
 import { MAX_BAR_LABEL, PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
@@ -16,8 +17,8 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useState } from "react";
-import { TextField } from "./text-field";
-import { usePublishPage } from "./use-publish-page";
+import { TextField } from "../text-field";
+import { usePublish } from "../use-publish";
 
 type Piece = NonNullable<BrandPageWords["explorer"]>;
 type Drawn = Awaited<ReturnType<typeof drawPieceAction>>;
@@ -169,7 +170,7 @@ export function PieceForm({
   const titleId = useId();
   const router = useRouter();
   const mistakeWords = useMistakeWords();
-  const { publish, publishing } = usePublishPage();
+  const { publish, publishing } = usePublish();
   const [draft, setDraft] = useState<Piece | null>(null);
   const piece = draft ?? saved;
   const drawn = useDrawn(draft, savedDrawing);
@@ -196,7 +197,11 @@ export function PieceForm({
           event.preventDefault();
 
           if (isChanged && drawn.status === "drawn") {
-            publish({ explorer: piece, language }, () => setDraft(null));
+            publish({
+              message: t("Your page is updated"),
+              onPublished: () => setDraft(null),
+              save: () => publishPageAction({ explorer: piece, language }),
+            });
           }
         }}
       >
@@ -251,9 +256,11 @@ export function PieceForm({
           <Button
             disabled={publishing}
             onClick={() =>
-              publish({ explorer: null, language }, () =>
-                router.push(`/dashboard/settings/page?language=${language}`),
-              )
+              publish({
+                message: t("Your page is updated"),
+                onPublished: () => router.push(`/dashboard/settings/page?language=${language}`),
+                save: () => publishPageAction({ explorer: null, language }),
+              })
             }
             size="lg"
             variant="ghost"

@@ -52,7 +52,7 @@ describe(listBrandChanges, () => {
     ]);
 
     await expect(listBrandChanges({ organizationId, show: "waiting" })).resolves.toMatchObject({
-      changes: [{ statuses: ["proposed"] }],
+      changes: [{ firstWords: { after: "Waiting", before: "Ours" }, statuses: ["proposed"] }],
     });
 
     await expect(

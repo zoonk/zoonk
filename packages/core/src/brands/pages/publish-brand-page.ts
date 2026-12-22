@@ -1,7 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { getBrandEditor } from "../_utils/brand-actor";
+import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 
 /** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
@@ -30,11 +31,7 @@ export async function publishBrandPage({
 }: {
   edit: unknown;
   organizationId?: string;
-}): Promise<
-  | BrandRefusal
-  | { batchId: string; status: "published" }
-  | { status: "changed" | "invalid" | "subscriptionNeeded" }
-> {
+}): Promise<PublishAnswer> {
   const editor = await getBrandEditor({ organizationId, role: "member" });
 
   if (editor.status !== "ready") {
@@ -78,15 +75,5 @@ export async function publishBrandPage({
     organizationId,
   });
 
-  if (result.status === "published") {
-    return result.fixes.every((fix) => fix.status === "applied")
-      ? { batchId: result.batchId, status: "published" }
-      : { status: "changed" };
-  }
-
-  return result.status === "forbidden" ||
-    result.status === "unauthorized" ||
-    result.status === "subscriptionNeeded"
-    ? { status: result.status }
-    : { status: "invalid" };
+  return toPublishAnswer(result);
 }

@@ -3,8 +3,9 @@ import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { getBrandEditor } from "../_utils/brand-actor";
 import { readScreenTexts } from "../changes/_utils/screen-lines";
+import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { replaceText } from "./_utils/screen-edits";
 
@@ -13,7 +14,7 @@ const MAX_TEXT = 5000;
 const MAX_DEPTH = 12;
 const MAX_KEY = 60;
 
-export const lessonEditsSchema = z.strictObject({
+const lessonEditsSchema = z.strictObject({
   edits: z
     .array(
       z.strictObject({
@@ -51,16 +52,22 @@ export async function publishLessonEdits({
   input,
   organizationId,
 }: {
-  input: LessonEdits;
+  input: unknown;
   organizationId?: string;
-}): Promise<BrandRefusal | { status: "changed" | "invalid" | "published" | "subscriptionNeeded" }> {
+}): Promise<PublishAnswer> {
   const editor = await getBrandEditor({ organizationId, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;
   }
 
-  const { edits, lessonId } = input;
+  const parsed = lessonEditsSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { status: "invalid" };
+  }
+
+  const { edits, lessonId } = parsed.data;
 
   const screens = await prisma.step.findMany({
     where: {
@@ -94,15 +101,5 @@ export async function publishLessonEdits({
     organizationId,
   });
 
-  if (result.status === "published") {
-    return {
-      status: result.fixes.every((fix) => fix.status === "applied") ? "published" : "changed",
-    };
-  }
-
-  return result.status === "forbidden" ||
-    result.status === "unauthorized" ||
-    result.status === "subscriptionNeeded"
-    ? { status: result.status }
-    : { status: "invalid" };
+  return toPublishAnswer(result);
 }
