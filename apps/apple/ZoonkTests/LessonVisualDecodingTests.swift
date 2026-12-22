@@ -38,6 +38,12 @@ final class LessonVisualDecodingTests: XCTestCase {
     XCTAssertEqual(set.visual, .unknown, "a question's set still opens")
   }
 
+  /// Its classes' colors say whether they run low to high, so a guess would misread the map.
+  func testAMapWhoseScaleIsNewIsntDrawn() throws {
+    XCTAssertEqual(
+      try visual(mapVisual.replacing(#""ranges""#, with: #""bands""#)), .unknown)
+  }
+
   func testAMapAndAMapActivitysDrawingDecode() throws {
     guard case .map(let map) = try visual(mapVisual) else {
       return XCTFail("Expected a map")

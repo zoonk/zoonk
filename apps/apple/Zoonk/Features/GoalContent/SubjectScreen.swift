@@ -830,7 +830,7 @@ private struct SubjectTopicsSheet: View {
 
   var body: some View {
     let runs = headingRuns
-    let showFrequency = setsApart(subject.topics.map { $0.frequency == "high" })
+    let showFrequency = setsApart(subject.topics.map { $0.frequency == .high })
 
     NavigationStack {
       ZoonkList {
@@ -911,7 +911,7 @@ extension TopicGroup where Topic == SyllabusSubject.Topic {
 
   /// "Asked a lot" when any of its topics is.
   fileprivate var isFrequent: Bool {
-    items.contains { $0.frequency == "high" }
+    items.contains { $0.frequency == .high }
   }
 
   /// Its topics' chapters, each once.

@@ -95,19 +95,19 @@ extension AppRouter {
 
   func open(_ opens: StudyMission.Opens, goalID: String) {
     switch opens.kind {
-    case "pronunciation":
+    case .pronunciation:
       open(.pronunciation(goalId: goalID))
-    case "call":
+    case .call:
       if let chapterID = opens.chapterId { open(.languageUnit(chapterId: chapterID)) }
-    case "buddy":
+    case .buddy:
       select(.buddy)
-    case "mockChooser":
+    case .mockChooser:
       open(.mockChooser)
-    case "mistakePractice":
+    case .mistakePractice:
       open(.mistakePractice(.notebook))
-    case "areaPractice":
+    case .areaPractice:
       if let areaID = opens.areaId { open(.chapter(chapterId: areaID)) }
-    default:
+    case .stop:
       select(.plan)
     }
   }
@@ -115,7 +115,7 @@ extension AppRouter {
 
 extension StudyMission.Opens {
   var stop: StopPlace? {
-    guard kind == "stop", let goalId, let stopKey else { return nil }
+    guard kind == .stop, let goalId, let stopKey else { return nil }
     return StopPlace(goalID: goalId, stopKey: stopKey)
   }
 }

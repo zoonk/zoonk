@@ -44,7 +44,7 @@ struct TodayStatusSection<Lead: View>: View {
     .onChange(of: uploadDismissed) { _, dismissed in
       guard dismissed, !isCovered else { return }
       let first: Row =
-        view.allowance?.shown("lessonStart") != nil
+        view.allowance?.shown(.lessonStart) != nil
         ? .allowance : view.missions.isEmpty ? .week : .missions
       keyboard = first
       voiceOver = first
@@ -55,7 +55,7 @@ struct TodayStatusSection<Lead: View>: View {
     PageSection {
       lead
 
-      if let shown = view.allowance?.shown("lessonStart") {
+      if let shown = view.allowance?.shown(.lessonStart) {
         TodayLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
           .focused($keyboard, equals: .allowance)
           .accessibilityFocused($voiceOver, equals: .allowance)

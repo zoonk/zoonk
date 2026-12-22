@@ -112,7 +112,7 @@ struct CodeActivityRunnerTests {
     let runner = CodeSQLRunner()
     let tables = [
       SQLPlaygroundFields.Table(
-        columns: [.init(name: "name", type: "text"), .init(name: "value", type: "integer")],
+        columns: [.init(name: "name", type: .text), .init(name: "value", type: .integer)],
         name: "items", rows: [[.string("A's"), .number(2)], [.string("B"), .null]])
     ]
 

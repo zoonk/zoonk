@@ -571,7 +571,7 @@ private struct MindMapCreateSection: View {
   }
 
   private var mapsItem: LearnerAllowance.Item? {
-    settings.allowance.value?.items?.items.first { $0.kind == "mindMap" }
+    settings.allowance.value?.items?.items.first { $0.kind == .mindMap }
   }
 
   /// Main's `useMapsLeft`: a free learner's maps for the day, from three left, while fewer can

@@ -27,8 +27,12 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
 
   /// A pattern noticed in the unit's recent mistakes; `typos` when they were slips.
   struct Pattern: Decodable, Equatable, Sendable {
+    enum Kind: String, OmittableAPIContent, Sendable {
+      case pattern, typos
+    }
+
     let id: String
-    let kind: String
+    let kind: Kind?
     let title: String
   }
 
@@ -373,7 +377,7 @@ struct LanguageUnitContent: View {
       Button {
         router.open(.pattern(patternId: pattern.id))
       } label: {
-        if pattern.kind == "typos" {
+        if pattern.kind == .typos {
           practiceRow(
             title: Text("Just typos", tableName: "Plan", comment: "Recent mistakes were slips"),
             detail: Text(

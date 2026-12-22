@@ -9,6 +9,8 @@ struct Contract: @unchecked Sendable {
   struct Site: Sendable {
     let name: String
     let steps: [Step]
+    /// The named schemas on the way to it.
+    let within: [String]
     let known: [String]
     /// The tag's key when this is a union.
     let tag: String?
@@ -19,6 +21,8 @@ struct Contract: @unchecked Sendable {
     case entry
     case field(String, isOptional: Bool)
     case item
+
+    var isBranch: Bool { if case .branch = self { true } else { false } }
   }
 
   /// What a step's place holds instead of its value.
@@ -94,7 +98,9 @@ struct Contract: @unchecked Sendable {
       if let reference = schema["$ref"] as? String {
         let target = Self.name(reference)
         guard !open.contains(target), walked.insert("\(name)>\(target)").inserted else { return }
-        walk(schemas[target] ?? [:], target, steps, open + [target])
+        let held = schemas[target] ?? [:]
+        // A list of values shared by many fields is named by each field that holds it.
+        walk(held, held["enum"] == nil ? target : name, steps, open + [target])
         return
       }
 
@@ -102,7 +108,7 @@ struct Contract: @unchecked Sendable {
 
       if !branches.isEmpty {
         if let (key, known) = tag(of: branches) {
-          sites.append(Site(name: name, steps: steps, known: known, tag: key))
+          sites.append(Site(name: name, steps: steps, within: open, known: known, tag: key))
         }
         for (index, branch) in branches.enumerated() where !isFallback(branch) {
           walk(branch, name, steps + [.branch(index)], open)
@@ -110,10 +116,14 @@ struct Contract: @unchecked Sendable {
         return
       }
 
-      if let values = schema["enum"] as? [String], values.contains("__unknown_api_value__") {
+      // Without a stand-in for a new value, it's the tag of a union: `kind` in `LanguageStep`.
+      if let values = schema["enum"] as? [String],
+        values.contains("__unknown_api_value__") || values.count > 1
+      {
         sites.append(
           Site(
-            name: name, steps: steps, known: values.filter { !Self.sentinels.contains($0) },
+            name: name, steps: steps, within: open,
+            known: values.filter { !Self.sentinels.contains($0) },
             tag: nil))
       }
 
@@ -288,7 +298,8 @@ struct Contract: @unchecked Sendable {
   private func scalar(_ schema: Schema, at place: String) -> Any? {
     switch schema["type"] as? String {
     case "string": string(schema["format"] as? String, at: place)
-    case "integer", "number": schema["minimum"] as? Double ?? 1
+    // Never 0, which would hide a row that only adds to a count.
+    case "integer", "number": max(schema["minimum"] as? Double ?? 1, 1)
     case "boolean": true
     case "object": Schema()
     default: nil

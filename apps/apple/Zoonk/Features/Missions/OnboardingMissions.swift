@@ -28,7 +28,12 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
 
   /// Where an open step leads; the write it leads to checks again.
   struct Opens: OmittableAPIContent, Hashable, Sendable {
-    let kind: String
+    enum Kind: String, Decodable, Sendable {
+      case aboutYou, buddy, chapterTest, examFocus, goal, levelTest, mindMaps, mistakes
+      case mockChooser, newGoal, placement, plan, pronunciation, setup, stop, upload
+    }
+
+    let kind: Kind
     let goalId: String?
     let stopKey: String?
     let goalKind: String?
@@ -274,31 +279,32 @@ extension AppRouter {
     _ opens: OnboardingMissions.Opens, learner: LearnerSummaryStore, goalSwitch: GoalSwitch
   ) {
     switch opens.kind {
-    case "setup":
+    case .setup:
       if let goalID = opens.goalId { open(.goalSetup(goalId: goalID, tailor: true)) }
-    case "aboutYou":
+    case .aboutYou:
       present(.account(.aboutYou))
-    case "plan", "goal", "upload", "chapterTest", "mockChooser":
+    case .plan, .goal, .upload, .chapterTest, .mockChooser:
       guard let goalID = opens.goalId else { return }
-      let destination: AppLink = opens.kind == "mockChooser" ? .route(.mockChooser) : .tab(.plan)
+      let destination: AppLink = opens.kind == .mockChooser ? .route(.mockChooser) : .tab(.plan)
       goalSwitch.start(goalID, learner: learner, router: self, then: destination)
-    case "buddy":
+    case .buddy:
       select(.buddy)
-    case "newGoal":
+    case .newGoal:
       open(.startGoal())
-    case "mindMaps":
+    case .mindMaps:
       open(.mindMaps())
-    case "mistakes":
+    case .mistakes:
       open(.mistakes)
-    case "placement":
+    case .placement:
       if let goalID = opens.goalId { open(.placementTest(goalId: goalID)) }
-    case "pronunciation":
+    case .pronunciation:
       open(.pronunciation(goalId: opens.goalId))
-    case "levelTest":
+    case .levelTest:
       if let goalID = opens.goalId { open(.levelTest(goalId: goalID)) }
-    case "examFocus":
+    case .examFocus:
       open(.focusTest(goalId: opens.goalId))
-    default:
+    // Today starts a stop.
+    case .stop:
       break
     }
   }
@@ -306,7 +312,7 @@ extension AppRouter {
 
 extension OnboardingMissions.Opens {
   var stop: StopPlace? {
-    guard kind == "stop", let goalId, let stopKey else { return nil }
+    guard kind == .stop, let goalId, let stopKey else { return nil }
     return StopPlace(goalID: goalId, stopKey: stopKey)
   }
 }

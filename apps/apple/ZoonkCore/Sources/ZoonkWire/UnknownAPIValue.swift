@@ -3,6 +3,23 @@ public struct UnsupportedAPIEnum: Error {
   public init() {}
 }
 
+extension CodingUserInfoKey {
+  /// Set when what's read means nothing with a stand-in for a value this version doesn't know, such
+  /// as a drawing: the generated types' own fallback then fails like any other unknown value.
+  static let refusesUnknownValues = CodingUserInfoKey(rawValue: "refusesUnknownValues")!
+}
+
+extension KeyedDecodingContainer {
+  /// A part its screen goes on without when it holds a value this version doesn't know.
+  func decodeIfKnown<Value: Decodable>(_ type: Value.Type, forKey key: Key) throws -> Value? {
+    do {
+      return try decodeIfPresent(type, forKey: key)
+    } catch is UnsupportedAPIEnum {
+      return nil
+    }
+  }
+}
+
 extension RawRepresentable where Self: Decodable, RawValue == String {
   public init(from decoder: any Decoder) throws {
     let container = try decoder.singleValueContainer()
@@ -10,6 +27,13 @@ extension RawRepresentable where Self: Decodable, RawValue == String {
     let fallback = "__unknown_api_value__"
 
     let unionFallback = "__unknown_api_union_tag__"
+
+    if decoder.userInfo[.refusesUnknownValues] != nil,
+      raw == fallback || raw == unionFallback || Self(rawValue: raw) == nil
+    {
+      throw UnsupportedAPIEnum()
+    }
+
     if let unsupported = Self(rawValue: unionFallback) {
       guard Self(rawValue: raw) == nil || raw == unionFallback else {
         throw DecodingError.dataCorruptedError(in: container, debugDescription: "Known union tag.")

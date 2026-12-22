@@ -496,7 +496,7 @@ struct LessonCitationView: View {
   var body: some View {
     switch citation {
     case .material(let title, let unit, let page):
-      let source = CitationLabel.material(title: title, page: page, unit: unit)
+      let source = CitationLabel.material(title: title, page: page, unit: unit.rawValue)
 
       Label(source, systemImage: "doc.text")
         .typeStyle(.note)

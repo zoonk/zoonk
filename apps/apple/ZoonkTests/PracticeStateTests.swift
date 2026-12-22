@@ -266,7 +266,7 @@ final class CheckpointDuelTests: XCTestCase {
           .init(
             id: "recap", brainPower: 13, correct: 2, total: 3,
             netScore: nil, taskKind: .checkpoint)),
-        .level(.init(id: "level", brainPower: 400, color: "yellow", level: 2)),
+        .level(.init(id: "level", brainPower: 400, color: .yellow, level: 2)),
       ])
   }
 

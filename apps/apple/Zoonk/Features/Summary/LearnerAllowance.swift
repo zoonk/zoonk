@@ -2,8 +2,13 @@ import Foundation
 
 /// Main's `Allowance`: what a learner's plan lets them use, each kind with its caps.
 struct LearnerAllowance: Decodable, Equatable, Sendable {
-  struct Item: Decodable, Equatable, Sendable {
-    let kind: String
+  struct Item: OmittableAPIContent, Equatable, Sendable {
+    enum Kind: String, Decodable, Sendable {
+      case assist, codeRun, conversation, explanation, goal, lessonStart, mindMap, outline
+      case tutorMessage, upload
+    }
+
+    let kind: Kind
     let remaining: Int?
     let dailyLimit: Int?
     let rollingLimit: Int?
@@ -23,7 +28,7 @@ struct LearnerAllowance: Decodable, Equatable, Sendable {
 
   /// Main's `findShownAllowance`: a free learner's allowance of one kind, once few enough are left
   /// to plan around, with the refusal once it's used up.
-  func shown(_ kind: String) -> (allowance: Allowance, limit: HelpLimit?)? {
+  func shown(_ kind: Item.Kind) -> (allowance: Allowance, limit: HelpLimit?)? {
     guard tier == LearnerTier.free.rawValue, let item = items.first(where: { $0.kind == kind }),
       let remaining = item.remaining, remaining <= Self.showsFrom, let total = item.bindingTotal
     else {
@@ -35,7 +40,7 @@ struct LearnerAllowance: Decodable, Equatable, Sendable {
 
   /// Main's `withSpent`: the allowance once `count` more of a kind are used, before the server's
   /// next read counts them.
-  func spending(_ count: Int, of kind: String) -> LearnerAllowance {
+  func spending(_ count: Int, of kind: Item.Kind) -> LearnerAllowance {
     guard count > 0 else {
       return self
     }

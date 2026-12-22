@@ -282,18 +282,19 @@ let contractReaders: [String: ContractReader] = [
     try await LiveCallAPI(clients: $0).conversation(id: "1", token: "t")
   },
   "listUnitCalls": { try await LiveCallAPI(clients: $0).unitCalls(goalId: "1", token: "t") },
-  "connectLanguageConversation": {
-    try await LiveCallAPI(clients: $0).connect(conversationId: "1", takeover: false, token: "t")
+  "connectConversationCall": {
+    try await LiveCallAPI(clients: $0).connect(conversationId: "1", token: "t")
+  },
+  "answerConversationCall": {
+    try await LiveCallAPI(clients: $0).redeemSdp(
+      conversationId: "1", connectionId: "1", offer: "offer", turns: [], token: "t"
+    ).makeWire()
   },
   "completeLanguageConversation": {
     let done = try await LiveCallAPI(clients: $0).complete(
       conversationId: "1", input: .init(connectionId: "1", spokenSeconds: 1, turns: []), token: "t")
     guard case .completed(let call) = done else { return done }
     return DayResult(call) as Any
-  },
-  "endLanguageConversationConnection": {
-    try await LiveCallAPI(clients: $0).end(conversationId: "1", connectionId: "1", token: "t")
-      as Any
   },
   // Mind maps
   "listGoalMindMaps": { try await MindMapsAPI(clients: $0).list(token: "t", goalId: "1") },
@@ -365,7 +366,9 @@ struct ContractServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     (
-      HTTPResponse(status: .init(code: status), headerFields: [.contentType: "application/json"]),
+      HTTPResponse(
+        status: .init(code: status),
+        headerFields: [.contentType: "application/json", .location: "/generations/1"]),
       HTTPBody(json)
     )
   }

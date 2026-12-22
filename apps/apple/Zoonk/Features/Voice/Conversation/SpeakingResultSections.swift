@@ -104,7 +104,7 @@ struct ExamSpeakingSteps {
   }
 }
 
-private struct ExamCriteriaStep: View {
+struct ExamCriteriaStep: View {
   let task: Components.Schemas.ExamSpeakingTask
   let feedback: Components.Schemas.ExamSpeakingFeedback
   let rows: [ExamSpeakingSteps.Row]

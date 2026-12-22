@@ -7,13 +7,17 @@ struct AreaModelFields: Decodable, Hashable, Sendable {
     let total: Double
   }
 
-  let model: String
+  enum Model: String, Decodable, Hashable, Sendable {
+    case area, bar
+  }
+
+  let model: Model
   let width: Side?
   let height: Side?
   let bar: Side?
   let unit: String?
 
-  var isArea: Bool { model == "area" }
+  var isArea: Bool { model == .area }
 
   var sides: [Side] {
     isArea ? [width, height].compactMap { $0 } : [bar].compactMap { $0 }

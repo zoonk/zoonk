@@ -57,13 +57,18 @@ struct SpeakingPaperSection: View {
     }
   }
 
+  /// Whom the AI plays; nothing for a role this version doesn't know.
+  static func role(_ role: Components.Schemas.SpeakingPaperTask.RolePayload) -> Text? {
+    switch role {
+    case .partner: Text("With another candidate (AI)", tableName: "Voice")
+    case .examiner: Text("With an examiner (AI)", tableName: "Voice")
+    case .unrecognized: nil
+    }
+  }
+
   private func taskHeader(_ task: Components.Schemas.SpeakingPaperTask) -> some View {
     let asks = speakingTaskActivity(task.activity, officialName: task.name)
-    let role =
-      task.role == .partner
-      ? String(localized: "With another candidate (AI)", table: "Voice")
-      : String(localized: "With an examiner (AI)", table: "Voice")
-    return ListRow(asks, description: Text(role), stackedLeadingSpacing: 8) {
+    return ListRow(asks, description: Self.role(task.role), stackedLeadingSpacing: 8) {
       RowSymbol(task.role == .partner ? "person.2" : "person.badge.clock")
     } trailing: {
       Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))

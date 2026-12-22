@@ -313,7 +313,7 @@ struct Story: View {
     guard !lastChoiceMade else { return nil }
 
     switch beat {
-    case .milestone(let milestone) where milestone.milestoneKind == "glasses":
+    case .milestone(let milestone) where milestone.milestoneKind == .glasses:
       guard worn[beat.id] != true, let glasses = BuddyGlasses(rawValue: milestone.key),
         glasses != .unrecognized
       else { return nil }

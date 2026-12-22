@@ -48,7 +48,7 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   }
 
   public func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
-    try (payload["fields"] ?? .null).decode(as: type)
+    try payload.activityFields(as: type)
   }
 }
 
@@ -89,7 +89,7 @@ public struct ActivityExploreContent: Codable, Hashable, Sendable {
   }
 
   public func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
-    try (payload["fields"] ?? .null).decode(as: type)
+    try payload.activityFields(as: type)
   }
 }
 
