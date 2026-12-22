@@ -21,7 +21,8 @@ import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/p
 import { randomSimulationTemplate } from "./templates/random-simulation";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
 
-export const exploreActivitySchema = z.discriminatedUnion("template", [
+/** What a prompt can write, which is every one except a tune to play. */
+export const writtenExploreActivitySchema = z.discriminatedUnion("template", [
   formulaModelTemplate.explore,
   numberLineTemplate.explore,
   areaModelTemplate.explore,
@@ -46,5 +47,9 @@ export const exploreActivitySchema = z.discriminatedUnion("template", [
   keyboardFretboardTemplate.explore,
   notationPlayerTemplate.explore,
   beforeAfterTemplate.explore,
+]);
+
+export const exploreActivitySchema = z.discriminatedUnion("template", [
+  ...writtenExploreActivitySchema.options,
   playTemplate.explore,
 ]);

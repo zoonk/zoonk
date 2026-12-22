@@ -125,13 +125,7 @@ export const accountDataExportSchema = z
       description: "The learner's own sentences about how they learn, removed ones included",
     }),
     start: z
-      .object({
-        drafts: rowsSchema,
-        // Always sent, since store builds up to v2.13.0 can't read an export without it. Optional so
-        // newer apps keep reading the export once the waitlist goes.
-        instrumentWaitlist: rowsSchema.optional(),
-        sources: rowsSchema,
-      })
+      .object({ drafts: rowsSchema, instrumentWaitlist: rowsSchema, sources: rowsSchema })
       .meta({ description: "Goals typed before a plan, added sources and instrument waitlists" }),
     study: z
       .object({ examResults: rowsSchema, mockExams: rowsSchema, sessions: rowsSchema })

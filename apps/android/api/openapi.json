@@ -33380,6 +33380,7 @@
             },
             "required": [
               "drafts",
+              "instrumentWaitlist",
               "sources"
             ],
             "additionalProperties": false,
@@ -47710,9 +47711,6 @@
           },
           {
             "$ref": "#/components/schemas/TutorActivityBeforeAfter"
-          },
-          {
-            "$ref": "#/components/schemas/TutorActivityPlay"
           },
           {
             "$ref": "#/components/schemas/TutorActivityUnknown"
@@ -78429,7 +78427,6 @@
               "keyboardFretboard",
               "notationPlayer",
               "beforeAfter",
-              "play",
               "table",
               "workedSteps",
               "__unknown_api_union_tag__"
@@ -82562,246 +82559,6 @@
         ],
         "additionalProperties": false
       },
-      "TutorActivityPlay": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ActivityData"
-              }
-            ]
-          },
-          "fields": {
-            "type": "object",
-            "properties": {
-              "instrument": {
-                "$ref": "#/components/schemas/InstrumentId"
-              },
-              "parts": {
-                "minItems": 1,
-                "maxItems": 5,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "beatsPerBar": {
-                      "type": "integer",
-                      "minimum": 2,
-                      "maximum": 4
-                    },
-                    "key": {
-                      "type": "string",
-                      "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
-                      "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
-                    },
-                    "pace": {
-                      "type": "string",
-                      "enum": [
-                        "free",
-                        "beat"
-                      ],
-                      "description": "`free`: each step waits to be played. `beat`: the steps keep time"
-                    },
-                    "pickup": {
-                      "description": "Beats before the first full bar, when the part starts on one",
-                      "type": "number",
-                      "minimum": 0.5,
-                      "multipleOf": 0.5
-                    },
-                    "tempo": {
-                      "type": "integer",
-                      "minimum": 40,
-                      "maximum": 160,
-                      "description": "Beats per minute. Play along keeps it at either pace"
-                    },
-                    "times": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 4,
-                      "description": "How many times it is played"
-                    },
-                    "title": {
-                      "description": "A tune's name. Absent for the rest",
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "steps": {
-                      "minItems": 1,
-                      "maxItems": 64,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "beats": {
-                            "type": "number",
-                            "minimum": 0.5,
-                            "maximum": 4,
-                            "multipleOf": 0.5
-                          },
-                          "sound": {
-                            "oneOf": [
-                              {
-                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundNote"
-                              },
-                              {
-                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundChord"
-                              },
-                              {
-                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundRest"
-                              },
-                              {
-                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundUnknown"
-                              }
-                            ],
-                            "type": "object"
-                          }
-                        },
-                        "required": [
-                          "beats",
-                          "sound"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "tonality": {
-                      "type": "string",
-                      "pattern": "^[A-G](?:#|b)?m?$",
-                      "description": "The written key: `G`, `Bb`, or `Em` for a minor one"
-                    },
-                    "view": {
-                      "type": "string",
-                      "enum": [
-                        "blocks",
-                        "notation"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "beatsPerBar",
-                    "key",
-                    "pace",
-                    "tempo",
-                    "times",
-                    "steps",
-                    "tonality",
-                    "view"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "instrument",
-              "parts"
-            ],
-            "additionalProperties": false
-          },
-          "template": {
-            "type": "string",
-            "enum": [
-              "play"
-            ],
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "fields",
-          "template"
-        ],
-        "additionalProperties": false
-      },
-      "TutorActivityPlayFieldsPartsItemStepsItemSoundNote": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "note"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "note": {
-            "type": "string",
-            "pattern": "^[A-G](?:#|b)?[0-8]$",
-            "description": "The note as this instrument's music writes it"
-          }
-        },
-        "required": [
-          "kind",
-          "note"
-        ],
-        "additionalProperties": false
-      },
-      "TutorActivityPlayFieldsPartsItemStepsItemSoundChord": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "chord"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "quality": {
-            "type": "string",
-            "enum": [
-              "augmented",
-              "diminished",
-              "dominant7",
-              "major",
-              "major7",
-              "minor",
-              "minor7"
-            ]
-          },
-          "root": {
-            "type": "string",
-            "pattern": "^[A-G](?:#|b)?$",
-            "description": "The chord's root as written, without an octave"
-          }
-        },
-        "required": [
-          "kind",
-          "quality",
-          "root"
-        ],
-        "additionalProperties": false
-      },
-      "TutorActivityPlayFieldsPartsItemStepsItemSoundRest": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "rest"
-            ],
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "TutorActivityPlayFieldsPartsItemStepsItemSoundUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "note",
-              "chord",
-              "rest",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string",
-            "x-zoonk-unknown-tag": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
       "TutorActivityUnknown": {
         "properties": {
           "template": {
@@ -82830,7 +82587,6 @@
               "keyboardFretboard",
               "notationPlayer",
               "beforeAfter",
-              "play",
               "table",
               "workedSteps",
               "__unknown_api_union_tag__"

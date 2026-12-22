@@ -4,6 +4,36 @@
     "release": "v2.13.0",
     "Android": "0.1.0 (3748)",
     "iOS": "1.0 (4)",
-    "handled": []
+    "handled": [
+      {
+        "change": "hints minItems",
+        "operations": [
+          "GET /goals/{goalId}/explanation",
+          "GET /library/lessons/{lessonId}",
+          "GET /me/mistake-practice",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "why": "Only a tune's practice has no hints, and both apps show that screen as one that needs the latest Zoonk without reading its practice."
+      },
+      {
+        "change": "template=play",
+        "operations": [
+          "GET /goals/{goalId}/explanation",
+          "GET /library/lessons/{lessonId}",
+          "GET /me/mistake-practice",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "why": "Both apps show a screen whose template they don't know as one that needs the latest Zoonk, with Update and Continue, and leave out an explanation's. Finishing without it records nothing as played."
+      },
+      {
+        "change": "kind=played",
+        "operations": [
+          "GET /library/lessons/{lessonId}",
+          "POST /library/lessons/{lessonId}/starts",
+          "GET /me/mistake-practice"
+        ],
+        "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
+      }
+    ]
   }
 ]
