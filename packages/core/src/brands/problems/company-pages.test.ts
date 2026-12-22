@@ -1,11 +1,13 @@
+import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
 import { prisma } from "@zoonk/db";
 import { type BrandDocumentAudience, type BrandDocumentTopic } from "@zoonk/db/enums";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getAnswerChapterKey } from "./answer-chapter";
 import { findAnsweringCompany, selectCompanyPages } from "./company-pages";
+import { pickAnswerPages } from "./pick-answer-pages";
 
 const PRODUCT = "Tighten the rack with a 5 mm key.";
 const CULTURE = "Everyone rides the first hour of the week.";
@@ -27,6 +29,8 @@ async function document({
   const source = await sourceFixture({
     extractedText: text,
     organizationId,
+    title: text,
+    url: `https://halden.example/caf%E9/${crypto.randomUUID()}`,
     visibility: isTeam ? "private" : "public",
   });
 
@@ -81,5 +85,62 @@ describe(findAnsweringCompany, () => {
     await expect(readFor(answer.course.id)).resolves.toStrictEqual([PRODUCT]);
     await expect(readFor(culture.course.id)).resolves.toStrictEqual([CULTURE]);
     await expect(readFor(opening.course.id)).resolves.toStrictEqual([CULTURE, PRODUCT]);
+  });
+});
+
+describe(pickAnswerPages, () => {
+  it("reads what was picked for a course, from the pages its learners may read", async () => {
+    const { answer, organization, problem } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const topics = Array.from({ length: 14 }, (_, index) => `Page ${String(index + 1)}`);
+
+    await document({ audience: "team", organizationId, text: TEAM });
+
+    for (const text of topics) {
+      // oxlint-disable-next-line no-await-in-loop -- Pages are offered in the order they were read.
+      await document({ organizationId, text });
+    }
+
+    vi.mocked(pickCompanyPages).mockResolvedValue({
+      data: { pages: [13, 2] },
+    } as unknown as Awaited<ReturnType<typeof pickCompanyPages>>);
+
+    const input = {
+      analytics: { holdId: "hold" },
+      course: {
+        chapterId: answer.chapter.id,
+        courseId: answer.course.id,
+        status: "running" as const,
+      },
+      target: { id: problem.id, kind: "problem" as const },
+      workflowRunId: "run",
+    };
+
+    await pickAnswerPages(input);
+    await pickAnswerPages(input);
+
+    expect(pickCompanyPages).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        analytics: expect.objectContaining({ contentScope: "shared", holdId: "hold" }),
+      }),
+    );
+
+    const offered = vi.mocked(pickCompanyPages).mock.lastCall?.[0].pages ?? [];
+    const [, second = "", thirteenth = ""] = [null, offered[1]?.title, offered[12]?.title];
+
+    expect(offered).toHaveLength(topics.length);
+    expect(JSON.stringify(offered)).not.toContain(TEAM);
+    await expect(readFor(answer.course.id)).resolves.toHaveLength(2);
+
+    await prisma.brandDocument.updateMany({
+      data: { archivedAt: new Date() },
+      where: { organizationId, sources: { some: { source: { title: second } } } },
+    });
+
+    const left = await prisma.source.findFirstOrThrow({
+      where: { organizationId, title: thirteenth },
+    });
+
+    await expect(readFor(answer.course.id)).resolves.toStrictEqual([left.extractedText]);
   });
 });

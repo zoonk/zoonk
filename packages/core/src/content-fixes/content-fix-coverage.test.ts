@@ -50,6 +50,8 @@ const NOT_FIXED: Record<string, string> = {
   BrandProblemProduct: COMPANY_OWN,
   Certificate: ONE_LEARNERS,
   "Chapter: merging": "Structure fixes rearrange existing rows only.",
+  ChapterSource:
+    "Which pages a company's answer was written from, picked again when it's written again.",
   ClipAudit: BOOKKEEPING,
   CodeLanguageDemand: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,

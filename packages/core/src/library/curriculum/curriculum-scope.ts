@@ -13,7 +13,7 @@ export type CurriculumScope = {
   language: string;
   ownerId: string | null;
   /** Set when only this company's team reads the content. */
-  teamId?: string | null;
+  teamId: string | null;
   targetLanguage: string | null;
 };
 
@@ -184,5 +184,6 @@ export function toPrivateScope(goal: GoalCurriculumInputs["goal"]): CurriculumSc
     language: goal.language,
     ownerId: goal.userId,
     targetLanguage: goal.targetLanguage,
+    teamId: null,
   };
 }

@@ -1,5 +1,6 @@
 import { type BrandDocumentOrigin } from "@zoonk/db/enums";
 import { toSourceUrl } from "../../../library/sources/fetch-document";
+import { decodeRouteParam } from "../../../navigation/decode-route-param";
 
 export type GithubFolder = { owner: string; path: string; ref: string; repo: string };
 
@@ -22,7 +23,7 @@ export function toGithubFolder(url: string): GithubFolder | null {
 
   return {
     owner,
-    path: path.map((part) => decodeURIComponent(part)).join("/"),
+    path: path.map((part) => decodeRouteParam(part)).join("/"),
     ref: ref ?? DEFAULT_BRANCH,
     repo: repo.replace(/\.git$/u, ""),
   };
@@ -49,5 +50,5 @@ export function toDocumentAddress(input: string): DocumentAddress | null {
   const { hostname, pathname } = new URL(url);
   const title = `${hostname.replace(/^www\./u, "")}${pathname.replace(/\/+$/u, "")}`;
 
-  return { origin: "site", title: decodeURI(title), url };
+  return { origin: "site", title: decodeRouteParam(title), url };
 }

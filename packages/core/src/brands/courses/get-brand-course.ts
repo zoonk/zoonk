@@ -4,14 +4,16 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 
-export type OutlineLesson = {
+type OutlineLesson = {
+  /** A change someone proposed to it waits for an admin. */
+  hasWaiting: boolean;
   id: string;
   /** Its screens are written. Until then the first person who reaches it starts them. */
   isWritten: boolean;
   title: string;
 };
 
-export type OutlineChapter = {
+type OutlineChapter = {
   /** Its place's area and level, which moving chapters keeps. */
   area: string | null;
   id: string;
@@ -86,12 +88,25 @@ export async function getBrandCourse({
     return { status: "notFound" };
   }
 
+  const lessonIds = course.courseChapters.flatMap(({ chapter }) =>
+    chapter.lessons.map(({ lesson }) => lesson.id),
+  );
+
+  const proposed = await prisma.contentFix.findMany({
+    distinct: ["unitId"],
+    select: { unitId: true },
+    where: { organizationId: reader.organizationId, status: "proposed", unitId: { in: lessonIds } },
+  });
+
+  const waiting = new Set(proposed.map((fix) => fix.unitId));
+
   return {
     course: {
       chapters: course.courseChapters.map(({ area, chapter, level }) => ({
         area,
         id: chapter.id,
         lessons: chapter.lessons.map(({ lesson }) => ({
+          hasWaiting: waiting.has(lesson.id),
           id: lesson.id,
           isWritten: lesson.contentStatus === "completed",
           title: lesson.title,

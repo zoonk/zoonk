@@ -244,7 +244,14 @@ describe(resolveLibraryIdentity, () => {
     });
 
     const result = await resolveLibraryIdentity({
-      request: { description: "", kind: "skill", language: "en", name, targetLanguage: null },
+      request: {
+        description: "",
+        kind: "skill",
+        language: "en",
+        name,
+        targetLanguage: null,
+        teamId: null,
+      },
     });
 
     expect(result).toMatchObject({ id: survivor.id, kind: "existing", match: "exact" });
@@ -278,6 +285,7 @@ describe(resolveLibraryIdentity, () => {
         language: "en",
         name: `Interpret a chart ${uniqueWord()}`,
         targetLanguage: null,
+        teamId: null,
       },
     });
 
@@ -286,7 +294,14 @@ describe(resolveLibraryIdentity, () => {
 });
 
 function skillRequest(name: string) {
-  return { description: "", kind: "skill" as const, language: "en", name, targetLanguage: null };
+  return {
+    description: "",
+    kind: "skill" as const,
+    language: "en",
+    name,
+    targetLanguage: null,
+    teamId: null,
+  };
 }
 
 function searchedTitles(): string[][] {

@@ -19,7 +19,7 @@ export type StartedCourse = {
   country: string | null;
   id: string;
   ownerId: string | null;
-  teamId?: string | null;
+  teamId: string | null;
   title: string;
 };
 

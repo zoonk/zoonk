@@ -27,6 +27,7 @@ export async function createOwnSkill({
     ownerId: userId,
     provenance,
     targetLanguage: null,
+    teamId: null,
   });
 
   return skill.id;

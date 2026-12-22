@@ -73,6 +73,7 @@ model Source {
   steps              Step[]
   stepSources        StepSource[]
   lessons            LessonSource[]
+  chapters           ChapterSource[]
   lookups            SourceLookup[]
   dataTables         DataTable[]
   uploads            SourceUpload[]

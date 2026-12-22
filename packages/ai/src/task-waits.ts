@@ -117,6 +117,8 @@ export const TASK_WAITS = {
   "mistake-pattern": "later",
   "name-data": "learner",
   "past-questions": "soon",
+  // The answer it's for has someone waiting for its plan.
+  "pick-company-pages": "learner",
   "picture-need": "soon",
   "placement-items": "learner",
   "plan-edit-intent": "learner",

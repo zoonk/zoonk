@@ -657,6 +657,7 @@ msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
@@ -937,15 +938,18 @@ msgctxt "rWYmbM"
 msgid "People will be able to"
 msgstr ""
 
+#. A switch: only the company's own people can open the new course.
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "mwA0rH"
+msgid "Team only"
+msgstr ""
+
 #. Starts writing a new course.
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "p1ih7d"
 msgid "Write it"
-msgstr ""
-
-#: src/components/dashboard/courses/course-list.tsx
-msgctxt "wrUVr5"
-msgid "A change is waiting"
 msgstr ""
 
 #: src/components/dashboard/courses/course-list.tsx
@@ -1032,6 +1036,12 @@ msgctxt "H5wdcr"
 msgid "People keep asking about"
 msgstr ""
 
+#. Starts learning a course, or goes on with it.
+#: src/components/dashboard/courses/study-course-bar.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr ""
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
 msgid "Renamed"
@@ -1045,6 +1055,11 @@ msgstr ""
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
 msgid "Your monthly limit is full. Raise it to write a new course."
+msgstr ""
+
+#: src/components/dashboard/courses/waiting-dot.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
 msgstr ""
 
 #: src/components/dashboard/courses/write-course-button.tsx
@@ -1250,12 +1265,6 @@ msgstr ""
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "D0j8O-"
 msgid "Couldn’t be read"
-msgstr ""
-
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "mwA0rH"
-msgid "Team only"
 msgstr ""
 
 #: src/components/dashboard/docs/document-words.ts

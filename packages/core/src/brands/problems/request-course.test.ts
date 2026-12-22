@@ -63,6 +63,44 @@ describe("a course a company asks to have written", () => {
     });
   });
 
+  it("keeps a course for the team out of what customers ask, and writes it again once it failed", async () => {
+    const { organizationId, owner } = await payingCompany();
+    await signInAs(owner);
+    const ask = { language: "en", teamOnly: true, words: "lend a bike" };
+
+    const [asked, twice] = await Promise.all([
+      requestCourse({ ask, organizationId }),
+      requestCourse({ ask, organizationId }),
+    ]);
+
+    const courseId = "courseId" in asked ? asked.courseId : "";
+    const owed = { kind: "writeBrandCourse", userId: owner.id } as const;
+
+    expect(twice).toStrictEqual(asked);
+
+    await expect(prisma.course.findUnique({ where: { id: courseId } })).resolves.toMatchObject({
+      organizationId,
+      title: "Lend a bike",
+      visibility: "private",
+    });
+
+    await expect(
+      prisma.brandProblem.count({ where: { organizationId, title: "Lend a bike" } }),
+    ).resolves.toBe(0);
+
+    await prisma.followUp.deleteMany({ where: owed });
+    await requestCourse({ ask: { courseId }, organizationId });
+
+    await expect(prisma.followUp.count({ where: owed })).resolves.toBe(0);
+
+    await prisma.course.update({ data: { outlineStatus: "failed" }, where: { id: courseId } });
+    await requestCourse({ ask: { courseId }, organizationId });
+
+    await expect(prisma.followUp.findMany({ where: owed })).resolves.toMatchObject([
+      { input: { courseId } },
+    ]);
+  });
+
   it("starts nothing for another company's problem, or past the monthly limit", async () => {
     const [mine, theirs] = await Promise.all([payingCompany({ limit: FULL }), payingCompany()]);
     const problem = await ticketProblem(theirs.organizationId);

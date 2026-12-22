@@ -110,7 +110,7 @@ async function propose({
         where: { organizationRequest: { organizationId, requestKey } },
       });
 
-      if (!earlier && source.kind === "document") {
+      if (!earlier && source.kind !== "release") {
         await closeOlder(tx, {
           lessonIds: batch.prepared.map(({ fix }) => fix.unit.id),
           organizationId,

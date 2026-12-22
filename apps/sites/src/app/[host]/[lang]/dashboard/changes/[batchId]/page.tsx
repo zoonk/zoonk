@@ -10,6 +10,7 @@ import {
 import { getBrandReviewUrl } from "@zoonk/core/brands/changes/review-url";
 import {
   ProposedBy,
+  ReviewReason,
   ReviewedChanges,
   getReviewTitle,
 } from "@zoonk/learner-web/brands/reviewed-changes";
@@ -52,7 +53,7 @@ async function getHold({ changes, limitReached, waitingIds }: BrandChangeReview)
 async function Review({ params }: Props) {
   const { batchId } = await params;
   const review = readyOrMissing(await getBrandChangeReview({ batchId }));
-  const { canApprove, changes, finishing, isYours, reason } = review;
+  const { canApprove, changes, finishing, isYours } = review;
   const isOpen = finishing || changes.some((change) => change.status === "proposed");
   const [title, hold] = await Promise.all([getReviewTitle(review), getHold(review)]);
 
@@ -73,7 +74,7 @@ async function Review({ params }: Props) {
       title={title}
     >
       <ProposedBy {...review} />
-      {reason && <p className="wrap-anywhere">{reason}</p>}
+      <ReviewReason {...review} />
       <ReviewedChanges {...review} />
     </BackToChanges>
   );

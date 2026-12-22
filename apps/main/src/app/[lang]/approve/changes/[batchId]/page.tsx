@@ -3,6 +3,7 @@ import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-chang
 import { getSession } from "@zoonk/core/users/get-session";
 import {
   ProposedBy,
+  ReviewReason,
   ReviewedChanges,
   getReviewTitle,
 } from "@zoonk/learner-web/brands/reviewed-changes";
@@ -40,13 +41,13 @@ async function Review({ params }: Props) {
 
   const [t, title] = await Promise.all([getExtracted(), getReviewTitle(review)]);
 
-  const { canApprove, company, finishing, hasPasskey, reason } = review;
+  const { canApprove, company, finishing, hasPasskey } = review;
 
   const content = (
     <>
       <ApprovalHeading company={company} title={title}>
         <ProposedBy {...review} />
-        {reason && <p className="wrap-anywhere">{reason}</p>}
+        <ReviewReason {...review} />
       </ApprovalHeading>
       <ReviewedChanges {...review} />
     </>

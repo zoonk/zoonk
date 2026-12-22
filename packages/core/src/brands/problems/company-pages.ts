@@ -1,105 +1,23 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
-import { listProductPageIds } from "../../library/products/product-pages";
+import { prisma } from "@zoonk/db";
 import {
   type MaterialPage,
   formatMaterialPages,
   selectSourcePages,
   toMaterialPages,
 } from "../../library/sources/material-pages";
-import { type SourceTopic, toSourceTitle } from "../../library/sources/source-contract";
-import { DOCUMENT_USES, type DocumentUse } from "../documents/contract";
-import { CULTURE_DOCUMENT } from "./_utils/asked";
+import { type DocumentUse } from "../documents/contract";
+import { type CourseReading, loadCompanySources } from "./_utils/company-sources";
 import { getAnswerChapterKey } from "./answer-chapter";
 import { type AnswerTarget } from "./brand-request-contract";
 
-const MAX_COMPANY_SOURCES = 60;
 const MAX_ANSWER_CHARACTERS = 20_000;
 
-/** An official notice or a table is never about how to use what a company sells. */
-const COMPANY_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
-
-/** Which of a company's pages may be read, and what they help with. */
-export type CompanyReading = {
-  organizationId: string;
-  productIds: readonly string[];
-  /** The documents it reads, by who the company said they're for. */
-  uses: readonly PublicUse[];
-};
-
+/** What everything written for anyone outside the team reads from: never `team`. */
 type PublicUse = Exclude<DocumentUse, "team">;
 
-/**
- * The pages a company publishes for these uses, its products' own among what helps customers, those
- * of `productIds` first. Never a team's documents or anyone's upload, so whatever is written from
- * them may be public.
- */
-async function loadPublicSources({ organizationId, productIds, uses }: CompanyReading) {
-  const [helping, all] = await Promise.all([
-    productIds.length > 0
-      ? listProductPageIds({ id: { in: [...productIds] }, organizationId })
-      : [],
-    uses.includes("product") ? listProductPageIds({ organizationId }) : [],
-  ]);
-
-  const sources = await prisma.source.findMany({
-    orderBy: { createdAt: "asc" },
-    select: {
-      contentHash: true,
-      extractedText: true,
-      id: true,
-      mimeType: true,
-      structure: true,
-      title: true,
-    },
-    take: MAX_COMPANY_SOURCES,
-    where: {
-      AND: [
-        {
-          OR: [
-            { id: { in: all } },
-            {
-              brandDocuments: {
-                some: {
-                  document: {
-                    OR: uses.map((use) => DOCUMENT_USES[use]),
-                    archivedAt: null,
-                    organizationId,
-                  },
-                },
-              },
-            },
-          ],
-        },
-        {
-          OR: [
-            { structure: { equals: DbNull } },
-            ...COMPANY_TOPICS.map((topic) => ({ structure: { equals: topic, path: ["topic"] } })),
-          ],
-        },
-      ],
-      extractedText: { not: null },
-      replacedById: null,
-      visibility: "public",
-    },
-  });
-
-  const first = new Set(helping);
-
-  return sources
-    .toSorted((a, b) => Number(first.has(b.id)) - Number(first.has(a.id)))
-    .flatMap(({ extractedText, structure, ...source }) =>
-      extractedText
-        ? [
-            {
-              ...source,
-              text: extractedText,
-              title: toSourceTitle({ structure, title: source.title }),
-            },
-          ]
-        : [],
-    );
-}
+/** A company's own people may read all it wrote. */
+const TEAM_USES = ["team", "product", "culture"] as const satisfies readonly DocumentUse[];
 
 /**
  * The parts of a company's pages most about `query` that fit, whatever words they share, since the
@@ -109,20 +27,29 @@ export async function selectCompanyPages({
   maxCharacters,
   query,
   ...reading
-}: CompanyReading & { maxCharacters: number; query: string }): Promise<MaterialPage[]> {
-  const sources = await loadPublicSources(reading);
+}: CourseReading & { maxCharacters: number; query: string }): Promise<MaterialPage[]> {
+  const sources = await loadCompanySources(reading);
   return selectSourcePages({ maxCharacters, minShared: 0, pages: toMaterialPages(sources), query });
 }
 
-export async function loadAnswerPages(input: {
+export async function loadAnswerPages({
+  courseId = null,
+  forTeam = false,
+  ...input
+}: {
+  /** The course being written. Null before there is one. */
+  courseId?: string | null;
+  /** The answer is for the company's own people. */
+  forTeam?: boolean;
   organizationId: string;
   productIds: readonly string[];
   query: string;
 }): Promise<string> {
   const pages = await selectCompanyPages({
     ...input,
+    courseId,
     maxCharacters: MAX_ANSWER_CHARACTERS,
-    uses: ["product"],
+    uses: forTeam ? TEAM_USES : ["product"],
   });
 
   return pages.length > 0 ? formatMaterialPages(pages) : "";
@@ -138,26 +65,34 @@ const COMPANY_ANSWERS = [
 ] as const satisfies readonly { kind: AnswerTarget["kind"]; uses: readonly PublicUse[] }[];
 
 /** What the company published about how it works, and nothing about its products. */
-export async function loadCulturePages(organizationId: string): Promise<string> {
-  const sources = await prisma.source.findMany({
-    orderBy: { createdAt: "asc" },
-    take: MAX_COMPANY_SOURCES,
-    where: {
-      brandDocuments: { some: { document: { ...CULTURE_DOCUMENT, organizationId } } },
-      extractedText: { not: null },
-      replacedById: null,
-      visibility: "public",
-    },
+export async function loadCulturePages({
+  courseId,
+  organizationId,
+}: {
+  courseId: string;
+  organizationId: string;
+}): Promise<string> {
+  const sources = await loadCompanySources({
+    courseId,
+    organizationId,
+    productIds: [],
+    uses: ["culture"],
   });
 
   return sources
-    .map((source) => `# ${source.title}\n${source.extractedText ?? ""}`)
+    .map((source) => `# ${source.title}\n${source.text}`)
     .join("\n\n")
     .slice(0, MAX_CULTURE_CHARACTERS);
 }
 
 /** What a job's writer reads: the posting's own text and everything the company makes. */
-export async function loadOpeningMaterial(openingId: string) {
+export async function loadOpeningMaterial({
+  courseId,
+  openingId,
+}: {
+  courseId: string;
+  openingId: string;
+}) {
   const opening = await prisma.brandOpening.findUniqueOrThrow({
     include: { organization: true, source: { select: { extractedText: true } } },
     where: { id: openingId },
@@ -175,6 +110,7 @@ export async function loadOpeningMaterial(openingId: string) {
   return {
     company: opening.organization.name,
     pages: await loadAnswerPages({
+      courseId,
       organizationId,
       productIds: products.map((product) => product.id),
       query: `${title} ${posting}`,
@@ -186,7 +122,7 @@ export async function loadOpeningMaterial(openingId: string) {
 }
 
 /** What the company a course answers for lets it read; null for any other course. */
-export async function findAnsweringCompany(courseId: string): Promise<CompanyReading | null> {
+export async function findAnsweringCompany(courseId: string): Promise<CourseReading | null> {
   const problem = await prisma.brandProblem.findFirst({
     select: {
       organizationId: true,
@@ -197,10 +133,19 @@ export async function findAnsweringCompany(courseId: string): Promise<CompanyRea
 
   if (problem) {
     return {
+      courseId,
       organizationId: problem.organizationId,
       productIds: problem.products.map((product) => product.productId),
       uses: ["product"],
     };
+  }
+
+  const teamCourse = await prisma.course.findFirst({
+    where: { id: courseId, organizationId: { not: null }, userId: null, visibility: "private" },
+  });
+
+  if (teamCourse?.organizationId) {
+    return { courseId, organizationId: teamCourse.organizationId, productIds: [], uses: TEAM_USES };
   }
 
   // Only a course the company owns, written as one of its own answers, reads its pages.
@@ -220,7 +165,12 @@ export async function findAnsweringCompany(courseId: string): Promise<CompanyRea
   );
 
   if (written && answer?.homeCourse?.organizationId) {
-    return { organizationId: answer.homeCourse.organizationId, productIds: [], uses: written.uses };
+    return {
+      courseId,
+      organizationId: answer.homeCourse.organizationId,
+      productIds: [],
+      uses: written.uses,
+    };
   }
 
   // A plan that's one person's alone has no problem; its goal still names the company.
@@ -234,6 +184,6 @@ export async function findAnsweringCompany(courseId: string): Promise<CompanyRea
   });
 
   return goal?.organizationId
-    ? { organizationId: goal.organizationId, productIds: [], uses: ["product"] }
+    ? { courseId, organizationId: goal.organizationId, productIds: [], uses: ["product"] }
     : null;
 }

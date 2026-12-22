@@ -128,6 +128,7 @@ async function lessonFromSnapshot({
         replay?.kind === "lesson"
           ? replay.lesson.targetLanguage
           : (mistake.attempt?.targetLanguage ?? null),
+      teamId: null,
     },
     mistake.id,
   );

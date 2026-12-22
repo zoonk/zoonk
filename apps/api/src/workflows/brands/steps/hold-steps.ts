@@ -1,4 +1,4 @@
-import { holdAnswerWork } from "@zoonk/core/brands/billing/hold-answer-work";
+import { type CompanyAsk, holdAnswerWork } from "@zoonk/core/brands/billing/hold-answer-work";
 import { holdApprovedRewrite } from "@zoonk/core/brands/billing/hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
 import { holdFixMedia } from "@zoonk/core/brands/billing/hold-fix-media";
@@ -68,10 +68,10 @@ export async function holdFixMediaStep(fixId: string) {
   return holdFixMedia(fixId);
 }
 
-export async function holdAnswerWorkStep(problemId: string) {
+export async function holdAnswerWorkStep(asked: CompanyAsk) {
   "use step";
 
-  return holdAnswerWork(problemId);
+  return holdAnswerWork(asked);
 }
 
 export async function settleHoldStep(holdId: string): Promise<void> {

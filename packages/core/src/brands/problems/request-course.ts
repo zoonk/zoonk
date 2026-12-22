@@ -6,28 +6,55 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
+import { createTeamCourse, oweTeamCourse } from "../courses/create-team-course";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { ensureAnswerCourse } from "./answer-course";
 import { MAX_COURSE_WORDS } from "./brand-request-contract";
 
 const askSchema = z.union([
   z.strictObject({ problemId: uuidSchema() }),
+  /** One of the team's own, asked for again once its writing failed. */
+  z.strictObject({ courseId: uuidSchema() }),
   z.strictObject({
     /** The language to write in; one the company doesn't offer gets its main one. */
     language: z.string(),
+    /** Only the company's people study it, and its private documents are read for it. */
+    teamOnly: z.boolean().default(false),
     /** What people will be able to do. */
     words: z.string().trim().min(1).max(MAX_COURSE_WORDS),
   }),
 ]);
 
-export type CourseAsk = z.infer<typeof askSchema>;
+export type CourseAsk = z.input<typeof askSchema>;
+
+type Ask = z.output<typeof askSchema>;
+type WordedAsk = Extract<Ask, { words: string }>;
 
 function capitalize(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+async function pickLanguage({
+  language,
+  organizationId,
+}: {
+  language: string;
+  organizationId: string;
+}): Promise<string> {
+  const { languages } = await prisma.brandSite.findUniqueOrThrow({
+    select: { languages: true },
+    where: { organizationId },
+  });
+
+  const [main = "en"] = languages;
+  return languages.includes(language) ? language : main;
+}
+
 /** What someone on the team typed is already the need in general words, so nothing has to read it. */
-async function findOrCreateProblem(ask: CourseAsk, organizationId: string): Promise<string | null> {
+async function findOrCreateProblem(
+  ask: Extract<Ask, { problemId: string }> | WordedAsk,
+  organizationId: string,
+): Promise<string | null> {
   if ("problemId" in ask) {
     const problem = await prisma.brandProblem.findFirst({
       select: { id: true },
@@ -37,13 +64,7 @@ async function findOrCreateProblem(ask: CourseAsk, organizationId: string): Prom
     return problem?.id ?? null;
   }
 
-  const { languages } = await prisma.brandSite.findUniqueOrThrow({
-    select: { languages: true },
-    where: { organizationId },
-  });
-
-  const [main = "en"] = languages;
-  const language = languages.includes(ask.language) ? ask.language : main;
+  const language = await pickLanguage({ language: ask.language, organizationId });
   const title = capitalize(ask.words);
   const identityKey = getProblemIdentityKey(title);
 
@@ -69,9 +90,26 @@ async function owe({ problemId, userId }: { problemId: string } & Pick<BrandActo
   });
 }
 
+/** Null when the course asked for again isn't one of the company's. */
+async function writeForTeam(
+  ask: Extract<Ask, { courseId: string }> | WordedAsk,
+  { organizationId, userId }: BrandActor,
+): Promise<string | null> {
+  if ("courseId" in ask) {
+    return oweTeamCourse({ courseId: ask.courseId, organizationId, userId });
+  }
+
+  return createTeamCourse({
+    language: await pickLanguage({ language: ask.language, organizationId }),
+    organizationId,
+    title: capitalize(ask.words),
+    userId,
+  });
+}
+
 /**
- * Has the lessons that answer a problem written, for customers to study, whether they asked for it
- * or the team did. The company pays, so a full limit refuses it. Asking again while it's being
+ * Has a course written: the lessons that answer a problem, for customers to study, whether they
+ * asked for it or the team did, or one for the team alone. The company pays, so a full limit refuses it. Asking again while it's being
  * written, or once it is, finds the same course.
  */
 export async function requestCourse({
@@ -99,6 +137,11 @@ export async function requestCourse({
 
   if (await isCompanyFull(editor.organizationId)) {
     return { status: "limitReached" };
+  }
+
+  if ("courseId" in parsed.data || ("words" in parsed.data && parsed.data.teamOnly)) {
+    const courseId = await writeForTeam(parsed.data, editor);
+    return courseId ? { courseId, status: "ready" } : { status: "notFound" };
   }
 
   const askedId = await findOrCreateProblem(parsed.data, editor.organizationId);

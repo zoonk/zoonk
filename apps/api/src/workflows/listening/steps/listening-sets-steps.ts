@@ -9,6 +9,7 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
+import { EVERYONE } from "@zoonk/core/library/private-to";
 import { safeAsync } from "@zoonk/utils/error";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
 import { screenMockSet } from "../../goals/steps/mock-set-overlap";
@@ -22,7 +23,7 @@ type PartStepInput = Pick<PartsToPrepare, "exam"> & {
 };
 
 function toAnalytics({ analytics, workflowRunId }: Omit<PartStepInput, "exam" | "part" | "wait">) {
-  return toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId });
+  return toContentAnalytics({ analytics, scope: EVERYONE, workflowRunId });
 }
 
 export async function listListeningPartsToPrepareStep(input: {
