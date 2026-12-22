@@ -9,7 +9,9 @@ A model check answers one question per task: should the challenger (a new model,
 
 ## 1. Triage
 
-Start from `pnpm --filter evals eval:audit`, which lists the choices whose evidence falls short: a chain model never run on its task, a missing family, a code-checked rival as good as the default for less. A choice like that stays wrong until someone reruns it, so settle the code-checked leads in every round (they cost cents), and the others whenever the round touches their task, never with judge scores. On every task you check, the incumbent's whole chain is in the field: the default and each fallback, at the reasoning it runs with.
+Start from `pnpm --filter evals eval:audit`, never from memory or a search for task names: chains also sit in shared lists (`WRITER_MODELS`, the lesson reviewers) and in core. Register the new models in `apps/evals/src/lib/models.ts` and refresh the prices first: its "Newer models from the same maker" section then lists every production file where each one is unchecked. The check is done when no line names a model you were asked about, or your report says why.
+
+The audit also lists the choices whose evidence falls short: a chain model never run on its task, a missing family, a code-checked rival as good as the default for less. A choice like that stays wrong until someone reruns it, so settle the code-checked leads in every round (they cost cents), and the others whenever the round touches their task, never with judge scores. On every task you check, the incumbent's whole chain is in the field: the default and each fallback, at the reasoning it runs with. The second entry of a list can be a default too (`getLessonWriterModel`).
 
 A maker's newer model replaces its older one when it's no more than slightly worse ([choosing a model](../../../apps/evals/AGENTS.md#choosing-a-model)), so check it wherever it could be about as good, with no strength to show first. Judge its cost by what it spends per run on the task, never by its per-token price: a model at twice the price that writes half the tokens costs the same. `eval:run --saved` gives each model's cost per run; for a challenger with no runs yet, measure it on a few of the task's cases (`--limit 3`) before ruling a task out, unless its price is so far above the incumbent's that no token count could close the gap. Then:
 
@@ -25,6 +27,15 @@ Write the list of tasks you'll check and the reason for each skip in your report
 ## 2. Forecast before spending
 
 Before generating anything, forecast the cost: the challenger's generation from its measured cost per run on the selected cases (never from per-token prices), the number of pair reads, and which readers run on subscription seats and which through the AI Gateway. The comparison command prints this forecast and stops for confirmation above a limit. Ask the user before a forecast that goes past the budget they gave.
+
+Buy the least evidence that settles the task; add more only when it's unclear:
+
+- **Merge the base branch first:** outputs from before a merge that changes cases or prompts no longer pair.
+- **One draft a case, on about six cases in English and Portuguese** (`--runs 1`, `--case`), for both sides on today's prompt.
+- **Free checks before paid ones.** Code checks and answer keys come before readers, and a side they rule out needs no reader. Open a surprising score's outputs: a skipped search's empty list can pass.
+- **One decision per shared list.** Tasks that take their models from one list switch together, so compare the most demanding one and run only code checks on the rest.
+- **Readers that pass their controls the first time.** On long outputs the default readers fail theirs; Claude Sonnet on its seat is free and GPT-6.1 Terra costs cents.
+- **A backup for outages only** needs valid outputs, right keys and no reader calling it clearly worse.
 
 ## 3. Run the comparison
 
