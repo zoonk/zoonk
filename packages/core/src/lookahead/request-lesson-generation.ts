@@ -12,6 +12,7 @@ import {
 import { lockLessonWriters } from "../entitlements/_utils/lesson-writers";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../entitlements/contract";
+import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { isVisibleTo, loadRowsViewer } from "../library/_utils/library-visibility";
 import {
@@ -40,7 +41,18 @@ export type LessonGenerationRequest =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function getActiveGoal(userId: string) {
+async function getActiveGoal(userId: string, organizationId?: string) {
+  if (organizationId) {
+    const id = await findActiveGoalId(userId, undefined, prisma, organizationId);
+
+    return id
+      ? prisma.goal.findFirst({
+          select: { id: true, kind: true },
+          where: { id, organizationId, userId },
+        })
+      : null;
+  }
+
   const profile = await prisma.userLearningProfile.findUnique({
     select: { activeGoal: { select: { id: true, kind: true } } },
     where: { userId },
@@ -159,6 +171,7 @@ async function admitWriting({
 }
 
 async function requestFor({
+  organizationId,
   allowSecondTake = false,
   preparing,
   identityKey,
@@ -166,6 +179,7 @@ async function requestFor({
   platform,
   userId,
 }: {
+  organizationId?: string;
   allowSecondTake?: boolean;
   preparing: boolean;
   identityKey: string;
@@ -191,7 +205,7 @@ async function requestFor({
     return stopped;
   }
 
-  const goal = await getActiveGoal(userId);
+  const goal = await getActiveGoal(userId, organizationId);
 
   return {
     analytics: { distinctId: userId, goalId: goal?.id, platform },
@@ -216,6 +230,7 @@ export async function requestLessonGeneration({
   return requestFor({
     identityKey: viewer.lesson.identityKey,
     lessonId,
+    organizationId: viewer.organizationId,
     platform: await getRequestPlatform(),
     preparing: false,
     userId: viewer.userId,
@@ -228,6 +243,7 @@ export async function requestLessonGenerationFor({
   lessonId,
   userId,
 }: {
+  organizationId?: string;
   allowSecondTake?: boolean;
   lessonId: string;
   userId: string;

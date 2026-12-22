@@ -1,6 +1,6 @@
 import { LOCALE_COOKIE } from "@zoonk/utils/locale";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
-import { cookies, headers } from "next/headers";
+import { cookies, headers } from "next/headers.js";
 
 const translations = {
   de: () => import("./de.json").then((module) => module.default),

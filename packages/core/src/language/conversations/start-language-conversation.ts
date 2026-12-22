@@ -5,7 +5,7 @@ import { hasActiveSubscription } from "../../auth/subscription";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { findCallStartLimit } from "../exam-speaking/_utils/exam-speaking-setup";
 import { startExamTask } from "../exam-speaking/_utils/start-exam-task";
 import { checkpointTopics, resolveCheckpointCallScenario } from "./_utils/checkpoint-block";
@@ -18,6 +18,7 @@ import {
 import { createConversation } from "./_utils/create-conversation";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
 import { practiceSource } from "./_utils/practice-source";
+import { scopeCall } from "./_utils/site-call";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";
 import { type PreparingCall } from "./call-writing-contract";
 import { type LanguageCheckpointCall } from "./checkpoint-call-contract";
@@ -201,15 +202,20 @@ async function startSpeakingMock({
 }
 
 export async function startLanguageConversation(
-  input: LanguageConversationStartInput,
+  source: LanguageConversationStartInput,
 ): Promise<StartLanguageConversationResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
   const userId = session.user.id;
+  const input = await scopeCall({ organizationId: session.site?.organizationId, source, userId });
+
+  if (!input) {
+    return { status: "notFound" };
+  }
 
   if (input.kind === "checkpoint") {
     return startCheckpointCall({ blockId: input.blockId, userId });
@@ -232,10 +238,20 @@ export async function openLanguageCheckpointCall(
 ): Promise<OpenLanguageCheckpointCallResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
+  }
+
+  if (
+    !(await scopeCall({
+      organizationId: session.site?.organizationId,
+      source: { blockId, kind: "checkpoint" },
+      userId: session.user.id,
+    }))
+  ) {
+    return { status: "notFound" };
   }
 
   const completed = await prisma.languageConversation.findFirst({

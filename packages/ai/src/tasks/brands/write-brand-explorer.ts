@@ -10,14 +10,10 @@ import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-ans
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import promptTemplate from "./write-brand-explorer.prompt.md";
 
-/**
- * Chosen by reading the pieces it wrote for 6 real sites (22 Dec 2026), before the eval had runs:
- * without reasoning, Haiku 5.5 found a sweet spot in most of them in 4 s for about $0.001, where Luna
- * and Terra mostly wrote "more of this, more of that". At low reasoning Haiku took 8.6 s.
- */
-const defaultModel = "anthropic/claude-haiku-5.5";
+/** Two runs on each of seven sites: all 14 pieces passed the drawing checks, including the thin bakery. */
+const defaultModel = "anthropic/claude-sonnet-5.6";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["openai/gpt-6-luna"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
 const schema = z.object({
@@ -34,7 +30,8 @@ const schema = z.object({
 /* oxlint-enable sort-keys */
 
 /** Levels and words only: core draws them, so no formula, position or figure comes from a model. */
-export type BrandExplorer = Omit<z.infer<typeof schema>, "customer" | "ideas">;
+export const brandExplorerSchema = schema.omit({ customer: true, ideas: true });
+export type BrandExplorer = z.infer<typeof brandExplorerSchema>;
 
 export type WriteBrandExplorerParams = {
   domain: string;
