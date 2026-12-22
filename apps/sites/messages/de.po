@@ -176,8 +176,8 @@ msgstr ""
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "kcbhp4"
-msgid "{company}’s lessons are back on {date}"
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
 msgstr ""
 
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.

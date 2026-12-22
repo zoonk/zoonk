@@ -35,7 +35,7 @@ async function Paused() {
       title={t({
         description:
           "Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.",
-        message: "{company}’s lessons are back on {date}",
+        message: "Lessons from {company} are back on {date}",
         values: { company: site.name, date },
       })}
     >
