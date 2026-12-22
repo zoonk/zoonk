@@ -1,72 +1,62 @@
 import SwiftUI
 
-/// Main's `ExamMomentView`: the exam's last days and "How did it go?", for the Exam screen and
-/// Today.
+/// Main's `ExamMomentView`: the day before the exam, its day and "How did it go?", for Today.
 struct ExamMoment: Hashable, OmittableAPIContent, Sendable {
+  enum Stage: String, Decodable, Sendable {
+    case dayBefore
+    case examDay
+    case afterExam
+  }
+
   var checklist: [ExamView.ChecklistItem]
   var day: ExamView.Day?
+  var sessionsDone: Int
   var examName: String
   var mocksTaken: Int
-  var resultReported: Bool
-  var sessionsDone: Int
-  var stage: ExamView.Stage
+  var stage: Stage
   var tools: [String]
 }
 
-extension ExamView {
-  /// The Exam screen takes the result in its own section, so it never asks how it went.
-  var moment: ExamMoment {
-    ExamMoment(
-      checklist: stage == .dayBefore || stage == .examDay ? checklist : [], day: days.first,
-      examName: examName, mocksTaken: mocks.count,
-      resultReported: true, sessionsDone: sessionsDone, stage: stage, tools: tools)
-  }
-}
-
-/// Calm, and never a promise.
-struct ExamMomentSection<Action: View>: View {
-  let moment: ExamMoment
+/// Main's `ExamChecklist` on the Exam screen: what to bring, then the tools the exam allows.
+struct ExamChecklistSection: View {
+  let items: [ExamView.ChecklistItem]
+  let tools: [String]
   /// Main's checklist saves nothing: a calm reminder, kept above the panes while the learner stays.
   @Binding var checked: Set<ExamView.ChecklistItem>
-  @ViewBuilder var action: Action
 
   var body: some View {
-    if let words = moment.words {
+    if !items.isEmpty {
       Section {
-        Label {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(words.title).typeStyle(.body.weight(.semibold))
-            if let day = moment.dayFacts {
-              FactSegments(facts: day)
-                .typeStyle(.data)
-            }
-            ExamMomentBody(words: words)
-          }
-        } icon: {
-          Image(systemName: moment.icon)
-        }
-
-        ExamChecklistRows(moment: moment, checked: $checked)
-
-        action
+        ExamChecklistRows(items: items, checked: $checked)
       } footer: {
         SectionFooter {
-          if let tools = moment.toolsLine {
-            Text(tools)
-          }
+          ExamToolsLine(tools: tools)
         }
       }
     }
   }
 }
 
+/// Under the checklist, the tools the exam allows.
+struct ExamToolsLine: View {
+  let tools: [String]
+
+  var body: some View {
+    if !tools.isEmpty {
+      Text(
+        "What you may use: \(tools.formatted(.list(type: .and)))", tableName: "Exam",
+        comment: "The tools the exam allows")
+    }
+  }
+}
+
 /// The exam day's checklist, its tally then one row an item, ticked in place.
 struct ExamChecklistRows: View {
-  let moment: ExamMoment
+  let items: [ExamView.ChecklistItem]
   @Binding var checked: Set<ExamView.ChecklistItem>
 
   var body: some View {
-    if !moment.checklist.isEmpty {
+    if !items.isEmpty {
       LabeledContent {
         Text(tally)
           .monospacedDigit()
@@ -77,7 +67,7 @@ struct ExamChecklistRows: View {
       .announcesStatus(tally)
     }
 
-    ForEach(moment.checklist, id: \.self) { item in
+    ForEach(items, id: \.self) { item in
       let isDone = checked.contains(item)
 
       Button {
@@ -88,7 +78,7 @@ struct ExamChecklistRows: View {
         }
       } label: {
         Label {
-          Text(moment.checklistLabel(item))
+          Text(item.label)
         } icon: {
           Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
             .foregroundStyle(isDone ? AnyShapeStyle(.success) : AnyShapeStyle(.mutedForeground))
@@ -101,7 +91,7 @@ struct ExamChecklistRows: View {
 
   private var tally: String {
     String(
-      localized: "\(checked.intersection(moment.checklist).count) of \(moment.checklist.count)",
+      localized: "\(checked.intersection(items).count) of \(items.count)",
       table: "Exam", locale: .appLanguage, comment: "Checklist items ticked off of all of them")
   }
 }
@@ -122,31 +112,20 @@ extension ExamMoment {
     return facts
   }
 
-  /// Under the checklist, the tools the exam allows.
-  var toolsLine: String? {
-    checklist.isEmpty || tools.isEmpty
-      ? nil
-      : String(
-        localized: "What you may use: \(tools.formatted(.list(type: .and)))", table: "Exam",
-        comment: "The tools the exam allows")
-  }
-
   var icon: String {
     switch stage {
     case .afterExam: "questionmark.bubble"
     case .dayBefore: "moon"
     case .examDay: "calendar"
-    default: "flag"
     }
   }
 
-  /// Nil while it says nothing: before the day before, and once the result is in.
   struct Words {
     let title: String
     var body: String?
   }
 
-  var words: Words? {
+  var words: Words {
     switch stage {
     case .dayBefore:
       Words(
@@ -157,7 +136,7 @@ extension ExamMoment {
       Words(
         title: String(localized: "\(examName) is today", table: "Exam", comment: "Exam day"),
         body: work)
-    case .afterExam where !resultReported:
+    case .afterExam:
       Words(
         title: String(
           localized: "How did it go?", table: "Exam",
@@ -165,8 +144,6 @@ extension ExamMoment {
         body: String(
           localized: "Add your official result when it comes out.", table: "Exam",
           comment: "Asks for the official result once the exam is over"))
-    case .preparing, .finalStretch, .afterExam:
-      nil
     }
   }
 
@@ -193,8 +170,11 @@ extension ExamMoment {
         comment: "What the learner did before the exam: days of study, mock exams or both")
   }
 
-  func checklistLabel(_ item: ExamView.ChecklistItem) -> String {
-    switch item {
+}
+
+extension ExamView.ChecklistItem {
+  fileprivate var label: String {
+    switch self {
     case .documents:
       String(
         localized: "Photo ID and your registration card", table: "Exam", comment: "Checklist")
@@ -224,16 +204,4 @@ func examTimeOfDay(_ text: String) -> String? {
   }
 
   return PlanDate.timeOfDay(minutes: parts[0] * 60 + parts[1])
-}
-
-/// Main's `ExamMomentBody`: what the learner did, muted.
-struct ExamMomentBody: View {
-  let words: ExamMoment.Words
-
-  var body: some View {
-    if let body = words.body {
-      Text(body)
-        .foregroundStyle(.mutedForeground)
-    }
-  }
 }

@@ -1,56 +1,51 @@
-# Films
+# Making a film
 
-A film animates captured screens in HTML with GSAP, then captures every frame from a paused timeline, so nothing depends on how fast the machine is. Narration, music and the app's own sounds are mixed in.
+A film is drawn in a browser, frame by frame, by [`scripts/marketing/film/`](../../../../scripts/marketing/film/). A draft of 45 seconds takes about ten seconds, so look often. It needs FFmpeg, and the mix needs a Python environment outside the repo with `numpy` and `scipy`.
 
-## Workflow
+| File                                            | What it is                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `stage.mts`, `page.mts`, `render.mts`           | the stage every film uses: shots in beats, layers, the renderer                     |
+| `<style>/`                                      | a style's kit, such as `cutouts/` with its paper, its moving cutouts and its photos |
+| `films/<film>/film.mts`                         | the shots in order, with the tempo and frame rate                                   |
+| `films/<film>/words.mts`                        | every word on screen, per language                                                  |
+| `films/<film>/screens.mts`                      | the app's pieces it shows                                                           |
+| `films/<film>/sound.json`, `sound-sources.json` | the music's bars and every cue, and the prompts that made the clips                 |
 
-1. **Brief.** Settle the formats, length and channels with [formats](formats.md).
-   - Each language's folder (`en-US/`, `pt-BR/`) holds the video files, the YouTube thumbnail, `post-copy.md` and the `.srt` captions.
-2. **Story from the code.** Follow [story](story.md).
-   - Use the blog for inspiration, never as the source.
-   - Check every claim, number and label against `packages/core`, the components and the `.po` catalogs.
-   - Take goals per locale from the landing page's example sets.
-   - Write every line for someone who has never opened Zoonk: their problem and how Zoonk solves it, in everyday words, with only claims that last ([first-time viewers](story.md#write-for-someone-who-has-never-opened-zoonk)).
-   - Write the plan as a scene table with the text for both languages side by side, and get it approved before building.
-3. **Studio.** [Set it up](../SKILL.md#set-up-the-studio), with the harness running.
-4. **Real screens.** Follow [real screens](real-screens.md).
-   - Build each view from the real component with the story's data per locale.
-   - Capture the film's stills (`snap.mjs <film>/stills.json`), interaction sequences (`seq.mjs`) and the typed goal (`typing.mjs`) at 3×, then run `manifests.py`.
-   - Look at every PNG in both languages.
-   - Delegate groups of screens to helpers when there are many. Each helper owns its own views file.
-5. **Scenes.** Write the film in `<work-dir>/films/<film>/`, with the example as the template.
-   - Every line of copy goes in `copy.js`, per language.
-   - Timing uses the bar grid of the soundtrack. Composition and pace follow [story](story.md#composition).
-   - Render storyboard stills (`render.mjs --stills all --every 2`) and review them as contact sheets before any full render.
-6. **Sound.** Follow [audio](audio.md).
-   - Narration goes through AI Gateway in the same voice for both languages. Each line is fitted to its scene, transcribed back and judged.
-   - The music bed is composed for the film's length and held at one level.
-   - UI sounds are the app's own.
-   - The mix lands at −14 LUFS.
-7. **Render and verify.**
-   - Render each cut at final quality with its mix (`render.mjs --audio`):
-     - YouTube at 4K60.
-     - Vertical at 1080×1920 60 fps, rendered at 2× and downscaled.
-   - Check:
-     - ffprobe: H.264 High, BT.709 tags, 60 fps.
-     - Loudness: −14 LUFS, −1.5 dBTP.
-     - A decode pass with no errors.
-     - Frames sampled across the video and at every transition.
-   - Fix, then re-render only what changed. When only the sound changed, remux the new mix instead of re-rendering.
-8. **Deliver** as [the entry](../SKILL.md#rules-for-every-kind) says, and report what you verified and what you could not: you can't listen, so the judge stands in.
+The 2.0 launch has one film in each style: `films/zoonk-2/` in cutouts, the others named after their style. Start the next one from the film in its style.
 
-## Rules that save a redo
+## Steps
 
-- **One focal point:** in 16:9, never put text beside the phone. With narration, product scenes have no headlines: the phone stays framed on the part the voice describes. Without narration, each headline shows alone, then the phone alone. See [composition](story.md#composition).
-- **Locales:**
-  - Keep every line of copy in `copy.js` and every learner value in `realui/story.ts`, per locale; scenes and views only read keys.
-  - Headlines break only at `<br>` and shrink to fit (`K.fit`), so Portuguese never wraps by surprise.
-- **Pace:**
-  - Hold each line for about 0.28 s per word plus 0.6 s.
-  - No empty frames at cuts.
-  - Keep one phone on screen while its screens change, instead of a new phone rising for every beat.
-- **Audio:** hold one level. Only lower the music under the voice, never by section.
-- **Vertical:**
-  - Keep text and the CTA inside x 120–960, y 270–1250.
-  - Brand on screen from frame 0.
-  - The last frame matches the first, so the video loops.
+Run the `pnpm --filter studio` commands with absolute paths: they run from the studio's folder.
+
+1. **Find the story** with [story](story.md), in the chosen [style](../styles/).
+2. **Capture** the app's pieces. With `pnpm --filter studio studio` running: `node scripts/marketing/film/films/<film>/screens.mts http://127.0.0.1:5199 <work>/assets`. Crop to the app's own `data-slot`s, never to coordinates.
+3. **Board it.** Save stills of each shot's key beats and put them on one sheet. Settle every layout here, in both shapes and both languages:
+
+   ```sh
+   pnpm --filter studio film:render --film zoonk-2 --lang pt --cut tall --assets <work>/assets --out <work>/board --still call:1.6,5 --still ada:3
+   ```
+
+4. **Score it** with [sound](audio.md).
+5. **Watch a draft,** with `--from <shot>` and `--to <shot>` for part of it:
+
+   ```sh
+   pnpm --filter studio film:render --film zoonk-2 --lang pt --cut tall --assets <work>/assets --audio <work>/mix-pt.wav --draft --out <work>/draft-pt-tall.mp4
+   ```
+
+   Then sample it six times a second and look at every frame: a still can't show a beat with nothing on it, or a shot that has stopped moving.
+
+6. **Get it watched.** You can't watch or listen, so show the draft to a model that can: `pnpm --filter studio film:watch <draft.mp4> "<question>"`. Ask, with timestamps, what the product is, how childish it looks, what drags, what's too fast to read and what sounds wrong, and for the Portuguese one, which lines sound translated. Ask two models: act on what both say or what you can confirm in the frames.
+7. **Render** without `--draft`. The wide cut is 4K.
+8. **Check the files** against [formats](formats.md), then open full-size frames from every shot of every file. For a 4K file, `python scripts/marketing/film/tiles.py <4k.mp4> <draft.mp4>` finds a frame where Chrome left a piece out, which sampled frames miss.
+
+## Staging
+
+- A shot's `draw` gets the moment and returns the layers it shows then, so any frame can be drawn alone. Write each move against the beat it lands on.
+- `pick(wide, tall)` holds the two shapes side by side. The vertical cut is staged for its own frame, never cropped.
+- Words take a `fit` width and shrink to it, so Portuguese fits where English did.
+- Pick a frame rate that divides the beat evenly. The renderer refuses one that doesn't.
+- Something moves in every second: a slow push, a small twitch, a part that talks.
+- On the vertical cut, words and cards go in the [safe box](formats.md#vertical-for-reels-tiktok-and-shorts) and the picture fills the space below it. The address is the first thing a caption would hide.
+- Words never sit on a photo's detail, and a card is large enough to read on a phone. Show half a screen large rather than all of it small.
+
+For a style that isn't drawn in a browser, render its frames with its own tool and encode them with the same settings.

@@ -1,6 +1,6 @@
 "use client";
 
-import { observeScrollBox } from "@zoonk/ui/lib/scroll-overflow";
+import { observeScrollBox, revealFocused } from "@zoonk/ui/lib/scroll-overflow";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -47,10 +47,12 @@ export function PosterRail({ children, label }: { children: ReactNode; label: st
 
   return (
     <div className="st-rail-box">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- It only scrolls to the poster that took focus. */}
       <div
         aria-label={label}
         className="st-rail"
         data-slot="poster-rail"
+        onFocus={revealFocused}
         ref={rail}
         role="region"
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A scrolling region needs a stop for the keyboard's arrows.

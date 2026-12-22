@@ -49,8 +49,8 @@ struct PageVisit {
 
   /// Taps what reads `label` once the page has drawn it: a cold simulator under load reads the
   /// page later than a settle.
-  func activate(_ label: String) async throws {
-    try await test.activate(label, in: window)
+  func activate(_ label: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await test.activate(label, in: window, file: file, line: line)
   }
 
   func leaveAndComeBack() async throws {

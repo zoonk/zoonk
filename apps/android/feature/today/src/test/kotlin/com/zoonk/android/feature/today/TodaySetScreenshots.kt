@@ -116,8 +116,9 @@ class TodaySetScreenshots {
                             goalNextJson(name).let { if (exam) withExam(it) else it }.let { if (mistakes) withMistakes(it) else it }
                     },
                     ("missions" to todayJson("mid-block").getValue("missions")).takeIf { missions },
-                    ("exam" to fixture("exam-moment", "stage" to "dayBefore", "examName" to "CGU")).takeIf { eve },
+                    ("exam" to fixture("exam-moment", "examName" to "CGU")).takeIf { eve },
                     ("notice" to "exam").takeIf { eve },
+                    ("examOver" to true).takeIf { examOver },
                     ("notice" to "rebuild").takeIf { rebuild != null },
                     rebuild?.let { "rebuild" to it },
                 )
@@ -212,7 +213,6 @@ class TodaySetScreenshots {
                             { false },
                             {},
                             openStep = {},
-                            examOver = shown.examOver,
                             practice = {
                                 TodayPracticeRows(true, null, false, lessons = true) {}
                             },

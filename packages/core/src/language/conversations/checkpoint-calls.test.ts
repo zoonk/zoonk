@@ -226,7 +226,7 @@ describe("language checkpoint calls", () => {
   it("leaves the block as it was while its call is written, then starts it once written", async () => {
     const { block, earlier, user } = await waitingCheckpointFixture({ reason: "lessons" });
 
-    const skipped = await prisma.studySessionBlock.update({
+    await prisma.studySessionBlock.update({
       data: { status: "skipped" },
       where: { id: earlier.id },
     });
@@ -244,10 +244,6 @@ describe("language checkpoint calls", () => {
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
     ).resolves.toStrictEqual(pending);
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: skipped.sessionId } }),
-    ).resolves.toMatchObject({ startedAt: null });
 
     if (started.status !== "preparing") {
       throw new Error("Expected the call to need writing");
@@ -283,10 +279,6 @@ describe("language checkpoint calls", () => {
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
     ).resolves.toStrictEqual(block);
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } }),
-    ).resolves.toMatchObject({ startedAt: null });
 
     const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
 

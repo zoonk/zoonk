@@ -18,6 +18,7 @@ import { getExtracted } from "next-intl/server";
 import { getCatalogCards } from "./catalog-courses";
 import { CatalogList } from "./catalog-list";
 import { CourseArt } from "./course-art";
+import { SubjectChips } from "./subject-chips";
 import { getSubjectGoal } from "./subject-goals";
 import { TwoToneName } from "./two-tone-name";
 import "@/components/public/public-site.css";
@@ -122,7 +123,7 @@ async function SubjectFilter({
     .toSorted((one, other) => one.label.localeCompare(other.label, locale));
 
   return (
-    <nav aria-label={t("Course categories")} className="st-subjects max-lg:scroll-fade-x">
+    <SubjectChips label={t("Course categories")}>
       <Link aria-current={category ? undefined : "page"} className="st-chip" href="/courses">
         {t("All courses")}
         <span>{total}</span>
@@ -139,7 +140,7 @@ async function SubjectFilter({
           <span>{counts[subject.key] ?? 0}</span>
         </Link>
       ))}
-    </nav>
+    </SubjectChips>
   );
 }
 

@@ -3725,7 +3725,7 @@ msgstr "Nauka dowolnego przedmiotu: od czego mam zacząć?"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "Ułóż mapę myśli na dowolny temat."
+msgstr "Mapa myśli na każdy temat."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.JGsiIL"
@@ -4722,7 +4722,7 @@ msgstr "Generator map myśli: wpisz temat albo dodaj notatki, plik PDF lub zdję
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.uoNljX"
 msgid "Make a mind map <em>of any topic.</em>"
-msgstr "Ułóż mapę myśli <em>na dowolny temat.</em>"
+msgstr "Mapa myśli <em>na każdy temat.</em>"
 
 #. On the Mind map maker page: a map can be made from the visitor's notes. <em> marks the part on its own line.
 #. On the School and college page, over a plan made from the student's own file. <em> marks the part on its own line.
@@ -5486,8 +5486,8 @@ msgstr "Plan z ponumerowanymi etapami: pierwszy ukończony, drugi otwarty z te
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing._yeOu6"
-msgid "Skip what <em>you already know.</em>"
+msgctxt "marketing.HhroAi"
+msgid "Skip what you <em>already know.</em>"
 msgstr "Pomiń to, <em>co już wiesz.</em>"
 
 #: src/components/marketing/pages/study-plan.tsx

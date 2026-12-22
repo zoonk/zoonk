@@ -4,7 +4,7 @@
   "ceremony_belt": "7bbf33c7b70f5aae3e836a57bc8e92e0da4dd52a124a0d6485bdf54a633f4338",
   "ceremony_belt_detail": "54fd93c0ad7107792b8d3976f732e59661bbd800448d6e3781fb9f8f293442eb",
   "ceremony_glasses_aviator": "cc4d05840479cdebb5461f0133beef9b179d32b3deb6548f2286e588748783a2",
-  "ceremony_glasses_aviator_detail": "6ebb52b4a5e6b53881415612f3244829e7fec4370068bc2c1e5e7c953be0945c",
+  "ceremony_glasses_aviator_detail": "5fde009195ab605afb6d0e7d170ab71c6436e522be4d3e9fdb89819954c12c70",
   "ceremony_glasses_cat_eye": "83af968962bf3eb97ac8b3a63588c47ac9c9c8e3176ed92c8c8adb767094012f",
   "ceremony_glasses_cat_eye_detail": "19f54a58a72f11029e8bedd4321043f9de83aeaba73c51bb8c3660a4f123aac4",
   "ceremony_glasses_diamond": "01ef474e867e297fc89abd7bf7fd3bfce8eecf67e5008d8e644a1b3106bbd534",
@@ -20,7 +20,7 @@
   "ceremony_glasses_hexagon": "07f35f0fb63dacf4b81b7fb2e3292d7d1fa5180be1c6f430a0342353489bcfd1",
   "ceremony_glasses_hexagon_detail": "44ea2c950a4cd081906cbdbf30aa727ef4e438378c706d8cb952c14e0b9fb689",
   "ceremony_glasses_monocle": "c13ce5d8e38b3616840f00f86b7f2d961360a3f5f30ba6f66ca11b026536616e",
-  "ceremony_glasses_monocle_detail": "99698fdb9803f0e9824cfaa6ad323cfa944fa34540171110c0027c201c7a3803",
+  "ceremony_glasses_monocle_detail": "67fc7c3372cfd9dd3fec5e19de5f0514fc811832e5e5c9cc6b86f9b179741318",
   "ceremony_glasses_new": "011f65bf62195276b2186e6b281b6d2dbe4e4e307d2705b3a9d6cab45332d569",
   "ceremony_glasses_new_detail": "5b06de267bc2b2157bf8a9d1c41f48b46fe2ad75d98052b8df3c14ee623b29bc",
   "ceremony_glasses_retro": "8c5278c8e9e6b80f6d0987d99bce7e71c9ac0cc07ea5129dbd569a98ff44aecb",
@@ -28,7 +28,7 @@
   "ceremony_glasses_shutter": "b9bfc0f37a8e68afd5d8fe3b5b413c7fe63903caec5fb4cb3d1457238d2cef25",
   "ceremony_glasses_shutter_detail": "a74020444a478a6a5e43dbaee11b21f5a5e3f3de81d6b89d66d6c615a210d128",
   "ceremony_glasses_star": "baedfbc0330c69003bc7acbd0d849fa546af123230f9f7f3b21a03ba0ef8184d",
-  "ceremony_glasses_star_detail": "c8938172887cebeb13d684cee633872ef01fb87e5184ff98687f409acf14d4ed",
+  "ceremony_glasses_star_detail": "45d0dfecebff6fd153a1dbaadbfadbb86649abcfd3428e6dde6c2f7d153ff8b7",
   "ceremony_grew_up": "7fc6ff0c0f030d8c0240ba8e104fe8e765b7f908646bb65cfa372dd624f82978",
   "ceremony_new_belt": "c9b0fd038254298e62b9434cc214237e8021cac939ba9dac59c0f74b6579c4d9",
   "ceremony_not_now": "265b448700a796f3e7f2b5bc8593ec92a535a993eee1978101f18d9156878de4",
@@ -51,15 +51,18 @@
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_adult">%1$sは脳力のおかげですっかりおとなになりました。</string>
     <string name="ceremony_glasses_star">星形のメガネ！</string>
-    <string name="ceremony_glasses_star_detail">チャレンジで初めて勝ったごほうびです。</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_star_detail">最初のフェーズをクリアしたごほうびです。</string>
     <string name="ceremony_glasses_aviator">アビエーター型メガネ！</string>
-    <string name="ceremony_glasses_aviator_detail">初めてトリックスターとの戦いを終えた記念です。</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_aviator_detail">5フェーズをクリアしたごほうびです。</string>
     <string name="ceremony_glasses_cat_eye">キャットアイ型メガネ！</string>
     <string name="ceremony_glasses_cat_eye_detail">別々の日に7日学習した記念です。</string>
     <string name="ceremony_glasses_retro">レトロなメガネ！</string>
     <string name="ceremony_glasses_retro_detail">復習を50回終えたごほうびです。</string>
     <string name="ceremony_glasses_monocle">片眼鏡！</string>
-    <string name="ceremony_glasses_monocle_detail">学習計画の最後のチャレンジに勝ったごほうびです。</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_monocle_detail">学習計画の最後のフェーズをクリアしたごほうびです。</string>
     <string name="ceremony_glasses_diamond">ダイヤモンドのメガネ！</string>
     <string name="ceremony_glasses_diamond_detail">初めて質問したため。</string>
     <string name="ceremony_glasses_heart">ハートのメガネ！</string>

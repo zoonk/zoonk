@@ -7,6 +7,8 @@ struct TodayGoalView: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(TodayStore.self) private var store
   @Environment(PlanStore.self) private var plans
+  @Environment(GoalSwitch.self) private var goalSwitch
+  @Environment(OnboardingMissionsStore.self) private var onboardingMissions
 
   let view: TodayView
 
@@ -23,19 +25,21 @@ struct TodayGoalView: View {
   @State private var busy: Tap?
   @State private var tapTask = VisitRequest<Tap>()
   @State private var examOver = ExamOverSave()
-  @State private var disclosures = TodayDisclosures()
+  @State private var sheet: TodaySheet?
+  @State private var afterSheet: TodayAfterSheet?
   /// The notice Today opened with stays while the learner is here, so answering it shows what the
-  /// answer did; the next waits for the next visit. Today opens on its first settled read, not on
+  /// answer did; the next waits for the next visit or day. Today opens on its first settled read, not on
   /// the stored one shown while a newer read loads.
   @State private var shownNotice: TodayView.Notice?
   @State private var focusTestDismissal = VisitRequest<Bool>()
+  /// Today stops carrying the Focus test once Not now saves, so its answer keeps it while it's sent.
+  @State private var dismissedFocusTest: FocusTestSummary.Size?
   @State private var rebuildRetry = VisitRequest<Bool>()
   @State private var examChecklist: Set<ExamView.ChecklistItem> = []
   @State private var examChoice: PlanEditor?
   @State private var examChoiceDraft: [String] = []
   @State private var answeredUpload: AnsweredUpload?
   @State private var uploadDismissal = VisitRequest<Bool>()
-  @State private var isUploadOpen = false
   /// Today stops carrying an insight once it's answered, so its card keeps it to show the answer.
   @State private var answeredInsight: MemoryInsight?
   @State private var answeredInsightIDs: Set<String> = []
@@ -47,7 +51,6 @@ struct TodayGoalView: View {
   private var failed: Tap? { tapTask.outcome }
 
   var body: some View {
-    // The list with the notice stays mounted through a resize, keeping its sheet and draft.
     PaneBeside(primaryShare: 0.55) {
       ZoonkList {
         header
@@ -69,21 +72,19 @@ struct TodayGoalView: View {
         if !isBeside { actions }
       }
     }
-    .sheet(isPresented: $isUploadOpen) {
-      if let uploadRequest {
-        TodayUploadRequestSheet(
-          request: uploadRequest, answer: answeredUpload, composer: uploadComposer,
-          dismissal: uploadDismissal, onAnswered: { answerUpload(uploadRequest, with: $0) })
-      }
-    }
-    .onChange(of: asksForUpload) {
-      if !asksForUpload { isUploadOpen = false }
+    .sheet(item: $sheet, onDismiss: finishSheet, content: sheetContent)
+    .onChange(of: sheet.map(canShow) == false) { _, isGone in
+      if isGone { sheet = nil }
     }
     .onAppear(perform: startVisit)
     .onChange(of: isCovered) {
       if !isCovered {
         startVisit()
       }
+    }
+    .onChange(of: view.week.today) {
+      shownNotice = settledNotice
+      countNotice()
     }
     .onChange(of: settledNotice) {
       if shownNotice == nil {
@@ -99,9 +100,8 @@ struct TodayGoalView: View {
     .modifier(LanguageTodayLoading(goal: view.goal))
     .environment(
       \.barHoldsMainAction,
-      asksAfterExam || TodayActions.hasMainAction(next: view.next)
+      view.examOver || TodayActions.hasMainAction(next: view.next)
     )
-    .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
       guard !isCovered, let lessonPlayer else { return }
       await withTaskGroup(of: Void.self) { group in
@@ -153,7 +153,7 @@ struct TodayGoalView: View {
   }
 
   private var header: some View {
-    TodayTitle(supporting: examLine)
+    TodayTitle(supporting: view.examOver ? examOverLine : examLine)
   }
 
   @ViewBuilder
@@ -210,9 +210,9 @@ struct TodayGoalView: View {
 
   private func status(isBeside: Bool) -> some View {
     TodayStatusSection(
-      view: view, disclosures: $disclosures, busy: busy, failed: failed,
+      view: view, busy: busy, failed: failed,
       uploadDismissed: uploadDismissal.outcome == true, isBeside: isBeside,
-      openMission: openMission, openStop: openStop
+      open: open, openMission: openMission
     ) {
       if noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
@@ -222,7 +222,7 @@ struct TodayGoalView: View {
 
   @ViewBuilder
   private var actions: some View {
-    if asksAfterExam {
+    if view.examOver {
       ExamOverButtons(
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
@@ -232,7 +232,7 @@ struct TodayGoalView: View {
   }
 
   private var barNote: BarNote? {
-    if asksAfterExam {
+    if view.examOver {
       return examOver.request.outcome == true ? BarNote(SuggestionSaveError.message) : nil
     }
 
@@ -247,6 +247,13 @@ struct TodayGoalView: View {
     case .mission, .stop, nil:
       return SkipUndo.note(today: store, plans: plans, undo: undoSkip)
     }
+  }
+
+  /// After the exam, why the bar offers to keep studying or archive the goal.
+  private var examOverLine: Text {
+    Text(
+      "Your exam is over.", tableName: "Today",
+      comment: "Under Today's title once the exam's day passed, over the bar's two answers")
   }
 
   /// The exam's last 30 days, the one line Today's title ever has. Its eve and its day have a notice
@@ -274,17 +281,6 @@ struct TodayGoalView: View {
     view.next.upNext?.kind == .mock
   }
 
-  private var isFinished: Bool {
-    if case .finished = view.next { true } else { false }
-  }
-
-  private var isAfterExam: Bool { view.exam?.stage == .afterExam }
-
-  private var asksAfterExam: Bool {
-    isAfterExam && !isFinished
-      && plans.plan(goalId: view.goal.id).value?.plan.keepsStudying == false
-  }
-
   private var language: LanguageTodayView? {
     view.goal.kind == .language ? store.languageToday(goalID: view.goal.id).value : nil
   }
@@ -297,9 +293,166 @@ struct TodayGoalView: View {
     answeredUpload?.request ?? view.uploadRequest
   }
 
-  private var asksForUpload: Bool {
-    (shownNotice ?? view.notice) == .uploadRequest && uploadRequest != nil
-      && uploadDismissal.outcome != true && answeredUpload?.isUnreadable != false
+  private var focusTestOffer: FocusTestSummary.Size? {
+    view.focusTest ?? (focusTestDismissal.isRunning ? dismissedFocusTest : nil)
+  }
+
+  @ViewBuilder
+  private func sheetContent(_ sheet: TodaySheet) -> some View {
+    switch sheet {
+    case .examChoice:
+      if let choice = view.examChoice {
+        TodayExamChoiceSheet(
+          choice: choice, editor: examChoice, draft: $examChoiceDraft, pick: pickExamOptions)
+      }
+    case .examMoment:
+      if let exam = view.exam {
+        TodayExamMomentSheet(moment: exam, checked: $examChecklist, openExam: openExam)
+      }
+    case .focusTest:
+      if let focusTestOffer {
+        TodayFocusTestSheet(
+          offer: focusTestOffer, dismissal: focusTestDismissal, start: startFocusTest,
+          dismiss: dismissFocusTest)
+      }
+    case .limit:
+      if let shown = view.allowance?.shown("lessonStart") {
+        TodayLimitSheet(allowance: shown.allowance, limit: shown.limit) {
+          close(then: .subscribe)
+        }
+      }
+    case .missions:
+      if let missions = view.onboardingMissions, !missions.areOver {
+        OnboardingMissionsSheet(
+          missions: missions,
+          open: { step in
+            if let opens = step.opens { close(then: .onboardingStep(opens)) }
+          },
+          skip: { await onboardingMissions.skip($0) },
+          restore: { await onboardingMissions.restore($0) })
+      } else {
+        MissionsSheet(
+          missions: view.missions, busy: mission(busy), startsEnabled: busy == nil,
+          failed: mission(failed)
+        ) {
+          close(then: .mission($0))
+        }
+      }
+    case .upload:
+      if let uploadRequest {
+        TodayUploadRequestSheet(
+          request: uploadRequest, answer: answeredUpload, composer: uploadComposer,
+          dismissal: uploadDismissal, onAnswered: { answerUpload(uploadRequest, with: $0) })
+      }
+    case .week:
+      TodayWeekSheet(week: view.week) {
+        close(then: .open(.logbook))
+      }
+    }
+  }
+
+  /// Whether Today still has what the sheet holds: an answer or a newer read can take it away.
+  private func canShow(_ sheet: TodaySheet) -> Bool {
+    let notice = shownNotice ?? view.notice
+
+    switch sheet {
+    case .examChoice:
+      if case .applied = examChoice?.latest { return false }
+      return notice == .examChoice && view.examChoice != nil
+    case .examMoment:
+      return notice == .exam && view.exam != nil
+    case .focusTest:
+      return notice == .focusTest && focusTestDismissal.outcome != true && focusTestOffer != nil
+    case .limit:
+      return view.allowance?.shown("lessonStart") != nil
+    case .missions:
+      if let missions = view.onboardingMissions, !missions.areOver { return true }
+      return !view.dailyMissionsTomorrow && !view.missions.isEmpty
+    case .upload:
+      return notice == .uploadRequest && uploadRequest != nil
+        && uploadDismissal.outcome != true && answeredUpload?.isUnreadable != false
+    case .week:
+      return true
+    }
+  }
+
+  private func open(_ sheet: TodaySheet) {
+    self.sheet = sheet
+  }
+
+  private func close(then next: TodayAfterSheet) {
+    afterSheet = next
+    sheet = nil
+  }
+
+  private func finishSheet() {
+    guard let after = afterSheet else { return }
+
+    afterSheet = nil
+
+    switch after {
+    case .mission(let mission):
+      openMission(mission)
+    case .onboardingStep(let opens):
+      if let stop = opens.stop {
+        openStop(stop)
+      } else {
+        router.open(opens, learner: learner, goalSwitch: goalSwitch)
+      }
+    case .open(let route):
+      router.open(route)
+    case .subscribe:
+      router.present(.subscription)
+    }
+  }
+
+  private func mission(_ tap: Tap?) -> StudyMission.Kind? {
+    if case .mission(let kind) = tap { kind } else { nil }
+  }
+
+  private func openExam() {
+    sheet = nil
+    router.open(.exam())
+  }
+
+  private func startFocusTest() {
+    sheet = nil
+    router.open(.focusTest(goalId: view.goal.id, startsTest: true))
+  }
+
+  private func dismissFocusTest() {
+    guard !focusTestDismissal.isRunning else { return }
+
+    holdShownNotice()
+    dismissedFocusTest = view.focusTest
+
+    focusTestDismissal.run { [plans, goalID = view.goal.id] in
+      switch await plans.updateFocusTest(
+        goalId: goalID, FocusTestControls(suggestion: .dismissed))
+      {
+      case .done: true
+      case .failed: false
+      case .obsolete: nil
+      }
+    }
+  }
+
+  private func pickExamOptions(_ subjects: [String]) {
+    guard let group = view.examChoice?.group else { return }
+
+    let editor = examChoice ?? PlanEditor(goalId: view.goal.id, store: plans)
+    examChoice = editor
+
+    let result = String(
+      localized: "\(subjects.formatted(.list(type: .and))) is in your plan.", table: "Today",
+      comment: "After an exam choice, the subject or list of subjects the learner picked")
+    editor.run {
+      if await editor.chooseExamOptions(subjects, in: group, sentence: result),
+        case .applied(_, let sentence) = editor.latest
+      {
+        announcePolitely(sentence)
+      }
+    }
   }
 
   private func answerUpload(_ request: TodayView.UploadRequest, with source: AttachedSource) {
@@ -333,23 +486,24 @@ struct TodayGoalView: View {
       }
     case .exam:
       if let exam = view.exam {
-        TodayExamMomentSection(moment: exam, checked: $examChecklist)
+        TodayExamMomentSection(
+          moment: exam, checked: $examChecklist, open: { open(.examMoment) }, openExam: openExam)
       }
     case .examChoice:
       TodayExamChoiceSection(
-        goalID: view.goal.id, choice: view.examChoice, editor: $examChoice,
-        draft: $examChoiceDraft)
+        choice: view.examChoice, editor: examChoice, draft: $examChoiceDraft,
+        open: { open(.examChoice) }, pick: pickExamOptions)
     case .focusTest:
       TodayFocusTestSection(
-        goalID: view.goal.id, offer: view.focusTest, dismissal: focusTestDismissal,
-        onAnswer: holdShownNotice)
+        offer: focusTestOffer, dismissal: focusTestDismissal, open: { open(.focusTest) },
+        start: startFocusTest, dismiss: dismissFocusTest)
     case .uploadRequest:
       if let uploadRequest {
         TodayUploadRequestSection(
           request: uploadRequest, answer: answeredUpload, composer: uploadComposer,
           dismissal: uploadDismissal
         ) {
-          isUploadOpen = true
+          open(.upload)
         } onAnswered: { source in
           answerUpload(uploadRequest, with: source)
         } onRead: { status in

@@ -286,8 +286,8 @@
   "plan_stage_spoken": "6393b48ebed19584a2712e553820ad21483afd5d28f4fa391f3e49e4d7ed336b",
   "plan_stages_range": "a1bd36ee635f3812d5ee4370a413c75ceb56c2fda833634b43e3801721249b9a",
   "plan_stays_as_it_is": "9a6f994e17a1a0d66428d3f35f158cb452c32a340fced25a698eb89455d10d9e",
-  "plan_still_first_challenge": "94669bd2cee87ae0df7a3e55d623a857ac8f4010cb26b48c45cdbfda459b2fee",
   "plan_still_first_mock": "103f315228c277449f29ffb10b2a1157ac4b25570d2da34d899363549fe78f25",
+  "plan_still_trickster": "0b2031419fcdd5d316e49fc04a5ae2eb0d040dad6af0cc46ac9019857855cad5",
   "plan_study_progress": "1ddcec108d0129c694c9eb34ca2ccac469412cc67926960f16824c179f1981a7",
   "plan_suggestion_more": "64b594be8b3bc729c7d3c9c11a0f460e5f855a7a2882aabf5a3d5571c93a3968",
   "plan_test_result": "faca9ded87d481df22b2d5342cfbeed70817d2a2b92b58ef8cec5f829f5ffb2d",
@@ -528,7 +528,7 @@
     <string name="plan_next_past_share">Necessário para passar de %1$s de preparo</string>
     <string name="plan_next_review_every_topic">Revisar todos os tópicos uma vez</string>
     <string name="plan_still_first_mock">Faça seu primeiro simulado</string>
-    <string name="plan_still_first_challenge">Termine sua primeira luta contra o Pegadinha</string>
+    <string name="plan_still_trickster">Enfrente o Pegadinha</string>
     <string name="plan_change_changed">Seu plano mudou.</string>
     <string name="plan_change_own_level_first">Para seu novo nível, estas vêm primeiro: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

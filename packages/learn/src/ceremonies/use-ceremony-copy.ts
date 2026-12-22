@@ -28,10 +28,21 @@ function useGlassesCopy(glasses: BuddyGlasses | null): Omit<CeremonyCopy, "actio
 
   switch (glasses) {
     case "star":
-      return { detail: t("For winning your first challenge."), title: t("Star glasses!") };
+      return {
+        detail: t({
+          description:
+            "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
+          message: "For beating your first stage.",
+        }),
+        title: t("Star glasses!"),
+      };
     case "aviator":
       return {
-        detail: t("For finishing your first Trickster fight."),
+        detail: t({
+          description:
+            "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
+          message: "For beating 5 stages.",
+        }),
         title: t("Aviator glasses!"),
       };
     case "catEye":
@@ -39,7 +50,14 @@ function useGlassesCopy(glasses: BuddyGlasses | null): Omit<CeremonyCopy, "actio
     case "retro":
       return { detail: t("For finishing 50 reviews."), title: t("Retro glasses!") };
     case "monocle":
-      return { detail: t("For winning your plan’s last challenge."), title: t("A monocle!") };
+      return {
+        detail: t({
+          description:
+            "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
+          message: "For beating your plan’s last stage.",
+        }),
+        title: t("A monocle!"),
+      };
     case "diamond":
       return { detail: t("For asking your first question."), title: t("Diamond glasses!") };
     case "heart":

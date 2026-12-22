@@ -286,8 +286,8 @@
   "plan_stage_spoken": "c86c4352919fe970ef55bb10521e7f2baf0ad89ec4f543a25254455f0d822504",
   "plan_stages_range": "bfa62dfc7e85bda1cc8491f4564e0912e801026b9a30be89cfaaa958e702a51c",
   "plan_stays_as_it_is": "5e455b950d36b91d318420fb097d378d4e28f40eb0ae9747c82054bb7d022a7c",
-  "plan_still_first_challenge": "aa9a33aaffec282cabea4f2351e7f64ef4f7ae135c16cd2bab84525e12373b5b",
   "plan_still_first_mock": "f5e66819144c46cdc7f81e495afb1213989d3d67bb67ab93da810ba5a4b2c3ea",
+  "plan_still_trickster": "91b7a71e06caa1de440fcaf960c608a30dfe20991a68f285a8d67b6666222aa3",
   "plan_study_progress": "d163d1e661eff317121492fe2540f12ecfb54489ddd7b49ec0615b14df5f4e6d",
   "plan_suggestion_more": "4b3ac7a536900b637889ed3c646a3d717414c4e4cfd1c8f3ee1022314f6ae4cc",
   "plan_test_result": "e62c9b8f4e5683dd8819e9f7f4efa9d1ab63440871d6a22d72ab023c2a08e4c2",
@@ -528,7 +528,7 @@
     <string name="plan_next_past_share">Necessario per superare il %1$s di preparazione</string>
     <string name="plan_next_review_every_topic">Ripassa ogni argomento una volta</string>
     <string name="plan_still_first_mock">Fai la tua prima simulazione</string>
-    <string name="plan_still_first_challenge">Completa la tua prima sfida contro il Briccone</string>
+    <string name="plan_still_trickster">Affronta il Briccone</string>
     <string name="plan_change_changed">Il tuo piano è cambiato.</string>
     <string name="plan_change_own_level_first">Per il tuo nuovo livello, la priorità va a %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

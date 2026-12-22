@@ -10,6 +10,7 @@
   "collection_do_half_moon": "9794996790b80c7a86ddce580e2ada74422ead6acdb5a02f95455f575852370d",
   "collection_do_heart": "fcada42481d26fa0f98e0986ecd8219492121052a1b48732f99628f7d2d43d49",
   "collection_do_hexagon": "bf1e588bad4aee836d9b30438f12864bc4f26961a5922e3eb58c960915331d6b",
+  "collection_do_lessons": "893d6a3215d46f0347d8f97916f5cdbfff62b14334d582fd2bdd8c4850cfa196",
   "collection_do_monocle": "e6fac6b53ce2d7b94f6db2aa01570c6e95b58fa63b5f3b953f3f89a98d027560",
   "collection_do_retro": "9097f79addfb5dfba451396d657c636330249d33b289d304f7708f4a4d4f6804",
   "collection_do_round": "aa3d82c36c174d3ac4e1c44cc80e7073c41a6f31371b5977ed41a457debd3d6c",
@@ -72,6 +73,8 @@
     <string name="collection_do_star">Começar o desafio</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Vencer o Pegadinha</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">Continuar suas aulas</string>
     <string name="collection_do_cat_eye">Fazer as missões de hoje</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Revisar</string>
