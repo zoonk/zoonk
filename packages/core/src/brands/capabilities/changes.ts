@@ -179,6 +179,7 @@ export const withdrawChanges = defineCapability({
   command: "changes withdraw",
   description:
     "Takes back changes this person or their tools suggested that nobody approved yet. Published ones stay.",
+  destructive: true,
   effect: "propose",
   input: z.strictObject({ batchId: batchIdSchema }),
   method: "POST",

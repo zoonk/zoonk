@@ -100,7 +100,7 @@ describe("the MCP server", () => {
     ).toStrictEqual(
       BRAND_CAPABILITIES.map(({ effect, name }) => ({
         changes: effect === "propose",
-        destroys: false,
+        destroys: name === "withdraw_changes",
         name,
       })),
     );
