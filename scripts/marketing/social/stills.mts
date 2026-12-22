@@ -90,7 +90,6 @@ export function stills({
   );
 }
 
-/** The profile covers this language has. */
 export function covers({ lang, source }: { lang: Lang; source: string }): Still[] {
   const tools = kit(source, lang);
   const all: [string, Cover][] = Object.entries(COVERS);

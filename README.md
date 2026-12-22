@@ -1,7 +1,7 @@
 <img alt="Learn anything. Fork everything. Zu, Zoonk's green buddy, among a molecule, a triangle, sheet music and a balance." src="./.github/assets/banner.png">
 
 <p align="center">
-  Type what you want to learn. Your first lesson is ready in about two minutes, and a study plan follows it.
+  Type what you want to learn. Your first lesson is ready in a few minutes, and a study plan follows it.
   <br />
   <br />
   <a href="https://www.zoonk.com">Start learning</a>

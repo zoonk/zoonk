@@ -42,12 +42,10 @@ async function nameTwoLayers(page: Page) {
   }
 }
 
-/** Writes the query and runs it, so its result shows too. */
-async function runQuery(page: Page) {
-  const editor = page.locator("[data-slot=activity-code-editor] textarea");
-  await editor.fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
-  await editor.press("Control+Enter");
-  await page.locator("[data-slot=activity-canvas] table").nth(1).waitFor();
+async function writeQuery(page: Page) {
+  await page
+    .locator("[data-slot=activity-code-editor] textarea")
+    .fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
 }
 
 /** Past the call's result, to what to say differently. */
@@ -101,7 +99,7 @@ const PIECES = {
   notebook: { pad: 16, show: slots("detail-hero"), view: "notebook" },
   options: { height: 961, pad: 8, show: slots("player-choice-scene-options"), view: exam },
   query: {
-    act: runQuery,
+    act: writeQuery,
     height: 1020,
     pad: 6,
     show: slots("activity-code-editor"),

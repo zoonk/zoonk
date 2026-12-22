@@ -7,7 +7,6 @@ type Words = readonly [string, string];
 export type Cover = {
   draw: (kit: Kit) => string;
   ground: Ground;
-  /** Exactly what the platform asks for, so it scales nothing. */
   pixels: { height: number; width: number };
   scale: number;
   title: { size: number; width: number; x: number; y: number };
@@ -21,14 +20,14 @@ const VIDEO_TINTS = ["#ffd6a1", "#a9f0e2", "#c9bcff", "#bcd5ff", "#ffc4cf"] as c
 
 /** Exactly as many as the headline says, each stopped near its start. */
 function videos({ width, x, y }: Place) {
-  const each = (width / VIDEO_COLUMNS) * 1.3;
+  const each = (width / VIDEO_COLUMNS) * 1.5;
 
   return Array.from({ length: VIDEOS }, (_, index) => {
     const column = index % VIDEO_COLUMNS;
     const row = Math.floor(index / VIDEO_COLUMNS);
     const sway = ((index * 37) % 11) - 5;
     const left = x + (column * width) / VIDEO_COLUMNS + sway * 0.7;
-    const top = y + row * each * 0.61 + ((index * 23) % 9) - 4;
+    const top = y + row * each * 0.65 + ((index * 23) % 9) - 4;
     const tint = VIDEO_TINTS[(index * 3 + row) % VIDEO_TINTS.length];
     const watched = 6 + ((index * 17) % 5) * 5;
 
@@ -40,12 +39,12 @@ function videos({ width, x, y }: Place) {
 export const COVERS = {
   facebook: {
     draw: ({ piece, zu }) =>
-      piece("today", { turn: 3, width: 292, x: 446, y: 98 }) +
-      zu("sleepy", { turn: -4, width: 132, x: 498, y: -28 }),
+      piece("today", { turn: 3, width: 292, x: 452, y: 38 }) +
+      zu("sleepy", { turn: -4, width: 88, x: 246, y: 2 }),
     ground: "light",
     pixels: { height: 630, width: 1700 },
     scale: 2.5,
-    title: { size: 47, width: 308, x: 118, y: 66 },
+    title: { size: 47, width: 308, x: 118, y: 97 },
     words: { en: ["Busy week?", "Nothing piles up."], pt: ["Semana corrida?", "Nada se acumula."] },
   },
   github: {
@@ -101,11 +100,11 @@ export const COVERS = {
   },
   "personal-x": {
     draw: ({ zu }) =>
-      videos({ width: 208, x: 420, y: -8 }) + zu("wow", { turn: -3, width: 112, x: 27, y: 14 }),
+      videos({ width: 180, x: 414, y: -3 }) + zu("wow", { turn: -3, width: 112, x: 27, y: 14 }),
     ground: "purple",
     pixels: { height: 500, width: 1500 },
     scale: 2.5,
-    title: { size: 40, width: 252, x: 156, y: 62 },
+    title: { size: 40, width: 246, x: 156, y: 62 },
     words: {
       en: ["42 videos. 0 finished.", "So I’m building Zoonk."],
       pt: ["42 vídeos. 0 até o fim.", "Por isso faço o Zoonk."],

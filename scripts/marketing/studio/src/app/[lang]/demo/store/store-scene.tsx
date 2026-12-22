@@ -46,7 +46,6 @@ function Field({ words }: { words: string }) {
 /** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
 const POST_MOODS = ["cheer", "happy", "kind", "sleepy", "think", "wow"] as const;
 
-/** The other buddies, for a cover that welcomes everyone. */
 const COVER_BUDDIES = ["beep", "noodle", "otto"] as const;
 
 function Artwork() {
