@@ -436,8 +436,14 @@ class QuestionBlockViewModel(
         finishing =
             viewModelScope.launch {
                 when (val result = store.finish(key)) {
-                    is MutationResult.Done -> run.update { it?.finished(result.value) }
-                    is MutationResult.Failed -> run.update { it?.failed(RunPhase.FinishFailed) }
+                    is MutationResult.Done -> {
+                        run.update { it?.finished(result.value) }
+                    }
+
+                    is MutationResult.Failed -> {
+                        run.update { it?.failed(RunPhase.FinishFailed) }
+                    }
+
                     MutationResult.Obsolete -> {}
                 }
             }
