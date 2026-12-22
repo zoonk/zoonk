@@ -42,7 +42,6 @@ export function LessonCard({ picture, ...placed }: Placed & { picture: LessonPic
   );
 }
 
-/** A lesson's screen while someone plays, the notes before this one already heard. */
 export function PlayingCard({
   heard,
   play,

@@ -14,7 +14,6 @@ type OutlineLesson = OutlineChapter["lessons"][number];
 /** A lesson's own first words, which are all a page draws of it: its opening screen, or its line. */
 export type LessonPicture = {
   description: string | null;
-  /** What the learner plays in an instrument's lesson. */
   play: PlayScore | null;
   screen: Extract<PublicLibraryLesson["firstScreen"], { kind: "choice" | "text" }> | null;
 };
