@@ -22,8 +22,8 @@ const PICK: MissionPick = {
 };
 
 async function loadGoalMistakes(goal: Goal): Promise<PracticeMistake[]> {
-  const skillIds = await loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
-  return loadPracticeMistakes({ skillIds, userId: goal.userId });
+  const skillIds = await loadNotebookSkillIds({ goal });
+  return loadPracticeMistakes({ goal, skillIds });
 }
 
 /**

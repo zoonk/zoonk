@@ -3,20 +3,21 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { getSession } from "../../users/get-session";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
+import { patternsOf } from "./get-mistake-pattern";
 
 export type DismissMistakePatternResult = { status: "dismissed" | "notFound" | "unauthorized" };
 
 export async function dismissMistakePattern(
   patternId: string,
 ): Promise<DismissMistakePatternResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   if (!isUuid(patternId)) {
     return { status: "notFound" };
@@ -24,7 +25,7 @@ export async function dismissMistakePattern(
 
   const pattern = await prisma.mistakePattern.findFirst({
     select: { dismissedAt: true, id: true },
-    where: { id: patternId, userId },
+    where: { id: patternId, ...patternsOf(learner) },
   });
 
   if (!pattern) {
