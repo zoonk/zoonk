@@ -39,7 +39,6 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -97,7 +96,7 @@ private fun LicenseSheet(
     val context = LocalContext.current
     val openPage = { url: String -> openWebPage(context, url) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier

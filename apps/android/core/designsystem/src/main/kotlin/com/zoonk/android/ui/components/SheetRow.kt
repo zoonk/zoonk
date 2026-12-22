@@ -79,7 +79,7 @@ fun TitledSheet(
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         val bottomInset = if (footer == null) 0.dp else 4.dp
         // The margin sits inside the scroll, so a row reaching past it (a highlight, a bleed) isn't cut at the margin.
         Column(
