@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { readPageTags } from "../../library/products/page-tags";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { decodePage } from "../../library/sources/decode-page";
@@ -23,7 +24,8 @@ const MAX_POSTINGS = 60;
 
 /**
  * Where the company lists its jobs: a page of the website it proved is its own. A job board counts
- * through that page's links, so nobody shows another company's jobs as theirs.
+ * through that page's links, so nobody shows another company's jobs as theirs. Saving it reads it
+ * right away; taking it out closes the jobs it brought, and leaves the ones added by hand.
  */
 export async function saveJobsPage({
   organizationId,
@@ -55,11 +57,25 @@ export async function saveJobsPage({
     return { status: "invalid" as const };
   }
 
-  await prisma.brandSite.update({
-    data: { jobsHash: null, jobsReadAt: null, jobsUrl },
-    where: { organizationId: id },
+  await prisma.$transaction(async (tx) => {
+    if (jobsUrl === null) {
+      await withdrawPostings(tx, { organizationId: id, url: { notIn: [] } });
+    }
+
+    await tx.brandSite.update({
+      data: { jobsHash: null, jobsReadAt: null, jobsUrl },
+      where: { organizationId: id },
+    });
+
+    await oweFollowUps({
+      db: tx,
+      followUps:
+        jobsUrl === null ? [] : [{ input: { organizationId: id }, kind: "readJobsPage" as const }],
+      userId: actor.userId,
+    });
   });
 
+  revalidateCourseContent(sitePageTags(id));
   return { organizationId: id, status: "saved" as const };
 }
 

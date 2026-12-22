@@ -3,8 +3,9 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
+import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { getBrandOpening, listBrandOpenings } from "./get-openings";
-import { closeMissingOpenings, listDueJobsPages, readJobsPage } from "./jobs-page";
+import { closeMissingOpenings, listDueJobsPages, readJobsPage, saveJobsPage } from "./jobs-page";
 import { readPosting } from "./read-posting";
 
 const PAGE = { headers: { "content-type": "text/html" } };
@@ -150,6 +151,46 @@ describe("Openings from a company's jobs page", () => {
       status: "closed",
       title: "Bike whisperer",
     });
+  });
+
+  it("reads the page a company says its jobs are on, and closes what it brought when it's taken out", async () => {
+    const { jobsUrl, mechanic, organizationId } = await hiringCompany();
+    const { user } = await brandMemberFixture({ organizationId, role: "admin" });
+
+    await Promise.all([
+      signInAs(user),
+      prisma.subscription.create({
+        data: { plan: "brand", referenceId: organizationId, status: "active" },
+      }),
+    ]);
+
+    const userId = user.id;
+
+    await expect(
+      saveJobsPage({ organizationId, url: "https://rival.com/careers" }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(saveJobsPage({ organizationId, url: jobsUrl })).resolves.toMatchObject({
+      status: "saved",
+    });
+
+    await expect(
+      prisma.followUp.findMany({ where: { kind: "readJobsPage", userId } }),
+    ).resolves.toMatchObject([{ input: { organizationId } }]);
+
+    await prisma.brandOpening.createMany({
+      data: [
+        { applyUrl: mechanic, postingUrl: mechanic, slug: "listed", title: "Listed" },
+        { applyUrl: "https://apply.com", slug: "by-hand", title: "By hand" },
+      ].map((opening) => ({ ...opening, organizationId })),
+    });
+
+    await saveJobsPage({ organizationId, url: null });
+
+    await expect(readOpenings(organizationId)).resolves.toMatchObject([
+      { slug: "by-hand", status: "open" },
+      { slug: "listed", status: "closed" },
+    ]);
   });
 
   it("adds no job that's over, and asks only for companies that pay", async () => {
