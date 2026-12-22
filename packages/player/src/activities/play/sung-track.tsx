@@ -33,8 +33,8 @@ const BAR_CLASS: Record<StepState, string> = {
   rest: "",
 };
 
-/** Help lights up the note to sing, whose bar keeps its ink in the dark. */
-const HINT_BAR_CLASS = "bg-warning text-neutral-950";
+/** Help lights up the note to sing, whose bar keeps its ink in the dark and stays pale under it with more contrast. */
+const HINT_BAR_CLASS = "bg-warning contrast-more:bg-amber-300 text-neutral-950";
 
 function midisOf(steps: readonly PlayScoreStep[]): number[] {
   return steps.flatMap((step) => (step.kind === "note" ? [step.midi] : []));
