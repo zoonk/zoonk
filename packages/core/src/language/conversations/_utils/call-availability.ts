@@ -17,7 +17,12 @@ export async function readCallAvailability() {
   }
 
   const { tier } = viewer;
-  const [now, totals] = await Promise.all([getRequestInstant(), readUsageTotals(viewer.userId)]);
+
+  const [now, totals] = await Promise.all([
+    getRequestInstant(),
+    readUsageTotals(viewer.userId, viewer.sponsorId),
+  ]);
+
   const kind = "conversation";
   const counts = getUsageCounts(totals, kind);
 

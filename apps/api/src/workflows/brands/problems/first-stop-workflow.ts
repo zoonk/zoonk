@@ -8,6 +8,7 @@ import { repeatUntil } from "../../_shared/repeat-until";
 import { startOnce } from "../../_shared/run-token";
 import { settle } from "../../_shared/workflow-report";
 import { lessonImagesWorkflow } from "../../images/lesson-images-workflow";
+import { holdRequestWorkStep } from "../steps/hold-steps";
 import {
   findFirstStopStep,
   needsPracticeStep,
@@ -101,7 +102,15 @@ export async function firstStopWorkflow({
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  const finish = await writeGoalFirstStop({ analytics, goalId, requestId, workflowRunId });
+  const holdId = await holdRequestWorkStep(requestId);
+
+  const finish = await writeGoalFirstStop({
+    analytics: { ...analytics, ...(holdId && { holdId }) },
+    goalId,
+    requestId,
+    workflowRunId,
+  });
+
   await finish?.();
 }
 

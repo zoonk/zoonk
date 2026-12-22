@@ -28,16 +28,39 @@ export function registerAiGenerationSink(name: string, sink: AiGenerationSink): 
   globalThis.zoonkAiGenerationSinks.set(name, sink);
 }
 
+const LEDGER = "ai-calls";
+
+/**
+ * A sink never fails a generation that already finished, except the ledger's save of a call a
+ * company pays for: losing that would lose a charge, so its work fails where someone sees it.
+ */
+async function send({
+  generation,
+  name,
+  sink,
+}: {
+  generation: AiGeneration;
+  name: string;
+  sink: AiGenerationSink;
+}): Promise<void> {
+  if (name === LEDGER && generation.context?.holdId) {
+    await sink(generation);
+    return;
+  }
+
+  await safeAsync(async () => sink(generation));
+}
+
 /** An unanswered call belongs only in the ledger. A cost meter must never bill it. */
 export async function captureUnansweredCall(attempt: AiGeneration): Promise<void> {
-  const log = globalThis.zoonkAiGenerationSinks?.get("ai-calls");
+  const log = globalThis.zoonkAiGenerationSinks?.get(LEDGER);
 
   if (log && !isTestEnvironment()) {
-    await safeAsync(async () => log(attempt));
+    await send({ generation: attempt, name: LEDGER, sink: log });
   }
 }
 
-/** A sink never fails a generation that already finished, and tests never send anything. */
+/** Tests never send anything. */
 export async function captureAiGeneration(generation: AiGeneration): Promise<void> {
   const sinks = globalThis.zoonkAiGenerationSinks;
 
@@ -45,5 +68,5 @@ export async function captureAiGeneration(generation: AiGeneration): Promise<voi
     return;
   }
 
-  await Promise.all([...sinks.values()].map((sink) => safeAsync(async () => sink(generation))));
+  await Promise.all([...sinks].map(([name, sink]) => send({ generation, name, sink })));
 }

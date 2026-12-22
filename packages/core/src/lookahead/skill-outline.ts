@@ -135,7 +135,12 @@ export type SkillOutlineRequest =
   | { status: "unavailable" }
   | { status: "writing" }
   | {
-      analytics: { distinctId: string; goalId: string; platform: AnalyticsPlatform | null };
+      analytics: {
+        distinctId: string;
+        goalId: string;
+        holdId?: string;
+        platform: AnalyticsPlatform | null;
+      };
       ask: SkillOutlineAskRef;
       forGuest: boolean;
       need: CourseOutlineNeed;
@@ -184,7 +189,12 @@ export async function requestSkillOutline({
     return { status: "ready" };
   }
 
-  const decision = await claimUsage({ generated: true, kind: "outline", targetId: skillId });
+  const decision = await claimUsage({
+    generated: true,
+    kind: "outline",
+    subject: { goalId },
+    targetId: skillId,
+  });
 
   if (decision.status === "unauthorized") {
     return decision;
@@ -206,7 +216,12 @@ export async function requestSkillOutline({
   });
 
   return {
-    analytics: { distinctId: owned.userId, goalId, platform: await getRequestPlatform() },
+    analytics: {
+      distinctId: owned.userId,
+      goalId,
+      ...(decision.holdId && { holdId: decision.holdId }),
+      platform: await getRequestPlatform(),
+    },
     ask,
     forGuest: user?.isAnonymous ?? false,
     need: found.need,

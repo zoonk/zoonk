@@ -1,8 +1,13 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { readSponsor } from "../learner/facts/sponsor";
 import { readUsageTotals } from "../learner/facts/usage-totals";
+import { getCompanyCostMicros } from "./_utils/admit-sponsor";
 import { type EntitlementViewer } from "./_utils/entitlement-viewer";
+import { type ClaimSubject } from "./_utils/find-sponsor";
 import { claimGuestSpend } from "./_utils/guest-spend-budget";
+import { recordBundle } from "./_utils/record-bundle";
+import { claimSponsoredBundle, loadSponsoredUsage } from "./_utils/sponsored-bundle";
 import { loadUsageTotals } from "./_utils/usage-counts";
 import {
   type BundleClaim,
@@ -20,11 +25,13 @@ import { type UsageDecision } from "./contract";
 export async function openUsageLedgerInWrite({
   claims,
   now,
+  subject,
   transaction,
   viewer,
 }: {
   claims: readonly BundleClaim[];
   now: Date;
+  subject?: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageLedger> {
@@ -35,25 +42,33 @@ export async function openUsageLedgerInWrite({
     findClaimedTargets({ claims, client: transaction, userId: viewer.userId }),
   ]);
 
-  return { ...targets, now, totals, viewer };
+  const sponsored = await loadSponsoredUsage({ now, subject, transaction, viewer });
+
+  return { ...targets, now, sponsored, totals, viewer };
 }
 
 /** GET-only: what the claims would meet now, to tell the learner before they ask. */
 export async function readUsageLedger({
   claims,
   now,
+  subject,
   viewer,
 }: {
   claims: readonly BundleClaim[];
   now: Date;
+  subject?: ClaimSubject;
   viewer: EntitlementViewer;
 }): Promise<UsageLedger> {
+  const sponsor = viewer.isGuest
+    ? null
+    : await readSponsor({ organizationId: viewer.organizationId, subject, userId: viewer.userId });
+
   const [totals, targets] = await Promise.all([
-    readUsageTotals(viewer.userId),
+    readUsageTotals(viewer.userId, sponsor?.organizationId),
     findClaimedTargets({ claims, client: prisma, userId: viewer.userId }),
   ]);
 
-  return { ...targets, now, totals, viewer };
+  return { ...targets, now, totals, viewer: sponsor ? { ...viewer, tier: "plus" } : viewer };
 }
 
 /**
@@ -71,6 +86,12 @@ export async function claimBundleInWrite({
   ledger: UsageLedger;
   transaction: TransactionClient;
 }): Promise<{ decision: UsageDecision; ledger: UsageLedger }> {
+  const paid = await claimSponsoredBundle({ claims, ledger, transaction });
+
+  if (paid) {
+    return { decision: { status: "allowed" }, ledger: paid };
+  }
+
   const decided = decideBundle({ claims, ledger });
 
   if (decided.decision.status !== "allowed" || decided.recorded.length === 0) {
@@ -78,42 +99,31 @@ export async function claimBundleInWrite({
   }
 
   const { now, viewer } = ledger;
-  const costMicros = decided.recorded.reduce((sum, claim) => sum + claim.costMicros, 0);
+
+  const costMicros = decided.recorded.reduce(
+    (sum, claim) =>
+      sum +
+      (viewer.isGuest && viewer.organizationId && !claim.existing
+        ? getCompanyCostMicros(claim)
+        : claim.costMicros),
+    0,
+  );
+
   const takesGuestBudget = viewer.isGuest && costMicros > 0;
 
-  if (takesGuestBudget && !(await claimGuestSpend({ costMicros, now, transaction }))) {
+  if (
+    takesGuestBudget &&
+    !(await claimGuestSpend({
+      costMicros,
+      now,
+      organizationId: viewer.organizationId,
+      transaction,
+    }))
+  ) {
     return { decision: { status: "signUpRequired" }, ledger };
   }
 
-  await transaction.usageRecord.createMany({
-    data: decided.recorded
-      .filter((claim) => !claim.existing)
-      .map((claim) => ({
-        costMicros: claim.costMicros,
-        countedAt: claim.kind === "lessonStart" ? now : null,
-        createdAt: now,
-        generated: claim.generated,
-        kind: claim.kind,
-        targetId: claim.targetId,
-        userId: viewer.userId,
-      })),
-  });
-
-  const promotions = decided.recorded
-    .filter((claim) => claim.existing)
-    .map((claim) => claim.targetId);
-
-  if (promotions.length > 0) {
-    await transaction.usageRecord.updateMany({
-      data: { countedAt: now },
-      where: {
-        countedAt: null,
-        kind: "lessonStart",
-        targetId: { in: promotions },
-        userId: viewer.userId,
-      },
-    });
-  }
+  await recordBundle(transaction, { now, recorded: decided.recorded, userId: viewer.userId });
 
   return { decision: decided.decision, ledger: decided.ledger };
 }

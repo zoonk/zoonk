@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { findActiveSubscription, findActiveSubscriptionForUser } from "../../auth/subscription";
+import { readSponsor } from "../../learner/facts/sponsor";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { getLearnerSession } from "../../users/get-session";
 import { type EntitlementTier } from "../contract";
@@ -8,6 +9,8 @@ import { type EntitlementTier } from "../contract";
 export type EntitlementViewer = {
   organizationId?: string;
   isGuest: boolean;
+  /** The company paying for what this learner starts on its site, in display reads only. */
+  sponsorId?: string;
   tier: EntitlementTier;
   userId: string;
 };
@@ -85,12 +88,18 @@ export async function readEntitlementViewer(): Promise<EntitlementViewer | null>
     };
   }
 
-  const tier = (await readActiveSubscription(userId)) ? "plus" : "free";
+  const organizationId = session.site?.organizationId;
+
+  const [subscription, sponsor] = await Promise.all([
+    readActiveSubscription(userId),
+    organizationId ? readSponsor({ organizationId, userId }) : null,
+  ]);
 
   return {
-    ...(session.site && { organizationId: session.site.organizationId }),
+    ...(organizationId && { organizationId }),
+    ...(sponsor && { sponsorId: sponsor.organizationId }),
     isGuest: false,
-    tier,
+    tier: subscription || sponsor ? "plus" : "free",
     userId,
   };
 }

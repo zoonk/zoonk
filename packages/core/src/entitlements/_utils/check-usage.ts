@@ -3,25 +3,38 @@ import { type UsageKind, prisma } from "@zoonk/db";
 import { getEstimatedCostMicros } from "../limits";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
+import { type ClaimSubject, findWorkSponsor } from "./find-sponsor";
 import { fitsGuestSpend, readGuestSpentMicros } from "./guest-spend-budget";
 import { countUsage } from "./usage-counts";
 
 export async function canStartUsage({
   kind,
   now,
+  subject,
   viewer,
 }: {
   kind: UsageKind;
   now: Date;
+  subject?: ClaimSubject;
   viewer: EntitlementViewer;
 }): Promise<boolean> {
+  const { organizationId, userId } = viewer;
+
+  const sponsor = viewer.isGuest
+    ? null
+    : await findWorkSponsor({ now, organizationId, subject, userId });
+
+  if (sponsor?.started) {
+    return true;
+  }
+
   const generated = false;
   const costMicros = getEstimatedCostMicros({ generated, kind });
   const checksGuestSpend = viewer.isGuest && costMicros > 0;
 
   const [counts, spentMicros] = await Promise.all([
     countUsage({ client: prisma, kind, now, userId: viewer.userId }),
-    checksGuestSpend ? readGuestSpentMicros(now) : 0,
+    checksGuestSpend ? readGuestSpentMicros(now, organizationId) : 0,
   ]);
 
   return (
