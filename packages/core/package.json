@@ -88,6 +88,7 @@
     "./brands/problems/answer-course": "./src/brands/problems/answer-course.ts",
     "./brands/problems/brand-request-contract": "./src/brands/problems/brand-request-contract.ts",
     "./brands/problems/first-stop": "./src/brands/problems/first-stop.ts",
+    "./brands/problems/file-numbers": "./src/brands/problems/file-numbers.ts",
     "./brands/problems/first-stop-practice": "./src/brands/problems/first-stop-practice.ts",
     "./brands/problems/first-stop-target": "./src/brands/problems/first-stop-target.ts",
     "./brands/problems/get-brand-problem": "./src/brands/problems/get-brand-problem.ts",

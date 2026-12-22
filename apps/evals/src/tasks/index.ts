@@ -2,9 +2,11 @@ import { type RegisteredTask } from "@/lib/types";
 import { activityHintTask } from "./activity-hint/task";
 import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
+import { answerBrandProblemTask } from "./answer-brand-problem/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
 import { backgroundPlacementTask } from "./background-placement/task";
+import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
@@ -91,6 +93,7 @@ import { levelTestConfirmationsTask } from "./level-test-confirmations/task";
 import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
+import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -132,12 +135,14 @@ import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
+import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
 import { writeBrandExplorerTask } from "./write-brand-explorer/task";
 import { writeBrandPageTask } from "./write-brand-page/task";
+import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
@@ -150,6 +155,11 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       understandGoalTask,
       courseIntentTask,
       brandPageKindTask,
+      understandBrandNeedTask,
+      matchBrandProblemsTask,
+      answerBrandProblemTask,
+      brandFirstStopTask,
+      writeFirstStopPracticeTask,
       brandSiteKindTask,
       checkBrandExplorerTask,
       groupBrandTicketsTask,
