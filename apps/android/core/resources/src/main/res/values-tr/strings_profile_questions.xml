@@ -15,7 +15,6 @@
   "profile_questions_description": "09737b02de8f6a6a0013ebe3c3e8d30c9b7c3e28f1c5646ba708fe941af6a123",
   "profile_questions_earlier_answer": "90b240362418afb2f966535b67754f0f46c9edcb53c90845a6308dc2481255d6",
   "profile_questions_for_fun": "3082b76376316693c1c5d0296b3958e353ced92a8e9ed5730db8f6a7de8507c8",
-  "profile_questions_how_learn": "06486a5240be2ec40f13c5d7c362db314426ffbcac71ca93c2b1bedf35de0ea4",
   "profile_questions_job": "fc92fc3bd65d78dd70efe08a6e462d3795fae3af6ad68b9f2a2c05bf69e2d963",
   "profile_questions_job_placeholder": "65be8768dd5f0866015f9196f2b7a905d1b8376b6dd931ffe556b2af832959bd",
   "profile_questions_listen_favorites": "2ea429b58cf8f1f1469126bc2483a45bb41bf1cc615a185d8ba4aa64b02d134e",
@@ -114,7 +113,6 @@
     <string name="profile_questions_address_title">Sana nasıl hitap edelim?</string>
     <string name="profile_questions_your_day">Günlük hayatın</string>
     <string name="profile_questions_for_fun">Keyif aldıkların</string>
-    <string name="profile_questions_how_learn">İhtiyaçların</string>
     <string name="profile_questions_row_work">Şu anki uğraşın</string>
     <string name="profile_questions_row_tools">Uygulamalar ve araçlar</string>
     <string name="profile_questions_row_studies">Eğitim aldığın alanlar</string>
@@ -146,9 +144,10 @@
     </plurals>
     <string name="profile_questions_memory_off">Bellek kapalı olduğu için Zoonk günlük yaşamınla ve eğlenmek için yaptıklarınla ilgili bilgileri kullanmıyor. Bunları değiştirmek için Bellek bölümünden belleği aç.</string>
     <string name="profile_questions_you_told_us">Bize anlattın</string>
-    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">
         <item quantity="one">%2$s sorudan cevaplanan: %1$s</item>
         <item quantity="other">%2$s sorudan %1$s tanesi cevaplandı</item>
     </plurals>
+    <!-- The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live. -->
 </resources>

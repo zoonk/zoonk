@@ -15,7 +15,6 @@
   "profile_questions_description": "aef09d524b3c7c7a3d1f94138698466ff5d429b5f12b05701281644e7059fd80",
   "profile_questions_earlier_answer": "1ef273deb736ab329a4d104ac1c9539e073882431f7989dcee31abe5965e1e34",
   "profile_questions_for_fun": "24d02de64c879df7fc6e3c7ccc2fdf315ea9d667ad776dae93704487e04ada24",
-  "profile_questions_how_learn": "a1ad937672e7738975bf77c109f1dc0cac41dd6acfbc68dd1b81962cd1fc7d34",
   "profile_questions_job": "a38d95668feb07cf25c3cf7f01cdbb221aace29c58636878744f41eae03649f3",
   "profile_questions_job_placeholder": "1f957070696742590beaf4ddc299f6a6f2d024e51b3bd1e8feacb9d754b1bd27",
   "profile_questions_listen_favorites": "6849842debd517de973b9b7537f8067dbbc79ddadecaf086b53ae48fe09202f7",
@@ -114,7 +113,6 @@
     <string name="profile_questions_address_title">どんな表現で話しかけてほしいですか？</string>
     <string name="profile_questions_your_day">普段の生活</string>
     <string name="profile_questions_for_fun">趣味や好きなこと</string>
-    <string name="profile_questions_how_learn">学習での希望</string>
     <string name="profile_questions_row_work">今していること</string>
     <string name="profile_questions_row_tools">アプリとツール</string>
     <string name="profile_questions_row_studies">これまで学んだこと</string>
@@ -145,8 +143,9 @@
     </plurals>
     <string name="profile_questions_memory_off">メモリがオフのため、Zoonkは1日の過ごし方や趣味の情報を使っていません。変更するには、メモリでオンにしてください。</string>
     <string name="profile_questions_you_told_us">教えてもらったこと</string>
-    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">
         <item quantity="other">%1$s/%2$s問回答済み</item>
     </plurals>
+    <!-- The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live. -->
 </resources>

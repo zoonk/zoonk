@@ -58,7 +58,7 @@ extension TutorPlaces {
       case .account:
         router.present(.signIn)
       case .memory:
-        router.present(.account(.memory))
+        router.present(.account(.aboutYou))
       case .subscription:
         router.present(.subscription)
       case .sendGoal(let goal):

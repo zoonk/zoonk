@@ -28,7 +28,6 @@
   "settings_licenses_read": "6852513043299ab1383d110723ad29a3aea239518787ff1ce29410b88438368b",
   "settings_licenses_website": "48d264ccd51cbd63002e0256c424227561c535170fbbda90a7148a07fdf082cf",
   "settings_manage_apple": "38db54ed887eb110c1d870940063a92c1d83ac209ce837cd8faa00c1d0892a3e",
-  "settings_memory": "c581eb8e2e5e0f6f7b82544b9e548ec1e50623e379741ee5e6b32b72ce439d51",
   "settings_preferences": "9fff4c96ea2ce1fa1e80f098d045e239dd36d416803df0a4c92a7163b877d0c0",
   "settings_preferences_app_language": "674e29bc7c4f97e1a086bb3874ccc3dba038a4e14d1e053382999459bd5ac663",
   "settings_preferences_buddy": "239989acfc4c2113cfa38e590f1733e6b5aaebd8ab804c93d026feea6a4f387f",
@@ -53,7 +52,6 @@
 <resources>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferencje</string>
-    <string name="settings_memory">Pamięć</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Prywatność</string>
     <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
@@ -104,7 +102,7 @@
     <string name="country_home_tag">Mieszkasz tutaj</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Nie ustawiono</string>
-    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”. -->
     <string name="settings_about_you_value">%1$s z %2$s</string>
     <string name="settings_how_you_learn">Sposób nauki</string>
     <string name="settings_edit_saying">Edytuj</string>

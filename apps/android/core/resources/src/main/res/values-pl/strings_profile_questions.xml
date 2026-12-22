@@ -15,7 +15,6 @@
   "profile_questions_description": "e4f1b8b9f488bef4771a2385b7d44e37fd6f9c5309df2cda15ca1d50fdc56810",
   "profile_questions_earlier_answer": "641893ca67527e12f04fafbee0ba0333b13d867911b7f64bdb92ab43cb87982c",
   "profile_questions_for_fun": "cc4bd00823dec06bbd0c240ffa4e044d87355dbf63dde23ae859d60b9f9db3b3",
-  "profile_questions_how_learn": "1e712e74c20aa8b34e30b6aacd6945b7dba0a5ac9248eb695d43dd6515db49a0",
   "profile_questions_job": "0175e693d6f91cc37d05a5de00aba00b9ebd98028ae49071a9d7e91732be5f03",
   "profile_questions_job_placeholder": "134fbe6f94c679f75a250075bda6502a2161fd84bacb3b6caa3688b71e5239c3",
   "profile_questions_listen_favorites": "f7ac3a55508ed6040426c1d4cd71cfdfe8e7f79b071b69532396ff27fbd402a8",
@@ -114,7 +113,6 @@
     <string name="profile_questions_address_title">Jak mamy się do ciebie zwracać?</string>
     <string name="profile_questions_your_day">Twój dzień</string>
     <string name="profile_questions_for_fun">Zainteresowania</string>
-    <string name="profile_questions_how_learn">Twoje potrzeby</string>
     <string name="profile_questions_row_work">Twoje obecne zajęcie</string>
     <string name="profile_questions_row_tools">Aplikacje i narzędzia</string>
     <string name="profile_questions_row_studies">Dotychczasowa nauka</string>
@@ -148,11 +146,12 @@
     </plurals>
     <string name="profile_questions_memory_off">Pamięć jest wyłączona, więc Zoonk nie korzysta z informacji o twojej codzienności ani o tym, co robisz dla przyjemności. Włącz ją w Pamięci, aby zmienić te informacje.</string>
     <string name="profile_questions_you_told_us">Informacja od ciebie</string>
-    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">
         <item quantity="one">%1$s z %2$s odpowiedzi</item>
         <item quantity="few">%1$s z %2$s odpowiedzi</item>
         <item quantity="many">%1$s z %2$s odpowiedzi</item>
         <item quantity="other">%1$s z %2$s odpowiedzi</item>
     </plurals>
+    <!-- The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live. -->
 </resources>

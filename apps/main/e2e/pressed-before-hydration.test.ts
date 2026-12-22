@@ -139,7 +139,7 @@ test.describe("Presses made before the page hydrates", () => {
 
     // A menu opens on the press itself, as a select does, so its held click must still open it.
     const releaseMemory = await holdScripts(page);
-    await page.goto("/settings/memory", { waitUntil: "domcontentloaded" });
+    await page.goto("/settings/about-you", { waitUntil: "domcontentloaded" });
     const options = page.getByRole("button", { name: `Options for “${statement}”` });
 
     await options.click();

@@ -31,7 +31,7 @@ const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
   chooseFocus: getChooseFocusHref,
   chooseMock: MOCK_ENTRY_HREFS.choose,
   course: ({ brandSlug, slug }) => getCourseHref({ brandSlug, courseSlug: slug }),
-  memory: "/settings/memory",
+  memory: "/settings/about-you",
   mistakes: "/mistakes",
   pronunciation: "/pronunciation",
   stats: "/stats",

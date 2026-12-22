@@ -26,7 +26,7 @@ A subject, a chapter, a unit, the exam, the Mistakes notebook, as Linear's issue
 
 A settings page or a stat's page: the section's header and tabs, the page's own title on a phone.
 
-- Settings are rows that run to their column's end. A setting that is one switch or pick saves as it changes; only a page the learner types into (Profile) has "Save" as its main action, and a save that leaves its form up says so in a toast. A question with a detail (About you) is the list-and-detail grid, never a form in the aside. What a learner does with the account itself (download their data, share usage data, delete the account) lives on one page, Privacy.
+- Settings are rows that run to their column's end. A setting that is one switch or pick saves as it changes; only a page the learner types into (Profile) has "Save" as its main action, and a save that leaves its form up says so in a toast. A question with a detail (About you) is the list-and-detail grid, never a form in the aside. About you is the one page about the learner: each question's row holds its answer, their own sentences and what Zoonk remembers sit under the topic they belong to, and memory's switch ends the page. A remembered fact a question's row already shows isn't listed again. What a learner does with the account itself (download their data, share usage data, delete the account) lives on one page, Privacy.
 - Plus inside the app compares its two plans side by side (`PlusPricing`): everyone not subscribed sees both, a free learner's Free card marked as theirs with what they've used today.
 - A stat's page is a dashboard that fills the room with its readouts or rows and its chart ([statistics](study-pages.md#statistics)).
 

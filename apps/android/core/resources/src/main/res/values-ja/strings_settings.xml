@@ -28,7 +28,6 @@
   "settings_licenses_read": "6ff2e9e1c44b43d43dc87b6a0ce886127f2243a71d8c03b694fe26697f9e150f",
   "settings_licenses_website": "dd60760a564df5a2d31db75c27655e4310057561b43b90d11ff88da573fd80fe",
   "settings_manage_apple": "0fe56eebfbbcee3ece3331de2b9e5f1a8e9ecc04ecb0f29c51935ffc757290b6",
-  "settings_memory": "df3e4c3aa15c5503206a19fffb9488cdec20753ae9c719365cf9414bd6df2d6a",
   "settings_preferences": "68cbe0056556621e185ec10196f6d024e2d4fed07a1cdca61747d52c750a54c5",
   "settings_preferences_app_language": "8db893624e11f4bfeb05b7b786e1b523585357050ca0b352a1e6bdfca9a655c1",
   "settings_preferences_buddy": "73c76d51e9f7524079b0645156cdf074696a9cbd6760a9fb1dae647919e71815",
@@ -53,7 +52,6 @@
 <resources>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">環境設定</string>
-    <string name="settings_memory">メモリ</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">プライバシー</string>
     <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
@@ -104,7 +102,7 @@
     <string name="country_home_tag">ここに住んでいる</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">未設定</string>
-    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”. -->
     <string name="settings_about_you_value">%1$s/%2$s</string>
     <string name="settings_how_you_learn">学び方</string>
     <string name="settings_edit_saying">編集</string>

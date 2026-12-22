@@ -94,7 +94,6 @@
   "tutor_offer_home_country_saved": "fab2dea53508ab0b4cb0ce99f1bb2e5bfb2ec7a9d4b3b8ce84e74a78696c2e9f",
   "tutor_offer_home_country_title": "ebcedf228817ced55bebbe9eace67eed1c21ca80e1d614701fab2195db464b2a",
   "tutor_offer_manage": "de797e742950fbebbfd64c927389ee43d88b3a0fb5407d2bd9157df831c8f304",
-  "tutor_offer_memory": "0746288b715619333d34f0f285632eb482683847b7832bfd1842b4917aec3a76",
   "tutor_offer_memory_description": "cf958ce1b6cdbf35b8f7af5cd552187a91a70dcf66ad0a99db3540dce57fbdf8",
   "tutor_offer_mistakes": "b805b7f37ed51deda8a7cc3ca475d704767396a6babfa85ebe57c1d5c5e27f10",
   "tutor_offer_mock": "0065e0bf378e8c119188dd4630581a3e432f78f1d79d64af19b6a60236ebc335",
@@ -294,7 +293,6 @@
         <item quantity="one">%d kelimeyi tekrar söyle</item>
         <item quantity="other">%d kelimeyi tekrar söyle</item>
     </plurals>
-    <string name="tutor_offer_memory">Bellek</string>
     <string name="tutor_offer_memory_description">Arkadaşının senin hakkında hatırladıklarını gör, düzelt veya sil.</string>
     <string name="tutor_offer_stats">İstatistikler</string>
     <string name="tutor_offer_stats_description">Enerji, kuşak, doğru cevaplar ve en verimli çalıştığın saatler.</string>

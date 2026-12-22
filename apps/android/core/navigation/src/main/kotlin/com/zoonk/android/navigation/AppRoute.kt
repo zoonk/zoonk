@@ -104,9 +104,6 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Preferences : AppRoute
 
-    @Serializable
-    data object Memory : AppRoute
-
     /** Settings' Privacy page; [Privacy] is the policy on the web. */
     @Serializable
     data object PrivacySettings : AppRoute
@@ -116,9 +113,6 @@ sealed interface AppRoute : NavKey {
 
     @Serializable
     data object AboutYou : AppRoute
-
-    @Serializable
-    data object HowYouLearn : AppRoute
 
     /** [fromToday]: asked by Today's row, so it offers Skip and its answer leads back there. */
     @Serializable
@@ -531,8 +525,7 @@ val AppRoute.presentation: Presentation
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
-            AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
-            AppRoute.HowYouLearn,
+            AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
             is AppRoute.ProfileQuestionEdit, AppRoute.PrivacySettings,
             AppRoute.Subscription, AppRoute.Help, AppRoute.Licenses,
             -> Presentation.Section(AppSection.Settings)
@@ -575,9 +568,9 @@ val AppRoute.requirement: Requirement
 
             // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
             is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
-            is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            is AppRoute.Buddy, AppRoute.Collection, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
-            AppRoute.AboutYou, AppRoute.HowYouLearn, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
+            AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
             is AppRoute.Session, is AppRoute.QuestionBlock,

@@ -1,126 +1,43 @@
 import SwiftUI
 
-struct MemoryView: View {
-  /// A fact the learner gave in About you is changed there, on its question.
-  let editProfile: (ProfileQuestion) -> Void
-  let openAboutYou: () -> Void
-
-  @Environment(SettingsStore.self) private var settings
-  @State private var editing: TextEditing?
-  @State private var changes = MemoryChanges()
-
-  var body: some View {
-    ZoonkList {
-      Section {
-        PageHeader(
-          LocalizedStringResource("Memory", table: "Settings", comment: "Title of the Memory page"))
-      }
-
-      if let memory = settings.memory.value {
-        Section {
-          SettingToggle(
-            isOn: enabledBinding(memory.enabled),
-            title: Text(
-              "Remember things about you", tableName: "Settings",
-              comment: "Switch that turns memory on or off"),
-            description: Text(
-              "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
-              tableName: "Settings",
-              comment:
-                "Under memory's switch: what it gives, and what turning it off does to the notes listed"
-            ))
-        }
-
-        if changes.saveFailed {
-          SettingsSaveError()
-        }
-
-        if memory.facts.isEmpty && memory.enabled {
-          Section {
-            Text(
-              "Nothing yet. What you share shows up here as you study and chat.",
-              tableName: "Settings", comment: "Memory page without facts while memory is on")
-          }
-          .foregroundStyle(.mutedForeground)
-        }
-
-        ForEach(MemoryFact.Category.allCases, id: \.self) { category in
-          let facts = memory.facts.filter { $0.category == category }
-
-          if !facts.isEmpty {
-            Section {
-              ForEach(facts) { fact in
-                MemoryFactRow(
-                  fact: fact, isUsed: memory.enabled,
-                  edit: { edit(fact, memoryEnabled: memory.enabled) }
-                ) {
-                  changes.delete(id: fact.id, settings: settings)
-                }
-              }
-            } header: {
-              SectionTitle(category.name)
-            }
-          }
-        }
-      }
+extension TextEditing {
+  /// The sheet that corrects one fact Zoonk remembers.
+  @MainActor
+  static func memory(_ fact: MemoryFact, store: SettingsStore) -> TextEditing {
+    TextEditing(
+      title: Text(
+        "Edit memory", tableName: "Settings",
+        comment: "A memory is one fact Zoonk remembers about the learner."),
+      description: Text(
+        "Say it the way it’s true for you.", tableName: "Settings",
+        comment: "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."),
+      label: Text("What Zoonk remembers", tableName: "Settings"),
+      limit: MemoryFact.statementLimit, multiline: true, value: fact.statement
+    ) { statement in
+      await store.updateMemoryFact(id: fact.id, statement: statement)
     }
-    .barTitleAfterHero(
-      String(localized: "Memory", table: "Settings", comment: "Title of the Memory page")
-    )
-    .overlay {
-      SettingsLoadingState(state: settings.memory.state) {
-        Task {
-          await settings.memory.refresh()
-        }
-      }
-    }
-    .bottomSafeAreaBar {
-      if let removal = changes.removal {
-        RemovalNotice(removal: removal, undo: { changes.undo(removal, settings: settings) }) {
-          changes.dismiss(removal)
-        }
-        .id(removal.id)
-      }
-    }
-    .loads(settings.memory)
-    .onDisappear { changes.leave() }
-    .editTextSheet($editing)
-  }
-
-  private func edit(_ fact: MemoryFact, memoryEnabled: Bool) {
-    if let question = fact.profileQuestion {
-      // Off, a question about the learner's life can't be saved: About you says it needs Memory.
-      if memoryEnabled || !question.isBiography {
-        editProfile(question)
-      } else {
-        openAboutYou()
-      }
-    } else {
-      editing = TextEditing(
-        title: Text(
-          "Edit memory", tableName: "Settings",
-          comment: "A memory is one fact Zoonk remembers about the learner."),
-        description: Text(
-          "Say it the way it’s true for you.", tableName: "Settings",
-          comment: "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."),
-        label: Text("What Zoonk remembers", tableName: "Settings"),
-        limit: MemoryFact.statementLimit, multiline: true, value: fact.statement
-      ) { [settings] statement in
-        await settings.updateMemoryFact(id: fact.id, statement: statement)
-      }
-    }
-  }
-
-  private func enabledBinding(_ enabled: Bool) -> Binding<Bool> {
-    Binding(
-      get: { enabled },
-      set: { next in
-        changes.save(.memorySwitch) { await settings.setMemoryEnabled(next) }
-      })
   }
 }
 
-private struct RemovalNotice: View {
+struct MemorySwitch: View {
+  @Binding var isOn: Bool
+
+  var body: some View {
+    SettingToggle(
+      isOn: $isOn,
+      title: Text(
+        "Remember things about you", tableName: "Settings",
+        comment: "Switch that turns memory on or off"),
+      description: Text(
+        "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
+        tableName: "Settings",
+        comment:
+          "Under memory's switch: what it gives, and what turning it off does to the notes listed"
+      ))
+  }
+}
+
+struct RemovalNotice: View {
   let removal: MemoryChanges.Removal
   let undo: () -> Void
   let dismiss: () -> Void
@@ -176,7 +93,7 @@ private struct RemovalNotice: View {
   }
 }
 
-/// What the learner changed in Memory and how it went: the page's, so leaving it ends what's still
+/// What the learner changed in their notes and how it went: the page's, so leaving it ends what's still
 /// out and says nothing of it, and the next visit starts with no notice. The memory itself saves
 /// and stays in `SettingsStore`.
 @MainActor
@@ -293,7 +210,7 @@ final class MemoryChanges {
   }
 }
 
-private struct MemoryFactRow: View {
+struct MemoryFactRow: View {
   let fact: MemoryFact
   /// Off, the note stays but goes unused, so it's drawn muted.
   let isUsed: Bool
@@ -314,32 +231,6 @@ private struct MemoryFactRow: View {
         tableName: "Settings",
         comment: "Where a remembered fact came from and its day, as in “From a chat · Oct 11”")
     } ?? Text(verbatim: PlanDate.momentDay(fact.createdAt))
-  }
-}
-
-extension MemoryFact.Category {
-  var name: Text {
-    switch self {
-    case .goals: Text("Goals", tableName: "Settings", comment: "Memory category: goals")
-    case .background:
-      Text(
-        "Background", tableName: "Settings",
-        comment:
-          "A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak."
-      )
-    case .routine: Text("Routine", tableName: "Settings", comment: "Memory category: routine")
-    case .preferences:
-      Text(
-        "Preferences", tableName: "Settings",
-        comment: "[memory-category] Memory category: the learner's likes and preferences.")
-    case .learning:
-      Text(
-        "Learning", tableName: "Settings",
-        comment:
-          "[memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing."
-      )
-    case .context: Text("Context", tableName: "Settings", comment: "Memory category: context")
-    }
   }
 }
 

@@ -15,7 +15,6 @@
   "profile_questions_description": "e7f568a1ab9f0e9e49553cb79a8f45c94cf00fe642172cec96da4aa68067f639",
   "profile_questions_earlier_answer": "f373e12eaed9d468453acf3a59b9110831490b5fd2d04519632421fc938093cd",
   "profile_questions_for_fun": "61cebf06ede07778804c245084c77da8fa5e09da0930cd142856b6bd5c4181dc",
-  "profile_questions_how_learn": "0935d7ffb851923aa901c733d9ba3882edbfa021d4edb89c1ca284ed99f3904b",
   "profile_questions_job": "4de97517875f851a8e16e1b4983722de8babfc7a8ef59f9395934f5401aea8cb",
   "profile_questions_job_placeholder": "34e36cdfdf16d49902690bee377c08844bd34e22d0fb1fbe28717e679016b445",
   "profile_questions_listen_favorites": "f80073de1e607afa77a08a63ea8724dbbe990315141356d77fcd87ef9baf1d6d",
@@ -114,7 +113,6 @@
     <string name="profile_questions_address_title">여성형, 남성형, 중립형 중 어떤 표현이 좋을까요?</string>
     <string name="profile_questions_your_day">내 일상</string>
     <string name="profile_questions_for_fun">취미와 관심사</string>
-    <string name="profile_questions_how_learn">필요한 점</string>
     <string name="profile_questions_row_work">지금 하는 일</string>
     <string name="profile_questions_row_tools">앱과 도구</string>
     <string name="profile_questions_row_studies">지금까지 공부한 내용</string>
@@ -145,8 +143,9 @@
     </plurals>
     <string name="profile_questions_memory_off">메모리가 꺼져 있어 Zoonk가 일상이나 여가 활동에 관한 정보를 사용하지 않아요. 이 정보를 수정하려면 메모리에서 기능을 켜세요.</string>
     <string name="profile_questions_you_told_us">직접 알려 주셨어요</string>
-    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">
         <item quantity="other">%2$s개 중 %1$s개 답변 완료</item>
     </plurals>
+    <!-- The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live. -->
 </resources>

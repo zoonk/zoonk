@@ -344,6 +344,16 @@ msgid "Profile"
 msgstr "Perfil"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "dVx3yz"
+msgid "Memory"
+msgstr "Memória"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Como você aprende"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/layout.tsx
 #: src/app/[lang]/(app)/(settings)/settings/about-you/[question]/page.tsx
@@ -352,13 +362,6 @@ msgstr "Perfil"
 msgctxt "c2z6MR"
 msgid "About you"
 msgstr "Sobre você"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "Memória"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
@@ -842,13 +845,6 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "Sua conta"
 
-#. A page inside Settings with the learner's own sentences about how they learn.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "Como você aprende"
-
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
@@ -862,16 +858,11 @@ msgctxt "remindersOff"
 msgid "Off"
 msgstr "Desativado"
 
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} de {total}"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "hH9Oht"
-msgid "{count, plural, one {# saved} other {# saved}}"
-msgstr "{count, plural, one {# salva} other {# salvas}}"
 
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 msgctxt "IPuXf7"
@@ -1060,11 +1051,6 @@ msgstr "Suas respostas ajudam a moldar seus exemplos e seu colega."
 msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Suas respostas ajudam a personalizar seus exemplos e seu colega. Tudo é opcional."
-
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "Veja, corrija ou apague o que o Zoonk lembra sobre você."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
 msgctxt "wyxJrL"

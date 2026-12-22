@@ -94,7 +94,6 @@
   "tutor_offer_home_country_saved": "4a3b138923485032e85b8dc1eca9a715676e0a52fdcb9cb20d8ae0554989ca96",
   "tutor_offer_home_country_title": "77bb6fae04746bc03beea6bd90740625c549831b9b4ae80d7bef17f2824d740e",
   "tutor_offer_manage": "464ebf4851ccaff156675a11e62da5612cb8278a60ddcd2975684367124bcaf7",
-  "tutor_offer_memory": "3258f756cff36c4aa2cb173adc5084e8c30a09230b37f75df9e07665087cc399",
   "tutor_offer_memory_description": "43f7a2a2e1dc06f920c9a4bd48cc67f1cad1dbc0864c0fa4b90b8b9bb39f44e6",
   "tutor_offer_mistakes": "84aaa07838fd7a8afd90cc0f7948159d73ccbd6e01ceb15ea3c97ba9f1f43b7c",
   "tutor_offer_mock": "4a927c580b1b2bc19da0e0f37ccd73f06e1e4626035288b09d6e92753e097707",
@@ -294,7 +293,6 @@
         <item quantity="one">Sag %d Wort noch einmal</item>
         <item quantity="other">Sag %d Wörter noch einmal</item>
     </plurals>
-    <string name="tutor_offer_memory">Gedächtnis</string>
     <string name="tutor_offer_memory_description">Sieh dir an, was dein Buddy über dich weiß, und korrigiere oder lösche es.</string>
     <string name="tutor_offer_stats">Statistik</string>
     <string name="tutor_offer_stats_description">Energie, Gürtel, richtige Antworten und wann du am besten lernst.</string>

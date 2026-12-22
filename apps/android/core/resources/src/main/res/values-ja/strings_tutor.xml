@@ -94,7 +94,6 @@
   "tutor_offer_home_country_saved": "2c688b4f5b1cfa4ebf7102afbd41264725d587e1cf592bd8b87566546df699ee",
   "tutor_offer_home_country_title": "f961b925b2900eb774ea4ff26c61055b1785cb397bb4b9117c345d23f083348b",
   "tutor_offer_manage": "3f7e78abdc035303ae91875e69ba702cf93843dac002a46c5868b5fc68e142d7",
-  "tutor_offer_memory": "2c0932036c3dee2334177bdb90f045932cf653583531f787262dd49d6b95be5b",
   "tutor_offer_memory_description": "2fc21694d509dc4bc5cfdab68b88a0a5cfa9f65cfed9ff7b4492459764adf442",
   "tutor_offer_mistakes": "9493b094bc66e12f8d7803e02ccc4d753673c1b2763ab3d58fbcf650db2531aa",
   "tutor_offer_mock": "3daf47036678fab88dba52a4ee0df18b1838040e06a6f57ec2fb0a1c6de744b7",
@@ -291,7 +290,6 @@
     <plurals name="tutor_offer_pronunciation">
         <item quantity="other">%d語をもう一度声に出して言う</item>
     </plurals>
-    <string name="tutor_offer_memory">メモリ</string>
     <string name="tutor_offer_memory_description">相棒が覚えている自分の情報を確認・修正・削除できます。</string>
     <string name="tutor_offer_stats">統計</string>
     <string name="tutor_offer_stats_description">エネルギーや帯、正解数、学習がはかどる時間帯がわかります。</string>

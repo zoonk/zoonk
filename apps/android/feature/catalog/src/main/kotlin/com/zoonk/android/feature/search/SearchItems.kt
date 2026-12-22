@@ -405,11 +405,11 @@ private fun settingsItems(isLoggedIn: Boolean): List<SearchItem> {
             keywords = keyword,
         ).takeIf { isLoggedIn },
         SearchItem(
-            "memory",
-            stringResource(R.string.search_memory),
-            SearchAction.Open(AppRoute.Memory),
-            R.drawable.ic_psychology,
-            keywords = keyword,
+            "aboutYou",
+            stringResource(R.string.profile_questions_title),
+            SearchAction.Open(AppRoute.AboutYou),
+            R.drawable.ic_person,
+            keywords = "$keyword ${stringResource(R.string.search_memory)} ${stringResource(R.string.settings_how_you_learn)}",
         ).takeIf { isLoggedIn },
         SearchItem(
             "subscription",

@@ -1,19 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "memory_category_background": "d33bf699536a88a8a4bb94191ede9f6ba96ee82019e29b0885f1e1b0595d2335",
-  "memory_category_context": "bc300b816c8df9f81bc045a9a9eb21caf846264c59b64c24de5b9ad2afc8e3d8",
-  "memory_category_goals": "db315fd80a12f3876234c774324f25765be6808b119261e796d161340eeb451e",
-  "memory_category_learning": "7af17fd969f32aa4984693a9062cb719a38734b4122e33108a5ebeac454c2249",
-  "memory_category_preferences": "58aff615ad5d113744fc5f50f71bd5a5d3fd2b897a7d750ab2340c4f6923c4e0",
-  "memory_category_routine": "740ce78e5cd5e9bb39c0ba0ad1cc73093f22d41882f4a34be7d460407598e79c",
   "memory_change_undone": "d6121d15260a66d3ebbdf0eb673ec9564954d84947d1b92fcec8ddcfdaca7585",
   "memory_delete": "d25a94c1334b5bc6935bad34e4a6588cc4d90bdc6eb2f057bd7ff819d1bf7139",
   "memory_edit": "42ccdebdbae59df15a498c7c6aa4f77078f589c5927dcf5ba714d6a0d0951c99",
   "memory_edit_description": "713b889a839357662338dc6f2224273d52c33494c49ab6b61ed5042f93ef3daa",
   "memory_edit_label": "2bf2557377937142cfd403fefc4326dc7022988a9b80e587fdc805e6343f59ab",
   "memory_edit_title": "0dd6ca6493e3d6377259d11709706ff71e6b0045da5a66a6941d21543ab205d0",
-  "memory_empty": "832a27ab480d416effdaae27c021f4526f5fade45d561252b87b8c133bf33f75",
   "memory_fact_options": "e5bb3c26713e462936e15834e0a30af70a07e90976ee1f2fc4fd9c763df2d0ee",
   "memory_fact_source": "cafdccf2da60313b82efdec8fb2272c05d4d640bf3fe57ea3b858b3977b7568e",
   "memory_removed": "23e2bd02ecc3b41b3160b0e460d1ed6d2dd9c2fa7dcb50dc5cc630642cc6cb89",
@@ -33,17 +26,7 @@
 -->
 <resources>
     <string name="memory_use">自分のことを覚えてもらう</string>
-    <string name="memory_empty">まだ何もありません。学習したり会話したりする中で教えたことが、ここに表示されます。</string>
     <string name="memory_save_failed">保存できませんでした。もう一度お試しください。</string>
-    <string name="memory_category_goals">目標</string>
-    <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
-    <string name="memory_category_background">プロフィール</string>
-    <string name="memory_category_routine">生活リズム</string>
-    <!-- [memory-category] The category of memories about the learner's preferences. -->
-    <string name="memory_category_preferences">好み</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
-    <string name="memory_category_learning">学習状況</string>
-    <string name="memory_category_context">状況</string>
     <string name="memory_source_noticed">利用状況からわかったこと</string>
     <string name="memory_source_you">教えてもらったこと</string>
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->

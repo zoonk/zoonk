@@ -344,9 +344,14 @@ private func settingsGroup(isGuest: Bool) -> SearchGroup {
     preferencesRow,
     remindersRow,
     setting(
-      "memory",
-      String(localized: "Memory", table: "Search", comment: "Search row for what Zoonk remembers"),
-      "brain", page: .memory),
+      "aboutYou",
+      String(
+        localized: "About you", table: "AboutYou", comment: "Title of the About you page"),
+      "person", page: .aboutYou,
+      keywords: String(
+        localized: "Memory", table: "Search",
+        comment: "A word people type to find About you in the search, never shown")
+        + " " + String(localized: TextEditing.howYouLearn)),
     SearchItem(
       id: "subscription",
       title: String(

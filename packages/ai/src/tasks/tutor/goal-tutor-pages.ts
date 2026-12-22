@@ -65,7 +65,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   exam: "about their exam, for an exam goal: its days, what's on it, how it's scored, their mocks so far and their results. For what their exam is like.",
   level: "their belt, level and Brain Power. For questions about their level, belt or Brain Power.",
   memory:
-    "what the app remembers about them, to see, correct or delete, and the switch that turns memory off.",
+    "the About you page: what they told the app about themselves, what helps them learn and what the app remembers, to see, change or delete, and the switch that turns memory off.",
   mindMaps:
     "the mind maps of the chapters they finished, by subject, each opening full screen. For reviewing a chapter at a glance.",
   mistakes:
@@ -83,7 +83,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   score:
     "how many of their answers are right and the weekly trend over the past 90 days. For how accurate they are.",
   settings:
-    "their settings in one list: their account, preferences (buddy, sounds, language), memory, subscription and help.",
+    "their settings in one list: their account, preferences (buddy, sounds, language), About you, subscription and help.",
   speaking:
     "for a language goal, speaking practice in an exam's format at the level they aim for: its tasks, one at a time, and their last results. For practising speaking in an exam's format.",
   startGoal: "starting a new goal: another subject, skill, language or exam.",

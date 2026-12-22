@@ -46,11 +46,16 @@ const oldStartRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** `/help` is the address people guess for `/support`; Your lessons took over the saved and completed lessons pages, and the Trickster's page was called challenges. */
+/** `/help` is the address people guess for `/support`; the others are pages another one took over. */
 const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/settings/appearance`, permanent: true, source: `${prefix}/language` },
   { destination: `${prefix}/today`, permanent: true, source: `${prefix}/my` },
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
+  ...["how-you-learn", "memory"].map((page) => ({
+    destination: `${prefix}/settings/about-you`,
+    permanent: true,
+    source: `${prefix}/settings/${page}`,
+  })),
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
   { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
   {

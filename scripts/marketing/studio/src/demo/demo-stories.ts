@@ -5,7 +5,6 @@ import { type CertificateFacts } from "@zoonk/core/certificates/certificate-cont
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import completionStories from "@zoonk/core/fixtures/completion-stories.json";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import {
   type CompletionStory,
@@ -48,6 +47,7 @@ import {
 } from "./demo-practice-story";
 import { type DemoNotebookStory, getNotebookStory, getReminderStory } from "./demo-study-story";
 import {
+  type DemoAboutYou,
   type DemoLessonTutor,
   type DemoTutorStory,
   getLessonTutor,
@@ -76,7 +76,7 @@ export type DemoStory =
     }
   | { kind: "level"; level: DemoLevelStory }
   | { kind: "mockReview"; review: DemoReviewStory }
-  | { kind: "memory"; memory: MemoryView }
+  | { aboutYou: DemoAboutYou; kind: "memory" }
   | { kind: "mindMaps"; mindMaps: MindMapsPage }
   | { kind: "mock"; mock: DemoMockStory }
   | { kind: "notebook"; notebook: DemoNotebookStory }
@@ -250,7 +250,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
   "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),
   "tutor-light": async () => ({ kind: "tutor", tutor: await getTutorStory("light") }),
-  "tutor-memory": async () => ({ kind: "memory", memory: await getMemoryStory() }),
+  "tutor-memory": async () => ({ aboutYou: await getMemoryStory(), kind: "memory" }),
   "tutor-practice": async () => ({ kind: "tutor", tutor: await getTutorStory("practice") }),
   "tutor-school": async () => ({ kind: "tutor", tutor: await getTutorStory("rows") }),
   "tutor-sql": async () => ({ kind: "tutor", tutor: await getTutorStory("sql") }),

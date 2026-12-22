@@ -315,7 +315,7 @@ struct TutorToolOfferCard: View {
     case .TutorToolOfferMemory:
       return Content(
         tile: .symbol("brain"),
-        title: Text("Memory", tableName: "Tutor"),
+        title: Text("About you", tableName: "AboutYou"),
         description: Text(
           "See, correct or delete what your buddy remembers about you.", tableName: "Tutor"),
         action: .open(open, .memory))

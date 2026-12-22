@@ -158,10 +158,10 @@ internal fun TutorOffer(
 
         is TutorToolOffer.TutorToolOfferMemoryValue -> {
             PlaceOffer(
-                R.string.tutor_offer_memory,
+                R.string.profile_questions_title,
                 R.string.tutor_offer_memory_description,
                 R.drawable.ic_psychology,
-                AppRoute.Memory,
+                AppRoute.AboutYou,
                 routes,
                 modifier,
             )

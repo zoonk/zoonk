@@ -94,7 +94,6 @@
   "tutor_offer_home_country_saved": "6ebc41f8d48667ed074a1f1e073bd78efbedc1a0fadd6210a0388912cc75bec7",
   "tutor_offer_home_country_title": "0176d28501b7f17a4df1e3adc1d0dbc5a1e36f5b18ba0b4d72845dca37ac027f",
   "tutor_offer_manage": "5788c57568c8fa08c0f3770ec23818fcd6d36916ca2ea80b7d6aa13334809d59",
-  "tutor_offer_memory": "8196b1069e9075c93b10eeb7f1891625da88bf6489b590f49a5da010b1a53508",
   "tutor_offer_memory_description": "fd183b6d66e4d1094cba5d1695254f48eaf474944e97d8b950f90485a112bdce",
   "tutor_offer_mistakes": "69cb321e65897a4f6f7276f6f08ac3fb0a120999e005860c20c527c4855d9420",
   "tutor_offer_mock": "bcb4d9cfa63e739c6622a3ba60f3eb8ea6a3ecf49b3ed033b239a831ca90ea52",
@@ -297,7 +296,6 @@
         <item quantity="many">Di’ di nuovo %d parole</item>
         <item quantity="other">Di’ di nuovo %d parole</item>
     </plurals>
-    <string name="tutor_offer_memory">Memoria</string>
     <string name="tutor_offer_memory_description">Vedi, correggi o elimina ciò che il tuo socio ricorda di te.</string>
     <string name="tutor_offer_stats">Statistiche</string>
     <string name="tutor_offer_stats_description">Energia, cintura, risposte corrette e quando studi meglio.</string>

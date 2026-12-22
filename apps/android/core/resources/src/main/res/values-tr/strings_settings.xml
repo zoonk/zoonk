@@ -28,7 +28,6 @@
   "settings_licenses_read": "140a819a1e6a448e833657273c88187a9ff532e27ddd432fb4d173f96eb267c1",
   "settings_licenses_website": "769ef0aeb62f23ff2895af6ba281781c64cad8ce029d70bc0dea31d58f45d395",
   "settings_manage_apple": "c29fcbf2b4a60bc30076eb974be648b478f953b02f672e305e3bc2153472bbb8",
-  "settings_memory": "3911f0bcf46d81a7f61300e0afcd096f009fdfcfd2f616c8ce41cc41315bcd32",
   "settings_preferences": "31384c1f613bc71225fe5af0806fcad5a6ddf7f106a452866e619028c1c75d37",
   "settings_preferences_app_language": "227c6274a735a8e8918de0c568bf4a6d7dd414a2755ebb426938b9ae57505afd",
   "settings_preferences_buddy": "5c4c03cd7407432f74b5e0172d2eb18b96955c86b1c0e6b1a1bf7dc883ed0a73",
@@ -53,7 +52,6 @@
 <resources>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Tercihler</string>
-    <string name="settings_memory">Bellek</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Gizlilik</string>
     <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
@@ -104,7 +102,7 @@
     <string name="country_home_tag">Burada yaşıyorsun</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Belirtilmedi</string>
-    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”. -->
     <string name="settings_about_you_value">%1$s / %2$s</string>
     <string name="settings_how_you_learn">Öğrenme şeklin</string>
     <string name="settings_edit_saying">Düzenle</string>

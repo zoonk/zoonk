@@ -94,7 +94,6 @@
   "tutor_offer_home_country_saved": "1e4741e3664c741ac73bed8060eaa325449a6eb845bd572fa22c8b1cacddcd6d",
   "tutor_offer_home_country_title": "6780258adfbba139ee1efb1c8e2a1e3d73f1199a61f349a0ac3cdfe794a138f7",
   "tutor_offer_manage": "08663edebad949480acce71052bbceb65c354aea61acd804c4f9313012893a35",
-  "tutor_offer_memory": "17f182ad954d3850ae86a771c857603ffc7bcd5008161cef4defc04e02343020",
   "tutor_offer_memory_description": "6e169211866e5782b195ec8a771624029fcb507bb9d91ece847bf633a3622047",
   "tutor_offer_mistakes": "7ffcc5cd9fbbd0a6977486869aa724fb3279882d27021b941bc381c19abb4da5",
   "tutor_offer_mock": "49b2bd83e29b7ca07e95b5c0387e51e5ceba374ca8831548b3d4e9b488c4221a",
@@ -291,7 +290,6 @@
     <plurals name="tutor_offer_pronunciation">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
-    <string name="tutor_offer_memory">메모리</string>
     <string name="tutor_offer_memory_description">짝꿍이 기억하는 내 정보를 확인하고 수정하거나 삭제할 수 있어요.</string>
     <string name="tutor_offer_stats">통계</string>
     <string name="tutor_offer_stats_description">에너지, 띠, 정답 수와 공부가 가장 잘되는 시간대.</string>

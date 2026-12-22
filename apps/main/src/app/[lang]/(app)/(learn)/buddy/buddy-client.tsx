@@ -26,7 +26,7 @@ import { useBuddyConversations } from "./use-buddy-conversations";
 const HREFS: BuddyHrefs = {
   collection: "/collection",
   energy: "/energy",
-  memory: "/settings/memory",
+  memory: "/settings/about-you",
 };
 
 type ThreadPage = ReturnType<ReturnType<typeof useBuddyPages>["readOf"]>;

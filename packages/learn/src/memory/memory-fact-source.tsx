@@ -4,41 +4,6 @@ import { type MemoryFactView } from "@zoonk/core/memory/memory-contract";
 import { useExtracted } from "next-intl";
 import { useFormatMomentDate } from "../_utils/iso-date";
 
-export type MemoryCategory = MemoryFactView["category"];
-
-/** The extractor gives the same English one id, so without a namespace a category would share another screen's translation, like the mastery state “Learning”. */
-export function MemoryCategoryName({ category }: { category: MemoryCategory }) {
-  const t = useExtracted("memoryCategories");
-
-  switch (category) {
-    case "goals":
-      return t("Goals");
-    case "background":
-      return t({
-        description:
-          "A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak.",
-        message: "Background",
-      });
-    case "routine":
-      return t("Routine");
-    case "preferences":
-      return t({
-        description: "[memory-category] The category for remembered learner likes and preferences.",
-        message: "Preferences",
-      });
-    case "learning":
-      return t({
-        description:
-          "[memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing.",
-        message: "Learning",
-      });
-    case "context":
-      return t("Context");
-    default:
-      return t("Context");
-  }
-}
-
 function useFactSourceName(fact: MemoryFactView): string {
   const t = useExtracted();
 

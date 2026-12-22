@@ -176,7 +176,7 @@ export function PlaceOffer({
     memory: {
       description: t("See, correct or delete what your buddy remembers about you."),
       icon: <BrainIcon />,
-      title: t("Memory"),
+      title: t("About you"),
     },
     stats: {
       description: t("Energy, belt, right answers and when you study best."),

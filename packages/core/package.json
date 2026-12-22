@@ -803,6 +803,7 @@
     "./profile/questions/answer-profile-question": "./src/profile/questions/answer-profile-question.ts",
     "./profile/questions/get-profile-questions": "./src/profile/questions/get-profile-questions.ts",
     "./profile/questions/profile-favorites": "./src/profile/questions/profile-favorites.ts",
+    "./profile/questions/profile-options": "./src/profile/questions/profile-options.ts",
     "./profile/questions/profile-question-contract": "./src/profile/questions/profile-question-contract.ts",
     "./profile/questions/profile-question-rules": "./src/profile/questions/profile-question-rules.ts",
     "./profile/questions/profile-question-view-schemas": "./src/profile/questions/profile-question-view-schemas.ts",

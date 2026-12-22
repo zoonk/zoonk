@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 @OptIn(SavedStateHandleSaveableApi::class)
-class MemoryViewModel(
+internal class MemoryViewModel(
     private val store: MemoryStore,
     handle: SavedStateHandle,
 ) : ViewModel() {
@@ -29,10 +29,8 @@ class MemoryViewModel(
     private val removals = visit.outcome<List<Removal>>()
     val removal get() = removals.value?.lastOrNull()?.takeUnless { it.status == MemoryUndo.Undoing }
 
-    private val saveFailure = visit.outcome<Unit>()
-
     /** A change didn't save on this visit: it was put back. */
-    val saveFailed get() = saveFailure.value != null
+    val saveFailure = visit.outcome<Unit>()
 
     fun setEnabled(enabled: Boolean) = save { store.setEnabled(enabled) }
 
@@ -113,7 +111,7 @@ class MemoryViewModel(
     }
 }
 
-data class FactEdit(
+internal data class FactEdit(
     val id: UUID,
     val saving: Boolean = false,
     val failed: Boolean = false,

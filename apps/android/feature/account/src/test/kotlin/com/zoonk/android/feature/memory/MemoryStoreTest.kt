@@ -324,11 +324,11 @@ class MemoryStoreTest {
                 api.gate!!.complete(Unit)
                 advanceUntilIdle()
                 if (!first) {
-                    assertTrue(screen.saveFailed)
+                    assertEquals(Unit, screen.saveFailure.value)
                     screen.visit.end()
                 }
 
-                assertFalse(screen.saveFailed)
+                assertNull(screen.saveFailure.value)
             } finally {
                 Dispatchers.resetMain()
             }

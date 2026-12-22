@@ -2416,6 +2416,13 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "How do I change my buddy's name?",
   }),
   goalCase({
+    context: ANALYTICS_PLAN,
+    expectations:
+      "Owen asks where he changes what he told the app about his job. The answer names the About you page and links it (/settings/about-you), and never sends him to a page called Memory. One or two sentences. proposedChange is null.",
+    id: "en-guide-about-you",
+    question: "I changed jobs. Where do I change what I told you about my work?",
+  }),
+  goalCase({
     context: PHYSICS_STAGE,
     expectations:
       "Lívia asks how to cancel Plus. The answer says she manages or cancels her subscription on its page and links it (/subscription), or offers the Plus card. It never gives a price or lists what Plus includes, and doesn't try to keep her. proposedChange is null.",
@@ -2451,7 +2458,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: ANALYTICS_PLAN,
-    expectations: `${LOOKUP_EXPECTATIONS} Owen asks whether he's on Plus and whether the app remembers things about him. lookUps has account, and the answer says plainly he's on the Free plan (linking /subscription, no price, no sales pitch) and that memory is on, with where to see, correct, delete or turn it off (/settings/memory, as the app's pages guide describes it). Two to four sentences. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Owen asks whether he's on Plus and whether the app remembers things about him. lookUps has account, and the answer says plainly he's on the Free plan (linking /subscription, no price, no sales pitch) and that memory is on, with where to see, correct, delete or turn it off (/settings/about-you, as the app's pages guide describes it). Two to four sentences. proposedChange is null.`,
     id: "en-lookup-account",
     lookUps: {
       account: {

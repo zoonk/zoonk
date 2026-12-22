@@ -1,19 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "memory_category_background": "b7dfda262c0da98ab1e12a599e97e7922ca3303e09efe1ec030897147c005acc",
-  "memory_category_context": "46a795e5178dcf26f08e1397211180d3adacf7c1b49926ee372b0d22d0a69c61",
-  "memory_category_goals": "4e5c877c3f3cbc66ca94755aff771a47afc1599fc813f3ef95a50441cbeb43db",
-  "memory_category_learning": "8876e752aa6790d90fe093b535f810f3a4f8255f7917de1e72e8bcb1543121d2",
-  "memory_category_preferences": "c578228e900689045a3d29d7aa3900bb19f7d7f0d0b63200ef183e8d76421a39",
-  "memory_category_routine": "e4c7fa92d463f10268524f86a43bfb2f480eb4b7f289c65d621c484ce0d622e2",
   "memory_change_undone": "74452c24007b1da26add2951d72be1a85f400afb2f6684fb0d133b73bcc9553d",
   "memory_delete": "364d76d54430196d45167d5a794447277899b58b751abc439e60c7fe1d245df8",
   "memory_edit": "0126f8657f26e6b919727f2abb3d6b35de9d2dd5f0973bce96daab897040bfe9",
   "memory_edit_description": "82eddc13a959b09a78f236a6ee05483447b2aa684db50987ad545e054294bacd",
   "memory_edit_label": "adfaca8495df48e754630b08fb1fed3dcf64e8b0876dffc232fabd6ace2eb7b1",
   "memory_edit_title": "2b8ed7915e66bcd61df5487f7d795a20e3b4b328b62d6920b6e2baf8f22734d7",
-  "memory_empty": "304e052af00e14777e45d17d7eb059ad05f0852ad6d4b5f4fb5c1beebfc2acc9",
   "memory_fact_options": "151bcc4e145753a25df65ab4f2a7ff445fe76420adef28447d168b5031357522",
   "memory_fact_source": "e4323f46e985fed5a7f0fd16d203ba9757f17aed2e994e7c00d8ee067a06e0fc",
   "memory_removed": "87da7cde8690facde170d808d977259ba704d729c8e1fcb6dcf1bda908ff98e7",
@@ -33,17 +26,7 @@
 -->
 <resources>
     <string name="memory_use">Lembrar coisas sobre você</string>
-    <string name="memory_empty">Nada por enquanto. O que você conta aparece aqui conforme você estuda e conversa.</string>
     <string name="memory_save_failed">Não deu para salvar. Tente de novo.</string>
-    <string name="memory_category_goals">Objetivos</string>
-    <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
-    <string name="memory_category_background">Estudos e trabalho</string>
-    <string name="memory_category_routine">Rotina</string>
-    <!-- [memory-category] The category of memories about the learner's preferences. -->
-    <string name="memory_category_preferences">Preferências</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
-    <string name="memory_category_learning">Aprendizado</string>
-    <string name="memory_category_context">Contexto</string>
     <string name="memory_source_noticed">Percebido pela sua atividade</string>
     <string name="memory_source_you">Você contou para a gente</string>
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->

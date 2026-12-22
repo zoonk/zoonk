@@ -22,7 +22,6 @@ import com.zoonk.android.feature.focustest.focusTestEntries
 import com.zoonk.android.feature.goalcontent.goalContentEntries
 import com.zoonk.android.feature.language.languageEntries
 import com.zoonk.android.feature.lessons.lessonsEntries
-import com.zoonk.android.feature.memory.memoryEntries
 import com.zoonk.android.feature.mindmaps.mindMapsEntries
 import com.zoonk.android.feature.mistakes.mistakesEntries
 import com.zoonk.android.feature.mock.chooser.mockChooserEntries
@@ -61,7 +60,6 @@ fun appEntries(
         accountEntries(app, navigator)
         settingsEntries(app, navigator)
         licensesEntries(navigator)
-        memoryEntries(app, navigator)
         feedbackEntries(app, navigator)
         subscriptionEntries(app, navigator)
         onboardingStartEntries(app, navigator)

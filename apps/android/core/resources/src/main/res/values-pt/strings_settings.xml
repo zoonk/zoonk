@@ -28,7 +28,6 @@
   "settings_licenses_read": "84f5cfd8cb25b136324ec19523b6bed8462da62dacc1acdff0f839753f20a63c",
   "settings_licenses_website": "86223ccf13dd4be2fc4c5c8f85321def04de2937de128691ee69deb29e4ffc43",
   "settings_manage_apple": "54ea7b0a585c3b1c84d09f43f879651eb21c9b4a4893a904d30d745a5db2f0c7",
-  "settings_memory": "b26ad80748ef1f65f98051eea9262ac7289642114abdd171ef67439d0fc02b87",
   "settings_preferences": "6237b6960c5e03446ca07a24d401d6a5bfd3f477ca4c04b93a064eed661a5ba1",
   "settings_preferences_app_language": "a26a9f74c772c9014b3041c94014540062f73f0d16ec567444a47495339a01d7",
   "settings_preferences_buddy": "74519878a20d0e6accc5d8b26290888df46e19e3bb76118fb01ce3180cbbec55",
@@ -53,7 +52,6 @@
 <resources>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferências</string>
-    <string name="settings_memory">Memória</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Privacidade</string>
     <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
@@ -104,7 +102,7 @@
     <string name="country_home_tag">Você mora aqui</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Não informado</string>
-    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”. -->
     <string name="settings_about_you_value">%1$s de %2$s</string>
     <string name="settings_how_you_learn">Como você aprende</string>
     <string name="settings_edit_saying">Editar</string>

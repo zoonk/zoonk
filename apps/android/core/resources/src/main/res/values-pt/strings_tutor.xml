@@ -94,7 +94,6 @@
   "tutor_offer_home_country_saved": "e021c7668cd81a250c6ac5570306ef5945e03bc54e54c8462fdeb2258b98188a",
   "tutor_offer_home_country_title": "710875d8b42511d927f1cd035e9923fd3747000ecc87db54ed77f69351166faa",
   "tutor_offer_manage": "2a8d52085f59490101751a021f437eb7cada2637961986799e0ac8adb52c9804",
-  "tutor_offer_memory": "15841997435827ffb42f7cbf26716f573046d8290a7d72dbe1776b27d2c3b312",
   "tutor_offer_memory_description": "2e07bdfa9718c2abf644fda9fa955578f144fe5f9f715da1ac330ca8bb15a732",
   "tutor_offer_mistakes": "0307d21ef863ec6430c08dec70b0986b6334bdf1d9889741a8b3de6475864c2d",
   "tutor_offer_mock": "289207f11996d88de2f6c36315c47f899501c3b284f2e16fdb5908959f6a5a49",
@@ -297,7 +296,6 @@
         <item quantity="many">Repita %d palavras</item>
         <item quantity="other">Repita %d palavras</item>
     </plurals>
-    <string name="tutor_offer_memory">Memória</string>
     <string name="tutor_offer_memory_description">Veja, corrija ou apague o que seu colega lembra sobre você.</string>
     <string name="tutor_offer_stats">Estatísticas</string>
     <string name="tutor_offer_stats_description">Energia, faixa, acertos e quando você estuda melhor.</string>

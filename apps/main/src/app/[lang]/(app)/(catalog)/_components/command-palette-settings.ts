@@ -24,15 +24,9 @@ export function useSettingsPaletteItems(isLoggedIn: boolean) {
           }),
           createNavigationPaletteItem({
             id: "aboutYou",
-            keywords,
+            keywords: `${keywords} ${t("Memory")} ${t("How you learn")}`,
             label: t("About you"),
             menu: getMenu("aboutYou"),
-          }),
-          createNavigationPaletteItem({
-            id: "memory",
-            keywords,
-            label: t("Memory"),
-            menu: getMenu("memory"),
           }),
           createNavigationPaletteItem({
             id: "subscription",
