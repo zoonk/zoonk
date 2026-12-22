@@ -6,8 +6,10 @@ import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
 import { backgroundPlacementTask } from "./background-placement/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
+import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changingFactsTask } from "./changing-facts/task";
+import { checkBrandExplorerTask } from "./check-brand-explorer/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
@@ -133,6 +135,8 @@ import { understandGoalTask } from "./understand-goal/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
+import { writeBrandExplorerTask } from "./write-brand-explorer/task";
+import { writeBrandPageTask } from "./write-brand-page/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
@@ -145,6 +149,10 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       understandGoalTask,
       courseIntentTask,
       brandPageKindTask,
+      brandSiteKindTask,
+      checkBrandExplorerTask,
+      writeBrandExplorerTask,
+      writeBrandPageTask,
       changingFactsTask,
       goalSpecificityTask,
       goalOpeningTask,
