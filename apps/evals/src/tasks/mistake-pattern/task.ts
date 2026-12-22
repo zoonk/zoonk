@@ -6,11 +6,7 @@ import {
   findMistakePattern,
 } from "@zoonk/ai/tasks/language/mistake-pattern";
 import { MISTAKE_PATTERN_CRITERIA } from "./criteria";
-import {
-  type MistakePatternExpected,
-  checkMistakePatternOutput,
-  scoreMistakePattern,
-} from "./scorer";
+import { type MistakePatternExpected, checkMistakePatternOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const mistakePatternTask: Task<
@@ -21,7 +17,7 @@ export const mistakePatternTask: Task<
   codeChecks: checkMistakePatternOutput,
   criteria: [...MISTAKE_PATTERN_CRITERIA, LEARNER_INSTRUCTIONS],
   description:
-    "Name one repeated pattern in a learner's recent language mistakes with a rule, contrast and drill, or say they were typos or unrelated: code checks, then a judge",
+    "Name one repeated pattern in a learner's recent language mistakes with a rule, contrast and drill, or say they were typos or unrelated (code checks)",
   generate: findMistakePattern,
   id: "mistake-pattern",
   name: "Mistake pattern",
@@ -33,6 +29,5 @@ export const mistakePatternTask: Task<
     waits: "Nobody: background work",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreMistakePattern,
   testCases: TEST_CASES,
 };

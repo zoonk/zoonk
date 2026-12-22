@@ -5,7 +5,7 @@ import {
   generateConversationScenario,
 } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { CONVERSATION_SCENARIO_CRITERIA } from "./criteria";
-import { checkScenario, scoreScenario } from "./scorer";
+import { checkScenario } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const conversationScenarioTask: Task<
@@ -26,6 +26,5 @@ export const conversationScenarioTask: Task<
     reason: "Cached per chapter, level and country and reused by every learner of the unit there",
     waits: "Prepared ahead in a workflow; a request writes it when missing",
   },
-  score: scoreScenario,
   testCases: TEST_CASES,
 };

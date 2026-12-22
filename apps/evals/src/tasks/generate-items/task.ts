@@ -1,7 +1,7 @@
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type GenerateItemsParams, type generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { GENERATE_ITEMS_CRITERIA } from "./criteria";
-import { checkGeneratedItems, scoreGeneratedItems } from "./scorer";
+import { checkGeneratedItems } from "./scorer";
 import { type GenerateItemsExpected, TEST_CASES } from "./test-cases";
 import { generateItemsWithDrawings } from "./with-drawings";
 
@@ -13,7 +13,7 @@ export const generateItemsTask: Task<
   codeChecks: checkGeneratedItems,
   criteria: GENERATE_ITEMS_CRITERIA,
   description:
-    "Write practice and exam items for a skill and format: code checks (one right answer, distinct options, a misconception per wrong option, math recomputed), then a judge on correctness and exam realism",
+    "Write practice and exam items for a skill and format: code checks (one right answer, distinct options, a misconception per wrong option, math recomputed)",
   generate: (input) => generateItemsWithDrawings({ ...input, country: input.country ?? null }),
   id: "generate-items",
   name: "Generate items",
@@ -25,6 +25,5 @@ export const generateItemsTask: Task<
     waits: "Prepared ahead or in the background",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreGeneratedItems,
   testCases: TEST_CASES,
 };

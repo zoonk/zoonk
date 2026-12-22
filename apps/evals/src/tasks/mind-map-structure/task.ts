@@ -1,4 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { DEFAULT_REASONING } from "@/lib/models";
 import { type Criterion, type Task, type TaskCodeChecks } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
@@ -30,14 +29,14 @@ const checkOutput: TaskCodeChecks = ({ output, testCase }) => {
   const { chapter } = testCase.userInput as MindMapStructureInput;
   const structure = JSON.parse(output) as MindMapStructure;
 
-  return { ...checkMindMap({ chapter, structure }), judgedOutput: output };
+  return { ...checkMindMap({ chapter, structure }) };
 };
 
 export const mindMapStructureTask: Task<MindMapStructureInput, MindMapStructure> = {
   codeChecks: checkOutput,
   criteria: CRITERIA,
   description:
-    "Write a chapter's mind map from its lessons: code checks names, numbers, left-out lessons and label length, then a judge reads the rest",
+    "Write a chapter's mind map from its lessons: code checks names, numbers, left-out lessons and label length",
   generate: async ({ chapter, model, reasoning, useFallback }) => {
     if (reasoning && reasoning !== DEFAULT_REASONING) {
       throw new Error(
@@ -71,12 +70,5 @@ export const mindMapStructureTask: Task<MindMapStructureInput, MindMapStructure>
       "Written once per chapter and reread by each learner; the drawing's wait dwarfs the text's",
     waits: "A learner who opened the map waits for its text, then its drawing",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkOutput({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

@@ -1,7 +1,7 @@
 import { scoreImageEdges } from "@/lib/image-edges";
 import { readEvalImage, saveEvalImage } from "@/lib/image-files";
 import { judgeImage } from "@/lib/image-judge";
-import { assertJudging } from "@/lib/judge";
+import { assertPaidScoring } from "@/lib/paid-scoring";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type Criterion, type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
@@ -80,7 +80,7 @@ async function scoreText({
 }
 
 const scoreMindMapImage: TaskScorer = async ({ output, testCase }) => {
-  assertJudging();
+  assertPaidScoring();
 
   const parsed = JSON.parse(output) as MindMapImageOutput;
   const image = await readEvalImage(parsed.imagePath);

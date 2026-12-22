@@ -6,14 +6,14 @@ import {
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { ALPHABET_LESSON_CRITERIA } from "./criteria";
-import { checkAlphabetLessonOutput, scoreAlphabetLesson } from "./scorer";
+import { checkAlphabetLessonOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const alphabetLessonTask: Task<GenerateAlphabetLessonParams, AlphabetLessonContent> = {
   codeChecks: checkAlphabetLessonOutput,
   criteria: [...ALPHABET_LESSON_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
-    "Write the first alphabet lesson for a non-Latin script: the letters, their sounds for the learner's language, real forms and a short intro: code checks, then a judge",
+    "Write the first alphabet lesson for a non-Latin script: the letters, their sounds for the learner's language, real forms and a short intro (code checks)",
   generate: generateAlphabetLesson,
   id: "alphabet-lesson",
   name: "Alphabet lesson",
@@ -25,6 +25,5 @@ export const alphabetLessonTask: Task<GenerateAlphabetLessonParams, AlphabetLess
     waits: "A learner may wait when the lesson is opened before it's written",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreAlphabetLesson,
   testCases: TEST_CASES,
 };

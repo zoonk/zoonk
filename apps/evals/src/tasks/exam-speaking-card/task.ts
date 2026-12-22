@@ -6,7 +6,7 @@ import {
   generateExamSpeakingCard,
 } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { EXAM_SPEAKING_CARD_CRITERIA } from "./criteria";
-import { checkExamSpeakingCardOutput, scoreExamSpeakingCardOutput } from "./scorer";
+import { checkExamSpeakingCardOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const examSpeakingCardTask: Task<GenerateExamSpeakingCardParams, ExamSpeakingCardOutput> = {
@@ -25,6 +25,5 @@ export const examSpeakingCardTask: Task<GenerateExamSpeakingCardParams, ExamSpea
     reason: "Personal to one try; a cheaper model wrote it in the wrong language",
     waits: "A learner can wait when they start the speaking task",
   },
-  score: scoreExamSpeakingCardOutput,
   testCases: TEST_CASES,
 };

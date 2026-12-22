@@ -85,10 +85,10 @@ function runCodeChecks({
 }
 
 function keySolveFrom(checks: CodeCheckResult, frozen: Manifest["cases"][number]) {
-  return checks.keyFlawLocators?.length
+  return checks.keyFlawLocators?.length && checks.keySolveOutput !== undefined
     ? {
         locators: checks.keyFlawLocators,
-        output: checks.keySolveOutput ?? checks.judgedOutput,
+        output: checks.keySolveOutput,
         prompt: keySolvePrompt(frozen),
       }
     : null;

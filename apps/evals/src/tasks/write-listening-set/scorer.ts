@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   findListeningRenderProblems,
   findListeningSetProblems,
@@ -74,7 +73,8 @@ export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase 
       ...new Set([...saved.problems, ...remaining]),
       ...(passing.length === 0 ? ["No listening question passed the save checks."] : []),
     ],
-    judgedOutput: JSON.stringify(
+    keyFlawLocators: passing.map((entry) => entry.itemLocator),
+    keySolveOutput: JSON.stringify(
       {
         ...set,
         questions: passing.map(({ question, itemLocator }) => ({ ...question, itemLocator })),
@@ -82,17 +82,8 @@ export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase 
       null,
       2,
     ),
-    keyFlawLocators: passing.map((entry) => entry.itemLocator),
     passed: passing.length === 0 ? 0 : passing.length + (setProblems.length === 0 ? SET_CHECKS : 0),
     problems: [...setProblems, ...checked.flatMap((entry) => entry.problems)],
     total: checked.length + SET_CHECKS,
   };
 };
-
-export const scoreWriteListeningSet: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkWriteListeningSetOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

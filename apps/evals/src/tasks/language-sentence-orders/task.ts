@@ -5,11 +5,7 @@ import {
   toOrderCandidates,
 } from "@zoonk/core/library/language/sentence-orders";
 import { SENTENCE_ORDERS_CRITERIA } from "./criteria";
-import {
-  type CheckedSentenceOrders,
-  checkLanguageSentenceOrders,
-  scoreLanguageSentenceOrders,
-} from "./scorer";
+import { type CheckedSentenceOrders, checkLanguageSentenceOrders } from "./scorer";
 import { type SentenceOrdersExpected, type SentenceOrdersInput, TEST_CASES } from "./test-cases";
 
 /** The pipeline production runs: the model under test generates, then the reviewer keeps what a teacher accepts. */
@@ -52,6 +48,5 @@ export const languageSentenceOrdersTask: Task<
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLanguageSentenceOrders,
   testCases: TEST_CASES,
 };

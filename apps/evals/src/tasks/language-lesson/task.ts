@@ -6,7 +6,7 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LANGUAGE_LESSON_CRITERIA } from "./criteria";
-import { checkLanguageLessonOutput, scoreLanguageLesson } from "./scorer";
+import { checkLanguageLessonOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonContent> = {
@@ -26,6 +26,5 @@ export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonConten
     waits: "Prepared ahead, or a learner waits when it's opened live",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLanguageLesson,
   testCases: TEST_CASES,
 };

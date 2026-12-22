@@ -5,7 +5,7 @@ import {
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { ALPHABET_LESSON_FIX_CRITERIA } from "./criteria";
-import { checkAlphabetLessonFixOutput, scoreAlphabetLessonFix } from "./scorer";
+import { checkAlphabetLessonFixOutput } from "./scorer";
 import { type AlphabetLessonFixInput, TEST_CASES } from "./test-cases";
 
 export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphabetLesson> = {
@@ -24,6 +24,5 @@ export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphab
     waits: "Nobody: background work",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreAlphabetLessonFix,
   testCases: TEST_CASES,
 };

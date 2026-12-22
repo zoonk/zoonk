@@ -1,6 +1,5 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { parseSavedLanguageActivities } from "@/lib/saved-language-lesson";
-import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks } from "@/lib/types";
 import { cleanLanguageActivities } from "@zoonk/core/library/language/_utils/clean-language-lesson";
 import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { CONVERSATION_CRITERION } from "../language-lesson/criteria";
@@ -38,7 +37,7 @@ export const checkLanguageLessonActivities: TaskCodeChecks<LanguageLessonActivit
 
   if (!activities) {
     const problems = ["The output isn't a table and a conversation."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
   }
 
   const misplaced = TEMPLATES.flatMap((template) => {
@@ -62,21 +61,8 @@ export const checkLanguageLessonActivities: TaskCodeChecks<LanguageLessonActivit
   const problems = [...misplaced, ...dropped];
 
   return {
-    judgedOutput: output,
     passed: TEMPLATES.length - Math.min(problems.length, TEMPLATES.length),
     problems,
     total: TEMPLATES.length,
   };
 };
-
-export const scoreLanguageLessonActivities: TaskScorer<LanguageLessonActivitiesExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLanguageLessonActivities({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

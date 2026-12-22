@@ -23,7 +23,7 @@ An eval's job is to find the cheapest model that serves the task as well as a pr
 - When what's missing could reverse the choice, the check isn't finished: collect it.
 - A reader counts only after it passes its planted-defect controls on packets as long as the task's. Check the saved comparisons (`eval-results/comparisons/`) and the control banks (`datasets/controls/`) before choosing one. Each comparison also reports how often each reader preferred its own family.
 - Readers from Claude and GPT read every pair. A third family reads every pair when the rivals are a Claude model and a GPT model; otherwise it's a capped tie-breaker for the cases the others leave unresolved, never a reader of every packet.
-- The scoring judge runs only when asked; its score informs and never decides. It runs on the latest Astra, and a judge upgrade never pays to rescore saved results. Image models are chosen by blind pairs with vision readers, and the image judge's named flaws matter more than its number. Audio tasks keep their checks.
+- No model scores written outputs. Image models are chosen by blind pairs with vision readers, and the image judge's named flaws matter more than its number. Audio tasks keep their checks.
 - Before switching a model for shared content, the owner reads the decisive cases blind on a page from `eval:comparison page` ([the owner's blind read](running-evals.md#the-owners-blind-read)). Private content switches on shown practical equivalence.
 - The comment beside a model says why it was chosen and cites the comparison that chose it.
 

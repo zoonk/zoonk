@@ -8,7 +8,6 @@ import {
   COURSE_DETAILS_CRITERIA,
   type CourseDetailsExpected,
   checkCourseDetailsOutput,
-  scoreCourseDetails,
 } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -31,6 +30,5 @@ export const courseDetailsTask: Task<
     reason: "Every visitor reads it, and a wrong promise is a broken one",
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
-  score: scoreCourseDetails,
   testCases: TEST_CASES,
 };

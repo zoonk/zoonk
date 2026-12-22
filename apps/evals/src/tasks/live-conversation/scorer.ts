@@ -1,5 +1,4 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { toWords } from "@/lib/words";
 import { hasLiveCallVariety } from "@zoonk/ai/tasks/language/live-conversation-instructions";
 import { type CallTurn } from "./learner";
@@ -107,17 +106,6 @@ function checkNoteQuotes({ input, turns }: { input: LiveConversationInput; turns
       ];
 }
 
-function formatTranscript(turns: readonly CallTurn[]): string {
-  return turns
-    .map((turn) => {
-      const speaker = turn.speaker === "character" ? "CHARACTER" : "LEARNER";
-      const unprompted = turn.unprompted ? " (while the learner was still writing)" : "";
-
-      return `${speaker}${unprompted}: ${turn.text}`;
-    })
-    .join("\n");
-}
-
 function checkCall({
   input,
   output,
@@ -138,7 +126,6 @@ function checkCall({
 
   return {
     criteria: [...new Set(failed.map((check) => check.criterion))],
-    judgedOutput: formatTranscript(turns),
     passed: checks.length - failed.length,
     problems: failed.map((check) => check.problem),
     total: checks.length,
@@ -149,11 +136,3 @@ export const checkLiveConversationOutput: TaskCodeChecks = ({ output, testCase }
   const input = testCase.userInput as LiveConversationInput;
   return checkCall({ input, output });
 };
-
-export const scoreLiveConversation: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLiveConversationOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

@@ -1,4 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type WritingFeedbackInput,
@@ -15,13 +14,7 @@ const checkQuote: TaskCodeChecks = ({ output, testCase }) => {
     ? []
     : ["Missing feedback kind, explanation or exact passage from one answer."];
 
-  return {
-    blockingProblems: problems,
-    judgedOutput: output,
-    passed: feedback ? 1 : 0,
-    problems,
-    total: 1,
-  };
+  return { blockingProblems: problems, passed: feedback ? 1 : 0, problems, total: 1 };
 };
 
 export const writingFeedbackTask: Task<WritingFeedbackInput> = {
@@ -59,12 +52,5 @@ export const writingFeedbackTask: Task<WritingFeedbackInput> = {
     reason: "A false attribution or a missed misconception teaches the wrong lesson.",
     waits: "The learner waits for feedback on submission.",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkQuote({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

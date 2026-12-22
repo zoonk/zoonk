@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { CONVERSATION_FEEDBACK_CRITERIA } from "./criteria";
-import { checkConversationFeedbackOutput, scoreConversationFeedback } from "./scorer";
+import { checkConversationFeedbackOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const conversationFeedbackTask: Task<
@@ -30,6 +30,5 @@ export const conversationFeedbackTask: Task<
       "The learner waits on a full review. Within the wait budget, favor complete corrections and true explanations.",
     waits: "A learner waits right after the call ends",
   },
-  score: scoreConversationFeedback,
   testCases: TEST_CASES,
 };

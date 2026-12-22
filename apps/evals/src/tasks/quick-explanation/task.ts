@@ -1,5 +1,4 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type OptionalCountry, type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type QuickExplanation,
@@ -26,7 +25,6 @@ const checkOutput: TaskCodeChecks = ({ output }) => {
     ...(parsed.success && problems.length === 0
       ? answerKeyEvidence((label) => ({ ...parsed.data, check: label(parsed.data.check, "check") }))
       : {}),
-    judgedOutput: output,
     passed: problems.length === 0 ? 1 : 0,
     problems,
     total: 1,
@@ -40,7 +38,7 @@ export const quickExplanationTask: Task<
   codeChecks: checkOutput,
   criteria: QUICK_EXPLANATION_CRITERIA,
   description:
-    "Answer a question in 4 to 6 short screens with one check, a 'Now you know' recap and a 'Want to go further?' hint: code checks, then a judge",
+    "Answer a question in 4 to 6 short screens with one check, a 'Now you know' recap and a 'Want to go further?' hint (code checks)",
   generate: (input) => generateQuickExplanation({ ...input, country: input.country ?? null }),
   id: "quick-explanation",
   latencyBudget: QUICK_EXPLANATION_LATENCY_BUDGET,
@@ -54,12 +52,5 @@ export const quickExplanationTask: Task<
     waits: "A learner waits: the first screen should show in about 20 seconds",
   },
   requiresAnswerKeyCheck: true,
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkOutput({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

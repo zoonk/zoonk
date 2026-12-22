@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type ActivityHintReference,
   type ActivityHintSchema,
@@ -51,25 +50,13 @@ const checkActivityHint: TaskCodeChecks = ({ output, testCase }) => {
   if (!hint?.text?.trim()) {
     const problems = ["The output isn't a hint."];
 
-    return {
-      blockingProblems: problems,
-      judgedOutput: output,
-      passed: 0,
-      problems,
-      total: TOTAL_CHECKS,
-    };
+    return { blockingProblems: problems, passed: 0, problems, total: TOTAL_CHECKS };
   }
 
   if (hintLeaksSolution({ hint: hint.text, lines: leakLines(reference) })) {
     const problems = ["The hint writes a line of the solution whole, so production shows nothing."];
 
-    return {
-      blockingProblems: problems,
-      judgedOutput: output,
-      passed: 0,
-      problems,
-      total: TOTAL_CHECKS,
-    };
+    return { blockingProblems: problems, passed: 0, problems, total: TOTAL_CHECKS };
   }
 
   const outOfRange =
@@ -90,20 +77,11 @@ const checkActivityHint: TaskCodeChecks = ({ output, testCase }) => {
 
   return {
     criteria: [...(focusProblems.length > 0 ? ["focus"] : []), ...(isCutOff ? ["glance"] : [])],
-    judgedOutput: output,
     passed: TOTAL_CHECKS - problems.length,
     problems,
     total: TOTAL_CHECKS,
   };
 };
-
-const scoreActivityHint: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkActivityHint({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });
 
 export const activityHintTask: Task<ActivityHintInput, ActivityHintSchema> = {
   codeChecks: checkActivityHint,
@@ -123,6 +101,5 @@ export const activityHintTask: Task<ActivityHintInput, ActivityHintSchema> = {
       "Made on a tap for one learner and never stored, so the cheapest model whose hints are right within the wait",
     waits: "The learner waits after tapping for a hint",
   },
-  score: scoreActivityHint,
   testCases: TEST_CASES,
 };

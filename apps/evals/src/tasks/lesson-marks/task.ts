@@ -3,7 +3,7 @@ import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import { type LessonMarksParams, tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LESSON_MARKS_CRITERIA } from "./criteria";
-import { type LessonMarksEvalOutput, checkLessonMarks, scoreLessonMarks } from "./scorer";
+import { type LessonMarksEvalOutput, checkLessonMarks } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 type MarksCaseInput = Pick<LessonMarksParams, "ideas" | "language" | "lessonTitle" | "screens">;
@@ -32,6 +32,5 @@ export const lessonMarksTask: Task<MarksCaseInput, LessonMarksEvalOutput> = {
     reason: "Shared marks; the cheapest at minimal reasoning that also gave least away",
     waits: "A learner opening the lesson can wait for screen markings",
   },
-  score: scoreLessonMarks,
   testCases: TEST_CASES,
 };

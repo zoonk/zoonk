@@ -1,7 +1,7 @@
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type LessonSpecParams, generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { LESSON_SPEC_CRITERIA } from "./criteria";
-import { checkLessonSpecOutput, scoreLessonSpec } from "./scorer";
+import { checkLessonSpecOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
@@ -30,6 +30,5 @@ export const lessonSpecTask: Task<
     waits: "A learner may be waiting for the lesson being planned",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLessonSpec,
   testCases: TEST_CASES,
 };

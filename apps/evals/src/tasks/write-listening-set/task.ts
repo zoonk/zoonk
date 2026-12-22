@@ -4,7 +4,7 @@ import {
   writeListeningSet,
 } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { WRITE_LISTENING_SET_CRITERIA } from "./criteria";
-import { checkWriteListeningSetOutput, scoreWriteListeningSet } from "./scorer";
+import { checkWriteListeningSetOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const writeListeningSetTask: Task<
@@ -14,7 +14,7 @@ export const writeListeningSetTask: Task<
   codeChecks: checkWriteListeningSetOutput,
   criteria: WRITE_LISTENING_SET_CRITERIA,
   description:
-    "Write one listening exam recording (speakers with accents, turns) and its questions with the script words that answer them: code checks (evidence heard word for word, typed answers said, order, count, speakers, length, item checks), then a judge on exam realism, natural speech and fair questions",
+    "Write one listening exam recording (speakers with accents, turns) and its questions with the script words that answer them: code checks (evidence heard word for word, typed answers said, order, count, speakers, length, item checks)",
   generate: writeListeningSet,
   id: "write-listening-set",
   name: "Write listening set",
@@ -26,6 +26,5 @@ export const writeListeningSetTask: Task<
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreWriteListeningSet,
   testCases: TEST_CASES,
 };

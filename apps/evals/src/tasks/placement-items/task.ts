@@ -4,7 +4,7 @@ import {
   type generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { GENERATE_ITEMS_CRITERIA } from "../generate-items/criteria";
-import { checkPlacementItems, scorePlacementItems } from "./scorer";
+import { checkPlacementItems } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 import { generatePlacementItemsWithDrawings } from "./with-drawings";
 
@@ -28,6 +28,5 @@ export const placementItemsTask: Task<
     waits: "Prepared ahead; the wait comes from the caller",
   },
   requiresAnswerKeyCheck: true,
-  score: scorePlacementItems,
   testCases: TEST_CASES,
 };

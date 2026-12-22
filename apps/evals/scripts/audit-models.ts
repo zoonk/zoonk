@@ -236,12 +236,13 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
 
       /**
        * A free code check scores every output it sees, so an output whose only score is a stale
-       * code check ran before its case's expectations changed. Any other unscored output waits on
-       * a paid judge, which runs only when asked and decides nothing, so the output alone shows
-       * the model ran.
+       * code check ran before its case's expectations changed. Any other output without a current
+       * score shows by itself that the model ran.
        */
       const staleCodeChecks = new Set(
-        savedScores.flatMap((result) => (result.judge ? [] : [result.testCase.id])),
+        savedScores.flatMap((result) =>
+          !result.judge && (task.score || result.codeCheck) ? [result.testCase.id] : [],
+        ),
       );
 
       const runs = currentOutputs.filter(
