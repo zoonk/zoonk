@@ -22,7 +22,7 @@ function toHref(pages: { answered: number; waiting: number }) {
 async function Problems({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
 
-  const [t, { answered, waiting }, { company, person }] = await Promise.all([
+  const [t, { answered, waiting }, { person }] = await Promise.all([
     getExtracted(),
     listBrandProblems({
       answeredPage: toPageNumber(query.answered),
@@ -39,19 +39,18 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
 
   const most = Math.max(...problems.map((problem) => countAsks(problem)));
   const pages = { answered: answered.page, waiting: waiting.page };
-  const shared = { most, showsLanguage: company.languages.length > 1 };
 
   return (
     <>
       <ProblemGroup
-        {...shared}
+        most={most}
         list={waiting}
         title={t("Needs a lesson")}
         toHref={(page) => toHref({ ...pages, waiting: page })}
         waiting
       />
       <ProblemGroup
-        {...shared}
+        most={most}
         list={answered}
         title={t("Has a lesson")}
         toHref={(page) => toHref({ ...pages, answered: page })}

@@ -19,7 +19,7 @@ export function CountedPeople({
   const format = useFormatter();
 
   return (
-    <>
+    <div className="max-w-column flex flex-col gap-9">
       <div className="flex flex-col gap-1">
         <BigQuantity>{format.number(recentLearners)}</BigQuantity>
         <span className="text-muted-foreground text-sm">
@@ -43,6 +43,6 @@ export function CountedPeople({
         </PageSection>
       )}
       <SubscribeInvite isMain isOwner={isOwner} />
-    </>
+    </div>
   );
 }

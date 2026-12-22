@@ -25,7 +25,12 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   }
 
   if (dashboard.status !== "ready") {
-    return <DashboardGate company={site.name} loggedOut={dashboard.status === "unauthorized"} />;
+    return (
+      <DashboardGate
+        company={{ color: site.color, logo: site.logo, name: site.name }}
+        loggedOut={dashboard.status === "unauthorized"}
+      />
+    );
   }
 
   const { company, person, subscribed } = dashboard;

@@ -1,3 +1,4 @@
+import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -10,7 +11,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { LockIcon, LogInIcon } from "lucide-react";
+import { LogInIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { UseAnotherAccount } from "./use-another-account";
 
@@ -22,7 +23,7 @@ export async function DashboardGate({
   company,
   loggedOut,
 }: {
-  company: string;
+  company: { color: string | null; logo: string | null; name: string };
   loggedOut: boolean;
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
@@ -32,14 +33,14 @@ export async function DashboardGate({
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center p-5">
       <Empty className="flex-none">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <LockIcon aria-hidden="true" />
+          <EmptyMedia>
+            <CompanyMark {...company} />
           </EmptyMedia>
           <EmptyTitle>
             <h1>
               {loggedOut
-                ? t("Log in to manage {company}", { company })
-                : t("Only {company}’s team can open this page", { company })}
+                ? t("Log in to manage {company}", { company: company.name })
+                : t("Only {company}’s team can open this page", { company: company.name })}
             </h1>
           </EmptyTitle>
           {!loggedOut && (

@@ -164,6 +164,7 @@ describe("what a company reads about its learners", () => {
     const [ana, ben] = await Promise.all([
       askerFixture({ company, words: "Nobody pays me" }),
       askerFixture({ agreed: false, company, words: "Do not show this" }),
+      askerFixture({ company, words: company.problem.title }),
     ]);
 
     await signInAs(company.owner);
@@ -179,16 +180,17 @@ describe("what a company reads about its learners", () => {
     const [people, problem, agreed, silent] = await read();
 
     expect(people).toMatchObject({
-      counts: { everyone: 1 },
-      people: [{ email: ana.user.email, id: ana.user.id }],
+      counts: { everyone: 2 },
+      people: expect.arrayContaining([expect.objectContaining({ email: ana.user.email })]),
       unnamed: 1,
     });
 
     expect(problem).toMatchObject({
-      problem: { people: 2 },
+      problem: { people: 3 },
       words: [{ person: { id: ana.user.id }, words: "Nobody pays me" }],
     });
 
+    expect(JSON.stringify(people)).not.toContain(ben.user.email);
     expect(agreed).toMatchObject({ person: { wants: "Nobody pays me" }, status: "ready" });
     expect(silent).toStrictEqual({ status: "notFound" });
 

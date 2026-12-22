@@ -17,14 +17,14 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Dein Buddy beantwortet deine Fragen und passt deinen Plan an."
 
-#: src/call/call-view.tsx
-#: src/conversation/conversation-view.tsx
+#: src/call/call-page.tsx
+#: src/conversation/conversation-page.tsx
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "Gespräch"
 
 #: src/challenge/challenge-page.tsx
-#: src/checkpoint/checkpoint-view.tsx
+#: src/checkpoint/checkpoint-page.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Herausforderung"

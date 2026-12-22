@@ -1,6 +1,6 @@
 "use client";
 
-import { requestExportAction } from "@/lib/dashboard/request-actions";
+import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -27,7 +27,7 @@ export function ExportPeople({ file }: { file?: string }) {
   return (
     <Button
       busy={pending}
-      onClick={() => ask(() => requestExportAction())}
+      onClick={() => ask(() => requestProtectedAction({ input: {}, kind: "exportPeople" }))}
       size="bar"
       variant="outline"
     >

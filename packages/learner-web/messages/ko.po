@@ -17,14 +17,14 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "짝꿍이 질문에 답하고 계획을 조정해 줘요."
 
-#: src/call/call-view.tsx
-#: src/conversation/conversation-view.tsx
+#: src/call/call-page.tsx
+#: src/conversation/conversation-page.tsx
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "대화"
 
 #: src/challenge/challenge-page.tsx
-#: src/checkpoint/checkpoint-view.tsx
+#: src/checkpoint/checkpoint-page.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "챌린지"

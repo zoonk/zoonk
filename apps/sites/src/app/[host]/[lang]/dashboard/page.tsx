@@ -26,7 +26,7 @@ async function HomeContent() {
 
     return (
       <FreshHome
-        address={`${company.slug}.zoonk.app`}
+        address={company.address}
         canManage={person.role !== "member"}
         color={company.color}
         example={page?.example ?? ""}
@@ -39,11 +39,11 @@ async function HomeContent() {
   }
 
   return (
-    <>
+    <div className="max-w-column flex flex-col gap-10">
       {topProblem && <TopProblem problem={topProblem} />}
       <WeeklyFinishers weeks={weeks} />
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
-    </>
+    </div>
   );
 }
 

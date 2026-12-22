@@ -18,7 +18,7 @@ function RootBar() {
         </div>
       }
       back={
-        <div className="contents lg:hidden" data-phone-only="">
+        <div className="-ms-1 min-w-0 lg:hidden" data-phone-only="">
           <DashboardCompany />
         </div>
       }

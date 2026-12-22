@@ -1,13 +1,18 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
+import { headers } from "next/headers";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type BrandRole } from "../team/roles";
 import { siteTag } from "./get-site";
+import { requestSiteHost } from "./request";
+import { siteIdentity } from "./site-auth";
 
 export type BrandDashboard = {
   company: {
+    /** Where its page lives: its own domain once that works, or its zoonk.app address. */
+    address: string;
     color: string | null;
     id: string;
     languages: string[];
@@ -19,6 +24,14 @@ export type BrandDashboard = {
   subscribed: boolean;
 };
 
+/** Someone logged in on this site who isn't on its team needs another account, not another login. */
+async function hasAccountHere(): Promise<boolean> {
+  const request = await headers();
+  const host = requestSiteHost(request);
+  const account = host ? await siteIdentity({ host, request }) : null;
+  return account !== null && !account.user.isAnonymous;
+}
+
 /** Whose dashboard this is and who opened it. */
 export async function getBrandDashboard(
   organizationId?: string,
@@ -26,6 +39,10 @@ export async function getBrandDashboard(
   "use cache: private";
 
   const reader = await getBrandReader(organizationId);
+
+  if (reader.status === "unauthorized" && (await hasAccountHere())) {
+    return { status: "notFound" };
+  }
 
   if (reader.status !== "ready") {
     return reader;
@@ -35,7 +52,12 @@ export async function getBrandDashboard(
 
   const [company, person] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
-      select: { brandSite: { select: { color: true, languages: true } }, logo: true, name: true },
+      select: {
+        brandDomain: { select: { hostname: true, verifiedAt: true } },
+        brandSite: { select: { color: true, languages: true } },
+        logo: true,
+        name: true,
+      },
       where: { id: reader.organizationId },
     }),
     prisma.user.findUniqueOrThrow({
@@ -46,6 +68,10 @@ export async function getBrandDashboard(
 
   return {
     company: {
+      address:
+        reader.subscribed && company.brandDomain?.verifiedAt
+          ? company.brandDomain.hostname
+          : `${reader.slug}.zoonk.app`,
       color: company.brandSite?.color ?? null,
       id: reader.organizationId,
       languages: company.brandSite?.languages ?? [],

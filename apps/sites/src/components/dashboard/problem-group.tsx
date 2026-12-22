@@ -5,13 +5,11 @@ import {
 import {
   ListGroup,
   ListRowContent,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LanguageFlag } from "@zoonk/ui/components/language-flag";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { countAsks, useAskedLabel } from "./asked-count";
@@ -20,25 +18,18 @@ import { ListPages } from "./list-pages";
 function ProblemRow({
   most,
   problem,
-  showsLanguage,
   waiting,
 }: {
   most: number;
   problem: ProblemSummary;
-  showsLanguage: boolean;
   waiting: boolean;
 }) {
   const asked = useAskedLabel(problem);
 
   return (
     <ListRowLink href={`/dashboard/problems/${problem.id}`}>
-      {showsLanguage && (
-        <ListRowLeading>
-          <LanguageFlag className="w-5" language={problem.language} />
-        </ListRowLeading>
-      )}
       <ListRowContent>
-        <ListRowTitle>{problem.title}</ListRowTitle>
+        <ListRowTitle lang={problem.language}>{problem.title}</ListRowTitle>
       </ListRowContent>
       <Meter as="span" className="h-2 w-20 shrink-0 self-center bg-transparent sm:w-48 lg:w-80">
         <MeterFill
@@ -59,14 +50,12 @@ function ProblemRow({
 export function ProblemGroup({
   list,
   most,
-  showsLanguage,
   title,
   toHref,
   waiting = false,
 }: {
   list: ProblemList;
   most: number;
-  showsLanguage: boolean;
   title: string;
   toHref: (page: number) => string;
   waiting?: boolean;
@@ -82,13 +71,7 @@ export function ProblemGroup({
       <PageSectionTitle>{title}</PageSectionTitle>
       <ListGroup>
         {list.problems.map((problem) => (
-          <ProblemRow
-            key={problem.id}
-            most={most}
-            problem={problem}
-            showsLanguage={showsLanguage}
-            waiting={waiting}
-          />
+          <ProblemRow key={problem.id} most={most} problem={problem} waiting={waiting} />
         ))}
       </ListGroup>
       <ListPages

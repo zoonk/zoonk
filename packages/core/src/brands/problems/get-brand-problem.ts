@@ -26,7 +26,10 @@ type WordsRow = {
   words: string;
 };
 
-/** The latest words of each person who agreed that the company reads them. */
+/**
+ * The latest words of each person who agreed that the company reads them. Someone who picked the
+ * problem from the page's suggestions wrote nothing.
+ */
 async function listWords({
   organizationId,
   page,
@@ -46,13 +49,14 @@ async function listWords({
         account.name,
         account.image
       FROM onboarding_drafts draft
+      JOIN brand_problems problem ON problem.id = draft.brand_problem_id
       JOIN brand_people person
         ON person.user_id = draft.user_id AND person.organization_id = draft.organization_id
       JOIN users account ON account.id = draft.user_id
       WHERE draft.brand_problem_id = ${problemId}::uuid
         AND draft.organization_id = ${organizationId}::uuid
         AND person.consented_at IS NOT NULL
-        AND draft.prompt <> ''
+        AND draft.prompt NOT IN ('', problem.title)
       ORDER BY draft.user_id, draft.created_at DESC
     ) latest
     ORDER BY "askedAt" DESC, id

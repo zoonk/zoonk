@@ -6,13 +6,18 @@ import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learne
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
 import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import {
+  HeldPressScript,
+  KeepTypingScript,
+  PendingLinkScript,
+} from "@zoonk/ui/components/head-scripts";
+import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
+import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { NextIntlClientProvider } from "next-intl";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { host } from "next/root-params";
 import { Suspense } from "react";
@@ -28,37 +33,7 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
     notFound();
   }
 
-  const color = site.color ?? undefined;
-
-  return (
-    <SiteProvider>
-      <header className="flex h-14 items-center border-b px-5">
-        <Link className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold" href="/">
-          {site.logo ? (
-            <Image
-              alt=""
-              className="size-7 rounded-lg object-contain"
-              height={28}
-              preload
-              src={site.logo}
-              unoptimized
-              width={28}
-            />
-          ) : (
-            <span
-              aria-hidden
-              className="bg-muted grid size-7 shrink-0 place-items-center rounded-lg border-2"
-              style={{ borderColor: color }}
-            >
-              {site.name[0]}
-            </span>
-          )}
-          <span className="truncate">{site.name}</span>
-        </Link>
-      </header>
-      {children}
-    </SiteProvider>
-  );
+  return <SiteProvider>{children}</SiteProvider>;
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[host]/[lang]">) {
@@ -70,6 +45,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
       <head>
         <SignedInHintScript />
         <UsageNoticeScript />
+        <SidebarStateScript />
+        <KeepTypingScript />
+        <PendingLinkScript />
+        <HeldPressScript />
       </head>
       <body className="font-sans antialiased">
         <Toaster />
@@ -82,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
             <SiteFrame>{children}</SiteFrame>
           </Suspense>
         </NextIntlClientProvider>
+        <HeldPressCommit />
         <AuthChangeReload />
         <Suspense fallback={null}>
           <LearnerSummarySync />
