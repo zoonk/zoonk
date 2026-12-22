@@ -82,6 +82,7 @@ export function useSetupIntro({
     return (
       <GoalOverview
         guide={state.view.guide}
+        instrument={state.view.instrument}
         kind={state.view.goal.kind}
         onPress={(press) => {
           setOverviewPress(press);

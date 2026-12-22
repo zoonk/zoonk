@@ -22,6 +22,7 @@ export const es: LanguageWords = {
       title: "Canciones enteras",
     },
   },
+  course: "De tus primeras notas a canciones enteras, unos minutos cada vez",
   families: {
     bowed: {
       lessons: {
@@ -366,10 +367,13 @@ export const es: LanguageWords = {
     cello: { aliases: ["chelo", "cello", "violoncello"], name: "Violonchelo" },
     clarinet: { aliases: [], name: "Clarinete" },
     doubleBass: { aliases: [], name: "Contrabajo" },
-    flute: { aliases: ["flauta travesera", "flauta transversal"], name: "Flauta traversa" },
+    flute: {
+      aliases: ["flauta travesera", "flauta transversal", "flauta"],
+      name: "Flauta traversa",
+    },
     frenchHorn: { aliases: ["corno", "trompa"], name: "Corno francés" },
     guitar: {
-      aliases: ["guitarra acústica", "guitarra eléctrica", "guitarra clásica"],
+      aliases: ["guitarra acústica", "guitarra eléctrica", "guitarra clásica", "guitarra española"],
       name: "Guitarra",
     },
     mandolin: { aliases: [], name: "Mandolina" },

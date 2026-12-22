@@ -111,6 +111,7 @@ export function CourseKindSection({ kind }: { kind: CourseKind }) {
   const sections = {
     course: null,
     exam: <ExamMock />,
+    instrument: null,
     language: <LanguageTalk />,
     new: <NewCourseSteps />,
   } satisfies Record<CourseKind, React.ReactNode>;

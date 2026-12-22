@@ -100,5 +100,5 @@ export async function readPlanPlacementTest(
     source: { graph: context.state.graph, items: context.items, settings: context.state.settings },
   });
 
-  return readCourseRow({ context, placement, plan });
+  return plan.playsInstrument ? null : readCourseRow({ context, placement, plan });
 }

@@ -16,6 +16,7 @@ export const tr: LanguageWords = {
     },
     wholePiece: { description: "İlk notadan sonuncuya, paylaşmaya hazır", title: "Bütün şarkılar" },
   },
+  course: "İlk notalarından baştan sona şarkılara, her seferinde birkaç dakika",
   families: {
     bowed: {
       lessons: {
@@ -314,7 +315,7 @@ export const tr: LanguageWords = {
     },
     mandolin: { aliases: [], name: "Mandolin" },
     oboe: { aliases: [], name: "Obua" },
-    piano: { aliases: ["klavye", "dijital piyano"], name: "Piyano" },
+    piano: { aliases: ["klavye", "dijital piyano", "org", "elektronik org"], name: "Piyano" },
     piccolo: { aliases: ["pikolo"], name: "Pikolo flüt" },
     sopranoSax: { aliases: ["soprano saksofon"], name: "Soprano saksafon" },
     tenorSax: { aliases: ["tenor saksofon"], name: "Tenor saksafon" },

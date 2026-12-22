@@ -4,7 +4,14 @@ import { type GoalAgenda, type StopKind } from "../../stops/goal-next-contract";
 import { type OnboardingMissionKey, type OnboardingStepKey } from "../catalog";
 import { type StepBlocker, type StepOpens } from "../onboarding-missions-contract";
 
-export type TargetGoal = { id: string; kind: GoalKind; planReady: boolean; planRevealed: boolean };
+export type TargetGoal = {
+  id: string;
+  kind: GoalKind;
+  planReady: boolean;
+  planRevealed: boolean;
+  /** No written question can test what's played, so no test step opens on it. */
+  playsInstrument: boolean;
+};
 
 /** What decides where each step leads: read once, before the steps are mapped. */
 export type TargetFacts = {
@@ -86,6 +93,13 @@ function onPath(facts: TargetFacts, step: OnboardingStepKey, kind?: GoalKind): T
   return findGoal(facts, kind) ? { blockedBy: "notYet" } : { blockedBy: "goal" };
 }
 
+/** A test needs a course with questions to ask. */
+function onTestedCourse(facts: TargetFacts, opens: (goalId: string) => StepOpens): Target {
+  const goals = facts.goals.filter((goal) => !goal.playsInstrument);
+  const current = facts.current?.playsInstrument ? null : facts.current;
+  return onGoal({ ...facts, current, goals }, "learn", opens);
+}
+
 function toPlanTarget(facts: TargetFacts, needsRevealed: boolean): Target {
   const goal = [facts.current, ...facts.goals].find(
     (candidate) => candidate?.planReady && (!needsRevealed || candidate.planRevealed),
@@ -132,7 +146,7 @@ const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = 
   askBuddy: (facts) => (facts.isGuest ? { blockedBy: "account" } : { opens: { kind: "buddy" } }),
   call: (facts) => (facts.isGuest ? { blockedBy: "account" } : onPath(facts, "call", "language")),
   challenge: (facts) => onPath(facts, "challenge"),
-  chapterTest: (facts) => onGoal(facts, "learn", (goalId) => ({ goalId, kind: "chapterTest" })),
+  chapterTest: (facts) => onTestedCourse(facts, (goalId) => ({ goalId, kind: "chapterTest" })),
   courseGoal: (facts) => toNewGoalTarget(facts, "learn"),
   editPlan: (facts) => toPlanTarget(facts, true),
   essay: (facts) => onPath(facts, "essay", "exam"),
@@ -149,7 +163,7 @@ const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = 
   mock: (facts) => toMockTarget(facts),
   pathPractice: (facts) => onPath(facts, "pathPractice"),
   personalize: (facts) => toPersonalizeTarget(facts),
-  placement: (facts) => onGoal(facts, "learn", (goalId) => ({ goalId, kind: "placement" })),
+  placement: (facts) => onTestedCourse(facts, (goalId) => ({ goalId, kind: "placement" })),
   plan: (facts) => toPlanTarget(facts, false),
   pronunciation: (facts) =>
     onGoal(facts, "language", (goalId) => ({ goalId, kind: "pronunciation" })),

@@ -22,6 +22,7 @@ export const pl: LanguageWords = {
       title: "Całe piosenki",
     },
   },
+  course: "Od pierwszych dźwięków do całych utworów, po kilka minut",
   families: {
     bowed: {
       lessons: {
@@ -365,7 +366,7 @@ export const pl: LanguageWords = {
     },
     mandolin: { aliases: [], name: "Mandolina" },
     oboe: { aliases: [], name: "Obój" },
-    piano: { aliases: ["fortepian", "keyboard", "pianino cyfrowe"], name: "Pianino" },
+    piano: { aliases: ["fortepian", "keyboard", "pianino cyfrowe", "klawisze"], name: "Pianino" },
     piccolo: { aliases: ["piccolo", "pikolo"], name: "Flet piccolo" },
     sopranoSax: { aliases: [], name: "Saksofon sopranowy" },
     tenorSax: { aliases: [], name: "Saksofon tenorowy" },

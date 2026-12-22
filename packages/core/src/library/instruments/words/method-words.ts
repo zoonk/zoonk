@@ -53,6 +53,7 @@ export function methodWords(language: SupportedLocale): MethodWords {
 
   return {
     chapters: words.chapters,
+    course: words.course,
     instruments: words.instruments,
     lessons: {
       bowed: familyWords(words, "bowed"),

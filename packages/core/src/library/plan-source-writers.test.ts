@@ -73,6 +73,7 @@ import { recordSubjectQuestions } from "./exams/record-subject-questions";
 import { recordTopicFrequency } from "./exams/record-topic-frequency";
 import { holdBackLessonDraft } from "./generation/hold-back-lesson";
 import { mockDecision, mockSearchTerms, uniqueWord } from "./identity/_test-utils/identity-mocks";
+import { publishInstrumentCourse } from "./instruments/publish-instrument-course";
 import {
   generatedMultipleChoice,
   generatedProvenance,
@@ -334,6 +335,27 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "excluded",
       why: "generation state",
       writes: ["lesson.updateMany"],
+    },
+  ],
+  "library/instruments/save-instrument-course.ts": [
+    {
+      verdict: "marks",
+      why: "an instrument's rewritten chapters, lessons, skills and their order",
+      writes: [
+        "chapter.createManyAndReturn",
+        "chapter.update",
+        "chapterLesson.createMany",
+        "chapterLesson.deleteMany",
+        "chapterSkill.createMany",
+        "chapterSkill.deleteMany",
+        "courseChapter.createMany",
+        "courseChapter.deleteMany",
+        "lesson.createManyAndReturn",
+        "lesson.update",
+        "lessonSkill.createMany",
+        "skill.createManyAndReturn",
+        "skill.update",
+      ],
     },
   ],
   "library/items/create-item-set.ts": [
@@ -1945,6 +1967,33 @@ async function alphabetCase(): Promise<WriterCase> {
   };
 }
 
+/** A course the method has changed since: the plan of a learner already on it follows. */
+async function instrumentCase(): Promise<WriterCase> {
+  const input = { instrument: "bassoon", language: "ja" } as const;
+  const course = await publishInstrumentCourse(input);
+
+  const lesson = await prisma.lesson.findFirstOrThrow({
+    where: { homeChapter: { homeCourseId: course?.courseId } },
+  });
+
+  const plan = await planOnLesson(lesson.id);
+
+  await prisma.course.update({
+    data: { promptVersion: "method:earlier" },
+    where: { id: course?.courseId },
+  });
+
+  await prisma.lesson.update({ data: { title: "Earlier" }, where: { id: lesson.id } });
+
+  return {
+    expectWritten: () =>
+      expect(readLesson(lesson.id)).resolves.toMatchObject({ title: lesson.title }),
+    plan,
+    root: lessonRoot(lesson.id),
+    write: () => publishInstrumentCourse(input),
+  };
+}
+
 async function writeFix({
   changes,
   unit,
@@ -2379,6 +2428,7 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
   "library/exams/record-subject-questions.ts": { recordSubjectQuestions: subjectQuestionsCase },
   "library/exams/record-topic-frequency.ts": { recordTopicFrequency: topicFrequencyCase },
   "library/generation/hold-back-lesson.ts": { holdBackLessonDraft: holdBackCase },
+  "library/instruments/save-instrument-course.ts": { publishInstrumentCourse: instrumentCase },
   "library/items/create-items.ts": { createItems: itemsCase },
   "library/items/past-questions.ts": { savePastQuestions: pastQuestionsCase },
   "library/items/write-writing-item.ts": { writeWritingItem: writingPromptCase },

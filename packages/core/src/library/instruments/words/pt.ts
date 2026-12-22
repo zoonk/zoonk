@@ -19,6 +19,7 @@ export const pt: LanguageWords = {
       title: "Músicas inteiras",
     },
   },
+  course: "Das primeiras notas a músicas inteiras, alguns minutos por vez",
   families: {
     bowed: {
       lessons: {
@@ -354,7 +355,7 @@ export const pt: LanguageWords = {
     accordion: { aliases: ["sanfona", "acordeon", "acordeão de teclas"], name: "Acordeão" },
     altoSax: { aliases: ["saxofone alto", "sax", "saxofone"], name: "Sax alto" },
     bassGuitar: {
-      aliases: ["baixo elétrico", "contrabaixo elétrico", "guitarra baixo"],
+      aliases: ["baixo elétrico", "contrabaixo elétrico", "guitarra baixo", "contrabaixo"],
       name: "Baixo",
     },
     bassoon: { aliases: [], name: "Fagote" },
@@ -364,10 +365,19 @@ export const pt: LanguageWords = {
       aliases: ["baixo acústico", "contrabaixo de arco", "rabecão"],
       name: "Contrabaixo acústico",
     },
-    flute: { aliases: ["flauta transversa", "flauta travessa"], name: "Flauta transversal" },
-    frenchHorn: { aliases: [], name: "Trompa" },
+    flute: {
+      aliases: ["flauta transversa", "flauta travessa", "flauta"],
+      name: "Flauta transversal",
+    },
+    frenchHorn: { aliases: ["trompa francesa"], name: "Trompa" },
     guitar: {
-      aliases: ["guitarra", "guitarra elétrica", "violão clássico", "violão popular"],
+      aliases: [
+        "guitarra",
+        "guitarra elétrica",
+        "violão clássico",
+        "violão popular",
+        "violão acústico",
+      ],
       name: "Violão",
     },
     mandolin: { aliases: [], name: "Bandolim" },
@@ -382,7 +392,7 @@ export const pt: LanguageWords = {
     ukulele: { aliases: ["uke", "ukelele"], name: "Ukulele" },
     viola: { aliases: ["viola clássica", "viola erudita"], name: "Viola de arco" },
     violin: { aliases: [], name: "Violino" },
-    voice: { aliases: ["cantar", "voz", "técnica vocal"], name: "Canto" },
+    voice: { aliases: ["cantar", "voz", "técnica vocal", "canto popular"], name: "Canto" },
   },
   lessons: {
     "amazing-grace": {

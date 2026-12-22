@@ -28462,6 +28462,10 @@
             "nullable": true,
             "type": "string"
           },
+          "leftHanded": {
+            "description": "The learner holds instruments the other way around, so drawings of a neck are mirrored",
+            "type": "boolean"
+          },
           "shareUsageData": {
             "description": "Whether Zoonk may record how the learner uses it, for analytics",
             "type": "boolean"
@@ -33684,6 +33688,10 @@
             "nullable": true,
             "type": "string"
           },
+          "leftHanded": {
+            "type": "boolean",
+            "description": "The learner holds instruments the other way around, so drawings of a neck are mirrored; false by default"
+          },
           "shareUsageData": {
             "nullable": true,
             "description": "Whether Zoonk may record how the learner uses it, or null before they choose. Their events are recorded unless it's false",
@@ -33728,6 +33736,7 @@
           "buddy",
           "homeCountry",
           "homeCountryName",
+          "leftHanded",
           "shareUsageData",
           "soundsEnabled",
           "suggested"
@@ -35201,6 +35210,15 @@
             "nullable": true,
             "type": "string"
           },
+          "instrument": {
+            "nullable": true,
+            "description": "The instrument the course teaches to play; null for other courses. Its level question asks how much the learner plays already and takes `none`, `basic` (a little) or `intermediate` (whole songs), with no test",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InstrumentChoice"
+              }
+            ]
+          },
           "landingPage": {
             "nullable": true,
             "description": "The course page's copy; null until the course's details are written",
@@ -35304,6 +35322,7 @@
           "generationStatus",
           "id",
           "imageUrl",
+          "instrument",
           "landingPage",
           "language",
           "languageFlag",
@@ -35388,6 +35407,36 @@
         "required": [
           "area",
           "chapterId"
+        ],
+        "additionalProperties": false
+      },
+      "InstrumentChoice": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "bowed",
+              "brass",
+              "frets",
+              "keys",
+              "voice",
+              "woodwind"
+            ],
+            "description": "How it's played, which decides how it's drawn"
+          },
+          "id": {
+            "$ref": "#/components/schemas/InstrumentId"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name in the learner's language"
+          }
+        },
+        "required": [
+          "family",
+          "id",
+          "name"
         ],
         "additionalProperties": false
       },
@@ -66378,36 +66427,6 @@
           "registrationClosed",
           "sitting",
           "source"
-        ],
-        "additionalProperties": false
-      },
-      "InstrumentChoice": {
-        "type": "object",
-        "properties": {
-          "family": {
-            "type": "string",
-            "enum": [
-              "bowed",
-              "brass",
-              "frets",
-              "keys",
-              "voice",
-              "woodwind"
-            ],
-            "description": "How it's played, which decides how it's drawn"
-          },
-          "id": {
-            "$ref": "#/components/schemas/InstrumentId"
-          },
-          "name": {
-            "type": "string",
-            "description": "Its name in the learner's language"
-          }
-        },
-        "required": [
-          "family",
-          "id",
-          "name"
         ],
         "additionalProperties": false
       },

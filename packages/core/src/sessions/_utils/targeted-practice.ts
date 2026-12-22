@@ -7,14 +7,11 @@ import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
-import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../stops/_utils/day-record";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { type StopBlockData } from "../../stops/_utils/stop-block-plan";
@@ -24,11 +21,13 @@ import { QUESTION_CAP } from "../question-cap";
 import { type LessonBlockRefusal } from "../start-study-block";
 import { loadExamStructure } from "./exam-structure";
 import { loadPracticeItems } from "./load-practice";
+import { type PlayPractice, planPlayPractice } from "./play-practice";
 import { getPlanTopics, getPracticeLabels } from "./practice-blocks";
 import { takePracticeQuestions } from "./practice-sets";
 import { type StudyBlockView, toStudyBlockView } from "./session-view";
 import { StudyBlockStartUnchangedError, startBlockInTransaction } from "./start-block-transaction";
 import { type StudySessionRow } from "./study-session-access";
+import { findTargetLesson } from "./target-lesson";
 
 async function loadPracticePlan(goalId: string | null, tx: TransactionClient) {
   const plan = goalId
@@ -114,50 +113,6 @@ async function buildTargetedPractice({
   };
 }
 
-async function findTargetLesson({
-  areaId,
-  planItemIds,
-  record,
-  tx,
-}: {
-  areaId: string | null;
-  planItemIds: string[];
-  record: StudySessionRow;
-  tx: TransactionClient;
-}): Promise<StopBlockData | null> {
-  const item = await tx.planItem.findFirst({
-    include: { lesson: { include: { skills: { select: { skillId: true } } } } },
-    orderBy: { position: "asc" },
-    where: {
-      id: { in: planItemIds },
-      kind: { in: [...LEARN_KINDS] },
-      lesson: startableLessonWhere(record.userId),
-      plan: { goalId: record.goalId ?? "" },
-      status: "todo",
-    },
-  });
-
-  const lesson = item?.lesson;
-
-  if (!item || !lesson) {
-    return null;
-  }
-
-  return {
-    canDo: null,
-    estimatedMinutes: lesson.estimatedMinutes ?? DEFAULT_LESSON_MINUTES,
-    kind: "learn",
-    lessonId: lesson.id,
-    payload: toBlockPayload({
-      areaId,
-      chapterId: item.chapterId,
-      planItemId: item.id,
-      skillIds: lesson.skills.map(({ skillId }) => skillId),
-      title: lesson.title,
-    }),
-  };
-}
-
 export type TargetedPracticeResult =
   /** The block is started: the learner goes straight into it. */
   | { block: StudyBlockView; sessionId: string; status: "ready" }
@@ -209,11 +164,13 @@ function findUnfinishedBlock({
 
 /** Ten questions at most, like every practice; a lesson of the area when it has none to ask yet. */
 async function planBlock({
+  play,
   record,
   target,
   tx,
   userId,
 }: {
+  play: PlayPractice | null;
   record: StudySessionRow;
   target: PracticeTarget;
   tx: TransactionClient;
@@ -221,15 +178,17 @@ async function planBlock({
 }) {
   const { areaId, planItemIds, refresh, skillIds, title } = target;
 
-  const practice = await buildTargetedPractice({
-    areaId,
-    refresh,
-    session: record,
-    skillIds,
-    title,
-    tx,
-    userId,
-  });
+  const practice = play
+    ? play.block
+    : await buildTargetedPractice({
+        areaId,
+        refresh,
+        session: record,
+        skillIds,
+        title,
+        tx,
+        userId,
+      });
 
   if (practice || !planItemIds) {
     return practice;
@@ -241,6 +200,7 @@ async function planBlock({
 async function startInDay({
   goal,
   missions,
+  play,
   target,
   timeZone,
   today,
@@ -248,6 +208,7 @@ async function startInDay({
 }: {
   goal: Goal;
   missions: Awaited<ReturnType<typeof loadNewDayMissions>>;
+  play: PlayPractice | null;
   target: PracticeTarget;
   timeZone: string;
   today: Date;
@@ -255,7 +216,10 @@ async function startInDay({
 }): Promise<Started | null> {
   const day = await ensureDayRecord(tx, { goal, missions, today });
   const reused = findUnfinishedBlock({ record: day, target });
-  const planned = reused ? null : await planBlock({ record: day, target, tx, userId: goal.userId });
+
+  const planned = reused
+    ? null
+    : await planBlock({ play, record: day, target, tx, userId: goal.userId });
 
   if (!reused && !planned) {
     return null;
@@ -325,11 +289,22 @@ export async function addTargetedPracticeBlock({
     return { status: "nothingToPractice" };
   }
 
-  const missions = await loadNewDayMissions({ facts, goal, now });
+  const [missions, play] = await Promise.all([
+    loadNewDayMissions({ facts, goal, now }),
+    planPlayPractice({ facts, goal, target }),
+  ]);
 
   const { data: started, error } = await safeAsync(() =>
     writeLearnerChange({ lockPlanIds: [facts.planId], userId }, (tx) =>
-      startInDay({ goal, missions, target, timeZone: facts.timeZone, today: facts.today, tx }),
+      startInDay({
+        goal,
+        missions,
+        play,
+        target,
+        timeZone: facts.timeZone,
+        today: facts.today,
+        tx,
+      }),
     ),
   );
 
