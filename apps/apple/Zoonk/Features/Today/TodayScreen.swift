@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TodayScreen: View {
+  @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SessionStore.self) private var session
@@ -43,7 +44,7 @@ struct TodayScreen: View {
       AccountUnavailable()
     case .restoring, .signedIn:
       signedIn
-        .loads(store.today, onboarding.resume)
+        .loads(store.today, onboarding.resume, brands.news)
     }
   }
 

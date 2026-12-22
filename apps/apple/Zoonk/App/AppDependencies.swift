@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct AppDependencies {
   let baseMapStore: BaseMapStore
+  let brandsStore: BrandsStore
   let buddyStore: BuddyStore
   let cache: AppCache
   let certificatesStore: CertificatesStore
@@ -70,6 +71,8 @@ struct AppDependencies {
     let baseMapStore = BaseMapStore(cache: cache, api: BaseMapAPI(clients: clients))
     self.baseMapStore = baseMapStore
     clients.baseMaps.connect { await baseMapStore.load($0) }
+    brandsStore = BrandsStore(
+      api: BrandsAPI(clients: clients), language: currentCourseCatalogLanguage(), cache: cache)
     buddyStore = BuddyStore(api: buddyAPI ?? BuddyAPI(clients: clients), cache: cache)
     certificatesStore = CertificatesStore(
       api: certificatesAPI ?? CertificatesAPI(clients: clients), cache: cache)
@@ -144,6 +147,7 @@ extension View {
     return
       self
       .environment(dependencies.baseMapStore)
+      .environment(dependencies.brandsStore)
       .environment(dependencies.buddyStore)
       .environment(dependencies.certificatesStore)
       .environment(dependencies.completedLessonsStore)

@@ -3,6 +3,7 @@ import SwiftUI
 struct TodayGoalView: View {
   @Environment(\.isCoveredByTask) private var isCovered
   @Environment(\.lessonPlayer) private var lessonPlayer
+  @Environment(BrandsStore.self) private var brands
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(TodayStore.self) private var store
@@ -52,6 +53,7 @@ struct TodayGoalView: View {
       ZoonkList {
         header
         next
+        news
       }
       .bottomBar(note: barNote) { actions }
     } content: { isBeside in
@@ -59,6 +61,7 @@ struct TodayGoalView: View {
         if !isBeside {
           header
           next
+          news
         }
         notice
         UnfinishedGoalSection()
@@ -187,6 +190,16 @@ struct TodayGoalView: View {
       }
     case .finished, .preparing:
       EmptyView()
+    }
+  }
+
+  /// Under the block, something new from a followed brand, which is never next.
+  @ViewBuilder
+  private var news: some View {
+    if let followed = brands.news.value {
+      Section {
+        FollowedBrandRow(followed: followed)
+      }
     }
   }
 

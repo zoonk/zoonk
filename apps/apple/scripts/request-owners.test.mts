@@ -19,6 +19,8 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
+  "Features/Brands/FollowButton.swift: visit":
+    "A page's visit for follows (followVisit), attached to Brands and a brand's page above their layouts; the store finishes a follow.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":
     "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":

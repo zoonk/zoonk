@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@” isn’t here yet." : {
+      "comment" : "Shown when no brand on the list matches what the person typed in its search. The value is what they typed."
+    },
+    "%@ sees your name and email." : {
+      "comment" : "Asked once, before someone first follows a company: what the company will see about them."
+    },
+    "Brands didn’t load" : {
+      "comment" : "The list of brands didn't load"
+    },
+    "Brands to follow" : {
+      "comment" : "Over the list of brands when the person follows none yet."
+    },
+    "Check your connection and try again." : {},
+    "Courses" : {},
+    "Follow" : {
+      "comment" : "The button that follows a brand."
+    },
+    "Follow %@" : {},
+    "Follow %@?" : {},
+    "Following" : {
+      "comment" : "On a button beside a brand the person already follows.\n[list-title] Over the list of brands the person follows."
+    },
+    "Following %@" : {},
+    "get started with %@" : {
+      "comment" : "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
+    },
+    "Made by Zoonk" : {},
+    "Made by Zoonk, not by %@." : {
+      "comment" : "Under the box on the page of a brand that didn't make it. The value is the company's name."
+    },
+    "Make this page yours." : {
+      "comment" : "Under “Work at Lumen?”, to someone who works at that company."
+    },
+    "More to follow" : {
+      "comment" : "Over the brands the person doesn't follow yet, under the ones they do."
+    },
+    "New" : {
+      "comment" : "Read by screen readers for the dot beside a brand with something the person hasn't opened yet."
+    },
+    "No brands here yet." : {},
+    "Search brands" : {},
+    "Start a goal" : {},
+    "This page didn’t load" : {
+      "comment" : "One brand's page didn't load"
+    },
+    "What do you want to do with %@?" : {
+      "comment" : "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
+    },
+    "Work at %@?" : {
+      "comment" : "On the page of a brand Zoonk wrote about, to someone who works at that company. The value is its name."
+    },
+    "Zoonk for brands" : {
+      "comment" : "Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name."
+    }
+  },
+  "version" : "1.0"
+}

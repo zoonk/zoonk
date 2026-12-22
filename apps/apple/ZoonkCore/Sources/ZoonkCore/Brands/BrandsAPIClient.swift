@@ -1,0 +1,19 @@
+import Foundation
+
+public enum FollowAnswer: Equatable, Sendable {
+  /// Nothing was saved: the person has to accept what the company sees first.
+  case agreementNeeded
+  case saved
+}
+
+public protocol BrandsAPIClient: Sendable {
+  /// Every brand, or those `query` finds by their name or a product's.
+  func list(language: String, query: String?) async throws -> [Brand]
+  func profile(slug: String, language: String) async throws -> BrandProfile
+  func followed(token: String, language: String) async throws -> FollowedBrands
+  func news(token: String, language: String) async throws -> FollowedBrand?
+  func follow(token: String, brandID: Brand.ID) async throws -> BrandFollow
+  func setFollow(token: String, brandID: Brand.ID, agreed: Bool) async throws -> FollowAnswer
+  func unfollow(token: String, brandID: Brand.ID) async throws
+  func markNewsSeen(token: String, brandID: Brand.ID) async throws
+}

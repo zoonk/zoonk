@@ -116,6 +116,10 @@ extension AppRoute {
       SpeakingScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
+    case .brands:
+      BrandsScreen()
+    case .brand(let slug):
+      BrandScreen(slug: slug)
     case .certificates:
       CertificatesTabScreen()
         .detailLayout()
@@ -227,7 +231,7 @@ extension AppTab {
     case .search:
       SearchScreen()
     case .mistakes, .lessons, .certificates, .exam, .mockExam, .speaking,
-      .mindMaps, .statistics, .stats:
+      .mindMaps, .brands, .statistics, .stats:
       studyRoute?.destination
     }
   }

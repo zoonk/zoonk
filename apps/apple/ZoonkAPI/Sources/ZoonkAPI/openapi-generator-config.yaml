@@ -56,6 +56,7 @@ filter:
     - createAppleSession
     - createAppleSubscription
     - createAreaPractice
+    - createBrandNewsView
     - createBuddyConversationQuestion
     - createChallengeGeneration
     - createChapterMindMapGeneration
@@ -122,7 +123,10 @@ filter:
     - finishLanguageLevelTest
     - finishMock
     - finishTestOut
+    - followBrand
     - getBaseMap
+    - getBrand
+    - getBrandFollow
     - getBuddyConversationQuestionThread
     - getCallPage
     - getCatalogLesson
@@ -155,6 +159,7 @@ filter:
     - getEssay
     - getExam
     - getExplanation
+    - getFollowedBrandNews
     - getFreePlan
     - getGeneration
     - getGoalChapter
@@ -211,6 +216,7 @@ filter:
     - gradeMockEssays
     - joinInstrumentWaitlist
     - leaveInstrumentWaitlist
+    - listBrands
     - listCalls
     - listCertificates
     - listBuddyConversations
@@ -225,6 +231,7 @@ filter:
     - listCurrentUserMilestoneWins
     - listCurrentUserMilestones
     - listCurrentUserMistakes
+    - listFollowedBrands
     - listGoalMindMaps
     - listGoals
     - listInstrumentWaitlist
@@ -278,6 +285,7 @@ filter:
     - streamGenerationEvents
     - submitEssay
     - submitMockSection
+    - unfollowBrand
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings

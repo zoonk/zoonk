@@ -31,6 +31,8 @@ extension AccountFailure {
 /// one place when they share a cause.
 enum FailureScreen: String, Sendable {
   case activity, buddy
+  /// Main's `/b/[brandSlug]`: one brand's page.
+  case brand = "b"
   case catalog = "courses"
   case certificate = "c"
   case certificates, challenge, checkpoint,
@@ -38,6 +40,7 @@ enum FailureScreen: String, Sendable {
   case content, conversation, energy, essay, exam,
     explain
   case focusTest = "focus-test"
+  case following
   case learn, lessons, level
   case levelTest = "level-test"
   case login, logbook
@@ -149,6 +152,8 @@ extension AppRoute {
     case .lessons: .lessons
     case .speaking: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
+    case .brands: .following
+    case .brand: .brand
     case .certificates: .certificates
     case .certificate: .certificate
     case .catalog, .course: .catalog

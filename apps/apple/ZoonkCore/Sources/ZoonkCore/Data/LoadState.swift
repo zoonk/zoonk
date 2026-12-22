@@ -22,6 +22,8 @@ public enum DataDomain: Hashable, Sendable {
   case allowance
   case buddyConversations
   case certificates
+  /// The brands the learner follows, what's new from them and what following shares.
+  case followedBrands
   case goals
   case learnerModel
   case learningProfile
