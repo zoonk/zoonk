@@ -4,11 +4,14 @@ import { worktreeDatabasePrefix } from "../../packages/db/src/local-database-nam
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { postgresEnvironment, query, run, sqlLiteral } from "./postgres.mts";
 
+/** Every copy a worktree owns, the ones an agent made by hand from its own included. */
+const WORKTREE_DATABASES = "'^zoonk_wt_[a-f0-9]{12}_'";
+
 export async function listRemovedWorktrees(source: URL): Promise<string[]> {
   const worktrees = await query({
     source,
     sql: String.raw`SELECT DISTINCT shobj_description(oid, 'pg_database')::jsonb->>'worktree'
-FROM pg_database WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|test_library|e2e)$'
+FROM pg_database WHERE datname ~ ${WORKTREE_DATABASES}
   AND shobj_description(oid, 'pg_database') IS JSON OBJECT`,
   });
 
@@ -75,10 +78,11 @@ export async function stopProcessesInRemovedDirectories(directories: string[]): 
 }
 
 /**
- * A removed worktree's databases go at once unless a setup marked them since. Otherwise
- * inactivity takes two unchanged observations; resets, restarts, reads and writes all extend
- * retention. A copy without the mark, such as one a Prisma command made before setup could, is
- * marked without a worktree once no registered worktree has its name, so inactivity removes it too.
+ * A removed worktree's databases go at once unless a setup marked them since. Any other goes after a
+ * week in which no client connected to it; autovacuum moves the commit and row counts of databases
+ * nobody uses, so those can't tell. A copy without the mark, such as one a Prisma command made
+ * before setup could, is marked without a worktree once no registered worktree has its name, so
+ * inactivity removes it too.
  */
 export async function pruneDatabases({
   source,
@@ -102,9 +106,9 @@ export async function pruneDatabases({
 SELECT pg_try_advisory_lock(hashtext('zoonk-worktree-cleanup')) AS cleanup_lock \gset
 \if :cleanup_lock
 SELECT format('COMMENT ON DATABASE %I IS %L', datname,
-  jsonb_build_object('owner', 'zoonk-worktree-v1', 'source', ${sqlLiteral(source.pathname)})::text)
+  jsonb_build_object('owner', 'zoonk-worktree-v1')::text)
 FROM pg_database
-WHERE datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|test_library|e2e)$'
+WHERE datname ~ ${WORKTREE_DATABASES}
   AND shobj_description(oid, 'pg_database') IS NULL
   AND left(datname, 22) <> ALL(ARRAY[${registered.join(", ")}]::text[])
 \gexec
@@ -114,15 +118,13 @@ WITH databases AS (
   SELECT d.datname, s.numbackends,
     CASE WHEN shobj_description(d.oid, 'pg_database') IS JSON OBJECT
       THEN shobj_description(d.oid, 'pg_database')::jsonb ELSE '{}'::jsonb END AS metadata,
-    md5(concat_ws(':', s.xact_commit, s.xact_rollback, s.tup_inserted, s.tup_updated,
-      s.tup_deleted, s.sessions, s.stats_reset, pg_postmaster_start_time())) AS fingerprint
+    md5(concat_ws(':', s.sessions, s.stats_reset)) AS fingerprint
   FROM pg_database d JOIN pg_stat_database s ON s.datid = d.oid
-  WHERE d.datname ~ '^zoonk_wt_[a-f0-9]{12}_(dev|test|test_library|e2e)$'
+  WHERE d.datname ~ ${WORKTREE_DATABASES}
 )
 SELECT *, CASE WHEN metadata->>'observedAt' ~ '^[0-9]{13}$'
   THEN (metadata->>'observedAt')::bigint END AS observed_at
-FROM databases WHERE metadata->>'owner' = 'zoonk-worktree-v1'
-  AND metadata->>'source' = ${sqlLiteral(source.pathname)};
+FROM databases WHERE metadata->>'owner' = 'zoonk-worktree-v1';
 
 SELECT format('DROP DATABASE %I', datname)
 FROM zoonk_worktree_activity
