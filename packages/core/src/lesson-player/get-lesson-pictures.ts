@@ -23,6 +23,7 @@ export async function getLessonPictures({
     getSession(),
     prisma.lesson.findUnique({
       select: {
+        organizationId: true,
         ownerId: true,
         steps: {
           include: { mediaAsset: true, optionPictures: { include: { mediaAsset: true } } },

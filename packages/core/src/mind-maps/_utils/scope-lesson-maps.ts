@@ -1,5 +1,5 @@
 import "server-only";
-import { isVisibleTo } from "../../library/_utils/library-visibility";
+import { isVisibleTo, loadRowsViewer } from "../../library/_utils/library-visibility";
 import { type ChapterLessonMap, getChapterLessonMaps } from "./chapter-lesson-maps";
 import { type MindMapChapterFacts } from "./load-mind-map-chapters";
 
@@ -14,11 +14,13 @@ export async function loadScopeLessonMaps({
 }): Promise<Map<string, ScopeLessonMap[]>> {
   const maps = await getChapterLessonMaps(chapters.map((chapter) => chapter.chapterId));
 
+  const viewer = await loadRowsViewer({ rows: [...maps.values()].flat(), viewerId: userId });
+
   return new Map(
     chapters.map((chapter) => [
       chapter.chapterId,
       (maps.get(chapter.chapterId) ?? [])
-        .filter((map) => isVisibleTo({ row: map, viewerId: userId }))
+        .filter((map) => isVisibleTo({ row: map, viewer }))
         .map((map) => ({ ...map, chapterId: chapter.chapterId })),
     ]),
   );

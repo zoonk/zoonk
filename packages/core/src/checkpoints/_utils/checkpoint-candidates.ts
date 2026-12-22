@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
 import { getItemAudienceFilter, getPublicItemFilter } from "../../library/items/item-field";
+import { type QuestionBank } from "../../library/items/question-bank";
 import {
   QUESTION_ITEM_FORMATS,
   type SessionItem,
@@ -11,11 +12,13 @@ import {
 import { type CheckpointItemCandidate } from "../checkpoint-rules";
 
 async function listCheckpointQuestions({
+  bank,
   examBlueprintId,
   publicOnly = false,
   skillIds,
   tx = prisma,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   /** For a read with no learner: only public material (see `getPublicItemFilter`). */
   publicOnly?: boolean;
@@ -26,7 +29,7 @@ async function listCheckpointQuestions({
     orderBy: { id: "asc" },
     where: {
       AND: [
-        getItemAudienceFilter({ examBlueprintId }),
+        getItemAudienceFilter({ bank, examBlueprintId }),
         ...(publicOnly ? [getPublicItemFilter()] : []),
       ],
       format: { in: [...QUESTION_ITEM_FORMATS] },
@@ -41,17 +44,19 @@ async function listCheckpointQuestions({
 }
 
 export async function loadCheckpointCandidates({
+  bank,
   examBlueprintId,
   skillIds,
   tx = prisma,
   userId,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string;
 }): Promise<CheckpointItemCandidate[]> {
-  const items = await listCheckpointQuestions({ examBlueprintId, skillIds, tx });
+  const items = await listCheckpointQuestions({ bank, examBlueprintId, skillIds, tx });
 
   const seen = await tx.attempt.groupBy({
     by: ["itemId"],

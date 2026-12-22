@@ -11,6 +11,7 @@ import {
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { LIBRARY_BANK } from "../items/question-bank";
 import { ITEM_SET_INCLUDE, listItemSetsForSkills, toItemSetView } from "./item-sets";
 
 async function setItems({ setId, skillIds }: { setId: string; skillIds: string[] }) {
@@ -53,6 +54,7 @@ describe(listItemSetsForSkills, () => {
     await attemptFixture({ itemId: answeredItems[1]?.id, skillId: inference.id, userId: user.id });
 
     const sets = await listItemSetsForSkills({
+      bank: LIBRARY_BANK,
       examBlueprintId: blueprint.id,
       skillIds: [reading.id],
       userId: user.id,

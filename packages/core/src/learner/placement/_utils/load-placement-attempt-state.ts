@@ -13,11 +13,13 @@ export async function loadAttemptState({
   attempts,
   trueFalseLabels,
   tx,
+  viewerId,
 }: {
   attempt: PlacementAttempt;
   attempts: Awaited<ReturnType<typeof loadCourseAnswers>>;
   trueFalseLabels: TrueFalseLabels;
   tx: TransactionClient;
+  viewerId: string;
 }): Promise<PlacementLoad> {
   const questions = readAttemptQuestions({ attempt, attempts });
 
@@ -25,6 +27,7 @@ export async function loadAttemptState({
     itemId: questions.itemId ?? undefined,
     sortsOptions: attempt.sortsOptions === true,
     tx,
+    viewerId,
   });
 
   const idle = next ? "asking" : "done";

@@ -1,9 +1,19 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { isDeepStrictEqual } from "node:util";
+import { type Goal, prisma } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
+import {
+  LESSON_ORGANIZATION_SELECT,
+  getContentOwner,
+} from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import {
+  type QuestionBank,
+  getQuestionOwner,
+  loadQuestionBank,
+} from "../../library/items/question-bank";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   SECOND_TAKE_KEY_WHERE,
@@ -55,19 +65,20 @@ export function findReturningBlock({
 /** The lesson a stop brings back, while the learner's ask or its teaching is still there. */
 export async function findReturningLessonId({
   facts,
+  goal,
   returning,
-  userId,
 }: {
-  facts: Pick<PathFacts, "settings">;
+  facts: Pick<PathFacts, "graph" | "settings">;
+  goal: Goal;
   returning: ReturningLesson;
-  userId: string;
 }): Promise<string | null> {
   if (returning.kind === "redo") {
     const redo = readLessonRedos(facts.settings).find(({ id }) => id === returning.redoId);
     return redo?.status === "pending" ? redo.lessonId : null;
   }
 
-  const lessons = await loadSecondTakes({ client: prisma, skillIds: [returning.skillId], userId });
+  const bank = await loadQuestionBank({ goal, graph: facts.graph });
+  const lessons = await loadSecondTakes({ bank, client: prisma, skillIds: [returning.skillId] });
   return lessons.get(returning.skillId)?.id ?? null;
 }
 
@@ -92,7 +103,11 @@ export function toReturningPayload({
       });
 }
 
-type Input = { client: StopClient; facts: PathFacts; now: Date; userId: string };
+type Input = { client: StopClient; facts: PathFacts; goal: Goal; now: Date; userId: string };
+
+function loadBank({ client, facts, goal }: Pick<Input, "client" | "facts" | "goal">) {
+  return loadQuestionBank({ goal, graph: facts.graph, tx: client });
+}
 
 export type ReturningStop = {
   active: ActiveBlock | null;
@@ -199,27 +214,38 @@ async function listSecondTakesDue({ client, facts, now, userId }: Input): Promis
 }
 
 async function loadSecondTakes({
+  bank,
   client,
   skillIds,
-  userId,
-}: Pick<Input, "client" | "userId"> & { skillIds: readonly string[] }) {
+}: Pick<Input, "client"> & { bank: QuestionBank; skillIds: readonly string[] }) {
   const lessons = await client.lesson.findMany({
     select: {
+      ...LESSON_ORGANIZATION_SELECT,
       _count: { select: { steps: { where: CURRENT_STEPS } } },
       contentStatus: true,
       id: true,
       identityKey: true,
+      ownerId: true,
       setAsideAt: true,
       title: true,
+      visibility: true,
     },
     where: {
-      ...libraryRowsVisibleTo(userId),
+      ...libraryRowsVisibleTo(bank.viewerId),
       AND: SECOND_TAKE_KEY_WHERE,
       skills: { some: { skillId: { in: [...skillIds] } } },
     },
   });
 
-  return new Map(lessons.map((lesson) => [getSecondTakeSkillId(lesson.identityKey), lesson]));
+  return new Map(
+    lessons.flatMap((lesson) => {
+      const skillId = getSecondTakeSkillId(lesson.identityKey);
+
+      return skillId && isDeepStrictEqual(getContentOwner(lesson), getQuestionOwner(bank, skillId))
+        ? [[skillId, lesson] as const]
+        : [];
+    }),
+  );
 }
 
 async function findSecondTake(input: Input): Promise<ReturningStop | null> {
@@ -230,7 +256,7 @@ async function findSecondTake(input: Input): Promise<ReturningStop | null> {
   }
 
   const [bySkill, returned] = await Promise.all([
-    loadSecondTakes({ ...input, skillIds: due }),
+    loadBank(input).then((bank) => loadSecondTakes({ bank, client: input.client, skillIds: due })),
     loadReturned(input),
   ]);
 
@@ -265,14 +291,28 @@ export async function listSecondTakesOwed(input: Input): Promise<FollowUp[]> {
     return [];
   }
 
-  const bySkill = await loadSecondTakes({ ...input, skillIds: due });
+  const bank = await loadBank(input);
+  const bySkill = await loadSecondTakes({ bank, client: input.client, skillIds: due });
 
   const unwritten = due.find((skillId) => {
     const row = bySkill.get(skillId);
     return !row || (row.contentStatus === "pending" && !row.setAsideAt);
   });
 
-  return unwritten
-    ? [{ input: { skillId: unwritten, userId: input.userId }, kind: "writeSecondTake" }]
-    : [];
+  if (!unwritten) {
+    return [];
+  }
+
+  const { organizationId, teamOnly } = getQuestionOwner(bank, unwritten);
+
+  return [
+    {
+      input: {
+        ...(organizationId && { contentOwner: { organizationId, teamOnly } }),
+        skillId: unwritten,
+        userId: input.userId,
+      },
+      kind: "writeSecondTake",
+    },
+  ];
 }

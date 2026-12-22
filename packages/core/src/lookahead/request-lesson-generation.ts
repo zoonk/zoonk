@@ -13,7 +13,7 @@ import { lockLessonWriters } from "../entitlements/_utils/lesson-writers";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { isVisibleTo } from "../library/_utils/library-visibility";
+import { isVisibleTo, loadRowsViewer } from "../library/_utils/library-visibility";
 import {
   type LessonGenerationState,
   getLessonGenerationState,
@@ -233,11 +233,13 @@ export async function requestLessonGenerationFor({
   userId: string;
 }): Promise<LessonGenerationRequest> {
   const lesson = await prisma.lesson.findUnique({
-    select: { identityKey: true, ownerId: true, visibility: true },
+    select: { identityKey: true, organizationId: true, ownerId: true, visibility: true },
     where: { id: lessonId },
   });
 
-  if (!lesson || !isVisibleTo({ row: lesson, viewerId: userId })) {
+  const viewer = lesson && (await loadRowsViewer({ rows: [lesson], viewerId: userId }));
+
+  if (!viewer || !isVisibleTo({ row: lesson, viewer })) {
     return { status: "notFound" };
   }
 

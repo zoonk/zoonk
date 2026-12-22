@@ -55,6 +55,8 @@ type GoalRecord = {
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
+  /** The company the goal starts with, from the site the request reached; null for the learner's own. */
+  organizationId?: string | null;
   /** The shared plan the goal copies. */
   sourcePlanId?: string;
   testedLanguage: string | null;
@@ -95,6 +97,7 @@ export async function insertGoalRecords(
     id,
     input,
     keptReading,
+    organizationId,
     planShown = false,
     replacesGoal,
     sourcePlanId,
@@ -152,6 +155,7 @@ export async function insertGoalRecords(
       displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
       id,
+      organizationId,
       ...toCardColumns({ card, replacesGoal }),
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
@@ -209,7 +213,7 @@ type CreateGoalResult =
  * started twice opens the copy the learner is already studying.
  */
 export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResult> {
-  const { draft, id, input, sentSourceIds = [], userId, viewer } = record;
+  const { draft, id, input, organizationId = null, sentSourceIds = [], userId, viewer } = record;
   const isExplanation = draft.kind === "explain";
 
   const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
@@ -220,7 +224,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
       if (record.sourcePlanId) {
         const copy = await transaction.goal.findFirst({
           select: { id: true },
-          where: { sourcePlanId: record.sourcePlanId, status: "active", userId },
+          where: { organizationId, sourcePlanId: record.sourcePlanId, status: "active", userId },
         });
 
         if (copy) {
@@ -231,7 +235,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
       }
 
       if (record.courseStart) {
-        const goals = await getCourseGoalIds(transaction, userId);
+        const goals = await getCourseGoalIds(transaction, { organizationId, userId });
         const existing = goals.get(record.courseStart.courseId);
 
         if (existing) {

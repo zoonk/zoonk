@@ -68,21 +68,46 @@ export type CompletedLessonItems = {
   wasTodoIds: string[];
 };
 
-/** Completes all owned plan occurrences of the lesson, skipped ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
+/** The learner's own goals, and a company's only for a lesson started with that company. */
+export function creditedGoals({
+  runOrganizationId,
+  userId,
+}: {
+  runOrganizationId: string | null;
+  userId: string;
+}) {
+  return {
+    OR: [
+      { organizationId: null },
+      ...(runOrganizationId ? [{ organizationId: runOrganizationId }] : []),
+    ],
+    userId,
+  };
+}
+
+/** Completes every plan occurrence of the lesson in the goals it's credited to, skipped ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
 export async function completeLessonPlanItems(
   tx: TransactionClient,
-  { lessonId, now, userId }: { lessonId: string; now: Date; userId: string },
+  {
+    lessonId,
+    now,
+    runOrganizationId,
+    userId,
+  }: { lessonId: string; now: Date; runOrganizationId: string | null; userId: string },
 ): Promise<CompletedLessonItems> {
+  const goal = creditedGoals({ runOrganizationId, userId });
+
   const provisional = await tx.$queryRaw<{ id: string }[]>`
     SELECT i.id FROM plan_items i JOIN plans p ON p.id = i.plan_id JOIN goals g ON g.id = p.goal_id
     WHERE i.lesson_id = ${lessonId}::uuid AND g.user_id = ${userId}::uuid AND i.status = 'tested_out'
+    AND (g.organization_id IS NULL OR g.organization_id = ${runOrganizationId}::uuid)
     AND EXISTS (SELECT 1 FROM plan_changes c WHERE c.plan_id = p.id AND c.kind = 'testedOut'
       AND c.status = 'applied' AND c.payload ? 'startedPastSkillIds' AND (c.payload->'planItemIds') ? i.id::text)
   `;
 
   const open = await tx.planItem.findMany({
     select: { id: true, plan: { select: { goalId: true } }, status: true },
-    where: { lessonId, plan: { goal: { userId } }, status: { in: ["todo", "skipped"] } },
+    where: { lessonId, plan: { goal }, status: { in: ["todo", "skipped"] } },
   });
 
   const owed = open.filter((item) => item.status === "todo");
@@ -100,7 +125,7 @@ export async function completeLessonPlanItems(
         { id: { in: provisional.map((item) => item.id) }, status: "testedOut" },
       ],
       lessonId,
-      plan: { goal: { userId } },
+      plan: { goal },
     },
   });
 

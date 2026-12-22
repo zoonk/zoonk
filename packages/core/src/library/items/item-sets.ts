@@ -17,6 +17,7 @@ import {
 } from "./item-field";
 import { parseItemSetContent } from "./item-set-content";
 import { type ItemSetView } from "./item-set-view";
+import { type QuestionBank } from "./question-bank";
 
 export type ItemSetPick = {
   examBlueprintId: string | null;
@@ -62,12 +63,14 @@ function getPracticeScope(
 }
 
 export async function listItemSetsForSkills({
+  bank,
   examBlueprintId,
   practice,
   skillIds,
   tx = prisma,
   userId,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   /** Practice asks only the matching questions. A boss needs the complete recording. */
   practice?: PracticeSelection;
@@ -92,7 +95,7 @@ export async function listItemSetsForSkills({
         where: {
           AND: [
             ...(practice ? [scope] : []),
-            getItemAudienceFilter({ examBlueprintId, inSets: true, userId }),
+            getItemAudienceFilter({ bank, examBlueprintId, inSets: true, userId }),
             ...(userId ? [] : [getPublicItemFilter()]),
           ],
         },

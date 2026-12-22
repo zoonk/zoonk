@@ -1,5 +1,6 @@
 import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { type ContentAudience, type CourseLevel } from "@zoonk/db";
+import { type ContentOwner } from "../../_utils/content-organization";
 import { type TextSearch } from "./text-search-sql";
 
 type IdentityRequestBase = {
@@ -17,7 +18,7 @@ export type CourseIdentityRequest = IdentityRequestBase & {
   title: string;
 };
 
-export type IdentityCourse = { id: string; title: string };
+export type IdentityCourse = { contentOwner: ContentOwner; id: string; title: string };
 
 export type ChapterIdentityRequest = IdentityRequestBase & {
   kind: "chapter";
@@ -32,6 +33,8 @@ export type ChapterIdentityRequest = IdentityRequestBase & {
 export type LessonIdentityRequest = IdentityRequestBase & {
   kind: "lesson";
   course: IdentityCourse | null;
+  /** Whose a lesson with no course is, Zoonk's library's by default. Any other is its course's. */
+  contentOwner?: ContentOwner;
   level: CourseLevel;
   targetLanguage: string | null;
   title: string;

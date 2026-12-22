@@ -1,0 +1,202 @@
+import "server-only";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { loadSkillSurvivorMap } from "../../learner/_utils/update-learner-skill";
+import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
+import {
+  type ContentOwner,
+  LIBRARY_OWNER,
+  chaptersOwnedBy,
+  itemsOwnedBy,
+  lessonsOwnedBy,
+} from "../_utils/content-organization";
+import { teamRowsVisibleTo } from "../_utils/library-visibility";
+import { toIdKey } from "../_utils/shared-rows";
+
+/**
+ * Whose questions and lessons a goal uses: those of the course that teaches each skill, never
+ * another company's or, for a company's course, the library's.
+ */
+export type QuestionBank = {
+  /** Owners of the skills whose courses aren't all `owner`'s. */
+  owners: ReadonlyMap<string, readonly ContentOwner[]>;
+  owner: ContentOwner;
+  viewerId: string | null;
+};
+
+/** Zoonk's own questions, for a read or a goal with no course. */
+export const LIBRARY_BANK: QuestionBank = {
+  owner: LIBRARY_OWNER,
+  owners: new Map(),
+  viewerId: null,
+};
+
+export function companyBank(owner: ContentOwner, viewerId: string | null = null): QuestionBank {
+  return { owner, owners: new Map(), viewerId };
+}
+
+function listGraphSkills(graph: PlanGraph) {
+  return [...graph.skills, ...(graph.extraSkills ?? []), ...(graph.optionSkills ?? [])];
+}
+
+async function readCompanyCourseRows(courseIds: string[], client: TransactionClient = prisma) {
+  return courseIds.length > 0
+    ? client.course.findMany({
+        select: { id: true, organizationId: true, visibility: true },
+        where: { id: { in: courseIds }, organization: { slug: { not: AI_ORG_SLUG } } },
+      })
+    : [];
+}
+
+async function getCompanyCourseRows(courseIds: string[]) {
+  "use cache";
+  return readCompanyCourseRows(courseIds);
+}
+
+async function loadCompanyCourses(courseIds: string[], client: TransactionClient) {
+  const rows =
+    client === prisma
+      ? await getCompanyCourseRows(courseIds)
+      : await readCompanyCourseRows(courseIds, client);
+
+  return new Map(
+    rows.map((row): [string, ContentOwner] => [
+      row.id,
+      { organizationId: row.organizationId, teamOnly: row.visibility === "private" },
+    ]),
+  );
+}
+
+function listOwners(owners: readonly ContentOwner[]): ContentOwner[] {
+  return [...new Map(owners.map((owner) => [owner.organizationId, owner])).values()];
+}
+
+/** Internal: the plan must be the viewer's, or shared. */
+export async function readQuestionBank({
+  graph,
+  primaryCourseId,
+  tx = prisma,
+  viewerId,
+}: {
+  graph: PlanGraph;
+  primaryCourseId: string | null;
+  tx?: TransactionClient;
+  viewerId: string | null;
+}): Promise<QuestionBank> {
+  const skills = listGraphSkills(graph);
+
+  const courseIds = toIdKey([primaryCourseId, ...skills.flatMap((skill) => skill.courseIds ?? [])]);
+
+  const companies = await loadCompanyCourses(courseIds, tx);
+
+  if (companies.size === 0) {
+    return { ...LIBRARY_BANK, viewerId };
+  }
+
+  const ownerOf = (courseId: string) => companies.get(courseId) ?? LIBRARY_OWNER;
+  const owner = primaryCourseId ? ownerOf(primaryCourseId) : LIBRARY_OWNER;
+
+  const taught = skills.flatMap((skill) => {
+    const owners = listOwners((skill.courseIds ?? []).map((id) => ownerOf(id)));
+    const isDefault = owners.length === 1 && owners[0]?.organizationId === owner.organizationId;
+    return owners.length === 0 || isDefault ? [] : [[skill.skillId, owners] as const];
+  });
+
+  const survivors = await loadSkillSurvivorMap(
+    taught.map(([skillId]) => skillId),
+    tx,
+  );
+
+  return {
+    owner,
+    owners: new Map(
+      taught.flatMap(([skillId, owners]) => [
+        [skillId, owners] as const,
+        ...(survivors.has(skillId) ? [[survivors.get(skillId) ?? skillId, owners] as const] : []),
+      ]),
+    ),
+    viewerId,
+  };
+}
+
+/** Internal: the goal must be the learner's. `graph` saves a read when the caller has the plan's. */
+export async function loadQuestionBank({
+  goal,
+  graph,
+  tx = prisma,
+}: {
+  goal: Pick<Goal, "id" | "primaryCourseId" | "userId"> | null;
+  graph?: PlanGraph;
+  tx?: TransactionClient;
+}): Promise<QuestionBank> {
+  if (!goal) {
+    return LIBRARY_BANK;
+  }
+
+  const plan = graph
+    ? null
+    : await tx.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } });
+
+  return readQuestionBank({
+    graph: graph ?? parsePlanGraph(plan?.graph),
+    primaryCourseId: goal.primaryCourseId,
+    tx,
+    viewerId: goal.userId,
+  });
+}
+
+/** Whose a question written for this skill is. */
+export function getQuestionOwner(bank: QuestionBank, skillId: string): ContentOwner {
+  return bank.owners.get(skillId)?.[0] ?? bank.owner;
+}
+
+/** Rows of `skillId`, split by whose they are. */
+function bySkillOwner<T extends object>(
+  bank: QuestionBank,
+  toFilter: (organizationId: string | null) => T,
+) {
+  const exceptions = [...bank.owners];
+
+  if (exceptions.length === 0) {
+    return toFilter(bank.owner.organizationId);
+  }
+
+  const groups = Map.groupBy(
+    exceptions.flatMap(([skillId, owners]) => owners.map((owner) => ({ owner, skillId }))),
+    ({ owner }) => owner.organizationId,
+  );
+
+  return {
+    OR: [
+      {
+        AND: [toFilter(bank.owner.organizationId)],
+        skillId: { notIn: exceptions.map(([skillId]) => skillId) },
+      },
+      ...[...groups].map(([organizationId, group]) => ({
+        AND: [toFilter(organizationId)],
+        skillId: { in: group.map(({ skillId }) => skillId) },
+      })),
+    ],
+  };
+}
+
+/** A question only the company's members may be asked, whoever holds it already. */
+export function itemsReadableBy(viewerId: string | null) {
+  return viewerId
+    ? { OR: [{ teamOnly: false }, teamRowsVisibleTo(viewerId)] }
+    : { teamOnly: false };
+}
+
+export function getBankFilter(bank: QuestionBank) {
+  return { AND: [bySkillOwner(bank, itemsOwnedBy), itemsReadableBy(bank.viewerId)] };
+}
+
+/** `ChapterSkill` rows whose chapter teaches its skill for the bank's goal. */
+export function getBankChapterFilter(bank: QuestionBank) {
+  return bySkillOwner(bank, (organizationId) => ({ chapter: chaptersOwnedBy(organizationId) }));
+}
+
+/** `LessonSkill` rows whose lesson teaches its skill for the bank's goal. */
+export function getBankLessonFilter(bank: QuestionBank) {
+  return bySkillOwner(bank, (organizationId) => ({ lesson: lessonsOwnedBy(organizationId) }));
+}

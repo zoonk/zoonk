@@ -2,7 +2,6 @@ import "server-only";
 import {
   AnyNull,
   type Attempt,
-  DbNull,
   type LearningEvent,
   type TransactionClient,
   prisma,
@@ -12,10 +11,7 @@ import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
-/** Runs older than the counted lesson-time limit must restart rather than resume. */
-const RUN_RESUME_WINDOW_MS = 1_800_000;
-
-const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
+export const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
 
 /** Capsule reviews name their lesson but don't complete a lesson run. */
 export const NOT_A_CAPSULE = {
@@ -145,34 +141,6 @@ export function findOpenLessonRun({ lessonId, userId }: { lessonId: string; user
       contentIds: { equals: lessonId, path: ["lessonId"] },
       endedAt: null,
       kind: { in: [...LESSON_RUN_KINDS] },
-      userId,
-    },
-  });
-}
-
-function resumableSince(now: Date): Date {
-  return new Date(now.getTime() - RUN_RESUME_WINDOW_MS);
-}
-
-export function findResumableRun(
-  tx: TransactionClient,
-  {
-    askedRedoBlockId,
-    lessonId,
-    now,
-    userId,
-  }: { askedRedoBlockId: string | null; lessonId: string; now: Date; userId: string },
-) {
-  return tx.learningEvent.findFirst({
-    orderBy: { startedAt: "desc" },
-    where: {
-      AND: [
-        { contentIds: { equals: lessonId, path: ["lessonId"] } },
-        { contentIds: { equals: askedRedoBlockId ?? DbNull, path: ["askedRedoBlockId"] } },
-      ],
-      endedAt: null,
-      kind: { in: [...LESSON_RUN_KINDS] },
-      startedAt: { gte: resumableSince(now) },
       userId,
     },
   });

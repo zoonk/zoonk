@@ -190,7 +190,13 @@ export async function owePreparation(
 async function oweBlockEnd({ facts, goal, item, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
 
-  const secondTakes = await listSecondTakesOwed({ client: tx, facts, now, userId: goal.userId });
+  const secondTakes = await listSecondTakesOwed({
+    client: tx,
+    facts,
+    goal,
+    now,
+    userId: goal.userId,
+  });
 
   await oweFollowUps({
     db: tx,

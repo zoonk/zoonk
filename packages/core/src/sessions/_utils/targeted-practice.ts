@@ -11,6 +11,7 @@ import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
+import { loadQuestionBank } from "../../library/items/question-bank";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
@@ -76,6 +77,7 @@ async function buildTargetedPractice({
   );
 
   const candidates = await loadPracticeItems({
+    bank: await loadQuestionBank({ goal: session.goal, graph, tx }),
     difficultyBias,
     examBlueprintId: session.goal?.examBlueprintId ?? null,
     excludeItemIds: used,
