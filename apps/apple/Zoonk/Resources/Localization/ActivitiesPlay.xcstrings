@@ -2005,13 +2005,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の弦をチューニングしてください"
+            "value" : "%@弦をチューニングしてください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 줄을 조율해 보세요"
+            "value" : "%@줄을 조율해 보세요"
           }
         },
         "pl" : {
@@ -2064,13 +2064,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の弦をもっと高く合わせてください"
+            "value" : "%@弦をもっと高く合わせてください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 줄을 더 높게 조율해 보세요"
+            "value" : "%@줄을 더 높게 조율해 보세요"
           }
         },
         "pl" : {
@@ -2123,13 +2123,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の弦をもっと低く合わせてください"
+            "value" : "%@弦をもっと低く合わせてください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 줄을 더 낮게 조율해 보세요"
+            "value" : "%@줄을 더 낮게 조율해 보세요"
           }
         },
         "pl" : {

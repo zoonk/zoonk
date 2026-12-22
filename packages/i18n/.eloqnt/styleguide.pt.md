@@ -51,6 +51,7 @@
 - “card”: “cartão”, not “carta”
 - “badge”: “insígnia”; the Trickster's “trap”: “pegadinha”
 - “musicianship”: “formação musical”
+- Chord names, as chord charts are read aloud: “{note} dominant seventh”: “{note} com sétima”, not “com sétima dominante”; “{note} major seventh”: “{note} com sétima maior”
 - “email”: “e-mail”
 - “hello@zoonk.com”: “contato@zoonk.com”
 - “Send feedback” (to Zoonk): “Enviar feedback”, not “Enviar comentários”

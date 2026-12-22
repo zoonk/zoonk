@@ -29,6 +29,7 @@ final class MusicTheoryTests: XCTestCase {
     XCTAssertEqual(MusicNotes.spellChord(root: "Bb", quality: .dominant7), ["Bb", "D", "F", "Ab"])
     XCTAssertEqual(MusicNotes.spellChord(root: "C", quality: .augmented), ["C", "E", "G#"])
     XCTAssertEqual(MusicNotes.spellChord(root: "B", quality: .diminished), ["B", "D", "F"])
+    XCTAssertEqual(MusicNotes.spellChord(root: "F#", quality: .augmented), ["F#", "A#", "D"])
   }
 
   func testNamesTheChordASetOfPitchClassesForms() {
@@ -39,12 +40,32 @@ final class MusicTheoryTests: XCTestCase {
     XCTAssertNil(MusicNotes.nameChord([0, 2, 4]))
   }
 
-  func testShowsNotesWithRealAccidentalsAndGermanBAndH() {
-    XCTAssertEqual(MusicNotes.displayName("Eb", languageCode: "en"), "E♭")
-    XCTAssertEqual(MusicNotes.displayName("F#4", languageCode: "pt"), "Fá♯4")
-    XCTAssertEqual(MusicNotes.displayName("B", languageCode: "de"), "H")
-    XCTAssertEqual(MusicNotes.displayName("Bb", languageCode: "de"), "B")
-    XCTAssertEqual(MusicNotes.displayName("Bb", languageCode: "en"), "B♭")
+  func testNamesNotesChordsAndStringsAsEachLanguageDoes() {
+    func note(_ name: String, _ language: String) -> String {
+      MusicNotes.displayName(name, languageCode: language)
+    }
+
+    func root(_ name: String, _ quality: ChordQuality, _ language: String) -> String {
+      MusicNotes.displayChordRoot(name, quality: quality, languageCode: language)
+    }
+
+    XCTAssertEqual(["Eb", "Bb", "F#4"].map { note($0, "en") }, ["E♭", "B♭", "F♯"])
+    XCTAssertEqual(["C", "Eb", "F#4"].map { note($0, "pt-BR") }, ["Dó", "Mi♭", "Fá♯"])
+    XCTAssertEqual(
+      ["B", "Bb", "C#", "Eb", "Ab", "Db"].map { note($0, "de") },
+      ["H", "B", "Cis", "Es", "As", "Des"])
+    XCTAssertEqual(["B", "Bb", "Eb"].map { note($0, "pl") }, ["H", "B", "Es"])
+    XCTAssertEqual(note("C", "ja"), "ド")
+
+    XCTAssertEqual(root("C", .minor, "pt"), "Dó")
+    XCTAssertEqual(root("F#", .minor, "de"), "fis")
+    XCTAssertEqual(root("F#", .major, "de"), "Fis")
+    XCTAssertEqual(root("Bb", .minor7, "pl"), "b")
+    XCTAssertEqual(root("Eb", .minor, "ja"), "E♭")
+
+    XCTAssertEqual(MusicNotes.displayStringName("A", languageCode: "ko"), "A")
+    XCTAssertEqual(MusicNotes.displayStringName("A", languageCode: "pt"), "Lá")
+    XCTAssertEqual(MusicNotes.displayStringName("B", languageCode: "de"), "H")
   }
 
   private func voicing(_ pitches: [Int], bass: Int? = nil) -> GuitarVoicing? {
@@ -167,13 +188,15 @@ final class MusicTheoryTests: XCTestCase {
     let tune = ABCTune(notation: "M:3/4\nL:1/8\nK:G\nF f ^c c =F F | c' C, B,, |")
 
     XCTAssertEqual(tune.fifths, 1)
-    XCTAssertEqual(tune.outline[0], [66, 78, 73, 73, 65, 65])
-    XCTAssertEqual(tune.outline[1], [84, 48, 47])
+    XCTAssertEqual(tune.outline[0].map(\.midi), [66, 78, 73, 73, 65, 65])
+    XCTAssertEqual(tune.outline[1].map(\.midi), [84, 48, 47])
     XCTAssertEqual(tune.bars[0].elements[2].pitches[0].accidental, .sharp)
     XCTAssertNil(tune.bars[0].elements[3].pitches[0].accidental)
-    XCTAssertEqual(ABCTune(notation: "K:Bb\nB e").outline[0], [70, 75])
+    XCTAssertEqual(ABCTune(notation: "K:Bb\nB e").outline[0].map(\.midi), [70, 75])
     XCTAssertEqual(ABCTune(notation: "K:Am\nG").fifths, 0)
-    XCTAssertEqual(ABCTune(notation: "K:D dorian\nF").outline[0], [65])
+    XCTAssertEqual(
+      ABCTune(notation: "K:Eb\nE ^C _G E").outline[0].map(\.name), ["Eb", "C#", "Gb", "Eb"])
+    XCTAssertEqual(ABCTune(notation: "K:D dorian\nF").outline[0].map(\.midi), [65])
     XCTAssertEqual(ABCTune(notation: "K:F#m\nc").fifths, 3)
     XCTAssertEqual(ABCTune(notation: "K:C clef=bass\nC,").clef, .bass)
   }
@@ -204,6 +227,7 @@ final class MusicTheoryTests: XCTestCase {
     }
     XCTAssertEqual(chord("en"), "Bm")
     XCTAssertEqual(chord("pt"), "Bm")
+    XCTAssertEqual(chord("ja"), "Bm")
     XCTAssertEqual(chord("de"), "Hm")
     XCTAssertEqual(MusicNotes.sungName("B4", languageCode: "en"), "Ti")
     XCTAssertEqual(MusicNotes.sungName("B4", languageCode: "de"), "Si")

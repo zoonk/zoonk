@@ -30,7 +30,7 @@ class AbcTuneTest {
                 "unitless" to listOf(listOf(60, 62, 64, 65, 67, 69, 71, 72), listOf(72, 71, 69)),
             )
 
-        assertEquals(expected, MusicTunes.all.mapValues { AbcTune.parse(it.value).outline })
+        assertEquals(expected, MusicTunes.all.mapValues { AbcTune.parse(it.value).outline.map { bar -> bar.map { note -> note.midi } } })
     }
 
     @Test

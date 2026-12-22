@@ -356,6 +356,7 @@
     "./library/activities/templates/_utils/language": "./src/library/activities/templates/_utils/language.ts",
     "./library/activities/templates/_utils/molecule-structure": "./src/library/activities/templates/_utils/molecule-structure.ts",
     "./library/activities/templates/_utils/music": "./src/library/activities/templates/_utils/music.ts",
+    "./library/activities/templates/_utils/note-names": "./src/library/activities/templates/_utils/note-names.ts",
     "./library/activities/templates/_utils/pattern-checks": "./src/library/activities/templates/_utils/pattern-checks.ts",
     "./library/activities/templates/_utils/timeline": "./src/library/activities/templates/_utils/timeline.ts",
     "./library/activities/templates/combination-grid": "./src/library/activities/templates/combination-grid.ts",

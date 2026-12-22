@@ -42,9 +42,9 @@
   "activities_play_sung_along": "0eddc2fe34a2b9504f22b5de797f523757955d3982b45b57877f6fbd84f44c79",
   "activities_play_tune": "a570c1578dce47e1e89a3d3386bc79f1fd7512a02922e58718efacc236f0efb1",
   "activities_play_tune_each": "33d45ad13c65c7c156cd3228e284c79e930c371857b6ca93731e1258a51dee2e",
-  "activities_play_tune_string": "871876e4c31cfd38d263eba183681bec4bc0d90b69b109cde9b9e9cb7d9cb751",
-  "activities_play_tune_string_higher": "9efe5735147e66dffe6d8e195f8388736b183bea2653d0b1dd5ebc8a8336dd87",
-  "activities_play_tune_string_lower": "1fe98b049e5fd13fcbf7d0c9750d0e9730eaf718fa22520f9ca2280385f93dcf",
+  "activities_play_tune_string": "4219eb155f33b2726b0355233bb60c50ef8fde78c478ae2795c4f19d6aff59da",
+  "activities_play_tune_string_higher": "c589a90bbff27e9410f262fa588f0f2106bbaac013d6949af9e7c936cea09e95",
+  "activities_play_tune_string_lower": "d6828e61c8db72e6bb493b24b6d27627aa4e0e73c48d02e0691f00fe774f8fbe",
   "activities_play_valves": "1792b6d9e3137d29b3f2bca6a4542d4f87b7b246bdb8dbb44fc52b9bee120434"
 }
 -->
@@ -54,11 +54,11 @@
     <string name="activities_play_left_handed">왼손잡이용</string>
     <string name="activities_play_tune">조율하기</string>
     <string name="activities_play_tune_each">줄을 하나씩 조율하기</string>
-    <string name="activities_play_tune_string">%1$s 줄을 조율해 보세요</string>
+    <string name="activities_play_tune_string">%1$s줄을 조율해 보세요</string>
     <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
-    <string name="activities_play_tune_string_higher">%1$s 줄을 더 높게 조율해 보세요</string>
+    <string name="activities_play_tune_string_higher">%1$s줄을 더 높게 조율해 보세요</string>
     <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
-    <string name="activities_play_tune_string_lower">%1$s 줄을 더 낮게 조율해 보세요</string>
+    <string name="activities_play_tune_string_lower">%1$s줄을 더 낮게 조율해 보세요</string>
     <string name="activities_play_skip">건너뛰기</string>
     <string name="activities_play_pause">일시 정지</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

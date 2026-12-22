@@ -69,7 +69,7 @@ struct NeckDrawing: View {
         width: Self.thickness(string.midi),
         color: press != nil && !isChord ? InstrumentPen.ink : .mutedForeground.opacity(0.6))
       pen.text(
-        MusicLabels.display(string.written), at: CGPoint(x: layout.labelX, y: y), size: 16,
+        MusicLabels.stringName(string.written), at: CGPoint(x: layout.labelX, y: y), size: 16,
         color: press == nil ? .mutedForeground : InstrumentPen.ink)
       openMark(press, isChord: isChord, at: CGPoint(x: layout.openX, y: y), &pen)
     }

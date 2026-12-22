@@ -225,7 +225,7 @@ private struct TunerStage: View {
 
         HStack(spacing: 0) {
           PlayStepName(
-            name: MusicLabels.display(strings[tuning.current].written),
+            name: MusicLabels.stringName(strings[tuning.current].written),
             size: CGSize(width: half * 0.95, height: size.height * 0.24)
           )
           .frame(maxWidth: .infinity)
@@ -313,7 +313,7 @@ private struct TunerStage: View {
           if isTuned {
             Image(systemName: "checkmark").imageScale(.small)
           } else {
-            NoteName(name: MusicLabels.display(string.written))
+            NoteName(name: MusicLabels.stringName(string.written))
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }
@@ -408,7 +408,7 @@ private struct PlayAnnouncer: ViewModifier {
     case .tuning:
       guard let tuning = session.tuning, let strings = session.score.instrument.drawing.strings
       else { return "" }
-      let note = MusicLabels.spoken(strings[tuning.current].written)
+      let note = MusicLabels.stringName(strings[tuning.current].written)
       return switch tuning.direction {
       case .higher:
         String(

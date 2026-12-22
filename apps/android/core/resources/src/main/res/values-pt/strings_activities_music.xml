@@ -13,7 +13,7 @@
   "activities_music_check_sound_again": "85f747ff6f73caeef440eb9e33d159c73dc732f54a152c51cd1fb8effbccccff",
   "activities_music_chord_augmented": "2379af2609874c96ec9a27abaef29a83a0b7afd896bbbc4361e10627f0c5ca0a",
   "activities_music_chord_diminished": "62ca9ebf519e525d8af2a99ae048178c358f2206d0f41657e360a87836bf4241",
-  "activities_music_chord_dominant7": "87e3cb01c6b7a433b28c603bfc38e13fb3b4d0491d5ede660108e147093f88aa",
+  "activities_music_chord_dominant7": "a2b1bef333ef1cd4f37536600804160060e9936b378321b240b87ba676822df2",
   "activities_music_chord_major": "58e33715a04d63ac6df2904b5d0b69749f7ba3f01db8b1775272be77738f72a9",
   "activities_music_chord_major7": "685c601e2104e6c17061a7de306827c5cbd3bd9afce41627771d35baf58dc857",
   "activities_music_chord_minor": "4ec5e71e9dc321be51e8664a5bc2d51bdb991e48f58c87389d9c2b83e451d8c7",
@@ -93,7 +93,7 @@
     <string name="activities_music_chord_minor">%1$s menor</string>
     <string name="activities_music_chord_augmented">%1$s aumentado</string>
     <string name="activities_music_chord_diminished">%1$s diminuto</string>
-    <string name="activities_music_chord_dominant7">%1$s com sétima dominante</string>
+    <string name="activities_music_chord_dominant7">%1$s com sétima</string>
     <string name="activities_music_chord_major7">%1$s com sétima maior</string>
     <string name="activities_music_chord_minor7">%1$s menor com sétima</string>
     <!-- The title while the notes to find are only heard, not named. -->

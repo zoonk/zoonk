@@ -7,6 +7,13 @@ import { checkActivityAnswer } from "../activity-answers";
 import { activityContentSchema, getActivityTemplate } from "../activity-templates";
 import { validateActivity } from "../validate-activity";
 import { estimateDeviceDelay, rhythmTapOffsets, rhythmTapTimes } from "./_utils/music";
+import {
+  displayChordRoot,
+  displayChordSymbol,
+  displayNoteName,
+  displayStringName,
+  displaySungName,
+} from "./_utils/note-names";
 
 const fixtures = activityContentFixtures;
 
@@ -179,5 +186,51 @@ describe("notation player", () => {
 
     expect(issueCodes(noKey)).toContain("inconsistentFields");
     expect(issueCodes(fixtures.notationPlayer)).toStrictEqual([]);
+  });
+});
+
+function names(locale: string, notes: string[]): string[] {
+  return notes.map((note) => displayNoteName(note, locale));
+}
+
+describe("note and chord names", () => {
+  it("names notes on the keys as each language does", () => {
+    expect(names("en", ["Eb", "Bb", "F#4"])).toStrictEqual(["E♭", "B♭", "F♯"]);
+    expect(names("pt", ["C", "Eb", "F#4"])).toStrictEqual(["Dó", "Mi♭", "Fá♯"]);
+    expect(names("ja", ["C", "Eb"])).toStrictEqual(["ド", "ミ♭"]);
+
+    expect(names("de", ["B", "Bb", "C#", "Eb", "Ab", "Db"])).toStrictEqual([
+      "H",
+      "B",
+      "Cis",
+      "Es",
+      "As",
+      "Des",
+    ]);
+  });
+
+  it("names a chord by the root its language writes", () => {
+    expect(displayChordRoot({ locale: "pt", quality: "minor", root: "C" })).toBe("Dó");
+    expect(displayChordRoot({ locale: "de", quality: "minor", root: "F#" })).toBe("fis");
+    expect(displayChordRoot({ locale: "de", quality: "major", root: "F#" })).toBe("Fis");
+    expect(displayChordRoot({ locale: "pl", quality: "minor7", root: "Bb" })).toBe("b");
+    expect(displayChordRoot({ locale: "ja", quality: "minor", root: "Eb" })).toBe("E♭");
+    expect(displayStringName("A", "ko")).toBe("A");
+    expect(displayStringName("A", "pt")).toBe("Lá");
+  });
+
+  it("writes a chord's symbol by letter and a sung note by syllable, wherever the learner lives", () => {
+    expect(
+      ["en", "pt", "ja", "de", "pl"].map((locale) =>
+        displayChordSymbol({ locale, quality: "minor", root: "B" }),
+      ),
+    ).toStrictEqual(["Bm", "Bm", "Bm", "Hm", "Hm"]);
+
+    expect(["en", "de", "pt", "ko"].map((locale) => displaySungName("B4", locale))).toStrictEqual([
+      "Ti",
+      "Si",
+      "Si",
+      "시",
+    ]);
   });
 });

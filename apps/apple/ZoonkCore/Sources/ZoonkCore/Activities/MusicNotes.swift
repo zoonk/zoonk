@@ -17,8 +17,6 @@ public enum MusicNotes {
 
   /// Chords stack thirds, so each tone above the root is two more letters up (C, E, G, B).
   private static let lettersPerThird = 2
-  private static let maxAccidental = 2
-  private static let accidentals = [-2: "bb", -1: "b", 0: "", 1: "#", 2: "##"]
 
   public static func mod(_ value: Int, _ by: Int) -> Int {
     ((value % by) + by) % by
@@ -115,16 +113,24 @@ public enum MusicNotes {
     note.last?.isNumber == true ? String(note.dropLast()) : note
   }
 
+  /// The pitch written on `letter` (0 for C up to 6 for B), or by its plain name when that would
+  /// take a double sharp or flat.
+  public static func spellOnLetter(_ pitch: Int, letter: Int) -> String {
+    let name = String(letters[mod(letter, letters.count)])
+
+    return switch mod(pitch - (pitchClass(name) ?? 0), octave) {
+    case 0: name
+    case 1: "\(name)#"
+    case octave - 1: "\(name)b"
+    default: pitchClassName(pitch)
+    }
+  }
+
   /// The note `letterSteps` letters and `distance` semitones above `root`, spelled from the
   /// letter, so a minor third above C is Eb, never D#.
   private static func spellAbove(root: String, distance: Int, letterSteps: Int) -> String {
-    let rootPitch = pitchClass(root) ?? 0
     let rootLetter = root.first.flatMap { letters.firstIndex(of: $0) } ?? 0
-    let letter = letters[mod(rootLetter + letterSteps, letters.count)]
-    let natural = pitchClass(String(letter)) ?? 0
-    let offset = mod(rootPitch + distance - natural + maxAccidental, octave) - maxAccidental
-
-    return "\(letter)\(accidentals[offset] ?? "")"
+    return spellOnLetter((pitchClass(root) ?? 0) + distance, letter: rootLetter + letterSteps)
   }
 
   public static func spellChord(root: String, quality: ChordQuality) -> [String] {
@@ -160,8 +166,6 @@ public enum MusicNotes {
     sharpNames[mod(pitch, octave)].count > 1
   }
 
-  /// A note name for display, with real sharp and flat signs, in the learner's convention:
-  /// German readers see B natural as "H" and B flat as "B".
   private static let solfege = [
     "pt": ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"],
     "fr": ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"],
@@ -172,29 +176,71 @@ public enum MusicNotes {
     "ko": ["도", "레", "미", "파", "솔", "라", "시"],
   ]
 
-  public static func displayName(_ name: String, languageCode: String) -> String {
-    var local = name
+  private static let namesNotesInWords: Set = ["de", "pl"]
 
-    if languageCode.hasPrefix("de") || languageCode.hasPrefix("pl"), name.hasPrefix("B") {
-      local = name.hasPrefix("Bb") ? "B" + name.dropFirst(2) : "H" + name.dropFirst()
+  /// Notes are ド and 도 on the keys, but a chord or a guitar string goes by its letter.
+  private static let namesChordsByLetter: Set = ["ja", "ko"]
+
+  /// "Cis", "Es" and "As", with H for B and B for B flat: notes are words in German and Polish,
+  /// never a letter with a sign.
+  private static func germanNoteName(_ letter: String, accidental: String) -> String {
+    if letter == "B", accidental == "b" {
+      return "B"
     }
 
-    let rest = local.dropFirst()
-    let accidental = rest.prefix { $0 == "#" || $0 == "b" }.prefix(maxAccidental)
-    let signs = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
+    let stem = letter == "B" ? "H" : letter
 
-    let letter = String(local.prefix(1))
-    let syllable = solfege[String(languageCode.prefix(2))].flatMap { names in
-      Array("CDEFGAB").firstIndex { String($0) == letter }.map { names[$0] }
+    return switch accidental {
+    case "#": "\(stem)is"
+    case "b": ["A", "E"].contains(stem) ? "\(stem)s" : "\(stem)es"
+    default: stem
     }
-    return "\(syllable ?? letter)\(signs)\(rest.dropFirst(accidental.count))"
   }
 
-  /// "Em", as songbooks print it: chords go by letter even where notes are sung as syllables.
+  private static func nameNote(_ note: String, language: String, syllables: [String]?) -> String {
+    let letter = String(note.prefix(1))
+    let accidental = String(note.dropFirst().prefix { $0 == "#" || $0 == "b" })
+
+    if namesNotesInWords.contains(language) {
+      return germanNoteName(letter, accidental: accidental)
+    }
+
+    let sign = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
+    let syllable = syllables.flatMap { names in
+      Array("CDEFGAB").firstIndex { String($0) == letter }.map { names[$0] }
+    }
+    return "\(syllable ?? letter)\(sign)"
+  }
+
+  public static func displayName(_ note: String, languageCode: String) -> String {
+    let language = String(languageCode.prefix(2))
+    return nameNote(note, language: language, syllables: solfege[language])
+  }
+
+  /// The name an open guitar string goes by.
+  public static func displayStringName(_ note: String, languageCode: String) -> String {
+    let language = String(languageCode.prefix(2))
+    return namesChordsByLetter.contains(language)
+      ? nameNote(note, language: language, syllables: nil)
+      : displayName(note, languageCode: languageCode)
+  }
+
+  /// The root as a chord's name writes it: German and Polish put a minor chord's in lowercase
+  /// ("c-Moll").
+  public static func displayChordRoot(
+    _ root: String, quality: ChordQuality, languageCode: String
+  ) -> String {
+    let name = displayStringName(root, languageCode: languageCode)
+    let isMinor = quality == .minor || quality == .minor7
+
+    return isMinor && namesNotesInWords.contains(String(languageCode.prefix(2)))
+      ? name.lowercased() : name
+  }
+
+  /// "Em", as songbooks print it: a chord's symbol goes by letter even where its name is "mi menor".
   public static func chordSymbol(root: String, quality: ChordQuality, languageCode: String)
     -> String
   {
-    let isGerman = languageCode.hasPrefix("de") || languageCode.hasPrefix("pl")
     let suffix =
       switch quality {
       case .augmented: "aug"
@@ -205,15 +251,14 @@ public enum MusicNotes {
       case .minor: "m"
       case .minor7: "m7"
       }
-    return displayName(root, languageCode: isGerman ? languageCode : "en") + suffix
+    return nameNote(root, language: String(languageCode.prefix(2)), syllables: nil) + suffix
   }
 
   /// What a singer sings: syllables in every language, since the key is the singer's own.
   public static func sungName(_ note: String, languageCode: String) -> String {
-    let own = solfege[String(languageCode.prefix(2))] != nil
-    let syllable = displayName(withoutOctave(note), languageCode: own ? languageCode : "it")
-    return languageCode.hasPrefix("en")
-      ? syllable.replacingOccurrences(of: "Si", with: "Ti") : syllable
+    let language = String(languageCode.prefix(2))
+    let syllable = displayName(note, languageCode: solfege[language] == nil ? "it" : language)
+    return language == "en" ? syllable.replacingOccurrences(of: "Si", with: "Ti") : syllable
   }
 }
 

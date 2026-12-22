@@ -400,6 +400,23 @@ ${SHARED_EXPECTATIONS}`,
   },
   {
     expectations: `
+      - MUST be in Brazilian Portuguese, for beginners
+      - Every note and chord the learner reads takes its Portuguese name, as the app's keys and chord labels do: "dó, mi, sol", "mi bemol", "dó menor" (or Dó, Mi♭ in a list). The letters stay in the activity's \`fields\`
+      - A regression to avoid (21 Dec 2026): "Transforme em C menor", with "C, Eb e G" beside keys marked Dó and Mi
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-major-minor-by-ear",
+    userInput: toInput({
+      chapterTitle: "Acordes",
+      courseTitle: "Teoria musical",
+      language: "pt",
+      level: "beginner",
+      spec: ACTIVITY_LESSON_SPECS["en-major-minor-by-ear"],
+    }),
+  },
+  {
+    expectations: `
       - MUST be in US English, for beginners
       - The combination grid crosses alleles P and p (rows) with p and p (columns), names the traits (purple dominant, white recessive), and its check gives 1 in 2 white, with the 1-in-4 trap
       - The random simulation is in chance mode: batches of 100 seeds, each white with chance 1/2, a hit of exactly 50 white, and a guess about how often that happens whose closest option (about 8%) is right, with feedback that batches spread around 50 instead of hitting it

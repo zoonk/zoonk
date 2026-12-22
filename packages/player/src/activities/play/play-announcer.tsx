@@ -4,7 +4,7 @@ import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contr
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { useExtracted, useFormatter } from "next-intl";
 import { usePositionWords } from "../_components/instruments/use-position-words";
-import { useNoteNames } from "../_utils/use-music-labels";
+import { useStringName } from "../_utils/use-music-labels";
 import { type PlaySnapshot } from "./play-context";
 import { isSameStep, partSequence } from "./play-sequence";
 import { useSpokenStepName } from "./use-step-name";
@@ -41,7 +41,7 @@ function useStepWords({ score, snapshot }: { score: PlayScore; snapshot: PlaySna
 /** Says each step to a learner who can't look at the screen. */
 export function PlayAnnouncer({ score, snapshot }: { score: PlayScore; snapshot: PlaySnapshot }) {
   const t = useExtracted();
-  const { spoken } = useNoteNames();
+  const stringName = useStringName();
   const step = useStepWords({ score, snapshot });
   const { drawing } = score.instrument;
   const { stage, tuning } = snapshot;
@@ -56,7 +56,7 @@ export function PlayAnnouncer({ score, snapshot }: { score: PlayScore; snapshot:
     }
 
     if (tuning && "strings" in drawing) {
-      const note = spoken(drawing.strings[tuning.current]?.written ?? "");
+      const note = stringName(drawing.strings[tuning.current]?.written ?? "");
 
       if (tuning.direction === "higher") {
         return t({

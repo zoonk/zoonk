@@ -173,4 +173,4 @@ internal class InstrumentScope(
 internal fun stringLabels(
     drawing: PlaySet.Drawing.Neck,
     labels: MusicLabels,
-): List<String> = drawing.strings.map { labels.display(it.written) }
+): List<String> = drawing.strings.map { labels.stringName(it.written) }

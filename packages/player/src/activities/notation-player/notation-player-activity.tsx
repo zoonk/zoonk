@@ -8,7 +8,6 @@ import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { keepArrowKeys } from "../_utils/keep-arrow-keys";
-import { pitchClassName } from "../_utils/music-notes";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -120,7 +119,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
           .map((notes, index) =>
             t("Bar {bar}: {notes}.", {
               bar: String(index + 1),
-              notes: notes.map((midi) => spoken(pitchClassName(midi))).join(", "),
+              notes: notes.map((note) => spoken(note)).join(", "),
             }),
           )
           .join(space)}

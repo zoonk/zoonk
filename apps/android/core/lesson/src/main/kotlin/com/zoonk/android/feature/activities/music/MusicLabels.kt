@@ -10,14 +10,14 @@ import com.zoonk.android.ui.format.currentLocale
 
 /**
  * Mirrors main's `use-music-labels.ts` and `use-fretboard-labels.ts`. Names come in with "#" and "b" and an optional octave,
- * like "Eb4"; they're shown with real sharp and flat signs in the learner's notation (H for B in German) and read aloud as words.
+ * like "Eb4"; they're shown in the learner's notation and read aloud as words.
  */
 @Stable
 class MusicLabels internal constructor(
     private val resources: Resources,
     private val language: String,
 ) {
-    fun display(name: String): String = MusicNotes.displayName(MusicNotes.withoutOctave(name), language)
+    fun display(name: String): String = MusicNotes.displayName(name, language)
 
     fun spoken(name: String): String {
         val shown = display(name)
@@ -48,46 +48,35 @@ class MusicLabels internal constructor(
                 ChordQuality.Minor -> R.string.activities_music_chord_minor
                 ChordQuality.Minor7 -> R.string.activities_music_chord_minor7
             },
-            display(root),
+            MusicNotes.displayChordRoot(root, quality, language),
         )
 
-    /** "Em", as songbooks print it: chords go by letter even where notes are sung as syllables. */
     fun chordSymbol(
         root: String,
         quality: ChordQuality,
-    ): String =
-        MusicNotes.displayName(root, language.takeIf { it in LETTERS_OF_THEIR_OWN } ?: LETTERS) +
-            when (quality) {
-                ChordQuality.Augmented -> "aug"
-                ChordQuality.Diminished -> "dim"
-                ChordQuality.Dominant7 -> "7"
-                ChordQuality.Major -> ""
-                ChordQuality.Major7 -> "maj7"
-                ChordQuality.Minor -> "m"
-                ChordQuality.Minor7 -> "m7"
-            }
+    ): String = MusicNotes.chordSymbol(root, quality, language)
 
-    /** What a singer sings: syllables in every language, since the key is the singer's own. */
-    fun sung(note: String): String {
-        val isNamedByLetter = language == LETTERS || language in LETTERS_OF_THEIR_OWN
-        val syllable = MusicNotes.displayName(MusicNotes.withoutOctave(note), if (isNamedByLetter) SYLLABLES else language)
-        return if (language == LETTERS) syllable.replace("Si", "Ti") else syllable
-    }
+    fun sung(note: String): String = MusicNotes.sungName(note, language)
 
-    val stringNames: List<String> get() = OPEN_STRINGS.map(::display)
+    /** What an open string is called, on the screen and read aloud. */
+    fun stringName(note: String): String = MusicNotes.displayStringName(note, language)
+
+    val stringNames: List<String> get() = OPEN_STRINGS.map(::stringName)
 
     fun string(index: Int): String =
         when (index) {
             0 -> resources.getString(R.string.activities_music_string_low_e)
             Guitar.tuning.lastIndex -> resources.getString(R.string.activities_music_string_high_e)
-            else -> resources.getString(R.string.activities_music_string, spoken(OPEN_STRINGS[index]))
+            else -> resources.getString(R.string.activities_music_string, stringNames[index])
         }
 
+    /** [spell] names a pitch the way the board writes it, so a fret says the note its mark shows. */
     fun position(
         string: Int,
         fret: Int?,
+        spell: (Int) -> String,
     ): String {
-        val note = fret?.let { spoken(MusicNotes.midiToNote(Guitar.noteMidi(string, it))) }
+        val note = fret?.let { spoken(spell(Guitar.noteMidi(string, it))) }
 
         return when {
             fret == null || note == null -> resources.getString(R.string.activities_music_not_played)
@@ -97,13 +86,15 @@ class MusicLabels internal constructor(
     }
 
     /** Each string of a guitar shape in words, low E first, like "A string: Fret 3, C". */
-    fun shape(voicing: GuitarVoicing): List<String> =
-        Guitar.tuning.indices.map { resources.getString(R.string.activities_music_string_position, string(it), position(it, voicing[it])) }
+    fun shape(
+        voicing: GuitarVoicing,
+        spell: (Int) -> String,
+    ): List<String> =
+        Guitar.tuning.indices.map {
+            resources.getString(R.string.activities_music_string_position, string(it), position(it, voicing[it], spell))
+        }
 
     private companion object {
-        const val LETTERS = "en"
-        const val SYLLABLES = "it"
-        val LETTERS_OF_THEIR_OWN = setOf("de", "pl")
         val OPEN_STRINGS = listOf("E", "A", "D", "G", "B", "E")
     }
 }

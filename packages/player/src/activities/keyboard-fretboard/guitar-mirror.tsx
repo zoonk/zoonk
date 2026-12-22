@@ -8,7 +8,6 @@ import { type NoteMarkKind } from "../_components/note-mark";
 import { type GuitarVoicing, stringNoteMidi } from "../_utils/guitar-voicing";
 import { nameChord } from "../_utils/music-notes";
 import { useFretboardLabels } from "../_utils/use-fretboard-labels";
-import { useNoteNames } from "../_utils/use-music-labels";
 import { fretWindowStart, voicingFor } from "./keyboard-fretboard-notes";
 
 const OCTAVE = 12;
@@ -44,8 +43,7 @@ export function GuitarMirror({
   spell: (pitch: number) => string;
 }) {
   const t = useExtracted();
-  const { display } = useNoteNames();
-  const labels = useFretboardLabels();
+  const labels = useFretboardLabels(spell);
   const voicing = voicingFor(pitches);
 
   if (pitches.length === 0) {
@@ -65,7 +63,6 @@ export function GuitarMirror({
           firstFret={fretWindowStart(voicing, FRETBOARD_SPAN)}
           label={title}
           markOf={(stringIndex) => stringMark({ kindOf, stringIndex, voicing })}
-          nameOf={(midi) => display(spell(midi))}
           voicing={voicing}
         />
       ) : (

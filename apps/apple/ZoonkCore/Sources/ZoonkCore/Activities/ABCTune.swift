@@ -58,6 +58,9 @@ public struct ABCTune: Hashable, Sendable {
     public var isTied = false
     /// Rings on from the previous note's tie: no new sound.
     public var continuesTie = false
+
+    /// Named as the staff writes it: C sharp stays C#, never Db.
+    public var name: String { MusicNotes.spellOnLetter(midi, letter: step) }
   }
 
   public struct Element: Hashable, Sendable {
@@ -180,11 +183,11 @@ extension ABCTune {
     return order
   }
 
-  public var outline: [[Int]] {
+  public var outline: [[Pitch]] {
     let lastWithNotes = bars.lastIndex { !$0.elements.isEmpty } ?? -1
 
     return bars.prefix(lastWithNotes + 1).map { bar in
-      bar.elements.flatMap { $0.pitches.filter { !$0.continuesTie }.map(\.midi) }
+      bar.elements.flatMap { $0.pitches.filter { !$0.continuesTie } }
     }
   }
 }

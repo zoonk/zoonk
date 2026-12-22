@@ -62,12 +62,12 @@ function lastFret(midis: readonly number[]): GuitarVoicing {
 export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard">) {
   const { answer, content, expected, labelId, onAnswerChange, phase, preview } = props;
   const t = useExtracted();
-  const { display, spoken } = useNoteNames();
-  const labels = useFretboardLabels();
+  const { spoken } = useNoteNames();
   const guitar = useInstrument("guitar");
   const { check, fields } = content;
   const isChecked = phase === "checked";
   const spell = pitchSpelling([fields.target, fields.start]);
+  const labels = useFretboardLabels(spell);
 
   const isMelody = isKeyboardMelody(fields);
 
@@ -206,7 +206,6 @@ export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard"
         label={t("Guitar strings")}
         isMelody={isMelody}
         markOf={markOf}
-        nameOf={(midi) => display(spell(midi))}
         onChange={handleChange}
         voicing={voicing}
       />

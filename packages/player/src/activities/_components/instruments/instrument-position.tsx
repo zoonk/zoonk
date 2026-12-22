@@ -6,7 +6,7 @@ import {
   type PositionOf,
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { midiToNote } from "../../_utils/music-notes";
-import { useNoteNames } from "../../_utils/use-music-labels";
+import { useNoteNames, useStringName } from "../../_utils/use-music-labels";
 import { KeysDrawing } from "./keys-drawing";
 import { NeckDrawing } from "./neck-drawing";
 import { HolesDrawing, SlideDrawing, ValvesDrawing } from "./wind-drawings";
@@ -33,6 +33,7 @@ export function InstrumentPosition({
   positions?: readonly PlayPosition[];
 }) {
   const { display } = useNoteNames();
+  const stringName = useStringName();
   const played = positions ?? [position];
 
   if (drawing.kind === "frets" || drawing.kind === "string") {
@@ -41,7 +42,7 @@ export function InstrumentPosition({
         hasFrets={drawing.kind === "frets"}
         hint={hint}
         isFlipped={isFlipped}
-        names={drawing.strings.map((string) => display(string.written))}
+        names={drawing.strings.map((string) => stringName(string.written))}
         openMidis={drawing.strings.map((string) => string.midi)}
         position={position}
         positions={played}

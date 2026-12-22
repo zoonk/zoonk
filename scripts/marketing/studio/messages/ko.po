@@ -707,12 +707,12 @@ msgstr "칠레는 서쪽 해안에 있는 길고 좁은 나라예요."
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing._bzdJb"
 msgid "Major and minor chords"
-msgstr "장화음과 단화음"
+msgstr "메이저와 마이너 코드"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.eaGQHG"
 msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "E를 E♭으로 낮추면 C 장화음이 C 단화음으로 바뀌어요. C와 G는 그대로예요."
+msgstr "미를 미♭으로 낮추면 C 메이저가 C 마이너로 바뀌어요. 도와 솔은 그대로예요."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.awXWId"
@@ -732,12 +732,12 @@ msgstr "표시된 건반을 선택해 그 음을 올려 보세요."
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.7foncv"
 msgid "Change one note to turn C major into C minor."
-msgstr "음 하나를 바꿔 C 장화음을 C 단화음으로 바꿔 보세요."
+msgstr "음 하나를 바꿔 C 메이저를 C 마이너로 만들어 보세요."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.ugI4-c"
 msgid "In D major, lower F sharp to F to get D minor."
-msgstr "D 장화음에서 F♯을 F로 낮추면 D 단화음이 돼요."
+msgstr "D 메이저에서 파♯을 파로 낮추면 D 마이너가 돼요."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"

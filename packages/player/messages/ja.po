@@ -1460,7 +1460,7 @@ msgstr "ピアノの鍵盤"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "FWhw7d"
 msgid "A piano keyboard from C to B. Pressed: {notes}."
-msgstr "CからBまでのピアノの鍵盤です。押している鍵盤：{notes}。"
+msgstr "ドからシまでのピアノ鍵盤です。押されている音：{notes}。"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"
@@ -2489,18 +2489,18 @@ msgstr "一時停止中"
 #: src/activities/play/play-announcer.tsx
 msgctxt "En4BRo"
 msgid "Tune the {note} string higher"
-msgstr "{note}の弦をもっと高く合わせてください"
+msgstr "{note}弦をもっと高く合わせてください"
 
 #. Said by a screen reader: the string sounds too high, so loosen it.
 #: src/activities/play/play-announcer.tsx
 msgctxt "N3VqIU"
 msgid "Tune the {note} string lower"
-msgstr "{note}の弦をもっと低く合わせてください"
+msgstr "{note}弦をもっと低く合わせてください"
 
 #: src/activities/play/play-announcer.tsx
 msgctxt "uX4e1k"
 msgid "Tune the {note} string"
-msgstr "{note}の弦をチューニングしてください"
+msgstr "{note}弦をチューニングしてください"
 
 #: src/activities/play/play-bar.tsx
 msgctxt "pqGtuR"

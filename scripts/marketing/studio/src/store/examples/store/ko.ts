@@ -28,8 +28,8 @@ export const ko: StoreSample = {
   },
   music: {
     explanation: "미를 미♭으로 내렸어요. 도와 솔은 그대로예요.",
-    prompt: "한 음을 바꿔 C장화음을 C단화음으로 만드세요.",
-    title: "장화음과 단화음",
+    prompt: "한 음을 바꿔 C 메이저를 C 마이너로 만드세요.",
+    title: "메이저와 마이너",
   },
   sql: {
     explanation: "WHERE는 50달러가 넘는 주문만 남겨요.",

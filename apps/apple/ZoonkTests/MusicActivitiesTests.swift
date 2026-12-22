@@ -141,8 +141,8 @@ final class MusicActivitiesTests: XCTestCase {
     let tune = ABCTune(notation: ode)
 
     XCTAssertEqual(tune.bars.count, 4)
-    XCTAssertEqual(tune.outline[0], [64, 64, 65, 67])
-    XCTAssertEqual(tune.outline[3], [64, 62, 62])
+    XCTAssertEqual(tune.outline[0].map(\.midi), [64, 64, 65, 67])
+    XCTAssertEqual(tune.outline[3].map(\.midi), [64, 62, 62])
     XCTAssertEqual(tune.bars[3].elements.map(\.written), [0.375, 0.125, 0.5])
     XCTAssertEqual(tune.bars[3].end, .final)
     XCTAssertEqual(tune.meter.beatLength, 0.25)
@@ -180,12 +180,12 @@ final class MusicActivitiesTests: XCTestCase {
     let schedule = NotationPlayback.schedule(tune, bpm: 60)
     let e = schedule.sounds.last { $0.midi == 76 }
     XCTAssertEqual(e?.duration ?? 0, 3, accuracy: 1e-9)
-    XCTAssertEqual(tune.outline[1], [76])
+    XCTAssertEqual(tune.outline[1].map(\.midi), [76])
   }
 
   func testReadsPastBrokenLengthsAndTupletsWithoutCrashing() {
     let zeroTuplet = ABCTune(notation: "K:C\n(3:2:0C D E")
-    XCTAssertEqual(zeroTuplet.outline[0], [60, 62, 64])
+    XCTAssertEqual(zeroTuplet.outline[0].map(\.midi), [60, 62, 64])
     XCTAssertNil(zeroTuplet.bars[0].elements[0].tuplet)
     XCTAssertGreaterThan(
       NotationDrawing(tune: zeroTuplet, width: 330, space: 8, tabSpace: nil, textHeight: 16).height,
@@ -203,7 +203,7 @@ final class MusicActivitiesTests: XCTestCase {
     // At 60 bpm a quarter lasts a second: C rings two, F and A are struck on the second beat.
     XCTAssertEqual(sounds.filter { $0.midi == 60 }.map(\.duration), [2])
     XCTAssertEqual(sounds.filter { $0.at == 1 }.map(\.midi).sorted(), [65, 69])
-    XCTAssertEqual(tune.outline[0], [60, 64, 67, 65, 69])
+    XCTAssertEqual(tune.outline[0].map(\.midi), [60, 64, 67, 65, 69])
   }
 
   func testGivesAChordsNotesTheirOwnTabStrings() {
@@ -225,7 +225,7 @@ final class MusicActivitiesTests: XCTestCase {
     let change = ABCTune(notation: "K:C\nF | [K:G] F | F |")
     XCTAssertEqual(change.fifths, 0)
     XCTAssertEqual(change.bars[1].fifths, 1)
-    XCTAssertEqual(change.outline, [[65], [66], [66]])
+    XCTAssertEqual(change.outline.map { $0.map(\.midi) }, [[65], [66], [66]])
     XCTAssertGreaterThan(
       NotationDrawing(tune: change, width: 700, space: 8, tabSpace: nil, textHeight: 16).height, 0)
   }

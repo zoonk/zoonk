@@ -1,15 +1,5 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
-const SOLFEGE: Partial<Record<string, string[]>> = {
-  es: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
-  fr: ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"],
-  it: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
-  ja: ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"],
-  ko: ["도", "레", "미", "파", "솔", "라", "시"],
-  pt: ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"],
-  tr: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
-};
-
 const PITCH_CLASSES = 12;
 
 /** Allow audio-device latency without excusing performances shifted onto the wrong beats. */
@@ -24,13 +14,27 @@ export const MAX_DEVICE_DELAY_MS = 500;
 const CHROMATIC_LETTERS = "C_D_EF_G_A_B";
 const LETTERS = "CDEFGAB";
 const LETTERS_PER_THIRD = 2;
-const MAX_ACCIDENTAL = 2;
 const DEFAULT_OCTAVE = 4;
 
 /** MIDI counts octaves from -1. */
 const MIDI_OCTAVE_OFFSET = 1;
 
-const ACCIDENTALS: Record<number, string> = { [-2]: "bb", [-1]: "b", 0: "", 1: "#", 2: "##" };
+const ACCIDENTALS: Record<number, string> = { 0: "", 1: "#", 11: "b" };
+
+export const CHORD_ROOTS = [
+  "C",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+] as const;
 
 export const CHORD_QUALITIES = [
   "augmented",
@@ -101,6 +105,18 @@ function wrap(value: number, by: number): number {
   return ((value % by) + by) % by;
 }
 
+export function pitchClassName(pitch: number): string {
+  return CHORD_ROOTS[wrap(pitch, PITCH_CLASSES)] ?? "C";
+}
+
+/** The pitch written on `letter` (0 for C up to 6 for B), or by its plain name when that would take a double sharp or flat. */
+export function spellOnLetter(pitch: number, letter: number): string {
+  const name = LETTERS.charAt(wrap(letter, LETTERS.length));
+  const accidental = ACCIDENTALS[wrap(pitch - (pitchClass(name) ?? 0), PITCH_CLASSES)];
+
+  return accidental === undefined ? pitchClassName(pitch) : `${name}${accidental}`;
+}
+
 function spellAbove({
   distance,
   letterSteps,
@@ -110,15 +126,10 @@ function spellAbove({
   letterSteps: number;
   root: string;
 }): string {
-  const rootPitch = pitchClass(root) ?? 0;
-  const letterIndex = wrap(LETTERS.indexOf(root.charAt(0)) + letterSteps, LETTERS.length);
-  const letter = LETTERS.charAt(letterIndex);
-  const natural = pitchClass(letter) ?? 0;
-
-  const offset =
-    wrap(rootPitch + distance - natural + MAX_ACCIDENTAL, PITCH_CLASSES) - MAX_ACCIDENTAL;
-
-  return `${letter}${ACCIDENTALS[offset] ?? ""}`;
+  return spellOnLetter(
+    (pitchClass(root) ?? 0) + distance,
+    LETTERS.indexOf(root.charAt(0)) + letterSteps,
+  );
 }
 
 function rootName(note: string): string {
@@ -149,28 +160,6 @@ export function pitchClass(note: string): number | null {
   const accidental = { "#": 1, b: -1 }[note.charAt(1)] ?? 0;
 
   return (base + accidental + PITCH_CLASSES) % PITCH_CLASSES;
-}
-
-function germanNoteName(name: string): string {
-  if (!name.startsWith("B")) {
-    return name;
-  }
-
-  return name.startsWith("Bb") ? `B${name.slice(2)}` : `H${name.slice(1)}`;
-}
-
-export function displayNoteName(note: string, locale: string): string {
-  const name = note.replace(/\d$/u, "");
-
-  const localName =
-    locale.startsWith("de") || locale.startsWith("pl") ? germanNoteName(name) : name;
-
-  const accidental = /^(?:#{1,2}|b{1,2})/u.exec(localName.slice(1))?.[0] ?? "";
-  const signs = accidental.replaceAll("#", "♯").replaceAll("b", "♭");
-
-  const letter = localName.charAt(0);
-  const syllable = SOLFEGE[locale.slice(0, 2)]?.["CDEFGAB".indexOf(letter)];
-  return `${syllable ?? letter}${signs}${localName.slice(1 + accidental.length)}`;
 }
 
 export function sortedUnique(values: readonly number[]): number[] {

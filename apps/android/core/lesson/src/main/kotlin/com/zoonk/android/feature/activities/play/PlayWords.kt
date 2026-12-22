@@ -27,9 +27,8 @@ internal class PlayWords(
             is PlayStep.Note -> if (step.position is Position.Height) labels.sung(step.written) else labels.display(step.written)
         }
 
-    fun string(open: OpenString): String = labels.display(open.written)
-
-    fun spokenString(open: OpenString): String = labels.spoken(open.written)
+    /** On the screen and out loud. */
+    fun string(open: OpenString): String = labels.stringName(open.written)
 
     /** The same name in full words, for a screen reader. */
     fun spokenName(step: PlayStep): String =

@@ -4,7 +4,7 @@ import { type PlayDrawing } from "@zoonk/core/library/instruments/play-position-
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useNoteNames } from "../_utils/use-music-labels";
+import { useStringName } from "../_utils/use-music-labels";
 import { PlayStageBody, PlayStageFrame } from "./play-stage";
 import { StepName } from "./step-name";
 import { type TuningView } from "./tuning";
@@ -78,7 +78,7 @@ export function TunerView({
   tuning: TuningView;
 }) {
   const t = useExtracted();
-  const { display } = useNoteNames();
+  const stringName = useStringName();
   const { cents, current, toleranceCents, tuned } = tuning;
   const string = strings[current];
   const zone = placeOf(toleranceCents) - placeOf(-toleranceCents);
@@ -87,7 +87,7 @@ export function TunerView({
     <PlayStageFrame>
       <p className="text-title text-center">{t("Tune each string")}</p>
       <PlayStageBody className="flex-row">
-        <StepName className="flex-1" name={string ? display(string.written) : ""} />
+        <StepName className="flex-1" name={string ? stringName(string.written) : ""} />
         <span className="flex flex-1 justify-center">
           {cents === null ? (
             <StringToPluck count={strings.length} current={current} />
@@ -128,7 +128,7 @@ export function TunerView({
               )}
               key={item.midi}
             >
-              {isTuned ? <CheckIcon className="size-5" /> : display(item.written)}
+              {isTuned ? <CheckIcon className="size-5" /> : stringName(item.written)}
             </li>
           );
         })}

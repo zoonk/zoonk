@@ -2,16 +2,17 @@
 
 import { useExtracted } from "next-intl";
 import { GUITAR_TUNING } from "./guitar-voicing";
-import { midiToNote } from "./music-notes";
-import { useNoteNames } from "./use-music-labels";
+import { useNoteNames, useStringName } from "./use-music-labels";
 
 const OPEN_STRING_NAMES = ["E", "A", "D", "G", "B", "E"] as const;
 
-export function useFretboardLabels() {
+/** `spell` names a pitch the way the board writes it, so a fret says the note its mark shows. */
+export function useFretboardLabels(spell: (pitch: number) => string) {
   const t = useExtracted();
   const { display, spoken } = useNoteNames();
+  const stringName = useStringName();
 
-  const stringNames = OPEN_STRING_NAMES.map((name) => display(name));
+  const stringNames = OPEN_STRING_NAMES.map((name) => stringName(name));
 
   function stringLabel(stringIndex: number): string {
     if (stringIndex === 0) {
@@ -22,7 +23,7 @@ export function useFretboardLabels() {
       return t("High E string");
     }
 
-    return t("{note} string", { note: spoken(OPEN_STRING_NAMES[stringIndex] ?? "E") });
+    return t("{note} string", { note: stringNames[stringIndex] ?? "" });
   }
 
   function positionLabel(fret: number | null, midi: number | null): string {
@@ -30,12 +31,16 @@ export function useFretboardLabels() {
       return t("Not played");
     }
 
-    const note = spoken(midiToNote(midi));
+    const note = spoken(spell(midi));
 
     return fret === 0
       ? t("Open, {note}", { note })
       : t("Fret {fret}, {note}", { fret: String(fret), note });
   }
 
-  return { positionLabel, stringLabel, stringNames };
+  function nameOf(midi: number): string {
+    return display(spell(midi));
+  }
+
+  return { nameOf, positionLabel, stringLabel, stringNames };
 }

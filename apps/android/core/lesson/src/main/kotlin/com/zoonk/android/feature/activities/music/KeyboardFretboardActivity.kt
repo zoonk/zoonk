@@ -412,7 +412,7 @@ private fun GuitarOnlyBoard(
         voicing = voicing,
         labels = labels,
         markOf = ::markOf,
-        nameOf = { labels.display(board.spell(it)) },
+        spell = board.spell,
         modifier =
             Modifier.semantics {
                 contentDescription = strings
@@ -630,7 +630,7 @@ private fun GuitarMirror(
                 markOf = { string ->
                     voicing[string]?.let { kindOf(Guitar.noteMidi(string, it) % MusicNotes.OCTAVE) } ?: NoteMarkKind.New
                 },
-                nameOf = { labels.display(spell(it)) },
+                spell = spell,
             )
         }
     }

@@ -63,7 +63,7 @@ internal fun GuitarFretboard(
     voicing: GuitarVoicing,
     labels: MusicLabels,
     markOf: (Int) -> NoteMarkKind,
-    nameOf: (Int) -> String,
+    spell: (Int) -> String,
     modifier: Modifier = Modifier,
     onChange: ((string: Int, fret: Int?) -> Unit)? = null,
     enabled: Boolean = true,
@@ -73,7 +73,7 @@ internal fun GuitarFretboard(
     val nameWidth = with(LocalDensity.current) { NAME_WIDTH.toDp() }
     val shown =
         if (onChange == null) {
-            Modifier.clearAndSetSemantics { contentDescription = labels.shape(voicing).joinToString(". ") }
+            Modifier.clearAndSetSemantics { contentDescription = labels.shape(voicing, spell).joinToString(". ") }
         } else {
             Modifier
         }
@@ -97,7 +97,7 @@ internal fun GuitarFretboard(
                         Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                             StringName(labels.stringNames[string], nameWidth)
                             if (onChange == null) {
-                                StringRow(string, voicing[string], frets, firstFret, fretWidth, markOf, nameOf)
+                                StringRow(string, voicing[string], frets, firstFret, fretWidth, markOf) { labels.display(spell(it)) }
                             } else {
                                 StringPicker(
                                     string,
@@ -107,7 +107,7 @@ internal fun GuitarFretboard(
                                     fretWidth,
                                     labels,
                                     markOf,
-                                    nameOf,
+                                    spell,
                                     enabled,
                                     isMelody,
                                 ) {
@@ -202,7 +202,7 @@ private fun StringPicker(
     fretWidth: Dp,
     labels: MusicLabels,
     markOf: (Int) -> NoteMarkKind,
-    nameOf: (Int) -> String,
+    spell: (Int) -> String,
     enabled: Boolean,
     isMelody: Boolean,
     onPick: (Int?) -> Unit,
@@ -221,7 +221,7 @@ private fun StringPicker(
     ) {
         options.forEachIndexed { column, fret ->
             val isPicked = current == fret
-            val input = Modifier.semantics { contentDescription = labels.position(string, fret) }
+            val input = Modifier.semantics { contentDescription = labels.position(string, fret, spell) }
             val pick =
                 if (isMelody) {
                     input.rovingFocus(roving, column).clickable(enabled = enabled, role = Role.Button) { onPick(fret) }
@@ -251,7 +251,7 @@ private fun StringPicker(
                         minHeight = PICK_HEIGHT,
                         modifier = pick,
                     ) {
-                        if (isPicked) NoteMark(markOf(string), nameOf(Guitar.noteMidi(string, fret)))
+                        if (isPicked) NoteMark(markOf(string), labels.display(spell(Guitar.noteMidi(string, fret))))
                     }
                 }
             }
