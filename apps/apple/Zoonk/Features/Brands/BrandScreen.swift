@@ -19,18 +19,7 @@ struct BrandScreen: View {
       case .failed(.notFound), .empty:
         NotFoundView()
       case .failed:
-        PageLoadFailure {
-          Label {
-            Text(
-              "This page didn’t load", tableName: "Brands", comment: "One brand's page didn't load")
-          } icon: {
-            Image(systemName: "wifi.exclamationmark")
-          }
-        } description: {
-          Text("Check your connection and try again.", tableName: "Brands")
-        } retry: {
-          await profile.refresh()
-        }
+        BrandPageFailure { await profile.refresh() }
       case .idle, .loading:
         PageLoading()
       }
@@ -48,6 +37,7 @@ private struct BrandPage: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
+  @State private var composer = MaterialComposer(guestsAttach: true)
 
   let profile: BrandProfile
 
@@ -77,15 +67,17 @@ private struct BrandPage: View {
       }
 
       if brand.kind == .company {
-        GoalEntrySections(
-          words: $goal.words, showsLessons: false, notesFreeStart: startsFree,
-          example: goalExample
-        ) { words in
-          router.open(.ask(.send(brandSlug: brand.slug, words: words)))
+        CompanyBox(
+          words: $goal.words, composer: composer, example: example, notesFreeStart: startsFree
+        ) { words, files in
+          router.open(.ask(.send(brandSlug: brand.slug, words: words, files: files)))
+          goal.words = ""
+          composer.clear()
         }
       } else {
         GoalStartEntry(
-          part: .box, goal: $goal, example: goalExample,
+          part: .box, goal: $goal,
+          example: LocalizedStringResource(String.LocalizationValue(example)),
           note: Text(
             "Made by Zoonk, not by \(brand.name).", tableName: "Brands",
             comment:
@@ -105,12 +97,29 @@ private struct BrandPage: View {
         }
       }
 
-      if brand.kind == .zoonk {
-        BrandClaim(name: brand.name)
+      if let jobs = store.jobs(brandSlug: brand.slug).value {
+        Section {
+          ForEach(jobs) { job in
+            PageLink(route: .job(slug: job.slug, brandSlug: brand.slug)) {
+              ListRow(
+                Text(verbatim: job.title), description: job.place.map { Text(verbatim: $0) })
+            }
+          }
+        } header: {
+          SectionTitle(Text("Jobs", tableName: "Brands"))
+        }
       }
+
     }
     .lonePage()
-    .loads(store.followState(id: brand.id), refreshable: false)
+    .loads(
+      brand.kind == .company
+        ? [store.followState(id: brand.id), store.jobs(brandSlug: brand.slug)]
+        : [store.followState(id: brand.id)],
+      refreshable: false
+    )
+    // Files on their way keep going under what the box opened.
+    .onDisappear { composer.leave() }
   }
 
   private var startsFree: Bool {
@@ -131,10 +140,6 @@ private struct BrandPage: View {
       )
   }
 
-  private var goalExample: LocalizedStringResource {
-    LocalizedStringResource(String.LocalizationValue(example))
-  }
-
   private var example: String {
     profile.example
       ?? String(
@@ -142,48 +147,5 @@ private struct BrandPage: View {
         comment:
           "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
       )
-  }
-}
-
-/// For someone who works there: the page can be theirs. It opens in the browser, since a company
-/// makes and manages its page on the web.
-private struct BrandClaim: View {
-  @Environment(\.openURL) private var openURL
-
-  let name: String
-
-  var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        let title = Text(
-          "Work at \(name)?", tableName: "Brands",
-          comment:
-            "On the page of a brand Zoonk wrote about, to someone who works at that company. The value is its name."
-        )
-
-        title
-          .typeStyle(.section)
-          .layoutBlock(.heading, text: title)
-          .accessibilityAddTraits(.isHeader)
-
-        Text(
-          "Make this page yours.", tableName: "Brands",
-          comment: "Under “Work at Lumen?”, to someone who works at that company."
-        )
-        .foregroundStyle(.mutedForeground)
-
-        Button {
-          openURL(AccountLinks.brands)
-        } label: {
-          Text(
-            "Zoonk for brands", tableName: "Brands",
-            comment:
-              "Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name."
-          )
-        }
-        .buttonStyle(.outline)
-        .padding(.top, 8)
-      }
-    }
   }
 }

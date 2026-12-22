@@ -20,7 +20,7 @@ struct BrandRequest: Equatable, Identifiable, Sendable {
     let imageURL: URL?
   }
 
-  struct File: Equatable, Sendable {
+  struct File: Hashable, Sendable {
     let id: String
     let isPhoto: Bool
   }
@@ -42,11 +42,15 @@ struct BrandRequest: Equatable, Identifiable, Sendable {
 /// What starts a request's screen: words just sent from a company's page, or a request made before.
 enum BrandAsk: Hashable {
   case request(id: String)
-  case send(brandSlug: String, words: String)
+  case send(brandSlug: String, words: String, files: [BrandRequest.File])
 }
 
 enum BrandPlanStart: Equatable, Sendable {
   /// The company sees who learns with it, and the person hasn't accepted that yet.
   case consentNeeded
   case started(goalID: String)
+  /// The company closed the job meanwhile.
+  case jobClosed
+  /// The company doesn't pay for this job's plans, so it takes the person's own subscription.
+  case subscriptionNeeded
 }

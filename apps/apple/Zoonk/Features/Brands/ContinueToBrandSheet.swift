@@ -2,14 +2,18 @@ import SwiftUI
 
 /// Main's `/continue`: asked once per company, before someone first learns with one that sees who
 /// its learners are.
-struct ContinueToBrandScreen: View {
+struct ContinueToBrandSheet: View {
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.openURL) private var openURL
   @Environment(SessionStore.self) private var session
+
+  /// The person's picture is wider than a symbol, so every row's words start after its width.
+  @ScaledMetric(relativeTo: .body) private var markWidth = 24.0
 
   let company: Brand
   let isStarting: Bool
   let error: GoalError?
   let agree: () -> Void
-  let cancel: () -> Void
 
   var body: some View {
     ZoonkList {
@@ -25,7 +29,8 @@ struct ContinueToBrandScreen: View {
       if let user = session.account?.user {
         Section {
           ListRow(Text(verbatim: user.preferredName)) {
-            RowSymbol("person")
+            AccountAvatar(user: user, size: markWidth)
+              .accessibilityHidden(true)
           } trailing: {
             if let username = user.username {
               Text(verbatim: "@\(username)")
@@ -33,23 +38,21 @@ struct ContinueToBrandScreen: View {
           }
 
           ListRow(Text(verbatim: user.email)) {
-            RowSymbol("envelope")
+            symbol("envelope")
           }
 
           ListRow(
             Text(
-              "Your questions here", tableName: "Brands",
-              comment: "What a company sees about someone who learns with it")
+              "What you ask \(company.name) for", tableName: "Brands",
+              comment:
+                "In the list of what a company sees about someone: what they asked for help with on its page."
+            )
           ) {
-            RowSymbol("bubble.left")
+            symbol("bubble.left")
           }
 
-          ListRow(
-            Text(
-              "Your progress here", tableName: "Brands",
-              comment: "What a company sees about someone who learns with it")
-          ) {
-            RowSymbol("chart.bar")
+          ListRow(Text("Your progress here", tableName: "Brands")) {
+            symbol("chart.bar")
           }
         } header: {
           SectionTitle(Text("What \(company.name) sees", tableName: "Brands"))
@@ -57,15 +60,22 @@ struct ContinueToBrandScreen: View {
       }
 
       Section {
-        Text("\(company.name) can email you. Adults only.", tableName: "Brands")
-          .typeStyle(.body)
-          .listRowSeparator(.hidden)
+        SentenceWithAction(
+          AttributedString(
+            localized: LocalizedStringResource(
+              "\(company.name) can email you. Adults only.", table: "Brands")),
+          action: String(localized: LocalizedStringResource("Privacy", table: "Brands"))
+        ) {
+          openURL(AccountLinks.privacyWithCompanies)
+        }
+        .typeStyle(.body)
+        .listRowSeparator(.hidden)
       }
     }
-    .lonePage()
-    .barName(Text(title))
     .bottomBar(note: error.map { BarNote($0.message, reports: $0.isFailure ? .change : nil) }) {
-      Button(action: cancel) {
+      Button {
+        dismiss()
+      } label: {
         Text("Cancel", tableName: "Brands")
       }
       .quietAction()
@@ -76,6 +86,13 @@ struct ContinueToBrandScreen: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .interactiveDismissDisabled(isStarting)
+    .zoonkSheet()
+  }
+
+  private func symbol(_ name: String) -> some View {
+    RowSymbol(name)
+      .frame(width: markWidth)
   }
 
   private var title: LocalizedStringResource {

@@ -13,13 +13,23 @@ public final class BrandsStore {
   /// The one new thing Today shows from a followed brand; empty without one.
   @ObservationIgnored public let news: Resource<FollowedBrand>
 
+  /// The companies that see the person, or will again once they pay; empty without one.
+  @ObservationIgnored public let sharing: Resource<[Brand]>
+
   @ObservationIgnored private let api: any BrandsAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let language: String
   @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var follows: [Brand.ID: Resource<BrandFollow>] = [:]
+  @ObservationIgnored private var jobLists: [String: Resource<[BrandJobSummary]>] = [:]
+  @ObservationIgnored private var jobs: [JobKey: Resource<BrandJob>] = [:]
   @ObservationIgnored private var profiles: [String: Resource<BrandProfile>] = [:]
   @ObservationIgnored private var searches: [String: Resource<Set<Brand.ID>>] = [:]
+
+  private struct JobKey: Hashable {
+    let brandSlug: String
+    let slug: String
+  }
 
   public init(api: any BrandsAPIClient, language: String, cache: AppCache) {
     self.api = api
@@ -42,6 +52,13 @@ public final class BrandsStore {
       guard let session else { return nil }
       return try await api.news(token: session.bearerToken, language: language)
     }
+
+    sharing = cache.resource(
+      audience: .signedIn, domains: [.followedBrands], isEmpty: \.isEmpty
+    ) { session in
+      guard let session else { return nil }
+      return try await api.sharing(token: session.bearerToken)
+    }
   }
 
   public func profile(slug: String) -> Resource<BrandProfile> {
@@ -55,6 +72,34 @@ public final class BrandsStore {
       try await api.profile(slug: slug, language: language)
     }
     profiles[slug] = resource
+    return resource
+  }
+
+  public func jobs(brandSlug: String) -> Resource<[BrandJobSummary]> {
+    if let resource = jobLists[brandSlug] {
+      return resource
+    }
+
+    let resource: Resource<[BrandJobSummary]> = cache.resource(
+      audience: .everyone, isEmpty: \.isEmpty
+    ) { [api] _ in
+      try await api.jobs(slug: brandSlug)
+    }
+    jobLists[brandSlug] = resource
+    return resource
+  }
+
+  public func job(slug: String, brandSlug: String) -> Resource<BrandJob> {
+    let key = JobKey(brandSlug: brandSlug, slug: slug)
+
+    if let resource = jobs[key] {
+      return resource
+    }
+
+    let resource: Resource<BrandJob> = cache.resource(audience: .everyone) { [api, language] _ in
+      try await api.job(slug: slug, brandSlug: brandSlug, language: language)
+    }
+    jobs[key] = resource
     return resource
   }
 
@@ -134,6 +179,22 @@ public final class BrandsStore {
     }
   }
 
+  /// The company stops seeing the person, which also unfollows it. Their plans stay.
+  public func stopSharing(_ id: Brand.ID) async -> MutationResult<Void> {
+    await saves.save { [self] in
+      let result = await cache.mutate { identity in
+        try await api.stopSharing(token: identity.bearerToken, brandID: id)
+      }
+
+      if case .done = result {
+        sharing.update { $0.filter { $0.id != id } }
+        cache.invalidate([.followedBrands])
+      }
+
+      return result
+    }
+  }
+
   /// The person opened what's new from a brand. A mark that doesn't save only means its dot stays.
   public func openNews(_ id: Brand.ID) {
     Task {
@@ -165,6 +226,7 @@ public final class BrandsStore {
       return changed
     }
     followed.invalidate(rereadsWhileShown: false)
+    sharing.invalidate()
 
     followState(id: id).update { state in
       var changed = state

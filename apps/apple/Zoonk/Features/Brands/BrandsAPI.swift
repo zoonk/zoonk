@@ -38,6 +38,31 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
+  func jobs(slug: String) async throws -> [BrandJobSummary] {
+    try await clients.perform(token: nil) { client in
+      switch try await client.listBrandOpenings(path: .init(brandSlug: slug)) {
+      case .ok(let response):
+        return try response.body.json.openings.map {
+          BrandJobSummary(id: $0.id, slug: $0.slug, title: $0.title, place: $0.place)
+        }
+      case .notFound: return []
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func job(slug: String, brandSlug: String, language: String) async throws -> BrandJob {
+    try await clients.perform(token: nil) { client in
+      switch try await client.getBrandOpening(
+        path: .init(brandSlug: brandSlug, openingSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response): return BrandJob(try response.body.json)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func followed(token: String, language: String) async throws -> FollowedBrands {
     try await clients.perform(token: token) { client in
       switch try await client.listFollowedBrands(query: .init(language: language)) {
@@ -104,6 +129,33 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
+  func sharing(token: String) async throws -> [Brand] {
+    try await clients.perform(token: token) { client in
+      switch try await client.listSharedCompanies() {
+      case .ok(let response):
+        return try response.body.json.companies.map { company in
+          Brand(
+            id: company.id, slug: "", name: company.name, kind: .company,
+            logoURL: company.logo.flatMap(URL.init(string:)),
+            color: company.color.flatMap(BrandColor.init(hex:)))
+        }
+      case .undocumented(statusCode: 404, _): return []
+      case .unauthorized: throw APIError.unauthorized
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func stopSharing(token: String, brandID: Brand.ID) async throws {
+    try await clients.perform(token: token) { client in
+      switch try await client.stopSharingWithCompany(path: .init(brandId: brandID)) {
+      case .noContent: return
+      case .unauthorized: throw APIError.unauthorized
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func markNewsSeen(token: String, brandID: Brand.ID) async throws {
     try await clients.perform(token: token) { client in
       switch try await client.createBrandNewsView(path: .init(brandId: brandID)) {
@@ -154,5 +206,31 @@ extension BrandProfile {
       brand: Brand(profile), question: profile.question, example: profile.example,
       productNames: profile.products.map(\.name),
       courses: profile.courses.map { Course(id: $0.id, title: $0.title) })
+  }
+}
+
+extension BrandJob {
+  init(_ opening: Components.Schemas.BrandOpening) {
+    self.init(
+      slug: opening.slug, title: opening.title, place: opening.place, team: opening.team,
+      applyURL: URL(string: opening.applyUrl), asks: opening.asks, isOpen: opening.isOpen)
+  }
+}
+
+/// The open job someone named in their goal, with the company it's at.
+struct NamedJob {
+  let company: Brand
+  /// The website the company proved is its own, shown because a company writes its own name.
+  let domain: String
+  let job: BrandJob
+
+  init(_ named: Components.Schemas.NamedOpening) {
+    let company = named.company
+    self.company = Brand(
+      id: company.slug, slug: company.slug, name: company.name, kind: .company,
+      logoURL: company.logo.flatMap(URL.init(string:)),
+      color: company.color.flatMap(BrandColor.init(hex:)))
+    domain = company.domain
+    job = BrandJob(named.opening)
   }
 }

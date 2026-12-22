@@ -7,11 +7,14 @@ struct AskScreen: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandRequestsStore.self) private var store
   @Environment(BrandsStore.self) private var brands
+  @Environment(SessionStore.self) private var session
 
   let ask: BrandAsk
 
   @State private var requestID: String?
   @State private var words: String
+  /// The box's material, what was sent back in it to change.
+  @State private var composer: MaterialComposer
   @State private var isChanging = false
   @State private var asksConsent = false
   /// Sending the words, reading them again or starting the plan: one at a time.
@@ -24,8 +27,10 @@ struct AskScreen: View {
     case .request(let id):
       _requestID = State(initialValue: id)
       _words = State(initialValue: "")
-    case .send(_, let words):
+      _composer = State(initialValue: MaterialComposer(sent: []))
+    case .send(_, let words, let files):
       _words = State(initialValue: words)
+      _composer = State(initialValue: MaterialComposer(sent: files))
     }
   }
 
@@ -35,7 +40,7 @@ struct AskScreen: View {
 
   private var company: Brand? {
     if let request { return request.company }
-    if case .send(let slug, _) = ask { return brands.known(slug: slug) }
+    if case .send(let slug, _, _) = ask { return brands.known(slug: slug) }
     return nil
   }
 
@@ -45,16 +50,24 @@ struct AskScreen: View {
         .lonePage()
         .closesTask()
         .barName(Text(verbatim: company?.name ?? ""))
-        .navigationDestination(isPresented: $asksConsent) {
-          if let company {
-            ContinueToBrandScreen(
-              company: company, isStarting: work.isRunning, error: work.outcome,
-              agree: { start(agreed: true) }, cancel: { asksConsent = false })
-          }
-        }
+    }
+    .sheet(isPresented: $asksConsent) {
+      if let company {
+        ContinueToBrandSheet(
+          company: company, isStarting: work.isRunning, error: work.outcome,
+          agree: { start(agreed: true) })
+      }
     }
     .onAppear(perform: sendIfNew)
-    .onVisitEnd { work.leave() }
+    // An account or a plan they got meanwhile may be what stopped them.
+    .onChange(of: session.authenticatedSession) { work.outcome = nil }
+    .onChange(of: request?.id, initial: true) {
+      if let request, case .request = ask { putBack(request) }
+    }
+    .onVisitEnd {
+      work.leave()
+      composer.leave()
+    }
   }
 
   @ViewBuilder
@@ -69,29 +82,17 @@ struct AskScreen: View {
         case .failed(.notFound), .empty:
           NotFoundView()
         case .failed:
-          PageLoadFailure {
-            Label {
-              Text(
-                "This page didn’t load", tableName: "Brands",
-                comment: "One brand's page didn't load")
-            } icon: {
-              Image(systemName: "wifi.exclamationmark")
-            }
-          } description: {
-            Text("Check your connection and try again.", tableName: "Brands")
-          } retry: {
-            await resource.refresh()
-          }
+          BrandPageFailure { await resource.refresh() }
         case .idle, .loading:
           PageLoading()
         }
       }
       .loads(resource, refreshable: false)
-    } else if work.outcome != nil {
-      // It didn't go, so the words are back in the box.
-      box(replacing: nil)
+    } else if case .send(_, let words, let files) = ask, work.outcome == nil {
+      reading(words: words, files: files)
     } else {
-      reading(words: words, files: [])
+      // It didn't go, so what was sent is back in the box.
+      box(replacing: nil)
     }
   }
 
@@ -106,7 +107,7 @@ struct AskScreen: View {
         readResult: { await readResult(request.id) },
         content: { reading(words: request.words, files: request.files, run: $0) })
     } else {
-      RequestList(title: title(of: request), company: request.company) {
+      CompanyStepList(title: String(localized: title(of: request)), company: request.company) {
         if request.status != .unsafe {
           RequestFacts(request: request)
         }
@@ -120,13 +121,13 @@ struct AskScreen: View {
   private func reading(
     words: String, files: [BrandRequest.File], run: FollowedRun? = nil
   ) -> some View {
-    RequestList(
+    CompanyStepList(
       title: files.first?.isPhoto == true
-        ? LocalizedStringResource(
-          "Looking at your photo", table: "Brands",
+        ? String(
+          localized: "Looking at your photo", table: "Brands",
           comment: "Title while we look at the photo a person sent a company.")
-        : LocalizedStringResource(
-          "Finding what will help", table: "Brands",
+        : String(
+          localized: "Finding what will help", table: "Brands",
           comment:
             "Title while we work out which of a company's products help with what a person wants."),
       company: company
@@ -137,7 +138,13 @@ struct AskScreen: View {
       }
 
       Section {
-        FactRow(label: Self.goalLabel, value: Text(verbatim: words.labelCased()))
+        if !words.isEmpty {
+          FactRow(label: Self.goalLabel, value: Text(verbatim: words.labelCased()))
+        }
+
+        if !files.isEmpty {
+          FactRow(label: Text(files.label), value: nil)
+        }
       }
 
       RequestProducts(products: nil)
@@ -157,13 +164,17 @@ struct AskScreen: View {
           "Title over the box that puts back what a person wrote to a company, for them to change it."
       )
 
-    return RequestList(title: title, company: company) {
-      GoalEntrySections(
-        words: $words, showsLessons: false, error: work.outcome,
-        example: company.flatMap { brands.profile(slug: $0.slug).value?.example }.map {
-          LocalizedStringResource(String.LocalizationValue($0))
-        },
-        onSubmit: { send($0, replacing: request) })
+    return CompanyStepList(title: String(localized: title), company: company) {
+      CompanyBox(
+        words: $words, composer: composer,
+        example: company.flatMap { brands.profile(slug: $0.slug).value?.example } ?? ""
+      ) { words, files in
+        send(words, files: files, replacing: request)
+      }
+
+      if let error = work.outcome {
+        GoalErrorSection(error: error)
+      }
     }
   }
 
@@ -259,13 +270,16 @@ struct AskScreen: View {
     comment: "The name of a line with what a person wants to get done, on a company's page.")
 
   private func sendIfNew() {
-    guard requestID == nil, !work.isRunning, case .send(_, let words) = ask else { return }
-    send(words, replacing: nil)
+    guard requestID == nil, !work.isRunning, case .send(_, let words, let files) = ask
+    else { return }
+    send(words, files: files, replacing: nil)
   }
 
-  private func send(_ words: String, replacing: BrandRequest?) {
+  private func send(
+    _ words: String, files: [BrandRequest.File], replacing: BrandRequest?
+  ) {
     let slug: String? =
-      if let replacing { replacing.company.slug } else if case .send(let slug, _) = ask {
+      if let replacing { replacing.company.slug } else if case .send(let slug, _, _) = ask {
         slug
       } else { nil }
 
@@ -274,13 +288,18 @@ struct AskScreen: View {
     self.words = words
     work.run { [store] in
       do {
-        let sent = try await store.send(words, to: slug, replacing: replacing)
+        let sent = try await store.send(
+          words, files: files, to: slug, replacing: replacing)
         try Task.checkCancellation()
         requestID = sent.id
         isChanging = false
         await store.request(id: sent.id).load()
         return nil
       } catch is CancellationError {
+        return nil
+      } catch OnboardingError.materialUnavailable(let ids) {
+        // The box's own notes name what's gone.
+        composer.items = composer.items.marking(unavailable: ids)
         return nil
       } catch {
         return .starting(error)
@@ -303,8 +322,13 @@ struct AskScreen: View {
 
   private func change(_ request: BrandRequest) {
     work.leave()
-    words = request.words
+    putBack(request)
     isChanging = true
+  }
+
+  private func putBack(_ request: BrandRequest) {
+    words = request.words
+    composer.items = request.files.map { BoxMaterial(sent: $0) }
   }
 
   private func learnOnZoonk(_ request: BrandRequest) {
@@ -323,7 +347,10 @@ struct AskScreen: View {
           if agreed { return .planFailed }
           asksConsent = true
         case .started:
+          asksConsent = false
           router.showRoot(of: .today)
+        case .jobClosed, .subscriptionNeeded:
+          return .planFailed
         }
         return nil
       } catch is CancellationError {
@@ -356,49 +383,9 @@ struct AskScreen: View {
 }
 
 extension GoalError {
-  fileprivate static let planFailed = GoalError(
+  static let planFailed = GoalError(
     message: LocalizedStringResource("We couldn’t start your plan. Try again.", table: "Brands"),
     isFailure: true)
-}
-
-/// One step on a company's page: the company at the top, one title, then what the step says.
-private struct RequestList<Content: View>: View {
-  let title: LocalizedStringResource
-  let company: Brand?
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    ZoonkList {
-      Section {
-        VStack(alignment: .leading, spacing: 20) {
-          if let company {
-            CompanyLine(company: company)
-          }
-
-          PageHeader(title)
-        }
-        .listRowSeparator(.hidden)
-        .listBlock()
-      }
-
-      content
-    }
-  }
-}
-
-/// A company's mark and name, over a step about it.
-struct CompanyLine: View {
-  let company: Brand
-
-  var body: some View {
-    HStack(spacing: 10) {
-      CompanyMark(company, size: 28)
-
-      Text(verbatim: company.name)
-        .typeStyle(.rowTitle.weight(.semibold))
-        .foregroundStyle(Color(.foreground))
-    }
-  }
 }
 
 private struct RequestFacts: View {
@@ -411,40 +398,9 @@ private struct RequestFacts: View {
         value: Text(verbatim: (request.need ?? request.words).labelCased()))
 
       if let line = request.fileLine {
-        FactRow(label: fileLabel, value: Text(verbatim: line))
+        FactRow(label: Text(request.files.label), value: Text(verbatim: line))
       }
     }
-  }
-
-  private var fileLabel: Text {
-    if request.files.count > 1 {
-      Text("Your files", tableName: "Brands")
-    } else if request.files.first?.isPhoto == true {
-      Text(
-        "Your photo", tableName: "Brands",
-        comment: "The name of a line saying what we saw in the photo a person sent.")
-    } else {
-      Text("Your file", tableName: "Brands")
-    }
-  }
-}
-
-/// Main's `Fact`: a quiet name over what it is.
-private struct FactRow: View {
-  let label: Text
-  let value: Text
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      label
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-
-      value
-        .typeStyle(.reading.weight(.medium))
-        .foregroundStyle(Color(.foreground))
-    }
-    .accessibilityElement(children: .combine)
   }
 }
 
