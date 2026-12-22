@@ -4,6 +4,7 @@ import { type Lang } from "../../stage.mts";
 export const WORDS = {
   en: {
     algebra: "Algebra",
+    cover: "One thing\nleads to\nanother.",
     end: "One thing leads\nto another.",
     exam: "Exams",
     gravity: "Gravity",
@@ -14,6 +15,7 @@ export const WORDS = {
   },
   pt: {
     algebra: "Álgebra",
+    cover: "Uma coisa\nleva à\noutra.",
     end: "Uma coisa\nleva à outra.",
     exam: "Provas",
     gravity: "Gravidade",

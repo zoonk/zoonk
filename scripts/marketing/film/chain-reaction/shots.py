@@ -82,6 +82,12 @@ TALL = [
 ]
 
 
+# A picture that isn't in the film, for a thumbnail: the ball has just hit the first dominoes. Its beat, then a stop.
+COVER = {
+    "wide": (8.42, (25.4, -7.6, 37.6), -50, 13, 29),
+    "tall": (8.42, (31, -9.5, 40.8), -50, 14, 39),
+}
+
 # What the lens is focused on, from which beat, and its f-number.
 FOCUS = [
     (0.0, ("phone", (0.5, -1.0, 42)), 10),
@@ -152,3 +158,14 @@ def move(run, cut):
     far = np.exp(ease(beats, knots, np.log([s[4] for s in stops])))
     way = np.stack([np.sin(turn) * np.cos(height), -np.cos(turn) * np.cos(height), np.sin(height)], 1)
     return look, look + way * far[:, None]
+
+
+def cover(run, cut):
+    """The cover's camera, the same at every moment, focused on the ball."""
+    beat, look, turn, height, far = COVER[cut]
+    turn, height = np.radians(turn), np.radians(height)
+    way = np.array([np.sin(turn) * np.cos(height), -np.cos(turn) * np.cos(height), np.sin(height)])
+    look = np.array(look, float)
+    depth = (run.ball_one(np.array([beat * physics.BEAT]))[0] - look - way * far) @ -way
+    still = np.ones((len(TIMES), 1))
+    return look * still, (look + way * far) * still, (depth - physics.BALL * 0.5) * still[:, 0]

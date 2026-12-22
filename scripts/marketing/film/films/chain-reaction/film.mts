@@ -159,5 +159,42 @@ const shots: Shot[] = SHOTS.map(([title, beats], index) => {
   };
 });
 
+/** The thumbnail and the vertical cover: the ball on the first dominoes, and the title. */
+const cover: Shot = {
+  beats: 1,
+  draw: ({ asset, height, lang, pick, width }) => ({
+    layers: [
+      {
+        height,
+        html: `<img src="${asset(pick("cover-wide", "cover-tall"))}" style="width:100%;height:100%;object-fit:cover">`,
+        id: "picture",
+        width,
+        x: 0,
+        y: 0,
+      },
+      {
+        height,
+        html: `<div style="width:100%;height:${height}px;background:${pick(
+          "linear-gradient(90deg, rgb(24 13 4 / .66), rgb(24 13 4 / .4) 45%, transparent 70%)",
+          "linear-gradient(rgb(24 13 4 / .62) 20%, rgb(24 13 4 / .44) 36%, transparent 52%)",
+        )}"></div>`,
+        id: "shade",
+        width,
+        x: 0,
+        y: 0,
+      },
+      {
+        fit: pick(900, 840),
+        html: text(pick(210, 170), 750, WORDS[lang].cover),
+        id: "title",
+        width: 1600,
+        x: pick(90, 120),
+        y: pick(110, 290),
+      },
+    ],
+  }),
+  name: "cover",
+};
+
 /** @lintignore The renderer imports the film it's asked for. */
-export const film: Film = { bpm: BPM, fps: FPS, paper: false, shots };
+export const film: Film = { bpm: BPM, fps: FPS, paper: false, shots, stills: [cover] };

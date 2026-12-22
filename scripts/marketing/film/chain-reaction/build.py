@@ -1,7 +1,7 @@
 """Builds the machine and renders frames of it.
 
 Blender --background --factory-startup --python build.py -- --assets <folder> --out <folder> [--cut wide] [--lang en]
-  [--look grey|final|screens] [--frames 0:864] [--every 1] [--resume] [--size 960] [--save <file.blend>]
+  [--look grey|final|screens] [--frames 0:864] [--every 1] [--resume] [--cover] [--size 960] [--save <file.blend>]
 """
 
 import argparse
@@ -29,18 +29,19 @@ def options():
         parser.add_argument(f"--{name}", default=value)
     for name, value in (("every", 1), ("size", 960), ("samples", 128), ("room", 0)):
         parser.add_argument(f"--{name}", type=int, default=value)
-    parser.add_argument("--resume", action="store_true")
+    for name in ("resume", "cover"):
+        parser.add_argument(f"--{name}", action="store_true")
     parser.add_argument("--exposure", type=float, default=0.34)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
 
-def camera(run, cut):
+def camera(run, cut, cover):
     data = bpy.data.cameras.new("camera")
     thing = bpy.data.objects.new("camera", data)
     bpy.context.scene.collection.objects.link(thing)
     data.lens, data.sensor_width, data.clip_start, data.clip_end = shots.LENS, 36, 0.5, 5000
     bpy.context.view_layer.update()
-    look, spot = shots.move(run, cut)
+    look, spot = shots.cover(run, cut)[:2] if cover else shots.move(run, cut)
     turns = [(Vector(a - b)).to_track_quat("-Z", "Y") for a, b in zip(look, spot)]
     turns = np.array([tuple(q) for q in turns])
     for i in range(1, len(turns)):
@@ -50,6 +51,7 @@ def camera(run, cut):
     kit.key(thing, "location", spot)
     kit.key(thing, "rotation_quaternion", turns)
     far, stop = shots.focus(run, look, spot, {thing.name: thing.matrix_world.translation for thing in bpy.data.objects if thing.name.endswith("phone") and not thing.parent})
+    far = shots.cover(run, cut)[2] if cover else far
     kit.key(data, "dof.focus_distance", far)
     # The scene is in centimeters and Blender reads meters, so an f-number is a hundredth of the lens's.
     kit.key(data, "dof.aperture_fstop", stop / 100)
@@ -76,7 +78,7 @@ def main():
     scene = bpy.context.scene
     run = physics.Run()
     machines.everything(run, Path(chosen.assets) / chosen.lang, chosen.cut)
-    camera(run, chosen.cut)
+    camera(run, chosen.cut, chosen.cover)
     across, down = SHAPES[chosen.cut]
     render = scene.render
     render.resolution_x = chosen.size * across // max(across, down)
@@ -97,7 +99,7 @@ def main():
     out = Path(chosen.out)
     out.mkdir(parents=True, exist_ok=True)
     # A range such as 0:240, or single frames such as 0,204.
-    wanted = chosen.frames or f"0:{scene.frame_end + 1}"
+    wanted = str(round(shots.COVER[chosen.cut][0] * physics.BEAT * physics.FPS)) if chosen.cover else chosen.frames or f"0:{scene.frame_end + 1}"
     frames = [int(n) for n in wanted.split(",")] if ":" not in wanted else range(*(int(n) for n in wanted.split(":")), chosen.every)
     for frame in frames:
         # A long render picks up where it stopped.
