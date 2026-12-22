@@ -173,6 +173,29 @@
         }
       }
     },
+    "%lld questions to redo" : {
+      "comment" : "Over a missed idea's lesson, before its questions come back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question to redo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions to redo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld right" : {
       "comment" : "A net-scored block's right answers so far.\nA test stopped early: how many of its answers were right.",
       "localizations" : {

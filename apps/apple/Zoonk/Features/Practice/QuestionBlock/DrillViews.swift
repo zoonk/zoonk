@@ -28,12 +28,22 @@ extension PracticeDrill {
   }
 }
 
+/// The whole lesson a tap away; the drill waits where it is.
+private let goOverLesson = LocalizedStringResource("Go over the lesson", table: "Practice")
+
 struct DrillNoteView: View {
   let drill: PracticeDrill
+  @Environment(\.practiceHooks) private var hooks
 
   var body: some View {
     if drill.kind == .reteach, let lesson = drill.lesson {
-      LessonLinkButton(lessonId: lesson.id)
+      Button {
+        hooks.navigate(.lesson(lessonId: lesson.id))
+      } label: {
+        Text(goOverLesson)
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
     } else if let line = drill.line {
       PracticeCallout(systemImage: drill.kind.systemImage) {
         Text(line).typeWeight(.medium)
@@ -42,35 +52,73 @@ struct DrillNoteView: View {
   }
 }
 
-/// The whole lesson a tap away; the drill waits where it is.
-struct LessonLinkButton: View {
-  let lessonId: String
-  var inBar = false
-  @Environment(\.practiceHooks) private var hooks
-
-  var body: some View {
-    Button {
-      hooks.navigate(.lesson(lessonId: lessonId))
-    } label: {
-      Text(
-        "Go over the lesson", tableName: "Practice")
-    }
-    .buttonStyle(.outline)
-    .controlSize(inBar ? .large : .small)
-  }
-}
-
+/// A content gap's idea on a screen of its own before its questions (main's `DrillIdeas`): how many
+/// it brings back, the lesson's title, then the idea in large text, or a list when it has several.
 struct DrillIdeaView: View {
+  @Environment(\.isWideBar) private var isWide
+
   let lesson: PracticeDrill.Lesson
+  var count = 0
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
+    VStack(alignment: .leading, spacing: 24) {
+      if count > 0 { RedoCount(count: count) }
+
       Text(lesson.title)
-        .typeStyle(.section)
+        .typeStyle(.pageTitle)
         .accessibilityAddTraits(.isHeader)
         .practiceFocus(.idea)
 
-      DrillLessonIdeas(lesson: lesson)
+      if lesson.ideas.count == 1, let idea = lesson.ideas.first {
+        LessonRichText(idea)
+          .typeStyle(isWide ? .wideIdea : .idea)
+      } else {
+        LessonSummaryIdeas(ideas: lesson.ideas)
+      }
+
+      if let rule = lesson.rule { RuleContrast(contrast: rule.contrast) }
+    }
+  }
+}
+
+extension TypeStyle {
+  /// Main's `text-xl leading-8`, then `lg:text-2xl lg:leading-9`.
+  fileprivate static let idea = TypeStyle(
+    size: 20, relativeTo: .title3, weight: .regular, lineHeight: 1.6)
+  fileprivate static let wideIdea = TypeStyle(
+    size: 24, relativeTo: .title2, weight: .regular, lineHeight: 1.5)
+}
+
+/// The questions an idea brings back, one mark each while they fit on a line, and their count.
+private struct RedoCount: View {
+  private static let mostMarks = 5
+  private static let markSize: CGFloat = 44
+
+  let count: Int
+
+  var body: some View {
+    FlowLayout(spacing: 16, rowSpacing: 8) {
+      if count <= Self.mostMarks {
+        HStack(spacing: 8) {
+          ForEach(0..<count, id: \.self) { _ in
+            Image(systemName: "xmark")
+              .fontWeight(.semibold)
+              .foregroundStyle(.destructiveText)
+              .frame(width: Self.markSize, height: Self.markSize)
+              .background(Color.destructive.opacity(0.09), in: .rect(cornerRadius: Radius.xl))
+              .overlay {
+                RoundedRectangle(cornerRadius: Radius.xl)
+                  .strokeBorder(Color.destructive.opacity(0.4))
+              }
+          }
+        }
+        .accessibilityHidden(true)
+      }
+
+      BigQuantity(
+        String(
+          localized: "\(count) questions to redo", table: "Practice",
+          comment: "Over a missed idea's lesson, before its questions come back."))
     }
   }
 }
@@ -95,7 +143,9 @@ struct DrillIdeaActions: View {
 
   var body: some View {
     PracticeActionRow {
-      LessonLinkButton(lessonId: lesson.id, inBar: true)
+      PracticeSecondaryButton(title: goOverLesson, icon: .lesson) {
+        hooks.navigate(.lesson(lessonId: lesson.id))
+      }
 
       PracticeMainButton(
         title: LocalizedStringResource(
