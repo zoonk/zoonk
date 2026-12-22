@@ -45,13 +45,17 @@ export async function recordRequestRun({
 /** What fits a prompt, the needs most people have first; the search finds any other. */
 const MAX_KNOWN_PROBLEMS = 150;
 
-/** The company's problems in the words everyone reads, for a reading to recognize one more of. */
+/**
+ * The needs people brought, in the words everyone reads, for a reading to recognize one more of. The
+ * page's own suggestions stay out: they're wider than one need, and a reading that saw them sent
+ * "put my static site online" to lessons on building a portfolio. The search and its judge reach them.
+ */
 function listKnownProblems({ language, organizationId }: ProblemScope) {
   return prisma.brandProblem.findMany({
     orderBy: [{ onboardingDrafts: { _count: "desc" } }, { id: "asc" }],
     select: { _count: { select: { products: true } }, answerable: true, id: true, title: true },
     take: MAX_KNOWN_PROBLEMS,
-    where: { language, organizationId },
+    where: { language, organizationId, starterPosition: null },
   });
 }
 
