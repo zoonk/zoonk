@@ -22,7 +22,7 @@ Run from the repository root:
 | `pnpm android:phone`           | Build, install, and launch on a phone emulator.                                               |
 | `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                                              |
 | `pnpm android:build`           | Build the Release APK.                                                                        |
-| `pnpm android:release`         | Build the signed Release bundle for Play and upload its R8 mapping to Sentry.                 |
+| `pnpm android:release`         | Build a release's signed bundle for Play and upload its R8 mapping to Sentry.                 |
 | `pnpm android:check`           | Run translation checks, tests, and formatting.                                                |
 | `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests.                             |
 | `make -C apps/android test`    | Run JVM unit tests.                                                                           |
@@ -109,9 +109,25 @@ Root `pnpm i18n` includes Android. For targeted retranslation, add `--id navigat
 
 ## Releasing to Play
 
-`pnpm android:release` writes `app/build/outputs/bundle/release/app-release.aab`, ready to upload in Play Console. It signs with Play's upload key (`~/.android/zoonk-upload.jks`, or `UPLOAD_STORE=<path>`), whose password it reads from `UPLOAD_STORE_PASSWORD` or the macOS Keychain (service `com.zoonk.android.upload-keystore`, account `zoonk-upload`), and numbers the bundle by `HEAD`'s commit count. It builds only when the app's API contract is the one production serves, the release its last successful Production Release deployed (and any release still deploying), since a build from a newer contract can't read production's answers: build from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the deploys with `gh`, so sign in with `gh auth login` first. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
+`VERSION_NAME=2.14.0 VERSION_CODE=2014000 pnpm android:release` writes `app/build/outputs/bundle/release/app-release.aab`, ready for Play. The version is the release's tag and the build number is `major * 1,000,000 + minor * 1,000 + patch`, which reach Gradle as `-Pzoonk.versionName` and `-Pzoonk.versionCode`; a build without them is `0.1.0`, build 1. It signs with Play's upload key (`~/.android/zoonk-upload.jks`, or `UPLOAD_STORE=<path>`), whose password it reads from `UPLOAD_STORE_PASSWORD` or the macOS Keychain (service `com.zoonk.android.upload-keystore`, account `zoonk-upload`). Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
 
 The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. Before your first release, install the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), for example `sdkmanager --install "ndk;28.2.13676358"` for AGP 9.5; without it the bundle builds without symbols and Play warns about it.
+
+## Builds that are too old
+
+A release build names itself on every API request (`Zoonk-Client: android/2.14.0`), and an answer with `Zoonk-Update: required` says it's no longer supported. [`AppUpdates`](core/data/src/main/kotlin/com/zoonk/android/feature/update/AppUpdates.kt) keeps the latest answer and whether Play has a newer build for the device, and [`UpdateGate`](app/src/main/kotlin/com/zoonk/android/app/UpdateGate.kt) shows the update screen the next time the app opens or comes back with nothing open or unsaved. A new sheet, dialog, menu or field from the design system already counts as open; anything else that holds unsent work calls `HoldsWork`.
+
+To see the screen, run a Debug build against an API that answers with the header, and keep Play's answer for it (Play has none for `com.zoonk.debug`):
+
+```sh
+adb shell "run-as com.zoonk.debug sh -c 'mkdir -p shared_prefs && cat > shared_prefs/update.xml'" <<'XML'
+<map><string name="requiredFor">0.1.0-debug</string><string name="availableFor">0.1.0-debug</string></map>
+XML
+```
+
+## Values this build doesn't know
+
+Every enum and union in an answer decodes a value newer than the build to a fallback, and each screen decides what to do with it: an unknown row is skipped, an unknown detail is left out, and only content that can't be shown says to update the app. [`unknown-values.json`](unknown-values.json) lists the fields (`Schema.field`, nested fields by their path without `[]`) and unions whose new values are proven that way: a test feeds each one with `unknownValue("Schema.field")` and checks what the screen gets. The API's contract check stops asking about those for builds that have the list. Every other one is in [`unknown-values-asked.json`](unknown-values-asked.json) under the reason the check keeps asking, such as a value that decides a grade. A new enum in the contract fails `pnpm --filter android test` until it's in one of them.
 
 ## Startup profiles
 

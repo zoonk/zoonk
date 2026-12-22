@@ -20,15 +20,16 @@ BUILD_TASKS := :app:assembleRelease
 build:
 	$(call SUITE,BUILD_TASKS) $(GRADLE_FLAGS) $(BUILD_TASKS)
 
-# Built only from the API contract production serves, signed with Play's upload key, its password from
-# UPLOAD_STORE_PASSWORD or the macOS Keychain, and numbered by HEAD's commit count, so each upload is higher than the last.
+# The release's version and build number (`VERSION_NAME=2.14.0 VERSION_CODE=2014000`), signed with Play's upload key, its
+# password from UPLOAD_STORE_PASSWORD or the macOS Keychain.
 UPLOAD_STORE ?= $(HOME)/.android/zoonk-upload.jks
 
 release:
-	@node ../../scripts/deploy/served-contract.mts apps/android/api/openapi.json
+	@test -n "$(VERSION_NAME)" -a -n "$(VERSION_CODE)" || { echo "error: name the release: VERSION_NAME=2.14.0 VERSION_CODE=2014000." >&2; exit 1; }
 	@password="$${UPLOAD_STORE_PASSWORD:-$$(security find-generic-password -s com.zoonk.android.upload-keystore -a zoonk-upload -w)}" || exit 1; \
 	ORG_GRADLE_PROJECT_uploadStorePassword="$$password" $(GRADLEW) $(GRADLE_FLAGS) -PsentryUploadMapping=true \
-		-PuploadStoreFile=$(UPLOAD_STORE) -PuploadKeyAlias=zoonk-upload -Pzoonk.versionCode=$$(git rev-list --count HEAD) :app:bundleRelease
+		-PuploadStoreFile=$(UPLOAD_STORE) -PuploadKeyAlias=zoonk-upload \
+		-Pzoonk.versionName=$(VERSION_NAME) -Pzoonk.versionCode=$(VERSION_CODE) :app:bundleRelease
 
 test:
 	$(call SUITE,TEST_TASKS) $(GRADLE_FLAGS) $(TEST_TASKS)
