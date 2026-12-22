@@ -96,6 +96,7 @@ export async function brandSiteFixture({
         color: "#2f6f4f",
         languages: ["en"],
         previewKey: randomUUID(),
+        state: "ready",
         ...site,
         organizationId,
       },
