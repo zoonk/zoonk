@@ -1,4 +1,4 @@
 export {
-  ConversationView as default,
+  ConversationPage as default,
   getConversationMetadata as generateMetadata,
-} from "@zoonk/learner-web/conversation/conversation-view";
+} from "@zoonk/learner-web/conversation/conversation-page";

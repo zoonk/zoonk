@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import {

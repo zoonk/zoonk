@@ -33,6 +33,8 @@ const MARKETING_CONTENT = [
   "apps/main/src/components/catalog-site/",
   "apps/main/src/components/tools/tool-heroes.tsx",
   "apps/main/src/lib/public/examples/",
+  "apps/brands/src/app/",
+  "apps/brands/src/components/",
   // The pages' pictures. GitHub lists a PR's first 3,000 files by name, so a PR that retakes them
   // all may list nothing after them.
   "apps/main/public/marketing/",
@@ -47,7 +49,6 @@ const SHARED_CHROME = new Set([
   "apps/main/src/components/marketing/marketing-menu-data.ts",
   "apps/main/src/components/marketing/marketing-menus.tsx",
   "apps/main/src/components/marketing/marketing-sheet.tsx",
-  "apps/main/src/components/marketing/site-sheet.tsx",
 ]);
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;

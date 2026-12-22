@@ -21,7 +21,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useRouter } from "../i18n/navigation";
 import { getCourseStartHref, getGoalStartHref } from "../lib/goals/goal-start-hrefs";
 import { useWorkflowRun } from "../lib/workflow/use-workflow-run";

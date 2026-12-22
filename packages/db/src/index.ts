@@ -5,7 +5,8 @@ import { Prisma, PrismaClient, UsageKind as StoredUsageKind } from "./generated/
 import { CONNECTION_TIMEOUT_MS, createDatabasePool } from "./pool";
 
 declare global {
-  var prisma: PrismaClient | undefined;
+  /** Not `prisma`: a file that forgot to import it would compile and fail when it runs. */
+  var zoonkPrismaClient: PrismaClient | undefined;
 }
 
 const pool = createDatabasePool(databaseUrl());
@@ -15,7 +16,7 @@ attachDatabasePool(pool);
 const adapter = new PrismaPg(pool);
 
 const prisma =
-  globalThis.prisma ??
+  globalThis.zoonkPrismaClient ??
   new PrismaClient({
     adapter,
     /** Prisma's 2s default gives up on a write while the pool would still get it a connection. */
@@ -23,7 +24,7 @@ const prisma =
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalThis.prisma = prisma;
+  globalThis.zoonkPrismaClient = prisma;
 }
 
 /** @public */

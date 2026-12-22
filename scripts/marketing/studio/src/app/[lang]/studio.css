@@ -1,2 +1,4 @@
 @import "../../../../../../apps/main/src/app/utilities.css";
+@import "@zoonk/ui/styles/posters.css";
+@import "@zoonk/ui/styles/site-frame.css";
 @source "../../";

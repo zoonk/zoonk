@@ -1,9 +1,0 @@
-@import "@zoonk/ui/styles/globals.css";
-@import "@zoonk/player/questions/streamdown.css";
-@import "@zoonk/player/questions/sources.css";
-
-@source "../";
-@source "../../../../packages/learner-web/src";
-@source "../../../../packages/learn/src";
-@source "../../../../packages/player/src";
-@source "../../../../packages/ui/src";
