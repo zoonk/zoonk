@@ -24,3 +24,35 @@ export function readChangedWords(
         : [];
     });
 }
+
+export type ChangeKind =
+  | "archived"
+  | "created"
+  | "order"
+  | "release"
+  | "removed"
+  | "restored"
+  | "rewrite";
+
+/** What happened to the thing itself, for a change that says nothing in words. */
+export function readChangeKind(
+  changes: readonly StoredChange[],
+  names: ReviewNames,
+): ChangeKind | null {
+  const items = changes.flatMap((change) => toReviewItems(change, names));
+  const presence = items.find((item) => item.kind === "presence");
+
+  if (presence) {
+    return presence.change;
+  }
+
+  if (items.some((item) => item.kind === "release")) {
+    return "release";
+  }
+
+  if (items.some((item) => item.kind === "rewrite")) {
+    return "rewrite";
+  }
+
+  return items.some((item) => item.kind === "list" && item.of !== "languages") ? "order" : null;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpenIcon,
   HouseIcon,
   type LucideIcon,
   MessageCircleQuestionIcon,
@@ -29,6 +30,7 @@ export function useDashboardPages(): DashboardPage[] {
       label: t("Problems"),
       tab: true,
     },
+    { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
     { href: "/dashboard/people", icon: UsersIcon, label: t("People"), tab: true },
   ];
 }
