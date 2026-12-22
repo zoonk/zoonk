@@ -19,6 +19,7 @@ function keep(words: Partial<Parameters<typeof keepBrandPageClaims>[0]["words"]>
   return keepBrandPageClaims({
     pages: PAGES,
     words: {
+      customersKnow: "",
       example: "",
       lessons: [],
       name: "Ember",

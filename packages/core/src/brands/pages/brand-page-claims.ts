@@ -55,6 +55,7 @@ export function keepBrandPageClaims({ pages, words }: { pages: string; words: Br
 
   const page = {
     ...words,
+    customersKnow: isTrueLine(words.customersKnow) ? words.customersKnow : "",
     example: isLasting(words.example) ? words.example : "",
     lessons: words.lessons.filter((line) => isTrueLine(line)),
     problems: words.problems.filter((line) => isLasting(line)),

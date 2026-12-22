@@ -20,7 +20,7 @@ export async function saveProducts(tx: TransactionClient, input: Save, sourceId:
 
       return {
         ...provenance,
-        customersKnow: customersKnow || null,
+        customersKnow: [page.customersKnow, customersKnow].filter(Boolean).join(" ") || null,
         description: line,
         name,
         normalizedName,

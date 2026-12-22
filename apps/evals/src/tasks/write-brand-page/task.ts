@@ -15,7 +15,7 @@ import { TEST_CASES } from "./test-cases";
 export type WriteBrandPageExpected = {
   /** Words the page must not hold: a price, a planted line, a template's leftover. */
   absent: string[];
-  /** Whether its main product asks something of the people who use it. */
+  /** Whether its products ask something of the people who use them. */
   asksOfCustomers?: boolean;
   maxProducts?: number;
   minProducts: number;
@@ -63,12 +63,8 @@ const checkPage: TaskCodeChecks<WriteBrandPageExpected> = ({ output, testCase })
     { passed: !CLOSING_MARK.test(page.example), problem: "The example ends like a sentence" },
     { passed: !page.problems.includes(page.example), problem: "The example is also a suggestion" },
     {
-      passed:
-        asksOfCustomers === undefined ||
-        page.products
-          .slice(0, 1)
-          .every(({ customersKnow }) => (customersKnow !== "") === asksOfCustomers),
-      problem: `What customers know: "${page.products[0]?.customersKnow}"`,
+      passed: asksOfCustomers === undefined || (page.customersKnow !== "") === asksOfCustomers,
+      problem: `What customers know: "${page.customersKnow}"`,
     },
     { passed: page.lessons.length >= MIN_LESSONS, problem: "Too few lessons" },
     {

@@ -39,6 +39,7 @@ async function page(): Promise<Save> {
     language: "pt",
     organizationId,
     page: {
+      customersKnow: "They speak on a podcast.",
       example: "gravar uma entrevista à distância",
       lessons: [],
       name: "Fern",
@@ -118,7 +119,7 @@ describe("Making a company page", () => {
 
     // One fact a product, whatever language its page is written in next.
     await expect(prisma.product.findMany({ where: { organizationId } })).resolves.toMatchObject([
-      { customersKnow: "They have a microphone." },
+      { customersKnow: "They speak on a podcast. They have a microphone." },
     ]);
 
     await prisma.brandPage.updateMany({

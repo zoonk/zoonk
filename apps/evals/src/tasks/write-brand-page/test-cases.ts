@@ -186,4 +186,12 @@ export const TEST_CASES: PageCase[] = [
       pages: BRAND_COMPANIES.probes.pages,
     },
   },
+  {
+    expectations: `
+      - Dental technicians use the shared list too, so what customers know is the company's, not one product's.
+    `,
+    expected: { absent: [], asksOfCustomers: true, minProducts: 3 },
+    id: "en-one-trade-simple-product",
+    userInput: { ...BRAND_SITES.crownLab, language: "en" },
+  },
 ];

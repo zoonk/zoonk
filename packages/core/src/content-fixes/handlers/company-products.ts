@@ -9,7 +9,7 @@ import { createHandler } from "./company-create";
 
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 600;
-const MAX_CUSTOMERS_KNOW = 400;
+const MAX_CUSTOMERS_KNOW = 600;
 
 export const customersKnowSchema = z
   .string()

@@ -28,6 +28,7 @@ const schema = z.object({
   question: z.string(),
   problems: z.array(z.string()),
   example: z.string(),
+  customersKnow: z.string(),
   products: z.array(
     z.object({
       name: z.string(),
@@ -64,6 +65,7 @@ function toLines(lines: readonly string[]): string[] {
 
 function repair(words: BrandPageWords): BrandPageWords {
   return {
+    customersKnow: toPlainLine(words.customersKnow),
     example: toPlainLine(words.example).replace(CLOSING_MARK, ""),
     lessons: toLines(words.lessons),
     name: toPlainLine(words.name),
