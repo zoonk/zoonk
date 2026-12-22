@@ -8,7 +8,7 @@ import { AskForChange, type LinePlace } from "./ask-for-change";
 import { RichLine } from "./rich-line";
 
 const FIELD_CLASS =
-  "-mx-2 -my-2 block w-[calc(100%+1rem)] resize-none rounded-lg px-2 py-2 field-sizing-content";
+  "min-h-control -mx-2 -my-2 block w-[calc(100%+1rem)] resize-none rounded-lg px-2 py-2 field-sizing-content";
 
 /**
  * A line reads as it does in the lesson until someone picks it. Then it's typed over in place, or
