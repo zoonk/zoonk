@@ -507,6 +507,7 @@
     "./library/courses/course-details": "./src/library/courses/course-details.ts",
     "./library/courses/course-icon": "./src/library/courses/course-icon.ts",
     "./library/courses/course-levels": "./src/library/courses/course-levels.ts",
+    "./library/courses/course-readers": "./src/library/courses/course-readers.ts",
     "./library/courses/get-library-course": "./src/library/courses/get-library-course.ts",
     "./library/curriculum/add-member-skills": "./src/library/curriculum/add-member-skills.ts",
     "./library/curriculum/band-outline": "./src/library/curriculum/band-outline.ts",

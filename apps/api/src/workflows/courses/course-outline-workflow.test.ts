@@ -53,6 +53,7 @@ const scope = {
   language: "en",
   ownerId: null,
   targetLanguage: null,
+  teamId: null,
 };
 
 const MAX_ASK_ROUNDS = 10;
@@ -146,7 +147,13 @@ function interviewChapter(title: string, skillKeys: string[]) {
   };
 }
 
-const ITALIAN_SCOPE = { generalGoal: null, language: "pt", ownerId: null, targetLanguage: "it" };
+const ITALIAN_SCOPE = {
+  generalGoal: null,
+  language: "pt",
+  ownerId: null,
+  targetLanguage: "it",
+  teamId: null,
+};
 
 const ENEM_SCOPE = { ...ITALIAN_SCOPE, exams: [{ name: "ENEM", style: "Five-option items." }] };
 
@@ -1761,7 +1768,13 @@ describe(courseOutlineWorkflow, () => {
         },
       ],
       courseId: course.id,
-      scope: { generalGoal: null, language: "pt", ownerId: null, targetLanguage: "en" },
+      scope: {
+        generalGoal: null,
+        language: "pt",
+        ownerId: null,
+        targetLanguage: "en",
+        teamId: null,
+      },
     });
 
     expect(vi.mocked(generateCourseOutline).mock.calls[0]?.[0].extendSkills).toStrictEqual([
@@ -1849,7 +1862,13 @@ describe(courseOutlineWorkflow, () => {
         },
       ],
       courseId: course.id,
-      scope: { generalGoal: null, language: "pt", ownerId: null, targetLanguage: "en" },
+      scope: {
+        generalGoal: null,
+        language: "pt",
+        ownerId: null,
+        targetLanguage: "en",
+        teamId: null,
+      },
     };
 
     await courseOutlineWorkflow(ask);
@@ -1914,7 +1933,13 @@ describe(courseOutlineWorkflow, () => {
         },
       ],
       courseId: course.id,
-      scope: { generalGoal: null, language: "pt", ownerId: null, targetLanguage: null },
+      scope: {
+        generalGoal: null,
+        language: "pt",
+        ownerId: null,
+        targetLanguage: null,
+        teamId: null,
+      },
     });
 
     expect(result).toMatchObject({ bandsWritten: 1, status: "written" });

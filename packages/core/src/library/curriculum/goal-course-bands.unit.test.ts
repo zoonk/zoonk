@@ -114,7 +114,14 @@ describe(orderGoalCourses, () => {
 describe(toGoalCourses, () => {
   const needs = groupGoalCourseBands({ graph, idsByKey: ids, levels: {} });
   const inputs = { courseIdsByKey: { a: "course-a", b: "course-b" }, graph, idsByKey: ids };
-  const scope = { generalGoal: null, language: "en", ownerId: null, targetLanguage: null };
+
+  const scope = {
+    generalGoal: null,
+    language: "en",
+    ownerId: null,
+    targetLanguage: null,
+    teamId: null,
+  };
 
   it("gives each need its Library course and keeps a shared course's bands", () => {
     const courses = toGoalCourses({ ...inputs, needs, scope, withToolChapters: true });

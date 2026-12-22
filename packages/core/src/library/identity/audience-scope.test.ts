@@ -18,7 +18,7 @@ import { getCourseIdentitySearch } from "./kinds/course-identity";
 import { getLessonIdentitySearch } from "./kinds/lesson-identity";
 import { getSkillIdentitySearch } from "./kinds/skill-identity";
 
-const general = { language: "en", ownerId: null, targetLanguage: null };
+const general = { language: "en", ownerId: null, targetLanguage: null, teamId: null };
 const practitioner = { ...general, audience: "practitioner" as const };
 
 describe("audience-scoped reuse", () => {

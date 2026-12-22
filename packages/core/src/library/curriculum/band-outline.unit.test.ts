@@ -49,7 +49,14 @@ describe(toBandAnchors, () => {
 
 describe(toOutlineParams, () => {
   it("keeps a skill's exam subject out of the shared outline", () => {
-    const scope = { generalGoal: null, language: "en", ownerId: null, targetLanguage: null };
+    const scope = {
+      generalGoal: null,
+      language: "en",
+      ownerId: null,
+      targetLanguage: null,
+      teamId: null,
+    };
+
     const input = { plan: PLAN, scope, workflowRunId: "outline" };
 
     expect(

@@ -46,6 +46,6 @@ export function toPlanCourseScope({
     language: course.language,
     ownerId,
     targetLanguage: course.targetLanguage ?? goal.targetLanguage,
-    ...(teamId && { teamId }),
+    teamId,
   };
 }

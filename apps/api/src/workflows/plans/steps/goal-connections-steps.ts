@@ -1,4 +1,5 @@
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
+import { onlyLearner } from "@zoonk/core/library/private-to";
 import {
   type ConnectionRequest,
   listGoalsOwingConnections,
@@ -32,7 +33,7 @@ export async function writePlanConnectionsStep({
   "use step";
 
   // The sentences are this learner's plan's, so their cost is theirs.
-  const scope = { ownerId: request.userId };
+  const scope = onlyLearner(request.userId);
 
   return writePlanConnections({
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),

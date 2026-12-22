@@ -9,6 +9,7 @@ import {
   publishListeningRecording,
   storeListeningPart,
 } from "@zoonk/core/library/listening/voice-listening-set";
+import { EVERYONE } from "@zoonk/core/library/private-to";
 import { getStepMetadata } from "workflow";
 import { acquireRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
@@ -45,7 +46,7 @@ async function voiceSegmentStep(
 
   await storeListeningPart({
     ...segment,
-    analytics: toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: EVERYONE, workflowRunId }),
     attempt: getStepMetadata().attempt,
     serviceTier: chooseServiceTier({ wait }),
   });

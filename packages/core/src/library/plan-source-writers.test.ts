@@ -988,7 +988,13 @@ const DATED_PROVENANCE = {
   runId: "plan-source-writers",
 };
 
-const SCOPE = { generalGoal: null, language: "en", ownerId: null, targetLanguage: null };
+const SCOPE = {
+  generalGoal: null,
+  language: "en",
+  ownerId: null,
+  targetLanguage: null,
+  teamId: null,
+};
 
 function checkScreen(skillId: string): LessonScreenToSave {
   return {

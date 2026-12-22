@@ -13,6 +13,7 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { onlyLearner } from "../../library/private-to";
 import { createOwnSkill } from "./_utils/own-skill";
 import { type FirstStopTarget } from "./first-stop-target";
 
@@ -34,7 +35,7 @@ export async function writePractice({
   workflowRunId: string;
 }): Promise<WrittenPractice> {
   const { data, provenance } = await writeFirstStopPractice({
-    analytics: toContentAnalytics({ analytics, scope: { ownerId: target.userId }, workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: onlyLearner(target.userId), workflowRunId }),
     explanation,
     language: target.language,
   });

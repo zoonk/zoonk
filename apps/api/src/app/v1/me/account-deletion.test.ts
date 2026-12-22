@@ -71,6 +71,7 @@ const SHARED: CurriculumScope = {
   language: "en",
   ownerId: null,
   targetLanguage: null,
+  teamId: null,
 };
 
 const provenance = { generatedAt: new Date(), model: "test/model", promptVersion: "v1" };
