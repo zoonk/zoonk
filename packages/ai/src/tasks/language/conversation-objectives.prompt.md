@@ -32,5 +32,5 @@ The app hangs up once the learner and the character have said goodbye to each ot
 
 # Output
 
-- `met`: the objectives achieved, each with its `label` exactly as listed and `learnerWords`, the words from one `LEARNER` line that achieved it, copied exactly. An empty list when the learner hasn't achieved any.
+- `met`: the labels of the objectives achieved, each exactly as listed. An empty list when the learner hasn't achieved any.
 - `goodbye`: true when the transcript's last exchange is the learner and the character saying goodbye to each other; otherwise false.
