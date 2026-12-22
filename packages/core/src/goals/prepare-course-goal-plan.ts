@@ -63,6 +63,7 @@ export async function prepareCourseGoalPlan({
   const graph = toCoursePlanGraph({
     chapters: outline,
     course,
+    endChapterId: start.endChapterId,
     examGraph,
     startChapterId: start.chapterId,
   });

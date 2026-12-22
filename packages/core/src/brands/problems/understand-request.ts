@@ -1,0 +1,284 @@
+import "server-only";
+import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
+import { type OnboardingDraft, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getOnboardingDraftsCacheTag } from "../../cache/tags";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { toProvenanceData } from "../../library/_utils/library-rows";
+import { type ProblemIdentityRequest } from "../../library/identity/_utils/identity-requests";
+import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { loadCompanyProducts } from "./_utils/company-products";
+import { toCheckedFileLine } from "./_utils/file-numbers";
+import { hasPersonalDetails } from "./_utils/personal-details";
+import { loadRequestFiles } from "./_utils/request-files";
+import { type BrandUnderstanding } from "./brand-request-contract";
+import { loadAnswerPages } from "./company-pages";
+import { type RequestReading } from "./problem-request";
+
+const PROBLEM_LOCK_NAMESPACE = 51_886;
+
+export type RequestDraft = Pick<
+  OnboardingDraft,
+  "id" | "language" | "sourceIds" | "status" | "userId"
+>;
+
+/** Internal workflow bridge: the request must have been admitted by its own person's start. */
+export async function recordRequestRun({
+  draftId,
+  runId,
+}: {
+  draftId: string;
+  runId: string;
+}): Promise<RequestDraft | null> {
+  await prisma.onboardingDraft.updateMany({
+    data: { runId },
+    where: { id: draftId, organizationId: { not: null } },
+  });
+
+  return prisma.onboardingDraft.findFirst({
+    select: { id: true, language: true, sourceIds: true, status: true, userId: true },
+    where: { id: draftId, organizationId: { not: null } },
+  });
+}
+
+/**
+ * Reads the person's words and file once. What others will read of it is only the need in general
+ * words: one that still carries a detail of theirs is kept as theirs alone.
+ */
+export async function readRequest(draftId: string): Promise<RequestReading | null> {
+  const draft = await prisma.onboardingDraft.findUnique({
+    include: { organization: { select: { name: true } }, user: { select: { name: true } } },
+    where: { id: draftId },
+  });
+
+  if (!draft?.organizationId || !draft.organization) {
+    return null;
+  }
+
+  const { language, organizationId, prompt, userId } = draft;
+
+  const [products, files] = await Promise.all([
+    loadCompanyProducts({ language, organizationId }),
+    loadRequestFiles(draft),
+  ]);
+
+  const { data, provenance } = await understandBrandNeed({
+    analytics: { contentScope: "personal", distinctId: userId },
+    company: draft.organization.name,
+    file: files?.text ?? null,
+    language,
+    products: products.map(({ line, name }, index) => ({ key: `P${index + 1}`, line, name })),
+    words: prompt,
+  });
+
+  const { fileLine, isPersonal, outcome, searchTerms, summary, title } = data;
+
+  const helping = data.products.flatMap(({ key, line }) => {
+    const product = products[Number(key.slice(1)) - 1];
+    return product ? [{ line, productId: product.id }] : [];
+  });
+
+  const companyText = await loadAnswerPages({ organizationId, productIds: [], query: title });
+
+  const carriesDetails = hasPersonalDetails({
+    companyText: [companyText, ...products.map(({ line, name }) => `${name} ${line}`)].join("\n"),
+    names: [draft.user.name],
+    personText: [prompt, files?.whole ?? "", files?.name ?? ""].join("\n"),
+    shared: [title, summary, ...searchTerms, ...helping.map((product) => product.line)],
+  });
+
+  return {
+    fileLine: toCheckedFileLine({ file: files?.whole ?? null, line: fileLine }),
+    isPersonal: isPersonal || carriesDetails,
+    need: { outcome, searchTerms, summary, title },
+    organizationId,
+    products: helping,
+    provenance,
+  };
+}
+
+type ProblemScope = { language: string; organizationId: string };
+
+async function findLatestProblemId(
+  { language, organizationId }: ProblemScope,
+  db: TransactionClient = prisma,
+): Promise<string | null> {
+  const latest = await db.brandProblem.findFirst({
+    orderBy: { id: "desc" },
+    select: { id: true },
+    where: { language, organizationId },
+  });
+
+  return latest?.id ?? null;
+}
+
+/** Read before searching, so the save knows whether a problem landed since. */
+export function readLatestProblem(scope: ProblemScope): Promise<string | null> {
+  return findLatestProblemId(scope);
+}
+
+export type SavedProblem = { problemId: string; status: "saved" } | { status: "searchAgain" };
+
+/**
+ * Two people can bring one new problem at once in different words, which no unique key catches. So
+ * a company's new problems are saved one at a time, and one that landed since this search sends it
+ * back to look again instead of making a second.
+ */
+export async function saveProblem({
+  latestId,
+  reading,
+  request,
+}: {
+  latestId: string | null;
+  reading: RequestReading;
+  request: ProblemIdentityRequest;
+}): Promise<SavedProblem> {
+  const { language, organizationId, summary, title } = request;
+
+  return prisma.$transaction(async (tx) => {
+    const lockKey = `${organizationId}:${language}`;
+
+    await tx.$queryRaw(
+      sql`SELECT pg_advisory_xact_lock(${PROBLEM_LOCK_NAMESPACE}::int, hashtext(${lockKey}))::text`,
+    );
+
+    if ((await findLatestProblemId({ language, organizationId }, tx)) !== latestId) {
+      return { status: "searchAgain" };
+    }
+
+    const problem = await tx.brandProblem.create({
+      data: {
+        ...toProvenanceData(reading.provenance),
+        answerable: reading.need.outcome === "helps",
+        identityKey: getProblemIdentityKey(title),
+        language,
+        organizationId,
+        products: { create: toProblemProducts(reading) },
+        summary,
+        title,
+      },
+    });
+
+    return { problemId: problem.id, status: "saved" };
+  });
+}
+
+function toProblemProducts({ products }: Pick<RequestReading, "products">) {
+  return products.map(({ line, productId }, position) => ({ line, position, productId }));
+}
+
+/** A problem nothing solved is solved once the company offers something that does. */
+export async function openSolvedProblem({
+  problemId,
+  reading,
+}: {
+  problemId: string;
+  reading: RequestReading;
+}): Promise<void> {
+  if (reading.need.outcome !== "helps") {
+    return;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.brandProblem.updateMany({
+      data: { answerable: true },
+      where: { answerable: false, id: problemId },
+    });
+
+    if (count > 0) {
+      await tx.brandProblemProduct.createMany({
+        data: toProblemProducts(reading).map((product) => ({ ...product, problemId })),
+        skipDuplicates: true,
+      });
+    }
+  });
+}
+
+function toOwnUnderstanding({
+  fileLine,
+  isPersonal,
+  need: { outcome, summary, title },
+  products,
+}: RequestReading): BrandUnderstanding {
+  if (outcome === "unclear" || outcome === "unsafe") {
+    return { status: outcome };
+  }
+
+  return outcome === "helps"
+    ? { fileLine, isPersonal, need: { summary, title }, products, status: "helps" }
+    : { fileLine, need: { summary, title }, status: "beyond" };
+}
+
+/** What helps is the problem's own list, which is what its lessons use. */
+async function toUnderstanding({
+  problemId,
+  reading,
+}: {
+  problemId: string | null;
+  reading: RequestReading;
+}): Promise<BrandUnderstanding> {
+  const problem =
+    problemId === null
+      ? null
+      : await prisma.brandProblem.findUniqueOrThrow({
+          include: { products: { orderBy: { position: "asc" } } },
+          where: { id: problemId },
+        });
+
+  if (!problem) {
+    return toOwnUnderstanding(reading);
+  }
+
+  const { summary, title } = reading.need;
+  const shown = { fileLine: reading.fileLine, need: { summary, title } };
+
+  return problem.answerable
+    ? {
+        ...shown,
+        isPersonal: false,
+        products: problem.products.map(({ line, productId }) => ({ line, productId })),
+        status: "helps",
+      }
+    : { ...shown, status: "beyond" };
+}
+
+export async function completeRequest({
+  draftId,
+  problemId,
+  reading,
+  userId,
+}: {
+  draftId: string;
+  problemId: string | null;
+  reading: RequestReading;
+  userId: string;
+}): Promise<BrandUnderstanding> {
+  const understanding = await toUnderstanding({ problemId, reading });
+
+  await writeLearnerChange({ userId }, async (tx) => {
+    const { count } = await tx.onboardingDraft.updateMany({
+      data: { brandProblemId: problemId, status: "understood", understanding },
+      where: { id: draftId, status: { not: "understood" }, userId },
+    });
+
+    return count === 0 ? unchanged(null) : null;
+  });
+
+  revalidateCacheTags([getOnboardingDraftsCacheTag(userId)]);
+  return understanding;
+}
+
+export async function failRequest({
+  draftId,
+  userId,
+}: {
+  draftId: string;
+  userId: string;
+}): Promise<void> {
+  await prisma.onboardingDraft.updateMany({
+    data: { status: "failed" },
+    where: { id: draftId, status: "understanding", userId },
+  });
+
+  revalidateCacheTags([getOnboardingDraftsCacheTag(userId)]);
+}

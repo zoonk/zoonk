@@ -1,0 +1,478 @@
+import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
+import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
+import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
+import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import {
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  lessonSkillFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
+import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
+import { planLessonSplits } from "../../library/curriculum/save-lesson-specs";
+import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { listGoalPreparation } from "../../lookahead/goal-preparation";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
+import {
+  PROVENANCE,
+  answerInSteps,
+  mockAnswer,
+  mockNeed,
+  mockVisitor,
+  readRequestInSteps,
+  toRun,
+} from "./_test-utils/company-requests";
+import { ensureAnswerCourse } from "./answer-course";
+import { placeFirstStop, saveFirstStop, writeFirstStop } from "./first-stop";
+import { findReadyPractice, savePractice, writePractice } from "./first-stop-practice";
+import { findFirstStop } from "./first-stop-target";
+import { getBrandRequest } from "./get-brand-request";
+import { toProblemRequest } from "./problem-request";
+import { startBrandPlan } from "./start-brand-plan";
+import { startBrandRequest } from "./start-brand-request";
+import { readLatestProblem, readRequest, saveProblem } from "./understand-request";
+
+const SALES = "Hour,Visitors\n8 am,900\n9 am,48213\n10 am,8200\n";
+
+/** What only this person wrote, which no shared call may carry. */
+const PRIVATE = ["Quillfeather", "48213", "48,213", "zebra-invoices", "my sister's stall"];
+
+async function company() {
+  const brand = await brandSiteFixture();
+  const slug = brand.organization.slug;
+  await prisma.brandProblem.deleteMany({ where: { organizationId: brand.organization.id } });
+  return { ...brand, organizationId: brand.organization.id, slug };
+}
+
+async function ask({
+  organizationId,
+  slug,
+  sourceIds,
+  user,
+  words = "Nobody pays at my sister's stall, says Quillfeather",
+}: {
+  organizationId: string;
+  slug: string;
+  sourceIds?: string[];
+  user: { id: string };
+  words?: string;
+}) {
+  mockVisitor({ organizationId, user });
+
+  const started = await startBrandRequest({
+    brandSlug: slug,
+    input: { language: "en", sourceIds, words },
+  });
+
+  if (!("request" in started)) {
+    throw new Error(`The request didn't start: ${started.status}`);
+  }
+
+  return started.request.id;
+}
+
+async function tableOf(userId: string) {
+  const source = await sourceFixture({
+    extractedText: SALES,
+    kind: "upload",
+    mimeType: "text/csv",
+    ownerId: userId,
+    title: "zebra-invoices",
+    visibility: "private",
+  });
+
+  await learnerSourceFixture({ sourceId: source.id, userId });
+  return source.id;
+}
+
+async function planned({ lessons = 4 }: { lessons?: number } = {}) {
+  const [brand, user] = await Promise.all([company(), userFixture({ name: "Quillfeather Ames" })]);
+  mockNeed();
+  mockAnswer(lessons);
+
+  const sourceId = await tableOf(user.id);
+  const requestId = await ask({ ...brand, sourceIds: [sourceId], user });
+  const problemId = await readRequestInSteps(requestId);
+
+  if (!problemId) {
+    throw new Error("The problem wasn't saved.");
+  }
+
+  const answer = await answerInSteps({ id: problemId, kind: "problem" });
+  const plan = await startBrandPlan({ requestId });
+
+  if (!("goal" in plan)) {
+    throw new Error(`The plan didn't start: ${plan.status}`);
+  }
+
+  await prepareCourseGoalPlan({ goalId: plan.goal.id });
+  return { answer, brand, goalId: plan.goal.id, problemId, requestId, user };
+}
+
+function listPlanLessons(goalId: string) {
+  return prisma.planItem
+    .findMany({
+      orderBy: { position: "asc" },
+      select: { lessonId: true, status: true },
+      where: { kind: "lesson", plan: { goalId } },
+    })
+    .then((items) => items.map((item) => item.lessonId));
+}
+
+const EXPLANATION = {
+  check: {
+    options: [
+      { feedback: "Yes.", isCorrect: true, text: "The 9 am crowd" },
+      { feedback: "No.", isCorrect: false, text: "The logo" },
+    ],
+    question: "What changed at 9 am?",
+  },
+  description: "Why nobody pays at 9 am.",
+  goFurther: { overviewCourse: "", relatedQuestions: [] },
+  recap: ["One", "Two", "Three"],
+  screens: [
+    { image: null, text: "At 9 am 48,213 people came.", title: "Your crowd" },
+    { image: null, text: "They all waited.", title: "The wait" },
+  ],
+  title: "Your busiest hour",
+};
+
+function mockFirstStop() {
+  vi.mocked(generateQuickExplanation).mockResolvedValue(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core never reads the token usage.
+    {
+      ...toRun(EXPLANATION),
+      chart: {
+        categoryLabel: "Hour",
+        chart: "bar",
+        points: [
+          { label: "8 am", value: "900" },
+          { label: "9 am", value: "48213" },
+          { label: "10 am", value: "8200" },
+        ],
+        screen: 1,
+        title: "Visitors by hour",
+        unit: null,
+        valueLabel: "Visitors",
+      },
+    } as unknown as Awaited<ReturnType<typeof generateQuickExplanation>>,
+  );
+
+  vi.mocked(writeFirstStopPractice).mockResolvedValue(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core never reads the token usage.
+    toRun({ questions: [EXPLANATION.check], title: "Spot the crowd" }) as unknown as Awaited<
+      ReturnType<typeof writeFirstStopPractice>
+    >,
+  );
+}
+
+async function writeFirstStopInSteps(goalId: string) {
+  const target = await findFirstStop({ goalId });
+
+  if (!target) {
+    throw new Error("The plan needs no first stop.");
+  }
+
+  const written = await writeFirstStop({ target, workflowRunId: "stop" });
+  const { lessonId } = await saveFirstStop({ target, workflowRunId: "stop", written });
+  await placeFirstStop({ lessonId, target });
+  return { lessonId, target, written };
+}
+
+describe("a problem brought to a company", () => {
+  it("is saved once when two people bring it in different words at the same moment", async () => {
+    const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
+
+    mockNeed({ title: "Get paid on time" });
+    const oneId = await ask({ ...brand, user: first, words: "Nobody pays me" });
+    const one = await readRequest(oneId);
+    mockNeed({ title: "Stop customers paying late" });
+    const twoId = await ask({ ...brand, user: second, words: "They pay so late" });
+    const two = await readRequest(twoId);
+
+    const readings = [one, two].flatMap((reading) => {
+      const request = reading && toProblemRequest({ draft: { language: "en" }, reading });
+      return reading && request ? [{ reading, request }] : [];
+    });
+
+    const latestId = await readLatestProblem({
+      language: "en",
+      organizationId: brand.organizationId,
+    });
+
+    const saved = await Promise.all(
+      readings.map((reading) => saveProblem({ ...reading, latestId })),
+    );
+
+    expect(saved.map((result) => result.status).toSorted()).toStrictEqual(["saved", "searchAgain"]);
+  });
+
+  it("gets one course however many people start its plan at once", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    mockNeed();
+    const problemId = await readRequestInSteps(await ask({ ...brand, user }));
+    const target = { id: problemId ?? "", kind: "problem" } as const;
+
+    const courses = await Promise.all([ensureAnswerCourse(target), ensureAnswerCourse(target)]);
+
+    expect(courses[0]).toMatchObject({ status: "pending" });
+
+    expect(new Set(courses.map((course) => course?.courseId)).size).toBe(1);
+  });
+
+  it("shares nothing the person wrote, sent or is called, and tells no other company", async () => {
+    const { answer, brand, goalId, requestId, user } = await planned();
+
+    await loadLessonDocuments({
+      chapterId: answer.chapterId,
+      courseId: answer.courseId,
+      lessonId: answer.lessonIds[0] ?? "",
+      query: "reminders",
+    });
+
+    const shared = [
+      vi.mocked(answerBrandProblem).mock.calls,
+      vi.mocked(decideLibraryIdentity).mock.calls,
+      vi.mocked(generateSearchTerms).mock.calls,
+      await prisma.course.findUnique({ where: { id: answer.courseId } }),
+      await prisma.chapter.findUnique({ where: { id: answer.chapterId } }),
+      await prisma.brandProblem.findMany({ where: { organizationId: brand.organizationId } }),
+    ];
+
+    const text = JSON.stringify(shared).toLowerCase();
+
+    expect(vi.mocked(answerBrandProblem)).toHaveBeenCalledOnce();
+
+    expect(PRIVATE.filter((word) => text.includes(word.toLowerCase()))).toStrictEqual([]);
+
+    // The person's words reached only the call that's about them.
+
+    expect(JSON.stringify(vi.mocked(understandBrandNeed).mock.calls)).toContain("Quillfeather");
+
+    const other = await company();
+    mockVisitor({ organizationId: other.organizationId, user });
+
+    await expect(getBrandRequest({ requestId })).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "notFound" });
+
+    // Starting at a company never moves the person's own goal.
+    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+
+    expect(profile?.activeGoalId ?? null).toBeNull();
+
+    await expect(
+      prisma.brandPerson.findFirst({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ consentedAt: null, currentGoalId: goalId });
+  });
+
+  it("stays the person's alone when its words still carry their numbers", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    mockNeed({ title: "Handle 48,213 visitors" });
+    mockAnswer(4);
+
+    const requestId = await ask({ ...brand, sourceIds: [await tableOf(user.id)], user });
+
+    await expect(readRequestInSteps(requestId)).resolves.toBeNull();
+
+    const answer = await answerInSteps({ id: requestId, kind: "request" });
+
+    const [problems, course] = await Promise.all([
+      prisma.brandProblem.count({ where: { organizationId: brand.organizationId } }),
+      prisma.course.findUnique({ where: { id: answer.courseId } }),
+    ]);
+
+    expect(problems).toBe(0);
+
+    expect(course).toMatchObject({ organizationId: null, userId: user.id, visibility: "private" });
+  });
+
+  it("counts when nothing the company offers helps, and has no plan", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    mockNeed({ outcome: "beyond", products: [] });
+    const requestId = await ask({ ...brand, user });
+    const problemId = await readRequestInSteps(requestId);
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problemId ?? "" } }),
+    ).resolves.toMatchObject({ answerable: false, courseId: null });
+
+    await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "nothingToPlan" });
+  });
+
+  it("can't be brought to a page that's private or taken down", async () => {
+    const [hidden, removed, user] = await Promise.all([
+      brandSiteFixture({ site: { claimedAt: null } }),
+      brandSiteFixture({ site: { removedAt: new Date() } }),
+      userFixture(),
+    ]);
+
+    mockVisitor({ user });
+    mockNeed();
+    const input = { language: "en", words: "Nobody pays me" };
+
+    const open = (brandSlug: string, previewKey?: string) =>
+      startBrandRequest({ brandSlug, input: { ...input, previewKey } }).then(
+        ({ status }) => status,
+      );
+
+    await expect(open(hidden.organization.slug)).resolves.toBe("notFound");
+
+    await expect(open(hidden.organization.slug, hidden.site.previewKey)).resolves.toBe("reading");
+
+    await expect(open(removed.organization.slug, removed.site.previewKey)).resolves.toBe(
+      "notFound",
+    );
+  });
+});
+
+describe("the plan it leads to", () => {
+  beforeEach(() => {
+    mockFirstStop();
+  });
+
+  it("is the answer's chapter and nothing the course gains after it", async () => {
+    const { answer, goalId } = await planned();
+
+    await expect(listPlanLessons(goalId)).resolves.toStrictEqual(answer.lessonIds);
+
+    const skill = await prisma.lessonSkill.findFirstOrThrow({
+      where: { lessonId: answer.lessonIds[0] },
+    });
+
+    const { organizationId } = await prisma.course.findUniqueOrThrow({
+      where: { id: answer.courseId },
+    });
+
+    const [later, extra] = await Promise.all([
+      libraryChapterFixture({ homeCourseId: answer.courseId, organizationId }),
+      libraryLessonFixture({ organizationId }),
+    ]);
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: later.id, courseId: answer.courseId, position: 1 }),
+      chapterLessonFixture({ chapterId: later.id, lessonId: extra.id }),
+      lessonSkillFixture({ lessonId: extra.id, skillId: skill.skillId }),
+    ]);
+
+    await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+    await refreshGoalPath({ goalId });
+
+    await expect(listPlanLessons(goalId)).resolves.toStrictEqual(answer.lessonIds);
+  });
+
+  it("never grows past ten lessons, whatever a lesson's own plan asks for", async () => {
+    const { answer } = await planned({ lessons: 9 });
+
+    const spec = {
+      canDo: "Do it",
+      description: "Covers it.",
+      estimatedMinutes: 3,
+      skills: [{ description: "Does it.", name: "Do it" }],
+      title: "One part",
+    };
+
+    const split = await planLessonSplits({
+      homeChapterId: answer.chapterId,
+      lessonId: answer.lessonIds[0] ?? "",
+      provenance: PROVENANCE,
+      scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Placing a split reads only what it teaches.
+      specs: [spec, spec, spec, spec] as unknown as Parameters<typeof planLessonSplits>[0]["specs"],
+      workflowRunId: "splitting",
+    });
+
+    expect(split?.splits.lessons).toHaveLength(1);
+  });
+
+  it("opens on the person's own numbers, stays there through a replan, and is made once", async () => {
+    const { answer, goalId, user } = await planned();
+    const { lessonId, written } = await writeFirstStopInSteps(goalId);
+
+    expect(written.steps[0]?.content).toMatchObject({
+      visual: { series: [{ values: [900, 48_213, 8200] }], source: "zebra-invoices" },
+    });
+
+    const lessonIds = [lessonId, ...answer.lessonIds];
+
+    await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
+
+    await expect(findFirstStop({ goalId })).resolves.toBeNull();
+
+    await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+    await refreshGoalPath({ goalId });
+
+    await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
+
+    await expect(prisma.lesson.findUnique({ where: { id: lessonId } })).resolves.toMatchObject({
+      ownerId: user.id,
+      visibility: "private",
+    });
+
+    await expect(prisma.goal.findUnique({ where: { id: goalId } })).resolves.toMatchObject({
+      openingLessonId: lessonId,
+    });
+  });
+
+  it("writes only the lesson after the one being studied", async () => {
+    const { answer, goalId, user } = await planned();
+    const [first = "", second = ""] = answer.lessonIds;
+
+    const prepare = async () => {
+      const { lessonIds } = await listGoalPreparation({ goalId, userId: user.id });
+      return lessonIds;
+    };
+
+    await expect(prepare()).resolves.toStrictEqual([first]);
+
+    await writeFirstStopInSteps(goalId);
+
+    await expect(prepare()).resolves.toStrictEqual([first]);
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: new Date(), status: "done" },
+      where: { facts: { equals: true, path: ["firstStop"] }, plan: { goalId } },
+    });
+
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first } });
+
+    await expect(prepare()).resolves.toStrictEqual([second]);
+  });
+
+  it("has practice ready for whoever reaches lesson 1 before it's written", async () => {
+    const { answer, goalId, user } = await planned();
+    const { target, written } = await writeFirstStopInSteps(goalId);
+    const input = { explanation: written.explanation, target, workflowRunId: "practice" };
+    await savePractice({ ...input, written: await writePractice(input) });
+
+    await expect(
+      findReadyPractice({ lessonId: answer.lessonIds[0] ?? "", userId: user.id }),
+    ).resolves.toMatchObject({ title: "Spot the crowd" });
+
+    const stranger = await userFixture();
+
+    await expect(
+      findReadyPractice({ lessonId: answer.lessonIds[0] ?? "", userId: stranger.id }),
+    ).resolves.toBeNull();
+  });
+
+  it("opens again instead of starting twice, for the same request or a later one", async () => {
+    const { brand, goalId, requestId, user } = await planned();
+    mockVisitor({ organizationId: brand.organizationId, user });
+
+    await expect(startBrandPlan({ requestId })).resolves.toMatchObject({
+      goal: { id: goalId },
+      status: "existing",
+    });
+  });
+});

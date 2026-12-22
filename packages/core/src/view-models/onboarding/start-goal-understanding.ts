@@ -116,7 +116,7 @@ async function findAnsweredDraft({
 
   const drafts = await prisma.onboardingDraft.findMany({
     orderBy: { createdAt: "desc" },
-    where: { language: input.language, prompt: input.goal, userId },
+    where: { language: input.language, organizationId: null, prompt: input.goal, userId },
   });
 
   const answer = answering.answer.trim();
@@ -175,7 +175,7 @@ async function findDraftBeingRead({
   userId: string;
 }): Promise<OnboardingDraft | null> {
   const drafts = await tx.onboardingDraft.findMany({
-    where: { language: input.language, status: "understanding", userId },
+    where: { language: input.language, organizationId: null, status: "understanding", userId },
   });
 
   const words = readingKey({ clarifications: input.clarifications, prompt: input.goal });

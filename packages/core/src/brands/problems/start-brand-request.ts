@@ -1,0 +1,252 @@
+import "server-only";
+import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
+import {
+  type EntitlementViewer,
+  getEntitlementViewerFor,
+} from "../../entitlements/_utils/entitlement-viewer";
+import { findReachedUsageLimit } from "../../entitlements/_utils/reached-usage-limit";
+import { claimAssistInWrite } from "../../entitlements/claim-usage";
+import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { findOwnSources } from "../../library/sources/own-sources";
+import { type LearnerSession, getLearnerSession } from "../../users/get-session";
+import { type OpenBrandSite, findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
+import { toBrandRequestView } from "./_utils/request-view";
+import {
+  type BrandRequestInput,
+  type BrandRequestView,
+  type BrandUnderstanding,
+} from "./brand-request-contract";
+
+type Read = { request: BrandRequestView; status: "read" | "reading" };
+
+export type StartBrandRequestResult =
+  | Read
+  | RefusedUsage
+  | { sourceIds: string[]; status: "materialUnavailable" }
+  | { status: "notFound" }
+  | { status: "unauthorized" };
+
+type Started = Exclude<UsageDecision, { status: "allowed" }> | { draft: OnboardingDraft };
+
+type RequestData = {
+  language: string;
+  organizationId: string;
+  prompt: string;
+  sourceIds: string[];
+  timeZone: string;
+  userId: string;
+};
+
+/** A request corrected before any plan came from it no longer counts as something someone asked. */
+async function dropReplaced(
+  tx: TransactionClient,
+  {
+    organizationId,
+    replacing,
+    userId,
+  }: { organizationId: string; replacing?: string; userId: string },
+): Promise<void> {
+  if (replacing) {
+    await tx.onboardingDraft.deleteMany({
+      where: { goals: { none: {} }, id: replacing, organizationId, userId },
+    });
+  }
+}
+
+/** A suggested problem is known already, so nothing is read and nothing is claimed. */
+async function startFromProblem({
+  data,
+  problemId,
+  replacing,
+}: {
+  data: RequestData;
+  problemId: string;
+  replacing?: string;
+}): Promise<OnboardingDraft | null> {
+  const { language, organizationId, userId } = data;
+
+  const problem = await prisma.brandProblem.findFirst({
+    include: { products: { orderBy: { position: "asc" } } },
+    where: { answerable: true, id: problemId, language, organizationId },
+  });
+
+  if (!problem) {
+    return null;
+  }
+
+  const understanding: BrandUnderstanding = {
+    fileLine: null,
+    isPersonal: false,
+    need: { summary: problem.summary, title: problem.title },
+    products: problem.products.map(({ line, productId }) => ({ line, productId })),
+    status: "helps",
+  };
+
+  return writeLearnerChange({ userId }, async (tx) => {
+    await dropReplaced(tx, { organizationId, replacing, userId });
+
+    return tx.onboardingDraft.create({
+      data: {
+        ...data,
+        brandProblemId: problem.id,
+        prompt: problem.title,
+        sourceIds: [],
+        status: "understood",
+        understanding,
+      },
+    });
+  });
+}
+
+/**
+ * The learner's lock makes finding the request already being read and saving a new one a single
+ * step, so a box sent twice is read, and claimed, once.
+ */
+async function startReading({
+  data,
+  replacing,
+  viewer,
+}: {
+  data: RequestData;
+  replacing?: string;
+  viewer: EntitlementViewer;
+}): Promise<Started> {
+  const { language, organizationId, prompt, sourceIds, userId } = data;
+
+  return writeLearnerChange<Started>({ userId }, async (tx) => {
+    const reading = await tx.onboardingDraft.findFirst({
+      orderBy: { createdAt: "desc" },
+      where: {
+        language,
+        organizationId,
+        prompt,
+        sourceIds: { equals: sourceIds },
+        status: "understanding",
+        userId,
+      },
+    });
+
+    if (reading) {
+      return unchanged({ draft: reading });
+    }
+
+    const usage = await claimAssistInWrite({ transaction: tx, viewer });
+
+    if (usage.status !== "allowed") {
+      return unchanged(usage);
+    }
+
+    await dropReplaced(tx, { organizationId, replacing, userId });
+    return { draft: await tx.onboardingDraft.create({ data }) };
+  });
+}
+
+async function startWithWords({
+  data,
+  replacing,
+  session,
+}: {
+  data: RequestData;
+  replacing?: string;
+  session: LearnerSession;
+}): Promise<StartBrandRequestResult> {
+  const { userId } = data;
+
+  // A guest with no goal left would read what they need and then be refused its plan.
+  const limit = session.user.isAnonymous
+    ? await findReachedUsageLimit({ kind: "goal", tier: "guest", userId })
+    : null;
+
+  if (limit) {
+    return { limit, status: "limitReached" };
+  }
+
+  const uploads = await findOwnSources({ origin: "upload", sourceIds: data.sourceIds, userId });
+
+  if (uploads.unresolved.length > 0) {
+    return { sourceIds: uploads.unresolved, status: "materialUnavailable" };
+  }
+
+  const viewer = await getEntitlementViewerFor(userId);
+
+  if (!viewer) {
+    return { status: "unauthorized" };
+  }
+
+  const started = await startReading({
+    data: { ...data, sourceIds: uploads.resolved },
+    replacing,
+    viewer,
+  });
+
+  return "draft" in started
+    ? { request: await toBrandRequestView(started.draft), status: "reading" }
+    : started;
+}
+
+function toRequestData({
+  input,
+  session,
+  site,
+}: {
+  input: BrandRequestInput;
+  session: LearnerSession;
+  site: OpenBrandSite;
+}): RequestData {
+  return {
+    language: pickSiteLanguage({ language: input.language, languages: site.languages }),
+    organizationId: site.organizationId,
+    prompt: input.words ?? "",
+    sourceIds: input.sourceIds ?? [],
+    timeZone: input.timeZone ?? "UTC",
+    userId: session.user.id,
+  };
+}
+
+/**
+ * What a person brings to a company's page: words, a file, or a problem the page suggests. Requires
+ * a session, guests included. A new request claims a little AI allowance before it's read; the
+ * caller starts its run.
+ */
+export async function startBrandRequest({
+  brandSlug,
+  input,
+}: {
+  brandSlug: string;
+  input: BrandRequestInput;
+}): Promise<StartBrandRequestResult> {
+  const session = await getLearnerSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const site = await findOpenBrandSite({ brandSlug, previewKey: input.previewKey, session });
+
+  if (!site) {
+    return { status: "notFound" };
+  }
+
+  const data = toRequestData({ input, session, site });
+  const { problemId, replacing } = input;
+
+  if (!problemId) {
+    const result = await startWithWords({ data, replacing, session });
+
+    if (result.status === "reading") {
+      const { id } = session.user;
+      revalidateCacheTags([getAllowanceCacheTag(id), getOnboardingDraftsCacheTag(id)]);
+    }
+
+    return result;
+  }
+
+  const draft = await startFromProblem({ data, problemId, replacing });
+
+  return draft
+    ? { request: await toBrandRequestView(draft), status: "read" }
+    : { status: "notFound" };
+}

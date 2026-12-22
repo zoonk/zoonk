@@ -17,7 +17,7 @@ export async function findResumeDraft(userId: string): Promise<ResumeDraft | nul
   >`
     SELECT d.id, d.prompt, d.status, d.understanding
     FROM onboarding_drafts d
-    WHERE d.user_id = ${userId}::uuid
+    WHERE d.user_id = ${userId}::uuid AND d.organization_id IS NULL
       AND NOT EXISTS (
         SELECT 1 FROM goals g
         WHERE g.user_id = d.user_id

@@ -213,13 +213,14 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const planned = new Set(input.graph.skills.map((skill) => skill.skillId));
 
   // A lesson under way stays until it's over, and a skipped one stays where it was for Add back
-  // while the plan still covers its topic.
+  // while the plan still covers its topic. One written for this person is in no course to come from.
   const settled = saved.filter(
     (item) =>
       LEARN_KINDS.has(item.kind) &&
       !chosenKeys.has(item.key) &&
       (isWorkFinished(item.status) ||
         isStarted(item) ||
+        Boolean(item.facts?.firstStop) ||
         (item.status === "skipped" && planned.has(item.skillId ?? ""))),
   );
 

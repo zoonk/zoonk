@@ -3,6 +3,7 @@ import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
+import { getAnswerRoom } from "../../brands/problems/answer-chapter";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
@@ -159,16 +160,18 @@ export async function planLessonSplits({
   lessonId: string;
   specs: readonly LessonSpec[];
 }) {
-  const [first, ...splits] = specs;
+  const [first, ...asked] = specs;
 
   const lesson = await prisma.lesson.findUnique({
     select: {
       homeChapter: {
         select: {
           ...CHAPTER_ORGANIZATION_SELECT,
+          _count: { select: { lessons: true } },
           homeCourse: {
             select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },
           },
+          identityKey: true,
         },
       },
       level: true,
@@ -183,7 +186,13 @@ export async function planLessonSplits({
     return null;
   }
 
-  const course = lesson.homeChapter?.homeCourse;
+  const { homeChapter } = lesson;
+  const course = homeChapter?.homeCourse;
+
+  const room =
+    homeChapter && getAnswerRoom({ chapter: homeChapter, lessonCount: homeChapter._count.lessons });
+
+  const splits = asked.slice(0, room ?? undefined);
 
   const context = {
     analytics,
