@@ -49,11 +49,13 @@ const systemPrompt = rulesTemplate
  * changed correct content or kept a false claim on both real fixes. At low reasoning, Neon passed
  * 14 at $117/1k (75 s p95), but the gateway can't run it apart from the chain's level without
  * fixing Terra's and Opus's. On 4 lessons (11 Nov 2026), Fable scored 8.53 to Opus's 8.63 at
- * $704/1k against $155/1k, and a blind read preferred Opus 2 to 1.
+ * $704/1k against $155/1k, and a blind read preferred Opus 2 to 1. Gemini Helium passed all 6
+ * fixes and wrote at $258/1k (54 s p50), but 3 of its 12 answer keys explained something false on 4
+ * lessons (22 Dec 2026).
  */
 export const WRITER_MODELS = [
   "openai/gpt-6.1-terra",
-  "anthropic/claude-opus-5.5",
+  "anthropic/claude-opus-5.6",
   "google/gemini-4-neon",
 ] as const;
 
@@ -78,7 +80,8 @@ const [defaultModel, sharedLessonModel] = WRITER_MODELS;
  * against $371 per 1k delivered lessons with 3 weighted major problems to 12, but every reader
  * family preferred Opus on one lesson, and the owner's blind read picked Opus on 2, Sol on none
  * and tied 2, so Opus still writes. Gemini 4 Hydrogen scored 8.08 to Terra's 8.29 at $150/1k
- * against $25/1k.
+ * against $25/1k. Opus 5.6 replaced 5.5 (22 Dec 2026, `opus-5-6`): on 6 lessons, readers from both
+ * families preferred it on 5 and 5.5 on 1, at $232/1k against $253/1k and 42 s p50 against 47 s.
  */
 export function getLessonWriterModel({ reuse }: { reuse: CallReuse }): string {
   return reuse === "personal" ? defaultModel : sharedLessonModel;
