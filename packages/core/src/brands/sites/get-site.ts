@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 import { BRAND_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
-import { LISTED_PROBLEM } from "../problems/_utils/answered-problem";
+import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
@@ -159,6 +159,9 @@ export async function getRequestSite() {
   return host ? getSite(host, request) : null;
 }
 
+/** The page's own suggestions, then what the team added last. A product's page has them all. */
+const MAX_STARTERS = 8;
+
 export async function getSitePage({
   organizationId,
   language,
@@ -189,9 +192,10 @@ export async function getSitePage({
   const piece = written.success ? buildExplorerActivity(written.data) : null;
 
   const starters = await prisma.brandProblem.findMany({
-    orderBy: { starterPosition: "asc" },
+    orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { publishedAt: "desc" }],
     select: { id: true, title: true },
-    where: { ...LISTED_PROBLEM, language, organizationId, starterPosition: { not: null } },
+    take: MAX_STARTERS,
+    where: { ...PUBLIC_PROBLEM, language, organizationId },
   });
 
   return {

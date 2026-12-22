@@ -75,6 +75,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await tx.invitation.deleteMany({ where: { organizationId } });
   await tx.member.deleteMany({ where: { organizationId } });
   await endConnections(tx, { organizationId });
+  await tx.brandProblem.updateMany({ data: { publishedAt: null }, where: { organizationId } });
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
   await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });

@@ -4,18 +4,33 @@ import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboa
 import { MergeProblem } from "@/components/dashboard/merge/merge-problem";
 import { MergedProblems } from "@/components/dashboard/merge/merged-problems";
 import { ProblemCourse } from "@/components/dashboard/problem-course";
+import { ProblemOnPageBar } from "@/components/dashboard/problem-on-page";
 import { ProblemReadout } from "@/components/dashboard/problem-readout";
 import { ProblemWordsList } from "@/components/dashboard/problem-words";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
-import { getBrandProblem } from "@zoonk/core/brands/problems/get-brand-problem";
+import {
+  type BrandProblemDetail,
+  getBrandProblem,
+} from "@zoonk/core/brands/problems/get-brand-problem";
 import { listMergeTargets } from "@zoonk/core/brands/problems/list-merge-targets";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/problems/[problemId]">;
+
+/** The one next step: write its course, then let every visitor find it. */
+function ProblemBar({ problem }: { problem: BrandProblemDetail }) {
+  if (!problem.course) {
+    return <WriteCourseBar problemId={problem.id} />;
+  }
+
+  return problem.onPage === "written" ? null : (
+    <ProblemOnPageBar onPage={problem.onPage === "added"} problemId={problem.id} />
+  );
+}
 
 async function Problem({ params, searchParams }: Props) {
   const [{ problemId }, query] = await Promise.all([params, searchParams]);
@@ -35,7 +50,7 @@ async function Problem({ params, searchParams }: Props) {
     <DashboardChildPage
       actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
       back={{ href: "/dashboard/problems", label: t("Problems") }}
-      bar={subscribed && isOwn && !problem.course && <WriteCourseBar problemId={problem.id} />}
+      bar={subscribed && isOwn && <ProblemBar problem={problem} />}
       measure="column"
       title={problem.title}
     >

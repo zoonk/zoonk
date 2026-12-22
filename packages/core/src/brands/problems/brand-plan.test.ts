@@ -35,6 +35,8 @@ import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { listGoalPreparation } from "../../lookahead/goal-preparation";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
+import { getSitePage } from "../sites/get-site";
+import { getSiteProduct, searchSite } from "../sites/site-content";
 import {
   PROVENANCE,
   answerInSteps,
@@ -747,6 +749,34 @@ describe("the plan it leads to", () => {
     // One stage, with its challenge once, at the end.
     expect(new Set(items.map((item) => item.stage)).size).toBe(1);
     expect(items.findIndex((item) => item.kind === "boss")).toBe(items.length - 1);
+  });
+
+  it("shows a visitor's problem to nobody else, and still answers the next one who has it", async () => {
+    const { answer, brand, problemId, user } = await planned();
+    const { organizationId, product } = brand;
+    const place = { language: "en", organizationId };
+
+    const lesson = await prisma.lesson.update({
+      data: { contentStatus: "completed" },
+      where: { id: answer.lessonIds[0] },
+    });
+
+    const [home, offered, byProblem, byLesson] = await Promise.all([
+      getSitePage(place),
+      getSiteProduct({ ...place, productSlug: product.slug }),
+      searchSite({ ...place, query: "get paid" }),
+      searchSite({ ...place, query: lesson.title }),
+    ]);
+
+    expect(problemId).not.toBeNull();
+    expect(home?.starters).toStrictEqual([]);
+    expect(offered?.uses).toStrictEqual([]);
+    expect(byProblem.problems).toStrictEqual([]);
+    expect(byLesson.lessons).toStrictEqual([]);
+
+    mockNeed({ sameAs: "N1" });
+
+    await expect(readRequestInSteps(await ask({ ...brand, user }))).resolves.toBe(problemId);
   });
 
   it("starts from what the product's customers already know, shared or one person's alone", async () => {

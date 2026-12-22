@@ -16,9 +16,25 @@ export type BrandProblemDetail = ProblemSummary & {
   merged: { id: string; title: string }[];
   /** The problem this one was merged into, which it counts under. */
   mergedInto: { id: string; title: string } | null;
+  /** Whether everyone sees it: `written` with the page for good, `added` by the team, or neither. */
+  onPage: "added" | "no" | "written";
 };
 
 const COURSE_SELECT = { archivedAt: true, id: true, outlineStatus: true, title: true } as const;
+
+function toOnPage({
+  publishedAt,
+  starterPosition,
+}: {
+  publishedAt: Date | null;
+  starterPosition: number | null;
+}): BrandProblemDetail["onPage"] {
+  if (starterPosition !== null) {
+    return "written";
+  }
+
+  return publishedAt ? "added" : "no";
+}
 
 /**
  * One problem people brought. Whose words they are shows only to a subscribed company, and only for
@@ -99,6 +115,7 @@ export async function getBrandProblem({
       language: row.language,
       merged: row.merged.map(({ id, title }) => ({ id, title })),
       mergedInto: row.mergedInto,
+      onPage: toOnPage(row),
       people: asked?.people ?? 0,
       tickets: asked?.tickets ?? 0,
       title: row.title,

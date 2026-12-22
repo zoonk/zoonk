@@ -6,7 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { siteTag } from "../../cache/tags";
 import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
-import { LISTED_PROBLEM } from "../problems/_utils/answered-problem";
+import { PUBLIC_ANSWER, PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 
 type Place = { language: string; organizationId: string };
 
@@ -101,7 +101,7 @@ export async function getSiteProduct({
         orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
         select: { problem: { select: ANSWER_SELECT } },
         take: USES_LIMIT,
-        where: { problem: { ...LISTED_PROBLEM, language, organizationId } },
+        where: { problem: { ...PUBLIC_PROBLEM, language, organizationId } },
       },
       id: true,
       imageUrl: true,
@@ -135,7 +135,7 @@ export async function getSiteProduct({
   };
 }
 
-/** Everything people have asked a company that it can teach. */
+/** What a company says it can teach. */
 async function listSiteProblems({ language, organizationId }: Place) {
   "use cache";
   cacheLife("catalog");
@@ -145,7 +145,7 @@ async function listSiteProblems({ language, organizationId }: Place) {
     orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
     select: { id: true, title: true },
     take: PROBLEMS_LIMIT,
-    where: { ...LISTED_PROBLEM, language, organizationId },
+    where: { ...PUBLIC_PROBLEM, language, organizationId },
   });
 }
 
@@ -188,7 +188,7 @@ export async function searchSite({ language, organizationId, query }: Place & { 
       take: SEARCH_LIMIT,
       where: {
         contentStatus: "completed",
-        homeChapter: { homeCourse: { archivedAt: null } },
+        homeChapter: { homeCourse: { ...PUBLIC_ANSWER, archivedAt: null } },
         language,
         normalizedTitle: { contains: escapeLike(words) },
         organizationId,
