@@ -17,7 +17,7 @@ export function helpPage({
   return `<html><body><nav>Shop Help</nav><main><h1>${title}</h1><p>${PADDING}${PADDING}</p><p>${text}</p>${anchors}</main></body></html>`;
 }
 
-export function toAddress(input: Parameters<typeof fetch>[0]): string {
+function toAddress(input: Parameters<typeof fetch>[0]): string {
   if (typeof input !== "string") {
     throw new TypeError("Pages are fetched by their address.");
   }

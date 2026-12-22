@@ -1,9 +1,13 @@
 import "server-only";
-import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
+import { issueSignedToken, presignUrl } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
+import {
+  getSourceUploadFolder,
+  getSourceUploadPathname,
+  isFileInFolder,
+} from "@zoonk/utils/user-blobs";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
@@ -17,12 +21,8 @@ import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./cont
 
 const TOKEN_LIFETIME_MS = 900_000;
 const UNREGISTERED_UPLOAD_DAYS = 1;
-
-const UPLOAD_URL_OPTIONS = {
-  addRandomSuffix: false,
-  allowOverwrite: false,
-  ttlDays: UNREGISTERED_UPLOAD_DAYS,
-};
+/** What the SDK sends with its own uploads; a request without it is refused. */
+const BLOB_API_VERSION = "13";
 
 const PRINTABLE_ASCII = /^[ -~]+$/u;
 
@@ -43,41 +43,60 @@ type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
 
 type Added = { documentId: string; status: "added" };
 
+export type DocumentUpload = { headers: Record<string, string>; pathname: string; url: string };
+
 /**
- * A place for one file of the company's, straight in our private storage. Its folder is the
- * company's, so it stays when whoever sent it leaves.
+ * A place for one file of the company's, which the browser sends straight to our private storage.
+ * Its folder is the company's, so it stays when whoever sent it leaves.
  */
 export async function createDocumentUpload({
-  organizationId,
-  pathname,
+  fileName,
+  organizationId: asked,
 }: {
+  fileName: string;
   organizationId?: string;
-  pathname: string;
-}): Promise<
-  | EditorRefusal
-  | { status: "invalid" }
-  | { status: "ready"; token: IssuedSignedToken; urlOptions: typeof UPLOAD_URL_OPTIONS }
-> {
-  const actor = await getBrandEditor({ organizationId, role: "member" });
+}): Promise<EditorRefusal | { status: "ready"; upload: DocumentUpload }> {
+  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  if (!isCompanyFile({ organizationId: actor.organizationId, pathname })) {
-    return { status: "invalid" };
-  }
+  const pathname = getSourceUploadPathname({ fileName, userId: actor.organizationId });
+  const store = getPrivateBlobStore();
+  const validUntil = Date.now() + TOKEN_LIFETIME_MS;
 
   const token = await issueSignedToken({
     allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
     maximumSizeInBytes: MAX_SOURCE_UPLOAD_BYTES,
     operations: ["put"],
     pathname,
-    validUntil: Date.now() + TOKEN_LIFETIME_MS,
-    ...getPrivateBlobStore(),
+    validUntil,
+    ...store,
   });
 
-  return { status: "ready", token, urlOptions: UPLOAD_URL_OPTIONS };
+  const { presignedUrl } = await presignUrl(token, {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: false,
+    operation: "put",
+    pathname,
+    ttlDays: UNREGISTERED_UPLOAD_DAYS,
+    validUntil,
+  });
+
+  return {
+    status: "ready",
+    upload: {
+      headers: {
+        "x-api-version": BLOB_API_VERSION,
+        "x-vercel-blob-access": "private",
+        "x-vercel-blob-store-id": store.storeId.replace(/^store_/u, ""),
+      },
+      pathname,
+      url: presignedUrl,
+    },
+  };
 }
 
 /**

@@ -44,6 +44,7 @@ export const boundaries = {
     head: vi.fn(),
     issueSignedToken: vi.fn(),
     list: vi.fn(),
+    presignUrl: vi.fn(),
     put: vi.fn(),
     setTtl: vi.fn(),
   },

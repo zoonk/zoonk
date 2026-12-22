@@ -6,7 +6,7 @@ import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { addDocumentAddress, addDocumentFile, createDocumentUpload } from "./add-brand-document";
+import { addDocumentAddress, addDocumentFile } from "./add-brand-document";
 import { getBrandDocument, listBrandDocuments, readDocumentAgain } from "./list-brand-documents";
 
 async function company({ isSubscribed = true }: { isSubscribed?: boolean } = {}) {
@@ -87,10 +87,6 @@ describe(addDocumentFile, () => {
 
     await expect(
       addDocumentFile({ input: { ...input, pathname: personal }, organizationId }),
-    ).resolves.toStrictEqual({ status: "invalid" });
-
-    await expect(
-      createDocumentUpload({ organizationId, pathname: personal }),
     ).resolves.toStrictEqual({ status: "invalid" });
 
     const added = await addDocumentFile({ input: { ...input, pathname: own }, organizationId });

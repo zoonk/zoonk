@@ -143,6 +143,7 @@ describe("a page its lessons were written from changes", () => {
 
     await change(documentId, page("chain", "Clean it weekly."));
     answer([{ lesson: 1, reason: "Clean the chain every week, not every month." }]);
+
     await checkLessons(documentId);
 
     const waiting = await waitingFor(organizationId);
