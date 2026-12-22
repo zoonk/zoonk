@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
+import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { siteTag } from "./get-site";
@@ -10,6 +12,7 @@ const productLinesSchema = z.array(z.object({ line: z.string(), productId: z.str
 
 const NEWS_LIMIT = 50;
 const PRODUCTS_LIMIT = 100;
+const PROBLEMS_LIMIT = 500;
 const USES_LIMIT = 50;
 
 /** A release still ahead, or one no page dates, isn't news yet. */
@@ -28,7 +31,8 @@ function toRelease({
   releasedAt: Date | null;
   releasedMonthOnly: boolean;
 }) {
-  return releasedAt ? [{ ...release, releasedOn: releasedAt.toISOString() }] : [];
+  const isThisYear = releasedAt?.getUTCFullYear() === new Date().getUTCFullYear();
+  return releasedAt ? [{ ...release, isThisYear, releasedOn: releasedAt.toISOString() }] : [];
 }
 
 /** What a company offers, in its page's order, each with the line its page says in this language. */
@@ -67,9 +71,9 @@ export type SiteProduct = Awaited<ReturnType<typeof listSiteProducts>>[number];
 const ANSWER_SELECT = {
   course: {
     select: {
-      chapters: { select: { chapter: { select: { _count: { select: { lessons: true } } } } } },
-      isPublished: true,
-      outlineStatus: true,
+      courseChapters: {
+        select: { chapter: { select: { _count: { select: { lessons: true } } } } },
+      },
     },
   },
   createdAt: true,
@@ -79,9 +83,13 @@ const ANSWER_SELECT = {
 
 /** Null until the answer's lessons are named. */
 function countLessons(
-  course: { chapters: { chapter: { _count: { lessons: number } } }[]; isPublished: boolean } | null,
+  course: { courseChapters: { chapter: { _count: { lessons: number } } }[] } | null,
 ): number | null {
-  const lessons = course?.chapters.reduce((total, row) => total + row.chapter._count.lessons, 0);
+  const lessons = course?.courseChapters.reduce(
+    (total, { chapter }) => total + chapter._count.lessons,
+    0,
+  );
+
   return lessons || null;
 }
 
@@ -133,6 +141,20 @@ export async function getSiteProduct({
   );
 }
 
+/** Everything people have asked a company that it can teach. */
+async function listSiteProblems({ language, organizationId }: Place) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(organizationId));
+
+  return prisma.brandProblem.findMany({
+    orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
+    select: { id: true, title: true },
+    take: PROBLEMS_LIMIT,
+    where: { answerable: true, language, organizationId },
+  });
+}
+
 /** A company's releases, the newest first. */
 export async function listSiteNews({ organizationId }: Pick<Place, "organizationId">) {
   "use cache";
@@ -152,3 +174,42 @@ export async function listSiteNews({ organizationId }: Pick<Place, "organization
 }
 
 export type SiteProductPage = NonNullable<Awaited<ReturnType<typeof getSiteProduct>>>;
+
+const SEARCH_LIMIT = 5;
+
+/** What a company makes, what people learn to do with it, and its written lessons, by name. */
+export async function searchSite({ language, organizationId, query }: Place & { query: string }) {
+  const words = normalizeString(query);
+
+  if (!words) {
+    return { lessons: [], problems: [], products: [] };
+  }
+
+  const [products, problems, lessons] = await Promise.all([
+    listSiteProducts({ language, organizationId }),
+    listSiteProblems({ language, organizationId }),
+    prisma.lesson.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { id: true, title: true },
+      take: SEARCH_LIMIT,
+      where: {
+        contentStatus: "completed",
+        language,
+        normalizedTitle: { contains: escapeLike(words) },
+        organizationId,
+        visibility: "public",
+      },
+    }),
+  ]);
+
+  const matches = <Row>(rows: readonly Row[], name: (row: Row) => string) =>
+    rows.filter((row) => normalizeString(name(row)).includes(words)).slice(0, SEARCH_LIMIT);
+
+  return {
+    lessons,
+    problems: matches(problems, (problem) => problem.title),
+    products: matches(products, (product) => `${product.name} ${product.line ?? ""}`),
+  };
+}
+
+export type SiteSearchResults = Awaited<ReturnType<typeof searchSite>>;

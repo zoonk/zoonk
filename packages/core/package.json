@@ -57,7 +57,6 @@
     "./brands/pages/start-pages": "./src/brands/pages/start-pages.ts",
     "./brands/pages/tickets": "./src/brands/pages/tickets.ts",
     "./brands/problems/answer-course": "./src/brands/problems/answer-course.ts",
-    "./brands/problems/brand-request-contract": "./src/brands/problems/brand-request-contract.ts",
     "./brands/problems/first-stop": "./src/brands/problems/first-stop.ts",
     "./brands/problems/first-stop-practice": "./src/brands/problems/first-stop-practice.ts",
     "./brands/problems/first-stop-target": "./src/brands/problems/first-stop-target.ts",
