@@ -215,7 +215,15 @@ function BlockSet({
       setWork(done);
       setView("result");
     },
-    onWork: (next) => keep(key, JSON.stringify(next)),
+    onWork: (next) => {
+      // A finished set stays kept while it's played again, until the new one is finished too.
+      if (
+        !isPlayedOut({ parts: score.parts, work }) ||
+        isPlayedOut({ parts: score.parts, work: next })
+      ) {
+        keep(key, JSON.stringify(next));
+      }
+    },
     score,
     work,
   });

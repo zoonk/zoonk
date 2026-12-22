@@ -1,14 +1,19 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-answer-schema";
+import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
+import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { renderLearnScreen } from "../_test-utils/learn-screen";
+import { BLOCK } from "../_test-utils/question-block";
 import {
   buildAdapters,
   renderLessonPlayer,
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { PlayBlock } from "../activities/play/play-block";
 import { readPlayWork } from "../activities/play/play-progress";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
@@ -287,5 +292,48 @@ describe("a set on a real instrument", () => {
 
     await expect.poll(played).toBeGreaterThan(5);
     expect(update.mock.calls.length).toBeLessThan(5);
+  });
+});
+
+describe("a practice on a real instrument", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("keeps the finished set while it's played again", async () => {
+    lendMicrophone();
+    const score = scorePlay(playFieldsSchema.parse(oneNote.fields));
+
+    const open = () =>
+      renderLearnScreen(
+        score && (
+          <PlayBlock
+            block={BLOCK}
+            buddy={null}
+            continueSession={vi.fn()}
+            exitHref="/today"
+            finish={vi.fn()}
+            leftHanded={false}
+            saveLeftHanded={vi.fn()}
+            score={score}
+            title="Practice"
+          />
+        ),
+      );
+
+    const first = open();
+    await press("No microphone");
+
+    await expect
+      .element(page.getByRole("heading", { name: "You played along" }), { timeout: 10_000 })
+      .toBeVisible();
+
+    await press("Again");
+    await press("Pause");
+    first.unmount();
+    open();
+
+    await expect.element(page.getByRole("heading", { name: "You played along" })).toBeVisible();
   });
 });
