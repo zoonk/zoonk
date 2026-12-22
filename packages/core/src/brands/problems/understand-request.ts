@@ -21,7 +21,7 @@ const PROBLEM_LOCK_NAMESPACE = 51_886;
 
 export type RequestDraft = Pick<
   OnboardingDraft,
-  "id" | "language" | "sourceIds" | "status" | "userId"
+  "brandHoldId" | "id" | "language" | "sourceIds" | "status" | "userId"
 >;
 
 /** Internal workflow bridge: the request must have been admitted by its own person's start. */
@@ -38,9 +38,26 @@ export async function recordRequestRun({
   });
 
   return prisma.onboardingDraft.findFirst({
-    select: { id: true, language: true, sourceIds: true, status: true, userId: true },
+    select: {
+      brandHoldId: true,
+      id: true,
+      language: true,
+      sourceIds: true,
+      status: true,
+      userId: true,
+    },
     where: { id: draftId, organizationId: { not: null } },
   });
+}
+
+/** Internal workflow bridge: who pays for a request's work, as decided when it was admitted. */
+export async function findRequestHold(requestId: string): Promise<string | null> {
+  const draft = await prisma.onboardingDraft.findUnique({
+    select: { brandHoldId: true },
+    where: { id: requestId },
+  });
+
+  return draft?.brandHoldId ?? null;
 }
 
 /** What fits a prompt, the needs most people have first; the search finds any other. */
