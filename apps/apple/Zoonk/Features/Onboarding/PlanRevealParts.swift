@@ -1,22 +1,34 @@
 import SwiftUI
 
-/// "Your plan is ready" with the goal's name under it, which Today leaves out: the name is already
-/// in its switcher. While its first lessons are chosen it says so.
+/// "Your plan is ready" with the goal's name under it, which Today and Plan leave out: the name is
+/// already in their switcher. While its first lessons are chosen it says so. Under a page's own title
+/// (`isTitled`) it heads a section.
 struct RevealHeading: View {
   let goalName: String
   var preparing = false
+  var isTitled = false
 
-  @Environment(\.revealStart) private var todayStart
+  @Environment(\.revealStart) private var hostedStart
 
   var body: some View {
-    StepHeader(
-      title: preparing
-        ? Text(
-          "Choosing your first lessons", tableName: "Onboarding",
-          comment: "The plan's first screen while its first lessons are being chosen")
-        : Text(.planReady),
-      description: todayStart == nil ? Text(verbatim: goalName) : nil,
-      linesUpWithSteps: false)
+    if isTitled {
+      title
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
+    } else {
+      StepHeader(
+        title: title,
+        description: hostedStart == nil ? Text(verbatim: goalName) : nil,
+        linesUpWithSteps: false)
+    }
+  }
+
+  private var title: Text {
+    preparing
+      ? Text(
+        "Choosing your first lessons", tableName: "Onboarding",
+        comment: "The plan's first screen while its first lessons are being chosen")
+      : Text(.planReady)
   }
 }
 
@@ -133,8 +145,8 @@ enum RevealStartFailure {
 }
 
 extension EnvironmentValues {
-  /// Today keeps the reveal's start above its states: ending the reveal swaps Today's reveal for
-  /// Today before the step opens.
+  /// Today and Plan keep the reveal's start above their states: ending the reveal swaps it for the
+  /// tab's own page before the step opens.
   @Entry var revealStart: VisitRequest<RevealStartFailure>?
 }
 

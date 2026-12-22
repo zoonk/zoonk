@@ -4874,11 +4874,6 @@ msgid "Your path"
 msgstr "学習の道のり"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "学習計画の準備ができると、ここにレッスンが表示されます。"
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "設定を続ける"

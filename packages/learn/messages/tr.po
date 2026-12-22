@@ -4874,11 +4874,6 @@ msgid "Your path"
 msgstr "Yol haritan"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "Planın hazır olduğunda derslerin burada görünür."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "Kuruluma devam et"

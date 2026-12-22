@@ -346,8 +346,6 @@
     <string name="plan_continue">Weiter</string>
     <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
     <string name="plan_continue_setup">Einrichtung fortsetzen</string>
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
-    <string name="plan_setup_lessons_later">Deine Lektionen erscheinen hier, sobald dein Plan bereit ist.</string>
     <string name="plan_building_eyebrow">%1$s · Wir erstellen deinen Plan</string>
     <string name="plan_options">Planoptionen</string>
     <string name="plan_adjust_plan">Plan anpassen</string>
