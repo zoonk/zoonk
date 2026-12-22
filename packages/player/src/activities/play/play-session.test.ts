@@ -1,0 +1,307 @@
+import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
+import { scorePlay } from "@zoonk/core/library/instruments/score-play";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
+import { describe, expect, it } from "vitest";
+import { type ListenTarget, type ListenerEvent } from "../../listening/listener";
+import { type PlayNote } from "./play-context";
+import { createPlaySession } from "./play-session";
+import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
+
+const { play } = activityContentFixtures;
+const { play: playModes } = engineModeFixtures;
+
+type Heard = "miss" | "octave" | "right" | "start" | { missing: number[] };
+
+const TICK_MS = 50;
+const SECOND = 1000;
+
+/** A set with a clock moved by hand, and an ear that hears what the test says was played. */
+function openSet({
+  fields = play.fields,
+  tunes = false,
+  work,
+}: { fields?: { instrument: string; parts: unknown[] }; tunes?: boolean; work?: PlayWork } = {}) {
+  const score = scorePlay(playFieldsSchema.parse(fields));
+
+  if (!score) {
+    throw new Error("The fixture has no score");
+  }
+
+  const clock = { at: 0 };
+  const shown: PlayNote[][] = [];
+  const clicks: number[] = [];
+  const ear = { isPaused: false, target: null as ListenTarget | null };
+
+  const session = createPlaySession({
+    now: () => clock.at,
+    score,
+    sound: {
+      click: (inMs) => clicks.push(clock.at + inMs),
+      play: (notes) => shown.push([...notes]),
+      stop: () => null,
+    },
+    work: work ?? newPlayWork(score),
+  });
+
+  function start() {
+    session.start({
+      ear: {
+        pause: () => {
+          ear.isPaused = true;
+        },
+        resume: () => {
+          ear.isPaused = false;
+        },
+        setTarget: (target) => {
+          ear.target = target;
+        },
+      },
+      tunes,
+    });
+  }
+
+  function toEvent(heard: Heard): ListenerEvent {
+    const at = clock.at / SECOND;
+
+    if (heard === "start") {
+      return { at, kind: "start" };
+    }
+
+    if (ear.target?.kind === "chord") {
+      const missing = typeof heard === "object" ? heard.missing : [];
+      const isRight = heard === "right";
+      return { at, foreign: [], heardAt: at, isRight, kind: "chord", missing, sounding: [] };
+    }
+
+    const midi = ear.target?.kind === "note" ? ear.target.midi : 0;
+    const match = heard === "right" || heard === "octave" ? heard : "other";
+    return { at, cents: 0, heardAt: at, kind: "note", match, midi };
+  }
+
+  function send(events: ListenerEvent[], midi: number | null = null) {
+    session.hear({ events, midi, seconds: clock.at / SECOND });
+  }
+
+  function wait(ms: number, midi: number | null = null) {
+    const until = clock.at + ms;
+
+    while (clock.at < until) {
+      clock.at += TICK_MS;
+      session.tick();
+      send([], midi);
+    }
+  }
+
+  start();
+
+  return {
+    clicks,
+    ear,
+    hear: (heard: Heard) => {
+      wait(SECOND);
+      send([toEvent(heard)]);
+    },
+    played: () => toPlayedSet({ parts: score.parts, work: session.read() }),
+    read: session.read,
+    session,
+    shown,
+    start,
+    wait,
+  };
+}
+
+function times(count: number, action: () => void) {
+  Array.from({ length: count }).forEach(() => action());
+}
+
+const PART_STEPS = { chords: 10, notes: 6 };
+
+describe("a hands-free set", () => {
+  it("moves on by itself as each thing is played, to the end", () => {
+    const set = openSet();
+
+    times(PART_STEPS.notes + PART_STEPS.chords, () => set.hear("right"));
+
+    expect(set.read().stage).toBe("done");
+    expect(set.shown).toStrictEqual([]);
+
+    expect(set.played()).toMatchObject({
+      listened: true,
+      parts: [{ heard: 1 }, { heard: 1 }, { heard: 1 }],
+    });
+  });
+
+  it("counts a note in another octave", () => {
+    const set = openSet();
+
+    set.hear("octave");
+
+    expect(set.read().step).toBe(1);
+  });
+
+  it("plays the target once after a silence, deaf to itself, then waits and pauses", () => {
+    const set = openSet();
+
+    set.wait(8.1 * SECOND);
+
+    expect(set.shown).toHaveLength(1);
+    expect(set.ear.isPaused).toBe(true);
+
+    set.wait(2 * SECOND);
+
+    expect(set.ear.isPaused).toBe(false);
+
+    set.wait(100 * SECOND);
+
+    expect(set.shown).toHaveLength(1);
+    expect(set.read()).toMatchObject({ stage: "playing", step: 0 });
+
+    set.wait(20 * SECOND);
+
+    expect(set.read().stage).toBe("paused");
+  });
+
+  it("goes on after a pause from the step it stopped at", () => {
+    const set = openSet();
+    set.hear("right");
+    set.session.pause();
+
+    set.start();
+    set.hear("right");
+
+    expect(set.read()).toMatchObject({ stage: "playing", step: 2 });
+  });
+
+  it("lets a step pass after enough misses, and says so in the answer", () => {
+    const set = openSet();
+
+    times(5, () => set.hear("miss"));
+
+    expect(set.read()).toMatchObject({ hint: { midi: null }, step: 0 });
+
+    set.hear("miss");
+    times(PART_STEPS.notes + PART_STEPS.chords - 1, () => set.hear("right"));
+
+    expect(set.read().stage).toBe("done");
+    expect(set.played().parts[0]).toMatchObject({ helped: 1, switched: false });
+  });
+
+  it("switches to Play along after two passed in a row, and finishes with nothing played", () => {
+    const set = openSet();
+
+    times(12, () => set.hear("miss"));
+
+    expect(set.read().isAlong).toBe(true);
+
+    set.wait(120 * SECOND);
+
+    expect(set.read().stage).toBe("done");
+
+    expect(set.played()).toMatchObject({
+      listened: true,
+      parts: [{ helped: 2, switched: true }, { switched: true }, { switched: true }],
+    });
+  });
+
+  it("plays the whole set along when there is no microphone", () => {
+    const set = openSet();
+    set.session.pause();
+
+    set.session.start({ ear: null });
+    set.wait(120 * SECOND);
+
+    expect(set.read().stage).toBe("done");
+    expect(set.shown).toHaveLength(3);
+  });
+
+  it("rings the one string that carries a note missing twice, and no string when two share it", () => {
+    const set = openSet();
+    times(PART_STEPS.notes, () => set.hear("right"));
+    const lowG = 55;
+
+    times(3, () => set.hear({ missing: [lowG % 12] }));
+
+    expect(set.read().hint).toStrictEqual({ midi: lowG });
+
+    set.hear("right");
+    times(3, () => set.hear({ missing: [4] }));
+
+    expect(set.read().hint).toStrictEqual({ midi: null });
+  });
+});
+
+describe("a part that keeps time", () => {
+  const { fields } = playModes.onTheBeat;
+  const beatMs = 750;
+  const firstBeat = 1500 + 4 * beatMs;
+
+  it("counts in with the ear closed, then goes on whether or not anything is heard", () => {
+    const set = openSet({ fields });
+
+    expect(set.clicks).toHaveLength(4);
+    expect(set.ear.isPaused).toBe(true);
+
+    set.wait(firstBeat);
+
+    expect(set.ear.isPaused).toBe(false);
+
+    set.wait(20 * SECOND);
+
+    expect(set.read().stage).toBe("done");
+    expect(set.played().parts[0]).toMatchObject({ heard: 0, helped: 0, switched: false });
+  });
+
+  it("counts a sound it couldn't name as played, and one it could name as another as not", () => {
+    const set = openSet({ fields });
+    set.wait(firstBeat - SECOND);
+
+    set.hear("start");
+
+    expect(set.read().marks[0]).toStrictEqual([]);
+
+    set.wait(beatMs);
+
+    expect(set.read().marks[0]?.[0]).toBe("heard");
+  });
+
+  it("starts the part over after a pause", () => {
+    const set = openSet({ fields });
+    set.wait(firstBeat + 2 * beatMs);
+
+    set.session.pause();
+
+    expect(set.read()).toMatchObject({ marks: [[]], step: 0 });
+  });
+});
+
+describe("before the first note", () => {
+  it("tunes string by string, taking neither one that rings on nor a slack one for another", () => {
+    const set = openSet({ tunes: true });
+    const [lowE, lowA, ...rest] = [40, 45, 50, 55, 59, 64];
+
+    set.wait(SECOND, lowE);
+
+    expect(set.read().tuning).toMatchObject({ cents: null, current: 1 });
+
+    set.wait(SECOND, (lowA ?? 0) - 3);
+
+    expect(set.read().tuning).toMatchObject({ cents: -300, current: 1 });
+
+    [lowA, ...rest].forEach((midi) => set.wait(SECOND, midi));
+
+    expect(set.read()).toMatchObject({ stage: "playing", tuning: null });
+  });
+
+  it("asks a singer for the notes of their own key", () => {
+    const set = openSet({ fields: playModes.voice.fields });
+
+    set.wait(SECOND, 53);
+
+    expect(set.read()).toMatchObject({ stage: "playing", transpose: -7 });
+    expect(set.ear.target).toStrictEqual({ kind: "note", midi: 57 });
+    expect(set.shown.at(-1)?.[0]?.midis).toStrictEqual([57]);
+  });
+});

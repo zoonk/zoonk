@@ -498,6 +498,7 @@
     "./library/identity/text-search-query": "./src/library/identity/text-search-query.ts",
     "./library/identity/write-search-terms": "./src/library/identity/write-search-terms.ts",
     "./library/instruments/play-contract": "./src/library/instruments/play-contract.ts",
+    "./library/instruments/play-position-contract": "./src/library/instruments/play-position-contract.ts",
     "./library/instruments/play-score-contract": "./src/library/instruments/play-score-contract.ts",
     "./library/instruments/score-play": "./src/library/instruments/score-play.ts",
     "./library/items/_utils/writing-prompt-spend": "./src/library/items/_utils/writing-prompt-spend.ts",
