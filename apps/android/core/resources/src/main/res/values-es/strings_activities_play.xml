@@ -43,6 +43,8 @@
   "activities_play_tune": "0b0c541021889a5dbd4ca82e808ab6d54068f5755ac1e04d78ad50cf0a6e625b",
   "activities_play_tune_each": "874d3ffe20ffdfd13cef8412647cffb91ba5e421f0dd7df365802aeab914a6c0",
   "activities_play_tune_string": "98a7e1ced529ab33b9f9f30f008ae81f39c4c66a5547d527239c6cf20100e15f",
+  "activities_play_tune_string_higher": "ee3063f6e43dae988c208b3214ae8417cc4e33ae5d1b246e2057226b437463f1",
+  "activities_play_tune_string_lower": "8f827923aaea03d2c98f036c52a2ec3050a7a6211fbf6e65e22842504f6af1c2",
   "activities_play_valves": "4dd2c0babf8b02517cee748cd2f8dc8975104b096961c6134c33068d1deeebc5"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Afinar</string>
     <string name="activities_play_tune_each">Afina cada cuerda</string>
     <string name="activities_play_tune_string">Afina la cuerda %1$s</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Afina la cuerda %1$s más aguda</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Afina la cuerda %1$s más grave</string>
     <string name="activities_play_skip">Saltar</string>
     <string name="activities_play_pause">Pausar</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

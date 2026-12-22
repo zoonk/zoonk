@@ -2484,6 +2484,18 @@ msgctxt "playPaused"
 msgid "Paused"
 msgstr "En pause"
 
+#. Said by a screen reader: the string sounds too low, so tighten it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "En4BRo"
+msgid "Tune the {note} string higher"
+msgstr "Accorde la corde {note} plus haut"
+
+#. Said by a screen reader: the string sounds too high, so loosen it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "N3VqIU"
+msgid "Tune the {note} string lower"
+msgstr "Accorde la corde {note} plus bas"
+
 #: src/activities/play/play-announcer.tsx
 msgctxt "uX4e1k"
 msgid "Tune the {note} string"

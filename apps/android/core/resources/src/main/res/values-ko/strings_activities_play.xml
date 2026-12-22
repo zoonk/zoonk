@@ -43,6 +43,8 @@
   "activities_play_tune": "a570c1578dce47e1e89a3d3386bc79f1fd7512a02922e58718efacc236f0efb1",
   "activities_play_tune_each": "33d45ad13c65c7c156cd3228e284c79e930c371857b6ca93731e1258a51dee2e",
   "activities_play_tune_string": "871876e4c31cfd38d263eba183681bec4bc0d90b69b109cde9b9e9cb7d9cb751",
+  "activities_play_tune_string_higher": "9efe5735147e66dffe6d8e195f8388736b183bea2653d0b1dd5ebc8a8336dd87",
+  "activities_play_tune_string_lower": "1fe98b049e5fd13fcbf7d0c9750d0e9730eaf718fa22520f9ca2280385f93dcf",
   "activities_play_valves": "1792b6d9e3137d29b3f2bca6a4542d4f87b7b246bdb8dbb44fc52b9bee120434"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">조율하기</string>
     <string name="activities_play_tune_each">줄을 하나씩 조율하기</string>
     <string name="activities_play_tune_string">%1$s 줄을 조율해 보세요</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">%1$s 줄을 더 높게 조율해 보세요</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">%1$s 줄을 더 낮게 조율해 보세요</string>
     <string name="activities_play_skip">건너뛰기</string>
     <string name="activities_play_pause">일시 정지</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

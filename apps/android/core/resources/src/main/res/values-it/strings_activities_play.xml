@@ -43,6 +43,8 @@
   "activities_play_tune": "24455cf2fc85814f4753ea0a9942c8de07591cfcb608179df6e372bf596519b1",
   "activities_play_tune_each": "6c5f9eb776fe200258574c363d0a9f0bcff7d4dc988d9af6ec097c245d7bc478",
   "activities_play_tune_string": "d5148667d40bae934d5c4c40abc046d3d78f245e7c39c8bb37d7ce50aec73db9",
+  "activities_play_tune_string_higher": "bee0d832527dcb0a078adceb844e3e2d21ef731840ece9747bbe253c9bd03678",
+  "activities_play_tune_string_lower": "54c89830af8eebd20d30b4929f88e51e52f72f90f84f9eadd2fb9ef4cdedf701",
   "activities_play_valves": "0de15585a7f8c4aebdf07d5576b32f8d22bfe07e0180d5083e5e665ec16cd320"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Accorda</string>
     <string name="activities_play_tune_each">Accorda ogni corda</string>
     <string name="activities_play_tune_string">Accorda la corda %1$s</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Accorda la corda %1$s più acuta</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Accorda la corda %1$s più grave</string>
     <string name="activities_play_skip">Salta</string>
     <string name="activities_play_pause">Metti in pausa</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

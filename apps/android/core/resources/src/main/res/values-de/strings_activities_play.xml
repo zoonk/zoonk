@@ -43,6 +43,8 @@
   "activities_play_tune": "83960d88585a25d17614d14d918c3a0fb7f112076eee73dccec5aa0d366dac7f",
   "activities_play_tune_each": "55fc083b3e4c183798d193a51934d934b5888f4770e61cf05ffb3d55541ebaee",
   "activities_play_tune_string": "f8b3daa54ac6b05a010b40ef98b53246093fbcb8fd654adb7aa62042cea3a3a5",
+  "activities_play_tune_string_higher": "387927c30e43b212bd994fd75f9f62916836c9ea5aa987a3df76d90273dbcfba",
+  "activities_play_tune_string_lower": "7415a0c77096577968db0fb68557a59466d779f0f5502323b68238de10cd9e45",
   "activities_play_valves": "a5ea4752dfed6593cddc0f6d2c5689ebddac8488afff2e6af4e70d3179538d11"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Stimmen</string>
     <string name="activities_play_tune_each">Stimm jede Saite</string>
     <string name="activities_play_tune_string">Stimm die Saite %1$s</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Stimm die Saite %1$s höher</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Stimm die Saite %1$s tiefer</string>
     <string name="activities_play_skip">Überspringen</string>
     <string name="activities_play_pause">Pausieren</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

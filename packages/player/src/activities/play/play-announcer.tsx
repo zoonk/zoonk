@@ -57,7 +57,22 @@ export function PlayAnnouncer({ score, snapshot }: { score: PlayScore; snapshot:
 
     if (tuning && "strings" in drawing) {
       const note = spoken(drawing.strings[tuning.current]?.written ?? "");
-      return t("Tune the {note} string", { note });
+
+      if (tuning.direction === "higher") {
+        return t({
+          description: "Said by a screen reader: the string sounds too low, so tighten it.",
+          message: "Tune the {note} string higher",
+          values: { note },
+        });
+      }
+
+      return tuning.direction === "lower"
+        ? t({
+            description: "Said by a screen reader: the string sounds too high, so loosen it.",
+            message: "Tune the {note} string lower",
+            values: { note },
+          })
+        : t("Tune the {note} string", { note });
     }
 
     return stage === "playing" ? step : "";

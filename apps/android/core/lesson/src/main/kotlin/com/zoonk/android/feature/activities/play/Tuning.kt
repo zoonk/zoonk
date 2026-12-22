@@ -5,10 +5,17 @@ import com.zoonk.android.feature.activities.music.MusicNotes.OCTAVE
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+enum class TuningDirection { Higher, Lower }
+
 data class TuningView(
     /** Below zero is flat. Null until something sounds. */
     val cents: Int?,
     val current: Int,
+    /**
+     * Which way the string's sound must go, for a learner who hears it instead of seeing the needle: it changes only once the
+     * string is clearly off the other way.
+     */
+    val direction: TuningDirection?,
     val toleranceCents: Double,
     val tuned: List<Boolean>,
 ) {
@@ -23,9 +30,10 @@ internal class Tuning(
     now: Double,
 ) {
     private var heldSince: Double? = null
+    private var lean: Lean? = null
     private var since = now
 
-    var view = TuningView(cents = null, current = 0, toleranceCents = inTuneCents, tuned = strings.map { false })
+    var view = TuningView(cents = null, current = 0, direction = null, toleranceCents = inTuneCents, tuned = strings.map { false })
         private set
 
     /** Takes the steady pitch the listener reads, null while nothing holds. */
@@ -35,6 +43,7 @@ internal class Tuning(
     ): TuningView {
         if (midi == null) {
             heldSince = null
+            lean = null
             return view
         }
 
@@ -50,9 +59,11 @@ internal class Tuning(
 
         if (!view.isInTune) {
             heldSince = null
+            turn(if (cents < 0) TuningDirection.Higher else TuningDirection.Lower, at)
             return view
         }
 
+        lean = null
         val held = heldSince ?: at.also { heldSince = it }
 
         if (at - held >= HOLD_MS) {
@@ -70,7 +81,17 @@ internal class Tuning(
     ) {
         since = at
         heldSince = null
-        view = TuningView(cents = null, current = current, toleranceCents = inTuneCents, tuned = tuned)
+        lean = null
+        view = TuningView(cents = null, current = current, direction = null, toleranceCents = inTuneCents, tuned = tuned)
+    }
+
+    private fun turn(
+        direction: TuningDirection,
+        at: Double,
+    ) {
+        val current = lean?.takeIf { it.direction == direction } ?: Lean(direction, at)
+        lean = current
+        if (at - current.since >= SETTLE_MS) view = view.copy(direction = direction)
     }
 
     /** The string plucked, when the pitch is close enough to one string's own note to say. */
@@ -84,9 +105,17 @@ internal class Tuning(
         return ((distance - OCTAVE * (distance / OCTAVE).roundToInt()) * CENTS).roundToInt()
     }
 
+    private class Lean(
+        val direction: TuningDirection,
+        val since: Double,
+    )
+
     private companion object {
         const val CENTS = 100
         const val HOLD_MS = 200
+
+        /** A string sounds sharp as it's plucked, so which way to turn waits for it to settle. */
+        const val SETTLE_MS = 400
 
         /** Cheap pegs move in jumps, so a string that takes long gets twice the room. */
         const val PATIENCE_MS = 10_000

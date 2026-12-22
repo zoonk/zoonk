@@ -6,6 +6,10 @@
     <string name="activities_play_tune">Tune</string>
     <string name="activities_play_tune_each">Tune each string</string>
     <string name="activities_play_tune_string">Tune the %1$s string</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Tune the %1$s string higher</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Tune the %1$s string lower</string>
     <string name="activities_play_skip">Skip</string>
     <string name="activities_play_pause">Pause</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

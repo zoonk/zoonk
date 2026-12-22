@@ -43,6 +43,8 @@
   "activities_play_tune": "d455dc542d576ac1d1271c3fb2a374bbb5e2cec65c9e913705f89cfdf7649016",
   "activities_play_tune_each": "bb435ab2f807deab5af65672f5e24d5161070d4585cb98282ded3822968599b5",
   "activities_play_tune_string": "ba63ab57b41c4097d5bf7c36a480b083ad99e0fc01afbdfb4c3d5bd8b053b555",
+  "activities_play_tune_string_higher": "c66f775299cbc272f925ca4177ce4a17d09f2ddafb4d93685fa962aee59b5c48",
+  "activities_play_tune_string_lower": "d3d544f492cbd309bee0a80a819a28ca394fcdb2ab312549317634f27cad3149",
   "activities_play_valves": "3269009d93c585ca50f39b14b60c54890a84c158d4e198b20bcd565d1b458729"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Akort et</string>
     <string name="activities_play_tune_each">Her teli akort et</string>
     <string name="activities_play_tune_string">%1$s telini akort et</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">%1$s telini daha tize akort et</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">%1$s telini daha pese akort et</string>
     <string name="activities_play_skip">Atla</string>
     <string name="activities_play_pause">Duraklat</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

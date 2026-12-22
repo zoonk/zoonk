@@ -43,6 +43,8 @@
   "activities_play_tune": "99ef9c667e70634a8a9333828f9cf73477373f183a41f46469295045ae68bc99",
   "activities_play_tune_each": "b520ad387e931ce161d972255ae1b2215b95949d132df90c3928699d5ef88024",
   "activities_play_tune_string": "2bde6f5233d518bafe405b3f3abc2136eae4e9fc47ac037ca3b6c6c672055350",
+  "activities_play_tune_string_higher": "d81713e220950f2621053cc10a3353189a0b8090b941b8c60428bb8ec01e61e1",
+  "activities_play_tune_string_lower": "8dbb8a0294e9d2c2712b1782c41c86b238aef7b518d61b9ebce48dd3591440c7",
   "activities_play_valves": "4d2dfd36ef36375df70f6593c77eeeac11c1f8f62873a8020f942b1f3c18af0e"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">チューニングする</string>
     <string name="activities_play_tune_each">弦を1本ずつチューニング</string>
     <string name="activities_play_tune_string">%1$sの弦をチューニングしてください</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">%1$sの弦をもっと高く合わせてください</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">%1$sの弦をもっと低く合わせてください</string>
     <string name="activities_play_skip">スキップ</string>
     <string name="activities_play_pause">一時停止</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

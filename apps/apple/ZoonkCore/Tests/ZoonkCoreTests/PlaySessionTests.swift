@@ -280,6 +280,10 @@ final class PlaySessionTests: XCTestCase {
     set.wait(1, midi: 42)
     XCTAssertEqual(set.session.tuning?.current, 1)
     XCTAssertEqual(set.session.tuning?.cents, -300)
+    XCTAssertEqual(set.session.tuning?.direction, .higher)
+
+    set.wait(1, midi: 45.2)
+    XCTAssertEqual(set.session.tuning?.direction, .lower)
 
     for midi in [45, 50, 55, 59, 64] { set.wait(1, midi: Double(midi)) }
     XCTAssertEqual(set.session.stage, .playing)

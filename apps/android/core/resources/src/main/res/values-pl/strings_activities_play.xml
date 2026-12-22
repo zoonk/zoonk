@@ -43,6 +43,8 @@
   "activities_play_tune": "fefc299457f15fe127763ec080f4f9f20635fdb0e94a8229c74d5a22c74e2e61",
   "activities_play_tune_each": "706c04d712ad530f72cf4c7f6f02afc2f48efed134eee3614b1651a48e6352d8",
   "activities_play_tune_string": "ff283b663910b0905111f74a1d8f6c5b074a571ccee3289612df72af9870ce0a",
+  "activities_play_tune_string_higher": "134f85495433d38d606dabc1022f66ba7a2784057c3f7cba35452b948d27a099",
+  "activities_play_tune_string_lower": "1f28f6e46be530d4276e80a63a65800b9fe2c50f7cf17a9a513f6490d85d1403",
   "activities_play_valves": "32b3e8c9fec5a00c7e3cf69008f3b0b9b0e1886b34b511bdda71c2632e63f70f"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Nastrój</string>
     <string name="activities_play_tune_each">Nastrój każdą strunę</string>
     <string name="activities_play_tune_string">Nastrój strunę %1$s</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Nastrój strunę %1$s wyżej</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Nastrój strunę %1$s niżej</string>
     <string name="activities_play_skip">Pomiń</string>
     <string name="activities_play_pause">Wstrzymaj</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

@@ -360,6 +360,11 @@ class PlaySessionTest {
         set.wait(SECOND, midi = 42.0)
 
         assertEquals(-300 to 1, set.read.tuning?.let { it.cents to it.current })
+        assertEquals(TuningDirection.Higher, set.read.tuning?.direction)
+
+        set.wait(SECOND, midi = 45.2)
+
+        assertEquals(TuningDirection.Lower, set.read.tuning?.direction)
 
         listOf(45.0, 50.0, 55.0, 59.0, 64.0).forEach { set.wait(SECOND, midi = it) }
 
