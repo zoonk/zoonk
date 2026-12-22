@@ -399,7 +399,10 @@ private fun NextSteps(
                     headline = { Text(step.label) },
                     onClick = if (opensExam) links::exam else null,
                     leading = if (opensExam) ({ KindMark(LearnKind.Mock) }) else null,
-                    meta = step.count?.let { count -> { Text(formatNumber(count.toDouble(), locale)) } },
+                    meta =
+                        step.count?.let { count ->
+                            { Text(formatNumber(count.toDouble(), locale), color = MaterialTheme.colorScheme.onSurface) }
+                        },
                 )
             }
         }
