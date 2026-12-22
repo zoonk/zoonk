@@ -18,13 +18,16 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
-import { useRouter } from "../i18n/navigation";
+import { Link, useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { getConsentPath } from "./consent-path";
 import { prepareForJobAction } from "./job-actions";
 
 /** What stopped the plan. A job the company closed meanwhile shows as closed. */
-export type Stop = { error: GoalError; kind: "error" } | { kind: "closed" | "subscribe" };
+export type Stop =
+  | { error: GoalError; kind: "error" }
+  | { hasOpenJobs: boolean; kind: "closed" }
+  | { kind: "subscribe" };
 
 export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jobSlug: string }) {
   const t = useExtracted();
@@ -61,7 +64,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
           return;
         }
         case "closed":
-          setStop({ kind: "closed" });
+          setStop({ hasOpenJobs: outcome.hasOpenJobs, kind: "closed" });
           return;
         case "subscriptionNeeded":
           setStop({ kind: "subscribe" });
@@ -163,18 +166,37 @@ export function JobWork({ asks, title }: { asks: readonly string[]; title: strin
   );
 }
 
-/** Said before the plan starts, wherever a job is offered. */
-export function JobPrivacy({ companyName }: { companyName: string }) {
+/** Said wherever a job is offered: who sees a plan for it, or that there's none to start anymore. */
+export function JobNote({ companyName, isOpen }: { companyName: string; isOpen: boolean }) {
   const t = useExtracted();
 
   return (
-    <p className="text-muted-foreground text-sm">
-      {t({
-        description:
-          "Under a company's job, before someone makes a plan to get ready for it. {company} is its name.",
-        message: "{company} can see that you’re preparing.",
-        values: { company: companyName },
-      })}
+    <p className="text-muted-foreground text-sm" role={isOpen ? undefined : "status"}>
+      {isOpen
+        ? t({
+            description:
+              "Under a company's job, before someone makes a plan to get ready for it. {company} is its name.",
+            message: "{company} can see that you’re preparing.",
+            values: { company: companyName },
+          })
+        : t({
+            description: "In a company's job that no longer takes applications.",
+            message: "This job is closed.",
+          })}
     </p>
+  );
+}
+
+/** A closed job's way on, in the place of its plan. */
+export function OpenJobsLink({ href }: { href: string }) {
+  const t = useExtracted();
+
+  return (
+    <EnterLink className="grow lg:grow-0" href={href} link={Link} size="lg">
+      {t({
+        description: "The button on a closed job that shows the company's other jobs.",
+        message: "See open jobs",
+      })}
+    </EnterLink>
   );
 }
