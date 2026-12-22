@@ -22,7 +22,6 @@ Run from the repository root:
 | `pnpm android:phone`           | Build, install, and launch on a phone emulator.                                               |
 | `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                                              |
 | `pnpm android:build`           | Build the Release APK.                                                                        |
-| `pnpm android:release`         | Build the signed Release bundle for Play and upload its R8 mapping to Sentry.                 |
 | `pnpm android:check`           | Run translation checks, tests, and formatting.                                                |
 | `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests.                             |
 | `make -C apps/android test`    | Run JVM unit tests.                                                                           |
@@ -109,9 +108,9 @@ Root `pnpm i18n` includes Android. For targeted retranslation, add `--id navigat
 
 ## Releasing to Play
 
-`pnpm android:release` writes `app/build/outputs/bundle/release/app-release.aab`, ready to upload in Play Console. It signs with Play's upload key (`~/.android/zoonk-upload.jks`, or `UPLOAD_STORE=<path>`), whose password it reads from `UPLOAD_STORE_PASSWORD` or the macOS Keychain (service `com.zoonk.android.upload-keystore`, account `zoonk-upload`), and numbers the bundle by `HEAD`'s commit count. It builds only when the app's API contract is the one production serves, the release its last successful Production Release deployed (and any release still deploying), since a build from a newer contract can't read production's answers: build from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the deploys with `gh`, so sign in with `gh auth login` first. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
+[apps-build.yml](../../.github/workflows/apps-build.yml) builds the bundle for each stable release and puts it in Play's internal testing, and [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make release` with the release's version and build number (`VERSION=2.14.0 BUILD=2014000`) and Play's upload key. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
 
-The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. Before your first release, install the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), for example `sdkmanager --install "ndk;28.2.13676358"` for AGP 9.5; without it the bundle builds without symbols and Play warns about it.
+The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. The workflow installs the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), so an AGP update that changes it changes `NDK` there; without it the bundle builds without symbols and Play warns about it.
 
 ## Startup profiles
 
@@ -129,7 +128,7 @@ It builds `nonMinifiedRelease`, a debug-signed copy of the release build that ca
 
 Release builds send crashes, hangs and errors to the `zoonk-android` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as iOS; Sentry reports one the app recovers from only on Android 11 and later, and below that only a full ANR. Debug builds and tests don't report.
 
-`pnpm android:release` uploads the bundle's R8 mapping, so crash reports show our code instead of obfuscated names. Before your first release, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login` once; the upload uses that saved login and fails without it. Other builds, `pnpm android:build` included, upload nothing.
+The store build uploads the bundle's R8 mapping, so crash reports show our code instead of obfuscated names. Other builds, `pnpm android:build` included, upload nothing.
 
 ## Usage analytics
 
