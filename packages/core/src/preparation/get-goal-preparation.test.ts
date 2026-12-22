@@ -749,6 +749,11 @@ describe(getPathGoalPreparation, () => {
     const range = await estimate();
 
     expect(range).toMatchObject({ mocks: 3, scale: "percent" });
+
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
+      preparation: { estimatesScore: true },
+    });
+
     expect(range?.high).toBeLessThan(100);
 
     await prisma.plan.update({
@@ -757,5 +762,9 @@ describe(getPathGoalPreparation, () => {
     });
 
     await expect(estimate()).resolves.toBeNull();
+
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
+      preparation: { estimatesScore: false },
+    });
   });
 });
