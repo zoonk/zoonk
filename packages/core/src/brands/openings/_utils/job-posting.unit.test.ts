@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { readJobPosting } from "./job-posting";
+import { findPostingLinks } from "./posting-links";
+
+const now = new Date("2026-12-22T12:00:00.000Z");
+
+function page(...declared: unknown[]) {
+  return declared
+    .map((item) => `<script type="application/ld+json">${JSON.stringify(item)}</script>`)
+    .join("");
+}
+
+const job = {
+  "@type": "JobPosting",
+  description: "<p>You answer riders.</p><ul><li>Clear writing</li></ul>",
+  jobLocation: {
+    "@type": "Place",
+    address: { addressCountry: { name: "Portugal" }, addressLocality: "Porto" },
+  },
+  title: "Support Mechanic",
+};
+
+describe(readJobPosting, () => {
+  it("reads the title, the place and the words a job page declares", () => {
+    expect(readJobPosting({ html: page(job), now })).toStrictEqual({
+      isExpired: false,
+      isRemote: false,
+      place: "Porto, Portugal",
+      text: "You answer riders. Clear writing",
+      title: "Support Mechanic",
+    });
+  });
+
+  it("says where a remote job takes people from, and when it stopped taking them", () => {
+    const html = page({
+      "@graph": [
+        { "@type": "Organization", name: "Halden Bikes" },
+        {
+          ...job,
+          applicantLocationRequirements: [{ name: "Spain" }, { name: "Portugal" }],
+          jobLocationType: "TELECOMMUTE",
+          validThrough: "2026-12-01",
+        },
+      ],
+    });
+
+    expect(readJobPosting({ html, now })).toMatchObject({
+      isExpired: true,
+      isRemote: true,
+      place: "Spain · Portugal",
+    });
+  });
+
+  it("finds no single job on a list, a page without one or broken data", () => {
+    const pages = [
+      page(job, job),
+      page({ "@type": "Article" }),
+      "<script type='application/ld+json'>{",
+    ];
+
+    expect(pages.map((html) => readJobPosting({ html, now }))).toStrictEqual([null, null, null]);
+  });
+});
+
+describe(findPostingLinks, () => {
+  it("keeps each job once, on the site or a job board, and leaves the rest", () => {
+    const links = [
+      "https://halden.test/careers",
+      "https://halden.test/careers/support-mechanic",
+      "https://halden.test/careers/support-mechanic?from=menu",
+      "https://halden.test/careers/benefits",
+      "https://halden.test/blog/new-rack",
+      "https://boards.greenhouse.io/halden/jobs/123",
+      "https://boards.greenhouse.io/halden",
+      "https://elsewhere.test/careers/other",
+      "http://halden.test/careers/unsafe",
+    ];
+
+    expect(
+      findPostingLinks({ jobsUrl: "https://halden.test/careers", limit: 10, links }),
+    ).toStrictEqual([
+      "https://halden.test/careers/support-mechanic",
+      "https://boards.greenhouse.io/halden/jobs/123",
+    ]);
+  });
+});
