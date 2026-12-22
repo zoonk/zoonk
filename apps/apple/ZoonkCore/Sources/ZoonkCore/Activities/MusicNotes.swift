@@ -17,8 +17,6 @@ public enum MusicNotes {
 
   /// Chords stack thirds, so each tone above the root is two more letters up (C, E, G, B).
   private static let lettersPerThird = 2
-  private static let maxAccidental = 2
-  private static let accidentals = [-2: "bb", -1: "b", 0: "", 1: "#", 2: "##"]
 
   public static func mod(_ value: Int, _ by: Int) -> Int {
     ((value % by) + by) % by
@@ -115,16 +113,24 @@ public enum MusicNotes {
     note.last?.isNumber == true ? String(note.dropLast()) : note
   }
 
+  /// The pitch written on `letter` (0 for C up to 6 for B), or by its plain name when that would
+  /// take a double sharp or flat.
+  public static func spellOnLetter(_ pitch: Int, letter: Int) -> String {
+    let name = String(letters[mod(letter, letters.count)])
+
+    return switch mod(pitch - (pitchClass(name) ?? 0), octave) {
+    case 0: name
+    case 1: "\(name)#"
+    case octave - 1: "\(name)b"
+    default: pitchClassName(pitch)
+    }
+  }
+
   /// The note `letterSteps` letters and `distance` semitones above `root`, spelled from the
   /// letter, so a minor third above C is Eb, never D#.
   private static func spellAbove(root: String, distance: Int, letterSteps: Int) -> String {
-    let rootPitch = pitchClass(root) ?? 0
     let rootLetter = root.first.flatMap { letters.firstIndex(of: $0) } ?? 0
-    let letter = letters[mod(rootLetter + letterSteps, letters.count)]
-    let natural = pitchClass(String(letter)) ?? 0
-    let offset = mod(rootPitch + distance - natural + maxAccidental, octave) - maxAccidental
-
-    return "\(letter)\(accidentals[offset] ?? "")"
+    return spellOnLetter((pitchClass(root) ?? 0) + distance, letter: rootLetter + letterSteps)
   }
 
   public static func spellChord(root: String, quality: ChordQuality) -> [String] {
@@ -184,12 +190,11 @@ public enum MusicNotes {
 
     let stem = letter == "B" ? "H" : letter
 
-    if accidental.hasPrefix("#") {
-      return stem + String(repeating: "is", count: accidental.count)
+    return switch accidental {
+    case "#": "\(stem)is"
+    case "b": ["A", "E"].contains(stem) ? "\(stem)s" : "\(stem)es"
+    default: stem
     }
-
-    let flats = String(repeating: "es", count: accidental.count)
-    return stem + (["A", "E"].contains(stem) ? String(flats.dropFirst()) : flats)
   }
 
   private static func nameNote(_ note: String, language: String, syllables: [String]?) -> String {
@@ -200,11 +205,11 @@ public enum MusicNotes {
       return germanNoteName(letter, accidental: accidental)
     }
 
-    let signs = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
+    let sign = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
     let syllable = syllables.flatMap { names in
       Array("CDEFGAB").firstIndex { String($0) == letter }.map { names[$0] }
     }
-    return "\(syllable ?? letter)\(signs)"
+    return "\(syllable ?? letter)\(sign)"
   }
 
   public static func displayName(_ note: String, languageCode: String) -> String {

@@ -31,10 +31,7 @@ object MusicNotes {
 
     /** Chords stack thirds, so each tone above the root is two more letters up (C, E, G, B). */
     private const val LETTERS_PER_THIRD = 2
-    private const val MAX_ACCIDENTAL = 2
-    private val accidentals = mapOf(-2 to "bb", -1 to "b", 0 to "", 1 to "#", 2 to "##")
     private val notePattern = Regex("^[A-G](?:#|b)?[0-8]?$")
-    private val writtenAccidental = Regex("^(?:#{1,2}|b{1,2})")
 
     fun isNote(note: String): Boolean = notePattern.matches(note)
 
@@ -76,19 +73,27 @@ object MusicNotes {
 
     fun withoutOctave(note: String): String = if (note.lastOrNull()?.isDigit() == true) note.dropLast(1) else note
 
+    /** The pitch written on [letter] (0 for C up to 6 for B), or by its plain name when that would take a double sharp or flat. */
+    fun spellOnLetter(
+        pitch: Int,
+        letter: Int,
+    ): String {
+        val name = LETTERS[Math.floorMod(letter, LETTERS.length)].toString()
+
+        return when (Math.floorMod(pitch - (pitchClass(name) ?: 0), OCTAVE)) {
+            0 -> name
+            1 -> "$name#"
+            OCTAVE - 1 -> "${name}b"
+            else -> pitchClassName(pitch)
+        }
+    }
+
     /** The note [letterSteps] letters and [distance] semitones above [root], spelled from the letter, so a minor third above C is Eb, never D#. */
     private fun spellAbove(
         root: String,
         distance: Int,
         letterSteps: Int,
-    ): String {
-        val rootPitch = pitchClass(root) ?: 0
-        val letter = LETTERS[Math.floorMod(LETTERS.indexOf(root[0]) + letterSteps, LETTERS.length)]
-        val natural = pitchClass(letter.toString()) ?: 0
-        val offset = Math.floorMod(rootPitch + distance - natural + MAX_ACCIDENTAL, OCTAVE) - MAX_ACCIDENTAL
-
-        return "$letter${accidentals[offset].orEmpty()}"
-    }
+    ): String = spellOnLetter((pitchClass(root) ?: 0) + distance, LETTERS.indexOf(root[0]) + letterSteps)
 
     fun spellChord(
         root: String,
@@ -128,12 +133,11 @@ object MusicNotes {
         if (letter == "B" && accidental == "b") return "B"
 
         val stem = if (letter == "B") "H" else letter
-        val flats = "es".repeat(accidental.length)
 
-        return when {
-            accidental.startsWith("#") -> stem + "is".repeat(accidental.length)
-            stem == "A" || stem == "E" -> stem + flats.drop(1)
-            else -> stem + flats
+        return when (accidental) {
+            "#" -> "${stem}is"
+            "b" -> if (stem == "A" || stem == "E") "${stem}s" else "${stem}es"
+            else -> stem
         }
     }
 
@@ -143,12 +147,12 @@ object MusicNotes {
         syllables: List<String>?,
     ): String {
         val letter = note.take(1)
-        val accidental = writtenAccidental.find(note.drop(1))?.value.orEmpty()
+        val accidental = note.drop(1).takeWhile { it == '#' || it == 'b' }
 
         if (language in namesNotesInWords) return germanNoteName(letter, accidental)
 
-        val signs = accidental.replace('#', '♯').replace('b', '♭')
-        return "${syllables?.getOrNull(LETTERS.indexOf(letter)) ?: letter}$signs"
+        val sign = accidental.replace('#', '♯').replace('b', '♭')
+        return "${syllables?.getOrNull(LETTERS.indexOf(letter)) ?: letter}$sign"
     }
 
     fun displayName(

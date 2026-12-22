@@ -60,11 +60,13 @@ class MusicLabels internal constructor(
             else -> resources.getString(R.string.activities_music_string, stringNames[index])
         }
 
+    /** [spell] names a pitch the way the board writes it, so a fret says the note its mark shows. */
     fun position(
         string: Int,
         fret: Int?,
+        spell: (Int) -> String,
     ): String {
-        val note = fret?.let { spoken(MusicNotes.midiToNote(Guitar.noteMidi(string, it))) }
+        val note = fret?.let { spoken(spell(Guitar.noteMidi(string, it))) }
 
         return when {
             fret == null || note == null -> resources.getString(R.string.activities_music_not_played)
@@ -74,8 +76,13 @@ class MusicLabels internal constructor(
     }
 
     /** Each string of a guitar shape in words, low E first, like "A string: Fret 3, C". */
-    fun shape(voicing: GuitarVoicing): List<String> =
-        Guitar.tuning.indices.map { resources.getString(R.string.activities_music_string_position, string(it), position(it, voicing[it])) }
+    fun shape(
+        voicing: GuitarVoicing,
+        spell: (Int) -> String,
+    ): List<String> =
+        Guitar.tuning.indices.map {
+            resources.getString(R.string.activities_music_string_position, string(it), position(it, voicing[it], spell))
+        }
 
     private companion object {
         val OPEN_STRINGS = listOf("E", "A", "D", "G", "B", "E")

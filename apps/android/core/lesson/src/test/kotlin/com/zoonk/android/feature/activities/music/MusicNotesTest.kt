@@ -60,6 +60,8 @@ class MusicNotesTest {
                 Triple("G4", ChordQuality.Dominant7, listOf("G", "B", "D", "F")),
                 Triple("Db", ChordQuality.Minor, listOf("Db", "Fb", "Ab")),
                 Triple("E", ChordQuality.Augmented, listOf("E", "G#", "B#")),
+                Triple("F#", ChordQuality.Augmented, listOf("F#", "A#", "D")),
+                Triple("Eb", ChordQuality.Diminished, listOf("Eb", "Gb", "A")),
             )
         val midis =
             listOf(
@@ -115,8 +117,8 @@ class MusicNotesTest {
         assertEquals(listOf("E♭", "B♭", "F♯"), notes("en", "Eb", "Bb", "F#4"))
         assertEquals(listOf("Dó", "Mi♭", "Fá♯"), notes("pt-BR", "C", "Eb", "F#4"))
         assertEquals(
-            listOf("H", "B", "Cis", "Es", "As", "Des", "Fisis", "Eses"),
-            notes("de-AT", "B", "Bb", "C#", "Eb", "Ab", "Db", "F##", "Ebb"),
+            listOf("H", "B", "Cis", "Es", "As", "Des"),
+            notes("de-AT", "B", "Bb", "C#", "Eb", "Ab", "Db"),
         )
         assertEquals(listOf("H", "B", "Es"), notes("pl", "B", "Bb", "Eb"))
         assertEquals(listOf("ド"), notes("ja", "C"))

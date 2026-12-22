@@ -199,15 +199,13 @@ describe("note and chord names", () => {
     expect(names("pt", ["C", "Eb", "F#4"])).toStrictEqual(["Dó", "Mi♭", "Fá♯"]);
     expect(names("ja", ["C", "Eb"])).toStrictEqual(["ド", "ミ♭"]);
 
-    expect(names("de", ["B", "Bb", "C#", "Eb", "Ab", "Db", "F##", "Ebb"])).toStrictEqual([
+    expect(names("de", ["B", "Bb", "C#", "Eb", "Ab", "Db"])).toStrictEqual([
       "H",
       "B",
       "Cis",
       "Es",
       "As",
       "Des",
-      "Fisis",
-      "Eses",
     ]);
   });
 

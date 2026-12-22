@@ -90,13 +90,10 @@ function germanNoteName(letter: string, accidental: string): string {
   }
 
   const stem = letter === "B" ? "H" : letter;
+  const flat = /[AE]/u.test(stem) ? "s" : "es";
+  const ending = { "#": "is", b: flat }[accidental] ?? "";
 
-  if (accidental.startsWith("#")) {
-    return `${stem}${"is".repeat(accidental.length)}`;
-  }
-
-  const flats = "es".repeat(accidental.length);
-  return /[AE]/u.test(stem) ? `${stem}${flats.slice(1)}` : `${stem}${flats}`;
+  return `${stem}${ending}`;
 }
 
 const NAMES_NOTES_IN_WORDS = new Set(["de", "pl"]);
@@ -114,14 +111,14 @@ function nameNote({
   syllables?: readonly string[];
 }): string {
   const letter = note.charAt(0);
-  const accidental = /^(?:#{1,2}|b{1,2})/u.exec(note.slice(1))?.[0] ?? "";
+  const accidental = /^[#b]/u.exec(note.slice(1))?.[0] ?? "";
 
   if (NAMES_NOTES_IN_WORDS.has(locale.slice(0, 2))) {
     return germanNoteName(letter, accidental);
   }
 
-  const signs = accidental.replaceAll("#", "♯").replaceAll("b", "♭");
-  return `${syllables?.["CDEFGAB".indexOf(letter)] ?? letter}${signs}`;
+  const sign = { "#": "♯", b: "♭" }[accidental] ?? "";
+  return `${syllables?.["CDEFGAB".indexOf(letter)] ?? letter}${sign}`;
 }
 
 export function displayNoteName(note: string, locale: string): string {

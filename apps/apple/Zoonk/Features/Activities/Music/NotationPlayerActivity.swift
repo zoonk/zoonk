@@ -305,9 +305,8 @@ private struct NotationPlayerCanvas: View {
   }
 
   private var outlineText: String {
-    tune.outline.enumerated().map { bar, midis in
-      let notes = midis.map { MusicLabels.spoken(MusicNotes.pitchClassName($0)) }.joined(
-        separator: ", ")
+    tune.outline.enumerated().map { bar, pitches in
+      let notes = pitches.map { MusicLabels.spoken($0.name) }.joined(separator: ", ")
       return String(
         localized: "Bar \(bar + 1): \(notes).", table: "ActivitiesMusic",
         locale: .appLanguage)

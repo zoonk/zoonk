@@ -4,15 +4,15 @@ import { displayStringName } from "@zoonk/core/library/activities/templates/_uti
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { GUITAR_TUNING } from "./guitar-voicing";
-import { midiToNote } from "./music-notes";
 import { useNoteNames } from "./use-music-labels";
 
 const OPEN_STRING_NAMES = ["E", "A", "D", "G", "B", "E"] as const;
 
-export function useFretboardLabels() {
+/** `spell` names a pitch the way the board writes it, so a fret says the note its mark shows. */
+export function useFretboardLabels(spell: (pitch: number) => string) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { spoken } = useNoteNames();
+  const { display, spoken } = useNoteNames();
 
   const stringNames = OPEN_STRING_NAMES.map((name) => displayStringName(name, locale));
 
@@ -33,12 +33,16 @@ export function useFretboardLabels() {
       return t("Not played");
     }
 
-    const note = spoken(midiToNote(midi));
+    const note = spoken(spell(midi));
 
     return fret === 0
       ? t("Open, {note}", { note })
       : t("Fret {fret}, {note}", { fret: String(fret), note });
   }
 
-  return { positionLabel, stringLabel, stringNames };
+  function nameOf(midi: number): string {
+    return display(spell(midi));
+  }
+
+  return { nameOf, positionLabel, stringLabel, stringNames };
 }

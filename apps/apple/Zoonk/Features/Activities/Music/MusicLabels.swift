@@ -84,13 +84,13 @@ enum MusicLabels {
       localized: "\(note) string", table: "ActivitiesMusic")
   }
 
-  static func position(fret: Int?, midi: Int?) -> String {
-    guard let fret, let midi else {
+  static func position(fret: Int?, note name: String?) -> String {
+    guard let fret, let name else {
       return String(
         localized: "Not played", table: "ActivitiesMusic")
     }
 
-    let note = spoken(MusicNotes.midiToNote(midi))
+    let note = spoken(name)
 
     return fret == 0
       ? String(
