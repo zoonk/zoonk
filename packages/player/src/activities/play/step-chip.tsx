@@ -16,15 +16,9 @@ const CHIP_CLASS: Record<StepState, string> = {
 export function StepChip({
   className,
   name,
-  showsName = false,
   state,
   ...props
-}: Omit<React.ComponentProps<"span">, "children"> & {
-  name: string;
-  /** Keeps the name once it's played, where the strip is read back. */
-  showsName?: boolean;
-  state: StepState;
-}) {
+}: Omit<React.ComponentProps<"span">, "children"> & { name: string; state: StepState }) {
   return (
     <span
       className={cn(
@@ -35,7 +29,7 @@ export function StepChip({
       data-state={state}
       {...props}
     >
-      {state === "heard" && !showsName ? <CheckIcon aria-hidden="true" className="size-5" /> : name}
+      {state === "heard" ? <CheckIcon aria-hidden="true" className="size-5" /> : name}
     </span>
   );
 }

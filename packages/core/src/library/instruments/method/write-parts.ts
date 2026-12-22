@@ -47,6 +47,10 @@ function strums(steps: readonly TuneStep[], every: number): TuneStep[] {
   );
 }
 
+function halved(steps: readonly TuneStep[]): TuneStep[] {
+  return steps.map((step) => ({ ...step, beats: step.beats / 2 }));
+}
+
 export type PartWriter = ReturnType<typeof partWriter>;
 
 /** Writes an instrument's parts from steps of its scale, in the key its hands know. */
@@ -113,8 +117,14 @@ export function partWriter(instrument: Instrument) {
     {
       part,
       place = wide,
+      twiceAsQuick = false,
       ...options
-    }: Timing & Pick<NotesOptions, "beat" | "place" | "view"> & { part?: "first" | "second" } = {},
+    }: Timing &
+      Pick<NotesOptions, "beat" | "place" | "view"> & {
+        part?: "first" | "second";
+        /** Two of its notes share each beat. */
+        twiceAsQuick?: boolean;
+      } = {},
   ): PartDraft {
     const { beatsPerBar, first, pickup = 0, second } = findTune(id);
     const overBar = (totalBeats(first) - pickup) % beatsPerBar;
@@ -122,7 +132,7 @@ export function partWriter(instrument: Instrument) {
 
     const steps = { first, second, whole: [...first, ...second] }[part ?? "whole"];
 
-    return notes(name, steps, {
+    return notes(name, twiceAsQuick ? halved(steps) : steps, {
       ...options,
       beatsPerBar,
       pickup: part === "second" ? secondPickup : pickup,
