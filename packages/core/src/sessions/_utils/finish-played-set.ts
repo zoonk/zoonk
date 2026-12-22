@@ -1,5 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { getActivityDay } from "../../learner/_utils/activity-day";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { playTemplate } from "../../library/activities/templates/play";
 import { type PlayFields, type PlayedSet } from "../../library/instruments/play-contract";
@@ -21,6 +22,7 @@ import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { trackBlockCompleted } from "./session-events";
 import { buildSkipStory } from "./story-beats";
 import { type StudySessionRow } from "./study-session-access";
+import { loadWeekBeat } from "./week-beat";
 
 type PlayedBlock = {
   block: StudySessionBlock;
@@ -147,7 +149,7 @@ async function settlePlayedSet(
 
 async function passOverLockedSet(
   tx: TransactionClient,
-  { block, userId }: Pick<PlayedBlock, "block" | "userId">,
+  { block, session, timeZone, userId }: Omit<PlayedBlock, "played">,
 ): Promise<void> {
   const payload = readBlockPayload(block);
   const { planItemId } = payload;
@@ -159,12 +161,22 @@ async function passOverLockedSet(
       ? await settleFinishedStop(tx, { itemId: planItemId, now, outcome: "skipped", wasTodo })
       : {};
 
+  const completionId = block.id;
+  const story = buildSkipStory({ completionId, facts });
+  const localDate = getActivityDay({ finishedAt: now, goal: session.goal, timeZone });
+
+  // The iPhone's v2.13.0 draws a story with no screen as a blank one nothing closes.
+  const beats =
+    story.beats.length > 0
+      ? story.beats
+      : [await loadWeekBeat({ client: tx, completionId, localDate, userId })];
+
   await tx.studySessionBlock.update({
     data: {
       payload: {
         ...payload,
         skippedAt: now.toISOString(),
-        story: buildSkipStory({ completionId: block.id, facts }),
+        story: { ...story, beats },
         timing: pausedBlockTiming({ block, now }),
       },
       status: "skipped",
@@ -186,7 +198,7 @@ async function passOverSet(input: PlayedBlock): Promise<FinishStudyBlockResult> 
     const current = await tx.studySessionBlock.findUnique({ where: { id: block.id } });
 
     return current?.status === "active"
-      ? passOverLockedSet(tx, { block: current, userId })
+      ? passOverLockedSet(tx, { ...input, block: current })
       : unchanged(null);
   });
 

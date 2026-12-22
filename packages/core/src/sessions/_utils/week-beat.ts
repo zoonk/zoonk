@@ -67,7 +67,7 @@ async function findActivityDay({
   return { localDate: own.localDate, madeDayStudied: first?.id === own.id };
 }
 
-async function loadWeekBeat({
+export async function loadWeekBeat({
   client = prisma,
   completionId,
   localDate,

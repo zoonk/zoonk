@@ -344,7 +344,7 @@ describe("a build that can't play a set", () => {
     const before = await readProgress(userId);
 
     await expect(finishSet(review)).resolves.toMatchObject({
-      completion: { story: { beats: [] } },
+      completion: { brainPower: 0, story: { beats: [{ kind: "week" }] } },
       status: "ready",
     });
 
