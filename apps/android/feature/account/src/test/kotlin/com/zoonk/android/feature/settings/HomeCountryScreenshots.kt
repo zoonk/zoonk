@@ -75,7 +75,7 @@ class HomeCountryScreenshots {
     private fun profile(home: Boolean): LearningProfile =
         ApiJson.decodeFromString(
             """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":${if (home) "\"PT\"" else "null"},
-               "homeCountryName":${if (home) "\"Portugal\"" else "null"},
+               "homeCountryName":${if (home) "\"Portugal\"" else "null"},"leftHanded":false,
                "suggested":[{"code":"PT","name":"Portugal","tag":"home"},
                  {"code":"BR","name":"Brasil","tag":null}],
                "buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},"shareUsageData":null,"soundsEnabled":true}""",

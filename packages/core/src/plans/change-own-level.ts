@@ -27,6 +27,7 @@ import { revalidatePlanTags } from "./_utils/replan";
 import { type OwnLevelChangeInput, type OwnLevelChangeResult } from "./own-level-contract";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
+import { placeInstrumentLevel } from "./place-instrument-level";
 import { OWN_LEVEL_SOURCE } from "./plan-change-sources";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanChangeView } from "./plan-view-contract";
@@ -224,6 +225,12 @@ async function changeLevel({
   level: OwnLevel;
 }) {
   const direction = getDirection({ from: getOwnLevel({ goal: context.goal }), to: level });
+
+  if (context.state.graph.courseOutline?.instrument) {
+    await saveLevel({ context, level });
+    await refreshGoalPath({ goalId, selectUpdate: placeInstrumentLevel });
+    return { change: null, direction, testOuts: [] };
+  }
 
   if (direction !== "lower") {
     await saveLevel({ context, level });

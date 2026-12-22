@@ -100,6 +100,18 @@ async function reconcileRestartedResearch({
   await reconcileStoredPlan({ context, curriculum, inputs, researchId, scope });
 }
 
+/** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
+async function finishInstrumentPlan(goalId: string): Promise<GoalContentResult> {
+  await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
+
+  await goalProgressStep(
+    { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
+    { last: true },
+  );
+
+  return { goalId, speculativeLessonIds: [], status: "ready" };
+}
+
 async function prepareExistingPlan({
   context,
   inputs,
@@ -285,6 +297,10 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
   }
 
   const { context, initial } = loaded;
+
+  if (initial.isInstrumentPlan) {
+    return finishInstrumentPlan(goalId);
+  }
 
   if (initial.hasPlanGraph && !input.rebuild) {
     return prepareExistingPlan({ context, inputs: initial, researchId: input.researchId });

@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalClarification } from "@zoonk/core/goals/goal-clarifications";
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
@@ -60,16 +61,18 @@ function InstrumentDraft({
   creation,
   draft,
   instrument,
+  instrumentChoices,
   routes,
 }: {
   actions: OnboardingActions;
   creation: Creation;
   draft: OnboardingDraftView;
   instrument: string;
+  instrumentChoices: readonly InstrumentChoice[];
   routes: OnboardingRoutes;
 }) {
   const locale = useAppLocale();
-  const { createMusicianship } = useDraftGoals(actions);
+  const { createInstrument, createMusicianship } = useDraftGoals(actions);
   const [waitlist, setWaitlist] = useState<WaitlistOutcome | null>(null);
   const [isJoining, startJoining] = useTransition();
 
@@ -91,6 +94,8 @@ function InstrumentDraft({
           }
         })
       }
+      instrumentChoices={instrumentChoices}
+      onPick={(picked) => creation.run(() => createInstrument({ draft, instrument: picked }))}
       onStartMusicianship={() => creation.run(() => createMusicianship({ draft, instrument }))}
       signUpHref={routes.signUp}
       waitlist={waitlist}
@@ -217,6 +222,7 @@ export function ReadDraft({
           creation={creation}
           draft={draft}
           instrument={current.instrument}
+          instrumentChoices={current.instrumentChoices}
           routes={routes}
         />
       );

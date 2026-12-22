@@ -178,11 +178,10 @@
             {
               "beats": 1,
               "kind": "note",
-              "midi": 64,
+              "midi": 59,
               "position": {
                 "kind": "frets",
                 "strings": [
-                  null,
                   null,
                   null,
                   null,
@@ -190,56 +189,57 @@
                   {
                     "finger": null,
                     "fret": 0,
-                    "midi": 64
-                  }
+                    "midi": 59
+                  },
+                  null
                 ]
               },
-              "written": "E5"
+              "written": "B4"
             },
             {
               "beats": 1,
               "kind": "note",
-              "midi": 62,
+              "midi": 57,
               "position": {
                 "kind": "frets",
                 "strings": [
                   null,
                   null,
                   null,
-                  null,
                   {
-                    "finger": 3,
-                    "fret": 3,
-                    "midi": 62
+                    "finger": 2,
+                    "fret": 2,
+                    "midi": 57
                   },
+                  null,
                   null
                 ]
               },
-              "written": "D5"
+              "written": "A4"
             },
             {
               "beats": 1,
               "kind": "note",
-              "midi": 60,
+              "midi": 55,
               "position": {
                 "kind": "frets",
                 "strings": [
                   null,
                   null,
                   null,
-                  null,
                   {
-                    "finger": 1,
-                    "fret": 1,
-                    "midi": 60
+                    "finger": null,
+                    "fret": 0,
+                    "midi": 55
                   },
+                  null,
                   null
                 ]
               },
-              "written": "C5"
+              "written": "G4"
             }
           ],
-          "tonicMidi": 60,
+          "tonicMidi": 55,
           "view": "blocks"
         },
         {
@@ -275,12 +275,12 @@
                     "midi": 40
                   },
                   {
-                    "finger": 2,
+                    "finger": 1,
                     "fret": 2,
                     "midi": 47
                   },
                   {
-                    "finger": 3,
+                    "finger": 2,
                     "fret": 2,
                     "midi": 52
                   },
@@ -349,12 +349,12 @@
                     "midi": 40
                   },
                   {
-                    "finger": 2,
+                    "finger": 1,
                     "fret": 2,
                     "midi": 47
                   },
                   {
-                    "finger": 3,
+                    "finger": 2,
                     "fret": 2,
                     "midi": 52
                   },
@@ -506,7 +506,7 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "F4"
+                    "note": "F#4"
                   }
                 },
                 {
@@ -523,7 +523,7 @@
                   }
                 }
               ],
-              "tonality": "C",
+              "tonality": "G",
               "view": "notation"
             }
           ]
@@ -705,19 +705,19 @@
             {
               "beats": 1,
               "kind": "note",
-              "midi": 65,
+              "midi": 66,
               "position": {
                 "closed": [
                   "thumb",
                   "left1",
                   "left2",
                   "left3",
-                  "right1",
+                  "right3",
                   "e-flat"
                 ],
                 "kind": "holes"
               },
-              "written": "F4"
+              "written": "F#4"
             },
             {
               "beats": 1,
@@ -743,8 +743,8 @@
             }
           ],
           "view": "staff",
-          "abc": "X:1\nM:4/4\nL:1/8\nK:C\nG2 F2 E2 z2 |]",
-          "tonicMidi": 60
+          "abc": "X:1\nM:4/4\nL:1/8\nK:G\nG2 F2 E2 z2 |]",
+          "tonicMidi": 67
         }
       ]
     },
@@ -779,25 +779,25 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
+                    "note": "B4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "D5"
+                    "note": "A4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "C5"
+                    "note": "G4"
                   }
                 }
               ],
-              "tonality": "C",
+              "tonality": "G",
               "view": "blocks"
             },
             {
@@ -921,11 +921,10 @@
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 64,
+                "midi": 59,
                 "position": {
                   "kind": "frets",
                   "strings": [
-                    null,
                     null,
                     null,
                     null,
@@ -933,58 +932,59 @@
                     {
                       "fret": 0,
                       "finger": null,
-                      "midi": 64
-                    }
+                      "midi": 59
+                    },
+                    null
                   ]
                 },
-                "written": "E5"
+                "written": "B4"
               },
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 62,
+                "midi": 57,
                 "position": {
                   "kind": "frets",
                   "strings": [
                     null,
                     null,
                     null,
-                    null,
                     {
-                      "fret": 3,
-                      "finger": 3,
-                      "midi": 62
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
                     },
+                    null,
                     null
                   ]
                 },
-                "written": "D5"
+                "written": "A4"
               },
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 60,
+                "midi": 55,
                 "position": {
                   "kind": "frets",
                   "strings": [
                     null,
                     null,
                     null,
-                    null,
                     {
-                      "fret": 1,
-                      "finger": 1,
-                      "midi": 60
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 55
                     },
+                    null,
                     null
                   ]
                 },
-                "written": "C5"
+                "written": "G4"
               }
             ],
             "view": "blocks",
             "abc": null,
-            "tonicMidi": 60
+            "tonicMidi": 55
           },
           {
             "beatsPerBar": 4,
@@ -1018,12 +1018,12 @@
                       "midi": 40
                     },
                     {
-                      "finger": 2,
+                      "finger": 1,
                       "fret": 2,
                       "midi": 47
                     },
                     {
-                      "finger": 3,
+                      "finger": 2,
                       "fret": 2,
                       "midi": 52
                     },
@@ -1092,12 +1092,12 @@
                       "midi": 40
                     },
                     {
-                      "finger": 2,
+                      "finger": 1,
                       "fret": 2,
                       "midi": 47
                     },
                     {
-                      "finger": 3,
+                      "finger": 2,
                       "fret": 2,
                       "midi": 52
                     },
@@ -1255,7 +1255,7 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "F4"
+                    "note": "F#4"
                   }
                 },
                 {
@@ -1272,7 +1272,7 @@
                   }
                 }
               ],
-              "tonality": "C",
+              "tonality": "G",
               "view": "notation"
             }
           ]
@@ -1463,19 +1463,19 @@
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 65,
+                "midi": 66,
                 "position": {
                   "closed": [
                     "thumb",
                     "left1",
                     "left2",
                     "left3",
-                    "right1",
+                    "right3",
                     "e-flat"
                   ],
                   "kind": "holes"
                 },
-                "written": "F4"
+                "written": "F#4"
               },
               {
                 "beats": 1,
@@ -1501,8 +1501,8 @@
               }
             ],
             "view": "staff",
-            "abc": "X:1\nM:4/4\nL:1/8\nK:C\nG2 F2 E2 z2 |]",
-            "tonicMidi": 60
+            "abc": "X:1\nM:4/4\nL:1/8\nK:G\nG2 F2 E2 z2 |]",
+            "tonicMidi": 67
           }
         ]
       },
@@ -1537,63 +1537,14 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
+                    "note": "B4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "F5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "G5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "G5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "F5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "E5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "D5"
-                  }
-                },
-                {
-                  "beats": 1,
-                  "sound": {
-                    "kind": "note",
-                    "note": "C5"
+                    "note": "B4"
                   }
                 },
                 {
@@ -1614,32 +1565,81 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
+                    "note": "D5"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C5"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
                   }
                 },
                 {
                   "beats": 1.5,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
+                    "note": "B4"
                   }
                 },
                 {
                   "beats": 0.5,
                   "sound": {
                     "kind": "note",
-                    "note": "D5"
+                    "note": "A4"
                   }
                 },
                 {
                   "beats": 2,
                   "sound": {
                     "kind": "note",
-                    "note": "D5"
+                    "note": "A4"
                   }
                 }
               ],
-              "tonality": "C",
+              "tonality": "G",
               "view": "notation"
             }
           ]
@@ -1718,11 +1718,10 @@
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 64,
+                "midi": 59,
                 "position": {
                   "kind": "frets",
                   "strings": [
-                    null,
                     null,
                     null,
                     null,
@@ -1730,163 +1729,17 @@
                     {
                       "fret": 0,
                       "finger": null,
-                      "midi": 64
-                    }
-                  ]
-                },
-                "written": "E5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 64,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 0,
-                      "finger": null,
-                      "midi": 64
-                    }
-                  ]
-                },
-                "written": "E5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 65,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 1,
-                      "finger": 1,
-                      "midi": 65
-                    }
-                  ]
-                },
-                "written": "F5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 67,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 3,
-                      "finger": 3,
-                      "midi": 67
-                    }
-                  ]
-                },
-                "written": "G5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 67,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 3,
-                      "finger": 3,
-                      "midi": 67
-                    }
-                  ]
-                },
-                "written": "G5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 65,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 1,
-                      "finger": 1,
-                      "midi": 65
-                    }
-                  ]
-                },
-                "written": "F5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 64,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 0,
-                      "finger": null,
-                      "midi": 64
-                    }
-                  ]
-                },
-                "written": "E5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 62,
-                "position": {
-                  "kind": "frets",
-                  "strings": [
-                    null,
-                    null,
-                    null,
-                    null,
-                    {
-                      "fret": 3,
-                      "finger": 3,
-                      "midi": 62
+                      "midi": 59
                     },
                     null
                   ]
                 },
-                "written": "D5"
+                "written": "B4"
               },
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 60,
+                "midi": 59,
                 "position": {
                   "kind": "frets",
                   "strings": [
@@ -1895,14 +1748,14 @@
                     null,
                     null,
                     {
-                      "fret": 1,
-                      "finger": 1,
-                      "midi": 60
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
                     },
                     null
                   ]
                 },
-                "written": "C5"
+                "written": "B4"
               },
               {
                 "beats": 1,
@@ -1949,7 +1802,7 @@
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 64,
+                "midi": 62,
                 "position": {
                   "kind": "frets",
                   "strings": [
@@ -1957,24 +1810,170 @@
                     null,
                     null,
                     null,
+                    {
+                      "fret": 3,
+                      "finger": 3,
+                      "midi": 62
+                    },
+                    null
+                  ]
+                },
+                "written": "D5"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 60,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 1,
+                      "finger": 1,
+                      "midi": 60
+                    },
+                    null
+                  ]
+                },
+                "written": "C5"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
                     null,
                     {
                       "fret": 0,
                       "finger": null,
-                      "midi": 64
-                    }
+                      "midi": 59
+                    },
+                    null
                   ]
                 },
-                "written": "E5"
+                "written": "B4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 55,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 55
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 55,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 55
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
               },
               {
                 "beats": 1.5,
                 "kind": "note",
-                "midi": 64,
+                "midi": 59,
                 "position": {
                   "kind": "frets",
                   "strings": [
-                    null,
                     null,
                     null,
                     null,
@@ -1982,58 +1981,59 @@
                     {
                       "fret": 0,
                       "finger": null,
-                      "midi": 64
-                    }
+                      "midi": 59
+                    },
+                    null
                   ]
                 },
-                "written": "E5"
+                "written": "B4"
               },
               {
                 "beats": 0.5,
                 "kind": "note",
-                "midi": 62,
+                "midi": 57,
                 "position": {
                   "kind": "frets",
                   "strings": [
                     null,
                     null,
                     null,
-                    null,
                     {
-                      "fret": 3,
-                      "finger": 3,
-                      "midi": 62
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
                     },
+                    null,
                     null
                   ]
                 },
-                "written": "D5"
+                "written": "A4"
               },
               {
                 "beats": 2,
                 "kind": "note",
-                "midi": 62,
+                "midi": 57,
                 "position": {
                   "kind": "frets",
                   "strings": [
                     null,
                     null,
                     null,
-                    null,
                     {
-                      "fret": 3,
-                      "finger": 3,
-                      "midi": 62
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
                     },
+                    null,
                     null
                   ]
                 },
-                "written": "D5"
+                "written": "A4"
               }
             ],
             "view": "tab",
-            "abc": "X:1\nM:4/4\nL:1/8\nK:C\ne2 e2 f2 g2 | g2 f2 e2 d2 | c2 c2 d2 e2 | e3d d4 |]",
-            "tonicMidi": 60
+            "abc": "X:1\nM:4/4\nL:1/8\nK:G\nB2 B2 c2 d2 | d2 c2 B2 A2 | G2 G2 A2 B2 | B3A A4 |]",
+            "tonicMidi": 55
           }
         ]
       },
@@ -2342,21 +2342,21 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "Bb3"
+                    "note": "Bb2"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "C4"
+                    "note": "C3"
                   }
                 },
                 {
                   "beats": 2,
                   "sound": {
                     "kind": "note",
-                    "note": "D4"
+                    "note": "D3"
                   }
                 }
               ],
@@ -2413,40 +2413,40 @@
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 58,
+                "midi": 46,
                 "position": {
                   "kind": "slide",
-                  "partial": 4,
+                  "partial": 2,
                   "position": 1
                 },
-                "written": "Bb3"
+                "written": "Bb2"
               },
               {
                 "beats": 1,
                 "kind": "note",
-                "midi": 60,
+                "midi": 48,
                 "position": {
                   "kind": "slide",
-                  "partial": 5,
-                  "position": 3
+                  "partial": 3,
+                  "position": 6
                 },
-                "written": "C4"
+                "written": "C3"
               },
               {
                 "beats": 2,
                 "kind": "note",
-                "midi": 62,
+                "midi": 50,
                 "position": {
                   "kind": "slide",
-                  "partial": 5,
-                  "position": 1
+                  "partial": 3,
+                  "position": 4
                 },
-                "written": "D4"
+                "written": "D3"
               }
             ],
             "view": "staff",
-            "abc": "X:1\nM:4/4\nL:1/8\nK:Bb clef=bass\nB,2 C2 D4 |]",
-            "tonicMidi": 58
+            "abc": "X:1\nM:4/4\nL:1/8\nK:Bb clef=bass\nB,,2 C,2 D,4 |]",
+            "tonicMidi": 46
           }
         ]
       },
@@ -2626,28 +2626,28 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "A4"
+                    "note": "D4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "C#5"
+                    "note": "F#4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "D5"
+                    "note": "G4"
                   }
                 },
                 {
                   "beats": 4,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
+                    "note": "A4"
                   }
                 },
                 {
@@ -2660,32 +2660,32 @@
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "A4"
+                    "note": "D4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "C#5"
+                    "note": "F#4"
                   }
                 },
                 {
                   "beats": 1,
                   "sound": {
                     "kind": "note",
-                    "note": "D5"
+                    "note": "G4"
                   }
                 },
                 {
                   "beats": 4,
                   "sound": {
                     "kind": "note",
-                    "note": "E5"
+                    "note": "A4"
                   }
                 }
               ],
-              "tonality": "A",
+              "tonality": "D",
               "view": "notation"
             }
           ]
@@ -2757,6 +2757,45 @@
               {
                 "beats": 1,
                 "kind": "note",
+                "midi": 62,
+                "position": {
+                  "fret": 0,
+                  "string": 1,
+                  "finger": null,
+                  "midi": 62,
+                  "kind": "string"
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 66,
+                "position": {
+                  "fret": 4,
+                  "string": 1,
+                  "finger": 2,
+                  "midi": 66,
+                  "kind": "string"
+                },
+                "written": "F#4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 67,
+                "position": {
+                  "fret": 5,
+                  "string": 1,
+                  "finger": 3,
+                  "midi": 67,
+                  "kind": "string"
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 4,
+                "kind": "note",
                 "midi": 69,
                 "position": {
                   "fret": 0,
@@ -2766,45 +2805,6 @@
                   "kind": "string"
                 },
                 "written": "A4"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 73,
-                "position": {
-                  "fret": 4,
-                  "string": 2,
-                  "finger": 2,
-                  "midi": 73,
-                  "kind": "string"
-                },
-                "written": "C#5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 74,
-                "position": {
-                  "fret": 5,
-                  "string": 2,
-                  "finger": 3,
-                  "midi": 74,
-                  "kind": "string"
-                },
-                "written": "D5"
-              },
-              {
-                "beats": 4,
-                "kind": "note",
-                "midi": 76,
-                "position": {
-                  "fret": 0,
-                  "string": 3,
-                  "finger": null,
-                  "midi": 76,
-                  "kind": "string"
-                },
-                "written": "E5"
               },
               {
                 "beats": 1,
@@ -2813,6 +2813,45 @@
               {
                 "beats": 1,
                 "kind": "note",
+                "midi": 62,
+                "position": {
+                  "fret": 0,
+                  "string": 1,
+                  "finger": null,
+                  "midi": 62,
+                  "kind": "string"
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 66,
+                "position": {
+                  "fret": 4,
+                  "string": 1,
+                  "finger": 2,
+                  "midi": 66,
+                  "kind": "string"
+                },
+                "written": "F#4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 67,
+                "position": {
+                  "fret": 5,
+                  "string": 1,
+                  "finger": 3,
+                  "midi": 67,
+                  "kind": "string"
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 4,
+                "kind": "note",
                 "midi": 69,
                 "position": {
                   "fret": 0,
@@ -2822,50 +2861,11 @@
                   "kind": "string"
                 },
                 "written": "A4"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 73,
-                "position": {
-                  "fret": 4,
-                  "string": 2,
-                  "finger": 2,
-                  "midi": 73,
-                  "kind": "string"
-                },
-                "written": "C#5"
-              },
-              {
-                "beats": 1,
-                "kind": "note",
-                "midi": 74,
-                "position": {
-                  "fret": 5,
-                  "string": 2,
-                  "finger": 3,
-                  "midi": 74,
-                  "kind": "string"
-                },
-                "written": "D5"
-              },
-              {
-                "beats": 4,
-                "kind": "note",
-                "midi": 76,
-                "position": {
-                  "fret": 0,
-                  "string": 3,
-                  "finger": null,
-                  "midi": 76,
-                  "kind": "string"
-                },
-                "written": "E5"
               }
             ],
             "view": "staff",
-            "abc": "X:1\nM:4/4\nL:1/8\nK:A\nA2 c2 d2 | e8 | z2 A2 c2 d2 | e8 |]",
-            "tonicMidi": 69
+            "abc": "X:1\nM:4/4\nL:1/8\nK:D\nD2 F2 G2 | A8 | z2 D2 F2 G2 | A8 |]",
+            "tonicMidi": 62
           }
         ]
       },

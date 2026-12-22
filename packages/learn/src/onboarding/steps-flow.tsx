@@ -94,7 +94,7 @@ function StepsFrame({
       onboardingId={getString(view.goal.details, "onboardingId") ?? undefined}
       step={current}
     >
-      <OnboardingRailProvider rail={<PlanReceipt goal={view.goal} />}>
+      <OnboardingRailProvider rail={<PlanReceipt goal={view.goal} instrument={view.instrument} />}>
         <OnboardingAnnouncer>
           <OnboardingFrame {...frame}>{children}</OnboardingFrame>
         </OnboardingAnnouncer>

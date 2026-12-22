@@ -1,11 +1,14 @@
 "use client";
 
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
+import { Button } from "@zoonk/ui/components/button";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { BellIcon, GuitarIcon, HandHeartIcon, LightbulbIcon } from "lucide-react";
+import { BellIcon, HandHeartIcon, LightbulbIcon, MusicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeSaveError } from "../../_components/save-error";
 import { useSentenceSpace } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
+import { InstrumentMark } from "../instrument-mark";
 import { type WaitlistOutcome } from "../onboarding-actions";
 import {
   OnboardingActions,
@@ -132,13 +135,47 @@ function WaitlistNote({
   return outcome === "failed" ? <ChangeSaveError /> : null;
 }
 
+/** Enough to find a neighbor of what they asked for; any other is one they can type. */
+const OFFERED_INSTRUMENTS = 8;
+
+function InstrumentPicks({
+  choices,
+  disabled,
+  onPick,
+}: {
+  choices: readonly InstrumentChoice[];
+  disabled: boolean;
+  onPick: (instrument: InstrumentChoice) => void;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div aria-label={t("Instruments")} className="flex flex-wrap gap-2" role="group">
+      {choices.slice(0, OFFERED_INSTRUMENTS).map((choice) => (
+        <Button
+          disabled={disabled}
+          focusableWhenDisabled
+          key={choice.id}
+          onClick={() => onPick(choice)}
+          variant="outline"
+        >
+          <InstrumentMark className="size-5" instrument={choice} />
+          {choice.name}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 export function InstrumentGoal({
   error,
   goal,
   instrument,
+  instrumentChoices,
   isJoining,
   isStarting,
   onJoinWaitlist,
+  onPick,
   onStartMusicianship,
   signUpHref,
   waitlist,
@@ -146,9 +183,11 @@ export function InstrumentGoal({
   error: GoalError | null;
   goal: string;
   instrument: string;
+  instrumentChoices: readonly InstrumentChoice[];
   isJoining: boolean;
   isStarting: boolean;
   onJoinWaitlist: () => void;
+  onPick: (instrument: InstrumentChoice) => void;
   onStartMusicianship: () => void;
   signUpHref: string;
   waitlist: WaitlistOutcome | null;
@@ -179,7 +218,7 @@ export function InstrumentGoal({
       <TypedGoal goal={goal} />
 
       <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
-        <GuitarIcon />
+        <MusicIcon />
       </span>
 
       <OnboardingHeading>
@@ -197,6 +236,8 @@ export function InstrumentGoal({
           )}
         </OnboardingDescription>
       </OnboardingHeading>
+
+      <InstrumentPicks choices={instrumentChoices} disabled={isStarting} onPick={onPick} />
 
       <WaitlistNote outcome={waitlist} signUpHref={signUpHref} />
       <GoalErrorMessage error={error} />

@@ -153,6 +153,8 @@ export type LessonWords = {
 /** Everything a path says in one language. Lessons are written per family: they name no instrument, note, string or fret. */
 export type MethodWords = {
   chapters: Readonly<Record<MethodChapter, { description: string; title: string }>>;
+  /** What a whole path gets someone, whatever they play or sing. */
+  course: string;
   /** `aliases` are what people type for it besides its name, such as "violão" for a guitar. */
   instruments: Readonly<Record<InstrumentId, { aliases: readonly string[]; name: string }>>;
   /** By the lesson's key. */
@@ -160,6 +162,9 @@ export type MethodWords = {
   /** By the tune's id. */
   tunes: Readonly<Record<TuneId, string>>;
 };
+
+/** The start of every identity below, so no other goal's writer reuses these rows. */
+export const INSTRUMENT_IDENTITY_PREFIX = "instrument:";
 
 /** The identity a path's shared rows are found by, in every language's course. */
 export function instrumentIdentityKey({
@@ -170,5 +175,5 @@ export function instrumentIdentityKey({
   /** A chapter's or lesson's key, or a skill's (`partSkillKey`). */
   key: string;
 }): string {
-  return `instrument:${instrument}:${key}`;
+  return `${INSTRUMENT_IDENTITY_PREFIX}${instrument}:${key}`;
 }

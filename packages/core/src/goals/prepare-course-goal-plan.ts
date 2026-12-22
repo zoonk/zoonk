@@ -8,6 +8,8 @@ import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-gr
 import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { parsePlanGraph } from "../plans/path/plan-state";
+import { placeInstrumentLevel } from "../plans/place-instrument-level";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { loadCourseOutline, plansFromCourseOutline } from "./_utils/course-outline";
 import { toCoursePlanGraph } from "./_utils/course-plan-graph";
 import { readCourseStart, unpinnedCourseSourceId } from "./course-start-details";
@@ -54,6 +56,7 @@ export async function prepareCourseGoalPlan({
       courseFormat: course.format,
       courseId: course.id,
       examGraph,
+      instrument: course.instrument,
       outlineStatus: course.outlineStatus,
     })
   ) {
@@ -73,5 +76,9 @@ export async function prepareCourseGoalPlan({
       : { graph };
 
     await createGoalPath({ goalId, graph: pruned.graph, platform });
+
+    if (course.instrument) {
+      await refreshGoalPath({ goalId, selectUpdate: placeInstrumentLevel });
+    }
   }
 }

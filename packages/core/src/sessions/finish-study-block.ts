@@ -13,6 +13,7 @@ import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
+import { finishPlayedSet } from "./_utils/finish-played-set";
 import { loadLessonResult } from "./_utils/lesson-block";
 import { getNetScore } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
@@ -248,6 +249,10 @@ export async function finishStudyBlockFor({
 
   const timeZone = getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone });
   const context = { ...owned, timeZone };
+
+  if (payload.play) {
+    return finishPlayedSet({ ...context, played: input.played });
+  }
 
   if (isMapReview(payload)) {
     return finishMapReview({ ...context, showsMapReview });

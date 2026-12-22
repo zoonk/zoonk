@@ -10,6 +10,7 @@ export const ja: LanguageWords = {
     twoThings: { description: "弾ける曲が増える新しい動き", title: "もう一歩先へ" },
     wholePiece: { description: "最初の音から最後まで、聴いてもらえる曲に", title: "一曲まるごと" },
   },
+  course: "はじめての音から1曲まるごとまで、1回数分ずつ",
   families: {
     bowed: {
       lessons: {
@@ -349,7 +350,7 @@ export const ja: LanguageWords = {
     ukulele: { aliases: [], name: "ウクレレ" },
     viola: { aliases: ["ビオラ"], name: "ヴィオラ" },
     violin: { aliases: ["ヴァイオリン"], name: "バイオリン" },
-    voice: { aliases: ["歌う", "ボーカル", "声楽", "ボイストレーニング"], name: "歌" },
+    voice: { aliases: ["歌う", "ボーカル", "声楽", "ボイストレーニング", "歌唱"], name: "歌" },
   },
   lessons: {
     "amazing-grace": {
