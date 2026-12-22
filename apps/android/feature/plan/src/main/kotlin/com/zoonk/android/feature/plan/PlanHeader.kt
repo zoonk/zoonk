@@ -220,19 +220,22 @@ private fun PlanItems(
     }
     if (exam || libraryCourse != null) HorizontalDivider()
 
-    MenuItem(
-        R.drawable.ic_share,
-        shareTitle,
-        closing {
-            val send =
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TITLE, page.goal.displayName)
-                    putExtra(Intent.EXTRA_TEXT, shareUrl)
-                }
-            context.startActivity(Intent.createChooser(send, shareTitle))
-        },
-    )
+    // A course a company keeps for its own team has no link to share; an API that doesn't say has one.
+    if (page.plan.shareable != false) {
+        MenuItem(
+            R.drawable.ic_share,
+            shareTitle,
+            closing {
+                val send =
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TITLE, page.goal.displayName)
+                        putExtra(Intent.EXTRA_TEXT, shareUrl)
+                    }
+                context.startActivity(Intent.createChooser(send, shareTitle))
+            },
+        )
+    }
     MenuItem(
         R.drawable.ic_contact_support,
         stringResource(R.string.tutor_ask, buddyName(BuddyKind.of(buddy.kind.value), buddy.name)),

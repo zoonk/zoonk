@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -55,4 +56,11 @@ const nextConfig: NextConfig = {
   redirects: async () => accountRedirects,
 };
 
-export default learner.withNextIntl(nextConfig);
+export default withSentryConfig(learner.withNextIntl(nextConfig), {
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
+  org: "zoonk",
+  project: "zoonk-sites",
+  silent: true,
+  widenClientFileUpload: true,
+});

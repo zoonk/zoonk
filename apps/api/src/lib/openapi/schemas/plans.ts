@@ -131,7 +131,7 @@ export const planResponseSchema = z
       .optional()
       .meta({
         description:
-          "False when the plan has no link to share, as with a course only a company's team may open: offer no way to share it. When it's missing, the plan can be shared",
+          "Whether the plan has a link anyone can open. False for a course only a company's team may open; missing means true",
       }),
     steering: z.object({
       difficultyBias: z.enum(["easier", "standard", "harder"]),

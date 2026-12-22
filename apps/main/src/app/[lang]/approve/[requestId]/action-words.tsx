@@ -86,6 +86,13 @@ async function getWordsByKind(): Promise<WordsByKind> {
       }[role],
     }),
     openBillingPortal: () => ({ title: t("Open your card and invoices?") }),
+    payForApplicants: ({ finishedLessonCents, newLessonAiCents }) => ({
+      after: t(
+        "You pay {lesson} for each lesson they finish, plus AI usage: about {ai} for each new lesson.",
+        { ai: price(newLessonAiCents), lesson: price(finishedLessonCents) },
+      ),
+      title: t("Pay for people who prepare for your jobs?"),
+    }),
     removeMember: ({ email, name }) => ({
       after: t("They lose access to your dashboard right away."),
       subject: email,

@@ -1706,6 +1706,16 @@ msgid "Open your card and invoices?"
 msgstr "Open your card and invoices?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "vlO52R"
+msgid "You pay {lesson} for each lesson they finish, plus AI usage: about {ai} for each new lesson."
+msgstr "You pay {lesson} for each lesson they finish, plus AI usage: about {ai} for each new lesson."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "__ceDe"
+msgid "Pay for people who prepare for your jobs?"
+msgstr "Pay for people who prepare for your jobs?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
 msgstr "They lose access to your dashboard right away."

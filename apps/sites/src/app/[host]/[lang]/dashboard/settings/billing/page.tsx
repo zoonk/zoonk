@@ -3,6 +3,7 @@ import {
   SubscribeBar,
   UpdatePaymentBar,
 } from "@/components/dashboard/billing/billing-actions";
+import { ConfirmingPayment } from "@/components/dashboard/billing/confirming-payment";
 import { InvoiceList } from "@/components/dashboard/billing/invoice-list";
 import { LimitReached } from "@/components/dashboard/billing/limit-reached";
 import { LimitSetting } from "@/components/dashboard/billing/limit-setting";
@@ -14,12 +15,23 @@ import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getCompanyBill } from "@zoonk/core/brands/billing/get-company-bill";
+import { isCheckoutUnsaved } from "@zoonk/core/brands/billing/settle-checkout";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { Suspense } from "react";
 
 type Bill = Extract<Awaited<ReturnType<typeof getCompanyBill>>, { status: "ready" }>;
+
+async function Confirming() {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage title={t("Confirming your payment")}>
+      <ConfirmingPayment />
+    </SettingsPage>
+  );
+}
 
 async function NotSubscribed() {
   const t = await getExtracted();
@@ -109,6 +121,11 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
 
 async function Billing() {
   const { month, plan } = readyOrMissing(await getCompanyBill());
+
+  // Someone who just paid is never asked to pay again.
+  if ((plan.status === "none" || plan.status === "canceled") && (await isCheckoutUnsaved())) {
+    return <Confirming />;
+  }
 
   if (plan.status === "none") {
     return <NotSubscribed />;

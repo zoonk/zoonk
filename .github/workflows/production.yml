@@ -72,6 +72,8 @@ jobs:
       # something CI didn't check.
       - name: Require successful CI for the tagged commit
         run: pnpm deploy:require-ci
+      - name: Check every app has the settings it needs, before anything changes
+        run: pnpm deploy check-settings
       - name: Load production database credentials
         run: pnpm deploy:database
       - name: Check every app runs one release and keep open tabs off older ones
