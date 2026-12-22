@@ -59,14 +59,7 @@ Read the store's message before changing anything.
 
 ## Raising `oldest`
 
-`oldest` in [store-builds.json](../../../apps/store-builds.json) is the oldest version of each app the API still answers in full. A learner below it is asked to update, so raise it only when one of these holds for that platform:
-
-- every version below it had no sessions in Sentry for 30 days, or
-- a contract change needs it, and the version replacing them has been available to everyone in that store for 60 days. Read that day from the store (`currentVersionReleaseDate` from `https://itunes.apple.com/lookup?bundleId=com.zoonk`, the update date on Play's page), never from Sentry, whose sessions include test builds.
-
-The 2.13.0 builds don't say which version they are, so they can't be asked to update: only the first condition retires them.
-
-Set `since` to today in the same PR. The API's check keeps protecting the retired builds for 14 days from `since`, so what they read is removed in a later PR.
+`oldest` in [store-builds.json](../../../apps/store-builds.json) is the oldest version of each app Zoonk supports: a learner below it is asked to update. [The API's rules](../../../apps/api/AGENTS.md#apps-in-the-stores) say when it can go up and what else to set in that PR. Read the day a version became available to everyone from its store (`currentVersionReleaseDate` from `https://itunes.apple.com/lookup?bundleId=com.zoonk`, the update date on Play's page), never from Sentry, whose sessions include test builds.
 
 ## Setup
 
