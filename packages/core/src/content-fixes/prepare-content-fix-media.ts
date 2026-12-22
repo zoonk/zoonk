@@ -15,6 +15,7 @@ import {
   type ContentFixMediaNeed,
   type ProducedContentFixMedia,
   readContentFixMedia,
+  withoutMarks,
 } from "./media-schema";
 
 export {
@@ -230,14 +231,6 @@ export async function produceFixMarks(need: MarksNeed): Promise<ProducedContentF
       underline: data.screens[index]?.underline ?? null,
     })),
   };
-}
-
-/**
- * A screen without its example box still teaches, so marks that can't be made never hold a fix:
- * the result marks nothing new, and each screen keeps the quotes that still fit.
- */
-function withoutMarks(need: MarksNeed): ProducedContentFixMedia {
-  return { key: need.key, kind: "marks", screens: [] };
 }
 
 export async function failFixMedia({

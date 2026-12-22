@@ -1,5 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { courseCategories } from "./course-categories";
@@ -105,20 +106,35 @@ export const FIX_HANDLERS = [
   organizationSet,
 ] as const;
 
-/** What `pnpm zoonk staff models` tells an agent it may propose for each model. */
-export const FIXABLE_MODELS: ReadonlyMap<
+type FixableModels = ReadonlyMap<
   string,
   (NonNullable<FixHandler["proposal"]> & { operation: string })[]
-> = new Map(
-  [...new Set(FIX_HANDLERS.map((handler) => handler.model))].map((model) => [
-    model,
-    FIX_HANDLERS.flatMap((handler: FixHandler) =>
-      handler.model === model && handler.proposal
-        ? [{ ...handler.proposal, operation: handler.op }]
-        : [],
-    ),
-  ]),
-);
+>;
+
+function isOpenTo({ audience }: FixHandler, scope: FixScope["kind"]): boolean {
+  return audience === "everyone" || audience === scope;
+}
+
+function listFixableModels(scope: FixScope["kind"]): FixableModels {
+  const open = FIX_HANDLERS.filter((handler: FixHandler) => isOpenTo(handler, scope));
+
+  return new Map(
+    [...new Set(open.map((handler) => handler.model))].map((model) => [
+      model,
+      open.flatMap((handler: FixHandler) =>
+        handler.model === model && handler.proposal
+          ? [{ ...handler.proposal, operation: handler.op }]
+          : [],
+      ),
+    ]),
+  );
+}
+
+/** What `pnpm zoonk staff models` tells an agent it may propose for each model. */
+export const FIXABLE_MODELS = listFixableModels("staff");
+
+/** What a company's team, or its AI, may change of its own. */
+export const COMPANY_MODELS = listFixableModels("company");
 
 export function findStoredHandler(change: { model: string; op: string }): FixHandler {
   const handler = FIX_HANDLERS.find(
@@ -132,18 +148,24 @@ export function findStoredHandler(change: { model: string; op: string }): FixHan
   return handler;
 }
 
-function describeOperations(model: string): string {
-  const operations = FIXABLE_MODELS.get(model)?.map((operation) => operation.operation) ?? [];
+function describeOperations(model: string, scope: FixScope): string {
+  const models = scope.kind === "staff" ? FIXABLE_MODELS : COMPANY_MODELS;
+  const operations = models.get(model)?.map((operation) => operation.operation) ?? [];
 
-  return operations.length > 0
-    ? `${model} takes ${operations.join(", ")}.`
-    : `${model} isn't fixable. Run pnpm zoonk staff models to see what is.`;
+  if (operations.length > 0) {
+    return `${model} takes ${operations.join(", ")}.`;
+  }
+
+  return scope.kind === "staff"
+    ? `${model} isn't fixable. Run pnpm zoonk staff models to see what is.`
+    : `${model} can't change here. You can change ${[...models.keys()].toSorted().join(", ")}.`;
 }
 
 /** A proposed change names its model and carries one operation's key, such as `set` or `retire`. */
 export function prepareProposedChange(
   db: TransactionClient,
   change: unknown,
+  scope: FixScope,
 ): Promise<Resolution<unknown>> {
   if (!isJsonObject(change) || typeof change.model !== "string") {
     return Promise.resolve(refuse("Each change is { model, id, <operation> }."));
@@ -152,14 +174,20 @@ export function prepareProposedChange(
   const { model } = change;
 
   const handlers = FIX_HANDLERS.filter(
-    (handler: FixHandler) => handler.model === model && handler.proposal && handler.op in change,
+    (handler: FixHandler) =>
+      handler.model === model &&
+      isOpenTo(handler, scope.kind) &&
+      handler.proposal &&
+      handler.op in change,
   );
 
   const [handler] = handlers;
 
   if (!handler || handlers.length > 1) {
-    return Promise.resolve(refuse(`A change carries one operation. ${describeOperations(model)}`));
+    return Promise.resolve(
+      refuse(`A change carries one operation. ${describeOperations(model, scope)}`),
+    );
   }
 
-  return handler.propose(db, change);
+  return handler.propose(db, change, scope);
 }

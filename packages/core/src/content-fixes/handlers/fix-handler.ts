@@ -1,6 +1,8 @@
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { companyRowProblem } from "../_utils/company-rows";
+import { type FixScope } from "../_utils/fix-scope";
 import { type Json, type Resolution, refuse } from "../_utils/resolved-change";
 import { type ProducedContentFixMedia } from "../media-schema";
 
@@ -33,8 +35,15 @@ export type FixContext = {
   now: Date;
 };
 
+/** Who may propose an operation. A company reaches only its own rows with it. */
+export type FixAudience = "company" | "everyone" | "staff";
+
 type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string }> = {
+  /** Staff only unless a handler says otherwise. */
+  audience?: FixAudience;
   model: Model;
+  /** The part of a proposal whose ids the proposer chose; all of it unless the server adds its own. */
+  named?: (proposed: Proposed) => unknown;
   /** The key a proposal carries (`set`, `retire`…) and the stored change's `op`. */
   op: string;
   /** Present for an operation the CLI may propose; an operation only a revert builds has none. */
@@ -47,13 +56,18 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
   stored: z.ZodType<Stored>;
   /** Where the rows this handler writes live, so approval locks them before checking them. */
   table: Sql;
-  resolve: (db: TransactionClient, proposed: Proposed) => Promise<Resolution<Stored>>;
+  resolve: (
+    db: TransactionClient,
+    proposed: Proposed,
+    scope: FixScope,
+  ) => Promise<Resolution<Stored>>;
   /** What approving prepares again, so a rule added later still applies to a waiting fix. */
   toProposed: (stored: Stored) => Proposed;
   revert: (
     db: TransactionClient,
     stored: Stored,
     context: FixContext,
+    scope: FixScope,
   ) => Promise<Resolution<unknown>>;
   apply: (tx: TransactionClient, stored: Stored, context: FixContext) => Promise<void>;
   /**
@@ -68,18 +82,28 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
 
 export type FixHandler<Model extends string = string, Stored = unknown> = {
   apply: (tx: TransactionClient, stored: unknown, context: FixContext) => Promise<void>;
+  audience: FixAudience;
   linkedSince: (stored: unknown, fresh: unknown) => string[] | null;
   lockRows: (stored: unknown) => { ids: string[]; table: Sql };
   model: Model;
   op: string;
   planRoots: (stored: unknown) => PlanRoots;
-  propose: (db: TransactionClient, proposed: unknown) => Promise<Resolution<unknown>>;
+  propose: (
+    db: TransactionClient,
+    proposed: unknown,
+    scope: FixScope,
+  ) => Promise<Resolution<unknown>>;
   proposal: { example?: Json; fields: readonly string[]; rules: string } | null;
-  reprepare: (db: TransactionClient, stored: unknown) => Promise<Resolution<unknown>>;
+  reprepare: (
+    db: TransactionClient,
+    stored: unknown,
+    scope: FixScope,
+  ) => Promise<Resolution<unknown>>;
   revert: (
     db: TransactionClient,
     stored: unknown,
     context: FixContext,
+    scope: FixScope,
   ) => Promise<Resolution<unknown>>;
   stored: z.ZodType<Stored>;
   targets: (stored: unknown) => FixTarget[];
@@ -100,9 +124,35 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
   spec: FixHandlerSpec<Model, Proposed, Stored>,
 ): FixHandler<Model, Stored> {
   const read = (stored: unknown) => spec.stored.parse(stored);
+  const audience = spec.audience ?? "staff";
+
+  async function reachProblem(
+    db: TransactionClient,
+    proposed: Proposed,
+    scope: FixScope,
+  ): Promise<string | null> {
+    if (scope.kind === "staff") {
+      return audience === "company"
+        ? `Only a company changes its own ${spec.model} this way.`
+        : null;
+    }
+
+    if (audience === "staff") {
+      return `${spec.model} can't change this way.`;
+    }
+
+    const named = spec.named ? spec.named(proposed) : proposed;
+    return companyRowProblem(db, { named, organizationId: scope.organizationId });
+  }
+
+  async function resolveInScope(db: TransactionClient, proposed: Proposed, scope: FixScope) {
+    const problem = await reachProblem(db, proposed, scope);
+    return problem ? refuse(problem) : spec.resolve(db, proposed, scope);
+  }
 
   return {
     apply: (tx, stored, context) => spec.apply(tx, read(stored), context),
+    audience,
     linkedSince: (stored, fresh) => spec.linkedSince?.(read(stored), fresh) ?? null,
     lockRows: (stored) => {
       const change = read(stored);
@@ -118,7 +168,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
           rules: spec.proposal.rules,
         }
       : null,
-    propose: async (db, proposed) => {
+    propose: async (db, proposed, scope) => {
       const parsed = spec.proposal?.schema.safeParse(proposed);
 
       if (!parsed) {
@@ -126,11 +176,15 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
       }
 
       return parsed.success
-        ? spec.resolve(db, parsed.data)
+        ? resolveInScope(db, parsed.data, scope)
         : refuse(`${spec.model} ${spec.op}: ${describeIssues(parsed.error)}`);
     },
-    reprepare: (db, stored) => spec.resolve(db, spec.toProposed(read(stored))),
-    revert: (db, stored, context) => spec.revert(db, read(stored), context),
+    reprepare: (db, stored, scope) => resolveInScope(db, spec.toProposed(read(stored)), scope),
+    revert: async (db, stored, context, scope) => {
+      const change = read(stored);
+      const problem = await reachProblem(db, spec.toProposed(change), scope);
+      return problem ? refuse(problem) : spec.revert(db, change, context, scope);
+    },
     stored: spec.stored,
     targets: (stored) => spec.targets(read(stored)),
   };

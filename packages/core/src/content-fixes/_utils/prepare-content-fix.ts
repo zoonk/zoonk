@@ -12,6 +12,7 @@ import {
   normalizeContentFixMediaNeed,
   readContentFixMedia,
 } from "../media-schema";
+import { type FixScope } from "./fix-scope";
 import { changesLessonOutline, changesLessonPlan, lessonProblem } from "./lesson-problem";
 import { changesLearnerLesson } from "./lesson-version-effect";
 import { type FixUnit, type Json, type Refusal, type Resolution, refuse } from "./resolved-change";
@@ -27,20 +28,18 @@ export type PreparedFix = {
 /** Reads what one change touches now and returns what it would write. */
 export type ChangeResolver = (db: TransactionClient) => Promise<Resolution<unknown>>;
 
-export function proposedChange(change: unknown): ChangeResolver {
-  return (db) => prepareProposedChange(db, change);
+export function proposedChange(change: unknown, scope: FixScope): ChangeResolver {
+  return (db) => prepareProposedChange(db, change, scope);
 }
 
-export function storedChange(change: StoredChange): ChangeResolver {
-  return (db) => findStoredHandler(change).reprepare(db, change);
+export function storedChange(change: StoredChange, scope: FixScope): ChangeResolver {
+  return (db) => findStoredHandler(change).reprepare(db, change, scope);
 }
 
-export function inverseChanges(original: {
-  changes: unknown;
-  decidedAt: Date | null;
-  id: string;
-  media: unknown;
-}): ChangeResolver[] {
+export function inverseChanges(
+  original: { changes: unknown; decidedAt: Date | null; id: string; media: unknown },
+  scope: FixScope,
+): ChangeResolver[] {
   const media = new Map(
     readContentFixMedia(original.media).flatMap(({ need, result }) =>
       !result || result === "failed" ? [] : [[need.key, result] as const],
@@ -51,7 +50,7 @@ export function inverseChanges(original: {
 
   return contentFixChangesSchema
     .parse(original.changes)
-    .map((change) => (db) => findStoredHandler(change).revert(db, change, context));
+    .map((change) => (db) => findStoredHandler(change).revert(db, change, context, scope));
 }
 
 export function targetsOf(change: StoredChange): FixTarget[] {
@@ -176,7 +175,7 @@ async function deletedExplanationProblem(
 
 async function unitProblem(
   db: TransactionClient,
-  { changes, unit }: { changes: readonly StoredChange[]; unit: FixUnit },
+  { changes, scope, unit }: { changes: readonly StoredChange[]; scope: FixScope; unit: FixUnit },
 ): Promise<string | null> {
   if (unit.kind === "item") {
     return deletedExplanationProblem(db, changes);
@@ -193,6 +192,7 @@ async function unitProblem(
           lessonId: unit.id,
           outline: changesLessonOutline(changes),
           plan: changesLessonPlan(changes),
+          scope,
         })) ??
     (await deletedExplanationProblem(db, changes)) ??
     (await numericScreenProblem(db, changes)) ??
@@ -210,6 +210,7 @@ type ResolvedFix = Omit<PreparedFix, "effects"> & { changeEffects: ContentFixEff
 export async function resolveContentFix(
   db: TransactionClient,
   resolvers: readonly ChangeResolver[],
+  scope: FixScope,
 ): Promise<Refusal | { fix: ResolvedFix; ok: true }> {
   const resolved = await Promise.all(resolvers.map((resolve) => resolve(db)));
 
@@ -240,7 +241,7 @@ export async function resolveContentFix(
   }
 
   const problem =
-    overlapProblem(stored) ?? (await unitProblem(db, { changes: stored, unit: first.unit }));
+    overlapProblem(stored) ?? (await unitProblem(db, { changes: stored, scope, unit: first.unit }));
 
   if (problem) {
     return refuse(problem);

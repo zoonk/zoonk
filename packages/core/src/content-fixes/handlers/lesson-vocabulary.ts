@@ -1,6 +1,7 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { scriptProblem } from "../../library/language/_utils/romanization";
+import { STAFF_SCOPE } from "../_utils/fix-scope";
 import { lessonProblem } from "../_utils/lesson-problem";
 import { type Json, type Resolution, changedFields, refuse } from "../_utils/resolved-change";
 import { type ContentFixEffect } from "../contract";
@@ -134,7 +135,7 @@ async function resolveLessonRow<Model extends LessonRowModel>(
 
   const [row, lesson, language] = await Promise.all([
     loadLessonRow(db, { id, lessonId, model }),
-    lessonProblem(db, { lessonId }),
+    lessonProblem(db, { lessonId, scope: STAFF_SCOPE }),
     db.lesson.findUnique({ select: { targetLanguage: true }, where: { id: lessonId } }),
   ]);
 

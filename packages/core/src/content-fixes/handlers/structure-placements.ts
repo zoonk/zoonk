@@ -39,7 +39,8 @@ const chaptersSchema = z
   .min(1);
 
 export const courseChapters = collectionHandler({
-  load: async (db, id, value) => {
+  audience: "everyone",
+  load: async (db, id, value, scope) => {
     const after = chaptersSchema.parse(value);
 
     const [row, chapters] = await Promise.all([
@@ -67,6 +68,7 @@ export const courseChapters = collectionHandler({
           { ...row, ownerId: row.userId },
           chapters,
           after.map((chapter) => chapter.chapterId),
+          scope,
         ) ?? organizationProblem(getCourseOrganizationId(row), chapters),
       roots: {
         chapterIds: [
@@ -114,7 +116,8 @@ export const courseChapters = collectionHandler({
 });
 
 export const chapterLessons = collectionHandler({
-  load: async (db, id, value) => {
+  audience: "everyone",
+  load: async (db, id, value, scope) => {
     const after = collectionIds.parse(value);
 
     const [row, lessons] = await Promise.all([
@@ -143,7 +146,7 @@ export const chapterLessons = collectionHandler({
           .map((lesson) => ({ id: lesson.lessonId, kind: "structureAddressKept" as const })),
         problem: orphan
           ? `Lesson ${orphan.id} still teaches skills and has no other chapter. Use Lesson.setSkills before removing it.`
-          : (sharedProblem(row, lessons, after) ??
+          : (sharedProblem(row, lessons, after, scope) ??
             organizationProblem(getContentOrganizationId(row), lessons)),
         roots: {
           chapterIds: [id],
