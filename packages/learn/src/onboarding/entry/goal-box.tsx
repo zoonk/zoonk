@@ -14,7 +14,6 @@ import {
   type useGoalFieldAction,
 } from "./goal-field";
 import { withoutPasted } from "./pasted-material";
-import { useLocalGoalExample } from "./use-local-goal-example";
 
 type GoalAction = ReturnType<typeof useGoalFieldAction>;
 
@@ -278,15 +277,12 @@ export function ComposerBox({
  */
 export function GoalBox(props: Omit<ComposerBoxProps, "autoFocusOnPointer" | "example" | "label">) {
   const t = useExtracted();
-  const example = useLocalGoalExample();
 
-  const exampleText = t({
+  const example = t({
     description:
-      "Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.",
-    message:
-      "{exam, select, abitur {pass the Abitur, speak {language}…} bac {pass the bac, speak {language}…} enem {pass the ENEM, speak {language}…} exani {pass the EXANI-II, speak {language}…} kyotsu {do well on the Common Test, speak {language}…} matura {pass the matura, speak {language}…} maturita {pass the maturità, speak {language}…} suneung {do well on the CSAT, speak {language}…} yks {do well on the YKS, speak {language}…} other {pass the SAT, speak {language}…}}",
-    values: example,
+      "The empty goal box's example after “I want to”: an exam, then a language. Each language shows its own learners' example here, not a translation: the main exam its students take, and English as the language to speak. In Brazilian Portuguese “passar no Enem, falar inglês…”.",
+    message: "get ready for the SAT, speak Spanish…",
   });
 
-  return <ComposerBox autoFocusOnPointer example={exampleText} label={t("I want to")} {...props} />;
+  return <ComposerBox autoFocusOnPointer example={example} label={t("I want to")} {...props} />;
 }
