@@ -161,8 +161,9 @@ describe(addExamWords, () => {
           { area: "Geometry", topics: ["Vectors"] },
         ],
       },
+      inputVersion: plan.inputVersion + 1,
       settings: { examSubjects: ["Algebra"] },
-      version: plan.version + 1,
+      version: plan.version,
     });
 
     await expect(prisma.attempt.findUnique({ where: { id: graded.id } })).resolves.toMatchObject({
