@@ -1,17 +1,10 @@
 import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import {
-  getAllowanceCacheTag,
-  getGoalsCacheTag,
-  getLearningProfileCacheTag,
-} from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
-import { setActiveGoal } from "../../goals/_utils/set-active-goal";
-import { type LearnerSession, getLearnerSession } from "../../users/get-session";
-import { findBrandSubscription } from "../sites/subscription";
+import { getLearnerSession } from "../../users/get-session";
+import { findMissingConsent, makeCurrent } from "./_utils/company-start";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget } from "./_utils/request-view";
 import { type AnswerCourse, ensureAnswerCourse } from "./answer-course";
@@ -57,65 +50,6 @@ async function readPlanTitle({
       : null;
 
   return problem?.title ?? title;
-}
-
-/**
- * On a company's own site nobody gets this far without its notice. At zoonk.com an account accepts
- * it here first, since a subscribed company sees who learns with it. A guest shares nothing.
- */
-async function findMissingConsent({
-  organizationId,
-  session,
-}: {
-  organizationId: string;
-  session: LearnerSession;
-}): Promise<string | null> {
-  if (session.site || session.user.isAnonymous) {
-    return null;
-  }
-
-  const [subscription, person, organization] = await Promise.all([
-    findBrandSubscription({ organizationId }),
-    prisma.brandPerson.findUnique({
-      where: { organizationUser: { organizationId, userId: session.user.id } },
-    }),
-    prisma.organization.findUniqueOrThrow({
-      select: { slug: true },
-      where: { id: organizationId },
-    }),
-  ]);
-
-  return subscription && !person?.consentedAt ? organization.slug : null;
-}
-
-/**
- * Opens a plan already under way. Someone who starts at zoonk.com studies there, so their Today
- * turns to it; a company's own site never moves it.
- */
-async function makeCurrent({
-  goalId,
-  organizationId,
-  session,
-}: {
-  goalId: string;
-  organizationId: string;
-  session: LearnerSession;
-}): Promise<void> {
-  const userId = session.user.id;
-
-  await prisma.$transaction(async (tx) => {
-    await setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId });
-
-    if (!session.site) {
-      await setActiveGoal(tx, { activeGoalId: goalId, userId });
-    }
-  });
-
-  revalidateCacheTags([
-    getAllowanceCacheTag(userId),
-    getGoalsCacheTag(userId),
-    getLearningProfileCacheTag(userId),
-  ]);
 }
 
 /**

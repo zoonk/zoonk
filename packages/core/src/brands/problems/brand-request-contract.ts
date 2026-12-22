@@ -71,8 +71,13 @@ export const brandRequestInputSchema = z
 
 export type BrandRequestInput = z.infer<typeof brandRequestInputSchema>;
 
-/** What the course answers. An opening's course is planned, saved and pinned the same way. */
-export type AnswerTarget = { id: string; kind: "problem" | "request" };
+/**
+ * What the course answers. A job's course and the company's one course on how it works (`culture`,
+ * by the company's id) are shared too, and written once in each language it offers.
+ */
+export type AnswerTarget =
+  | { id: string; kind: "culture" | "opening"; language: string }
+  | { id: string; kind: "problem" | "request" };
 
 export const brandRequestViewSchema = z
   .object({

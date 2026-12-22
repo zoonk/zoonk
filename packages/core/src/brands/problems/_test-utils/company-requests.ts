@@ -3,6 +3,8 @@ import {
   type UnderstoodBrandNeed,
   understandBrandNeed,
 } from "@zoonk/ai/tasks/brands/understand-brand-need";
+import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
+import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { vi } from "vitest";
@@ -17,7 +19,6 @@ import {
   ensureAnswerCourse,
   finishAnswerCourse,
   planAnswerChapter,
-  writeAnswer,
 } from "../answer-course";
 import { type AnswerTarget } from "../brand-request-contract";
 import { toProblemRequest } from "../problem-request";
@@ -28,6 +29,7 @@ import {
   recordRequestRun,
   saveProblem,
 } from "../understand-request";
+import { listPlacedLessons, writeAnswer } from "../write-answer";
 
 const RUN = "answering";
 
@@ -74,25 +76,26 @@ export function mockNeed(need: Partial<UnderstoodBrandNeed> = {}): void {
   );
 }
 
-export function mockAnswer(lessons: number): void {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
-  const answer = toRun({
+/** A path as any of its writers returns it, each lesson with a skill of its own. */
+function toPath({ lessons, title }: { lessons: readonly string[]; title: string }) {
+  return toRun({
     description: "Send reminders that get invoices paid.",
-    lessons: Array.from({ length: lessons }, (_, index) => ({
-      canDo: `Do step ${index + 1}`,
-      description: `Covers step ${index + 1}.`,
+    lessons: lessons.map((lesson) => ({
+      canDo: `Do ${lesson}`,
+      description: `Covers ${lesson}.`,
       estimatedMinutes: 3,
-      skills: [`Do step ${index + 1} ${crypto.randomUUID()}`],
-      title: `Step ${index + 1}`,
+      skills: [`Do ${lesson} ${crypto.randomUUID()}`],
+      title: lesson,
     })),
     objectives: ["Get paid on time"],
     skillKeys: [],
-    title: "Paid before the due date",
+    title,
     tools: [],
-  }) as unknown as Awaited<ReturnType<typeof answerBrandProblem>>;
+  });
+}
 
-  vi.mocked(answerBrandProblem).mockResolvedValue(answer);
-
+/** Every lesson is new to the library. */
+function mockNewLessons(): void {
   vi.mocked(generateSearchTerms).mockImplementation(
     async ({ subjects }) =>
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the terms are read.
@@ -102,6 +105,39 @@ export function mockAnswer(lessons: number): void {
   );
 
   vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
+}
+
+export function mockJobPath(): void {
+  vi.mocked(writeBrandCulture).mockImplementation(
+    async () =>
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
+      toPath({
+        lessons: ["Tell a mistake early", "Say no kindly"],
+        title: "How Halden works",
+      }) as unknown as Awaited<ReturnType<typeof writeBrandCulture>>,
+  );
+
+  vi.mocked(writeOpeningPath).mockImplementation(
+    async () =>
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
+      toPath({
+        lessons: ["Find a worn chain", "Answer an upset rider", "Practice interview"],
+        title: "Ready for the workshop",
+      }) as unknown as Awaited<ReturnType<typeof writeOpeningPath>>,
+  );
+
+  mockNewLessons();
+}
+
+export function mockAnswer(lessons: number): void {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
+  const answer = toPath({
+    lessons: Array.from({ length: lessons }, (_, index) => `Step ${index + 1}`),
+    title: "Paid before the due date",
+  }) as unknown as Awaited<ReturnType<typeof answerBrandProblem>>;
+
+  vi.mocked(answerBrandProblem).mockResolvedValue(answer);
+  mockNewLessons();
 }
 
 /** A request's run, without a problem to match it with. */
@@ -151,7 +187,8 @@ export async function answerInSteps(target: AnswerTarget) {
     },
   });
 
-  const lessonIds = attached.lessons && (await resolveScopeLessons(attached.lessons));
+  const own = attached.lessons && (await resolveScopeLessons(attached.lessons));
+  const lessonIds = own && [...(await listPlacedLessons(target)), ...own];
   const saved = await finishOutlineChapter({ ...attached, lessonIds, plan });
   await finishAnswerCourse({ course, status: "completed", workflowRunId: RUN });
   return { ...course, lessonIds: saved.lessonIds };

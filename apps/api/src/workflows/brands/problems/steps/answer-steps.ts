@@ -4,8 +4,12 @@ import {
   findGoalAnswer,
   finishAnswerCourse,
   planAnswerChapter,
-  writeAnswer,
 } from "@zoonk/core/brands/problems/answer-course";
+import {
+  findCultureTarget,
+  listPlacedLessons,
+  writeAnswer,
+} from "@zoonk/core/brands/problems/write-answer";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 import {
   attachOutlineChapter,
@@ -20,6 +24,16 @@ export async function ensureAnswerCourseStep(input: Parameters<typeof ensureAnsw
 export async function claimAnswerStep(input: Parameters<typeof claimAnswer>[0]) {
   "use step";
   return claimAnswer(input);
+}
+
+export async function findCultureTargetStep(input: Parameters<typeof findCultureTarget>[0]) {
+  "use step";
+  return findCultureTarget(input);
+}
+
+export async function listPlacedLessonsStep(input: Parameters<typeof listPlacedLessons>[0]) {
+  "use step";
+  return listPlacedLessons(input);
 }
 
 export async function writeAnswerStep(input: Parameters<typeof writeAnswer>[0]) {

@@ -46,6 +46,7 @@ function toOriginColumns({
   replacesGoal?: Pick<Goal, "onboardingDraftId">;
 }) {
   return {
+    brandOpeningId: companyRequest?.openingId ?? null,
     brandProblemId: companyRequest?.problemId ?? null,
     onboardingDraftId:
       card?.draftId ?? companyRequest?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
@@ -53,8 +54,8 @@ function toOriginColumns({
   };
 }
 
-/** A goal started from what a person asked on a company's page. */
-type CompanyRequest = { draftId: string; problemId: string | null };
+/** A goal started from what a person asked on a company's page, or from one of its jobs. */
+type CompanyRequest = { draftId?: string; openingId?: string; problemId?: string | null };
 
 type GoalRecord = {
   card?: CardPlace;

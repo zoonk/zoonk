@@ -144,11 +144,13 @@ export const TASK_WAITS = {
   "upload-visibility": "later",
   "word-ipa": "soon",
   "work-field": "later",
+  "write-brand-culture": "learner",
   "write-brand-explorer": "learner",
   "write-brand-page": "learner",
   "write-first-stop-practice": "learner",
   "write-item-set": "soon",
   "write-listening-set": "soon",
+  "write-opening-path": "learner",
   "write-writing-prompt": "soon",
   "writing-feedback": "learner",
 } as const satisfies Record<string, CallWait>;
