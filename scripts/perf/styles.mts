@@ -68,6 +68,11 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 
+  // A company site's learner screens are Main's, so they get Main's room; the company's own page doesn't.
+  if (app === "sites" && where.endsWith(`${sep}learner.css`)) {
+    return MAIN_APP_CSS_BYTES;
+  }
+
   return ["admin", "mailbox", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
 }
 

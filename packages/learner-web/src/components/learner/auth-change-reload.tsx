@@ -1,7 +1,7 @@
 "use client";
 
-import { reloadOnAuthChange } from "@zoonk/learner-web/lib/auth/auth-change";
 import { useEffect } from "react";
+import { reloadOnAuthChange } from "../../lib/auth/auth-change";
 
 export function AuthChangeReload() {
   useEffect(() => reloadOnAuthChange(), []);
