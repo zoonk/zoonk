@@ -2635,7 +2635,7 @@ msgstr "このコースに沿った学習計画"
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.EmwXRU"
 msgid "Get ready for the <em>{exam}</em>"
-msgstr "目標は<em>{exam}</em>"
+msgstr "試験対策：<em>{exam}</em>"
 
 #. On a course's page, over what the learner can do after it. <em> marks the part on its own line.
 #: src/components/catalog-site/course-intro.tsx
@@ -3631,7 +3631,7 @@ msgstr "数レッスンごとに勝負するライバル"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
-msgstr "倒そう、<em>トリックスター</em>"
+msgstr "めざせ、打倒<em>トリックスター</em>"
 
 #. The home page, over a mind map: any topic drawn on one page. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx

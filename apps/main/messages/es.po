@@ -3620,7 +3620,7 @@ msgstr "Las secciones y el cronómetro del examen real"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.kukYjl"
 msgid "Try a timed <em>mock exam</em>"
-msgstr "Haz un simulacro <em>con tiempo limitado</em>"
+msgstr "Simulacro de examen <em>a contrarreloj</em>"
 
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.XE5Dxa"
