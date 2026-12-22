@@ -29,18 +29,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -90,11 +93,17 @@ internal fun TunerView(
 
 @Composable
 private fun TunerTitle(turn: Turn?) =
-    Text(
-        stringResource(turn?.words ?: R.string.activities_play_tune_each),
-        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-        textAlign = TextAlign.Center,
-    )
+    // In the room of the longest title, so nothing under it moves when one takes a second line.
+    Box {
+        Turn.entries.forEach { each ->
+            Text(
+                stringResource(each.words),
+                Modifier.alpha(if (each == (turn ?: Turn.Done)) 1f else 0f).align(Alignment.TopCenter),
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
 
 /** The string's name, beside which one to pluck and, once it settles, which way to turn its peg. */
 @Composable
@@ -224,7 +233,11 @@ private fun Strings(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+        // The circles can't grow with the learner's text size, so the names in them don't: the asked one is large above.
+        LocalDensity provides Density(LocalDensity.current.density),
+    ) {
         Row(Modifier.widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             strings.forEachIndexed { index, string ->
                 val isTuned = tuning.tuned[index]

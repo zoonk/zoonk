@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.zoonk.android.feature.activities.music.MusicClock
 import com.zoonk.android.ui.theme.ZoonkMotion
 import kotlinx.coroutines.delay
@@ -45,10 +46,11 @@ internal fun CountedName(
 
         if (timeline != null && counted != null) {
             val ink = MaterialTheme.colorScheme.onSurface
+            val light = min(LIGHT, height * LIGHT_SHARE)
             // Under the name, where it takes no room from the drawing.
-            Row(Modifier.offset(y = LIGHT + LIGHTS_UNDER), horizontalArrangement = Arrangement.spacedBy(LIGHTS_GAP)) {
+            Row(Modifier.offset(y = light + LIGHTS_UNDER), horizontalArrangement = Arrangement.spacedBy(LIGHTS_GAP)) {
                 repeat(timeline.clicks.size) { click ->
-                    Box(Modifier.size(LIGHT).background(if (click < counted) ink else ink.copy(alpha = UNLIT), CircleShape))
+                    Box(Modifier.size(light).background(if (click < counted) ink else ink.copy(alpha = UNLIT), CircleShape))
                 }
             }
         }
@@ -78,5 +80,8 @@ private const val MS = 1000.0
 private const val PALE = 0.3f
 private const val UNLIT = 0.15f
 private val LIGHT = 16.dp
+
+/** Of a small name, where the room is low. */
+private const val LIGHT_SHARE = 0.4f
 private val LIGHTS_GAP = 10.dp
 private val LIGHTS_UNDER = 4.dp
