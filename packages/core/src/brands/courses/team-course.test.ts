@@ -2,13 +2,17 @@ import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem"
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { approveOnZoonk, brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { giveBrandPage } from "../pages/claim-disputes";
 import { answerInSteps, mockAnswer } from "../problems/_test-utils/company-requests";
 import { createAnswerCourse } from "../problems/answer-course";
 import { startTeamCourse } from "./start-team-course";
 
+const FILE = "sources/team/playbook.pdf";
 const SECRET = "Loaner bikes over 900 euros need two initials on the green slip.";
 
 /** A company with a private document and the course its team asked for, its lessons named. */
@@ -31,6 +35,7 @@ async function teamCourse() {
       origin: "upload",
       sources: { create: { sourceId: source.id } },
       title: "Workshop playbook.pdf",
+      url: FILE,
     },
   });
 
@@ -109,7 +114,7 @@ describe(startTeamCourse, () => {
     await signInAs(teammate.user);
     const started = await startTeamCourse(input);
 
-    expect(started).toMatchObject({ status: "created" });
+    expect(started).toMatchObject({ needsConsent: true, status: "created" });
 
     await expect(startTeamCourse(input)).resolves.toMatchObject({
       goal: "goal" in started ? started.goal : null,
@@ -141,5 +146,55 @@ describe(startTeamCourse, () => {
     await signInAs(teammate.user);
 
     await expect(startTeamCourse(input)).resolves.toStrictEqual({ status: "notFound" });
+  });
+});
+
+describe(giveBrandPage, () => {
+  it("leaves the next owner nothing of what the last team kept to itself", async () => {
+    const { answer, organizationId, owner } = await teamCourse();
+
+    const [stranger, page] = await Promise.all([
+      userFixture(),
+      prisma.course.findFirstOrThrow({ where: { organizationId, visibility: "public" } }),
+    ]);
+
+    await signInAs(owner);
+
+    const archived = await publishBrandChanges({
+      input: { fixes: [{ changes: [{ archive: true, id: answer.courseId, model: "Course" }] }] },
+      organizationId,
+    });
+
+    expect(archived).toMatchObject({ status: "published" });
+
+    const given = await prisma.$transaction((tx) =>
+      giveBrandPage({ organizationId, proof: "dns", tx, userId: stranger.id }),
+    );
+
+    expect(given).toStrictEqual({ before: [owner.email, expect.any(String)], files: [FILE] });
+
+    await signInAs(stranger);
+
+    await expect(
+      undoBrandChanges({
+        input: { batchId: "batchId" in archived ? archived.batchId : "" },
+        organizationId,
+      }),
+    ).resolves.not.toMatchObject({ status: "published" });
+
+    const team = { organizationId, visibility: "private" } as const;
+
+    const left = await Promise.all([
+      prisma.brandDocument.count({ where: { audience: "team", organizationId } }),
+      prisma.source.count({ where: team }),
+      prisma.course.count({ where: team }),
+      prisma.chapter.count({ where: team }),
+      prisma.lesson.count({ where: team }),
+      prisma.skill.count({ where: team }),
+      prisma.contentFix.count({ where: { organizationId } }),
+    ]);
+
+    expect(left).toStrictEqual([0, 0, 0, 0, 0, 0, 0]);
+    await expect(prisma.course.findUnique({ where: { id: page.id } })).resolves.not.toBeNull();
   });
 });

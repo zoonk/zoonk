@@ -10,7 +10,7 @@ import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
-import { TEAM_COURSE, endTeamStudy } from "../team/_utils/end-team-study";
+import { deleteTeamContent, deleteTeamFiles } from "../team/_utils/delete-team-content";
 import { lockTeam } from "../team/lock-team";
 
 type News = Omit<Parameters<typeof sendBrandClaimNews>[0], "to">;
@@ -28,24 +28,10 @@ export async function tellAboutClaim(news: News & { to: readonly string[] }): Pr
   );
 }
 
-/** Whoever proves the address may be a stranger, so the last team's private material isn't theirs. */
-async function hideTeamContent(tx: TransactionClient, organizationId: string): Promise<void> {
-  const archivedAt = new Date();
-
-  await endTeamStudy(tx, { organizationId });
-
-  await tx.brandDocument.updateMany({
-    data: { archivedAt },
-    where: { archivedAt: null, audience: "team", organizationId },
-  });
-
-  await tx.course.updateMany({
-    data: { archivedAt },
-    where: { ...TEAM_COURSE, archivedAt: null, organizationId },
-  });
-}
-
-/** Gives the page to one person alone. Returns the addresses of whoever ran it before. */
+/**
+ * Gives the page to one person alone. Returns the addresses of whoever ran it before, and the last
+ * team's private files, to delete once this is saved.
+ */
 export async function giveBrandPage({
   organizationId,
   proof,
@@ -56,7 +42,7 @@ export async function giveBrandPage({
   proof: BrandClaimProof;
   tx: TransactionClient;
   userId: string;
-}): Promise<string[]> {
+}): Promise<{ before: string[]; files: string[] }> {
   await lockTeam(tx, organizationId);
 
   const before = await tx.member.findMany({
@@ -68,14 +54,14 @@ export async function giveBrandPage({
   await tx.member.deleteMany({ where: { organizationId } });
   await tx.member.create({ data: { organizationId, role: "owner", userId } });
 
-  await hideTeamContent(tx, organizationId);
+  const files = await deleteTeamContent(tx, organizationId);
 
   await tx.brandSite.update({
     data: { claimProof: proof, claimedAt: new Date() },
     where: { organizationId },
   });
 
-  return before.map((member) => member.user.email);
+  return { before: before.map((member) => member.user.email), files };
 }
 
 export async function openClaimDispute({
@@ -214,17 +200,17 @@ export async function settleClaimDispute({
       return null;
     }
 
-    const before =
-      outcome === "granted" ? await giveBrandPage({ organizationId, proof, tx, userId }) : [];
+    const given =
+      outcome === "granted" ? await giveBrandPage({ organizationId, proof, tx, userId }) : null;
 
-    return { before, dispute };
+    return { dispute, given };
   });
 
   if (!settled) {
     return { status: "notFound" as const };
   }
 
-  const { before, dispute } = settled;
+  const { dispute, given } = settled;
   const { domain, id, name, slug, brandSite } = dispute.organization;
 
   const message = {
@@ -238,7 +224,8 @@ export async function settleClaimDispute({
 
   await Promise.all([
     tellAboutClaim({ ...message, news: outcome, to: [dispute.user.email] }),
-    tellAboutClaim({ ...message, news: "lost", to: before }),
+    tellAboutClaim({ ...message, news: "lost", to: given?.before ?? [] }),
+    deleteTeamFiles(given?.files ?? []),
   ]);
 
   return { status: "settled" as const };
