@@ -1,6 +1,7 @@
 import {
   getAiLessonsQuestion,
   getFreeQuestion,
+  getListeningQuestion,
   getMockScoreQuestion,
 } from "@/components/marketing/pages/shared-questions";
 import { JsonLd } from "@/components/public/json-ld";
@@ -82,13 +83,7 @@ async function getQuestions({ kind }: { kind: CourseKind }): Promise<Question[]>
   if (kind === "instrument") {
     return [
       { ...beginning, answer: t("No. Say how much you already know, and your plan starts there.") },
-      {
-        answer: t(
-          "It listens on your device while you play and shows what it heard. Nothing is recorded.",
-        ),
-        id: "listening",
-        question: t("How does it know what I’m playing?"),
-      },
+      await getListeningQuestion(),
       length,
     ];
   }

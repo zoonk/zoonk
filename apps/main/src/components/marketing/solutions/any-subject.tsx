@@ -18,7 +18,7 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   return [
     {
       answer: t(
-        "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another.",
+        "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another.",
       ),
       id: "what",
       question: t("What can I learn?"),
