@@ -341,7 +341,7 @@ private fun EmailRow(
  * Android first. Another device can take over with "Use this device", and a blocked one says so.
  */
 @Composable
-private fun PushRows(
+internal fun PushRows(
     reminder: StudyReminder,
     thisPhone: Boolean,
     viewModel: RemindersViewModel,

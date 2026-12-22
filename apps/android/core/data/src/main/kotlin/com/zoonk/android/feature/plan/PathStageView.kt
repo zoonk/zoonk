@@ -29,11 +29,12 @@ fun StudyStoryStage.toView() = PathStageView(number, lessonsDone.toInt(), lesson
 fun PlanPathStage.toView() = PathStageView(number, lessonsDone.toInt(), lessonsTotal.toInt(), end)
 
 /**
- * The plan as this build can show it: without what ends a stage or closes a block, or a skipped row, of a kind or in a state it
+ * The plan as this build can show it: without a notice, what ends a stage or closes a block, or a skipped row, of a kind or in a state it
  * doesn't know, which it would otherwise call a practice still to do.
  */
 internal fun Plan.known(): Plan =
     copy(
+        notice = notice?.takeIf { it != Plan.Notice.UNKNOWN_DEFAULT_OPEN_API },
         skipped = skipped.copy(rows = skipped.rows.filter { it.kind != PlanSkippedRow.Kind.UNKNOWN_DEFAULT_OPEN_API }),
         stages =
             stages.map { stage ->

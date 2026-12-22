@@ -1,7 +1,10 @@
 package com.zoonk.android.feature.story
 
+import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
+import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.NextLevelOffer
+import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudyMission
 import com.zoonk.api.models.StudyStoryBeat
@@ -12,7 +15,10 @@ import com.zoonk.api.models.StudyStoryBeatLevel
 import com.zoonk.api.models.StudyStoryBeatMilestone
 import com.zoonk.api.models.StudyStoryBeatMissions
 import com.zoonk.api.models.StudyStoryBeatNextLevel
+import com.zoonk.api.models.StudyStoryBeatStageWon
+import com.zoonk.api.models.StudyStoryBeatWeek
 import com.zoonk.api.models.StudyStoryStop
+import com.zoonk.api.models.StudyWeekBeat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -88,6 +94,34 @@ class StoryUnknownValuesTest {
                 offer = unknownValue<NextLevelOffer>("NextLevelOffer"),
             )
         assertNoScreen(StudyStoryBeat.StudyStoryBeatNextLevelValue(next))
+    }
+
+    @Test
+    fun whatCompletedAStageAndHowItsReminderComesChangeNothingShown() {
+        assertEquals(
+            beats(StudyStoryBeat.StudyStoryBeatStageWonValue(knownValue<StudyStoryBeatStageWon>("StudyStoryBeatStageWon.by"))),
+            beats(StudyStoryBeat.StudyStoryBeatStageWonValue(unknownValue<StudyStoryBeatStageWon>("StudyStoryBeatStageWon.by"))),
+        )
+        assertEquals(
+            beats(StudyStoryBeat.StudyStoryBeatWeekValue(knownValue<StudyStoryBeatWeek>("StudyStoryBeatWeek.reminder.channel"))),
+            beats(StudyStoryBeat.StudyStoryBeatWeekValue(unknownValue<StudyStoryBeatWeek>("StudyStoryBeatWeek.reminder.channel"))),
+        )
+        assertEquals(
+            earnedBeats(Earned("block", week = knownValue<StudyWeekBeat>("StudyWeekBeat.reminder.channel"))),
+            earnedBeats(Earned("block", week = unknownValue<StudyWeekBeat>("StudyWeekBeat.reminder.channel"))),
+        )
+        assertEquals(
+            knownValue<CompletedLanguageConversation>("CompletedLanguageConversation.stageWon.by").ending(),
+            unknownValue<CompletedLanguageConversation>("CompletedLanguageConversation.stageWon.by").ending(),
+        )
+    }
+
+    @Test
+    fun aBlockThatCompletedAMissionThisBuildDoesNotKnowCelebratesNone() {
+        fun missions(block: StudyBlockCompletion) = block.storyBeats(StoryTask.Practice).filterIsInstance<StoryBeat.Missions>()
+
+        assertEquals(1, missions(knownValue("StudyBlockCompletion.completedMissions")).size)
+        assertEquals(0, missions(unknownValue("StudyBlockCompletion.completedMissions")).size)
     }
 
     private fun assertNoScreen(beat: StudyStoryBeat) = assertEquals(emptyList<StoryBeat>(), beats(beat))

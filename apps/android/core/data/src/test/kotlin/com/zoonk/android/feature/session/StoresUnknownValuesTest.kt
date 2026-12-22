@@ -2,16 +2,23 @@ package com.zoonk.android.feature.session
 
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.CountingApi
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.knownValue
+import com.zoonk.android.data.unknownAnswer
 import com.zoonk.android.data.unknownValue
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.country.choices
 import com.zoonk.android.feature.exam.FakeMockApi
 import com.zoonk.android.feature.exam.mockOptions
 import com.zoonk.android.feature.language.LanguageUnitApi
 import com.zoonk.android.feature.language.LanguageUnitStore
+import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.mindmaps.item
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.mock.MockStore
+import com.zoonk.android.feature.onboarding.LiveOnboardingApi
+import com.zoonk.android.feature.plan.LivePlanApi
 import com.zoonk.android.feature.plan.known
 import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -20,7 +27,9 @@ import com.zoonk.android.feature.today.toRead
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamMoment
+import com.zoonk.api.models.FieldMap
 import com.zoonk.api.models.LanguageUnit
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.NextLevelOffer
 import com.zoonk.api.models.NextLevelOfferLevel
@@ -95,6 +104,31 @@ class StoresUnknownValuesTest {
     }
 
     @Test
+    fun aPlansNewNoticeIsNotShown() {
+        assertNotNull(knownValue<Plan>("Plan.notice").known().notice)
+        assertNull(unknownValue<Plan>("Plan.notice").known().notice)
+    }
+
+    @Test
+    fun theEndOfAPlanAndAnUploadsAnswerDoNotDependOnTheirNewValues() =
+        runTest {
+            val ana = AuthenticatedSession("ana", "token-a", "local-a")
+            val paths =
+                mapOf(
+                    "/goals/$GOAL/map" to unknownAnswer("FieldMap.goal.kind").toString(),
+                    "/research" to unknownAnswer("ResearchStart.status").toString(),
+                )
+            CountingApi(paths).use { api ->
+                assertEquals(
+                    knownValue<FieldMap>("FieldMap.goal.kind").certificates,
+                    LivePlanApi(api.clients, MissionMoments()).end(ana, GOAL).certificates,
+                )
+                LiveOnboardingApi(api.clients, UnreachableBaseMaps, MissionMoments()).answerUploadRequest(ana, GOAL, listOf(GOAL))
+                assertEquals(1, api.requests("/research"))
+            }
+        }
+
+    @Test
     fun aMockThisBuildCouldNotRunIsNotOffered() =
         runTest {
             val option = knownValue<MockOption>("MockOption.kind")
@@ -150,6 +184,18 @@ class StoresUnknownValuesTest {
             listOf(knownValue<NextLevelOfferLevel>("NextLevelOfferLevel.level"), unknownValue("NextLevelOfferLevel.level"))
                 .map { NextLevelOffer.NextLevelOfferLevelValue(it).toNextLevel() }
         assertEquals(known, unknown)
+    }
+
+    @Test
+    fun aCountrySuggestedForANewReasonIsNotSaidToBeHome() {
+        assertEquals(
+            listOf(false),
+            unknownValue<LearnerSummaryGoal>("LearnerSummaryGoal.suggested.tag").suggested.choices().map { it.home },
+        )
+        assertEquals(
+            listOf(true),
+            knownValue<LearnerSummaryGoal>("LearnerSummaryGoal.suggested.tag").suggested.choices().map { it.home },
+        )
     }
 
     @Test

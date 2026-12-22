@@ -208,7 +208,7 @@ internal fun ExamTaskIntro(
                 )
             }
         }
-        item(key = "character") { CharacterRow(name, taskRoleNoun(partner), Modifier.callItem()) { RoleMark(partner) } }
+        item(key = "character") { CharacterRow(name, taskRoleNoun(task.task.role), Modifier.callItem()) { RoleMark(partner) } }
         if (task.task.prepMinutes > 0) {
             item(key = "prep") { PrepClock(task, prepStartedAt, onStartPrep, Modifier.callItem()) }
         }
@@ -270,5 +270,9 @@ private const val MS_PER_MINUTE = 60_000.0
 private const val TICK_MS = 500L
 
 @Composable
-internal fun taskRoleNoun(partner: Boolean) =
-    stringResource(if (partner) R.string.conversation_role_partner else R.string.conversation_role_examiner)
+internal fun taskRoleNoun(role: SpeakingTask.Role): String? =
+    when (role) {
+        SpeakingTask.Role.PARTNER -> stringResource(R.string.conversation_role_partner)
+        SpeakingTask.Role.EXAMINER -> stringResource(R.string.conversation_role_examiner)
+        SpeakingTask.Role.UNKNOWN_DEFAULT_OPEN_API -> null
+    }
