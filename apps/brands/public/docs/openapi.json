@@ -2050,7 +2050,7 @@
     },
     "/companies/{company}/people": {
       "get": {
-        "description": "The people learning with the company who agreed it sees them, newest first: name, email, what they're learning and how many lessons they finished. get_numbers counts the rest. Someone exports the whole list in the dashboard.",
+        "description": "The people who agreed the company sees them, newest first: name, email, what they're learning and how many lessons they finished. Someone who only follows it shared their name and email, nothing they learn. get_numbers counts the rest. Someone exports the whole list in the dashboard.",
         "operationId": "list_people",
         "security": [
           {
@@ -2247,7 +2247,7 @@
     },
     "/companies/{company}/people/{personId}": {
       "get": {
-        "description": "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning.",
+        "description": "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
         "operationId": "get_person",
         "security": [
           {
