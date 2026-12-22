@@ -122,7 +122,7 @@ export async function claimSponsoredBundle({
     userId: viewer.userId,
   });
 
-  if (!held) {
+  if (held.status !== "held") {
     return null;
   }
 

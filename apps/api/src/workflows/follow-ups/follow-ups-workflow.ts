@@ -8,6 +8,7 @@ import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
+import { waitsForCompany } from "../brands/waits-for-company";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getPreparationToken } from "../courses/outline-tokens";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
@@ -38,6 +39,7 @@ import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
+import { settleHandedInMock } from "./settle-handed-in-mock";
 import { settleSessionDayStep } from "./steps/background-task-steps";
 import { catchUpMockReplanStep } from "./steps/catch-up-mock-replan-step";
 import {
@@ -48,14 +50,18 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
-import {
-  gradeMockTypedAnswerStep,
-  listMockTypedAnswersStep,
-  settleMockStep,
-} from "./steps/settle-mock-steps";
 import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
+
+/** The run each of these starts ends the row itself. */
+const ENDS_ITS_ROW = new Set<OwedFollowUp["kind"]>([
+  "answerResearchUpload",
+  "gradeMockEssays",
+  "prepareMockSupply",
+  "rebuildGoalCurriculum",
+  "suggestProfileTools",
+]);
 
 export type FollowUpsInput = { userId: string };
 
@@ -108,21 +114,6 @@ async function placeExamSkills({
   });
 
   await placeExamSkillsStep(input, userId);
-}
-
-/**
- * A handed-in mock's typed answers that need a model, one call per step, then its settlement. The
- * row ends only once the settlement returns, so a failure leaves it owed.
- */
-async function settleHandedInMock(followUp: Extract<OwedFollowUp, { kind: "settleMock" }>) {
-  const { input, userId } = followUp;
-  const typed = await listMockTypedAnswersStep({ mockId: input.mockId, userId });
-
-  await Promise.all(
-    typed.map((itemId) => gradeMockTypedAnswerStep({ itemId, mockId: input.mockId, userId })),
-  );
-
-  await settleMockStep({ ...input, userId });
 }
 
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
@@ -285,15 +276,13 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 
 /** A row asked for again while its run started survives its end and starts on the next pass. */
 async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
+  if (await waitsForCompany(followUp)) {
+    return;
+  }
+
   await startFollowUp(followUp);
 
-  if (
-    followUp.kind !== "gradeMockEssays" &&
-    followUp.kind !== "answerResearchUpload" &&
-    followUp.kind !== "rebuildGoalCurriculum" &&
-    followUp.kind !== "prepareMockSupply" &&
-    followUp.kind !== "suggestProfileTools"
-  ) {
+  if (!ENDS_ITS_ROW.has(followUp.kind)) {
     await endFollowUpStep({ id: followUp.id, revision: followUp.revision });
   }
 }

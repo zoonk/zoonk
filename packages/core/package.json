@@ -44,6 +44,8 @@
     "./brands/billing/handle-company-event": "./src/brands/billing/handle-company-event.ts",
     "./brands/billing/open-billing-portal": "./src/brands/billing/open-billing-portal.ts",
     "./brands/billing/hold-company-work": "./src/brands/billing/hold-company-work.ts",
+    "./brands/billing/hold-fix-media": "./src/brands/billing/hold-fix-media.ts",
+    "./brands/billing/hold-lesson-upkeep": "./src/brands/billing/hold-lesson-upkeep.ts",
     "./brands/billing/hold-lesson-writing": "./src/brands/billing/hold-lesson-writing.ts",
     "./brands/billing/hold-request-work": "./src/brands/billing/hold-request-work.ts",
     "./brands/billing/holds": "./src/brands/billing/holds.ts",

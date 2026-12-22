@@ -75,7 +75,7 @@ async function use({
       organizationId,
     });
 
-    const [writing = "", finish = ""] = held?.ids ?? [];
+    const [writing = "", finish = ""] = held.status === "held" ? held.ids : [];
 
     await chargeHold(tx, {
       holdId: writing,
@@ -224,7 +224,9 @@ describe("a company's invoices", () => {
 
     const work = { costMicros: 1000, organizationId };
 
-    await expect(holdCompanyWork({ ...work, id: `${organizationId}:1` })).resolves.not.toBeNull();
+    await expect(holdCompanyWork({ ...work, id: `${organizationId}:1` })).resolves.toMatchObject({
+      status: "held",
+    });
 
     const notices = await Promise.all([
       claimBillNotices(organizationId),
@@ -238,7 +240,9 @@ describe("a company's invoices", () => {
       where: { referenceId: organizationId },
     });
 
-    await expect(holdCompanyWork({ ...work, id: `${organizationId}:2` })).resolves.toBeNull();
+    await expect(holdCompanyWork({ ...work, id: `${organizationId}:2` })).resolves.toStrictEqual({
+      status: "unpaid",
+    });
   });
 
   it("finds a subscription whose events never came", async () => {
