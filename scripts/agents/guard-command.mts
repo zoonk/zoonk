@@ -52,6 +52,39 @@ const RULES = [
   },
 ];
 
+const OWNERS_CLICK =
+  "Approving or refusing a pending deployment, and changing what an environment asks for, are the owner's clicks: they put a build in front of every learner. Give them the run's link and wait.";
+
+const API_CALL = /\b(?:gh\s+api|curl)\b[^;&|\n]*/gu;
+
+const API_WRITE =
+  /\s(?:-X\s*|--method[\s=]+|--request[\s=]+)(?:POST|PUT|PATCH|DELETE)\b|\s(?:-[fFd]|--(?:raw-)?field|--input|--json|--data(?:-\w+)?)(?=[\s=]|\w)/iu;
+
+const APPROVAL_PATH =
+  /\/pending_deployments\b|\/deployment_protection_rule\b|\/environments\/[^/\s]+(?:\/?(?=[\s?]|$)|\/deployment[-_])/u;
+
+const APPROVAL_MUTATION =
+  /\b(?:approveDeployments|rejectDeployments|(?:create|update|delete)Environment)\b/u;
+
+/** The words a shell passes on, with quotes around a single argument gone and any longer text dropped. */
+function withoutQuotes(command: string): string {
+  return withoutQuotedText(
+    command
+      .replaceAll("\\\n", " ")
+      .replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
+  );
+}
+
+function decidesDeployment(command: string): boolean {
+  const code = withoutQuotes(command);
+
+  return (
+    (/\bgh\s+api\b[^;&|\n]*\bgraphql\b/u.test(code) && APPROVAL_MUTATION.test(command)) ||
+    /\bgh\s+run\s+(?:approve|reject|review)\b/u.test(code) ||
+    [...code.matchAll(API_CALL)].some(([call]) => APPROVAL_PATH.test(call) && API_WRITE.test(call))
+  );
+}
+
 const ISSUE_CREATE = /\bgh\b[^;&|\n]*?\sissue\s+(?:create|new)\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
 const OTHER_REPO = /(?:--repo|-R)[\s=]+(?!(?:https:\/\/github\.com\/)?zoonk\/zoonk\b)\S/u;
 const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
@@ -68,7 +101,11 @@ function withoutQuotedText(command: string): string {
 
 export function blockedReason(command: string): string | null {
   const code = withoutQuotedText(command);
-  return RULES.find(({ pattern }) => pattern.test(code))?.reason ?? null;
+
+  return (
+    RULES.find(({ pattern }) => pattern.test(code))?.reason ??
+    (decidesDeployment(command) ? OWNERS_CLICK : null)
+  );
 }
 
 /**
@@ -80,9 +117,7 @@ export function issueReason(
   { command, repo = "", tool }: { command: string; repo?: string; tool: string },
   holdsTask: () => boolean,
 ): string | null {
-  const code = withoutQuotedText(
-    command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
-  );
+  const code = withoutQuotes(command);
 
   const files = tool.endsWith("create_issue")
     ? repo === "" || repo.endsWith("zoonk/zoonk")
