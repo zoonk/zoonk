@@ -47,7 +47,16 @@ internal class PlayBlockViewModel(
         viewModelScope.launch { open.value = Opening(draft.value.first()) }
     }
 
-    fun keep(work: PlayWork) = draft.saveDebounced(work)
+    private var hasFinished = false
+
+    /** A finished set stays the kept one while it's played again, until the new one is finished too. */
+    fun keep(
+        work: PlayWork,
+        isFinished: Boolean,
+    ) {
+        hasFinished = hasFinished || isFinished
+        if (isFinished || !hasFinished) draft.saveDebounced(work)
+    }
 
     fun flush() {
         viewModelScope.launch { draft.flush() }

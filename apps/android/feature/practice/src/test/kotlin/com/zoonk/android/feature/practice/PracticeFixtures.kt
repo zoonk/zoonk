@@ -122,7 +122,15 @@ internal fun practiceViewModel(
     cache: AppCache,
     detail: StudyBlockDetail,
     feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
-): QuestionBlockViewModel {
+): QuestionBlockViewModel = QuestionBlockViewModel(practiceKey, practiceStore(cache, detail, feedback), noChoices(), FakeSession(null))
+
+internal val practiceKey = BlockKey(UUID.fromString(PRACTICE_SESSION), UUID.fromString(PRACTICE_BLOCK))
+
+internal fun practiceStore(
+    cache: AppCache,
+    detail: StudyBlockDetail,
+    feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
+): QuestionBlockStore {
     val api =
         object : QuestionBlockApi {
             override suspend fun block(
@@ -157,17 +165,7 @@ internal fun practiceViewModel(
                 input: SayItListeningInput,
             ): LessonStepCheckResult = error("Not used")
         }
-    return QuestionBlockViewModel(
-        BlockKey(
-            UUID.fromString(PRACTICE_SESSION),
-            UUID.fromString(PRACTICE_BLOCK),
-        ),
-        QuestionBlockStore(api, cache) {
-            "UTC"
-        },
-        noChoices(),
-        FakeSession(null),
-    )
+    return QuestionBlockStore(api, cache) { "UTC" }
 }
 
 /** Loads the block and starts its run, as the screen does once its questions show. */
