@@ -1,0 +1,100 @@
+"""Low afternoon sun through a window, and the camera's own glass."""
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+import kit
+import looks
+import run as physics
+import shots
+
+# Where the sun stands: degrees round from the front, to the left, and degrees up.
+SUN = (-50, 34)
+
+
+def pane(name, center, turn, size, gap):
+    """A window's frame and bars between the sun and the table, only there to throw a shadow."""
+    look = bpy.data.materials.get("window") or bpy.data.materials.new("window")
+    look.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.1, 0.08, 0.06, 1)
+    across, up = size
+    holder = kit.empty(name, at=center, turn=turn)
+    for x in np.arange(-across / 2, across / 2 + 1, gap[0]):
+        kit.box("bar", (gap[2], 3, up), "floor", 0, parent=holder, at=(x, 0, 0))
+    for z in np.arange(-up / 2, up / 2 + 1, gap[1]):
+        kit.box("bar", (across, 3, gap[2]), "floor", 0, parent=holder, at=(0, 0, z))
+    for thing in holder.children:
+        thing.visible_camera = False
+        thing.visible_glossy = False
+        thing.visible_transmission = False
+
+
+def leaves(center, turn, count=260):
+    """A tree outside, a little of it across the light."""
+    rng = np.random.default_rng(8)
+    holder = kit.empty("tree", at=center, turn=turn)
+    for _ in range(count):
+        x, z = rng.normal(0, 55), rng.normal(0, 34)
+        leaf = kit.plate("leaf", [(4 * np.cos(a) * (1 + 0.5 * np.cos(a)), 2.2 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)], 0.1, "floor", 0.02, parent=holder, at=(x, rng.uniform(-20, 20), z), turn=tuple(rng.uniform(-1.2, 1.2, 3)))
+        leaf.visible_camera = leaf.visible_glossy = leaf.visible_transmission = False
+
+
+def up(scene, chosen):
+    looks.real(chosen.textures)
+    world = bpy.data.worlds.new("room")
+    scene.world = world
+    tree = world.node_tree
+    sky = tree.nodes.new("ShaderNodeTexEnvironment")
+    sky.image = bpy.data.images.load(f"{chosen.textures}/artist_workshop.hdr")
+    turn = tree.nodes.new("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value = (0, 0, np.radians(chosen.room))
+    tree.links.new(tree.nodes.new("ShaderNodeTexCoord").outputs["Generated"], turn.inputs[0])
+    tree.links.new(turn.outputs[0], sky.inputs[0])
+    # Blue sky fills the shade the warm sun leaves.
+    cool = tree.nodes.new("ShaderNodeMix")
+    cool.data_type, cool.blend_type = "RGBA", "MULTIPLY"
+    cool.inputs[0].default_value, cool.inputs[7].default_value = 1, (0.8, 0.95, 1.2, 1)
+    tree.links.new(sky.outputs[0], cool.inputs[6])
+    tree.links.new(cool.outputs[2], tree.nodes["Background"].inputs[0])
+    tree.nodes["Background"].inputs[1].default_value = 0.34
+
+    around, height = np.radians(SUN[0]), np.radians(SUN[1])
+    way = Vector((np.sin(around) * np.cos(height), -np.cos(around) * np.cos(height), np.sin(height)))
+    data = bpy.data.lights.new("sun", "SUN")
+    data.energy, data.angle, data.color = 14.0, np.radians(0.8), (1.0, 0.77, 0.52)
+    sun = bpy.data.objects.new("sun", data)
+    scene.collection.objects.link(sun)
+    sun.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
+    # Windows all along the room, so light and shade cross every machine.
+    face = (0, 0, around)
+    for i in range(9):
+        spot = Vector((-90 + i * 74, 0, 28)) + way * 330
+        pane("window", spot, face, (52, 128), (17.4, 32, 3.4))
+        side = Vector((np.cos(around), np.sin(around), 0))
+        kit.box("pier", (24, 6, 260), "floor", 0, at=spot + side * 38, turn=face).visible_camera = False
+    for x in (20, 190, 330):
+        leaves(Vector((x, 0, 52)) + way * 420, face, 130)
+
+    render = scene.render
+    render.engine = "CYCLES"
+    cycles = scene.cycles
+    settings = bpy.context.preferences.addons["cycles"].preferences
+    settings.compute_device_type = "METAL"
+    settings.refresh_devices()
+    for device in settings.devices:
+        device.use = device.type == "METAL"
+    cycles.device = "GPU"
+    cycles.samples, cycles.use_adaptive_sampling, cycles.adaptive_threshold = chosen.samples, True, 0.02
+    cycles.use_denoising, cycles.denoiser, cycles.denoising_use_gpu = True, "OPENIMAGEDENOISE", True
+    cycles.max_bounces, cycles.diffuse_bounces, cycles.glossy_bounces = 10, 3, 5
+    cycles.transmission_bounces, cycles.transparent_max_bounces = 10, 12
+    cycles.caustics_reflective = cycles.caustics_refractive = False
+    cycles.sample_clamp_indirect, cycles.blur_glossy = 6.0, 0.6
+    render.use_persistent_data = True
+    render.use_motion_blur, render.motion_blur_shutter = True, 0.4
+    view = scene.view_settings
+    view.view_transform, view.look, view.exposure = "AgX", "AgX - Medium High Contrast", chosen.exposure
+
+    camera = scene.camera.data
+    camera.dof.use_dof = True
+    camera.dof.aperture_blades = 9
