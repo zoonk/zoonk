@@ -29,17 +29,16 @@ function camelCase(token: string): string {
   return token.replaceAll(/-(?<letter>\w)/gu, (_match, letter: string) => letter.toUpperCase());
 }
 
-const { palette, radii, subjects, tokens } = readPalette();
-const names = [...PALETTE_TOKENS, ...Object.keys(TINTS)];
+const { palette, posterField, radii, subjects, tokens } = readPalette();
+const names = [...PALETTE_TOKENS, ...Object.keys(TINTS), ...posterField.light.keys()];
 
 const colors = Object.fromEntries(
   MODES.map(({ mode }) => [
     mode,
     new Map(
-      [...modePalette({ palette, tokens: tokens[mode] })].map(([name, color]) => [
-        name,
-        toArgbHex(color),
-      ]),
+      [...modePalette({ palette, tokens: tokens[mode] }), ...posterField[mode]].map(
+        ([name, color]) => [name, toArgbHex(color)],
+      ),
     ),
   ]),
 );
