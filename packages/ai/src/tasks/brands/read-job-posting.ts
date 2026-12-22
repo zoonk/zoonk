@@ -10,6 +10,10 @@ import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-ans
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./read-job-posting.prompt.md";
 
+/**
+ * On 4 jobs and 4 pages that aren't one, in 3 languages (22 Dec 2026), Luna, Haiku 5.5 and Flash
+ * Lite told them all apart. Luna's lines were the shortest and cost the least, and nobody waits.
+ */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
