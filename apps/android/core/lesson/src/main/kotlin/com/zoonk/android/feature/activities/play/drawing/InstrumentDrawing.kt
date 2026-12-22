@@ -10,7 +10,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
@@ -27,7 +26,6 @@ import com.zoonk.android.feature.activities.play.PlayHint
 import com.zoonk.android.feature.activities.play.PlaySet
 import com.zoonk.android.feature.activities.play.Position
 import com.zoonk.android.ui.theme.Geist
-import com.zoonk.android.ui.theme.zoonk
 
 /** Every drawing is this wide in its own units, so a mark or a number is one size whichever instrument it's on. */
 internal const val DRAWING_WIDTH = 360f
@@ -36,8 +34,8 @@ internal class DrawingInk(
     val ink: Color,
     val ground: Color,
     val quiet: Color,
-    val hint: Color,
-    /** On a place help lights up. */
+    val hint: HintInk,
+    /** On a place help lights up, dark in the dark too. */
     val lit: MarkInk,
 ) {
     val mark = MarkInk(ink, ground)
@@ -99,13 +97,6 @@ internal fun InstrumentPosition(
     }
 }
 
-/** Dark on help's light in the dark too, except where more contrast makes the light itself dark. */
-@Composable
-internal fun litInk(): MarkInk {
-    val dark = MaterialTheme.colorScheme.onPrimaryFixed
-    return if (MaterialTheme.zoonk.warning.luminance() < DARK_LIGHT) MarkInk(Color.White, dark) else MarkInk(dark, Color.White)
-}
-
 /** A canvas in the drawing's own units, as large as its room allows. */
 @Composable
 internal fun InstrumentCanvas(
@@ -120,8 +111,8 @@ internal fun InstrumentCanvas(
             ink = MaterialTheme.colorScheme.onSurface,
             ground = MaterialTheme.colorScheme.surface,
             quiet = MaterialTheme.colorScheme.onSurfaceVariant,
-            hint = MaterialTheme.zoonk.warning,
-            lit = litInk(),
+            hint = hintInk(),
+            lit = MarkInk(MaterialTheme.colorScheme.onPrimaryFixed, Color.White),
         )
 
     Canvas(modifier.aspectRatio(width / height).clearAndSetSemantics {}) {
@@ -180,8 +171,6 @@ internal class InstrumentScope(
         const val AT_END = 1f
     }
 }
-
-private const val DARK_LIGHT = 0.2f
 
 internal fun stringLabels(
     drawing: PlaySet.Drawing.Neck,

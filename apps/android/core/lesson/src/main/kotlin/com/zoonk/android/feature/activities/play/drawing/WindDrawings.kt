@@ -144,18 +144,16 @@ internal fun HolesDrawing(
         val closed = holes.filter { it.id in position.closed }
 
         // With no hole to close, the instrument itself takes the light.
-        val tube = light?.takeIf { closed.isEmpty() }
-        drawRoundRect(
-            if (tube == null) colors.ink.copy(alpha = 0.05f) else colors.hint,
-            Offset((side - TUBE) * UNIT, 0f),
-            Size(TUBE * 2 * UNIT, height * UNIT),
-            CornerRadius(TUBE * UNIT),
-            alpha = tube?.alpha ?: 1f,
-        )
+        val tubeLight = light?.takeIf { closed.isEmpty() }
+        val tubeAt = Offset((side - TUBE) * UNIT, 0f)
+        val tube = Size(TUBE * 2 * UNIT, height * UNIT)
+        val tubeEnd = CornerRadius(TUBE * UNIT)
+        if (tubeLight == null) drawRoundRect(colors.ink.copy(alpha = 0.05f), tubeAt, tube, tubeEnd) else shine(tubeLight, tubeAt, tube, tubeEnd)
         if (light != null) closed.forEach { glow(light, centerOf(it), HOLE_RADIUS) }
 
         // A half-closed hole is two holes in one place, and both sit on its light.
-        fun markOf(hole: PlayDrawingHolesHolesInner) = colors.markOn(light != null && closed.any { centerOf(it) == centerOf(hole) })
+        fun markOf(hole: PlayDrawingHolesHolesInner) =
+            colors.markOn(if (tubeLight != null) abs(hole.x) < TUBE else light != null && closed.any { centerOf(it) == centerOf(hole) })
 
         val (half, whole) = holes.partition { it.shape == PlayDrawingHolesHolesInner.Shape.HALF }
         whole.forEach { hole ->

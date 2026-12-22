@@ -155,6 +155,18 @@ class PlayScreenshots {
         return waiting(guitar.copy(parts = listOf(part)), heard = 0, hint = PlayHint(60))
     }
 
+    /** A clarinet's open G: every hole open, its thumb's beside the tube. */
+    private fun openClarinet(): @Composable () -> Unit {
+        val flute = PlaySets.named("flute")
+        val holes = (flute.drawing as PlaySet.Drawing.Holes).holes
+        val thumb = holes.first().copy(shape = PlayDrawingHolesHolesInner.Shape.HOLE, x = -1.4, y = 0.0)
+        val key = holes.last().copy(id = "a-key", x = 0.0, y = -1.2)
+        val step = (flute.parts[0].steps.first() as PlayStep.Note).copy(position = Position.Holes(emptyList()))
+        val part = flute.parts[0].copy(steps = listOf(step))
+        val set = flute.copy(drawing = PlaySet.Drawing.Holes(holes.drop(1).dropLast(1) + thumb + key), parts = listOf(part))
+        return waiting(set, heard = 0, hint = PlayHint(null))
+    }
+
     /** A woodwind's hint with only [closed], over a first hole that can be half open. */
     private fun windHint(closed: (List<PlayDrawingHolesHolesInner>) -> List<String>): @Composable () -> Unit {
         val flute = PlaySets.named("flute")
@@ -195,7 +207,7 @@ class PlayScreenshots {
             PlaySets.names.forEach { name -> put("hint-$name", waiting(PlaySets.named(name), heard = 0, hint = PlayHint(null))) }
             put("guitar-left", leftHanded(guitar))
             put("hint-barre", barre(guitar))
-            put("hint-no-fingers", windHint { emptyList() })
+            put("hint-clarinet", openClarinet())
             put("hint-half-hole", windHint { holes -> listOf("half") + holes.takeLast(2).map { it.id } })
             put("guitar-beat", timed(PlaySets.named("onTheBeat"), 0, beat = 3.7))
             put("guitar-count-in", timed(PlaySets.named("onTheBeat"), 0, beat = -1.5))
@@ -282,6 +294,10 @@ class PlayScreenshots {
     fun phoneOnItsSide() = capture("side", FEW)
 
     @Test
+    @Config(qualifiers = "w568dp-h320dp-land-xhdpi")
+    fun smallPhoneOnItsSide() = capture("side-small", FEW)
+
+    @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = capture("tablet", FEW)
 
@@ -304,7 +320,7 @@ class PlayScreenshots {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(Modifier.fillMaxSize().testTag("shot"), color = MaterialTheme.colorScheme.background) {
                     // A task's bars take about this much of the window.
-                    Box(Modifier.padding(top = if (size == "side") 72.dp else 88.dp, bottom = if (size == "side") 72.dp else 84.dp)) {
+                    Box(if (size.startsWith("side")) Modifier.padding(vertical = 72.dp) else Modifier.padding(top = 88.dp, bottom = 84.dp)) {
                         key(shown) { scenes.getValue(shown)() }
                     }
                 }
@@ -335,7 +351,8 @@ class PlayScreenshots {
                 "hint-flute",
                 "hint-piano",
                 "hint-voice",
-                "hint-no-fingers",
+                "hint-barre",
+                "hint-clarinet",
                 "hint-half-hole",
                 "guitar-count-in",
                 "trumpet-count-in",
