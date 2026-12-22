@@ -24,6 +24,8 @@ export const instant = {
         ["next-action", null],
         ["rsc", null],
         ["x-vercel-ip-timezone", null],
+        // Every session read looks for it, and Admin never has it.
+        ["x-zoonk-site", null],
       ],
       params: {
         all: ["sample"],
