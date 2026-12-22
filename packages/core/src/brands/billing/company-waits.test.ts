@@ -164,6 +164,23 @@ describe("a company's own work at a full limit", () => {
     });
   });
 
+  it("waits and says so when what's left might not cover a lesson that needs fixing", async () => {
+    const company = await payingCompany({ limit: 49.7 });
+    const { organizationId, owner } = company;
+    const lesson = await companyLesson({ organizationId });
+    const fix = await approvedRewrite(company, lesson.id);
+
+    await expect(
+      holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
+    ).resolves.toStrictEqual({ status: "waiting" });
+
+    await signInAs(owner);
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitReached: true, waiting: { lessons: 1 } },
+    });
+  });
+
   it("never writes an approved rewrite for free after the company cancels", async () => {
     const company = await payingCompany({ limit: FULL });
     const lesson = await companyLesson({ organizationId: company.organizationId });

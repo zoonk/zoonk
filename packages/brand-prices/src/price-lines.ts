@@ -27,7 +27,7 @@ export function useBrandPriceLines(locale: string): {
         message: "For each new lesson. You pay once, everyone reuses it.",
       }),
       price: t({
-        description: "An estimated price, such as About $0.50.",
+        description: "An estimated price, such as About $0.60.",
         message: "About {price}",
         values: { price: price(BRAND_PRICES.newLessonAi) },
       }),
