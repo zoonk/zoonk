@@ -1,3 +1,4 @@
+import { getPageProgress } from "@/lib/page-progress";
 import { readSitePage } from "@/lib/site";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteProduct } from "@zoonk/core/brands/sites/site-content";
@@ -65,9 +66,10 @@ async function ProductLinks({ products }: { products: readonly SiteProduct[] }) 
  * thing to play with, then what the company makes and what people learn to do with it.
  */
 export async function CompanyHome({ site }: { site: LiveSite }) {
-  const [t, { jobs, news, page, products }] = await Promise.all([
+  const [t, { jobs, news, page, products }, progress] = await Promise.all([
     getExtracted(),
     readSitePage(site),
+    getPageProgress(site),
   ]);
 
   return (
@@ -82,6 +84,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
         <PieceSlot
           piece={page?.piece && <Piece {...page.piece} />}
+          progress={progress}
           writtenAt={page?.writtenAt ?? null}
         >
           {products.length > 0 && site.claimed && (

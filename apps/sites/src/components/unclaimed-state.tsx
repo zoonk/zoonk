@@ -1,3 +1,4 @@
+import { getPageProgress } from "@/lib/page-progress";
 import { toCompany } from "@/lib/site";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
@@ -100,6 +101,7 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
       return (
         <PageArriving
           mark={<CompanyMark className="size-20" {...toCompany(site)} />}
+          progress={await getPageProgress(site)}
           siteRead={site.siteRead}
           website={website}
         />
