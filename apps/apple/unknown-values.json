@@ -58,8 +58,6 @@
   "MemoryExport.facts.category",
   "MemoryExport.facts.origin",
   "MemoryExport.facts.status",
-  "MemoryExport.insights.kind",
-  "MemoryExport.insights.status",
   "MemoryFact.origin",
   "MemorySource.kind",
   "MindMapGeneration.status",

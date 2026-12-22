@@ -5244,6 +5244,7 @@
     },
     "/goals/{goalId}/mistake-pattern": {
       "get": {
+        "deprecated": true,
         "description": "Always null, kept for apps built from v2.13.0: `GET /v1/me/mistakes` names the rules several mistakes share (`rules`), and mistake practice asks their questions.",
         "operationId": "getGoalMistakePattern",
         "security": [
@@ -37542,7 +37543,9 @@
                 "status"
               ],
               "additionalProperties": false
-            }
+            },
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.13.0 read it."
           }
         },
         "required": [
@@ -48959,6 +48962,7 @@
             "enum": [
               null
             ],
+            "deprecated": true,
             "description": "Always null: apps built from v2.13.0 read it."
           }
         },
@@ -50066,6 +50070,7 @@
             "enum": [
               null
             ],
+            "deprecated": true,
             "description": "Always null: apps built from v2.13.0 read it."
           },
           "pronunciation": {
@@ -84548,6 +84553,7 @@
             "enum": [
               null
             ],
+            "deprecated": true,
             "description": "Always null: apps built from v2.13.0 read it."
           },
           "mistakesOnly": {
@@ -84572,6 +84578,7 @@
             "enum": [
               null
             ],
+            "deprecated": true,
             "description": "Always null: apps built from v2.13.0 read it."
           },
           "planItemId": {
@@ -100759,6 +100766,8 @@
           },
           "insight": {
             "nullable": true,
+            "deprecated": true,
+            "description": "Always null: apps built from v2.13.0 read it.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MemoryInsight"

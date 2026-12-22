@@ -169,7 +169,6 @@
     "LessonReadiness.status",
     "LessonResource.generationStatus",
     "MapArea.state",
-    "MemoryInsight.status",
     "MindMapAllowanceStop.period",
     "MindMapAllowanceStop.reason",
     "MindMapAllowanceStop.resource",

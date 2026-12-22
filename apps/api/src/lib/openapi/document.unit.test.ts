@@ -7,6 +7,7 @@ import {
 import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { projectContract } from "../../../contract/project.mts";
 import { createOpenAPIDocument } from "./create-document";
 import { openAPIDocument } from "./document";
 import { serializedStepSchema } from "./schemas/language-exercise";
@@ -333,11 +334,15 @@ describe("OpenAPI document", () => {
     });
   });
 
-  it("marks nothing deprecated, which the Swift client's own generated code would reference and fail to build", () => {
-    const document = createOpenAPIDocument({ cookieName: "token", openapi: "3.0.3" });
+  it.each(["android", "apple"] as const)(
+    "gives %s's client nothing deprecated, which its own generated code would reference and fail to build",
+    (platform) => {
+      const document = createOpenAPIDocument({ cookieName: "token", openapi: "3.0.3" });
+      const client: unknown = JSON.parse(projectContract(JSON.stringify(document), platform));
 
-    expect(hasKeyword(document, "deprecated")).toBe(false);
-  });
+      expect(hasKeyword(client, "deprecated")).toBe(false);
+    },
+  );
 
   it("never intersects closed objects in practice questions, which strict clients can't decode", () => {
     const schemas = createOpenAPIDocument({ cookieName: "token", openapi: "3.0.3" }).components

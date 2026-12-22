@@ -108,7 +108,9 @@ export const studyBlockSchema = z
         "Saved generation state of the lesson this block teaches. Null when there is no lesson or the response does not read lesson state.",
       ),
     lessonId: idSchema.nullable(),
-    maps: z.null().describe("Always null: apps built from v2.13.0 read it."),
+    maps: z
+      .null()
+      .meta({ deprecated: true, description: "Always null: apps built from v2.13.0 read it." }),
     mistakesOnly: z
       .boolean()
       .meta({
@@ -129,7 +131,9 @@ export const studyBlockSchema = z
     opensInPlayer: z
       .boolean()
       .describe("Written work that can navigate to the player before the combined start admits it"),
-    patternId: z.null().describe("Always null: apps built from v2.13.0 read it."),
+    patternId: z
+      .null()
+      .meta({ deprecated: true, description: "Always null: apps built from v2.13.0 read it." }),
     planItemId: idSchema.nullable(),
     planItemKey: z
       .string()

@@ -159,6 +159,7 @@ export const languageGoalPaths = {
   },
   "/goals/{goalId}/mistake-pattern": {
     get: {
+      deprecated: true,
       description:
         "Always null, kept for apps built from v2.13.0: `GET /v1/me/mistakes` names the rules several mistakes share (`rules`), and mistake practice asks their questions.",
       operationId: "getGoalMistakePattern",
