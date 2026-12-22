@@ -1,3 +1,4 @@
+/* oxlint-disable max-classes-per-file -- The browser's two connection objects, as one fake. */
 import { type Page } from "@playwright/test";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 
@@ -6,241 +7,196 @@ export const CHARACTER_CHECK_IN = "Hello? Are you still there?";
 export const CHARACTER_GOODBYE = "Sorry, I have to go. Bye!";
 export const CHARACTER_RESUME = "Sorry, we got cut off. Where were we?";
 
-/** GPT-Live answers a cue 0.6 to 1.1 s after it's sent (measured). */
+/** How long the character thinks before its words. */
 const ANSWER_MS = 600;
+
+/** How far apart GPT-Live's answers sit on its own timeline. */
+const TURN_MS = 5000;
 
 /** Its session name marks the fake peer, which the lane's provider bridge answers at once. */
 const FAKE_PEER_OFFER = LIVE_CALL_SDP_OFFER.replace("\r\ns=-\r\n", "\r\ns=e2e-browser-peer\r\n");
 
-type PeerMode = "answers" | "silent";
+/** The bridge's Gemini Live refuses this one, so our server gives it to GPT-Live. */
+const GEMINI_DOWN_OFFER = FAKE_PEER_OFFER.replace(
+  "e2e-browser-peer",
+  "e2e-browser-peer e2e-gemini-down",
+);
 
-type TestChannel = {
-  close: () => void;
-  emit: (event: object) => void;
-  earlierTurns: number;
-  greeting: string | null;
-  onclose: (() => void) | null;
-  onopen: (() => void) | null;
-  readyState: string;
-};
+/** `fallback`: Gemini Live is down, and GPT-Live answers. */
+type PeerMode = "answers" | "fallback" | "silent";
 
 type PeerLines = { checkIn: string; goodbye: string; reply: string; resume: string };
 
-function installChannelFactory({
+/**
+ * The model's side of a call, in the page, answering every text it's sent aloud, one turn at a time.
+ * Gemini Live opens an `events` channel of its own, which alone carries the call; GPT-Live uses the
+ * app's, and never says a turn is over. `silent` answers the offer and then never says it's live.
+ */
+function installPeer({
   answerMs,
   lines,
   mode,
+  sdp,
+  turnMs,
 }: {
   answerMs: number;
   lines: PeerLines;
   mode: PeerMode;
+  sdp: string;
+  turnMs: number;
 }) {
-  function createChannel() {
-    const channel = {
-      answer(event: object) {
-        setTimeout(() => channel.emit(event), answerMs);
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- The page gets this function's source alone.
+  const read = (message: unknown, key: string): unknown =>
+    typeof message === "object" && message !== null ? Reflect.get(message, key) : null;
+
+  /** What each model answers aloud from the app, and sends it for one thing the character says. */
+  const google = {
+    after: [{ event_type: "interaction.status_update", status: "idle" }],
+    before: [{ event_type: "interaction.status_update", status: "in_progress" }],
+    say: (text: string, turn: number) => [
+      { event_type: "output.transcript.start", source: "model", transcript_id: `said-${turn}` },
+      { event_type: "output.transcript.delta", text, transcript_id: `said-${turn}` },
+    ],
+    start: { event_type: "interaction.connected" },
+    textOf: (message: unknown) => {
+      const content = read(message, "event_type") === "input" ? read(message, "content") : null;
+      return Array.isArray(content) ? content.map((part) => read(part, "text")).join("") : null;
+    },
+  };
+
+  const openAi = {
+    after: [],
+    before: [],
+    say: (delta: string, turn: number) => [
+      {
+        delta,
+        end_ms: turn * turnMs + 1,
+        start_ms: turn * turnMs,
+        type: "session.output_transcript.delta",
       },
-      bufferedAmount: 0,
-      close() {
-        channel.readyState = "closed";
-      },
-      earlierTurns: 0,
-      elapsedMs: 0,
-      emit(event: object) {
-        channel.onmessage?.({ data: JSON.stringify(event) });
-      },
-      /**
-       * GPT-Live greets once it has both the server's startup greeting and the app's opening cue
-       * (the measured recipe), with the line the server's greeting quotes; a call that dropped
-       * carries on instead, when its earlier turns reached the session.
-       */
-      greet() {
-        const greeting = channel.greeting ?? "";
-        const quoted = /opening line, (?<line>"(?:[^"\\]|\\.)*")/u.exec(greeting)?.groups?.line;
+    ],
+    start: { type: "session.started" },
+    textOf: (message: unknown) =>
+      read(message, "type") === "session.commentary.append"
+        ? String(read(message, "content"))
+        : null,
+  };
 
-        if (!quoted || channel.greeted) {
-          return;
-        }
+  class FakeChannel extends EventTarget {
+    binaryType = "blob";
+    earlierTurns = 0;
+    label = "events";
+    model: typeof google | typeof openAi = google;
+    readyState = "connecting";
+    private said = 0;
+    private speaking = Promise.resolve();
 
-        channel.greeted = true;
-        const resumed = greeting.includes("cut off") && channel.earlierTurns > 0;
-        channel.say(resumed ? lines.resume : String(JSON.parse(quoted)));
-      },
-      greeted: false,
-      greeting: null as string | null,
-      onclose: null as (() => void) | null,
-      onerror: null as (() => void) | null,
-      onmessage: null as ((event: { data: string }) => void) | null,
-      onopen: null as (() => void) | null,
-      readyState: "connecting",
-      say(text: string) {
-        const start = channel.elapsedMs;
-        channel.elapsedMs += 800;
+    emit(events: object[]) {
+      for (const event of this.readyState === "open" ? events : []) {
+        this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(event) }));
+      }
+    }
 
-        channel.answer({
-          delta: ` ${text}`,
-          end_ms: channel.elapsedMs,
-          start_ms: start,
-          type: "session.output_transcript.delta",
-        });
-      },
-      send(data: string) {
-        const event: unknown = JSON.parse(data);
+    send(data: string) {
+      const cue = this.model.textOf(JSON.parse(data));
 
-        if (!event || typeof event !== "object" || !("type" in event) || mode === "silent") {
-          return;
-        }
+      if (cue === null) {
+        throw new Error(`The model doesn't answer this aloud: ${data}`);
+      }
 
-        const content =
-          "content" in event && typeof event.content === "string" ? event.content : "";
+      this.speaking = this.speaking.then(() => this.say(this.lineFor(cue)));
+    }
 
-        if (event.type === "session.commentary.append") {
-          channel.answer({
-            client_event_id:
-              "event_id" in event && typeof event.event_id === "string" ? event.event_id : null,
-            end_ms: channel.elapsedMs,
-            start_ms: channel.elapsedMs,
-            type: "session.commentary.appended",
-          });
+    drop() {
+      this.readyState = "closed";
+      this.dispatchEvent(new Event("close"));
+    }
 
-          if (content.includes("opening line")) {
-            channel.greet();
-          }
+    private lineFor(cue: string): string {
+      const opening = /opening line, (?<line>"(?:[^"\\]|\\.)*")/u.exec(cue)?.groups?.line;
 
-          if (content.includes("still there")) {
-            channel.say(lines.checkIn);
-          }
+      if (opening) {
+        const resumed = cue.includes("cut off") && this.earlierTurns > 0;
+        return resumed ? lines.resume : String(JSON.parse(opening));
+      }
 
-          if (content.includes("typed")) {
-            channel.say(lines.reply);
-          }
+      if (cue.includes("still there")) {
+        return lines.checkIn;
+      }
 
-          if (content.includes("goodbye") || content.includes("is over")) {
-            channel.say(lines.goodbye);
-          }
-        }
+      return cue.includes("goodbye") || cue.includes("is over") ? lines.goodbye : lines.reply;
+    }
 
-        if (event.type === "session.close") {
-          throw new Error("The browser must close through the real server End action.");
-        }
-      },
-    };
+    private async say(line: string) {
+      this.said += 1;
+      this.emit(this.model.before);
 
-    return channel;
+      await new Promise((resolve) => {
+        setTimeout(resolve, answerMs);
+      });
+
+      this.emit([...this.model.say(line, this.said), ...this.model.after]);
+    }
   }
 
-  Object.assign(globalThis, { e2eLiveCreateChannel: createChannel });
-}
-
-function installPeer({ mode, sdp }: { mode: PeerMode; sdp: string }) {
-  class FakePeer {
-    private readonly receive = (event: Event) => {
-      if (event instanceof CustomEvent) {
-        const data: unknown = event.detail;
-
-        if (data && typeof data === "object") {
-          this.channel.emit(data);
-        }
-      }
-    };
-
-    /** The network lost the call: its data channel closes without the provider ending it. */
-    private readonly drop = () => {
-      this.channel.readyState = "closed";
-      this.channel.onclose?.();
-    };
+  class FakePeer extends EventTarget {
+    connectionState = "new";
+    iceGatheringState = "complete";
+    localDescription: RTCSessionDescriptionInit | null = null;
+    /** With Google the app's own channel never opens, so a call that used it goes nowhere. */
+    private readonly offered = new FakeChannel();
+    private channel = new FakeChannel();
+    private readonly senders: { track: MediaStreamTrack }[] = [];
+    private readonly drop = () => this.channel.drop();
 
     constructor() {
-      globalThis.addEventListener("e2e-live-server-event", this.receive);
+      super();
       globalThis.addEventListener("e2e-live-drop", this.drop);
     }
 
-    static isObserver(value: unknown): value is () => unknown {
-      return typeof value === "function";
-    }
-    static isFactory(value: unknown): value is () => TestChannel {
-      return typeof value === "function";
-    }
-    static channel() {
-      const factory: unknown = Reflect.get(globalThis, "e2eLiveCreateChannel");
-
-      if (!FakePeer.isFactory(factory)) {
-        throw new TypeError("Missing browser channel factory");
-      }
-
-      return factory();
-    }
-    connectionState = "new";
-    iceConnectionState = "new";
-    iceGatheringState = "complete";
-    localDescription: RTCSessionDescriptionInit | null = null;
-    onconnectionstatechange: (() => void) | null = null;
-    oniceconnectionstatechange: (() => void) | null = null;
-    onicegatheringstatechange: (() => void) | null = null;
-    channel = FakePeer.channel();
-    sender = {
-      replaceTrack: (track: MediaStreamTrack | null) => {
-        this.sender.track = track;
-        return Promise.resolve();
-      },
-      track: null as MediaStreamTrack | null,
-    };
-
-    addTrack(track: MediaStreamTrack | null = null) {
-      this.sender.track = track;
-      return this.sender;
-    }
-    offer = { sdp, type: "offer" };
-    createOffer = () => Promise.resolve(this.offer);
-
-    createDataChannel() {
-      return this.channel;
+    addTrack(track: MediaStreamTrack) {
+      const sender = { track };
+      this.senders.push(sender);
+      return sender;
     }
 
-    addTransceiver() {
-      return { sender: this.addTrack() };
-    }
+    createDataChannel = () => this.offered;
+    getSenders = () => this.senders;
 
-    setLocalDescription(description: RTCSessionDescriptionInit) {
-      this.localDescription = description;
+    setLocalDescription() {
+      this.localDescription = { sdp, type: "offer" };
       return Promise.resolve();
     }
 
     setRemoteDescription(answer: RTCSessionDescriptionInit) {
-      const observer: unknown = Reflect.get(globalThis, "e2eLiveAsked");
+      this.connectionState = "connected";
+      this.dispatchEvent(new Event("connectionstatechange"));
 
-      if (!FakePeer.isObserver(observer)) {
-        throw new Error("Missing test peer observer.");
+      const turns = /^a=x-e2e-turns:(?<count>\d+)$/mu.exec(answer.sdp ?? "")?.groups?.count;
+
+      if (answer.sdp?.includes("x-e2e-gpt-live")) {
+        this.channel = this.offered;
+        this.channel.model = openAi;
       }
 
-      observer();
-
-      this.connectionState = "connected";
+      this.channel.earlierTurns = Number(turns ?? 0);
       this.channel.readyState = "open";
-      this.onconnectionstatechange?.();
-      this.channel.onopen?.();
 
-      const greeting = /^a=x-e2e-greeting:(?<json>.+)$/mu.exec(answer.sdp ?? "")?.groups?.json;
-      this.channel.greeting = greeting ? String(JSON.parse(greeting)) : null;
+      if (this.channel !== this.offered) {
+        this.dispatchEvent(Object.assign(new Event("datachannel"), { channel: this.channel }));
+      }
 
-      this.channel.earlierTurns = Number(
-        /^a=x-e2e-turns:(?<count>\d+)$/mu.exec(answer.sdp ?? "")?.groups?.count ?? 0,
-      );
-
-      queueMicrotask(() => {
-        if (mode !== "silent") {
-          this.channel.emit({ session: { id: "live_e2e" }, type: "session.started" });
-        }
-      });
+      if (mode !== "silent") {
+        this.channel.emit([this.channel.model.start]);
+      }
 
       return Promise.resolve();
     }
 
     close() {
-      globalThis.removeEventListener("e2e-live-server-event", this.receive);
       globalThis.removeEventListener("e2e-live-drop", this.drop);
       this.connectionState = "closed";
-      this.channel.close();
+      this.channel.readyState = "closed";
     }
   }
 
@@ -281,12 +237,10 @@ export async function blockMicrophone(page: Page) {
   });
 }
 
-export async function answerLiveCalls(page: Page, behavior: PeerMode) {
-  const asked = Promise.withResolvers<null>();
-  await page.exposeFunction("e2eLiveAsked", () => asked.resolve(null));
+export async function answerLiveCalls(page: Page, mode: PeerMode) {
   await quietMicrophone(page);
 
-  await page.addInitScript(installChannelFactory, {
+  await page.addInitScript(installPeer, {
     answerMs: ANSWER_MS,
     lines: {
       checkIn: CHARACTER_CHECK_IN,
@@ -294,17 +248,13 @@ export async function answerLiveCalls(page: Page, behavior: PeerMode) {
       reply: CHARACTER_REPLY,
       resume: CHARACTER_RESUME,
     },
-    mode: behavior,
+    mode,
+    sdp: mode === "fallback" ? GEMINI_DOWN_OFFER : FAKE_PEER_OFFER,
+    turnMs: TURN_MS,
   });
 
-  await page.addInitScript(installPeer, { mode: behavior, sdp: FAKE_PEER_OFFER });
-
   return {
-    asked: asked.promise,
+    /** The network lost the call: its channel closes without the app ending it. */
     drop: () => page.evaluate(() => globalThis.dispatchEvent(new Event("e2e-live-drop"))),
-    emit: (event: object) =>
-      page.evaluate((data) => {
-        globalThis.dispatchEvent(new CustomEvent("e2e-live-server-event", { detail: data }));
-      }, event),
   };
 }

@@ -74,6 +74,8 @@ type LiveConversationLanguages = {
 export type LiveConversationInstructionsParams = LiveConversationRole &
   LiveConversationLanguages & {
     continuesCall: boolean;
+    /** GPT-Live delegates to a backend unless told never to; Gemini Live has none. */
+    delegates?: boolean;
     readingScript?: ReadingScript | null;
     scenario: GenerateConversationScenarioSchema & { objectives?: Objective[] };
     level: CefrLevel;
@@ -236,7 +238,12 @@ export function buildLiveConversationInstructions(
 
   const call = selectPromptVariants({
     template,
-    variants: { resuming: continuesCall, rolePlay: params.kind === "unit", variety },
+    variants: {
+      delegates: params.delegates === true,
+      resuming: continuesCall,
+      rolePlay: params.kind === "unit",
+      variety,
+    },
   }).replace("{{ROLE}}", () => role.trim());
 
   const scriptRule =

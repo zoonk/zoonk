@@ -287,7 +287,7 @@ export function RevealBody({
           <OnboardingTitle className="text-balance">
             {preparing ? t("Choosing your first lessons") : t("Your plan is ready")}
           </OnboardingTitle>
-          {/* On Today the goal's name is already the page's, in its switcher. */}
+          {/* On Today and Plan the goal's name is already in the page's switcher. */}
           {!embedded && <OnboardingDescription>{goalName}</OnboardingDescription>}
         </OnboardingHeading>
       </div>

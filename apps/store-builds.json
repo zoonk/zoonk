@@ -1,5 +1,18 @@
 {
   "ios": { "oldest": "2.13.0", "since": "2026-12-22" },
   "android": { "oldest": "2.13.0", "since": "2026-12-22" },
-  "handled": []
+  "handled": [
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "change": "goodbyeDone removed",
+      "operations": ["POST /language-conversations/{conversationId}/connections"],
+      "why": "Optional: both apps say `goodbye` instead (LiveCall.swift 643, LiveCall.kt 514)."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "change": "progress removed",
+      "operations": ["POST /language-conversations/{conversationId}/objective-checks"],
+      "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
+    }
+  ]
 }

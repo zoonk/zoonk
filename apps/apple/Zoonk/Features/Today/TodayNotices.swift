@@ -670,14 +670,14 @@ struct TodayExamMomentSection: View {
   let openExam: () -> Void
 
   var body: some View {
-    if let words = moment.words {
-      TodayPromptSection(mark: moment.icon, label: moment.openLabel, open: open) {
-        Text(words.title)
-      } details: {
-        TodayExamMomentDetails(moment: moment, words: words, checked: $checked)
-      } actions: {
-        TodayExamMomentAction(moment: moment, openExam: openExam)
-      }
+    let words = moment.words
+
+    TodayPromptSection(mark: moment.icon, label: moment.openLabel, open: open) {
+      Text(words.title)
+    } details: {
+      TodayExamMomentDetails(moment: moment, words: words, checked: $checked)
+    } actions: {
+      TodayExamMomentAction(moment: moment, openExam: openExam)
     }
   }
 }
@@ -688,12 +688,10 @@ struct TodayExamMomentSheet: View {
   let openExam: () -> Void
 
   var body: some View {
-    if let words = moment.words {
-      TodayPromptSheet {
-        TodayExamMomentDetails(moment: moment, words: words, checked: $checked)
-      } actions: {
-        TodayExamMomentAction(moment: moment, openExam: openExam)
-      }
+    TodayPromptSheet {
+      TodayExamMomentDetails(moment: moment, words: moment.words, checked: $checked)
+    } actions: {
+      TodayExamMomentAction(moment: moment, openExam: openExam)
     }
   }
 }
@@ -711,14 +709,14 @@ private struct TodayExamMomentDetails: View {
         .typeStyle(.data)
     }
 
-    SuggestionDescription {
-      ExamMomentBody(words: words)
+    if let body = words.body {
+      SuggestionDescription(Text(body))
     }
 
-    ExamChecklistRows(moment: moment, checked: $checked)
+    if !moment.checklist.isEmpty {
+      ExamChecklistRows(items: moment.checklist, checked: $checked)
 
-    if let tools = moment.toolsLine {
-      Text(tools)
+      ExamToolsLine(tools: moment.tools)
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
     }

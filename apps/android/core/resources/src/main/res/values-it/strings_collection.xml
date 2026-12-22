@@ -10,6 +10,7 @@
   "collection_do_half_moon": "2e07e7e25377b93eb8241f099d27f8b6dbefff9cca9353fe9de80da25ccb30df",
   "collection_do_heart": "4f112a05bea1218c7f8fcf68fa03d50a1653b79839411a0b0143298de30984d7",
   "collection_do_hexagon": "a44d9b92d8bafb4b8b94b3ace458730d1114df38a6b990031c52edb3038f015f",
+  "collection_do_lessons": "7cc4cd8b8425458e42b6bbbc1d85eac903f5e422faa5b668f2e26eea90581421",
   "collection_do_monocle": "bd1f5238941b7affddb1a6e77782db8002600d2d9c60d78abbac47b500e783bc",
   "collection_do_retro": "53b5aa1781ecf9d9d045bfb7f9ab6e8a64d557b85901f34da199f99f6fce69d7",
   "collection_do_round": "b59e5bfc747498403eb83c99bcd89974b0d706ac5a689f95acc861487c813ddf",
@@ -72,6 +73,8 @@
     <string name="collection_do_star">Inizia la sfida</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Batti il Briccone</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">Continua le lezioni</string>
     <string name="collection_do_cat_eye">Completa le missioni di oggi</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Ripassa</string>

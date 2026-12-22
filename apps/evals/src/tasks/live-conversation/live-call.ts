@@ -1,5 +1,4 @@
-import { getLiveCallModel } from "@zoonk/ai/tasks/language/_utils/live-call-provider";
-import { getLiveConversationVoice } from "@zoonk/ai/tasks/language/live-conversation-models";
+import { directOpenAI } from "@zoonk/ai/direct-providers";
 import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
@@ -14,6 +13,9 @@ export const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) 
 export const START_TIMEOUT_MS = 20_000;
 export const REPLY_TIMEOUT_MS = 20_000;
 const CLOSE_TIMEOUT_MS = 5000;
+
+/** GPT-Live asks a backend for help, even without one. */
+const NOTHING_TO_LOOK_UP = "Nothing to look up: answer from your role and your notes.";
 const POLL_MS = 100;
 
 /** Node's WebSocket (undici) sends headers on the upgrade; the DOM types this app compiles with omit them. */
@@ -77,12 +79,10 @@ export async function waitFor(condition: () => boolean, deadline: number): Promi
 
 function onEvent({
   event,
-  noBackend,
   send,
   state,
 }: {
   event: RealtimeServerEvent;
-  noBackend: LiveCallCue;
   send: (cue: LiveCallCue, delegationId: string | null) => void;
   state: CallState;
 }) {
@@ -97,7 +97,7 @@ function onEvent({
   }
 
   if (event.type === "delegation-created") {
-    send(noBackend, event.delegationId);
+    send(NOTHING_TO_LOOK_UP, event.delegationId);
   }
 
   if (event.type === "session-usage" || event.type === "session-closed") {
@@ -128,7 +128,10 @@ export async function openLiveCall({
   targetLanguage: string;
   targetRegion?: string | null;
 }): Promise<LiveCall> {
-  const model = getLiveCallModel(modelId);
+  const model = directOpenAI.experimental_realtime(modelId.replace(/^openai\//u, ""), {
+    api: "live",
+  });
+
   const { headers, url } = await model.getServerWebSocketConfig();
   const parse = model.createServerEventParser();
   const socket = new NodeWebSocket(url, { headers });
@@ -152,15 +155,15 @@ export async function openLiveCall({
 
   const send = (cue: LiveCallCue, delegationId: string | null) =>
     sendEvent({
-      content: cue.text,
+      content: cue,
       delegationId,
-      providerOptions: { openai: { channel: cue.channel } },
+      providerOptions: { openai: { channel: delegationId ? "thinking" : "commentary" } },
       type: "context-append",
     });
 
   socket.addEventListener("message", (message) => {
     for (const event of parse(JSON.parse(String(message.data)))) {
-      onEvent({ event, noBackend: script.cues.noBackend, send, state });
+      onEvent({ event, send, state });
     }
   });
 
@@ -182,7 +185,7 @@ export async function openLiveCall({
           delegation: { type: "client" },
           input: [
             {
-              content: [{ text: script.cues.opening.text, type: "input_text" }],
+              content: [{ text: script.cues.opening, type: "input_text" }],
               role: "developer",
               type: "message",
             },
@@ -190,7 +193,7 @@ export async function openLiveCall({
           store: false,
         },
       },
-      voice: getLiveConversationVoice(targetLanguage),
+      voice: targetLanguage === "pt" ? "bossa" : "marin",
     },
     type: "session-start",
   });

@@ -180,7 +180,6 @@ struct ExamView: Hashable, Decodable, Sendable {
   var result: Result?
   var runningMocks: [RunningMock]
   var scoring: Scoring
-  var sessionsDone: Int
   /// DELE, DELF or DALF, Goethe-Zertifikat and Cambridge English: the exam's speaking paper.
   var speaking: Components.Schemas.SpeakingPaper?
   var speakingMock: SpeakingMock?

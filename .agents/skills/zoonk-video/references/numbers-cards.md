@@ -1,6 +1,6 @@
 # Numbers cards
 
-A numbers card shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. Use it when a post's point is a number, such as a faster build, a cheaper task or a smaller app, not a moment in the app (that's a [social picture](../../zoonk-social-post/references/pictures.md)). `example/next-16-5/numbers.js` is the Next.js 16.5 upgrade card; copy it to start one.
+A numbers card shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. Use it when a post's point is a number, such as a faster build, a cheaper task or a smaller app, not a moment in the app (that's a [social picture](../../zoonk-social-post/references/pictures.md)). [`next-16-5.js`](../numbers/next-16-5.js) is the Next.js 16.5 upgrade card. Copy it to start one, outside the repo.
 
 ## The look
 
@@ -15,14 +15,14 @@ A numbers card shows one measured result: a before and an after per item, the fe
 ## Making one
 
 1. **Measure first.** Same code on both sides, the two versions alternated so machine load hits both alike, several runs each and the median. Keep the raw runs: the card's numbers must come from them.
-2. **Write the data file** in `films/<set>/numbers.js`: `name`, `unit`, `digits`, `rows` (`key`, `before`, `after`) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `series` (the two legend labels), `stats` as `{ value, what }` written as they print in that language, `foot`). Bar values print in each language's format on their own. A row that starts at 0 has no percent change, and the render refuses it.
-3. **Render** every size and language; no harness needed:
+2. **Write the data file:** `name`, `unit`, `digits`, `rows` (`key`, `before`, `after`) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `series` (the two legend labels), `stats` as `{ value, what }` written as they print in that language, `foot`). Bar values print in each language's format on their own. A row that starts at 0 has no percent change, and the render refuses it.
+3. **Render** every size and language:
 
 ```sh
-node scripts/numbers.mjs --card films/<set>/numbers.js --out <dir>   # <dir>/<lang>/<name>-<16x9|4x5>-black.png
+node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> --out <dir>   # <dir>/<lang>/<name>-<16x9|4x5>-black.png
 ```
 
-Narrow a try with `--langs en --formats 16x9`. Each card renders at 2× and is reduced with lanczos to its exact size; `<dir>/check/` holds a 400 px copy of each.
+Narrow a try with `--langs en --formats 16x9`. Each card renders at 2× and is reduced to its exact size; `<dir>/check/` holds a 400 px copy of each.
 
 ## Checking
 

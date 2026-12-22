@@ -91,7 +91,7 @@
   "conversation_goals_met": "179ebcb3dad8c5c8c72a8d8ea8d2fedf93ebb342ec5fcfce57507834b5abf5c9",
   "conversation_help": "e0a7ef86d86b284f387de5e16a291579130f352924d4847f046ef83d5c202d8d",
   "conversation_ielts_mock": "f1c63c4c6b9b0060597711bc5345994301d7251cd7de5efbc436e36ca2aa8a8b",
-  "conversation_in_progress": "fe42f4b174d728bc244a17e5c5eaa707f6bfc68cbd30866a42d8e3c252f0a290",
+  "conversation_in_progress": "6a716641664656008b92b92db5e165abdc69ee69fe7409b6e338e1f5d25ebb3c",
   "conversation_in_progress_title": "472471f5e473ae81720691a25fbbad4d299b0846f8567756b3ca3d8932eb2867",
   "conversation_intro_meta": "38bd678fa0af1220121d6c5fa95872465e2d3617292c0ce085770005a7c69248",
   "conversation_keep_talking": "e24d8573688331336bdfbbe1c238a7be7cef8ea61758d37c238cedc882620cd0",
@@ -152,10 +152,7 @@
   "conversation_start": "9424009ba6cfabe6fedbd0a6d653c4ddd6dcb79e36c3cac0cef482065c9658e8",
   "conversation_start_failed": "254599ab6bcdfa136118f1fbf2d1113ee07edd3ba4534dc87a238f149fff8a84",
   "conversation_start_preparing": "af65331c6f8ece45ee889dadd4217f2818991d0dafa78b59d6d31b34b9198b5a",
-  "conversation_still_closing": "3d3be337f612203d938e80813effb134e253683b418e25567cfc5bb6c4bb318a",
-  "conversation_take_over": "beb46ecf254ea39f50d99a381164348875bc07d6b01de74a3e81c6c3c50c1c16",
   "conversation_take_your_time": "f9c538ef19e9c6009815fcf6b188ce017965057748e02cf0d0b120292eaf783b",
-  "conversation_taken_over": "f4182f963190402d5f532e6f26cdb8065e8cd00b2e5d0643c73d7fe575b1da92",
   "conversation_talking": "0d9f48be85ac58407464fe0753bb4a8de2abbb90ec481c4a7df3d597b1db2aa5",
   "conversation_tip": "8cf10a2c07b697ac9899da479f35cec8d3d774874d7ee167e9173850a3494429",
   "conversation_toefl_mock": "03cc9ef9f9163eab3b5e47cdceb38012e78700dd930967c9f25a099a94a0bec2",
@@ -250,7 +247,6 @@
     <string name="conversation_no_calls_today">Bugünkü sohbet süren doldu</string>
     <string name="conversation_calls_need_account">Sohbet etmek için ücretsiz bir hesap gerekiyor</string>
     <string name="conversation_ended_title">Bu sohbet sona erdi</string>
-    <string name="conversation_taken_over">Başka bir sohbet başlattığında sona erdi.</string>
     <string name="conversation_ended">Pratik yapmaya devam etmek için yeni bir sohbet başlat.</string>
     <string name="conversation_paused_title">Sohbetlere ara verildi</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
@@ -258,9 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Şu anda herkes için durum aynı. Daha sonra tekrar dene.</string>
     <string name="conversation_in_progress_title">Başka bir sohbettesin</string>
-    <string name="conversation_in_progress">Bu sohbet başka bir cihazda veya tarayıcında açık. Bunu başlatırsan önceki sohbet geri bildirim verilmeden sona erer.</string>
-    <!-- Starts this call on this device and ends it in the other tab or device. -->
-    <string name="conversation_take_over">Buradan başla</string>
+    <string name="conversation_in_progress">Başka bir sekmede veya cihazda açık. Önce sohbeti orada bitir.</string>
     <string name="conversation_dropped_title">Sohbet bağlantısı kesildi</string>
     <string name="conversation_dropped">Tekrar bağlan veya söylediklerin hakkında geri bildirim almak için sohbeti bitir.</string>
     <string name="conversation_end_call">Sohbeti bitir</string>
@@ -272,7 +266,6 @@
     <string name="conversation_writing_feedback_slow">Geri bildirimini hâlâ hazırlıyoruz. Normalden uzun sürüyor.</string>
     <string name="conversation_rating">Konuşmanı sınavın ölçütlerine göre değerlendiriyoruz. Genellikle yarım dakika kadar sürer.</string>
     <string name="conversation_rating_slow">Konuşmanı hâlâ değerlendiriyoruz. Normalden uzun sürüyor.</string>
-    <string name="conversation_still_closing">Sohbeti hâlâ kapatıyoruz. Birazdan tekrar dene.</string>
     <string name="conversation_save_failed">Sohbeti kaydedemedik.</string>
     <string name="conversation_brain_power">Beyin Gücü</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.

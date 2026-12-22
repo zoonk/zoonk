@@ -10,6 +10,7 @@
   "collection_do_half_moon": "be8e3f3d5fc4b6ccfc7f8f61be35e15271de92933146be241de2f598a8437b9d",
   "collection_do_heart": "9e8ab368f1036a4acab8212c2c83049c641d72ce60e2b8d68b8893c8bc971508",
   "collection_do_hexagon": "a795469ef67a89d144d240ca9ceb4bcb42bfa14e4be87215e720685efb87057a",
+  "collection_do_lessons": "7b11589ae8d4567c1a0956ea5b8e3f85442d80267ad83b5beaf20f342a65f6fa",
   "collection_do_monocle": "c8b3d31ac45d331179cb8300f683605c09f1ab78889f63c2cb2655415dcbd843",
   "collection_do_retro": "524ad256c28c0fbd57b253ea22adcdc5ec5c77212baded20c94a4697f69bcc6e",
   "collection_do_round": "dd60e3f81f4f13ba90c280a496825e02f70970bc49bb29fa6d925eae8e26c5d1",
@@ -69,6 +70,8 @@
     <string name="collection_do_star">Meydan okumayı başlat</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Hilebaz’ı yen</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">Derslerine devam et</string>
     <string name="collection_do_cat_eye">Bugünkü görevleri yap</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Tekrar</string>

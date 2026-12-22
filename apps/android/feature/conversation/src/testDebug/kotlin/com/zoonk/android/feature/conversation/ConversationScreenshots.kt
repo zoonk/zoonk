@@ -11,7 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.feature.livecall.CallReservation
-import com.zoonk.android.feature.livecall.LiveServerEvent
+import com.zoonk.android.feature.livecall.LiveCallEvent
 import com.zoonk.android.feature.livecall.characterSays
 import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.feature.livecall.setup
@@ -191,14 +191,14 @@ class ConversationScreenshots {
         harness.show(compose)
         harness.goLive(compose)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
-        harness.transport.onEvent(learnerSays("Un café, por favor. Con leche.", 1000.0, 3200.0))
-        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?", 3300.0, 4300.0))
+        harness.transport.onEvent(learnerSays("Un café, por favor. Con leche."))
+        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?"))
         shot("again-0-before-drop-phone")
         harness.transport.onLost()
         shot("again-1-dropped-phone")
         compose.onNodeWithText(appString(R.string.conversation_call_again)).tapForRender()
         shot("again-2-calling-phone")
-        harness.transport.onEvent(LiveServerEvent.Started)
+        harness.transport.onEvent(LiveCallEvent.Connected)
         harness.transport.onEvent(characterSays("Perdone, se cortó. Un café con leche, entonces. ¿Algo más?"))
         shot("again-3-live-phone")
     }
@@ -214,11 +214,12 @@ class ConversationScreenshots {
 
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).tapForRender()
         shot("calling-$name")
-        harness.transport.onEvent(LiveServerEvent.Started)
+        harness.transport.onEvent(LiveCallEvent.Connected)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
         shot("live-talking-$name")
-        harness.transport.onEvent(learnerSays("Un café, por favor. Con leche.", 1000.0, 3200.0))
-        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?", 3300.0, 4300.0))
+        harness.transport.onEvent(learnerSays("Un café, por favor. Con leche."))
+        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?"))
+        harness.transport.onEvent(LiveCallEvent.TurnEnded)
         compose.mainClock.advanceTimeBy(2000)
         shot("live-$name")
         compose.onNodeWithContentDescription(appString(R.string.conversation_help)).tapForRender()

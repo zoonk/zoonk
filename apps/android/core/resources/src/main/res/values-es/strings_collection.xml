@@ -10,6 +10,7 @@
   "collection_do_half_moon": "84ad724b179da7e38fd5f201790d9ba4bfe528fc550061306d2301102d32b6a6",
   "collection_do_heart": "5667a4ff472b1e378ceba5fb0edb93d753e45652f77b03f06961a2acdaf9eaca",
   "collection_do_hexagon": "e5e5427a1e1da832e8c06751c581ac0737261e32c9ea303e9cfbd279133ad626",
+  "collection_do_lessons": "845623814bca8d15eed919e2f3e7de440e55b5de1a1f210929a02a4d5d2ab42d",
   "collection_do_monocle": "5cbd7c8d27e3b2969c45d72a979bd05cb905e47c5c1c149228b122eecf059776",
   "collection_do_retro": "8889544a6876d1338d8f335d2e9db5f145221c537cd19997e1c170b0e7938605",
   "collection_do_round": "d7c6e1878513df2e253552ddcba01fe68f47f987db9dae445eeff4f34d27c5a2",
@@ -72,6 +73,8 @@
     <string name="collection_do_star">Iniciar el desafío</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Vence al Tramposo</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">Continuar tus lecciones</string>
     <string name="collection_do_cat_eye">Hacer las misiones de hoy</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Repaso</string>

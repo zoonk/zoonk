@@ -34,11 +34,7 @@ describe("shared test-out notices", () => {
     await createGoalPath({ goalId: source.goal.id, graph: library.graph });
     await createGoalPath({ goalId: other.goal.id, graph: library.graph });
 
-    const day = await studySessionFixture({
-      goalId: other.goal.id,
-      startedAt: NOW,
-      userId: user.id,
-    });
+    const day = await studySessionFixture({ goalId: other.goal.id, userId: user.id });
 
     const lessonId = library.lessons[0]?.id ?? "";
 

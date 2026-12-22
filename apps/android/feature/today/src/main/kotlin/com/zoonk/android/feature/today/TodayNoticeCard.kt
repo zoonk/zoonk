@@ -13,7 +13,6 @@ import com.zoonk.android.feature.exam.ExamChecklist
 import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
 import com.zoonk.android.feature.exam.examMomentWords
-import com.zoonk.android.feature.exam.hasWords
 import com.zoonk.android.feature.exam.icon
 import com.zoonk.android.feature.exam.rememberExamChecklist
 import com.zoonk.android.feature.language.LanguagePracticeNotice
@@ -140,7 +139,7 @@ internal fun TodayNotice(
     }
 }
 
-/** Main's `TodayExamMoment`: built from the suggestion's pieces like every other one; the exam page keeps the card. */
+/** Main's `TodayExamMoment`: built from the suggestion's pieces like every other one. */
 @Composable
 private fun ExamMomentNotice(
     moment: ExamMoment,
@@ -148,7 +147,6 @@ private fun ExamMomentNotice(
     layout: SuggestionLayout,
     modifier: Modifier,
 ) {
-    if (!moment.hasWords) return
     val words = examMomentWords(moment)
     val title = examMomentTitle(moment)
     val afterExam = moment.stage == ExamMoment.Stage.AFTER_EXAM

@@ -34,7 +34,7 @@ export async function POST(request: Request, context: LiveSessionContext) {
 
   const result = await postAsLearner({
     body: body.data,
-    path: `/v1/language-conversations/${conversationId}/connections/${connectionId}/sdp`,
+    path: `/v1/language-conversations/${conversationId}/calls/${connectionId}/sdp`,
   });
 
   return Response.json(result.json, {
@@ -57,7 +57,7 @@ export async function DELETE(request: Request, context: LiveSessionContext) {
   const { conversationId, connectionId } = path.data;
 
   const result = await postAsLearner({
-    path: `/v1/language-conversations/${conversationId}/connections/${connectionId}/end`,
+    path: `/v1/language-conversations/${conversationId}/calls/${connectionId}/end`,
   });
 
   return new Response(null, {

@@ -1,6 +1,5 @@
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { hasActiveSubscription } from "../../auth/subscription";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -17,6 +16,7 @@ import {
 } from "./_utils/checkpoint-call";
 import { createConversation } from "./_utils/create-conversation";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
+import { areLiveCallsAvailable } from "./_utils/live-call-providers";
 import { practiceSource } from "./_utils/practice-source";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";
 import { type PreparingCall } from "./call-writing-contract";
@@ -59,7 +59,7 @@ async function startPractice({
     return { status: "notFound" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!areLiveCallsAvailable()) {
     return { status: "callsPaused" };
   }
 
@@ -180,7 +180,7 @@ async function startSpeakingMock({
     return { status: "notLanguage" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!areLiveCallsAvailable()) {
     return { status: "callsPaused" };
   }
 

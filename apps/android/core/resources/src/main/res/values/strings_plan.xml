@@ -26,8 +26,6 @@
     <string name="plan_continue">Continue</string>
     <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
     <string name="plan_continue_setup">Continue setup</string>
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
-    <string name="plan_setup_lessons_later">Your lessons show here once your plan is ready.</string>
     <string name="plan_building_eyebrow">%1$s · Building your plan</string>
 
     <string name="plan_options">Plan options</string>
@@ -200,7 +198,7 @@
     <string name="plan_next_past_share">Needed to go past %1$s preparation</string>
     <string name="plan_next_review_every_topic">Review every topic once</string>
     <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_first_challenge">Finish your first Trickster fight</string>
+    <string name="plan_still_trickster">Take on the Trickster</string>
 
     <string name="plan_change_changed">Your plan changed.</string>
     <string name="plan_change_own_level_first">For your new level, these come first: %1$s.</string>

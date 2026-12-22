@@ -304,4 +304,19 @@ describe("what closes a language unit", () => {
       prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
     ).resolves.toMatchObject({ status: "skipped" });
   });
+
+  it("earns the stage's glasses when passing over its last stop completes it", async () => {
+    setClock();
+    const { callKey, goal, user } = await studiedUnit({ plus: true, units: 1 });
+
+    await skippedStop({ goalId: goal.id, stopKey: callKey });
+
+    await expect(
+      prisma.milestone.findMany({
+        orderBy: { key: "asc" },
+        select: { key: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ key: "monocle" }, { key: "star" }]);
+  });
 });

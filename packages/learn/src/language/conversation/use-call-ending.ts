@@ -3,18 +3,17 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type CallLength, type TimedCue, takeDueExamCue } from "./live-call-clock";
-import { sendLiveCallCue } from "./live-call-commands";
 import {
   type CallEndingCommand,
   type CallEndingState,
   type CallEndingView,
   type CallHangUpReason,
+  canSendCue,
   getCallEndingView,
   startCallEnding,
   stepCallEnding,
 } from "./live-call-ending";
 import { type CallEndingEvent } from "./live-call-ending-event";
-import { type LiveCallCue } from "./live-call-script";
 import { type LiveCallSession } from "./live-call-session";
 import { type ObjectiveCheckResult } from "./use-objective-checks";
 
@@ -48,7 +47,6 @@ export function useCallEnding({
   onHangUp: (reason: CallHangUpReason) => void;
 }) {
   const running = useRef<RunningCall | null>(null);
-  const progress = useRef<LiveCallCue | null>(null);
   const [view, setView] = useState<CallEndingView | null>(null);
   const [clockFrom, setClockFrom] = useState<number | null>(null);
   const [callLength, setCallLength] = useState<CallLength | null>(null);
@@ -56,29 +54,11 @@ export function useCallEnding({
 
   const run = useCallback(
     (call: RunningCall, commands: CallEndingCommand[]) => {
-      const { cues } = call.length.script;
-
       for (const command of commands) {
-        if (command.type === "cue") {
-          const eventId = "id" in command ? command.id : undefined;
-          sendLiveCallCue({ cue: cues[command.cue], eventId, session: call.session });
-        }
-
-        if (command.type === "goodbye") {
-          const cue = cues[command.cue] ?? cues.goodbye;
-          const { text } = cue;
-          const channel = command.whileLearnerSpeaks ? "thinking" : cue.channel;
-          sendLiveCallCue({ cue: { channel, text }, eventId: command.id, session: call.session });
-        }
-
-        if (command.type === "progress" && progress.current) {
-          sendLiveCallCue({ cue: progress.current, session: call.session });
-          progress.current = null;
-        }
-
         if (command.type === "hangUp") {
           onHangUp(command.reason);
         } else {
+          call.session.say(call.length.script.cues[command.cue]);
           onCue();
         }
       }
@@ -128,18 +108,7 @@ export function useCallEnding({
 
   const checked = useCallback(
     (result: ObjectiveCheckResult) => {
-      progress.current = result.progress ?? progress.current;
-
-      dispatch({
-        ...(result.allMet !== undefined && {
-          allMet: result.allMet,
-          progress: Boolean(result.progress),
-        }),
-        at: Date.now(),
-        goodbye: result.goodbye,
-        snapshotAt: result.snapshotAt,
-        type: "checked",
-      });
+      dispatch({ ...result, at: Date.now(), type: "checked" });
     },
     [dispatch],
   );
@@ -164,13 +133,11 @@ export function useCallEnding({
 
       const sent = examCuesSent.current;
       const due = takeDueExamCue({ cues: examCues, elapsedSeconds: elapsed, sent });
-      const cue = { channel: "instructions", text: due?.cue.say ?? "" } as const;
 
-      // Cues wait for the character's first words, so a continued call's overdue cue follows its
-      // resume line. One the session refused, as its connection was lost, stays due.
-      const open = call.state.characterAt !== null && !call.state.reason;
+      // An exam's cue starts the character talking, so it waits for a gap, and stays due until then.
+      const open = call.state.greeted && !call.state.reason && canSendCue(call.state, at);
 
-      if (due && open && sendLiveCallCue({ cue, session: call.session })) {
+      if (due && open && call.session.instruct(due.cue.say)) {
         examCuesSent.current = due.sent;
         onCue();
       }
