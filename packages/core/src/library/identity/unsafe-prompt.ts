@@ -1,5 +1,5 @@
 import "server-only";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
+import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 
 export async function isUnsafePrompt({
   goalId,
@@ -10,10 +10,10 @@ export async function isUnsafePrompt({
   prompt: string;
   userId: string;
 }): Promise<boolean> {
-  const intent = await classifyCourseIntent({
+  const { unsafe } = await classifyUnsafePrompt({
     analytics: { contentScope: "personal", distinctId: userId, ...(goalId && { goalId }) },
     prompt,
   });
 
-  return intent.data.intent === "unsafe";
+  return unsafe;
 }
