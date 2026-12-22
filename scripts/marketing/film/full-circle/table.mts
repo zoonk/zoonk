@@ -82,62 +82,38 @@ export function disc(now: Moment, name: string, { id, reach, scale, shift, turn 
   };
 }
 
-/** The same uneven leaf in every frame. */
-const uneven = (index: number) => Math.abs(Math.sin(index * 12.9898) * 43_758.5453) % 1;
-
-/** A palm frond's shadow: long thin leaves off a curved stem, none alike. */
-function frond({ size, turn, x, y }: { size: number; turn: number; x: number; y: number }) {
-  const leaves = Array.from({ length: 34 }, (_, index) => {
-    const along = index / 34;
-    const side = index % 2 ? 1 : -1;
-    const length = (330 - 190 * along) * (0.8 + 0.4 * uneven(index));
-    const angle = side * (66 - 34 * along + 12 * uneven(index + 50));
-    const width = 13 + 9 * uneven(index + 90);
-
-    return `<path transform="translate(${along * 900} ${70 * along ** 2}) rotate(${angle})" d="M0 0Q${length * 0.45} ${-width} ${length} ${side * length * 0.16}Q${length * 0.45} ${width} 0 0Z"/>`;
-  });
-
-  return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})"><path d="M-40 0Q450 0 920 74" stroke="#1c0f06" stroke-width="10" fill="none"/>${leaves.join("")}</g>`;
-}
-
 /**
- * The sun past a palm at the window. It sways across every photo and phone, so they all lie in the
- * same light. `strength` goes down over a photo with a hard sun of its own, and `aside` keeps the
- * shade off the middle, where a screen has to be read.
+ * Late sun through a tall window: one slanted band of light over the table and whatever lies on it,
+ * with the shade of a glazing bar across. It creeps along. With `open`, the light covers the side a
+ * screen lies on, so nothing dark crosses what has to be read.
  */
-export function sunlight(
+export function windowLight(
   now: Moment,
   seconds: number,
-  { aside = false, strength = 0.5 }: { aside?: boolean; strength?: number } = {},
+  { open = false, strength = 1 }: { open?: boolean; strength?: number } = {},
 ): Layer[] {
-  const sway = Math.sin(seconds * 0.9);
+  const { height, width } = now;
+  const creep = seconds * 5;
+  const slant = height * 0.42;
 
-  const fronds = now.pick(
-    [
-      { size: 1.05, turn: 24, x: -190, y: -120 },
-      aside
-        ? { size: 0.8, turn: 148, x: 2130, y: -130 }
-        : { size: 0.95, turn: 203, x: 2120, y: 1010 },
-    ],
-    [
-      { size: 0.9, turn: 38, x: -200, y: -160 },
-      aside
-        ? { size: 0.7, turn: 140, x: 1230, y: 330 }
-        : { size: 0.95, turn: 214, x: 1290, y: 1990 },
-    ],
-  );
+  const pane = (from: number, to: number) => {
+    const left = from * width + creep;
+    const right = to * width + creep;
+    return `M${left + slant} -80L${right + slant} -80L${right - slant * 0.35} ${height + 80}L${left - slant * 0.35} ${height + 80}Z`;
+  };
+
+  const panes = open
+    ? now.pick(pane(-0.12, 0.17) + pane(0.195, 1.4), pane(-0.38, 2.2))
+    : now.pick(pane(-0.1, 0.27) + pane(0.295, 0.8), pane(-0.45, 0.2) + pane(0.26, 1.05));
 
   return [
     {
-      height: now.height,
-      html: `<svg width="${now.width}" height="${now.height}" fill="#1c0f06" style="display:block;overflow:visible;filter:blur(13px)">${fronds.map((leaf) => frond(leaf)).join("")}</svg>`,
-      id: "sunlight",
-      opacity: strength,
-      origin: "0 0",
-      rotate: sway * 0.7,
-      width: now.width,
-      x: sway * 16,
-      y: sway * 7,
+      height,
+      html: `<svg width="${width}" height="${height}" style="display:block"><defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${now.pick(17, 17)}"/></filter><mask id="panes"><rect x="-200" y="-200" width="${width + 400}" height="${height + 400}" fill="#fff"/><path d="${panes}" fill="#000" filter="url(#soft)"/></mask></defs><rect width="${width}" height="${height}" fill="#1a1020" opacity="${0.4 * strength}" mask="url(#panes)"/></svg>`,
+      id: "window-light",
+      width,
+      x: 0,
+      y: 0,
     },
   ];
 }

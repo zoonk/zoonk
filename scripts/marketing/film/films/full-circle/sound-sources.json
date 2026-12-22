@@ -27,19 +27,19 @@
       "id": "ocho",
       "voice": "Kore",
       "text": "Son ocho mil pesos al mes.",
-      "instructions": "A real landlady in Mexico City answering a call while doing something else, warm, brisk, matter of fact. Not an announcer. Native Mexican Spanish."
+      "instructions": "A real landlady in Mexico City answering a call while doing something else. Says it fast and brisk, in one quick breath. Not an announcer. Native Mexican Spanish."
     },
     {
       "id": "rent",
       "voice": "Puck",
       "text": "Yes. How much is the rent?",
-      "instructions": "A real Brazilian in their twenties on a phone call, casual and quick, smiling, a tiny breath first, a curious rise on the question. Not an announcer. English with a light Brazilian accent."
+      "instructions": "A real Brazilian in their twenties on a phone call, smiling, curious. Says it fast, in one quick breath, with no pause after Yes. Not an announcer. English with a light Brazilian accent."
     },
     {
       "id": "nine",
       "voice": "Kore",
       "text": "It's nine hundred pounds a month.",
-      "instructions": "A real landlady in London answering a call while doing something else, warm, brisk, matter of fact. Not an announcer. Native British English."
+      "instructions": "A real landlady in London answering a call while doing something else. Says it fast and brisk, in one quick breath. Not an announcer. Native British English."
     }
   ],
   "fx": [
@@ -68,7 +68,7 @@
     {
       "id": "coin",
       "seconds": 1,
-      "text": "One gold coin spinning and ringing on a wooden table, bright, short"
+      "text": "One gold coin flicked by a thumb, a single clear soft ting that rings warmly and fades, no rattle, no spin"
     },
     {
       "id": "juice",
@@ -114,6 +114,19 @@
       "id": "boom",
       "seconds": 1.5,
       "text": "One deep warm soft bass drum hit with a wooden thump, cinematic, clean, short tail"
-    }
+    },
+    {
+      "id": "page",
+      "seconds": 0.8,
+      "text": "One thick old parchment page turned quickly, crisp, close"
+    },
+    {
+      "id": "spin",
+      "seconds": 0.9,
+      "text": "A small desk globe spun once by hand, soft wooden whirr, close"
+    },
+    { "id": "bubble", "seconds": 0.6, "text": "One small water bubble pop, round and dry, close" },
+    { "id": "fire", "seconds": 0.8, "text": "A short deep whoosh of fire igniting, warm and full" },
+    { "id": "lock", "seconds": 0.6, "text": "One solid metal latch snapping shut, close and dry" }
   ]
 }

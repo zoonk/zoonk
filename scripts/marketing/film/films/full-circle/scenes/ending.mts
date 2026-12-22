@@ -1,6 +1,14 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
-/** The first cup and the last orange slide apart into the two o's of the name. */
-import { RADIUS, center, disc, ease, glide, photo, sunlight } from "../../../full-circle/table.mts";
+/** The first cup and an orange slide apart into the two o's of the name, back in the sun. */
+import {
+  RADIUS,
+  center,
+  disc,
+  ease,
+  glide,
+  photo,
+  windowLight,
+} from "../../../full-circle/table.mts";
 import { type Layer, type Moment, type Shot } from "../../../stage.mts";
 import { WORDS } from "../words.mts";
 import { seconds } from "./scene.mts";
@@ -24,7 +32,7 @@ const WIDTH = SECOND + 0.633 + 0.621 + 0.666 + TIGHT * 2;
 
 const place = (now: Moment) => {
   const size = now.pick(520, 284);
-  return { left: (now.width - WIDTH * size) / 2, line: now.pick(620, 800), size };
+  return { left: (now.width - WIDTH * size) / 2, line: now.pick(620, 900), size };
 };
 
 function letter(now: Moment, { at, from, start, text }: (typeof LETTERS)[number]): Layer[] {
@@ -35,7 +43,7 @@ function letter(now: Moment, { at, from, start, text }: (typeof LETTERS)[number]
     ? []
     : [
         {
-          html: `<div style="font-size:${size}px;font-weight:800;line-height:1;color:#fff;text-shadow:${size * 0.02}px ${size * 0.03}px ${size * 0.03}px rgb(0 0 0/.45)">${text}</div>`,
+          html: `<div style="font-size:${size}px;font-weight:800;line-height:1;color:#17120f;">${text}</div>`,
           id: `letter-${text}`,
           opacity: Math.min(1, share * 2),
           width: size,
@@ -45,7 +53,7 @@ function letter(now: Moment, { at, from, start, text }: (typeof LETTERS)[number]
       ];
 }
 
-function ring(now: Moment, name: "coffee" | "orange", start: number): Layer[] {
+function ring(now: Moment, name: "latte" | "orange", start: number): Layer[] {
   const { left, line, size } = place(now);
   const middle = center(now);
   const share = glide(now.beat, 0.25, 1.75);
@@ -66,7 +74,7 @@ function ring(now: Moment, name: "coffee" | "orange", start: number): Layer[] {
     },
     // The slice isn't quite round, so it is drawn a touch smaller than the cup's rim.
     disc(now, name, {
-      reach: name === "coffee" ? 0.997 : 0.985,
+      reach: name === "latte" ? 0.99 : 0.985,
       scale,
       shift,
       turn: name === "orange" ? 24 * share + now.beat * 3 : 0,
@@ -82,7 +90,7 @@ const under = (now: Moment, { at, id, size, text, y }: Line): Layer[] =>
     ? []
     : [
         {
-          html: `<div style="text-align:center;font-size:${size}px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#fff;white-space:nowrap;text-shadow:0 2px 5px rgb(0 0 0/.5),0 4px 30px rgb(0 0 0/.6)">${text}</div>`,
+          html: `<div style="text-align:center;font-size:${size}px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#17120f;white-space:nowrap">${text}</div>`,
           id,
           opacity: ease(now.beat, at, at + 0.6),
           width: now.width,
@@ -99,11 +107,11 @@ export const ending: Shot = {
 
     return {
       layers: [
-        photo(now, "wood"),
+        photo(now, "stone"),
         ...ring(now, "orange", SECOND),
-        ...ring(now, "coffee", FIRST),
+        ...ring(now, "latte", FIRST),
         ...LETTERS.flatMap((one) => letter(now, one)),
-        ...sunlight(now, seconds(now.beat)),
+        ...windowLight(now, seconds(now.beat), { open: true }),
         ...under(now, {
           at: 3,
           id: "ask",

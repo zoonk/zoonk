@@ -1,75 +1,92 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
 /** The app, on a phone lying in the same sun, opening on whichever of its circles matches the last. */
-import { type Mark, type Pulse, phone } from "../../../full-circle/phone.mts";
-import { photo, sunlight } from "../../../full-circle/table.mts";
-import { type Moment, type Shot } from "../../../stage.mts";
+import { type Mark, phone } from "../../../full-circle/phone.mts";
+import { photo, windowLight } from "../../../full-circle/table.mts";
+import { type Cut, type Moment, type Shot } from "../../../stage.mts";
 import circles from "../circles.json" with { type: "json" };
 import { type Word } from "../words.mts";
-import { say, seconds } from "./scene.mts";
+import { say, seconds, shade } from "./scene.mts";
 
 const marks: Record<string, Mark> = circles;
 
-type Spot = { x: number; y: number };
+/** Where the phone's screen comes to rest, and how large. */
+type Rest = { scale: number; x?: number; y?: number };
+
+/** A circle that rings on the screen, by its distance from the one the shot opened on. */
+type Ring = { at: number; radius?: number; x?: number; y?: number };
 
 type Scene = {
   /** Parts of the screen that arrive later: from one height to another, until a beat. */
   arrive?: readonly (readonly [number, number, number])[];
   beats: number;
   name: string;
-  /** Circles that ring: when, and where on the screen. */
-  pulses?: readonly Pulse[];
   pull?: readonly [number, number];
-  /** Where the phone comes to rest on the wide cut. Without it, the circle never moves. */
-  rest?: Spot;
+  rest?: Partial<Record<Cut, Rest>>;
+  rings?: readonly Ring[];
   /** The screens it goes through, each from its beat. The first is the one it opens on. */
   screens: readonly (readonly [number, string])[];
-  table: "red" | "wood";
+  table: "gingham" | "green" | "navy" | "rust" | "walnut";
   word: Word;
+  /** Lower on the vertical cut, when the phone lies lower. */
+  wordFoot?: number;
   /** The beat the words land on. */
   wordAt?: number;
 };
 
 /** How many beats a ring takes to spread and fade. */
 const RING = 1.1;
-const SUN = 0.42;
-const TALL: Spot = { x: 126, y: 690 };
+
+const REST: Record<Cut, Rest> = {
+  tall: { scale: 2.4, x: 108, y: 690 },
+  wide: { scale: 2.5, x: 930, y: 72 },
+};
 
 export const app = ({
   arrive = [],
   beats,
   name,
-  pulses,
   pull,
   rest,
+  rings = [],
   screens,
   table,
   word,
   wordAt,
+  wordFoot,
 }: Scene): Shot => ({
   beats,
   draw: (now: Moment) => {
-    const screen = screens.findLast(([at]) => now.beat >= at - 1e-6)?.[1] ?? "";
+    const cut = now.pick<Cut>("wide", "tall");
+    const shown = screens.findLast(([at]) => now.beat >= at - 1e-6)?.[1] ?? "";
+    const mark = marks[`${now.lang}/${shown}-${cut}`];
+    const { scale, x, y } = rest?.[cut] ?? REST[cut];
 
     return {
       layers: [
         photo(now, table),
+        ...(table === "gingham" ? shade(now, word, { at: wordAt, foot: wordFoot }) : []),
         phone(now, {
           blank: arrive.flatMap(([top, bottom, at]) =>
             now.beat < at ? [[top, bottom] as const] : [],
           ),
-          mark: marks[`${now.lang}/${screen}`],
+          mark,
           pull,
-          pulses: pulses?.map((pulse) => ({ ...pulse, at: (now.beat - pulse.at) / RING })),
-          rest: rest && now.pick(rest, TALL),
-          scale: rest ? now.pick(2.45, 2.3) : undefined,
-          screen,
+          pulses: mark
+            ? rings.map(({ at, radius = mark.radius, x: across = 0, y: down = 0 }) => ({
+                at: (now.beat - at) / RING,
+                radius,
+                x: mark.x + across,
+                y: mark.y + down,
+              }))
+            : [],
+          rest: x === undefined || y === undefined ? undefined : { x, y },
+          scale,
+          screen: `${shown}-${cut}`,
         }),
-        ...sunlight(now, seconds(now.beat), { aside: true, strength: SUN }),
-        ...say(now, word, { at: wordAt }),
+        ...windowLight(now, seconds(now.beat), { open: true, strength: 0.85 }),
+        ...say(now, word, { at: wordAt, foot: wordFoot }),
       ],
     };
   },
   name,
 });
-
-export const RIGHT: Spot = { x: 940, y: 84 };

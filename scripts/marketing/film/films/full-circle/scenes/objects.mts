@@ -8,13 +8,13 @@ import {
   ease,
   photo,
   piece,
-  sunlight,
+  windowLight,
 } from "../../../full-circle/table.mts";
 import { type Layer, type Moment, type Shot } from "../../../stage.mts";
 import { type Word } from "../words.mts";
-import { say, seconds } from "./scene.mts";
+import { say, seconds, shade } from "./scene.mts";
 
-type Subject = { layers: (now: Moment) => Layer[]; sun: number };
+type Subject = { layers: (now: Moment) => Layer[]; lit: number };
 
 /** One of a set of pictures drawn a frame apart. */
 const step = (beat: number, frames: number) => Math.floor(clamp(beat * 12, 0, frames - 1) + 1e-6);
@@ -36,15 +36,15 @@ function clockHand(now: Moment): Layer {
   };
 }
 
-/** Light sliding once across metal or glaze. */
-function glint(now: Moment, reach: number): Layer {
+/** Light sliding once across metal or glass. */
+function glint(now: Moment, reach: number, beats = 1): Layer {
   const { x, y } = center(now);
-  const at = -60 + 220 * (now.beat % 1);
+  const at = -40 + (180 * now.beat) / beats;
 
   return {
     clip: `circle(${RADIUS * reach}px at ${RADIUS}px ${RADIUS}px)`,
     height: RADIUS * 2,
-    html: `<div style="width:100%;height:100%;background:linear-gradient(112deg,transparent ${at - 26}%,rgb(255 236 190/.55) ${at}%,transparent ${at + 26}%)"></div>`,
+    html: `<div style="width:100%;height:100%;background:linear-gradient(112deg,transparent ${at - 24}%,rgb(255 246 214/.6) ${at}%,transparent ${at + 24}%)"></div>`,
     id: "glint",
     width: RADIUS * 2,
     x: x - RADIUS,
@@ -52,38 +52,29 @@ function glint(now: Moment, reach: number): Layer {
   };
 }
 
+/** Most of them just turn, by so many degrees a beat. The rest of the photo stays where it is. */
+const turning =
+  (name: string, turn: number, reach = 0.985) =>
+  (now: Moment) => [photo(now, name), disc(now, name, { reach, turn: turn * now.beat })];
+
+/** The ones whose photo is already full of sun, or of space, take no more light from the window. */
 const SUBJECTS = {
-  clock: { layers: (now) => [photo(now, "clock"), clockHand(now)], sun: 0 },
-  coffee: {
-    layers: (now) => [
-      photo(now, "coffee"),
-      piece(now, `coffee-ring${step(now.beat, 24)}`, { left: -0.9, top: -0.9, width: 1.8 }),
-    ],
-    sun: 0.22,
-  },
-  coin: { layers: (now) => [photo(now, "coin"), glint(now, 0.98)], sun: 0.4 },
-  dome: { layers: (now) => [photo(now, "dome")], sun: 0 },
-  earth: {
-    layers: (now) => [
-      photo(now, "earth"),
-      disc(now, "earth", { reach: 0.995, turn: -2 * now.beat }),
-    ],
-    sun: 0,
-  },
+  astrolabe: { layers: turning("astrolabe", 7, 0.62), lit: 0.5 },
+  athena: { layers: (now) => [photo(now, "athena"), glint(now, 0.97, 2)], lit: 0.6 },
+  cells: { layers: turning("cells", 9), lit: 0 },
+  clock: { layers: (now) => [photo(now, "clock"), clockHand(now)], lit: 0 },
+  compass: { layers: turning("compass", -9, 0.8), lit: 0.5 },
+  dome: { layers: turning("dome", 12), lit: 0 },
+  earth: { layers: turning("earth", -2, 0.995), lit: 0 },
   eye: {
     layers: (now) => [
       photo(now, "eye"),
-      piece(now, `eye-open${step(now.beat - 0.35, 13)}`, { left: -0.8, top: -0.8, width: 1.6 }),
+      piece(now, `eye-open${step(now.beat - 0.25, 13)}`, { left: -0.8, top: -0.8, width: 1.6 }),
     ],
-    sun: 0,
+    lit: 0,
   },
-  latte: {
-    layers: (now) => [
-      photo(now, "latte"),
-      disc(now, "latte", { reach: 0.86, turn: 14 * now.beat }),
-    ],
-    sun: 0.3,
-  },
+  glass: { layers: (now) => [photo(now, "glass"), glint(now, 0.96, 0.6)], lit: 0.5 },
+  latte: { layers: turning("latte", 9, 0.52), lit: 0 },
   moon: {
     layers: (now) => {
       const back = 0.16 * (1 - now.beat);
@@ -94,51 +85,39 @@ const SUBJECTS = {
         piece(now, "plane", { left: -0.2 + back, top, type: "png", width: 1.2 }),
       ];
     },
-    sun: 0,
+    lit: 0,
   },
-  orange: {
-    layers: (now) => [
-      photo(now, "orange"),
-      disc(now, "orange", { reach: 0.9, turn: 5 * ease(now.beat, 0, 1) }),
-    ],
-    sun: 0.18,
-  },
-  petri: {
-    layers: (now) => [photo(now, "petri"), disc(now, "petri", { reach: 0.99, turn: 6 * now.beat })],
-    sun: 0,
-  },
+  orange: { layers: turning("orange", 5, 0.9), lit: 0.4 },
+  petri: { layers: turning("petri", 8, 0.95), lit: 0.4 },
   pizza: {
     layers: (now) => {
-      const out = 0.26 * ease(now.beat, 0.5, 1.4);
+      const out = 0.24 * ease(now.beat, 0.5, 1.4);
+      const spot = { left: -0.12 + out, top: -0.12 + out * 0.8, type: "png" };
 
       return now.beat < 0.5
         ? [photo(now, "pizza")]
         : [
             photo(now, "pizzacut"),
-            {
-              ...piece(now, "slice", { left: out, top: out * 0.86, type: "png", width: 1.05 }),
-              shadow: 6 + 16 * Math.sin(Math.PI * clamp(out / 0.26)),
-            },
+            { ...piece(now, "sliceshade", { ...spot, width: 1.47 }), id: "slice-shade" },
+            piece(now, "slice", { ...spot, width: 1.24 }),
           ];
     },
-    sun: 0.36,
+    lit: 0.6,
   },
-  plate: { layers: (now) => [photo(now, "plate"), glint(now, 0.96)], sun: 0.4 },
-  record: {
-    layers: (now) => [
-      photo(now, "record"),
-      disc(now, "record", { reach: 0.311, turn: 100 * now.beat }),
-    ],
-    sun: 0.4,
-  },
-  wheel: { layers: (now) => [photo(now, "wheel")], sun: 0.2 },
+  record: { layers: turning("record", 100, 0.311), lit: 0.7 },
+  rose: { layers: turning("rose", 14), lit: 0 },
+  sun: { layers: turning("sun", 6), lit: 0 },
+  venus: { layers: turning("venus", 9, 0.995), lit: 0 },
+  watch: { layers: (now) => [photo(now, "watch"), glint(now, 0.9, 0.5)], lit: 0.5 },
+  wheelbook: { layers: turning("wheelbook", 22, 0.99), lit: 0.3 },
+  window: { layers: turning("window", 3, 0.93), lit: 0 },
 } as const satisfies Record<string, Subject>;
 
 export type SubjectName = keyof typeof SUBJECTS;
 
 const see = (now: Moment, name: SubjectName) => {
-  const { layers, sun }: Subject = SUBJECTS[name];
-  return [...layers(now), ...(sun ? sunlight(now, seconds(now.beat), { strength: sun }) : [])];
+  const { layers, lit }: Subject = SUBJECTS[name];
+  return [...layers(now), ...(lit ? windowLight(now, seconds(now.beat), { strength: lit }) : [])];
 };
 
 /** What a quarter of a pizza is, written beside it. */
@@ -157,9 +136,9 @@ export const quarter: Shot = {
       y: y + now.pick(130, 560) + 24 * (1 - share),
     };
 
-    return { layers: [...see(now, "pizza"), label, ...say(now, "slice")] };
+    return { layers: [...see(now, "pizza"), label, ...shade(now, "slice"), ...say(now, "slice")] };
   },
-  name: "pizza2",
+  name: "pizza",
 };
 
 /** An object for a few beats, with its part of the sentence. */
@@ -173,3 +152,37 @@ export const object = (
   draw: (now) => ({ layers: [...see(now, name), ...(word ? say(now, word) : [])] }),
   name: shot,
 });
+
+/** Each one's first beat in the fastest run of the film: four a second, then six. */
+const RUN = [
+  "venus",
+  "cells",
+  "dome",
+  "wheelbook",
+  "window",
+  "rose",
+  "glass",
+  "sun",
+  "clock",
+  "petri",
+  "astrolabe",
+  "moon",
+  "eye",
+] as const satisfies readonly SubjectName[];
+
+const SLOWER = 4;
+
+const startOf = (index: number) => (index < SLOWER ? index / 2 : SLOWER / 2 + (index - SLOWER) / 3);
+
+/** Everything there is to know, faster and faster, and then a stop on the eye, opening. */
+export const run: Shot = {
+  beats: 6,
+  draw: (now) => {
+    const index = RUN.findLastIndex((_, place) => now.beat >= startOf(place) - 1e-6);
+    const name = RUN[index] ?? "eye";
+    const beat = now.beat - startOf(index);
+
+    return { layers: [...see({ ...now, beat }, name), ...say(now, "anything")] };
+  },
+  name: "run",
+};

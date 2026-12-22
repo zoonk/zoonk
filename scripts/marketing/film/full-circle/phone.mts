@@ -4,12 +4,14 @@ import { type Layer, type Moment } from "../stage.mts";
 import { RADIUS, center, clamp, glide } from "./table.mts";
 
 const WIDTH = 360;
+/** Taller than any frame: its foot is always outside the picture. */
 const HEIGHT = 780;
-const BEZEL = 9;
-const CORNER = 46;
+const BEZEL = 6;
+const EDGE = 2.6;
+const CORNER = 47;
 
-/** A phone's width on this table, next to an 8 cm cup. */
-const LIFE_SIZE = 1.9;
+/** Close enough to read its screen from across a room. */
+const LIFE_SIZE = 2.75;
 
 /** How much closer it comes with each beat. */
 const PUSH = 0.006;
@@ -22,7 +24,24 @@ export type Mark = {
 };
 
 /** A ring of sound leaving a circle on the screen, from 0 when it starts to 1 when it's gone. */
-export type Pulse = { at: number; radius: number; x: number; y: number };
+type Pulse = { at: number; radius: number; x: number; y: number };
+
+const ring = (out: number, style: string) =>
+  `<div style="position:absolute;inset:-${out}px;border-radius:${CORNER + out}px;${style}"></div>`;
+
+/** Brushed metal around black glass, lit from the upper left, with the shadow that light throws. */
+const body = [
+  ring(
+    BEZEL + EDGE,
+    "box-shadow:1px 1.5px 2px rgb(20 8 10/.75),4px 3.5px 5px rgb(20 8 10/.5),11px 8.5px 9px rgb(20 8 10/.42),19px 14.5px 17px rgb(20 8 10/.36)",
+  ),
+  ring(
+    BEZEL + EDGE,
+    "background:linear-gradient(126deg,#fffaf0,#d9d2c6 9%,#8f8a83 24%,#c9c3b9 46%,#77726c 70%,#b9b3aa 88%,#6a655f)",
+  ),
+  ring(BEZEL + 0.7, "background:#3a3733"),
+  ring(BEZEL, "background:#0b0b0c;box-shadow:inset 1px 1px 1.2px rgb(255 255 255/.34)"),
+].join("");
 
 type Lying = {
   /** Bands of the screen that are still empty, from one height to another, in the screen's pixels. */
@@ -82,7 +101,7 @@ export function phone(
 
   return {
     height: HEIGHT,
-    html: `<div style="position:absolute;inset:-${BEZEL}px;border-radius:${CORNER + BEZEL}px;background:linear-gradient(135deg,#4c4a47,#121211 30%,#1b1a19 70%,#3b3936);box-shadow:14px 20px 0 -5px rgb(0 0 0/.34),26px 38px 26px -6px rgb(0 0 0/.46),2px 3px 5px rgb(0 0 0/.6)"></div><div style="position:absolute;inset:0;border-radius:${CORNER}px;overflow:hidden;background:#fff"><img src="${now.asset(screen)}" style="display:block;width:${WIDTH}px">${empty}${close}${rings}<div style="position:absolute;inset:0;background:linear-gradient(118deg,rgb(255 214 150/.20),rgb(255 226 180/.09) 45%,rgb(60 30 0/.10))"></div></div>`,
+    html: `${body}<div style="position:absolute;inset:0;border-radius:${CORNER}px;overflow:hidden;background:#fff"><img src="${now.asset(screen)}" style="display:block;width:${WIDTH}px">${empty}${close}${rings}<div style="position:absolute;inset:0;background:linear-gradient(118deg,rgb(255 226 178/.16),rgb(255 236 205/.05) 50%,transparent)"></div></div>`,
     id: "phone",
     origin: `${point.x}px ${point.y}px`,
     scale: size,

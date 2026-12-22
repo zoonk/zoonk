@@ -3,140 +3,134 @@
  * lesson, and the app turns out to be one of the things it can be.
  */
 import { type Film, type Shot } from "../../stage.mts";
-import { RIGHT, app } from "./scenes/app.mts";
+import { app } from "./scenes/app.mts";
 import { ending } from "./scenes/ending.mts";
-import { object, quarter } from "./scenes/objects.mts";
+import { object, quarter, run } from "./scenes/objects.mts";
 import { BPM } from "./scenes/scene.mts";
 
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
 const HALF = 0.5;
 
-/** The lesson's three notes and the call's microphone, on the screen. */
-const KEY = {
-  high: { radius: 14, x: 221.8, y: 404.5 },
-  low: { radius: 14, x: 53.1, y: 404.5 },
-  middle: { radius: 11.1, x: 116.6, y: 331.2 },
-};
-
-const MICROPHONE = { radius: 16, x: 32, y: 595 };
-
 /** "Everything you've ever wanted to learn is right in front of you." */
 const sentence: Shot[] = [
-  object("coffee", 2, "coffee"),
-  object("record", 2, "ever"),
+  object("latte", 2, "everything"),
+  object("astrolabe", 2, "ever"),
   object("eye", 2, "wanted"),
-  object("pizza", 2, "learn"),
-  object("clock", 1, "right"),
-  object("coin", 1, "right"),
+  object("compass", 2, "learn"),
   object("orange", 1, "right"),
+  object("clock", 1, "right"),
+  object("petri", 1, "right"),
   object("moon", 1, "right"),
-  object("wheel", HALF, "front"),
-  object("plate", HALF, "front"),
-  object("latte", HALF, "front"),
-  object("clock", HALF, "front", "clock2"),
+  object("window", HALF, "front"),
+  object("sun", HALF, "front"),
+  object("watch", HALF, "front"),
+  object("glass", HALF, "front"),
   object("earth", 2, "front"),
   app({
-    beats: 4,
+    beats: 3,
     name: "app",
+    pull: [0.4, 1.6],
+    rest: { tall: { scale: 2.9, x: 18, y: 880 }, wide: { scale: 2.9, x: 850, y: 38 } },
     screens: [[0, "earth"]],
-    table: "wood",
+    table: "navy",
     word: "phone",
-    wordAt: 1.5,
+    wordAt: 1.4,
+    wordFoot: 840,
   }),
 ];
 
 const how: Shot[] = [
   app({
-    beats: 4,
+    beats: 3,
     name: "goal",
-    rest: RIGHT,
+    rest: { tall: { scale: 2.85, x: 27, y: 690 }, wide: { scale: 2.5, x: 930, y: 86 } },
     screens: [
       [0, "goal-0"],
-      [0.5, "goal-1"],
-      [1, "goal-2"],
-      [1.5, "goal-3"],
-      [2, "goal-4"],
+      [0.25, "goal-1"],
+      [0.5, "goal-2"],
+      [0.75, "goal-3"],
+      [1, "goal-4"],
     ],
-    table: "red",
+    table: "rust",
     word: "goal",
   }),
   app({
-    beats: 4,
+    beats: 3,
     name: "plan",
-    pull: [0.25, 1.5],
-    rest: RIGHT,
+    pull: [0.2, 1.2],
     screens: [[0, "plan"]],
-    table: "red",
+    table: "rust",
     word: "plan",
-    wordAt: 1.5,
+    wordAt: 1,
   }),
 ];
 
 /** Each object becomes its lesson. */
 const pairs: Shot[] = [
-  object("record", 2, "record", "record2"),
+  object("record", 2, "record"),
   app({
-    beats: 6,
+    beats: 5,
     name: "chord",
-    pull: [1, 2.25],
-    pulses: [
-      { ...KEY.low, at: 0 },
-      { ...KEY.low, at: 2 },
-      { ...KEY.middle, at: 2 },
-      { ...KEY.high, at: 2 },
-      { ...KEY.high, at: 3.5 },
-      { ...KEY.middle, at: 4 },
-      { ...KEY.low, at: 4.5 },
+    pull: [0.8, 2],
+    rest: { tall: { scale: 3.3, x: -54, y: 800 }, wide: { scale: 3.05, x: 840, y: 40 } },
+    // The other two notes, from the one the shot opens on.
+    rings: [
+      { at: 0 },
+      { at: 2 },
+      { at: 2, radius: 11.1, x: 63.5, y: -73.3 },
+      { at: 2, x: 168.7 },
+      { at: 3, x: 168.7 },
+      { at: 3.5, radius: 11.1, x: 63.5, y: -73.3 },
+      { at: 4 },
     ],
-    rest: { x: 940, y: -130 },
     screens: [[0, "chord"]],
-    table: "wood",
+    table: "walnut",
     word: "chord",
-    wordAt: 2.4,
+    wordAt: 2,
+    wordFoot: 760,
   }),
   quarter,
   app({
-    beats: 6,
+    beats: 5,
     name: "exam",
-    pull: [1.25, 2.5],
-    rest: RIGHT,
+    pull: [0.5, 1.6],
+    rest: { tall: { scale: 2.15, x: 153, y: 690 } },
     screens: [
       [0, "exam-0"],
-      [1, "exam-1"],
-      [4, "exam-2"],
+      [0.4, "exam-1"],
+      [3.5, "exam-2"],
     ],
-    table: "wood",
+    table: "gingham",
     word: "exam",
-    wordAt: 2.5,
+    wordAt: 2,
   }),
-  object("coin", 2, "cents", "coin2"),
+  object("athena", 2, "coin", "coin"),
   app({
     // What each one says shows up as it's said.
     arrive: [
-      [186, 240, 3.75],
-      [240, 280, 4.25],
-      [280, 330, 7.5],
+      [134, 183, 2],
+      [184, 218, 3.8],
+      [220, 272, 9],
     ],
-    beats: 8,
+    beats: 7,
     name: "call",
-    pull: [1.5, 2.75],
-    pulses: [0.1, 0.7, 1.3].map((at) => ({ ...MICROPHONE, at })),
-    rest: { x: 940, y: 40 },
-    screens: [[0, "call"]],
-    table: "red",
-    word: "talk",
-    wordAt: 3,
+    pull: [0.8, 2],
+    rest: { tall: { scale: 2.37, x: 113, y: 690 }, wide: { scale: 2.8, x: 868, y: -40 } },
+    rings: [0.35, 0.9, 1.45, 2, 2.55, 3.1].map((at) => ({ at })),
+    screens: [
+      [0, "call-quiet"],
+      [2, "call"],
+    ],
+    table: "green",
+    word: "price",
+    wordAt: 2,
   }),
 ];
-
-const burst: Shot[] = (
-  ["petri", "moon", "dome", "eye", "plate", "record", "latte", "orange"] as const
-).map((name, index) => object(name, HALF, "anything", `burst${index}`));
 
 /** @lintignore The renderer imports the film it's asked for. */
 export const film: Film = {
   bpm: BPM,
   fps: 24,
   paper: false,
-  shots: [...sentence, ...how, ...pairs, ...burst, ending],
+  shots: [...sentence, ...how, ...pairs, run, ending],
 };

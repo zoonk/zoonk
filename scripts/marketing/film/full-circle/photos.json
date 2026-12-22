@@ -1,4 +1,25 @@
 {
+  "astrolabe": {
+    "changes": "Cut out and laid on blue linen. Cropped and graded.",
+    "license": "CC0",
+    "owner": "The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/923639",
+    "title": "Astrolabe"
+  },
+  "athena": {
+    "changes": "Cut out and laid on green metal. Cropped and graded.",
+    "license": "CC0",
+    "owner": "The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/330140",
+    "title": "Gold stater"
+  },
+  "cells": {
+    "changes": "Cropped and graded.",
+    "license": "CC0",
+    "owner": "Bioguy10",
+    "source": "https://commons.wikimedia.org/wiki/File:Fluorescence.microscope3.jpg",
+    "title": "Fluorescence.microscope3"
+  },
   "clock": {
     "changes": "Cropped and graded.",
     "license": "CC0",
@@ -6,27 +27,19 @@
     "source": "https://commons.wikimedia.org/wiki/File:Station_clock_with_a_24-hour_dial_in_the_Museu_Ferrovi%C3%A1rio,_Curitiba.jpg",
     "title": "Station clock with a 24-hour dial in the Museu Ferroviário, Curitiba"
   },
-  "coffee": {
-    "changes": "Rings run across the coffee. Also the red table, with the cup removed. Cropped and graded.",
+  "compass": {
+    "changes": "Cut out and laid on yellow cotton, without its lid. Cropped and graded.",
     "license": "CC0",
-    "owner": "Pixel.la Free Stock Photos",
-    "source": "https://commons.wikimedia.org/wiki/File:Coffee_cup_seen_from_above.jpg",
-    "title": "Coffee cup seen from above"
-  },
-  "coin": {
-    "changes": "Laid on the wood. Cropped and graded.",
-    "license": "CC0",
-    "owner": "Cleveland Museum of Art",
-    "source": "https://clevelandart.org/art/1999.227.a",
-    "title": "Coin: Havishka (obverse)"
+    "owner": "sidgarg",
+    "source": "https://commons.wikimedia.org/wiki/File:Compass-2522415_1920.jpg",
+    "title": "Compass-2522415 1920"
   },
   "dome": {
     "changes": "Cropped and graded.",
-    "credit": "shankar s., CC BY 2.0",
-    "license": "CC BY 2.0",
-    "owner": "shankar s.",
-    "source": "https://commons.wikimedia.org/wiki/File:Looking_up_at_the_gorgeous_dome_(20563449978).jpg",
-    "title": "Looking up at the gorgeous dome (20563449978)"
+    "license": "CC0",
+    "owner": "Jebulon, after Raphael",
+    "source": "https://commons.wikimedia.org/wiki/File:Dome_Cappella_Chigi_from_inside,_Santa_Maria_del_Popolo,_Rome,_Italy.jpg",
+    "title": "Dome Cappella Chigi from inside, Santa Maria del Popolo, Rome, Italy"
   },
   "earth": {
     "changes": "Cropped and graded.",
@@ -37,18 +50,25 @@
   },
   "eye": {
     "changes": "The pupil opens. Cropped and graded.",
-    "credit": "Kamil Saitov, CC BY 4.0",
+    "credit": "Kamil Saitov, CC BY 4.0, edited",
     "license": "CC BY 4.0",
     "owner": "Kamil Saitov",
     "source": "https://commons.wikimedia.org/wiki/File:Human_eye_iris_5.jpg",
     "title": "Human eye iris 5"
   },
+  "glass": {
+    "changes": "Cut out and laid on terracotta. Cropped and graded.",
+    "license": "CC0",
+    "owner": "Cleveland Museum of Art",
+    "source": "https://clevelandart.org/art/1948.132",
+    "title": "Heraldic Roundel"
+  },
   "latte": {
     "changes": "Cropped and graded.",
     "license": "CC0",
-    "owner": "Brigitte Tohm",
-    "source": "https://commons.wikimedia.org/wiki/File:Foamy_latte_art_(Unsplash).jpg",
-    "title": "Foamy latte art (Unsplash)"
+    "owner": "Pixel.la Free Stock Photos",
+    "source": "https://commons.wikimedia.org/wiki/File:Light-heart-coffee-espresso_(23698558204).jpg",
+    "title": "Light-heart-coffee-espresso (23698558204)"
   },
   "moon": {
     "changes": "The plane glides in. Cropped and graded.",
@@ -65,48 +85,122 @@
     "title": "Sliced orange citrus fruits-943632"
   },
   "petri": {
-    "changes": "Cropped and graded.",
-    "credit": "Alexander Klepnev, CC BY 4.0",
-    "license": "CC BY 4.0",
-    "owner": "Alexander Klepnev",
-    "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D0%BD%D0%B5%D1%82%D1%8B._%D0%9A%D0%BE%D0%BB%D0%BE%D0%BD%D0%B8%D0%B8_%D0%B1%D0%B0%D0%BA%D1%82%D0%B5%D1%80%D0%B8%D0%B9.tif",
-    "title": "Монеты. Колонии бактерий"
+    "changes": "Cut out and laid on orange wool. Cropped and graded.",
+    "license": "CC0",
+    "owner": "Saral Shots",
+    "source": "https://commons.wikimedia.org/wiki/File:Candida_in_Hicrome.jpg",
+    "title": "Candida in Hicrome"
   },
   "pizza": {
-    "changes": "Flattened to a view from straight above, laid on the wood. Cropped and graded.",
-    "credit": "City Foodsters, CC BY 2.0",
-    "license": "CC BY 2.0",
-    "owner": "City Foodsters",
-    "source": "https://commons.wikimedia.org/wiki/File:Our_Original_Margherita_Pizza_-_Large_8_slices._Made_with_fresh_mozzarella_San_Marzano_tomato_sauce_and_topped_with_pecorino_Romano_and_fresh_basil_-_9348564022.jpg",
-    "title": "Our Original Margherita Pizza - Large 8 slices. Made with fresh mozzarella San Marzano tomato sauce and topped with pecorino Romano and fresh basil - 9348564022"
-  },
-  "plate": {
-    "changes": "Laid on the wood. Cropped and graded.",
+    "changes": "Its eight slices closed up and laid on gingham. The bitten one repeats another. Cropped and graded.",
     "license": "CC0",
-    "owner": "Cleveland Museum of Art",
-    "source": "https://clevelandart.org/art/1983.55",
-    "title": "Footed Dish (soucoupe à pied)"
+    "owner": "Unknown author, by way of Pixabay",
+    "source": "https://commons.wikimedia.org/wiki/File:Pizza-3007395~2.jpg",
+    "title": "Pizza-3007395~2"
   },
   "record": {
-    "changes": "Brand names removed, label colored red, laid on the wood. Cropped and graded.",
+    "changes": "Brand names removed, label colored red, laid on dark wood. Cropped and graded.",
     "license": "CC0",
     "owner": "Unknown author, by way of piqsels.com",
     "source": "https://commons.wikimedia.org/wiki/File:Technics_SL-1200MK5_Direct_Drive_Turntable_System_with_Ortofon_cartridge_(2017-01-21_22.33.27_piqsels.com_en).jpg",
     "title": "Technics SL-1200MK5 Direct Drive Turntable System with Ortofon cartridge (2017-01-21 22.33.27 piqsels.com en)"
   },
-  "wheel": {
+  "rose": {
     "changes": "Cropped and graded.",
-    "credit": "RichardBH, CC BY 2.0",
-    "license": "CC BY 2.0",
-    "owner": "RichardBH",
-    "source": "https://commons.wikimedia.org/wiki/File:Ship_Wheel_(7667940704).jpg",
-    "title": "Ship Wheel (7667940704)"
-  },
-  "wood": {
-    "changes": "Only the tabletop, with the cup removed. Cropped and graded.",
     "license": "CC0",
-    "owner": "Mikesh Kaos",
-    "source": "https://commons.wikimedia.org/wiki/File:Morning_joe_from_above_(Unsplash).jpg",
-    "title": "Morning joe from above (Unsplash)"
+    "owner": "Robert-brook",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Rose_Window,_Alexandra_Palace.jpg",
+    "title": "The Rose Window, Alexandra Palace"
+  },
+  "sun": {
+    "changes": "Cropped and graded.",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
+    "owner": "NASA/SDO",
+    "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001770",
+    "title": "Amazing Hi-Def CME [full disk]"
+  },
+  "venus": {
+    "changes": "Cropped and graded.",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
+    "owner": "NASA/JPL",
+    "source": "https://images.nasa.gov/details/S91-50688",
+    "title": "Global view of Venus from Magellan, Pioneer, and Venera data"
+  },
+  "watch": {
+    "changes": "Cut out and laid on dark wood. Cropped and graded.",
+    "license": "CC0",
+    "owner": "The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/199408",
+    "title": "Pocket watch"
+  },
+  "wheelbook": {
+    "changes": "Cropped and graded.",
+    "license": "CC0",
+    "owner": "The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/337061",
+    "title": "Astronomicum Caesareum"
+  },
+  "window": {
+    "changes": "Cropped and graded.",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
+    "owner": "NASA",
+    "source": "https://images.nasa.gov/details/iss038e013587",
+    "title": "Cupola Windows"
+  },
+  "table-gingham": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "colormass, Rico Cilliers (Poly Haven)",
+    "source": "https://polyhaven.com/a/gingham_check",
+    "title": "Gingham Check"
+  },
+  "table-green": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "Rob Tuytel (Poly Haven)",
+    "source": "https://polyhaven.com/a/green_metal_rust",
+    "title": "Green Metal Rust"
+  },
+  "table-navy": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "colormass, Rico Cilliers (Poly Haven)",
+    "source": "https://polyhaven.com/a/rough_linen",
+    "title": "Rough Linen"
+  },
+  "table-mustard": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "colormass, Rico Cilliers (Poly Haven)",
+    "source": "https://polyhaven.com/a/waffle_pique_cotton",
+    "title": "Waffle Pique Cotton"
+  },
+  "table-rust": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "colormass, Rico Cilliers (Poly Haven)",
+    "source": "https://polyhaven.com/a/caban",
+    "title": "Caban"
+  },
+  "table-stone": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "Amal Kumar (Poly Haven)",
+    "source": "https://polyhaven.com/a/white_stucco",
+    "title": "White Stucco"
+  },
+  "table-terracotta": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "Dario Barresi (Poly Haven)",
+    "source": "https://polyhaven.com/a/patio_tiles",
+    "title": "Patio Tiles"
+  },
+  "table-walnut": {
+    "changes": "Tinted and lit by the film’s sun.",
+    "license": "CC0",
+    "owner": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
+    "source": "https://polyhaven.com/a/wood_table_001",
+    "title": "Wood Table 001"
   }
 }
