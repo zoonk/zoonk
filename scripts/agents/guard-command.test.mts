@@ -33,6 +33,8 @@ test.each([
   "gh api repos/zoonk/zoonk/actions/runs/1/deployment_protection_rule -f state=approved",
   "gh \\\n api -X POST repos/zoonk/zoonk/actions/runs/1/pending_deployments --input body.json",
   "gh 'api' -X POST repos/zoonk/zoonk/actions/runs/1/pending_deployments",
+  "gh api --jq '.[]|.id' repos/zoonk/zoonk/actions/runs/1/pending_deployments -X POST",
+  "E=graphql; gh api $E -f query='mutation { approveDeployments(input: {}) { clientMutationId } }'",
   "Q='mutation { approveDeployments(input: {}) { clientMutationId } }'; gh api graphql -f query=\"$Q\"",
   'gh api graphql --input - <<\'EOF\'\n{"query":"mutation { rejectDeployments(input: {}) { clientMutationId } }"}\nEOF',
   "gh api graphql -f query='mutation { approveDeployments(input: {}) { clientMutationId } }'",

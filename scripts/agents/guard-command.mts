@@ -69,7 +69,10 @@ const APPROVAL_MUTATION =
   /\b(?:approveDeployments|rejectDeployments|(?:create|update|delete)Environment)\b/u;
 
 function unquoteWords(command: string): string {
-  return command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>");
+  return command.replaceAll(
+    /'(?<single>[^'\s;&|]*)'|"(?<double>[^"\s;&|]*)"/gu,
+    "$<single>$<double>",
+  );
 }
 
 function decidesDeployment(command: string): boolean {
@@ -83,7 +86,7 @@ function decidesDeployment(command: string): boolean {
 
   // A GraphQL query can reach the call from a variable, a pipe or a heredoc.
   return (
-    (calls.some((call) => /\bgraphql\b/u.test(call)) && APPROVAL_MUTATION.test(command)) ||
+    APPROVAL_MUTATION.test(command) ||
     calls.some(
       (call) => APPROVAL_PATH.test(call) && (call.startsWith("curl") || API_WRITE.test(call)),
     )
