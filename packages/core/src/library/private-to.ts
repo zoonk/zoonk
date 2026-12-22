@@ -20,9 +20,8 @@ export function onlyLearner(ownerId: string): PrivateTo {
 export type PrivateScope = PrivateTo | { visibility: LibraryVisibility };
 
 export function isPrivateScope(scope: PrivateScope): boolean {
-  return "visibility" in scope
-    ? scope.visibility === "private"
-    : getPrivateReaderId(scope) !== null;
+  const isPrivateRow = "visibility" in scope && scope.visibility === "private";
+  return isPrivateRow || ("ownerId" in scope && getPrivateReaderId(scope) !== null);
 }
 
 type PrivateRow = {
