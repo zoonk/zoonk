@@ -8,7 +8,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { type RouteProps } from "../i18n/route-props";
@@ -128,10 +128,10 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
 
 export function MistakePracticePage({ searchParams }: Props) {
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <Suspense fallback={<PracticeSkeleton />}>
         <PracticeBody searchParams={searchParams} />
       </Suspense>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }

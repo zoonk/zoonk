@@ -1,4 +1,4 @@
-@reference "../../app/theme.css";
+@reference "@zoonk/learner-web/styles/theme.css";
 
 /*
  * The public catalog's own pieces: Explore courses, each subject, and the course, chapter and lesson

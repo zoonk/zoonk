@@ -71,6 +71,7 @@ export function writingGrade({
       : await practiceFeedback({
           attemptId: input.attemptId,
           kind: "short-writing",
+          lessonId: input.row.lessonId,
           request: () => assess({ ...input, content, readings }),
         });
 

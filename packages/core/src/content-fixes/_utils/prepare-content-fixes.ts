@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { inWaves } from "@zoonk/utils/waves";
+import { type FixScope } from "./fix-scope";
 import {
   type ChangeResolver,
   type PreparedFix,
@@ -17,8 +18,11 @@ const CHECKED_AT_ONCE = 4;
  * Resolves a fix from one snapshot, so a shared row another writer changes between two of its
  * reads, such as a word getting its recording, can't refuse it. Effects are read after.
  */
-async function prepareContentFix(resolvers: readonly ChangeResolver[]): Promise<Prepared> {
-  const resolved = await prisma.$transaction((tx) => resolveContentFix(tx, resolvers), {
+async function prepareContentFix(
+  resolvers: readonly ChangeResolver[],
+  scope: FixScope,
+): Promise<Prepared> {
+  const resolved = await prisma.$transaction((tx) => resolveContentFix(tx, resolvers, scope), {
     isolationLevel: "RepeatableRead",
   });
 
@@ -27,6 +31,7 @@ async function prepareContentFix(resolvers: readonly ChangeResolver[]): Promise<
 
 export async function prepareContentFixes(
   batch: readonly (readonly ChangeResolver[])[],
+  scope: FixScope,
 ): Promise<Prepared[]> {
-  return inWaves(batch, CHECKED_AT_ONCE, prepareContentFix);
+  return inWaves(batch, CHECKED_AT_ONCE, (resolvers) => prepareContentFix(resolvers, scope));
 }

@@ -1,6 +1,10 @@
+import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandActor } from "../_utils/brand-actor";
+import { type BrandActionRefusal } from "../approvals/define-brand-action";
+import { holdsRole, readBrandRole } from "./roles";
 
-/** Changes to one company's team run one at a time, so two of them can't remove its last owner. */
+/** Changes to a company that depend on what it has now run one at a time. */
 export function withTeamLocked<Result>(
   organizationId: string,
   run: (tx: TransactionClient) => Promise<Result>,
@@ -8,5 +12,40 @@ export function withTeamLocked<Result>(
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
     return run(tx);
+  });
+}
+
+/**
+ * An owner's change to their company's team. Changes run one at a time and read again, inside the
+ * lock, that the person is still an owner, so an owner removed a moment earlier changes nothing and
+ * two changes can't remove the last one.
+ */
+export function changeTeam<Result>(
+  { organizationId, userId }: BrandActor,
+  run: (tx: TransactionClient) => Promise<Result>,
+): Promise<BrandActionRefusal | Result> {
+  return withTeamLocked(organizationId, async (tx) => {
+    const member = await tx.member.findUnique({
+      where: { organizationUser: { organizationId, userId } },
+    });
+
+    const role = member && readBrandRole(member.role);
+
+    return role && holdsRole(role, "owner") ? run(tx) : { problem: "gone", status: "refused" };
+  });
+}
+
+/** An invitation is only as good as the owner who sent it. */
+export async function withdrawInvitationsFrom({
+  organizationId,
+  tx,
+  userId,
+}: {
+  organizationId: string;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<void> {
+  await tx.invitation.deleteMany({
+    where: { inviterId: userId, organizationId, status: "pending" },
   });
 }

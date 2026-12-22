@@ -10,7 +10,7 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthGatePage } from "../components/auth-gate";
 import { DetailSkeleton } from "../components/learn/detail-skeleton";
-import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { LearnNotFound } from "../frame/learn-not-found";
 import { type RouteProps } from "../i18n/route-props";
 import { getTutorViewer } from "../lib/learn/tutor-viewer";

@@ -2,18 +2,38 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { type EntitlementTier } from "../contract";
 import { getActiveGoalLimit } from "../limits";
 
-export function countActiveGoals({
+/** The ids of the goals a company paid to start, which never take one of the learner's own places. */
+async function listSponsoredGoalIds(
+  db: TransactionClient,
+  { sponsorId, userId }: { sponsorId: string | null; userId: string },
+): Promise<string[]> {
+  const rows = await db.usageRecord.findMany({
+    select: { targetId: true },
+    where: { kind: "goal", sponsorOrganizationId: sponsorId ?? { not: null }, userId },
+  });
+
+  return rows.map(({ targetId }) => targetId);
+}
+
+export async function countActiveGoals({
   db = prisma,
   exceptGoalId,
+  sponsorId = null,
   userId,
 }: {
   db?: TransactionClient;
   exceptGoalId?: string;
+  sponsorId?: string | null;
   userId: string;
 }): Promise<number> {
+  const sponsored = await listSponsoredGoalIds(db, { sponsorId, userId });
+
   return db.goal.count({
     where: {
-      id: exceptGoalId ? { not: exceptGoalId } : undefined,
+      AND: [
+        { id: sponsorId ? { in: sponsored } : { notIn: sponsored } },
+        ...(exceptGoalId ? [{ id: { not: exceptGoalId } }] : []),
+      ],
       kind: { not: "explain" },
       status: "active",
       userId,

@@ -10,6 +10,7 @@ import {
   getEntitlementViewer,
   getEntitlementViewerFor,
 } from "./_utils/entitlement-viewer";
+import { type ClaimSubject } from "./_utils/find-sponsor";
 import { lockUsageForViewer } from "./_utils/usage-lock";
 import { type UsageDecision } from "./contract";
 
@@ -18,6 +19,8 @@ type UsageClaim = {
   generated?: boolean;
   kind: UsageKind;
   seconds?: number;
+  /** The goal and lesson the use is for. A company that sponsors them pays for it. */
+  subject?: ClaimSubject;
   targetId: string;
 };
 
@@ -26,6 +29,7 @@ async function claimAs({
   generated = false,
   kind,
   seconds,
+  subject,
   targetId,
   viewer,
   preparing = false,
@@ -40,6 +44,7 @@ async function claimAs({
     now: new Date(),
     preparing,
     ...(seconds === undefined ? {} : { seconds }),
+    subject,
     targetId,
     tutorRevision,
     viewer,
@@ -70,8 +75,8 @@ export async function claimUsageFor({
 }
 
 /** Claim immediately before starting a small AI call. */
-export function claimAssist(): Promise<UsageDecision> {
-  return claimUsage({ kind: "assist", targetId: randomUUID() });
+export function claimAssist(subject?: ClaimSubject): Promise<UsageDecision> {
+  return claimUsage({ kind: "assist", subject, targetId: randomUUID() });
 }
 
 /**
@@ -83,6 +88,7 @@ export async function claimUsageInWrite({
   tutorRevision,
   costMicros,
   kind,
+  subject,
   targetId,
   transaction,
   viewer,
@@ -90,6 +96,7 @@ export async function claimUsageInWrite({
   tutorRevision?: number;
   costMicros?: number;
   kind: UsageKind;
+  subject?: ClaimSubject;
   targetId: string;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
@@ -101,6 +108,7 @@ export async function claimUsageInWrite({
     generated: false,
     kind,
     now: new Date(),
+    subject,
     targetId,
     transaction,
     tutorRevision,
@@ -110,14 +118,17 @@ export async function claimUsageInWrite({
 
 /** Claims a small AI call inside the caller's learner write, as `claimUsageInWrite` does. */
 export async function claimAssistInWrite({
+  subject,
   transaction,
   viewer,
 }: {
+  subject?: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageDecision> {
   const { decision } = await claimUsageInWrite({
     kind: "assist",
+    subject,
     targetId: randomUUID(),
     transaction,
     viewer,

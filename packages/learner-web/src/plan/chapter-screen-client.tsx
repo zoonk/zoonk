@@ -5,7 +5,7 @@ import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contra
 import { type ChapterHrefs, ChapterScreen } from "@zoonk/learn/chapter/chapter-screen";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useMemo } from "react";
-import { MainAskTutor, type TutorViewer } from "../components/learn/main-ask-tutor";
+import { LearnerAskTutor, type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { changeChapterLessonsAction } from "../lib/learn/change-chapter-lessons-action";
 import { useMindMapActions } from "../lib/mind-maps/use-mind-map-actions";
 import { useAreaPractice } from "../lib/practice/use-area-practice";
@@ -46,7 +46,7 @@ export function ChapterScreenClient({
         practice: () => practice({ areaId: chapterId, goalId: chapter.goal.id }),
         startTestOut: () => startTestOut({ goalId: chapter.goal.id, scope: { chapterId } }),
       }}
-      ask={<MainAskTutor {...tutor} size="task" target={target} />}
+      ask={<LearnerAskTutor {...tutor} size="task" target={target} />}
       chapter={chapter}
       hrefs={back ? { ...CHAPTER_HREFS, back: back.href, backLabel: back.label } : CHAPTER_HREFS}
       mindMap={mindMap && { actions: mindMapActions, plus, view: mindMap }}

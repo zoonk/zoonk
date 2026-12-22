@@ -1,5 +1,6 @@
 import "server-only";
 import { type ContentFixWhereInput, prisma } from "@zoonk/db";
+import { type FixScope, ofScope } from "./fix-scope";
 
 /**
  * Ends the fixes in `where` that still wait for review, without changing any content, and drops
@@ -7,10 +8,12 @@ import { type ContentFixWhereInput, prisma } from "@zoonk/db";
  * approval, ends each fix once. Returns how many it ended.
  */
 export async function closeProposed({
+  scope,
   status,
   userId,
   where,
 }: {
+  scope: FixScope;
   status: "rejected" | "withdrawn";
   userId: string;
   where: ContentFixWhereInput;
@@ -23,7 +26,7 @@ export async function closeProposed({
       deciderId: userId,
       status,
     },
-    where: { AND: [where, { status: "proposed" }] },
+    where: { AND: [where, { ...ofScope(scope), status: "proposed" }] },
   });
 
   return count;

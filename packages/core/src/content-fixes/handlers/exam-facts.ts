@@ -48,7 +48,7 @@ export const blueprintSet = sharedRowHandler({
   rules:
     "Public blueprints with no owner. Canonical blueprint schemas apply. Existing mock exams keep their scoring snapshot; future planning reads corrected facts.",
   table: sql`exam_blueprints`,
-  validate: async (_row, next, db) => {
+  validate: async (_row, next, { db }) => {
     const scoring = examStructureSchema.parse(next.structure).mock?.scoring;
 
     if (

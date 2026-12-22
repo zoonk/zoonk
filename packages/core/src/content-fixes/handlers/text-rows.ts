@@ -6,6 +6,7 @@ import { z } from "zod";
 import { parseCourseLandingPageContent } from "../../courses/course-landing-page";
 import { readSavedLessonMap } from "../../library/lessons/lesson-map";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
   type Json,
   PRIVATE_CONTENT,
@@ -148,10 +149,7 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
     });
 
     return (
-      course && {
-        isPrivate: course.visibility === "private" || course.userId !== null,
-        row: course,
-      }
+      course && { owned: { ownerId: course.userId, visibility: course.visibility }, row: course }
     );
   }
 
@@ -161,12 +159,7 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
       where: { id },
     });
 
-    return (
-      chapter && {
-        isPrivate: chapter.visibility === "private" || chapter.ownerId !== null,
-        row: chapter,
-      }
-    );
+    return chapter && { owned: chapter, row: chapter };
   }
 
   const lesson = await db.lesson.findUnique({
@@ -182,9 +175,7 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
     where: { id },
   });
 
-  return (
-    lesson && { isPrivate: lesson.visibility === "private" || lesson.ownerId !== null, row: lesson }
-  );
+  return lesson && { owned: lesson, row: lesson };
 }
 
 function toEffects({
@@ -215,6 +206,7 @@ type TextStored<Model extends TextModel> = {
 async function resolveTextRow<Model extends TextModel>(
   db: TransactionClient,
   { id, model, set }: { id: string; model: Model; set: Record<string, Json> },
+  scope: FixScope,
 ): Promise<Resolution<TextStored<Model>>> {
   const fixable: readonly string[] = FIELDS[model];
   const unknownField = Object.keys(set).find((field) => !fixable.includes(field));
@@ -231,7 +223,7 @@ async function resolveTextRow<Model extends TextModel>(
     return refuse(`No ${model} with id ${id}.`);
   }
 
-  if (loaded.isPrivate) {
+  if (isPrivateTo(scope, loaded.owned)) {
     return refuse(PRIVATE_CONTENT);
   }
 
@@ -324,7 +316,9 @@ function textPlanRoots({
 function textRowHandler<Model extends TextModel>(model: Model, example?: Json) {
   return defineFixHandler({
     apply: (tx, stored) => applyText(tx, stored),
+    audience: "everyone",
     model,
+    named: ({ id }) => id,
     op: "set",
     planRoots: (stored) => textPlanRoots(stored),
     proposal: {
@@ -333,8 +327,8 @@ function textRowHandler<Model extends TextModel>(model: Model, example?: Json) {
       rules: RULES[model],
       schema: z.strictObject({ id: idSchema, model: z.literal(model), set: setFieldsSchema }),
     },
-    resolve: (db, proposed) => resolveTextRow(db, proposed),
-    revert: (db, stored) => resolveTextRow(db, toRevertedSet(stored)),
+    resolve: resolveTextRow,
+    revert: (db, stored, _context, scope) => resolveTextRow(db, toRevertedSet(stored), scope),
     stored: z.object({
       fields: z.array(fieldChangeSchema).min(1),
       id: idSchema,

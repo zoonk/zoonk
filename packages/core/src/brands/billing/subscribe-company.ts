@@ -1,0 +1,146 @@
+import "server-only";
+import { stripeClient } from "@zoonk/auth/stripe/client";
+import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
+import { type Subscription, prisma } from "@zoonk/db";
+import { z } from "zod";
+import { type BrandActor } from "../_utils/brand-actor";
+import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
+import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
+import { siteUrl } from "../sites/site-url";
+import { readAiPrice } from "./_utils/ai-price";
+import { ensureCompanyCustomer } from "./_utils/company-customer";
+import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { getCompanyPriceId } from "./_utils/company-price";
+import { syncCompanySubscription } from "./handle-company-event";
+
+function findLiveSubscription(organizationId: string): Promise<Subscription | null> {
+  return prisma.subscription.findFirst({
+    orderBy: { id: "desc" },
+    where: {
+      endedAt: null,
+      plan: COMPANY_PLAN.name,
+      provider: "stripe",
+      referenceId: organizationId,
+      status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
+    },
+  });
+}
+
+function isEnding(subscription: Subscription): boolean {
+  return subscription.cancelAtPeriodEnd === true || subscription.cancelAt !== null;
+}
+
+/** Turns the plan back on for a company that canceled and whose paid month still runs. */
+async function resume(subscription: Subscription): Promise<BrandActionResult> {
+  if (!subscription.stripeSubscriptionId) {
+    return { problem: "gone", status: "refused" };
+  }
+
+  await stripeClient.subscriptions.update(
+    subscription.stripeSubscriptionId,
+    subscription.cancelAt && !subscription.cancelAtPeriodEnd
+      ? { cancel_at: "" }
+      : { cancel_at_period_end: false },
+  );
+
+  await syncCompanySubscription(subscription.stripeSubscriptionId);
+  return { status: "done" };
+}
+
+/**
+ * One checkout at a time: an open one is used again, and two requests at once ask Stripe with the
+ * same key, so a company can't pay twice from two tabs.
+ */
+async function getCheckoutUrl({ organizationId, slug, userId }: BrandActor): Promise<string> {
+  const [user, price] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ select: { email: true }, where: { id: userId } }),
+    getCompanyPriceId(),
+  ]);
+
+  const customer = await ensureCompanyCustomer({ email: user.email, organizationId });
+  const { data } = await stripeClient.checkout.sessions.list({ customer, limit: 1 });
+  const [latest] = data;
+
+  if (latest?.status === "open" && latest.url) {
+    return latest.url;
+  }
+
+  const metadata = { kind: COMPANY_KIND, organizationId };
+  const billing = siteUrl({ path: DASHBOARD_PATHS.billing, slug });
+
+  const session = await stripeClient.checkout.sessions.create(
+    {
+      cancel_url: billing,
+      customer,
+      customer_update: { address: "auto", name: "auto" },
+      line_items: [{ price, quantity: 1 }],
+      metadata,
+      mode: "subscription",
+      subscription_data: { billing_mode: { type: "flexible" }, metadata },
+      success_url: billing,
+      tax_id_collection: { enabled: true },
+    },
+    { idempotencyKey: `company-checkout-${organizationId}-${latest?.id ?? "first"}` },
+  );
+
+  if (!session.url) {
+    throw new Error(`Checkout ${session.id} has no page to open`);
+  }
+
+  return session.url;
+}
+
+export const subscribeCompany = defineBrandAction({
+  input: z.strictObject({}),
+  async read({ organizationId }) {
+    const live = await findLiveSubscription(organizationId);
+
+    if (live && !isEnding(live)) {
+      return { problem: "alreadySubscribed", status: "refused" };
+    }
+
+    return readAiPrice() === null
+      ? { problem: "unavailable", status: "refused" }
+      : { details: { monthlyCents: SUBSCRIPTION_CENTS, resumes: live !== null }, status: "ready" };
+  },
+  returnPath: DASHBOARD_PATHS.billing,
+  role: "owner",
+  async run(actor) {
+    const live = await findLiveSubscription(actor.organizationId);
+
+    if (live) {
+      return isEnding(live) ? resume(live) : { problem: "alreadySubscribed", status: "refused" };
+    }
+
+    return readAiPrice() === null
+      ? { problem: "unavailable", status: "refused" }
+      : { returnTo: await getCheckoutUrl(actor), status: "done" };
+  },
+});
+
+export const cancelCompanyPlan = defineBrandAction({
+  input: z.strictObject({}),
+  async read({ organizationId }) {
+    const live = await findLiveSubscription(organizationId);
+
+    return live && !isEnding(live) && live.periodEnd
+      ? { details: { endsAt: live.periodEnd.toISOString() }, status: "ready" }
+      : { problem: "gone", status: "refused" };
+  },
+  returnPath: DASHBOARD_PATHS.billing,
+  role: "owner",
+  async run({ organizationId }) {
+    const live = await findLiveSubscription(organizationId);
+
+    if (!live?.stripeSubscriptionId || isEnding(live)) {
+      return { problem: "gone", status: "refused" };
+    }
+
+    await stripeClient.subscriptions.update(live.stripeSubscriptionId, {
+      cancel_at_period_end: true,
+    });
+
+    await syncCompanySubscription(live.stripeSubscriptionId);
+    return { status: "done" };
+  },
+});

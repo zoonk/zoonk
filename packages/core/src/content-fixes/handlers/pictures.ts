@@ -111,7 +111,9 @@ export const stepAttachPicture = defineFixHandler({
       where: { id: stored.id },
     });
   },
+  audience: "everyone",
   model: "Step",
+  named: ({ id }: { id: string }) => id,
   op: "attachPicture",
   resolve: (db, proposed: { id: string; mediaAssetId: string }) =>
     resolvePictureAttach(db, proposed),
@@ -135,6 +137,7 @@ export const stepDetachPicture = defineFixHandler({
       where: { id: stored.id },
     });
   },
+  audience: "everyone",
   model: "Step",
   op: "detachPicture",
   proposal: {

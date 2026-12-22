@@ -3,6 +3,7 @@ import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import { closeProposed } from "./_utils/close-proposed";
 import { logContentFix } from "./_utils/content-fix-view";
 import { type Decided, type Refused, decideAs, readOutcomes } from "./_utils/decision";
+import { STAFF_SCOPE } from "./_utils/fix-scope";
 
 type Target = { batchId: string } | { fixId: string };
 
@@ -23,8 +24,15 @@ async function rejectProposed({
   target: Target;
 }): Promise<Refused | Rejected> {
   const where = "fixId" in target ? { id: target.fixId } : { batchId: target.batchId };
-  const rejected = await closeProposed({ status: "rejected", userId: deciderId, where });
-  const fixes = await readOutcomes(where);
+
+  const rejected = await closeProposed({
+    scope: STAFF_SCOPE,
+    status: "rejected",
+    userId: deciderId,
+    where,
+  });
+
+  const fixes = await readOutcomes(where, STAFF_SCOPE);
 
   return fixes.length > 0
     ? { cacheNotified: null, fixes, rejected, status: "decided" }

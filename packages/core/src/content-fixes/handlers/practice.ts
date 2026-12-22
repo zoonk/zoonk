@@ -1,5 +1,6 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
   type Json,
   NOT_CURRENT_SCREEN,
@@ -8,7 +9,7 @@ import {
   nonEmptyText,
   refuse,
 } from "../_utils/resolved-change";
-import { loadBankItem } from "./bank-item";
+import { isPrivateQuestion, loadBankItem } from "./bank-item";
 import {
   type FieldChange,
   defineFixHandler,
@@ -30,6 +31,7 @@ type ExplanationStored = {
 async function resolveExplanation(
   db: TransactionClient,
   { id, set }: { id: string; set: Record<string, Json> },
+  scope: FixScope,
 ): Promise<Resolution<ExplanationStored>> {
   const fields = Object.keys(set);
 
@@ -47,12 +49,16 @@ async function resolveExplanation(
     select: {
       explanation: true,
       item: {
-        select: { retiredAt: true, skill: { select: { visibility: true } }, teamOnly: true },
+        select: {
+          retiredAt: true,
+          skill: { select: { ownerId: true, visibility: true } },
+          teamOnly: true,
+        },
       },
       itemId: true,
       step: {
         select: {
-          lesson: { select: { visibility: true } },
+          lesson: { select: { ownerId: true, visibility: true } },
           lessonId: true,
           retiredAt: true,
           staged: true,
@@ -82,7 +88,7 @@ async function resolveExplanation(
       return refuse(NOT_CURRENT_SCREEN);
     }
 
-    return row.step.lesson.visibility === "private"
+    return isPrivateTo(scope, row.step.lesson)
       ? refuse(PRIVATE_CONTENT)
       : { effects: [], ok: true, stored, unit: { id: row.step.lessonId, kind: "lesson" } };
   }
@@ -93,7 +99,7 @@ async function resolveExplanation(
     );
   }
 
-  return row.item.teamOnly || row.item.skill.visibility === "private"
+  return isPrivateQuestion(scope, row.item)
     ? refuse(PRIVATE_CONTENT)
     : { effects: [], ok: true, stored, unit: { id: row.itemId, kind: "item" } };
 }
@@ -103,8 +109,9 @@ type RetirementStored<Op extends "retire" | "unretire"> = { id: string; model: "
 async function resolveItemRetire(
   db: TransactionClient,
   id: string,
+  scope: FixScope,
 ): Promise<Resolution<RetirementStored<"retire">>> {
-  const loaded = await loadBankItem(db, id, { allowAskedCheck: true });
+  const loaded = await loadBankItem(db, { allowAskedCheck: true, id, scope });
 
   if (!loaded.ok) {
     return loaded;
@@ -122,9 +129,14 @@ async function resolveItemRetire(
 async function resolveItemRestore(
   db: TransactionClient,
   id: string,
+  scope: FixScope,
 ): Promise<Resolution<RetirementStored<"unretire">>> {
   const item = await db.item.findUnique({
-    select: { retiredAt: true, skill: { select: { visibility: true } }, teamOnly: true },
+    select: {
+      retiredAt: true,
+      skill: { select: { ownerId: true, visibility: true } },
+      teamOnly: true,
+    },
     where: { id },
   });
 
@@ -132,7 +144,7 @@ async function resolveItemRestore(
     return refuse(`No Item with id ${id}.`);
   }
 
-  if (item.teamOnly || item.skill.visibility === "private") {
+  if (isPrivateQuestion(scope, item)) {
     return refuse(PRIVATE_CONTENT);
   }
 
@@ -165,7 +177,9 @@ export const explanationSet = defineFixHandler({
       where: { id: stored.id },
     });
   },
+  audience: "everyone",
   model: "AnswerExplanation",
+  named: ({ id }) => id,
   op: "set",
   proposal: {
     fields: ["explanation"],
@@ -177,8 +191,8 @@ export const explanationSet = defineFixHandler({
       set: setFieldsSchema,
     }),
   },
-  resolve: (db, proposed) => resolveExplanation(db, proposed),
-  revert: (db, stored) => resolveExplanation(db, toRevertedSet(stored)),
+  resolve: resolveExplanation,
+  revert: (db, stored, _context, scope) => resolveExplanation(db, toRevertedSet(stored), scope),
   stored: z.object({
     fields: z.array(fieldChangeSchema).min(1),
     id: idSchema,
@@ -199,6 +213,7 @@ export const itemRetire = defineFixHandler({
   apply: async (tx, stored, { now }) => {
     await tx.item.update({ data: { retiredAt: now }, where: { id: stored.id } });
   },
+  audience: "everyone",
   model: "Item",
   op: "retire",
   planRoots: ({ id }) => ({ itemIds: [id] }),
@@ -207,8 +222,8 @@ export const itemRetire = defineFixHandler({
       "{ model: 'Item', id, retire: true } takes a practice question out of new practice. A lesson check can stay in the lesson when its bank copy is retired. Questions in sets and numeric questions linked to a lesson screen cannot be retired here.",
     schema: z.strictObject({ id: idSchema, model: z.literal("Item"), retire: z.literal(true) }),
   },
-  resolve: (db, proposed) => resolveItemRetire(db, proposed.id),
-  revert: (db, stored) => resolveItemRestore(db, stored.id),
+  resolve: (db, proposed, scope) => resolveItemRetire(db, proposed.id, scope),
+  revert: (db, stored, _context, scope) => resolveItemRestore(db, stored.id, scope),
   stored: retirementStored("retire"),
   table: sql`items`,
   targets: retirementTarget,
@@ -219,11 +234,12 @@ export const itemUnretire = defineFixHandler({
   apply: async (tx, stored) => {
     await tx.item.update({ data: { retiredAt: null }, where: { id: stored.id } });
   },
+  audience: "everyone",
   model: "Item",
   op: "unretire",
   planRoots: ({ id }) => ({ itemIds: [id] }),
-  resolve: (db, proposed: { id: string }) => resolveItemRestore(db, proposed.id),
-  revert: (db, stored) => resolveItemRetire(db, stored.id),
+  resolve: (db, proposed: { id: string }, scope) => resolveItemRestore(db, proposed.id, scope),
+  revert: (db, stored, _context, scope) => resolveItemRetire(db, stored.id, scope),
   stored: retirementStored("unretire"),
   table: sql`items`,
   targets: retirementTarget,
