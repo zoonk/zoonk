@@ -70,11 +70,12 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
   }
 
   await keepToSiteLanguages(site);
-  const { news, products } = await readSitePage(site);
+  const { jobs, news, products } = await readSitePage(site);
 
   const pages = [
     ...(products.length > 0 ? (["products"] as const) : []),
     ...(news.length > 0 ? (["news"] as const) : []),
+    ...(jobs.length > 0 ? (["jobs"] as const) : []),
   ];
 
   return (

@@ -4,7 +4,7 @@ Ask Claude, ChatGPT, Grok or Cursor about your company's Zoonk page, and ask it 
 
 > Add our new return policy to the course, and tell me what customers struggled with this week.
 
-You need a company page with an active plan.
+You need a [page for your company](/) with an active plan.
 
 ## Connect
 
@@ -20,7 +20,7 @@ Using another tool? If it takes a remote MCP server, give it this address and si
 https://api.zoonk.com/mcp
 ```
 
-## Then
+## Once it's connected
 
 - [What you can ask](/docs/asking)
 - [How approval works](/docs/approving)

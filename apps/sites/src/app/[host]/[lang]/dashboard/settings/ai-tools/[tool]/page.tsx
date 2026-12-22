@@ -45,6 +45,7 @@ export default async function ToolPage({ params }: Props) {
           t("In Plugins, choose + and Add custom MCP server."),
           t("Name it Zoonk, paste the address and choose OAuth."),
           t("Review the warning, choose Create as a plugin and install it."),
+          t("Log in to Zoonk and pick your company."),
         ],
         title: "ChatGPT",
       },
@@ -56,7 +57,8 @@ export default async function ToolPage({ params }: Props) {
         open: { href: GROK_CONNECTORS_URL, label: t("Open Grok") },
         steps: [
           t("In Connectors, choose New Connector, then Custom."),
-          t("Paste the address and sign in."),
+          t("Paste the address."),
+          t("Log in to Zoonk and pick your company."),
         ],
         title: "Grok",
       },
@@ -67,8 +69,8 @@ export default async function ToolPage({ params }: Props) {
         copy: { label: t("Command"), value: COMMAND_LINE_LOGIN },
         guide: { href: `${BRANDS_URL}/docs/command-line`, label: t("Command line guide") },
         steps: [
-          t("Run the command in your terminal."),
-          t("Open the link and enter the code from your terminal."),
+          t("Run the command in your terminal. You need Node.js 24 or later."),
+          t("Your browser opens. Check that it shows the same code, and approve."),
         ],
         title: t("Command line"),
       },

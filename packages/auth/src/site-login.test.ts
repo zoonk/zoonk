@@ -4,6 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import {
   authorizeSite,
+  endSiteLogins,
   readSiteToken,
   redeemSiteCode,
   revokeSiteToken,
@@ -128,6 +129,25 @@ describe("Site sign-in", () => {
     await prisma.session.deleteMany({ where: { userId } });
 
     await expect(readSiteToken({ site, token })).resolves.toBeNull();
+  });
+
+  it("ends one person's logins on one address, and nobody else's", async () => {
+    const [flow, other] = await Promise.all([login(), login()]);
+
+    const [token, otherToken] = await Promise.all([redeemSiteCode(flow), redeemSiteCode(other)]);
+
+    if (!token || !otherToken) {
+      throw new Error("Missing access token");
+    }
+
+    await endSiteLogins(prisma, { hostname: "learn.birch.example", userId: flow.userId });
+
+    await expect(readSiteToken({ site: flow.site, token })).resolves.not.toBeNull();
+
+    await endSiteLogins(prisma, { hostname: flow.site.hostname, userId: flow.userId });
+
+    await expect(readSiteToken({ site: flow.site, token })).resolves.toBeNull();
+    await expect(readSiteToken({ site: other.site, token: otherToken })).resolves.not.toBeNull();
   });
 
   it("still works the next day, but never after the account session ends", async () => {

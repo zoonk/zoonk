@@ -56,7 +56,7 @@ function FollowAgreement({
             {t({
               description:
                 "Asked once, before someone first follows a company: what the company will see about them.",
-              message: "{brand} sees your name and email.",
+              message: "{brand} sees your name and email. Adults only.",
               values: { brand: brand.name },
             })}
           </AlertDialogDescription>
@@ -85,7 +85,9 @@ export function FollowButton({
   needsAgreement?: boolean;
 }) {
   const t = useExtracted();
-  const [following, setFollowing] = useState(isFollowing);
+  // `isFollowing` can arrive after a press, which must keep what the press opened.
+  const [changed, setChanged] = useState<boolean | null>(null);
+  const following = changed ?? isFollowing;
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const failed = useChangeSaveFailed();
@@ -103,7 +105,7 @@ export function FollowButton({
     setAsking(false);
 
     if (outcome === "saved") {
-      setFollowing(true);
+      setChanged(true);
     } else {
       failed();
     }
@@ -115,7 +117,7 @@ export function FollowButton({
     setBusy(false);
 
     if (saved) {
-      setFollowing(false);
+      setChanged(false);
     } else {
       failed();
     }

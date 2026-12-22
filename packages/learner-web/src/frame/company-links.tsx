@@ -13,7 +13,7 @@ import { SidebarLink } from "./sidebar-link";
 export function useCompanyPages() {
   const t = useExtracted();
   const { company } = useLearnerSite();
-  const labels = { news: t("What’s new"), products: t("Products") } as const;
+  const labels = { jobs: t("Jobs"), news: t("What’s new"), products: t("Products") } as const;
 
   return (company?.pages ?? []).map((page) => ({ ...getMenu(page), label: labels[page], page }));
 }

@@ -196,6 +196,8 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
     items.append(place(.mindMaps, route: .mindMaps()))
   }
 
+  items.append(place(.brands, route: .brands))
+
   items += [
     SearchItem(
       id: "logbook",
@@ -453,6 +455,7 @@ private func visitorPages(searching: Bool) -> SearchGroup {
           localized: "Explore courses", table: "Search", comment: "Search row for the catalog"),
         systemImage: "books.vertical",
         action: .open(.catalog)),
+      place(.brands, route: .brands),
       SearchItem(
         id: "start",
         title: String(

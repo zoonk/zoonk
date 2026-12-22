@@ -332,8 +332,11 @@ struct GoalSwitcher: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.displayScale) private var displayScale
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.imageLoader) private var images
   @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
   @State private var pendingGoalId: String?
+  /// The logos read so far, which the marks draw again with: a mark drawn into an image can't wait.
+  @State private var logosRead = 0
   /// Switching to a goal or starting one, held by the screen above the bar's items, which a resize
   /// draws again.
   let request: VisitRequest<Outcome>
@@ -397,6 +400,11 @@ struct GoalSwitcher: View {
   var body: some View {
     menu
       .menuSwitches()
+      .task(id: logos) {
+        for logo in logos where await images?.image(for: logo, token: nil) != nil {
+          logosRead += 1
+        }
+      }
       .loads(
         !isGuest && summary.waitingGoals.contains(where: \.locked) ? [settings.allowance] : [],
         refreshable: false
@@ -448,12 +456,13 @@ struct GoalSwitcher: View {
             ForEach(followed, id: \.id) { goal in
               Toggle(isOn: isShown(goal)) {
                 Text(goal.displayName)
-                goalMark(goal.displayName, flag: goal.languageFlag)
+                goalMark(goal)
 
                 if let line = goalLine(goal) {
                   Text(verbatim: line)
                 }
               }
+              .accessibilityLabel(Text(verbatim: goal.spokenName))
             }
 
             ForEach(summary.waitingGoals) { goal in
@@ -544,7 +553,7 @@ struct GoalSwitcher: View {
             triggerTitle
           } icon: {
             if let goal = shownGoal {
-              goalMark(goal.displayName, flag: goal.languageFlag)
+              goalMark(goal)
             } else {
               Image(systemName: "target")
             }
@@ -553,7 +562,7 @@ struct GoalSwitcher: View {
         } else {
           HStack(spacing: 4) {
             if let goal = shownGoal {
-              goalMark(goal.displayName, flag: goal.languageFlag)
+              goalMark(goal)
             }
 
             WidthCap(cap: nameWidth) {
@@ -569,7 +578,7 @@ struct GoalSwitcher: View {
           .typeWeight(.semibold)
         }
       }
-      .accessibilityLabel(triggerTitle)
+      .accessibilityLabel(shownGoal.map { Text(verbatim: $0.spokenName) } ?? triggerTitle)
       // Main's says "current goal" only after a goal's name.
       .accessibilityHint(
         shownGoal == nil
@@ -580,10 +589,21 @@ struct GoalSwitcher: View {
     }
   }
 
+  private var logos: [URL] {
+    summary.followedGoals.compactMap { $0.company?.brand.logoURL }
+  }
+
+  private func goalMark(_ goal: LearnerGoal) -> Image? {
+    goalMark(goal.displayName, flag: goal.languageFlag, company: goal.company?.brand)
+  }
+
   /// Drawn into an image, the only picture a menu row takes.
-  private func goalMark(_ title: String, flag: String?) -> Image? {
+  private func goalMark(_ title: String, flag: String?, company: Brand? = nil) -> Image? {
+    // Read here, so a logo that arrives draws the marks again.
+    _ = logosRead
     let renderer = ImageRenderer(
-      content: GoalMark(title: title, flag: flag.flatMap(flagEmoji))
+      content: GoalMark(title: title, flag: flag.flatMap(flagEmoji), company: company)
+        .environment(\.imageLoader, images)
         .environment(\.colorScheme, colorScheme)
         .environment(\.dynamicTypeSize, dynamicTypeSize))
     renderer.scale = displayScale

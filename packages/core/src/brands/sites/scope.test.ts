@@ -15,6 +15,7 @@ import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { getLearnerSession, getMemberSession, getSession } from "../../users/get-session";
+import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
 import { getMyCompanies } from "./companies";
 import { continueToSite, getSiteConsent } from "./consent";
 import { getRequestSite, getSite } from "./get-site";
@@ -198,6 +199,29 @@ describe("Company boundaries", () => {
     visit(hostname);
 
     await expect(getLearnerSession()).resolves.toMatchObject({ site: { organizationId } });
+
+    // A company's site can neither read who else they share with nor take it back.
+    await expect(listSharedCompanies()).resolves.toStrictEqual({ status: "unauthorized" });
+
+    await expect(stopSharingWithCompany({ brandId: organizationId })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
+
+    visit("www.zoonk.com");
+
+    await expect(stopSharingWithCompany({ brandId: organizationId })).resolves.toStrictEqual({
+      status: "ready",
+    });
+
+    await expect(getSiteConsent(hostname)).resolves.toMatchObject({ consented: false });
+
+    visit(hostname);
+
+    await expect(getLearnerSession()).resolves.toBeNull();
+
+    visit("www.zoonk.com");
+    await continueToSite({ confirmation: { organizationId, userId }, hostname });
+    visit(hostname);
 
     account.mockResolvedValue({ session: { id: randomUUID() }, user: { ...owner, banned: true } });
 

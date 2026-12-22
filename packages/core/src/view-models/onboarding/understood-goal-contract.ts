@@ -1,6 +1,7 @@
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
+import { type NamedOpening } from "../../brands/openings/contract";
 import { type TargetCutoff } from "../../exams/cutoffs/target-cutoff-contract";
 import { type GoalContentCountry, type SuggestedCountry } from "../../goals/country-contract";
 import { type GoalBreadth } from "../../goals/goal-breadth";
@@ -40,6 +41,8 @@ export type UnderstoodGoalView = {
   draft: GoalDraft;
   /** Empty until research has stored notice dates. */
   examDates: OnboardingExamDate[];
+  /** The open job the words name, at a company with a page here. Null for any other goal. */
+  job: NamedOpening | null;
   languageAim: LanguageAimView | null;
   /**
    * Language goals not studied for a certificate only: whether the plan leans toward speaking with
