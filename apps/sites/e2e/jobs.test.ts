@@ -32,7 +32,6 @@ test("someone on a company's site opens a job, and only an open one offers a pla
   await page.waitForURL(`${origin}/today`);
 
   const goal = await prisma.goal.findFirst({
-    include: { user: true },
     where: { brandOpening: { slug: "mechanic" }, organizationId },
   });
 
@@ -42,4 +41,8 @@ test("someone on a company's site opens a job, and only an open one offers a pla
 
   await expect(page.getByText("This job is closed.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Prepare for it" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "See open jobs" }).click();
+
+  await expect(page.getByRole("link", { name: "Workshop Mechanic" })).toBeVisible();
 });

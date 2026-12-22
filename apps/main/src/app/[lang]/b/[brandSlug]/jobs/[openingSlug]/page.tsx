@@ -2,7 +2,7 @@ import { CompanyScreen } from "@/components/brands/company-screen";
 import { getOpeningStaticParams } from "@/data/catalog/catalog-static-params";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getBrandProfile } from "@zoonk/core/brands/directory/get-brand-profile";
-import { getBrandOpening } from "@zoonk/core/brands/openings/get-openings";
+import { getBrandOpening, listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { JobClient } from "@zoonk/learner-web/company/job-client";
 import {
   NotFoundPage,
@@ -32,12 +32,13 @@ async function readJob(params: Props["params"]) {
   const { brandSlug, lang, openingSlug } = await params;
   const language = getSupportedLocaleFromLanguage(lang);
 
-  const [brand, job] = await Promise.all([
+  const [brand, job, open] = await Promise.all([
     getBrandProfile({ brandSlug, language }),
     getBrandOpening({ brandSlug, language, openingSlug }),
+    listBrandOpenings(brandSlug),
   ]);
 
-  return { brand, job, language };
+  return { brand, hasOpenJobs: Boolean(open?.length), job, language };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -67,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function JobPage({ params }: Props) {
-  const { brand, job, language } = await readJob(params);
+  const { brand, hasOpenJobs, job, language } = await readJob(params);
 
   if (!brand || !job) {
     return (
@@ -83,6 +84,7 @@ export default async function JobPage({ params }: Props) {
         <JobClient
           companySlug={brand.slug}
           job={job}
+          jobsHref={hasOpenJobs ? `/b/${brand.slug}#jobs` : null}
           upgradeHref={getPathname({ href: MENU_URLS.subscription, locale: language })}
         />
       </LearnerProvider>

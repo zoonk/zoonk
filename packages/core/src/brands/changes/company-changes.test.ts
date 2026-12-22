@@ -258,4 +258,23 @@ describe(proposeBrandChanges, () => {
 
     expect(answers).toStrictEqual([{ status: "forbidden" }, { status: "forbidden" }]);
   });
+
+  it("lets an admin choose whether the company pays for people who prepare for its jobs", async () => {
+    const { organizationId } = await companyWorld();
+    const { user } = await brandMemberFixture({ organizationId, role: "admin" });
+    await signInAs(user);
+
+    const { id } = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
+
+    const published = await publishBrandChanges({
+      input: toInput({ id, model: "BrandSite", set: { paysJobPrep: true } }),
+      organizationId,
+    });
+
+    expect(published).toMatchObject({ status: "published" });
+
+    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
+      { paysJobPrep: true },
+    );
+  });
 });
