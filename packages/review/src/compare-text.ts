@@ -85,57 +85,64 @@ function compareRun(before: readonly string[], after: readonly string[]): TextPa
   });
 }
 
-/**
- * A text's change as someone can read it: sentence by sentence, with one small edit marked where it
- * is and anything larger as the whole new sentence and the whole old one. `isWhole` never marks
- * inside, for what's read as one thing, such as an address.
- */
-export function compareText({
-  isWhole = false,
-  ...texts
-}: {
-  after: string;
-  before: string;
-  isWhole?: boolean;
-}): TextPart[] {
+type Texts = { after: string; before: string };
+type SentenceRun = { parts: TextPart[]; stays: boolean };
+
+/** The texts' sentences in order, in runs that stayed and runs that changed. */
+function compareSentences(texts: Texts): SentenceRun[] {
   const { after, before } = toRead(texts);
-
-  if (after === before) {
-    return after ? [{ kind: "kept", text: after }] : [];
-  }
-
-  if (isWhole) {
-    return replaceWhole(before, after);
-  }
 
   const runs = diffArrays(toSentences(before), toSentences(after), {
     comparator: (left, right) => left.trim() === right.trim(),
   });
 
-  return runs.flatMap(({ added, removed, value }, index) => {
+  return runs.flatMap(({ added, removed, value }, index): SentenceRun[] => {
     const next = runs[index + 1];
-    const previous = runs[index - 1];
 
     if (removed) {
-      return compareRun(value, next?.added ? next.value : []);
+      return [{ parts: compareRun(value, next?.added ? next.value : []), stays: false }];
     }
 
     if (added) {
-      return previous?.removed ? [] : compareRun([], value);
+      const isDrawn = runs[index - 1]?.removed;
+      return isDrawn ? [] : [{ parts: compareRun([], value), stays: false }];
     }
 
-    return [{ kind: "kept", text: value.join("") }];
+    return [{ parts: [{ kind: "kept", text: value.join("") }], stays: true }];
   });
 }
 
+/**
+ * A text's change as someone can read it: sentence by sentence, with one small edit marked where it
+ * is and anything larger as the whole new sentence and the whole old one. `isWhole` never marks
+ * inside, for what's read as one thing, such as an address. `isBrief` leaves out the sentences that
+ * stay.
+ */
+export function compareText({
+  isBrief = false,
+  isWhole = false,
+  ...texts
+}: Texts & { isBrief?: boolean; isWhole?: boolean }): TextPart[] {
+  if (isWhole && texts.after !== texts.before) {
+    return replaceWhole(texts.before, texts.after);
+  }
+
+  const runs = compareSentences(texts);
+  const isSame = runs.every((run) => run.stays);
+  return runs.flatMap(({ parts, stays }) => (isBrief && stays && !isSame ? [] : parts));
+}
+
 /** The first sentence that changed, as it reads now, or as it read when it only went away. */
-export function findChangedSentence(texts: { after: string; before: string }): string {
-  const { after, before } = toRead(texts);
+export function findChangedSentence(texts: Texts): string {
+  const changed = compareSentences(texts).find((run) => !run.stays);
+  const parts = changed?.parts ?? [];
+  const now = parts.filter((part) => part.kind !== "removed");
+  const shown = now.length > 0 ? now : parts;
 
-  const runs = diffArrays(toSentences(before), toSentences(after), {
-    comparator: (left, right) => left.trim() === right.trim(),
-  });
-
-  const changed = runs.find((run) => run.added) ?? runs.find((run) => run.removed);
-  return (changed?.value.join("") ?? after).trim();
+  return shown.length > 0
+    ? shown
+        .map((part) => part.text)
+        .join("")
+        .trim()
+    : texts.after;
 }

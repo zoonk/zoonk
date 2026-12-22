@@ -10,13 +10,16 @@ import { MarkedWords } from "./marked-words";
 export function ChangedText({
   after,
   before,
+  isBrief,
   isWhole,
 }: {
   after: string | null;
   before: string | null;
+  /** Leaves out the sentences that stay, for a row in a list. */
+  isBrief?: boolean;
   isWhole?: boolean;
 }) {
-  const parts = compareText({ after: after ?? "", before: before ?? "", isWhole });
+  const parts = compareText({ after: after ?? "", before: before ?? "", isBrief, isWhole });
   const isReplaced = parts.length === 2 && parts.every((part) => part.kind !== "kept");
 
   return parts.map(({ kind, text }, index) => {
