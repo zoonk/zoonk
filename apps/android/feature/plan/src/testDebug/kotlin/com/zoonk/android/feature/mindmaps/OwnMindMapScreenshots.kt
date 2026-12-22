@@ -165,7 +165,7 @@ class OwnMindMapScreenshots {
             OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn },
             SavedStateHandle(),
         ).apply {
-            words.edit { replace(0, length, "the water cycle") }
+            box.words.edit { replace(0, length, "the water cycle") }
             box.composer.show(
                 listOf(
                     AttachedSource("photo", "IMG_20261210_154200.jpg", kind = MaterialKind.Photo),
