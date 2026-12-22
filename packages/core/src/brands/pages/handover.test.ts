@@ -11,6 +11,7 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
@@ -26,6 +27,8 @@ import { openBillingPortal } from "../billing/open-billing-portal";
 import { subscribeCompany } from "../billing/subscribe-company";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
+import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
+import { unfollowBrand } from "../following/follow-brand";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
 import { getMyCompanies } from "../sites/companies";
@@ -407,6 +410,61 @@ describe("a page given to someone else", () => {
         where: { organizationUser: { organizationId, userId: customer.id } },
       }),
     ).resolves.toMatchObject({ consentedAt: agreed.consentedAt, followedAt: agreed.followedAt });
+  });
+
+  it("never brings back an agreement someone took back while the page was someone else's", async () => {
+    const [{ organization }, winner, customer, follower] = await Promise.all([
+      brandSiteFixture(),
+      userFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    const organizationId = organization.id;
+    const agreed = new Date();
+
+    await prisma.brandPerson.createMany({
+      data: [customer, follower].map(({ id }) => ({
+        consentedAt: agreed,
+        followAgreedAt: agreed,
+        followedAt: agreed,
+        organizationId,
+        userId: id,
+      })),
+    });
+
+    const { disputeId } = await givePage(organizationId, winner);
+
+    mockSession(customer.id);
+    const shared = await listSharedCompanies();
+
+    expect(shared).toMatchObject({ companies: [{ id: organizationId }] });
+
+    await stopSharingWithCompany({ brandId: organizationId });
+
+    await expect(listSharedCompanies()).resolves.toMatchObject({ companies: [] });
+
+    mockSession(follower.id);
+    await unfollowBrand({ brandId: organizationId });
+    await undoHandover({ disputeId });
+
+    const tieOf = ({ id }: User) =>
+      prisma.brandPerson.findUnique({
+        select: { consentedAt: true, followAgreedAt: true, followedAt: true },
+        where: { organizationUser: { organizationId, userId: id } },
+      });
+
+    await expect(tieOf(customer)).resolves.toStrictEqual({
+      consentedAt: null,
+      followAgreedAt: null,
+      followedAt: null,
+    });
+
+    await expect(tieOf(follower)).resolves.toStrictEqual({
+      consentedAt: agreed,
+      followAgreedAt: null,
+      followedAt: null,
+    });
   });
 
   it("makes no Stripe customer for an owner whose page went to someone else as they subscribed", async () => {
