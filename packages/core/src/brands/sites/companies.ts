@@ -27,6 +27,7 @@ export async function getMyCompanies() {
 
   const companies = organizations.flatMap(({ brandSite, id, name, slug, logo }) => {
     const hostname = `${slug}.zoonk.app`;
+
     return siteAddress(hostname)?.slug === slug
       ? [{ color: brandSite?.color ?? null, hostname, id, logo, name }]
       : [];

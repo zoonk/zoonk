@@ -8,6 +8,7 @@ import { ComposerBox } from "../onboarding/entry/goal-box";
 import { Paperclip } from "../onboarding/entry/paperclip";
 import { ToolChips, ToolNotices } from "../tools/tool-attachments";
 import { type ToolBoxState } from "../tools/use-tool-box";
+import { useWantLabel } from "./want-label";
 
 /** Its controls keep a line of their own under the words, since the box is the page's one question. */
 export const COMPANY_BOX_CLASSES = {
@@ -61,7 +62,7 @@ export function ProblemBox({ box, example }: { box: ToolBoxState; example: strin
         defaultValue={box.defaultValue}
         example={example}
         goal={box.field}
-        label={t("I want to")}
+        label={useWantLabel()}
         material={<ToolChips box={box} />}
         onDropFiles={box.material.addFiles}
         onPaste={box.pasted.paste}

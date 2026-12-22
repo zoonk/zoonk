@@ -19,6 +19,7 @@ import {
   PageSectionTitle,
   PageTitle,
 } from "@zoonk/learn/_components/page";
+import { WantLabel } from "@zoonk/learn/company/want-label";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -111,7 +112,9 @@ async function Product({ params }: Pick<Props, "params">) {
         </PageHeader>
         {product.uses.length > 0 && (
           <PageSection>
-            <PageSectionTitle>{t("I want to")}</PageSectionTitle>
+            <PageSectionTitle>
+              <WantLabel />
+            </PageSectionTitle>
             <StarterList companySlug={site.slug} starters={product.uses} />
           </PageSection>
         )}

@@ -175,7 +175,7 @@ export async function getSitePage({
   cacheTag(siteTag(organizationId));
 
   const page = await prisma.brandPage.findUnique({
-    select: { example: true, explorer: true, productLines: true, question: true },
+    select: { createdAt: true, example: true, explorer: true, productLines: true, question: true },
     where: {
       organization: {
         brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
@@ -188,7 +188,7 @@ export async function getSitePage({
     return null;
   }
 
-  const { explorer, ...words } = page;
+  const { createdAt, explorer, ...words } = page;
   const written = brandExplorerSchema.safeParse(explorer);
   const piece = written.success ? buildExplorerActivity(written.data) : null;
 
@@ -204,5 +204,6 @@ export async function getSitePage({
     piece:
       written.success && piece?.ok ? { activity: piece.content, title: written.data.title } : null,
     starters,
+    writtenAt: createdAt.toISOString(),
   };
 }

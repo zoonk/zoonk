@@ -82,6 +82,37 @@ function idsOf(value: unknown): string[] {
   });
 }
 
+function releaseItem({
+  comparison: { release, whatsNew },
+  fromReleaseId,
+}: Extract<StoredChange, { op: "moveToRelease" }>): ReviewItem {
+  const topics = whatsNew?.skills.map((skill) => skill.name) ?? [];
+
+  return {
+    chapter: whatsNew && fromReleaseId ? { title: whatsNew.title, topics } : null,
+    kind: "release",
+    name: release,
+  };
+}
+
+function pictureItem(
+  change: Extract<StoredChange, { op: "attachPicture" | "detachPicture" }>,
+  names: ReviewNames,
+): ReviewItem {
+  const picture = names.pictures.get(change.mediaAssetId) ?? null;
+  const isAttached = change.op === "attachPicture";
+
+  return {
+    change: "changed",
+    hasUnseen: false,
+    kind: "screen",
+    lines: [],
+    picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
+    position: (names.screens.get(change.id)?.position ?? 0) + 1,
+    was: null,
+  };
+}
+
 /** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Every other operation is a list of fields.
@@ -98,6 +129,10 @@ export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewI
       return questionItems({ change: "restored", id: change.id, names });
     case "setScreens":
       return lessonScreenItems(change, names);
+    case "rewrite":
+      return [{ editedByCompany: change.editId !== null, kind: "rewrite", why: change.why }];
+    case "moveToRelease":
+      return [releaseItem(change)];
     case "setChapters":
     case "setLessons":
       return change.fields.map((field) => ({
@@ -107,22 +142,8 @@ export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewI
         of: change.op === "setChapters" ? ("chapters" as const) : ("lessons" as const),
       }));
     case "attachPicture":
-    case "detachPicture": {
-      const picture = names.pictures.get(change.mediaAssetId) ?? null;
-      const isAttached = change.op === "attachPicture";
-
-      return [
-        {
-          change: "changed",
-          hasUnseen: false,
-          kind: "screen",
-          lines: [],
-          picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
-          position: (names.screens.get(change.id)?.position ?? 0) + 1,
-          was: null,
-        },
-      ];
-    }
+    case "detachPicture":
+      return [pictureItem(change, names)];
     default:
       return fieldItems(change, names);
   }

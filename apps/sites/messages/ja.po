@@ -27,14 +27,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr ""
 
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
-#: src/components/dashboard/page-preview.tsx
-#: src/components/site-palette.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr ""
-
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -74,6 +66,30 @@ msgstr ""
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "-oex-3"
+msgid "Courses people take show up here."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "CYxjGC"
+msgid "Pages of courses"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/layout.tsx
@@ -208,6 +224,34 @@ msgstr "もう一度試す"
 #: src/app/[host]/[lang]/page.tsx
 msgctxt "eh54Fj"
 msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+msgstr ""
+
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "kcbhp4"
+msgid "{company}’s lessons are back on {date}"
+msgstr ""
+
+#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "HTjojy"
+msgid "Until then"
+msgstr ""
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "s79EOG"
+msgid "Your own Zoonk plan"
+msgstr ""
+
+#. Over how many lessons someone's own plan still has this month.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr ""
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "USKsNT"
+msgid "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
 msgstr ""
 
 #. On a page we made for a company from its website, which opens only from its private link.
@@ -393,6 +437,7 @@ msgid "That code didn’t work. Send a new one."
 msgstr ""
 
 #: src/components/claim-words.ts
+#: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
 msgstr ""
@@ -586,6 +631,36 @@ msgctxt "0e1Fjj"
 msgid "{name} via {tool}"
 msgstr ""
 
+#. Taken away from learners.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "0HT-Ib"
+msgid "Archived"
+msgstr ""
+
+#. Something new was made.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr ""
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0OqCZG"
+msgid "New order"
+msgstr ""
+
+#. Taken out of something.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr ""
+
+#. Brought back after it was archived.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "1PgX-Y"
+msgid "Brought back"
+msgstr ""
+
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jJ5Eva"
 msgid "{thing} and {count, plural, one {# more} other {# more}}"
@@ -598,6 +673,7 @@ msgstr ""
 
 #. A change someone took back later.
 #: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
 msgstr ""
@@ -618,6 +694,7 @@ msgid "Not published"
 msgstr ""
 
 #: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "djJp6c"
 msgid "History"
 msgstr ""
@@ -646,6 +723,86 @@ msgstr ""
 #: src/components/dashboard/counted-people.tsx
 msgctxt "xAI1X7"
 msgid "What they need help with"
+msgstr ""
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
+msgstr ""
+
+#: src/components/dashboard/courses/course-list.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr ""
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "jrJnO0"
+msgid "Order of the chapters"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "RBCObb"
+msgid "Order of the lessons"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "Rq4UCM"
+msgid "Its chapters are being written."
+msgstr ""
+
+#. The heading of a small interactive piece.
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr ""
+
+#: src/components/dashboard/courses/order-drawer.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr ""
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EWFB2Q"
+msgid "Change the order"
+msgstr ""
+
+#. Takes a course or lesson away from learners.
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "hrgo-E"
+msgid "Archive"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "Yg0L8-"
+msgid "Renamed"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "3hIC51"
+msgid "New order saved"
 msgstr ""
 
 #: src/components/dashboard/dashboard-account.tsx
@@ -743,6 +900,45 @@ msgstr ""
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "490lok"
 msgid "Use your own address"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "hO0-pA"
+msgid "Making the new pictures and audio. It takes a minute."
+msgstr ""
+
+#. Throws away edits that aren't live yet.
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr ""
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-card.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-card.tsx
+msgctxt "b5rrDz"
+msgid "New text"
 msgstr ""
 
 #: src/components/dashboard/list-pages.tsx
@@ -1320,13 +1516,6 @@ msgctxt "j0Wbhq"
 msgid "Example answer"
 msgstr ""
 
-#. Puts an edit live on a company's page.
-#: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr ""
-
 #: src/components/dashboard/your-page/page-languages.tsx
 #: src/components/site-language.tsx
 msgctxt "y1Z3or"
@@ -1361,12 +1550,6 @@ msgstr ""
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "prHElG"
 msgid "What it says then"
-msgstr ""
-
-#. The heading of a small interactive piece.
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "9a9-ww"
-msgid "Title"
 msgstr ""
 
 #: src/components/dashboard/your-page/piece-form.tsx
@@ -1415,6 +1598,17 @@ msgstr ""
 #: src/components/describe-page.tsx
 msgctxt "VgIr19"
 msgid "We couldn’t make your page. Try again."
+msgstr ""
+
+#: src/components/keep-going-button.tsx
+msgctxt "JiaScE"
+msgid "Keep going"
+msgstr ""
+
+#. On an address where no company has a page: opens the site where a company makes its own.
+#: src/components/no-company.tsx
+msgctxt "Luivr0"
+msgid "Make a page for your company"
 msgstr ""
 
 #: src/components/page-arriving.tsx

@@ -106,6 +106,8 @@ function LessonPlayerVisit({
 }: LessonPlayerClientProps) {
   const router = useRouter();
   const locale = useAppLocale();
+  const { company } = useLearnerSite();
+  const hasOwnExamples = !company;
 
   const reopenedBlockId = useFirstValue(finishedBlockId);
 
@@ -113,6 +115,7 @@ function LessonPlayerVisit({
     () =>
       createAdapters({
         goalId: lessonGoalId,
+        hasOwnExamples,
         learnerId,
         lessonId: lesson.id,
         onOpened: (destination) => {
@@ -128,6 +131,7 @@ function LessonPlayerVisit({
         targetLanguage: lesson.targetLanguage,
       }),
     [
+      hasOwnExamples,
       learnerId,
       lesson.id,
       lesson.targetLanguage,

@@ -3097,12 +3097,6 @@ msgid "Challenge wins"
 msgstr "Challenge wins"
 
 #: src/company/problem-box.tsx
-#: src/onboarding/entry/goal-box.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "I want to"
-
-#: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr "Add a file or link"
@@ -3134,6 +3128,12 @@ msgstr "Your goal"
 msgctxt "aUDDkG"
 msgid "What will help"
 msgstr "What will help"
+
+#: src/company/want-label.tsx
+#: src/onboarding/entry/goal-box.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "I want to"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx

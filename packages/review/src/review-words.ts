@@ -15,11 +15,16 @@ export type ReviewWords = {
   ideas: string;
   lists: Record<ListOf, string>;
   moved: string;
+  newChapter: string;
   noLongerRight: string;
   nowRight: string;
   parts: Record<ReviewPart, string>;
   pictures: { added: string; removed: string };
   presence: Record<PresenceChange, string>;
+  release: string;
+  /** Beside a lesson the company changed itself. */
+  replacesEdit: string;
+  rewrites: string;
   right: string;
   screens: Record<ScreenChange, string>;
   /** What a change is about when it has no title of its own. */

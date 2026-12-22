@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import { toContentAnalytics } from "../generation/content-analytics";
-import { type WhatsNew } from "../products/release-advance";
+import { type WhatsNew } from "../products/release-comparison";
 import { loadWhatsNewOutline } from "../products/whats-new-chapter";
 import {
   type BandInput,
