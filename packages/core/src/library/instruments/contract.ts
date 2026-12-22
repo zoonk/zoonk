@@ -1,6 +1,8 @@
 import { type ChordQuality } from "../activities/templates/_utils/music";
+import { type LessonKey } from "./method/lesson-keys";
 import { type InstrumentId, type PlayPart } from "./play-contract";
 import { type InstrumentHole } from "./play-position-contract";
+import { type TuneId } from "./tunes";
 
 /** Notes are written `C4`, `F#4`, `Bb3`: a letter, an optional accidental and an octave. */
 export type NoteName = string;
@@ -19,10 +21,15 @@ export type KeyedShape = ChordName & {
   hand: "left" | "right";
 };
 
+/** A major key and the octave its tonic is written in. */
+export type KeyPlace = { octave: number; tonality: string };
+
 type InstrumentBase = {
   clef: "alto" | "bass" | "treble";
+  /** Where the first notes and the tunes that stay above the tonic lie best. */
+  home: KeyPlace;
   id: InstrumentId;
-  /** Every written note the method teaches, in teaching order. */
+  /** Every written note the method teaches, in teaching order: three, then one or two a lesson. */
   notes: readonly NoteName[];
   /** General MIDI, counted from 0. */
   program: number;
@@ -30,6 +37,8 @@ type InstrumentBase = {
   range: readonly [NoteName, NoteName];
   /** Semitones from a written note to what it sounds: -12 for a guitar, -2 for a trumpet. */
   soundsAt: number;
+  /** Where tunes that go a fourth below the tonic lie best, when that isn't `home`. */
+  wide?: KeyPlace;
 };
 
 type StringedInstrument = InstrumentBase & {
@@ -50,7 +59,7 @@ export type BowedInstrument = StringedInstrument & { family: "bowed" };
 export type KeyedInstrument = InstrumentBase & {
   chords: readonly KeyedShape[];
   family: "keys";
-  /** The five white keys each hand rests on, named by the lowest. */
+  /** The five white keys a hand rests on in the home key, named by the lowest. The first that holds a note plays it. */
   hands: readonly { hand: "left" | "right"; lowest: NoteName }[];
 };
 
@@ -80,27 +89,36 @@ export type Instrument =
   | VoiceInstrument
   | WoodwindInstrument;
 
-/**
- * A tune in steps of its scale, so one entry fits every instrument and key: 1 is the tonic, 8 the
- * tonic above, 0 the seventh below. `alter` is a semitone up or down from the scale.
- */
-type TuneStep = { beats: number } & ({ degree: number; alter?: -1 | 1 } | { rest: true });
+export type InstrumentFamily = Instrument["family"];
 
+export type TuneStep = { beats: number } & ({ degree: number } | { rest: true });
+
+/**
+ * A tune in steps of its major scale, so one entry fits every instrument and key: 1 is the tonic, 8
+ * the tonic above, 0 the seventh below.
+ */
 export type Tune = {
   beatsPerBar: number;
-  chords?: readonly { beats: number; degree: number; quality: ChordQuality }[];
+  /** From the first full bar: the scale's step each chord stands on. */
+  chords?: readonly TuneStep[];
+  first: readonly TuneStep[];
   id: string;
-  mode: "major" | "minor";
-  /** Why anyone may use it: who wrote or collected it, and when it was first published. */
+  /** Why anyone may use it: who wrote it, if known, and a year it was already in print. */
   origin: { by: string | null; year: number };
   pickup?: number;
-  steps: readonly TuneStep[];
+  second: readonly TuneStep[];
 };
 
-type MethodChapter = "firstSounds" | "firstTune" | "inTime" | "more" | "twoThings" | "wholePiece";
+export type MethodChapter =
+  | "firstSounds"
+  | "firstTune"
+  | "inTime"
+  | "more"
+  | "twoThings"
+  | "wholePiece";
 
 /** A part before it has a language: publishing puts its tune's name in `title`. */
-type MethodPart = Omit<PlayPart, "title"> & { tune?: Tune["id"] };
+export type MethodPart = Omit<PlayPart, "title"> & { tune?: TuneId };
 
 /**
  * One lesson of an instrument's path. Its key is its skill's too: a part first played here is keyed
@@ -109,16 +127,17 @@ type MethodPart = Omit<PlayPart, "title"> & { tune?: Tune["id"] };
 export type MethodLesson = {
   adds: { chords: readonly ChordName[]; notes: readonly NoteName[] };
   chapter: MethodChapter;
-  key: string;
+  key: LessonKey;
   /** The set. Its first part comes from an earlier lesson, except in the first. */
   play: readonly MethodPart[];
-  /** The new thing drawn alone, for the explanation before the set. Empty when nothing is new to the hands. */
+  /** What the explanation before the set draws and sounds. Empty when the lesson brings nothing new. */
   shows: readonly MethodPart[];
 };
 
-type ScreenWords = { text: string; title: string };
+export type ScreenWords = { text: string; title: string };
 
-type LessonWords = {
+export type LessonWords = {
+  /** How to sit, hold, breathe or bow, before anything is drawn. */
   body: ScreenWords | null;
   bridge: ScreenWords;
   canDo: string;
@@ -137,9 +156,9 @@ export type MethodWords = {
   /** `aliases` are what people type for it besides its name, such as "violão" for a guitar. */
   instruments: Readonly<Record<InstrumentId, { aliases: readonly string[]; name: string }>>;
   /** By the lesson's key. */
-  lessons: Readonly<Record<Instrument["family"], Readonly<Record<string, LessonWords>>>>;
+  lessons: Readonly<Record<InstrumentFamily, Readonly<Partial<Record<LessonKey, LessonWords>>>>>;
   /** By the tune's id. */
-  tunes: Readonly<Record<string, string>>;
+  tunes: Readonly<Record<TuneId, string>>;
 };
 
 /** The identity a path's shared rows are found by, in every language's course. */
