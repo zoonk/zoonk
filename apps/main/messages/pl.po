@@ -2792,12 +2792,12 @@ msgstr "Lekcje <em>cię słuchają.</em>"
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.t-5RaP"
 msgid "Sing the note on the screen, and the next one comes up."
-msgstr "Zaśpiewaj dźwięk, który widzisz na ekranie, a pojawi się następny."
+msgstr "Zaśpiewaj dźwięk, który widzisz na ekranie, a pojawi się następny."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.CdpHKV"
 msgid "Play the note on your own instrument, and the next one comes up."
-msgstr "Zagraj dźwięk na własnym instrumencie, a pojawi się następny."
+msgstr "Zagraj dźwięk na własnym instrumencie, a pojawi się następny."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"
