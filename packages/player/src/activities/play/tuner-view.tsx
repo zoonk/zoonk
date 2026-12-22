@@ -24,9 +24,9 @@ const STRINGS = {
   box: 160,
   end: 156,
   letter: 18,
-  letterX: 7,
+  letterX: 16,
   ring: { radius: 8, width: 4 },
-  start: 50,
+  start: 58,
 };
 
 /** The strings as they lie on the neck, with an open ring on the one to pluck. */
@@ -149,7 +149,10 @@ export function TunerView({
     <PlayStageFrame>
       <p className="text-title text-center">{turnWords(turn)}</p>
       <PlayStageBody className="flex-row">
-        <StepName className="flex-1" name={string ? stringName(string.written) : ""} />
+        <StepName
+          className="flex-1 [--step-name-room:calc(50cqi-1.5rem)]"
+          name={string ? stringName(string.written) : ""}
+        />
         <span className="flex flex-1 justify-center">
           {turn ? (
             <TurnMark turn={turn} />
@@ -190,7 +193,7 @@ export function TunerView({
               className={cn(
                 "flex size-12 items-center justify-center rounded-full text-lg font-semibold",
                 isTuned ? "bg-success/15 text-success-text" : "bg-muted text-foreground",
-                index === current && "bg-foreground text-background",
+                index === current && "bg-foreground text-background forced-fill",
               )}
               key={item.midi}
             >

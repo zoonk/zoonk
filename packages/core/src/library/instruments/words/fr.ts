@@ -69,6 +69,10 @@ export const fr: LanguageWords = {
             text: "Tire l’archet lentement, bien à plat. Son poids suffit à faire le son.",
             title: "Une ligne droite",
           },
+          newThing: {
+            text: "Les numéros sont tes doigts, comptés à partir de l’index.",
+            title: "Une deuxième note",
+          },
         },
         "third-note": {
           body: {
@@ -165,7 +169,7 @@ export const fr: LanguageWords = {
             title: "Pose-le sur ta jambe",
           },
           newThing: {
-            text: "La ligne la plus épaisse est ta corde la plus épaisse. Avec un cercle vide, tu ne poses aucun doigt.",
+            text: "La ligne la plus épaisse est ta corde la plus épaisse, et un cercle vide veut dire aucun doigt. Les numéros sont tes doigts, comptés à partir de l’index.",
             title: "Trois notes",
           },
         },

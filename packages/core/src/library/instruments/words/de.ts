@@ -63,6 +63,10 @@ export const de: LanguageWords = {
             text: "Zieh den Bogen langsam und waagerecht. Sein Gewicht macht den Klang.",
             title: "Eine gerade Linie",
           },
+          newThing: {
+            text: "Die Zahlen sind deine Finger, ab dem Zeigefinger gezählt.",
+            title: "Ein zweiter Ton",
+          },
         },
         "third-note": {
           body: {
@@ -159,7 +163,7 @@ export const de: LanguageWords = {
             title: "Leg es auf dein Bein",
           },
           newThing: {
-            text: "Die dickste Linie ist deine dickste Saite. Ein offener Ring heißt: kein Finger.",
+            text: "Die dickste Linie ist deine dickste Saite, ein offener Ring heißt: kein Finger. Die Zahlen sind deine Finger, ab dem Zeigefinger gezählt.",
             title: "Drei Töne",
           },
         },

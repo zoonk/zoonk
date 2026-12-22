@@ -66,6 +66,10 @@ export const it: LanguageWords = {
             text: "Tira l’archetto piano e in piano. Il suo peso basta a fare il suono.",
             title: "Una linea dritta",
           },
+          newThing: {
+            text: "I numeri sono le tue dita, contate dall’indice.",
+            title: "Una seconda nota",
+          },
         },
         "third-note": {
           body: {
@@ -162,7 +166,7 @@ export const it: LanguageWords = {
             title: "Appoggialo sulla gamba",
           },
           newThing: {
-            text: "La linea più spessa è la tua corda più spessa. Un cerchio vuoto vuol dire nessun dito.",
+            text: "La linea più spessa è la tua corda più spessa e un cerchio vuoto vuol dire nessun dito. I numeri sono le tue dita, contate dall’indice.",
             title: "Tre note",
           },
         },

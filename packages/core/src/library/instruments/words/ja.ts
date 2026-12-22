@@ -54,6 +54,7 @@ export const ja: LanguageWords = {
             text: "弓をゆっくり、水平に動かします。弓の重さが音になります。",
             title: "まっすぐな線",
           },
+          newThing: { text: "数字は、人差し指から数えた指の番号です。", title: "二つ目の音" },
         },
         "third-note": {
           body: { text: "小さなハンマーのように落として、力を抜きます。", title: "指を落とします" },
@@ -141,7 +142,7 @@ export const ja: LanguageWords = {
             title: "足の上に乗せます",
           },
           newThing: {
-            text: "いちばん太い線が、いちばん太い弦です。丸い輪の弦は、指で押さえません。",
+            text: "いちばん太い線がいちばん太い弦で、丸い輪の弦は指で押さえません。数字は、人差し指から数えた指の番号です。",
             title: "三つの音",
           },
         },

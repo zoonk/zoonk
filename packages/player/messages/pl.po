@@ -272,6 +272,11 @@ msgctxt "Ap5DRc"
 msgid "Slide position {position}"
 msgstr "Suwak w pozycji {position}"
 
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "kUtq62"
+msgid "No fingers"
+msgstr "Bez palców"
+
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
