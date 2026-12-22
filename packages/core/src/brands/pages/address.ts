@@ -60,13 +60,20 @@ export async function lockNames(tx: TransactionClient) {
 
 const SAME_LOOK = sql`replace(replace(translate(o.slug, '01-', 'ol'), 'rn', 'm'), 'vv', 'w')`;
 
-/** The name a page got from being typed, before anyone proved its website. */
-const IS_UNPROVEN = sql`EXISTS (
-  SELECT 1 FROM brand_sites site
-  WHERE site.organization_id = o.id
-    AND site.claimed_at IS NULL
-    AND o.slug = replace(o.domain, '.', '-')
-)`;
+/**
+ * The name a page got from being typed, before anyone proved its website. It gives way to a company
+ * that proves a name like it, but the exact address of a page staff made to send stays with it: its
+ * company may have it already, and must not find someone else's page there.
+ */
+function givesWayTo(slug: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM brand_sites site
+    WHERE site.organization_id = o.id
+      AND site.claimed_at IS NULL
+      AND o.slug = replace(o.domain, '.', '-')
+      AND (site.prospected_at IS NULL OR o.slug <> ${slug})
+  )`;
+}
 
 /**
  * Whether a company can have a name. `proven` is for someone who shows it's theirs, or staff: names
@@ -99,7 +106,7 @@ export async function checkName({
     SELECT o.slug FROM organizations o
     WHERE ${SAME_LOOK} = ${key}
       AND o.id IS DISTINCT FROM ${organizationId ?? null}::uuid
-      ${proven ? sql`AND NOT ${IS_UNPROVEN}` : sql``}
+      ${proven ? sql`AND NOT ${givesWayTo(slug)}` : sql``}
     ORDER BY (o.slug = ${slug}) DESC
     LIMIT 1
   `);
@@ -128,7 +135,7 @@ export async function makeWay({
     SELECT o.id, o.slug FROM organizations o
     WHERE ${SAME_LOOK} = ${skeleton(slug)}
       AND o.id <> ${organizationId}::uuid
-      AND ${IS_UNPROVEN}
+      AND ${givesWayTo(slug)}
   `);
 
   await Promise.all(
