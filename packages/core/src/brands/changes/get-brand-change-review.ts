@@ -7,10 +7,12 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { LESSON_HOLD_MICROS, toCents } from "../billing/_utils/bill-amounts";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
+import { canGoBack } from "./_utils/can-undo";
 import { createdTitle } from "./_utils/created-title";
 import { type ReviewItem } from "./_utils/review-item";
 import { toReviewItems } from "./_utils/review-items";
@@ -35,8 +37,12 @@ export type ReviewedChange = {
 export type BrandChangeReview = {
   /** Someone who can approve reads this. */
   canApprove: boolean;
+  /** Everything in it is live and can go back to what it was; a lesson written again can't. */
+  canUndo: boolean;
   changes: ReviewedChange[];
   company: { color: string | null; logo: string | null; name: string };
+  /** What writing its lessons again is expected to add to the bill; 0 when it writes none. */
+  costCents: number;
   /** Changes whose pictures aren't drawn yet wait for room under the company's limit. */
   limitReached: boolean;
   /** This person approved some that a crash left unapplied. */
@@ -59,6 +65,9 @@ export type BrandChangeReview = {
   /** The changes that can be approved now. */
   waitingIds: string[];
 };
+
+/** The rewrites a company pays for, or would; one turned down or replaced costs nothing. */
+const WRITTEN_AGAIN: ReadonlySet<ContentFixStatus> = new Set(["applied", "approved", "proposed"]);
 
 function mediaState(media: unknown): ReviewedChange["media"] {
   const results = new Set(readContentFixMedia(media).map(({ result }) => result));
@@ -139,10 +148,17 @@ export async function getBrandChangeReview({
         }),
   ]);
 
+  const rewrites = parsed
+    .filter((fix) => WRITTEN_AGAIN.has(fix.status))
+    .flatMap((fix) => fix.changes.filter((change) => change.op === "rewrite"));
+
   const waiting = fixes.filter((fix) => fix.status === "proposed" && fix.mediaOwedAt === null);
 
   return {
     canApprove: holdsRole(actor.role, "admin"),
+    canUndo:
+      parsed.every((fix) => fix.status === "applied" && canGoBack(fix.changes)) &&
+      fixes.some((fix) => fix.revertedBy.length === 0),
     changes: parsed.map((fix) => ({
       id: fix.id,
       items: fix.changes.flatMap((change) => toReviewItems(change, names)),
@@ -152,6 +168,7 @@ export async function getBrandChangeReview({
       unit: fix.unit,
     })),
     company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
+    costCents: toCents(BigInt(rewrites.length) * BigInt(LESSON_HOLD_MICROS)),
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
     isYours: first.proposerId === actor.userId,

@@ -68,6 +68,30 @@ msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Home"
 
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Try it"
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Courses"
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "-oex-3"
+msgid "Courses people take show up here."
+msgstr "Courses people take show up here."
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "CYxjGC"
+msgid "Pages of courses"
+msgstr "Pages of courses"
+
 #: src/app/[host]/[lang]/dashboard/layout.tsx
 #: src/components/dashboard/dashboard-navigation.tsx
 msgctxt "hzSNj4"
@@ -678,6 +702,48 @@ msgctxt "0e1Fjj"
 msgid "{name} via {tool}"
 msgstr "{name} via {tool}"
 
+#. Taken away from learners.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "0HT-Ib"
+msgid "Archived"
+msgstr "Archived"
+
+#. Something new was made.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Added"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0OqCZG"
+msgid "New order"
+msgstr "New order"
+
+#. A new version of a company's product.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "New release"
+
+#. Taken out of something.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Removed"
+
+#. Brought back after it was archived.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "1PgX-Y"
+msgid "Brought back"
+msgstr "Brought back"
+
+#. A lesson that is written again.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "AxgRz5"
+msgid "New version"
+msgstr "New version"
+
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jJ5Eva"
 msgid "{thing} and {count, plural, one {# more} other {# more}}"
@@ -690,6 +756,7 @@ msgstr "Waiting for approval"
 
 #. A change someone took back later.
 #: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
 msgstr "Undone"
@@ -710,6 +777,7 @@ msgid "Not published"
 msgstr "Not published"
 
 #: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "djJp6c"
 msgid "History"
 msgstr "History"
@@ -739,6 +807,86 @@ msgstr "{people, plural, =0 {learners in the last 7 days} one {learner in the la
 msgctxt "xAI1X7"
 msgid "What they need help with"
 msgstr "What they need help with"
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
+msgstr "A change is waiting"
+
+#: src/components/dashboard/courses/course-list.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr "Your team only"
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, one {# person} other {# people}}"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "Change “{title}”"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Not written yet"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "jrJnO0"
+msgid "Order of the chapters"
+msgstr "Order of the chapters"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "RBCObb"
+msgid "Order of the lessons"
+msgstr "Order of the lessons"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "Rq4UCM"
+msgid "Its chapters are being written."
+msgstr "Its chapters are being written."
+
+#. The heading of a small interactive piece.
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Title"
+
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Rename"
+
+#: src/components/dashboard/courses/order-drawer.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Save"
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EWFB2Q"
+msgid "Change the order"
+msgstr "Change the order"
+
+#. Takes a course or lesson away from learners.
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "hrgo-E"
+msgid "Archive"
+msgstr "Archive"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "Yg0L8-"
+msgid "Renamed"
+msgstr "Renamed"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "3hIC51"
+msgid "New order saved"
+msgstr "New order saved"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -836,6 +984,45 @@ msgstr "Choose your languages"
 msgctxt "490lok"
 msgid "Use your own address"
 msgstr "Use your own address"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr "Screens"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "hO0-pA"
+msgid "Making the new pictures and audio. It takes a minute."
+msgstr "Making the new pictures and audio. It takes a minute."
+
+#. Throws away edits that aren't live yet.
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr "Discard"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "The lesson is updated"
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Publish"
+
+#: src/components/dashboard/lesson-editor/screen-card.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Right answer"
+
+#: src/components/dashboard/lesson-editor/screen-card.tsx
+msgctxt "b5rrDz"
+msgid "New text"
+msgstr "New text"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -1450,13 +1637,6 @@ msgctxt "j0Wbhq"
 msgid "Example answer"
 msgstr "Example answer"
 
-#. Puts an edit live on a company's page.
-#: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr "Publish"
-
 #: src/components/dashboard/your-page/page-languages.tsx
 #: src/components/site-language.tsx
 msgctxt "y1Z3or"
@@ -1492,12 +1672,6 @@ msgstr "Choice {number}"
 msgctxt "prHElG"
 msgid "What it says then"
 msgstr "What it says then"
-
-#. The heading of a small interactive piece.
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "9a9-ww"
-msgid "Title"
-msgstr "Title"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "Sf6p8M"

@@ -14,7 +14,8 @@ import { prepareContentFixes } from "./prepare-content-fixes";
 import { reviewBudgetProblem } from "./review-budget";
 import { withoutTeamOnly } from "./team-only-batches";
 
-export type FixProposer = { clientId: string; userId: string };
+/** `userId` is null for a change Zoonk itself found, such as a new release. */
+export type FixProposer = { clientId: string; userId: string | null };
 
 export type ProposedFix = {
   changes: readonly ChangeResolver[];
@@ -172,15 +173,17 @@ export async function storeBatch<Refused = never>({
       }),
     });
 
-    await oweFollowUps({
-      db: tx,
-      followUps: created.flatMap((fix) =>
-        fix.mediaOwedAt
-          ? [{ input: { fixId: fix.id }, kind: "prepareContentFixMedia" as const }]
-          : [],
-      ),
-      userId: proposer.userId,
-    });
+    if (proposer.userId) {
+      await oweFollowUps({
+        db: tx,
+        followUps: created.flatMap((fix) =>
+          fix.mediaOwedAt
+            ? [{ input: { fixId: fix.id }, kind: "prepareContentFixMedia" as const }]
+            : [],
+        ),
+        userId: proposer.userId,
+      });
+    }
 
     return { batchId, fixes: created };
   });

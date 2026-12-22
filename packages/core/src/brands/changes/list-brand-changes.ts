@@ -10,7 +10,13 @@ import {
   DASHBOARD_CLIENT,
   getBrandActor,
 } from "../_utils/brand-actor";
-import { type ChangedWords, readChangedWords } from "./_utils/changed-words";
+import { canGoBack } from "./_utils/can-undo";
+import {
+  type ChangeKind,
+  type ChangedWords,
+  readChangeKind,
+  readChangedWords,
+} from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
 import { loadReviewNames } from "./_utils/review-names";
 import { getBrandReviewUrl } from "./review-url";
@@ -21,6 +27,8 @@ export type BrandChangeRow = {
   at: Date;
   /** Null for a change Zoonk's staff made to a wrong fact. */
   batchId: string | null;
+  /** Some of it is live and can go back to what it was. */
+  canUndo: boolean;
   /** Everything it changed, by name; null for the page or the company's own details. */
   changed: { title: string | null; unit: ContentFixUnit }[];
   decider: string | null;
@@ -28,6 +36,8 @@ export type BrandChangeRow = {
   firstWords: ChangedWords | null;
   id: string;
   isYours: boolean;
+  /** What happened to the thing itself; null for one that only changes words. */
+  kind: ChangeKind | null;
   proposer: { image: string | null; name: string } | null;
   reason: string;
   reviewUrl: string | null;
@@ -160,23 +170,25 @@ export async function listBrandChanges({
     }
 
     const isStaff = first.organizationId === null;
+    const stored = batch.flatMap((fix) => fix.changes);
 
     return [
       {
         at: first.decidedAt ?? first.createdAt,
         batchId: isStaff ? null : batchId,
+        canUndo:
+          !isStaff &&
+          canGoBack(stored) &&
+          batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,
         })),
         decider: isStaff ? null : (first.decider?.name ?? null),
-        firstWords:
-          readChangedWords(
-            batch.flatMap((fix) => fix.changes),
-            names,
-          )[0] ?? null,
+        firstWords: readChangedWords(stored, names)[0] ?? null,
         id,
         isYours: first.proposerId === actor.userId,
+        kind: readChangeKind(stored, names),
         proposer: isStaff ? null : first.proposer,
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),

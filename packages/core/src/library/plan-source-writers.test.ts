@@ -36,6 +36,7 @@ import { companyWorld } from "../_test-utils/company-world";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
+import { openLessonRewrite, restoreEarlierLesson } from "../brands/changes/approved-rewrites";
 import { appliedFixFixture } from "../content-fixes/_test-utils/applied-fix";
 import {
   applyFixChanges,
@@ -163,6 +164,13 @@ type Registration =
     };
 
 const REGISTRY: Record<string, Registration[]> = {
+  "brands/changes/approved-rewrites.ts": [
+    {
+      verdict: "marks",
+      why: "a lesson leaves plans while it's written again, and comes back with its questions",
+      writes: ["item.updateMany", "lesson.updateMany"],
+    },
+  ],
   "brands/problems/answer-course.ts": [
     {
       verdict: "covered",
@@ -2410,6 +2418,29 @@ async function companyFixCase(
   };
 }
 
+async function approvedRewriteCase(write: "open" | "restore"): Promise<WriterCase> {
+  const { lesson, skill } = await publishedLesson();
+  const chapter = await libraryChapterFixture();
+  const course = await courseFixture();
+  await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
+  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
+
+  const fix = await appliedFixFixture({ changes: [], unit: "lesson", unitId: lesson.id });
+  const rewrite = { fixId: fix.id, lessonId: lesson.id };
+  const earlier = write === "restore" ? await openLessonRewrite(rewrite) : null;
+
+  return {
+    expectWritten: () =>
+      expect(readLesson(lesson.id)).resolves.toMatchObject({
+        contentStatus: write === "open" ? "failed" : "completed",
+      }),
+    plan: await learnerPlan({ plan: { sourceSkillIds: [skill.id] } }),
+    root: lessonRoot(lesson.id),
+    write: () =>
+      earlier ? restoreEarlierLesson({ earlier, lessonId: lesson.id }) : openLessonRewrite(rewrite),
+  };
+}
+
 async function graphFixCase(): Promise<WriterCase> {
   const blueprint = await examBlueprintFixture();
   const skill = await skillFixture({ language: blueprint.language });
@@ -2456,6 +2487,10 @@ async function graphFixCase(): Promise<WriterCase> {
 }
 
 const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = {
+  "brands/changes/approved-rewrites.ts": {
+    "open an approved lesson": () => approvedRewriteCase("open"),
+    "put the earlier lesson back": () => approvedRewriteCase("restore"),
+  },
   "content-fixes/handlers/company-content-archive.ts": {
     "archive a chapter": () => companyFixCase("Chapter archive"),
     "archive a lesson": () => companyFixCase("Lesson archive"),

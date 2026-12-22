@@ -54,12 +54,11 @@ async function Review({ params }: Props) {
   const review = readyOrMissing(await getBrandChangeReview({ batchId }));
   const { canApprove, changes, finishing, isYours, reason } = review;
   const isOpen = finishing || changes.some((change) => change.status === "proposed");
-  const isLive = changes.every((change) => change.status === "applied");
   const [title, hold] = await Promise.all([getReviewTitle(review), getHold(review)]);
 
   return (
     <BackToChanges
-      actions={isLive && !review.undone && <UndoChange target={{ batchId }} />}
+      actions={review.canUndo && <UndoChange target={{ batchId }} />}
       bar={
         isOpen &&
         (canApprove || isYours) && (
@@ -75,7 +74,7 @@ async function Review({ params }: Props) {
     >
       <ProposedBy {...review} />
       {reason && <p className="wrap-anywhere">{reason}</p>}
-      <ReviewedChanges changes={changes} />
+      <ReviewedChanges {...review} />
     </BackToChanges>
   );
 }
