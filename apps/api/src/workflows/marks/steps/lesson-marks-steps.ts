@@ -39,10 +39,9 @@ export async function pickLessonIconsStep(input: {
 }
 
 /** Its own step, so a retried drawing reads the claim from the run instead of claiming again. */
-export async function claimLessonIconsStep(input: {
-  needs: IconNeed[];
-  runId: string;
-}): Promise<IconClaim[]> {
+export async function claimLessonIconsStep(
+  input: Parameters<typeof claimLessonIcons>[0],
+): Promise<IconClaim[]> {
   "use step";
 
   return claimLessonIcons(input);
