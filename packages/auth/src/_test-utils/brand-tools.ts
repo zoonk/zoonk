@@ -3,6 +3,8 @@ import { MCP_URL } from "../brand-access-contract";
 import { acceptConnection } from "../connect-company";
 import { auth } from "../testing";
 
+const VERIFIER_BYTES = 32;
+
 /** What Claude publishes about itself, for the document fetch tests answer instead of the network. */
 export const TOOL_CLIENT_ID = "https://claude.ai/oauth/mcp-oauth-client-metadata";
 const TOOL_CALLBACK = "https://claude.ai/api/mcp/auth_callback";
@@ -50,7 +52,7 @@ export async function askToConnect({
   redirectUri?: string;
   scope?: string;
 }): Promise<{ url: URL; verifier: string }> {
-  const verifier = randomBytes(32).toString("base64url");
+  const verifier = randomBytes(VERIFIER_BYTES).toString("base64url");
   const headers = new Headers(browser);
   headers.set("accept", "application/json");
 
@@ -117,10 +119,10 @@ export async function connectedToolFixture({
   });
 
   return {
-    accessToken: String(tokens.access_token),
-    expiresIn: Number(tokens.expires_in),
-    refreshToken: String(tokens.refresh_token),
-    scope: String(tokens.scope),
+    accessToken: tokens.access_token,
+    expiresIn: tokens.expires_in,
+    refreshToken: tokens.refresh_token ?? "",
+    scope: tokens.scope,
   };
 }
 

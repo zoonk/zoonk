@@ -9,6 +9,7 @@
     "./active-subscription": "./src/active-subscription.ts",
     "./auth-events": "./src/auth-events.ts",
     "./auth-secret": "./src/auth-secret.ts",
+    "./authorization-server-metadata": "./src/authorization-server-metadata.ts",
     "./available-username": "./src/available-username.ts",
     "./brand-access-contract": "./src/brand-access-contract.ts",
     "./brand-claim-emails": "./src/brand-claim-emails.ts",

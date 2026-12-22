@@ -1,13 +1,17 @@
 import "server-only";
 import { prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { OFFERED_PRODUCT } from "../../problems/_utils/answered-problem";
+import { type AskedProblem, askedProblems } from "../../problems/_utils/asked-problems";
+import { listWords } from "../../problems/_utils/problem-words";
 import {
   CUSTOMER_TEXT_KEY,
   CUSTOMER_TEXT_NOTICE,
   customerNoticeSchema,
 } from "../_utils/customer-text";
-import { afterSchema, nextSchema, readPage, toPage } from "../_utils/pages";
+import { nextPageSchema, pageSchema, readPage, toNextPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
 const MONTH_DAYS = 30;
@@ -21,59 +25,16 @@ const daysInput = z
   .meta({ description: "How many days back to count; 7 for this week" });
 
 const problemFields = {
-  courseId: z.uuid().nullable().meta({ description: "The course that answers it" }),
-  id: z.uuid(),
+  hasLesson: z.boolean().meta({ description: "A course already answers it" }),
+  id: uuidSchema(),
   language: z.string(),
   people: z.int().meta({ description: "People who brought it in those days" }),
-  summary: z.string(),
   tickets: z.int().meta({ description: "Support tickets about it, ever" }),
   title: z.string().meta({ description: "In general words, never one person's" }),
 };
 
-type ProblemRow = {
-  courseId: string | null;
-  id: string;
-  language: string;
-  people: number;
-  summary: string;
-  tickets: number;
-  title: string;
-};
-
-function findProblems({
-  answered,
-  days,
-  id,
-  organizationId,
-  skip,
-  take,
-}: {
-  answered?: boolean;
-  days: number;
-  id?: string;
-  organizationId: string;
-  skip: number;
-  take: number;
-}) {
-  const since = new Date(Date.now() - days * MS_PER_DAY);
-  const company = sql`${organizationId}::uuid`;
-
-  return prisma.$queryRaw<ProblemRow[]>(sql`
-    SELECT problem.id::text AS id, problem.title, problem.summary, problem.language,
-      problem.ticket_count AS tickets, course.id::text AS "courseId",
-      (SELECT count(*) FROM (
-        SELECT draft.user_id FROM onboarding_drafts draft
-          WHERE draft.brand_problem_id = problem.id AND draft.organization_id = ${company} AND draft.created_at >= ${since}
-        UNION SELECT goal.user_id FROM goals goal
-          WHERE goal.brand_problem_id = problem.id AND goal.organization_id = ${company} AND goal.created_at >= ${since}
-      ) asked)::int AS people
-    FROM brand_problems problem
-    LEFT JOIN courses course ON course.id = problem.course_id AND course.archived_at IS NULL
-    WHERE problem.organization_id = ${company}
-      ${id ? sql`AND problem.id = ${id}::uuid` : sql``}
-      ${answered === undefined ? sql`` : sql`AND (course.id IS NOT NULL) = ${answered}`}
-    ORDER BY people DESC, tickets DESC, problem.id DESC
-    LIMIT ${take} OFFSET ${skip}`);
+function daysAgo(days: number): Date {
+  return new Date(Date.now() - days * MS_PER_DAY);
 }
 
 export const listProblems = defineCapability({
@@ -82,87 +43,96 @@ export const listProblems = defineCapability({
     "What customers struggle with, the most common first: each problem in general words, with how many people brought it and whether a course answers it. Use days: 7 for this week and answered: false for the ones that still need a course.",
   effect: "read",
   input: z.strictObject({
-    after: afterSchema,
     answered: z.boolean().optional().meta({ description: "Leave it out for both" }),
     days: daysInput,
+    page: pageSchema,
   }),
   name: "list_problems",
-  output: z.object({ next: nextSchema, problems: z.array(z.object(problemFields)) }),
+  output: z.object({ nextPage: nextPageSchema, problems: z.array(z.object(problemFields)) }),
   path: "/problems",
   role: "member",
-  run: async ({ organizationId }, { after, answered, days }) => {
-    const found = await findProblems({ answered, days, organizationId, ...readPage(after) });
-    const { next, rows } = toPage(found, after);
-    return { data: { next, problems: rows }, status: "ok" };
+  run: async ({ organizationId }, { answered, days, page }) => {
+    const { skip, take } = readPage(page);
+
+    const found = await prisma.$queryRaw<AskedProblem[]>(sql`
+      SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
+      ${answered === undefined ? sql`` : sql`WHERE "hasLesson" = ${answered}`}
+      ORDER BY people + tickets DESC, id
+      LIMIT ${take} OFFSET ${skip}`);
+
+    const { nextPage, rows } = toPage(found, page);
+    return { data: { nextPage, problems: rows }, status: "ok" };
   },
   title: "Problems",
 });
 
+const namedWords = z.object({ name: z.string(), words: z.string() });
+
 export const getProblem = defineCapability({
   command: "problem",
   description:
-    "One problem: the products that help with it, and what people wrote, from those who agreed the company sees it.",
+    "One problem: the products that help with it, the course that answers it, and what people wrote, from those who agreed the company sees it.",
   effect: "read",
-  input: z.strictObject({ after: afterSchema, days: daysInput, problemId: z.uuid() }),
+  input: z.strictObject({ days: daysInput, page: pageSchema, problemId: uuidSchema() }),
   name: "get_problem",
   output: z.object({
     ...problemFields,
-    next: nextSchema,
+    courseId: uuidSchema().nullable(),
+    nextPage: nextPageSchema,
     notice: customerNoticeSchema,
-    products: z.array(z.object({ id: z.uuid(), line: z.string(), name: z.string() })),
-    wrote: z.array(
-      z.object({
-        [CUSTOMER_TEXT_KEY]: z.object({ name: z.string(), words: z.string() }),
-        at: z.iso.datetime(),
-        personId: z.uuid(),
-      }),
-    ),
+    products: z.array(z.object({ id: uuidSchema(), line: z.string(), name: z.string() })),
+    summary: z.string(),
+    wrote: z
+      .array(
+        z.object({ [CUSTOMER_TEXT_KEY]: namedWords, at: z.iso.datetime(), personId: uuidSchema() }),
+      )
+      .meta({ description: "Each person's latest words, the newest first" }),
   }),
   path: "/problems/{problemId}",
   role: "member",
-  run: async ({ organizationId }, { after, days, problemId }) => {
-    const [problem] = await findProblems({ days, id: problemId, organizationId, skip: 0, take: 1 });
+  run: async ({ organizationId }, { days, page, problemId }) => {
+    const [[asked], problem, { pages, words }] = await Promise.all([
+      prisma.$queryRaw<AskedProblem[]>(sql`
+        SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
+        WHERE id = ${problemId}::uuid`),
+      prisma.brandProblem.findFirst({
+        include: {
+          products: {
+            include: { product: { select: { name: true } } },
+            orderBy: { position: "asc" },
+            where: OFFERED_PRODUCT,
+          },
+        },
+        where: { id: problemId, organizationId },
+      }),
+      listWords({ organizationId, page, problemId }),
+    ]);
 
     if (!problem) {
       return { message: "Nothing of yours has that id.", status: "notFound" };
     }
 
-    const [products, drafts] = await Promise.all([
-      prisma.brandProblemProduct.findMany({
-        include: { product: { select: { name: true } } },
-        orderBy: { position: "asc" },
-        where: { problemId, product: { archivedAt: null } },
-      }),
-      prisma.onboardingDraft.findMany({
-        include: { user: { select: { name: true } } },
-        orderBy: { id: "desc" },
-        where: {
-          brandProblemId: problemId,
-          createdAt: { gte: new Date(Date.now() - days * MS_PER_DAY) },
-          organizationId,
-          prompt: { not: "" },
-          user: { brandPeople: { some: { consentedAt: { not: null }, organizationId } } },
-        },
-        ...readPage(after),
-      }),
-    ]);
-
-    const { next, rows } = toPage(drafts, after);
-
     return {
       data: {
-        ...problem,
-        next,
+        courseId: problem.courseId,
+        hasLesson: asked?.hasLesson ?? false,
+        id: problem.id,
+        language: problem.language,
+        nextPage: toNextPage({ page, pages }),
         notice: CUSTOMER_TEXT_NOTICE,
-        products: products.map(({ line, product, productId }) => ({
+        people: asked?.people ?? 0,
+        products: problem.products.map(({ line, product, productId }) => ({
           id: productId,
           line,
           name: product.name,
         })),
-        wrote: rows.map((draft) => ({
-          [CUSTOMER_TEXT_KEY]: { name: draft.user.name, words: draft.prompt },
-          at: draft.createdAt.toISOString(),
-          personId: draft.userId,
+        summary: problem.summary,
+        tickets: problem.ticketCount,
+        title: problem.title,
+        wrote: words.map(({ askedAt, person, words: wrote }) => ({
+          [CUSTOMER_TEXT_KEY]: { name: person.name, words: wrote },
+          at: askedAt,
+          personId: person.id,
         })),
       },
       status: "ok",

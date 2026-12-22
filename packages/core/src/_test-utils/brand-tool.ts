@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { vi } from "vitest";
-import { connectedToolFixture, fetchToolMetadata } from "../../../auth/src/_test-utils/brand-tools";
+import { connectedToolFixture } from "../../../auth/src/_test-utils/brand-tools";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import {
   BRANDS_CLI_CLIENT_ID,
@@ -12,10 +12,10 @@ import { mockSession } from "./mock-session";
 
 type Person = Parameters<typeof connectedToolFixture>[0]["user"];
 
-export { fetchToolMetadata };
+export { fetchToolMetadata } from "../../../auth/src/_test-utils/brand-tools";
 
 /** The next request carries this token, and nobody is signed in beside it. */
-export function sendToken(token: string): void {
+function sendToken(token: string): void {
   mockSession(null);
   vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${token}` }));
 }

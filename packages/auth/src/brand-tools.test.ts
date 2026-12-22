@@ -59,7 +59,7 @@ describe("AI tools of a company", () => {
     const renewed = await refreshTool(tool);
 
     expect(renewed.expires_in).toBe(3600);
-    await expect(readToken(String(renewed.access_token))).resolves.toStrictEqual(access);
+    await expect(readToken(renewed.access_token)).resolves.toStrictEqual(access);
   });
 
   it("asks which company every time, even one the same tool already has", async () => {

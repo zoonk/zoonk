@@ -1,5 +1,6 @@
 import "server-only";
 import { ContentFixStatus, ContentFixUnit } from "@zoonk/db/enums";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { COMPANY_MODELS } from "../../content-fixes/handlers/registry";
 import { brandChangesSchema, brandUndoFields } from "../changes/contract";
@@ -12,10 +13,9 @@ import {
   proposeBrandUndo,
 } from "../changes/propose-brand-changes";
 import { getBrandReviewUrl } from "../changes/review-url";
-import { nextSchema } from "./_utils/pages";
 import { type CapabilityRefusal, defineCapability } from "./define-capability";
 
-const batchIdSchema = z.uuid().meta({ description: "The batchId propose_changes answered" });
+const batchIdSchema = uuidSchema().meta({ description: "The batchId propose_changes answered" });
 
 const statusSchema = z
   .enum(ContentFixStatus)
@@ -41,7 +41,7 @@ const proposedSchema = z.object({
   approveAt: z
     .url()
     .meta({ description: "Give this to the person: it's where they read and approve the changes" }),
-  batchId: z.uuid(),
+  batchId: uuidSchema(),
   published: z.literal(false).meta({ description: "Nothing changed yet" }),
 });
 
@@ -64,7 +64,7 @@ const operationSchema = z.object({
 export const describeChanges = defineCapability({
   command: "changes options",
   description:
-    "Everything that can be changed, by model: each operation's rules, fields and an example. Read the models you need before check_changes or propose_changes.",
+    "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Read the models you need before check_changes or propose_changes.",
   effect: "read",
   input: z.strictObject({
     models: z
@@ -105,6 +105,7 @@ export const checkChanges = defineCapability({
     "Says what changes would do, storing nothing. Use it to fix a mistake before propose_changes, with the same input.",
   effect: "read",
   input: brandChangesSchema,
+  method: "POST",
   name: "check_changes",
   output: z.object({
     fixes: z.array(
@@ -144,6 +145,7 @@ export const proposeChanges = defineCapability({
     "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
   effect: "propose",
   input: brandChangesSchema,
+  method: "POST",
   name: "propose_changes",
   output: proposedSchema,
   path: "/changes",
@@ -159,6 +161,7 @@ export const undoChanges = defineCapability({
     "Suggests putting back what published changes replaced. It waits for approval like any change, and leaves alone anything edited since.",
   effect: "propose",
   input: z.strictObject({ batchId: batchIdSchema, ...brandUndoFields }),
+  method: "POST",
   name: "undo_changes",
   output: proposedSchema,
   path: "/changes/{batchId}/undo",
@@ -174,6 +177,7 @@ export const withdrawChanges = defineCapability({
     "Takes back changes this person or their tools suggested that nobody approved yet. Published ones stay.",
   effect: "propose",
   input: z.strictObject({ batchId: batchIdSchema }),
+  method: "POST",
   name: "withdraw_changes",
   output: z.object({ statuses: z.array(statusSchema), withdrawn: z.int() }),
   path: "/changes/{batchId}/withdraw",
@@ -207,7 +211,7 @@ export const listChanges = defineCapability({
     "Suggested and past changes, newest first: what waits for approval, or everything that happened, and who asked for it.",
   effect: "read",
   input: z.strictObject({
-    after: z.uuid().optional().meta({ description: "The `next` of the page before" }),
+    after: uuidSchema().optional().meta({ description: "The `next` of the page before" }),
     show: z.enum(["waiting", "history"]).default("waiting"),
   }),
   name: "list_changes",
@@ -217,7 +221,7 @@ export const listChanges = defineCapability({
       z.object({
         approveAt: z.url().nullable(),
         at: z.iso.datetime(),
-        batchId: z.uuid().nullable().meta({ description: "null for a correction Zoonk made" }),
+        batchId: uuidSchema().nullable().meta({ description: "null for a correction Zoonk made" }),
         by: z.string().nullable(),
         changed: changedSchema,
         reason: z.string(),
@@ -226,7 +230,10 @@ export const listChanges = defineCapability({
         via: z.string().nullable().meta({ description: "The AI tool that suggested it" }),
       }),
     ),
-    next: nextSchema,
+    next: z
+      .string()
+      .nullable()
+      .meta({ description: "Send it as `after` for more; null when this is all" }),
   }),
   path: "/changes",
   role: "member",
@@ -266,7 +273,7 @@ export const getChanges = defineCapability({
   open: true,
   output: z.object({
     approveAt: z.url().nullable().meta({ description: "null once nothing waits" }),
-    batchId: z.uuid(),
+    batchId: uuidSchema(),
     changes: z.array(
       z.object({
         items: z.json().meta({ description: "Before and after, as the approver reads them" }),

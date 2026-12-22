@@ -19,8 +19,14 @@ export type BrandActor = {
   userId: string;
 };
 
-/** `notFound` is the same answer for a company that doesn't exist and one this person isn't in. */
-export type BrandRefusal = { status: "forbidden" | "notFound" | "unauthorized" };
+/**
+ * `notFound` is the same answer for a company that doesn't exist and one this person isn't in.
+ * `needs` is what an AI tool's connection lacks, rather than its person's role.
+ */
+export type BrandRefusal = {
+  needs?: BrandScope;
+  status: "forbidden" | "notFound" | "unauthorized";
+};
 
 /** On a company's site the address names the company, so another one asked for there isn't found. */
 async function getRequestMember(organizationId?: string) {
@@ -42,7 +48,7 @@ async function getRequestMember(organizationId?: string) {
 }
 
 /** Null unless the request carries the token of an AI tool, whatever it may do. */
-async function readTool() {
+export async function readTool() {
   const token = readBearerToken(await headers());
 
   if (!token) {
@@ -73,7 +79,7 @@ async function getToolCaller(
   }
 
   if (!tool.scopes.includes(scope)) {
-    return { status: "forbidden" };
+    return { needs: scope, status: "forbidden" };
   }
 
   const user = await prisma.user.findUnique({ where: { id: tool.userId } });
@@ -83,7 +89,9 @@ async function getToolCaller(
     : { status: "unauthorized" };
 }
 
-function isActive(user: { banned: boolean | null; isAnonymous: boolean | null } | null): boolean {
+export function isActive(
+  user: { banned: boolean | null; isAnonymous: boolean | null } | null,
+): boolean {
   return Boolean(user && !user.banned && !user.isAnonymous);
 }
 

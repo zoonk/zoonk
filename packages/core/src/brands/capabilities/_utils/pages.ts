@@ -1,27 +1,30 @@
 import { z } from "zod";
+import { LIST_PAGE_SIZE, getPageOffset } from "../../_utils/list-page";
 
-const PAGE_SIZE = 50;
+const MAX_PAGE = 10_000;
 
-export const afterSchema = z
-  .string()
-  .regex(/^\d{1,6}$/u)
-  .optional()
-  .meta({ description: "The `next` of the page before, for the one after it" });
+export const pageSchema = z.int().min(1).max(MAX_PAGE).default(1);
 
-export const nextSchema = z
-  .string()
+export const nextPageSchema = z
+  .int()
   .nullable()
-  .meta({ description: "Send it as `after` for more; null when this is all" });
+  .meta({ description: "The next `page` to ask for; null when this is all" });
 
-export function readPage(after: string | undefined): { skip: number; take: number } {
-  return { skip: Number(after ?? 0), take: PAGE_SIZE + 1 };
+export function readPage(page: number): { skip: number; take: number } {
+  return { skip: getPageOffset(page), take: LIST_PAGE_SIZE + 1 };
 }
 
 /** One row past the page says there's more. */
 export function toPage<Row>(
   rows: readonly Row[],
-  after: string | undefined,
-): { next: string | null; rows: Row[] } {
-  const next = rows.length > PAGE_SIZE ? String(Number(after ?? 0) + PAGE_SIZE) : null;
-  return { next, rows: rows.slice(0, PAGE_SIZE) };
+  page: number,
+): { nextPage: number | null; rows: Row[] } {
+  return {
+    nextPage: rows.length > LIST_PAGE_SIZE ? page + 1 : null,
+    rows: rows.slice(0, LIST_PAGE_SIZE),
+  };
+}
+
+export function toNextPage({ page, pages }: { page: number; pages: number }): number | null {
+  return page < pages ? page + 1 : null;
 }

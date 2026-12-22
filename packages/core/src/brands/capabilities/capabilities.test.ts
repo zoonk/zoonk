@@ -60,6 +60,7 @@ async function scene(): Promise<Scene> {
 
   const goal = await goalFixture({
     brandProblemId: world.problem.id,
+    displayName: ORDER,
     organizationId,
     primaryCourseId: world.courseId,
     title: ORDER,
@@ -340,6 +341,7 @@ describe("what a tool may do", () => {
     const teammate = await brandMemberFixture({ organizationId, role: "member" });
     const key = await signInWithPasskey(own.owner);
     const action = { input: { memberId: teammate.member.id }, kind: "removeMember" as const };
+
     const signed = await signBrandAction({
       key,
       requestId: await openBrandAction({ action, organizationId }),
@@ -382,6 +384,7 @@ describe("what a tool may do", () => {
     const { organizationId } = own;
     const { member, user } = await brandMemberFixture({ organizationId, role: "admin" });
     await belongTo(user.id, other.organizationId);
+
     const [here, there] = [
       await connectTool({ organizationId, user }),
       await connectTool({ organizationId: other.organizationId, user }),
@@ -512,7 +515,7 @@ describe("who a company sees", () => {
   it("never shows a course written for one person's own case", async () => {
     const own = await scene();
     const { organizationId } = own;
-    const [course] = await prisma.course.findMany({ where: { organizationId }, take: 1 });
+    const [course] = await prisma.course.findMany({ take: 1, where: { organizationId } });
 
     await prisma.course.update({
       data: { userId: own.customer.id, visibility: "private" },

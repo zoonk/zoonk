@@ -1,9 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { chaptersOwnedBy, lessonsOwnedBy } from "../../../library/_utils/content-organization";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
-import { afterSchema, nextSchema, readPage, toPage } from "../_utils/pages";
+import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
 const audienceSchema = z
@@ -14,9 +15,9 @@ const courseFields = {
   archived: z.boolean(),
   audience: audienceSchema,
   description: z.string().nullable(),
-  id: z.uuid(),
+  id: uuidSchema(),
   language: z.string(),
-  productId: z.uuid().nullable(),
+  productId: uuidSchema().nullable(),
   title: z.string(),
 };
 
@@ -53,27 +54,27 @@ export const listCourses = defineCapability({
     "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
   effect: "read",
   input: z.strictObject({
-    after: afterSchema,
     archived: z.boolean().default(false).meta({ description: "true: the archived ones" }),
+    page: pageSchema,
   }),
   name: "list_courses",
   output: z.object({
     courses: z.array(z.object({ ...courseFields, chapters: z.int(), started: z.int() })),
-    next: nextSchema,
+    nextPage: nextPageSchema,
   }),
   path: "/courses",
   role: "member",
-  run: async ({ organizationId }, { after, archived }) => {
+  run: async ({ organizationId }, { archived, page }) => {
     const found = await prisma.course.findMany({
       include: {
         _count: { select: { courseChapters: true, goals: { where: { organizationId } } } },
       },
       orderBy: { id: "desc" },
       where: { ...companyCourses(organizationId), archivedAt: archived ? { not: null } : null },
-      ...readPage(after),
+      ...readPage(page),
     });
 
-    const { next, rows } = toPage(found, after);
+    const { nextPage, rows } = toPage(found, page);
 
     return {
       data: {
@@ -82,7 +83,7 @@ export const listCourses = defineCapability({
           chapters: course._count.courseChapters,
           started: course._count.goals,
         })),
-        next,
+        nextPage,
       },
       status: "ok",
     };
@@ -90,35 +91,30 @@ export const listCourses = defineCapability({
   title: "Courses",
 });
 
+const outlinedLesson = z.object({
+  canDo: z.string().nullable(),
+  description: z.string(),
+  id: uuidSchema(),
+  title: z.string(),
+  written: z
+    .boolean()
+    .meta({ description: "false: its screens are written when the first person opens it" }),
+});
+
+const chapterSchema = z.object({
+  description: z.string(),
+  id: uuidSchema(),
+  lessons: z.array(outlinedLesson),
+  title: z.string(),
+});
+
 export const getCourse = defineCapability({
   command: "course",
   description: "One course's chapters and lessons, in order, with their ids.",
   effect: "read",
-  input: z.strictObject({ courseId: z.uuid() }),
+  input: z.strictObject({ courseId: uuidSchema() }),
   name: "get_course",
-  output: z.object({
-    ...courseFields,
-    chapters: z.array(
-      z.object({
-        description: z.string(),
-        id: z.uuid(),
-        lessons: z.array(
-          z.object({
-            canDo: z.string().nullable(),
-            description: z.string(),
-            id: z.uuid(),
-            title: z.string(),
-            written: z
-              .boolean()
-              .meta({
-                description: "false: its screens are written when the first person opens it",
-              }),
-          }),
-        ),
-        title: z.string(),
-      }),
-    ),
-  }),
+  output: z.object({ ...courseFields, chapters: z.array(chapterSchema) }),
   path: "/courses/{courseId}",
   role: "member",
   run: async ({ organizationId }, { courseId }) => {
@@ -161,28 +157,32 @@ export const getCourse = defineCapability({
   title: "Course",
 });
 
+const explanationSchema = z.object({ explanation: z.string(), id: uuidSchema() });
+
 export const getLesson = defineCapability({
   command: "lesson",
   description:
     "One lesson and its screens, as they are now. Read it before proposing a change to a screen, since a change sends whole fields.",
   effect: "read",
-  input: z.strictObject({ lessonId: z.uuid() }),
+  input: z.strictObject({ lessonId: uuidSchema() }),
   name: "get_lesson",
   output: z.object({
     canDo: z.string().nullable(),
     description: z.string(),
-    id: z.uuid(),
+    id: uuidSchema(),
     language: z.string(),
     screens: z.array(
       z.object({
         content: z.json().meta({ description: "Its fields, by the kind of screen" }),
         explanations: z
-          .array(z.object({ explanation: z.string(), id: z.uuid() }))
+          .array(explanationSchema)
           .meta({ description: "What people read after a wrong answer (AnswerExplanation ids)" }),
-        id: z.uuid().meta({ description: "The Step id" }),
+        id: uuidSchema().meta({ description: "The Step id" }),
         kind: z.string(),
-        pictureId: z.uuid().nullable(),
-        questionId: z.uuid().nullable().meta({ description: "The practice question (Item) id" }),
+        pictureId: uuidSchema().nullable(),
+        questionId: uuidSchema()
+          .nullable()
+          .meta({ description: "The practice question (Item) id" }),
       }),
     ),
     title: z.string(),

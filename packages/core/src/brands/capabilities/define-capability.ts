@@ -7,7 +7,7 @@ export type CapabilityRefusal =
   | { message: string; status: "invalid" | "notFound" }
   | { status: "tooManyWaiting" };
 
-export type CapabilityResult<Output> = CapabilityRefusal | { data: Output; status: "ok" };
+type CapabilityResult<Output> = CapabilityRefusal | { data: Output; status: "ok" };
 
 type CapabilitySpec<Input extends z.ZodObject, Output> = {
   /** Its command after `zoonk brand`. */
@@ -21,6 +21,8 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   /** Works without a subscription too. */
   open?: boolean;
   output: z.ZodType<Output>;
+  /** GET when left out. */
+  method?: "GET" | "POST";
   /** Its address after `/v1/companies/{company}`; `{name}` is an input. */
   path: string;
   role: BrandRole;
@@ -33,9 +35,10 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
 
 export type BrandCapability = Omit<
   CapabilitySpec<z.ZodObject, unknown>,
-  "input" | "open" | "output" | "run"
+  "input" | "method" | "open" | "output" | "run"
 > & {
   input: z.ZodObject;
+  method: "GET" | "POST";
   open: boolean;
   output: z.ZodType;
   /** Runs only for an actor `runBrandCapability` already checked. */
@@ -47,6 +50,7 @@ export function defineCapability<Input extends z.ZodObject, Output>(
 ): BrandCapability {
   return {
     ...spec,
+    method: spec.method ?? "GET",
     open: spec.open ?? false,
     run: async (actor, input) => {
       const parsed = spec.input.safeParse(input);
@@ -56,6 +60,7 @@ export function defineCapability<Input extends z.ZodObject, Output>(
       }
 
       const result = await spec.run(actor, parsed.data);
+
       return result.status === "ok"
         ? { data: spec.output.parse(result.data), status: "ok" }
         : result;

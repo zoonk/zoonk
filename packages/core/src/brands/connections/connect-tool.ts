@@ -10,7 +10,8 @@ import { getMyCompanies } from "../sites/companies";
 import { readToolAddresses } from "./_utils/tool-address";
 
 type ConnectRequest =
-  | { status: "expired" | "login" }
+  | { status: "expired" }
+  | { status: "login" }
   | {
       companies: { id: string; logo: string | null; name: string }[];
       status: "ready";

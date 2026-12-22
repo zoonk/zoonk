@@ -3,11 +3,11 @@ import { prisma } from "@zoonk/db";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
+import { countPages, toListPage } from "../_utils/list-page";
 import { countRecentLearners } from "../numbers/_utils/weekly-learners";
 import { type AskedProblem, askedProblems } from "../problems/_utils/asked-problems";
-import { countFinishedLessons } from "./_utils/finished-lessons";
-import { PEOPLE_VIEWS, type PeopleView, namedPeople } from "./_utils/named-people";
+import { type PeopleView } from "./_utils/named-people";
+import { type ListedPerson, countUnnamed, countViews, listPeople } from "./_utils/people-page";
 
 export { PEOPLE_VIEWS, type PeopleView } from "./_utils/named-people";
 
@@ -16,15 +16,7 @@ export type NeededHelp = Pick<AskedProblem, "id" | "people" | "title">;
 
 const COUNTED_PROBLEMS = 5;
 
-export type ListedPerson = {
-  email: string;
-  id: string;
-  image: string | null;
-  /** What they're learning now. */
-  learning: string | null;
-  lessons: number;
-  name: string;
-};
+export type { ListedPerson } from "./_utils/people-page";
 
 export type PeopleList = {
   counts: Record<PeopleView, number>;
@@ -35,78 +27,6 @@ export type PeopleList = {
   unnamed: number;
   view: PeopleView;
 };
-
-async function countUnnamed(organizationId: string): Promise<number> {
-  const [row] = await prisma.$queryRaw<{ people: number }[]>`
-    SELECT count(*)::int AS people FROM (
-      SELECT user_id FROM goals WHERE organization_id = ${organizationId}::uuid
-      UNION
-      SELECT user_id FROM brand_people
-      WHERE organization_id = ${organizationId}::uuid AND followed_at IS NOT NULL
-      EXCEPT
-      SELECT user_id FROM brand_people
-      WHERE organization_id = ${organizationId}::uuid AND consented_at IS NOT NULL
-    ) unnamed
-  `;
-
-  return row?.people ?? 0;
-}
-
-async function countViews(organizationId: string): Promise<Record<PeopleView, number>> {
-  const [everyone, following, team, jobs] = await Promise.all(
-    PEOPLE_VIEWS.map((view) =>
-      prisma.brandPerson.count({ where: namedPeople({ organizationId, view }) }),
-    ),
-  );
-
-  return { everyone: everyone ?? 0, following: following ?? 0, jobs: jobs ?? 0, team: team ?? 0 };
-}
-
-async function listPeople({
-  organizationId,
-  page,
-  view,
-}: {
-  organizationId: string;
-  page: number;
-  view: PeopleView;
-}): Promise<ListedPerson[]> {
-  const rows = await prisma.brandPerson.findMany({
-    include: {
-      user: {
-        select: {
-          email: true,
-          goals: {
-            orderBy: { updatedAt: "desc" },
-            select: { displayName: true },
-            take: 1,
-            where: { organizationId },
-          },
-          image: true,
-          name: true,
-        },
-      },
-    },
-    orderBy: [{ consentedAt: "desc" }, { userId: "asc" }],
-    skip: getPageOffset(page),
-    take: LIST_PAGE_SIZE,
-    where: namedPeople({ organizationId, view }),
-  });
-
-  const lessons = await countFinishedLessons({
-    organizationId,
-    userIds: rows.map((row) => row.userId),
-  });
-
-  return rows.map(({ user, userId }) => ({
-    email: user.email,
-    id: userId,
-    image: user.image,
-    learning: user.goals[0]?.displayName ?? null,
-    lessons: lessons.get(userId) ?? 0,
-    name: user.name,
-  }));
-}
 
 /**
  * Who learns with the company and follows it, the newest first. A company that doesn't subscribe

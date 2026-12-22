@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { DASHBOARD_PATHS } from "../../sites/dashboard-paths";
 import { siteUrl } from "../../sites/site-url";
@@ -24,10 +25,14 @@ export const getCompany = defineCapability({
   name: "get_company",
   open: true,
   output: z.object({
-    brandSiteId: z.uuid().meta({ description: "The BrandSite id, to change color or languages" }),
+    brandSiteId: uuidSchema().meta({
+      description: "The BrandSite id, to change color or languages",
+    }),
     color: z.string().nullable(),
     description: z.string().nullable(),
-    id: z.uuid().meta({ description: "The Organization id, to change name, website, description" }),
+    id: uuidSchema().meta({
+      description: "The Organization id, to change name, website, description",
+    }),
     languages: z.array(z.string()).meta({ description: "The first is the main one" }),
     links,
     name: z.string(),
@@ -86,7 +91,7 @@ export const getCompany = defineCapability({
   title: "Company",
 });
 
-const productLine = z.object({ line: z.string(), productId: z.uuid() });
+const productLine = z.object({ line: z.string(), productId: uuidSchema() });
 
 export const getPage = defineCapability({
   command: "page",
@@ -100,7 +105,7 @@ export const getPage = defineCapability({
       z.object({
         example: z.string(),
         explorer: z.json().meta({ description: "The thing to play with; null when it has none" }),
-        id: z.uuid().meta({ description: "The BrandPage id" }),
+        id: uuidSchema().meta({ description: "The BrandPage id" }),
         language: z.string(),
         productLines: z.array(productLine),
         question: z.string(),
