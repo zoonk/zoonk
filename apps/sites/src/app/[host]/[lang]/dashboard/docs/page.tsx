@@ -1,8 +1,8 @@
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { DocumentRows } from "@/components/dashboard/docs/document-rows";
 import { NoDocuments } from "@/components/dashboard/docs/no-documents";
-import { ReadingRefresh } from "@/components/dashboard/docs/reading-refresh";
 import { ListPages } from "@/components/dashboard/list-pages";
+import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";

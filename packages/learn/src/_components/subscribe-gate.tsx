@@ -80,6 +80,7 @@ export function SubscribeGate({
   action,
   children,
   className,
+  isLimit = false,
   provisional,
   title,
 }: {
@@ -87,6 +88,8 @@ export function SubscribeGate({
   action?: ReactNode;
   children?: ReactNode;
   className?: string;
+  /** The title says a limit was reached, which is as true where no subscription is sold. */
+  isLimit?: boolean;
   provisional?: boolean;
   /** None where the screen's own title already says what stopped. */
   title?: string;
@@ -100,7 +103,11 @@ export function SubscribeGate({
       data-slot="subscribe-gate"
       role="status"
     >
-      <GateWords line={children} provisional={provisional} title={title && gateTitle(title)} />
+      <GateWords
+        line={children}
+        provisional={provisional}
+        title={title && !isLimit ? gateTitle(title) : title}
+      />
 
       <div className="flex flex-wrap gap-2 empty:hidden">
         {routes.upgrade && <SubscribeAction href={routes.upgrade} link={LearnLink} />}

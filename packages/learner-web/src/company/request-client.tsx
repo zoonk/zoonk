@@ -8,7 +8,11 @@ import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
 import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
-import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
+import {
+  type GoalError,
+  useGoalLimitError,
+  useStartError,
+} from "@zoonk/learn/onboarding/goal-errors";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
@@ -163,6 +167,7 @@ export function RequestClient({
   const router = useRouter();
   const signUpHref = useSignUpHref();
   const startError = useStartError();
+  const limitError = useGoalLimitError();
   const locale = useAppLocale();
   const [request, setRequest] = useState(initialRequest);
   const [error, setError] = useState<GoalError | null>(null);
@@ -216,7 +221,7 @@ export function RequestClient({
       setError(
         outcome.status === "failed"
           ? { message: t("We couldn’t start your plan. Try again."), needsAccount: false }
-          : startError(outcome),
+          : limitError(outcome),
       );
     });
 

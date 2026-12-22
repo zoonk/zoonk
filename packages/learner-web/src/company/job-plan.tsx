@@ -11,7 +11,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { GateWords } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
-import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
+import { type GoalError, useGoalLimitError } from "@zoonk/learn/onboarding/goal-errors";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -30,7 +30,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
   const t = useExtracted();
   const router = useRouter();
   const locale = useAppLocale();
-  const startError = useStartError();
+  const limitError = useGoalLimitError();
   const [stop, setStop] = useState<Stop | null>(null);
   const [busy, startTransition] = useTransition();
 
@@ -72,10 +72,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
           return;
         }
         case "limitReached":
-        case "needsAccount":
-        case "signUpRequired":
-        case "slowDown":
-          setStop({ error: startError(outcome), kind: "error" });
+          setStop({ error: limitError(outcome), kind: "error" });
           return;
         default:
           outcome satisfies never;

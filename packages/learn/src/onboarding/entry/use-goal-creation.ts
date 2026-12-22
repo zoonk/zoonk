@@ -5,22 +5,20 @@ import { safeAsync } from "@zoonk/utils/error";
 import { currentVisit } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { type LimitText } from "../../_components/comes-back-words";
-import { received } from "../../_components/help-limit-notice";
 import { usePlayMissionDone } from "../../missions/mission-done-context";
-import { type GoalError, useGoalLimitWords } from "../goal-errors";
-import { type CreateGoalsOutcome, needsAccountFor } from "../onboarding-actions";
+import { type GoalError, useGoalLimitError } from "../goal-errors";
+import { type CreateGoalsOutcome } from "../onboarding-actions";
 
 type CreatedGoals = Extract<CreateGoalsOutcome, { status: "created" }>;
 
 function useCreateError() {
   const t = useExtracted();
-  const limitWords = useGoalLimitWords();
+  const limitError = useGoalLimitError();
 
-  return (outcome: Exclude<CreateGoalsOutcome, { status: "created" }>): LimitText =>
+  return (outcome: Exclude<CreateGoalsOutcome, { status: "created" }>): GoalError =>
     outcome.status === "limitReached"
-      ? limitWords(outcome)
-      : t("We couldn’t save your goal. Try again in a moment.");
+      ? limitError(outcome)
+      : { message: t("We couldn’t save your goal. Try again in a moment."), needsAccount: false };
 }
 
 /** A goal made while its screen was hidden (the learner went to another page) opens when they're back on it. */
@@ -77,14 +75,7 @@ export function useGoalCreation() {
         return;
       }
 
-      setError({
-        limit:
-          outcome.status === "limitReached"
-            ? received({ availableAt: outcome.availableAt, reason: outcome.reason })
-            : undefined,
-        message: createError(outcome),
-        needsAccount: outcome.status === "limitReached" && needsAccountFor(outcome.reason),
-      });
+      setError(createError(outcome));
 
       if (outcome.status === "limitReached") {
         onLimit?.();

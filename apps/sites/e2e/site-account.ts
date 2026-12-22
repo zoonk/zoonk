@@ -4,7 +4,10 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { auth } from "../../../packages/auth/src/testing";
+
+const DAYS_LEFT = 20;
 
 export const CURRENT = "Cedar letters";
 export const ELSEWHERE = "River numbers";
@@ -41,6 +44,7 @@ export async function siteAccount() {
     }),
     prisma.subscription.create({
       data: {
+        periodEnd: new Date(Date.now() + DAYS_LEFT * MS_PER_DAY),
         periodStart: new Date(),
         plan: "brand",
         referenceId: organizationId,
