@@ -44,7 +44,7 @@ export function ListGroup({
 /** A row under an indent (`nested-rows`, a route) reaches back to the column with its fill (craft E7). */
 export const LIST_ROW_CLASS = cn(
   "relative isolate flex w-full min-w-0 items-stretch gap-3 text-left",
-  "aria-[current]:before:bg-muted data-highlighted:before:bg-muted before:-inset-e-bleed before:pointer-events-none before:absolute before:inset-y-0.5 before:-inset-s-[calc(var(--spacing-bleed)+var(--row-indent,0px))] before:-z-10 before:rounded-lg before:transition-colors",
+  "aria-[current]:before:bg-muted data-highlighted:before:bg-muted aria-[current]:before:forced-bar data-highlighted:before:forced-bar before:-inset-e-bleed before:pointer-events-none before:absolute before:inset-y-0.5 before:-inset-s-[calc(var(--spacing-bleed)+var(--row-indent,0px))] before:-z-10 before:rounded-lg before:transition-colors",
   "in-data-[list=panel]:px-4 in-data-[list=panel]:before:inset-0 in-data-[list=panel]:before:rounded-none",
 );
 
@@ -56,7 +56,7 @@ export const LIST_ROW_INTERACTIVE_CLASS = cn(
 /** A fold's panel clips what it folds, so it reaches as far as its rows' fills do (craft E7). */
 export const ROW_FOLD_CLASS = "-mx-bleed px-bleed";
 
-export const CURRENT_ROW_CLASS = "before:bg-muted hover:before:bg-muted";
+export const CURRENT_ROW_CLASS = "before:bg-muted before:forced-bar hover:before:bg-muted";
 
 /**
  * The chevron's slot, empty, at the end of a row that can't be opened: the value before it ends

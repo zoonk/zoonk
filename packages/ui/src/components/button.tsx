@@ -8,7 +8,7 @@ const KEYCAP_LAST_CLASS = "*:data-[slot=shortcut-kbd]:order-last";
 
 const buttonVariants = cva(
   [
-    "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area press relative inline-flex items-center justify-center rounded-lg border text-center font-medium text-balance wrap-break-word whitespace-normal outline-none select-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50 aria-invalid:ring-[3px] data-held:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size,1rem)",
+    "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area press aria-pressed:forced-fill relative inline-flex items-center justify-center rounded-lg border text-center font-medium text-balance wrap-break-word whitespace-normal outline-none select-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50 aria-invalid:ring-[3px] data-held:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size,1rem)",
     KEYCAP_LAST_CLASS,
   ],
   {
@@ -53,7 +53,7 @@ const buttonVariants = cva(
       },
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-muted-foreground aria-disabled:not-aria-busy:bg-secondary aria-disabled:not-aria-busy:text-muted-foreground border-transparent [--button-variant:default] disabled:opacity-100 aria-disabled:not-aria-busy:opacity-100",
+          "bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-muted-foreground aria-disabled:not-aria-busy:bg-secondary aria-disabled:not-aria-busy:text-muted-foreground border-transparent [--button-variant:default] disabled:opacity-100 aria-disabled:not-aria-busy:opacity-100 forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText] forced-colors:aria-disabled:not-aria-busy:border-[GrayText] forced-colors:aria-disabled:not-aria-busy:text-[GrayText]",
         destructive:
           "bg-destructive/10 text-destructive-text hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 dark:hover:bg-destructive/30 border-transparent [--button-variant:destructive]",
         ghost:

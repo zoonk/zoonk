@@ -22,7 +22,7 @@ export type MockTile = {
 };
 
 const TILE_CLASS = cn(
-  "bg-muted/60 hover:bg-muted press has-focus-visible:ring-ring/50 has-data-checked:inset-ring-foreground relative flex min-h-20 cursor-pointer flex-col items-stretch justify-between gap-3 rounded-xl p-3 leading-normal font-normal [--press-scale:0.99] has-focus-visible:ring-[3px] has-data-checked:inset-ring-2",
+  "bg-muted/60 hover:bg-muted press has-focus-visible:ring-ring/50 has-data-checked:inset-ring-foreground has-data-checked:forced-fill relative flex min-h-20 cursor-pointer flex-col items-stretch justify-between gap-3 rounded-xl p-3 leading-normal font-normal [--press-scale:0.99] has-focus-visible:ring-[3px] has-data-checked:inset-ring-2",
   CHOICE_CARD_PICKED_CLASS,
 );
 

@@ -27,7 +27,7 @@ function passageState({
 const PASSAGE_CLASS: Record<PassageState, string> = {
   correct: "bg-success/15 text-foreground",
   incorrect: "bg-destructive/15 text-foreground",
-  marked: "bg-selected-tint text-foreground",
+  marked: "bg-selected-tint not-data-[held=unchecked]:forced-fill text-foreground",
   missed: "decoration-success-text underline decoration-2 decoration-dashed underline-offset-4",
   unmarked:
     "decoration-viz-accent/60 hover:bg-accent underline decoration-dotted decoration-2 underline-offset-4",
@@ -73,7 +73,7 @@ function Passage({
       aria-checked={isChecked}
       aria-disabled={disabled || undefined}
       className={cn(
-        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:text-foreground relative rounded-sm [box-decoration-break:clone] py-0.5 outline-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent! motion-safe:transition-colors",
+        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:forced-fill data-[held=checked]:text-foreground relative rounded-sm [box-decoration-break:clone] py-0.5 outline-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent! motion-safe:transition-colors",
         !disabled && "cursor-pointer",
         !disabled && hitArea,
         PASSAGE_CLASS[state],

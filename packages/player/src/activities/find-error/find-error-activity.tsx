@@ -83,7 +83,7 @@ function FindErrorStep({
         ACTIVITY_CONTROL_CLASS,
         "focus-visible:border-ring flex w-full items-start gap-3 text-sm leading-snug sm:text-base",
         !isChecked &&
-          "not-aria-checked:hover:bg-accent aria-checked:bg-selected-tint contrast-more:aria-checked:border-input aria-checked:border-transparent",
+          "not-aria-checked:hover:bg-accent aria-checked:bg-selected-tint aria-checked:forced-fill contrast-more:aria-checked:border-input aria-checked:border-transparent",
         verdict === "error" && cn(ACTIVITY_COLOR.right.box, ACTIVITY_COLOR.right.soft),
         verdict === "picked" && cn(ACTIVITY_COLOR.wrong.box, ACTIVITY_COLOR.wrong.soft),
       )}

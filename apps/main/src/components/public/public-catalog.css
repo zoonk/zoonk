@@ -821,6 +821,7 @@
     &[aria-current="page"] {
       background: var(--st-go);
       color: var(--st-go-ink);
+      @apply forced-fill;
 
       & > span {
         color: inherit;

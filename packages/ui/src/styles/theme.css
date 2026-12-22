@@ -25,6 +25,35 @@
   }
 }
 
+/*
+ * Forced colors (Windows' contrast themes) paint every fill as the page, so a pick or a current item
+ * that only its fill shows needs another mark there, in the theme's selected color. `forced-fill` is
+ * for a short one (a tab, a chip, a tile, a pressed button), with room for a focus outline around it,
+ * and `forced-bar` for a list's row, at its start. Put either on the state its fill is on.
+ */
+@utility forced-fill {
+  @media (forced-colors: active) {
+    outline-offset: 2px;
+    border-color: Highlight !important;
+    background-color: Highlight !important;
+    box-shadow: none !important;
+    color: HighlightText !important;
+    forced-color-adjust: none;
+
+    & * {
+      background-color: transparent !important;
+      color: inherit !important;
+    }
+  }
+}
+
+@utility forced-bar {
+  @media (forced-colors: active) {
+    border-inline-start: 4px solid Highlight;
+    border-radius: 0 !important;
+  }
+}
+
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
     @slot;

@@ -53,7 +53,7 @@ function Pick({
         "relative min-w-0 flex-1 px-3",
         active &&
           right === undefined &&
-          "before:bg-foreground before:absolute before:left-1.5 before:size-1.5 before:rounded-full",
+          "before:absolute before:left-1.5 before:size-1.5 before:rounded-full before:bg-current",
         "font-medium **:data-[slot=line-marker]:absolute **:data-[slot=line-marker]:left-1 **:data-[slot=line-marker]:[&_svg]:size-3",
       )}
       isSelected={active}

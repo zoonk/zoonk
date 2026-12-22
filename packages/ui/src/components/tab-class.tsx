@@ -8,10 +8,11 @@ import { cn } from "@zoonk/ui/lib/utils";
  * takes the look at once.
  */
 export const TAB_LIST_CLASS =
-  "flex gap-0.5 [&:has([data-held])_[data-active]]:bg-transparent [&:has([data-held])_[data-active]]:text-muted-foreground [&:has([data-held])_[aria-current=page]:not([data-held])]:bg-transparent [&:has([data-held])_[aria-current=page]:not([data-held])]:text-muted-foreground";
+  "flex gap-0.5 [&:has([data-held])_[data-active]]:bg-transparent! [&:has([data-held])_[data-active]]:text-muted-foreground! [&:has([data-held])_[aria-current=page]:not([data-held])]:bg-transparent! [&:has([data-held])_[aria-current=page]:not([data-held])]:text-muted-foreground!";
 
 export const TAB_CLASS = cn(
   "text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground data-active:bg-muted data-active:text-foreground data-held:bg-muted data-held:text-foreground has-checked:bg-muted has-checked:text-foreground focus-visible:ring-ring/50 has-focus-visible:ring-ring/50 has-focus-visible:ring-[3px]",
+  "aria-[current=page]:forced-fill data-active:forced-fill data-held:forced-fill has-checked:forced-fill",
   "hit-area text-compact relative flex h-7.5 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 );
 
