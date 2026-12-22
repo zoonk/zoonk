@@ -1,16 +1,19 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { findBrandSubscription } from "../sites/subscription";
+import { listPaidDocuments } from "./_utils/paid-documents";
 
-const MAX_DUE = 200;
+export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
 
 export type DocumentToRead = {
   /** The addresses its last reading kept. */
   known: string[];
   organizationId: string;
   origin: BrandDocumentOrigin;
+  /** The newest file's, when one waits to take the document's place. */
+  title: string;
   url: string | null;
 };
 
@@ -34,16 +37,18 @@ export async function startDocumentReading({
     return null;
   }
 
-  await prisma.brandDocument.update({
-    data: { runId, state: "reading" },
-    where: { id: documentId },
-  });
+  const { origin, replacementTitle, replacementUrl, title, url } =
+    await prisma.brandDocument.update({
+      data: { nextReadAt: new Date(Date.now() + MS_PER_DAY), runId, state: "reading" },
+      where: { id: documentId },
+    });
 
   return {
     known: document.sources.flatMap(({ source }) => source.url ?? []),
     organizationId: document.organizationId,
-    origin: document.origin,
-    url: document.url,
+    origin,
+    title: replacementTitle ?? title,
+    url: replacementUrl ?? url,
   };
 }
 
@@ -59,7 +64,7 @@ function toState(outcome: ReadingOutcome, now: Date) {
     case "read":
       return { problem: null, readAt: now, state: "ready" as const };
     case "failed":
-      return { problem: outcome.problem, state: "failed" as const };
+      return { problem: outcome.problem, state: "failed" as const, ...NO_REPLACEMENT };
     case "waiting":
       return { state: "owed" as const };
     default:
@@ -67,7 +72,10 @@ function toState(outcome: ReadingOutcome, now: Date) {
   }
 }
 
-/** Internal workflow bridge. A reading that failed keeps every page, and the next one tries again. */
+/**
+ * Internal workflow bridge. A reading that failed keeps every page, and the next one tries again. One
+ * whose file was replaced while it read no longer holds the document, so it settles nothing.
+ */
 export async function finishDocumentReading({
   documentId,
   outcome,
@@ -95,6 +103,10 @@ export async function finishDocumentReading({
       });
     }
 
+    if (outcome.status === "waiting") {
+      return;
+    }
+
     const document = await tx.brandDocument.findUniqueOrThrow({
       select: { _count: { select: { sources: true } }, origin: true },
       where: { id: documentId },
@@ -113,19 +125,13 @@ export async function finishDocumentReading({
   });
 }
 
-/** Internal bridge for the daily sweep: every address whose week is up, and any document still
- * waiting to be read. */
-export async function listDueDocuments(now = new Date()): Promise<string[]> {
-  const documents = await prisma.brandDocument.findMany({
-    orderBy: { nextReadAt: "asc" },
-    select: { id: true },
-    take: MAX_DUE,
-    where: {
-      OR: [{ nextReadAt: { lte: now } }, { state: { in: ["owed", "reading"] } }],
-      archivedAt: null,
-      organization: { brandSite: { removedAt: null } },
-    },
+/**
+ * Internal bridge for the daily sweep: every address whose week is up, and any document still waiting
+ * to be read. Each attempt moves its date on, so one that keeps waiting lets the others go first.
+ */
+export function listDueDocuments(now = new Date()): Promise<string[]> {
+  return listPaidDocuments({
+    orderBy: [{ nextReadAt: { nulls: "first", sort: "asc" } }, { id: "asc" }],
+    where: { OR: [{ nextReadAt: { lte: now } }, { state: { in: ["owed", "reading"] } }] },
   });
-
-  return documents.map((document) => document.id);
 }

@@ -1,7 +1,7 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { startOnce } from "../../_shared/run-token";
-import { brandDocumentWorkflow } from "./document-workflow";
-import { listDueDocumentsStep } from "./steps";
+import { brandDocumentCheckWorkflow, brandDocumentWorkflow } from "./document-workflow";
+import { listDocumentsOwingChecksStep, listDueDocumentsStep } from "./steps";
 
 export function startDocumentReading({
   id,
@@ -23,4 +23,15 @@ export async function readDueDocuments(): Promise<number> {
   );
 
   return documentIds.length;
+}
+
+/** Every change that was saved while its lessons' check failed or never ran. */
+export async function checkOwedDocuments(): Promise<void> {
+  const documentIds = await listDocumentsOwingChecksStep();
+
+  await Promise.all(
+    documentIds.map((documentId) =>
+      startOnce(brandDocumentCheckWorkflow, [{ documentId }], `brand-document-check:${documentId}`),
+    ),
+  );
 }

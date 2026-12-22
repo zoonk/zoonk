@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { listPaidDocuments } from "./_utils/paid-documents";
 
 const MAX_FAILURES = 3;
 /** Enough of a lesson to see which names, numbers and steps it teaches. */
@@ -12,6 +13,17 @@ const OWES_CHECK = {
   noticeFailures: { lt: MAX_FAILURES },
   unnoticedChangedAt: { not: null },
 } as const;
+
+/**
+ * Internal bridge for the daily sweep: documents whose changed pages were saved but never checked,
+ * because the check failed or its run ended first. One being read checks its own.
+ */
+export function listDocumentsOwingChecks(): Promise<string[]> {
+  return listPaidDocuments({
+    orderBy: [{ id: "asc" }],
+    where: { sources: { some: { source: OWES_CHECK } }, state: { in: ["failed", "ready"] } },
+  });
+}
 
 /** Internal workflow bridge: the document's pages that changed since their lessons were checked. */
 export async function listChangedPages(documentId: string): Promise<string[]> {
@@ -29,11 +41,7 @@ function readOlderText({
   contentHash,
   organizationId,
   sourceId,
-}: {
-  contentHash: string;
-  organizationId: string;
-  sourceId: string;
-}) {
+}: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">) {
   return {
     contentStatus: "completed" as const,
     homeChapter: { homeCourse: { archivedAt: null } },
@@ -52,7 +60,7 @@ export type ChangedPage = {
   change: string;
   contentHash: string;
   isPrivate: boolean;
-  lessons: { canDo: string | null; id: string; ideas: string[]; text: string; title: string }[];
+  lessonIds: string[];
   organizationId: string;
   revision: number;
   sourceId: string;
@@ -60,7 +68,7 @@ export type ChangedPage = {
 };
 
 /**
- * Internal workflow bridge: what changed on a page and the lessons written from its older text.
+ * Internal workflow bridge: what changed on a page and which lessons were written from its older text.
  * Null when nobody has to look, which settles the change.
  */
 export async function loadChangedPage(sourceId: string): Promise<ChangedPage | null> {
@@ -74,13 +82,7 @@ export async function loadChangedPage(sourceId: string): Promise<ChangedPage | n
 
   const lessons = await prisma.lesson.findMany({
     orderBy: { id: "asc" },
-    select: {
-      canDo: true,
-      id: true,
-      steps: { orderBy: { position: "asc" }, select: { content: true }, where: CURRENT_STEPS },
-      summary: true,
-      title: true,
-    },
+    select: { id: true },
     where: readOlderText({ contentHash, organizationId, sourceId }),
   });
 
@@ -93,20 +95,43 @@ export async function loadChangedPage(sourceId: string): Promise<ChangedPage | n
     change: source.unnoticedChanges,
     contentHash,
     isPrivate: source.visibility === "private",
-    lessons: lessons.map((lesson) => ({
-      canDo: lesson.canDo,
-      id: lesson.id,
-      ideas: readLessonMapSentences(lesson.summary),
-      text: collectJsonStrings(lesson.steps.map((step) => step.content))
-        .join(" ")
-        .slice(0, MAX_LESSON_TEXT),
-      title: lesson.title,
-    })),
+    lessonIds: lessons.map((lesson) => lesson.id),
     organizationId,
     revision: unnoticedRevision,
     sourceId,
     title: source.title,
   };
+}
+
+/** What these lessons teach. One archived or written again since they were listed is left out. */
+export async function loadLessonsToCheck({
+  lessonIds,
+  page,
+}: {
+  lessonIds: readonly string[];
+  page: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">;
+}) {
+  const lessons = await prisma.lesson.findMany({
+    orderBy: { id: "asc" },
+    select: {
+      canDo: true,
+      id: true,
+      steps: { orderBy: { position: "asc" }, select: { content: true }, where: CURRENT_STEPS },
+      summary: true,
+      title: true,
+    },
+    where: { ...readOlderText(page), id: { in: [...lessonIds] } },
+  });
+
+  return lessons.map((lesson) => ({
+    canDo: lesson.canDo,
+    id: lesson.id,
+    ideas: readLessonMapSentences(lesson.summary),
+    text: collectJsonStrings(lesson.steps.map((step) => step.content))
+      .join(" ")
+      .slice(0, MAX_LESSON_TEXT),
+    title: lesson.title,
+  }));
 }
 
 /**
@@ -151,7 +176,7 @@ export async function settleChangedPage({
   });
 }
 
-/** Internal workflow bridge: a check that failed after its retries, tried again on the next reading. */
+/** Internal workflow bridge: a check that failed after its retries, tried again the next day. */
 export async function recordFailedPageCheck({
   revision,
   sourceId,

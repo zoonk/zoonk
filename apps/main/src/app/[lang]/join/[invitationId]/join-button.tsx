@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
@@ -10,7 +11,7 @@ import { joinTeamAction } from "./join-team-action";
 export function JoinButton({ invitationId }: { invitationId: string }) {
   const t = useExtracted("join");
   const [failed, setFailed] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const { leave, leaving } = useLeavePage();
   const [isPending, startTransition] = useTransition();
 
   const join = () => {
@@ -24,8 +25,7 @@ export function JoinButton({ invitationId }: { invitationId: string }) {
       }
 
       if (joined) {
-        setLeaving(true);
-        globalThis.location.assign(joined.returnTo);
+        leave(joined.returnTo);
       } else {
         setFailed(true);
       }
