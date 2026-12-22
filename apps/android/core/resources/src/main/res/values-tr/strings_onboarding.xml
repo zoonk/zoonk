@@ -145,9 +145,9 @@
   "onboarding_level_offer_why": "f0ab7a1579ee6746ae608e50f5069f9484ab22f77efab99b4dde954a19b91ad3",
   "onboarding_level_played_little": "8f3f9bcf51081128a6c0fcbb985b8b8e0a535d9e0fbab41c6e4f4633e17d7a85",
   "onboarding_level_played_never": "81865cdd8708c70ccb6e1c8eaa1e3f1a34add31238630cd88a9ee4b5e2347413",
-  "onboarding_level_played_songs": "2018041f128b26861a49246da64bd0beb49723daf0ffaf3add50f8015a274a6f",
+  "onboarding_level_played_songs": "811bc333c525fd476eca33becd8c917862ab25e63cb72af61d0b7ac782ba0dc9",
   "onboarding_level_played_title": "088e29a2d0d358c0fdf595fc81b27d80c9ffe3101f14c29e4d2b7f9d59692278",
-  "onboarding_level_sung_songs": "29ed1255e904c130bba1f4e7d958d4de2446dca02f17995aedb83ba63f244cd2",
+  "onboarding_level_sung_songs": "99dd9f45c2d33c22d6c1aa8e987df2d19becc35435fd1f9aa9ecb4da5c687f91",
   "onboarding_level_sung_title": "2326a0f8d80fadd3166e8dfb42cdae90c937988b2967b3d3cd7da17efdcaef61",
   "onboarding_level_test": "e86e7ab223a2f9876306d2e72c77dde28f485ff07da0a1ad69bd0045f7499873",
   "onboarding_level_test_description": "f4900a9a5440a80d1aa45c40314d55749d857d30a343eee971a2adb98c1a975b",
@@ -821,7 +821,7 @@
     <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
     <string name="onboarding_level_played_little">Biraz</string>
     <!-- [played-level] An answer to “Have you played before?”. -->
-    <string name="onboarding_level_played_songs">Bütün şarkıları çalıyorum</string>
+    <string name="onboarding_level_played_songs">Şarkıları baştan sona çalıyorum</string>
     <!-- [played-level] An answer to “Have you sung before?”. -->
-    <string name="onboarding_level_sung_songs">Bütün şarkıları söylüyorum</string>
+    <string name="onboarding_level_sung_songs">Şarkıları baştan sona söylüyorum</string>
 </resources>

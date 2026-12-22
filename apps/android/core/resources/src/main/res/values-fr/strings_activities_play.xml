@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_play_again": "396b3441cd66b2a09bbb4ced94b2921ffee10b2dcf1bf3762efe9d1b4c5285dd",
+  "activities_play_again": "a30215d5384dad6543ba78b5452f50d61bcd7db7425a9984bf6d5b61b46c4c96",
   "activities_play_along": "ca24002f9392c98747a5dfab3b8d91cea34291cf49f5b5df84357386a9d2badb",
   "activities_play_continue": "0e3eba90b0dbabc54f65547e2fca9b9e6b723a3e7fb68ef57ec027abda3cffa1",
   "activities_play_half_hole": "0233d1bf1bab16456447513d47670bbe898504a335971f7f8b66bda0904170a7",
@@ -18,6 +18,7 @@
   "activities_play_left_middle": "531946bc72264c8a7446aad45ad2755b4a16e0fa9ae120ccfb650f0a326bd505",
   "activities_play_left_ring": "7059940c3bc0e94f19ab59754bb4eabd926e2db515c4c1d5564500670351d24e",
   "activities_play_left_thumb": "1e1a3eb1da124337a666147e057e834dc23293f38219f7bd9c396c5f8160d4d1",
+  "activities_play_listens_here": "a4f53f419a55dc055e8d279f1b67e752f7a41272ff9ffc5860363b216391b712",
   "activities_play_microphone_off": "72f475ddcf8a6c71eaf776fa023c29a5b469ebf4bf138cc8972ec2b8375b398b",
   "activities_play_no_valves": "9a7443c5cbaeb30adb0f0d803b655162fa56c41db7006ee7586324d28d0b06bf",
   "activities_play_pause": "3df41be05615fca20f7aa11d4f1fd92af93541b2c44a6cc19c6d3ad1decdeb88",
@@ -59,10 +60,12 @@
     <string name="activities_play_continue">Continuer</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="activities_play_start">Commencer</string>
-    <string name="activities_play_again">À refaire</string>
+    <!-- [replay] Button that plays the finished set once more. -->
+    <string name="activities_play_again">Recommencer</string>
     <string name="activities_play_microphone_off">Micro désactivé</string>
     <string name="activities_play_hum">Fredonne une note facile pour toi</string>
     <string name="activities_play_hear">Écouter</string>
+    <string name="activities_play_listens_here">Zoonk écoute sur cet appareil. Rien n’est enregistré.</string>
     <string name="activities_play_keep_in_sight">Garde l’écran bien en vue</string>
     <string name="activities_play_played">Ce que tu as joué</string>
     <string name="activities_play_played_along">Tu as joué en même temps</string>

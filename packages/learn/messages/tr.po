@@ -9918,13 +9918,13 @@ msgstr "Biraz"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "8gQtVB"
 msgid "I sing whole songs"
-msgstr "Bütün şarkıları söylüyorum"
+msgstr "Şarkıları baştan sona söylüyorum"
 
 #. [played-level] An answer to “Have you played before?”.
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "8vCcBd"
 msgid "I play whole songs"
-msgstr "Bütün şarkıları çalıyorum"
+msgstr "Şarkıları baştan sona çalıyorum"
 
 #. [played-level] An answer to “Have you played before?”, about an instrument or singing.
 #: src/onboarding/steps/level-choices.tsx

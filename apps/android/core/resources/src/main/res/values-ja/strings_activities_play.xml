@@ -18,6 +18,7 @@
   "activities_play_left_middle": "f15132402ae0bef4347de6536c142ec78a0d878c87ac019064ab5f7e7234fd46",
   "activities_play_left_ring": "ad168c3d4915eb9f92db8d35d8c8f71d1533b907e5aad3a8c0b9e98d2841369c",
   "activities_play_left_thumb": "b8cb1062a2b2dddd6647a9e23519b7446cb3e2729fe8de8f089e414f68b65d80",
+  "activities_play_listens_here": "e5a134d9e506ed3882fae9e7be23ec348090abeda72783dcb9ea2a60cbd8d388",
   "activities_play_microphone_off": "1c64e72667fe1fed5949ac585c4896b56e107149dda2f7c86c06baea03d3ad72",
   "activities_play_no_valves": "26f9d08b793d60d3dc5674e57c31f691fe257f309833b43b8326f98dd9cf93b9",
   "activities_play_pause": "8d9dd5bc913103c89b3f3fd64313cbfc6a00c1dedc210e3cd05c6b52affbd763",
@@ -59,10 +60,12 @@
     <string name="activities_play_continue">続ける</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="activities_play_start">始める</string>
+    <!-- [replay] Button that plays the finished set once more. -->
     <string name="activities_play_again">もう一度</string>
     <string name="activities_play_microphone_off">マイクはオフです</string>
     <string name="activities_play_hum">楽に出せる高さでハミングしてください</string>
     <string name="activities_play_hear">聞く</string>
+    <string name="activities_play_listens_here">Zoonkはこの端末の中で音を聴きます。録音はしません。</string>
     <string name="activities_play_keep_in_sight">画面を見える場所に置いてください</string>
     <string name="activities_play_played">演奏した音</string>
     <string name="activities_play_played_along">一緒に演奏しました</string>

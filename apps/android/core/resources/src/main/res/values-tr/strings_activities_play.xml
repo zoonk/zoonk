@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_play_again": "9e3ee1077c1c22a64c6725176ceb649fd63dc442a33b821d96eed7092f0b5d67",
+  "activities_play_again": "36262002bfcf7d1b782a8739017b931990e15eb89ddb6edc804a81df7dec3e09",
   "activities_play_along": "1bfbf94e42cedf82be905f5bbb7f7ead0ff64c0d764f9c4c0d588fd29feaa623",
   "activities_play_continue": "0ffc2b4e92bfc46009734b87a81a65128cc4c998391f03822b9672b24d5f500a",
   "activities_play_half_hole": "85da4f537cf12d8616c00436d073e766ce0ae8e4ff963875b2b93ede50ebc48e",
@@ -18,8 +18,9 @@
   "activities_play_left_middle": "9ef9d716f910703766c8a839521eb1e9b122a58ddf3ba2d9da17ed6ea28515da",
   "activities_play_left_ring": "098353966b08243fc8152e0d349dfc4e9f25dfea38c1d2894f3dc37f23641727",
   "activities_play_left_thumb": "1863dfe60fc1e9c80771358f0c7f74e904132731d040353f7ff6db11167f4bf3",
+  "activities_play_listens_here": "3e0a9e8ab258f14a57f7494c0688538a83323b21d9930d0eaf497290e0905cda",
   "activities_play_microphone_off": "a381ec67a43893ed3cf231798005a255f7dc7cba17059ce3244a807963f31841",
-  "activities_play_no_valves": "c47594b56e5d3629d9f89012c80adee5db91a389482b98ceda7b22db29508f61",
+  "activities_play_no_valves": "e4e3668a5360555eaee7087f6eaeb08f95ba43832133788567152de38b78d52c",
   "activities_play_pause": "891d43ac0f6b082f8503a9535737d5f9af3f08710c47f59bd28a6469d69a0dfd",
   "activities_play_paused": "63f2148ac83361e7dad259dca4733f529a5557615ad7bebddb1918aef4b943df",
   "activities_play_played": "a184e42068f5adf21bd754c26d4937e74ca6eb87fcc4b005179f5b2d44b30e89",
@@ -59,10 +60,12 @@
     <string name="activities_play_continue">Devam et</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="activities_play_start">Başla</string>
-    <string name="activities_play_again">Tekrar</string>
+    <!-- [replay] Button that plays the finished set once more. -->
+    <string name="activities_play_again">Tekrarla</string>
     <string name="activities_play_microphone_off">Mikrofon kapalı</string>
     <string name="activities_play_hum">Sana kolay gelen bir notayı mırıldan</string>
     <string name="activities_play_hear">Dinle</string>
+    <string name="activities_play_listens_here">Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez.</string>
     <string name="activities_play_keep_in_sight">Ekranı görebileceğin bir yere koy</string>
     <string name="activities_play_played">Çaldıkların</string>
     <string name="activities_play_played_along">Birlikte çaldın</string>
@@ -76,7 +79,7 @@
     <string name="activities_play_string_finger">%1$s. tel, %2$s. parmak</string>
     <string name="activities_play_key_left">%1$s, sol el, %2$s. parmak</string>
     <string name="activities_play_key_right">%1$s, sağ el, %2$s. parmak</string>
-    <string name="activities_play_no_valves">Piston yok</string>
+    <string name="activities_play_no_valves">Pistonlara basma</string>
     <plurals name="activities_play_valves">
         <item quantity="one">Piston %1$s</item>
         <item quantity="other">Pistonlar %1$s</item>

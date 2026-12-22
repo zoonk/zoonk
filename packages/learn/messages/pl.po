@@ -9935,12 +9935,12 @@ msgstr "Nigdy"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "6uH5qr"
 msgid "Have you sung before?"
-msgstr "Czy śpiewasz już od jakiegoś czasu?"
+msgstr "Zdarzyło ci się już śpiewać?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "SVjfhe"
 msgid "Have you played before?"
-msgstr "Czy grasz już na tym instrumencie?"
+msgstr "Zdarzyło ci się już grać?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"

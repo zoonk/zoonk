@@ -205,7 +205,7 @@
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Riprova</string>
     <string name="player_listen_again">Ascolta di nuovo</string>
-    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <!-- [missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Di nuovo</string>
     <string name="player_previous_screen">Torna alla schermata precedente</string>
     <string name="player_quick_check">Verifica rapida · %1$s di %2$s</string>

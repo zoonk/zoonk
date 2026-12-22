@@ -18,6 +18,7 @@
   "activities_play_left_middle": "cc0c24950d7f72243cbb0b402038a7084b83ad76a585e90c4328602404176b8c",
   "activities_play_left_ring": "6a55829735810fa405dcfae991bfb24cac3fe91c2c2d917d2c9b82127cae2c75",
   "activities_play_left_thumb": "c61cb924f7d9b18f3c437cb60a5be9f80858fa6e08c157dc35186126ea7c7a22",
+  "activities_play_listens_here": "751adf409b37ba9a8191ad4d10f70c55c2aeb0cd4573cf2e4c2ff909952decd3",
   "activities_play_microphone_off": "64020b545ea513ccbe339b7e0bba14bd1e5a46672b2cb0e8ddec1ddf646492a0",
   "activities_play_no_valves": "c1782677f64674f8900661a24c6a214434f5b593b22dc2afd964d440ae032b52",
   "activities_play_pause": "9103b7ebfb4353321cdcbd7406e0cf261e0594ee2c075350241fc368794bffb3",
@@ -59,10 +60,12 @@
     <string name="activities_play_continue">Continuar</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="activities_play_start">Começar</string>
+    <!-- [replay] Button that plays the finished set once more. -->
     <string name="activities_play_again">De novo</string>
     <string name="activities_play_microphone_off">Microfone desligado</string>
     <string name="activities_play_hum">Cantarole uma nota que seja fácil para você</string>
     <string name="activities_play_hear">Ouvir</string>
+    <string name="activities_play_listens_here">O Zoonk ouve neste aparelho. Nada é gravado.</string>
     <string name="activities_play_keep_in_sight">Deixe a tela onde você consiga ver</string>
     <string name="activities_play_played">O que você tocou</string>
     <string name="activities_play_played_along">Você tocou junto</string>

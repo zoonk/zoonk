@@ -146,9 +146,9 @@
   "onboarding_level_played_little": "bb4edb8a9b08edb544316a3984df4505e0b147f377195ba9e896c7033201c7fe",
   "onboarding_level_played_never": "9cfe29f000626f56dbd5d01a3e8d8881739ecf00ce4d95f0aacc0dee8292e4ad",
   "onboarding_level_played_songs": "e82b435a839ab24390cc466f3eee3cfd2dcffffc4f8c3d3c3f026df2afbea774",
-  "onboarding_level_played_title": "2abc4e6f774b6997a03e020f78807f888e67984e1adb6176cfd82ab7fc0e4d51",
+  "onboarding_level_played_title": "f420466ffeaeaf45aa9f8a1bcf7199a06f14001c9207fc53154228b25c519fa9",
   "onboarding_level_sung_songs": "3861ce2d72df5804f430f81534e53650de701e5b3baa1f28d52393f8ccf53a89",
-  "onboarding_level_sung_title": "a3244aed106ce61a692ecec59e27efc7e54faa500a1d7fa99551968be98a0d3c",
+  "onboarding_level_sung_title": "c1669911701229af5b7dbb4665a8ebb9320d292373ad0ef6eff8fb2520c2d6bf",
   "onboarding_level_test": "3f1ab2b473bc26db0689945ef9bf11f96788a871233afe8fbafc98a622e27bcb",
   "onboarding_level_test_description": "19e766b467fa3156935469a776ba10473aed9711ff63564069cbe3c0368d6559",
   "onboarding_level_title": "5655fca8ae915b03f5cca84703172fba0e479b345106853be92e6eec4a5d81eb",
@@ -838,8 +838,8 @@
     <string name="onboarding_lesson_one_why_personalize">Powiedz mi, co już wiesz, a dostosuję kolejne lekcje.</string>
     <string name="onboarding_row_instrument">Instrument</string>
     <string name="onboarding_instruments">Instrumenty</string>
-    <string name="onboarding_level_played_title">Czy grasz już na tym instrumencie?</string>
-    <string name="onboarding_level_sung_title">Czy śpiewasz już od jakiegoś czasu?</string>
+    <string name="onboarding_level_played_title">Zdarzyło ci się już grać?</string>
+    <string name="onboarding_level_sung_title">Zdarzyło ci się już śpiewać?</string>
     <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
     <string name="onboarding_level_played_never">Nigdy</string>
     <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->

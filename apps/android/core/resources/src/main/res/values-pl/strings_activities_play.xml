@@ -18,6 +18,7 @@
   "activities_play_left_middle": "2827d7ac002f68edccf34e2d436fe8d576cadd544abd77a8f625237fdddc11d6",
   "activities_play_left_ring": "606c3c373c57523e04c345481a011cbdbb1a4a895e3267a08008729969edb33e",
   "activities_play_left_thumb": "41d7c1716d6a1053c03f6cc0b3c64793cb38ad22521f7687f07f56af209bfb8e",
+  "activities_play_listens_here": "e6f67ec7c4160c24ab7d871f5f77032e4956aa82ec04773f86b1570c650440ba",
   "activities_play_microphone_off": "1e0e4d80248dc1267549bda879a6c71614e228fc26ed261dc48b3192bf88adb9",
   "activities_play_no_valves": "865362c5a0d532903d292422f5152b64eb5e80187e18703fdd957d7c40086584",
   "activities_play_pause": "a0e0d3ba248c708725d6f80370f5e82c63edd8b745a95e8e9d295c582f1a59cf",
@@ -59,10 +60,12 @@
     <string name="activities_play_continue">Kontynuuj</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="activities_play_start">Zacznij</string>
+    <!-- [replay] Button that plays the finished set once more. -->
     <string name="activities_play_again">Jeszcze raz</string>
     <string name="activities_play_microphone_off">Mikrofon wyłączony</string>
     <string name="activities_play_hum">Zanuć dźwięk, który przychodzi ci łatwo</string>
     <string name="activities_play_hear">Posłuchaj</string>
+    <string name="activities_play_listens_here">Zoonk słucha na tym urządzeniu. Nic nie jest nagrywane.</string>
     <string name="activities_play_keep_in_sight">Postaw ekran tak, żeby był dobrze widoczny</string>
     <string name="activities_play_played">Oto twoja gra</string>
     <string name="activities_play_played_along">Udało ci się zagrać razem</string>

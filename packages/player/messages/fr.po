@@ -166,11 +166,13 @@ msgid "Don’t play this string"
 msgstr "Ne joue pas cette corde"
 
 #: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
 msgctxt "WcPjQX"
 msgid "Left hand"
 msgstr "Main gauche"
 
 #: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
 msgctxt "R6c8VF"
 msgid "Right hand"
 msgstr "Main droite"
@@ -2471,6 +2473,11 @@ msgctxt "ay_2pd"
 msgid "Hum a note that feels easy"
 msgstr "Fredonne une note facile pour toi"
 
+#: src/activities/play/microphone-note.tsx
+msgctxt "-nnqt_"
+msgid "Zoonk listens on this device. Nothing is recorded."
+msgstr "Zoonk écoute sur cet appareil. Rien n’est enregistré."
+
 #. [playing] Said when a set played on an instrument stops for a while.
 #: src/activities/play/play-announcer.tsx
 msgctxt "playPaused"
@@ -2537,13 +2544,12 @@ msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Un problème est survenu. Réessaie."
 
-#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#. [replay] Button that plays the finished set once more.
 #: src/activities/play/play-block.tsx
 #: src/activities/play/play-screen.tsx
-#: src/lesson/lesson-notice.tsx
-msgctxt "dPDzyl"
+msgctxt "playSetAgain"
 msgid "Again"
-msgstr "À refaire"
+msgstr "Recommencer"
 
 #: src/activities/play/play-explore.tsx
 msgctxt "f6zKAc"
@@ -3853,6 +3859,12 @@ msgstr "Une réponse n’a pas été enregistrée."
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Test rapide · {current} sur {total}"
+
+#. [missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#: src/lesson/lesson-notice.tsx
+msgctxt "dPDzyl"
+msgid "Again"
+msgstr "À refaire"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "Oyoc_w"

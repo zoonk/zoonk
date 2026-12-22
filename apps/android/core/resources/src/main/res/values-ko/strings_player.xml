@@ -205,7 +205,7 @@
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">다시 시도</string>
     <string name="player_listen_again">다시 들어 보세요</string>
-    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <!-- [missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">다시</string>
     <string name="player_previous_screen">이전 화면</string>
     <string name="player_quick_check">간단 확인 · %1$s/%2$s</string>
