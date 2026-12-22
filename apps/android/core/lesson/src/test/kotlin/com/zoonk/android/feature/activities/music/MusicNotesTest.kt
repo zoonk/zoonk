@@ -75,6 +75,8 @@ class MusicNotesTest {
                 listOf(67, 71, 74, 77),
                 listOf(61, 64, 68),
                 listOf(64, 68, 72),
+                listOf(66, 70, 74),
+                listOf(63, 66, 69),
             )
         val pitchClasses =
             listOf(
