@@ -28,8 +28,6 @@ model UserLearningProfile {
   id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId         String         @unique @map("user_id") @db.Uuid
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Unused.
-  learningNeeds  LearningNeed[] @default([]) @map("learning_needs") @ignore
   /// Only the learner sets it, never inferred; null means neutral.
   addressForm    AddressForm?   @map("address_form")
   buddyKind      BuddyKind?     @map("buddy_kind")
