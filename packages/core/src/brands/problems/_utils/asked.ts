@@ -18,7 +18,7 @@ export type Asked = {
 };
 
 /** What the company published about how it works, with something in it to read. */
-export const CULTURE_DOCUMENT = {
+const CULTURE_DOCUMENT = {
   archivedAt: null,
   audience: "public",
   sources: { some: { source: { extractedText: { not: null }, visibility: "public" } } },

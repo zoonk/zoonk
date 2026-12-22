@@ -4,7 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 
-export type OutlineLesson = {
+type OutlineLesson = {
   /** A change someone proposed to it waits for an admin. */
   hasWaiting: boolean;
   id: string;
@@ -13,7 +13,7 @@ export type OutlineLesson = {
   title: string;
 };
 
-export type OutlineChapter = {
+type OutlineChapter = {
   /** Its place's area and level, which moving chapters keeps. */
   area: string | null;
   id: string;
