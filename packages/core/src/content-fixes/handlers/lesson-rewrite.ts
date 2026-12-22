@@ -7,7 +7,8 @@ import { defineFixHandler, idSchema } from "./fix-handler";
 
 export const rewriteSourceSchema = z.object({
   id: idSchema,
-  kind: z.enum(["document", "release"]),
+  /** A team's document names itself nowhere: a proposal's words reach the tools members connect. */
+  kind: z.enum(["document", "release", "teamDocument"]),
   /** What it changed to, so each change is asked about once. */
   version: z.string(),
 });

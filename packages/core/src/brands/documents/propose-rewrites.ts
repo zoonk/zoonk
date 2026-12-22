@@ -10,9 +10,6 @@ export type CheckedPage = Pick<ChangedPage, "contentHash" | "revision" | "source
   rewrites: LessonRewrite[];
 };
 
-/** An AI tool a member connected reads these lines too, so a private document lends them no words. */
-const TEAM_REASON = "One of your team documents changed.";
-
 function toVersion(pages: readonly CheckedPage[]): string {
   const changed = pages.map(({ contentHash, revision, sourceId }) => [
     sourceId,
@@ -51,8 +48,12 @@ export async function proposeDocumentRewrites({
         isPrivate ? { id } : { id, why: rewrites.map(({ reason }) => reason).join(" ") },
       ),
       organizationId,
-      reason: isPrivate ? TEAM_REASON : title,
-      source: { id: documentId, kind: "document", version: toVersion(pages) },
+      reason: isPrivate ? "" : title,
+      source: {
+        id: documentId,
+        kind: isPrivate ? "teamDocument" : "document",
+        version: toVersion(pages),
+      },
     });
   }
 
