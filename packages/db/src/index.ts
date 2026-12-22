@@ -195,6 +195,7 @@ export type {
   LessonQuestionWhereInput,
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
+export type { OrganizationWhereInput } from "./generated/prisma/models/Organization";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
 export type { SourceGetPayload, SourceWhereInput } from "./generated/prisma/models/Source";
 export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";

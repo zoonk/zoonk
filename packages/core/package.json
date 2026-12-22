@@ -83,6 +83,7 @@
     "./brands/courses/publish-lesson-edits": "./src/brands/courses/publish-lesson-edits.ts",
     "./brands/courses/start-team-course": "./src/brands/courses/start-team-course.ts",
     "./brands/courses/suggest-line": "./src/brands/courses/suggest-line.ts",
+    "./brands/directory/brand-words": "./src/brands/directory/brand-words.ts",
     "./brands/directory/contract": "./src/brands/directory/contract.ts",
     "./brands/directory/get-brand-profile": "./src/brands/directory/get-brand-profile.ts",
     "./brands/directory/list-brands": "./src/brands/directory/list-brands.ts",

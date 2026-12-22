@@ -1,6 +1,7 @@
 "use client";
 
 import { GoalForm } from "@/components/public/goal-form";
+import { getBrandWords } from "@zoonk/core/brands/directory/brand-words";
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
 import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -9,7 +10,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { type ReactNode, createContext, use, useDeferredValue, useState } from "react";
 
-type ListedBrand = BrandSummary & { match: string };
+type ListedBrand = BrandSummary & { productNames: string[] };
 
 const LIST_ID = "brand-list";
 const FIELD_ID = "brand-search";
@@ -122,7 +123,7 @@ export function BrandList({
   const t = useExtracted();
   const query = useDeferredValue(use(SearchContext).query).trim();
   const words = normalizeString(query);
-  const shown = words ? brands.filter((brand) => brand.match.includes(words)) : brands;
+  const shown = words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
 
   return (
     <div className="st-brand-list" id={LIST_ID}>

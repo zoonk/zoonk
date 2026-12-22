@@ -2511,6 +2511,11 @@ msgid "Make something? <em>Teach people to use it.</em>"
 msgstr "Make something? <em>Teach people to use it.</em>"
 
 #: src/components/brands/company-box.tsx
+msgctxt "publicGoal.mibtMa"
+msgid "Add a file or link"
+msgstr "Add a file or link"
+
+#: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx

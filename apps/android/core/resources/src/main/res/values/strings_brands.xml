@@ -9,6 +9,8 @@
     <string name="brands_to_follow_title">Brands to follow</string>
     <!-- Shown when no brand on the list matches what the person typed in its search. %1$s is what they typed. -->
     <string name="brands_no_match">“%1$s” isn’t here yet.</string>
+    <!-- Read by screen readers on the spinner at the end of the list. -->
+    <string name="brands_loading_more">Loading more brands…</string>
     <string name="brands_none">No brands here yet.</string>
     <string name="brands_start_goal">Start a goal</string>
     <!-- Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name. -->

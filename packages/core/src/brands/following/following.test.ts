@@ -178,6 +178,51 @@ describe(followBrand, () => {
 });
 
 describe(listFollowedBrands, () => {
+  it("keeps a followed company whether or not it subscribes, and offers it to others only then", async () => {
+    const [user, { organization }] = await Promise.all([signIn(), brandSiteFixture()]);
+    const product = await productFixture({ organizationId: organization.id });
+    await followBrand({ brandId: organization.id });
+
+    const isOffered = async () => {
+      const result = await listFollowedBrands({ language });
+      return result.status === "ready" && result.more.some(({ id }) => id === organization.id);
+    };
+
+    await expect(readFollowed(organization.id)).resolves.toMatchObject({
+      kind: "company",
+      productNames: expect.arrayContaining([product.name]),
+    });
+
+    const subscription = await prisma.subscription.create({
+      data: { plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" },
+    });
+
+    await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
+
+    await prisma.subscription.update({
+      data: { endedAt: new Date(), status: "canceled" },
+      where: { id: subscription.id },
+    });
+
+    await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
+
+    await unfollowBrand({ brandId: organization.id });
+
+    await expect(isOffered()).resolves.toBe(false);
+
+    await prisma.brandPerson.updateMany({
+      data: { followedAt: new Date() },
+      where: { organizationId: organization.id, userId: user.id },
+    });
+
+    await prisma.brandSite.update({
+      data: { removedAt: new Date() },
+      where: { organizationId: organization.id },
+    });
+
+    await expect(readFollowed(organization.id)).resolves.toBeUndefined();
+  });
+
   it("marks what came out after the follow as new until it's opened", async () => {
     const [user, { brand, course }] = await Promise.all([signIn(), zoonkBrand({ days: 2 })]);
     await followedSince({ brandId: brand.id, days: 5, userId: user.id });
@@ -233,7 +278,7 @@ describe(listFollowedBrands, () => {
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
 
     await expect(readFollowed(brand.id)).resolves.toMatchObject({
-      news: { courseId: course.id, title: "Fit the new rack" },
+      news: { courseId: course.id, courseSlug: course.slug, title: "Fit the new rack" },
     });
   });
 });
