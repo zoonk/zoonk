@@ -8,7 +8,7 @@ import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity
 import { InstrumentPosition } from "../_components/instruments/instrument-position";
 import { usePositionWords } from "../_components/instruments/use-position-words";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { isSounded, stepMidis } from "./play-sequence";
+import { isSameStep, isSounded, stepMidis } from "./play-sequence";
 import { StepChip } from "./step-chip";
 import { useInstrumentSound } from "./use-instrument-sound";
 import { useLeftHanded } from "./use-left-handed";
@@ -25,7 +25,11 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
   const [isFlipped] = useLeftHanded();
   const [picked, setPicked] = useState(0);
 
-  const steps = score.parts.flatMap((part) => part.steps.filter((step) => isSounded(step)));
+  const sounded = score.parts.flatMap((part) => part.steps.filter((step) => isSounded(step)));
+
+  const steps = sounded.filter(
+    (step, index) => sounded.findIndex((item) => isSameStep(item, step)) === index,
+  );
 
   const nameOf = useStepName({ steps });
   const spokenNameOf = useSpokenStepName({ steps });
@@ -80,7 +84,7 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
             <button
               aria-label={spokenNameOf(item)}
               aria-pressed={index === picked}
-              className="focus-visible:ring-ring/50 flex min-w-14 flex-1 rounded-xl outline-none focus-visible:ring-[3px]"
+              className="focus-visible:ring-ring/50 flex w-14 rounded-xl outline-none focus-visible:ring-[3px]"
               // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
               key={index}
               onClick={() => void hear(index)}

@@ -1,7 +1,7 @@
 import { CheckIcon } from "lucide-react";
 import { type StepState } from "./step-state";
 
-/** Over written music, a check for each note heard and an open ring for each one that wasn't. */
+/** Over written music: a check for each note heard, an open ring for each one that wasn't, a dot for now. */
 export function TrackMarks({
   inset = 0,
   states,
@@ -21,6 +21,17 @@ export function TrackMarks({
           // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
           key={step}
           strokeWidth={3}
+          style={{ left }}
+        />
+      );
+    }
+
+    if (state === "now") {
+      return (
+        <span
+          className="bg-foreground absolute top-1 size-3.5 -translate-x-1/2 rounded-full"
+          // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
+          key={step}
           style={{ left }}
         />
       );

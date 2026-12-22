@@ -1,20 +1,13 @@
 "use client";
 
-import {
-  type PlayScore,
-  type PlayScoreStep,
-} from "@zoonk/core/library/instruments/play-score-contract";
+import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { useExtracted, useFormatter } from "next-intl";
 import { usePositionWords } from "../_components/instruments/use-position-words";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type PlaySnapshot } from "./play-context";
-import { partSequence } from "./play-sequence";
+import { isSameStep, partSequence } from "./play-sequence";
 import { useSpokenStepName } from "./use-step-name";
-
-function isSame(first: PlayScoreStep, second: PlayScoreStep): boolean {
-  return JSON.stringify({ ...first, beats: 0 }) === JSON.stringify({ ...second, beats: 0 });
-}
 
 function useStepWords({ score, snapshot }: { score: PlayScore; snapshot: PlaySnapshot }) {
   const part = score.parts[snapshot.part] ?? { steps: [], times: 1 };
@@ -40,7 +33,7 @@ function useStepWords({ score, snapshot }: { score: PlayScore; snapshot: PlaySna
   ];
 
   // The microphone hears a screen reader, so a shape is described only the first time.
-  return before.some((item) => isSame(item, step))
+  return before.some((item) => isSameStep(item, step))
     ? nameOf(step)
     : [nameOf(step), positionOf(step.position)].filter(Boolean).join(". ");
 }

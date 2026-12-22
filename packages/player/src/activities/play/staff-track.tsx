@@ -9,10 +9,12 @@ import { type StepState, stepStates } from "./step-state";
 import { Track } from "./track";
 import { TrackMarks } from "./track-marks";
 
-const SCALE = 1.5;
+const SCALE = { narrow: 1.5, wide: 2.1 };
+const WIDE = 640;
 const BAR_WIDTH = 150;
 const CLEF_WIDTH = 90;
-const HEIGHT = 128;
+/** Before scaling: the staff with a ledger line or two on each side. */
+const HEIGHT = 86;
 const MARK_ROOM = 24;
 
 const INK: Record<StepState, string> = {
@@ -39,7 +41,7 @@ function repeatAbc(abc: string, times: number): string {
   return `${abc.slice(0, bodyAt)}${bars} |]`;
 }
 
-function useStaff(part: PlayScorePart) {
+function useStaff(part: PlayScorePart, scale: number) {
   const canvas = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState<Drawn>({ end: 0, notes: [] });
   const abcjs = notationEngine.useModule({ wait: true });
@@ -58,7 +60,7 @@ function useStaff(part: PlayScorePart) {
       paddingleft: 0,
       paddingright: 0,
       paddingtop: 0,
-      scale: SCALE,
+      scale,
       staffwidth: CLEF_WIDTH + barsOf(part) * part.times * BAR_WIDTH,
     });
 
@@ -71,8 +73,12 @@ function useStaff(part: PlayScorePart) {
       },
     );
 
-    setDrawn({ end: host.scrollWidth, notes });
-  }, [abcjs, part]);
+    const bars = [...host.querySelectorAll(".abcjs-bar")].map(
+      (bar) => bar.getBoundingClientRect().right - from,
+    );
+
+    setDrawn({ end: Math.max(0, ...bars), notes });
+  }, [abcjs, part, scale]);
 
   return { canvas, drawn };
 }
@@ -86,7 +92,9 @@ export function StaffTrack({
   snapshot: PlaySnapshot;
   width: number;
 }) {
-  const { canvas, drawn } = useStaff(part);
+  const scale = width < WIDE ? SCALE.narrow : SCALE.wide;
+  const height = Math.round(HEIGHT * scale);
+  const { canvas, drawn } = useStaff(part, scale);
   const steps = useMemo(() => partSequence(part), [part]);
 
   const layout = useMemo(
@@ -106,16 +114,19 @@ export function StaffTrack({
   }, [drawn, states]);
 
   return (
-    <Track
-      className="h-38"
-      isPaused={stage === "paused"}
-      layout={layout}
-      step={step}
-      timeline={timeline}
-      width={width}
-    >
-      <TrackMarks states={states} xs={layout.xs} />
-      <div ref={canvas} style={{ height: HEIGHT, marginTop: MARK_ROOM }} />
-    </Track>
+    <div style={{ height: height + MARK_ROOM }}>
+      <Track
+        className="h-full"
+        countsOver
+        isPaused={stage === "paused"}
+        layout={layout}
+        step={step}
+        timeline={timeline}
+        width={width}
+      >
+        <TrackMarks states={states} xs={layout.xs} />
+        <div ref={canvas} className="w-max" style={{ height, marginTop: MARK_ROOM }} />
+      </Track>
+    </div>
   );
 }

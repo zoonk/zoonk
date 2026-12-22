@@ -8,6 +8,7 @@ import {
 import { useExtracted, useFormatter } from "next-intl";
 import { midiToNote } from "../../_utils/music-notes";
 import { useNoteNames } from "../../_utils/use-music-labels";
+import { HALF_HOLE } from "./drawing-size";
 
 type Press = { finger: number | null; fret: number };
 
@@ -35,7 +36,11 @@ function useStringWords() {
 function useHoleWords() {
   const t = useExtracted();
 
-  return ({ finger, hand }: InstrumentHole): string => {
+  return ({ finger, hand, id }: InstrumentHole): string => {
+    if (id === HALF_HOLE) {
+      return t("Left index finger over half the hole");
+    }
+
     const fingers: Record<InstrumentHole["finger"], string> = {
       index: hand === "left" ? t("Left index finger") : t("Right index finger"),
       little: hand === "left" ? t("Left little finger") : t("Right little finger"),

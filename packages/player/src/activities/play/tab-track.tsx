@@ -65,6 +65,7 @@ export function TabTrack({
 
       <Track
         className="h-full"
+        countsOver
         isPaused={stage === "paused"}
         layout={layout}
         step={step}

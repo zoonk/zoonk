@@ -62,15 +62,18 @@ export function PlayBar({ set }: { set: PlaySet }) {
 
   return (
     <TaskActionBar>
-      <TaskActions>
+      <div className="flex w-full items-center gap-3">
         <SoundState set={set} />
         {stage === "tuning" && (
-          <QuestionSecondAction className="ms-auto" onClick={() => session.skipTuning()}>
+          <QuestionSecondAction
+            className="ms-auto max-lg:grow-0"
+            onClick={() => session.skipTuning()}
+          >
             {t("Skip")}
           </QuestionSecondAction>
         )}
         <Button
-          className="ms-auto shrink-0"
+          className="shrink-0 lg:first-of-type:ms-auto"
           onClick={() => set.pause()}
           size="icon"
           variant="outline"
@@ -78,7 +81,7 @@ export function PlayBar({ set }: { set: PlaySet }) {
           <PauseIcon aria-hidden="true" />
           <span className="sr-only">{t("Pause")}</span>
         </Button>
-      </TaskActions>
+      </div>
     </TaskActionBar>
   );
 }

@@ -9,6 +9,8 @@ const NUT_X = 72;
 const END_X = DRAWING_WIDTH - 2;
 const EDGE = 26;
 const FRETS = 4;
+/** The nut stays in sight up to here, since a beginner counts frets from it. */
+const FRETS_FROM_NUT = 7;
 const MANY_STRINGS = 5;
 const GAP = { few: 58, many: 46 };
 const NUMBER_ROOM = 22;
@@ -33,7 +35,7 @@ export function pressesOf(position: PlayPosition, strings: number): (Press | nul
 function fretWindow(frets: readonly number[]): { count: number; first: number } {
   const highest = Math.max(FRETS, ...frets);
   const lowest = Math.min(highest, ...frets);
-  const first = highest === FRETS ? 1 : Math.min(lowest, highest - FRETS + 1);
+  const first = highest <= FRETS_FROM_NUT ? 1 : Math.min(lowest, highest - FRETS + 1);
   return { count: highest - first + 1, first };
 }
 

@@ -6,7 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { InstrumentPosition } from "../_components/instruments/instrument-position";
 import { BlockTrack } from "./block-track";
 import { isSounded, partSequence } from "./play-sequence";
-import { PlayStageBody, PlayStageFrame } from "./play-stage";
+import { PlayStageBody, PlayStageFrame, SHORT_STAGE_CLASS } from "./play-stage";
 import { StaffTrack } from "./staff-track";
 import { StepName } from "./step-name";
 import { SungTrack } from "./sung-track";
@@ -44,12 +44,12 @@ export function StepView({
   }
 
   return (
-    <PlayStageFrame>
-      <PlayStageBody isBeside={drawing.kind === "holes"}>
-        <StepName name={nameOf(step)} />
+    <PlayStageFrame className={SHORT_STAGE_CLASS.frame}>
+      <PlayStageBody className={SHORT_STAGE_CLASS.body} isBeside={drawing.kind === "holes"}>
+        <StepName className={SHORT_STAGE_CLASS.name} name={nameOf(step)} />
 
         {drawing.kind === "height" ? (
-          <div className="min-h-0 w-full flex-1" ref={ref}>
+          <div className={cn("min-h-0 w-full flex-1", SHORT_STAGE_CLASS.drawing)} ref={ref}>
             <SungTrack part={part} readPitch={readPitch} snapshot={snapshot} width={width} />
           </div>
         ) : (
@@ -57,6 +57,7 @@ export function StepView({
             className={cn(
               "flex min-h-0 w-full shrink flex-col items-center justify-center",
               drawing.kind === "holes" && "h-full max-w-1/2",
+              SHORT_STAGE_CLASS.drawing,
               snapshot.hint && "motion-safe:animate-pulse",
             )}
           >
@@ -72,7 +73,7 @@ export function StepView({
       </PlayStageBody>
 
       {drawing.kind !== "height" && (
-        <div className="shrink-0" ref={ref}>
+        <div className={cn("min-w-0 shrink-0", SHORT_STAGE_CLASS.strip)} ref={ref}>
           <PartTrack part={part} score={score} snapshot={snapshot} width={width} />
         </div>
       )}

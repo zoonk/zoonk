@@ -4,7 +4,7 @@ import {
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { InstrumentDrawing } from "./drawing";
-import { DRAWING_WIDTH } from "./drawing-size";
+import { DRAWING_WIDTH, HALF_HOLE } from "./drawing-size";
 
 const LADDER = { gap: 30, height: 10, highest: 8, room: 60, short: 22, wide: 46 } as const;
 
@@ -115,7 +115,7 @@ export function ValvesDrawing({
   );
 }
 
-const SLIDE = { bend: 34, bottom: 116, end: 268, mouth: 44, start: 58, top: 48 } as const;
+const SLIDE = { bend: 34, bottom: 116, end: 276, mouth: 50, start: 98, top: 48 } as const;
 const SLIDE_HEIGHT = 200;
 const TICKS_Y = 172;
 const PLACE_SIZE = { here: 21, other: 16 };
@@ -176,6 +176,17 @@ export function SlideDrawing({
 
 const HOLE = { inset: 0.42, key: { height: 0.52, width: 0.86 }, room: 0.8, tube: 0.72, unit: 40 };
 
+/** The finger rolls down and leaves the first hole half open, which no key does. */
+function HalfHole({ radius, x, y }: { radius: number; x: number; y: number }) {
+  return (
+    <path
+      className="fill-foreground stroke-foreground"
+      d={`M${x - radius} ${y}a${radius} ${radius} 0 0 0 ${radius * 2} 0z`}
+      strokeWidth={3}
+    />
+  );
+}
+
 /** Drawn as it's held, mouthpiece up. */
 export function HolesDrawing({
   holes,
@@ -184,7 +195,7 @@ export function HolesDrawing({
   holes: readonly InstrumentHole[];
   position: PositionOf<"holes">;
 }) {
-  const xs = holes.map((hole) => hole.x);
+  const xs = holes.flatMap((hole) => (hole.id === HALF_HOLE ? [] : [hole.x]));
   const ys = holes.map((hole) => hole.y);
   const side = Math.max(...xs.map((x) => Math.abs(x)), HOLE.tube) + HOLE.room;
   const top = Math.min(...ys) - HOLE.room;
@@ -204,6 +215,12 @@ export function HolesDrawing({
       />
 
       {holes.map((hole) => {
+        if (hole.id === HALF_HOLE) {
+          return position.closed.includes(hole.id) ? (
+            <HalfHole key={hole.id} radius={HOLE.inset * HOLE.unit} x={toX(0)} y={toY(0)} />
+          ) : null;
+        }
+
         const isClosed = position.closed.includes(hole.id);
 
         const style = isClosed

@@ -12,6 +12,7 @@ import { forgetHandedStory, readHandedStory } from "@/lib/session/story-handoff"
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
 import { useContinueStudy } from "@/lib/session/use-study-navigation";
+import { type PlayedSet } from "@zoonk/core/library/instruments/play-contract";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
@@ -20,10 +21,12 @@ import { QuestionBlock } from "@zoonk/learn/session/question-block/question-bloc
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
+import { useBlockTitle } from "@zoonk/learn/session/use-block-copy";
 import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { type ComponentProps, useEffect } from "react";
+import { LazyPlayBlock } from "./lazy-play-block";
 import { LazySessionSayIt, SayItStepPreload } from "./lazy-say-it-step";
 import { SESSION_EXIT_HREF } from "./session-exit";
 
@@ -46,9 +49,30 @@ export function SessionBlockClient({
   const lessonHref = useLessonPlayerHref();
   const questionTutor = useQuestionTutor(tutor);
   const stopTitle = useStopTitle();
+  const blockTitle = useBlockTitle();
   const ids = { blockId: detail.block.id, sessionId };
   const firstUnanswered = detail.questions.find((question) => question.answered === null)?.itemId;
   const canSayIt = useCanSayIt();
+
+  const finish = (played?: PlayedSet) =>
+    noteAppWrite(finishStudyBlockAction({ ...ids, played, timeZone: getLocalTimeZone() }));
+
+  if (detail.play) {
+    return (
+      <TaskStudyBlockSkip offer={offer}>
+        <LazyPlayBlock
+          block={detail.block}
+          buddy={tutor.buddy}
+          continueSession={continueStudy}
+          exitHref={SESSION_EXIT_HREF}
+          finish={finish}
+          key={detail.block.id}
+          score={detail.play.score}
+          title={stop ? stopTitle(stop) : blockTitle(detail.block)}
+        />
+      </TaskStudyBlockSkip>
+    );
+  }
 
   return (
     <TaskStudyBlockSkip offer={offer}>
@@ -58,8 +82,7 @@ export function SessionBlockClient({
           answer: (input) => sendStudyAnswer({ ...ids, ...input }),
           continueSession: continueStudy,
           // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
-          finish: () =>
-            noteAppWrite(finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() })),
+          finish: () => finish(),
           refresh: () => router.refresh(),
         }}
         buddy={tutor.buddy}

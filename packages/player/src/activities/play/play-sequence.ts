@@ -36,3 +36,8 @@ export function stepMidis(step: PlayScoreStep, transpose = 0): number[] {
 
   return (step.kind === "note" ? [step.midi] : step.midis).map((midi) => midi + transpose);
 }
+
+/** Whether two steps ask for the same thing, however long each lasts. */
+export function isSameStep(first: PlayScoreStep, second: PlayScoreStep): boolean {
+  return JSON.stringify({ ...first, beats: 0 }) === JSON.stringify({ ...second, beats: 0 });
+}

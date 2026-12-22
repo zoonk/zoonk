@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { type PlaySnapshot } from "./play-context";
 import { partSequence, stepBeats } from "./play-sequence";
 import { type StepState, stepStates } from "./step-state";
-import { Track } from "./track";
+import { Track, lineAt, restingOffset } from "./track";
 import { useStepName } from "./use-step-name";
 
 const OCTAVE = 12;
@@ -21,7 +21,6 @@ const GAP = 4;
 /** Room above the highest note and under the lowest, to see how far off a voice is. */
 const ROOM_SEMITONES = 3;
 const FEWEST_SEMITONES = 12;
-const LINE_SHARE = 28;
 
 const BAR_CLASS: Record<StepState, string> = {
   ahead: "bg-muted text-foreground",
@@ -46,7 +45,7 @@ function nearestOctave(midi: number, target: number): number {
 export function SungTrack({
   part,
   readPitch,
-  snapshot: { marks, part: index, stage, step, timeline, transpose },
+  snapshot: { isAlong, isSounding, marks, part: index, stage, step, timeline, transpose },
   width,
 }: {
   part: PlayScorePart;
@@ -73,11 +72,17 @@ export function SungTrack({
   const target = current?.kind === "note" ? current.midi : lowest;
   const states = stepStates({ count: steps.length, marks: marks[index] ?? [], timeline });
 
+  const isListening = stage === "playing" && !isAlong && !isSounding;
+
+  const x = timeline
+    ? lineAt(width)
+    : restingOffset({ layout, step, width }) + (layout.xs[step] ?? 0) + SHORTEST / 2;
+
   useEffect(() => {
     let request = 0;
 
     function draw() {
-      const sung = readPitch();
+      const sung = isListening ? readPitch() : null;
 
       if (dot.current) {
         dot.current.style.opacity = sung === null ? "0" : "1";
@@ -94,7 +99,7 @@ export function SungTrack({
 
     draw();
     return () => cancelAnimationFrame(request);
-  }, [highest, readPitch, span, target, transpose]);
+  }, [highest, isListening, readPitch, span, target, transpose]);
 
   return (
     <div className="relative h-full min-h-48 w-full" data-slot="sung-track">
@@ -108,7 +113,7 @@ export function SungTrack({
       >
         {steps.map((item, place) => {
           const state = states[place] ?? "ahead";
-          const x = layout.xs[place] ?? 0;
+          const from = layout.xs[place] ?? 0;
 
           return state === "hidden" || item.kind !== "note" ? null : (
             <span
@@ -120,9 +125,9 @@ export function SungTrack({
               key={place}
               style={{
                 height: BAR_HEIGHT,
-                left: x + GAP / 2,
+                left: from + GAP / 2,
                 top: `${topOf(item.midi)}%`,
-                width: (layout.xs[place + 1] ?? x) - x - GAP,
+                width: (layout.xs[place + 1] ?? from) - from - GAP,
               }}
             >
               {state === "heard" ? <CheckIcon className="size-5" /> : nameOf(item)}
@@ -135,7 +140,7 @@ export function SungTrack({
         aria-hidden="true"
         className="bg-foreground ring-background pointer-events-none absolute -translate-1/2 rounded-full opacity-0 ring-4"
         ref={dot}
-        style={{ height: DOT, left: `${LINE_SHARE}%`, width: DOT }}
+        style={{ height: DOT, left: x, width: DOT }}
       />
     </div>
   );

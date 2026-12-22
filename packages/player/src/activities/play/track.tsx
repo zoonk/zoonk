@@ -7,6 +7,8 @@ import { type PlayTimeline } from "./play-timeline";
 
 /** How far from the start of the strip the learner plays: room for what just passed, more for what comes. */
 const LINE_SHARE = 0.28;
+/** Waiting, the strip moves only once its step nears the middle, so a staff keeps its clef at first. */
+const WAITING_SHARE = 0.42;
 const LEAD_PX = 64;
 const PULSE = 0.6;
 
@@ -17,7 +19,8 @@ export type TrackLayout = {
   xs: readonly number[];
 };
 
-function lineAt(width: number): number {
+/** Where the line that marks now stands. */
+export function lineAt(width: number): number {
   return Math.round(width * LINE_SHARE);
 }
 
@@ -42,25 +45,23 @@ function placeOf(beat: number, { beats, xs }: TrackLayout): number {
   return x + ((beat - from) / length) * ((xs[step + 1] ?? x) - x);
 }
 
-function restingOffset({
-  isWaiting,
+/** Where the strip sits while a step waits. */
+export function restingOffset({
   layout,
   step,
   width,
 }: {
-  isWaiting: boolean;
   layout: TrackLayout;
   step: number;
   width: number;
 }): number {
   const total = layout.xs.at(-1) ?? 0;
 
-  if (isWaiting && total <= width) {
+  if (total <= width) {
     return (width - total) / 2;
   }
 
-  const offset = lineAt(width) - (layout.xs[step] ?? 0);
-  return isWaiting ? Math.min(0, Math.max(width - total, offset)) : offset;
+  return Math.min(0, Math.max(width - total, width * WAITING_SHARE - (layout.xs[step] ?? 0)));
 }
 
 /** Follows the clock outside React's render, so a slow phone still moves it evenly. */
@@ -112,7 +113,15 @@ function useTimedTrack({
   return { line, strip };
 }
 
-function CountIn({ layout, timeline }: { layout: TrackLayout; timeline: PlayTimeline }) {
+function CountIn({
+  isOver,
+  layout,
+  timeline,
+}: {
+  isOver: boolean;
+  layout: TrackLayout;
+  timeline: PlayTimeline;
+}) {
   const startsAt = timeline.starts[timeline.from] ?? 0;
 
   return timeline.clicks.map((click) => {
@@ -122,7 +131,10 @@ function CountIn({ layout, timeline }: { layout: TrackLayout; timeline: PlayTime
 
     return (
       <span
-        className="bg-foreground absolute top-1/2 size-4 -translate-1/2 rounded-full"
+        className={cn(
+          "bg-foreground absolute size-4 -translate-1/2 rounded-full",
+          isOver ? "top-3" : "top-1/2",
+        )}
         key={click}
         style={{ left: x }}
       />
@@ -137,6 +149,7 @@ function CountIn({ layout, timeline }: { layout: TrackLayout; timeline: PlayTime
 export function Track({
   children,
   className,
+  countsOver = false,
   isPaused = false,
   layout,
   step,
@@ -145,6 +158,8 @@ export function Track({
 }: {
   children: React.ReactNode;
   className?: string;
+  /** Counts in over written music, whose clef sits where the count would run. */
+  countsOver?: boolean;
   isPaused?: boolean;
   layout: TrackLayout;
   step: number;
@@ -171,14 +186,11 @@ export function Track({
         ref={strip}
         style={
           isWaiting
-            ? {
-                translate: `${restingOffset({ isWaiting, layout, step, width })}px`,
-                width: layout.xs.at(-1),
-              }
+            ? { translate: `${restingOffset({ layout, step, width })}px`, width: layout.xs.at(-1) }
             : { width: layout.xs.at(-1) }
         }
       >
-        {timeline && <CountIn layout={layout} timeline={timeline} />}
+        {timeline && <CountIn isOver={countsOver} layout={layout} timeline={timeline} />}
         {children}
       </div>
 

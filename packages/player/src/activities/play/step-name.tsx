@@ -11,7 +11,7 @@ export function StepName({ className, name }: { className?: string; name: string
       className={cn("shrink-0 text-center leading-none font-semibold whitespace-nowrap", className)}
       data-slot="play-step-name"
       style={{
-        fontSize: `min(20cqb, 11rem, calc(100cqi / ${Math.max(2, name.length) * LETTER_WIDTH}))`,
+        fontSize: `min(var(--step-name, 20cqb), 11rem, calc(100cqi / ${Math.max(2, name.length) * LETTER_WIDTH}))`,
       }}
     >
       {name}
