@@ -1,0 +1,204 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "The system asks for the camera with this reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk nimmt Fotos von deinen Notizen oder Seiten auf, um sie zu lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk takes photos of your notes or pages to read them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk toma fotos de tus apuntes o páginas para leerlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk prend en photo tes notes ou tes pages pour les lire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk fotografa i tuoi appunti o le tue pagine per leggerli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートやページの内容を読み取るために写真を撮ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트나 책의 내용을 읽기 위해 사진을 찍어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk robi zdjęcia twoich notatek lub stron, żeby je odczytać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Zoonk tira fotos das suas anotações ou páginas para ler o conteúdo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk, notlarını veya sayfalarını okumak için fotoğraflarını çeker."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "The system asks for the microphone with this reason. Calls are the speaking practice with a character.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk hört dich bei Sprechübungen, Gesprächen und Musiklektionen. Was du spielst oder singst, wird nie aufgenommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk te escucha en los ejercicios orales, las conversaciones y las lecciones de música. Lo que tocas o cantas nunca se graba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk t’écoute pendant les exercices oraux, les conversations et les leçons de musique. Ce que tu joues ou chantes n’est jamais enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk ti ascolta negli esercizi orali, nelle conversazioni e nelle lezioni di musica. Quello che suoni o canti non viene mai registrato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スピーキング練習、会話、音楽レッスンで音を聴き取ります。演奏や歌声を録音することはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말하기 연습, 대화, 음악 레슨에서 소리를 들어요. 연주와 노래는 절대 녹음하지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk słucha cię podczas ćwiczeń mówienia, rozmów i lekcji muzyki. Twoja gra i śpiew nigdy nie są nagrywane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Zoonk ouve você nos exercícios de fala, nas conversas e nas aulas de música. O que você toca ou canta nunca é gravado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk seni konuşma alıştırmalarında, sohbetlerde ve müzik derslerinde dinler. Çaldıkların ve söylediklerin hiçbir zaman kaydedilmez."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "The system asks to add to the learner's photos with this reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk speichert die Mindmaps, die du auswählst, in deinen Fotos."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk saves the mind maps you choose to your photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk guarda en tus fotos los mapas mentales que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk enregistre dans tes photos les cartes mentales que tu choisis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk salva tra le tue foto le mappe mentali che scegli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだマインドマップを写真に保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 마인드맵을 사진에 저장해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk zapisuje wybrane przez ciebie mapy myśli w twoich zdjęciach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Zoonk salva os mapas mentais que você escolher nas suas fotos."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk, seçtiğin zihin haritalarını fotoğraflarına kaydeder."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
