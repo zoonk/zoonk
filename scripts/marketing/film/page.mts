@@ -110,16 +110,17 @@ function paint({
   return Promise.all([...document.images].map((image) => image.decode())).then(() => true);
 }
 
-export async function openStage(browser: Browser, cut: Cut, scale: number) {
+export async function openStage(browser: Browser, cut: Cut, scale: number, onPaper = true) {
   const size = SIZES[cut];
   const page = await browser.newPage({ deviceScaleFactor: scale, viewport: size });
   // A page from a file may load the film's pictures from disk, which one made from a string may not.
   await page.goto(pathToFileURL(join(import.meta.dirname, "blank.html")).href);
   await page.addStyleTag({ content: css });
-  const texture = await paper(browser, size);
+  const texture = onPaper ? await paper(browser, size) : null;
 
   await page.evaluate((source) => {
-    document.body.innerHTML = `<div id="world"></div><img id="paper" src="${source}" style="width:100vw;height:100vh">`;
+    const fibre = `<img id="paper" src="${source}" style="width:100vw;height:100vh">`;
+    document.body.innerHTML = `<div id="world"></div>${source ? fibre : ""}`;
     return document.fonts.load("800 100px Geist");
   }, texture);
 

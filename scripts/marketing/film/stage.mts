@@ -47,6 +47,8 @@ export type Film = {
   bpm: number;
   /** A number of frames that fits the beat evenly keeps every cut exactly on it. */
   fps: number;
+  /** Paper fibre over every frame. A film of flat color turns it off. */
+  paper?: boolean;
   shots: Shot[];
   /** A still that isn't in the film, such as a thumbnail. */
   stills?: Shot[];

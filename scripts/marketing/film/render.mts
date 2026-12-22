@@ -111,7 +111,7 @@ async function saveStills(wanted: string[]) {
 
   await Promise.all(
     Array.from({ length: Math.min(jobs.length, Number(values.workers)) }, async () => {
-      const page = await openStage(browser, cut, Number(values.scale ?? 1));
+      const page = await openStage(browser, cut, Number(values.scale ?? 1), film.paper);
 
       for (let job = jobs.shift(); job?.shot; job = jobs.shift()) {
         await drawFrame(page, job.shot.draw(moment(job.beat)));
@@ -150,7 +150,12 @@ async function drawFrames(folder: string) {
 
   await Promise.all(
     Array.from({ length: workers }, async (_, worker) => {
-      const page = await openStage(browser, cut, values.draft ? DRAFT_SCALE : SCALES[cut]);
+      const page = await openStage(
+        browser,
+        cut,
+        values.draft ? DRAFT_SCALE : SCALES[cut],
+        film.paper,
+      );
 
       // Neighbors go to one page, so it only moves what the last frame already drew.
       for (const [offset, { beat, shot }] of frames
