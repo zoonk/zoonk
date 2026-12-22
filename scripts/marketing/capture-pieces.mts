@@ -66,8 +66,8 @@ async function captureScreen({
   spec: ScreenPieceSpec;
   theme: Theme;
 }): Promise<StillFile> {
-  const { cut, part, screen, through } = spec;
-  const size = { cut, width: WIDTH };
+  const { cut, height: screenHeight = MAX_HEIGHT, part, screen, through } = spec;
+  const size = { cut, height: screenHeight, width: WIDTH };
 
   const { context, page, screenshot } = await openScreen({
     base,
@@ -94,8 +94,8 @@ async function captureScreen({
   const natural = Math.min(
     contentHeight ?? box.height,
     box.height,
-    MAX_HEIGHT - box.y,
-    cut ?? MAX_HEIGHT,
+    screenHeight - box.y,
+    cut ?? screenHeight,
   );
 
   // A screen ends with its last line and the screen's margin, not its empty room under it.

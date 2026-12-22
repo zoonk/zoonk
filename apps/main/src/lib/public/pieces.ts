@@ -4,11 +4,18 @@
  * The capture script reads this list too, so it imports nothing.
  *
  * `part` keeps only the elements it names, `through` keeps the screen down to that element, and
- * `cut` ends it at its last whole line above that height.
+ * `cut` ends it at its last whole line above that height. `height` is a screen taller than a phone's,
+ * for a chat that scrolls on one.
  *
  * @lintignore Knip's production run doesn't see the capture script that reads this.
  */
-export type ScreenPieceSpec = { cut?: number; part?: string; screen: string; through?: string };
+export type ScreenPieceSpec = {
+  cut?: number;
+  height?: number;
+  part?: string;
+  screen: string;
+  through?: string;
+};
 
 const CERTIFICATE = "[data-slot=certificate-drawing]";
 const LESSON_STAGE = "[data-slot=lesson-stage]";
@@ -73,7 +80,7 @@ export const SCREEN_PIECES = {
   tutorLight: { screen: "tutor-light" },
   tutorPractice: { screen: "tutor-practice" },
   tutorSchool: { screen: "tutor-school" },
-  tutorWay: { screen: "tutor-way" },
+  tutorWay: { height: 960, screen: "tutor-way" },
   understoodBiology: { screen: "understood-biology" },
   understoodMarketing: { screen: "understood-marketing" },
   understoodNotes: { screen: "understood-notes" },

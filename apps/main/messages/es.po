@@ -4662,7 +4662,7 @@ msgstr "Presupuestos"
 #: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.sD1SYB"
 msgid "A tool for <em>every subject.</em>"
-msgstr "Una herramienta para <em>cada materia.</em>"
+msgstr "Una herramienta <em>para cada materia.</em>"
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx

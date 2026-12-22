@@ -12,7 +12,7 @@ export async function InstrumentScene() {
   const t = await getExtracted("marketing");
 
   return (
-    <Scene height={704} phone={680} width={1440}>
+    <Scene height={704} phone={716} width={1440}>
       <Piece
         alt={t("Brazil selected on a map of the Americas.")}
         at={[40, 190, 330, -8]}
