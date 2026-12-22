@@ -4,7 +4,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
-import { addBrandLanguage } from "./manage";
+import { switchLanguage } from "./manage";
 
 /**
  * Offers the page in one more language, written from the company's website when it isn't yet. In the
@@ -28,7 +28,7 @@ export const addPageLanguage = defineBrandAction({
   returnPath: DASHBOARD_PATHS.languages,
   role: "admin",
   async run(actor, { language }) {
-    const { status } = await addBrandLanguage(actor, language);
+    const { status } = await switchLanguage(actor, { language, on: true });
     return status === "saved" ? { status: "done" } : { problem: "gone", status: "refused" };
   },
 });

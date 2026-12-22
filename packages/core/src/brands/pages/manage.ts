@@ -126,10 +126,12 @@ export async function getStaffPageLink(organizationId: string) {
   return url.toString();
 }
 
-/** Which languages the page is offered in; one it isn't written in yet starts being written. */
-async function saveLanguages(
+type LanguageSwitch = { language: string; on: boolean };
+
+/** Internal: the caller checked the person and the language. One not written yet starts being written. */
+export async function switchLanguage(
   { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
-  choose: (current: readonly string[]) => readonly string[],
+  { language, on }: LanguageSwitch,
 ) {
   const result = await withTeamLocked(organizationId, async (tx) => {
     const row = await tx.brandSite.findUnique({
@@ -141,13 +143,14 @@ async function saveLanguages(
       },
     });
 
-    const primary = row?.languages[0];
+    const [primary, ...others] = row?.languages ?? [];
 
     if (!primary) {
       return { status: "notFound" as const };
     }
 
-    const enabled = [...new Set([primary, ...choose(row.languages)])];
+    const kept = others.filter((code) => code !== language);
+    const enabled = on && language !== primary ? [primary, ...kept, language] : [primary, ...kept];
 
     const pages = await tx.brandPage.findMany({
       select: { language: true },
@@ -157,8 +160,8 @@ async function saveLanguages(
     await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId } });
 
     const jobs = enabled
-      .filter((language) => !pages.some((page) => page.language === language))
-      .map((language) => ({ language, organizationId }));
+      .filter((code) => !pages.some((page) => page.language === code))
+      .map((code) => ({ language: code, organizationId }));
 
     return { jobs, status: "saved" as const };
   });
@@ -172,27 +175,24 @@ async function saveLanguages(
   return result;
 }
 
-export async function setBrandLanguages({
+/**
+ * Offers the page in one more language, or in one less. The page's main language always stays. Only
+ * what the person switched is sent, so two admins never undo each other's.
+ */
+export async function setBrandLanguage({
+  language,
+  on,
   organizationId,
-  languages,
-}: {
-  organizationId?: string;
-  languages: string[];
-}) {
+}: LanguageSwitch & { organizationId?: string }) {
   const actor = await getBrandActor({ organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  return languages.every((language) => isValidLocale(language))
-    ? saveLanguages(actor, () => languages)
+  return isValidLocale(language)
+    ? switchLanguage(actor, { language, on })
     : { status: "invalid" as const };
-}
-
-/** Internal: an approved action checked the person and the language. */
-export function addBrandLanguage(actor: BrandActor, language: string) {
-  return saveLanguages(actor, (current) => [...current, language]);
 }
 
 export async function removeBrandPage({
