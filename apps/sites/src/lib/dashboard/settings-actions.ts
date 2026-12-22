@@ -6,11 +6,25 @@ import { endBrandConnection } from "@zoonk/core/brands/connections/end-connectio
 import { checkBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { setBrandLanguage } from "@zoonk/core/brands/pages/manage";
 import { cancelInvitation } from "@zoonk/core/brands/team/invitations";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { refresh } from "next/cache";
+import { z } from "zod";
+
+const languageSchema = z.object({ language: z.enum(SUPPORTED_LOCALES), on: z.boolean() });
+const toolSchema = z.object({ clientId: z.string().min(1), userId: uuidSchema() });
 
 /** The company comes from the page's own address, never from the browser. */
-export async function setLanguageAction(change: { language: string; on: boolean }) {
-  const { status } = await setBrandLanguage(change);
+export async function setLanguageAction(change: Unchecked<{ language: string; on: boolean }>) {
+  const parsed = languageSchema.safeParse(change);
+
+  if (!parsed.success) {
+    return { status: "invalid" as const };
+  }
+
+  const { status } = await setBrandLanguage(parsed.data);
 
   if (status === "saved") {
     refresh();
@@ -19,15 +33,20 @@ export async function setLanguageAction(change: { language: string; on: boolean 
   return { status };
 }
 
-export async function disconnectToolAction(tool: { clientId: string; userId: string }) {
-  return endBrandConnection(tool);
+export async function disconnectToolAction(tool: Unchecked<{ clientId: string; userId: string }>) {
+  const parsed = toolSchema.safeParse(tool);
+  return parsed.success ? endBrandConnection(parsed.data) : { status: "notFound" as const };
 }
 
 export async function checkDomainAction() {
   return checkBrandDomain();
 }
 
-export async function cancelInvitationAction(invitationId: string) {
+export async function cancelInvitationAction(invitationId: Unchecked<string>) {
+  if (!isUuid(invitationId)) {
+    return { status: "notFound" as const };
+  }
+
   const { status } = await cancelInvitation({ invitationId });
 
   if (status === "canceled") {
@@ -38,6 +57,6 @@ export async function cancelInvitationAction(invitationId: string) {
 }
 
 /** Core checks the kind, the inputs and the person's role before anything opens for approval. */
-export async function requestProtectedAction(action: BrandActionInput) {
+export async function requestProtectedAction(action: Unchecked<BrandActionInput>) {
   return requestBrandAction({ action });
 }

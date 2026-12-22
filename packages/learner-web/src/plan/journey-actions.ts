@@ -20,16 +20,19 @@ import {
   type PlanDecideReply,
 } from "@zoonk/learn/journey/journey-screen";
 import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { postAsLearner } from "../lib/api/learner-api";
 import { logRefusedInput } from "../lib/refused-input";
 
 export async function changePlanAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   operations: unknown,
 ): Promise<PlanChangeReply | null> {
   const input = pathChangeInputSchema.safeParse({ operations });
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("changePlanAction", input.error);
     return null;
   }
@@ -60,12 +63,12 @@ export async function changePlanAction(
  * plan's reads, so the page this action answers with is the plan with the row back.
  */
 export async function addBackToPlanAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   key: unknown,
 ): Promise<PlanMissions | null> {
   const input = planAdditionSchema.safeParse({ key });
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("addBackToPlanAction", input.error);
     return null;
   }
@@ -76,12 +79,12 @@ export async function addBackToPlanAction(
 
 /** Nothing is saved, so it's safe to ask while the learner weighs their choice. */
 export async function previewPlanChangeAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   operations: unknown,
 ): Promise<PathChangePreview | null> {
   const input = pathChangeInputSchema.safeParse({ operations });
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("previewPlanChangeAction", input.error);
     return null;
   }
@@ -90,37 +93,40 @@ export async function previewPlanChangeAction(
   return result?.status === "ready" ? result.preview : null;
 }
 
-async function answerPlanChange(goalId: string, { changeId, quote, status }: PlanChangeAnswer) {
-  const input = pathChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
+const answerSchema = pathChangeDecisionInputSchema.extend({ changeId: uuidSchema() });
 
-  if (!input.success) {
+async function answerPlanChange(goalId: Unchecked<string>, answer: Unchecked<PlanChangeAnswer>) {
+  const input = answerSchema.safeParse(answer);
+
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("answerPlanChange", input.error);
     return null;
   }
 
-  return decidePathChange({ changeId, decision: input.data, goalId });
+  const { changeId, ...decision } = input.data;
+  return decidePathChange({ changeId, decision, goalId });
 }
 
 /** The change as it stands after the answer; null when it wasn't saved. */
 export async function answerPlanChangeAction(
-  goalId: string,
-  answer: PlanChangeAnswer,
+  goalId: Unchecked<string>,
+  answer: Unchecked<PlanChangeAnswer>,
 ): Promise<PathChangeView | null> {
   const result = await answerPlanChange(goalId, answer);
   return result?.status === "updated" ? result.change : null;
 }
 
 export async function decidePlanChangeAction(
-  goalId: string,
-  answer: PlanChangeAnswer,
+  goalId: Unchecked<string>,
+  answer: Unchecked<PlanChangeAnswer>,
 ): Promise<boolean> {
   return (await answerPlanChangeAction(goalId, answer)) !== null;
 }
 
 /** `refused`: the plan moved on since the change, so the answer no longer applies to it. */
 export async function decidePlanAction(
-  goalId: string,
-  answer: PlanChangeAnswer,
+  goalId: Unchecked<string>,
+  answer: Unchecked<PlanChangeAnswer>,
 ): Promise<PlanDecideReply> {
   const result = await answerPlanChange(goalId, answer);
 
@@ -132,12 +138,12 @@ export async function decidePlanAction(
 }
 
 export async function chooseExamOptionAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   input: unknown,
 ): Promise<(PlanMissions & { change: PathChangeView | null }) | null> {
   const parsed = examChoiceInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(goalId)) {
     await logRefusedInput("chooseExamOptionAction", parsed.error);
     return null;
   }
@@ -151,7 +157,11 @@ export async function chooseExamOptionAction(
     : null;
 }
 
-export async function continueNextLevelAction(goalId: string): Promise<boolean> {
+export async function continueNextLevelAction(goalId: Unchecked<string>): Promise<boolean> {
+  if (!isUuid(goalId)) {
+    return false;
+  }
+
   const response = await postAsLearner({
     path: `/v1/goals/${encodeURIComponent(goalId)}/next-level`,
   });

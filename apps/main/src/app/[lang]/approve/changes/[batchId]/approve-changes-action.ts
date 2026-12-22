@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/brands/changes/decide-brand-changes";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 import { type ApprovalResult } from "../../_components/approval-result";
 
@@ -23,7 +24,7 @@ export type ChangeTarget = z.infer<typeof targetSchema>;
 const inputSchema = z.object({ approval: passkeyAssertionSchema.optional(), target: targetSchema });
 
 export async function approveChangesAction(
-  input: z.input<typeof inputSchema>,
+  input: Unchecked<z.input<typeof inputSchema>>,
 ): Promise<ApprovalResult> {
   const parsed = inputSchema.safeParse(input);
 

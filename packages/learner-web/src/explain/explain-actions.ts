@@ -1,10 +1,11 @@
 "use server";
 
 import { getExplanation } from "@zoonk/core/view-models/explain/get-explanation";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { postAsLearner } from "../lib/api/learner-api";
 
-export async function retryExplanationAction(goalId: string): Promise<boolean> {
+export async function retryExplanationAction(goalId: Unchecked<string>): Promise<boolean> {
   if (!isUuid(goalId)) {
     return false;
   }

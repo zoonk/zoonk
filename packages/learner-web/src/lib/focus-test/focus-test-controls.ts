@@ -5,6 +5,7 @@ import {
   focusTestControlsInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { updateFocusTest } from "@zoonk/core/learner/placement/update-focus-test";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { logRefusedInput } from "../refused-input";
 
@@ -13,7 +14,7 @@ import { logRefusedInput } from "../refused-input";
  * as it stands after the switch, or null when it wasn't saved.
  */
 export async function updateFocusTestAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   input: unknown,
 ): Promise<FocusTestSummary | null> {
   const parsed = focusTestControlsInputSchema.safeParse(input);

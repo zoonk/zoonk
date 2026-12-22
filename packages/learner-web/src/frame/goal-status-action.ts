@@ -8,17 +8,19 @@ import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract"
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import { type GoalStatusOutcome } from "@zoonk/learn/journey/journey-screen";
 import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
 import { readLearnerSummary } from "../lib/learner/read-learner-summary";
 import { logRefusedInput } from "../lib/refused-input";
 import { retryGenerationAction } from "../onboarding/onboarding-actions";
 
 export async function setGoalStatusAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   status: unknown,
 ): Promise<GoalStatusOutcome> {
   const input = pathGoalUpdateInputSchema.safeParse({ status });
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("setGoalStatusAction", input.error);
     return "failed";
   }
@@ -32,10 +34,10 @@ export async function setGoalStatusAction(
   return result?.status === "updated" ? "saved" : "failed";
 }
 
-async function saveGoalUpdate(goalId: string, update: unknown): Promise<boolean> {
+async function saveGoalUpdate(goalId: Unchecked<string>, update: unknown): Promise<boolean> {
   const input = pathGoalUpdateInputSchema.safeParse(update);
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("saveGoalUpdate", input.error);
     return false;
   }
@@ -45,14 +47,14 @@ async function saveGoalUpdate(goalId: string, update: unknown): Promise<boolean>
 }
 
 export async function setGoalCountryAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   targetRegion: unknown,
 ): Promise<boolean> {
   return saveGoalUpdate(goalId, { targetRegion });
 }
 
 export async function applyGoalCountryAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   targetRegion: unknown,
 ): Promise<LearnerSummary | null> {
   return (await saveGoalUpdate(goalId, { targetRegion })) ? readLearnerSummary() : null;
@@ -60,14 +62,14 @@ export async function applyGoalCountryAction(
 
 /** Null goes back to the goal language's own country. */
 export async function setGoalContentCountryAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   contentCountry: unknown,
 ): Promise<boolean> {
   return saveGoalUpdate(goalId, { contentCountry });
 }
 
 export async function applyGoalContentCountryAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   contentCountry: unknown,
 ): Promise<LearnerSummary | null> {
   return (await saveGoalUpdate(goalId, { contentCountry })) ? readLearnerSummary() : null;
@@ -75,12 +77,12 @@ export async function applyGoalContentCountryAction(
 
 /** Null when it didn't save. */
 export async function setGoalAudienceAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   audience: unknown,
 ): Promise<PlanMissions | null> {
   const input = ownLevelChangeInputSchema.safeParse({ audience });
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("setGoalAudienceAction", input.error);
     return null;
   }
@@ -90,14 +92,17 @@ export async function setGoalAudienceAction(
 }
 
 /** Starts a failed rebuild again; the old plan stays until the new one saves. */
-export async function retryGoalRebuildAction(goalId: string): Promise<boolean> {
+export async function retryGoalRebuildAction(goalId: Unchecked<string>): Promise<boolean> {
   return (await retryGenerationAction(goalId)) !== null;
 }
 
-export async function renameGoalAction(goalId: string, displayName: unknown): Promise<boolean> {
+export async function renameGoalAction(
+  goalId: Unchecked<string>,
+  displayName: unknown,
+): Promise<boolean> {
   const input = pathGoalUpdateInputSchema.safeParse({ displayName });
 
-  if (!input.success) {
+  if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("renameGoalAction", input.error);
     return false;
   }

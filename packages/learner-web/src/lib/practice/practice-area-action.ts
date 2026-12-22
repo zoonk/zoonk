@@ -6,6 +6,8 @@ import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
 import { type AreaPracticeOutcome } from "@zoonk/learn/chapter/chapter-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
 import { logRefusedInput } from "../refused-input";
 
 type PracticeBlockResult =
@@ -13,12 +15,12 @@ type PracticeBlockResult =
   | { outcome: Exclude<AreaPracticeOutcome, "started"> };
 
 export async function practiceAreaAction(
-  goalId: string,
-  input: { areaId: string; timeZone: string },
+  goalId: Unchecked<string>,
+  input: Unchecked<{ areaId: string; timeZone: string }>,
 ): Promise<PracticeBlockResult> {
   const parsed = areaPracticeInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(goalId)) {
     await logRefusedInput("practiceAreaAction", parsed.error);
     return { outcome: "failed" };
   }

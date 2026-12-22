@@ -103,6 +103,7 @@
     "./time-zone": "./src/time-zone.ts",
     "./time-zone-cookie-script": "./src/time-zone-cookie-script.ts",
     "./timeout": "./src/timeout.ts",
+    "./unchecked": "./src/unchecked.ts",
     "./unrendered-text": "./src/unrendered-text.ts",
     "./upload": "./src/upload.ts",
     "./url": "./src/url.ts",

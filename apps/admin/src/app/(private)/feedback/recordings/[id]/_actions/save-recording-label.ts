@@ -22,7 +22,7 @@ function readWords(formData: FormData, name: string): string[] {
  * another label never goes with it. Saved, the page shows the grader beside the label.
  */
 export async function saveRecordingLabelAction(
-  previous: AdminActionState,
+  _previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
   await assertAdmin();
@@ -38,11 +38,11 @@ export async function saveRecordingLabelAction(
   });
 
   if (result.status === "invalid") {
-    return { error: result.message, submissionId: previous.submissionId + 1 };
+    return { error: result.message, submissionId: Date.now() };
   }
 
   if (result.status !== "ready") {
-    return { error: ERRORS[result.status], submissionId: previous.submissionId + 1 };
+    return { error: ERRORS[result.status], submissionId: Date.now() };
   }
 
   revalidatePath("/feedback/recordings");

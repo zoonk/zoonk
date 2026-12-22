@@ -2,13 +2,14 @@
 
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { startPlanLinkGoal } from "../lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "../lib/refused-input";
 import { readFirstLessonAction } from "./first-lesson-action";
 
 export async function createGoalsFromPlanLinkAction(
-  planId: string,
+  planId: Unchecked<string>,
   input: unknown,
 ): Promise<CreateGoalsOutcome> {
   const parsed = pathGoalCreateInputSchema.safeParse(input);

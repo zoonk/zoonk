@@ -6,15 +6,17 @@ import { practiceMistakePattern } from "@zoonk/core/language/patterns/practice-m
 import { type PatternPracticeResult } from "@zoonk/learn/language/pattern/language-pattern-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
 import { logRefusedInput } from "../lib/refused-input";
 
 export async function practicePatternAction(
-  patternId: string,
-  input: { answers: string[]; requestId: string; timeZone: string },
+  patternId: Unchecked<string>,
+  input: Unchecked<{ answers: string[]; requestId: string; timeZone: string }>,
 ): Promise<PatternPracticeResult | null> {
   const parsed = mistakePatternPracticeInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(patternId)) {
     await logRefusedInput("practicePatternAction", parsed.error);
     return null;
   }
@@ -31,7 +33,11 @@ export async function practicePatternAction(
   return data.status === "ready" ? data.result : null;
 }
 
-export async function dismissPatternAction(patternId: string): Promise<void> {
+export async function dismissPatternAction(patternId: Unchecked<string>): Promise<void> {
+  if (!isUuid(patternId)) {
+    return;
+  }
+
   const { error } = await safeAsync(() => dismissMistakePattern(patternId));
 
   if (error) {

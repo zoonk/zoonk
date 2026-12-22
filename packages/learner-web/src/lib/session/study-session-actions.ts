@@ -13,6 +13,7 @@ import { type StudyFinishOutcome } from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { logRefusedInput } from "../refused-input";
@@ -33,10 +34,9 @@ type BlockInput = z.infer<typeof blockInputSchema>;
  * Opens the stop that holds a block a buddy answer links, as a tap on that stop does. Null once no
  * stop of the open goal holds it, or when it didn't start.
  */
-export async function openBlockStopAction(input: {
-  blockId: string;
-  timeZone: string;
-}): Promise<StudyBlockOpening | null> {
+export async function openBlockStopAction(
+  input: Unchecked<{ blockId: string; timeZone: string }>,
+): Promise<StudyBlockOpening | null> {
   const parsed = blockStopInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -64,7 +64,9 @@ export async function openBlockStopAction(input: {
   return started?.status === "started" ? started.opening : null;
 }
 
-export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFinishOutcome> {
+export async function finishStudyBlockAction(
+  input: Unchecked<BlockInput>,
+): Promise<StudyFinishOutcome> {
   const parsed = blockInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -93,7 +95,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
 const insightAnswerSchema = memoryInsightAnswerSchema.extend({ insightId: uuidSchema() });
 
 export async function answerMemoryInsightAction(
-  input: MemoryInsightAnswerInput & { insightId: string },
+  input: Unchecked<MemoryInsightAnswerInput & { insightId: string }>,
 ): Promise<MemoryInsightView | null> {
   const parsed = insightAnswerSchema.safeParse(input);
 

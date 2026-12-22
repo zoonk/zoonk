@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { BRAND_PAGES_SECRET_HEADER } from "@zoonk/utils/shared-secret";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { API_URL } from "@zoonk/utils/url";
 import { checkBotId } from "botid/server";
 import { z } from "zod";
@@ -20,10 +21,9 @@ const pageSchema = z.object({ url: z.url({ protocol: /^https?$/u }) });
 type MadePage = { status: "failed" | "invalid" } | { status: "ready"; url: string };
 
 /** Asks the API for the page of the company at `website`, and answers with the address to open. */
-export async function makePageAction(values: {
-  locale: string;
-  website: string;
-}): Promise<MadePage> {
+export async function makePageAction(
+  values: Unchecked<{ locale: string; website: string }>,
+): Promise<MadePage> {
   const input = inputSchema.safeParse(values);
   const website = input.success ? parseWebsiteAddress(input.data.website) : null;
 

@@ -18,12 +18,12 @@ function parseStatus(value: string | null): FeedbackStatus | undefined {
 }
 
 export async function updateMessageStatusAction(
-  previousState: UpdateMessageStatusState,
+  _previousState: UpdateMessageStatusState,
   formData: FormData,
 ): Promise<UpdateMessageStatusState> {
   await assertAdmin();
 
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const messageId = parseFormField(formData, "messageId");
   const status = parseStatus(parseFormField(formData, "status"));
 

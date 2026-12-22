@@ -4,12 +4,13 @@ import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { type CourseStartFailure } from "@zoonk/learner-web/components/course-start/use-course-start";
 import { startPlanLinkGoal } from "@zoonk/learner-web/lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export type StartPlanState = { failure: CourseStartFailure } | { started: true } | null;
 
 export async function startPlanAction(
-  planId: string,
+  planId: Unchecked<string>,
   _state: StartPlanState,
   formData: FormData,
 ): Promise<StartPlanState> {

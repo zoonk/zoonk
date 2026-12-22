@@ -13,11 +13,11 @@ export type ReviewFlagActionState = AdminActionState &
   Partial<StaffWriteOutcome> & { message: string | null };
 
 export async function dismissReviewFlagAction(
-  previousState: ReviewFlagActionState,
+  _previousState: ReviewFlagActionState,
   formData: FormData,
 ): Promise<ReviewFlagActionState> {
   await assertAdmin();
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const flagId = parseFormField(formData, "flagId");
 
   if (!isUuid(flagId)) {
@@ -36,11 +36,11 @@ export async function dismissReviewFlagAction(
 
 /** The API may be down locally, so a failed call returns an error message instead of throwing. */
 export async function rewriteReviewFlagAction(
-  previousState: ReviewFlagActionState,
+  _previousState: ReviewFlagActionState,
   formData: FormData,
 ): Promise<ReviewFlagActionState> {
   const session = await assertAdmin();
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const flagId = parseFormField(formData, "flagId");
 
   if (!isUuid(flagId)) {
