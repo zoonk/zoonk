@@ -77,6 +77,7 @@ export const listPeople = defineCapability({
       status: "ok",
     };
   },
+  summary: "People who agreed you see them",
   title: "People",
 });
 
@@ -153,5 +154,6 @@ export const getPerson = defineCapability({
       status: "ok",
     };
   },
+  summary: "One person, and how far they are",
   title: "Person",
 });

@@ -1,5 +1,5 @@
-import { type ApiRequest } from "./args.ts";
 import { CliError } from "./errors.ts";
+import { type ApiRequest } from "./http.ts";
 
 type SendJson = (request: ApiRequest) => Promise<Record<string, unknown>>;
 

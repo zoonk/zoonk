@@ -30,6 +30,8 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
     actor: BrandActor,
     input: z.output<Input>,
   ) => Promise<CapabilityResult<z.input<z.ZodType<Output>>>>;
+  /** For a person picking from a list; `description` is for an AI. */
+  summary: string;
   title: string;
 };
 

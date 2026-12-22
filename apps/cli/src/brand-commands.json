@@ -6,7 +6,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": ""
+    "path": "",
+    "summary": "Your company's page, plan and links"
   },
   {
     "arguments": [],
@@ -15,7 +16,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/page"
+    "path": "/page",
+    "summary": "The words on your page, by language"
   },
   {
     "arguments": [],
@@ -36,7 +38,8 @@
         "type": "integer"
       }
     ],
-    "path": "/products"
+    "path": "/products",
+    "summary": "Your products"
   },
   {
     "arguments": [],
@@ -62,7 +65,8 @@
         "type": "integer"
       }
     ],
-    "path": "/problems"
+    "path": "/problems",
+    "summary": "What customers struggle with, most common first"
   },
   {
     "arguments": [
@@ -85,7 +89,8 @@
         "type": "integer"
       }
     ],
-    "path": "/problems/{problemId}"
+    "path": "/problems/{problemId}",
+    "summary": "One problem, and what people wrote about it"
   },
   {
     "arguments": [],
@@ -106,7 +111,8 @@
         "type": "integer"
       }
     ],
-    "path": "/courses"
+    "path": "/courses",
+    "summary": "Your courses, and how many people started each"
   },
   {
     "arguments": [
@@ -117,7 +123,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/courses/{courseId}"
+    "path": "/courses/{courseId}",
+    "summary": "One course's chapters and lessons"
   },
   {
     "arguments": [
@@ -128,7 +135,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/lessons/{lessonId}"
+    "path": "/lessons/{lessonId}",
+    "summary": "One lesson's screens"
   },
   {
     "arguments": [],
@@ -149,7 +157,8 @@
         "type": "integer"
       }
     ],
-    "path": "/documents"
+    "path": "/documents",
+    "summary": "What your lessons are written from"
   },
   {
     "arguments": [],
@@ -173,7 +182,8 @@
         "type": "string"
       }
     ],
-    "path": "/openings"
+    "path": "/openings",
+    "summary": "Your job openings"
   },
   {
     "arguments": [],
@@ -205,7 +215,8 @@
         "type": "string"
       }
     ],
-    "path": "/people"
+    "path": "/people",
+    "summary": "People who agreed you see them"
   },
   {
     "arguments": [
@@ -216,7 +227,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/people/{personId}"
+    "path": "/people/{personId}",
+    "summary": "One person, and how far they are"
   },
   {
     "arguments": [],
@@ -225,7 +237,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/numbers"
+    "path": "/numbers",
+    "summary": "How many people learn, week by week"
   },
   {
     "arguments": [],
@@ -234,7 +247,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/bill"
+    "path": "/bill",
+    "summary": "This month's bill so far"
   },
   {
     "arguments": [],
@@ -249,25 +263,28 @@
         "type": "string"
       }
     ],
-    "path": "/change-options"
+    "path": "/change-options",
+    "summary": "What can change, and how"
   },
   {
     "arguments": [],
     "command": "changes check",
     "description": "Says what changes would do, storing nothing. Use it to fix a mistake before propose_changes, with the same input.",
-    "file": false,
+    "file": true,
     "method": "POST",
     "options": [],
-    "path": "/change-checks"
+    "path": "/change-checks",
+    "summary": "What changes would do, storing nothing"
   },
   {
     "arguments": [],
     "command": "changes propose",
     "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
-    "file": false,
+    "file": true,
     "method": "POST",
     "options": [],
-    "path": "/changes"
+    "path": "/changes",
+    "summary": "Suggest changes for an admin to approve"
   },
   {
     "arguments": [],
@@ -291,7 +308,8 @@
         "type": "string"
       }
     ],
-    "path": "/changes"
+    "path": "/changes",
+    "summary": "Changes waiting, or everything that happened"
   },
   {
     "arguments": [
@@ -302,7 +320,8 @@
     "file": false,
     "method": "GET",
     "options": [],
-    "path": "/changes/{batchId}"
+    "path": "/changes/{batchId}",
+    "summary": "Whether suggested changes were approved"
   },
   {
     "arguments": [
@@ -324,7 +343,8 @@
         "type": "string"
       }
     ],
-    "path": "/changes/{batchId}/undo"
+    "path": "/changes/{batchId}/undo",
+    "summary": "Suggest putting back what changes replaced"
   },
   {
     "arguments": [
@@ -335,6 +355,7 @@
     "file": false,
     "method": "POST",
     "options": [],
-    "path": "/changes/{batchId}/withdraw"
+    "path": "/changes/{batchId}/withdraw",
+    "summary": "Take back suggestions nobody approved yet"
   }
 ]

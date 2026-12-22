@@ -105,6 +105,8 @@ describe("the MCP server", () => {
       })),
     );
 
+    expect(tools.filter(({ inputSchema }) => inputSchema.type !== "object")).toStrictEqual([]);
+
     await expect(client.callTool({ arguments: {}, name: "get_company" })).resolves.toMatchObject({
       structuredContent: { id: site.organization.id, name: site.organization.name },
     });

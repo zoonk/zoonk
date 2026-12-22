@@ -88,6 +88,7 @@ export const listCourses = defineCapability({
       status: "ok",
     };
   },
+  summary: "Your courses, and how many people started each",
   title: "Courses",
 });
 
@@ -154,6 +155,7 @@ export const getCourse = defineCapability({
         }
       : NOT_FOUND;
   },
+  summary: "One course's chapters and lessons",
   title: "Course",
 });
 
@@ -226,5 +228,6 @@ export const getLesson = defineCapability({
         }
       : NOT_FOUND;
   },
+  summary: "One lesson's screens",
   title: "Lesson",
 });

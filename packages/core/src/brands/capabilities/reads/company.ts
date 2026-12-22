@@ -88,6 +88,7 @@ export const getCompany = defineCapability({
       status: "ok",
     };
   },
+  summary: "Your company's page, plan and links",
   title: "Company",
 });
 
@@ -134,5 +135,6 @@ export const getPage = defineCapability({
       status: "ok",
     };
   },
+  summary: "The words on your page, by language",
   title: "Page",
 });

@@ -865,6 +865,9 @@ importers:
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -10937,7 +10940,7 @@ snapshots:
     dependencies:
       '@neon/config': 1.18.1
       '@vercel/nft': 1.11.23(rollup@4.71.1)(supports-color@10.2.2)
-      esbuild: 0.28.1
+      esbuild: 0.28.2
       fflate: 0.8.4
     transitivePeerDependencies:
       - encoding
@@ -14284,6 +14287,7 @@ snapshots:
       '@esbuild/win32-arm64': 0.28.1
       '@esbuild/win32-ia32': 0.28.1
       '@esbuild/win32-x64': 0.28.1
+    optional: true
 
   esbuild@0.28.2:
     optionalDependencies:

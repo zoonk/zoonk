@@ -96,6 +96,7 @@ export const describeChanges = defineCapability({
       status: "ok",
     };
   },
+  summary: "What can change, and how",
   title: "What can change",
 });
 
@@ -136,6 +137,7 @@ export const checkChanges = defineCapability({
         }
       : toRefusal(result);
   },
+  summary: "What changes would do, storing nothing",
   title: "Check changes",
 });
 
@@ -152,6 +154,7 @@ export const proposeChanges = defineCapability({
   role: "member",
   run: async ({ organizationId }, input) =>
     toProposed(await proposeBrandChanges({ input, organizationId })),
+  summary: "Suggest changes for an admin to approve",
   title: "Suggest changes",
 });
 
@@ -168,6 +171,7 @@ export const undoChanges = defineCapability({
   role: "member",
   run: async ({ organizationId }, input) =>
     toProposed(await proposeBrandUndo({ input, organizationId })),
+  summary: "Suggest putting back what changes replaced",
   title: "Suggest an undo",
 });
 
@@ -195,6 +199,7 @@ export const withdrawChanges = defineCapability({
         }
       : NO_CHANGES;
   },
+  summary: "Take back suggestions nobody approved yet",
   title: "Withdraw changes",
 });
 
@@ -260,6 +265,7 @@ export const listChanges = defineCapability({
         }
       : NO_CHANGES;
   },
+  summary: "Changes waiting, or everything that happened",
   title: "Changes",
 });
 
@@ -310,5 +316,6 @@ export const getChanges = defineCapability({
       status: "ok",
     };
   },
+  summary: "Whether suggested changes were approved",
   title: "Status of changes",
 });

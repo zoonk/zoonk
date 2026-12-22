@@ -51,6 +51,7 @@ export const listProducts = defineCapability({
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, products: rows }, status: "ok" };
   },
+  summary: "Your products",
   title: "Products",
 });
 
@@ -100,6 +101,7 @@ export const listDocuments = defineCapability({
       status: "ok",
     };
   },
+  summary: "What your lessons are written from",
   title: "Documents",
 });
 
@@ -143,5 +145,6 @@ export const listOpenings = defineCapability({
       status: "ok",
     };
   },
+  summary: "Your job openings",
   title: "Job openings",
 });

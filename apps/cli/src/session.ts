@@ -1,15 +1,15 @@
 import { loginCommand } from "./api-origin.ts";
-import { type ApiRequest } from "./args.ts";
 import { type LoginPlace, type StoredLogin, changeLogin, readLogin } from "./credentials.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
-import { type HttpResult, UNAUTHORIZED, sendRequest } from "./http.ts";
+import { type ApiRequest, type HttpResult, UNAUTHORIZED, sendRequest } from "./http.ts";
 import { refreshLogin } from "./oauth.ts";
+import { type Program } from "./program.ts";
 
 const EXPIRY_MARGIN_MS = 60_000;
 
-export function notLoggedIn(origin: string): CliError {
+export function notLoggedIn({ origin, program }: Pick<LoginPlace, "origin" | "program">): CliError {
   return new CliError(
-    `Not logged in to ${origin}. Run \`${loginCommand(origin)}\`.`,
+    `Not logged in to ${origin}. Run \`${loginCommand(origin, program)}\`.`,
     EXIT_CODES.notLoggedIn,
   );
 }
@@ -37,9 +37,11 @@ function canReplay(login: StoredLogin, maybeRotatedAt: number): boolean {
  */
 async function refreshStored({
   origin,
+  program,
   stored,
 }: {
   origin: string;
+  program: Program;
   stored: StoredLogin;
 }): Promise<{ result: Renewal; save?: StoredLogin | null }> {
   if (stored.maybeRotatedAt !== undefined && !canReplay(stored, stored.maybeRotatedAt)) {
@@ -47,7 +49,7 @@ async function refreshStored({
   }
 
   const maybeRotatedAt = stored.maybeRotatedAt ?? Date.now();
-  const place = { origin, refreshToken: stored.refreshToken };
+  const place = { origin, program, refreshToken: stored.refreshToken };
   const first = await refreshLogin(place);
 
   if (first !== "unconfirmed" && !first.ok && stored.maybeRotatedAt === undefined) {
@@ -76,7 +78,7 @@ async function refreshStored({
 }
 
 /** Refreshes under the file's lock with the latest saved token, so two commands never both send it. */
-async function renewLogin({ file, origin, used }: LoginPlace & { used: StoredLogin }) {
+async function renewLogin({ file, origin, program, used }: LoginPlace & { used: StoredLogin }) {
   const renewed = await changeLogin<Renewal>({
     change: async (stored) => {
       if (!stored) {
@@ -87,7 +89,7 @@ async function renewLogin({ file, origin, used }: LoginPlace & { used: StoredLog
         return { result: stored };
       }
 
-      return refreshStored({ origin, stored });
+      return refreshStored({ origin, program, stored });
     },
     file,
     origin,
@@ -100,20 +102,20 @@ async function renewLogin({ file, origin, used }: LoginPlace & { used: StoredLog
   }
 
   if (!renewed) {
-    throw notLoggedIn(origin);
+    throw notLoggedIn({ origin, program });
   }
 
   return renewed;
 }
 
-async function currentLogin({ file, origin }: LoginPlace): Promise<StoredLogin> {
+async function currentLogin({ file, origin, program }: LoginPlace): Promise<StoredLogin> {
   const login = readLogin({ file, origin });
 
   if (!login) {
-    throw notLoggedIn(origin);
+    throw notLoggedIn({ origin, program });
   }
 
-  return isExpiring(login) ? renewLogin({ file, origin, used: login }) : login;
+  return isExpiring(login) ? renewLogin({ file, origin, program, used: login }) : login;
 }
 
 function send({
@@ -145,16 +147,17 @@ function send({
 export async function sendAuthorized({
   file,
   origin,
+  program,
   read,
   request,
 }: LoginPlace & { read?: "bytes"; request: ApiRequest }): Promise<HttpResult> {
-  const login = await currentLogin({ file, origin });
+  const login = await currentLogin({ file, origin, program });
   const result = await send({ login, origin, read, request });
 
   if (result.status !== UNAUTHORIZED) {
     return result;
   }
 
-  const renewed = await renewLogin({ file, origin, used: login });
+  const renewed = await renewLogin({ file, origin, program, used: login });
   return send({ login: renewed, origin, read, request });
 }
