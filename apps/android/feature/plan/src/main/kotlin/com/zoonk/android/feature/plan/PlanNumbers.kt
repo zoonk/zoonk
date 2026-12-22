@@ -117,16 +117,16 @@ internal fun PreparationDetails(
     standing: Standing,
     links: PlanLinks,
 ) {
-    val (progress, lessons) =
+    val progress =
         when (standing) {
-            is Standing.Preparation -> standing.progress to null
-            is Standing.Progress -> standing.progress to standing
+            is Standing.Preparation -> standing.progress
+            is Standing.Progress -> standing.progress
             is Standing.Language -> return
         }
     val preparation = progress.preparation ?: return
     val forExam = standing is Standing.Preparation
     val locale = currentLocale()
-    val share = lessons?.share ?: preparation.value
+    val share = if (standing is Standing.Progress) standing.share else preparation.value
     val projection = preparation.writtenProjection
     val scoreFirst =
         forExam &&
@@ -135,13 +135,13 @@ internal fun PreparationDetails(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (forExam) PreparationLabel(stringResource(R.string.plan_study_progress))
         Readout(
-            if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
+            if (forExam) formatPercent(share, locale) else formatProgressShare(share, locale),
             style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayMedium,
         )
         Meter(share.toFloat())
     }
     if (forExam && !scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
-    PreparationParts(preparation, if (forExam) null else lessons)
+    PreparationParts(standing, preparation)
     NextSteps(preparation, progress.stillNeeded, forExam, links)
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {
         MetaLine(measureNote(preparation, forExam))
@@ -231,11 +231,10 @@ internal fun scoreRange(
 /** A part with nothing to show yet has no row. */
 @Composable
 private fun PreparationParts(
+    standing: Standing,
     preparation: GoalPreparation,
-    lessons: Standing.Progress?,
 ) {
     val locale = currentLocale()
-    val coverage = preparation.components.coverage
     val mastery = preparation.components.mastery
     val retention = preparation.components.retention
     val mocks = preparation.components.mocks
@@ -248,13 +247,25 @@ private fun PreparationParts(
     ) = stringResource(R.string.plan_done_of_total, formatNumber(done.toDouble(), locale), formatNumber(total.toDouble(), locale))
 
     Column {
-        if (lessons != null) {
-            DetailRow(stringResource(R.string.plan_lessons_studied), count(lessons.studied, lessons.total), mono = true)
-            if (lessons.known > 0) {
-                DetailRow(stringResource(R.string.plan_lessons_known), count(lessons.known, lessons.total), mono = true)
+        when (standing) {
+            is Standing.Preparation -> {
+                standing.topics?.let { topics ->
+                    DetailRow(stringResource(R.string.plan_topics_studied), count(topics.studied, topics.total), mono = true)
+                    if (topics.known > 0) {
+                        DetailRow(stringResource(R.string.plan_topics_known), count(topics.known, topics.total), mono = true)
+                    }
+                }
             }
-        } else {
-            DetailRow(stringResource(R.string.plan_topics_studied), count(coverage.studiedSkills, coverage.totalSkills), mono = true)
+
+            is Standing.Progress -> {
+                val lessons = standing.lessons
+                DetailRow(stringResource(R.string.plan_lessons_studied), count(lessons.studied, lessons.total), mono = true)
+                if (lessons.known > 0) {
+                    DetailRow(stringResource(R.string.plan_lessons_known), count(lessons.known, lessons.total), mono = true)
+                }
+            }
+
+            is Standing.Language -> {}
         }
         if (mastery.value != null) {
             DetailRow(stringResource(R.string.plan_right_answers), count(mastery.correct, mastery.answered), mono = true)

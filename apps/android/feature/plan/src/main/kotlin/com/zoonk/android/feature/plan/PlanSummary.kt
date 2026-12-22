@@ -123,8 +123,8 @@ private fun StandingReadout(
     val style = planReadoutStyle()
     val lessonsDone =
         (standing as? Standing.Progress)
-            ?.takeIf { it.total > 0 }
-            ?.let { lessonsDoneSpoken(it.studied + it.known, it.total) }
+            ?.takeIf { it.lessons.total > 0 }
+            ?.let { lessonsDoneSpoken(it.done, it.lessons.total) }
 
     Box(
         Modifier

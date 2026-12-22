@@ -160,6 +160,7 @@
     <string name="plan_lessons_studied">Lessons studied</string>
     <string name="plan_lessons_known">Lessons you already knew</string>
     <string name="plan_topics_studied">Topics studied</string>
+    <string name="plan_topics_known">Topics you already knew</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s of %2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
