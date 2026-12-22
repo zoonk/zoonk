@@ -215,10 +215,9 @@ const FIXTURES: Fixture[] = [
     ],
     rule: "one-start-note",
     skipped: {
-      "(onboarding)/start/course/[courseId]/page.tsx":
-        'export const A = t("Start free, no account needed.");',
       "components/public/start-free-note.tsx":
         'export const A = t("Start free, no account needed.");',
+      "onboarding/course-start-page.tsx": 'export const A = t("Start free, no account needed.");',
     },
   },
   {

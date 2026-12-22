@@ -1,4 +1,3 @@
-import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
@@ -10,14 +9,17 @@ import { itemListJsonLd } from "@/lib/public/structured-data";
 import { SOLUTION_LOOKS } from "@/lib/public/tones";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { type ReactNode } from "react";
+import { HeroGoal } from "./hero-goal";
 import { getMarketingIndexTitles, getSolutionNames } from "./marketing-names";
-import { Cast, GoalWords, Piece, Prop, Scene } from "./poster";
-import { Field, Headline, em } from "./poster-field";
-import { CenterHero, HeroGoal } from "./poster-hero";
+import { Cast, GoalWords, Piece, Prop } from "./poster-art";
 import "@/components/public/public-site.css";
 import "@/components/public/public-solutions.css";
 

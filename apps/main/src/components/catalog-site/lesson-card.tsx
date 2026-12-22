@@ -1,7 +1,7 @@
-import { type Placed, placeStyle } from "@/components/marketing/poster";
 import { LessonRichLine } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { type Placed, placeStyle } from "@zoonk/ui/components/poster";
 import { type LessonPicture, type ShownLesson } from "./library-lessons";
 
 function LessonFace({ picture: { description, screen } }: { picture: LessonPicture }) {

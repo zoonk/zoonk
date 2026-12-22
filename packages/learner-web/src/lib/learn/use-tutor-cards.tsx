@@ -7,7 +7,7 @@ import {
   getTutorCards,
 } from "@zoonk/learn/conversation/tutor-cards";
 import { useMemo } from "react";
-import { MainLearnProvider } from "../../components/learn/main-learn-provider";
+import { LearnerProvider } from "../../components/learn/learner-provider";
 import { useFrameLearner } from "../../components/learner/learner-seed-provider";
 import { getCourseHref } from "../../data/courses/course-href";
 import {
@@ -82,10 +82,10 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
   }, [decide, goals, homeCountry, router, sendGoal, startTestOut]);
 }
 
-export type MainTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };
+export type LearnerTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };
 
 /** The lesson player isn't a learn screen, so each card brings main's learn links and analytics with it. */
-export function useTutorCards(goalId: string | null, lessonId?: string): MainTutorCards | null {
+export function useTutorCards(goalId: string | null, lessonId?: string): LearnerTutorCards | null {
   const actions = useTutorCardActions(goalId ?? "");
   const appLinks = useTutorAppLinks();
 
@@ -99,11 +99,9 @@ export function useTutorCards(goalId: string | null, lessonId?: string): MainTut
     return {
       appLinks,
       renderPlanChange: (input) => (
-        <MainLearnProvider>{cards.renderPlanChange(input)}</MainLearnProvider>
+        <LearnerProvider>{cards.renderPlanChange(input)}</LearnerProvider>
       ),
-      renderToolOffer: (offer) => (
-        <MainLearnProvider>{cards.renderToolOffer(offer)}</MainLearnProvider>
-      ),
+      renderToolOffer: (offer) => <LearnerProvider>{cards.renderToolOffer(offer)}</LearnerProvider>,
     };
   }, [actions, appLinks, goalId, lessonId]);
 }

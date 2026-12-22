@@ -1,10 +1,12 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
+import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { HeroGoal } from "../hero-goal";
 import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
-import { em } from "../poster-field";
-import { CenterHero, HeroGoal } from "../poster-hero";
+import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
 /** The three questions a visitor asks first, the first one open. */

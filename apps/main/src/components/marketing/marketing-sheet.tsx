@@ -1,5 +1,6 @@
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { SiteSheet } from "@zoonk/ui/components/site-sheet";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -10,8 +11,7 @@ import {
   getMenuSolutions,
   getMenuTools,
 } from "./marketing-menu-data";
-import { ArtImage } from "./poster";
-import { SiteSheet } from "./site-sheet";
+import { ArtImage } from "./poster-art";
 
 function SheetHead({ children }: { children: ReactNode }) {
   return (

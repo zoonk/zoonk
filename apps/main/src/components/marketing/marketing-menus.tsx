@@ -12,7 +12,7 @@ import {
   getMenuSolutions,
   getMenuTools,
 } from "./marketing-menu-data";
-import { ArtImage } from "./poster";
+import { ArtImage } from "./poster-art";
 
 const SOLUTIONS_MENU_ID = "solutions-menu";
 const FEATURES_MENU_ID = "features-menu";

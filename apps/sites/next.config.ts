@@ -1,6 +1,9 @@
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { type NextConfig } from "next";
+import { writeSiteSheetSources } from "./site-sheet";
+
+writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 
 const learner = createLearnerNextConfig({
   apiOnOwnOrigin: true,

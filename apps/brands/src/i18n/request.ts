@@ -1,0 +1,25 @@
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { headers } from "next/headers";
+import { lang } from "next/root-params";
+import { getMessages } from "./messages";
+import { LOCALE_HEADER, routing } from "./routing";
+
+/** The global not-found page has no `[lang]`, so it reads the proxy's header instead. */
+async function getRequestedLocale() {
+  const fromRoute = await lang();
+
+  if (fromRoute) {
+    return fromRoute;
+  }
+
+  const requestHeaders = await headers();
+  return requestHeaders.get(LOCALE_HEADER);
+}
+
+export default getRequestConfig(async () => {
+  const requested = await getRequestedLocale();
+  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+
+  return { locale, messages: await getMessages(locale), timeZone: "UTC" };
+});

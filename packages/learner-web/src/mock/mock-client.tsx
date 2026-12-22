@@ -6,7 +6,7 @@ import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
-import { MainAskTutor, type TutorViewer } from "../components/learn/main-ask-tutor";
+import { LearnerAskTutor, type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useRouter } from "../i18n/navigation";
 import { getFromBrowser } from "../lib/api/browser-api";
 import { noteAppWrite, noteSettledAppWrite } from "../lib/http/app-write-ledger";
@@ -117,7 +117,7 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
     // screen as it was.
     <MockScreen
       actions={actions}
-      ask={<MainAskTutor {...tutor} size="task" target={target} />}
+      ask={<LearnerAskTutor {...tutor} size="task" target={target} />}
       buddy={tutor.buddy}
       hrefs={hrefs}
       key={`${bfcacheId}:${mock.status === "expired"}`}

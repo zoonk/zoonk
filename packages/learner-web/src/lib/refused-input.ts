@@ -14,7 +14,7 @@ function readIssueCodes(error?: Error): Record<string, string> | undefined {
 }
 
 /**
- * Main's own screens build what its Server Actions parse, so input an action refuses from a learner
+ * The app's own screens build what its Server Actions parse, so input an action refuses from a learner
  * or guest is a mismatch between a screen and its contract to hear about, such as a field that lets
  * a learner type more than saving takes. One issue per action, so a newly refused action opens its
  * own. The refusal itself stays in the server's logs: its paths can name fields the caller made up.

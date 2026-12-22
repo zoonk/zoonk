@@ -40,11 +40,20 @@ function syncNextRules(appDir: string) {
   writers.writeAgentFeedbackFiles(appDir);
 }
 
+/** The learner's apps set it once, in the config they share. */
+const SHARED_CONFIG = join(ROOT, "packages/learner-web/next-config.ts");
+
+function setsAgentFeedback(path: string): boolean {
+  return /^\s*agentFeedback: true,/mu.test(readOptional(path) ?? "");
+}
+
 function appsWithoutAgentFeedback(): string[] {
-  return NEXT_APPS.filter(
-    (appDir) =>
-      !/^\s*agentFeedback: true,/mu.test(readOptional(join(appDir, "next.config.ts")) ?? ""),
-  ).map((appDir) => relative(ROOT, appDir));
+  return NEXT_APPS.filter((appDir) => {
+    const config = join(appDir, "next.config.ts");
+    const shared = readOptional(config)?.includes("createLearnerNextConfig(") ?? false;
+
+    return !setsAgentFeedback(shared ? SHARED_CONFIG : config);
+  }).map((appDir) => relative(ROOT, appDir));
 }
 
 function restore({ path, content }: { path: string; content: string | null }) {

@@ -2,25 +2,16 @@ import { appendFile } from "node:fs/promises";
 import { z } from "zod";
 import { getTeamSlug, github, vercel, waitFor } from "./api.mts";
 import {
-  type CourseCacheAccess,
-  cacheEnvironment,
-  getPreviewCacheAccess,
-} from "./cache-environment.mts";
+  type AppUrls,
+  type PreviewAccess,
+  type Project,
+  type Target,
+  getAppEnv,
+  getPreviewAccess,
+  getProject,
+} from "./app-env.mts";
 import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
-
-type Target = "preview" | "staging" | "production";
-type Project = (typeof PROJECTS)[number];
-
-function getProject(app: Project["app"]): Project {
-  const project = PROJECTS.find((candidate) => candidate.app === app);
-
-  if (!project) {
-    throw new Error(`Missing the ${app} project`);
-  }
-
-  return project;
-}
 
 /**
  * A preview's apps reach one another at aliases this deploy assigns, `<project>-pr-<number>-<team>.vercel.app`,
@@ -61,17 +52,6 @@ export async function removePreviewAliases(): Promise<void> {
       }),
     ),
   );
-}
-
-/**
- * Neon's URLs say `sslmode=require`, which pg 8 already treats as `verify-full` but warns about on
- * every boot, since pg 9 will stop verifying the certificate. Only the URL pg reads changes: Prisma's
- * CLI reads the unpooled one and would treat `verify-full` as `prefer`, falling back to plain TCP.
- */
-function withVerifiedCertificate(databaseUrl: string): string {
-  const url = new URL(databaseUrl);
-  url.searchParams.set("sslmode", "verify-full");
-  return url.toString();
 }
 
 const deploymentSchema = z.object({
@@ -152,43 +132,23 @@ export async function cancelBuilds({ runId }: { runId?: string } = {}): Promise<
 }
 
 async function deployApp({
+  access,
   project,
   target,
-  adminAppUrl,
-  apiUrl,
-  cache,
-  mainAppUrl,
   teamSlug,
+  urls,
 }: {
+  access: PreviewAccess | null;
   project: Project;
   target: Target;
-  adminAppUrl: string;
-  apiUrl: string;
-  cache: CourseCacheAccess | null;
-  mainAppUrl: string;
   teamSlug: string;
+  urls: AppUrls;
 }): Promise<{ id: string; project: Project }> {
   if (target === "preview") {
     await assertPullRequestOpen();
   }
 
-  const domain = target === "production" ? project.productionDomain : project.stagingDomain;
-
-  const env = {
-    DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),
-    DATABASE_URL_UNPOOLED: requiredEnv("DATABASE_URL_UNPOOLED"),
-    NEXT_PUBLIC_API_URL: target === "preview" && project.app === "api" ? "" : apiUrl,
-    NEXT_PUBLIC_APP_DOMAIN: target === "preview" ? "" : domain,
-    ...(project.app === "api" ? { ADMIN_APP_URL: adminAppUrl } : {}),
-    ...(project.app === "main" ? {} : { MAIN_APP_URL: mainAppUrl }),
-    ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
-      ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
-      : {}),
-    ...(project.app === "sites"
-      ? {}
-      : { SITES_APP_URL: getAppUrl({ app: "sites", target, teamSlug }) }),
-    ...cacheEnvironment(cache, project.app),
-  };
+  const env = getAppEnv({ access, project, target, urls });
 
   const response = await vercel({
     body: {
@@ -293,7 +253,7 @@ export async function waitForDeployment({
 
 /**
  * Production builds don't take their domains, so a build that fails leaves every app on the last
- * release. Once all three are ready, they go live together and the release waits until each
+ * release. Once all are ready, they go live together and the release waits until each
  * domain serves its new build.
  */
 async function promote(deployments: { id: string; project: Project }[]): Promise<void> {
@@ -323,19 +283,20 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
 }
 
 export async function deploy(target: Target): Promise<void> {
-  const [teamSlug, cache] = await Promise.all([
+  const [teamSlug, access] = await Promise.all([
     target === "preview" ? getTeamSlug() : "",
-    target === "preview" ? getPreviewCacheAccess() : null,
+    target === "preview" ? getPreviewAccess() : null,
   ]);
 
-  const apiUrl = getAppUrl({ app: "api", target, teamSlug });
-  const mainAppUrl = getAppUrl({ app: "main", target, teamSlug });
-  const adminAppUrl = getAppUrl({ app: "admin", target, teamSlug });
+  const urls = {
+    adminAppUrl: getAppUrl({ app: "admin", target, teamSlug }),
+    apiUrl: getAppUrl({ app: "api", target, teamSlug }),
+    mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
+    sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
+  };
 
   const results = await Promise.allSettled(
-    PROJECTS.map((project) =>
-      deployApp({ adminAppUrl, apiUrl, cache, mainAppUrl, project, target, teamSlug }),
-    ),
+    PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
   );
 
   const failures = results.filter((result) => result.status === "rejected");

@@ -281,6 +281,7 @@ export async function loadGoalPlannerLessons({
 
   return withCourseLessonOrder({
     chapters,
+    endChapterId: source?.endChapterId,
     lessons,
     levels: source?.levels,
     startChapterId: source?.startChapterId ?? start?.chapterId ?? null,

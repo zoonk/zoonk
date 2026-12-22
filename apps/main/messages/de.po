@@ -350,6 +350,7 @@ msgstr "Öffne eine Seite, führe eine Aktion aus oder stell eine Frage."
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+#: src/app/[lang]/continue/page.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -1513,6 +1514,47 @@ msgctxt "marketing.qBLsIO"
 msgid "Start at your level."
 msgstr "Starte auf deinem Level."
 
+#: src/app/[lang]/companies/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
+#: src/app/global-not-found.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "HdN0nR"
+msgid "Your questions here"
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "l4DAyZ"
+msgid "Your progress here"
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "-u7FLj"
+msgid "Continue to {brand} as {name}"
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "zFDppN"
+msgid "What {brand} sees"
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "AWJfgX"
+msgid "{brand} can email you. Adults only."
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr ""
+
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
 msgid "Check that it matches the code in your terminal."
@@ -1870,11 +1912,6 @@ msgstr "Wir konnten dich nicht anmelden."
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Noch einmal versuchen"
-
-#: src/app/global-not-found.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "Seite nicht gefunden"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -2846,6 +2883,11 @@ msgctxt "marketing.cXw8Th"
 msgid "The first lessons of a plan to become a data analyst."
 msgstr "Die ersten Lektionen eines Plans, mit dem du Datenanalyst wirst."
 
+#: src/components/marketing/hero-goal.tsx
+msgctxt "marketing.3GLH-d"
+msgid "Examples"
+msgstr "Beispiele"
+
 #. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
 #: src/components/marketing/home-lessons.tsx
 msgctxt "SFqn9B"
@@ -3415,7 +3457,7 @@ msgid "See prices"
 msgstr "Preise ansehen"
 
 #: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster.tsx
+#: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.lnZvgd"
 msgid "I want to"
@@ -5048,11 +5090,6 @@ msgctxt "homePlay.YXktON"
 msgid "Corner {number}"
 msgstr "Ecke {number}"
 
-#: src/components/marketing/poster-hero.tsx
-msgctxt "marketing.3GLH-d"
-msgid "Examples"
-msgstr "Beispiele"
-
 #. Heading over a solution page's last features: more of what a study plan includes.
 #: src/components/marketing/solution-page.tsx
 msgctxt "marketing.viO9ZX"
@@ -6183,17 +6220,17 @@ msgctxt "marketing.DGscY-"
 msgid "The Trickster <em>took this page.</em>"
 msgstr "Der Trickser <em>hat diese Seite gestohlen.</em>"
 
-#. [faq-heading] The heading over a public page's frequently asked questions.
-#: src/components/public/public-questions.tsx
-msgctxt "publicQuestionsTitle"
-msgid "Questions"
-msgstr "Fragen"
-
 #: src/components/public/public-questions.tsx
 #: src/components/public/questions-heading.tsx
 msgctxt "vtHw2p"
 msgid "Still have questions? <link>Ask us</link>."
 msgstr "Noch Fragen? <link>Frage stellen</link>."
+
+#. [faq-heading] The heading over a public page's frequently asked questions.
+#: src/components/public/public-questions.tsx
+msgctxt "publicQuestionsTitle"
+msgid "Questions"
+msgstr "Fragen"
 
 #: src/components/public/questions-heading.tsx
 msgctxt "uUjwhB"

@@ -68,6 +68,11 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 
+  // A company site's learner screens are Main's, so they get Main's room; the company's own page doesn't.
+  if (app === "sites" && where.endsWith(`${sep}learner.css`)) {
+    return MAIN_APP_CSS_BYTES;
+  }
+
   return ["admin", "mailbox", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
 }
 
@@ -215,7 +220,7 @@ export function scopedSheetProblems({
 
   for (const { text } of outOfOrder({ all, some: some.filter((item) => isClass(item)) })) {
     problems.push(
-      `${scopedName} generates "${text}", which ${fullName} doesn't, or generates later. Both take their theme from app/theme.css, so one's rules are some of the other's in the same order.`,
+      `${scopedName} generates "${text}", which ${fullName} doesn't, or generates later. Both take their theme from one theme.css, so one's rules are some of the other's in the same order.`,
     );
   }
 

@@ -1,4 +1,4 @@
-import { type Tone } from "@/lib/public/tones";
+import { type Tone } from "@zoonk/ui/components/poster-field";
 
 export type ShareCardTone = Exclude<Tone, "paper">;
 

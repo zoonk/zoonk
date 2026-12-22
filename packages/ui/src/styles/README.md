@@ -13,7 +13,7 @@ Shared styles for all our applications.
 @source "../../../../packages/ui/src";
 ```
 
-An app visitors open lists only the kit files its code imports, so a class added to a piece it never draws doesn't reach its pages. The blog and the API's sign-in pages import `./kit.sources.css` in place of the kit's `@source`, and their `next.config.ts` writes that list before each build (`writeKitSources` in `sheet-sources.ts`); `next dev` scans the whole kit.
+An app visitors open lists only the kit files its code imports, so a class added to a piece it never draws doesn't reach its pages. The blog, the companies' site and the API's sign-in pages import `./kit.sources.css` in place of the kit's `@source`, and their `next.config.ts` writes that list before each build (`writeKitSources` in `sheet-sources.ts`); `next dev` scans the whole kit.
 
 Import the app stylesheet once in its root layout. `prose` (`typography.css`) is not in `globals.css`, since every page would block on it: import it where a long document is read, from the app stylesheet of an app made of documents (the blog) or from the stylesheet of the one component that renders one (Main's `legal-document.css`, with `@reference`).
 
