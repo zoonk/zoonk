@@ -5,18 +5,22 @@ import { Label } from "@zoonk/ui/components/label";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useId } from "react";
 
-/** One line of a company's page, as its team writes it. */
+/** One thing a company's team writes: a line of its page, or a job's address. */
 export function TextField({
+  isAddress = false,
   isLong = false,
   label,
   maxLength,
   onChange,
+  placeholder,
   value,
 }: {
+  isAddress?: boolean;
   isLong?: boolean;
   label: string;
   maxLength: number;
   onChange: (value: string) => void;
+  placeholder?: string;
   value: string;
 }) {
   const id = useId();
@@ -27,7 +31,9 @@ export function TextField({
     maxLength,
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       onChange(event.target.value),
+    placeholder,
     value,
+    ...(isAddress && { autoCapitalize: "none", inputMode: "url" as const, spellCheck: false }),
   };
 
   return (

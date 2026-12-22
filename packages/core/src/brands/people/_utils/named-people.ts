@@ -19,9 +19,12 @@ function sharesLearning(organizationId: string): BrandPersonWhereInput {
  * someone learns is read through `sharedGoals` and `sharedRequests`, which leave followers out.
  */
 export function namedPeople({
+  openingId,
   organizationId,
   view,
 }: {
+  /** Only the people preparing for this job; `view` is `jobs`. */
+  openingId?: string;
   organizationId: string;
   view: PeopleView;
 }): BrandPersonWhereInput {
@@ -39,7 +42,7 @@ export function namedPeople({
     // Being there says what someone learns.
     jobs: {
       ...sharesLearning(organizationId),
-      user: { goals: { some: { brandOpeningId: { not: null }, organizationId } } },
+      user: { goals: { some: { brandOpeningId: openingId ?? { not: null }, organizationId } } },
     },
     team: { user: { members: { some: { organizationId } } } },
   };
