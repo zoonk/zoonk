@@ -156,7 +156,7 @@
     "src/_browser-tests/activities-society-money.browser.test.tsx": 12.1,
     "src/_browser-tests/activities.browser.test.tsx": 4.3,
     "src/_browser-tests/activity-numeric-answer.browser.test.tsx": 1.4,
-    "src/_browser-tests/check-keeps-place.browser.test.tsx": 55,
+    "src/_browser-tests/check-keeps-place.browser.test.tsx": 35,
     "src/_browser-tests/code-runner-server.browser.test.tsx": 9.7,
     "src/_browser-tests/computing-revision.browser.test.tsx": 5.4,
     "src/_browser-tests/held-enter.browser.test.tsx": 0.1,
