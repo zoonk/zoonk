@@ -4,9 +4,6 @@
     "“%@” isn’t here yet." : {
       "comment" : "Shown when no brand on the list matches what the person typed in its search. The value is what they typed."
     },
-    "%@ sees your name and email." : {
-      "comment" : "Asked once, before someone first follows a company: what the company will see about them."
-    },
     "Brands didn’t load" : {
       "comment" : "The list of brands didn't load"
     },
@@ -54,6 +51,69 @@
     },
     "Zoonk for brands" : {
       "comment" : "Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name."
+    },
+    "%@ can email you. Adults only." : {},
+    "%@ sees your name and email. Adults only." : {
+      "comment" : "Asked once, before someone first follows a company: what the company will see about them."
+    },
+    "Build my plan" : {},
+    "Cancel" : {},
+    "Change it" : {},
+    "Continue" : {},
+    "Continue to %@ as %@" : {
+      "comment" : "Asked once, before someone first learns with a company. The first value is the company's name, the second the person's first name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Continue to %1$@ as %2$@"
+          }
+        }
+      }
+    },
+    "Finding what will help" : {
+      "comment" : "Title while we work out which of a company's products help with what a person wants."
+    },
+    "Fix something" : {
+      "comment" : "The button beside “Build my plan”, for a person to correct what we understood of what they want."
+    },
+    "Here’s what we understood" : {
+      "comment" : "Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help."
+    },
+    "Learn it on Zoonk" : {},
+    "Looking at your photo" : {
+      "comment" : "Title while we look at the photo a person sent a company."
+    },
+    "This one goes beyond %@" : {
+      "comment" : "Title when nothing a company makes helps with what a person wants. The value is its name, like “Halden Bikes”."
+    },
+    "Try again" : {},
+    "We can’t help with this one" : {},
+    "We couldn’t read this" : {},
+    "We couldn’t start your plan. Try again." : {},
+    "What %@ sees" : {},
+    "What do you want to be able to do?" : {
+      "comment" : "Title over the box when what a person wrote or sent doesn't say what they want to do."
+    },
+    "What should we change?" : {
+      "comment" : "Title over the box that puts back what a person wrote to a company, for them to change it."
+    },
+    "What will help" : {
+      "comment" : "The title over a company's products that help with what a person wants to get done."
+    },
+    "Your file" : {},
+    "Your files" : {},
+    "Your goal" : {
+      "comment" : "The name of a line with what a person wants to get done, on a company's page."
+    },
+    "Your photo" : {
+      "comment" : "The name of a line saying what we saw in the photo a person sent."
+    },
+    "Your progress here" : {
+      "comment" : "What a company sees about someone who learns with it"
+    },
+    "Your questions here" : {
+      "comment" : "What a company sees about someone who learns with it"
     }
   },
   "version" : "1.0"

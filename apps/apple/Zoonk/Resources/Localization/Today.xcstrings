@@ -8959,6 +8959,17 @@
           }
         }
       }
+    },
+    "Lessons from %@ are back on %@" : {
+      "comment" : "Title when a company paid for as many lessons as it wanted to this month. The first value is its name and the second the day it pays for lessons again, like “January 1”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lessons from %1$@ are back on %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
