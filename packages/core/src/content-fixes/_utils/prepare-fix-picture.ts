@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { readStoredFile } from "../../files/read-stored-file";
 import { drawImage, reviewImage } from "../../library/media/_utils/draw-image";
 import { planLibraryImageScene } from "../../library/media/_utils/plan-library-image";
@@ -10,7 +11,9 @@ import {
   saveCheckedImageAsset,
   uploadImageFile,
 } from "../../library/media/_utils/save-image-asset";
+import { getPrivateReaderId } from "../../library/private-to";
 import { type ContentFixMediaNeed } from "../media-schema";
+import { findFixReaders } from "./team-only-batches";
 
 type PictureNeed = Extract<ContentFixMediaNeed, { kind: "picture" }>;
 
@@ -35,10 +38,12 @@ export function planFixPicture({
 
 export async function drawFixPicture({
   findings,
+  fixId,
   need,
   scene,
 }: {
   findings: readonly string[];
+  fixId: string;
   need: PictureNeed;
   scene: ImageScene;
 }) {
@@ -58,7 +63,7 @@ export async function drawFixPicture({
   }
 
   return {
-    file: await uploadImageFile({ image: drawn.image, readers: { ownerId: null } }),
+    file: await uploadImageFile({ image: drawn.image, readers: await findFixReaders(fixId) }),
     palette: palette.key,
     provenance: drawn.provenance,
   };
@@ -94,15 +99,19 @@ export async function storeFixPicture({
   scene: ImageScene;
 }) {
   const key = createHash("sha256").update(need.key).digest("hex");
+  const readers = await findFixReaders(fixId);
   const hasWords = !need.numberedParts?.length && scene.labels.length > 0;
 
   const { row } = await saveCheckedImageAsset({
     ...drawn,
     alt: need.alt ?? need.request,
     language: hasWords ? need.language : null,
-    ownerId: null,
+    ...readers,
     prompt: describeImageScene(scene),
-    reuseKey: `image:fix:${fixId}:${key}`,
+    reuseKey: scopeIdentityKey({
+      key: `image:fix:${fixId}:${key}`,
+      ownerId: getPrivateReaderId(readers),
+    }),
     scene,
   });
 

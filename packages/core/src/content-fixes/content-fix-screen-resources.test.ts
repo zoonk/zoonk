@@ -558,7 +558,7 @@ describe("resources reviewed with a screen list", () => {
 
     try {
       const scene = await planFixPicture({ findings: [], need });
-      const drawn = await drawFixPicture({ findings: [], need, scene });
+      const drawn = await drawFixPicture({ findings: [], fixId: fix.id, need, scene });
 
       await expect(checkFixPicture({ drawn, need, scene })).resolves.toMatchObject({
         usable: true,
