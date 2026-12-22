@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { checkMemberChange } from "./check-member-change";
-import { withTeamLocked } from "./lock-team";
+import { changeTeam, withdrawInvitationsFrom } from "./lock-team";
 import { type BrandRole, brandRoleSchema } from "./roles";
 
 async function check({
@@ -35,8 +35,9 @@ export const changeMemberRole = defineBrandAction({
   },
   returnPath: DASHBOARD_PATHS.team,
   role: "owner",
-  run: ({ organizationId }, { memberId, role }) =>
-    withTeamLocked(organizationId, async (tx) => {
+  run: (actor, { memberId, role }) =>
+    changeTeam(actor, async (tx) => {
+      const { organizationId } = actor;
       const member = await check({ db: tx, memberId, organizationId, role });
 
       if (member.status !== "ready") {
@@ -44,6 +45,11 @@ export const changeMemberRole = defineBrandAction({
       }
 
       await tx.member.update({ data: { role }, where: { id: memberId } });
+
+      if (member.role === "owner") {
+        await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });
+      }
+
       return { status: "done" };
     }),
 });
