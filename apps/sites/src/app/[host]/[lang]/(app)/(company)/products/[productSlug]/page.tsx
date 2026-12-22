@@ -19,10 +19,10 @@ import {
   PageSectionTitle,
   PageTitle,
 } from "@zoonk/learn/_components/page";
-import { ProductMark } from "@zoonk/learn/company/company-mark";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { SparklesIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

@@ -34,7 +34,7 @@ import { useCallback, useEffect } from "react";
 
 type Ask = { problemId: string } | { words: string };
 
-type Item = { icon: LucideIcon | typeof SendIcon; key: string; label: string } & (
+type Item = { icon: LucideIcon | typeof SendIcon; id: string; label: string } & (
   | { ask: Ask }
   | { href: string }
 );
@@ -62,7 +62,7 @@ function useOwnPages(): Item[] {
 
   return pages.map(({ label, menu }) => {
     const { icon, url } = getMenu(menu);
-    return { href: url, icon, key: url, label };
+    return { href: url, icon, id: url, label };
   });
 }
 
@@ -73,7 +73,7 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
   const company = useCompanyPages().map(({ icon, label, url }): Item => ({
     href: url,
     icon,
-    key: url,
+    id: url,
     label,
   }));
 
@@ -87,7 +87,7 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
       items: results.products.map((product) => ({
         href: `/products/${product.slug}`,
         icon: PackageIcon,
-        key: product.id,
+        id: product.id,
         label: product.name,
       })),
       label: t("Products"),
@@ -96,7 +96,7 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
       items: results.lessons.map((lesson) => ({
         href: `/learn/${lesson.id}`,
         icon: BookOpenIcon,
-        key: lesson.id,
+        id: lesson.id,
         label: lesson.title,
       })),
       label: t("Lessons"),
@@ -106,10 +106,10 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
         ...results.problems.map((problem) => ({
           ask: { problemId: problem.id },
           icon: SendIcon,
-          key: problem.id,
+          id: problem.id,
           label: problem.title,
         })),
-        ...(words ? [{ ask: { words }, icon: SendIcon, key: "ask", label: words }] : []),
+        ...(words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : []),
       ],
       label: t("I want to"),
     },
@@ -155,7 +155,7 @@ function PaletteGroup({
     <CommandGroup items={group.items}>
       <CommandGroupLabel>{group.label}</CommandGroupLabel>
       <CommandCollection>
-        {(item: Item) => <PaletteRow item={item} key={item.key} {...actions} />}
+        {(item: Item) => <PaletteRow item={item} key={item.id} {...actions} />}
       </CommandCollection>
     </CommandGroup>
   );

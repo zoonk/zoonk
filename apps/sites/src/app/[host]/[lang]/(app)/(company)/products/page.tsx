@@ -9,8 +9,8 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
-import { ProductMark } from "@zoonk/learn/company/company-mark";
 import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

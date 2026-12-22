@@ -1,11 +1,11 @@
 "use client";
 
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import {
   type LearnerSite,
   LearnerSiteProvider,
   type SiteCompany,
 } from "@zoonk/learner-web/components/learn/learner-site";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { useMemo } from "react";
 
 const ACCOUNT_SITE = "https://www.zoonk.com";

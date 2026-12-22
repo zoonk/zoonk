@@ -8,7 +8,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { ProductMark } from "@zoonk/learn/company/company-mark";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getFormatter } from "next-intl/server";
 
 type News = Awaited<ReturnType<typeof listSiteNews>>[number];
