@@ -107,6 +107,10 @@ export function getSavedLessonsCacheTag(userId: string): string {
   return `saved-lessons:${userId}`;
 }
 
+export function getFollowedBrandsCacheTag(userId: string): string {
+  return `followed-brands:${userId}`;
+}
+
 export function getSourceCacheTag(sourceId: string): string {
   return `source:${sourceId}`;
 }

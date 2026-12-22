@@ -27,6 +27,7 @@ import { activityHintPaths } from "./paths/activity-hints";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
 import { brandRequestPaths } from "./paths/brand-requests";
+import { brandPaths } from "./paths/brands";
 import { buddyTeachingPaths } from "./paths/buddy-teaching";
 import { catalogPaths } from "./paths/catalog";
 import { catalogResourcePaths } from "./paths/catalog-resources";
@@ -220,6 +221,7 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Exams", mockPaths),
   ...tagPaths("Exams", mockSittingPaths),
   ...tagPaths("Onboarding", onboardingPaths),
+  ...tagPaths("Brands", brandPaths),
   ...tagPaths("Brands", brandRequestPaths),
   ...tagPaths("Learner", onboardingMissionPaths),
   ...tagPaths("Sources", researchSourcePaths),

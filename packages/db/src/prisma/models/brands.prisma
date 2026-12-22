@@ -105,7 +105,7 @@ model BrandPerson {
   /// When they accepted, while following, that the company sees their name and email, never their
   /// progress. Unfollowing clears it.
   followAgreedAt DateTime?    @map("follow_agreed_at")
-  /// When the newest thing from the company they've opened came out.
+  /// When they last opened what's new from the company they follow.
   newsSeenAt     DateTime?    @map("news_seen_at")
   currentGoalId  String?      @map("current_goal_id") @db.Uuid
   currentGoal    Goal?        @relation(fields: [currentGoalId], references: [id], onDelete: SetNull)

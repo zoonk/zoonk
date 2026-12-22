@@ -1,0 +1,112 @@
+import { brandProfileSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
+import {
+  brandFollowSchema,
+  brandIdPathParamsSchema,
+  brandLanguageQuerySchema,
+  brandListQuerySchema,
+  brandListSchema,
+  brandNewsItemSchema,
+  followedBrandListSchema,
+} from "../schemas/brands";
+import { brandPathParamsSchema } from "../schemas/paths";
+import {
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  errorResponse,
+  jsonBody,
+  jsonResponse,
+  notFoundResponse,
+  validationErrorResponse,
+} from "../schemas/responses";
+import { PUBLIC_SECURITY } from "../security";
+
+export const brandPaths = {
+  "/brands": {
+    get: {
+      description:
+        "Companies that subscribe, then brands with a public course Zoonk wrote about their products, each group by name.",
+      operationId: "listBrands",
+      requestParams: { query: brandListQuerySchema },
+      responses: {
+        "200": jsonResponse(brandListSchema, "A page of brands"),
+        "400": validationErrorResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "List brands",
+    },
+  },
+  "/brands/{brandSlug}": {
+    get: {
+      description:
+        "A brand's public profile. One whose page nobody has claimed is found only when Zoonk has a public course about its products in this language, and a page taken down never is.",
+      operationId: "getBrand",
+      requestParams: { path: brandPathParamsSchema, query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(brandProfileSchema, "The brand"),
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Get a brand",
+    },
+  },
+  "/me/brands": {
+    get: {
+      description: "The brands the person follows, newest news first, and the others they could.",
+      operationId: "listFollowedBrands",
+      requestParams: { query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(followedBrandListSchema, "The person's brands"),
+        ...authenticatedErrors,
+      },
+      summary: "List followed brands",
+    },
+  },
+  "/me/brands/news": {
+    get: {
+      description: "One new thing from a followed brand, until it's opened or a week old.",
+      operationId: "getFollowedBrandNews",
+      requestParams: { query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(brandNewsItemSchema, "The newest news, or null"),
+        ...authenticatedErrors,
+      },
+      summary: "Get what's new from followed brands",
+    },
+  },
+  "/me/brands/{brandId}/follow": {
+    delete: {
+      description:
+        "Stops following. A company that saw the person only as a follower no longer sees them.",
+      operationId: "unfollowBrand",
+      requestParams: { path: brandIdPathParamsSchema },
+      responses: {
+        "200": jsonResponse(brandFollowSchema, "Not followed"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Unfollow a brand",
+    },
+    put: {
+      description:
+        "Follows a brand. A company that subscribes sees the name and email of an account that follows it, so without `agreed` the first follow answers 409 and saves nothing. Guests share neither and never need it.",
+      operationId: "followBrand",
+      requestBody: jsonBody(followBrandInputSchema),
+      requestParams: { path: brandIdPathParamsSchema },
+      responses: {
+        "200": jsonResponse(brandFollowSchema, "Followed"),
+        ...authenticatedResourceErrors,
+        "409": errorResponse("`AGREEMENT_NEEDED`: send `agreed` once the person accepted"),
+      },
+      summary: "Follow a brand",
+    },
+  },
+  "/me/brands/{brandId}/news-views": {
+    post: {
+      description: "Records that the person opened what's new from a brand they follow.",
+      operationId: "createBrandNewsView",
+      requestParams: { path: brandIdPathParamsSchema },
+      responses: { "204": { description: "Recorded" }, ...authenticatedResourceErrors },
+      summary: "Mark a brand's news as opened",
+    },
+  },
+};

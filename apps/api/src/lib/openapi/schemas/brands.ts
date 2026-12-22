@@ -1,0 +1,71 @@
+import {
+  brandSummarySchema,
+  followableBrandSchema,
+  followedBrandSchema,
+} from "@zoonk/core/brands/directory/contract";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { paginationSchema } from "./common";
+
+const DEFAULT_PAGE_SIZE = 50;
+const MAX_QUERY_LENGTH = 200;
+
+export const brandLanguageQuerySchema = z
+  .object({
+    language: z
+      .string()
+      .min(2)
+      .max(10)
+      .meta({ description: "The person's app language", examples: ["en"] }),
+  })
+  .strict()
+  .meta({ id: "BrandLanguageQuery" });
+
+export const brandListQuerySchema = brandLanguageQuerySchema
+  .extend({
+    cursor: z.string().optional().meta({ description: "Pagination cursor" }),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .optional()
+      .default(DEFAULT_PAGE_SIZE)
+      .meta({ description: "Results per page" }),
+    query: z
+      .string()
+      .max(MAX_QUERY_LENGTH)
+      .optional()
+      .meta({ description: "Words in a brand's name or one of its products' names" }),
+  })
+  .meta({ id: "BrandListQuery" });
+
+export const brandIdPathParamsSchema = z
+  .object({ brandId: uuidSchema().meta({ description: "Brand ID" }) })
+  .meta({ id: "BrandIdPathParams" });
+
+export const brandListSchema = z
+  .object({ data: z.array(brandSummarySchema), pagination: paginationSchema })
+  .meta({ id: "BrandList" });
+
+export const followedBrandListSchema = z
+  .object({
+    following: z.array(followedBrandSchema),
+    more: z
+      .array(followableBrandSchema)
+      .meta({ description: "Brands the person doesn't follow, companies that subscribe first" }),
+  })
+  .meta({ id: "FollowedBrandList" });
+
+export const brandNewsItemSchema = z
+  .object({
+    brand: followedBrandSchema
+      .nullable()
+      .meta({
+        description:
+          "The followed brand with the newest thing of the last week they haven't opened",
+      }),
+  })
+  .meta({ id: "FollowedBrandNews" });
+
+export const brandFollowSchema = z.object({ following: z.boolean() }).meta({ id: "BrandFollow" });
