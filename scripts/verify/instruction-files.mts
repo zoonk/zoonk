@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { installedSkills } from "./third-party-skills.mts";
 
 // Codex stops loading project instructions at 32,768 bytes (`project_doc_max_bytes`), counted on the raw file.
-const ROOT_BYTES = 26_000;
+const ROOT_BYTES = 21_000;
 
 const FILE_BYTES = 9000;
 

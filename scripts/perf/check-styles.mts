@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import { siteSheetList, writeSiteSheetSources } from "../../apps/main/site-sheet.ts";
+import { writeKitSources } from "../../packages/ui/src/sheet-sources.ts";
 import { builtDocumentProblems } from "./styles-built.mts";
 import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
 
@@ -16,6 +17,8 @@ const cli = join(
   dirname(fileURLToPath(import.meta.resolve("@tailwindcss/cli/package.json"))),
   "dist/index.mjs",
 );
+
+const KIT_LIST = "kit.sources.css";
 
 /** Room for the app's whole utilities unminified, which pass the default megabyte. */
 const COMPILED_BYTES = 64_000_000;
@@ -50,17 +53,20 @@ function readSheet(sheet: string) {
   return [text, ...imported].join("\n");
 }
 
-/** Main's public pages block on their own sheet and not on the app's utilities; both must agree. */
-function checkSiteSheet() {
-  const running = existsSync(siteSheetList) ? readFileSync(siteSheetList, "utf8") : "";
-  const { full, sheet, unscanned, unstyled } = writeSiteSheetSources();
+/** A running `next dev` scans everything through these lists, so they get their text back after the check. */
+function restoreAtExit(lists: string[]) {
+  const texts = lists.filter((to) => existsSync(to)).map((to) => ({ text: readFileSync(to), to }));
 
-  // A running `next dev` scans everything (one `@import`); it gets its list back after the check.
   process.once("exit", () => {
-    if (running.startsWith("@import")) {
-      writeFileSync(siteSheetList, running);
+    for (const { text, to } of texts) {
+      writeFileSync(to, text);
     }
   });
+}
+
+/** Main's public pages block on their own sheet and not on the app's utilities; both must agree. */
+function checkSiteSheet() {
+  const { full, sheet, unscanned, unstyled } = writeSiteSheetSources();
 
   return [
     ...unstyled.map(
@@ -90,6 +96,12 @@ function checkSources() {
     );
   }
 
+  const kitApps = globSync("apps/*/src/app/globals.css", { cwd: root })
+    .filter((where) => readFileSync(join(root, where), "utf8").includes(`./${KIT_LIST}`))
+    .map((where) => join(root, dirname(where), "../.."));
+
+  restoreAtExit([siteSheetList, ...kitApps.map((app) => join(app, "src/app", KIT_LIST))]);
+  kitApps.forEach((app) => writeKitSources({ app }));
   problems.push(...checkSiteSheet());
 
   const apps = new Set<string>();

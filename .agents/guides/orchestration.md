@@ -1,6 +1,6 @@
 # Agent orchestration
 
-When to hand work to another agent, and which small file covers each part of doing it. Approval and verification rules apply to every agent, at every level.
+When to hand work to another agent. Approval and verification rules apply to every agent, at every level. Read the file for the part you're doing: [the model and effort](models.md), [lanes that land on one branch](lanes.md), [waiting](waiting.md), [sharing one machine](shared-machine.md) and, in T3 Code, [its subagent tools](t3-code.md).
 
 ## When to delegate
 
@@ -9,39 +9,3 @@ When to hand work to another agent, and which small file covers each part of doi
 - **Fresh agents for new work:** a lane hands back when its slice is done. The next slice, a fix round or a review gets a new agent with a short brief (the goal, the branch, what's done), not another message to a lane that already carries its whole history. Resume a lane only to finish its own slice.
 - **Hand large reads to a helper:** an agent's whole context is read again on every turn, but a helper starts by loading the repository's instructions again, so it pays only for a read that really is large: a long CI or build log, a sweep across the repository, or many files read to answer one question. Give it to a helper on Haiku or Luna ([models](models.md)) that returns only the lines and facts that matter. Read the files you're about to edit, and ordinary searches and lookups, yourself.
 - A subagent that splits work follows these files the same way, and its brief says so.
-
-## Pick the model
-
-Which model and reasoning effort each kind of task gets, what to do when one isn't available, and how provider accounts are chosen: [models](models.md).
-
-## Lanes
-
-Splitting a large task among agents that land on one branch, who owns the shared pieces, and what runs once per PR: [lanes](lanes.md).
-
-## Waiting
-
-Every wait is one command that blocks until the thing is done, never a sleep and a check per turn: [waiting](waiting.md).
-
-## Cross-model review
-
-The one adversarial review a PR gets from the other model family before it's marked ready: [cross-model review](cross-model-review.md).
-
-## Design debate
-
-Two models from different families debate a big feature or a structural change before any code: [design debate](design-debate.md).
-
-## Exceptions
-
-What an agent does when a rule looks wrong for its case, and where a task with lanes records it: [when a rule looks wrong](exceptions.md).
-
-## Sharing one machine
-
-The queue for heavy jobs, device limits, worktrees, branches and what to do before handing back: [sharing one machine](shared-machine.md).
-
-## Testing an instruction change
-
-Running agents on the old and new text of a rule before keeping it: [testing an instruction change](instruction-changes.md).
-
-## In T3 Code
-
-What T3 Code's own instructions leave out about starting, messaging, waiting on and moving subagents: [T3 Code](t3-code.md).

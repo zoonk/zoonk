@@ -53,6 +53,7 @@ export function ActivitySelectGridItem({
         !resultState && !isSelected && "border-border focus-visible:border-ring hover:bg-accent",
         // A tile has no mark of its own, so its pick also takes the text color's line.
         !resultState && isSelected && "bg-selected-tint border-selected",
+        !resultState && "picked:forced-fill",
         resultState === "correct" &&
           "border-success/60 bg-success/10 text-success-text font-medium",
         resultState === "incorrect" &&
