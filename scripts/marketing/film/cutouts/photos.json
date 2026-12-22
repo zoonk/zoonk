@@ -5,6 +5,12 @@
     "source": "https://commons.wikimedia.org/wiki/File:Ada_Lovelace_Chalon_portrait.jpg",
     "title": "Ada Lovelace Chalon portrait"
   },
+  "astrolabe": {
+    "license": "CC0",
+    "owner": "National Museum of American History, Smithsonian",
+    "source": "https://ids.si.edu/ids/deliveryService?id=NMAH-JN2012-1287",
+    "title": "Mariner's Astrolabe"
+  },
   "blackhole": {
     "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
     "owner": "NASA, ESA, and D. Coe, J. Anderson, and R. van der Marel (STScI)",
@@ -29,11 +35,11 @@
     "source": "https://clevelandart.org/art/1916.2081",
     "title": "Gothic Mitten Gauntlet for the Right Hand"
   },
-  "guitar": {
+  "globe": {
     "license": "CC0",
-    "owner": "Wikimedia Commons",
-    "source": "https://commons.wikimedia.org/wiki/File:Guitar_MET_DP268730.jpg",
-    "title": "Guitar MET DP268730"
+    "owner": "National Museum of American History, Smithsonian",
+    "source": "https://ids.si.edu/ids/deliveryService?id=NMAH-AHB2011q41426",
+    "title": "James Wilson's Terrestrial Globe, 1811"
   },
   "hand": {
     "license": "Public domain",
@@ -52,6 +58,12 @@
     "owner": "Getty Museum",
     "source": "https://www.rawpixel.com/image/14257981/comic-mask",
     "title": "Comic Mask"
+  },
+  "microscope": {
+    "license": "CC0",
+    "owner": "National Museum of American History, Smithsonian",
+    "source": "https://ids.si.edu/ids/deliveryService?id=NMAH-AHB2015q009259",
+    "title": "Microscope, Lerebours"
   },
   "moon": {
     "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
@@ -76,12 +88,6 @@
     "owner": "NSW Schoolhouse Museum of Public Education",
     "source": "https://www.flickr.com/photos/60267897@N05/55398886695",
     "title": "Bakelite rotary dial telephone circa 1940"
-  },
-  "pizza": {
-    "license": "CC0",
-    "owner": "Wikimedia Commons",
-    "source": "https://commons.wikimedia.org/wiki/File:Pizza_Margherita_-_San_Francisco,_CA.jpg",
-    "title": "Pizza Margherita - San Francisco, CA"
   },
   "rocket": {
     "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
@@ -112,11 +118,5 @@
     "owner": "NASA/SDO",
     "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000759",
     "title": "Two Coronal Holes on the Sun Viewed by SDO"
-  },
-  "violinist": {
-    "license": "CC0",
-    "owner": "Cleveland Museum of Art",
-    "source": "https://clevelandart.org/art/2018.25",
-    "title": "Violin Player with a Wine Glass"
   }
 }

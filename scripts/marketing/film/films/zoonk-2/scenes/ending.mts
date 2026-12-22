@@ -26,37 +26,37 @@ type Piled = {
 };
 
 const PILE: readonly Piled[] = [
-  { color: "orange", name: "guitar", tall: [370, 690, 330], turn: 12, wide: [1240, 30, 330] },
+  { color: "orange", name: "microscope", tall: [110, 730, 860], turn: -4, wide: [960, 70, 920] },
   { color: "blue", name: "horse", tall: [100, 700, 880], turn: -4, wide: [940, 40, 900] },
   { color: "yellow", name: "rocket", tall: [330, 680, 330], turn: 8, wide: [1230, 0, 340] },
   { color: "black", name: "moon", tall: [110, 720, 860], turn: 0, wide: [960, 70, 900] },
-  { color: "orange", name: "violinist", tall: [90, 700, 900], turn: -3, wide: [980, 50, 900] },
+  { color: "orange", name: "globe", tall: [120, 690, 840], turn: -3, wide: [1000, 40, 830] },
   { color: "paper", name: "sphinx", tall: [-120, 780, 1320], turn: 2, wide: [560, 60, 1400] },
   { color: "blue", name: "cat", tall: [380, 680, 320], turn: -5, wide: [1250, 20, 310] },
-  { color: "yellow", name: "pizza", tall: [90, 720, 900], turn: 14, wide: [960, 60, 920] },
+  { color: "yellow", name: "astrolabe", tall: [140, 670, 800], turn: 9, wide: [1040, 20, 740] },
 ];
 
 /** Where each one lands in the pile: x, y, width and turn. */
 const HEAP: Record<Cut, readonly (readonly number[])[]> = {
   tall: [
-    [40, 1010, 250, -18],
+    [30, 1000, 440, -14],
     [560, 1130, 560, 6],
     [790, 560, 250, 14],
     [-90, 800, 420, 0],
     [90, 1330, 620, -5],
     [330, 760, 760, 3],
     [440, 1010, 190, 5],
-    [640, 1500, 460, 10],
+    [610, 1400, 440, 10],
   ],
   wide: [
-    [880, 380, 250, -22],
+    [900, 400, 430, -14],
     [1270, 430, 620, 5],
     [1640, 40, 230, 14],
     [900, 60, 430, 0],
     [990, 500, 560, -5],
     [1180, 110, 760, 3],
     [1300, 330, 180, 4],
-    [1560, 690, 460, 10],
+    [1500, 600, 420, 10],
   ],
 };
 
