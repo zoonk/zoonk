@@ -50,7 +50,6 @@
     <string name="session_block_mock_exam">模試</string>
     <!-- The name of a study step: the week's live voice call in the language being learned. -->
     <string name="session_block_conversation">会話</string>
-    <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_new_lesson">新しいレッスン</string>
     <string name="session_block_practice_mistakes">間違えたところの練習</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
