@@ -66,10 +66,13 @@ private struct BrandList: View {
     let shownMore = more.filter(matches)
 
     ZoonkList {
-      // On a phone the field is pinned under the bar, which names the page.
       if horizontalSizeClass != .compact {
         Section {
           PageHeader(AppTab.brands.title)
+        }
+
+        Section {
+          BrandSearchField(query: $query)
         }
       }
 
@@ -115,13 +118,7 @@ private struct BrandList: View {
       }
     }
     .lonePage()
-    .modifier(BrandsTitle(isFieldPinned: horizontalSizeClass == .compact))
-    .searchable(
-      text: $query,
-      placement: horizontalSizeClass == .compact
-        ? .navigationBarDrawer(displayMode: .always) : .automatic,
-      prompt: Text("Search brands", tableName: "Brands")
-    )
+    .modifier(BrandsBar(query: $query, holdsField: horizontalSizeClass == .compact))
     .task(id: words) {
       guard !words.isEmpty, (try? await Task.sleep(for: .milliseconds(250))) != nil else {
         return
@@ -217,14 +214,49 @@ private struct BrandsFailure: View {
   }
 }
 
-private struct BrandsTitle: ViewModifier {
-  let isFieldPinned: Bool
+private let searchPrompt = Text("Search brands", tableName: "Brands")
+
+/// Under the title on a wide window, as on main: in the bar it would shrink to a second magnifier
+/// beside the app's own search.
+private struct BrandSearchField: View {
+  @Binding var query: String
+  @FocusState private var isFocused: Bool
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(systemName: "magnifyingglass")
+        .foregroundStyle(.mutedForeground)
+        .accessibilityHidden(true)
+
+      TextField(text: $query, prompt: searchPrompt) {
+        searchPrompt
+      }
+      .autocorrectionDisabled()
+      .submitLabel(.search)
+      .focused($isFocused)
+    }
+    .typeStyle(.body)
+    .fieldBorder(isFocused: isFocused)
+    .contentShape(.rect)
+    .onTapGesture { isFocused = true }
+    .listRowSeparator(.hidden)
+    .listBlock()
+  }
+}
+
+/// On a phone the field is pinned under the bar, which names the page.
+private struct BrandsBar: ViewModifier {
+  @Binding var query: String
+  let holdsField: Bool
 
   func body(content: Content) -> some View {
-    if isFieldPinned {
+    if holdsField {
       content
         .navigationTitle(Text(AppTab.brands.title))
         .toolbarTitleDisplayMode(.inline)
+        .searchable(
+          text: $query, placement: .navigationBarDrawer(displayMode: .always),
+          prompt: searchPrompt)
     } else {
       content.barTitleAfterHero(String(localized: AppTab.brands.title))
     }

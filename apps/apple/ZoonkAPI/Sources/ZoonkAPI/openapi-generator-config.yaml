@@ -57,6 +57,7 @@ filter:
     - createAppleSubscription
     - createAreaPractice
     - createBrandNewsView
+    - createBrandOpeningGoal
     - createBrandRequest
     - createBrandRequestGeneration
     - createBrandRequestGoal
@@ -130,6 +131,7 @@ filter:
     - getBaseMap
     - getBrand
     - getBrandFollow
+    - getBrandOpening
     - getBrandRequest
     - getBuddyConversationQuestionThread
     - getCallPage
@@ -220,6 +222,7 @@ filter:
     - gradeMockEssays
     - joinInstrumentWaitlist
     - leaveInstrumentWaitlist
+    - listBrandOpenings
     - listBrands
     - listCalls
     - listCertificates
@@ -244,6 +247,7 @@ filter:
     - listPronunciationReviews
     - listReadyLessons
     - listSavedLessons
+    - listSharedCompanies
     - listUnitCalls
     - markCertificateShown
     - markPlanRevealed
@@ -286,6 +290,7 @@ filter:
     - startTestOut
     - startWriting
     - stopSharingMindMap
+    - stopSharingWithCompany
     - streamGenerationEvents
     - submitEssay
     - submitMockSection

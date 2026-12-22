@@ -10,10 +10,16 @@ public protocol BrandsAPIClient: Sendable {
   /// Every brand, or those `query` finds by their name or a product's.
   func list(language: String, query: String?) async throws -> [Brand]
   func profile(slug: String, language: String) async throws -> BrandProfile
+  /// The jobs a company takes applications for now.
+  func jobs(slug: String) async throws -> [BrandJobSummary]
+  func job(slug: String, brandSlug: String, language: String) async throws -> BrandJob
   func followed(token: String, language: String) async throws -> FollowedBrands
   func news(token: String, language: String) async throws -> FollowedBrand?
   func follow(token: String, brandID: Brand.ID) async throws -> BrandFollow
   func setFollow(token: String, brandID: Brand.ID, agreed: Bool) async throws -> FollowAnswer
   func unfollow(token: String, brandID: Brand.ID) async throws
+  /// The companies the person agreed to share their details with.
+  func sharing(token: String) async throws -> [Brand]
+  func stopSharing(token: String, brandID: Brand.ID) async throws
   func markNewsSeen(token: String, brandID: Brand.ID) async throws
 }

@@ -28,9 +28,6 @@
     "Made by Zoonk, not by %@." : {
       "comment" : "Under the box on the page of a brand that didn't make it. The value is the company's name."
     },
-    "Make this page yours." : {
-      "comment" : "Under “Work at Lumen?”, to someone who works at that company."
-    },
     "More to follow" : {
       "comment" : "Over the brands the person doesn't follow yet, under the ones they do."
     },
@@ -45,12 +42,6 @@
     },
     "What do you want to do with %@?" : {
       "comment" : "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
-    },
-    "Work at %@?" : {
-      "comment" : "On the page of a brand Zoonk wrote about, to someone who works at that company. The value is its name."
-    },
-    "Zoonk for brands" : {
-      "comment" : "Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name."
     },
     "%@ can email you. Adults only." : {},
     "%@ sees your name and email. Adults only." : {
@@ -109,11 +100,44 @@
     "Your photo" : {
       "comment" : "The name of a line saying what we saw in the photo a person sent."
     },
-    "Your progress here" : {
-      "comment" : "What a company sees about someone who learns with it"
+    "Your progress here" : {},
+    "%@ can see that you’re preparing." : {
+      "comment" : "Under a company's job, before someone makes a plan to get ready for it. The value is its name."
     },
-    "Your questions here" : {
-      "comment" : "What a company sees about someone who learns with it"
+    "Apply" : {
+      "comment" : "The button that opens a company's own page to apply for a job."
+    },
+    "Company" : {
+      "comment" : "Over the name of a company."
+    },
+    "Job" : {
+      "comment" : "Over the title of a job."
+    },
+    "Jobs" : {},
+    "Prepare for it" : {
+      "comment" : "The button on a company's job that makes a short plan to get ready for it."
+    },
+    "Privacy" : {},
+    "Subscribe to prepare for this job." : {
+      "comment" : "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe."
+    },
+    "Team" : {
+      "comment" : "Over the team of a company that a job is in, such as “Support”."
+    },
+    "They ask for" : {
+      "comment" : "Over the main things a company's job asks someone to do or know."
+    },
+    "This job is closed." : {
+      "comment" : "In a company's job that no longer takes applications."
+    },
+    "What you ask %@ for" : {
+      "comment" : "In the list of what a company sees about someone: what they asked for help with on its page."
+    },
+    "What you’d do" : {
+      "comment" : "Over the main things someone would do in a company's job."
+    },
+    "Where" : {
+      "comment" : "Over the place a job is in."
     }
   },
   "version" : "1.0"
