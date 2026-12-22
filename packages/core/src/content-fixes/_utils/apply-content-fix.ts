@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
-import { siteTag } from "../../brands/sites/get-site";
+import { sitePageTags, siteTag } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
   getCourseCacheTag,
@@ -229,7 +229,7 @@ async function companyOf(kind: (typeof COMPANY_UNITS)[number], id: string): Prom
     product: () => prisma.product.findUnique({ select, where }),
   }[kind]();
 
-  return row ? [siteTag(row.organizationId)] : [];
+  return row ? sitePageTags(row.organizationId) : [];
 }
 
 /** The cached reads in every app that show what a fix of `unit` changes. */
@@ -306,7 +306,7 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
     });
 
     const tags = await Promise.all(courses.map((course) => courseCacheTags(course.id)));
-    return [...new Set([siteTag(unit.id), COURSE_LIST_CACHE_TAG, ...tags.flat()])];
+    return [...new Set([...sitePageTags(unit.id), COURSE_LIST_CACHE_TAG, ...tags.flat()])];
   }
 
   return unit.kind === "course" ? courseCacheTags(unit.id) : [];

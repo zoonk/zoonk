@@ -10,7 +10,13 @@ export function PersonFacts({ person }: { person: BrandPersonDetail }) {
   const facts = [
     { name: t("Email"), value: email },
     username && { name: t("Username"), value: `@${username}` },
-    wants && { name: t("Wants to"), value: wants },
+    wants && {
+      name: t({
+        description: "What a person asked a company for, in their own words.",
+        message: "Asked",
+      }),
+      value: wants,
+    },
     lessons > 0 && { name: t("Lessons done"), value: format.number(lessons) },
     { name: t("Since"), value: format.dateTime(new Date(joinedAt), { dateStyle: "medium" }) },
   ].filter((fact) => typeof fact === "object" && fact !== null);
