@@ -320,7 +320,7 @@ struct GuitarFretboard: View {
     VStack(spacing: 0) {
       ForEach(Guitar.tuning.indices.reversed(), id: \.self) { string in
         HStack(spacing: 0) {
-          Text(MusicLabels.display(MusicLabels.stringNames[string]))
+          Text(MusicLabels.stringNames[string])
             .typeStyle(.meta.weight(.medium))
             .foregroundStyle(.mutedForeground)
             .frame(width: nameWidth)

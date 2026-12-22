@@ -712,7 +712,7 @@ msgstr "メジャーコードとマイナーコード"
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.eaGQHG"
 msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "EをE♭に下げると、CメジャーがCマイナーに変わります。CとGはそのままです。"
+msgstr "ミをミ♭に下げると、CメジャーがCマイナーに変わります。ドとソはそのままです。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.awXWId"
@@ -737,7 +737,7 @@ msgstr "音を1つ変えて、CメジャーをCマイナーにしましょう。
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.ugI4-c"
 msgid "In D major, lower F sharp to F to get D minor."
-msgstr "DメジャーのF♯をFに下げると、Dマイナーになります。"
+msgstr "Dメジャーのファ♯をファに下げると、Dマイナーになります。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"

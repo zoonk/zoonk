@@ -18,6 +18,10 @@ object MusicNotes {
             "ja" to listOf("ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"),
             "ko" to listOf("도", "레", "미", "파", "솔", "라", "시"),
         )
+    private val namesNotesInWords = setOf("de", "pl")
+
+    /** Notes are ド and 도 on the keys, but a chord or a guitar string goes by its letter. */
+    private val namesChordsByLetter = setOf("ja", "ko")
 
     /** How the keys are named in an answer: sharps, which core's pitch-class grading accepts. */
     private val sharpNames = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
@@ -116,23 +120,64 @@ object MusicNotes {
 
     fun isBlackKey(pitch: Int): Boolean = sharpNames[Math.floorMod(pitch, OCTAVE)].length > 1
 
-    /** With real sharp and flat signs, in the learner's convention: German readers see B natural as "H" and B flat as "B". */
+    /** "Cis", "Es" and "As", with H for B and B for B flat: notes are words in German and Polish, never a letter with a sign. */
+    private fun germanNoteName(
+        letter: String,
+        accidental: String,
+    ): String {
+        if (letter == "B" && accidental == "b") return "B"
+
+        val stem = if (letter == "B") "H" else letter
+        val flats = "es".repeat(accidental.length)
+
+        return when {
+            accidental.startsWith("#") -> stem + "is".repeat(accidental.length)
+            stem == "A" || stem == "E" -> stem + flats.drop(1)
+            else -> stem + flats
+        }
+    }
+
+    private fun nameNote(
+        note: String,
+        language: String,
+        syllables: List<String>?,
+    ): String {
+        val letter = note.take(1)
+        val accidental = writtenAccidental.find(note.drop(1))?.value.orEmpty()
+
+        if (language in namesNotesInWords) return germanNoteName(letter, accidental)
+
+        val signs = accidental.replace('#', '♯').replace('b', '♭')
+        return "${syllables?.getOrNull(LETTERS.indexOf(letter)) ?: letter}$signs"
+    }
+
     fun displayName(
-        name: String,
+        note: String,
         languageCode: String,
     ): String {
-        val local =
-            when {
-                (!languageCode.startsWith("de") && !languageCode.startsWith("pl")) || !name.startsWith("B") -> name
-                name.startsWith("Bb") -> "B${name.drop(2)}"
-                else -> "H${name.drop(1)}"
-            }
-        val accidental = writtenAccidental.find(local.drop(1))?.value.orEmpty()
-        val signs = accidental.replace('#', '♯').replace('b', '♭')
+        val language = languageCode.take(2)
+        return nameNote(note, language, solfege[language])
+    }
 
-        val letter = local.take(1)
-        val syllable = solfege[languageCode.take(2)]?.getOrNull(LETTERS.indexOf(letter))
-        return "${syllable ?: letter}$signs${local.drop(1 + accidental.length)}"
+    /** The name an open guitar string goes by. */
+    fun displayStringName(
+        note: String,
+        languageCode: String,
+    ): String {
+        val language = languageCode.take(2)
+        return if (language in namesChordsByLetter) nameNote(note, language, null) else displayName(note, languageCode)
+    }
+
+    /** The root as a chord's name writes it: German and Polish put a minor chord's in lowercase ("c-Moll"). */
+    fun displayChordRoot(
+        root: String,
+        quality: ChordQuality,
+        languageCode: String,
+    ): String {
+        val name = displayStringName(root, languageCode)
+        val isMinor = quality == ChordQuality.Minor || quality == ChordQuality.Minor7
+
+        return if (isMinor && languageCode.take(2) in namesNotesInWords) name.lowercase() else name
     }
 }
 

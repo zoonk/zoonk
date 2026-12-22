@@ -10,14 +10,14 @@ import com.zoonk.android.ui.format.currentLocale
 
 /**
  * Mirrors main's `use-music-labels.ts` and `use-fretboard-labels.ts`. Names come in with "#" and "b" and an optional octave,
- * like "Eb4"; they're shown with real sharp and flat signs in the learner's notation (H for B in German) and read aloud as words.
+ * like "Eb4"; they're shown in the learner's notation and read aloud as words.
  */
 @Stable
 class MusicLabels internal constructor(
     private val resources: Resources,
     private val language: String,
 ) {
-    fun display(name: String): String = MusicNotes.displayName(MusicNotes.withoutOctave(name), language)
+    fun display(name: String): String = MusicNotes.displayName(name, language)
 
     fun spoken(name: String): String {
         val shown = display(name)
@@ -48,16 +48,16 @@ class MusicLabels internal constructor(
                 ChordQuality.Minor -> R.string.activities_music_chord_minor
                 ChordQuality.Minor7 -> R.string.activities_music_chord_minor7
             },
-            display(root),
+            MusicNotes.displayChordRoot(root, quality, language),
         )
 
-    val stringNames: List<String> get() = OPEN_STRINGS.map(::display)
+    val stringNames: List<String> get() = OPEN_STRINGS.map { MusicNotes.displayStringName(it, language) }
 
     fun string(index: Int): String =
         when (index) {
             0 -> resources.getString(R.string.activities_music_string_low_e)
             Guitar.tuning.lastIndex -> resources.getString(R.string.activities_music_string_high_e)
-            else -> resources.getString(R.string.activities_music_string, spoken(OPEN_STRINGS[index]))
+            else -> resources.getString(R.string.activities_music_string, stringNames[index])
         }
 
     fun position(

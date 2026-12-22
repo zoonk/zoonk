@@ -168,7 +168,7 @@ public enum LessonGrading {
         let notes = try? content.payload["fields"]?["target"]?["notes"]?.decode(as: [String].self)
       {
         correctAnswer = notes.map {
-          MusicNotes.displayName(MusicNotes.withoutOctave($0), languageCode: locale.identifier)
+          MusicNotes.displayName($0, languageCode: locale.identifier)
         }.joined(separator: ", ")
       } else {
         correctAnswer = nil

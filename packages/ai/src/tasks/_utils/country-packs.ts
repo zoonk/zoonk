@@ -258,6 +258,23 @@ const REGISTERS: Record<SupportedLocale, string> = {
   tr: 'address the reader as "sen", warm and respectful, as Turkish learning apps do; soften instructions ("bakalım", "deneyebilirsin"), skip slang, and never switch to "siz"',
 };
 
+/**
+ * How the language names notes and chords, the way the app's keys and chord labels do (core's
+ * `displayNoteName` and `displayChordRoot`): text beside a key marked "Mi" can't call it "E".
+ */
+export const MUSIC_NAMES: Record<SupportedLocale, string> = {
+  de: 'C, D, E, F, G, A, H, with Cis, Fis, Es, As and B (the English B flat); chords "C-Dur", and in minor with a lowercase root even in a heading: "c-Moll", "fis-Moll", "b-Moll"; never "C-Moll", the English B for H, C♯ or Eb',
+  en: 'C, D, E, F, G, A, B, with real signs (F♯, E♭, never F# or Eb); chords "C major", "C minor"',
+  es: 'do, re, mi, fa, sol, la, si, with "fa sostenido" and "mi bemol" (Fa♯, Mi♭ in a list); chords "do mayor", "do menor"; never the letters C, E, G',
+  fr: 'do, ré, mi, fa, sol, la, si, with "fa dièse" and "mi bémol" (Fa♯, Mi♭ in a list); chords "do majeur", "do mineur"; never the letters C, E, G',
+  it: 'do, re, mi, fa, sol, la, si, with "fa diesis" and "mi bemolle" (Fa♯, Mi♭ in a list); chords "do maggiore", "do minore"; never the letters C, E, G',
+  ja: "ド、レ、ミ、ファ、ソ、ラ、シ, with ファ♯ and ミ♭, never the letters C, E, G for a note; only chords and guitar strings go by letter: Cメジャー, Cマイナー, 5弦（A）",
+  ko: "도, 레, 미, 파, 솔, 라, 시, with 파♯ and 미♭, never the letters C, E, G for a note; only chords and guitar strings go by letter: C 메이저, C 마이너, A줄",
+  pl: 'C, D, E, F, G, A, H, with Cis, Fis, Es, As and B (the English B flat); chords "C-dur", and in minor with a lowercase root even in a heading: "c-moll", "fis-moll", "b-moll"; never "C-moll", the English B for H, C♯ or Eb',
+  pt: 'dó, ré, mi, fá, sol, lá, si, with "fá sustenido" and "mi bemol" (Fá♯, Mi♭ in a list); chords "dó maior", "dó menor"; never the letters C, E, G',
+  tr: 'do, re, mi, fa, sol, la, si, with "fa diyez" and "mi bemol" (Fa♯, Mi♭ in a list); chords "do majör", "do minör"; never the letters C, E, G',
+};
+
 /** Where a variety addresses its reader in another way than the language's own country. */
 const VARIETY_REGISTERS: Readonly<Record<string, string>> = {
   "es-AR":

@@ -160,8 +160,6 @@ public enum MusicNotes {
     sharpNames[mod(pitch, octave)].count > 1
   }
 
-  /// A note name for display, with real sharp and flat signs, in the learner's convention:
-  /// German readers see B natural as "H" and B flat as "B".
   private static let solfege = [
     "pt": ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"],
     "fr": ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"],
@@ -172,22 +170,66 @@ public enum MusicNotes {
     "ko": ["도", "레", "미", "파", "솔", "라", "시"],
   ]
 
-  public static func displayName(_ name: String, languageCode: String) -> String {
-    var local = name
+  private static let namesNotesInWords: Set = ["de", "pl"]
 
-    if languageCode.hasPrefix("de") || languageCode.hasPrefix("pl"), name.hasPrefix("B") {
-      local = name.hasPrefix("Bb") ? "B" + name.dropFirst(2) : "H" + name.dropFirst()
+  /// Notes are ド and 도 on the keys, but a chord or a guitar string goes by its letter.
+  private static let namesChordsByLetter: Set = ["ja", "ko"]
+
+  /// "Cis", "Es" and "As", with H for B and B for B flat: notes are words in German and Polish,
+  /// never a letter with a sign.
+  private static func germanNoteName(_ letter: String, accidental: String) -> String {
+    if letter == "B", accidental == "b" {
+      return "B"
     }
 
-    let rest = local.dropFirst()
-    let accidental = rest.prefix { $0 == "#" || $0 == "b" }.prefix(maxAccidental)
-    let signs = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
+    let stem = letter == "B" ? "H" : letter
 
-    let letter = String(local.prefix(1))
-    let syllable = solfege[String(languageCode.prefix(2))].flatMap { names in
+    if accidental.hasPrefix("#") {
+      return stem + String(repeating: "is", count: accidental.count)
+    }
+
+    let flats = String(repeating: "es", count: accidental.count)
+    return stem + (["A", "E"].contains(stem) ? String(flats.dropFirst()) : flats)
+  }
+
+  private static func nameNote(_ note: String, language: String, syllables: [String]?) -> String {
+    let letter = String(note.prefix(1))
+    let accidental = String(note.dropFirst().prefix { $0 == "#" || $0 == "b" })
+
+    if namesNotesInWords.contains(language) {
+      return germanNoteName(letter, accidental: accidental)
+    }
+
+    let signs = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
+    let syllable = syllables.flatMap { names in
       Array("CDEFGAB").firstIndex { String($0) == letter }.map { names[$0] }
     }
-    return "\(syllable ?? letter)\(signs)\(rest.dropFirst(accidental.count))"
+    return "\(syllable ?? letter)\(signs)"
+  }
+
+  public static func displayName(_ note: String, languageCode: String) -> String {
+    let language = String(languageCode.prefix(2))
+    return nameNote(note, language: language, syllables: solfege[language])
+  }
+
+  /// The name an open guitar string goes by.
+  public static func displayStringName(_ note: String, languageCode: String) -> String {
+    let language = String(languageCode.prefix(2))
+    return namesChordsByLetter.contains(language)
+      ? nameNote(note, language: language, syllables: nil)
+      : displayName(note, languageCode: languageCode)
+  }
+
+  /// The root as a chord's name writes it: German and Polish put a minor chord's in lowercase
+  /// ("c-Moll").
+  public static func displayChordRoot(
+    _ root: String, quality: ChordQuality, languageCode: String
+  ) -> String {
+    let name = displayStringName(root, languageCode: languageCode)
+    let isMinor = quality == .minor || quality == .minor7
+
+    return isMinor && namesNotesInWords.contains(String(languageCode.prefix(2)))
+      ? name.lowercased() : name
   }
 }
 

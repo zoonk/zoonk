@@ -319,7 +319,7 @@ msgstr "{note} diminuto"
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "6tNS1C"
 msgid "{note} dominant seventh"
-msgstr "{note} com sétima dominante"
+msgstr "{note} com sétima"
 
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "tUEc4T"

@@ -1,5 +1,7 @@
 "use client";
 
+import { displayStringName } from "@zoonk/core/library/activities/templates/_utils/music";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { GUITAR_TUNING } from "./guitar-voicing";
 import { midiToNote } from "./music-notes";
@@ -9,9 +11,10 @@ const OPEN_STRING_NAMES = ["E", "A", "D", "G", "B", "E"] as const;
 
 export function useFretboardLabels() {
   const t = useExtracted();
-  const { display, spoken } = useNoteNames();
+  const locale = useAppLocale();
+  const { spoken } = useNoteNames();
 
-  const stringNames = OPEN_STRING_NAMES.map((name) => display(name));
+  const stringNames = OPEN_STRING_NAMES.map((name) => displayStringName(name, locale));
 
   function stringLabel(stringIndex: number): string {
     if (stringIndex === 0) {
@@ -22,7 +25,7 @@ export function useFretboardLabels() {
       return t("High E string");
     }
 
-    return t("{note} string", { note: spoken(OPEN_STRING_NAMES[stringIndex] ?? "E") });
+    return t("{note} string", { note: stringNames[stringIndex] ?? "" });
   }
 
   function positionLabel(fret: number | null, midi: number | null): string {

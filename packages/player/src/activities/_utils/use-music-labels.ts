@@ -2,6 +2,7 @@
 
 import {
   type ChordQuality,
+  displayChordRoot,
   displayNoteName,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -31,10 +32,10 @@ export function useNoteNames() {
 
 export function useChordName() {
   const t = useExtracted();
-  const { display } = useNoteNames();
+  const locale = useAppLocale();
 
   return (root: string, quality: ChordQuality): string => {
-    const note = display(root);
+    const note = displayChordRoot({ locale, quality, root });
 
     const names: Record<ChordQuality, string> = {
       augmented: t("{note} augmented", { note }),
