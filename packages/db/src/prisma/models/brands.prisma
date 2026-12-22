@@ -102,6 +102,11 @@ model BrandPerson {
   /// nothing that names them before it.
   consentedAt    DateTime?    @map("consented_at")
   followedAt     DateTime?    @map("followed_at")
+  /// When they accepted, while following, that the company sees their name and email, never their
+  /// progress. Unfollowing clears it.
+  followAgreedAt DateTime?    @map("follow_agreed_at")
+  /// When the newest thing from the company they've opened came out.
+  newsSeenAt     DateTime?    @map("news_seen_at")
   currentGoalId  String?      @map("current_goal_id") @db.Uuid
   currentGoal    Goal?        @relation(fields: [currentGoalId], references: [id], onDelete: SetNull)
   createdAt      DateTime     @default(now()) @map("created_at")
