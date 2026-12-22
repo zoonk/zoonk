@@ -55,6 +55,7 @@ async function pictureFor({
 describe("a picture a company adds to its lesson", () => {
   it("is stored for the team alone when the lesson is, and for everyone when it isn't", async () => {
     const { lessonId, organizationId, otherChapterLessonId } = await companyWorld();
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
     storeBlobUploads();
 
     await prisma.lesson.update({ data: { visibility: "private" }, where: { id: lessonId } });

@@ -2,7 +2,9 @@ import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem"
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -79,18 +81,33 @@ async function studied({
   const session = await studySessionFixture({ goalId, userId });
   const block = { payload: { title: SECRET }, sessionId: session.id };
 
+  const missed = await prisma.mistake.create({
+    data: { snapshot: { question: SECRET }, stepId, userId },
+  });
+
+  // They asked for a lesson about it, and missed a question there too.
+  const own = { ownerId: userId, visibility: "private" } as const;
+  const skill = await skillFixture({ ...own, id: missed.id });
+  const lesson = await libraryLessonFixture({ ...own, title: SECRET });
+
+  const [ownStep] = await Promise.all([
+    libraryStepFixture({ lessonId: lesson.id }),
+    lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+  ]);
+
   await Promise.all([
+    prisma.mistake.create({ data: { snapshot: { question: SECRET }, stepId: ownStep.id, userId } }),
     studySessionBlockFixture({ ...block, lessonId, position: 0 }),
     studySessionBlockFixture({ ...block, position: 1 }),
     learningEventFixture({ contentIds: { lessonId }, titleSnapshot: SECRET, userId }),
     learningEventFixture({ goalId, titleSnapshot: SECRET, userId }),
-    prisma.mistake.create({ data: { snapshot: { question: SECRET }, stepId, userId } }),
     prisma.lessonQuestionThread.create({ data: { libraryLessonId: lessonId, userId } }),
   ]);
 }
 
 async function readHistory(userId: string) {
-  const [mistakes, threads, events, blocks] = await Promise.all([
+  const [lessons, mistakes, threads, events, blocks] = await Promise.all([
+    prisma.lesson.count({ where: { ownerId: userId } }),
     prisma.mistake.count({ where: { userId } }),
     prisma.lessonQuestionThread.count({ where: { userId } }),
     prisma.learningEvent.findMany({ where: { userId } }),
@@ -98,6 +115,7 @@ async function readHistory(userId: string) {
   ]);
 
   return {
+    lessons,
     mistakes,
     sessionTitles: blocks.map((block) => getString(block.payload, "title")),
     threads,
@@ -195,6 +213,7 @@ describe(startTeamCourse, () => {
 
     // The time and score of what they did stay; the team's words in it don't.
     await expect(readHistory(teammate.user.id)).resolves.toStrictEqual({
+      lessons: 0,
       mistakes: 0,
       sessionTitles: [null, null],
       threads: 0,
@@ -202,7 +221,8 @@ describe(startTeamCourse, () => {
     });
 
     await expect(readHistory(owner.id)).resolves.toStrictEqual({
-      mistakes: 1,
+      lessons: 1,
+      mistakes: 2,
       sessionTitles: [SECRET, SECRET],
       threads: 1,
       titles: [SECRET, SECRET],
