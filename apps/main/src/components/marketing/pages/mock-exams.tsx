@@ -1,22 +1,17 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Prop, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { HeroGoal, SplitHero } from "../poster-hero";
 import { getFreeQuestion, getMockScoreQuestion } from "./shared-questions";
 
-const VERDICT_AT = { net: 0.31, raw: 0.39 };
-
 export async function getMockExamsPage(): Promise<FeaturePageContent> {
-  const [t, goals, freeQuestion, scoreQuestion, { exam }] = await Promise.all([
+  const [t, goals, freeQuestion, scoreQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getFreeQuestion(),
     getMockScoreQuestion(),
-    getExampleSet(),
   ]);
 
   return {
@@ -24,71 +19,92 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
     description: t(
       "Take a timed mock exam and see how you did in each subject, which questions you missed and what to review. Start free.",
     ),
-    example: goals["exam-prep"],
-    headline: t.rich({
-      description:
-        "The Mock exams page's headline: a timed practice exam. <em> marks the highlighted phrase.",
-      message: "Practice at <em>exam pace.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            {
-              at: 0.12,
-              side: "left",
-              text:
-                exam.mock?.wrongPenalty === 1
-                  ? t("Here, each wrong answer cancels out a right one")
-                  : t("Your overall result"),
-            },
-            {
-              at: exam.mock?.wrongPenalty ? VERDICT_AT.net : VERDICT_AT.raw,
-              side: "right",
-              text: t("Your strongest part, and what to work on"),
-            },
-            { at: 0.82, side: "left", text: t("How you did in each subject") },
-          ]}
-          solo
-        >
-          <Plate
-            alt={t("A mock exam result with the overall score and a breakdown by subject.")}
-            name="mockHeroResult"
-          />
-        </Stage>
-      </>
+      <SplitHero
+        lead={t("The real exam’s sections, its pace and its clock.")}
+        scene={
+          <Scene height={860} phone={690}>
+            <Cast
+              eager
+              at={[390, -46, 200, 9]}
+              layer={1}
+              name="zu-think"
+              phone={[220, -16, 140, 8]}
+            />
+            <Piece
+              eager
+              alt={t("A question in a timed mock exam, with its clock at the top.")}
+              at={[150, 100, 410, 3]}
+              layer={3}
+              name="mock"
+              phone={[50, 90, 310, 2]}
+            />
+            <Piece
+              eager
+              alt={t("A mock exam result with the overall score and a breakdown by subject.")}
+              at={[0, 630, 300, -7]}
+              cut={250}
+              layer={4}
+              name="mockResult"
+              phone={[2, 500, 215, -7]}
+            />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The Mock exams page's headline: a timed practice exam. <em> marks the part on its own line.",
+          message: "Practice at <em>exam pace.</em>",
+          values: { em },
+        })}
+        tone="blue"
+      >
+        <HeroGoal example={goals["exam-prep"]} />
+      </SplitHero>
     ),
     ideas: [
       {
-        headline: t("Then go over what you missed."),
-        label: t({
+        headline: t.rich({
           description:
-            "The word beside an idea's number: the questions to review after a mock exam.",
-          message: "To review",
+            "On the Mock exams page, over a review of the learner's mistakes. <em> marks the part on its own line.",
+          message: "Then go over <em>what you missed.</em>",
+          values: { em },
         }),
+        id: "review",
         lead: t("Review questions you missed and answers you marked as guesses."),
         scene: (
-          <IdeaPlate
-            alt={t("Questions to review after a mock exam, including a correct guess.")}
-            name="mockReview"
-          />
+          <Scene height={800} phone={500}>
+            <Piece
+              alt={t("Questions to review after a mock exam, including a correct guess.")}
+              at={[10, 110, 460, -2]}
+              name="mockReview"
+              phone={[14, 30, 312, -2]}
+            />
+            <Cast at={[420, 440, 260, 8]} layer={4} name="zu-kind" phone={[240, 345, 145, 8]} />
+          </Scene>
         ),
+        tone: "mint",
       },
       {
-        headline: t("Already in your plan."),
-        label: t({
-          description: "The word beside an idea's number: mock exams placed in the study plan.",
-          message: "Your plan",
+        headline: t.rich({
+          description:
+            "On the Mock exams page: mock exams are placed in the study plan. <em> marks the part on its own line.",
+          message: "Already in <em>your plan.</em>",
+          values: { em },
         }),
+        id: "plan",
         lead: t("Mock exams come up between your lessons, so you see where you stand as you go."),
         scene: (
-          <IdeaPlate
-            alt={t("Today in an exam plan, partway through a stage, with a mock exam up next.")}
-            name="mockPlan"
-          />
+          <Scene height={740} phone={400}>
+            <Piece
+              alt={t("Today in an exam plan, partway through a stage, with a mock exam up next.")}
+              at={[20, 140, 500, 3]}
+              name="planMock"
+              phone={[20, 40, 350, 3]}
+            />
+            <Prop at={[360, 390, 260, 8]} layer={4} name="history" phone={[230, 215, 150, 8]} />
+          </Scene>
         ),
+        tone: "peach",
       },
     ],
     mood: "proud",
@@ -103,13 +119,13 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["writing-feedback", "conversation-practice", "mistake-review"],
+    related: ["writing-feedback", "conversation-practice", "mistake-review", "challenges"],
     statement: t.rich({
       description:
-        "The Mock exams page's statement: the pain, then what a mock exam does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Mock exams page's problem, then what a mock exam is for. <back> marks the first part, drawn lighter.",
       message:
-        "<b>The first time you sit the real exam shouldn’t be the first time you see it.</b> Its sections, its pace and its clock all take getting used to. <b>A mock exam is that first time.</b>",
-      values: { b },
+        "<back>The first time you sit the real exam</back> shouldn’t be the first time you see it.",
+      values: { back },
     }),
     title: t("Mock exams timed like the real exam | Zoonk"),
   };

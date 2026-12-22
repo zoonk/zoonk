@@ -13,7 +13,7 @@
 
 - “lesson”: “aula”, not “lição”
 - “study plan”: “plano de estudos”, including in the feature name and in “planos de estudos”
-- “personal tutor”: “tutor particular”, not “tutor pessoal”, as the feature is named
+- “tutor”: “professor”, never “tutor”, which sounds like a legal guardian in Brazil; “personal tutor”: “professor particular”; “AI tutor”: “professor com IA”, never “professor de IA”, who teaches AI
 - “bookmark” (the icon that saves a lesson or a map): “ícone de salvar”, not “marcador”
 - “exam”: “prova”
 - the placement test, whatever the English calls it (“test”, “level test”, “placement”): “teste”, never “prova”, which is the exam

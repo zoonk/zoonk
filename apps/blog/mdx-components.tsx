@@ -1,26 +1,12 @@
-import { COVER_SIZES, CoverFrame } from "@/components/cover";
+import { PostOpening } from "@/components/post-opening";
+import { getPostByTitle } from "@/lib/posts";
 import { type MDXComponents } from "mdx/types";
-import Image from "next/image";
 
-function MDXImage({ src, alt }: { src?: string; alt?: string }) {
-  if (!src) {
-    return null;
-  }
-
-  return (
-    <CoverFrame>
-      <Image
-        src={src}
-        alt={alt ?? ""}
-        fill
-        loading="eager"
-        className="object-cover"
-        sizes={COVER_SIZES}
-      />
-    </CoverFrame>
-  );
+/** A post's `# Title` draws its whole first screen, from what `posts.json` says about it. */
+function PostTitle({ children }: { children?: unknown }) {
+  return <PostOpening post={getPostByTitle(typeof children === "string" ? children : "")} />;
 }
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
-  return { ...components, img: MDXImage };
+  return { ...components, h1: PostTitle };
 }

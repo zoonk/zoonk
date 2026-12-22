@@ -1,3 +1,4 @@
+import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseHref } from "@/data/courses/course-href";
 import { Link } from "@/i18n/navigation";
@@ -8,16 +9,20 @@ import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { COURSE_OUTLINE_ID } from "./course-outline";
+import { type CourseTone } from "./course-tone";
 
 /** This chapter and the ones after it; at the course's end, the last ones. */
 const SHOWN = 4;
 
+/** Where a chapter sits in its course: this one and the ones after it, then the way to them all. */
 export async function CoursePlace({
   params,
   route,
+  tone,
 }: {
   params: { brandSlug: string; courseSlug: string };
   route: Pick<LibraryChapterRoute, "chapter" | "course" | "number" | "outline" | "total">;
+  tone: CourseTone;
 }) {
   const { chapter, course, number, outline, total } = route;
 
@@ -41,57 +46,68 @@ export async function CoursePlace({
   const shown = chapters.slice(start, start + SHOWN);
 
   return (
-    <section aria-labelledby="course-place" className="st-sec st-wrap">
-      <div className="st-ohead">
-        <h2 className="st-h2 st-trim" id="course-place">
-          {t("Part of {course}", { course: course.title })}
-        </h2>
-        <p className="st-gline st-ohead-facts">
-          <FactSegments
-            facts={[
-              t("Chapter {number}", { number: String(number) }),
-              chapterAreas?.get(chapter.id) ?? (level && levelLabels[level]),
-            ]}
-          />
-        </p>
+    <Field aria-labelledby="course-place" tone="paper">
+      <div className="st-wrap st-room st-whole">
+        <div className="st-whole-words">
+          <Headline id="course-place" size="small">
+            {tMarketing.rich({
+              description:
+                "On a chapter's page, over the chapters around it. {course} is the course's name. <em> marks it, on its own line.",
+              message: "Part of <em>{course}</em>",
+              values: { course: course.title, em },
+            })}
+          </Headline>
+          <p className="st-note">
+            <FactSegments
+              facts={[
+                t("Chapter {number}", { number: String(number) }),
+                chapterAreas?.get(chapter.id) ?? (level && levelLabels[level]),
+              ]}
+            />
+          </p>
+        </div>
+
+        <div>
+          <ol className="st-outline" start={start + 1}>
+            {shown.map(({ item }, index) => {
+              const here = item.id === chapter.id;
+
+              const lessons = t("{count, plural, one {# lesson} other {# lessons}}", {
+                count: item.lessons.length,
+              });
+
+              return (
+                <li className="st-chapter" key={item.id}>
+                  <i className="st-chapter-number" data-tone={tone}>
+                    {start + index + 1}
+                  </i>
+                  {here ? (
+                    <b aria-current="page" className="st-chapter-name">
+                      {item.title}
+                    </b>
+                  ) : (
+                    <Link
+                      className="st-chapter-name"
+                      href={getChapterHref({ ...params, chapterSlug: item.slug })}
+                    >
+                      {item.title}
+                    </Link>
+                  )}
+                  <span className="st-chapter-count">{here ? t("This chapter") : lessons}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <Link
+            className="st-more st-whole-more"
+            href={`${getCourseHref(params)}#${COURSE_OUTLINE_ID}`}
+          >
+            {tMarketing("See the whole course")}
+            <ChevronRightIcon aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-
-      <ol className="st-nexts" start={start + 1}>
-        {shown.map(({ item }, index) => {
-          const itemNumber = start + index + 1;
-          const here = item.id === chapter.id;
-
-          const lessons = t("{count, plural, one {# lesson} other {# lessons}}", {
-            count: item.lessons.length,
-          });
-
-          return (
-            <li className="st-next" data-here={here || undefined} key={item.id}>
-              <i className="st-och-num">{String(itemNumber).padStart(2, "0")}</i>
-              {here ? (
-                <b className="st-next-title" aria-current="page">
-                  {item.title}
-                </b>
-              ) : (
-                <Link
-                  className="st-next-title"
-                  href={getChapterHref({ ...params, chapterSlug: item.slug })}
-                >
-                  {item.title}
-                </Link>
-              )}
-              <span className="st-next-what">
-                {here ? <FactSegments facts={[t("This chapter"), lessons]} /> : lessons}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-
-      <Link className="st-more st-place-all" href={`${getCourseHref(params)}#${COURSE_OUTLINE_ID}`}>
-        {tMarketing("See the whole course")}
-        <ChevronRightIcon aria-hidden="true" />
-      </Link>
-    </section>
+    </Field>
   );
 }

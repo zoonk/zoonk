@@ -1,6 +1,6 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { HERO_CLASS, HERO_LEAD_CLASS } from "@/components/public/landing-styles";
+import { Field, Headline } from "@/components/marketing/poster-field";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
@@ -18,7 +18,6 @@ import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { cn } from "@zoonk/ui/lib/utils";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -54,7 +53,7 @@ async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
 
   return (
     <div className="mt-6 flex max-w-xl flex-col gap-3" data-slot="plan-link-readout">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
         <p className={READOUT_CLASS}>
           {t.rich(
             "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}",
@@ -102,6 +101,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function PlanField({ children }: { children: React.ReactNode }) {
+  return (
+    <Field aria-labelledby="plan-link-title" first tone="sky">
+      <div className="st-wrap st-shared-plan">{children}</div>
+    </Field>
+  );
+}
+
+async function PlanTopics({ stages }: { stages: PathLinkOutline["stages"] }) {
+  const t = await getExtracted();
+
+  return (
+    <div className="st-shared-plan-path st-card">
+      <CatalogAsideBlock
+        id="plan-link-topics"
+        title={t({
+          description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
+          message: "What’s in it",
+        })}
+      >
+        <ClientMessagesProvider scope="learn">
+          <SharedPlanPath stages={stages} />
+        </ClientMessagesProvider>
+      </CatalogAsideBlock>
+    </div>
+  );
+}
+
 async function PlanLinkBody({ params }: Props) {
   const t = await getExtracted();
   const { lang, planId } = await params;
@@ -130,11 +157,11 @@ async function PlanLinkBody({ params }: Props) {
   return (
     <PublicPage
       hideStart
+      tone="sky"
       rootClassName="max-sm:pb-[calc(--spacing(15)+1px+max(--spacing(4),env(safe-area-inset-bottom)))]"
     >
-      <section aria-labelledby="plan-link-title" className={cn(HERO_CLASS, "pb-24 sm:pb-32")}>
-        <PlanLinkTracker planId={planId} />
-
+      <PlanLinkTracker planId={planId} />
+      <PlanField>
         <div className="min-w-0">
           <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
             {t({
@@ -143,18 +170,18 @@ async function PlanLinkBody({ params }: Props) {
             })}
           </Eyebrow>
 
-          <h1 className="text-headline mt-3" id="plan-link-title">
+          <Headline as="h1" className="mt-5" id="plan-link-title">
             {title}
-          </h1>
+          </Headline>
 
           {outline.lessons > 0 && <PlanReadout outline={outline} />}
 
           {!heldGoals && outline.subject?.description && (
-            <p className={HERO_LEAD_CLASS}>{outline.subject.description}</p>
+            <p className="st-lead">{outline.subject.description}</p>
           )}
 
           {!session && (
-            <p className={HERO_LEAD_CLASS}>
+            <p className="st-lead">
               {t(
                 "We build you your own study plan for the same goal, from what you already know. Start free, no account needed.",
               )}
@@ -195,18 +222,8 @@ async function PlanLinkBody({ params }: Props) {
           )}
         </div>
 
-        <CatalogAsideBlock
-          id="plan-link-topics"
-          title={t({
-            description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
-            message: "What’s in it",
-          })}
-        >
-          <ClientMessagesProvider scope="learn">
-            <SharedPlanPath stages={outline.stages} />
-          </ClientMessagesProvider>
-        </CatalogAsideBlock>
-      </section>
+        <PlanTopics stages={outline.stages} />
+      </PlanField>
     </PublicPage>
   );
 }

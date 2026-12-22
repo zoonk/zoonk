@@ -1,41 +1,36 @@
 /* oxlint-disable no-console -- A CLI that reports what it captured. */
 /**
- * Captures the public pages' pictures of real product screens from the studio, in every
- * language and theme: each plate's capture at the plate's own size (`PLATES`) on a laptop, a
- * tablet and two phones, content only (the page draws the frame, the ring and the stage). Run it
- * against `pnpm --filter studio studio`; the demo routes call no model.
+ * Captures the public site's pictures from the studio: every product piece (`pieces.ts`) once per
+ * language and theme, the lesson tools and the cast. Run it against `pnpm --filter studio studio`;
+ * the demo routes call no model.
  *
- * pnpm --filter studio marketing:stills --base <studio URL> [--screen <id>] [--locale <code>]
+ * pnpm --filter studio marketing:stills --base <studio URL> [--piece <name>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { z } from "zod";
-import { getPlateCrop } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { capturePlate, plateJobs } from "./capture-plates.mts";
+import { type Shots, captureScenePieces, captureTools, screenJobs } from "./capture-pieces.mts";
 import { STILLS_ROOT } from "./still-capture.mts";
 
-const STILLS = join(STILLS_ROOT, "public/marketing/stills");
-
-const MANIFEST = join(STILLS_ROOT, "src/lib/public/examples/stills.json");
-
+const MARKETING = join(STILLS_ROOT, "public/marketing");
+const MANIFEST = join(STILLS_ROOT, "src/lib/public/pieces.json");
 const AT_ONCE = 6;
 
-const stillFileSchema = z.object({
-  height: z.number(),
-  planRows: z
-    .object({ following: z.number(), lesson: z.number(), practice: z.number(), review: z.number() })
-    .optional(),
-  src: z.string(),
-  width: z.number(),
+/** What `--piece` takes for the pieces captured together: the tools and the cast, and the scenes. */
+const TOOLS = "tools";
+const SCENES = "scenes";
+
+const fileSchema = z.object({ height: z.number(), src: z.string(), width: z.number() });
+const shotsSchema = z.object({ dark: fileSchema, light: fileSchema });
+
+const manifestSchema = z.object({
+  screens: z.record(z.string(), z.record(z.string(), shotsSchema)),
+  tools: z.record(z.string(), shotsSchema),
 });
-/** A plate's capture is named by its size (`w470`, or `w470x400` when cut). */
-const cropsSchema = z.record(z.string(), stillFileSchema);
-const shotsSchema = z.object({ dark: cropsSchema, light: cropsSchema });
-const manifestSchema = z.record(z.string(), z.record(z.string(), shotsSchema));
 
 type Manifest = z.infer<typeof manifestSchema>;
 
@@ -43,115 +38,102 @@ const { values } = parseArgs({
   options: {
     base: { type: "string" },
     locale: { multiple: true, type: "string" },
-    screen: { multiple: true, type: "string" },
+    piece: { multiple: true, type: "string" },
   },
 });
 
-/**
- * The files in the folders of the screens just taken that the manifest no longer lists: a plate
- * removed, or one whose width or cut changed.
- */
-async function dropUnlisted(manifest: Manifest, screens: readonly string[]) {
-  const listed = new Set(
-    Object.values(manifest).flatMap((locales) =>
-      Object.values(locales).flatMap((shots) =>
-        [shots.light, shots.dark].flatMap((crops) => Object.values(crops).map((file) => file.src)),
-      ),
-    ),
-  );
-
-  const folders = await Promise.all(
-    screens.map(async (screen) => {
-      const files = await readdir(join(STILLS, screen)).catch((): string[] => []);
-      return files.map((file) => `${screen}/${file}`);
-    }),
-  );
-
-  const unlisted = folders.flat().filter((file) => !listed.has(`/marketing/stills/${file}`));
-  await Promise.all(unlisted.map((file) => rm(join(STILLS, file), { force: true })));
+function sorted<Value>(record: Record<string, Value>): Record<string, Value> {
+  return Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)));
 }
 
-async function folderBytes(): Promise<number> {
-  const files = await readdir(STILLS, { recursive: true });
-  const stats = await Promise.all(files.map((file) => stat(join(STILLS, file))));
-  const sizes = stats.map((file) => file.size);
-  return sizes.reduce((sum, size) => sum + size, 0);
+async function readManifest(): Promise<Manifest> {
+  return manifestSchema.parse(JSON.parse(await readFile(MANIFEST, "utf8")));
+}
+
+async function writeCast(cast: Record<string, string>) {
+  const folder = join(MARKETING, "cast");
+  await rm(folder, { force: true, recursive: true });
+  await mkdir(folder, { recursive: true });
+
+  await Promise.all(
+    Object.entries(cast).map(([name, svg]) => writeFile(join(folder, `${name}.svg`), svg)),
+  );
 }
 
 async function main() {
-  if (!values.base) {
+  const { base } = values;
+
+  if (!base) {
     throw new Error("Pass --base with the running studio URL.");
   }
 
-  const chosen = values.screen ? new Set(values.screen) : null;
+  const wanted = (name: string) => !values.piece || values.piece.includes(name);
   const locales = values.locale ?? [...SUPPORTED_LOCALES];
-  const everything = !chosen && !values.locale;
+  const everything = !values.piece && !values.locale;
 
   if (everything) {
-    await rm(STILLS, { force: true, recursive: true });
+    await rm(join(MARKETING, "stills"), { force: true, recursive: true });
   }
 
-  const manifest: Manifest = everything
-    ? {}
-    : manifestSchema.parse(JSON.parse(await readFile(MANIFEST, "utf8").catch(() => "{}")));
+  const manifest: Manifest = everything ? { screens: {}, tools: {} } : await readManifest();
 
-  const plates = plateJobs(chosen).flatMap((job) => locales.map((locale) => ({ ...job, locale })));
-  const screens = [...new Set(plates.map((job) => job.screen))];
-
-  // Each run writes a screen's captures afresh in the languages it takes.
-  for (const screen of screens) {
-    for (const locale of locales) {
-      manifest[screen] = { ...manifest[screen], [locale]: { dark: {}, light: {} } };
-    }
-  }
+  const put = ({ locale, name, shots }: { locale: string; name: string; shots: Shots }) => {
+    manifest.screens[name] = { ...manifest.screens[name], [locale]: shots };
+    console.log(`${name} ${locale}`);
+  };
 
   const browser = await chromium.launch();
 
-  const capture = async (job: (typeof plates)[number]) => {
-    const options = { ...job, base: values.base ?? "", browser };
+  const jobs = [
+    ...(wanted(TOOLS)
+      ? [
+          async () => {
+            const { cast, tools } = await captureTools({ base, browser });
+            manifest.tools = tools;
+            await writeCast(cast);
+          },
+        ]
+      : []),
+    ...(wanted(SCENES)
+      ? locales.map((locale) => async () => {
+          const scenes = await captureScenePieces({ base, browser, locale });
+          Object.entries(scenes).forEach(([name, shots]) => put({ locale, name, shots }));
+        })
+      : []),
+    ...screenJobs({ base, browser, locales })
+      .filter(({ name }) => wanted(name))
+      .map(({ locale, name, run }) => async () => {
+        const shots = await run().catch((error: unknown) => {
+          throw new Error(`Couldn't capture ${name} in ${locale}`, { cause: error });
+        });
 
-    const [light, dark] = await Promise.all([
-      capturePlate({ ...options, theme: "light" }),
-      capturePlate({ ...options, theme: "dark" }),
-    ]);
-
-    const crop = getPlateCrop(job.size);
-    const shots = manifest[job.screen]?.[job.locale];
-
-    if (!shots) {
-      throw new Error(`${job.locale}/${job.screen} has no place in the manifest`);
-    }
-
-    shots.light[crop] = light;
-    shots.dark[crop] = dark;
-    console.log(`${job.screen} ${job.locale} ${crop}`);
-  };
+        put({ locale, name, shots });
+      }),
+  ];
 
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
-      for (let job = plates.shift(); job; job = plates.shift()) {
+      for (let job = jobs.shift(); job; job = jobs.shift()) {
         // oxlint-disable-next-line no-await-in-loop -- A fixed number of browser pages at once.
-        await capture(job);
+        await job();
       }
     }),
   );
 
   await browser.close();
-  await dropUnlisted(manifest, screens);
 
-  const sorted = Object.fromEntries(
-    Object.entries(manifest)
-      .toSorted(([a], [b]) => a.localeCompare(b))
-      .map(([screen, shots]) => [
-        screen,
-        Object.fromEntries(Object.entries(shots).toSorted(([a], [b]) => a.localeCompare(b))),
-      ]),
+  const screens = Object.fromEntries(
+    Object.entries(sorted(manifest.screens)).map(([name, shots]) => [name, sorted(shots)]),
   );
 
   await mkdir(dirname(MANIFEST), { recursive: true });
-  await writeFile(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
+
+  await writeFile(
+    MANIFEST,
+    `${JSON.stringify({ screens, tools: sorted(manifest.tools) }, null, 2)}\n`,
+  );
+
   execFileSync("pnpm", ["exec", "oxfmt", MANIFEST], { stdio: "inherit" });
-  console.log(`Stills: ${(await folderBytes()) / 1024 / 1024} MiB under public/marketing/stills`);
 }
 
 await main();

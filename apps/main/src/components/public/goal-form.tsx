@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, useRouter } from "@/i18n/navigation";
+import { fillField } from "@/lib/fill-field";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
@@ -20,16 +21,14 @@ import { type ReactNode, useId, useRef, useTransition } from "react";
 import { PageStartMark } from "./page-start";
 import { TypedGoalExamples } from "./typed-goal-examples";
 
-/** Writes an example into a goal box as if typed, so the visitor can send it or change it first. */
 function fillGoalField(field: HTMLTextAreaElement, words: string) {
-  field.value = words;
-  field.dispatchEvent(new Event("input", { bubbles: true }));
+  fillField(field, words);
   field.focus();
   field.setSelectionRange(words.length, words.length);
 }
 
 /** The goal box's field in the form with `formId`, for an example drawn outside the form. */
-export function findGoalField(formId: string): HTMLTextAreaElement | null {
+function findGoalField(formId: string): HTMLTextAreaElement | null {
   return (
     document
       .querySelector(`#${formId}`)

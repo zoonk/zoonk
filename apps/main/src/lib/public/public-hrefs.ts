@@ -15,6 +15,9 @@ export function getLessonHref(params: ChapterHrefParams & { lessonSlug: string }
 /** The URL contract with onboarding (`/start`): the goal text it opens with. */
 export const GOAL_PARAM = "goal";
 
+/** The words a free tool's page opens with in its box, carried from an example on another page. */
+export const TOOL_WORDS_PARAM = "words";
+
 export function getGoalStartHref(goal: string) {
   return `/start?${GOAL_PARAM}=${encodeURIComponent(goal)}` as const;
 }

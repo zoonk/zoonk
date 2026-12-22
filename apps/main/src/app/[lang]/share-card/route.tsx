@@ -1,16 +1,15 @@
 import { routing } from "@/i18n/routing";
+import { countEms } from "@/lib/certificates/certificate-layout";
+import { NARROW_EM, ShareCardField, TitleHalf } from "@/lib/metadata/catalog-opengraph-image";
 import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
-import { getOpenGraphWordBreak } from "@/lib/metadata/open-graph-word-break";
-import { PAPER_COLORS, SUBJECT_COLORS } from "@/lib/metadata/paper-palette";
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
+import { ShareCardFigure } from "@/lib/metadata/share-card-art";
 import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
-import { ShareCardIcon } from "@/lib/metadata/share-card-icon";
 import { SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
-import { getLocaleExampleGoals } from "@/lib/public/examples/example-goals";
-import { SOLUTION_SLUGS } from "@/lib/public/marketing-pages";
-import { SOLUTION_MARKS } from "@/lib/public/solution-marks";
+import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
+import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
-import { CornerDownLeftIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { ImageResponse } from "next/og";
 
@@ -21,34 +20,54 @@ import { ImageResponse } from "next/og";
  */
 export const maxDuration = 10;
 
-const EXAMPLE_FADES = [{ opacity: 0.8 }, { opacity: 0.5 }, { opacity: 0.24 }];
+const TONE = "blue";
+
+const LARGEST_GOAL_SIZE = 36;
+const ACTION_SCALE = 0.83;
+
+/** What the goal box leaves its words, between its paddings, its gaps and its button's own. */
+const GOAL_WORDS_WIDTH = 836;
+
+/** One size for the box's words, so a long goal is never cut: German's run a third longer. */
+function getGoalSize({ action, example, lead }: { action: string; example: string; lead: string }) {
+  const ems =
+    countEms({ narrow: NARROW_EM, text: `${lead}${example}` }) +
+    countEms({ narrow: NARROW_EM, text: action }) * ACTION_SCALE;
+
+  return Math.min(LARGEST_GOAL_SIZE, Math.floor(GOAL_WORDS_WIDTH / ems));
+}
 
 export function generateStaticParams() {
   return routing.locales.map((language) => ({ lang: language }));
 }
 
 function GoalField({ action, example, lead }: { action: string; example: string; lead: string }) {
+  const size = getGoalSize({ action, example, lead });
+
   return (
     <div
       style={{
         alignItems: "center",
         background: PAPER_COLORS.paper,
-        border: `1.5px solid ${PAPER_COLORS.hairline}`,
-        borderRadius: 30,
-        boxShadow: `0 18px 44px -12px ${PAPER_COLORS.shadow}`,
+        borderRadius: 32,
+        bottom: 72,
+        boxShadow: "0 24px 60px rgba(0, 16, 61, 0.26)",
+        color: SHARE_CARD_TONES.sky.ink,
         display: "flex",
         gap: 14,
-        height: 120,
-        marginTop: 44,
-        padding: "0 20px 0 40px",
+        height: 124,
+        left: 100,
+        padding: "0 22px 0 42px",
+        position: "absolute",
+        width: 1000,
       }}
     >
       <span
         style={{
           flexShrink: 0,
-          fontSize: 34,
+          fontSize: size,
           fontWeight: getOpenGraphTitleWeight(lead),
-          letterSpacing: "-0.02em",
+          letterSpacing: "-0.03em",
           whiteSpace: "nowrap",
         }}
       >
@@ -58,25 +77,17 @@ function GoalField({ action, example, lead }: { action: string; example: string;
       <span
         style={{
           alignItems: "center",
+          color: SHARE_CARD_TONES.sky.muted,
           display: "flex",
           flexGrow: 1,
-          fontSize: 34,
-          letterSpacing: "-0.015em",
+          fontSize: size,
+          letterSpacing: "-0.03em",
           minWidth: 0,
           overflow: "hidden",
           whiteSpace: "nowrap",
         }}
       >
         {example}
-        <span
-          style={{
-            background: PAPER_COLORS.ink,
-            flexShrink: 0,
-            height: 44,
-            marginLeft: 4,
-            width: 3,
-          }}
-        />
       </span>
 
       <span
@@ -87,34 +98,15 @@ function GoalField({ action, example, lead }: { action: string; example: string;
           color: PAPER_COLORS.paper,
           display: "flex",
           flexShrink: 0,
-          fontSize: 28,
+          fontSize: Math.round(size * ACTION_SCALE),
           fontWeight: 500,
-          gap: 14,
-          height: 80,
+          height: 82,
           letterSpacing: "-0.015em",
-          padding: "0 26px",
+          padding: "0 30px",
           whiteSpace: "nowrap",
         }}
       >
         {action}
-        <span
-          style={{
-            alignItems: "center",
-            border: `1.5px solid ${PAPER_COLORS.muted}`,
-            borderRadius: 9,
-            display: "flex",
-            height: 36,
-            justifyContent: "center",
-            width: 36,
-          }}
-        >
-          <ShareCardIcon
-            color={PAPER_COLORS.paper}
-            icon={CornerDownLeftIcon}
-            size={20}
-            strokeWidth={2.2}
-          />
-        </span>
       </span>
     </div>
   );
@@ -123,53 +115,52 @@ function GoalField({ action, example, lead }: { action: string; example: string;
 export async function GET(_request: Request, { params }: RouteContext<"/[lang]/share-card">) {
   const { lang } = await params;
   const locale = isValidLocale(lang) ? lang : DEFAULT_LOCALE;
-  const t = await getExtracted({ locale });
-  const goals = getLocaleExampleGoals(locale);
-  const lead = t("I want to");
 
-  const question = t({
-    description: "The home page's one question. Portuguese says “objetivo” for goal.",
-    message: "What’s your goal?",
-  });
+  const [t, marketing] = await Promise.all([
+    getExtracted({ locale }),
+    getExtracted({ locale, namespace: "marketing" }),
+  ]);
 
-  const examples = SOLUTION_SLUGS.slice(0, EXAMPLE_FADES.length).map((slug, index) => ({
-    ...EXAMPLE_FADES[index],
-    slug,
-    words: `${lead} ${goals[slug]}`,
-    ...SOLUTION_MARKS[slug],
-  }));
+  const question = splitMarkedTitle(
+    marketing.markup({
+      description:
+        "A public page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",
+      message: "What’s <em>your goal?</em>",
+      values: { em: keepEm },
+    }),
+  );
 
   return new ImageResponse(
-    <div
-      style={{
-        background: PAPER_COLORS.ground,
-        color: PAPER_COLORS.ink,
-        display: "flex",
-        flexDirection: "column",
-        fontFamily: "Geist",
-        height: "100%",
-        padding: "56px 64px 0",
-        width: "100%",
-        wordBreak: getOpenGraphWordBreak(locale),
-      }}
-    >
-      <OpenGraphLogo size={40} />
+    <ShareCardField language={locale} tone={TONE}>
+      <div style={{ display: "flex", left: 64, position: "absolute", top: 56 }}>
+        <OpenGraphLogo size={44} tone={TONE} />
+      </div>
 
       <div
         style={{
+          alignItems: "center",
           display: "flex",
-          fontSize: 92,
-          fontWeight: getOpenGraphTitleWeight(question),
-          justifyContent: "center",
-          letterSpacing: "-0.045em",
-          lineHeight: 1,
-          marginTop: 36,
-          textAlign: "center",
-          whiteSpace: "nowrap",
+          flexDirection: "column",
+          fontSize: 128,
+          fontWeight: getOpenGraphTitleWeight(`${question.lead}${question.accent ?? ""}`),
+          letterSpacing: "-0.055em",
+          lineHeight: 1.01,
+          paddingTop: 76,
+          width: "100%",
         }}
       >
-        {question}
+        <TitleHalf centered language={locale} text={question.lead} />
+        {question.accent && (
+          <TitleHalf
+            centered
+            color={SHARE_CARD_TONES[TONE].accent}
+            language={locale}
+            text={question.accent}
+          />
+        )}
       </div>
+
+      <ShareCardFigure art={{ cast: "zu-cheer" }} bottom={186} right={124} size={200} />
 
       <GoalField
         action={t("Build my plan")}
@@ -178,44 +169,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
             "Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.",
           message: "learn to draw portraits",
         })}
-        lead={lead}
+        lead={t("I want to")}
       />
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 24,
-          marginTop: 40,
-          paddingLeft: 42,
-        }}
-      >
-        {examples.map((example) => (
-          <div
-            key={example.slug}
-            style={{
-              alignItems: "center",
-              display: "flex",
-              fontSize: 32,
-              gap: 22,
-              height: 40,
-              letterSpacing: "-0.015em",
-              lineHeight: 1,
-              opacity: example.opacity,
-              whiteSpace: "nowrap",
-            }}
-          >
-            <ShareCardIcon
-              color={SUBJECT_COLORS[example.subject].text}
-              icon={example.icon}
-              size={34}
-              strokeWidth={1.8}
-            />
-            {example.words}
-          </div>
-        ))}
-      </div>
-    </div>,
+    </ShareCardField>,
     { ...SHARE_CARD_SIZE, fonts: shareCardFonts },
   );
 }

@@ -873,6 +873,55 @@ msgctxt "marketing.YHVzrN"
 msgid "Both ends of the handle touch the mug."
 msgstr "Ambos extremos del asa tocan la taza."
 
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "Escritura creativa"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "Alguien allá afuera estaba haciendo señas con mi nombre."
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "Había bajado por más aceite cuando la ventana se puso blanca. {ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "Un farero ve una luz en el mar, donde no debería haber ningún barco. Haz que el lector quiera leer la siguiente línea."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "¿Quién está haciendo señas y cómo sabe mi nombre? El lector tiene que seguir leyendo."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "Empieza con la acción, no hablando del clima."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "Escribe las primeras líneas de la historia."
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "Tu inicio"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "La luz parpadeó dos veces. No había visto un barco en once años."
+
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"
 msgid "Set the discount so the bike costs {price}."

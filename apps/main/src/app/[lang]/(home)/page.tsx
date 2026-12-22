@@ -1,12 +1,18 @@
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { VisitorSummarySeed } from "@/components/learner/learner-summary-seed";
-import { HomeChapters } from "@/components/marketing/home-chapters";
-import { HomeLessons } from "@/components/marketing/home-lessons";
-import { em } from "@/components/marketing/index-hero";
+import { PlaySection } from "@/components/marketing/home-play";
+import {
+  GoalsSection,
+  HomeHeroPieces,
+  MapSection,
+  PlanSection,
+  PracticeSection,
+  TutorSection,
+} from "@/components/marketing/home-posters";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
-import { Statement } from "@/components/marketing/site-pieces";
-import { GoalForm } from "@/components/public/goal-form";
+import { em } from "@/components/marketing/poster-field";
+import { CenterHero, HeroGoal } from "@/components/marketing/poster-hero";
 import { JsonLd } from "@/components/public/json-ld";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicBand } from "@/components/public/public-footer";
@@ -16,26 +22,18 @@ import { PublicTopBar, SiteHomeLink } from "@/components/public/public-top-bar";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { PublicVisitorActions } from "@/components/public/public-visitor-actions";
 import { SiteClosing } from "@/components/public/site-closing";
-import { StartFreeNote } from "@/components/public/start-free-note";
-import { getPathname } from "@/i18n/navigation";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
-import { type ReactNode } from "react";
 import "@/components/public/public-site.css";
 
 export const ensureStatic = "navigation";
 
 const TITLE_ID = "home-title";
-const FORM_ID = "goal";
-const NOTE_ID = "goal-note";
 
-/** The statement's ink sentences; the rest of it is faint. */
-const ink = (chunks: ReactNode) => <b>{chunks}</b>;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   const language = await lang();
@@ -57,21 +55,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The owner's clean first screen: one question, the box, and up to three real lessons to
- * play at once. Below it, the reason to type for a visitor who doesn't yet: the pain in one
- * statement, the three chapters of a learner's life (plan, learn, practice) with the real product,
- * and the tools as a smaller door. Anyone with a session opens Today instead (`proxy.ts`).
+ * The home page as a stack of posters: the goal box among the lessons' tools, the plan a goal becomes,
+ * the goals people bring, lesson tools that work, then the tutor, practice and the mind map maker.
+ * Anyone with a session opens Today instead (`proxy.ts`).
  */
 export default async function HomePage() {
-  const [t, language, goals] = await Promise.all([getExtracted(), lang(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
-  const locale = getSupportedLocaleFromLanguage(language);
-  const example = goals["learn-anything"];
+  const example = goals["language-learning"];
 
   const examples = [
     example,
     goals["exam-prep"],
-    goals["language-learning"],
+    goals["learn-anything"],
     goals["career-change"],
     goals["school-and-college"],
     goals["grow-your-business"],
@@ -91,45 +87,31 @@ export default async function HomePage() {
           </>
         }
         nav={<MarketingNav />}
+        tone="blue"
       />
 
       <main aria-labelledby={TITLE_ID} className="flex-1 [&:lang(ja)]:[word-break:auto-phrase]">
-        <section className="st-hero st-wrap" data-home>
-          <h1 className="st-display st-trim" id={TITLE_ID}>
-            {t.rich({
-              description:
-                "The home page's one question. <em> marks the highlighted word, drawn in the accent color. Portuguese says “objetivo” for goal.",
-              message: "What’s your <em>goal?</em>",
-              values: { em },
-            })}
-          </h1>
-
-          <GoalForm
-            action={getPathname({ href: "/start", locale })}
-            example={example}
-            examples={examples}
-            id={FORM_ID}
-            noteId={NOTE_ID}
-          />
-
-          <p className="st-note st-hero-note" id={NOTE_ID}>
-            <StartFreeNote />
-          </p>
-
-          <HomeLessons />
-        </section>
-
-        <Statement>
-          {t.rich({
+        <CenterHero
+          behind={<HomeHeroPieces />}
+          foot={375}
+          height={940}
+          id={TITLE_ID}
+          title={t.rich({
             description:
-              "The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
-            message:
-              "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you’re ready: that’s the hard part. <ink>We do that part.</ink>",
-            values: { ink },
+              "The home page's headline: what a visitor does, then what they get. <em> marks the part on its own line. Portuguese says “objetivo” for goal.",
+            message: "Type a goal. <em>Get a study plan.</em>",
+            values: { em },
           })}
-        </Statement>
-
-        <HomeChapters example={example} />
+          tone="blue"
+        >
+          <HeroGoal example={example} examples={examples} />
+        </CenterHero>
+        <PlanSection />
+        <GoalsSection />
+        <PlaySection />
+        <TutorSection />
+        <PracticeSection />
+        <MapSection />
       </main>
 
       <PublicBand
@@ -137,7 +119,12 @@ export default async function HomePage() {
           <SiteClosing
             example={example}
             examples={examples}
-            question={t("So, what’s your goal?")}
+            title={t.rich({
+              description:
+                "The home page's last question, over the goal box. <em> marks the part on its own line. Portuguese says “objetivo” for goal.",
+              message: "So, what’s <em>your goal?</em>",
+              values: { em },
+            })}
           />
         }
         pathname="/"

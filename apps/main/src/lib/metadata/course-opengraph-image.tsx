@@ -1,4 +1,5 @@
 import "server-only";
+import { getCourseTone } from "@/components/catalog-site/course-tone";
 import { getPathname } from "@/i18n/navigation";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryNames } from "@/lib/categories/category";
@@ -9,23 +10,22 @@ import { isValidCategory } from "@zoonk/utils/categories";
 import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage, isValidLocale } from "@zoonk/utils/locale";
 import { cacheLife } from "next/cache";
 import {
-  type CatalogSubjectChip,
   answerShareCard,
   createCatalogOpenGraphImage,
   readShareCard,
 } from "./catalog-opengraph-image";
-import { SUBJECT_COLORS } from "./paper-palette";
 
 type CourseRoute = { brandSlug: string; courseSlug: string };
 type Course = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
 
-async function getSubjectChip({
+/** The subject over the title, unless the title already says it. */
+async function getSubjectName({
   course,
   locale,
 }: {
   course: Course;
   locale: string;
-}): Promise<CatalogSubjectChip | null> {
+}): Promise<string | null> {
   const subject = getSubject(course.categories);
 
   if (!isValidCategory(subject)) {
@@ -36,7 +36,7 @@ async function getSubjectChip({
   const label = names[subject];
   const repeatsTitle = label?.toLocaleLowerCase(locale) === course.title.toLocaleLowerCase(locale);
 
-  return label && !repeatsTitle ? { label, ...SUBJECT_COLORS[subject] } : null;
+  return label && !repeatsTitle ? label : null;
 }
 
 /** The course read's tags expire it when the course changes; its chapter and lesson pages share the entry. */
@@ -52,14 +52,13 @@ async function getCourseCard(route: CourseRoute) {
 
   const locale = getSupportedLocaleFromLanguage(course.language);
 
-  const subject = await getSubjectChip({ course, locale });
-
   const image = await createCatalogOpenGraphImage({
     fallbackImagePath: getDefaultChapterImage({ categories: course.categories }),
     imageUrl: course.imageUrl,
     language: course.language,
-    subject,
+    subject: await getSubjectName({ course, locale }),
     title: course.title,
+    tone: getCourseTone({ subject: getSubject(course.categories), title: course.title }),
   });
 
   return readShareCard(image);

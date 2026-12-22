@@ -1,9 +1,18 @@
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { CatalogHero } from "@/components/catalog-site/catalog-hero";
-import { CatalogTree } from "@/components/catalog-site/catalog-tree";
-import { getChapterLessonNodes } from "@/components/catalog-site/chapter-lesson-nodes";
-import { CourseBar, CourseClosing } from "@/components/catalog-site/course-bar";
+import { CourseClosing, CourseStart } from "@/components/catalog-site/course-bar";
 import { CoursePlace } from "@/components/catalog-site/course-place";
-import { LessonOpeningPlate } from "@/components/catalog-site/lesson-opening";
+import { CourseScene } from "@/components/catalog-site/course-scene";
+import { getCourseTone } from "@/components/catalog-site/course-tone";
+import { LessonRail } from "@/components/catalog-site/lesson-rail";
+import {
+  pickSample,
+  placeLessons,
+  readShownLessons,
+} from "@/components/catalog-site/library-lessons";
+import { PointsSection } from "@/components/catalog-site/points-section";
+import { Cast, Scene } from "@/components/marketing/poster";
+import { em } from "@/components/marketing/poster-field";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
@@ -12,93 +21,59 @@ import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseHref } from "@/data/courses/course-href";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getChapterUrls } from "@/lib/public/public-canonical";
-import { getLessonHref, getLessonPlayerPath } from "@/lib/public/public-hrefs";
+import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
-import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
-import { type SupportedLocale } from "@zoonk/utils/locale";
-import { CheckIcon } from "lucide-react";
+import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { getExtracted } from "next-intl/server";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 
-/** What the chapter teaches, beside its first lesson as that lesson opens. */
-async function ChapterAfter({
-  locale,
-  params,
-  route,
-}: {
-  locale: SupportedLocale;
-  params: Params;
-  route: LibraryChapterRoute;
-}) {
-  const { chapter, course } = route;
-  const first = chapter.lessons[0];
+/** What the chapter teaches, in the minutes its lessons take. */
+async function ChapterObjectives({ chapter }: { chapter: LibraryChapterRoute["chapter"] }) {
+  const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
   const minutes = chapter.lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0);
 
-  const [t, tMarketing, lesson] = await Promise.all([
-    getExtracted(),
-    getExtracted("marketing"),
-    first ? getPublicLibraryLesson({ lessonId: first.id }) : null,
-  ]);
-
-  if (chapter.objectives.length === 0 && !lesson) {
+  if (chapter.objectives.length === 0) {
     return null;
   }
 
   return (
-    <section aria-labelledby="chapter-after" className="st-sec st-after st-wrap st-grid">
-      <div className="st-after-text">
-        <h2 className="st-h2 st-trim" id="chapter-after">
-          {minutes > 0
-            ? tMarketing(
-                "{minutes, plural, one {After this minute} other {After these # minutes}}",
-                { minutes },
-              )
-            : t("What you’ll learn")}
-        </h2>
-
-        {chapter.objectives.length > 0 && (
-          <ul className="st-fit-list">
-            {chapter.objectives.map((objective) => (
-              <li key={objective}>
-                <CheckIcon aria-hidden="true" className="st-fit-check" />
-                {objective}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {lesson && first && (
-        <LessonOpeningPlate
-          courseId={course.id}
-          headingId="chapter-first-lesson"
-          lesson={lesson}
-          minutes={first.estimatedMinutes}
-          origin={getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: first.slug })}
-          playerPath={getLessonPlayerPath({ lessonId: lesson.id, locale })}
-        />
-      )}
-    </section>
+    <PointsSection
+      id="objectives-title"
+      points={chapter.objectives}
+      scene={
+        <Scene height={600} phone={330}>
+          <Cast at={[150, 90, 400, 4]} name="zu-proud" phone={[95, 20, 210, 4]} />
+        </Scene>
+      }
+      title={
+        minutes > 0
+          ? tMarketing("{minutes, plural, one {After this minute} other {After these # minutes}}", {
+              minutes,
+            })
+          : t("What you’ll learn")
+      }
+      tone="mint"
+    />
   );
 }
 
 export async function LibraryChapterPage({
-  locale,
   params,
   route,
 }: {
-  locale: SupportedLocale;
   params: Params;
   route: LibraryChapterRoute;
 }) {
   const { chapter, course, number } = route;
   const hasLesson = chapter.lessons.length > 0;
+  const subject = getSubject(course.categories);
+  const tone = getCourseTone({ subject, title: course.title });
   const startChapterId = hasLesson && number > 1 ? chapter.id : null;
 
-  const [t, tMarketing, urls, nodes] = await Promise.all([
+  const [t, tMarketing, urls, lessons] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
     getChapterUrls({
@@ -107,8 +82,10 @@ export async function LibraryChapterPage({
       chapterSlug: chapter.slug,
       language: course.language,
     }),
-    getChapterLessonNodes({ currentLessonId: null, params, route }),
+    readShownLessons({ params, placements: placeLessons(chapter) }),
   ]);
+
+  const { rail, sample } = pickSample(lessons);
 
   return (
     <PublicPage
@@ -117,11 +94,18 @@ export async function LibraryChapterPage({
           chapterId={startChapterId}
           course={course}
           mood="cheer"
-          question={tMarketing("Start at your level.")}
+          question={tMarketing.rich({
+            description:
+              "A course page's last line, over the button that starts the course. <em> marks the part on its own line.",
+            message: "Start at <em>your level.</em>",
+            values: { em },
+          })}
+          tone={tone}
         />
       }
       ownStart
-      rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
+      pathname={getChapterHref({ ...params, chapterSlug: chapter.slug })}
+      tone={tone}
     >
       <PublicViewTracker contentId={chapter.id} page="chapter" />
 
@@ -156,26 +140,28 @@ export async function LibraryChapterPage({
         ]}
         id={`chapter-title-${chapter.id}`}
         lead={chapter.description}
-        name
-        title={chapter.title}
+        name={chapter.title}
+        scene={<CourseScene cast="zu-happy" course={course} lesson={sample} subject={subject} />}
+        tone={tone}
       >
-        <CourseBar chapterId={startChapterId} course={course} />
-
-        {nodes.length > 0 ? (
-          <CatalogTree active={0} label={t("Lessons")} nodes={nodes} note={<StartFreeNote />} />
-        ) : (
-          <p className="st-note st-chero-note">
-            {hasLesson ? (
-              <StartFreeNote />
-            ) : (
-              t("This chapter’s lessons are prepared when you start.")
-            )}
-          </p>
-        )}
+        <CourseStart chapterId={startChapterId} courseId={course.id} />
+        <p className="st-note st-cstart-note">
+          {hasLesson ? <StartFreeNote /> : t("This chapter’s lessons are prepared when you start.")}
+        </p>
       </CatalogHero>
 
-      <ChapterAfter locale={locale} params={params} route={route} />
-      <CoursePlace params={params} route={route} />
+      <LessonRail
+        label={t("Lessons")}
+        lessons={rail}
+        title={tMarketing.rich({
+          description:
+            "On a chapter's page, over its lessons. <em> marks the part on its own line.",
+          message: "Lessons in <em>this chapter.</em>",
+          values: { em },
+        })}
+      />
+      <ChapterObjectives chapter={chapter} />
+      <CoursePlace params={params} route={route} tone={tone} />
     </PublicPage>
   );
 }

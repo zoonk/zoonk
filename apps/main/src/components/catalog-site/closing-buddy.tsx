@@ -15,7 +15,7 @@ export function ClosingBuddy({ kind, mood }: { kind: BuddyKind; mood: BuddyExpre
       aria-hidden="true"
       beltColor="white"
       className="st-zu"
-      energy={100}
+      energy={null}
       expression={mood}
       fit="ink"
       kind={kind}

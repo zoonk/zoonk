@@ -1,8 +1,11 @@
+import { Field, Headline } from "@/components/marketing/poster-field";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCoursePromise } from "@zoonk/core/courses/course-landing-page";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 import { COURSE_OUTLINE_ID, CourseOutline } from "./course-outline";
+import { type CourseTone } from "./course-tone";
 
 type Params = { brandSlug: string; courseSlug: string };
 type Course = LibraryCourseRoute["course"];
@@ -13,11 +16,6 @@ function getOwnDescription(course: Course): string | null {
   return course.description === getCoursePromise(course) ? null : course.description;
 }
 
-/** A course with no lessons yet has only its description to show as what it covers. */
-export function hasOutlineSection({ course, kind }: { course: Course; kind: CourseKind }): boolean {
-  return kind !== "new" || getOwnDescription(course) !== null;
-}
-
 /** What the course covers: every chapter and lesson, or for a course with no lessons yet its description. */
 export async function CourseOutlineSection({
   areas,
@@ -25,15 +23,24 @@ export async function CourseOutlineSection({
   kind,
   outline,
   params,
+  tone,
 }: {
   areas: ReadonlyMap<string, string> | null;
   course: Course;
   kind: CourseKind;
   outline: Outline;
   params: Params;
+  tone: CourseTone;
 }) {
-  const tMarketing = await getExtracted("marketing");
+  const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
   const description = getOwnDescription(course);
+
+  if (kind === "new" && !description) {
+    return null;
+  }
+
+  const chapters = outline.levels.flatMap((band) => band.chapters);
+  const lessons = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
 
   const titles: Record<CourseKind, string> = {
     course: tMarketing("The whole course"),
@@ -43,29 +50,43 @@ export async function CourseOutlineSection({
   };
 
   return (
-    <section aria-labelledby="outline-title" className="st-sec st-wrap" id={COURSE_OUTLINE_ID}>
-      <div className="st-ohead">
-        <h2 className="st-h2 st-trim" id="outline-title">
-          {titles[kind]}
-        </h2>
-        {kind === "new" && (
-          <p className="st-gline st-ohead-facts">
-            {tMarketing("Lessons are written when you build your plan")}
+    <Field aria-labelledby="outline-title" id={COURSE_OUTLINE_ID} tone="paper">
+      <div className="st-wrap st-room st-whole">
+        <div className="st-whole-words">
+          <Headline id="outline-title" size="small">
+            {titles[kind]}
+          </Headline>
+          <p className="st-note">
+            {kind === "new" ? (
+              tMarketing("Lessons are written when you build your plan")
+            ) : (
+              <FactSegments
+                facts={[
+                  t("{count, plural, one {# chapter} other {# chapters}}", {
+                    count: chapters.length,
+                  }),
+                  t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons }),
+                ]}
+              />
+            )}
           </p>
-        )}
+        </div>
+
+        <div>
+          {description && <p className="st-lead st-whole-lead">{description}</p>}
+
+          {kind !== "new" && (
+            <CourseOutline
+              areas={areas}
+              courseId={course.id}
+              format={course.format}
+              outline={outline}
+              {...params}
+              tone={tone}
+            />
+          )}
+        </div>
       </div>
-
-      {description && <p className="st-lead st-odesc">{description}</p>}
-
-      {kind !== "new" && (
-        <CourseOutline
-          areas={areas}
-          courseId={course.id}
-          format={course.format}
-          outline={outline}
-          params={params}
-        />
-      )}
-    </section>
+    </Field>
   );
 }

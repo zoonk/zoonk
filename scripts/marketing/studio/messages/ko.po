@@ -873,6 +873,55 @@ msgctxt "marketing.YHVzrN"
 msgid "Both ends of the handle touch the mug."
 msgstr "손잡이 양쪽 끝이 머그컵에 닿아 있어요."
 
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "창작 글쓰기"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "어딘가에서 누군가 내 이름으로 신호를 보내고 있었다."
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "기름을 더 가지러 아래층으로 내려갔을 때 창문이 하얗게 변했다. {ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "배가 있을 리 없는 바다에서 등대지기가 빛을 봐요. 독자가 다음 문장을 읽고 싶게 만들어 보세요."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "누가 신호를 보내고 있고, 그 사람은 이름을 어떻게 알고 있을까요? 독자는 계속 읽어야 해요."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "날씨 이야기로 시작하지 말고, 한창 사건이 벌어지는 장면부터 시작해 보세요."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "이야기의 첫 부분을 써 보세요."
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "내 도입부"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "빛이 두 번 깜박였다. 나는 배를 본 지 11년이 됐다."
+
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"
 msgid "Set the discount so the bike costs {price}."

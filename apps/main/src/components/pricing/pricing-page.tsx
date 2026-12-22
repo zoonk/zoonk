@@ -1,21 +1,34 @@
-import { IndexHero, em } from "@/components/marketing/index-hero";
-import { line } from "@/components/marketing/solution-page";
+import { RelatedPosters } from "@/components/marketing/feature-posters";
+import { Field } from "@/components/marketing/poster-field";
+import { CenterHero } from "@/components/marketing/poster-hero";
 import { PricingQuestions, getPlusPricingMetadata } from "@/components/pricing/plus-pricing";
 import { getPricingName } from "@/components/pricing/pricing-words";
 import { PublicPage } from "@/components/public/public-page";
 import { SiteClosing } from "@/components/public/site-closing";
 import { getPlusPrices } from "@/data/subscriptions/get-plus-prices";
+import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { type FeatureSlug } from "@/lib/public/marketing-pages";
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
+import { getPricingHeadline } from "./pricing-headline";
 import { StudioMonth } from "./studio-month";
 import { StudioPlans } from "./studio-plans";
 import "@/components/public/public-site.css";
-import "@/components/public/public-site-solutions.css";
+import "@/components/public/public-pricing.css";
+
+/** What Plus adds, as the posters of the features it opens up. */
+const PLUS_FEATURES = [
+  "mock-exams",
+  "study-plan",
+  "personal-tutor",
+  "conversation-practice",
+  "certificates",
+] as const satisfies readonly FeatureSlug[];
 
 /** Every currency variant of the pricing page is the pricing page: one address, `/pricing`. */
 export async function getPricingPageMetadata(): Promise<Metadata> {
@@ -39,36 +52,45 @@ function readCurrency(currency: string): string {
  * Each currency is a static route that the proxy serves (`static-value-routes.test.ts`).
  */
 export async function PricingPage({ currency }: { currency: string }) {
-  const [t, name, goals, { monthlyPrice, yearlyPrice }] = await Promise.all([
+  const [t, goals, headline, { monthlyPrice, yearlyPrice }] = await Promise.all([
     getExtracted("marketing"),
-    getPricingName(),
     getExampleGoals(),
+    getAppLocale().then(getPricingHeadline),
     getPlusPrices(readCurrency(currency)),
   ]);
 
-  const example = goals["career-change"];
-
   return (
     <PublicPage
-      closing={<SiteClosing example={example} />}
+      closing={<SiteClosing example={goals["career-change"]} />}
       ownStart
       pathname="/pricing"
       rootClassName="st-pricing"
+      tone="blue"
     >
-      <IndexHero
-        example={example}
-        name={name}
-        title={t.rich({
-          description:
-            "The Pricing page's headline. “Plus” is the name of the subscription. <line> marks each sentence, which starts its own line. <em> marks the highlighted word, drawn in the accent color.",
-          message: "<line>Start free.</line> <line>Keep going with <em>Plus.</em></line>",
-          values: { em, line },
-        })}
+      <CenterHero
+        size="hero"
+        title={
+          <>
+            {headline.lead} <em>{headline.accent}</em>
+          </>
+        }
+        tone="blue"
       >
-        <StudioPlans monthlyPrice={monthlyPrice} yearlyPrice={yearlyPrice} />
-      </IndexHero>
+        <div className="st-plans-room" />
+      </CenterHero>
 
-      <StudioMonth />
+      <Field className="st-plans-field" tone="paper">
+        <StudioPlans monthlyPrice={monthlyPrice} yearlyPrice={yearlyPrice} />
+        <StudioMonth />
+      </Field>
+
+      <RelatedPosters
+        slugs={PLUS_FEATURES}
+        title={t({
+          description: "On the Pricing page, over cards of what the Plus subscription includes.",
+          message: "With Plus",
+        })}
+      />
       <PricingQuestions />
     </PublicPage>
   );

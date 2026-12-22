@@ -359,6 +359,13 @@
       }
     },
     {
+      "files": [
+        "apps/main/src/components/catalog-site/**/*.tsx",
+        "apps/main/src/components/marketing/**/*.tsx"
+      ],
+      "rules": { "eslint/no-magic-numbers": "off" }
+    },
+    {
       "files": ["**/seed/**", "**/seed.ts", "**/seed-library.ts"],
       "rules": {
         "eslint/max-lines": "off",
@@ -635,6 +642,7 @@
     },
     {
       "files": [
+        "apps/main/src/components/marketing/playables/playable-piano.tsx",
         "packages/ui/src/lib/sounds.ts",
         "packages/ui/src/lib/held-press-script.ts",
         "packages/learn/src/speech/use-voice-recorder.ts",

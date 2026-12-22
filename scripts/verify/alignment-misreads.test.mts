@@ -209,3 +209,22 @@ test("a hovered kit button past the column is still a box off the column", () =>
   assert.equal(faults("column").length, 1);
   hover.mockRestore();
 });
+
+test("a scene's picture over words fails, while one beside them or cut off by its card passes", () => {
+  document.body.innerHTML = `<div style="overflow-x:clip; overflow-y:clip" data-box="0,0,350,620">
+    <p data-box="16,100,200,20">The real exam’s sections</p>
+    <div data-slot="scene" data-box="0,0,350,620">
+      <div id="piece" data-box="30,90,290,500"><img alt="" data-box="30,90,290,500"></div></div></div>`;
+
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(() =>
+    rectList(new DOMRect(16, 100, 200, 20)),
+  );
+
+  assert.deepEqual(
+    faults("cut").map((fault) => fault.message),
+    ["a scene's picture covers words"],
+  );
+
+  resize("#piece", "30,130,290,500");
+  assert.deepEqual(faults("cut"), []);
+});

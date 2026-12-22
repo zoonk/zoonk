@@ -1,0 +1,459 @@
+/*
+ * What only the feature and tool pages draw, on the public site's tokens (`public-site.css`): the
+ * tools' box, and each page's own piece. Sizes are in `--u`, a pixel of the design.
+ */
+
+/* ================= a tool's box as the bar ================= */
+.st .st-tool-form {
+  & .st-bar-controls {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* The paperclip: a square ringed by a hairline, as tall as the button beside it. */
+  & .st-bar-controls > :not(.st-bar-go) {
+    width: 60px;
+    height: 60px;
+    margin: 0;
+    border-radius: 12px;
+    color: var(--st-ink);
+    box-shadow: inset 0 0 0 1px var(--st-line);
+
+    & svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.75;
+    }
+  }
+
+  /* What the visitor attached sits after their words, before the paperclip. */
+  & [data-slot="goal-material"] {
+    flex: none;
+    max-width: 40%;
+    min-width: 0;
+  }
+}
+
+@container (width <= 540px) {
+  .st .st-tool-form {
+    & .st-bar-controls > :not(.st-bar-go) {
+      width: 56px;
+      height: 56px;
+    }
+
+    & .st-bar-controls > .st-bar-go {
+      flex: 1;
+    }
+
+    & [data-slot="goal-material"] {
+      max-width: none;
+      padding: 0 4px 4px;
+    }
+  }
+}
+
+/* What a tool says under its box: its note, a refusal, a file it can't read. */
+.st-tool-hero [data-slot="tool-note"] {
+  align-items: center;
+}
+
+/* ================= headlines ================= */
+.st-headline[data-size="giant"] {
+  --size: 144;
+
+  &:is(:lang(ja), :lang(ko)) {
+    --fit: 0.62;
+  }
+
+  @media (width < 64rem) {
+    --size: 74;
+  }
+}
+
+/* ================= a section with its words in the middle, over a scene the page's width ================= */
+.st-center-hero .st-lead,
+.st-center-idea .st-lead {
+  text-wrap: balance;
+}
+
+/* ================= the pieces' own places, for what isn't a picture ================= */
+.st-map-door {
+  outline: none;
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 4px var(--st-accent),
+      var(--st-lift);
+  }
+}
+
+/* A line drawn between pieces: dashed, in the field's accent. */
+.st-line-art {
+  overflow: visible;
+  fill: none;
+  stroke: var(--st-accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  filter: none;
+
+  & [data-dashed] {
+    stroke-dasharray: 2 20;
+  }
+}
+
+/* ================= a miss and a right answer, as stickers ================= */
+.st-mark {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: calc(var(--at-w) * 0.06 * var(--u)) solid #fff;
+  border-radius: 50%;
+  color: #fff;
+
+  & svg {
+    width: 56%;
+    height: 56%;
+    stroke-width: 3;
+  }
+
+  &[data-kind="right"] {
+    background: #144af2;
+  }
+
+  &[data-kind="miss"] {
+    background: #d92f5b;
+  }
+
+  @media (width < 64rem) {
+    border-width: calc(var(--phone-w) * 0.06 * var(--u));
+  }
+}
+
+/* ================= Personal tutor: a chat in big bubbles, and who to study with ================= */
+.st-bubble {
+  position: absolute;
+  z-index: 5;
+  left: calc(50% + (var(--at-x) - var(--scene-w) / 2) * var(--u));
+  top: calc(var(--at-y) * var(--u));
+  width: max-content;
+  max-width: calc(var(--at-w) * var(--u));
+  padding: calc(18 * var(--u)) calc(24 * var(--u));
+  border-radius: calc(26 * var(--u));
+  border-end-start-radius: calc(8 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  font-size: calc(23 * var(--u));
+  line-height: 1.3;
+  font-weight: 480;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+
+  & b {
+    font-weight: 660;
+  }
+
+  &[data-mine] {
+    border-radius: calc(26 * var(--u));
+    border-end-end-radius: calc(8 * var(--u));
+    background: var(--st-go);
+    color: var(--st-go-ink);
+  }
+
+  @media (width < 64rem) {
+    left: calc(50% + (var(--phone-x) - var(--scene-w) / 2) * var(--u));
+    top: calc(var(--phone-y) * var(--u));
+    max-width: calc(var(--phone-w) * var(--u));
+    padding: calc(14 * var(--u)) calc(20 * var(--u));
+    font-size: calc(18 * var(--u));
+  }
+}
+
+.st-buddies {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  margin-top: calc(50 * var(--u));
+
+  & > li {
+    position: relative;
+    overflow: hidden;
+    height: calc(400 * var(--u));
+    padding: calc(28 * var(--u));
+    border-radius: calc(36 * var(--u));
+    background: var(--st-field);
+    color: var(--st-ink);
+
+    &:is([data-tone="blue"], [data-tone="violet"]) {
+      --st-ink: #fff;
+    }
+  }
+
+  & img {
+    position: absolute;
+    left: 5%;
+    bottom: calc(-22 * var(--u));
+    width: 90%;
+    height: auto;
+  }
+
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(12 * var(--u));
+    margin-top: calc(32 * var(--u));
+
+    & > li {
+      height: calc(250 * var(--u));
+      padding: calc(20 * var(--u));
+      border-radius: calc(28 * var(--u));
+    }
+
+    & img {
+      bottom: calc(-12 * var(--u));
+    }
+  }
+}
+
+/* ================= Challenges: a stage's lessons, then the Trickster ================= */
+.st-track {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-top: calc(70 * var(--u));
+  padding-bottom: calc(150 * var(--u));
+
+  & i {
+    flex: 1;
+    height: calc(56 * var(--u));
+    border-radius: calc(30 * var(--u));
+    background: var(--st-surface);
+
+    &[data-done] {
+      background: #144af2;
+    }
+  }
+
+  & img {
+    flex: none;
+    width: calc(250 * var(--u));
+    height: auto;
+    margin: calc(-80 * var(--u)) calc(-30 * var(--u)) calc(-60 * var(--u)) 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    & i[data-done] {
+      background: #8fb4ff;
+    }
+  }
+
+  @media (width < 64rem) {
+    gap: calc(5 * var(--u));
+    margin-top: calc(34 * var(--u));
+    padding-bottom: calc(96 * var(--u));
+
+    & i {
+      height: calc(20 * var(--u));
+    }
+
+    & img {
+      width: calc(100 * var(--u));
+      margin: calc(-30 * var(--u)) calc(-10 * var(--u)) calc(-20 * var(--u)) 0;
+    }
+  }
+}
+
+/* ================= Skip what you know: the steps already climbed, and the one to start on ================= */
+.st-steps {
+  overflow: visible;
+  filter: none;
+
+  & rect {
+    fill: var(--st-surface);
+  }
+
+  & [data-known] rect {
+    fill: color-mix(in oklch, var(--st-surface) 45%, transparent);
+    stroke: color-mix(in oklch, var(--st-accent) 45%, transparent);
+    stroke-width: 3;
+    stroke-dasharray: 10 10;
+  }
+
+  & [data-known] path {
+    fill: none;
+    stroke: var(--st-accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & [data-start] rect {
+    fill: var(--st-accent);
+  }
+}
+
+/* ================= Spaced review: memory fading, lifted by each review ================= */
+.st-memory {
+  overflow: visible;
+  filter: none;
+
+  & [data-fill] {
+    fill: color-mix(in oklch, var(--st-surface) 55%, transparent);
+  }
+
+  & [data-line] {
+    fill: none;
+    stroke: var(--st-accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & circle {
+    fill: var(--st-surface);
+    stroke: var(--st-accent);
+    stroke-width: 9;
+  }
+}
+
+/* ================= Study reminders: the clock at the time you pick ================= */
+.st-clock {
+  filter: none;
+
+  & [data-face] {
+    fill: var(--st-surface);
+  }
+
+  & [data-tick] {
+    stroke: var(--st-line2);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  & [data-hand] {
+    stroke: var(--st-ink);
+    stroke-width: 18;
+    stroke-linecap: round;
+  }
+
+  & [data-pin] {
+    fill: var(--st-accent);
+  }
+}
+
+/* ================= paper: an essay's page, and the files a plan is made from ================= */
+.st-paper {
+  aspect-ratio: 3 / 4;
+  border-radius: calc(18 * var(--u));
+  background: var(--st-surface);
+  box-shadow: var(--st-lift);
+  filter: none;
+
+  & svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  & path {
+    fill: none;
+    stroke: var(--st-line2);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  & [data-fix] {
+    stroke: #f07b00;
+    stroke-width: 7;
+  }
+}
+
+.st-file-kind {
+  position: absolute;
+  left: 11%;
+  top: 9%;
+  padding: 0.25em 0.6em;
+  border-radius: 0.4em;
+  background: var(--st-file);
+  color: #fff;
+  font-size: calc(var(--at-w) * 0.14 * var(--u));
+  line-height: 1.2;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+
+  @media (width < 64rem) {
+    font-size: calc(var(--phone-w) * 0.14 * var(--u));
+  }
+}
+
+/* ================= Features: the wall by group ================= */
+.st-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(8 * var(--u)) calc(32 * var(--u));
+  padding-block: calc(100 * var(--u)) calc(36 * var(--u));
+
+  & > p {
+    font-size: clamp(1.125rem, calc(22 * var(--u)), 1.5rem);
+    line-height: 1.4;
+    font-weight: 480;
+    letter-spacing: -0.02em;
+    color: var(--st-muted);
+  }
+
+  @media (width < 64rem) {
+    display: block;
+    padding-block: calc(72 * var(--u)) calc(24 * var(--u));
+
+    & > p {
+      margin-top: 8px;
+    }
+  }
+}
+
+/* A wide poster's words keep to its left, its picture to the right. */
+.st-feature-wall .st-poster-words {
+  @media (width >= 64rem) {
+    max-width: calc(380 * var(--u));
+  }
+}
+
+/* The Hands-on practice page's tools, three to a row. */
+.st-tools {
+  margin-top: calc(56 * var(--u));
+
+  & > .st-poster {
+    --poster-h: 460;
+    --poster-span: 4;
+    --room: 150;
+    --room-phone: 130;
+
+    @media (width < 64rem) {
+      height: calc(340 * var(--u));
+    }
+  }
+
+  @media (width < 64rem) {
+    margin-top: 28px;
+  }
+}
+
+.st-wall-foot {
+  height: calc(170 * var(--u));
+
+  @media (width < 64rem) {
+    height: calc(96 * var(--u));
+  }
+}
+
+/* ================= Study plan: three goals and their plans ================= */
+.st-goal-plans {
+  margin-top: calc(50 * var(--u));
+
+  @media (width < 64rem) {
+    margin-top: calc(32 * var(--u));
+  }
+}

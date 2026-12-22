@@ -14,7 +14,9 @@ test.describe("Home page", () => {
     await stopRuns({ page });
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { level: 1, name: "What’s your goal?" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Type a goal. Get a study plan." }),
+    ).toBeVisible();
 
     const main = page.getByRole("main");
     const goal = `become a data analyst ${uniqueTag()}`;

@@ -1,22 +1,28 @@
-import { TreeLines } from "@/components/marketing/tree-lines";
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
+import { Cast, Scene } from "@/components/marketing/poster";
 import { CheckItem } from "@/components/public/check-mark";
 import { PageStartMark } from "@/components/public/page-start";
-import { StartFreeNote } from "@/components/public/start-free-note";
 import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
 import { getAppLocale } from "@/i18n/locale";
-import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { Link } from "@/i18n/navigation";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
+import { type ReactNode } from "react";
 import { getMonthlyEquivalent, getYearlyPriceComparison } from "./billing-prices";
 import { PlanNextStep } from "./for-viewer";
 import { FreePlanAction, getFreePlanItems } from "./free-plan";
 import { PlanSummary, keepNumbersWithWords } from "./plan-includes";
 import { getPlusBenefits } from "./plus-benefits";
+import { PLUS_CTA_CLASS } from "./plus-cta";
 import { BILLING_PERIODS, DEFAULT_PERIOD, PlusAction } from "./plus-plan";
 import { getPlanSummaries } from "./pricing-words";
 
 const BILLING_SWITCH = "pricing-billing";
-const TREE_STYLE: CSSPropertiesWithVariables = { "--tree-n": "2" };
+
+/** A price as long as "119,000" is set smaller, so it stays on the card's one line. */
+const LONG_PRICE = 6;
 
 /** A formatted amount split around its number, so the currency sign can sit small beside it. */
 function splitPrice(text: string) {
@@ -30,11 +36,11 @@ function splitPrice(text: string) {
   };
 }
 
-function Price({ amount, per }: { amount: string; per?: string }) {
+function Price({ amount, per }: { amount: string; per?: ReactNode }) {
   const { after, before, number } = splitPrice(amount);
 
   return (
-    <p className="st-price">
+    <p className="st-price" data-long={number.length >= LONG_PRICE || undefined}>
       <span className="sr-only">{amount}</span>
       <span aria-hidden="true" className="st-price-amount">
         {before && <i>{before}</i>}
@@ -48,16 +54,26 @@ function Price({ amount, per }: { amount: string; per?: string }) {
 
 function Includes({ items, summary }: { items: { id: string; text: string }[]; summary: string }) {
   return (
-    <div className="st-plan-inc">
-      <p className="st-psum">
+    <ul className="st-plan-inc">
+      <CheckItem className="st-psum">
         <PlanSummary summary={summary} />
-      </p>
-      <ul>
-        {items.map((item) => (
-          <CheckItem key={item.id}>{keepNumbersWithWords(item.text)}</CheckItem>
-        ))}
-      </ul>
-    </div>
+      </CheckItem>
+      {items.map((item) => (
+        <CheckItem key={item.id}>{keepNumbersWithWords(item.text)}</CheckItem>
+      ))}
+    </ul>
+  );
+}
+
+/** The page's own start: a visitor's filled button, as the goal box is on the other pages. */
+async function VisitorStart() {
+  const t = await getExtracted();
+
+  return (
+    <Link className={cn(buttonVariants({ size: "lg" }), PLUS_CTA_CLASS)} href="/start">
+      <PageStartMark />
+      {t("Build my plan")}
+    </Link>
   );
 }
 
@@ -70,7 +86,7 @@ async function FreePlate({ currency }: { currency: string | null }) {
   ]);
 
   return (
-    <section aria-labelledby="free-plan" className="st-plate st-plan">
+    <section aria-labelledby="free-plan" className="st-card st-plan">
       <div className="st-pn">
         <h2 id="free-plan">{summaries.free.name}</h2>
       </div>
@@ -81,8 +97,14 @@ async function FreePlate({ currency }: { currency: string | null }) {
         <PlanNextStep
           render={(reader) => (
             <>
-              {reader.status !== "visitor" && <PageStartMark />}
-              <FreePlanAction viewerState={reader} />
+              {reader.status === "visitor" ? (
+                <VisitorStart />
+              ) : (
+                <>
+                  <PageStartMark />
+                  <FreePlanAction viewerState={reader} />
+                </>
+              )}
 
               {(reader.status === "visitor" || reader.status === "guest") && (
                 <p className="st-pnote">{t("No card needed.")}</p>
@@ -131,13 +153,17 @@ async function PlusPrices({
       <Variant className="st-price-variant" name={BILLING_SWITCH} stacked value="yearly">
         <Price
           amount={formatPrice(yearlyPrice.amount, yearlyPrice.currency, locale)}
-          per={t("per year")}
+          per={
+            <>
+              {t("per year")}
+              <span className="block">
+                {t("That’s {amount} a month.", {
+                  amount: formatPrice(monthlyEquivalent.amount, monthlyEquivalent.currency, locale),
+                })}
+              </span>
+            </>
+          }
         />
-        <p className="st-pnote">
-          {t("That’s {amount} a month.", {
-            amount: formatPrice(monthlyEquivalent.amount, monthlyEquivalent.currency, locale),
-          })}
-        </p>
       </Variant>
     </div>
   );
@@ -161,7 +187,7 @@ async function PlusPlate({
   const hasChoice = Boolean(monthlyPrice && yearlyPrice);
 
   return (
-    <section aria-labelledby="plus-plan" className="st-plate st-plan">
+    <section aria-labelledby="plus-plan" className="st-card st-plan">
       <div className="st-pn">
         <h2 id="plus-plan">{summaries.plus.name}</h2>
 
@@ -231,8 +257,8 @@ async function PlusPlate({
 }
 
 /**
- * The two plans hanging from the goal box: the box is how to start free, and the hairlines end on
- * Free and Plus. Prices come from the billing provider; each reader sees their own next step.
+ * The two plans over the first screen's edge, Zu standing on Plus. Prices come from the billing
+ * provider; each reader sees their own next step.
  */
 export function StudioPlans({
   monthlyPrice,
@@ -244,18 +270,15 @@ export function StudioPlans({
   const currency = (monthlyPrice ?? yearlyPrice)?.currency ?? null;
 
   return (
-    <>
-      <div className="st-tree" style={TREE_STYLE}>
-        <TreeLines active={null} count={2} />
-        <p className="st-note st-tree-note" id="goal-note">
-          <StartFreeNote />
-        </p>
-      </div>
+    <div className="st-plans">
+      <FreePlate currency={currency} />
 
-      <div className="st-plans">
-        <FreePlate currency={currency} />
+      <div>
+        <Scene height={150} phone={106} width={550}>
+          <Cast at={[320, 0, 190]} name="zu-cheer" phone={[215, 0, 134]} />
+        </Scene>
         <PlusPlate monthlyPrice={monthlyPrice} yearlyPrice={yearlyPrice} />
       </div>
-    </>
+    </div>
   );
 }
