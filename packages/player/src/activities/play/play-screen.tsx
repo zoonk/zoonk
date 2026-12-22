@@ -140,7 +140,8 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
       tabStorage.set(playedKey(stepId), JSON.stringify(work));
       send(work, score.parts);
     },
-    onWork: (work) => actions.editPractice?.(stepId, PLAY_WORK_KEY, JSON.stringify(work)),
+    onWork: (work, isMidPart) =>
+      actions.editPractice?.(stepId, PLAY_WORK_KEY, JSON.stringify(work), isMidPart),
     score,
     work: savedWork(state, stepId) ?? newPlayWork(score),
   });

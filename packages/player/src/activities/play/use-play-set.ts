@@ -31,7 +31,8 @@ export function usePlaySet({
   work,
 }: {
   onDone: (work: PlayWork) => void;
-  onWork: (work: PlayWork) => void;
+  /** `isMidPart`: the next sound comes in a moment, and brings the next work with it. */
+  onWork: (work: PlayWork, isMidPart: boolean) => void;
   score: PlayScore;
   work: PlayWork;
 }) {
@@ -54,6 +55,7 @@ export function usePlaySet({
   const ear = useRef<InstrumentEar | null>(null);
   /** Counts starts, so a microphone that opens after the learner left is closed at once. */
   const starts = useRef(0);
+  const savedPart = useRef<number | null>(null);
   const { listened, marks, part, stage, transpose } = snapshot;
 
   const isAlongToTheEnd = snapshot.isAlong && !snapshot.listensNext;
@@ -125,15 +127,21 @@ export function usePlaySet({
   // A set only opened again saves nothing: that would count as work, and keep out newer notes on their way.
   useEffect(() => {
     if (hasStarted && (listened || isAlongToTheEnd)) {
-      saveWork({
-        isAlong: isAlongToTheEnd,
-        listened,
-        marks: marks.map((own) => [...own]),
-        part,
-        transpose,
-      });
+      const isMidPart = isRunning && part === savedPart.current;
+      savedPart.current = part;
+
+      saveWork(
+        {
+          isAlong: isAlongToTheEnd,
+          listened,
+          marks: marks.map((own) => [...own]),
+          part,
+          transpose,
+        },
+        isMidPart,
+      );
     }
-  }, [hasStarted, isAlongToTheEnd, listened, marks, part, transpose]);
+  }, [hasStarted, isAlongToTheEnd, isRunning, listened, marks, part, transpose]);
 
   useEffect(() => {
     if (isAlongToTheEnd || stage === "done" || stage === "paused") {
