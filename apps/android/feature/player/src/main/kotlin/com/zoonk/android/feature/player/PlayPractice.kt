@@ -140,7 +140,8 @@ internal fun PlayPractice(
                                 enabled = isChecked,
                                 onClick = {
                                     viewModel.dispatch(LessonAction.TryAgain)
-                                    requestStart(true)
+                                    model.startOver()
+                                    start()
                                 },
                             ) { Text(stringResource(R.string.activities_play_again)) }
                             Button(

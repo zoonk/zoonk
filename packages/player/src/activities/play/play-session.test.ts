@@ -1,3 +1,4 @@
+import halfPlayedSets from "@zoonk/core/fixtures/play-work.json";
 import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
 import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import {
@@ -7,6 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { type ListenTarget, type ListenerEvent } from "../../listening/listener";
 import { type PlayNote } from "./play-context";
+import { PLAY_WORK_KEY, readPlayWork } from "./play-progress";
 import { partSequence } from "./play-sequence";
 import { createPlaySession } from "./play-session";
 import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
@@ -209,6 +211,22 @@ describe("a hands-free set", () => {
 
     expect(set.read()).toMatchObject({ stage: "playing", step: 2 });
   });
+
+  it.each(Object.entries(halfPlayedSets))(
+    "goes on with a %s set left on a phone, at the same step",
+    (name, { step, work: left }) => {
+      const work = readPlayWork({ [PLAY_WORK_KEY]: JSON.stringify(left) });
+      const { fields } = { guitar: play, ...playModes }[name as keyof typeof halfPlayedSets];
+
+      expect(work).toStrictEqual(left);
+
+      expect(openSet({ fields, work: work ?? undefined }).read()).toMatchObject({
+        part: left.part,
+        stage: "playing",
+        step,
+      });
+    },
+  );
 
   it("lets a step pass after enough misses, and says so in the answer", () => {
     const set = openSet();

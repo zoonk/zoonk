@@ -1,8 +1,13 @@
 package com.zoonk.android.feature.player
 
+import android.content.pm.PackageManager
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -22,11 +27,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 
 /** A set played to its end is the lesson's answer, and none of it is lost when the answer can't be sent. */
 @RunWith(AndroidJUnit4::class)
 class PlayPracticeTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -80,7 +86,36 @@ class PlayPracticeTest {
         )
     }
 
+    @Test
+    fun againStartsTheSetOverOnceForALearnerWhoRefusesTheMicrophone() {
+        harness.play(listOf(shortSet(), summaryStep("end")))
+        harness.tap(appString(R.string.activities_play_along))
+        val again = hasText(appString(R.string.activities_play_again)) and isEnabled()
+        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodes(again).fetchSemanticsNodes().isNotEmpty() }
+
+        harness.tap(appString(R.string.activities_play_again))
+        rule.mainClock.advanceTimeBy(ANSWERING_MILLIS)
+        rule.waitForIdle()
+
+        assertEquals(1, harness.api.checks.size)
+
+        val asked = shadowOf(rule.activity).lastRequestedPermission
+        rule.runOnUiThread {
+            @Suppress("DEPRECATION")
+            rule.activity.onRequestPermissionsResult(
+                asked.requestCode,
+                asked.requestedPermissions,
+                intArrayOf(PackageManager.PERMISSION_DENIED),
+            )
+        }
+        rule.mainClock.advanceTimeBy(300)
+
+        rule.onNodeWithContentDescription(appString(R.string.activities_play_pause)).assertIsDisplayed()
+    }
+
     private companion object {
+        /** How long the learner looks at Android's permission question. */
+        const val ANSWERING_MILLIS = 2_000L
         const val WAIT_MILLIS = 20_000L
     }
 }

@@ -5,11 +5,16 @@ import com.zoonk.android.feature.activities.listening.HeardNote
 import com.zoonk.android.feature.activities.listening.ListenTarget
 import com.zoonk.android.feature.activities.listening.ListenerEvent
 import com.zoonk.android.feature.activities.listening.NoteMatch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** The cases of main's `play-session.test.ts`: a clock moved by hand, and an ear that hears what the test says was played. */
 class PlaySessionTest {
@@ -209,6 +214,42 @@ class PlaySessionTest {
 
         assertEquals(1 to 1, again.snapshot.work.part to again.snapshot.step)
         assertNull(PlayWork.decode(kept, beat))
+    }
+
+    @Test
+    fun aSetLeftOnTheWebOrAnIphoneGoesOnAtTheSameStepAndIsKeptAsTheyKeepIt() {
+        val left = Json.parseToJsonElement(File(System.getProperty("zoonk.playWork")!!).readText()).jsonObject
+
+        left.forEach { (name, kept) ->
+            val set = PlaySets.named(name)
+            val saved = kept.jsonObject.getValue("work")
+            val work = requireNotNull(PlayWork.decode(saved.toString(), set)) { name }
+            val read = OpenSet(set, work = work).read
+
+            assertEquals(name, saved, Json.parseToJsonElement(work.encode()))
+            assertEquals(
+                name,
+                Triple(
+                    PlayStage.Playing,
+                    work.part,
+                    kept.jsonObject
+                        .getValue("step")
+                        .jsonPrimitive.int,
+                ),
+                Triple(read.stage, read.work.part, read.step),
+            )
+        }
+    }
+
+    @Test
+    fun aSetPlayedToItsEndOpensAgainOnWhatWasPlayed() {
+        val set = OpenSet(beat)
+        set.wait(FIRST_BEAT + 20 * SECOND)
+        val kept = set.read.toKeep
+
+        val again = PlaySession(beat, sound = set, work = kept, now = { set.clock })
+
+        assertEquals(PlayStage.Done to kept, again.snapshot.stage to again.snapshot.work)
     }
 
     @Test
