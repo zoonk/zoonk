@@ -3,7 +3,6 @@
 import { type PlayedSet } from "@zoonk/core/library/instruments/play-contract";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { useExtracted } from "next-intl";
@@ -17,6 +16,7 @@ import { type LessonPlayerState } from "../../lesson/lesson-player-state";
 import { LessonStepActions } from "../../lesson/lesson-step-actions";
 import { useLeftHanded } from "./left-handed";
 import { useMicrophoneNote } from "./microphone-note";
+import { NoMicrophoneAction } from "./no-microphone-action";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, type PlayStep, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
@@ -119,7 +119,6 @@ function PlayedView({ content, score, set, stepId }: PlayStep & { set: PlaySet }
 /** A lesson's set: the bridge, the playing, and what was played. */
 export function PlayScreen({ content, score, stepId }: PlayStep) {
   const t = useExtracted();
-  const words = useSetWords(score);
   const labelId = useId();
   const { actions, screen, state } = useLessonPlayer();
   const { isOn: isFlipped } = useLeftHanded();
@@ -152,7 +151,6 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
     <>
       <div className="flex flex-1 flex-col" data-slot="lesson-screen">
         <InteractiveStepLayout>
-          <Eyebrow>{t("In practice")}</Eyebrow>
           <LessonQuestion id={labelId}>{content.practice.bridge.title}</LessonQuestion>
           <LessonBody>{content.practice.bridge.text}</LessonBody>
           <PlayBridgePicture isFlipped={isFlipped} score={score} />
@@ -163,9 +161,7 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
         <LessonStepActions
           backEnabled={screen.canGoBack}
           onBack={actions.goBack}
-          secondary={
-            <QuestionSecondAction onClick={() => start(true)}>{words.along}</QuestionSecondAction>
-          }
+          secondary={<NoMicrophoneAction onClick={() => start(true)} />}
         >
           <EnterButton id={LESSON_PRIMARY_ID} onClick={() => start(false)}>
             <TaskActionLabel>

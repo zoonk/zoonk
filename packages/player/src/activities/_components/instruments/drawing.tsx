@@ -3,7 +3,10 @@ import { DRAWING_WIDTH } from "./drawing-size";
 
 const MARK_RADIUS = 19;
 const NUMBER_SIZE = 21;
-const HINT_GAP = 6;
+const HINT_ROOM = 14;
+
+/** What help lights up, under the place to play. */
+export const HINT_CLASS = "fill-warning motion-safe:animate-pulse";
 
 /** As wide as its column, or as tall as the room left in it. */
 export function InstrumentDrawing({
@@ -32,13 +35,11 @@ export function InstrumentDrawing({
 /** A finger down, with its number. */
 export function FingerMark({
   finger,
-  isHinted = false,
   radius = MARK_RADIUS,
   x,
   y,
 }: {
   finger: number | null;
-  isHinted?: boolean;
   radius?: number;
   x: number;
   y: number;
@@ -58,20 +59,47 @@ export function FingerMark({
           {finger}
         </text>
       )}
-      {isHinted && <HintRing radius={radius} x={x} y={y} />}
     </>
   );
 }
 
-/** Rings what help points at. */
-export function HintRing({ radius, x, y }: { radius: number; x: number; y: number }) {
+/** Drawn under the mark help points at. */
+export function HintGlow({
+  radius = MARK_RADIUS,
+  room = HINT_ROOM,
+  x,
+  y,
+}: {
+  radius?: number;
+  room?: number;
+  x: number;
+  y: number;
+}) {
+  return <circle className={HINT_CLASS} cx={x} cy={y} r={radius + room} />;
+}
+
+/** The same under a bar: a key, a valve, a rung. */
+export function HintBar({
+  height,
+  room = HINT_ROOM,
+  width,
+  x,
+  y,
+}: {
+  height: number;
+  room?: number;
+  width: number;
+  x: number;
+  y: number;
+}) {
   return (
-    <circle
-      className="stroke-warning fill-none"
-      cx={x}
-      cy={y}
-      r={radius + HINT_GAP}
-      strokeWidth={5}
+    <rect
+      className={HINT_CLASS}
+      height={height + room * 2}
+      rx={room}
+      width={width + room * 2}
+      x={x - room}
+      y={y - room}
     />
   );
 }

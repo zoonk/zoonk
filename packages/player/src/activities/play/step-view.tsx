@@ -5,12 +5,14 @@ import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { InstrumentPosition } from "../_components/instruments/instrument-position";
 import { BlockTrack } from "./block-track";
+import { CountIn } from "./count-in";
 import { isSounded, partSequence, shownStepIndex } from "./play-sequence";
 import { PlayStageBody, PlayStageFrame, SHORT_STAGE_CLASS } from "./play-stage";
 import { StaffTrack } from "./staff-track";
 import { StepName } from "./step-name";
 import { SungTrack } from "./sung-track";
 import { TabTrack } from "./tab-track";
+import { useCountIn } from "./use-count-in";
 import { type PlaySet } from "./use-play-set";
 import { useStepName } from "./use-step-name";
 
@@ -29,6 +31,7 @@ export function StepView({
   set: PlaySet;
 }) {
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
+  const counted = useCountIn(snapshot.timeline);
   const { drawing } = score.instrument;
   const nameOf = useStepName(part);
   const steps = partSequence(part);
@@ -43,7 +46,15 @@ export function StepView({
   return (
     <PlayStageFrame className={SHORT_STAGE_CLASS.frame}>
       <PlayStageBody className={SHORT_STAGE_CLASS.body} isBeside={drawing.kind === "holes"}>
-        <StepName className={SHORT_STAGE_CLASS.name} name={nameOf(step)} />
+        <div className={cn("relative shrink-0", SHORT_STAGE_CLASS.name)}>
+          <StepName
+            className={cn("transition-opacity", counted !== null && "opacity-30")}
+            name={nameOf(step)}
+          />
+          {snapshot.timeline && counted !== null && (
+            <CountIn beats={snapshot.timeline.clicks.length} counted={counted} />
+          )}
+        </div>
 
         {drawing.kind === "height" ? (
           <div className={cn("min-h-0 w-full flex-1", SHORT_STAGE_CLASS.drawing)} ref={ref}>
@@ -55,12 +66,11 @@ export function StepView({
               "flex min-h-0 w-full shrink flex-col items-center justify-center",
               drawing.kind === "holes" && "h-full max-w-1/2",
               SHORT_STAGE_CLASS.drawing,
-              snapshot.hint && "motion-safe:animate-pulse",
             )}
           >
             <InstrumentPosition
               drawing={drawing}
-              hint={snapshot.hint?.midi}
+              hint={snapshot.hint}
               isFlipped={isFlipped}
               position={step.position}
               positions={sounded.map((item) => item.position)}

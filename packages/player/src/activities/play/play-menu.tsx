@@ -8,20 +8,18 @@ import { useExtracted } from "next-intl";
 import { useMemo } from "react";
 import { type useLeftHanded } from "./left-handed";
 import { type PlaySet } from "./use-play-set";
-import { useSetWords } from "./use-set-words";
 
 /** What a set adds to its screen's "…". */
 export function usePlayMenu({
   leftHanded,
   score,
-  set: { playAlong, session, snapshot, start },
+  set: { isAlongToTheEnd, playAlong, session, snapshot, start },
 }: {
   leftHanded: ReturnType<typeof useLeftHanded>;
   score: PlayScore;
   set: PlaySet;
 }) {
   const t = useExtracted();
-  const { along: alongLabel } = useSetWords(score);
   const hasStrings = "strings" in score.instrument.drawing;
   const { change, isOn: isFlipped, isSaving } = leftHanded;
   const { isAlong, stage } = snapshot;
@@ -32,11 +30,11 @@ export function usePlayMenu({
       () => (
         <>
           <DropdownMenuSwitchItem
-            checked={isAlong}
+            checked={isAlongToTheEnd}
             onCheckedChange={(along) => (along ? playAlong() : void start())}
           >
             <MicOffIcon aria-hidden="true" />
-            {alongLabel}
+            {t("No microphone")}
           </DropdownMenuSwitchItem>
 
           {hasStrings && (
@@ -59,11 +57,10 @@ export function usePlayMenu({
         </>
       ),
       [
-        alongLabel,
         canTune,
         change,
         hasStrings,
-        isAlong,
+        isAlongToTheEnd,
         isFlipped,
         isSaving,
         playAlong,

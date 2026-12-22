@@ -41,6 +41,7 @@ import { CanvasBoundary } from "../browser-canvas";
 import { notationEngine } from "../notation-player/notation-engine";
 import { LeftHandedProvider, type LeftHandedSetting, useLeftHanded } from "./left-handed";
 import { useMicrophoneNote } from "./microphone-note";
+import { NoMicrophoneAction } from "./no-microphone-action";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, partSegments, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
@@ -105,7 +106,6 @@ function BridgeView({
   score: PlayScore;
 }) {
   const t = useExtracted();
-  const words = useSetWords(score);
   const { isOn: isFlipped } = useLeftHanded();
   const microphoneNote = useMicrophoneNote();
 
@@ -116,13 +116,7 @@ function BridgeView({
         <PlayBridgePicture isFlipped={isFlipped} score={score} />
       </TaskBody>
       <TaskActionBar note={microphoneNote}>
-        <TaskActions
-          secondary={
-            <QuestionSecondAction onClick={() => onStart({ along: true })}>
-              {words.along}
-            </QuestionSecondAction>
-          }
-        >
+        <TaskActions secondary={<NoMicrophoneAction onClick={() => onStart({ along: true })} />}>
           <EnterButton onClick={() => onStart({ along: false })}>
             <TaskActionLabel>
               {t({

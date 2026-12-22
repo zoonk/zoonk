@@ -1,6 +1,5 @@
 "use client";
 
-import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
@@ -8,18 +7,18 @@ import { LevelTrack } from "@zoonk/learn/speech/record-cue";
 import { Button } from "@zoonk/ui/components/button";
 import { MicIcon, MicOffIcon, PauseIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { NoMicrophoneAction } from "./no-microphone-action";
 import { type PlaySet } from "./use-play-set";
-import { useSetWords } from "./use-set-words";
 
-function SoundState({ set: { problem, readLevel, snapshot } }: { set: PlaySet }) {
+function SoundState({ set: { isAlongToTheEnd, readLevel, snapshot } }: { set: PlaySet }) {
   const t = useExtracted();
   const { isAlong, isSounding } = snapshot;
 
-  if (isAlong && problem) {
+  if (isAlongToTheEnd) {
     return (
-      <span className="text-muted-foreground flex min-w-0 flex-1 items-center gap-3 text-sm">
+      <span className="flex flex-1">
         <MicOffIcon aria-hidden="true" className="size-6 shrink-0" />
-        {t("Microphone is off")}
+        <span className="sr-only">{t("Microphone is off")}</span>
       </span>
     );
   }
@@ -37,9 +36,8 @@ function SoundState({ set: { problem, readLevel, snapshot } }: { set: PlaySet })
 }
 
 /** While the learner plays, the bar shows that they're heard. It asks for a press only once the set is paused. */
-export function PlayBar({ score, set }: { score: PlayScore; set: PlaySet }) {
+export function PlayBar({ set }: { set: PlaySet }) {
   const t = useExtracted();
-  const words = useSetWords(score);
   const { isAlongToTheEnd, isOpening, playAlong, session, snapshot, start } = set;
   const { stage } = snapshot;
 
@@ -48,11 +46,7 @@ export function PlayBar({ score, set }: { score: PlayScore; set: PlaySet }) {
       <TaskActionBar>
         <TaskActions
           secondary={
-            isAlongToTheEnd ? null : (
-              <QuestionSecondAction disabled={isOpening} onClick={playAlong}>
-                {words.along}
-              </QuestionSecondAction>
-            )
+            isAlongToTheEnd ? null : <NoMicrophoneAction disabled={isOpening} onClick={playAlong} />
           }
         >
           <EnterButton busy={isOpening} onClick={() => void start({ along: isAlongToTheEnd })}>

@@ -3,7 +3,7 @@ import {
   type PositionOf,
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { InstrumentDrawing } from "./drawing";
+import { HintBar, HintGlow, InstrumentDrawing } from "./drawing";
 import { DRAWING_WIDTH } from "./drawing-size";
 
 const LADDER = { gap: 30, height: 10, highest: 8, room: 60, short: 22, wide: 46 } as const;
@@ -15,21 +15,32 @@ const LADDER_RUNGS = Array.from(
 ).filter((rung) => rung !== 1 && rung !== LADDER.highest - 1);
 
 /** How high the lips buzz: the same valves or slide give another note one rung up. */
-function LipLadder({ partial, x, y }: { partial: number; x: number; y: number }) {
+function LipLadder({
+  isHinted,
+  partial,
+  x,
+  y,
+}: {
+  isHinted: boolean;
+  partial: number;
+  x: number;
+  y: number;
+}) {
   return LADDER_RUNGS.map((rung, index) => {
     const isPlayed = rung === partial;
     const width = isPlayed ? LADDER.wide : LADDER.short;
 
+    const place = { height: LADDER.height, width, x: x - width / 2, y: y + index * LADDER.gap };
+
     return (
-      <rect
-        className={isPlayed ? "fill-foreground" : "fill-foreground/15"}
-        height={LADDER.height}
-        key={rung}
-        rx={LADDER.height / 2}
-        width={width}
-        x={x - width / 2}
-        y={y + index * LADDER.gap}
-      />
+      <g key={rung}>
+        {isHinted && isPlayed && <HintBar room={LADDER.height} {...place} />}
+        <rect
+          className={isPlayed ? "fill-foreground" : "fill-foreground/15"}
+          rx={LADDER.height / 2}
+          {...place}
+        />
+      </g>
     );
   });
 }
@@ -50,9 +61,11 @@ const VALVE = {
 const VALVES_HEIGHT = 204;
 
 export function ValvesDrawing({
+  isHinted,
   position,
   valves,
 }: {
+  isHinted: boolean;
   position: PositionOf<"valves">;
   valves: number;
 }) {
@@ -87,6 +100,14 @@ export function ValvesDrawing({
                 y2={VALVE.bodyTop}
               />
             )}
+            {isHinted && isDown && (
+              <HintBar
+                height={VALVE.capHeight}
+                width={VALVE.capWidth}
+                x={x - VALVE.capWidth / 2}
+                y={top}
+              />
+            )}
             <rect
               className={isDown ? "fill-foreground" : "stroke-foreground/40 fill-none"}
               height={VALVE.capHeight - VALVE.line}
@@ -110,7 +131,7 @@ export function ValvesDrawing({
         );
       })}
 
-      <LipLadder partial={position.partial} x={LADDER_X} y={22} />
+      <LipLadder isHinted={isHinted} partial={position.partial} x={LADDER_X} y={22} />
     </InstrumentDrawing>
   );
 }
@@ -119,11 +140,16 @@ const SLIDE = { bend: 34, bottom: 116, end: 276, mouth: 50, start: 98, top: 48 }
 const SLIDE_HEIGHT = 200;
 const TICKS_Y = 172;
 const PLACE_SIZE = { here: 21, other: 16 };
+const PLACE_RADIUS = 19;
+/** Less than elsewhere: the next place is close. */
+const PLACE_ROOM = 9;
 
 export function SlideDrawing({
+  isHinted,
   position,
   positions,
 }: {
+  isHinted: boolean;
   position: PositionOf<"slide">;
   positions: number;
 }) {
@@ -152,7 +178,12 @@ export function SlideDrawing({
 
         return (
           <g key={place}>
-            {isHere && <circle className="fill-foreground" cx={xOf(place)} cy={TICKS_Y} r={19} />}
+            {isHere && isHinted && (
+              <HintGlow radius={PLACE_RADIUS} room={PLACE_ROOM} x={xOf(place)} y={TICKS_Y} />
+            )}
+            {isHere && (
+              <circle className="fill-foreground" cx={xOf(place)} cy={TICKS_Y} r={PLACE_RADIUS} />
+            )}
             <text
               className={
                 isHere ? "fill-background font-semibold" : "fill-muted-foreground font-medium"
@@ -169,7 +200,7 @@ export function SlideDrawing({
         );
       })}
 
-      <LipLadder partial={position.partial} x={LADDER_X} y={16} />
+      <LipLadder isHinted={isHinted} partial={position.partial} x={LADDER_X} y={16} />
     </InstrumentDrawing>
   );
 }
@@ -190,9 +221,11 @@ function HalfHole({ radius, x, y }: { radius: number; x: number; y: number }) {
 /** Drawn as it's held, mouthpiece up. */
 export function HolesDrawing({
   holes,
+  isHinted,
   position,
 }: {
   holes: readonly InstrumentHole[];
+  isHinted: boolean;
   position: PositionOf<"holes">;
 }) {
   const wholeHoles = holes.filter((hole) => hole.shape !== "half");
@@ -219,6 +252,18 @@ export function HolesDrawing({
         x={toX(-HOLE.tube)}
         y={0}
       />
+
+      {isHinted &&
+        holes
+          .filter((hole) => position.closed.includes(hole.id))
+          .map((hole) => (
+            <HintGlow
+              key={hole.id}
+              radius={HOLE.inset * HOLE.unit}
+              x={toX(hole.x)}
+              y={toY(hole.y)}
+            />
+          ))}
 
       {wholeHoles.map((hole) => {
         const isClosed = position.closed.includes(hole.id);

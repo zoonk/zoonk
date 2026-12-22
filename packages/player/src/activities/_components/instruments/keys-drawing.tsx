@@ -4,7 +4,7 @@ import { semitones } from "@zoonk/core/library/activities/templates/_utils/music
 import { type PositionOf } from "@zoonk/core/library/instruments/play-position-contract";
 import { useExtracted } from "next-intl";
 import { isBlackKey } from "../../_utils/music-notes";
-import { FingerMark, InstrumentDrawing } from "./drawing";
+import { FingerMark, HINT_CLASS, InstrumentDrawing } from "./drawing";
 import { DRAWING_WIDTH } from "./drawing-size";
 
 const HEIGHT = 226;
@@ -41,12 +41,13 @@ function endOf(from: number, highest: number): number {
 }
 
 export function KeysDrawing({
-  hint,
+  isHinted,
   nameOf,
   position,
   positions,
 }: {
-  hint: number | null;
+  /** Whether help lights up this key. */
+  isHinted: (midi: number) => boolean;
   nameOf: (midi: number) => string;
   position: PositionOf<"keys">;
   /** Everything the part plays, so the keyboard stays still while the hands move. */
@@ -59,6 +60,7 @@ export function KeysDrawing({
   const last = whites.at(-1) ?? from;
   const width = DRAWING_WIDTH / whites.length;
   const blackWidth = width * BLACK_SHARE;
+  const isLit = (midi: number) => position.keys.some((key) => key.midi === midi) && isHinted(midi);
   const hands = [...new Set(position.keys.map((key) => key.hand))];
 
   const xOf = (midi: number) => {
@@ -83,6 +85,16 @@ export function KeysDrawing({
             x={index * width}
             y={1}
           />
+          {isLit(midi) && (
+            <rect
+              className={HINT_CLASS}
+              height={WHITE_HEIGHT}
+              rx={6}
+              width={width}
+              x={index * width}
+              y={1}
+            />
+          )}
           {midi % OCTAVE === 0 && !position.keys.some((key) => key.midi === midi) && (
             <text
               fontSize={14}
@@ -106,22 +118,32 @@ export function KeysDrawing({
       ))}
 
       {blacks.map((midi) => (
-        <rect
-          className="fill-neutral-800 dark:fill-neutral-900"
-          height={BLACK_HEIGHT}
-          key={midi}
-          rx={4}
-          width={blackWidth}
-          x={xOf(midi) - blackWidth / 2}
-          y={1}
-        />
+        <g key={midi}>
+          <rect
+            className="fill-neutral-800 dark:fill-neutral-900"
+            height={BLACK_HEIGHT}
+            rx={4}
+            width={blackWidth}
+            x={xOf(midi) - blackWidth / 2}
+            y={1}
+          />
+          {isLit(midi) && (
+            <rect
+              className={HINT_CLASS}
+              height={BLACK_HEIGHT}
+              rx={4}
+              width={blackWidth}
+              x={xOf(midi) - blackWidth / 2}
+              y={1}
+            />
+          )}
+        </g>
       ))}
 
       {position.keys.map((key) => (
         <KeyMark
           finger={key.finger}
           isBlack={isBlackKey(key.midi)}
-          isHinted={key.midi === hint}
           key={key.midi}
           width={isBlackKey(key.midi) ? blackWidth : width}
           x={xOf(key.midi)}
@@ -148,13 +170,11 @@ export function KeysDrawing({
 function KeyMark({
   finger,
   isBlack,
-  isHinted,
   width,
   x,
 }: {
   finger: number | null;
   isBlack: boolean;
-  isHinted: boolean;
   width: number;
   x: number;
 }) {
@@ -169,7 +189,7 @@ function KeyMark({
           : "[--background:var(--color-white)] [--foreground:var(--color-neutral-950)]"
       }
     >
-      <FingerMark finger={finger} isHinted={isHinted} radius={radius} x={x} y={y} />
+      <FingerMark finger={finger} radius={radius} x={x} y={y} />
     </g>
   );
 }

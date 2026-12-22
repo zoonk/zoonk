@@ -6,7 +6,9 @@ import {
   type PlayScorePart,
 } from "@zoonk/core/library/instruments/play-score-contract";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { useStepName } from "./use-step-name";
 
 /** Gaps take at most this share of a line, in percent, so a long tune's quick notes keep their width. */
 const GAPS_SHARE = 15;
@@ -14,15 +16,38 @@ const WIDEST_GAP = "0.1875rem";
 
 type Played = { marks: readonly PlayMark[]; part: PlayScorePart };
 
-const OPEN = "ring-muted-foreground/60 bg-transparent ring-1 ring-inset";
+type Block = "along" | "heard" | "open" | "rest";
 
-const MARK_CLASS: Record<PlayMark, string> = {
+const BLOCK_CLASS: Record<Block, string> = {
   along: "bg-muted-foreground/35",
   heard: "bg-success",
-  helped: OPEN,
-  missed: OPEN,
+  open: "ring-muted-foreground @container flex items-center justify-center bg-transparent ring-2 ring-inset",
   rest: "invisible",
 };
+
+/** Whoever got through a note the app listened for, it was heard or it wasn't. */
+function blockOf({ listened, mark }: { listened: boolean; mark: PlayMark }): Block {
+  if (mark === "rest" || mark === "heard") {
+    return mark;
+  }
+
+  return listened ? "open" : "along";
+}
+
+const LONG_NAME = 4;
+
+/** The room a name needs in its block. A block with less has none. */
+function nameClass(name: string): string {
+  if (name.length === 1) {
+    return "@min-[1.125rem]:block";
+  }
+
+  if (name.length === 2) {
+    return "@min-[1.625rem]:block";
+  }
+
+  return name.length <= LONG_NAME ? "@min-[2.75rem]:block" : "@min-[4rem]:block";
+}
 
 /** A line for each time the part is played; one sound played again stays on its line. */
 function linesOf({ marks, part: { steps } }: Played): PlayMark[][] {
@@ -33,36 +58,49 @@ function linesOf({ marks, part: { steps } }: Played): PlayMark[][] {
   );
 }
 
-function PlayedPart({ marks, part }: Played) {
+function PlayedPart({ listened, marks, part }: Played & { listened: boolean }) {
   const t = useExtracted();
+  const nameOf = useStepName(part);
   const played = marks.filter((mark) => mark !== "rest").length;
   const heard = marks.filter((mark) => mark === "heard").length;
-  // Play along listens to nothing.
-  const wasHeard = marks.some((mark) => mark !== "along" && mark !== "rest");
 
   return (
     <div className="@container flex flex-col gap-1">
-      {wasHeard && (
+      {listened && (
         <p className="sr-only">
           {t("{heard, number} of {played, number} heard", { heard, played })}
         </p>
       )}
       {linesOf({ marks, part }).map((line, index) => (
         <MeterParts
-          className="h-5"
+          className="h-7"
           dir="ltr"
           // oxlint-disable-next-line react/no-array-index-key -- A line is its turn through the part.
           key={index}
           style={{ gap: `min(${WIDEST_GAP}, ${GAPS_SHARE / line.length}cqi)` }}
         >
-          {line.map((mark, step) => (
-            <MeterPart
-              className={MARK_CLASS[mark]}
-              // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
-              key={step}
-              weight={part.steps[step % part.steps.length]?.beats}
-            />
-          ))}
+          {line.map((mark, place) => {
+            const step = part.steps[place % part.steps.length];
+            const block = blockOf({ listened, mark });
+            const name = step && block === "open" ? nameOf(step) : null;
+
+            return (
+              <MeterPart
+                className={BLOCK_CLASS[block]}
+                // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
+                key={place}
+                weight={step?.beats}
+              >
+                {name && (
+                  <span
+                    className={cn("hidden text-base leading-none font-semibold", nameClass(name))}
+                  >
+                    {name}
+                  </span>
+                )}
+              </MeterPart>
+            );
+          })}
         </MeterParts>
       ))}
     </div>
@@ -86,7 +124,10 @@ function byTune(parts: readonly Played[]): Played[][] {
   return groups;
 }
 
-/** The learner's own set as it was played, a block for each sound: filled when it was heard, open when it wasn't. */
+/**
+ * The learner's own set as it was played, a block for each sound: filled when it was heard, open and
+ * named when it wasn't. A set nobody listened to is gray.
+ */
 export function PlayedStrips({ played, score }: { played: PlayedSet; score: PlayScore }) {
   const parts = score.parts.map((part) => ({
     marks: played.parts.find(({ key }) => key === part.key)?.marks ?? [],
@@ -99,7 +140,7 @@ export function PlayedStrips({ played, score }: { played: PlayedSet; score: Play
         <section className="flex flex-col gap-3" key={group[0]?.part.key}>
           {group[0]?.part.title && <h3 className="text-base font-medium">{group[0].part.title}</h3>}
           {group.map((own) => (
-            <PlayedPart key={own.part.key} {...own} />
+            <PlayedPart key={own.part.key} listened={played.listened} {...own} />
           ))}
         </section>
       ))}

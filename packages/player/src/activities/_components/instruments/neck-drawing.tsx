@@ -1,7 +1,8 @@
 import { type PlayPosition } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FingerMark, HintRing, InstrumentDrawing } from "./drawing";
+import { FingerMark, HINT_CLASS, HintBar, HintGlow, InstrumentDrawing } from "./drawing";
 import { type NeckLayout, type Press, layoutNeck, pressesOf } from "./neck-layout";
+import { stringWidths } from "./string-widths";
 
 const BOARD_LINE = "stroke-foreground/15";
 const NUT = { edge: 3, open: 7 };
@@ -10,14 +11,7 @@ const OPEN = { chord: { radius: 11, width: 3 }, lone: { radius: 15, width: 6 } }
 const CROSS = 6;
 const BARRE_WIDTH = 38;
 const LABEL_SIZE = 16;
-const THICKEST = { midi: 28, width: 4.5 };
-const THINNEST = { midi: 76, width: 1.25 };
-
-/** Low strings are the thick ones, which says which way round the neck is drawn. */
-function thickness(midi: number): number {
-  const share = (THINNEST.midi - midi) / (THINNEST.midi - THICKEST.midi);
-  return THINNEST.width + Math.max(0, Math.min(1, share)) * (THICKEST.width - THINNEST.width);
-}
+const HINT_ROOM = 7;
 
 function Board({ layout }: { layout: NeckLayout }) {
   const { bottom, firstFret, guides, hasFrets, nutX, top } = layout;
@@ -65,13 +59,11 @@ function Board({ layout }: { layout: NeckLayout }) {
 /** What the string does at the nut: rings open, or isn't played. */
 function OpenMark({
   isChord,
-  isHinted,
   press,
   x,
   y,
 }: {
   isChord: boolean;
-  isHinted: boolean;
   press: Press | null;
   x: number;
   y: number;
@@ -80,16 +72,13 @@ function OpenMark({
     const { radius, width } = isChord ? OPEN.chord : OPEN.lone;
 
     return (
-      <>
-        <circle
-          className="stroke-foreground fill-none"
-          cx={x}
-          cy={y}
-          r={radius}
-          strokeWidth={width}
-        />
-        {isHinted && <HintRing radius={radius} x={x} y={y} />}
-      </>
+      <circle
+        className="stroke-foreground fill-none"
+        cx={x}
+        cy={y}
+        r={radius}
+        strokeWidth={width}
+      />
     );
   }
 
@@ -140,19 +129,76 @@ function BarreMark({ barre, layout }: { barre: Barre; layout: NeckLayout }) {
   );
 }
 
+/**
+ * What help lights up, under the strings and marks: each place to press or leave open, a barre
+ * whole, and for a lone note its string too.
+ */
+function NeckHint({
+  barres,
+  isChord,
+  isHinted,
+  layout,
+  presses,
+  widths,
+}: {
+  barres: readonly Barre[];
+  isChord: boolean;
+  isHinted: (midi: number) => boolean;
+  layout: NeckLayout;
+  presses: readonly (Press | null)[];
+  widths: readonly number[];
+}) {
+  return presses.map((press, string) => {
+    if (!press || !isHinted(press.midi)) {
+      return null;
+    }
+
+    const y = layout.yOf(string);
+    const height = (widths[string] ?? 0) + HINT_ROOM * 2;
+    const barre = barres.find(({ finger }) => finger === press.finger);
+
+    return (
+      // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck.
+      <g key={string}>
+        {!isChord && (
+          <rect
+            className={HINT_CLASS}
+            height={height}
+            width={Math.abs(layout.endX - layout.nutX)}
+            x={Math.min(layout.nutX, layout.endX)}
+            y={y - height / 2}
+          />
+        )}
+        {press.fret === 0 && (
+          <HintGlow radius={(isChord ? OPEN.chord : OPEN.lone).radius} x={layout.openX} y={y} />
+        )}
+        {press.fret > 0 && !barre && <HintGlow x={layout.xOf(press.fret)} y={y} />}
+        {barre?.low === string && (
+          <HintBar
+            height={y - layout.yOf(barre.high) + BARRE_WIDTH}
+            width={BARRE_WIDTH}
+            x={layout.xOf(barre.fret) - BARRE_WIDTH / 2}
+            y={layout.yOf(barre.high) - BARRE_WIDTH / 2}
+          />
+        )}
+      </g>
+    );
+  });
+}
+
 export function NeckDrawing({
   hasFrets,
-  hint,
   isFlipped,
+  isHinted,
   names,
   openMidis,
   position,
   positions,
 }: {
   hasFrets: boolean;
-  /** The sound help points at. */
-  hint: number | null;
   isFlipped: boolean;
+  /** Whether help lights up the place that makes this sound. */
+  isHinted: (midi: number) => boolean;
   names: readonly string[];
   openMidis: readonly number[];
   position: PlayPosition;
@@ -163,10 +209,19 @@ export function NeckDrawing({
   const presses = pressesOf(position, names.length);
   const isChord = presses.filter(Boolean).length > 1;
   const barres = findBarres(presses);
+  const widths = stringWidths(openMidis);
 
   return (
     <InstrumentDrawing height={layout.height}>
       <Board layout={layout} />
+      <NeckHint
+        barres={barres}
+        isChord={isChord}
+        isHinted={isHinted}
+        layout={layout}
+        presses={presses}
+        widths={widths}
+      />
 
       {names.map((name, string) => {
         const press = presses[string] ?? null;
@@ -177,7 +232,7 @@ export function NeckDrawing({
           <g key={string}>
             <line
               className={press && !isChord ? "stroke-foreground" : "stroke-muted-foreground/60"}
-              strokeWidth={thickness(openMidis[string] ?? 0)}
+              strokeWidth={widths[string]}
               x1={layout.nutX}
               x2={layout.endX}
               y1={y}
@@ -193,13 +248,7 @@ export function NeckDrawing({
             >
               {name}
             </text>
-            <OpenMark
-              isChord={isChord}
-              isHinted={hint !== null && press?.midi === hint}
-              press={press}
-              x={layout.openX}
-              y={y}
-            />
+            <OpenMark isChord={isChord} press={press} x={layout.openX} y={y} />
           </g>
         );
       })}
@@ -212,7 +261,6 @@ export function NeckDrawing({
         press && press.fret > 0 && !barres.some(({ finger }) => finger === press.finger) ? (
           <FingerMark
             finger={press.finger}
-            isHinted={press.midi === hint}
             // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck.
             key={string}
             x={layout.xOf(press.fret)}

@@ -118,14 +118,15 @@ export function StaffTrack({
     <div style={{ height: height + MARK_ROOM }}>
       <Track
         className="h-full"
-        countsOver
         isPaused={snapshot.stage === "paused"}
         layout={layout}
         step={snapshot.step}
         timeline={snapshot.timeline}
         width={width}
       >
-        {drawn.notes.length > 0 && <TrackMarks states={states} xs={layout.xs} />}
+        {drawn.notes.length > 0 && (
+          <TrackMarks isWaiting={snapshot.timeline === null} states={states} xs={layout.xs} />
+        )}
         <div ref={canvas} className="w-max" style={{ height, marginTop: MARK_ROOM }} />
       </Track>
     </div>

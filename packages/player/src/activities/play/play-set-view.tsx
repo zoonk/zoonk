@@ -44,7 +44,7 @@ export function PlaySetView({ score, set }: { score: PlayScore; set: PlaySet }) 
     <>
       <SetStage isFlipped={leftHanded.isOn} score={score} set={set} />
       <PlayAnnouncer score={score} snapshot={set.snapshot} />
-      <PlayBar score={score} set={set} />
+      <PlayBar set={set} />
     </>
   );
 }

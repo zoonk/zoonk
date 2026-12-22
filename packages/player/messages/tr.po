@@ -2479,6 +2479,12 @@ msgctxt "-nnqt_"
 msgid "Zoonk listens on this device. Nothing is recorded."
 msgstr "Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez."
 
+#: src/activities/play/no-microphone-action.tsx
+#: src/activities/play/play-menu.tsx
+msgctxt "XNOMiw"
+msgid "No microphone"
+msgstr "Mikrofonsuz"
+
 #. [playing] Said when a set played on an instrument stops for a while.
 #: src/activities/play/play-announcer.tsx
 msgctxt "playPaused"
@@ -2580,32 +2586,27 @@ msgctxt "S0Re_V"
 msgid "Tune"
 msgstr "Akort et"
 
-#: src/activities/play/play-screen.tsx
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/steps/activity-step-view.tsx
-msgctxt "m3JTpF"
-msgid "In practice"
-msgstr "Uygulama"
-
 #: src/activities/play/played-strips.tsx
 msgctxt "eGtmR0"
 msgid "{heard, number} of {played, number} heard"
 msgstr "{played, number} sesten {heard, number} tanesi duyuldu"
 
+#. The title while a string sounds too low: turn its peg to make it tighter.
+#: src/activities/play/tuner-view.tsx
+msgctxt "SNfzv6"
+msgid "Tighten the string"
+msgstr "Teli ger"
+
+#. The title while a string sounds too high: turn its peg to make it looser.
+#: src/activities/play/tuner-view.tsx
+msgctxt "zeFOh7"
+msgid "Loosen the string"
+msgstr "Teli gevşet"
+
 #: src/activities/play/tuner-view.tsx
 msgctxt "GbnjxT"
 msgid "Tune each string"
 msgstr "Her teli akort et"
-
-#: src/activities/play/use-set-words.ts
-msgctxt "KeGQZN"
-msgid "Sing along"
-msgstr "Birlikte söyle"
-
-#: src/activities/play/use-set-words.ts
-msgctxt "foYM0H"
-msgid "Play along"
-msgstr "Birlikte çal"
 
 #: src/activities/play/use-set-words.ts
 msgctxt "a-zd_y"
@@ -3032,6 +3033,12 @@ msgstr "İşaretlenecek yerler"
 msgctxt "4O8gKs"
 msgid "Two sources to compare: {first} and {second}."
 msgstr "Karşılaştırılacak iki kaynak: {first} ve {second}."
+
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/steps/activity-step-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "Uygulama"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "cw1IEM"
