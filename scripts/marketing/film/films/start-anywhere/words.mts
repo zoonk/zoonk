@@ -33,13 +33,16 @@ export const REPLY = {
   pt: ["to", "the", "Natural", "History", "Museum", "please"],
 } as const satisfies Record<Lang, readonly string[]>;
 
-/** The ball's sample words, by the ones the app's own sample has. */
-export const BALL = {
-  en: { "Move the angle and watch where the ball lands.": "Which angle sends the ball farthest?" },
+/** The exam lesson's sample words, by the ones the app's own sample has. */
+export const EXAM = {
+  en: {
+    "Move the rate and watch $1,000 grow over 20 years.":
+      "What does $1,000 become in 20 years at 7% a year?",
+  },
   pt: {
     "Lands at": "Distância",
     "Launch angle": "Ângulo",
-    "Move the angle and watch where the ball lands.": "Qual ângulo leva a bola mais longe?",
+    "Move the angle and watch where the ball lands.": "Com que ângulo a bola vai mais longe?",
     "Peak height": "Altura máxima",
   },
 } as const satisfies Record<Lang, Record<string, string>>;

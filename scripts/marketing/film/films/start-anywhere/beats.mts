@@ -16,19 +16,19 @@ export const BEATS = {
   out: 3.4,
   path: 21,
   plan: 29.2,
-  scale: { close: 44.4, land: 37.4, open: 36, right: 43.2, split: 42.4, taps: [39.6, 41] },
+  scale: { close: 44.4, land: 37.4, open: 36, right: 43.3, split: 42.7, taps: [39.2, 40.5] },
   sky: 12,
   start: 34.2,
   talk: {
-    close: 56.5,
+    close: 56.6,
     land: 48.5,
     leave: 46.9,
     /** When the next star lights up in the sky, before the camera leaves for it. */
     lit: 45.8,
     open: 47.7,
-    right: 55.1,
+    right: 55.3,
     /** Each word is tapped as the learner's voice says it. */
-    taps: { en: [51.4, 51.7, 52.3, 52.6, 54.1, 54.4], pt: [51.4, 51.7, 52.2, 52.9, 53.5, 54.1] },
+    taps: { en: [51.6, 51.9, 52.5, 52.8, 54.3, 54.6], pt: [51.6, 51.9, 52.4, 53.1, 53.7, 54.3] },
   },
   total: 74,
 } as const;

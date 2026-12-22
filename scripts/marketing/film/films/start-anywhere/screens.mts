@@ -9,7 +9,7 @@ import { type Browser, type Page, chromium } from "@playwright/test";
 import { type Lang, frame, openPhone } from "../../../social/pieces.mts";
 import { pick } from "../../../store/capture-demos.mts";
 import { SLIDE, SWING } from "./moves.mts";
-import { BALL, REPLY, STORY } from "./words.mts";
+import { EXAM, REPLY, STORY } from "./words.mts";
 
 const SETTLE_MS = 500;
 const VERDICT_MS = 1200;
@@ -38,7 +38,7 @@ type Shoot = (
 type Screen = {
   height?: number;
   steps: (page: Page, shoot: Shoot, lang: Lang) => Promise<void>;
-  view: string;
+  view: string | Record<Lang, string>;
 };
 
 const slots = (...names: string[]) => names.map((name) => `[data-slot=${name}]`).join(",");
@@ -187,30 +187,33 @@ const screens: Screen[] = [
   },
   {
     async steps(page, shoot, lang) {
-      for (const [from, to] of Object.entries(BALL[lang])) {
+      for (const [from, to] of Object.entries(EXAM[lang])) {
         await rewrite(page, from, to);
       }
 
-      const angle = page.locator("[data-slot=slider]").first();
-      await angle.evaluate(mark, "angle");
-      const arc = { pad: 4, show: `${slots("activity-output-readouts")},[data-film=angle]` };
-      await shoot("arc-title", { show: slots("question-title") });
-      await angle.locator("input").focus();
+      const { best, from, past, step } = SLIDE[lang];
+      const slider = page.locator("[data-slot=slider]").first();
+      await slider.evaluate(mark, "slider");
+      const curve = { pad: 4, show: `${slots("activity-output-readouts")},[data-film=slider]` };
+      await shoot("curve-title", { show: slots("question-title") });
+      await slider.locator("input").focus();
 
-      for (let degrees = SLIDE.from; degrees <= SLIDE.past; degrees += 1) {
-        await page.waitForTimeout(QUICK_MS);
-        await shoot(`arc-${degrees}`, arc);
+      for (let value = from; value < past; value += step) {
+        await shoot(`curve-${value / step}`, curve);
         await page.keyboard.press("ArrowRight");
+        await page.waitForTimeout(QUICK_MS);
       }
 
-      for (let degrees: number = SLIDE.past + 1; degrees > SLIDE.best; degrees -= 1) {
+      await shoot(`curve-${past / step}`, curve);
+
+      for (let value = past; value > best; value -= step) {
         await page.keyboard.press("ArrowLeft");
       }
 
       await check(page);
-      await shoot("arc-verdict", verdict);
+      await shoot("curve-verdict", verdict);
     },
-    view: "store#move.formulaModel-simulation",
+    view: { en: SLIDE.en.view, pt: SLIDE.pt.view },
   },
 ];
 
@@ -231,7 +234,7 @@ async function capture(browser: Browser, lang: Lang, screen: Screen) {
     browser,
     height,
     lang,
-    view: screen.view,
+    view: typeof screen.view === "string" ? screen.view : screen.view[lang],
   });
 
   await page.waitForTimeout(SETTLE_MS);

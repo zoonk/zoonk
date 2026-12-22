@@ -110,7 +110,7 @@ const scale: Lesson = {
         return [];
       }
 
-      if (beat < level + 0.7) {
+      if (beat < level + 0.55) {
         const keys = beat < level ? "keys-tip" : "keys-level";
         const name = beat < tip ? "keys-start" : keys;
         return [put.show({ height: 67, id: "keys", name, width: 296, x: -148, y: 116 })];
@@ -216,20 +216,44 @@ const talk: Lesson = {
   ],
 };
 
-const EXAM_TITLE = { en: { height: 54, y: -178 }, pt: { height: 27, y: -152 } } as const;
+/** How each exam lesson is laid out, and where its slider's track runs, in the app's own pixels. */
+const CURVE = {
+  en: {
+    bar: 122,
+    high: 308,
+    title: { height: 54, y: -184 },
+    top: -114,
+    track: [63, 223, 12],
+    y: 282,
+  },
+  pt: {
+    bar: 116,
+    high: 288,
+    title: { height: 54, y: -178 },
+    top: -106,
+    track: [48, 238, 90],
+    y: 262,
+  },
+} as const;
 
-/** The angle under the finger, in degrees: past the best one, then back to it. */
-export function angleAt(beat: number) {
-  const [from, to] = BEATS.exam.slide;
-  const part = clamp((beat - from) / (to - from));
+/** What the slider reads under the finger: past the answer, then back to it. */
+function valueAt(lang: Lang, beat: number) {
+  const { best, from, past, step } = SLIDE[lang];
+  const [start, end] = BEATS.exam.slide;
+  const part = clamp((beat - start) / (end - start));
 
-  return part < 0.58
-    ? mix(SLIDE.from, SLIDE.past, ramp(part, 0, 0.58))
-    : mix(SLIDE.past, SLIDE.best, ramp(part, 0.62, 1));
+  const value =
+    part < 0.6 ? mix(from, past, ramp(part, 0, 0.58)) : mix(past, best, ramp(part, 0.62, 1));
+
+  return Math.round(value / step) * step;
 }
 
-/** The slider's thumb, in the app's own pixels from the window's center. */
-const thumb = (degrees: number) => ({ x: -104 + (degrees * 238) / 90, y: 156 });
+/** The slider's thumb, from the window's center. */
+function thumb(lang: Lang, value: number) {
+  const { top, track, y } = CURVE[lang];
+  const [from, long, most] = track;
+  return { x: -152 + from + (long * value) / most, y: top + y };
+}
 
 const exam: Lesson = {
   ...BEATS.exam,
@@ -237,32 +261,36 @@ const exam: Lesson = {
     const { beat, lang, pick } = now;
     const size = pick(...SIZE);
     const put = set(now, lens, size);
+    const { bar, high, title, top } = CURVE[lang];
 
     return [
       put.back(APP),
-      put.show({ ...EXAM_TITLE[lang], id: "arc-title", name: "arc-title", width: 328, x: -164 }),
-      put.block("arc-card", { height: 302, width: 328, x: -164, y: -114 }, CARD, 18),
+      put.show({ ...title, id: "curve-title", name: "curve-title", width: 328, x: -164 }),
+      put.block("curve-card", { height: high + 12, width: 328, x: -164, y: top - 6 }, CARD, 18),
       put.show({
-        height: 288,
-        id: "arc",
-        name: `arc-${Math.round(angleAt(beat))}`,
+        height: high,
+        id: "curve",
+        // Counted in the slider's steps, so no name has a dot in it.
+        name: `curve-${valueAt(lang, beat) / SLIDE[lang].step}`,
         width: 304,
         x: -152,
-        y: -106,
+        y: top,
       }),
-      ...verdict(now, lens, { at: BEATS.exam.right, name: "arc-verdict", size, top: 116 }),
+      ...verdict(now, lens, { at: BEATS.exam.right, name: "curve-verdict", size, top: bar }),
     ];
   },
-  rest: thumb(SLIDE.from),
+  rest: { x: 0, y: 120 },
   size: SIZE,
-  touches() {
+  touches(lang) {
     const [from, to] = BEATS.exam.slide;
-    const count = 60;
+    const count = 90;
 
-    return Array.from({ length: count + 1 }, (_, index) => {
+    const slide = Array.from({ length: count + 1 }, (_, index) => {
       const at = mix(from, to, index / count);
-      return { at, ...thumb(angleAt(at)) };
+      return { at, ...thumb(lang, valueAt(lang, at)) };
     });
+
+    return [{ at: from - 0.2, ...thumb(lang, SLIDE[lang].from) }, ...slide];
   },
 };
 
