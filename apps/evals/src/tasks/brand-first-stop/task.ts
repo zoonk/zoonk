@@ -24,7 +24,8 @@ const checkFirstStop: TaskCodeChecks<BrandFirstStopExpected> = ({ output, testCa
   const { material } = testCase.userInput as QuickExplanationParams;
   const { absent = [], chart: wantsChart } = testCase.expected ?? {};
   const flaws = checkQuickExplanation(story);
-  const drawn = chart && material && toCheckedChart({ chart, file: material, fileName: "file" });
+  const drawn =
+    chart && material && toCheckedChart({ chart, file: { id: "file", text: material } });
 
   const checks = [
     { passed: flaws.length === 0, problem: flaws.join(" ") },
