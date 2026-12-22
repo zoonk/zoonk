@@ -157,7 +157,7 @@ struct LessonPlayerAPI: Sendable {
     switch output {
     case .ok(let response):
       switch try response.body.json {
-      case .PlayableLibraryLessonResponseUnknown: throw APIError.unavailable
+      case .PlayableLibraryLessonResponseUnknown: throw APIError.updateNeeded
       case .PlayableLibraryLessonResponseReady(let ready):
         let lesson = ready.lesson
         return .ready(

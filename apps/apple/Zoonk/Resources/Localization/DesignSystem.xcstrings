@@ -2317,6 +2317,65 @@
         }
       }
     },
+    "Update the app to see this" : {
+      "comment" : "Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere die App, um das zu sehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza la app para ver esto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mets l’application à jour pour voir ça"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna l’app per visualizzare questa pagina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを更新すると表示できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 내용을 보려면 앱을 업데이트하세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj aplikację, aby to zobaczyć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o app para ver isso"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu görmek için uygulamayı güncelle"
+          }
+        }
+      }
+    },
     "verdictExplainTitle" : {
       "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
       "extractionState" : "extracted_with_value",
@@ -2441,9 +2500,6 @@
           }
         }
       }
-    },
-    "Update the app to see this" : {
-      "comment" : "Title shown instead of a page the installed version of the app can't show, above a button that opens its store page."
     }
   },
   "version" : "1.0"

@@ -29,7 +29,7 @@ struct PageLoadFailure<Label: View, Line: View>: View {
           Text(
             "Update the app to see this", tableName: "DesignSystem",
             comment:
-              "Title shown instead of a page the installed version of the app can't show, above a button that opens its store page."
+              "Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page."
           )
         } icon: {
           Image(systemName: "arrow.down.app")

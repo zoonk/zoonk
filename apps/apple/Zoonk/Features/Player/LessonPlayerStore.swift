@@ -10,6 +10,7 @@ final class LessonPlayerStore {
     case loading
     case failed
     case notFound
+    case updateNeeded
     case sessionRequired(LessonOutline?)
     case setupRequired(String?)
     /// The screens are being written, or wait for the learner to ask for them.
@@ -437,6 +438,8 @@ final class LessonPlayerStore {
       return
     } catch APIError.notFound {
       screen = .notFound
+    } catch APIError.updateNeeded {
+      screen = .updateNeeded
     } catch {
       screen = .failed
     }
