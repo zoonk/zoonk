@@ -261,6 +261,8 @@ private struct MistakeListSections: View {
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @State private var isLoadingMore = false
+  /// What's open in each list; until a fold is tapped, its first group.
+  @State private var opened: [MistakeListStatus: Set<String>] = [:]
 
   let resource: Resource<Components.Schemas.MistakeList>
   let goalId: String?
@@ -291,29 +293,36 @@ private struct MistakeListSections: View {
         }
       }
 
-      ForEach(groups(list), id: \.key) { group in
-        Section {
-          if let rule = group.rule {
-            VStack(alignment: .leading, spacing: 12) {
-              LessonTextBlocks(rule.rule)
-              RuleContrast(
-                contrast: rule.contrast.map { .init(example: $0.example, label: $0.label) })
+      let groups = groups(list)
+      let unfolded = unfolded(groups)
+
+      Section {
+        ForEach(groups, id: \.key) { group in
+          FoldRow(isUnfolded: unfolded.contains(group.key)) {
+            SectionTitle(Text(group.name)) {
+              if status != .unavailable {
+                MistakeDots(count: group.mistakes.count, fixed: status == .fixed)
+              }
             }
-            .padding(.vertical, 6)
           }
 
-          ForEach(Array(group.mistakes.enumerated()), id: \.element.id) { position, mistake in
-            MistakeEntryView(
-              mistake: mistake, labels: labels,
-              continuesSet: position > 0 && mistake.snapshot.set != nil
-                && group.mistakes[position - 1].snapshot.set?.value1.id
-                  == mistake.snapshot.set?.value1.id
-            )
-          }
-        } header: {
-          SectionTitle(Text(group.name)) {
-            if status != .unavailable {
-              MistakeDots(count: group.mistakes.count, fixed: status == .fixed)
+          if unfolded.wrappedValue.contains(group.key) {
+            if let rule = group.rule {
+              VStack(alignment: .leading, spacing: 12) {
+                LessonTextBlocks(rule.rule)
+                RuleContrast(
+                  contrast: rule.contrast.map { .init(example: $0.example, label: $0.label) })
+              }
+              .padding(.vertical, 6)
+            }
+
+            ForEach(Array(group.mistakes.enumerated()), id: \.element.id) { position, mistake in
+              MistakeEntryView(
+                mistake: mistake, labels: labels,
+                continuesSet: position > 0 && mistake.snapshot.set != nil
+                  && group.mistakes[position - 1].snapshot.set?.value1.id
+                    == mistake.snapshot.set?.value1.id
+              )
             }
           }
         }
@@ -337,6 +346,14 @@ private struct MistakeListSections: View {
       }
     } else {
       ProgressView().frame(maxWidth: .infinity)
+    }
+  }
+
+  private func unfolded(_ groups: [MistakeGroup]) -> Binding<Set<String>> {
+    Binding {
+      opened[status] ?? Set(groups.prefix(1).map(\.key))
+    } set: {
+      opened[status] = $0
     }
   }
 

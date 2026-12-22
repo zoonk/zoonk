@@ -76,10 +76,10 @@ function groupMistakes({ mistakes, rules }: Pick<Notebook, "mistakes" | "rules">
 
 function GroupRule({ rule }: { rule: MistakeRule }) {
   return (
-    <div className="lg:max-w-column flex flex-col gap-3 py-4 lg:pt-1" data-slot="mistakes-rule">
+    <li className="lg:max-w-column flex flex-col gap-3 py-4 lg:pt-1" data-slot="mistakes-rule">
       <p className="text-compact leading-relaxed">{rule.rule}</p>
       <RuleContrast contrast={rule.contrast} />
-    </div>
+    </li>
   );
 }
 
@@ -194,8 +194,8 @@ function MistakesInbox({
               hidden={!open}
               id={panelId}
             >
-              {rule && <GroupRule rule={rule} />}
               <ul className="flex flex-col">
+                {rule && <GroupRule rule={rule} />}
                 {mistakes.map((mistake, index) => (
                   <MistakeEntryCard
                     continued={
