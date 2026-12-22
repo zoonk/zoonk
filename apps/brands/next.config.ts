@@ -1,4 +1,5 @@
 import createMDX from "@next/mdx";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
@@ -72,4 +73,10 @@ const withNextIntl = createNextIntlPlugin({
 
 const withMDX = createMDX();
 
-export default withNextIntl(withMDX(nextConfig));
+export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
+  org: "zoonk",
+  project: "zoonk-brands",
+  silent: true,
+});
