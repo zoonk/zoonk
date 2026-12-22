@@ -223,6 +223,8 @@ export function RequestClient({
     // The box shows which file is gone, with the rest of what they sent.
     if (outcome.status === "materialUnavailable") {
       setChanging(true);
+    } else if (outcome.status === "gone") {
+      router.refresh();
     } else {
       setError(startError(outcome));
     }

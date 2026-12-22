@@ -249,7 +249,7 @@ export async function startBrandRequest({
     return { status: "unauthorized" };
   }
 
-  const site = await findOpenBrandSite({ brandSlug, previewKey: input.previewKey, session });
+  const site = await findOpenBrandSite({ brandSlug, session });
 
   if (!site) {
     return { status: "notFound" };

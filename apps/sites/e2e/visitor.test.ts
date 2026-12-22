@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
+import { attachTable } from "./attach-file";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany, visitedCompany } from "./visited-company";
@@ -73,6 +74,40 @@ test("a problem the company can't solve says so, and changing it keeps the words
   await page.getByRole("button", { name: "Change it" }).click();
 
   await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
+});
+
+test("a guest goes from an unclaimed page's private link to a plan and its first lesson, with a file", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Reed Lamps", site: { claimedAt: null } });
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  await attachTable({
+    name: "visitors.csv",
+    page,
+    table: "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n",
+  });
+
+  await expect(page.getByText("visitors.csv")).toBeVisible();
+
+  await page.getByRole("textbox").first().fill("keep my shop open on sale day");
+  await page.getByRole("button", { name: "Build my plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
+    timeout: RUN_TIMEOUT_MS,
+  });
+
+  // The link's key opens the page and stays in its cookie, out of what the page holds or links to.
+  expect(page.url()).not.toContain(company.previewKey);
+  expect(await page.content()).not.toContain(company.previewKey);
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/today");
+  await page.getByRole("button", { name: "Start" }).click({ timeout: RUN_TIMEOUT_MS });
+  await page.waitForURL("**/learn/**");
+
+  // The first lesson opens on their own numbers.
+  await expect(page.getByText("12,600")).toBeVisible();
 });
 
 test("a page nobody has claimed exists only for whoever has its link", async ({
