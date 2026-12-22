@@ -1,11 +1,10 @@
 import "server-only";
-import { closeLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
-import { recordLiveConversationUsage } from "@zoonk/ai/tasks/language/live-conversation-usage";
 import { type LiveCallConnection, type LiveCallEndReason, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
-import { getEndingCharge } from "./_utils/live-call-money";
+import { getEndingCharge, secondsBetween } from "./_utils/live-call-money";
+import { getLiveCallProvider } from "./_utils/live-call-providers";
 import { settleLiveCall } from "./_utils/settle-live-call";
 
 /** `held`: an app is still connected, and only that app can end the call. */
@@ -38,7 +37,7 @@ async function settle({
 }: {
   connection: LiveCallConnection;
   reason: LiveCallEndReason;
-}): Promise<{ costMicros: number | null } | "moved"> {
+}): Promise<{ costMicros: number; seconds: number } | "moved" | null> {
   return prisma.$transaction(async (transaction) => {
     await lockUsageForViewer({ transaction, userId: connection.userId ?? connection.id });
 
@@ -62,13 +61,15 @@ async function settle({
       transaction,
     });
 
-    return { costMicros: settled && current.startedAt ? charge.costMicros : null };
+    return settled && current.startedAt
+      ? { costMicros: charge.costMicros, seconds: secondsBetween(current.startedAt, now) }
+      : null;
   });
 }
 
 /**
- * Trusted callers only: ownership of the connection must already be checked. Throws when Google
- * doesn't say how the call stands, and the call stays open: it's over only once Google says so.
+ * Trusted callers only: ownership of the connection must already be checked. Throws when the provider
+ * doesn't say how the call stands, and the call stays open: it's over only once the provider says so.
  */
 export async function endLiveCall({
   connectionId,
@@ -87,9 +88,11 @@ export async function endLiveCall({
     return { status: "ended" };
   }
 
+  const provider = getLiveCallProvider(connection.liveModel);
+
   if (
     connection.providerSessionId &&
-    (await closeLiveCallSession(connection.providerSessionId)) === "held"
+    (await provider.close(connection.providerSessionId)) === "held"
   ) {
     await prisma.liveCallConnection.updateMany({
       data: { lastActiveAt: new Date() },
@@ -101,19 +104,17 @@ export async function endLiveCall({
 
   const settled = await settle({ connection, reason });
 
-  // Google was given the call meanwhile, so what it said before, or wasn't asked, no longer holds.
+  // The provider was given the call meanwhile, so what it said before, or wasn't asked, no longer holds.
   if (settled === "moved") {
     return endLiveCall({ connectionId, reason });
   }
 
-  const { costMicros } = settled;
-
-  if (costMicros !== null) {
-    await recordLiveConversationUsage({
+  if (settled) {
+    await provider.recordUsage({
       analytics: connection.userId
         ? { contentScope: "personal", distinctId: connection.userId }
         : undefined,
-      costMicros,
+      ...settled,
       runId: connection.id,
     });
   }

@@ -32,6 +32,21 @@ Backchannel policy: Use few backchannels. The learner is speaking a new language
 
 Interruption policy: Stop speaking when the learner interrupts. Listen to what they say. Keep listening while they pause to think: a pause, a filler like "uh" or a half sentence isn't the end of their turn.
 
+{{#delegates}}
+Delegation policy:
+Backend tools:
+
+- None. Everything you need is in these instructions.
+
+Delegate to the backend when:
+
+- Never.
+
+Do not delegate to the backend when:
+
+- Anything comes up. Answer from your role and your notes.
+
+{{/delegates}}
 {{^rolePlay}}
 # Objectives
 

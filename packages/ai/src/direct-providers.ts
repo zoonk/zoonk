@@ -14,7 +14,7 @@ function providerFetch() {
   return noAiSpend ? blockAiSpendFetch : undefined;
 }
 
-/** Only for evals: what AI Gateway can't serve, such as GPT-Live and batches. */
+/** Only for what AI Gateway can't serve: the store apps' GPT-Live calls, and evals' batches. */
 export const directOpenAI = createOpenAI({
   apiKey: isTest || noAiSpend ? "disabled" : undefined,
   fetch: providerFetch(),

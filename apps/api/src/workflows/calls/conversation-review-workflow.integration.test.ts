@@ -1,6 +1,7 @@
 import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
+import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
@@ -117,6 +118,7 @@ async function liveCall() {
       costMicros: 122_500,
       deadlineAt: new Date(startedAt.getTime() + 120_000),
       heldSeconds: 120,
+      liveModel: LIVE_CONVERSATION_MODEL,
       providerSessionId: `live_${crypto.randomUUID()}`,
       startedAt,
       state: "live",
@@ -310,6 +312,7 @@ describe(conversationReviewWorkflow, () => {
           costMicros: 122_500,
           deadlineAt: new Date(startedAt.getTime() + 120_000),
           heldSeconds: 120,
+          liveModel: LIVE_CONVERSATION_MODEL,
           providerSessionId: `live_${crypto.randomUUID()}`,
           startedAt,
           state: "live",

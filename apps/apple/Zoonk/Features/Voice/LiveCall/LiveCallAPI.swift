@@ -141,7 +141,7 @@ struct LiveCallAPI: Sendable {
 
   func connect(conversationId: String, token: String) async throws -> CallReservation {
     try await clients.perform(token: token) { client in
-      let output = try await client.connectLanguageConversation(
+      let output = try await client.connectConversationCall(
         path: .init(conversationId: conversationId))
 
       switch output {
@@ -174,7 +174,7 @@ struct LiveCallAPI: Sendable {
     token: String
   ) async throws -> String {
     try await clients.perform(token: token) { client in
-      let output = try await client.redeemLanguageConversationSdp(
+      let output = try await client.answerConversationCall(
         path: .init(conversationId: conversationId, connectionId: connectionId),
         body: .json(.init(sdp: offer, turns: turns)))
 
@@ -193,7 +193,7 @@ struct LiveCallAPI: Sendable {
   /// Tells the server the learner left the call, which settles it.
   func end(conversationId: String, connectionId: String, token: String) async throws {
     try await clients.perform(token: token) { client in
-      let output = try await client.endLanguageConversationConnection(
+      let output = try await client.endConversationCall(
         path: .init(conversationId: conversationId, connectionId: connectionId))
 
       switch output {

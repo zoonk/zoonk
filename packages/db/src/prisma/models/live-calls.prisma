@@ -9,7 +9,6 @@ enum LiveCallEndReason {
   learner
   deadline
   reconnect
-  /// Unused: older calls hold it.
   takeover
   completion
   /// Unused: older calls hold it.
@@ -30,6 +29,8 @@ model LiveCallConnection {
   continuesCall     Boolean            @default(false) @map("continues_call")
   costMicros        Int                @map("cost_micros")
   deadlineAt        DateTime           @map("deadline_at")
+  /// Which model's session it is, set as it starts. Null: a GPT-Live call from before the column.
+  liveModel         String?            @map("live_model")
   providerSessionId String?            @unique @map("provider_session_id")
   /// When the app got its answer: Google bills nothing before.
   startedAt         DateTime?          @map("started_at")

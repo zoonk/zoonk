@@ -1,0 +1,113 @@
+import "server-only";
+import { getGptLiveVoice } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
+import { prisma } from "@zoonk/db";
+import {
+  type ConnectLanguageConversationResult,
+  connectLanguageConversation,
+} from "../connect-language-conversation";
+import {
+  type EndLanguageConversationConnectionResult,
+  endLanguageConversationConnection,
+} from "../end-language-conversation-connection";
+import { type LiveCallDeadlineScheduler } from "../live-call-contract";
+import { type LiveCallScript } from "../live-call-script-contract";
+import { type RedeemLiveCallSdpResult, redeemLiveCallSdp } from "../redeem-live-call-sdp";
+import {
+  type GptLiveEndResponse,
+  type GptLiveSdpInput,
+  type GptLiveSetup,
+} from "./gpt-live-contract";
+import { gptLive } from "./gpt-live-provider";
+
+const OPENING_RETRY_MS = 5000;
+
+/** GPT-Live says a commentary cue aloud, and reads a thinking one without a word. */
+function say(text: string) {
+  return { channel: "commentary" as const, text };
+}
+
+function toGptLiveScript({ cues, timing }: LiveCallScript): GptLiveSetup["script"] {
+  return {
+    cues: {
+      checkIn: say(cues.checkIn),
+      goodbye: say(cues.goodbye),
+      noBackend: {
+        channel: "thinking",
+        text: "Nothing to look up: answer from your role and your notes.",
+      },
+      opening: say(cues.opening),
+      typedReply: say(cues.typedReply),
+    },
+    timing: { ...timing, openingRetryMs: OPENING_RETRY_MS },
+  };
+}
+
+export async function connectGptLiveCall({
+  conversationId,
+  scheduleDeadline,
+  takeover,
+}: {
+  conversationId: string;
+  scheduleDeadline: LiveCallDeadlineScheduler;
+  takeover?: boolean;
+}): Promise<
+  | Exclude<ConnectLanguageConversationResult, { status: "ready" }>
+  | { setup: GptLiveSetup; status: "ready" }
+> {
+  const result = await connectLanguageConversation({
+    conversationId,
+    provider: gptLive,
+    scheduleDeadline,
+    takeover,
+  });
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  const { targetLanguage } = await prisma.languageConversation.findUniqueOrThrow({
+    where: { id: conversationId },
+  });
+
+  return {
+    setup: {
+      ...result.setup,
+      script: toGptLiveScript(result.setup.script),
+      sessionUrl: `/v1/language-conversations/${conversationId}/connections/${result.setup.connectionId}/sdp`,
+      voice: getGptLiveVoice(targetLanguage),
+    },
+    status: "ready",
+  };
+}
+
+export function redeemGptLiveSdp({
+  input,
+  ...call
+}: {
+  connectionId: string;
+  conversationId: string;
+  input: GptLiveSdpInput;
+}): Promise<RedeemLiveCallSdpResult> {
+  const { sdp, sessionConfig } = input;
+  const turns = sessionConfig?.providerOptions?.zoonk?.turns;
+  return redeemLiveCallSdp({ ...call, input: { sdp, turns }, provider: gptLive });
+}
+
+export async function endGptLiveCall(call: {
+  connectionId: string;
+  conversationId: string;
+}): Promise<
+  Exclude<EndLanguageConversationConnectionResult, { status: "ended" }> | GptLiveEndResponse
+> {
+  const result = await endLanguageConversationConnection(call);
+
+  if (result.status !== "ended") {
+    return result;
+  }
+
+  const { endReason } = await prisma.liveCallConnection.findUniqueOrThrow({
+    where: { id: call.connectionId },
+  });
+
+  return { endReason, status: "closed" };
+}

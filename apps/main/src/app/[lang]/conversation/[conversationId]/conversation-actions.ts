@@ -31,7 +31,7 @@ export async function connectConversationAction({
   }
 
   const response = await postAsLearner({
-    path: `/v1/language-conversations/${conversationId}/connections`,
+    path: `/v1/language-conversations/${conversationId}/calls`,
   });
 
   if (!response.ok) {
@@ -61,7 +61,7 @@ export async function endConversationConnectionAction(
   connectionId: string,
 ): Promise<boolean> {
   const response = await postAsLearner({
-    path: `/v1/language-conversations/${conversationId}/connections/${connectionId}/end`,
+    path: `/v1/language-conversations/${conversationId}/calls/${connectionId}/end`,
   });
 
   return response.ok;

@@ -14,7 +14,7 @@ export type LiveCallRefusal =
     }
   /** `error` carries the failure it holds, for the route to report. */
   | { error: Error; status: "retryable" }
-  | { conversationId: string; status: "callInProgress" }
+  | { connectionId: string; conversationId: string; status: "callInProgress" }
   | { period: "day"; status: "connectionLimitReached" };
 
 export type LiveCallReservationResult =

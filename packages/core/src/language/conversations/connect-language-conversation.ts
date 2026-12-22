@@ -1,5 +1,4 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -13,6 +12,7 @@ import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
+import { type LiveCallProvider, geminiLive } from "./_utils/live-call-providers";
 import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 import { findOwnedConversation } from "./get-language-conversation";
@@ -67,10 +67,15 @@ async function startCheckpointBlock(
 /** The deadline scheduler must start before returning the reservation; failure ends the reservation. */
 export async function connectLanguageConversation({
   conversationId,
+  provider = geminiLive,
   scheduleDeadline,
+  takeover = false,
 }: {
   conversationId: string;
+  provider?: LiveCallProvider;
   scheduleDeadline: LiveCallDeadlineScheduler;
+  /** End the learner's call in another conversation first, where its provider lets the server. */
+  takeover?: boolean;
 }): Promise<ConnectLanguageConversationResult> {
   const viewer = await getEntitlementViewer();
 
@@ -94,7 +99,7 @@ export async function connectLanguageConversation({
     return { status: "plusRequired" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!provider.isAvailable()) {
     return { status: "callsPaused" };
   }
 
@@ -106,7 +111,7 @@ export async function connectLanguageConversation({
     }
   }
 
-  const previous = await endPreviousLiveCall({ conversationId, userId: viewer.userId });
+  const previous = await endPreviousLiveCall({ conversationId, takeover, userId: viewer.userId });
 
   if (previous) {
     return previous;
@@ -141,7 +146,7 @@ export async function connectLanguageConversation({
         language: owned.row.targetLanguage,
         userId: viewer.userId,
       }),
-      sessionUrl: `/v1/language-conversations/${conversationId}/connections/${connection.id}/sdp`,
+      sessionUrl: `/v1/language-conversations/${conversationId}/calls/${connection.id}/sdp`,
     },
     status: "ready",
   };

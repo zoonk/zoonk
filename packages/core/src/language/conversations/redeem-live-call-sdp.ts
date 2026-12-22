@@ -1,13 +1,4 @@
 import "server-only";
-import {
-  connectLiveCallSession,
-  createLiveCallSession,
-  isLiveCallAvailable,
-} from "@zoonk/ai/tasks/language/live-call-session";
-import {
-  LIVE_CONVERSATION_MODEL,
-  type LiveConversationVoice,
-} from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -21,11 +12,16 @@ import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/re
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { isWithinConnectWindow } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { type ConversationTurn, type LiveCallSdpInput } from "./conversation-contract";
+import {
+  type LiveCallProvider,
+  type StartingLiveCall,
+  geminiLive,
+} from "./_utils/live-call-providers";
+import { type LiveCallSdpInput } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 
 export type RedeemLiveCallSdpResult =
-  | { sdp: string; status: "ready" }
+  | { sdp: string; sessionId: string; status: "ready" }
   | {
       status:
         | "unauthorized"
@@ -48,11 +44,9 @@ type OwnedLiveCallConnection = LiveCallConnection & { userId: string };
 type Prepared =
   | Refusal
   | {
+      call: Omit<StartingLiveCall, "sdp" | "turns">;
       connection: OwnedLiveCallConnection;
-      instructions: string;
-      pace: "conversation" | "exam";
       status: "prepared";
-      voice: LiveConversationVoice;
     };
 
 function unusableReservation({
@@ -77,11 +71,13 @@ async function prepareCreation({
   connectionId,
   conversationId,
   isGuest,
+  provider,
   userId,
 }: {
   connectionId: string;
   conversationId: string;
   isGuest: boolean;
+  provider: LiveCallProvider;
   userId: string;
 }): Promise<Prepared> {
   return writeLearnerChange<Prepared>({ userId }, async (transaction) => {
@@ -103,7 +99,13 @@ async function prepareCreation({
     const language = conversation.targetLanguage;
     const scripts = getStoredScript(language) ? await loadReadingScripts(userId, transaction) : {};
     const readingScript = getReaderScript({ language, scripts });
-    const buildCall = getLiveCallBuilder({ learnerNote, readingScript, row: conversation });
+
+    const buildCall = getLiveCallBuilder({
+      delegates: provider.delegates,
+      learnerNote,
+      readingScript,
+      row: conversation,
+    });
 
     if (!buildCall || conversation.reviewRunId !== null) {
       return unchanged({ status: "conversationEnded" as const });
@@ -115,7 +117,7 @@ async function prepareCreation({
       return unchanged({ status: "plusRequired" as const });
     }
 
-    if (!isLiveCallAvailable()) {
+    if (!provider.isAvailable()) {
       return unchanged({ status: "callsPaused" as const });
     }
 
@@ -127,18 +129,16 @@ async function prepareCreation({
     }
 
     const starting = await transaction.liveCallConnection.update({
-      data: { state: "starting" },
+      data: { liveModel: provider.model, state: "starting" },
       where: { id: connection.id },
     });
 
-    const { instructions, pace, voice } = buildCall(starting.continuesCall);
+    const { instructions, pace, script, voice } = buildCall(starting.continuesCall);
 
     return {
+      call: { instructions, opening: script.cues.opening, pace, targetLanguage: language, voice },
       connection: { ...starting, userId },
-      instructions,
-      pace,
       status: "prepared" as const,
-      voice,
     };
   });
 }
@@ -149,8 +149,10 @@ type StartingCall = { connectionId: string; userId: string };
 async function moveStart({
   connectionId,
   data,
+  model,
   userId,
 }: StartingCall & {
+  model: string;
   data: Partial<Pick<LiveCallConnection, "providerSessionId" | "startedAt" | "state">>;
 }): Promise<boolean> {
   return writeLearnerChange<boolean>({ userId }, async (transaction) => {
@@ -179,7 +181,7 @@ async function moveStart({
 
     if (startedAt) {
       await transaction.languageConversation.updateMany({
-        data: { liveModel: LIVE_CONVERSATION_MODEL, startedAt },
+        data: { liveModel: model, startedAt },
         where: { id: conversation.id, startedAt: null },
       });
     }
@@ -199,27 +201,26 @@ async function abandonStart({ connectionId }: Pick<StartingCall, "connectionId">
   }
 }
 
-/** The answer's `sdp`, or null when the call was ended while it was starting. */
+/** The provider's answer, or null when the call was ended while it was starting. */
 async function connectApp({
   prepared,
+  provider,
   sdp,
   turns,
-}: {
-  prepared: Extract<Prepared, { status: "prepared" }>;
-  sdp: string;
-  turns: readonly ConversationTurn[];
-}): Promise<string | null> {
-  const { connection, instructions, pace, voice } = prepared;
-  const start = { connectionId: connection.id, userId: connection.userId };
-  const sessionId = await createLiveCallSession({ instructions, pace, turns, voice });
+}: { prepared: Extract<Prepared, { status: "prepared" }>; provider: LiveCallProvider } & Pick<
+  StartingLiveCall,
+  "sdp" | "turns"
+>) {
+  const { call, connection } = prepared;
+  const start = { connectionId: connection.id, model: provider.model, userId: connection.userId };
 
-  // Saved before the app can connect, so no call Google bills is one we can't name.
-  if (!(await moveStart({ ...start, data: { providerSessionId: sessionId } }))) {
-    return null;
-  }
+  const answer = await provider.open({ ...call, sdp, turns }, (providerSessionId) =>
+    moveStart({ ...start, data: { providerSessionId } }),
+  );
 
-  const answer = await connectLiveCallSession({ sdp, sessionId });
-  const live = await moveStart({ ...start, data: { startedAt: new Date(), state: "live" } });
+  const live =
+    answer && (await moveStart({ ...start, data: { startedAt: new Date(), state: "live" } }));
+
   return live ? answer : null;
 }
 
@@ -227,10 +228,12 @@ export async function redeemLiveCallSdp({
   connectionId,
   conversationId,
   input,
+  provider = geminiLive,
 }: {
   connectionId: string;
   conversationId: string;
   input: LiveCallSdpInput;
+  provider?: LiveCallProvider;
 }): Promise<RedeemLiveCallSdpResult> {
   const viewer = await getEntitlementViewer();
 
@@ -242,6 +245,7 @@ export async function redeemLiveCallSdp({
     connectionId,
     conversationId,
     isGuest: viewer.isGuest,
+    provider,
     userId: viewer.userId,
   });
 
@@ -252,13 +256,14 @@ export async function redeemLiveCallSdp({
   const connected = await safeAsync(() =>
     connectApp({
       prepared,
+      provider,
       sdp: input.sdp,
       turns: prepared.connection.continuesCall ? (input.turns ?? []) : [],
     }),
   );
 
   if (connected.data) {
-    return { sdp: connected.data, status: "ready" };
+    return { ...connected.data, status: "ready" };
   }
 
   await abandonStart({ connectionId });

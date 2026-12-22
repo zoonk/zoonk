@@ -43,7 +43,7 @@ class LiveConversationCallsTest {
             server.dispatcher =
                 object : Dispatcher() {
                     override fun dispatch(request: RecordedRequest): MockResponse {
-                        if (request.url.encodedPath.endsWith("/connections")) {
+                        if (request.url.encodedPath.endsWith("/calls")) {
                             session.session = bia
                             return MockResponse
                                 .Builder()
@@ -61,7 +61,7 @@ class LiveConversationCallsTest {
 
             server.takeRequest(1, TimeUnit.SECONDS)
             val end = server.takeRequest(1, TimeUnit.SECONDS)
-            assertEquals("/v1/language-conversations/$conversation/connections/$CONNECTION/end", end?.url?.encodedPath)
+            assertEquals("/v1/language-conversations/$conversation/calls/$CONNECTION/end", end?.url?.encodedPath)
             assertEquals("Bearer token-a", end?.headers?.get("Authorization"))
         }
 

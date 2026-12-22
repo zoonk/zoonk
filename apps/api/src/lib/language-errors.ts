@@ -34,7 +34,7 @@ export function conversationRefusalError(
   if (result.status === "callInProgress") {
     return createErrorResponse({
       code: "CALL_IN_PROGRESS",
-      details: { conversationId: result.conversationId },
+      details: { connectionId: result.connectionId, conversationId: result.conversationId },
       message: "End your current call before starting another",
       status: httpStatus.conflict,
     });

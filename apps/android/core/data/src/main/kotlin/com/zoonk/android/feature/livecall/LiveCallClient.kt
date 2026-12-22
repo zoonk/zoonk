@@ -151,7 +151,7 @@ class LiveConversationCalls(
                 explained = { CallReservation.refused(it.code, it.details) != CallReservation.Failed },
             ) { session ->
                 owner = session
-                perform { api.clients(session).language.connectLanguageConversation(conversationId) }.also { reserved = it }
+                perform { api.clients(session).language.connectConversationCall(conversationId) }.also { reserved = it }
             }
         return when (reservation) {
             is MutationResult.Done -> {
@@ -178,7 +178,7 @@ class LiveConversationCalls(
         val input = LiveCallSdpInput(sdp = offer, turns = turns.takeIf { it.isNotEmpty() })
         val answer =
             cache.request { session ->
-                perform { api.clients(session).language.redeemLanguageConversationSdp(conversationId, connectionId, input) }
+                perform { api.clients(session).language.answerConversationCall(conversationId, connectionId, input) }
             }
         return (answer as? MutationResult.Done)?.value?.sdp ?: throw IllegalStateException("The call's answer didn't come")
     }
@@ -186,7 +186,7 @@ class LiveConversationCalls(
     override suspend fun end(connectionId: UUID) {
         val session = owner ?: return
         try {
-            perform { api.clients(session).language.endLanguageConversationConnection(conversationId, connectionId) }
+            perform { api.clients(session).language.endConversationCall(conversationId, connectionId) }
             cache.invalidate(setOf(DataDomain.Allowance))
         } catch (e: CancellationException) {
             throw e

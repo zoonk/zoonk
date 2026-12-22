@@ -3,6 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { endLiveCall } from "../end-live-call";
 import { type LiveCallRefusal } from "../live-call-contract";
+import { canServerHangUp } from "./live-call-providers";
 
 /**
  * Ends what the learner's earlier calls left open. A call that dropped can stay held for most of a
@@ -11,9 +12,11 @@ import { type LiveCallRefusal } from "../live-call-contract";
  */
 export async function endPreviousLiveCall({
   conversationId,
+  takeover,
   userId,
 }: {
   conversationId: string;
+  takeover: boolean;
   userId: string;
 }): Promise<LiveCallRefusal | null> {
   const open = await prisma.liveCallConnection.findMany({
@@ -22,12 +25,28 @@ export async function endPreviousLiveCall({
 
   const refusals = await Promise.all(
     open.map(async (connection): Promise<LiveCallRefusal | null> => {
+      const elsewhere = connection.conversationId !== conversationId;
+
+      const refusal = {
+        connectionId: connection.id,
+        conversationId: connection.conversationId,
+        status: "callInProgress" as const,
+      };
+
+      // Hanging up a call that's on would cut the learner off there, so they say so first.
+      if (elsewhere && !takeover && connection.state === "live" && canServerHangUp(connection)) {
+        return refusal;
+      }
+
       const ended = await safeAsync(() =>
-        endLiveCall({ connectionId: connection.id, reason: "reconnect" }),
+        endLiveCall({
+          connectionId: connection.id,
+          reason: elsewhere && takeover ? "takeover" : "reconnect",
+        }),
       );
 
       if (ended.error) {
-        logWarning("[live-calls] Google didn't say how a learner's earlier call stands:", {
+        logWarning("[live-calls] The provider didn't say how a learner's earlier call stands:", {
           connectionId: connection.id,
           error: ended.error,
         });
@@ -35,9 +54,7 @@ export async function endPreviousLiveCall({
         return { status: "previousConnectionClosing" };
       }
 
-      return ended.data.status === "held" && connection.conversationId !== conversationId
-        ? { conversationId: connection.conversationId, status: "callInProgress" }
-        : null;
+      return ended.data.status === "held" && elsewhere ? refusal : null;
     }),
   );
 

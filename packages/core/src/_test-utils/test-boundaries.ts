@@ -103,6 +103,12 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/exam-speaking-card": { generateExamSpeakingCard: vi.fn() },
   "@zoonk/ai/tasks/language/exam-speaking-photo": { drawExamSpeakingPhoto: vi.fn() },
   "@zoonk/ai/tasks/language/explain-spoken-answer": { explainSpokenAnswer: vi.fn() },
+  "@zoonk/ai/tasks/language/gpt-live/gpt-live-session": {
+    createGptLiveSession: vi.fn(),
+    hangUpGptLiveSession: vi.fn(),
+    isGptLiveAvailable: vi.fn(),
+    recordGptLiveUsage: vi.fn(),
+  },
   "@zoonk/ai/tasks/language/language-lesson": {
     generateLanguageLesson: vi.fn(),
     generateLanguageLessonActivities: vi.fn(),
@@ -177,6 +183,14 @@ export async function resetBoundaries(): Promise<void> {
   liveCall.closeLiveCallSession.mockResolvedValue("ended");
   liveCall.connectLiveCallSession.mockResolvedValue("test-answer");
   liveCall.createLiveCallSession.mockImplementation(async () => `session-${crypto.randomUUID()}`);
+
+  const gptLive = boundaries["@zoonk/ai/tasks/language/gpt-live/gpt-live-session"];
+  gptLive.isGptLiveAvailable.mockReturnValue(true);
+
+  gptLive.createGptLiveSession.mockImplementation(async () => ({
+    sdp: "test-answer",
+    sessionId: `gpt-${crypto.randomUUID()}`,
+  }));
 
   nextHeaders.cookies.mockImplementation(async () => new Map());
   nextHeaders.headers.mockImplementation(async () => new Headers());

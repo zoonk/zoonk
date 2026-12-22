@@ -8,7 +8,7 @@ import {
 /** Google drops any connection within an hour; allow for its goodbye. */
 const LONGEST_BILLED_SECONDS = 3720;
 
-function secondsBetween(from: Date, to: Date): number {
+export function secondsBetween(from: Date, to: Date): number {
   return Math.max(0, Math.ceil((to.getTime() - from.getTime()) / MS_PER_SECOND));
 }
 

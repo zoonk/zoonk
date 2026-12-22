@@ -6,6 +6,7 @@ import {
   createLiveCallSession,
   isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
+import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -758,7 +759,11 @@ describe("live calls", () => {
       await lockUsageForViewer({ transaction, userId: user.id });
 
       await transaction.liveCallConnection.update({
-        data: { providerSessionId: "session-saved", state: "starting" },
+        data: {
+          liveModel: LIVE_CONVERSATION_MODEL,
+          providerSessionId: "session-saved",
+          state: "starting",
+        },
         where: { id: setup.connectionId },
       });
 

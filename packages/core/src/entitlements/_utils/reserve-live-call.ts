@@ -103,7 +103,11 @@ async function clearOpenConnection({
   );
 
   if (elsewhere) {
-    return { conversationId: elsewhere.conversationId, status: "callInProgress" };
+    return {
+      connectionId: elsewhere.id,
+      conversationId: elsewhere.conversationId,
+      status: "callInProgress",
+    };
   }
 
   const overstayed = running.some((connection) => connection.deadlineAt <= now);

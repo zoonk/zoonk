@@ -36,7 +36,7 @@ test("a call is its learner's alone: it reserves, takes one offer and ends howev
     expect(started.status()).toBe(201);
 
     const { conversationId } = (await started.json()) as { conversationId: string };
-    const path = `/v1/language-conversations/${conversationId}/connections`;
+    const path = `/v1/language-conversations/${conversationId}/calls`;
 
     await expect(statusOf(anonymous.post(path))).resolves.toBe(401);
     await expect(statusOf(stranger.api.post(path))).resolves.toBe(404);
