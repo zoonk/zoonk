@@ -2708,6 +2708,65 @@
         }
       }
     },
+    "We used your earlier answers, so you don’t need to take this test." : {
+      "comment" : "Under the Focus test's result when the learner's answers for another exam left it nothing to ask",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben deine vorherigen Antworten verwendet, deshalb musst du diesen Test nicht machen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usamos tus respuestas anteriores, así que no necesitas hacer esta prueba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons utilisé tes réponses précédentes, tu n’as donc pas besoin de passer ce test."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbiamo usato le tue risposte precedenti, quindi non devi fare questo test."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これまでの回答を使ったため、このテストを受ける必要はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전에 답한 내용을 반영했으니 이 테스트는 안 봐도 돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykorzystaliśmy twoje wcześniejsze odpowiedzi, więc nie musisz rozwiązywać tego testu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente usou suas respostas anteriores, então você não precisa fazer este teste."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki cevaplarını kullandık, bu testi yapmana gerek yok."
+          }
+        }
+      }
+    },
     "Writing: not in this test" : {
       "comment" : "A written part of the exam, such as the essay, that the Focus test can't ask about",
       "localizations" : {
