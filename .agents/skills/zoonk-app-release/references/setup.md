@@ -36,7 +36,7 @@ Both allow deployments from tags matching `v*` only.
 - In the app's Google Cloud project, enable the Google Play Android Developer API and the IAM Service Account Credentials API.
 - **Federated login:** a workload identity pool with an OIDC provider for `https://token.actions.githubusercontent.com`, mapping `google.subject` to `assertion.sub`, with the condition `assertion.repository_id == '924786497'`, this repository's ID, which a renamed or recreated repository can't take over.
 - **Two service accounts, neither with a key.** Each grants Workload Identity User to one subject of the pool, so a job outside that environment can't use it: `repo:zoonk/zoonk:environment:app-testing` for the testing one, `repo:zoonk/zoonk:environment:app-stores` for the production one.
-- **Play Console, Users and permissions,** for `com.zoonk` only: the testing account gets "View app information" and "Release apps to testing tracks"; the production one gets "View app information" and "Release to production, exclude devices, and use Play App Signing".
+- **Play Console, Users and permissions,** for `com.zoonk` only: the testing account gets "View app information" and "Release apps to testing tracks"; the production one gets "View app information" and "Release to production, exclude devices, and use Play App Signing". Play adds "View app quality information" to both, and "Manage policy declarations" and "Manage deep links" to the production one; none of them can be turned off.
 - **Publishing overview:** managed publishing is off, or an approved release waits for another click.
 - **Internal testing:** a testers' list holding whoever tests.
 
