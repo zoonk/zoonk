@@ -142,6 +142,7 @@ function BarreMark({ barre, layout }: { barre: Barre; layout: NeckLayout }) {
  */
 function NeckHint({
   barres,
+  isBarreHinted,
   isChord,
   isHinted,
   layout,
@@ -149,48 +150,55 @@ function NeckHint({
   widths,
 }: {
   barres: readonly Barre[];
+  isBarreHinted: (barre: Barre) => boolean;
   isChord: boolean;
   isHinted: (midi: number) => boolean;
   layout: NeckLayout;
   presses: readonly (Press | null)[];
   widths: readonly number[];
 }) {
-  return presses.map((press, string) => {
-    if (!press || !isHinted(press.midi)) {
-      return null;
-    }
+  return (
+    <>
+      {presses.map((press, string) => {
+        if (!press || !isHinted(press.midi)) {
+          return null;
+        }
 
-    const y = layout.yOf(string);
-    const height = (widths[string] ?? 0) + HINT_ROOM * 2;
-    const barre = barres.find(({ finger }) => finger === press.finger);
+        const y = layout.yOf(string);
+        const height = (widths[string] ?? 0) + HINT_ROOM * 2;
+        const isUnderBarre = barres.some(({ finger }) => finger === press.finger);
 
-    return (
-      // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck.
-      <g key={string}>
-        {!isChord && (
-          <rect
-            className={HINT_CLASS}
-            height={height}
-            width={Math.abs(layout.endX - layout.nutX)}
-            x={Math.min(layout.nutX, layout.endX)}
-            y={y - height / 2}
-          />
-        )}
-        {press.fret === 0 && (
-          <HintGlow radius={(isChord ? OPEN.chord : OPEN.lone).radius} x={layout.openX} y={y} />
-        )}
-        {press.fret > 0 && !barre && <HintGlow x={layout.xOf(press.fret)} y={y} />}
-        {barre?.low === string && (
-          <HintBar
-            height={y - layout.yOf(barre.high) + BARRE_WIDTH}
-            width={BARRE_WIDTH}
-            x={layout.xOf(barre.fret) - BARRE_WIDTH / 2}
-            y={layout.yOf(barre.high) - BARRE_WIDTH / 2}
-          />
-        )}
-      </g>
-    );
-  });
+        return (
+          // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck.
+          <g key={string}>
+            {!isChord && (
+              <rect
+                className={HINT_CLASS}
+                height={height}
+                width={Math.abs(layout.endX - layout.nutX)}
+                x={Math.min(layout.nutX, layout.endX)}
+                y={y - height / 2}
+              />
+            )}
+            {press.fret === 0 && (
+              <HintGlow radius={(isChord ? OPEN.chord : OPEN.lone).radius} x={layout.openX} y={y} />
+            )}
+            {press.fret > 0 && !isUnderBarre && <HintGlow x={layout.xOf(press.fret)} y={y} />}
+          </g>
+        );
+      })}
+
+      {barres.filter((barre) => isBarreHinted(barre)).map(({ finger, fret, high, low }) => (
+        <HintBar
+          height={layout.yOf(low) - layout.yOf(high) + BARRE_WIDTH}
+          key={finger}
+          width={BARRE_WIDTH}
+          x={layout.xOf(fret) - BARRE_WIDTH / 2}
+          y={layout.yOf(high) - BARRE_WIDTH / 2}
+        />
+      ))}
+    </>
+  );
 }
 
 export function NeckDrawing({
@@ -218,11 +226,15 @@ export function NeckDrawing({
   const barres = findBarres(presses);
   const widths = stringWidths(openMidis);
 
+  const isBarreHinted = ({ finger }: Barre) =>
+    presses.some((press) => press?.finger === finger && isHinted(press.midi));
+
   return (
     <InstrumentDrawing height={layout.height}>
       <Board layout={layout} />
       <NeckHint
         barres={barres}
+        isBarreHinted={isBarreHinted}
         isChord={isChord}
         isHinted={isHinted}
         layout={layout}
@@ -267,14 +279,7 @@ export function NeckDrawing({
       })}
 
       {barres.map((barre) => (
-        <g
-          className={
-            presses.some((press) => press?.finger === barre.finger && isHinted(press.midi))
-              ? DARK_INK_CLASS
-              : undefined
-          }
-          key={barre.finger}
-        >
+        <g className={isBarreHinted(barre) ? DARK_INK_CLASS : undefined} key={barre.finger}>
           <BarreMark barre={barre} layout={layout} />
         </g>
       ))}
