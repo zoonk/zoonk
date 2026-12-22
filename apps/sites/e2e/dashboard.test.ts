@@ -131,7 +131,7 @@ test.describe("someone on the team of two companies", () => {
       const origin = await visitSite({ cookie: account.cookies, host });
       await page.goto(`${origin}/${fillRoute(route, ours)}`);
 
-      await expect(page.locator("main")).toContainText(CURRENT);
+      await expect(page.getByRole("main")).toContainText(CURRENT);
     });
   });
 

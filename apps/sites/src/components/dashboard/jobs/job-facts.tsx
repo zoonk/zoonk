@@ -6,7 +6,7 @@ import { toShownAddress } from "./web-address";
 
 function OutsideLink({ href }: { href: string }) {
   return (
-    <a className="soft-link" href={href} rel="noreferrer" target="_blank">
+    <a className="soft-link hit-area relative" href={href} rel="noreferrer" target="_blank">
       {toShownAddress(href)}
     </a>
   );

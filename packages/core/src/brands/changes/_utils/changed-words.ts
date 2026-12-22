@@ -1,9 +1,21 @@
 import { type StoredChange } from "../../../content-fixes/contract";
+import { type ReviewPart } from "./review-item";
 import { toReviewItems } from "./review-items";
 import { type ReviewNames } from "./review-names";
 import { changesLine } from "./screen-lines";
 
 export type ChangedWords = { after: string | null; before: string | null };
+
+/** Fields whose new text says what changed. Any other, such as a link, means nothing without its name. */
+const TEXT_PARTS: ReadonlySet<ReviewPart | null> = new Set([
+  "canDo",
+  "description",
+  "example",
+  "name",
+  "question",
+  "title",
+  null,
+]);
 
 /** Every text a change replaced, added or took out, in the order a person meets them. */
 export function readChangedWords(
@@ -13,13 +25,8 @@ export function readChangedWords(
   return changes
     .flatMap((change) => toReviewItems(change, names))
     .flatMap((item) => {
-      // A switch has no words of its own; the review says what each side means.
-      if (item.kind === "field" && item.part === "paysJobPrep") {
-        return [];
-      }
-
       if (item.kind === "field") {
-        return [{ after: item.after, before: item.before }];
+        return TEXT_PARTS.has(item.part) ? [{ after: item.after, before: item.before }] : [];
       }
 
       return item.kind === "screen" || item.kind === "lesson"
@@ -28,6 +35,24 @@ export function readChangedWords(
             .map(({ after, before }) => ({ after, before }))
         : [];
     });
+}
+
+export type ChangedSetting = { part: ReviewPart; value: string | null };
+
+/** The first thing it changed that isn't a text, such as whether a job is open. */
+export function readChangedSetting(
+  changes: readonly StoredChange[],
+  names: ReviewNames,
+): ChangedSetting | null {
+  const [setting] = changes
+    .flatMap((change) => toReviewItems(change, names))
+    .flatMap((item) =>
+      item.kind === "field" && item.part && !TEXT_PARTS.has(item.part)
+        ? [{ part: item.part, value: item.after }]
+        : [],
+    );
+
+  return setting ?? null;
 }
 
 export type ChangeKind =

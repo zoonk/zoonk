@@ -67,7 +67,7 @@ function LessonRows({
             {title}
           </ListRowLinkWithAction>
         ) : (
-          <div className="flex items-center gap-1" key={lesson.id}>
+          <div className="flex items-center gap-1" data-slot="list-row-with-action" key={lesson.id}>
             <ListRow className="min-w-0 flex-1">
               {title}
               <ListRowTrailing className="font-sans">{t("Not written yet")}</ListRowTrailing>

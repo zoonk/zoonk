@@ -13,8 +13,10 @@ import {
 import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
+  type ChangedSetting,
   type ChangedWords,
   readChangeKind,
+  readChangedSetting,
   readChangedWords,
 } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
@@ -41,6 +43,8 @@ export type BrandChangeRow = {
   proposer: { image: string | null; name: string } | null;
   reason: string;
   reviewUrl: string | null;
+  /** What it changed when that isn't a text, such as whether a job is open. */
+  setting: ChangedSetting | null;
   statuses: ContentFixStatus[];
   undone: boolean;
   /** The tool that proposed it, such as Claude; null for a person's own edit. */
@@ -192,6 +196,7 @@ export async function listBrandChanges({
         proposer: isStaff ? null : first.proposer,
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
+        setting: readChangedSetting(stored, names),
         statuses: [...new Set(batch.map((fix) => fix.status))],
         undone: batch.every((fix) => fix.revertedBy.length > 0),
         via:

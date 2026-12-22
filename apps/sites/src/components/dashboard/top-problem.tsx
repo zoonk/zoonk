@@ -18,7 +18,10 @@ export function TopProblem({ canWrite, problem }: { canWrite: boolean; problem: 
       <div className="flex min-w-0 flex-col gap-1.5">
         <BigQuantity>{asked}</BigQuantity>
         <h2 className="text-base font-medium text-balance wrap-anywhere">
-          <LearnLink className="soft-link" href={`/dashboard/problems/${problem.id}`}>
+          <LearnLink
+            className="soft-link hit-area relative"
+            href={`/dashboard/problems/${problem.id}`}
+          >
             {problem.title}
           </LearnLink>
         </h2>
