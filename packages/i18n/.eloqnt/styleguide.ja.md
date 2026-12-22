@@ -59,6 +59,7 @@
 - “examiner” / “another candidate” (the AI's roles in a speaking exam): “試験官” / “ほかの受験者”
 - “prerequisite”: “前提知識”, not “前提条件”
 - “musicianship”: “音楽の基礎”
+- Musical notes: “ドレミファソラシ”, as the keys show them (“C to B”: “ドからシまで”); only chords and guitar strings go by letter: “Cマイナー”, “E弦”
 - “study time”, the time spent studying: “学習時間”; the time of day the learner studies: “学習する時刻”
 - “You've reached today's study time”: “今日の学習時間に達しました”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plusを継続する”

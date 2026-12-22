@@ -142,6 +142,22 @@ describe("music activities", () => {
     await expectVerdict("Correct!");
   });
 
+  it("notation: a screen reader hears each note as the staff writes it", async () => {
+    const fixture = activityContentFixtures.notationPlayer;
+
+    openActivity({
+      content: {
+        ...fixture,
+        fields: { ...fixture.fields, notation: "X:1\nM:4/4\nL:1/4\nK:Eb\nE ^C _G [B,C]|]" },
+      },
+      template: "notationPlayer",
+    });
+
+    await expect
+      .element(page.getByText("Bar 1: E flat, C sharp, G flat, B flat, C sharp."))
+      .toBeInTheDocument();
+  });
+
   it("notation: a repeated bar is read once, and a second ending as its own bar", async () => {
     const fixture = activityContentFixtures.notationPlayer;
 

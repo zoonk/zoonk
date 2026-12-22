@@ -69,7 +69,10 @@ data class AbcTune(
         val isTied: Boolean = false,
         /** Rings on from the previous note's tie: no new sound. */
         val continuesTie: Boolean = false,
-    )
+    ) {
+        /** Named as the staff writes it: C sharp stays C#, never Db. */
+        val name: String get() = MusicNotes.spellOnLetter(midi, step)
+    }
 
     data class Tuplet(
         val number: Int,
@@ -153,12 +156,12 @@ data class AbcTune(
             return order
         }
 
-    /** Each drawn bar's struck notes as MIDI numbers, for reading the tune aloud. */
-    val outline: List<List<Int>>
+    /** Each drawn bar's struck notes, for reading the tune aloud. */
+    val outline: List<List<Pitch>>
         get() {
             val lastWithNotes = bars.indexOfLast { it.elements.isNotEmpty() }
             return bars.take(lastWithNotes + 1).map { bar ->
-                bar.elements.flatMap { element -> element.pitches.filterNot { it.continuesTie }.map { it.midi } }
+                bar.elements.flatMap { element -> element.pitches.filterNot { it.continuesTie } }
             }
         }
 

@@ -13,11 +13,11 @@
   "activities_music_check_sound_again": "dc5e8252d8cdcd60065e674e6da824acbf85838bdf3c2ca077f94198e0f68449",
   "activities_music_chord_augmented": "30369599de41ea2826e0ed5254c24b52baaa67145cadd3a019dd4ae2c56f02f4",
   "activities_music_chord_diminished": "6af47cf428d088fab214209f75359fb6a1f0025c36e51777003d00d6ac217838",
-  "activities_music_chord_dominant7": "ff88e7e4c836eb701f74acfaa7946927377dd2a42cea437baa582c66e3a2f773",
+  "activities_music_chord_dominant7": "361d862a0e817f5f8056ca5c579a4229d41def914521cda5dbda401cc0a95872",
   "activities_music_chord_major": "906e5d838f8e50b10acf547d758cf8b493293bdee2dd7ffe4404527f000956b4",
-  "activities_music_chord_major7": "67601656d205646c6d0126286fb1bffdabe5bd35fb91c526938bef5142ef4a7c",
-  "activities_music_chord_minor": "227c1db7690ae8a78b705849553a8c3216a14a233e4a1908a25d10dd70d306d4",
-  "activities_music_chord_minor7": "de4d87eb27436e3040897c1356a9cd0c0e9ba5bbc69838e0bc1094fa64b2dbe8",
+  "activities_music_chord_major7": "e7f08bb09f4fdbdae956239bc129892299eda6b581ae28e97bd87638b27f0899",
+  "activities_music_chord_minor": "d01df5666475c799be7a8472cce2c34fa1060fd96087b8dae4201864f5489f58",
+  "activities_music_chord_minor7": "77e0a60c33eb1128eb246dec00fb522593bd3480884035f934729e13c596d902",
   "activities_music_continue": "3a104622f1d1cd067b2cd7075302cbe46ec5afa0d670b4fba1bd44ff7f8394be",
   "activities_music_early_or_late": "b79ca2c39143a0349ee18e295b8312562cb763b749fd59099069174d33107d9a",
   "activities_music_extra_taps": "ad002044402a3e9b1e9e4fbeec5b7617da38a21c2313a7b6ba3abb9dd9e183ef",
@@ -90,12 +90,12 @@
     <string name="activities_music_note_sharp">%1$s z krzyżykiem</string>
     <string name="activities_music_note_flat">%1$s z bemolem</string>
     <string name="activities_music_chord_major">%1$s-dur</string>
-    <string name="activities_music_chord_minor">%1$s molowy</string>
+    <string name="activities_music_chord_minor">%1$s-moll</string>
     <string name="activities_music_chord_augmented">%1$s zwiększony</string>
     <string name="activities_music_chord_diminished">%1$s zmniejszony</string>
-    <string name="activities_music_chord_dominant7">%1$s septymowy dominantowy</string>
-    <string name="activities_music_chord_major7">%1$s durowy z septymą wielką</string>
-    <string name="activities_music_chord_minor7">%1$s molowy z septymą małą</string>
+    <string name="activities_music_chord_dominant7">%1$s-dur z septymą małą</string>
+    <string name="activities_music_chord_major7">%1$s-dur z septymą wielką</string>
+    <string name="activities_music_chord_minor7">%1$s-moll z septymą małą</string>
     <!-- The title while the notes to find are only heard, not named. -->
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">

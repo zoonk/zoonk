@@ -712,7 +712,7 @@ msgstr "Dur- und Mollakkorde"
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.eaGQHG"
 msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "Wenn du E zu Es absenkst, wird aus C-Dur C-Moll. C und G bleiben gleich."
+msgstr "Wenn du E zu Es absenkst, wird aus C-Dur c-Moll. C und G bleiben gleich."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.awXWId"
@@ -732,12 +732,12 @@ msgstr "Wähle eine markierte Taste aus, um den Ton anzuheben."
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.7foncv"
 msgid "Change one note to turn C major into C minor."
-msgstr "Ändere einen Ton, um aus C-Dur C-Moll zu machen."
+msgstr "Ändere einen Ton, um aus C-Dur c-Moll zu machen."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.ugI4-c"
 msgid "In D major, lower F sharp to F to get D minor."
-msgstr "Senke in D-Dur Fis zu F ab, um D-Moll zu erhalten."
+msgstr "Senke in D-Dur Fis zu F ab, um d-Moll zu erhalten."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"

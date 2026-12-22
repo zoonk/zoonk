@@ -83,26 +83,69 @@ export function pitchClass(note: string): number | null {
   return (base + accidental + PITCH_CLASSES) % PITCH_CLASSES;
 }
 
-function germanNoteName(name: string): string {
-  if (!name.startsWith("B")) {
-    return name;
+/** "Cis", "Es" and "As", with H for B and B for B flat: notes are words in German and Polish, never a letter with a sign. */
+function germanNoteName(letter: string, accidental: string): string {
+  if (letter === "B" && accidental === "b") {
+    return "B";
   }
 
-  return name.startsWith("Bb") ? `B${name.slice(2)}` : `H${name.slice(1)}`;
+  const stem = letter === "B" ? "H" : letter;
+  const flat = /[AE]/u.test(stem) ? "s" : "es";
+  const ending = { "#": "is", b: flat }[accidental] ?? "";
+
+  return `${stem}${ending}`;
+}
+
+const NAMES_NOTES_IN_WORDS = new Set(["de", "pl"]);
+
+/** Notes are ド and 도 on the keys, but a chord or a guitar string goes by its letter. */
+const NAMES_CHORDS_BY_LETTER = new Set(["ja", "ko"]);
+
+function nameNote({
+  locale,
+  note,
+  syllables,
+}: {
+  locale: string;
+  note: string;
+  syllables?: readonly string[];
+}): string {
+  const letter = note.charAt(0);
+  const accidental = /^[#b]/u.exec(note.slice(1))?.[0] ?? "";
+
+  if (NAMES_NOTES_IN_WORDS.has(locale.slice(0, 2))) {
+    return germanNoteName(letter, accidental);
+  }
+
+  const sign = { "#": "♯", b: "♭" }[accidental] ?? "";
+  return `${syllables?.["CDEFGAB".indexOf(letter)] ?? letter}${sign}`;
 }
 
 export function displayNoteName(note: string, locale: string): string {
-  const name = note.replace(/\d$/u, "");
+  return nameNote({ locale, note, syllables: SOLFEGE[locale.slice(0, 2)] });
+}
 
-  const localName =
-    locale.startsWith("de") || locale.startsWith("pl") ? germanNoteName(name) : name;
+/** The name an open guitar string goes by. */
+export function displayStringName(note: string, locale: string): string {
+  return NAMES_CHORDS_BY_LETTER.has(locale.slice(0, 2))
+    ? nameNote({ locale, note })
+    : displayNoteName(note, locale);
+}
 
-  const accidental = /^(?:#{1,2}|b{1,2})/u.exec(localName.slice(1))?.[0] ?? "";
-  const signs = accidental.replaceAll("#", "♯").replaceAll("b", "♭");
+/** The root as a chord's name writes it: German and Polish put a minor chord's in lowercase ("c-Moll"). */
+export function displayChordRoot({
+  locale,
+  quality,
+  root,
+}: {
+  locale: string;
+  quality: ChordQuality;
+  root: string;
+}): string {
+  const name = displayStringName(root, locale);
+  const isMinor = quality === "minor" || quality === "minor7";
 
-  const letter = localName.charAt(0);
-  const syllable = SOLFEGE[locale.slice(0, 2)]?.["CDEFGAB".indexOf(letter)];
-  return `${syllable ?? letter}${signs}${localName.slice(1 + accidental.length)}`;
+  return isMinor && NAMES_NOTES_IN_WORDS.has(locale.slice(0, 2)) ? name.toLowerCase() : name;
 }
 
 export function sortedUnique(values: readonly number[]): number[] {

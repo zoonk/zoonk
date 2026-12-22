@@ -8,7 +8,7 @@ enum MusicLabels {
   }
 
   static func display(_ name: String) -> String {
-    MusicNotes.displayName(MusicNotes.withoutOctave(name), languageCode: languageCode)
+    MusicNotes.displayName(name, languageCode: languageCode)
   }
 
   static func spoken(_ name: String) -> String {
@@ -35,7 +35,7 @@ enum MusicLabels {
   }
 
   static func chord(root: String, quality: ChordQuality) -> String {
-    let note = display(root)
+    let note = MusicNotes.displayChordRoot(root, quality: quality, languageCode: languageCode)
 
     return switch quality {
     case .augmented:
@@ -62,7 +62,11 @@ enum MusicLabels {
     }
   }
 
-  static let stringNames = ["E", "A", "D", "G", "B", "E"]
+  static var stringNames: [String] {
+    ["E", "A", "D", "G", "B", "E"].map {
+      MusicNotes.displayStringName($0, languageCode: languageCode)
+    }
+  }
 
   static func string(_ index: Int) -> String {
     if index == 0 {
@@ -75,18 +79,18 @@ enum MusicLabels {
         localized: "High E string", table: "ActivitiesMusic")
     }
 
-    let note = spoken(stringNames[index])
+    let note = stringNames[index]
     return String(
       localized: "\(note) string", table: "ActivitiesMusic")
   }
 
-  static func position(fret: Int?, midi: Int?) -> String {
-    guard let fret, let midi else {
+  static func position(fret: Int?, note name: String?) -> String {
+    guard let fret, let name else {
       return String(
         localized: "Not played", table: "ActivitiesMusic")
     }
 
-    let note = spoken(MusicNotes.midiToNote(midi))
+    let note = spoken(name)
 
     return fret == 0
       ? String(

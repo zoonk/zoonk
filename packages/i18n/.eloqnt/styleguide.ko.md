@@ -63,6 +63,7 @@
 - “examiner” / “another candidate” (the AI's roles in a speaking exam): “면접관” / “다른 응시자”
 - “prerequisite”: “사전 지식”
 - “musicianship”: “음악 기초”
+- Musical notes: “도레미파솔라시”, as the keys show them (“C to B”: “도부터 시까지”); only chords and guitar strings go by letter: “C 메이저” / “C 마이너” (never “장화음” / “단화음”), “E줄”
 - “study time”, the time spent studying: “학습 시간”; the time of day the learner studies: “학습 시간대”
 - “You've reached today's study time”: “오늘 학습 시간을 다 채웠어요”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus 계속 이용하기”

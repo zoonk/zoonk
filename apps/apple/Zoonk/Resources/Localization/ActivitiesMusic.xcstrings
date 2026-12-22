@@ -158,13 +158,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ septymowy dominantowy"
+            "value" : "%@-dur z septymą małą"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ com sétima dominante"
+            "value" : "%@ com sétima"
           }
         },
         "tr" : {
@@ -332,7 +332,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ durowy z septymą wielką"
+            "value" : "%@-dur z septymą wielką"
           }
         },
         "pt" : {
@@ -390,7 +390,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ molowy"
+            "value" : "%@-moll"
           }
         },
         "pt" : {
@@ -448,7 +448,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ molowy z septymą małą"
+            "value" : "%@-moll z septymą małą"
           }
         },
         "pt" : {
@@ -1666,6 +1666,124 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "A half step is the distance to the next key, counting black keys." : {
+      "comment" : "Under the piano when one note moves a half step",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Halbtonschritt ist der Abstand zur nächsten Taste, ob schwarz oder weiß."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un semitono es la distancia a la siguiente tecla, incluidas las negras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un demi-ton sépare deux touches voisines, touches noires comprises."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un semitono è la distanza tra un tasto e il successivo, contando anche i tasti neri."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半音とは、黒鍵も含めて隣り合う鍵盤の音の間隔です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반음은 검은 건반을 포함해 바로 옆 건반까지의 간격이에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Półton to odległość do następnego klawisza, licząc też czarne."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um semitom é a distância até a próxima tecla, incluindo as teclas pretas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarım ses, siyah tuşlar da sayıldığında bir sonraki tuşa olan uzaklıktır."
+          }
+        }
+      }
+    },
+    "A piano keyboard from C to B. Pressed: %@." : {
+      "comment" : "What a checked piano reads to VoiceOver: the notes the learner pressed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Klaviatur von C bis H. Gedrückt: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un teclado de piano de do a si. Teclas presionadas: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clavier de piano de do à si. Touches enfoncées : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tastiera di pianoforte da do a si. Note selezionate: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドからシまでのピアノ鍵盤です。押されている音：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도부터 시까지의 피아노 건반. 눌린 음: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura fortepianu od C do H. Naciśnięte klawisze: %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um teclado de piano de dó a si. Teclas pressionadas: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do’dan Si’ye uzanan bir piyano klavyesi. Basılan tuşlar: %@."
           }
         }
       }
@@ -5181,124 +5299,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notaların"
-          }
-        }
-      }
-    },
-    "A half step is the distance to the next key, counting black keys." : {
-      "comment" : "Under the piano when one note moves a half step",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Halbtonschritt ist der Abstand zur nächsten Taste, ob schwarz oder weiß."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un semitono es la distancia a la siguiente tecla, incluidas las negras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un demi-ton sépare deux touches voisines, touches noires comprises."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un semitono è la distanza tra un tasto e il successivo, contando anche i tasti neri."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "半音とは、黒鍵も含めて隣り合う鍵盤の音の間隔です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "반음은 검은 건반을 포함해 바로 옆 건반까지의 간격이에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Półton to odległość do następnego klawisza, licząc też czarne."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um semitom é a distância até a próxima tecla, incluindo as teclas pretas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yarım ses, siyah tuşlar da sayıldığında bir sonraki tuşa olan uzaklıktır."
-          }
-        }
-      }
-    },
-    "A piano keyboard from C to B. Pressed: %@." : {
-      "comment" : "What a checked piano reads to VoiceOver: the notes the learner pressed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Klaviatur von C bis H. Gedrückt: %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un teclado de piano de do a si. Teclas presionadas: %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un clavier de piano de do à si. Touches enfoncées : %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una tastiera di pianoforte da do a si. Note selezionate: %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CからBまでのピアノの鍵盤です。押している鍵盤：%@。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C부터 B까지의 피아노 건반이에요. 누른 음: %@."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klawiatura fortepianu od C do H. Naciśnięte klawisze: %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um teclado de piano de dó a si. Teclas pressionadas: %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do’dan Si’ye uzanan bir piyano klavyesi. Basılan tuşlar: %@."
           }
         }
       }

@@ -60,6 +60,8 @@ class MusicNotesTest {
                 Triple("G4", ChordQuality.Dominant7, listOf("G", "B", "D", "F")),
                 Triple("Db", ChordQuality.Minor, listOf("Db", "Fb", "Ab")),
                 Triple("E", ChordQuality.Augmented, listOf("E", "G#", "B#")),
+                Triple("F#", ChordQuality.Augmented, listOf("F#", "A#", "D")),
+                Triple("Eb", ChordQuality.Diminished, listOf("Eb", "Gb", "A")),
             )
         val midis =
             listOf(
@@ -73,6 +75,8 @@ class MusicNotesTest {
                 listOf(67, 71, 74, 77),
                 listOf(61, 64, 68),
                 listOf(64, 68, 72),
+                listOf(66, 70, 74),
+                listOf(63, 66, 69),
             )
         val pitchClasses =
             listOf(
@@ -86,6 +90,8 @@ class MusicNotesTest {
                 listOf(2, 5, 7, 11),
                 listOf(1, 4, 8),
                 listOf(0, 4, 8),
+                listOf(2, 6, 10),
+                listOf(3, 6, 9),
             )
 
         assertEquals(chords.map { it.third }, chords.map { MusicNotes.spellChord(it.first, it.second) })
@@ -106,20 +112,29 @@ class MusicNotesTest {
     }
 
     @Test
-    fun noteNamesShowRealSignsAndTheGermanH() {
-        val expected =
-            listOf(
-                Triple("C#", "en", "C♯"),
-                Triple("Eb", "en", "E♭"),
-                Triple("Bb", "de", "B"),
-                Triple("B", "de", "H"),
-                Triple("B", "en", "B"),
-                Triple("F##", "en", "F♯♯"),
-                Triple("Ebb", "pt", "Mi♭♭"),
-                Triple("Bb", "de-AT", "B"),
-                Triple("C#4", "en", "C♯4"),
-            )
+    fun notesChordsAndStringsAreNamedAsEachLanguageDoes() {
+        fun notes(
+            language: String,
+            vararg names: String,
+        ) = names.map { MusicNotes.displayName(it, language) }
 
-        assertEquals(expected.map { it.third }, expected.map { MusicNotes.displayName(it.first, it.second) })
+        assertEquals(listOf("E♭", "B♭", "F♯"), notes("en", "Eb", "Bb", "F#4"))
+        assertEquals(listOf("Dó", "Mi♭", "Fá♯"), notes("pt-BR", "C", "Eb", "F#4"))
+        assertEquals(
+            listOf("H", "B", "Cis", "Es", "As", "Des"),
+            notes("de-AT", "B", "Bb", "C#", "Eb", "Ab", "Db"),
+        )
+        assertEquals(listOf("H", "B", "Es"), notes("pl", "B", "Bb", "Eb"))
+        assertEquals(listOf("ド"), notes("ja", "C"))
+
+        assertEquals("Dó", MusicNotes.displayChordRoot("C", ChordQuality.Minor, "pt"))
+        assertEquals("fis", MusicNotes.displayChordRoot("F#", ChordQuality.Minor, "de"))
+        assertEquals("Fis", MusicNotes.displayChordRoot("F#", ChordQuality.Major, "de"))
+        assertEquals("b", MusicNotes.displayChordRoot("Bb", ChordQuality.Minor7, "pl"))
+        assertEquals("E♭", MusicNotes.displayChordRoot("Eb", ChordQuality.Minor, "ja"))
+
+        assertEquals("A", MusicNotes.displayStringName("A", "ko"))
+        assertEquals("Lá", MusicNotes.displayStringName("A", "pt"))
+        assertEquals("H", MusicNotes.displayStringName("B", "de"))
     }
 }

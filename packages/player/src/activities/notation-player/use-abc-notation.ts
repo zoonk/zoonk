@@ -9,6 +9,7 @@ import {
   type renderAbc,
 } from "abcjs";
 import { useLayoutEffect, useRef, useState } from "react";
+import { pitchClassName, spellOnLetter } from "../_utils/music-notes";
 import { type SoundEvent } from "../_utils/sound-events";
 import { notationEngine } from "./notation-engine";
 import { notationToDraw } from "./notation-text";
@@ -50,7 +51,7 @@ export function tuneSound({
   );
 }
 
-type TuneOutline = number[][];
+type TuneOutline = string[][];
 
 /**
  * abcjs drops the guitar tab when it wraps lines itself (https://github.com/paulrosen/abcjs/issues/1195),
@@ -102,6 +103,38 @@ function lineLayout({
   };
 }
 
+/**
+ * Names an event's notes as the staff writes them. abcjs times notes by pitch alone and marks each
+ * by where it starts in the text, so both are paired from low to high.
+ */
+function staffNames(tune: TuneObject) {
+  const written = new Map(
+    tune
+      .deline()
+      .flatMap((line) => line.staff ?? [])
+      .flatMap((staff) => staff.voices ?? [])
+      .flat()
+      .flatMap((item) =>
+        item.el_type === "note"
+          ? [[item.startChar, (item.pitches ?? []).map((note) => note.pitch)] as const]
+          : [],
+      ),
+  );
+
+  return ({ midiPitches = [], startCharArray = [] }: NoteTimingEvent): string[] => {
+    const midis = midiPitches.map((note) => note.pitch).toSorted((a, b) => a - b);
+
+    const letters = startCharArray
+      .flatMap((start) => written.get(start) ?? [])
+      .toSorted((a, b) => a - b);
+
+    return midis.map((midi, index) => {
+      const letter = letters.length === midis.length ? letters[index] : undefined;
+      return letter === undefined ? pitchClassName(midi) : spellOnLetter(midi, letter);
+    });
+  };
+}
+
 function outlineTune(abcjs: Abcjs, tune: TuneObject): TuneOutline {
   const events = new abcjs.TimingCallbacks(tune, {}).noteTimings.filter(
     (event) => event.type === "event" && (event.midiPitches?.length ?? 0) > 0,
@@ -109,6 +142,7 @@ function outlineTune(abcjs: Abcjs, tune: TuneObject): TuneOutline {
 
   const bars = Math.max(0, ...events.map((event) => event.measureNumber ?? 0)) + 1;
   const outline: TuneOutline = Array.from({ length: bars }, () => []);
+  const namesOf = staffNames(tune);
   const left = new Set<number>();
   let playing: number | null = null;
 
@@ -123,7 +157,7 @@ function outlineTune(abcjs: Abcjs, tune: TuneObject): TuneOutline {
     playing = bar;
 
     if (!left.has(bar)) {
-      outline[bar]?.push(...(event.midiPitches ?? []).map((pitch) => pitch.pitch));
+      outline[bar]?.push(...namesOf(event));
     }
   }
 
