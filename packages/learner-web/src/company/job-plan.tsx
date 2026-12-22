@@ -66,6 +66,9 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
         case "closed":
           setStop({ hasOpenJobs: outcome.hasOpenJobs, kind: "closed" });
           return;
+        case "gone":
+          setStop({ hasOpenJobs: false, kind: "closed" });
+          return;
         case "subscriptionNeeded":
           setStop({ kind: "subscribe" });
           return;

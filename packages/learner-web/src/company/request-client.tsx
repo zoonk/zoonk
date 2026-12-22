@@ -243,6 +243,11 @@ export function RequestClient({
         return;
       }
 
+      if (outcome.status === "gone") {
+        router.refresh();
+        return;
+      }
+
       if (outcome.status === "consentNeeded") {
         const { companySlug: slug } = outcome;
         const next = `/ask/${request.id}`;
