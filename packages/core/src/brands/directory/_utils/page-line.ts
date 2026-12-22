@@ -4,7 +4,7 @@ import { z } from "zod";
 const productLinesSchema = z.array(z.object({ line: z.string(), productId: z.string() }));
 
 /** A page's own words about each product, in the page's order. */
-export function getProductLines(page: Pick<BrandPage, "productLines"> | undefined) {
+function getProductLines(page: Pick<BrandPage, "productLines"> | undefined) {
   return productLinesSchema.safeParse(page?.productLines).data ?? [];
 }
 

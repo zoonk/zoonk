@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export const brandKindSchema = z
+const brandKindSchema = z
   .enum(["company", "zoonk"])
   .meta({
     description:
@@ -29,7 +29,7 @@ export const brandSummarySchema = z
 
 export type BrandSummary = z.infer<typeof brandSummarySchema>;
 
-export const brandNewsSchema = z
+const brandNewsSchema = z
   .object({
     courseId: uuidSchema()
       .nullable()
