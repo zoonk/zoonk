@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { prepareE2EData } from "./e2e-data";
+import { prepareE2EData } from "@zoonk/e2e/e2e-data";
 
 await prepareE2EData();
 await prisma.$disconnect();
