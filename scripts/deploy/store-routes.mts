@@ -1,4 +1,4 @@
-import { type Platform } from "./store-builds.mts";
+import { type Store } from "./app-release.mts";
 import { type Files, readOne } from "./store-git.mts";
 
 /** Where each app's pages are, and what its framework strips from an address before it finds one. */
@@ -8,7 +8,7 @@ const APPS = [
 ];
 
 /** The phone reads these itself: they send shared links, and Apple sign-in on Android, to the app. */
-const LINK_FILES: Record<Platform, string> = {
+const LINK_FILES: Record<Store, string> = {
   android: "/.well-known/assetlinks.json",
   ios: "/.well-known/apple-app-site-association",
 };
@@ -109,7 +109,7 @@ export function lostAddresses({
   source,
 }: {
   current: WebRoutes;
-  platform: Platform;
+  platform: Store;
   released: WebRoutes;
   source: string;
 }): string[] {

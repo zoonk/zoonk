@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import { type Store } from "./app-release.mts";
 import {
   type ContractChange,
   REMOVED,
@@ -19,7 +20,6 @@ import {
 import olderEvents from "./events-2.13.0.json" with { type: "json" };
 import {
   type Build,
-  type Platform,
   type StoreBuilds,
   raiseProblems,
   storeBuildsSchema,
@@ -42,7 +42,7 @@ const CONTRACT = "apps/api/openapi.json";
 /** What builds made before `CONTRACT` was committed read. */
 const APP_CONTRACT = "apps/android/api/openapi.json";
 
-const APPS: Record<Platform, { folders: string[]; source: RegExp; unknownValues: string }> = {
+const APPS: Record<Store, { folders: string[]; source: RegExp; unknownValues: string }> = {
   android: {
     folders: ["apps/android"],
     source: /\/src\/main\/(?:.*\.kt|AndroidManifest\.xml)$/u,

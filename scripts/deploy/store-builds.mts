@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STORES, type Store } from "./app-release.mts";
 import { type Version, compareVersions } from "./production-release.mts";
 
 const MS_PER_DAY = 86_400_000;
@@ -33,11 +34,7 @@ export const storeBuildsSchema = z.strictObject({
 
 export type StoreBuilds = z.infer<typeof storeBuildsSchema>;
 
-const PLATFORMS = ["ios", "android"] as const;
-
-export type Platform = (typeof PLATFORMS)[number];
-
-export type Build = { commit: string; platform: Platform; tag: string };
+export type Build = { commit: string; platform: Store; tag: string };
 
 function toVersion(text: string): Version {
   const [major = 0, minor = 0, patch = 0] = text.split(".").map(Number);
@@ -71,7 +68,7 @@ export function supportedBuilds({
   tags: Map<string, string>;
   today: string;
 }): Build[] {
-  return PLATFORMS.flatMap((platform) => {
+  return STORES.flatMap((platform) => {
     const support = storeBuilds[platform];
     const oldestTag = `${platform}-v${support.oldest}`;
 
@@ -103,7 +100,7 @@ export function raiseProblems({
   storeBuilds: StoreBuilds;
   today: string;
 }): string[] {
-  return PLATFORMS.flatMap((platform) => {
+  return STORES.flatMap((platform) => {
     const support = storeBuilds[platform];
     const kept = main[platform];
 
