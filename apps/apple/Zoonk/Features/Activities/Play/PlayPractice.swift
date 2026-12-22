@@ -42,6 +42,7 @@ struct PlayPractice: View {
       set.onWork = keep
       set.onDone = send
     }
+    .onChange(of: state.drafts[step.id]) { set.restore(work.value(PlayWork.draftKey)) }
     .onDisappear { set.leave() }
     .onChange(of: scenePhase) { _, phase in
       if phase == .background { set.pause() }

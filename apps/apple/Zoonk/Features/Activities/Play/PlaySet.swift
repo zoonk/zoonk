@@ -36,6 +36,13 @@ final class PlaySet {
     session = Self.session(score, work.flatMap { $0.fits(score) ? $0 : nil }, sound)
   }
 
+  /// Takes newer work that came after the set was opened, unless the learner already started.
+  func restore(_ work: PlayWork?) {
+    guard session.stage == .idle, !isOpening, let work, work.fits(score), work != session.work
+    else { return }
+    session = Self.session(score, work, sound)
+  }
+
   private static func session(_ score: PlayScore, _ work: PlayWork?, _ sound: InstrumentSound)
     -> PlaySession
   {
@@ -182,7 +189,8 @@ final class PlaySet {
       microphone.close()
     }
 
-    if session.work.hasStarted, session.work != saved {
+    // A set only opened again keeps nothing: that would count as work, and keep out newer notes.
+    if stage != .idle, session.work.hasStarted, session.work != saved {
       saved = session.work
       onWork?(session.work)
     }
