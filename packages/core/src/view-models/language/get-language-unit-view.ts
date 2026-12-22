@@ -11,6 +11,7 @@ import { getScenarioRegion } from "../../language/conversations/_utils/unit-scen
 import { formatLevels } from "../../language/levels/skill-level-rules";
 import { findFreshMistakePattern } from "../../language/patterns/find-fresh-pattern";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
+import { toLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
@@ -166,7 +167,14 @@ export async function getLanguageUnitView({
     return { status: "notLanguage" };
   }
 
-  const goal = await findLearnerLanguageGoal({ activeGoal, goalId, targetLanguage, userId });
+  const goal = await findLearnerLanguageGoal({
+    activeGoal,
+    goalId,
+    targetLanguage,
+    ...toLearnerScope(session),
+  });
+
+  const owner = goal ?? { organizationId: null, userId };
 
   const lessonIds = chapter.lessons.map(({ lesson }) => lesson.id);
 
@@ -191,7 +199,7 @@ export async function getLanguageUnitView({
     getSpeakingLevel({ goal, targetLanguage, userId }),
     loadGrammarTips(lessonIds),
     loadUnitWords(lessonIds),
-    loadUnitMistakes({ lessonIds, userId }),
+    loadUnitMistakes({ goal: owner, lessonIds }),
     readDuePronunciation(userId, targetLanguage),
     goal
       ? loadBlockedTestOutChapters({
@@ -227,6 +235,7 @@ export async function getLanguageUnitView({
       ? await findFreshMistakePattern({
           language: targetLanguage,
           mistakeIds: mistakes.map((mistake) => mistake.id),
+          organizationId: owner.organizationId,
           userId,
         })
       : null;

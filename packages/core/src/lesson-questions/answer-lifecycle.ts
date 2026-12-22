@@ -6,13 +6,14 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { claimUsage } from "../entitlements/claim-usage";
 import { type UsageDecision } from "../entitlements/contract";
+import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type MemoryChange } from "../memory/memory-contract";
-import { getSession } from "../users/get-session";
 import { claimAnswerInTransaction } from "./_utils/answer-claim";
 import { markClaimedLessonQuestionAnswerFailed } from "./_utils/failed-answer";
 import { loadLearnerNames } from "./_utils/learner-names";
 import { lessonQuestionResourceOmit } from "./_utils/question-resource";
+import { questionsOf } from "./_utils/questions-of";
 import {
   type CompleteLessonQuestionAnswerInput,
   saveCompletedAnswer,
@@ -22,26 +23,29 @@ import { inTutorReaderScript, loadTutorReader } from "./_utils/tutor-reader";
 import { findThreadSubject } from "./_utils/tutor-subject";
 
 async function getQuestionAnswerAccess({
+  learner,
   questionId,
-  userId,
 }: {
+  learner: LearnerScope;
   questionId: string;
-  userId: string;
 }) {
-  const thread = await prisma.lessonQuestionThread.findFirst({
-    where: { questions: { some: { id: questionId } }, userId },
+  const question = await prisma.lessonQuestion.findFirst({
+    select: { thread: true },
+    where: { id: questionId, ...questionsOf(learner) },
   });
 
-  return thread ? findThreadSubject({ thread, userId }) : { status: "notFound" as const };
+  return question
+    ? findThreadSubject({ learner, thread: question.thread })
+    : { status: "notFound" as const };
 }
 
 /** Release the claimed revision before propagating infrastructure failures. */
 async function claimTutorUsage({
+  learner,
   question,
-  userId,
 }: {
+  learner: LearnerScope;
   question: { questionId: string; revision: number };
-  userId: string;
 }): Promise<UsageDecision> {
   try {
     return await claimUsage({
@@ -51,9 +55,9 @@ async function claimTutorUsage({
     });
   } catch (error) {
     await markClaimedLessonQuestionAnswerFailed({
+      learner,
       questionId: question.questionId,
       revision: question.revision,
-      userId,
     });
 
     throw error;
@@ -66,29 +70,31 @@ type ClaimedQuestion = Extract<AnswerClaimOutcome, { status: "ready" }>["claim"]
 
 /** Shared answers never read personal memory; allowance must succeed before any memory read. */
 async function claimTutorAnswer({
+  learner,
   question,
-  userId,
 }: {
+  learner: LearnerScope;
   question: ClaimedQuestion;
-  userId: string;
 }): Promise<
   | { learnerMemory: string[]; shareAnswer: boolean; status: "ready" }
   | Exclude<UsageDecision, { status: "allowed" }>
 > {
-  const usage = await claimTutorUsage({ question, userId });
+  const { userId } = learner;
+  const usage = await claimTutorUsage({ learner, question });
 
   if (usage.status !== "allowed") {
     await markClaimedLessonQuestionAnswerFailed({
+      learner,
       questionId: question.questionId,
       revision: question.revision,
-      userId,
     });
 
     return usage;
   }
 
-  if (question.shareAnswer) {
-    return { learnerMemory: [], shareAnswer: true, status: "ready" };
+  // A company's site never uses what the account remembers from elsewhere.
+  if (question.shareAnswer || learner.organizationId) {
+    return { learnerMemory: [], shareAnswer: question.shareAnswer, status: "ready" };
   }
 
   const facts = await findTutorMemory({
@@ -114,9 +120,9 @@ function getAnswerAnalytics({
 
 /** Requires the owner session; an existing shared answer completes immediately without allowance or memory reads, giving back a message charged when it was asked. */
 export async function claimLessonQuestionAnswer(input: { questionId: string }) {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
@@ -124,8 +130,8 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
     return { status: "notFound" as const };
   }
 
-  const userId = session.user.id;
-  const access = await getQuestionAnswerAccess({ questionId: input.questionId, userId });
+  const { userId } = learner;
+  const access = await getQuestionAnswerAccess({ learner, questionId: input.questionId });
 
   if (access.status !== "ready") {
     return access;
@@ -134,7 +140,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
   const now = new Date();
 
   const claimed = await writeLearnerChange<AnswerClaimOutcome>({ userId }, async (transaction) => {
-    const result = await claimAnswerInTransaction({ input, now, transaction, userId });
+    const result = await claimAnswerInTransaction({ input, learner, now, transaction });
 
     return result.status === "conflict" || result.status === "notFound"
       ? unchanged(result)
@@ -167,7 +173,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
   } = claimed.claim;
 
   const [tutor, learnerNames, reader] = await Promise.all([
-    claimTutorAnswer({ question: claimed.claim, userId }),
+    claimTutorAnswer({ learner, question: claimed.claim }),
     loadLearnerNames(userId),
     loadTutorReader({ contextSnapshot, goalId, userId }),
   ]);
@@ -201,13 +207,13 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
 }
 
 async function getConditionalWriteOutcome({
+  learner,
   questionId,
   updatedCount,
-  userId,
 }: {
+  learner: LearnerScope;
   questionId: string;
   updatedCount: number;
-  userId: string;
 }) {
   if (updatedCount > 0) {
     return { status: "updated" as const };
@@ -215,7 +221,7 @@ async function getConditionalWriteOutcome({
 
   const exists = await prisma.lessonQuestion.findFirst({
     omit: lessonQuestionResourceOmit,
-    where: { id: questionId, thread: { userId } },
+    where: { id: questionId, ...questionsOf(learner) },
   });
 
   return exists ? { status: "stale" as const } : { status: "notFound" as const };
@@ -223,9 +229,9 @@ async function getConditionalWriteOutcome({
 
 /** Saves only the current owned revision; learn personal memory separately after completion. */
 export async function completeLessonQuestionAnswer(input: CompleteLessonQuestionAnswerInput) {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
@@ -233,12 +239,12 @@ export async function completeLessonQuestionAnswer(input: CompleteLessonQuestion
     return { status: "notFound" as const };
   }
 
-  const saved = await saveCompletedAnswer({ input, userId: session.user.id });
+  const saved = await saveCompletedAnswer({ input, learner });
 
   const outcome = await getConditionalWriteOutcome({
+    learner,
     questionId: input.questionId,
     updatedCount: saved.count,
-    userId: session.user.id,
   });
 
   return outcome;
@@ -250,13 +256,14 @@ export async function rememberLessonQuestionAnswer({
 }: {
   questionId: string;
 }): Promise<MemoryChange[]> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session || !isUuid(questionId)) {
+  // The account's memory is read, corrected and forgotten on zoonk.com alone.
+  if (!learner || learner.organizationId || !isUuid(questionId)) {
     return [];
   }
 
-  return rememberTutorExchange({ questionId, userId: session.user.id });
+  return rememberTutorExchange({ questionId, userId: learner.userId });
 }
 
 /**
@@ -273,9 +280,9 @@ export async function failLessonQuestionAnswer({
   questionId: string;
   revision: number;
 }) {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
@@ -285,14 +292,10 @@ export async function failLessonQuestionAnswer({
 
   const updated = await markClaimedLessonQuestionAnswerFailed({
     givesBack: !answerShown,
+    learner,
     questionId,
     revision,
-    userId: session.user.id,
   });
 
-  return getConditionalWriteOutcome({
-    questionId,
-    updatedCount: updated.count,
-    userId: session.user.id,
-  });
+  return getConditionalWriteOutcome({ learner, questionId, updatedCount: updated.count });
 }

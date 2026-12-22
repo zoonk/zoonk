@@ -25,7 +25,7 @@ export async function admitQuestion({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<QuestionAdmission> {
-  const answered = await completeFromSharedAnswer({ question, transaction, userId: viewer.userId });
+  const answered = await completeFromSharedAnswer({ learner: viewer, question, transaction });
 
   if (answered) {
     return { question: answered, status: "admitted" };

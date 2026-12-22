@@ -5,8 +5,8 @@ import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
-import { getSession } from "../users/get-session";
 
 export type OwnFile =
   | { status: "unauthorized" }
@@ -87,13 +87,13 @@ export async function readOwnFile({
   ifNoneMatch: string | null;
   pathname: string;
 }): Promise<OwnFile> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  if (!(await canReadFile({ pathname, userId: session.user.id }))) {
+  if (!(await canReadFile({ pathname, userId: learner.userId }))) {
     return { status: "notFound" };
   }
 

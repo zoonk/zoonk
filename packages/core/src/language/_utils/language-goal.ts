@@ -16,12 +16,15 @@ export async function findLearnerLanguageGoal({
   activeGoal,
   db = prisma,
   goalId,
+  organizationId,
   targetLanguage,
   userId,
 }: {
   activeGoal?: Goal | null;
   db?: TransactionClient;
   goalId?: string;
+  /** On a company's site, only its goals. */
+  organizationId?: string;
   targetLanguage: string;
   userId: string;
 }): Promise<Goal | null> {
@@ -36,9 +39,11 @@ export async function findLearnerLanguageGoal({
   const [goals, activeGoalId] = await Promise.all([
     db.goal.findMany({
       orderBy: { updatedAt: "desc" },
-      where: { kind: "language", targetLanguage, userId },
+      where: { kind: "language", organizationId, targetLanguage, userId },
     }),
-    activeGoal === undefined ? findActiveGoalId(userId) : (activeGoal?.id ?? null),
+    activeGoal === undefined
+      ? findActiveGoalId(userId, undefined, db, organizationId)
+      : (activeGoal?.id ?? null),
   ]);
 
   const [preferred] = [goalId, activeGoalId].flatMap(
