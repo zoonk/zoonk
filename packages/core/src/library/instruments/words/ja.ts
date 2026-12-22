@@ -22,6 +22,7 @@ export const ja: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "弓の端に丸くそえた手",
             text: "弓は、小さな鳥を持つように。肩の力を抜きましょう。",
             title: "軽く持ちます",
           },
@@ -75,6 +76,7 @@ export const ja: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "マウスピースに息を吹き込む人の横顔",
             text: "唇を閉じて、震えるまで息を吹きます。次に、マウスピースで同じことをします。",
             title: "まず唇を震わせます",
           },
@@ -125,6 +127,8 @@ export const ja: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "楽器を片方の脚にのせて座り、片手はネックに、もう片方の手は弦の上に置いている人",
             text: "背すじを伸ばして、楽器を体に軽く寄せます。肩の力を抜きましょう。",
             title: "足の上に乗せます",
           },
@@ -169,6 +173,7 @@ export const ja: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "指を丸くして鍵盤にのせた手",
             text: "背すじを伸ばして、小さなボールを持つつもりで。手首は柔らかくします。",
             title: "指を丸めます",
           },
@@ -227,6 +232,7 @@ export const ja: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "まっすぐ立ち、片手を下腹に当てて歌う人",
             text: "肩は動かさず、おなかをふくらませます。力む必要はありません。",
             title: "まっすぐ立って、深く息を",
           },
@@ -286,6 +292,7 @@ export const ja: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "楽器を口に当て、両手で持って吹いている人",
             text: "おなかで息を吸って、やさしく吹きます。大きさより、やわらかさと均等さです。",
             title: "細く安定した息",
           },

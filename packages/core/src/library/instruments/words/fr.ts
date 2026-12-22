@@ -37,6 +37,7 @@ export const fr: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Une main arrondie sur le bout d’un archet",
             text: "Tiens l’archet comme un petit oiseau. Relâche les épaules.",
             title: "Tiens-le légèrement",
           },
@@ -96,6 +97,7 @@ export const fr: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Une personne souffle dans l’embouchure, vue de côté",
             text: "Ferme les lèvres et souffle jusqu’à ce qu’elles vibrent. Puis fais pareil dans l’embouchure.",
             title: "D’abord, fais vibrer tes lèvres",
           },
@@ -149,6 +151,8 @@ export const fr: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Une personne assise, l’instrument sur une jambe, une main sur le manche et l’autre au-dessus des cordes",
             text: "Garde le dos droit et appuie l’instrument contre toi. Relâche les épaules.",
             title: "Pose-le sur ta jambe",
           },
@@ -196,6 +200,7 @@ export const fr: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Une main aux doigts arrondis sur les touches",
             text: "Assieds-toi le dos droit, comme si tu tenais une petite balle. Garde les poignets souples.",
             title: "Arrondis les doigts",
           },
@@ -262,6 +267,7 @@ export const fr: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Une personne chante debout, bien droite, une main sur le bas du ventre",
             text: "Remplis ton ventre, sans lever les épaules. Tu n’as jamais besoin de forcer.",
             title: "Le corps droit, le souffle en bas",
           },
@@ -327,6 +333,7 @@ export const fr: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Une personne joue, l’instrument aux lèvres et les deux mains dessus",
             text: "Respire par le ventre et souffle doucement. Doux et égal vaut mieux que fort.",
             title: "Un souffle doux et régulier",
           },

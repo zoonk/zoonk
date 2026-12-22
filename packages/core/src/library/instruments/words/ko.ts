@@ -21,7 +21,11 @@ export const ko: LanguageWords = {
           },
         },
         "first-sound": {
-          body: { text: "활을 작은 새처럼 쥐세요. 어깨 힘은 빼세요.", title: "가볍게 쥐세요" },
+          body: {
+            picture: "활 끝을 둥글게 감싸 쥔 손",
+            text: "활을 작은 새처럼 쥐세요. 어깨 힘은 빼세요.",
+            title: "가볍게 쥐세요",
+          },
         },
         "fourth-note": {
           body: {
@@ -69,6 +73,7 @@ export const ko: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "마우스피스에 숨을 불어 넣는 사람의 옆모습",
             text: "입술을 다물고 떨릴 때까지 부세요. 그다음 마우스피스에 대고 똑같이 하세요.",
             title: "먼저 입술을 떨어 보세요",
           },
@@ -119,6 +124,7 @@ export const ko: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "악기를 한쪽 다리에 올리고 앉아 한 손은 넥에, 다른 손은 줄 위에 둔 사람",
             text: "허리를 펴고 악기를 몸에 살짝 기대세요. 어깨 힘은 빼세요.",
             title: "다리 위에 올리세요",
           },
@@ -160,6 +166,7 @@ export const ko: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "손가락을 둥글게 구부려 건반에 올린 손",
             text: "허리를 펴고 작은 공을 쥔 듯이 하세요. 손목은 부드럽게 두세요.",
             title: "손가락을 둥글게",
           },
@@ -212,6 +219,7 @@ export const ko: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "곧게 서서 한 손을 아랫배에 대고 노래하는 사람",
             text: "어깨는 그대로 두고 배를 채우세요. 억지로 힘줄 필요가 없어요.",
             title: "곧게 서서 깊게 숨 쉬기",
           },
@@ -265,6 +273,7 @@ export const ko: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "악기를 입술에 대고 두 손으로 잡고 부는 사람",
             text: "배로 숨을 쉬고 부드럽게 부세요. 큰 소리보다 부드럽고 고른 소리가 좋아요.",
             title: "가늘고 고른 숨",
           },

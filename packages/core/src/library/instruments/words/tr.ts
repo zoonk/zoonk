@@ -24,7 +24,11 @@ export const tr: LanguageWords = {
           body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
         },
         "first-sound": {
-          body: { text: "Yayı küçük bir kuş gibi tut. Omuzlarını bırak.", title: "Hafifçe tut" },
+          body: {
+            picture: "Bir yayın ucunu yuvarlak biçimde tutan bir el",
+            text: "Yayı küçük bir kuş gibi tut. Omuzlarını bırak.",
+            title: "Hafifçe tut",
+          },
         },
         "fourth-note": {
           body: { text: "Biraz kayık duyulursa parmağını azıcık oynat.", title: "Kulağına güven" },
@@ -72,6 +76,7 @@ export const tr: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Ağızlığa üfleyen birinin yandan görünüşü",
             text: "Dudaklarını kapat ve titreyene kadar üfle. Sonra aynısını ağızlıkta yap.",
             title: "Önce dudaklarını titret",
           },
@@ -116,6 +121,8 @@ export const tr: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Enstrümanı bir bacağına koymuş, bir eli sapta, öbür eli tellerin üzerinde oturan biri",
             text: "Dik otur ve çalgıyı hafifçe gövdene yasla. Omuzlarını bırak.",
             title: "Bacağına yasla",
           },
@@ -157,6 +164,7 @@ export const tr: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Parmakları kıvrık, tuşların üzerinde duran bir el",
             text: "Dik otur ve elinde küçük bir top varmış gibi yap. Bileklerin gevşek olsun.",
             title: "Parmaklarını yuvarla",
           },
@@ -214,6 +222,7 @@ export const tr: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Dik durup şarkı söyleyen, bir eli karnının alt kısmında biri",
             text: "Karnın dolsun, omuzların kıpırdamasın. Zorlaman hiç gerekmez.",
             title: "Dik dur, derinden nefes al",
           },
@@ -267,6 +276,7 @@ export const tr: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Enstrümanı dudaklarında, iki eliyle tutarak çalan biri",
             text: "Derinden nefes al ve yumuşakça üfle. Yumuşak ve eşit, yüksekten iyidir.",
             title: "İnce, dengeli bir nefes",
           },

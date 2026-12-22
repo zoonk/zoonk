@@ -34,6 +34,7 @@ export const pl: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Zaokrąglona dłoń na końcu smyczka",
             text: "Trzymaj smyczek jak małego ptaka. Opuść ramiona.",
             title: "Trzymaj lekko",
           },
@@ -93,6 +94,7 @@ export const pl: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Ktoś dmucha w ustnik, widok z boku",
             text: "Zamknij usta i dmuchaj, aż zaczną drgać. Potem zrób to samo w ustniku.",
             title: "Najpierw zabrzęcz ustami",
           },
@@ -146,6 +148,8 @@ export const pl: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Ktoś siedzi z instrumentem na nodze, jedną ręką na gryfie, a drugą nad strunami",
             text: "Usiądź prosto i lekko przytul instrument. Opuść ramiona.",
             title: "Oprzyj go na nodze",
           },
@@ -193,6 +197,7 @@ export const pl: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Dłoń z zaokrąglonymi palcami na klawiszach",
             text: "Usiądź prosto, jakby w dłoni leżała mała piłka. Nadgarstki niech będą luźne.",
             title: "Zaokrąglij palce",
           },
@@ -253,6 +258,7 @@ export const pl: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Ktoś stoi prosto i śpiewa, z ręką nisko na brzuchu",
             text: "Napełnij brzuch, ramiona bez ruchu. Nigdy nie musisz śpiewać na siłę.",
             title: "Stań prosto, oddychaj nisko",
           },
@@ -312,6 +318,7 @@ export const pl: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Ktoś gra z instrumentem przy ustach, trzymając go obiema rękami",
             text: "Oddychaj nisko i dmuchaj łagodnie. Miękko i równo jest lepsze niż głośno.",
             title: "Mały, równy strumień",
           },

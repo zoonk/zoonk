@@ -2,15 +2,20 @@ import { createHash } from "node:crypto";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { validateActivity } from "../activities/validate-activity";
 import { parseStepContent } from "../steps/contract/step-contract";
-import { type MethodLesson, type MethodWords } from "./contract";
+import { type LessonWords, type MethodLesson, type MethodWords } from "./contract";
 import { findInstrument } from "./find-instrument";
+import { type InstrumentPicture, findInstrumentPicture } from "./instrument-pictures";
 import { methodOf } from "./method/method-of";
 import { type InstrumentId, type PlayFields } from "./play-contract";
 import { methodWords } from "./words/method-words";
 
 export type MethodPart = MethodLesson["play"][number];
 
-type LessonStep = { content: object; kind: "activity" | "explanation" };
+type LessonStep = {
+  content: object;
+  kind: "activity" | "explanation";
+  picture?: InstrumentPicture;
+};
 
 export type InstrumentLesson = {
   canDo: string;
@@ -77,6 +82,22 @@ function toExplanation(content: object): LessonStep {
   return { content: parseStepContent("explanation", content), kind: "explanation" };
 }
 
+function toBodyStep({
+  instrument,
+  said: { picture: alt, ...text },
+}: {
+  instrument: InstrumentId;
+  said: NonNullable<LessonWords["body"]>;
+}): LessonStep {
+  const picture = alt ? findInstrumentPicture(instrument) : null;
+
+  if (!alt || !picture) {
+    return toExplanation(text);
+  }
+
+  return { ...toExplanation({ ...text, image: { alt, prompt: picture.prompt } }), picture };
+}
+
 function toLesson({
   instrument,
   lesson,
@@ -96,7 +117,7 @@ function toLesson({
   const fields = (parts: readonly MethodPart[]) => toPlayFields({ instrument, parts, words });
 
   const steps = [
-    ...(said.body ? [toExplanation(said.body)] : []),
+    ...(said.body ? [toBodyStep({ instrument, said: said.body })] : []),
     ...(said.newThing
       ? [
           toExplanation({
