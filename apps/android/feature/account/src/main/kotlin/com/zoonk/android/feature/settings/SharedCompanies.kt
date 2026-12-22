@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.SavedStateHandle
@@ -100,7 +101,7 @@ internal fun SharedCompanyList(
                 onClick = { onStop(company.id) },
                 modifier = Modifier.semantics { contentDescription = spoken },
                 size = ButtonSize.Small,
-            ) { Text(stringResource(R.string.settings_stop_sharing)) }
+            ) { Text(stringResource(R.string.settings_stop_sharing), Modifier.clearAndSetSemantics {}) }
         }
     }
 }

@@ -10,8 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -164,15 +164,11 @@ internal fun FollowButton(
     val spoken = stringResource(if (following) R.string.brands_following_named else R.string.brands_follow_named, name)
     OutlinedButton(
         onClick = onClick,
-        modifier =
-            Modifier.semantics {
-                contentDescription = spoken
-                selected = following
-            },
+        modifier = Modifier.semantics { contentDescription = spoken },
         busy = busy,
         size = ButtonSize.Small,
         leadingIcon = { ButtonIcon(if (following) R.drawable.ic_check else R.drawable.ic_add) },
     ) {
-        Text(stringResource(if (following) R.string.brands_following else R.string.brands_follow))
+        Text(stringResource(if (following) R.string.brands_following else R.string.brands_follow), Modifier.clearAndSetSemantics {})
     }
 }
