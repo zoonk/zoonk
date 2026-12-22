@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks } from "@/lib/types";
 import { type LanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { cleanLanguageTip } from "@zoonk/core/library/language/_utils/clean-language-lesson";
@@ -38,7 +37,7 @@ export const checkLanguageLessonTip: TaskCodeChecks = ({ output, testCase }) => 
 
   if (!written) {
     const problems = ["The output isn't a tip."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
   }
 
   const tip = cleanLanguageTip({
@@ -66,17 +65,8 @@ export const checkLanguageLessonTip: TaskCodeChecks = ({ output, testCase }) => 
 
   return {
     blockingProblems: findLessonTextProblems(tip),
-    judgedOutput: output,
     passed: 4 - Math.min(problems.length, 4),
     problems,
     total: 4,
   };
 };
-
-export const scoreLanguageLessonTip: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLanguageLessonTip({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

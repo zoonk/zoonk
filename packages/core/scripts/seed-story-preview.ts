@@ -112,7 +112,6 @@ try {
     };
 
     const opening = story.beats[0];
-    const weekly = opening?.kind === "duelOutcome" && scenario?.startsWith("weekly-trickster-");
 
     await tx.studySessionBlock.create({
       data: {
@@ -122,14 +121,13 @@ try {
         id: blockId,
         kind: opening?.kind === "done" ? opening.taskKind : "checkpoint",
         payload: {
-          ...(weekly && {
+          ...(opening?.kind === "duelOutcome" && {
             checkpoint: {
-              kind: "weekly",
+              kind: "boss",
               mock: false,
               passMark: opening.passMark,
               rematch: false,
               timeLimitMinutes: null,
-              weeklyActivity: "trickster",
             },
           }),
           story,

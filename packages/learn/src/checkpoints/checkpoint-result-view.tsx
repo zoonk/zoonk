@@ -2,10 +2,7 @@
 
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { useExtracted } from "next-intl";
-import { MomentReadouts } from "../_components/moment-readouts";
-import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
-import { useTaskAsideShown } from "../_components/task-header";
 import { useLearnAnalytics } from "../learn-context";
 import { ResultStory } from "../session/story/result-story";
 import { SessionStory } from "../session/story/session-story";
@@ -15,12 +12,7 @@ import { TaskMainLink } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { NoVerdictStep } from "./checkpoint-empty";
 import { getDuelResultBeats } from "./checkpoint-result";
-import {
-  CheckpointReviewDrawer,
-  CheckpointReviewMenu,
-  CheckpointReviewSection,
-  useReviewedAnswers,
-} from "./checkpoint-review";
+import { CheckpointReviewMenu } from "./checkpoint-review";
 import { type DuelShowdownFacts } from "./duel-showdown";
 import {
   useCheckpointOutcome,
@@ -28,14 +20,6 @@ import {
   useIsWon,
   useRematch,
 } from "./use-checkpoint-outcome";
-import { useIsDuel } from "./use-duel-count";
-
-/** The page says what Done would, so what the questions earned starts after it. */
-function getEarned(completion: StudyBlockCompletionView): StoryBeat[] {
-  return getBlockStoryBeats({ result: completion, taskKind: "checkpoint" }).filter(
-    (beat) => beat.kind !== "done",
-  );
-}
 
 function ContinueLink() {
   const t = useExtracted();
@@ -44,34 +28,17 @@ function ContinueLink() {
   return <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>;
 }
 
-function PlainScore() {
-  const outcome = useCheckpointOutcome();
-  const brainPower = useEarnedBrainPower();
-
-  return (
-    outcome && (
-      <MomentReadouts
-        brainPower={brainPower}
-        className="pt-3"
-        score={{ answered: outcome.total, correct: outcome.correct }}
-      />
-    )
+/** The page says what Done would, so what the questions earned starts after it. */
+function getEarned(completion: StudyBlockCompletionView): StoryBeat[] {
+  return getBlockStoryBeats({ result: completion, taskKind: "checkpoint" }).filter(
+    (beat) => beat.kind !== "done",
   );
 }
 
-/**
- * A set of questions with no duel ends on its score, then what it earned and the day's next stop;
- * one whose questions were removed has no verdict.
- */
-function PlainResult() {
-  const t = useExtracted();
+/** Every question was removed before the first answer, so the fight ends with no verdict. */
+function NoVerdict() {
   const { buddy, duel, hrefs } = useCheckpointScreen();
   const { completion } = duel.state;
-  const outcome = useCheckpointOutcome();
-  const reviewed = useReviewedAnswers();
-  const docked = useTaskAsideShown();
-  const hasReview = reviewed.length > 0;
-
   const wayOn = <ContinueLink />;
 
   return (
@@ -88,23 +55,7 @@ function PlainResult() {
           after={page.after}
           exitHref={hrefs.exit}
           finalAction={page.next ?? wayOn}
-          finalSecondAction={hasReview && !docked ? <CheckpointReviewDrawer /> : null}
-          items={[
-            {
-              content: outcome ? (
-                <StepCard className="gap-6">
-                  <StepHeader>
-                    <StepTitle>{t("Challenge done")}</StepTitle>
-                    <PlainScore />
-                  </StepHeader>
-                  {hasReview && docked && <CheckpointReviewSection />}
-                </StepCard>
-              ) : (
-                <NoVerdictStep />
-              ),
-              id: "outcome",
-            },
-          ]}
+          items={[{ content: <NoVerdictStep />, id: "outcome" }]}
           kept={page.kept}
           startAtEnd={page.startAtEnd}
         />
@@ -173,8 +124,6 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
 }
 
 export function CheckpointResultView() {
-  const isDuel = useIsDuel();
   const facts = useShowdownFacts();
-
-  return isDuel && facts ? <DuelResult facts={facts} /> : <PlainResult />;
+  return facts ? <DuelResult facts={facts} /> : <NoVerdict />;
 }

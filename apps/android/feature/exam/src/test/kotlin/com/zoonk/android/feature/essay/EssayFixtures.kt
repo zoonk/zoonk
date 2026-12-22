@@ -58,54 +58,12 @@ internal const val LEVELS_RESULT =
     """{"kind":"levels","guide":{"steps":[{"kind":"score","comment":{"criterionId":"presentation","earned":true}},{"kind":"fix"},{"kind":"corrections"}]},
     "criteria":$CRITERIA,"errors":$ERRORS,"ignoredFrom":null,"nextStep":$NEXT_STEP,"progress":null}"""
 
-/** The same answer on the notice's scale, once its rubric passes its check. */
-internal const val POINTS_RESULT =
-    """{"kind":"points","guide":{"steps":[{"kind":"score","comment":{"criterionId":"a1","earned":true}},{"kind":"fix"},{"kind":"corrections"}]},
-    "criteria":$CRITERIA,"errors":$ERRORS,"ignoredFrom":null,"nextStep":$NEXT_STEP,
-    "progress":{"fixed":["a1"],"persists":["a2"]},"max":30,"content":{"low":17,"high":19.2},"deduction":{"low":0.3,"high":0.4},
-    "total":{"low":16.6,"high":18.9},"zeroReason":null,"decimals":0,
-    "rows":[{"id":"a1","earned":9.5,"max":9.5,"decimals":1},{"id":"a2","earned":4.75,"max":9.5,"decimals":1},{"id":"presentation","earned":3,"max":11,"decimals":0}]}"""
-
 /** Off topic, under the notice's rule that zeroes it. */
 internal const val ZEROED_RESULT =
     """{"kind":"points","guide":{"steps":[{"kind":"score","comment":null},{"kind":"zero"}]},
     "criteria":$CRITERIA,"errors":[],"ignoredFrom":null,"nextStep":{"criterionId":"","kind":"zero","title":null,"text":"","quote":null,"example":null},"progress":null,
     "max":30,"content":{"low":0,"high":0},"deduction":{"low":0,"high":0},"total":{"low":0,"high":0},"decimals":0,
     "zeroReason":"An answer off the topic asked gets zero.","rows":[{"id":"a1","earned":0,"max":9.5,"decimals":1}]}"""
-
-private const val COMPLETE_CRITERIA =
-    """[{"comment":"Both controls, told apart.","id":"a1","level":"complete","name":"Internal and external control","quote":null},
-    {"comment":"Two powers and their article.","id":"a2","level":"complete","name":"The TCU's powers","quote":null},
-    {"comment":"Clear paragraphs in a sensible order.","id":"presentation","level":"complete",
-      "name":"Presentation and structure","quote":null}]"""
-
-/** Every criterion complete and every line read: nothing left to work on. */
-internal const val DONE_RESULT =
-    """{"kind":"levels","guide":{"steps":[{"kind":"score","comment":{"criterionId":"a1","earned":true}}]},
-    "criteria":$COMPLETE_CRITERIA,"errors":[],"ignoredFrom":null,"nextStep":null,"progress":null}"""
-
-/** Full marks, but the text runs past the limit: the step is to fit it in. */
-internal const val LIMIT_RESULT =
-    """{"kind":"points","guide":{"steps":[{"kind":"score","comment":{"criterionId":"a1","earned":true}},{"kind":"limit"}]},
-    "criteria":$COMPLETE_CRITERIA,"errors":[],"ignoredFrom":180,"decimals":0,
-    "nextStep":{"criterionId":"a1","kind":"limit","title":null,"text":"","quote":null,"example":null},"progress":null,
-    "max":30,"content":{"low":29,"high":30},"deduction":{"low":0,"high":0},"total":{"low":29,"high":30},"zeroReason":null,
-    "rows":[{"id":"a1","earned":9.5,"max":9.5,"decimals":1},{"id":"a2","earned":9.5,"max":9.5,"decimals":1},{"id":"presentation","earned":11,"max":11,"decimals":0}]}"""
-
-/** Zeroed off topic, with the kind the server now names. */
-internal const val ZEROED_KIND_RESULT =
-    """{"kind":"points","guide":{"steps":[{"kind":"score","comment":null},{"kind":"zero"}]},
-    "criteria":$CRITERIA,"errors":[],"ignoredFrom":null,"progress":null,"zeroKind":"offTopic",
-    "nextStep":{"criterionId":"a1","kind":"zero","title":null,"text":"","quote":null,"example":null},
-    "max":30,"content":{"low":0,"high":0},"deduction":{"low":0,"high":0},"total":{"low":0,"high":0},"decimals":0,
-    "zeroReason":"An answer off the topic asked gets zero.","rows":[{"id":"a1","earned":0,"max":9.5,"decimals":1}]}"""
-
-/** Graded in levels, every criterion complete, but signed: the notice's rule zeroes it. */
-internal const val LEVELS_ZEROED_RESULT =
-    """{"kind":"levels","guide":{"steps":[{"kind":"score","comment":null},{"kind":"zero"}]},
-    "criteria":$COMPLETE_CRITERIA,"errors":[],"ignoredFrom":null,"progress":null,
-    "nextStep":{"criterionId":"","kind":"zero","title":null,"text":"","quote":null,"example":null},
-    "zeroKind":"identification","zeroReason":"An answer with any identification gets zero."}"""
 
 internal const val WRITING =
     """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":30,"taskKey":"short",

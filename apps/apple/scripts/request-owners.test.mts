@@ -129,19 +129,17 @@ const OWNERS: Record<string, string> = {
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
   "Features/Session/UpNextScreen.swift: moving, starting, undoSkip":
     "Up next owns its actions and a skip's Undo above the split NextStopWait draws.",
+  "Features/Settings/AboutYouView.swift: changes, removal":
+    "About you, a page of the account sheet's stack, which owns deletions above the rows that disappear.",
   "Features/Settings/AboutYouView.swift: saving":
     "An About you question, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
-  "Features/Settings/HowYouLearnView.swift: removal":
-    "The settings page owns deletions above the rows that disappear as each sentence is removed.",
-  "Features/Settings/MemoryView.swift: changes":
-    "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":
     "Preferences, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PrivacyView.swift: saving":
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, tapTask, undoSkip, uploadDismissal":
+  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":
     "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
   "Features/Today/TodayGoalView.swift: uploadComposer":
     "The same page, whose files on their way keep going under a lesson opened from it.",

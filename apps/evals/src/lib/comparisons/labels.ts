@@ -1,18 +1,10 @@
-import { type Decision, type Direction } from "@/lib/comparisons/decision-schema";
+import { type Direction } from "@/lib/comparisons/evidence";
 import { type Reader, type Variant } from "@/lib/comparisons/schemas";
 import { getModelById, getReasoningLabel, parseReasoning } from "@/lib/models";
 
 export type Side = "incumbent" | "challenger";
 
 const SIDE_LABELS: Record<Side, string> = { challenger: "Challenger", incumbent: "Current" };
-
-export const OUTCOME_LABELS: Record<Decision["outcome"], string> = {
-  "insufficient evidence": "Not enough evidence yet",
-  "neither qualifies": "Neither qualifies",
-  "owner review": "Ask the owner whether the gain is worth the extra cost",
-  retain: "Keep the current model",
-  switch: "Switch to the challenger",
-};
 
 export const DIRECTION_LABELS: Record<Direction, string> = {
   challenger: "Challenger",

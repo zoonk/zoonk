@@ -1,6 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { type Criterion, type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type Task, type TaskCodeChecks } from "@/lib/types";
 import { type ImageSceneInput, generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { getString } from "@zoonk/utils/json";
@@ -106,20 +104,11 @@ const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) =>
       ...(labelProblems.length > 0 ? ["labels"] : []),
       ...(teachingProblems.length > 0 ? ["teaches"] : []),
     ],
-    judgedOutput: output,
     passed: total - problems.length,
     problems,
     total,
   };
 };
-
-const scoreImageScene: TaskScorer<ImageSceneExpected> = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkScene({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });
 
 export const imageSceneTask: Task<ImageSceneInput, ImageSceneOutput, ImageSceneExpected> = {
   codeChecks: checkScene,
@@ -129,18 +118,11 @@ export const imageSceneTask: Task<ImageSceneInput, ImageSceneOutput, ImageSceneE
   id: "image-scene",
   name: "Image scene",
   priorities: {
-    comparison: {
-      criteria: { fields: "counts", labels: "counts", simplicity: "counts", teaches: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { labels: 3, teaches: 3 },
-    },
     distribution: "shared",
     first: "cost",
     reads: "An image model or our diagram code draws from the scene",
     reason: "It costs little next to the image itself, so the cheaper of two equal models",
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
-  score: scoreImageScene,
   testCases: TEST_CASES,
 };

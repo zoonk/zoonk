@@ -1,154 +1,44 @@
 "use client";
 
-import { splitProfileFavorites } from "@zoonk/core/profile/questions/profile-favorites";
-import {
-  type ProfileQuestionView,
-  type ProfileQuestionsView,
-} from "@zoonk/core/profile/questions/profile-question-contract";
+import { type MemoryView } from "@zoonk/core/memory/memory-contract";
+import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
+import { isBiographyQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
+import { type SayingView } from "@zoonk/core/profile/sayings/saying-contract";
 import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
-import { RowPlus } from "@zoonk/ui/components/row-chevron";
-import { cn } from "@zoonk/ui/lib/utils";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
-import {
-  ListGroup,
-  ListRow,
-  ListRowBody,
-  ListRowContent,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "../_components/list-group";
-import {
-  NoticeCard,
-  NoticeCardActions,
-  NoticeCardContent,
-  NoticeCardDescription,
-} from "../_components/notice-card";
+import { Fragment } from "react";
+import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { LearnLink } from "../learn-link";
-import { GroupTitle, QUESTION_ICONS, QuestionName } from "./about-you-names";
-import { ABOUT_YOU_GROUPS, countAboutYouAnswers } from "./about-you-order";
-import { type ProfileQuestion } from "./profile-draft";
+import { SwitchSettingRow } from "../_components/setting-rows";
+import { findRowMenu } from "../_utils/use-keep-focus";
+import { MemoryFactRow } from "../memory/memory-fact-row";
+import { type MemoryActions, useMemoryNotes } from "../memory/use-memory-notes";
+import { GroupTitle } from "./about-you-names";
+import { ABOUT_YOU_GROUPS, countAboutYouAnswers, findAboutYouNotes } from "./about-you-order";
+import { QuestionLabel, QuestionRow } from "./about-you-question-row";
+import { AddSayingRow, type SayingActions, SayingRow, useSayings } from "./learner-sayings";
 
-export function aboutYouQuestionHref(question: ProfileQuestion): string {
-  return `/settings/about-you/${question}`;
-}
-
-function labelsOf(question: ProfileQuestionView, ids: readonly string[]): string[] {
-  return ids.map((id) => question.options.find((option) => option.id === id)?.label ?? id);
-}
-
-/**
- * What's saved, short: conditions only count and the address form only says it's saved, so the
- * list is safe on a shared screen.
- */
-function useSavedSummary(question: ProfileQuestionView): string | null {
-  const t = useExtracted();
-  const { picks, studies, text } = question.saved;
-
-  if (picks.length === 0 && studies.length === 0 && text === "") {
-    return question.status === "declined" ? t("Not shared") : null;
-  }
-
-  switch (question.id) {
-    case "conditions":
-      return t("{count, plural, one {# saved} other {# saved}}", { count: picks.length });
-    case "addressForm":
-      return t({
-        description: "[item-status] An answer the learner saved, without showing it.",
-        message: "Saved",
-      });
-    case "work":
-      return text || labelsOf(question, picks).join(", ");
-    case "studies":
-      return studies
-        .map((study) => study.subject ?? labelsOf(question, [study.field])[0])
-        .join(", ");
-    case "learningSupport":
-      return labelsOf(question, picks).join(", ") || text;
-    case "tools":
-      return [...labelsOf(question, picks), ...splitProfileFavorites(text)].join(", ");
-    case "watch":
-    case "listen":
-    case "play":
-    case "read":
-    case "activities":
-      return [labelsOf(question, picks).join(", "), text].filter(Boolean).join(FACT_SEPARATOR);
-    default:
-      return question.id satisfies never;
-  }
-}
-
-function QuestionRow({
-  current,
-  editable,
-  question,
+function MemorySwitch({
+  enabled,
+  onChange,
 }: {
-  current: boolean;
-  editable: boolean;
-  question: ProfileQuestionView;
+  enabled: boolean;
+  onChange: (enabled: boolean) => void;
 }) {
-  const summary = useSavedSummary(question);
-  const Icon = QUESTION_ICONS[question.id];
-  const open = summary === null;
-
-  const body = (
-    <>
-      <ListRowLeading
-        aria-hidden="true"
-        className={cn("[&_svg]:size-4", open || !editable ? "text-faint" : "text-foreground")}
-      >
-        <Icon className={question.id === "work" ? "translate-y-[0.05em]" : undefined} />
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle className={open || !editable ? "text-muted-foreground" : undefined}>
-            <QuestionName question={question.id} />
-          </ListRowTitle>
-        </ListRowContent>
-        {summary && (
-          <ListRowTrailing className="max-w-[55%] font-sans">
-            <span className="min-w-0 truncate">{summary}</span>
-          </ListRowTrailing>
-        )}
-      </ListRowBody>
-    </>
-  );
-
-  return editable ? (
-    <ListRowLink
-      current={current}
-      end={open ? <RowPlus /> : undefined}
-      href={aboutYouQuestionHref(question.id)}
-    >
-      {body}
-    </ListRowLink>
-  ) : (
-    <ListRow>{body}</ListRow>
-  );
-}
-
-function MemoryOffNotice() {
   const t = useExtracted();
 
   return (
-    <NoticeCard>
-      <NoticeCardContent>
-        <NoticeCardDescription>{t("“Your day” and “For fun” need Memory.")}</NoticeCardDescription>
-        <NoticeCardActions>
-          <LearnLink
-            className={buttonVariants({ size: "sm", variant: "outline" })}
-            href="/settings/memory"
-          >
-            {t("Turn on Memory")}
-          </LearnLink>
-        </NoticeCardActions>
-      </NoticeCardContent>
-    </NoticeCard>
+    <ListGroup>
+      <SwitchSettingRow
+        checked={enabled}
+        description={t(
+          "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
+        )}
+        label={t("Remember things about you")}
+        onCheckedChange={onChange}
+      />
+    </ListGroup>
   );
 }
 
@@ -157,9 +47,9 @@ function readoutUnit(chunks: React.ReactNode) {
 }
 
 /** How many questions have an answer, as a number over one cell per question. */
-function AnsweredTally({ view }: { view: ProfileQuestionsView }) {
+function AnsweredTally({ sayings, view }: { sayings: SayingView[]; view: ProfileQuestionsView }) {
   const t = useExtracted();
-  const { answered, total } = countAboutYouAnswers(view);
+  const { answered, total } = countAboutYouAnswers({ sayings, view });
 
   return (
     <div className="flex flex-col gap-3" data-slot="about-you-tally">
@@ -180,45 +70,138 @@ function AnsweredTally({ view }: { view: ProfileQuestionsView }) {
   );
 }
 
+function Topic({
+  children,
+  id,
+}: {
+  children: React.ReactNode;
+  id: React.ComponentProps<typeof GroupTitle>["group"];
+}) {
+  const titleId = `about-you-${id}`;
+
+  return (
+    <PageSection aria-labelledby={titleId}>
+      <PageSectionHeader>
+        <PageSectionTitle id={titleId}>
+          <GroupTitle group={id} />
+        </PageSectionTitle>
+      </PageSectionHeader>
+
+      <ListGroup>{children}</ListGroup>
+    </PageSection>
+  );
+}
+
+function findScreen() {
+  return document.querySelector<HTMLElement>("[data-slot=about-you-screen]");
+}
+
+/** The row that adds a sentence, the page's first control that opens a sheet. */
+function findAddSaying() {
+  return findScreen()?.querySelector<HTMLElement>("[aria-haspopup=dialog]");
+}
+
+/**
+ * What the learner told us and what Zoonk remembers, by topic: a question's row holds its answer,
+ * and the sentences and notes no question asked for sit under the topic they belong to.
+ */
 export function AboutYouScreen({
+  actions,
   current = null,
+  memory: savedMemory,
+  sayings: savedSayings,
   view,
 }: {
+  actions: MemoryActions & SayingActions;
   /** The question open beside the list. */
   current?: string | null;
+  memory: MemoryView;
+  sayings: SayingView[];
   view: ProfileQuestionsView;
 }) {
+  const memory = useMemoryNotes({ actions, memory: savedMemory, whenEmpty: findAddSaying });
+  const mine = useSayings({ actions, sayings: savedSayings, whenEmpty: findAddSaying });
+  const notes = findAboutYouNotes({ facts: memory.facts, view });
+
+  const groups = ABOUT_YOU_GROUPS.map((group) => ({
+    ...group,
+    facts: notes.filter((fact) => group.notes.includes(fact.category)),
+    sayings: group.id === "learn" ? mine.sayings : [],
+  })).filter((group) => group.questions.length > 0 || group.facts.length > 0);
+
+  const texts = groups.flatMap((group) => [...group.sayings, ...group.facts]);
+
+  /** The "…" that takes the removed row's place. */
+  const focusAfter = (id: string) => {
+    const index = texts.findIndex((text) => text.id === id);
+    return () => findRowMenu(findScreen(), index);
+  };
+
   return (
     <div className="flex flex-col gap-7" data-slot="about-you-screen">
-      <AnsweredTally view={view} />
-      {!view.memoryEnabled && <MemoryOffNotice />}
+      <AnsweredTally sayings={mine.sayings} view={view} />
 
-      {ABOUT_YOU_GROUPS.map((group) => (
-        <PageSection aria-labelledby={`about-you-${group.id}`} key={group.id}>
-          <PageSectionHeader>
-            <PageSectionTitle id={`about-you-${group.id}`}>
-              <GroupTitle group={group.id} />
-            </PageSectionTitle>
-          </PageSectionHeader>
+      {groups.map((group) => {
+        const asked = group.questions.map((id) => {
+          const question = view.questions.find((item) => item.id === id);
 
-          <ListGroup>
-            {group.questions.map((id) => {
-              const question = view.questions.find((item) => item.id === id);
+          return (
+            question && (
+              <QuestionRow
+                current={current === id}
+                editable={memory.enabled || !isBiographyQuestion(id)}
+                key={id}
+                question={question}
+              />
+            )
+          );
+        });
 
-              return (
-                question && (
-                  <QuestionRow
-                    current={current === id}
-                    editable={view.memoryEnabled || group.id === "needs"}
-                    key={id}
-                    question={question}
-                  />
-                )
-              );
-            })}
-          </ListGroup>
-        </PageSection>
-      ))}
+        const written = group.sayings.length + group.facts.length > 0 && (
+          <ul>
+            {group.sayings.map((saying) => (
+              <SayingRow
+                key={saying.id}
+                onDelete={() => mine.removeSaying(saying.id, focusAfter(saying.id))}
+                onEdit={(text) => mine.editSaying(saying.id, text)}
+                saying={saying}
+              />
+            ))}
+            {group.facts.map((fact) => (
+              <MemoryFactRow
+                fact={fact}
+                key={fact.id}
+                memoryEnabled={memory.enabled}
+                onDelete={() => memory.removeFact(fact.id, focusAfter(fact.id))}
+                onEdit={(statement) => memory.updateFact(fact.id, statement)}
+              />
+            ))}
+          </ul>
+        );
+
+        return (
+          <Fragment key={group.id}>
+            {group.id === "day" && (
+              <MemorySwitch enabled={memory.enabled} onChange={memory.setEnabled} />
+            )}
+
+            {group.id === "learn" ? (
+              <Topic id={group.id}>
+                <AddSayingRow count={mine.sayings.length} onAdd={mine.addSaying}>
+                  <QuestionLabel muted={mine.sayings.length === 0} question="learningSupport" />
+                </AddSayingRow>
+                {written}
+                {asked}
+              </Topic>
+            ) : (
+              <Topic id={group.id}>
+                {asked}
+                {written}
+              </Topic>
+            )}
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

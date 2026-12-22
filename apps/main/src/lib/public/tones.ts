@@ -3,7 +3,7 @@ import { type FeatureSlug, type SolutionSlug } from "./marketing-pages";
 
 /**
  * A color field, each with one job: `blue` for goals, plans and exams, `mint` for talking (the tutor,
- * languages), `violet` for a challenge and for work, `peach` for exploring (maps, courses), `sky` for
+ * languages), `violet` for a fight and for work, `peach` for exploring (maps, courses), `sky` for
  * doing (lessons, review), and `paper` between them.
  */
 export type Tone = "blue" | "mint" | "paper" | "peach" | "sky" | "violet";
@@ -39,7 +39,6 @@ type PosterLook = { art: Art; tone: Exclude<Tone, "paper"> };
 /** Each feature's color and picture: its page's hero, its tile in the menus and its share card. */
 export const FEATURE_LOOKS: Readonly<Record<FeatureSlug, PosterLook>> = {
   certificates: { art: { cast: "zu-proud" }, tone: "sky" },
-  challenges: { art: { cast: "trickster-sly" }, tone: "violet" },
   "conversation-practice": { art: { cast: "zu-wow" }, tone: "mint" },
   "hands-on-practice": { art: { prop: "electrical-work" }, tone: "sky" },
   "mind-maps": { art: { prop: "drawing" }, tone: "peach" },
@@ -51,6 +50,7 @@ export const FEATURE_LOOKS: Readonly<Record<FeatureSlug, PosterLook>> = {
   "spaced-review": { art: { prop: "psychology" }, tone: "peach" },
   "study-plan": { art: { cast: "zu-happy" }, tone: "blue" },
   "study-reminders": { art: { cast: "zu-sleepy" }, tone: "sky" },
+  trickster: { art: { cast: "trickster-sly" }, tone: "violet" },
   "writing-feedback": { art: { prop: "creative-writing" }, tone: "peach" },
   "your-own-material": { art: { prop: "biology" }, tone: "violet" },
 };

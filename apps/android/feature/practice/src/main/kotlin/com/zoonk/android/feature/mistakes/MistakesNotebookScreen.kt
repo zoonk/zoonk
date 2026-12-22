@@ -56,11 +56,12 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.language.PatternRow
+import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
+import com.zoonk.android.feature.questions.RuleContrast
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.savedAnswerText
 import com.zoonk.android.feature.session.StepOpenFailed
@@ -99,10 +100,10 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.GoalMistakePatternPattern
 import com.zoonk.api.models.Mistake
 import com.zoonk.api.models.MistakeCause
 import com.zoonk.api.models.MistakeList
+import com.zoonk.api.models.MistakeRule
 import com.zoonk.api.models.MistakeStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -306,13 +307,6 @@ private fun NotebookList(
 ) {
     val key = NotebookKey(goalId, tab)
     val loaded by key(key) { store.notebooks[key].collectShown() }
-    val pattern =
-        goalId?.let {
-            store.patterns[it]
-                .collectShown()
-                .value.value
-                ?.pattern
-        }
     val scope = rememberCoroutineScope()
     var loadingMore by remember(key) { mutableStateOf(false) }
     var moreFailed by remember(key) { mutableStateOf(false) }
@@ -345,11 +339,10 @@ private fun NotebookList(
             list = list,
             failed = loaded is LoadState.Failed,
             tab = tab,
-            pattern = pattern?.takeIf { tab == NotebookTab.Open },
             loadingMore = loadingMore,
             moreFailed = moreFailed,
         )
-    val keys = page.groups.map { it.groupKey() }
+    val keys = page.groups.map { it.key }
     val selectedKey = memory.picked?.takeIf { it in keys } ?: keys.firstOrNull()
     // Narrow, each skill opens and closes on its own, so opening one never moves the row tapped.
     val opened = memory.opened ?: listOfNotNull(keys.firstOrNull())
@@ -361,7 +354,6 @@ private fun NotebookList(
                 memory.opened = opened.filter { it != groupKey } + listOfNotNull(groupKey.takeIf { open })
             },
             onRetry = { scope.launch { store.notebooks[key].refresh() } },
-            onPattern = { navigator.open(AppRoute.Pattern(it.toString())) },
             onPracticeSkill = { navigator.open(AppRoute.MistakePractice(it.toString())) },
             lesson = lesson,
             onMore = {
@@ -407,19 +399,27 @@ private class NotebookPage(
     val list: MistakeList?,
     val failed: Boolean,
     val tab: NotebookTab,
-    val pattern: GoalMistakePatternPattern?,
     val loadingMore: Boolean,
     val moreFailed: Boolean,
 ) {
-    val groups: List<List<Mistake>> =
+    /** The rules several mistakes share, each over them, then the rest by skill. */
+    val groups: List<MistakeGroup> =
         list
-            ?.`data`
-            .orEmpty()
-            .groupBy { it.skill?.id }
-            .values
-            .toList()
+            ?.let { shown ->
+                val shared = shown.rules.flatMapTo(HashSet()) { it.mistakeIds }
+                shown.rules.map { rule -> MistakeGroup(rule.id.toString(), shown.`data`.filter { it.id in rule.mistakeIds }, rule) } +
+                    shown.`data`.filterNot { it.id in shared }.groupBy { it.skill?.id }.map { (skillId, mistakes) ->
+                        MistakeGroup(skillId?.toString() ?: "none", mistakes)
+                    }
+            }.orEmpty()
     val words: TrueFalseWords = head.trueFalseLabels.recode()
 }
+
+private class MistakeGroup(
+    val key: String,
+    val mistakes: List<Mistake>,
+    val rule: MistakeRule? = null,
+)
 
 /** What leads a list: the notebook's [hero], then the [tabs] or the list's own title. */
 private class NotebookLead(
@@ -431,7 +431,6 @@ private class NotebookActions(
     val onTab: (NotebookTab) -> Unit,
     val onPick: (groupKey: String, open: Boolean) -> Unit,
     val onRetry: () -> Unit,
-    val onPattern: (UUID) -> Unit,
     val onPracticeSkill: (UUID) -> Unit,
     val lesson: NotebookLessonViewModel,
     val onMore: () -> Unit,
@@ -452,11 +451,10 @@ private fun NarrowNotebook(
             Column(Modifier.bleed(LIST_ITEM_INSET)) {
                 page.groups.forEachIndexed { index, group ->
                     if (index > 0) ListDivider()
-                    val groupKey = group.groupKey()
                     DisclosureRow(
-                        title = group.skillName(),
-                        expanded = groupKey in open,
-                        onExpandedChange = { actions.onPick(groupKey, it) },
+                        title = group.name(),
+                        expanded = group.key in open,
+                        onExpandedChange = { actions.onPick(group.key, it) },
                         leading = null,
                         meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                     ) { Entries(group, page, actions) }
@@ -491,12 +489,11 @@ private fun WideNotebook(
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
                     page.groups.forEachIndexed { index, group ->
                         if (index > 0) ListDivider()
-                        val groupKey = group.groupKey()
                         ListRow(
-                            headline = { Text(group.skillName()) },
-                            modifier = Modifier.semantics { selected = groupKey == selectedKey },
-                            onClick = { actions.onPick(groupKey, true) },
-                            highlighted = groupKey == selectedKey,
+                            headline = { Text(group.name()) },
+                            modifier = Modifier.semantics { selected = group.key == selectedKey },
+                            onClick = { actions.onPick(group.key, true) },
+                            highlighted = group.key == selectedKey,
                             meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                             chevron = false,
                         )
@@ -506,8 +503,8 @@ private fun WideNotebook(
             notebookMore(page, actions)
         }
         VerticalDivider()
-        page.groups.firstOrNull { it.groupKey() == selectedKey }?.let { group ->
-            val name = group.skillName()
+        page.groups.firstOrNull { it.key == selectedKey }?.let { group ->
+            val name = group.name()
             LazyColumn(Modifier.weight(1f).fillMaxSize().semantics { paneTitle = name }, entriesState, padding) {
                 item { Box(Modifier.widthIn(max = ENTRIES_WIDTH)) { Entries(group, page, actions) } }
             }
@@ -532,7 +529,7 @@ private fun LazyListScope.notebookBody(
                 }
 
                 page.groups.isEmpty() -> {
-                    if (page.pattern == null) EmptyNotebook(page.tab)
+                    EmptyNotebook(page.tab)
                 }
 
                 else -> {
@@ -566,16 +563,6 @@ private fun LazyListScope.notebookHead(
                 Modifier.padding(top = ITEM_GAP),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-    page.pattern?.let { pattern ->
-        item {
-            PatternRow(
-                typos = pattern.kind == GoalMistakePatternPattern.Kind.TYPOS,
-                title = pattern.title,
-                onOpen = { actions.onPattern(pattern.id) },
-                modifier = Modifier.padding(top = ITEM_GAP).bleed(LIST_ITEM_INSET),
             )
         }
     }
@@ -656,23 +643,30 @@ private fun EmptyNotebook(tab: NotebookTab) {
 }
 
 @Composable
-private fun List<Mistake>.Dots() = MistakeDots(size, fixed = first().status == MistakeStatus.FIXED)
+private fun MistakeGroup.Dots() = MistakeDots(mistakes.size, fixed = mistakes.first().status == MistakeStatus.FIXED)
 
 @Composable
 private fun Entries(
-    group: List<Mistake>,
+    group: MistakeGroup,
     page: NotebookPage,
     actions: NotebookActions,
 ) {
     Column {
-        group.forEachIndexed { index, mistake ->
+        group.rule?.let { rule ->
+            Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ItemText(rule.rule, style = MaterialTheme.typography.bodyLarge)
+                RuleContrast(rule.contrast.map { Drill.Contrast(it.label, it.example) })
+            }
+            HorizontalDivider()
+        }
+        group.mistakes.forEachIndexed { index, mistake ->
             if (index > 0) HorizontalDivider()
             val setId = mistake.snapshot.set?.id
             MistakeEntry(
                 mistake = mistake,
                 words = page.words,
                 continued =
-                    setId != null && group
+                    setId != null && group.mistakes
                         .getOrNull(index - 1)
                         ?.snapshot
                         ?.set
@@ -787,9 +781,7 @@ private val MistakeCause.icon: Int
         }
 
 @Composable
-private fun List<Mistake>.skillName(): String = first().skill?.name ?: stringResource(R.string.mistakes_other_questions)
-
-private fun List<Mistake>.groupKey(): String = first().skill?.id?.toString() ?: "none"
+private fun MistakeGroup.name(): String = rule?.title ?: mistakes.first().skill?.name ?: stringResource(R.string.mistakes_other_questions)
 
 private val ITEM_GAP = 24.dp
 private val INBOX_WIDTH = 840.dp

@@ -22,4 +22,4 @@ Two lanes' copies of one piece, and two lanes' screens that draw one role two wa
 ## Once per PR, by the agent that owns it
 
 - **Review:** the reviews run once, on the whole branch, before the PR is marked ready ([cross-model review](cross-model-review.md)), never after each lane or fix batch.
-- **Translation:** it sends every changed string to a model in every language, so the PR's owner runs each changed app's `i18n` once, after every lane's copy has landed ([translations](translations.md)).
+- **Translation:** it sends every changed string to a model in every language, so the PR's owner runs `i18n` once, after every lane's copy has landed ([translations](translations.md)).

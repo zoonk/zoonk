@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { findPlainTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { type LevelTestConfirmation } from "@zoonk/ai/tasks/language/level-test-confirmations";
 import {
@@ -48,18 +47,10 @@ export const checkLevelTestConfirmations: TaskCodeChecks = ({ output }) => {
 
   return {
     blockingProblems: questions.length === 0 ? ["No usable confirmation questions."] : [],
-    judgedOutput: JSON.stringify({ confirmations: questions }),
     keyFlawLocators: questions.map((question) => question.itemLocator),
+    keySolveOutput: JSON.stringify({ confirmations: questions }),
     passed: parts.filter((problems) => problems.length === 0).length,
     problems: parts.flat(),
     total: parts.length,
   };
 };
-
-export const scoreLevelTestConfirmations: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLevelTestConfirmations({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

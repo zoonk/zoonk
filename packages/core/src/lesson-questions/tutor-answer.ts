@@ -40,7 +40,7 @@ import { offerTutorTool } from "./offer-tutor-tool";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 import { type TeachingChangeAnswerView } from "./teaching-change-contract";
 import { createAnswerLinks } from "./tutor-app-links";
-import { type TutorToolOffer } from "./tutor-tool-offer-contract";
+import { type NewToolOffer } from "./tutor-tool-offer-contract";
 
 const EMPTY_ANSWER_MESSAGE = "AI provider returned an empty lesson question answer";
 
@@ -66,7 +66,7 @@ export type TutorAnswerRun = {
   /** No answer saves an app link nobody checked. */
   keepLinks: (markdown: string) => string;
   teaching?: TeachingChangeAnswerView[];
-  offers: TutorToolOffer[];
+  offers: NewToolOffer[];
   proposals: { change: PlanChangeView; replaced: string[] }[];
   /** Streamed text is written in this reader's script (`createReadingScriptReplacer`). */
   reader: TutorReader | null;
@@ -83,7 +83,7 @@ function startGoalTutorAnswer(
   const { contextSnapshot } = claim;
   const target = toTarget(claim);
   const proposals: TutorAnswerRun["proposals"] = [];
-  const offers: TutorToolOffer[] = [];
+  const offers: NewToolOffer[] = [];
   const teaching: TeachingChangeAnswerView[] = [];
 
   const proposePlanChange = async (

@@ -24,7 +24,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fadingVerticalScroll
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 
 /** A sheet the Plan opens over the editor or the page, as main's plan drawers. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,7 +34,6 @@ internal fun PlanSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberExpandedBottomSheetState(),
         content = content,
     )
 }

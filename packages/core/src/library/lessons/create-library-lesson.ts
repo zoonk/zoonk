@@ -16,7 +16,6 @@ import {
   toProvenanceData,
 } from "../_utils/library-rows";
 import { assertHomeVisibility } from "../_utils/placement-visibility";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
 export type NewLessonDetails = Partial<
   Pick<LessonUncheckedCreateInput, "canDo" | "spec" | "specRunId" | "specStatus">
@@ -106,22 +105,16 @@ function toLessonSkills(skillIds: readonly string[]) {
 }
 
 async function insertLesson({ input, slug }: { input: CreateLibraryLessonInput; slug: string }) {
-  return writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { skillIds: input.skillIds });
-
-    return tx.lesson.create({
-      data: { ...toLessonRow({ input, slug }), skills: { create: toLessonSkills(input.skillIds) } },
-      omit: lessonOmit,
-    });
+  return prisma.lesson.create({
+    data: { ...toLessonRow({ input, slug }), skills: { create: toLessonSkills(input.skillIds) } },
+    omit: lessonOmit,
   });
 }
 
 async function insertHomeLessons(
   assigned: readonly { lesson: CreateLibraryLessonInput; slug: string }[],
 ) {
-  return writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { skillIds: assigned.flatMap(({ lesson }) => lesson.skillIds) });
-
+  return prisma.$transaction(async (tx) => {
     const rows = await tx.lesson.createManyAndReturn({
       data: assigned.map(({ lesson, slug }) => toLessonRow({ input: lesson, slug })),
       omit: lessonOmit,
@@ -185,8 +178,8 @@ function findLesson<Row extends Pick<Lesson, "identityKey" | "language">>(
 
 /**
  * Internal workflow bridge with the same trust requirements as `createLibraryLesson`; results
- * preserve input order. A lesson or slug another writer took first rolls the batch back with its
- * plan marks, and each missing lesson is then created on its own.
+ * preserve input order. A lesson or slug another writer took first rolls the batch back,
+ * and each missing lesson is then created on its own.
  */
 export async function createHomeChapterLessons({
   homeChapterId,

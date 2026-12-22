@@ -1,14 +1,9 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
 import { LIVE_CONVERSATION_CRITERIA } from "./criteria";
 import { MEMORY_TEST_CASES } from "./memory-test-cases";
 import { type LiveConversationInput, runLiveCall } from "./run-call";
-import {
-  type LiveConversationOutput,
-  checkLiveConversationOutput,
-  scoreLiveConversation,
-} from "./scorer";
+import { type LiveConversationOutput, checkLiveConversationOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const liveConversationTask: Task<LiveConversationInput, LiveConversationOutput> = {
@@ -39,17 +34,11 @@ export const liveConversationTask: Task<LiveConversationInput, LiveConversationO
   name: "Live conversation",
   output: "realtime",
   priorities: {
-    comparison: {
-      criteria: { level: "counts", memory: "counts", role: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-    },
     distribution: "private",
     first: "latency",
     reads: "A learner hears the character in a live call",
     reason: "A real-time voice call; only one provider serves it today",
     waits: "A learner is live in the call",
   },
-  score: scoreLiveConversation,
   testCases: [...TEST_CASES, ...MEMORY_TEST_CASES],
 };

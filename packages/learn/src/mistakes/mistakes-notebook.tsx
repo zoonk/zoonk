@@ -1,7 +1,7 @@
 "use client";
 
+import { type MistakeRule } from "@zoonk/core/language/patterns/pattern-contract";
 import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
-import { type NoticedPattern } from "@zoonk/core/view-models/language/language-view-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
@@ -20,35 +20,67 @@ import {
 import { EnterLink } from "../_components/enter-button";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
-  ListGroup,
   ListRowBody,
   ListRowContent,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
 import { PageTabsGroup } from "../_components/page-tabs";
-import { PatternRow } from "../language/today/language-today-section";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LearnPageBar } from "../shell/learn-bar";
 import { MistakeEntryCard, getMistakeEntryLinks } from "./mistake-entry";
 import { MistakeDots, MistakesTally } from "./mistakes-tally";
 import { type NotebookStatus, NotebookTabs, buildNotebookHref } from "./notebook-tabs";
+import { RuleContrast } from "./rule-contrast";
 import { useMistakesInbox } from "./use-mistakes-inbox";
 
 type Notebook = Extract<CurrentUserMistakes, { status: "ready" }>;
 export type MistakeEntry = Notebook["mistakes"][number];
 
-type MistakesHrefs = { lesson: string; notebook: string; pattern: string; practice: string };
+type MistakesHrefs = { lesson: string; notebook: string; practice: string };
 
 type MistakesFilters = { nextOffset: number | null; status: NotebookStatus };
 
-function groupBySkill(mistakes: readonly MistakeEntry[]) {
-  return [...Map.groupBy(mistakes, (mistake) => mistake.skill?.id ?? "none").values()];
+type MistakeGroup = {
+  key: string;
+  mistakes: MistakeEntry[];
+  name: string | undefined;
+  rule: MistakeRule | null;
+};
+
+/** The rules several mistakes share, each over them, then the rest by skill. */
+function groupMistakes({ mistakes, rules }: Pick<Notebook, "mistakes" | "rules">): MistakeGroup[] {
+  const ruled = new Set(rules.flatMap((rule) => rule.mistakeIds));
+
+  const bySkill = Map.groupBy(
+    mistakes.filter(({ id }) => !ruled.has(id)),
+    ({ skill }) => skill?.id ?? "none",
+  );
+
+  return [
+    ...rules.map((rule) => ({
+      key: rule.id,
+      mistakes: mistakes.filter(({ id }) => rule.mistakeIds.includes(id)),
+      name: rule.title,
+      rule,
+    })),
+    ...[...bySkill].map(([key, group]) => ({
+      key,
+      mistakes: group,
+      name: group[0]?.skill?.name,
+      rule: null,
+    })),
+  ];
 }
 
-function getGroupKey(group: readonly MistakeEntry[]): string {
-  return group[0]?.skill?.id ?? "none";
+function GroupRule({ rule }: { rule: MistakeRule }) {
+  return (
+    <li className="lg:max-w-column flex flex-col gap-3 py-4 lg:pt-1" data-slot="mistakes-rule">
+      <p className="text-reading leading-relaxed">{rule.rule}</p>
+      <RuleContrast contrast={rule.contrast} />
+    </li>
+  );
 }
 
 function NotebookHero({ counts }: { counts: Notebook["counts"] }) {
@@ -104,14 +136,14 @@ function MistakesInbox({
   status,
   trueFalseLabels,
 }: {
-  groups: MistakeEntry[][];
+  groups: MistakeGroup[];
   hrefs: MistakesHrefs;
   openLesson: (mistakeId: string) => Promise<boolean>;
   status: NotebookStatus;
   trueFalseLabels: Notebook["trueFalseLabels"];
 }) {
   const t = useExtracted();
-  const keys = groups.map((group) => getGroupKey(group));
+  const keys = groups.map((group) => group.key);
   const { isInbox, isShown, select } = useMistakesInbox(keys);
   const rowsStyle: CSSPropertiesWithVariables = { "--skills": groups.length };
 
@@ -121,10 +153,9 @@ function MistakesInbox({
       data-slot="mistakes-inbox"
       style={rowsStyle}
     >
-      {groups.map((group) => {
-        const key = getGroupKey(group);
+      {groups.map(({ key, mistakes, rule, ...group }) => {
         const open = isShown(key);
-        const name = group[0]?.skill?.name ?? t("Other questions");
+        const name = group.name ?? t("Other questions");
         const panelId = `mistakes-skill-${key}`;
 
         return (
@@ -150,7 +181,7 @@ function MistakesInbox({
                 </ListRowContent>
                 {status !== "unavailable" && (
                   <ListRowTrailing>
-                    <MistakeDots count={group.length} fixed={status === "fixed"} />
+                    <MistakeDots count={mistakes.length} fixed={status === "fixed"} />
                   </ListRowTrailing>
                 )}
               </ListRowBody>
@@ -164,12 +195,13 @@ function MistakesInbox({
               id={panelId}
             >
               <ul className="flex flex-col">
-                {group.map((mistake, index) => (
+                {rule && <GroupRule rule={rule} />}
+                {mistakes.map((mistake, index) => (
                   <MistakeEntryCard
                     continued={
                       mistake.snapshot.set !== null &&
                       mistake.snapshot.set !== undefined &&
-                      group[index - 1]?.snapshot.set?.id === mistake.snapshot.set.id
+                      mistakes[index - 1]?.snapshot.set?.id === mistake.snapshot.set.id
                     }
                     key={mistake.id}
                     links={getMistakeEntryLinks({ hrefs, mistake })}
@@ -220,18 +252,16 @@ export function MistakesNotebook({
   hrefs,
   notebook,
   openLesson,
-  pattern,
 }: {
   filters: MistakesFilters;
   hrefs: MistakesHrefs;
   notebook: Notebook;
   openLesson: (mistakeId: string) => Promise<boolean>;
-  pattern: NoticedPattern | null;
 }) {
   const t = useExtracted();
-  const { counts, mistakes } = notebook;
+  const { counts } = notebook;
   const { status } = filters;
-  const groups = groupBySkill(mistakes);
+  const groups = groupMistakes(notebook);
 
   return (
     <DetailLayout
@@ -251,12 +281,6 @@ export function MistakesNotebook({
         />
 
         <DetailContent>
-          {pattern && status === "open" && (
-            <ListGroup>
-              <PatternRow href={`${hrefs.pattern}/${pattern.id}`} pattern={pattern} />
-            </ListGroup>
-          )}
-
           {status === "unavailable" && groups.length > 0 && (
             <p className="text-muted-foreground text-sm">
               {t(
@@ -279,7 +303,7 @@ export function MistakesNotebook({
               />
             </section>
           ) : (
-            (status !== "open" || !pattern) && <EmptyNotebook status={status} />
+            <EmptyNotebook status={status} />
           )}
 
           {filters.nextOffset !== null && (

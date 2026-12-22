@@ -38,7 +38,6 @@ export const LEDGER_KINDS = {
   lesson: "library",
   practice: "practice",
   weekly: "weeklyChallenge",
-  weeklyTrickster: "weeklyTrickster",
 } as const;
 
 export type HistoryEvent = {
@@ -136,14 +135,12 @@ function mockEvent(scope: LearnerScope, mock: SeedHistoryEvent): HistoryEvent {
 
 function checkpointEvent(scope: LearnerScope, checkpoint: SeedCheckpoint): HistoryEvent {
   const { win } = checkpoint;
-  const weekly = typeof win === "object";
 
-  const contentIds = weekly
-    ? { planItemId: win.weeklyPlanItemId }
-    : planItemIds(scope, checkpoint.day);
+  const contentIds =
+    typeof win === "object" ? { planItemId: win.planItemId } : planItemIds(scope, checkpoint.day);
 
   if (win && !contentIds.planItemId) {
-    throw new Error(`A seeded challenge win on day ${checkpoint.day} needs a plan item ID`);
+    throw new Error(`A seeded win on day ${checkpoint.day} needs a plan item ID`);
   }
 
   return {
@@ -152,7 +149,7 @@ function checkpointEvent(scope: LearnerScope, checkpoint: SeedCheckpoint): Histo
     day: checkpoint.day,
     incorrect: checkpoint.total - checkpoint.correct,
     kind: "checkpoint",
-    lessonKind: weekly ? LEDGER_KINDS.weeklyTrickster : LEDGER_KINDS.boss,
+    lessonKind: LEDGER_KINDS.boss,
     seconds: checkpoint.total * SECONDS_PER_QUESTION,
     title: localizeText(checkpoint.title, scope.learner.language),
     ...(win && { won: true }),

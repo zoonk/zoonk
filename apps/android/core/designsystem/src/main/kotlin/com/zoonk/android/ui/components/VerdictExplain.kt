@@ -32,7 +32,6 @@ fun VerdictExplainSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { paneTitle = title },
-        sheetState = rememberExpandedBottomSheetState(),
     ) {
         Column(Modifier.fillMaxHeight()) {
             SectionLabel(title, Modifier.padding(horizontal = SHEET_MARGIN).padding(bottom = 16.dp))

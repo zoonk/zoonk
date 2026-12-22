@@ -88,7 +88,7 @@ test("audits branch and working tree changes without changes from the base branc
   }
 });
 
-test("plans the contract checks when an API route moves away", () => {
+test("plans the native checks when an API route moves away", () => {
   const root = mkdtempSync(join(tmpdir(), "zoonk-diff-"));
 
   try {
@@ -108,7 +108,7 @@ test("plans the contract checks when an API route moves away", () => {
     git("add", "apps/api/src/lib/catalog.ts");
     git("commit", "-qm", "move the route");
 
-    expect(audit("--base", "HEAD~1", "--plan")).toContain("pnpm openapi:check");
+    expect(audit("--base", "HEAD~1", "--plan")).toContain("pnpm android:check");
   } finally {
     rmSync(root, { force: true, recursive: true });
   }

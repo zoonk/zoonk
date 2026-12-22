@@ -177,7 +177,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
           <Scene height={960} phone={690}>
             <Piece
               alt={t(
-                "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on.",
+                "What the tutor remembers about a learner: a worked example first helps, what they mix up and the examples they like.",
               )}
               at={[0, 100, 440, 3]}
               name="memory"
@@ -256,7 +256,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
       {
         answer: t(
           "Yes. Ask during a lesson, or open “{setting}” in settings and write what helps you, like “Use examples from astronomy.” You can edit or remove it.",
-          { setting: t("How you learn") },
+          { setting: t("About you") },
         ),
         id: "way",
         question: t("Can I tell it how I like to learn?"),

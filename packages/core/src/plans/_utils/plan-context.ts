@@ -25,7 +25,6 @@ export type PlanContext = {
     | "lessonsAskedAt"
     | "inputVersion"
     | "noticeWaitUntil"
-    | "sourceVersion"
     | "sourceSkillIds"
     | "version"
   >;
@@ -133,7 +132,6 @@ export async function loadPlanContext({
       lessonsAskedAt: plan.lessonsAskedAt,
       noticeWaitUntil: plan.noticeWaitUntil,
       sourceSkillIds: plan.sourceSkillIds,
-      sourceVersion: plan.sourceVersion,
       version: plan.version,
     },
     state: getPlanState({ goal, plan }),

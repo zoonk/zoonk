@@ -110,7 +110,7 @@ internal fun Tricksters() {
             Sample("He won") { TricksterArt(Modifier.size(72.dp), won = true, cracks = 2) }
             Sample("Mark") { Trickster(Modifier.size(20.dp)) }
         }
-        Samples("Challenge wins medal at 16, 20, 44 and 96 dp: reached, then not yet") {
+        Samples("Fights won medal at 16, 20, 44 and 96 dp: reached, then not yet") {
             GlassesTone.entries.forEach { tone ->
                 MedalTier.entries.forEach { tier ->
                     Sample(tier.name) {

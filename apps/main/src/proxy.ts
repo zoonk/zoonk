@@ -7,7 +7,6 @@ import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { proxyApiRequest } from "./lib/api-proxy";
 import { getBillingCurrency } from "./lib/billing-currency";
-import { getCategoryNotFound } from "./lib/category-not-found";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
 
 const localizedMiddleware = createMiddleware(routing);
@@ -123,7 +122,6 @@ export default async function proxy(request: NextRequest) {
   return (
     rewriteTo({ getPathname: getCourseCopyPathname, request, response }) ??
     rewriteTo({ getPathname: getPricingPathname, request, response }) ??
-    getCategoryNotFound({ localized: response, request }) ??
     response
   );
 }

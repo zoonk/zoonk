@@ -151,9 +151,9 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   goals:
     "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), an exam's date, and its plan's studied, tested-out and total lesson counts. A test showed they already knew the tested-out lessons. Never say they studied or completed those. For their other goals or how they compare.",
   missions:
-    "today's missions and Brain Power. Give the count done out of all missions and name each todo by its title or kind, even when they ask how many. Match a challenge to the current block's fight or Conversation. Use only each mission's own link when present. Give Brain Power earned today and the total separately.",
+    "today's missions and Brain Power. Give the count done out of all missions and name each todo by its title or kind, even when they ask how many. A `challenge` mission is the fight with the Trickster that ends their stage. Use only each mission's own link when present. Give Brain Power earned today and the total separately.",
   progress:
     "their progress toward this goal as the Plan shows it: their preparation (a percent from 0 to 100 with its stage, the weakest area, and an estimated score range only after mocks), what's still needed by area (skills left; `area` for one), open mistakes, and for a language goal their level by skill, the target and the \"I can\" checks. Say preparation, never a pass or a result. For how ready they are or what's left.",
   weekly:
-    "their week in review, as the logbook tells it: the latest finished week (this week on Sunday) next to the one before (days studied, minutes, questions), the skill they improved most and how, badges, stages completed and the next lesson. For how their week went.",
+    "their week in review: this week so far next to the whole week before (days studied, minutes, questions), the skill they improved most and how, badges, stages completed and the next lesson. Say in a sentence that Today shows their whole week, with its link. For how this week or last week went.",
 };

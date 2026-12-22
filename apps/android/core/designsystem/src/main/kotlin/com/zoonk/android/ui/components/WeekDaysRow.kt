@@ -55,5 +55,5 @@ fun WeekDayLetter(
     )
 }
 
-/** A week day's ring, the same on Today, the Plan and the weekly recap. */
+/** A week day's ring, the same on every week. */
 val WEEK_RING = 30.dp

@@ -21,9 +21,7 @@ const defaultReasoning: Reasoning = "low";
 
 const schema = z.object({
   board: z.string().nullable(),
-  edition: z.string().nullable(),
   options: z.number().int().nullable(),
-  sourceTitle: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   status: z.enum(["found", "unknown"]),
 });

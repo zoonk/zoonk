@@ -3,6 +3,7 @@ import { LessonSummaryIdeas } from "../_components/lesson-summary-ideas";
 import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
 import { type Drill, isIdeaFirst } from "./drill/drill-types";
 import { type MistakePracticeFeedback } from "./mistake-practice-state";
+import { RuleContrast } from "./rule-contrast";
 import { type useMistakePractice } from "./use-mistake-practice";
 
 type Graded = Extract<
@@ -59,7 +60,14 @@ export function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): R
       {lesson && (
         <section>
           <h3 className="text-sm font-medium">{lesson.title}</h3>
-          <LessonSummaryIdeas ideas={lesson.ideas} />
+          {lesson.rule ? (
+            <div className="flex flex-col gap-3 pt-2">
+              <p className="leading-relaxed">{lesson.ideas.join(" ")}</p>
+              <RuleContrast contrast={lesson.rule.contrast} />
+            </div>
+          ) : (
+            <LessonSummaryIdeas ideas={lesson.ideas} />
+          )}
         </section>
       )}
     </>

@@ -1,10 +1,10 @@
 import "server-only";
-import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
+import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   moveOnWithoutLesson,
@@ -42,7 +42,7 @@ export async function setAsidePublishedLesson({
   const holdKey = `${lessonId}:published:${version}`;
 
   const { data: heldBack, error } = await safeAsync(() =>
-    writePlanInputs(async (tx) => {
+    prisma.$transaction(async (tx) => {
       const existing = await tx.step.findFirst({
         select: { lesson: { select: { contentStatus: true, setAsideAt: true } }, version: true },
         where: { lessonId, ...CURRENT_STEPS },
@@ -58,8 +58,7 @@ export async function setAsidePublishedLesson({
           : null;
       }
 
-      const dependentPlanIds = await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
-      await markLockedPlanInputsChanged(tx, { planIds: dependentPlanIds });
+      await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
       if (
         (await lockCurrentLessonVersion(tx, lessonId)) !== version ||

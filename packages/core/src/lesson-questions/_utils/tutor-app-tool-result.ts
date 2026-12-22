@@ -1,11 +1,11 @@
 import { type GoalTutorAppToolResult } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import { type GoalTutorAppTool } from "@zoonk/ai/tasks/tutor/goal-tutor-tools";
 import { type offerTutorTool } from "../offer-tutor-tool";
-import { type TutorToolOffer } from "../tutor-tool-offer-contract";
+import { type NewToolOffer } from "../tutor-tool-offer-contract";
 
 type OfferedDetails = Extract<GoalTutorAppToolResult, { status: "offered" }>["offered"];
 
-function describeOffer(offer: TutorToolOffer): OfferedDetails {
+function describeOffer(offer: NewToolOffer): OfferedDetails {
   switch (offer.kind) {
     case "startGoal":
       return offer.course ? { course: offer.course.title } : {};
@@ -41,7 +41,6 @@ function describeOffer(offer: TutorToolOffer): OfferedDetails {
     case "chooseFocus":
     case "mistakes":
     case "stats":
-    case "logbook":
     case "memory":
       return {};
     default:
@@ -49,7 +48,7 @@ function describeOffer(offer: TutorToolOffer): OfferedDetails {
   }
 }
 
-function isLocked(offer: TutorToolOffer): boolean {
+function isLocked(offer: NewToolOffer): boolean {
   return "access" in offer && offer.access === "plusRequired";
 }
 

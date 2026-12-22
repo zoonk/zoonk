@@ -70,11 +70,11 @@ The type roles live in `Zoonk/DesignSystem/Typography.swift` (Geist and Geist Mo
 
 The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWire`, including `code-languages.json`) and framework-independent domain logic, parsers, lesson engine, session/data cache, and pure stores (`ZoonkCore`) with zero external dependencies, so `make test-core` runs `ZoonkCoreTests` natively via `swift test`. The local `ZoonkAPI` Swift package contains the generated public Swift API client against `ZoonkWire`'s type overrides, isolating it from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
 
-`scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of `openapi.json`, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
+`scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of the API contract, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
 
 Xcode lists a package's source files when it opens the project, before a scheme's pre-action runs, so files the pre-action writes into an empty `Generated/` would compile only on the next build. `ZoonkAPI`'s `GeneratedClient` build plugin therefore copies `Generated/*.swift` into the build folder when Xcode plans the build, after the pre-action, and the first build of a fresh checkout or `DerivedData` compiles the client. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
 
-The committed `ZoonkAPI/Sources/ZoonkAPI/openapi.json` file is an OpenAPI 3.0 compatibility projection generated from the same schemas as the public OpenAPI 3.1 contract. It must not be edited by hand. After changing the contract, run one command from the repository root:
+The committed `apps/api/contract/openapi.json` file is an OpenAPI 3.0 version of the public OpenAPI 3.1 contract, generated from the same schemas, and Android's client is generated from it too. `apps/api/contract/project.mts` adds the hints each client's generator needs as the app builds. It must not be edited by hand. After changing the contract, run one command from the repository root:
 
 ```sh
 pnpm openapi:generate
@@ -115,9 +115,9 @@ LocalizedStringResource(
   comment: "Navigation title for the app's primary home section.")
 ```
 
-Build the Debug app after changing Swift copy so Xcode extracts the source strings. Run `pnpm --filter apple i18n` from the repository root to sync the catalogs and translate missing strings, then run `pnpm --filter apple i18n:lint`. Use `pnpm --filter apple i18n:sync` to sync source entries and comments without running translation.
+Build the Debug app after changing Swift copy so Xcode extracts the source strings, then run `pnpm --filter apple i18n:sync` from the repository root to write them and their comments to the catalogs, and `pnpm --filter @zoonk/i18n i18n` to translate what is missing.
 
-Keep catalogs together in `Zoonk/Resources/Localization`, named by feature or app surface, and use the generic `pt` locale. Xcode resolves each catalog from its table basename, while Eloqnt automatically discovers every catalog in this directory. Fix translations through the [translation rules](../../.agents/guides/translations.md), and don't add manual extraction state for ordinary source-driven strings.
+Keep catalogs together in `Zoonk/Resources/Localization`, named by feature or app surface. Xcode resolves each one from its table basename. The "Add Translations" build phase (`scripts/add-translations.mts`) compiles the other languages' tables into the app before Xcode signs it, so a fresh checkout needs `pnpm install` before building. Fix translations through the [translation rules](../../.agents/guides/translations.md), and don't add manual extraction state for ordinary source-driven strings.
 
 To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaults write -g AppleLanguages -array <code>` (and `AppleLocale`), then reboot it. Running `defaults write` on the simulator's `.GlobalPreferences.plist` path changes the Mac's own language instead.
 

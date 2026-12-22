@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Settings › About you: what the learner told Zoonk about themselves, each question opening its
-/// onboarding screen with Save.
+/// Core's `MAX_SAYINGS`.
+private let maxSayings = 30
+
+/// Settings › About you: what the learner told Zoonk and what it remembers, by topic. A question's
+/// row holds its answer and opens it; the sentences and notes no question asked for sit under the
+/// topic they belong to.
 struct AboutYouView: View {
   let open: (ProfileQuestion) -> Void
-  let openMemory: () -> Void
 
   @Environment(SettingsStore.self) private var settings
   @Environment(\.stacksContent) private var isStacked
@@ -12,112 +15,245 @@ struct AboutYouView: View {
   /// whole width otherwise, and a long one would push the row wider than the screen. Stacked, it
   /// has the words' column under them.
   @ScaledMetric(relativeTo: .body) private var summaryWidth = 160
+  @State private var editing: TextEditing?
+  @State private var changes = MemoryChanges()
+  @State private var removal = VisitRequest<Bool>()
 
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(
-          aboutYouTitle,
-          supporting: Text(
-            "Your answers shape your examples and your buddy.", tableName: "AboutYou"))
+        PageHeader(aboutYouTitle)
       }
 
-      if let profile = settings.profileQuestions.value {
+      if let profile = settings.profileQuestions.value, let memory = settings.memory.value,
+        let sayings = settings.sayings.value
+      {
         Section {
-          AnsweredTally(profile: profile)
+          AnsweredTally(count: AboutYouCount(profile: profile, sayings: sayings))
         }
 
-        if !profile.memoryEnabled {
-          Section {
-            VStack(alignment: .leading, spacing: 12) {
-              Text(
-                "“Your day” and “For fun” need Memory.", tableName: "AboutYou",
-                comment: "About you while memory is off: the two groups it can't change"
-              )
-              .typeStyle(.note)
+        if changes.saveFailed || removal.outcome == false {
+          SettingsSaveError()
+        }
 
-              Button(action: openMemory) {
-                Text(
-                  "Turn on Memory", tableName: "AboutYou",
-                  comment: "About you while memory is off: opens Memory to turn it on")
-              }
-              .buttonStyle(.outline)
-              .controlSize(.small)
+        let notes = profile.notes(in: memory.facts)
+
+        ForEach(AboutYouGroup.allCases, id: \.self) { group in
+          let facts = notes.filter { $0.category.group == group }
+
+          if group == .day {
+            Section {
+              MemorySwitch(isOn: Binding(get: { memory.enabled }, set: { setMemory($0) }))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .noticeCard()
+          }
+
+          if !group.questions.isEmpty || !facts.isEmpty {
+            Section {
+              if group == .learn {
+                sayingRows(sayings)
+                factRows(facts, isUsed: memory.enabled)
+                questionRows(group.questions, in: profile, memoryEnabled: memory.enabled)
+              } else {
+                questionRows(group.questions, in: profile, memoryEnabled: memory.enabled)
+                factRows(facts, isUsed: memory.enabled)
+              }
+            } header: {
+              SectionTitle(group.title)
+            }
           }
         }
-
-        group(
-          Text("Your day", tableName: "AboutYou", comment: "About you group: work, studies, tools"),
-          [.work, .studies, .tools], in: profile)
-        group(
-          Text(
-            "For fun", tableName: "AboutYou", comment: "About you group: what the learner likes"),
-          [.watch, .listen, .play, .read, .activities], in: profile)
-        group(
-          Text(
-            "Your needs", tableName: "AboutYou",
-            comment: "About you group: how the learner is addressed and their conditions"),
-          [.addressForm, .conditions], in: profile)
       }
     }
     .barTitleAfterHero(
       String(localized: "About you", table: "AboutYou", comment: "Title of the About you page")
     )
     .overlay {
-      SettingsLoadingState(state: settings.profileQuestions.state) {
-        Task {
-          await settings.profileQuestions.refresh()
-        }
+      SettingsLoadingState(state: loadingState) {
+        Task { await settings.profileQuestions.refresh() }
+        Task { await settings.memory.refresh() }
+        Task { await settings.sayings.refresh() }
       }
     }
-    .loads(settings.profileQuestions)
+    .bottomSafeAreaBar {
+      if let removal = changes.removal {
+        RemovalNotice(removal: removal, undo: { changes.undo(removal, settings: settings) }) {
+          changes.dismiss(removal)
+        }
+        .id(removal.id)
+      }
+    }
+    .loads(settings.profileQuestions, settings.memory, settings.sayings)
+    .onVisitEnd {
+      changes.leave()
+      removal.leave()
+    }
+    .editTextSheet($editing)
   }
 
-  private func group(
-    _ title: Text, _ questions: [ProfileQuestion], in profile: ProfileQuestions
+  /// The page draws once it has all three of its reads, and says so when one failed.
+  private var loadingState: LoadState<Bool> {
+    let states = [
+      progress(settings.profileQuestions), progress(settings.memory), progress(settings.sayings),
+    ]
+    let failure = states.first { if case .failed = $0 { true } else { false } }
+    return failure ?? (states.contains(.loading) ? .loading : .loaded(true))
+  }
+
+  private func progress<Value: Equatable & Sendable>(_ resource: Resource<Value>) -> LoadState<Bool>
+  {
+    switch resource.state {
+    case .idle, .loading: .loading
+    case .loaded, .empty: .loaded(true)
+    case .failed(let error): .failed(error)
+    }
+  }
+
+  private func setMemory(_ enabled: Bool) {
+    changes.save(.memorySwitch) { await settings.setMemoryEnabled(enabled) }
+  }
+
+  private func questionRows(
+    _ questions: [ProfileQuestion], in profile: ProfileQuestions, memoryEnabled: Bool
   ) -> some View {
-    Section {
-      ForEach(questions, id: \.self) { question in
-        if let view = profile.questions.first(where: { $0.id == question }) {
-          QuestionRow(
-            view: view, isEditable: !question.isBiography || profile.memoryEnabled,
-            summaryWidth: summaryWidth, isStacked: isStacked
-          ) {
-            open(question)
-          }
+    ForEach(questions, id: \.self) { question in
+      if let view = profile.questions.first(where: { $0.id == question }) {
+        QuestionRow(
+          view: view, isEditable: !question.isBiography || memoryEnabled,
+          summaryWidth: summaryWidth, isStacked: isStacked
+        ) {
+          open(question)
         }
       }
-    } header: {
-      SectionTitle(title)
     }
+  }
+
+  private func factRows(_ facts: [MemoryFact], isUsed: Bool) -> some View {
+    ForEach(facts) { fact in
+      MemoryFactRow(fact: fact, isUsed: isUsed) {
+        editing = .memory(fact, store: settings)
+      } delete: {
+        changes.delete(id: fact.id, settings: settings)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func sayingRows(_ sayings: [LearnerSaying]) -> some View {
+    let label = QuestionLabel(question: .learningSupport, isQuiet: sayings.isEmpty) { EmptyView() }
+
+    if sayings.count < maxSayings {
+      Button {
+        editing = .saying(nil, store: settings)
+      } label: {
+        if sayings.isEmpty { label.disclosurePlus() } else { label.disclosureChevron() }
+      }
+      .foregroundStyle(.primary)
+    } else {
+      label
+    }
+
+    ForEach(sayings, id: \.id) { saying in
+      TextItemRow(text: saying.text, symbol: "bubble.left") {
+        editing = .saying(saying, store: settings)
+      } delete: {
+        removal.run { [settings] in await settings.removeSaying(id: saying.id) }
+      }
+      .disabled(saying.id.hasPrefix("new-") || removal.isRunning)
+    }
+  }
+}
+
+/// The page's topics in its order.
+private enum AboutYouGroup: CaseIterable {
+  case learn
+  case day
+  case fun
+  case more
+
+  var questions: [ProfileQuestion] {
+    switch self {
+    case .learn: [.addressForm, .conditions]
+    case .day: [.work, .studies, .tools]
+    case .fun: [.watch, .listen, .play, .read, .activities]
+    case .more: []
+    }
+  }
+
+  var title: Text {
+    switch self {
+    case .learn: Text(TextEditing.howYouLearn)
+    case .day:
+      Text("Your day", tableName: "AboutYou", comment: "About you group: work, studies, tools")
+    case .fun:
+      Text("For fun", tableName: "AboutYou", comment: "About you group: what the learner likes")
+    case .more:
+      Text(
+        "More about you", tableName: "AboutYou",
+        comment:
+          "The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live."
+      )
+    }
+  }
+}
+
+extension MemoryFact.Category {
+  /// The topic its notes are listed under.
+  fileprivate var group: AboutYouGroup {
+    switch self {
+    case .preferences, .learning: .learn
+    case .background, .routine: .day
+    case .goals, .context: .more
+    }
+  }
+}
+
+extension ProfileQuestions {
+  /// The facts no question's row already shows: an answer is remembered too, and it's listed once.
+  func notes(in facts: [MemoryFact]) -> [MemoryFact] {
+    facts.filter { fact in
+      guard let question = fact.profileQuestion,
+        let saved = questions.first(where: { $0.id == question })?.saved
+      else {
+        return true
+      }
+
+      return saved.picks.isEmpty && saved.studies.isEmpty && saved.text.isEmpty
+    }
+  }
+}
+
+/// How many of the listed questions have an answer, what helps them learn included.
+struct AboutYouCount {
+  let answered: Int
+  let total: Int
+
+  init(profile: ProfileQuestions, sayings: [LearnerSaying]) {
+    let listed = AboutYouGroup.allCases.flatMap(\.questions).compactMap { question in
+      profile.questions.first { $0.id == question }
+    }
+    answered = listed.count { $0.status == .answered } + (sayings.isEmpty ? 0 : 1)
+    total = listed.count + 1
   }
 }
 
 /// Main's `AnsweredTally`: how many questions have an answer, as a number over one cell each.
 private struct AnsweredTally: View {
-  let profile: ProfileQuestions
+  let count: AboutYouCount
 
   var body: some View {
-    let listed = ProfileQuestion.aboutYouOrder.compactMap { question in
-      profile.questions.first { $0.id == question }
-    }
-    let answered = listed.count { $0.status == .answered }
-
     VStack(alignment: .leading, spacing: 12) {
       LeadReadout(
         text: String(
-          localized: "\(answered) of \(listed.count) answered", table: "AboutYou",
+          localized: "\(count.answered) of \(count.total) answered", table: "AboutYou",
           locale: .appLanguage,
           comment:
             "About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller."
-        ), lead: answered.formatted(.number.locale(.appLanguage)))
+        ), lead: count.answered.formatted(.number.locale(.appLanguage)))
 
       MeterParts(
-        parts: listed.indices.map {
-          MeterParts.Part(fill: $0 < answered ? .color(Color(.foreground).opacity(0.6)) : .track)
+        parts: (0..<count.total).map {
+          MeterParts.Part(
+            fill: $0 < count.answered ? .color(Color(.foreground).opacity(0.6)) : .track)
         }
       )
       .accessibilityHidden(true)
@@ -138,29 +274,23 @@ private struct QuestionRow: View {
   var body: some View {
     let summary = AboutYouCopy.summary(view)
     let isOpen = summary == nil
-    let isQuiet = isOpen || !isEditable
 
-    Button(action: open) {
-      Group {
+    if isEditable {
+      Button(action: open) {
         if isOpen {
-          row(summary: nil, isQuiet: isQuiet).disclosurePlus()
+          row(summary: nil, isQuiet: true).disclosurePlus()
         } else {
-          row(summary: summary, isQuiet: isQuiet).disclosureChevron()
+          row(summary: summary, isQuiet: false).disclosureChevron()
         }
       }
+      .foregroundStyle(.primary)
+    } else {
+      row(summary: summary, isQuiet: true)
     }
-    .foregroundStyle(.primary)
-    .disabled(!isEditable)
   }
 
   private func row(summary: Text?, isQuiet: Bool) -> some View {
-    ListRow(
-      AboutYouCopy.rowName(view.id).foregroundStyle(
-        isQuiet ? Color.mutedForeground : Color(.foreground))
-    ) {
-      RowSymbol(view.id.symbolName)
-        .foregroundStyle(isQuiet ? Color.faint : Color(.foreground))
-    } trailing: {
+    QuestionLabel(question: view.id, isQuiet: isQuiet) {
       if let summary {
         summary
           .typeStyle(.meta)
@@ -173,12 +303,26 @@ private struct QuestionRow: View {
   }
 }
 
-extension ProfileQuestion {
-  /// About you's questions in its list's order.
-  static let aboutYouOrder: [ProfileQuestion] = [
-    .work, .studies, .tools, .watch, .listen, .play, .read, .activities, .addressForm, .conditions,
-  ]
+/// A question's mark and name, both quiet while it has no answer or can't change.
+private struct QuestionLabel<Trailing: View>: View {
+  let question: ProfileQuestion
+  let isQuiet: Bool
+  @ViewBuilder let trailing: Trailing
 
+  var body: some View {
+    ListRow(
+      AboutYouCopy.rowName(question).foregroundStyle(
+        isQuiet ? Color.mutedForeground : Color(.foreground))
+    ) {
+      RowSymbol(question.symbolName)
+        .foregroundStyle(isQuiet ? Color.faint : Color(.foreground))
+    } trailing: {
+      trailing
+    }
+  }
+}
+
+extension ProfileQuestion {
   fileprivate var symbolName: String {
     switch self {
     case .unrecognized: "questionmark.circle"
@@ -190,7 +334,7 @@ extension ProfileQuestion {
     case .play: "gamecontroller"
     case .read: "book"
     case .activities: "party.popper"
-    case .addressForm: "bubble.left"
+    case .addressForm: "person"
     case .conditions: "heart.text.square"
     case .learningSupport: "lightbulb"
     }

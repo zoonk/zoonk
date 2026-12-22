@@ -27,9 +27,7 @@ export type Shape = {
   selectors: string[];
   /** Per selector, the argument this copy shows as the plural's count instead of `#`. */
   counts: (string | undefined)[];
-  /** Exact plural branches the English itself has, such as `=0`, left out when they read like their category. */
-  exact: Set<string>;
-  /** Every exact plural branch the English source writes, redundant ones included, which a web translation must keep. */
+  /** Every exact plural branch the English writes, such as `=0`, which its translations must keep. */
   sourceExact: Set<string>;
   /** Each tag the English writes, with the argument it wraps when it wraps exactly one (`#` for a plural's count). */
   tags: { name: string; wraps?: string }[];
@@ -241,7 +239,6 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
 
   return {
     counts,
-    exact: exactBranches(elements),
     key,
     names,
     numbers: plainNumbers(elements),
@@ -252,66 +249,20 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
   } satisfies Shape;
 }
 
-function hasArgument(elements: MessageFormatElement[]) {
-  const found = { value: false };
-
-  walk(elements, (element) => {
-    found.value ||= element.type === TYPE.pound || isNamed(element);
-  });
-
-  return found.value;
-}
-
-/**
- * What a catalog that can't store `=1` shows for the category 1 falls in: the `=1` wording when it shows an argument
- * ("Edite a linha {lines}") or the translation writes no branch for that category, else the category's own wording
- * when it shows the number, else `other`'s.
- */
-function wordingForOne({
-  plural,
-  key,
-  branchFor,
-}: {
-  plural: PluralElement;
-  key: string;
-  branchFor: (key: string) => MessageFormatElement[];
-}): MessageFormatElement[] {
-  if (hasArgument(branchFor(MAIN_OF_ONE)) || !plural.options[key]) {
-    return branchFor(MAIN_OF_ONE);
-  }
-
-  return plural.options[key] && hasPound(branchFor(key)) ? branchFor(key) : branchFor("other");
-}
-
-/** The number a plural's `one` exists for. */
-export const MAIN_OF_ONE = "=1";
-
-function hasPound(elements: MessageFormatElement[]) {
-  const found = { value: false };
-
-  walk(elements, (element) => {
-    found.value ||= element.type === TYPE.pound;
-  });
-
-  return found.value;
-}
-
 function categoriesOf({ locale, type }: { locale: string; type: Intl.PluralRulesOptions["type"] }) {
   return new Intl.PluralRules(locale, { type }).resolvedOptions().pluralCategories;
 }
 
 /**
  * Keeps the branches a reader of this locale can see: every plural category the locale uses, falling back to `other`
- * as ICU does, and the exact branches in `exact`. A select keeps its own keys.
+ * as ICU does, and the exact branches that read differently from the category their number falls in.
  */
 function effectiveBranches({
   elements,
   locale,
-  exact,
 }: {
   elements: MessageFormatElement[];
   locale: string;
-  exact: Set<string>;
 }): MessageFormatElement[] {
   return elements.map((element) => {
     if (!isBranching(element)) {
@@ -319,7 +270,7 @@ function effectiveBranches({
     }
 
     const recurse = (value: MessageFormatElement[]) =>
-      effectiveBranches({ elements: value, exact, locale });
+      effectiveBranches({ elements: value, locale });
 
     if (element.type === TYPE.select) {
       const options = Object.fromEntries(
@@ -335,33 +286,19 @@ function effectiveBranches({
     const rules = new Intl.PluralRules(locale, { type: element.pluralType });
     const branchFor = (key: string) => recurse(element.options[key]?.value ?? fallback);
 
-    /** An exact branch that reads like the category its number falls in adds nothing. */
-    const isRedundant = (key: string) =>
-      canonicalText(branchFor(key)) ===
-      canonicalText(branchFor(rules.select(Number(key.slice(1)))));
-
-    const kept = [...categoriesOf({ locale, type: element.pluralType }), ...exact].filter(
-      (key) => !key.startsWith("=") || (element.options[key] && !isRedundant(key)),
+    const exact = Object.keys(element.options).filter(
+      (key) =>
+        key.startsWith("=") &&
+        canonicalText(branchFor(key)) !==
+          canonicalText(branchFor(rules.select(Number(key.slice(1))))),
     );
 
-    /**
-     * A catalog that can't store a dropped exact branch shows its category instead. When `=1` is dropped, the `one`
-     * wording was written for the category's other numbers (French 0), so where it leaves the number out it reads as
-     * `other`, as a copy into Apple or Android writes it.
-     */
-    const dropped = Object.keys(element.options).filter(
-      (key) => key.startsWith("=") && !kept.includes(key),
+    const options = Object.fromEntries(
+      [...categoriesOf({ locale, type: element.pluralType }), ...exact].map((key) => [
+        key,
+        { value: branchFor(key) },
+      ]),
     );
-
-    const oneFallsIn = rules.select(1);
-
-    const categoryOfOne =
-      dropped.includes(MAIN_OF_ONE) && oneFallsIn !== "other" ? oneFallsIn : undefined;
-
-    const wordingOf = (key: string) =>
-      key === categoryOfOne ? wordingForOne({ branchFor, key, plural: element }) : branchFor(key);
-
-    const options = Object.fromEntries(kept.map((key) => [key, { value: wordingOf(key) }]));
 
     return { ...element, options };
   });
@@ -369,19 +306,16 @@ function effectiveBranches({
 
 /**
  * The text a translation shows in `locale`, with this copy's argument names replaced by positions, so two copies'
- * translations compare equal when a learner reads the same words. Translator-added exact branches are kept only with
- * `keepAddedExact`, since Apple and Android can't store them. Undefined when it doesn't parse.
+ * translations compare equal when a learner reads the same words. Undefined when it doesn't parse.
  */
 export function comparable({
   translation,
   shape,
   locale,
-  keepAddedExact = false,
 }: {
   translation: string;
   shape: Shape;
   locale: string;
-  keepAddedExact?: boolean;
 }) {
   const elements = parseMessage(translation.normalize("NFC").trim());
 
@@ -389,13 +323,9 @@ export function comparable({
     return;
   }
 
-  const exact = keepAddedExact
-    ? new Set([...shape.exact, ...exactBranches(elements)])
-    : shape.exact;
-
   const tokens = { counts: shape.counts, names: shape.names, selectors: shape.selectors };
 
   return canonicalText(
-    effectiveBranches({ elements: distributed(tokenize({ elements, tokens })), exact, locale }),
+    effectiveBranches({ elements: distributed(tokenize({ elements, tokens })), locale }),
   );
 }

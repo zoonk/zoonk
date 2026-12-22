@@ -248,6 +248,20 @@ data class Drill(
         val id: String,
         val title: String,
         val ideas: List<String>,
+        val rule: Rule? = null,
+    )
+
+    /** A rule several of the learner's mistakes share, taught in place of the lesson's own ideas. */
+    @Serializable
+    data class Rule(
+        val id: String,
+        val contrast: List<Contrast>,
+    )
+
+    @Serializable
+    data class Contrast(
+        val label: String,
+        val example: String,
     )
 
     /** A content gap brings its lesson's ideas back on a screen of their own before the questions. */

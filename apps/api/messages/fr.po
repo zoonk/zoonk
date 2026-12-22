@@ -743,11 +743,6 @@ msgid "Below you can save where you live for new goals and your examples."
 msgstr "Tu peux enregistrer ci-dessous le pays où tu vis pour tes nouveaux objectifs et tes exemples."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "zPC6bz"
-msgid "Below is your week in review."
-msgstr "Voici le bilan de ta semaine."
-
-#: src/lib/tutor-confirmation.ts
 msgctxt "CinPvg"
 msgid "Below you can see and change what I remember about you."
 msgstr "Tu peux voir et modifier ci-dessous ce que je retiens sur toi."

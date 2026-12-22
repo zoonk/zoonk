@@ -7,7 +7,7 @@ export function useChallengeWinsLabel(): string {
 
   return t({
     description:
-      "The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.",
-    message: "Challenge wins",
+      "The trophy for beating the Trickster: how many of those fights the learner has won, under its medal and count.",
+    message: "Fights won",
   });
 }

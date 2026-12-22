@@ -17,7 +17,7 @@ import { loadFightPreview } from "./_utils/fight-preview";
 import { type OwnedChallenge, findOwnedChallenge, isChallengeCall } from "./_utils/owned-challenge";
 import { getChallengeKey, loadPathChallenge } from "./_utils/path-challenge";
 import { type ChallengeView } from "./challenge-contract";
-import { getCheckpointReward } from "./checkpoint-reward";
+import { type CheckpointReward, getCheckpointReward } from "./checkpoint-reward";
 import { getPassMark } from "./checkpoint-rules";
 
 export type ChallengeResult =
@@ -65,18 +65,17 @@ async function loadReward({
   isCall: boolean;
   kind: CheckpointKind;
   userId: string;
-}) {
+}): Promise<CheckpointReward> {
+  if (isCall) {
+    return { badge: false, brainPower: 0, glasses: null };
+  }
+
   const [owned, wins] = await Promise.all([
     listAvailableGlasses(userId),
     countChallengeWins(userId),
   ]);
 
-  return getCheckpointReward({
-    kind,
-    owned,
-    ...(isCall && { weeklyActivity: "conversation" }),
-    wins,
-  });
+  return getCheckpointReward({ kind, owned, wins });
 }
 
 function toResultView(result: ChallengeView["result"]): ChallengeView["result"] {

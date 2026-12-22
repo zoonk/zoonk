@@ -3,7 +3,7 @@
 import { ChallengeScreen } from "@zoonk/learn/challenge/challenge-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
-import { DUEL_SIZES } from "./duel-fixtures";
+import { STAGE_FIGHT } from "./duel-fixtures";
 
 type ScreenProps = React.ComponentProps<typeof ChallengeScreen>;
 type Challenge = ScreenProps["challenge"];
@@ -23,35 +23,24 @@ const FIGHT: Challenge = {
   kind: "boss",
   locked: false,
   minutes: 9,
-  passMark: DUEL_SIZES.stage.passMark,
+  passMark: STAGE_FIGHT.passMark,
   planItemId: "item",
-  questions: DUEL_SIZES.stage.questions,
+  questions: STAGE_FIGHT.questions,
   recordings: 0,
   reinforcementLessons: 0,
   rematch: false,
   result: null,
-  reward: { badge: true, brainPower: DUEL_SIZES.stage.brainPower, glasses: null },
+  reward: { badge: true, brainPower: STAGE_FIGHT.brainPower, glasses: null },
   stage: 1,
   status: "ready",
   title: "Foundations",
   topics: TOPICS,
 };
 
-const WEEKLY: Challenge = {
-  ...FIGHT,
-  kind: "weekly",
-  passMark: DUEL_SIZES.weekly.passMark,
-  questions: DUEL_SIZES.weekly.questions,
-  reward: { badge: false, brainPower: DUEL_SIZES.weekly.brainPower, glasses: null },
-  weeklyActivity: "trickster",
-};
-
 const STATES: Readonly<Record<string, Challenge>> = {
   listening: { ...FIGHT, recordings: 3 },
   rematch: { ...FIGHT, rematch: true, result: { correct: 3, passed: false, total: 6 } },
   stage: FIGHT,
-  weekly: WEEKLY,
-  "weekly-rematch": { ...WEEKLY, rematch: true, result: { correct: 2, passed: false, total: 4 } },
   won: { ...FIGHT, result: { correct: 5, passed: true, total: 6 }, status: "done" },
 };
 

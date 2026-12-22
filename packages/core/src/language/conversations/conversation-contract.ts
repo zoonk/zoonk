@@ -214,7 +214,6 @@ export const languageConversationViewSchema = z
     targetLanguage: z.string(),
     title: z.string(),
     unit: z.object({ chapterId: uuidSchema(), title: z.string() }).nullable(),
-    weeklyActivity: z.literal("conversation").optional(),
   })
   .meta({ id: "LanguageConversation" });
 

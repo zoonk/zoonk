@@ -3,7 +3,6 @@
 import { useExtracted } from "next-intl";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { type DuelRematch } from "./duel-showdown";
-import { useIsDuel } from "./use-duel-count";
 
 type Outcome = { correct: number; passed: boolean; total: number };
 
@@ -16,12 +15,8 @@ export function useCheckpointOutcome(): Outcome | null {
     : checkpoint.result;
 }
 
-/** A set of questions with no duel is finished, never lost. */
 export function useIsWon(): boolean {
-  const isDuel = useIsDuel();
-  const outcome = useCheckpointOutcome();
-
-  return outcome !== null && (!isDuel || outcome.passed);
+  return useCheckpointOutcome()?.passed ?? false;
 }
 
 /** A stage's lost fight can be fought again from its own page; an older weekly one isn't played twice. */
@@ -33,7 +28,7 @@ export function useRematch(): DuelRematch | null {
     return { href: null, later: hrefs.continue, title: t("You won the rematch") };
   }
 
-  return checkpoint.planItemId && checkpoint.kind !== "weekly"
+  return checkpoint.planItemId
     ? { href: hrefs.challenge(checkpoint.planItemId), later: hrefs.continue, title: t("Rematch") }
     : null;
 }

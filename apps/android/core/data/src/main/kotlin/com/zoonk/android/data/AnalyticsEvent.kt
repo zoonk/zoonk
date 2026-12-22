@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.subscription.BillingPeriod
-import com.zoonk.api.models.MemoryInsight
 import java.util.UUID
 
 /**
@@ -153,23 +152,6 @@ sealed class AnalyticsEvent(
         val kind: String,
         val surface: String,
     ) : AnalyticsEvent("Study Block Skipped", mapOf("block_kind" to kind, "surface" to surface))
-
-    data object LogbookViewed : AnalyticsEvent("Logbook Viewed")
-
-    /** [insightId] tells insights apart; main sends only their kind. */
-    data class InsightShown(
-        val insightId: UUID,
-        val kind: MemoryInsight.Kind,
-    ) : AnalyticsEvent(
-            "Insight Shown",
-            mapOf(
-                "insight" to
-                    when (kind) {
-                        MemoryInsight.Kind.TIP -> "tip"
-                        MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API -> "unknown"
-                    },
-            ),
-        )
 
     /** One per screen of the story after a task, the first time it's drawn; [position] starts at 1. */
     data class StoryScreenShown(

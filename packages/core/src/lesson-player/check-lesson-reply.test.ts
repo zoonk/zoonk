@@ -112,13 +112,19 @@ describe("checking a conversation reply no listed answer matches", () => {
 
   it("judges an answer sent twice at once one time, and replays that verdict", async () => {
     const { run, stepId, user } = await setupReplyRun();
+    const asked = Promise.withResolvers<null>();
     const judged = Promise.withResolvers<ReturnType<typeof replyGrade>>();
-    vi.mocked(gradeReply).mockReturnValueOnce(judged.promise);
+
+    vi.mocked(gradeReply).mockImplementationOnce(() => {
+      asked.resolve(null);
+      return judged.promise;
+    });
+
     const attemptId = randomUUID();
     const send = () => sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId });
 
     const first = send();
-    await vi.waitFor(() => expect(gradeReply).toHaveBeenCalledOnce());
+    await asked.promise;
 
     await expect(send()).resolves.toStrictEqual({ status: "retryable" });
 

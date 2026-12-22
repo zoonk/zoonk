@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { scoreImageEdges } from "@/lib/image-edges";
 import { SHARED_LIBRARY_IMAGE, readEvalImage, saveEvalImage } from "@/lib/image-files";
 import { judgeImage } from "@/lib/image-judge";
@@ -117,12 +116,6 @@ export const courseIconTask: Task<CourseIconInput, CourseIconOutput> = {
   name: "Course icon",
   output: "image",
   priorities: {
-    comparison: {
-      criteria: { style: "counts", subject: "counts", text: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { subject: 3 },
-    },
     distribution: "shared",
     first: "cost",
     reads: "Visitors and learners see the course icon",

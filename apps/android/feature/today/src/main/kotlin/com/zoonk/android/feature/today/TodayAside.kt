@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalNavigationSuiteType
+import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.navigation.AppRoute
@@ -27,6 +28,7 @@ import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.api.models.WeeklyRecap
 
 /** Which of the aside's rows have their sheet open, kept above the panes: unfolding moves the rows to another one. */
 internal class TodaySheets(
@@ -61,6 +63,8 @@ internal class TodayAsideState(
     val navigate: (AppRoute) -> Unit,
     /** The onboarding missions' sheet: its steps open their places, and its skips save. */
     val missions: OnboardingMissionActions? = null,
+    /** What the week adds up to, read once its sheet opens. */
+    val weeklyRecap: Resource<WeeklyRecap>? = null,
 )
 
 @Composable

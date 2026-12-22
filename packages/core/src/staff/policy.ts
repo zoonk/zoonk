@@ -10,7 +10,6 @@ const excludedModels = [
   "OauthClientAssertion",
   "DeviceCode",
   "Passkey",
-  "ClipAudit",
   // A learner's spoken takes and the recordings they chose to send: staff open them only through
   // the disputed-recordings tools, which keep retention and log every read.
   "SpokenTake",
@@ -52,7 +51,6 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Lesson: ["identityKey"],
   LessonQuestionThread: ["subjectKey"],
   MediaAsset: ["reuseKey"],
-  MemoryInsight: ["inputHash"],
   Milestone: ["key"],
   MindMap: ["identityKey"],
   Plan: ["inputsKey"],

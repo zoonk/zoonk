@@ -7,10 +7,9 @@ import { isJsonObject, parseJsonOrNull } from "../../packages/utils/src/json.ts"
 const RETAKE = `Retake it as the screen a learner gets, on its route with the app's frame:
   Apple: the running Debug app's layout capture (apps/apple/scripts/layout-capture.mts),
          never a test that hosts the screen in a window of its own
-  Android: a JVM render with the screen inside AppShell on its route, as tabletWithAPageOpen in
-           apps/android/app/src/testDebug/.../settings/SettingsScreenshots.kt does, never the
-           screen's content alone
-  Only a booted simulator or emulator shows it, such as a sheet over its page:
+  Android: pnpm android:capture <path> --email <learner> --out <folder>, which draws the whole
+           app on the page, never a render of the screen's content alone
+  Only a booted simulator or emulator shows it:
            agent-device screenshot, then pass --device-screenshot`;
 
 /** The capture records beside a picture: its folder's `alignment.json` and its own `<name>.json`. */

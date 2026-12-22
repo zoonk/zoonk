@@ -2,7 +2,7 @@ import "server-only";
 import { type StepWhereInput, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { lockItems } from "../items/lock-items";
 
 /** What a lesson serves next; a screen a learner acts on is found by `stepsPlayableBy` instead. */
 export const CURRENT_STEPS = { retiredAt: null, staged: false } as const;
@@ -102,10 +102,9 @@ export async function readCurrentLessonVersion(lessonId: string): Promise<number
 export async function retireUnaskedQuestions(
   tx: TransactionClient,
   askedBy: StepWhereInput | { itemIds: string[] },
-  { sourcesLocked = false }: { sourcesLocked?: boolean } = {},
 ): Promise<void> {
   const unasked = await tx.item.findMany({
-    select: { id: true, skillId: true },
+    select: { id: true },
     where: {
       ...("itemIds" in askedBy && { id: { in: askedBy.itemIds } }),
       retiredAt: null,
@@ -120,16 +119,10 @@ export async function retireUnaskedQuestions(
     return;
   }
 
-  if (!sourcesLocked) {
-    await lockPlanSourceWrite(tx, {
-      skillIds: [...new Set(unasked.map(({ skillId }) => skillId))],
-    });
-  }
+  const ids = unasked.map(({ id }) => id);
 
-  await tx.item.updateMany({
-    data: { retiredAt: new Date() },
-    where: { id: { in: unasked.map(({ id }) => id) } },
-  });
+  await lockItems(tx, ids);
+  await tx.item.updateMany({ data: { retiredAt: new Date() }, where: { id: { in: ids } } });
 }
 
 export async function deleteRetiredSteps({
@@ -137,7 +130,7 @@ export async function deleteRetiredSteps({
 }: { now?: Date } = {}): Promise<number> {
   const retired = { retiredAt: { lt: new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS) } };
 
-  await writePlanInputs((tx) => retireUnaskedQuestions(tx, retired));
+  await prisma.$transaction((tx) => retireUnaskedQuestions(tx, retired));
   const { count } = await prisma.step.deleteMany({ where: retired });
 
   return count;

@@ -28,9 +28,8 @@ export const todayResponseSchema = todayViewSchema
       .nullable()
       .meta({ description: "What the learner's plan has left to use" }),
     exam: examSchema,
-    insight: memoryInsightSchema
-      .nullable()
-      .meta({ description: "At most one insight from recent study, until it's answered" }),
+    // Always null: apps built from v2.13.0 read it.
+    insight: memoryInsightSchema.nullable(),
     uploadRequest: uploadRequestSchema
       .nullable()
       .meta({

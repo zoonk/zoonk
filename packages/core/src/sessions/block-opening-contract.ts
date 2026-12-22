@@ -44,15 +44,6 @@ export const studyBlockOpeningSchema = z
         id: "StudyBlockOpeningMistakesPractice",
       }),
     z
-      .object({
-        blockId: uuidSchema(),
-        kind: z.literal("pattern"),
-        patternId: uuidSchema(),
-        sessionId: sessionIdSchema,
-      })
-      .strict()
-      .meta({ description: "Open the existing pattern drill", id: "StudyBlockOpeningPattern" }),
-    z
       .object({ blockId: uuidSchema(), kind: z.literal("essay"), sessionId: sessionIdSchema })
       .strict()
       .meta({ description: "The block started: open the essay", id: "StudyBlockOpeningEssay" }),

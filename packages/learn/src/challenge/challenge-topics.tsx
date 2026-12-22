@@ -1,7 +1,6 @@
 "use client";
 
 import { type ChallengeTopic } from "@zoonk/core/checkpoints/challenge-contract";
-import { isTricksterDuel } from "@zoonk/core/sessions/brain-power";
 import { useExtracted, useFormatter } from "next-intl";
 import {
   ListGroup,
@@ -11,7 +10,6 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "../_components/list-group";
-import { PageSectionTitle } from "../_components/page";
 import { useChallengeScreen } from "./challenge-context";
 
 type TopicRow = { subject: string | null; topics: string[] };
@@ -34,10 +32,6 @@ export function useTopicsTitle(): string | null {
 
   if (challenge.topics.length === 0) {
     return null;
-  }
-
-  if (!isTricksterDuel(challenge)) {
-    return t("Topics");
   }
 
   return challenge.status === "done"
@@ -74,20 +68,5 @@ export function TopicRows() {
         </ListRow>
       ))}
     </ListGroup>
-  );
-}
-
-export function ChallengeTopics() {
-  const title = useTopicsTitle();
-
-  if (!title) {
-    return null;
-  }
-
-  return (
-    <section className="flex flex-col gap-2">
-      <PageSectionTitle className="with-aside:sr-only">{title}</PageSectionTitle>
-      <TopicRows />
-    </section>
   );
 }

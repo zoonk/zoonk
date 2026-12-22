@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type CourseDetails,
@@ -9,7 +8,6 @@ import {
   COURSE_DETAILS_CRITERIA,
   type CourseDetailsExpected,
   checkCourseDetailsOutput,
-  scoreCourseDetails,
 } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -26,24 +24,11 @@ export const courseDetailsTask: Task<
   id: "course-details",
   name: "Course details",
   priorities: {
-    comparison: {
-      criteria: {
-        audience: "counts",
-        fit: "counts",
-        honesty: "counts",
-        language: "counts",
-        promise: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { honesty: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Visitors and learners read the course page",
     reason: "Every visitor reads it, and a wrong promise is a broken one",
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
-  score: scoreCourseDetails,
   testCases: TEST_CASES,
 };

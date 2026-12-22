@@ -10,7 +10,6 @@ import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
 import {
   type DuelActions,
   type DuelCheckpoint,
-  type FightSize,
   RIGHT_OPTION,
   duelCheckpoint,
   duelCompletion,
@@ -23,39 +22,26 @@ const HREFS = { challenge: () => "/kit", continue: "", exit: "/kit" };
 const HIT = true;
 const MISS = false;
 
-type LiveDuel = { answered: readonly boolean[]; quiet?: boolean; size: FightSize };
+type LiveDuel = { answered: readonly boolean[]; quiet?: boolean };
 
 const LIVE: Readonly<Record<string, LiveDuel>> = {
-  live: { answered: [], size: "stage" },
-  "near-loss": { answered: [HIT, MISS, HIT, MISS, HIT], size: "stage" },
-  "near-win": { answered: [HIT, HIT, MISS, HIT, HIT], size: "stage" },
-  quiet: { answered: [HIT, HIT, MISS, HIT, HIT], quiet: true, size: "stage" },
-  weekly: { answered: [], size: "weekly" },
+  live: { answered: [] },
+  "near-loss": { answered: [HIT, MISS, HIT, MISS, HIT] },
+  "near-win": { answered: [HIT, HIT, MISS, HIT, HIT] },
+  quiet: { answered: [HIT, HIT, MISS, HIT, HIT], quiet: true },
 };
 
-const BEATS: Readonly<Record<string, { size: FightSize; verdicts: readonly boolean[] }>> = {
-  deciding: { size: "stage", verdicts: [HIT, HIT, MISS, HIT, MISS, HIT] },
-  hit: { size: "stage", verdicts: [HIT, HIT, HIT] },
-  "last-chance": { size: "stage", verdicts: [HIT, MISS, HIT, MISS] },
-  miss: { size: "stage", verdicts: [HIT, HIT, HIT, MISS] },
-  tenth: { size: "stage", verdicts: [HIT, MISS, HIT, HIT, MISS, HIT, MISS] },
-  "weekly-hit": { size: "weekly", verdicts: [HIT, HIT] },
-  "weekly-miss": { size: "weekly", verdicts: [HIT, MISS] },
+const BEATS: Readonly<Record<string, { verdicts: readonly boolean[] }>> = {
+  deciding: { verdicts: [HIT, HIT, MISS, HIT, MISS, HIT] },
+  hit: { verdicts: [HIT, HIT, HIT] },
+  "last-chance": { verdicts: [HIT, MISS, HIT, MISS] },
+  miss: { verdicts: [HIT, HIT, HIT, MISS] },
+  tenth: { verdicts: [HIT, MISS, HIT, HIT, MISS, HIT, MISS] },
 };
 
 const ENDED: Readonly<Record<string, DuelCheckpoint>> = {
-  lost: duelCheckpoint({
-    result: { correct: 3, passed: false, total: 6 },
-    retry: "open",
-    size: "stage",
-  }),
-  "weekly-lost": duelCheckpoint({
-    result: { correct: 2, passed: false, total: 4 },
-    retry: "open",
-    size: "weekly",
-  }),
-  "weekly-won": duelCheckpoint({ result: { correct: 4, passed: true, total: 5 }, size: "weekly" }),
-  won: duelCheckpoint({ result: { correct: 5, passed: true, total: 6 }, size: "stage" }),
+  lost: duelCheckpoint({ result: { correct: 3, passed: false, total: 6 }, retry: "open" }),
+  won: duelCheckpoint({ result: { correct: 5, passed: true, total: 6 } }),
 };
 
 function ignoreMark() {
@@ -102,8 +88,8 @@ function Screen({
   );
 }
 
-function Live({ answered, quiet, size }: LiveDuel) {
-  const checkpoint = duelCheckpoint({ answered, size });
+function Live({ answered, quiet }: LiveDuel) {
+  const checkpoint = duelCheckpoint({ answered });
   const verdicts = useRef([...answered]);
 
   const actions: DuelActions = {
@@ -128,8 +114,8 @@ async function ignore() {
   // A still picture: nothing to send.
 }
 
-function Beat({ size, verdicts }: { size: FightSize; verdicts: readonly boolean[] }) {
-  const checkpoint = duelCheckpoint({ size });
+function Beat({ verdicts }: { verdicts: readonly boolean[] }) {
+  const checkpoint = duelCheckpoint({});
 
   return (
     <LearnProvider adapters={ADAPTERS}>
@@ -159,7 +145,7 @@ export function DuelSpecimen({ state }: { state: string }) {
   const ended = ENDED[state];
 
   if (beat) {
-    return <Beat size={beat.size} verdicts={beat.verdicts} />;
+    return <Beat verdicts={beat.verdicts} />;
   }
 
   if (ended) {

@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { memoryFactFixture, memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +12,6 @@ import { getActiveGoalPractice, getActiveGoalSettings } from "../../goals/get-ac
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { loadMemoryExport } from "../../memory/_utils/memory-export";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
-import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memory-insight";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
 import { getLearningProfile } from "../../profile/get-learning-profile";
 import * as profileFacts from "./learning-profile";
@@ -192,14 +191,14 @@ describe("learning profile request facts", () => {
     });
   });
 
-  it("uses the same GET instant for memory expiry, insight recency and export time", async () => {
+  it("uses the same GET instant for memory expiry and export time", async () => {
     const user = await userFixture();
     const instant = new Date("2026-07-12T12:00:00Z");
 
-    const [fact, insight] = await Promise.all([
-      memoryFactFixture({ expiresAt: new Date("2026-07-13T12:00:00Z"), userId: user.id }),
-      memoryInsightFixture({ createdAt: new Date("2026-07-11T12:00:00Z"), userId: user.id }),
-    ]);
+    const fact = await memoryFactFixture({
+      expiresAt: new Date("2026-07-13T12:00:00Z"),
+      userId: user.id,
+    });
 
     mockSession(user.id);
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -207,15 +206,14 @@ describe("learning profile request facts", () => {
     vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(instant);
 
     const reads = await countDatabaseStatements(() =>
-      Promise.all([getCurrentUserMemory(), getCurrentMemoryInsight({}), loadMemoryExport(user.id)]),
+      Promise.all([getCurrentUserMemory(), loadMemoryExport(user.id)]),
     );
 
     expect(reads.writes).toBe(0);
 
-    const [memory, current, exported] = reads.result;
+    const [memory, exported] = reads.result;
 
     expect(memory?.facts.map((row) => row.id)).toStrictEqual([fact.id]);
-    expect(current).toMatchObject({ insight: { id: insight.id }, status: "ready" });
     expect(exported.exportedAt).toStrictEqual(instant);
   });
 });

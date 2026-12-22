@@ -5,7 +5,6 @@ import SwiftUI
 struct ChallengeScreen: View {
   let planItemId: String
   var sessionId: String?
-  var blockId: String?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -24,10 +23,9 @@ struct ChallengeScreen: View {
   /// its checkpoint or starts the next request later.
   @State private var action: Task<Void, Never>?
 
-  init(planItemId: String, sessionId: String? = nil, blockId: String? = nil) {
+  init(planItemId: String, sessionId: String? = nil) {
     self.planItemId = planItemId
     self.sessionId = sessionId
-    self.blockId = blockId
   }
 
   private var itemId: String { currentPlanItemId ?? planItemId }
@@ -55,7 +53,7 @@ struct ChallengeScreen: View {
         }
       }
       .studySkipOptions(
-        isStarting ? nil : blockId.map { .task(blockID: $0) },
+        isStarting ? nil : .intro(planItemID: itemId),
         showsOptions: topicsTitle != nil
       ) {
         if let topicsTitle {
@@ -107,7 +105,7 @@ struct ChallengeScreen: View {
   private func intro(_ challenge: Components.Schemas.Challenge) -> some View {
     // Once beaten, the Trickster's checkpoint says how it went, never the rules of a duel already
     // played, as on main.
-    let won = (challenge.isDuelIntro || isCall(challenge)) && challenge.status == .done
+    let won = challenge.status == .done
 
     return PracticeTaskLayout(centersContent: challenge.isDuelIntro) {
       if challenge.isDuelIntro {
@@ -120,11 +118,11 @@ struct ChallengeScreen: View {
       }
 
       if isLocked(challenge) {
-        gateWords(challenge)
+        gateWords
       }
 
       if isWriting {
-        let title = Text("Getting your challenge ready", tableName: "Practice")
+        let title = Text("Getting the Trickster ready", tableName: "Practice")
         VStack(alignment: .leading, spacing: 12) {
           title.typeStyle(.sectionTitle).accessibilityAddTraits(.isHeader)
           QuestionWritingMeter(title: title, seconds: 32)
@@ -150,16 +148,11 @@ struct ChallengeScreen: View {
   @ViewBuilder
   private func leadingIntro(_ challenge: Components.Schemas.Challenge, won: Bool) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      if isCall(challenge), won || challenge.kind == .weekly {
-        Chip(
-          Text(
-            "Conversation", tableName: "Practice", comment: "Over a practice call's title")
-        )
-        .padding(.bottom, 2)
-      } else if challenge.rematch, challenge.status != .done {
-        Chip(Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go"))
-          .padding(.bottom, 2)
-      }
+      Chip(
+        Text(
+          "Conversation", tableName: "Practice", comment: "Over a practice call's title")
+      )
+      .padding(.bottom, 2)
 
       Text(titleString(challenge))
         .typeStyle(.pageTitle)
@@ -167,16 +160,21 @@ struct ChallengeScreen: View {
         .heroTitle()
 
       if !won {
-        Text(description(challenge))
-          .typeStyle(.reading)
-          .foregroundStyle(.mutedForeground)
+        Text(
+          "A live call where you get your point across. Speak or type.", tableName: "Practice",
+          comment: "What a language unit's call is."
+        )
+        .typeStyle(.reading)
+        .foregroundStyle(.mutedForeground)
       }
     }
 
-    if !won, let meta = meta(challenge) {
-      FactSegments(facts: meta)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
+    if !won, let call = challenge.call {
+      FactSegments(facts: [
+        FactSegments.Fact(text: callLength(minutes: call.minutes, level: call.level.rawValue))
+      ])
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
     }
   }
 
@@ -184,11 +182,6 @@ struct ChallengeScreen: View {
   private var topicsTitle: LocalizedStringResource? {
     guard case .loaded(let challenge) = load, !challenge.topics.isEmpty else {
       return nil
-    }
-
-    if !challenge.isDuelIntro {
-      return LocalizedStringResource(
-        "Topics", table: "Practice", comment: "Opens what a question set asks about.")
     }
 
     return challenge.status == .done
@@ -207,7 +200,7 @@ struct ChallengeScreen: View {
   private var title: Text {
     guard case .loaded(let challenge) = load else {
       return Text(
-        "Challenge", tableName: "Practice", comment: "Names a challenge's screen until it loads")
+        "The Trickster", tableName: "Practice", comment: "Title of a Trickster duel.")
     }
 
     return Text(titleString(challenge))
@@ -244,7 +237,7 @@ struct ChallengeScreen: View {
               ? LocalizedStringResource(
                 "Continue", table: "Practice")
               : LocalizedStringResource(
-                "Start", table: "Practice", comment: "[start-button] Starts a challenge."),
+                "Start", table: "Practice", comment: "[start-button] Starts a fight or a call."),
             isBusy: isStarting || isWriting
           ) { run { await start(afterWriting: false) } }
         }
@@ -293,141 +286,28 @@ struct ChallengeScreen: View {
       return LocalizedStringResource(
         "The unit’s call", table: "Practice",
         comment:
-          "Title of a language goal's challenge, a speaking practice call, before it's written.")
+          "Title of the call that ends a language unit, before it's written.")
     }
 
-    if challenge.isDuelIntro {
-      return challenge.status == .done
-        ? LocalizedStringResource(
-          "You beat the Trickster!", table: "Practice", comment: "A won phase challenge.")
-        : LocalizedStringResource(
-          "Beat the Trickster", table: "Practice", comment: "[label] Title of a Trickster duel.")
-    }
-
-    // Only an older plan's weekly quiz is neither a call nor a duel.
-    return LocalizedStringResource(
-      "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
+    return challenge.status == .done
+      ? LocalizedStringResource(
+        "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
+      : LocalizedStringResource(
+        "Beat the Trickster", table: "Practice", comment: "[label] Title of a Trickster duel.")
   }
 
-  private func description(_ challenge: Components.Schemas.Challenge) -> String {
-    if challenge.call != nil {
-      return String(
-        localized: "A live call where you get your point across. Speak or type.", table: "Practice",
-        comment: "What a challenge call is.")
-    }
-
-    if challenge.kind == .weekly {
-      return String(
-        localized: "Questions on what you studied.", table: "Practice",
-        comment: "What a set of questions asks.")
-    }
-
-    let count = challenge.questions.flatMap { $0 > 0 ? $0 : nil }
-    let passMark = challenge.passMark.flatMap { $0 > 0 ? $0 : nil }
-
-    if (challenge.recordings ?? 0) > 0 {
-      guard let count, let passMark else {
-        return String(
-          localized: "Questions on recordings, played as in the exam.", table: "Practice",
-          comment: "What a listening Trickster duel asks, before its count is known.")
-      }
-
-      return String(
-        localized:
-          "\(count) questions on recordings, played as in the exam. Get \(passMark) right to win.",
-        table: "Practice",
-        locale: .appLanguage,
-        comment: "What a listening Trickster duel asks; then how many right answers win it")
-    }
-
-    guard let count, let passMark else {
-      return String(
-        localized: "Questions on what you just learned.", table: "Practice",
-        comment: "What a Trickster duel asks, before its count is known.")
-    }
-
-    return String(
-      localized: "\(count) questions on what you just learned. Get \(passMark) right to win.",
-      table: "Practice", locale: .appLanguage,
-      comment: "What a Trickster duel asks; then how many right answers win it")
-  }
-
-  /// Main's `TaskMeta`: the facts in mono, then the Brain Power a win brings in its color.
-  private func meta(_ challenge: Components.Schemas.Challenge) -> [FactSegments.Fact]? {
-    let facts = facts(challenge)
-    let points = challenge.reward.brainPower
-    let reward =
-      points > 0
-      ? FactSegments.Fact(
-        text: "+\(points.formatted(.number.locale(.appLanguage)))", color: Color(.brainText),
-        unit: String(
-          localized: "BP", table: "Today",
-          comment:
-            "Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives."
-        ),
-        spoken: String(
-          localized: "+\(points) Brain Power", table: "Practice",
-          locale: .appLanguage, comment: "A challenge's Brain Power reward."))
-      : nil
-
-    guard !facts.isEmpty || reward != nil else {
-      return nil
-    }
-
-    var line = facts.map { FactSegments.Fact(text: $0) }
-    if let reward { line.append(reward) }
-    return line
-  }
-
-  /// A Trickster duel says its count in its sentence.
-  private func facts(_ challenge: Components.Schemas.Challenge) -> [String] {
-    var facts: [String] = []
-
-    if challenge.isDuelIntro {
-      return facts
-    }
-
-    if let call = challenge.call {
-      return [callLength(minutes: call.minutes, level: call.level.rawValue)]
-    }
-
-    if let questions = challenge.questions, questions > 0 {
-      facts.append(
-        String(
-          localized: "\(questions) questions", table: "Practice",
-          locale: .appLanguage,
-          comment: "[practice-count] The number of practice or challenge questions outside an exam."
-        ))
-    }
-
-    return facts
-  }
-
-  /// The gate's words, shown once the learner opened the challenge.
-  @ViewBuilder
-  private func gateWords(_ challenge: Components.Schemas.Challenge) -> some View {
+  /// A call's gate, shown once the learner opened it: only a call can need a subscription.
+  private var gateWords: some View {
     VStack(alignment: .leading, spacing: 4) {
-      if challenge.call != nil {
-        Text(
-          "This call needs a subscription", tableName: "Practice"
-        )
-        .typeStyle(.body.weight(.semibold))
-        Text(
-          "Your plan goes on without it.", tableName: "Practice"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      } else {
-        Text(
-          "You’ve used your free lessons", tableName: "Practice"
-        )
-        .typeStyle(.body.weight(.semibold))
-        Text(
-          "You can still review and practice your mistakes.", tableName: "Practice"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
+      Text(
+        "This call needs a subscription", tableName: "Practice"
+      )
+      .typeStyle(.body.weight(.semibold))
+      Text(
+        "Your plan goes on without it.", tableName: "Practice"
+      )
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -529,12 +409,12 @@ struct ChallengeScreen: View {
   private static var slowStartLine: String {
     String(
       localized: "Still starting. This is taking longer than usual.", table: "Practice",
-      comment: "Starting a challenge is taking longer than usual.")
+      comment: "Starting a fight or a call is taking longer than usual.")
   }
 
   private static let notDone = LocalizedStringResource(
     "That didn’t go through. Try again in a moment.", table: "Practice",
-    comment: "A challenge's start or move failed.")
+    comment: "A fight's or a call's start failed.")
 }
 
 /// Main's `ChallengeTopics`: a row per area with its topics and how many, or a topic on its own
@@ -595,7 +475,7 @@ private struct ChallengeTopicRows: View {
           if row.isArea {
             Text(
               "\(row.topics.count) topics", tableName: "Practice",
-              comment: "How many topics of an area a challenge asks about, at the end of its row")
+              comment: "How many topics of an area a fight asks about, at the end of its row")
           }
         }
         .lineLimit(2)

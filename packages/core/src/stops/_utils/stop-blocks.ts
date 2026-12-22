@@ -230,7 +230,6 @@ async function planMockBlock({
           passMark: getPassMark(paper.questions),
           rematch: false,
           timeLimitMinutes: paper.minutes,
-          weeklyActivity: "mockExam",
         },
         longTask,
         skillIds: facts.graph.skills.map((skill) => skill.skillId),

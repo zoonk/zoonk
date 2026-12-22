@@ -258,12 +258,10 @@ export function toConversationView({
   checkpointKind = "boss",
   row,
   settledBrainPower,
-  weeklyActivity,
 }: {
   checkpointKind?: CheckpointKind;
   row: ConversationRow;
   settledBrainPower?: number;
-  weeklyActivity?: LanguageConversationView["weeklyActivity"];
 }): LanguageConversationView | null {
   const data = readSavedScenario(row);
   const role = data ? toLiveRole(data) : null;
@@ -310,6 +308,5 @@ export function toConversationView({
     targetLanguage: row.targetLanguage,
     title: data.title,
     unit: row.chapter ? { chapterId: row.chapter.id, title: row.chapter.title } : null,
-    ...(weeklyActivity && { weeklyActivity }),
   };
 }

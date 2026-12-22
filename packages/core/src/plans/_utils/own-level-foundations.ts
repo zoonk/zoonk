@@ -1,9 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
-import { loadPrerequisiteGaps } from "../../memory/insights/_utils/prerequisite-gaps";
 import { type PathOperation } from "../path/path-operations";
 import { type PlanContext } from "./plan-context";
+import { loadPrerequisiteGaps } from "./prerequisite-gaps";
 
 const MAX_ENTRY_SKILLS = 5;
 

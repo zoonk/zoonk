@@ -38,7 +38,6 @@ filter:
     - addBackToPlan
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
     - answerTestOut
@@ -114,7 +113,6 @@ filter:
     - deleteOwnMindMap
     - deleteSaying
     - dismissGoalUploadRequest
-    - dismissMistakePattern
     - disputeSpokenTake
     - endConversationCall
     - endMockBreak
@@ -133,7 +131,6 @@ filter:
     - getChapterQuestionThread
     - getCheckpoint
     - getCourse
-    - getCurrentMemoryInsight
     - getCurrentUser
     - getCurrentUserActivity
     - getCurrentUserAllowance
@@ -160,7 +157,6 @@ filter:
     - getGoalChapter
     - getGoalGeneration
     - getGoalMap
-    - getGoalMistakePattern
     - getGoalNext
     - getGoalPlacement
     - getGoalPlan
@@ -184,7 +180,6 @@ filter:
     - getLibraryLessonProgress
     - getLibraryLessonReadiness
     - getLibraryMindMap
-    - getMistakePattern
     - getMock
     - getMockQuestionThread
     - getMockWriting
@@ -241,7 +236,6 @@ filter:
     - saveLibraryMindMap
     - shareMindMap
     - shareSpokenTakeRecording
-    - practiceMistakePattern
     - prepareCall
     - prepareGoalNext
     - previewPlanChange

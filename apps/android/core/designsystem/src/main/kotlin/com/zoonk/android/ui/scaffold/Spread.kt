@@ -39,7 +39,7 @@ fun SpreadScreen(
 }
 
 /**
- * A result outside a [SpreadScreen] (a run's, a summary, the logbook): as a spread does, it decides
+ * A result outside a [SpreadScreen] (a run's, a summary): as a spread does, it decides
  * once for the screen where its pages ([ResultPages]) and bars meet, which is only across an unfolded
  * book's fold, at any text size there. Elsewhere it's one column.
  */

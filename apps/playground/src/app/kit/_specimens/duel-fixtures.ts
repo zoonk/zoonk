@@ -8,15 +8,10 @@ export type DuelCompletion = NonNullable<Awaited<ReturnType<DuelActions["finish"
 export type DuelState = React.ComponentProps<typeof CheckpointProvider>["value"]["duel"]["state"];
 type Question = DuelCheckpoint["questions"][number];
 
-export type FightSize = "stage" | "weekly";
-
 /** Every question's right answer is its second option, so a specimen can be played to either end. */
 export const RIGHT_OPTION = 1;
 
-export const DUEL_SIZES = {
-  stage: { brainPower: 400, passMark: 5, questions: 7 },
-  weekly: { brainPower: 300, passMark: 4, questions: 5 },
-} as const;
+export const STAGE_FIGHT = { brainPower: 400, passMark: 5, questions: 7 } as const;
 
 const OWN_BRAIN_POWER = 12;
 
@@ -105,37 +100,32 @@ export function duelCheckpoint({
   answered = [],
   result = null,
   retry = null,
-  size,
 }: {
   answered?: readonly boolean[];
   result?: DuelCheckpoint["result"];
   retry?: DuelCheckpoint["retry"];
-  size: FightSize;
 }): DuelCheckpoint {
-  const fight = DUEL_SIZES[size];
-
   return {
     blockId: "block",
     checklist: [],
-    kind: size === "weekly" ? "weekly" : "boss",
+    kind: "boss",
     mock: false,
-    passMark: fight.passMark,
+    passMark: STAGE_FIGHT.passMark,
     planItemId: "plan-item",
-    questions: Array.from({ length: fight.questions }, (_, index) =>
+    questions: Array.from({ length: STAGE_FIGHT.questions }, (_, index) =>
       question(index, answered[index]),
     ),
     reinforcementLessons: 0,
     rematch: false,
     result,
     retry,
-    reward: { badge: true, brainPower: fight.brainPower, glasses: null },
+    reward: { badge: true, brainPower: STAGE_FIGHT.brainPower, glasses: null },
     sessionId: "session",
     stage: null,
     status: result ? "completed" : "active",
     timeLimitMinutes: null,
     title: null,
     trueFalseLabels: "trueFalse",
-    ...(size === "weekly" && { weeklyActivity: "trickster" as const }),
   };
 }
 
@@ -192,7 +182,6 @@ export function duelCompletion({
       passMark: checkpoint.passMark,
       passed,
       total: verdicts.length,
-      weeklyActivity: checkpoint.weeklyActivity,
     },
     completedMissions: [],
     correct,

@@ -8,11 +8,7 @@ import { BuddyGlasses } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  checkpointEndedWithoutQuestionsSchema,
-  checkpointKindSchema,
-  weeklyActivitySchema,
-} from "./checkpoint-evidence";
+import { checkpointEndedWithoutQuestionsSchema, checkpointKindSchema } from "./checkpoint-evidence";
 import { studyBlockDetailResponseSchema } from "./study-sessions";
 
 const unknownSizeSchema = z.int().min(0).nullable();
@@ -47,7 +43,7 @@ const rewardSchema = z
   })
   .meta({
     description:
-      "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock, a language unit's call and an older plan's weekly quiz award Brain Power on completion",
+      "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock and a language unit's call award Brain Power on completion",
     id: "CheckpointReward",
   });
 
@@ -73,13 +69,13 @@ export const checkpointResponseSchema = z
       .min(0)
       .meta({
         description:
-          "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question.",
+          "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it.",
       }),
     planItemId: uuidSchema()
       .nullable()
       .meta({
         description:
-          "The plan item it plays: the fight that ends a stage or a language unit's call. Null for a mock and an older plan's weekly challenge",
+          "The plan item it plays: the fight that ends a stage or a language unit's call. Null for a mock",
       }),
     questions: studyBlockDetailResponseSchema.shape.questions,
     reinforcementLessons: z
@@ -126,7 +122,6 @@ export const checkpointResponseSchema = z
     timeLimitMinutes: z.int().min(0).nullable(),
     title: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
-    weeklyActivity: weeklyActivitySchema.optional(),
   })
   .meta({ id: "Checkpoint" });
 
@@ -218,6 +213,5 @@ export const challengeResponseSchema = z
         description:
           "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics and for a language goal's call",
       }),
-    weeklyActivity: weeklyActivitySchema.optional(),
   })
   .meta({ id: "Challenge" }) satisfies z.ZodType<ChallengeView>;

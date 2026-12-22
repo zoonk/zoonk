@@ -128,8 +128,7 @@ async function readCheckpointCall({
 
   const checkpoint = readBlockPayload(block).checkpoint;
   const challenge = checkpoint?.kind ?? "boss";
-  const conversation = checkpoint?.weeklyActivity === "conversation";
-  const practice = conversation || Boolean(checkpoint?.unitCall);
+  const practice = Boolean(checkpoint?.unitCall);
 
   const { level, minutes, scenario } = await resolveCheckpointCallScenario({
     checkpoint,
@@ -145,7 +144,6 @@ async function readCheckpointCall({
       status: "preparing",
       topics: checkpointTopics(unit),
       unitTitle: unit.title,
-      ...(conversation && { weeklyActivity: "conversation" as const }),
     };
   }
 
@@ -161,7 +159,6 @@ async function readCheckpointCall({
       situation: scenario.situation,
       targetLanguage,
       title: scenario.title,
-      ...(conversation && { weeklyActivity: "conversation" as const }),
     },
     status: "notStarted",
   };

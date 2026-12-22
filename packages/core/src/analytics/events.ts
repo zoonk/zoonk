@@ -23,7 +23,6 @@ type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review"
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
-type InsightKind = "tip";
 type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
@@ -163,7 +162,6 @@ type LearningEvents = {
     target_language: string;
   };
   "Mistake Pattern Found": { pattern_kind: "pattern" | "typos"; target_language: string };
-  "Mistake Pattern Practiced": { correct: number; questions: number };
   "Review Completed": {
     days_after_due: number;
     days_since_last_review: number;
@@ -188,7 +186,6 @@ type LearningEvents = {
 };
 
 type MemoryEvents = {
-  "Insight Shown": { insight: InsightKind };
   "Memory Updated": {
     category: MemoryCategory;
     change: "added" | "deleted" | "updated";
@@ -197,12 +194,10 @@ type MemoryEvents = {
 };
 
 type MechanicsEvents = {
-  "Big Challenge Finished": { correct: number; questions: number };
   "Boss Finished": { boss: "final" | "language" | "stage"; passed: boolean };
   "Capsule Opened": { days_since_sealed: number; lesson_id: string | null };
   "Ceremony Shown": { ceremony: "belt" | "buddy_stage" | "glasses" };
   "Hyperdrive Reached": { multiplier: number };
-  "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { mission: MissionKind | "new" };
   /**
@@ -232,7 +227,6 @@ type MechanicsEvents = {
       | "stageWon"
       | "week";
   };
-  "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };
 
 type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { change_kind: string } };
@@ -320,8 +314,6 @@ export type ServerAnalyticsEvent =
   | { name: "Profile Questions Skipped"; properties: { remaining: number } };
 
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
-
-export const INSIGHT_EVENT_KINDS = { tip: "tip" } as const;
 
 /** A call's kind as its events name it. */
 export const CONVERSATION_EVENT_KINDS = {

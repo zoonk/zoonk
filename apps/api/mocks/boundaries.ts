@@ -36,7 +36,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/audio/voice-clip-with-model": { voiceClipWithModel: vi.fn() },
   "@zoonk/ai/tasks/courses/course-details": { generateCourseDetails: vi.fn() },
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
-  "@zoonk/ai/tasks/courses/course-intent": { classifyCourseIntent: vi.fn() },
   "@zoonk/ai/tasks/curriculum/course-outline": {
     generateCourseOutline: vi.fn(),
     streamCourseOutline: vi.fn(),
@@ -65,6 +64,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/identity/goal-specificity": { classifyGoalSpecificity: vi.fn() },
   "@zoonk/ai/tasks/identity/library-identity-decision": { decideLibraryIdentity: vi.fn() },
   "@zoonk/ai/tasks/identity/library-search-terms": { generateSearchTerms: vi.fn() },
+  "@zoonk/ai/tasks/identity/unsafe-prompt": { classifyUnsafePrompt: vi.fn() },
   "@zoonk/ai/tasks/images/image-check": { checkLessonImage: vi.fn() },
   "@zoonk/ai/tasks/images/image-scene": { generateImageScene: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-diagram": { generateLessonDiagram: vi.fn() },

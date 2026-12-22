@@ -127,12 +127,7 @@ describe("a completed call's review", () => {
   beforeEach(async () => {
     vi.mocked(checkConversationObjectives)
       .mockClear()
-      .mockResolvedValue(
-        modelAnswer({
-          goodbye: false,
-          met: [{ label: "Is it available?", learnerWords: "It is available?" }],
-        }),
-      );
+      .mockResolvedValue(modelAnswer({ goodbye: false, met: ["Is it available?"] }));
 
     vi.mocked(writeConversationFeedback)
       .mockClear()

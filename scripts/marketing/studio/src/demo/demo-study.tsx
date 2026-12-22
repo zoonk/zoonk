@@ -68,10 +68,9 @@ export function DemoNotebook({ notebook }: { notebook: DemoNotebookStory }) {
     <div className="mx-auto w-full max-w-4xl px-4 sm:px-5">
       <MistakesNotebook
         filters={{ nextOffset: null, status: "fixed" }}
-        hrefs={{ lesson: "#", notebook: "#", pattern: "#", practice: "#" }}
+        hrefs={{ lesson: "#", notebook: "#", practice: "#" }}
         notebook={notebook}
         openLesson={unsaved}
-        pattern={null}
       />
     </div>
   );

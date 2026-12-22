@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type ExplainWrongAnswerParams,
@@ -19,17 +18,6 @@ export const explainWrongAnswerTask: Task<
   id: "explain-wrong-answer",
   name: "Explain wrong answer",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        clarity: "counts",
-        diagnosis: "counts",
-        reusableTone: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads why their answer is wrong",

@@ -66,11 +66,12 @@
 - “Known before”: “Ya conocidos”; “Known” (progress legend): “Ya lo sabías”
 - “Preparation”: “Preparación”
 - “the Trickster”: “el Tramposo”
+- “fight” (against the Trickster): “combate”, never “pelea”, which is a brawl; “Fights won”: “Combates ganados”
+- “quiz” (what a certificate asks for): “cuestionario”, not “prueba”, which is a test
 - “Broken” / “Held” (shield): “Roto” / “Resistió”
 - “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”), never “etapa”
 - “Mock exam”, including speaking mocks: “Simulacro”; standalone title: “Simulacro de examen”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Tengo dudas”
-- “Logbook”: “Bitácora”
 - “Fading” (needs review): “Por repasar”
 - “Overview” (course level): “Panorama general”
 - “Focus test”: “Prueba de enfoque”

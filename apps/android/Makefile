@@ -25,7 +25,7 @@ build:
 UPLOAD_STORE ?= $(HOME)/.android/zoonk-upload.jks
 
 release:
-	@node ../../scripts/deploy/served-contract.mts apps/android/api/openapi.json
+	@node ../../scripts/deploy/served-contract.mts apps/api/contract/openapi.json
 	@password="$${UPLOAD_STORE_PASSWORD:-$$(security find-generic-password -s com.zoonk.android.upload-keystore -a zoonk-upload -w)}" || exit 1; \
 	ORG_GRADLE_PROJECT_uploadStorePassword="$$password" $(GRADLEW) $(GRADLE_FLAGS) -PsentryUploadMapping=true \
 		-PuploadStoreFile=$(UPLOAD_STORE) -PuploadKeyAlias=zoonk-upload -Pzoonk.versionCode=$$(git rev-list --count HEAD) :app:bundleRelease

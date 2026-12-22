@@ -32,19 +32,15 @@ export const keyFlawSchema = z.object({
   workedAnswer: z.string(),
 });
 
-export type KeyFlaw = z.infer<typeof keyFlawSchema>;
-
 type Score = z.infer<typeof scoreSchema>;
 export type ScoreStep = z.infer<typeof stepSchema>;
 export type JudgeCategoryScore = z.infer<typeof judgeCategoryScoreSchema>;
 
-/** What readers, and the judge when asked, look for in a task's output. */
+/** What readers look for in a task's output. */
 export type Criterion = { expectations: string; id: string; label: string };
 
 /** An image task's rubric: the image judge scores each category and weighs them. */
 export type ScoreCategory = Criterion & { weight: number };
-
-type JudgeProblem = { criterion: string; problem: string; severity: "major" | "minor" };
 
 type CodeCheckSummary = { passed: number; problems: string[]; total: number };
 
@@ -61,9 +57,10 @@ export type TestCase<TExpected = unknown, TInput = Record<string, unknown>> = {
 
 export type LatencyBudget = { p50: number; p95: number };
 
+/** What the image judge is told a good picture of this case shows. */
 export function getJudgeExpectations(testCase: TestCase): string {
   if (!testCase.expectations) {
-    throw new Error(`Test case ${testCase.id} requires expectations for judge-based scoring.`);
+    throw new Error(`Test case ${testCase.id} requires expectations for the image judge.`);
   }
 
   return testCase.expectations;
@@ -120,7 +117,6 @@ export type ClassificationOutcome = {
 };
 
 export type ModelCall = {
-  batchItem?: string;
   costUsd?: number | null;
   gatewayCharge?: GatewayCharge;
   modelId: string;
@@ -151,9 +147,6 @@ export function toModelCall({
   };
 }
 
-/** `version` is unset on scores from before the judge read each task's criteria. */
-export type JudgeRun = ModelCall & { version?: number };
-
 type ListeningReview = { audioPath: string; conclusion: string };
 
 export type TaskScoreResult = {
@@ -162,29 +155,26 @@ export type TaskScoreResult = {
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
   codeCheck?: CodeCheckSummary;
-  judge?: JudgeRun;
-  problems?: JudgeProblem[];
-  keyFlaws?: KeyFlaw[];
-  itemsScored?: number;
+  /** The paid scorer that gave the score: the image judge or a task's own. */
+  judge?: ModelCall;
   listeningReview?: ListeningReview;
 };
 
 type TaskScoreParams<TExpected = unknown> = { output: string; testCase: TestCase<TExpected> };
 
-/** A scorer that calls the judge hands it `criteria`, the task's own. */
 export type TaskScorer<TExpected = unknown> = (
-  params: TaskScoreParams<TExpected> & { criteria: Criterion[] },
+  params: TaskScoreParams<TExpected>,
 ) => Promise<TaskScoreResult> | TaskScoreResult;
 
-/** What code checked in an output, out of `total` parts, before any judge reads it. */
+/** What code checked in an output, out of `total` parts. */
 export type CodeCheckResult = {
   blockingProblems?: string[];
   criteria?: string[];
   passed: number;
   total: number;
   problems: string[];
-  judgedOutput: string;
   keyFlawLocators?: string[];
+  /** The output with its answer keys labeled, for an independent solve; set with the locators. */
   keySolveOutput?: string;
 };
 
@@ -209,12 +199,10 @@ export type EvalResult = TokenUsage & {
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
   codeCheck?: CodeCheckSummary;
-  judge?: JudgeRun;
-  keyFlaws?: KeyFlaw[];
-  itemsScored?: number;
+  /** The paid scorer that gave the score: the image judge or a task's own. */
+  judge?: ModelCall;
   listeningReview?: ListeningReview;
   imageReview?: string;
-  problems?: JudgeProblem[];
   duration: number;
 };
 
@@ -312,12 +300,10 @@ export type ScoredResult = {
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
   codeCheck?: CodeCheckSummary;
-  judge?: JudgeRun;
-  keyFlaws?: KeyFlaw[];
-  itemsScored?: number;
+  /** The paid scorer that gave the score: the image judge or a task's own. */
+  judge?: ModelCall;
   listeningReview?: ListeningReview;
   imageReview?: string;
-  problems?: JudgeProblem[];
 };
 
 export type ScoredTaskResults = {

@@ -1,11 +1,10 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type PlacementItemsParams,
   type generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { GENERATE_ITEMS_CRITERIA } from "../generate-items/criteria";
-import { checkPlacementItems, scorePlacementItems } from "./scorer";
+import { checkPlacementItems } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 import { generatePlacementItemsWithDrawings } from "./with-drawings";
 
@@ -22,17 +21,6 @@ export const placementItemsTask: Task<
   id: "placement-items",
   name: "Placement items",
   priorities: {
-    comparison: {
-      criteria: {
-        correctness: "counts",
-        misconceptionsAndFeedback: "counts",
-        realism: "counts",
-        skillFit: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { correctness: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner answers placement questions",
@@ -40,6 +28,5 @@ export const placementItemsTask: Task<
     waits: "Prepared ahead; the wait comes from the caller",
   },
   requiresAnswerKeyCheck: true,
-  score: scorePlacementItems,
   testCases: TEST_CASES,
 };

@@ -743,11 +743,6 @@ msgid "Below you can save where you live for new goals and your examples."
 msgstr "この下で、住んでいる場所を保存できます。新しい目標やレッスン内の例に使われます。"
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "zPC6bz"
-msgid "Below is your week in review."
-msgstr "下に1週間の振り返りをまとめました。"
-
-#: src/lib/tutor-confirmation.ts
 msgctxt "CinPvg"
 msgid "Below you can see and change what I remember about you."
 msgstr "下で、わたしが覚えていることを確認したり、変更したりできます。"

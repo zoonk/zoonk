@@ -197,12 +197,6 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
   }
 
   items += [
-    SearchItem(
-      id: "logbook",
-      title: String(
-        localized: "Weekly summary", table: "Search", comment: "Search row for the weekly summary"),
-      systemImage: "book.closed",
-      action: .open(.logbook)),
     place(.statistics, route: .statistics()),
     SearchItem(
       id: "courses",
@@ -350,9 +344,14 @@ private func settingsGroup(isGuest: Bool) -> SearchGroup {
     preferencesRow,
     remindersRow,
     setting(
-      "memory",
-      String(localized: "Memory", table: "Search", comment: "Search row for what Zoonk remembers"),
-      "brain", page: .memory),
+      "aboutYou",
+      String(
+        localized: "About you", table: "AboutYou", comment: "Title of the About you page"),
+      "person", page: .aboutYou,
+      keywords: String(
+        localized: "Memory", table: "Search",
+        comment: "A word people type to find About you in the search, never shown")
+        + " " + String(localized: TextEditing.howYouLearn)),
     SearchItem(
       id: "subscription",
       title: String(
