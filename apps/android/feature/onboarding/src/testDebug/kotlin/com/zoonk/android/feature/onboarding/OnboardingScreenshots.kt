@@ -1199,7 +1199,7 @@ class OnboardingScreenshots {
                 },
                 "instrument" to {
                     Start(
-                        FakeOnboardingApi().apply { draft = understoodDraft(prompt = "play the guitar", understanding = INSTRUMENT) },
+                        FakeOnboardingApi().apply { draft = understoodDraft(prompt = "learn the bagpipes", understanding = INSTRUMENT) },
                         AppRoute.StartGoal(draftId = DRAFT_ID),
                     )
                 },
@@ -1644,7 +1644,14 @@ class OnboardingScreenshots {
 private const val ENEM_DETAILS =
     """{"targetCourse":"Medicine","institution":"USP","reason":"I want to be a doctor","answered":[]}"""
 private const val EXPLAIN = """{"status":"explain","question":"How does inflation work?"}"""
-private const val INSTRUMENT = """{"status":"instrument","instrument":"guitar"}"""
+private const val INSTRUMENT =
+    """
+    {"status":"instrument","instrument":"bagpipes","instrumentChoices":[
+      {"id":"guitar","family":"frets","name":"Guitar"},{"id":"piano","family":"keys","name":"Piano"},
+      {"id":"voice","family":"voice","name":"Singing"},{"id":"violin","family":"bowed","name":"Violin"},
+      {"id":"flute","family":"woodwind","name":"Flute"},{"id":"altoSax","family":"woodwind","name":"Alto sax"},
+      {"id":"trumpet","family":"brass","name":"Trumpet"}]}
+    """
 private const val UNSAFE = """{"status":"unsafe"}"""
 
 /** A free learner's new goals over the last 30 days used up, the next one nine days away. */

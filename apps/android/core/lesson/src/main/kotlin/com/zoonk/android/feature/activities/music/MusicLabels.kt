@@ -51,6 +51,29 @@ class MusicLabels internal constructor(
             display(root),
         )
 
+    /** "Em", as songbooks print it: chords go by letter even where notes are sung as syllables. */
+    fun chordSymbol(
+        root: String,
+        quality: ChordQuality,
+    ): String =
+        MusicNotes.displayName(root, language.takeIf { it in LETTERS_OF_THEIR_OWN } ?: LETTERS) +
+            when (quality) {
+                ChordQuality.Augmented -> "aug"
+                ChordQuality.Diminished -> "dim"
+                ChordQuality.Dominant7 -> "7"
+                ChordQuality.Major -> ""
+                ChordQuality.Major7 -> "maj7"
+                ChordQuality.Minor -> "m"
+                ChordQuality.Minor7 -> "m7"
+            }
+
+    /** What a singer sings: syllables in every language, since the key is the singer's own. */
+    fun sung(note: String): String {
+        val isNamedByLetter = language == LETTERS || language in LETTERS_OF_THEIR_OWN
+        val syllable = MusicNotes.displayName(MusicNotes.withoutOctave(note), if (isNamedByLetter) SYLLABLES else language)
+        return if (language == LETTERS) syllable.replace("Si", "Ti") else syllable
+    }
+
     val stringNames: List<String> get() = OPEN_STRINGS.map(::display)
 
     fun string(index: Int): String =
@@ -78,6 +101,9 @@ class MusicLabels internal constructor(
         Guitar.tuning.indices.map { resources.getString(R.string.activities_music_string_position, string(it), position(it, voicing[it])) }
 
     private companion object {
+        const val LETTERS = "en"
+        const val SYLLABLES = "it"
+        val LETTERS_OF_THEIR_OWN = setOf("de", "pl")
         val OPEN_STRINGS = listOf("E", "A", "D", "G", "B", "E")
     }
 }

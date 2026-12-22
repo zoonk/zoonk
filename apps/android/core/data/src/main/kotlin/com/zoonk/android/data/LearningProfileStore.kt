@@ -61,6 +61,9 @@ class LearningProfileStore(
     suspend fun setShareUsageData(share: Boolean): Boolean =
         update({ it.copy(shareUsageData = share) }, buildJsonObject { put("shareUsageData", share) })
 
+    suspend fun setLeftHanded(isLeftHanded: Boolean): Boolean =
+        update({ it.copy(leftHanded = isLeftHanded) }, buildJsonObject { put("leftHanded", isLeftHanded) })
+
     suspend fun setActiveGoal(goalId: UUID): Boolean =
         update({ it.copy(activeGoalId = goalId) }, buildJsonObject { put("activeGoalId", goalId.toString()) })
 

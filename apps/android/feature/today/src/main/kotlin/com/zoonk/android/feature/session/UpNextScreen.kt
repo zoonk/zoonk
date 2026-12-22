@@ -409,7 +409,8 @@ internal fun UpNextScreen(
                             )
                         }
                     }
-                    if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
+                    // An instrument's Review is a set to play, which no question explains.
+                    if (ready && stop.kind == StopKind.Review && stop.questions != null) ReviewIntro(Modifier.padding(top = 24.dp))
                     if (written && stop.kind == StopKind.Lesson) {
                         Text(
                             stringResource(R.string.session_next_lesson_ready),

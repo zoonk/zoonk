@@ -15,17 +15,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.zoonk.android.feature.activities.music.MusicAudio
 import com.zoonk.android.feature.activities.music.MusicClock
 
@@ -58,6 +51,9 @@ class InstrumentListening(
 
     var onEnded: (() -> Unit)? = null
 
+    /** The microphone didn't open: it's refused, or something else holds it. */
+    var onUnavailable: (() -> Unit)? = null
+
     private val context = context.applicationContext
     private val audioManager = this.context.getSystemService(AudioManager::class.java)
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -73,7 +69,7 @@ class InstrumentListening(
         if (capture != null) return
 
         if (!hasPermission || music.soonestHeardTime() == null) {
-            status = Status.Unavailable
+            unavailable()
             return
         }
 
@@ -104,11 +100,16 @@ class InstrumentListening(
         asked = Asked(asked.target, isPaused = false)
     }
 
-    internal fun end() {
+    private fun end() {
         if (capture == null) return
         val opened = status == Status.Listening
         close()
-        if (opened) onEnded?.invoke() else status = Status.Unavailable
+        if (opened) onEnded?.invoke() else unavailable()
+    }
+
+    private fun unavailable() {
+        status = Status.Unavailable
+        onUnavailable?.invoke()
     }
 
     private fun musicInterrupted() {
@@ -253,26 +254,4 @@ class InstrumentListening(
             }
         }
     }
-}
-
-/** The screen's microphone, closed until [InstrumentListening.open]. It ends when the app is hidden and closes with the screen. */
-@Composable
-fun rememberInstrumentListening(music: MusicAudio): InstrumentListening {
-    val context = LocalContext.current
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val listening = remember(context, music) { InstrumentListening(context, music) }
-
-    DisposableEffect(listening, lifecycle) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) listening.end() }
-        lifecycle.addObserver(observer)
-
-        onDispose {
-            lifecycle.removeObserver(observer)
-            listening.onHeard = null
-            listening.onEnded = null
-            listening.close()
-        }
-    }
-
-    return listening
 }
