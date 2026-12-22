@@ -1,6 +1,6 @@
 import { type QuickChart } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { normalizeString } from "@zoonk/utils/string";
-import { type ChartVisual } from "../../../library/steps/contract/step-contract";
+import { type ChartVisual } from "../../library/steps/contract/step-contract";
 
 const MIN_POINTS = 3;
 const MAX_POINTS = 12;

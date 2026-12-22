@@ -22,10 +22,10 @@ import {
 } from "../../library/generation/content-analytics";
 import { type PlanItemFacts } from "../../plans/_utils/plan-item-facts";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { toCheckedChart } from "./_utils/file-numbers";
 import { createOwnSkill } from "./_utils/own-skill";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { loadRequestFiles } from "./_utils/request-files";
+import { toCheckedChart } from "./file-numbers";
 import { type FirstStopTarget } from "./first-stop-target";
 
 const FIRST_STOP: PlanItemFacts = { firstStop: true };

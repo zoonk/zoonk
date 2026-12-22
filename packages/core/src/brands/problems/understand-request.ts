@@ -8,11 +8,11 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type ProblemIdentityRequest } from "../../library/identity/_utils/identity-requests";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { loadCompanyProducts } from "./_utils/company-products";
-import { toCheckedFileLine } from "./_utils/file-numbers";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
 import { type BrandUnderstanding } from "./brand-request-contract";
 import { loadAnswerPages } from "./company-pages";
+import { toCheckedFileLine } from "./file-numbers";
 import { type RequestReading } from "./problem-request";
 
 const PROBLEM_LOCK_NAMESPACE = 51_886;
