@@ -51,9 +51,11 @@ function FailureAction({
             {t("See plan")}
           </Link>
         )}
-        <Link className={className} href={upgradeHref}>
-          {t("Subscribe")}
-        </Link>
+        {upgradeHref && (
+          <Link className={className} href={upgradeHref}>
+            {t("Subscribe")}
+          </Link>
+        )}
       </>
     );
   }

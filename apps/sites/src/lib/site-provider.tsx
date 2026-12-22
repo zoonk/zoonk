@@ -16,7 +16,6 @@ const SITE: LearnerSite = {
   places: {},
   preloadLessonPlayer: nothingToPreload,
   preloadToday: nothingToPreload,
-  upgradeHref: "https://www.zoonk.com/subscription",
 };
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {

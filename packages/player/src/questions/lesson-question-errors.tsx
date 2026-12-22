@@ -1,5 +1,6 @@
 "use client";
 
+import { useGateTitle } from "@zoonk/learn/_components/gate-title";
 import {
   type HelpLimit,
   HelpLimitNotice,
@@ -71,13 +72,14 @@ export function QuestionLimitNotice({
 
 export function RequestErrorMessage({ error }: { error: LessonQuestionApiError | null }) {
   const t = useExtracted();
+  const gateTitle = useGateTitle();
 
   if (error?.kind === "authentication") {
     return <>{t("You’ve been logged out.")}</>;
   }
 
   if (error?.kind === "subscription") {
-    return <>{t("Asking questions needs a subscription")}</>;
+    return <>{gateTitle(t("Asking questions needs a subscription"))}</>;
   }
 
   if (error?.kind === "unavailable") {
@@ -126,11 +128,11 @@ export function QuestionErrorAction({
   }
 
   if (error?.kind === "subscription") {
-    return (
+    return subscriptionHref ? (
       <Link className={buttonVariants({ className, variant: "outline" })} href={subscriptionHref}>
         {t("Subscribe")}
       </Link>
-    );
+    ) : null;
   }
 
   if (toHelpLimit(error)) {

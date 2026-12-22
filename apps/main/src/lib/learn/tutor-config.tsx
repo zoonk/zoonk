@@ -2,6 +2,7 @@
 
 import { undoMemoryChangesAction } from "@/app/[lang]/(app)/(settings)/settings/memory/actions";
 import { MemoryUpdated } from "@zoonk/learn/memory/memory-updated";
+import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getBrowserApiUrl } from "@zoonk/learner-web/lib/browser-api-url";
@@ -35,6 +36,7 @@ export function useTutorConfig({
   lessonWords?: LessonTutorWords;
   suggestions?: LessonTutorConfig["suggestions"];
 }): LessonTutorConfig {
+  const { upgradeHref } = useLearnerSite();
   const loginHref = useSignUpHref();
 
   return useMemo(
@@ -53,7 +55,7 @@ export function useTutorConfig({
         linkComponent: Link,
         loginHref,
         renderMemoryUpdate,
-        subscriptionHref: "/subscription",
+        subscriptionHref: upgradeHref,
       },
       prompts: lessonWords && {
         walkThrough: lessonWords.walkThrough,
@@ -61,6 +63,6 @@ export function useTutorConfig({
       },
       suggestions,
     }),
-    [appLinks, asksWhy, buddy, canAsk, cards, lessonWords, loginHref, suggestions],
+    [appLinks, asksWhy, buddy, canAsk, cards, lessonWords, loginHref, suggestions, upgradeHref],
   );
 }

@@ -32,8 +32,8 @@ export type LearnerSite = {
   preloadLessonPlayer: () => void;
   /** Loads Today ahead of a tap that goes back to it. */
   preloadToday: () => void;
-  /** Where a learner past a limit goes for more. */
-  upgradeHref: string;
+  /** Where a learner past a limit subscribes. A site that sells no subscription leaves it out. */
+  upgradeHref?: string;
 };
 
 const LearnerSiteContext = createContext<LearnerSite | null>(null);

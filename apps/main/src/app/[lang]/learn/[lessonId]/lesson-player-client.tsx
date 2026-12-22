@@ -13,6 +13,7 @@ import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
+import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { LearningLink } from "@zoonk/learner-web/components/learn/learning-link";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
@@ -160,6 +161,7 @@ function LessonPlayerVisit({
     [endingSlots, storySlots],
   );
 
+  const { upgradeHref } = useLearnerSite();
   const signUp = useSignUpHref();
 
   const routes = useMemo(
@@ -170,9 +172,9 @@ function LessonPlayerVisit({
       personalize: getTailorHref,
       seePlan: (planGoalId: string) => `/start/${planGoalId}`,
       signUp,
-      upgrade: "/subscription",
+      upgrade: upgradeHref,
     }),
-    [routing, signUp],
+    [routing, signUp, upgradeHref],
   );
 
   if (reopenedBlockId) {

@@ -26,6 +26,7 @@ import {
   WaitStrip,
   useRunWait,
 } from "@zoonk/learn/wait/wait-strip";
+import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
@@ -230,6 +231,7 @@ export function LessonWaiting({
   const writing = useLessonWriting({ initialRequest, lessonId: lesson.id });
   const { request } = writing;
   const [starting, setStarting] = useState(false);
+  const { upgradeHref } = useLearnerSite();
   const signUpHref = useSignUpHref();
   const frame = { exitHref, goalId, lesson };
   const waited = getWaitedLesson({ request, saved });
@@ -291,7 +293,7 @@ export function LessonWaiting({
             linkComponent={Link}
             onRetry={writing.retry}
             reason={request}
-            routes={{ signUp: signUpHref, upgrade: "/subscription" }}
+            routes={{ signUp: signUpHref, upgrade: upgradeHref }}
           />
           {alternative && <ReadyLesson alternative={alternative} />}
         </>

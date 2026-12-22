@@ -6,34 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/app/[lang]/device/page.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/login-bar-link.tsx
-#: src/components/public/public-header.tsx
-#: src/components/public/public-visitor-actions.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Zaloguj się"
-
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/components/pricing/free-plan.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "d82w2J"
-msgid "Create a free account"
-msgstr "Załóż bezpłatne konto"
-
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "Wyloguj się"
-
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "C81_uG"
 msgid "Logout"
@@ -58,14 +30,28 @@ msgid "Start a goal"
 msgstr "Wyznacz cel"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/account/user-dropdown-menu.tsx
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
 msgctxt "5Wwopw"
 msgid "Pricing"
 msgstr "Cennik"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
+#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
+#: src/app/[lang]/device/page.tsx
+#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/login-bar-link.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-visitor-actions.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Zaloguj się"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
@@ -105,10 +91,10 @@ msgstr "Blog"
 
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
+#: src/components/account/user-dropdown-menu.tsx
 #: src/components/public/public-footer.tsx
 msgctxt "SENRqu"
 msgid "Help"
@@ -262,9 +248,9 @@ msgid "Mistakes notebook"
 msgstr "Zeszyt błędów"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
 #: src/app/[lang]/c/[code]/certificate-view.tsx
+#: src/components/account/user-dropdown-menu.tsx
 msgctxt "lX2csU"
 msgid "Certificates"
 msgstr "Certyfikaty"
@@ -300,10 +286,10 @@ msgid "Weekly summary"
 msgstr "Podsumowanie tygodnia"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
+#: src/components/account/user-dropdown-menu.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "Statystyki"
@@ -330,10 +316,10 @@ msgid "Quick explanations"
 msgstr "Szybkie wyjaśnienia"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/layout.tsx
 #: src/app/[lang]/(app)/(settings)/settings/page.tsx
+#: src/components/account/user-dropdown-menu.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Ustawienia"
@@ -363,11 +349,11 @@ msgid "Memory"
 msgstr "Pamięć"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
+#: src/components/account/user-dropdown-menu.tsx
 msgctxt "R_6nsx"
 msgid "Subscription"
 msgstr "Subskrypcja"
@@ -430,8 +416,8 @@ msgid "Cancel"
 msgstr "Anuluj"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(catalog)/_components/search-dropdown-item.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
+#: src/components/account/search-dropdown-item.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
@@ -451,19 +437,6 @@ msgstr "poruszaj się"
 msgctxt "-9qP4Y"
 msgid "open"
 msgstr "otwórz"
-
-#: src/app/[lang]/(app)/(catalog)/_components/user-avatar-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "6b2CRH"
-msgid "User menu"
-msgstr "Menu użytkownika"
-
-#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "subscriberPlanName"
-msgid "Plus"
-msgstr "Plus"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx
 msgctxt "ZKtRoA"
@@ -511,6 +484,12 @@ msgstr "Kursy"
 msgctxt "vj_mVz"
 msgid "{belt}, level {level}"
 msgstr "{belt}, poziom {level}"
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/account/user-avatar-menu.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "Menu użytkownika"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -836,6 +815,14 @@ msgctxt "f2NTZG"
 msgid "{count, plural, one {# place} other {# places}}"
 msgstr "{count, plural, one {# profil} few {# profile} many {# profili} other {# profilu}}"
 
+#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/components/pricing/free-plan.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "Załóż bezpłatne konto"
+
 #: src/app/[lang]/(app)/(settings)/_components/settings-aside.tsx
 #: src/app/[lang]/(app)/(settings)/layout.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
@@ -857,6 +844,12 @@ msgctxt "settingsPrivacy"
 msgid "Privacy"
 msgstr "Prywatność"
 
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/components/account/account-dropdown-item.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Wyloguj się"
+
 #. [setting] Study reminders are off: the value beside the Reminders row in Settings
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 msgctxt "remindersOff"
@@ -873,6 +866,13 @@ msgstr "{answered} z {total}"
 msgctxt "hH9Oht"
 msgid "{count, plural, one {# saved} other {# saved}}"
 msgstr "{count, plural, other {Zapisano #}}"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
 
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 msgctxt "IPuXf7"
@@ -2183,7 +2183,7 @@ msgstr "Naucz się czegoś innego"
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
-#: src/components/public/course-start-failure.tsx
+#: src/components/course-start/course-start-failure.tsx
 #: src/components/tools/map-maker.tsx
 msgctxt "FazwRl"
 msgid "Try again"
@@ -2266,7 +2266,7 @@ msgid "Writing lesson 1"
 msgstr "Przygotowujemy lekcję 1"
 
 #: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
-#: src/components/public/course-start-failure.tsx
+#: src/components/course-start/course-start-failure.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Zobacz plan"
@@ -2348,8 +2348,8 @@ msgid "This plan"
 msgstr "Ten plan"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+#: src/components/course-start/course-start-failure.tsx
 #: src/components/pricing/plus-plan.tsx
-#: src/components/public/course-start-failure.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Subskrybuj"
@@ -2877,6 +2877,11 @@ msgstr "Kontynuuj lekcję"
 msgctxt "iFl5p_"
 msgid "You’ve started this lesson. It picks up where you left off."
 msgstr "Ta lekcja jest już rozpoczęta. Wznowisz ją od miejsca przerwania."
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "ndvSzU"
+msgid "We couldn’t start this course."
+msgstr "Nie udało się rozpocząć tego kursu."
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-more-story.ts
@@ -6751,11 +6756,6 @@ msgstr "Subskrybuj"
 msgctxt "pricing.qQDa8p"
 msgid "Unable to start checkout. Contact us at hello@zoonk.com"
 msgstr "Nie udało się rozpocząć płatności. Napisz do nas na hello@zoonk.com"
-
-#: src/components/public/course-start-failure.tsx
-msgctxt "ndvSzU"
-msgid "We couldn’t start this course."
-msgstr "Nie udało się rozpocząć tego kursu."
 
 #. [language-label] Label for choosing the app language.
 #: src/components/public/footer-languages.tsx
