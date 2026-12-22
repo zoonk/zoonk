@@ -1,8 +1,6 @@
 name: E2E Tests (Sites)
 
 on:
-  push:
-    branches: [cw/brand-learning-platform]
   workflow_dispatch:
   workflow_call:
     inputs:
