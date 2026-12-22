@@ -56,7 +56,7 @@ def main(audio):
     raw, bowl = steady(load(folder / "roll.mp3")), steady(load(folder / "glass4.mp3"), 0.3, 3.8)
     size = min(len(raw), len(bowl))
     glass = soften(raw[:size] / np.abs(raw).std() + 0.7 * bowl[:size] / np.abs(bowl).std(), 2800)
-    tick = soften(load(folder / "domino.mp3"), 4200)
+    tick = soften(load(folder / "domino.mp3"), 3000)
 
     # Hits, where things touch.
     down = physics.PRESS * BEAT - 0.42
@@ -72,11 +72,12 @@ def main(audio):
     # Seventy hits in two seconds blur into a buzz, so a real line of dominoes plays under a few clear ones.
     line = run.dominoes
     fall = line.hits[-1] - line.hits[0]
-    falling = soften(steady(load(folder / "cascade.mp3"), 0.4, 2.8), 2800)
+    falling = soften(steady(load(folder / "cascade.mp3"), 0.4, 2.8), 2200)
     size = int((fall + 0.5) * RATE)
     t = np.arange(size) / RATE
     body = np.interp(np.arange(size) * 0.94 % (len(falling) - 2), np.arange(len(falling)), falling)
-    body *= np.clip(t / 0.35, 0.25, 1) * np.clip((fall + 0.06 - t) / 0.06, 0, 1) * 0.55
+    # The line settles after its last hit. Stopped dead, it sounds like a cut.
+    body *= np.clip(t / 0.35, 0.25, 1) * np.exp(-np.maximum(t - fall, 0) / 0.09) * 0.55
     left, right = (body * s for s in side(np.interp(t + line.hits[0], line.hits, line.spots[:, 0]), 48))
     one = tick[int(np.argmax(np.abs(tick) > np.abs(tick).max() * 0.1)) :][: int(0.12 * RATE)]
     one = one / np.abs(one).max() * np.linspace(1, 0, len(one)) * np.abs(body).max() * 1.4
@@ -85,7 +86,7 @@ def main(audio):
     for i in (*range(0, len(line.hits), 3), len(line.hits) - 1):
         at = int((line.hits[i] - line.hits[0]) * RATE)
         clack = np.interp(np.arange(0, len(one) - 1, rng.uniform(0.7, 1.05)), np.arange(len(one)), one)
-        clack *= 0.8 if i in (0, len(line.hits) - 1) else rng.uniform(0.3, 0.5)
+        clack *= 0.55 if i in (0, len(line.hits) - 1) else rng.uniform(0.3, 0.5)
         clack = clack[: len(left) - at]
         left[at : at + len(clack)] += clack
         right[at : at + len(clack)] += clack
