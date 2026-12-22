@@ -195,6 +195,7 @@ describe("a set on a real instrument", () => {
     offline.unmount();
 
     const places = updateLessonPlace.mock.calls.map(([input]) => input.place);
+
     openSet({
       adapters: buildAdapters(lesson, {
         updateLessonPlace: () => Promise.resolve({ status: "updated" }),
