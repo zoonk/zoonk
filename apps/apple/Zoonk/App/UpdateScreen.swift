@@ -58,9 +58,8 @@ struct UpdateScreen: View {
       width: layout.title.width, height: layout.title.height,
       alignment: layout.centersTitle ? .top : .topLeading
     )
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(title.spoken)
-    .accessibilityAddTraits(.isHeader)
+    // One heading, however many lines it takes.
+    .accessibilityRepresentation { Text(title.spoken).accessibilityAddTraits(.isHeader) }
     .position(x: layout.title.midX, y: layout.title.midY)
   }
 
