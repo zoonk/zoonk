@@ -17,8 +17,15 @@ function placeOf(cents: number): number {
   return HALF + (Math.max(-WIDEST_CENTS, Math.min(WIDEST_CENTS, cents)) / WIDEST_CENTS) * HALF;
 }
 
-const DIRECTION_CLASS = "size-[min(44cqi,40cqb,20rem)]";
-const DIRECTION_STROKE = 2.5;
+/** On a phone lying on its side, the string to tune takes one half and the meter the other. */
+const SIDEWAYS_CLASS = {
+  asked:
+    "[@media(height<32em)]:landscape:col-start-1 [@media(height<32em)]:landscape:row-span-3 [@media(height<32em)]:landscape:row-start-1 [@media(height<32em)]:landscape:h-full",
+  frame:
+    "[@media(height<32em)]:landscape:grid [@media(height<32em)]:landscape:grid-flow-col [@media(height<32em)]:landscape:grid-cols-2 [@media(height<32em)]:landscape:grid-rows-[1fr_auto_1fr] [@media(height<32em)]:landscape:gap-x-8 [@media(height<32em)]:landscape:gap-y-2 [@media(height<32em)]:landscape:py-1",
+  strings: "[@media(height<32em)]:landscape:size-[min(22cqi,90cqb)]",
+  title: "[@media(height<32em)]:landscape:items-end [@media(height<32em)]:landscape:self-end",
+};
 
 const STRINGS = {
   box: 160,
@@ -45,7 +52,7 @@ function StringToPluck({
   return (
     <svg
       aria-hidden="true"
-      className={DIRECTION_CLASS}
+      className={cn("size-[min(44cqi,40cqb,20rem)]", SIDEWAYS_CLASS.strings)}
       viewBox={`0 0 ${STRINGS.box} ${STRINGS.box}`}
     >
       {names.map((name, string) => {
@@ -96,21 +103,29 @@ function readTurn({ cents, direction, toleranceCents }: TuningView): Turn | null
   return cents !== null && Math.abs(cents) <= toleranceCents ? "done" : direction;
 }
 
+const TURN_MARKS = {
+  done: { Icon: CheckIcon, className: "text-success-text row-start-1 self-end" },
+  higher: { Icon: ArrowUpIcon, className: "row-start-1 self-end" },
+  lower: { Icon: ArrowDownIcon, className: "row-start-3" },
+};
+
 function TurnMark({ turn }: { turn: Turn }) {
-  const mark = {
-    "aria-hidden": true,
-    className: cn(DIRECTION_CLASS, turn === "done" && "text-success-text"),
-    strokeWidth: DIRECTION_STROKE,
-  };
+  const { Icon, className } = TURN_MARKS[turn];
 
-  if (turn === "done") {
-    return <CheckIcon {...mark} />;
-  }
-
-  return turn === "higher" ? <ArrowUpIcon {...mark} /> : <ArrowDownIcon {...mark} />;
+  return (
+    <Icon
+      aria-hidden="true"
+      className={cn("col-start-1 h-full max-h-[min(56cqi,9rem)] w-auto", className)}
+      strokeWidth={2.5}
+      viewBox="2.5 2.5 19 19"
+    />
+  );
 }
 
-function useTurnWords(): (turn: Turn | null) => string {
+/** Every title keeps its room, so nothing under it moves when one takes a second line. */
+const TITLES: readonly Turn[] = ["done", "higher", "lower"];
+
+function useTurnWords(): (turn: Turn) => string {
   const t = useExtracted();
 
   return (turn) => {
@@ -146,23 +161,28 @@ export function TunerView({
   const zone = placeOf(toleranceCents) - placeOf(-toleranceCents);
 
   return (
-    <PlayStageFrame>
-      <p className="text-title text-center">{turnWords(turn)}</p>
-      <PlayStageBody className="flex-row">
-        <StepName
-          className="flex-1 [--step-name-room:calc(50cqi-1.5rem)]"
-          name={string ? stringName(string.written) : ""}
-        />
+    <PlayStageFrame className={SIDEWAYS_CLASS.frame}>
+      <div className={cn("text-title grid text-center", SIDEWAYS_CLASS.title)}>
+        {TITLES.map((title) => (
+          <p
+            className={cn("col-start-1 row-start-1", title !== (turn ?? "done") && "invisible")}
+            key={title}
+          >
+            {turnWords(title)}
+          </p>
+        ))}
+      </div>
+      <PlayStageBody className={cn("flex-row", SIDEWAYS_CLASS.asked)}>
+        <div className="@container-size grid flex-1 grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] justify-items-center gap-y-1 self-stretch [--step-name-room:calc(100cqi-1rem)] [--step-name:40cqb]">
+          <StepName className="row-start-2" name={string ? stringName(string.written) : ""} />
+          {turn && <TurnMark turn={turn} />}
+        </div>
         <span className="flex flex-1 justify-center">
-          {turn ? (
-            <TurnMark turn={turn} />
-          ) : (
-            <StringToPluck
-              current={current}
-              names={strings.map((item) => stringName(item.written))}
-              widths={stringWidths(strings.map((item) => item.midi))}
-            />
-          )}
+          <StringToPluck
+            current={current}
+            names={strings.map((item) => stringName(item.written))}
+            widths={stringWidths(strings.map((item) => item.midi))}
+          />
         </span>
       </PlayStageBody>
 

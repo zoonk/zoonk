@@ -247,7 +247,7 @@ private struct PlayStepStage: View {
 /// One string at a time: which to pluck, which way its sound must go, and how near it is.
 private struct TunerStage: View {
   /// What to do with the peg, once the string has settled enough to say.
-  private enum Turn {
+  private enum Turn: CaseIterable {
     case done, tighten, loosen
 
     init?(_ tuning: PlayTuning) {
@@ -279,35 +279,76 @@ private struct TunerStage: View {
   var body: some View {
     GeometryReader { proxy in
       let size = proxy.size
-      let half = size.width / 2
       let turn = Turn(tuning)
 
-      VStack(spacing: 24) {
-        Text(title(turn))
-          .typeStyle(.pageTitle)
-          .multilineTextAlignment(.center)
-
-        HStack(spacing: 0) {
-          PlayStepName(
-            name: MusicLabels.stringName(strings[tuning.current].written),
-            size: CGSize(width: half - 24, height: size.height * 0.24)
-          )
+      // A phone on its side has no height for all of it, one above the other.
+      if size.height < 360, size.width > size.height {
+        HStack(spacing: 32) {
+          askedString(turn)
+          VStack(spacing: 12) {
+            heading(turn)
+            meter
+            row
+          }
           .frame(maxWidth: .infinity)
-
-          mark(turn, size: min(size.width * 0.44, size.height * 0.4, 320))
-            .frame(maxWidth: .infinity)
         }
-        .frame(maxHeight: .infinity)
-
-        meter.frame(maxWidth: 672)
-        row.frame(maxWidth: 672)
+        .frame(width: size.width, height: size.height)
+      } else {
+        VStack(spacing: 24) {
+          heading(turn)
+          askedString(turn)
+          meter.frame(maxWidth: 672)
+          row.frame(maxWidth: 672)
+        }
+        .frame(width: size.width, height: size.height)
       }
-      .frame(width: size.width, height: size.height)
     }
     .accessibilityHidden(true)
   }
 
-  private func title(_ turn: Turn?) -> LocalizedStringResource {
+  /// In the room of the longest title, so nothing under it moves when one takes a second line.
+  private func heading(_ turn: Turn?) -> some View {
+    ZStack(alignment: .top) {
+      ForEach(Turn.allCases, id: \.self) { each in
+        Text(title(each))
+          .opacity(each == turn ?? .done ? 1 : 0)
+      }
+    }
+    .typeStyle(.pageTitle)
+    .multilineTextAlignment(.center)
+  }
+
+  /// The string's name, which way to turn its peg once it settles, and beside them which one to
+  /// pluck.
+  private func askedString(_ turn: Turn?) -> some View {
+    GeometryReader { proxy in
+      let size = proxy.size
+      let largestMark = min(size.width * 0.28, 144)
+      let drawing = min(size.width * 0.44, size.height * 0.8, 320)
+
+      HStack(spacing: 0) {
+        VStack(spacing: 4) {
+          Color.clear.overlay(alignment: .bottom) {
+            if let turn, turn != .loosen { mark(turn, largest: largestMark) }
+          }
+          PlayStepName(
+            name: MusicLabels.stringName(strings[tuning.current].written),
+            size: CGSize(width: size.width / 2 - 24, height: size.height * 0.4))
+          Color.clear.overlay(alignment: .top) {
+            if turn == .loosen { mark(.loosen, largest: largestMark) }
+          }
+        }
+        .frame(maxWidth: .infinity)
+
+        stringToPluck
+          .frame(width: drawing, height: drawing)
+          .frame(maxWidth: .infinity)
+      }
+      .frame(width: size.width, height: size.height)
+    }
+  }
+
+  private func title(_ turn: Turn) -> LocalizedStringResource {
     switch turn {
     case .tighten:
       LocalizedStringResource(
@@ -317,27 +358,20 @@ private struct TunerStage: View {
       LocalizedStringResource(
         "Loosen the string", table: "ActivitiesPlay",
         comment: "The title while a string sounds too high: turn its peg to make it looser.")
-    case .done, nil:
+    case .done:
       LocalizedStringResource(
         "Tune each string", table: "ActivitiesPlay",
         comment: "Over the tuner, before playing an instrument with strings.")
     }
   }
 
-  @ViewBuilder
-  private func mark(_ turn: Turn?, size: Double) -> some View {
-    if let turn {
-      Image(systemName: turn.symbol)
-        .resizable()
-        .scaledToFit()
-        .fontWeight(.semibold)
-        .foregroundStyle(turn == .done ? .successText : Color(.foreground))
-        .frame(width: size * 0.7, height: size * 0.7)
-        .frame(width: size, height: size)
-    } else {
-      stringToPluck
-        .frame(width: size, height: size)
-    }
+  private func mark(_ turn: Turn, largest: Double) -> some View {
+    Image(systemName: turn.symbol)
+      .resizable()
+      .scaledToFit()
+      .fontWeight(.semibold)
+      .foregroundStyle(turn == .done ? .successText : Color(.foreground))
+      .frame(maxWidth: largest, maxHeight: largest)
   }
 
   /// The strings as they lie on the neck, with an open ring on the one to pluck.
