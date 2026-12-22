@@ -6,7 +6,8 @@ import {
   getCallMonthlyBudgetMicros,
   getDailySpendBudgetMicros,
   getEstimatedCostMicros,
-  getLiveCallReservationMicros,
+  getGeminiLiveCostMicros,
+  getGptLiveCostMicros,
   getUsageRule,
 } from "../limits";
 import { evaluateUsage, getCallTimeLeft } from "./evaluate-usage";
@@ -239,11 +240,19 @@ describe("the plan's call time", () => {
     ]);
   });
 
-  it.each([60, 5 * 60, 20 * 60])(
-    "keeps a month of Plus's call minutes, spent in calls of %i seconds, within its call budget",
-    (seconds) => {
+  // About what a goodbye adds. Whichever model is the default, minutes run out before money.
+  const GOODBYE_SECONDS = 10;
+
+  it.each(
+    [60, 5 * 60, 20 * 60].flatMap((seconds) => [
+      { cost: getGeminiLiveCostMicros, model: "Gemini Live", seconds },
+      { cost: getGptLiveCostMicros, model: "GPT-Live", seconds },
+    ]),
+  )(
+    "keeps a month of Plus's call minutes, spent on $model in calls of $seconds seconds, within its call budget",
+    ({ cost, seconds }) => {
       const { rolling30Days = 0 } = getUsageRule({ kind: "conversation", tier: "plus" });
-      const spent = (rolling30Days / seconds) * getLiveCallReservationMicros(seconds);
+      const spent = (rolling30Days / seconds) * cost(seconds + GOODBYE_SECONDS);
 
       expect(spent).toBeLessThanOrEqual(getCallMonthlyBudgetMicros("plus"));
     },

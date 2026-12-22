@@ -13,7 +13,7 @@ import {
 import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import {
@@ -218,25 +218,19 @@ describe("a live call's fallback", () => {
   });
 
   it("drops an answer from the first model that comes after the second took over", async () => {
-    const { connectionId, conversation, offer } = await call();
+    const { connectionId, offer } = await call();
     const late = Promise.withResolvers<boolean>();
     const saves: Promise<boolean>[] = [];
 
     // Its request was given up on, yet Google made the session and says so later.
-    const slowGemini: LiveCallProvider = {
-      ...geminiLive,
-      open: (_call, save) => {
-        saves.push(late.promise.then(() => save("late-session")));
-        return Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
-      },
-    };
-
-    await redeemLiveCallSdp({
-      connectionId,
-      conversationId: conversation.id,
-      input: { sdp: "test-offer" },
-      providers: [slowGemini, gptLive],
+    const open = vi.spyOn(geminiLive, "open").mockImplementation((_call, save) => {
+      saves.push(late.promise.then(() => save("late-session")));
+      return Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
     });
+
+    onTestFinished(() => open.mockRestore());
+
+    await expect(offer()).resolves.toMatchObject({ protocol: "gpt-live", status: "ready" });
 
     late.resolve(true);
 
