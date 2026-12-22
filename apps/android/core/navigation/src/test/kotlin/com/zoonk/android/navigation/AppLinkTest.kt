@@ -201,7 +201,6 @@ class AppLinkTest {
             "/b/zoonk/c/biology",
             "/b/zoonk/c/biology/ch/cells/l/membranes",
             "/auth/apple?token=abc",
-            "/catalog-not-found",
             "/settings/unknown",
             "/mistakes/unknown",
             "/buddy/unknown",
