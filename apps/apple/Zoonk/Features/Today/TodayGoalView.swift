@@ -101,7 +101,6 @@ struct TodayGoalView: View {
       \.barHoldsMainAction,
       asksAfterExam || TodayActions.hasMainAction(next: view.next)
     )
-    .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
       guard !isCovered, let lessonPlayer else { return }
       await withTaskGroup(of: Void.self) { group in
@@ -278,12 +277,7 @@ struct TodayGoalView: View {
     if case .finished = view.next { true } else { false }
   }
 
-  private var isAfterExam: Bool { view.exam?.stage == .afterExam }
-
-  private var asksAfterExam: Bool {
-    isAfterExam && !isFinished
-      && plans.plan(goalId: view.goal.id).value?.plan.keepsStudying == false
-  }
+  private var asksAfterExam: Bool { view.examOver && !isFinished }
 
   private var language: LanguageTodayView? {
     view.goal.kind == .language ? store.languageToday(goalID: view.goal.id).value : nil

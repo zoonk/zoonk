@@ -675,20 +675,20 @@ struct TodayExamMomentSection: View {
   @Binding var checked: Set<ExamView.ChecklistItem>
 
   var body: some View {
-    if let words = moment.words {
-      TodayPrompt(isOpen: $isOpen, mark: moment.icon, label: openLabel) {
-        Text(words.title)
-      } details: {
-        details(words)
-      } actions: {
-        Button {
-          isOpen = false
-          router.open(.exam())
-        } label: {
-          openLabel
-        }
-        .mainActionUnlessBarHoldsOne()
+    let words = moment.words
+
+    TodayPrompt(isOpen: $isOpen, mark: moment.icon, label: openLabel) {
+      Text(words.title)
+    } details: {
+      details(words)
+    } actions: {
+      Button {
+        isOpen = false
+        router.open(.exam())
+      } label: {
+        openLabel
       }
+      .mainActionUnlessBarHoldsOne()
     }
   }
 
@@ -709,14 +709,14 @@ struct TodayExamMomentSection: View {
         .typeStyle(.data)
     }
 
-    SuggestionDescription {
-      ExamMomentBody(words: words)
+    if let body = words.body {
+      SuggestionDescription(Text(body))
     }
 
-    ExamChecklistRows(moment: moment, checked: $checked)
+    if !moment.checklist.isEmpty {
+      ExamChecklistRows(items: moment.checklist, checked: $checked)
 
-    if let tools = moment.toolsLine {
-      Text(tools)
+      ExamToolsLine(tools: moment.tools)
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
     }

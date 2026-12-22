@@ -81,6 +81,8 @@ struct TodayView: Decodable, Equatable, Sendable {
   var dayEndsAt: Int?
   let exam: ExamMoment?
   let examChoice: ExamChoice?
+  /// The exam's last day passed and the learner hasn't said whether they go on.
+  let examOver: Bool
   /// The Focus test's first sitting, while Today suggests it.
   let focusTest: FocusTestSummary.Size?
   let goal: Goal
