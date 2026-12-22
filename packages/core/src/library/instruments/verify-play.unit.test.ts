@@ -71,9 +71,27 @@ describe(scorePlay, () => {
     ["ukulele", "G4", 67, { strings: [null, null, { finger: 3, fret: 3 }, null] }],
     ["viola", "C5", 72, { finger: 2, fret: 3, string: 3 }],
     ["violin", "C#5", 73, { finger: 2, fret: 4, string: 2 }],
-    ["voice", "G4", 67, { degree: 5, semitones: -5 }],
+    ["voice", "G4", 67, { degree: 5, semitones: 7 }],
   ])("puts the hands on the %s where its teachers do", (instrument, note, midi, hands) => {
     expect(position(instrument, note)).toMatchObject({ midi, position: hands });
+  });
+
+  it("names no finger once a tune reaches past the hand, so none runs out", () => {
+    const set = oneNote("accordion", "G4");
+    const [part] = set.parts;
+
+    const steps = ["G4", "A4"].map((note) => ({
+      beats: 1,
+      sound: { kind: "note" as const, note },
+    }));
+
+    const score = part && scorePlay({ ...set, parts: [{ ...part, steps }] });
+
+    expect(position("accordion", "G4")?.position).toMatchObject({ keys: [{ finger: 5 }] });
+
+    expect(
+      score?.parts[0]?.steps.map((step) => step.kind === "note" && step.position),
+    ).toMatchObject([{ keys: [{ finger: null }] }, { keys: [{ finger: null }] }]);
   });
 
   it("writes notation in the key, with bars, beams and only the accidentals it needs", () => {

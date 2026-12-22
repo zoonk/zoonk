@@ -64,9 +64,9 @@ export function wholeTunes(instrument: Instrument, write: PartWriter): LessonDra
 }
 
 /** The chords are in `home`, so a tune played in another key takes its second half in their place. */
-function underneath(id: TuneId, write: PartWriter) {
+function underneath({ every, id, write }: { every: number; id: TuneId; write: PartWriter }) {
   return write.wide === write.home
-    ? write.tuneChords("chords", id, { beat: true, every: 3, tempo: 66 })
+    ? write.tuneChords("chords", id, { beat: true, every, tempo: 66 })
     : write.tune("second-half", id, { part: "second" });
 }
 
@@ -90,7 +90,7 @@ export function wholeSongs(write: PartWriter): LessonDraft[] {
         "next-notes/walk",
         write.tune("first-half", "amazing-grace", { part: "first" }),
         write.tune("tune", "amazing-grace"),
-        underneath("amazing-grace", write),
+        underneath({ every: 3, id: "amazing-grace", write }),
       ],
       shows: ["first-half"],
     },
@@ -100,7 +100,7 @@ export function wholeSongs(write: PartWriter): LessonDraft[] {
         "next-notes/phrase",
         write.tune("first-half", "happy-birthday", { part: "first" }),
         write.tune("tune", "happy-birthday", { beat: true, tempo: 76 }),
-        underneath("happy-birthday", write),
+        underneath({ every: 1, id: "happy-birthday", write }),
       ],
       shows: ["first-half"],
     },
