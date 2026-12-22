@@ -121,20 +121,24 @@ export function partSkillKey(partKey: string): string {
   return partKey.slice(0, partKey.indexOf("/"));
 }
 
+export const playMarkSchema = z
+  .enum(["along", "heard", "helped", "missed", "rest"])
+  .meta({
+    description:
+      "How a step went. `along`: the app played it. `helped`: only help got through it. `missed`: the beat went on without it",
+    id: "PlayMark",
+  });
+
+export type PlayMark = z.infer<typeof playMarkSchema>;
+
 const playedPartSchema = z
   .strictObject({
-    heard: z
-      .number()
-      .min(0)
-      .max(1)
-      .meta({ description: "Share of its steps played, rests left out; 0 in Play along" }),
-    helped: z
-      .int()
-      .min(0)
-      .max(MAX_PLAY_STEPS * MAX_PLAY_TIMES)
-      .meta({ description: "Steps only help got through" }),
     key: partKeySchema,
-    switched: z.boolean().meta({ description: "It ended in Play along after starting by ear" }),
+    marks: z
+      .array(playMarkSchema)
+      .min(1)
+      .max(MAX_PLAY_STEPS * MAX_PLAY_TIMES)
+      .meta({ description: "One for each step in the order played, its repeats included" }),
     tempo: z.int().min(MIN_PLAY_TEMPO).max(MAX_PLAY_TEMPO),
   })
   .meta({ id: "PlayedPart" });

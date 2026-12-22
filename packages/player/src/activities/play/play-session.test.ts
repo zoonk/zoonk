@@ -1,5 +1,5 @@
 import halfPlayedSets from "@zoonk/core/fixtures/play-work.json";
-import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
+import { type PlayMark, playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
 import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import {
   activityContentFixtures,
@@ -150,6 +150,10 @@ function times(count: number, action: () => void) {
 
 const PART_STEPS = { chords: 10, notes: 6 };
 
+function runOf(count: number, mark: PlayMark): PlayMark[] {
+  return Array.from({ length: count }, () => mark);
+}
+
 describe("a hands-free set", () => {
   it("moves on by itself as each thing is played, to the end", () => {
     const set = openSet();
@@ -161,7 +165,11 @@ describe("a hands-free set", () => {
 
     expect(set.played()).toMatchObject({
       listened: true,
-      parts: [{ heard: 1 }, { heard: 1 }, { heard: 1 }],
+      parts: [
+        { marks: runOf(6, "heard") },
+        { marks: runOf(2, "heard") },
+        { marks: runOf(8, "heard") },
+      ],
     });
   });
 
@@ -247,7 +255,7 @@ describe("a hands-free set", () => {
     times(PART_STEPS.notes + PART_STEPS.chords - 1, () => set.hear("right"));
 
     expect(set.read().stage).toBe("done");
-    expect(set.played().parts[0]).toMatchObject({ helped: 1, switched: false });
+    expect(set.played().parts[0]?.marks).toStrictEqual(["helped", ...runOf(5, "heard")]);
   });
 
   it("plays a part along after two passed in a row, and listens again from the next", () => {
@@ -270,9 +278,9 @@ describe("a hands-free set", () => {
     expect(set.played()).toMatchObject({
       listened: true,
       parts: [
-        { helped: 2, switched: true },
-        { heard: 1, switched: false },
-        { heard: 1, switched: false },
+        { marks: [...runOf(2, "helped"), ...runOf(4, "along")] },
+        { marks: runOf(2, "heard") },
+        { marks: runOf(8, "heard") },
       ],
     });
   });
@@ -322,7 +330,7 @@ describe("a part that keeps time", () => {
     set.wait(20 * SECOND);
 
     expect(set.read().stage).toBe("done");
-    expect(set.played().parts[0]).toMatchObject({ heard: 0, helped: 0, switched: false });
+    expect(set.played().parts[0]?.marks).toStrictEqual(runOf(15, "missed"));
   });
 
   it("names large the same step the strip marks, a note already heard included", () => {

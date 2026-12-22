@@ -1,5 +1,5 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { playSetViewSchema } from "@zoonk/core/library/instruments/play-score-contract";
+import { playScoreSchema } from "@zoonk/core/library/instruments/play-score-contract";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import {
   formattedAnswerSchema,
@@ -40,7 +40,12 @@ export const studyBlockDetailResponseSchema = z
     answeredQuestions: checkpointAnsweredQuestionsSchema,
     block: studyBlockSchema,
     hints: z.boolean().meta({ description: "False in checkpoints: a duel without hints" }),
-    play: playSetViewSchema.optional(),
+    play: playScoreSchema
+      .optional()
+      .meta({
+        description:
+          "The set an instrument course's practice, Review or stage end plays in place of questions. Finish the block with what was heard (`played`)",
+      }),
     questions: z.array(studyBlockQuestionSchema),
     sayIt: studyBlockSayItSchema
       .nullable()

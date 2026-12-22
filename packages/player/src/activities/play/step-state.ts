@@ -1,7 +1,7 @@
+import { type PlayMark } from "@zoonk/core/library/instruments/play-contract";
 import { type PlayScoreStep } from "@zoonk/core/library/instruments/play-score-contract";
 import { type PlaySnapshot } from "./play-context";
 import { shownStepIndex } from "./play-sequence";
-import { type PlayMark } from "./play-work";
 
 export type StepState = PlayMark | "ahead" | "now";
 

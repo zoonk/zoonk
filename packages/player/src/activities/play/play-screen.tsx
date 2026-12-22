@@ -6,7 +6,6 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
-import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
@@ -25,8 +24,6 @@ import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
 import { PlayedStrips } from "./played-strips";
 import { type PlaySet, usePlaySet } from "./use-play-set";
 import { useSetWords } from "./use-set-words";
-
-const playedKey = (stepId: string) => `zoonk:played:${stepId}`;
 
 function savedWork(state: LessonPlayerState, stepId: string): PlayWork | null {
   return readPlayWork(exerciseDraft(state, stepId)?.work ?? replayDraft(state, stepId)?.work);
@@ -67,26 +64,21 @@ function PlayedView({ content, score, set, stepId }: PlayStep & { set: PlaySet }
   const isSaved = screen.practice?.view === "debrief";
   const hasFailed = !isSaved && state.checkFailed;
 
-  const work =
-    set.snapshot.stage === "done"
-      ? set.snapshot
-      : readPlayWork({ [PLAY_WORK_KEY]: tabStorage.get(playedKey(stepId)) ?? "" });
-
   const answer = state.answers[stepId];
 
-  const listened =
+  const played =
     answer?.kind === "activity" && answer.answer.kind === "played"
-      ? answer.answer.listened
-      : work?.listened;
+      ? answer.answer
+      : toPlayedSet({ parts: score.parts, work: set.snapshot });
 
   return (
     <>
       <div className="flex flex-1 flex-col" data-slot="lesson-screen">
         <InteractiveStepLayout>
           <LessonQuestion id={labelId}>
-            {listened ? words.whatWasPlayed : words.playedAlong}
+            {played.listened ? words.whatWasPlayed : words.playedAlong}
           </LessonQuestion>
-          <PlayedStrips marks={work?.marks ?? []} score={score} />
+          <PlayedStrips played={played} score={score} />
           {content.check.kind === "explore" && <LessonBody>{content.check.explanation}</LessonBody>}
         </InteractiveStepLayout>
       </div>
@@ -136,10 +128,7 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
   const view = screen.practice?.view;
 
   const set = usePlaySet({
-    onDone: (work) => {
-      tabStorage.set(playedKey(stepId), JSON.stringify(work));
-      send(work, score.parts);
-    },
+    onDone: (work) => send(work, score.parts),
     onWork: (work, isMidPart) =>
       actions.editPractice?.(stepId, PLAY_WORK_KEY, JSON.stringify(work), isMidPart),
     score,

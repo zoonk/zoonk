@@ -1,3 +1,4 @@
+import { type PlayMark } from "@zoonk/core/library/instruments/play-contract";
 import {
   type PlayScorePart,
   type PlayScoreStep,
@@ -6,7 +7,6 @@ import { isMatch, isPitchOf, targetOf } from "./heard-match";
 import { type PlayContext, type PlayPhase, RING_MS } from "./play-context";
 import { partSequence, stepMidis } from "./play-sequence";
 import { type PlayTimeline, createTimeline, stepAt } from "./play-timeline";
-import { type PlayMark } from "./play-work";
 
 /** The microphone opens at least this long before the first note, however fast the count was. */
 const OPEN_MS = 60;

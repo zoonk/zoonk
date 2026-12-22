@@ -5,7 +5,6 @@ import {
   instrumentIdSchema,
   partShape,
   playedNoteSchema,
-  playedSetSchema,
 } from "./play-contract";
 import { midiSchema, playDrawingSchema, playPositionSchema } from "./play-position-contract";
 
@@ -62,9 +61,7 @@ const limitsSchema = z
           .meta({ description: "Tries that sounded but didn't match before the position pulses" }),
         passAfterTries: z
           .int()
-          .meta({
-            description: "Such tries before the step passes, left open and counted in `helped`",
-          }),
+          .meta({ description: "Such tries before the step passes, marked `helped`" }),
         pauseAfterMs: z.int().meta({ description: "Silence before the set pauses" }),
         playAfterMs: z
           .int()
@@ -126,18 +123,3 @@ export const playScoreSchema = z
 export type PlayScore = z.infer<typeof playScoreSchema>;
 export type PlayScorePart = PlayScore["parts"][number];
 export type PlayScoreStep = z.infer<typeof scoreStepSchema>;
-
-export const playSetViewSchema = z
-  .object({
-    played: playedSetSchema
-      .nullable()
-      .meta({ description: "What was heard, once the block is finished" }),
-    score: playScoreSchema,
-  })
-  .meta({
-    description:
-      "The set an instrument course's practice, Review or stage end plays in place of questions. Finish the block with what was heard (`played`)",
-    id: "PlaySetView",
-  });
-
-export type PlaySetView = z.infer<typeof playSetViewSchema>;

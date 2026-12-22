@@ -44,7 +44,7 @@ import { useMicrophoneNote } from "./microphone-note";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, partSegments, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
-import { type PlayWork, isPlayedOut, newPlayWork, toPlayedSet } from "./play-work";
+import { isPlayedOut, newPlayWork, toPlayedSet } from "./play-work";
 import { PlayedStrips } from "./played-strips";
 import { type PlaySet, usePlaySet } from "./use-play-set";
 import { useSetWords } from "./use-set-words";
@@ -142,15 +142,15 @@ function ResultView({
   finishing,
   onAgain,
   onFinish,
+  played,
   score,
-  work,
 }: {
   failed: boolean;
   finishing: boolean;
   onAgain: () => void;
   onFinish: () => void;
+  played: PlayedSet;
   score: PlayScore;
-  work: PlayWork;
 }) {
   const t = useExtracted();
   const words = useSetWords(score);
@@ -158,8 +158,8 @@ function ResultView({
   return (
     <>
       <TaskBody>
-        <h1 className="text-title">{work.listened ? words.whatWasPlayed : words.playedAlong}</h1>
-        <PlayedStrips marks={work.marks} score={score} />
+        <h1 className="text-title">{played.listened ? words.whatWasPlayed : words.playedAlong}</h1>
+        <PlayedStrips played={played} score={score} />
       </TaskBody>
       <TaskActionBar note={failed && t("Something went wrong. Try again.")}>
         <TaskActions
@@ -226,6 +226,7 @@ function BlockSet({
     work,
   });
 
+  const played = toPlayedSet({ parts: score.parts, work });
   const readsStaff = score.parts.some((part) => part.view === "staff");
 
   useEffect(() => {
@@ -243,9 +244,7 @@ function BlockSet({
   async function end() {
     setStatus("finishing");
 
-    const outcome = await finish(toPlayedSet({ parts: score.parts, work })).catch(
-      (): StudyFinishOutcome => ({ status: "failed" }),
-    );
+    const outcome = await finish(played).catch((): StudyFinishOutcome => ({ status: "failed" }));
 
     if (outcome.status === "finished") {
       keep(key, null);
@@ -267,8 +266,8 @@ function BlockSet({
           finishing={status === "finishing"}
           onAgain={() => start({ again: true })}
           onFinish={() => void end()}
+          played={played}
           score={score}
-          work={work}
         />
       )}
     </div>

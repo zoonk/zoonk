@@ -1,31 +1,28 @@
 import { type GradedAnswer } from "../learner/answer-rating";
 import { type PlayedSet } from "../library/instruments/play-contract";
 
-type PlayedPart = PlayedSet["parts"][number];
+type Played = { listened: boolean; part: Pick<PlayedSet["parts"][number], "marks"> };
 
 /** The listener misses about one right sound in ten, so a part heard this well was played whole. */
 const HEARD_WHOLE = 0.9;
 const HEARD_ENOUGH = 0.5;
 
-/** The share that counts as heard: nothing was, in a set nobody listened to. */
-export function getHeard({
-  listened,
-  part,
-}: {
-  listened: boolean;
-  part: Pick<PlayedPart, "heard">;
-}): number {
-  return listened ? part.heard : 0;
+/** The share of a part's sounds that was heard: none, in a set nobody listened to. */
+export function getHeard({ listened, part }: Played): number {
+  const sounds = part.marks.filter((mark) => mark !== "rest");
+
+  return listened && sounds.length > 0
+    ? sounds.filter((mark) => mark === "heard").length / sounds.length
+    : 0;
 }
 
-export function isPlayedClean({
-  listened,
-  part,
-}: {
-  listened: boolean;
-  part: Pick<PlayedPart, "heard" | "helped" | "switched">;
-}): boolean {
-  return getHeard({ listened, part }) >= HEARD_WHOLE && part.helped === 0 && !part.switched;
+/** Help got through a step, or Play along took over from the ear. */
+function hadHelp({ listened, part: { marks } }: Played): boolean {
+  return marks.includes("helped") || (listened && marks.includes("along"));
+}
+
+export function isPlayedClean(played: Played): boolean {
+  return getHeard(played) >= HEARD_WHOLE && !hadHelp(played);
 }
 
 /**
@@ -35,7 +32,7 @@ export function isPlayedClean({
 export function gradePlayedParts({
   listened,
   parts,
-}: Pick<PlayedSet, "listened"> & { parts: readonly PlayedPart[] }): Omit<
+}: Pick<PlayedSet, "listened"> & { parts: readonly Played["part"][] }): Omit<
   GradedAnswer,
   "durationMs"
 > {
@@ -45,6 +42,6 @@ export function gradePlayedParts({
   return {
     isCorrect: heard >= HEARD_ENOUGH,
     score: heard >= HEARD_WHOLE ? 1 : heard,
-    usedHint: parts.some((part) => part.helped > 0 || part.switched),
+    usedHint: parts.some((part) => hadHelp({ listened, part })),
   };
 }

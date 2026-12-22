@@ -116,7 +116,10 @@ describe("an instrument from day to day", () => {
 
     const view = await getStudyBlock(review);
 
-    expect(view).toMatchObject({ detail: { play: { played: null } }, status: "ready" });
+    expect(view).toMatchObject({
+      detail: { play: { instrument: { id: "guitar" } } },
+      status: "ready",
+    });
 
     const finished = await finishSet({ ...review, played: playedAll(review.fields) });
 
@@ -231,7 +234,7 @@ describe("an instrument from day to day", () => {
 
     const finished = await finishSet({
       ...practice,
-      played: playedAll(practice.fields, { heard: 1, listened: false }),
+      played: playedAll(practice.fields, { listened: false }),
     });
 
     expect(finished.status).toBe("ready");

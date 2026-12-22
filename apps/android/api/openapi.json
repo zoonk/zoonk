@@ -28785,26 +28785,19 @@
       "PlayedPart": {
         "type": "object",
         "properties": {
-          "heard": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "Share of its steps played, rests left out; 0 in Play along"
-          },
-          "helped": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 256,
-            "description": "Steps only help got through"
-          },
           "key": {
             "type": "string",
             "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
             "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
           },
-          "switched": {
-            "type": "boolean",
-            "description": "It ended in Play along after starting by ear"
+          "marks": {
+            "minItems": 1,
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayMark"
+            },
+            "description": "One for each step in the order played, its repeats included"
           },
           "tempo": {
             "type": "integer",
@@ -28813,13 +28806,22 @@
           }
         },
         "required": [
-          "heard",
-          "helped",
           "key",
-          "switched",
+          "marks",
           "tempo"
         ],
         "additionalProperties": false
+      },
+      "PlayMark": {
+        "type": "string",
+        "enum": [
+          "along",
+          "heard",
+          "helped",
+          "missed",
+          "rest"
+        ],
+        "description": "How a step went. `along`: the app played it. `helped`: only help got through it. `missed`: the beat went on without it"
       },
       "LessonPlaceExample": {
         "type": "object",
@@ -41827,9 +41829,6 @@
             "$ref": "#/components/schemas/ActivityReadingsMarkText"
           },
           {
-            "$ref": "#/components/schemas/ActivityReadingsPlay"
-          },
-          {
             "$ref": "#/components/schemas/ActivityReadingsSheet"
           },
           {
@@ -48675,7 +48674,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "Such tries before the step passes, left open and counted in `helped`"
+            "description": "Such tries before the step passes, marked `helped`"
           },
           "pauseAfterMs": {
             "type": "integer",
@@ -67449,9 +67448,10 @@
             "description": "False in checkpoints: a duel without hints"
           },
           "play": {
+            "description": "The set an instrument course's practice, Review or stage end plays in place of questions. Finish the block with what was heard (`played`)",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PlaySetView"
+                "$ref": "#/components/schemas/PlayScore"
               }
             ]
           },
@@ -67719,29 +67719,6 @@
           "trueFalseLabels"
         ],
         "additionalProperties": false
-      },
-      "PlaySetView": {
-        "type": "object",
-        "properties": {
-          "played": {
-            "nullable": true,
-            "description": "What was heard, once the block is finished",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlayedSet"
-              }
-            ]
-          },
-          "score": {
-            "$ref": "#/components/schemas/PlayScore"
-          }
-        },
-        "required": [
-          "played",
-          "score"
-        ],
-        "additionalProperties": false,
-        "description": "The set an instrument course's practice, Review or stage end plays in place of questions. Finish the block with what was heard (`played`)"
       },
       "StudyBlockSayIt": {
         "type": "object",
@@ -76572,37 +76549,6 @@
         ],
         "additionalProperties": false
       },
-      "ActivityReadingsPlay": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "play"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "listened": {
-            "type": "boolean",
-            "description": "False when the whole set was Play along, with no microphone"
-          },
-          "parts": {
-            "minItems": 1,
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlayedPart"
-            },
-            "description": "One for each of the set's parts, once each"
-          }
-        },
-        "required": [
-          "kind",
-          "listened",
-          "parts"
-        ],
-        "additionalProperties": false
-      },
       "ActivityReadingsSheet": {
         "type": "object",
         "properties": {
@@ -76774,7 +76720,6 @@
               "setup",
               "mapExplorer",
               "markText",
-              "play",
               "sheet",
               "shortWriting",
               "speak",

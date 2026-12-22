@@ -73,7 +73,7 @@ export function SessionBlockClient({
           key={detail.block.id}
           leftHanded={leftHanded}
           saveLeftHanded={setLeftHandedAction}
-          score={detail.play.score}
+          score={detail.play}
           title={stop ? stopTitle(stop) : blockTitle(detail.block)}
         />
       </TaskStudyBlockSkip>

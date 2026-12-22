@@ -16,22 +16,29 @@ const timeZone = "UTC";
 /** What a device sends for a set it heard: every part, each as well as `heard` says. */
 export function playedAll(
   fields: PlayFields,
-  {
-    heard = 1,
-    listened = true,
-    ...rest
-  }: Partial<PlayedSet["parts"][number]> & { listened?: boolean } = {},
+  { heard = 1, listened = true }: { heard?: number; listened?: boolean } = {},
 ): PlayedSet {
   return {
     listened,
-    parts: fields.parts.map(({ key, tempo }) => ({
-      heard,
-      helped: 0,
-      key,
-      switched: false,
-      tempo,
-      ...rest,
-    })),
+    parts: fields.parts.map(({ key, steps, tempo, times }) => {
+      const sequence = Array.from({ length: times }, () => steps).flat();
+
+      return {
+        key,
+        marks: sequence.map(({ sound }, index) => {
+          if (sound.kind === "rest") {
+            return "rest";
+          }
+
+          if (!listened) {
+            return "along";
+          }
+
+          return index < Math.round(sequence.length * heard) ? "heard" : "missed";
+        }),
+        tempo,
+      };
+    }),
   };
 }
 
@@ -104,7 +111,7 @@ export async function findPlaySet(blockId: string): Promise<PlayFields> {
     throw new Error(`Block ${blockId} holds no set`);
   }
 
-  return play.fields;
+  return play;
 }
 
 export function finishSet({

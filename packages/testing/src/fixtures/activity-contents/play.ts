@@ -150,33 +150,41 @@ export const playModes = {
   }),
 };
 
+/** `heard 3, helped 1` is three steps heard, then one only help got through. */
+function marks(runs: string): string[] {
+  return runs.split(", ").flatMap((run) => {
+    const [mark = "", times] = run.split(" ");
+    return Array.from({ length: Number(times) }, () => mark);
+  });
+}
+
 /** The answers `play` can get: by ear with some help, switched to Play along partway, and Play along from the start. */
 export const playedAnswers = {
   byEar: {
     kind: "played",
     listened: true,
     parts: [
-      { heard: 1, helped: 0, key: "three-notes/down", switched: false, tempo: 60 },
-      { heard: 1, helped: 0, key: "em/alone", switched: false, tempo: 60 },
-      { heard: 0.75, helped: 2, key: "em-d/change", switched: false, tempo: 60 },
+      { key: "three-notes/down", marks: marks("heard 6"), tempo: 60 },
+      { key: "em/alone", marks: marks("heard 2"), tempo: 60 },
+      { key: "em-d/change", marks: marks("heard 3, helped 2, heard 3"), tempo: 60 },
     ],
   },
   playAlong: {
     kind: "played",
     listened: false,
     parts: [
-      { heard: 0, helped: 0, key: "three-notes/down", switched: false, tempo: 60 },
-      { heard: 0, helped: 0, key: "em/alone", switched: false, tempo: 60 },
-      { heard: 0, helped: 0, key: "em-d/change", switched: false, tempo: 60 },
+      { key: "three-notes/down", marks: marks("along 6"), tempo: 60 },
+      { key: "em/alone", marks: marks("along 2"), tempo: 60 },
+      { key: "em-d/change", marks: marks("along 8"), tempo: 60 },
     ],
   },
   switched: {
     kind: "played",
     listened: true,
     parts: [
-      { heard: 1, helped: 0, key: "three-notes/down", switched: false, tempo: 60 },
-      { heard: 0, helped: 2, key: "em/alone", switched: true, tempo: 60 },
-      { heard: 0, helped: 0, key: "em-d/change", switched: true, tempo: 60 },
+      { key: "three-notes/down", marks: marks("heard 6"), tempo: 60 },
+      { key: "em/alone", marks: marks("helped 2"), tempo: 60 },
+      { key: "em-d/change", marks: marks("helped 2, along 6"), tempo: 60 },
     ],
   },
 };
