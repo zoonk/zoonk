@@ -7,7 +7,8 @@ import { loadGoalNext } from "../../stops/_utils/goal-agenda";
 import { loadMissionDocument } from "./goal-missions";
 import { type MissionCompletionSource } from "./settle-missions";
 
-async function findSourceGoal({
+/** The goal the activity was for, from what the server saved about it. */
+export async function findSourceGoal({
   source,
   userId,
 }: {

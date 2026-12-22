@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
@@ -17,7 +18,7 @@ import {
 } from "../../lesson-player/_utils/shown-step-options";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getAnsweredShowing, getMistakeShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 import { type LessonScopeContextInput } from "../contract";
@@ -126,15 +127,17 @@ function getLessonPlace(
 
 async function buildMistakeContext({
   context,
+  learner,
   lesson,
-  userId,
 }: {
   context: Exclude<LessonScopeContextInput, { kind: "lesson" }>;
+  learner: LearnerScope;
   lesson: QuestionLessonContext;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   const mistake = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, id: context.mistakeId, userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
   });
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
@@ -209,15 +212,17 @@ async function buildMistakeContext({
 
 export async function buildLibraryQuestionContextSnapshot({
   context,
+  learner,
   lesson,
-  userId,
 }: {
   context: LessonScopeContextInput;
+  learner: LearnerScope;
   lesson: QuestionLessonContext;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   if (context.kind !== "lesson" && context.mistakeId) {
-    return buildMistakeContext({ context, lesson, userId });
+    return buildMistakeContext({ context, learner, lesson });
   }
   // Use the learner's opened version even when a background check has replaced it.
   const [version, finishedAt] = await Promise.all([

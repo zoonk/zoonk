@@ -63,7 +63,7 @@ async function loadTargetFacts({
         plan: { select: { _count: { select: { items: true } } } },
         planRevealedAt: true,
       },
-      where: { kind: { not: "explain" }, status: "active", userId },
+      where: { kind: { not: "explain" }, organizationId: null, status: "active", userId },
     }),
     client.mistake.findFirst({
       select: { id: true },

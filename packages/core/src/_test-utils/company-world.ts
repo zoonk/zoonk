@@ -65,9 +65,11 @@ export async function companyWorld() {
     }),
   ]);
 
+  const otherChapterLessonId = extra.lessons[0]?.lesson.id ?? "";
+
   await chapterLessonFixture({
     chapterId: chapter.id,
-    lessonId: extra.lessons[0]?.lesson.id ?? "",
+    lessonId: otherChapterLessonId,
     position: 0,
   });
 
@@ -97,6 +99,7 @@ export async function companyWorld() {
     opening,
     organizationId,
     otherChapterId: chapter.id,
+    otherChapterLessonId,
     otherLessonId: second.lesson.id,
     screens: { check, explanation, hook, worked },
     stepIds: steps.map((step) => step.id),

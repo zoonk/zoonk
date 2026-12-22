@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { type TutorSubject, getSubjectThreadColumn } from "./tutor-subject";
+import { type TutorSubject } from "./tutor-subject";
+import { getSubjectThreadColumn } from "./tutor-thread";
 
 /** The thread a question goes into, made when the subject has none yet. */
 export async function ensureTutorThread({

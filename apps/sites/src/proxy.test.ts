@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
@@ -66,6 +67,39 @@ describe("tenant routing", () => {
     expect(response.headers.get("x-middleware-request-cookie")).toBeNull();
   });
 
+  it("passes only the account's session on, and never from a company's own domain", async () => {
+    const session = getSessionCookieName({ secure: true });
+
+    const read = async (host: string) => {
+      const response = await proxy(
+        new NextRequest(`https://${host}/v1/me/summary`, {
+          headers: { cookie: `${session}=signed%2Btoken; other=private`, host },
+        }),
+      );
+
+      return response.headers.get("x-middleware-request-cookie");
+    };
+
+    await expect(read("cedar.zoonk.app")).resolves.toBe(`${session}=signed%2Btoken`);
+    await expect(read("cedar.example")).resolves.toBeNull();
+  });
+
+  it("refuses a write another company's page sends with the learner's session", async () => {
+    const response = await proxy(
+      new NextRequest("https://cedar.zoonk.app/v1/feedback", {
+        headers: {
+          cookie: `${getSessionCookieName({ secure: true })}=token`,
+          host: "cedar.zoonk.app",
+          origin: "https://other.zoonk.app",
+        },
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("x-middleware-request-cookie")).toBeNull();
+  });
+
   it.each(["127.0.0.1", "api.zoonk.app", "a.b.zoonk.app"])("refuses %s", async (host) => {
     const response = await proxy(request("/", host));
 
@@ -74,7 +108,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );

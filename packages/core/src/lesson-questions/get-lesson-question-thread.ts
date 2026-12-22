@@ -3,7 +3,7 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getBuddyConversationsCacheTag } from "../cache/tags";
-import { getSession } from "../users/get-session";
+import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
 import {
   lessonQuestionResourceOmit,
@@ -11,8 +11,10 @@ import {
   markItemTurnsAnswered,
   toLessonQuestionThreadResource,
 } from "./_utils/question-resource";
+import { questionsOf } from "./_utils/questions-of";
 import { inTutorReaderScript } from "./_utils/tutor-reader";
-import { findTutorSubject, findTutorThread } from "./_utils/tutor-subject";
+import { findTutorSubject } from "./_utils/tutor-subject";
+import { findTutorThread } from "./_utils/tutor-thread";
 import {
   type GetLessonQuestionThreadInput,
   MAX_LESSON_QUESTION_THREAD_TURNS,
@@ -23,13 +25,15 @@ type QuestionScope = {
   contextKind: GetLessonQuestionThreadInput["contextKind"];
   stepId: string | undefined;
   mistakeId: string | undefined;
-  thread: { id: string; userId: string };
+  learner: LearnerScope;
+  threadId: string;
 };
 
-function getScopeWhere({ contextKind, mistakeId, stepId, thread }: QuestionScope) {
+function getScopeWhere({ contextKind, learner, mistakeId, stepId, threadId }: QuestionScope) {
   return {
     contextKind,
-    thread,
+    ...questionsOf(learner),
+    threadId,
     ...mistakeQuestionWhere(mistakeId),
     ...(mistakeId ? {} : { libraryStepId: stepId }),
   };
@@ -93,13 +97,13 @@ export async function getLessonQuestionThread({
 }: GetLessonQuestionThreadInput & { target: TutorTarget }) {
   "use cache: private";
 
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
-  const access = await findTutorSubject({ target, userId: session.user.id });
+  const access = await findTutorSubject({ learner, target });
 
   if (access.status !== "ready") {
     return access;
@@ -109,7 +113,7 @@ export async function getLessonQuestionThread({
     return { status: "invalidCursor" as const };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   if (access.subject.kind === "plan") {
     cacheTag(getBuddyConversationsCacheTag(userId, access.subject.goal.id));
@@ -130,9 +134,10 @@ export async function getLessonQuestionThread({
   const page = await getQuestionPage({
     contextKind,
     cursor,
+    learner,
     mistakeId,
     stepId,
-    thread: { id: found.thread.id, userId },
+    threadId: found.thread.id,
   });
 
   if (page.status !== "ready") {

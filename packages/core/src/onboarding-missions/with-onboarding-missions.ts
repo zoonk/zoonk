@@ -46,9 +46,11 @@ export async function withOnboardingMissions<
 
   const session = await getLearnerSession();
 
-  const onboardingMissions = session
-    ? await loadOnboardingMissionsView({ finished, goalId, userId: session.user.id })
-    : null;
+  // They teach Zoonk's own app, so a company's site has none.
+  const onboardingMissions =
+    session && !session.site
+      ? await loadOnboardingMissionsView({ finished, goalId, userId: session.user.id })
+      : null;
 
   return { ...result, onboardingMissions };
 }

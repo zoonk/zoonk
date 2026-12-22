@@ -1,3 +1,4 @@
+import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { hostnameOf, siteAddress } from "@zoonk/core/brands/sites/host";
 import {
   PREVIEW_COOKIE,
@@ -20,7 +21,19 @@ function missing() {
   return new NextResponse(null, { status: 404 });
 }
 
-async function proxyApi(request: NextRequest, host: string) {
+/** Better Auth's own cookie, which only `name.zoonk.app` has; every other cookie stays out of the API. */
+function readAccountCookie(request: NextRequest) {
+  const cookie = [true, false]
+    .map((secure) => request.cookies.get(getSessionCookieName({ secure })))
+    .find((found) => found !== undefined);
+
+  return cookie && `${cookie.name}=${encodeURIComponent(cookie.value)}`;
+}
+
+async function proxyApi(
+  request: NextRequest,
+  { hostname, slug }: NonNullable<ReturnType<typeof siteAddress>>,
+) {
   const { pathname, search } = request.nextUrl;
 
   if (!isLearnerOperation(pathname, request.method)) {
@@ -50,9 +63,17 @@ async function proxyApi(request: NextRequest, host: string) {
     headers.set("authorization", authorization);
   }
 
+  const account = slug && readAccountCookie(request);
+
+  if (account) {
+    headers.set("cookie", account);
+    // The API takes a cookie's writes from its own origin; this proxy already refused another site's.
+    headers.set("origin", new URL(API_URL).origin);
+  }
+
   const deployment = await getApiDeploymentHeaders();
 
-  for (const [name, value] of Object.entries({ ...deployment, ...siteHeaders(host) })) {
+  for (const [name, value] of Object.entries({ ...deployment, ...siteHeaders(hostname) })) {
     headers.set(name, value);
   }
 
@@ -126,7 +147,7 @@ export default function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith("/v1/")) {
-    return proxyApi(request, address.hostname);
+    return proxyApi(request, address);
   }
 
   return routeSite({ authority, hostname: address.hostname, request });

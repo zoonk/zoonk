@@ -2,7 +2,7 @@ import "server-only";
 import { prisma, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { getSession } from "../../users/get-session";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 
 async function findFinishedLessonIds({
   lessonIds,
@@ -39,16 +39,16 @@ export function listFinishedLessonIds(userId: string): Promise<Set<string>> {
 export async function loadViewerFinishedLessons(
   lessonIds: readonly string[],
 ): Promise<{ finishedLessonIds: Set<string>; signedIn: boolean }> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { finishedLessonIds: new Set(), signedIn: false };
   }
 
-  cacheTag(getUserProgressCacheTag(session.user.id));
+  cacheTag(getUserProgressCacheTag(learner.userId));
 
   return {
-    finishedLessonIds: await findFinishedLessonIds({ lessonIds, userId: session.user.id }),
+    finishedLessonIds: await findFinishedLessonIds({ lessonIds, userId: learner.userId }),
     signedIn: true,
   };
 }

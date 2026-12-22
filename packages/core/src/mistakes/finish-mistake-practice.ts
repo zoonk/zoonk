@@ -3,6 +3,7 @@ import { type Goal, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
+import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../milestones/celebrate-progress";
@@ -16,7 +17,6 @@ import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
 import { type GoalNext } from "../stops/goal-next-contract";
-import { getSession } from "../users/get-session";
 import { findPracticeMock } from "./_utils/mock-practice";
 import { answersMatchScope } from "./_utils/practice-answers-match";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
@@ -56,16 +56,16 @@ export type FinishMistakePracticeResult =
 
 async function resolveGoal({
   goalId,
-  userId,
+  learner,
 }: {
   goalId: string | undefined;
-  userId: string;
+  learner: LearnerScope;
 }): Promise<Goal | "notFound" | null> {
   if (!goalId) {
-    return null;
+    return learner.organizationId ? "notFound" : null;
   }
 
-  const owned = await findGoalFor({ goalId, userId });
+  const owned = await findGoalFor({ goalId, ...learner });
   return owned.status === "ready" ? owned.goal : "notFound";
 }
 
@@ -98,19 +98,19 @@ function getPracticeId({
   return block?.block.id ?? answers?.[0]?.id ?? uncountedIds[0];
 }
 
-type PracticeSettlement = {
+type PracticeSettlement = LearnerScope & {
   heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
   sweep?: { answeredAt: Date; held: SpokenTakeWhereInput };
-  userId: string;
 };
 
-async function loadCompletionScope({ heldScope, input, sweep, userId }: PracticeSettlement) {
+async function loadCompletionScope({ heldScope, input, sweep, ...learner }: PracticeSettlement) {
+  const { userId } = learner;
   const { blockId, mockId } = input;
 
   const [block, mock, membership] = await Promise.all([
-    blockId ? findPracticeBlock({ blockId, userId }) : null,
-    mockId ? findPracticeMock({ mockId, userId }) : null,
+    blockId ? findPracticeBlock({ blockId, learner }) : null,
+    mockId ? findPracticeMock({ learner, mockId }) : null,
     completionRound(input, userId),
   ]);
 
@@ -140,7 +140,7 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
   }
 
   const scope = block ? block.session : mock;
-  const goal = scope ? scope.goal : await resolveGoal({ goalId: input.goalId, userId });
+  const goal = scope ? scope.goal : await resolveGoal({ goalId: input.goalId, learner });
 
   if (goal === "notFound") {
     return { status: "notFound" as const };
@@ -315,11 +315,9 @@ export async function settleMistakePractice(
 async function runFinishMistakePractice(
   input: MistakePracticeFinishInput,
 ): Promise<FinishMistakePracticeResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  return session
-    ? settleMistakePractice({ input, userId: session.user.id })
-    : { status: "unauthorized" };
+  return learner ? settleMistakePractice({ input, ...learner }) : { status: "unauthorized" };
 }
 
 function validScope(
