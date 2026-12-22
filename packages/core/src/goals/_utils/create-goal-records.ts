@@ -23,6 +23,7 @@ import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
 import { newPathSettings } from "./new-plan-settings";
+import { findPayingCompany } from "./paying-company";
 import { resolveReadyOpening } from "./ready-opening";
 import { setActiveGoal } from "./set-active-goal";
 import { startStudyGoal } from "./start-study-goal";
@@ -229,6 +230,18 @@ type CreateGoalResult =
   | { goalId: string; status: "existing" }
   | { status: "invalidReference" };
 
+async function openGoalLedger({
+  claims,
+  record,
+  transaction,
+}: Pick<Parameters<typeof openUsageLedgerInWrite>[0], "claims" | "transaction"> & {
+  record: NewGoalRecord;
+}) {
+  const organizationId = await findPayingCompany(transaction, record);
+  const viewer = { ...record.viewer, organizationId };
+  return openUsageLedgerInWrite({ claims, now: new Date(), transaction, viewer });
+}
+
 /**
  * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
  * the one the insert sees and a refused start charges nothing and leaves the goal it would have
@@ -237,7 +250,7 @@ type CreateGoalResult =
  * started twice opens the copy the learner is already studying.
  */
 export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResult> {
-  const { draft, id, input, organizationId = null, sentSourceIds = [], userId, viewer } = record;
+  const { draft, id, input, organizationId = null, sentSourceIds = [], userId } = record;
   const isExplanation = draft.kind === "explain";
 
   const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
@@ -296,7 +309,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         { generated: isExplanation, kind: isExplanation ? "explanation" : "goal", targetId: id },
       ] as const;
 
-      const ledger = await openUsageLedgerInWrite({ claims, now: new Date(), transaction, viewer });
+      const ledger = await openGoalLedger({ claims, record, transaction });
       const { decision } = await claimBundleInWrite({ claims, ledger, transaction });
 
       if (decision.status !== "allowed") {

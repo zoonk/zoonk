@@ -61,6 +61,8 @@ export type LearnerSite = {
   places: Partial<Record<SitePlace, string>>;
   /** Where a learner past a limit subscribes. A site that sells no subscription leaves it out. */
   upgradeHref?: string;
+  /** Where all of someone's goals are, for a site that shows only its own. */
+  allGoalsHref?: string;
 };
 
 const LearnerSiteContext = createContext<LearnerSite | null>(null);
