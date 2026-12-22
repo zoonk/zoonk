@@ -6,7 +6,6 @@ struct SessionScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
   @Environment(StudySessionStore.self) private var store
-  @Environment(TodayStore.self) private var today
 
   var body: some View {
     let playback = router.playback
@@ -28,7 +27,6 @@ struct SessionScreen: View {
       } else {
         NavigationStack {
           SessionContent()
-            .barName(Text(title))
             .toolbar {
               ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {
@@ -40,19 +38,6 @@ struct SessionScreen: View {
       }
     }
     .onDisappear { playback.leave() }
-  }
-
-  /// What the block teaches, while Up next stands on its own; a story's bar holds only its dots. A
-  /// dated mock and the stage's mistakes aren't part of the block.
-  private var title: String {
-    guard router.playback.story == nil, router.playback.readback == nil,
-      case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
-      let next = view.next.open,
-      let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next,
-      !next.isOwn(stop)
-    else { return "" }
-
-    return next.block.title ?? ""
   }
 }
 
@@ -70,9 +55,22 @@ private struct SessionContent: View {
       SessionStoryReadback(block: readback)
         .id(readback)
     } else {
+      // Only here: a bar without its title also drops the dots a story puts in its place.
       upNext
         .loads(today.today)
+        .barName(Text(title))
     }
+  }
+
+  /// What the block teaches. A dated mock and the stage's mistakes aren't part of the block.
+  private var title: String {
+    guard case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
+      let next = view.next.open,
+      let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next,
+      !next.isOwn(stop)
+    else { return "" }
+
+    return next.block.title ?? ""
   }
 
   /// Drawn from Today, which a task closing over this screen reads again.
