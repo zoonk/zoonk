@@ -6,6 +6,7 @@
     "agent-rules:sync": "node scripts/agent-rules.mts",
     "ai:spend": "node scripts/ai/spend-report.mts",
     "android:build": "make -C apps/android build",
+    "android:capture": "node apps/android/scripts/capture.mts",
     "android:check": "pnpm --filter android i18n:lint && pnpm --filter android test && make -C apps/android check",
     "android:phone": "node apps/android/scripts/run-emulator.mts phone",
     "android:release": "make -C apps/android release",

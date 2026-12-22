@@ -105,6 +105,8 @@ android {
             // `:app` has no `src/main/resources`, and debug APKs package `zoonk-local-api.properties` via `mergeDebugJavaResource`.
             test.classpath =
                 test.classpath.filter { !(it.name == "java_res.jar" && it.parentFile?.name == "compressDebugJavaRes") }
+            // `pnpm android:capture`'s folder: the screens to draw and the local API they load from.
+            providers.gradleProperty("zoonk.screens").orNull?.let { test.classpath += files(it) }
         }
     }
 
