@@ -1,11 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getLearnerSession } from "../../users/get-session";
-import { getProductCourseWhere } from "../directory/list-brands";
+import { getPublicBrandWhere } from "../directory/list-brands";
 import { findBrandSubscription } from "../sites/subscription";
 import { lockTeam } from "../team/lock-team";
 
@@ -45,24 +44,10 @@ function needsAgreement({
   return Boolean(subscription) && !isGuest && !person?.consentedAt && !person?.followAgreedAt;
 }
 
-/** Any brand with a public page. */
 function findPublicBrand(id: string) {
   return prisma.organization.findFirst({
     select: { id: true },
-    where: {
-      AND: {
-        OR: [
-          { brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" } },
-          {
-            OR: [{ brandSite: null }, { brandSite: { removedAt: null } }],
-            courses: { some: getProductCourseWhere() },
-          },
-        ],
-      },
-      id,
-      kind: "brand",
-      slug: { not: AI_ORG_SLUG },
-    },
+    where: { AND: getPublicBrandWhere(), id },
   });
 }
 

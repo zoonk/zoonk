@@ -235,10 +235,10 @@ class BrandsScreenshots {
         val FOLLOWING: List<FollowedBrand> =
             ApiJson.decodeFromString(
                 """[{"color":"#0f766e","id":"${id(1)}","kind":"company","line":null,"logo":null,"name":"Halden Bikes","slug":"halden-bikes",
-                "isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Fit the new Trail rack"}},
+                "isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Fit the new Trail rack"},"productNames":["Trail rack"]},
                 {"color":null,"id":"${id(
                     6,
-                )}","kind":"zoonk","line":null,"logo":null,"name":"North Paper","slug":"north-paper","isNew":false,"news":null}]""",
+                )}","kind":"zoonk","line":null,"logo":null,"name":"North Paper","slug":"north-paper","isNew":false,"news":null,"productNames":[]}]""",
             )
 
         fun profile(

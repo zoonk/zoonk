@@ -11,6 +11,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useExtracted } from "next-intl";
+import { getCourseHref } from "../data/courses/course-href";
 import { BrandMark } from "./brand-mark";
 import { sendNewsSeen } from "./follow-request";
 
@@ -32,11 +33,13 @@ function NewMark() {
   );
 }
 
-/** A followed brand with its newest thing; opening it takes its dot away. */
+/** A followed brand with its newest thing, which opens when a course teaches it, else the brand. */
 export function FollowedBrandRow({ brand }: { brand: FollowedBrand }) {
+  const courseSlug = brand.news?.courseSlug;
+
   return (
     <ListRowLink
-      href={`/b/${brand.slug}`}
+      href={courseSlug ? getCourseHref({ brandSlug: brand.slug, courseSlug }) : `/b/${brand.slug}`}
       onClick={() => {
         if (brand.isNew) {
           sendNewsSeen(brand.id);

@@ -5,28 +5,22 @@ import { cacheTag } from "next/cache";
 import { getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { getSession } from "../../users/get-session";
-import { type BrandSummary, type FollowableBrand, type FollowedBrand } from "../directory/contract";
-import { listBrands } from "../directory/list-brands";
+import { type FollowableBrand, type FollowedBrand } from "../directory/contract";
+import { type PublicBrand, listPublicBrands } from "../directory/list-brands";
 import { findNewestNews } from "./_utils/newest-news";
 
 export type FollowedBrands =
   | { following: FollowedBrand[]; more: FollowableBrand[]; status: "ready" }
   | { status: "unauthorized" };
 
-function toSummary({
-  color,
-  domain,
-  id,
-  kind,
-  line,
-  logo,
-  name,
-  slug,
-}: BrandSummary): BrandSummary {
-  return { color, domain, id, kind, line, logo, name, slug };
+function toRow({ isListed: _isListed, ...brand }: PublicBrand) {
+  return brand;
 }
 
-/** The brands someone follows, the newest news first, then the others they could follow. */
+/**
+ * The brands someone follows, the newest news first, then the others they could follow. A follow
+ * stays here for as long as the brand has a page, whether or not the company subscribes.
+ */
 export async function listFollowedBrands({
   language,
 }: {
@@ -45,7 +39,7 @@ export async function listFollowedBrands({
 
   const [people, brands, now] = await Promise.all([
     prisma.brandPerson.findMany({ where: { userId } }),
-    listBrands({ language }),
+    listPublicBrands({ language }),
     getRequestInstant(),
   ]);
 
@@ -64,7 +58,7 @@ export async function listFollowedBrands({
     const since = Math.max(tie?.followedAt?.getTime() ?? 0, tie?.newsSeenAt?.getTime() ?? 0);
 
     return {
-      ...toSummary(brand),
+      ...toRow(brand),
       isNew: newest !== null && Date.parse(newest.publishedAt) > since,
       news: newest,
     };
@@ -75,9 +69,9 @@ export async function listFollowedBrands({
       (other.news?.publishedAt ?? "").localeCompare(one.news?.publishedAt ?? ""),
     ),
     more: brands
-      .filter(({ id }) => !ties.get(id)?.followedAt)
+      .filter(({ id, isListed }) => isListed && !ties.get(id)?.followedAt)
       .map((brand) => ({
-        ...toSummary(brand),
+        ...toRow(brand),
         needsAgreement:
           brand.kind === "company" && !isAnonymous && !ties.get(brand.id)?.consentedAt,
       })),
