@@ -6,7 +6,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
@@ -56,7 +56,7 @@ async function ConversationContent({ params, searchParams }: Props) {
   }
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <StoryHostView>
         <ConversationClient
           conversation={result.conversation}
@@ -73,11 +73,11 @@ async function ConversationContent({ params, searchParams }: Props) {
           tutor={tutor}
         />
       </StoryHostView>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 
-export function ConversationView(props: Props) {
+export function ConversationPage(props: Props) {
   return (
     <Suspense fallback={<ConversationSkeleton />}>
       <ConversationContent {...props} />

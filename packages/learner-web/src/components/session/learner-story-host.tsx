@@ -13,7 +13,7 @@ import { markMilestoneShownAction } from "../learn/milestone-actions";
 import { LazyStoryUpNext, storyUpNext } from "./lazy-story-up-next";
 
 /** Around every screen that can tell a story: what it marks as seen, links to and plays from. */
-export function MainStoryHost({
+export function LearnerStoryHost({
   buddy,
   children,
   soundsEnabled,

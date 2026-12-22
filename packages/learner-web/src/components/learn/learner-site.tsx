@@ -56,10 +56,6 @@ export type LearnerSite = {
   /** The policy the visitor is asked to agree with. */
   privacyHref: string;
   places: Partial<Record<SitePlace, string>>;
-  /** Loads the lesson player ahead of a tap on a written lesson. */
-  preloadLessonPlayer: () => void;
-  /** Loads Today ahead of a tap that goes back to it. */
-  preloadToday: () => void;
   /** Where a learner past a limit subscribes. A site that sells no subscription leaves it out. */
   upgradeHref?: string;
 };

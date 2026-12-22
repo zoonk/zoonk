@@ -6,6 +6,7 @@ import { asStoredJson } from "../../_utils/stored-json";
 import { parseItemContent } from "../../library/items/item-content";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { toMathCheckContent } from "../../library/steps/_utils/math-check-content";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
   type Json,
   PRIVATE_CONTENT,
@@ -49,14 +50,14 @@ function classifyPath(path: string): "answerKey" | "prose" | "question" {
  */
 export async function resolveScreenItemSet(
   db: TransactionClient,
-  { id, screen, sent }: { id: string; screen: AskingScreen; sent: Json },
+  { id, scope, screen, sent }: { id: string; scope: FixScope; screen: AskingScreen; sent: Json },
 ): Promise<Resolution<SetStored>> {
   const item = await db.item.findUniqueOrThrow({
-    include: { skill: { select: { visibility: true } } },
+    include: { skill: { select: { ownerId: true, visibility: true } } },
     where: { id },
   });
 
-  if (item.skill.visibility === "private") {
+  if (isPrivateTo(scope, item.skill)) {
     return refuse(PRIVATE_CONTENT);
   }
 

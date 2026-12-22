@@ -8,7 +8,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "../components/session/task-study-block-skip";
 import { type RouteProps } from "../i18n/route-props";
@@ -91,11 +91,11 @@ async function EssayContent({ params }: Pick<Props, "params">) {
 
   if (unadmitted) {
     return (
-      <MainLearnProvider>
+      <LearnerProvider>
         <TaskStudyBlockSkip offer={skip}>
           <WritingStartClient blockId={blockId} {...unadmitted} />
         </TaskStudyBlockSkip>
-      </MainLearnProvider>
+      </LearnerProvider>
     );
   }
 
@@ -107,13 +107,13 @@ async function EssayContent({ params }: Pick<Props, "params">) {
   const answersHref = getAnswersHref({ currentGoalId, ...essay });
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <TaskStudyBlockSkip offer={skip}>
         <DrawnMath content={essay}>
           <EssayClient answersHref={answersHref} essay={essay} />
         </DrawnMath>
       </TaskStudyBlockSkip>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

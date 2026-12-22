@@ -3,7 +3,7 @@
 import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
 import { ToolChips, ToolNotices } from "@zoonk/learn/tools/tool-attachments";
 import { type ToolBoxState } from "@zoonk/learn/tools/use-tool-box";
-import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 
 /**
  * Loaded once the box has material or something to say about it. On a public page, which carries
@@ -27,7 +27,7 @@ export function ToolAttachmentsHost({
 
   return (
     <InheritedLearnMessages>
-      <MainLearnProvider>{shown}</MainLearnProvider>
+      <LearnerProvider>{shown}</LearnerProvider>
     </InheritedLearnMessages>
   );
 }

@@ -8,7 +8,13 @@ import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
  * another site, and the home page is reached from screens outside the learning frame, whose links
  * this needs nothing from.
  */
-export function MainDocumentLink({ children, href }: { children: React.ReactNode; href: string }) {
+export function LearnerDocumentLink({
+  children,
+  href,
+}: {
+  children: React.ReactNode;
+  href: string;
+}) {
   return (
     <EnterLink href={href} link={DocumentLink}>
       {children}

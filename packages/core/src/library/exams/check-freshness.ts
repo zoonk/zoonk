@@ -274,7 +274,7 @@ async function checkSource({
         releasesSourceId: true,
         unreadableReleasesHash: true,
       },
-      where: checksProductPage(sourceId),
+      where: { archivedAt: null, ...checksProductPage(sourceId) },
     }),
   ]);
 

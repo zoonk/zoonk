@@ -137,7 +137,9 @@ export const stepSetOptions = defineFixHandler({
       data: stored.restorePictures.map((picture) => ({ ...picture, stepId })),
     });
   },
+  audience: "everyone",
   model: "Step",
+  named: ({ id }: Proposed) => id,
   op: "setOptions",
   planRoots: ({ checkItemId }) => ({ itemIds: checkItemId ? [checkItemId] : [] }),
   proposal: {

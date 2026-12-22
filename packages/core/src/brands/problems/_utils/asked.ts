@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../../library/_utils/library-rows";
 import { type AnswerTarget } from "../brand-request-contract";
+import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./answered-problem";
 import { readBrandUnderstanding } from "./read-understanding";
 
 export type Asked = {
@@ -16,11 +17,11 @@ export type Asked = {
 
 async function readProblem(id: string, db: TransactionClient): Promise<Asked | null> {
   const problem = await db.brandProblem.findFirst({
-    include: { products: { orderBy: { position: "asc" } } },
-    where: { id, organization: { brandSite: { removedAt: null } } },
+    include: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
+    where: { ...ANSWERED_PROBLEM, id, organization: { brandSite: { removedAt: null } } },
   });
 
-  if (!problem?.answerable) {
+  if (!problem) {
     return null;
   }
 

@@ -1,6 +1,6 @@
 import { ColumnScreen } from "@/components/public/column-screen";
 import { getSession } from "@zoonk/core/users/get-session";
-import { MainDocumentLink } from "@zoonk/learner-web/components/main-document-link";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
@@ -114,7 +114,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
         </p>
         <BottomBar>
           <BottomBarActions>
-            <MainDocumentLink href={login}>{t("Log in")}</MainDocumentLink>
+            <LearnerDocumentLink href={login}>{t("Log in")}</LearnerDocumentLink>
           </BottomBarActions>
         </BottomBar>
       </>

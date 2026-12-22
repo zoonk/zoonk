@@ -17,7 +17,7 @@ function useMainTutor({ buddy, canAsk, goalId }: TutorViewer): LessonTutorConfig
 }
 
 /** Pages that render it need the learn catalog (`scope="learn"`). */
-export function MainAskTutor({
+export function LearnerAskTutor({
   buddy,
   canAsk,
   goalId,
@@ -28,7 +28,7 @@ export function MainAskTutor({
 }
 
 /** One conversation for a page that places the tutor's entry more than once (`AskTutorEntry`). */
-export function MainTutorScope({
+export function LearnerTutorScope({
   buddy,
   canAsk,
   goalId,

@@ -16,6 +16,10 @@ type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
 const MODEL_LABELS: Record<StoredChange["model"], string> = {
   AnswerExplanation: "Answer explanation",
+  BrandDocument: "Document",
+  BrandOpening: "Job opening",
+  BrandPage: "Brand page",
+  BrandSite: "Brand page settings",
   Chapter: "Chapter",
   ChapterMindMap: "Chapter mind map",
   ConversationScenario: "Conversation scenario",
@@ -69,10 +73,35 @@ function ChangeBody({
     );
   }
 
+  if (isCompanyChange(change)) {
+    return <CompanyRowChange change={change} />;
+  }
+
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
     <OperationChange change={change} compact={compact} names={names} pictures={pictures} />
+  );
+}
+
+/** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
+type CompanyChange = Extract<StoredChange, { op: "archive" | "create" } | { state: unknown }>;
+
+function isCompanyChange(change: FieldsChange): change is CompanyChange {
+  return change.op === "archive" || change.op === "create" || "state" in change;
+}
+
+function CompanyRowChange({ change }: { change: CompanyChange }) {
+  if (change.op === "create") {
+    return <AdminJson label="Added" value={change.row} />;
+  }
+
+  return (
+    <p className="text-sm">
+      {change.op === "archive"
+        ? "Takes this out of the company’s page and lists."
+        : "Puts this back where the company had it."}
+    </p>
   );
 }
 
@@ -96,7 +125,7 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" }>;
+  change: Exclude<FieldsChange, CompanyChange | { model: "ItemSet" } | { op: "mergeInto" }>;
   compact: boolean;
   names: Names;
   pictures: ReviewPictures;

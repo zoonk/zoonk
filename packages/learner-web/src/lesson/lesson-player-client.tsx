@@ -18,10 +18,10 @@ import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMemo } from "react";
 import { LESSON_FEEDBACK_SLOTS } from "../components/feedback/lesson-feedback-slots";
+import { type TutorViewer } from "../components/learn/learner-ask-tutor";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { LearningLink } from "../components/learn/learning-link";
-import { type TutorViewer } from "../components/learn/main-ask-tutor";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "../components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "../i18n/navigation";
@@ -223,8 +223,8 @@ export function LessonPlayerClient(props: LessonPlayerClientProps) {
   const { bfcacheId } = useRouter();
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <LessonPlayerVisit key={bfcacheId} {...props} />
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }

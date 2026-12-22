@@ -6,6 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
+import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
@@ -188,7 +189,7 @@ export async function getSitePage({
   const starters = await prisma.brandProblem.findMany({
     orderBy: { starterPosition: "asc" },
     select: { id: true, title: true },
-    where: { language, organizationId, starterPosition: { not: null } },
+    where: { ...ANSWERED_PROBLEM, language, organizationId, starterPosition: { not: null } },
   });
 
   return {

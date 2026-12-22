@@ -11,6 +11,7 @@ import {
 } from "../media-schema";
 import { applyFixChanges, lockFixPlans, lockFixRows } from "./apply-content-fix";
 import { changedSince } from "./changed-since";
+import { type FixScope, ofScope } from "./fix-scope";
 import { readFixedQuestions, refreshMistakesAfterFix } from "./fixed-questions";
 import { resolveContentFix, storedChange } from "./prepare-content-fix";
 import { readyFixMedia } from "./ready-fix-media";
@@ -46,11 +47,13 @@ async function prepareAgain(
     fixId,
     media,
     reverts,
+    scope,
     stored,
   }: {
     fixId: string;
     media: ContentFixMedia;
     reverts: { decidedAt: Date | null } | null;
+    scope: FixScope;
     stored: StoredChange[];
   },
 ): Promise<Prepared> {
@@ -60,7 +63,8 @@ async function prepareAgain(
 
   const fresh = await resolveContentFix(
     tx,
-    stored.map((change) => storedChange(change)),
+    stored.map((change) => storedChange(change, scope)),
+    scope,
   );
 
   if (!fresh.ok) {
@@ -102,14 +106,16 @@ type Applied =
 export function applyApprovedFix({
   deciderId,
   fixId,
+  scope,
 }: {
   deciderId: string;
   fixId: string;
+  scope: FixScope;
 }): Promise<Applied> {
   return writePlanInputs(async (tx): Promise<Applied> => {
     const { count } = await tx.contentFix.updateMany({
       data: { decidedAt: new Date(), status: "applied" },
-      where: { deciderId, id: fixId, status: "approved" },
+      where: { ...ofScope(scope), deciderId, id: fixId, status: "approved" },
     });
 
     if (count === 0) {
@@ -143,6 +149,7 @@ export function applyApprovedFix({
       fixId,
       media,
       reverts: fix.reverts,
+      scope,
       stored: changes,
     });
 

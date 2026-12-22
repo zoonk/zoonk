@@ -1,7 +1,14 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import {
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  lessonSkillFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
@@ -79,6 +86,14 @@ describe("identity between companies and the library", () => {
             title,
           });
 
+          // What a company took out of its courses isn't found, and a course never searches itself.
+          const other = await identityCourse(course.contentOwner.organizationId);
+
+          await Promise.all([
+            courseChapterFixture({ chapterId: chapter.id, courseId: other.id }),
+            chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+          ]);
+
           return { chapterId: chapter.id, course, lessonId: lesson.id };
         }),
       );
@@ -108,6 +123,44 @@ describe("identity between companies and the library", () => {
       }
     },
   );
+
+  it("finds nothing a company took out, alone or with its course", async () => {
+    const title = `Late payments ${uniqueWord()}`;
+    const [asking] = await sameNamedCourses();
+    const { organizationId } = asking.contentOwner;
+    const archived = await courseFixture({ archivedAt: new Date(), organizationId });
+
+    const [withCourse, alone] = await Promise.all([
+      libraryChapterFixture({ homeCourseId: archived.id, organizationId, title }),
+      libraryChapterFixture({ homeCourseId: asking.id, organizationId, title }),
+    ]);
+
+    const lessons = await Promise.all(
+      [withCourse, alone].map((chapter) =>
+        libraryLessonFixture({ homeChapterId: chapter.id, organizationId, title }),
+      ),
+    );
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: withCourse.id, courseId: archived.id }),
+      chapterLessonFixture({
+        chapterId: withCourse.id,
+        lessonId: lessons[0]?.id ?? "",
+        position: 0,
+      }),
+    ]);
+
+    const skill = await skillFixture();
+    const request = { ...base, course: asking, title };
+
+    await expect(
+      searchedIds({ ...request, kind: "lesson", skills: [{ id: skill.id, name: skill.name }] }),
+    ).resolves.toStrictEqual([]);
+
+    await expect(
+      searchedIds({ ...request, kind: "chapter", objectives: [] }),
+    ).resolves.toStrictEqual([]);
+  });
 
   it("gives a company its own row for a lesson that names no course", async () => {
     const { id: organizationId } = await brandFixture();

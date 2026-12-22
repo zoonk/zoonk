@@ -10,11 +10,12 @@ import {
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
-import { AuthChangeReload } from "@zoonk/learner-web/components/app-shell/auth-change-reload";
-import { LearnerSummarySync } from "@zoonk/learner-web/components/app-shell/learner-summary-sync";
-import { SignedInHintScript } from "@zoonk/learner-web/components/app-shell/signed-in-hint-script";
-import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
-import { MainSpeechProvider } from "@zoonk/learner-web/components/speech/main-speech-provider";
+import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
+import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
+import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
+import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
+import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
+import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
@@ -35,7 +36,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { host } from "next/root-params";
 import { Suspense } from "react";
-import "../../globals.css";
+import "../../base.css";
+import "../../site.css";
 
 export const ensureStatic = "shell";
 
@@ -84,10 +86,10 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
         pages: site.claimed ? pages : [],
       }}
     >
-      <MainLearnProvider>
-        <MainSpeechProvider>{children}</MainSpeechProvider>
+      <LearnerProvider>
+        <LearnerSpeechProvider>{children}</LearnerSpeechProvider>
         {site.state === "ready" && <SitePalette companySlug={site.slug} />}
-      </MainLearnProvider>
+      </LearnerProvider>
     </SiteProvider>
   );
 }
@@ -101,6 +103,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
+        <UsageNoticeScript />
         <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
         <SidebarStateScript />
         <KeepTypingScript />

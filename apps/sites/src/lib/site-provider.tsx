@@ -6,8 +6,6 @@ import {
   LearnerSiteProvider,
   type SiteCompany,
 } from "@zoonk/learner-web/components/learn/learner-site";
-import { preloadLessonPlayer } from "@zoonk/learner-web/explain/lesson-player-code";
-import { preloadToday } from "@zoonk/learner-web/today/today-client-code";
 import { useMemo } from "react";
 
 const ACCOUNT_SITE = "https://www.zoonk.com";
@@ -31,8 +29,6 @@ function toLearnerSite(company: SiteCompany): LearnerSite {
       stats: `${ACCOUNT_SITE}/stats`,
       support: `${ACCOUNT_SITE}/support`,
     },
-    preloadLessonPlayer,
-    preloadToday,
     privacyHref: `${ACCOUNT_SITE}/privacy`,
   };
 }
