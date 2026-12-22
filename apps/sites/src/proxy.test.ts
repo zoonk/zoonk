@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
@@ -64,6 +65,23 @@ describe("tenant routing", () => {
 
     expect(response.headers.get("x-middleware-request-x-zoonk-site")).toBe("cedar.zoonk.app");
     expect(response.headers.get("x-middleware-request-cookie")).toBeNull();
+  });
+
+  it("passes only the account's session on, and never from a company's own domain", async () => {
+    const session = getSessionCookieName({ secure: true });
+
+    const read = async (host: string) => {
+      const response = await proxy(
+        new NextRequest(`https://${host}/v1/me/summary`, {
+          headers: { cookie: `${session}=signed%2Btoken; other=private`, host },
+        }),
+      );
+
+      return response.headers.get("x-middleware-request-cookie");
+    };
+
+    await expect(read("cedar.zoonk.app")).resolves.toBe(`${session}=signed%2Btoken`);
+    await expect(read("cedar.example")).resolves.toBeNull();
   });
 
   it.each(["127.0.0.1", "api.zoonk.app", "a.b.zoonk.app"])("refuses %s", async (host) => {
