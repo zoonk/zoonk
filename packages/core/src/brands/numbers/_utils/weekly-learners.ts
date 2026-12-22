@@ -1,5 +1,6 @@
 import { prisma, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { lessonEventsSeenBySql } from "../../_utils/team-only";
 
 const WEEKS = 8;
 
@@ -33,7 +34,8 @@ function companyEvents({ now, organizationId, weeks }: Counting & { weeks: numbe
 export async function countWeeklyFinishers({
   now,
   organizationId,
-}: Counting): Promise<LearningWeek[]> {
+  seesTeam = true,
+}: Counting & { seesTeam?: boolean }): Promise<LearningWeek[]> {
   const rows = await prisma.$queryRaw<{ people: number; weeksAgo: number }[]>`
     SELECT
       greatest(0, ${getDayBefore(now, 0)}::date - event.local_date) / ${DAYS_PER_WEEK}::int AS "weeksAgo",
@@ -41,6 +43,7 @@ export async function countWeeklyFinishers({
     ${companyEvents({ now, organizationId, weeks: WEEKS })}
       AND event.kind = 'lesson'
       AND event.ended_at IS NOT NULL
+      ${lessonEventsSeenBySql({ seesTeam })}
     GROUP BY 1
   `;
 

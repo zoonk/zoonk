@@ -2382,6 +2382,7 @@ async function companyFixCase(
   const resolved = await prepareProposedChange(prisma, companyChange(operation, world), {
     kind: "company",
     organizationId: world.organizationId,
+    seesTeam: true,
   });
 
   if (!resolved.ok) {

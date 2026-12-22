@@ -58,9 +58,9 @@ export const listPeople = defineCapability({
   }),
   path: "/people",
   role: "member",
-  run: async ({ organizationId }, { page, search, view }) => {
+  run: async ({ organizationId, seesTeam }, { page, search, view }) => {
     const [people, total] = await Promise.all([
-      listNamedPeople({ organizationId, page, search, view }),
+      listNamedPeople({ organizationId, page, search, seesTeam, view }),
       countNamedPeople({ organizationId, search, view }),
     ]);
 
@@ -111,7 +111,7 @@ export const getPerson = defineCapability({
   }),
   path: "/people/{personId}",
   role: "member",
-  run: async ({ organizationId }, { personId }) => {
+  run: async ({ organizationId, seesTeam }, { personId }) => {
     const person = await prisma.brandPerson.findFirst({
       include: { user: { select: { email: true, name: true, username: true } } },
       where: { ...namedPeople({ organizationId, view: "everyone" }), userId: personId },
@@ -124,8 +124,8 @@ export const getPerson = defineCapability({
     const own = { organizationId, userId: personId };
 
     const [lessons, learning, drafts] = await Promise.all([
-      countFinishedLessons({ organizationId, userIds: [personId] }),
-      listLearning(own),
+      countFinishedLessons({ organizationId, seesTeam, userIds: [personId] }),
+      listLearning({ ...own, seesTeam }),
       prisma.onboardingDraft.findMany({
         orderBy: { id: "desc" },
         take: MAX_WROTE,

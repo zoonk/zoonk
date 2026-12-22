@@ -10,6 +10,7 @@ import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-ba
 import { closeProposed } from "../../content-fixes/_utils/close-proposed";
 import { type ContentFixOutcome, readOutcomes } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
+import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import {
   type BrandActor,
   type BrandRefusal,
@@ -145,7 +146,9 @@ async function close({
   batchId: string;
   onlyOwn: boolean;
 }): Promise<BrandRefusal | (Decided & { closed: number })> {
-  if (!isUuid(batchId)) {
+  const shown = isUuid(batchId) ? await withoutTeamOnly([{ batchId }], actor) : [];
+
+  if (shown.length === 0) {
     return { status: "notFound" };
   }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { withoutTeamOnly } from "../../../content-fixes/_utils/team-only-batches";
 import { DASHBOARD_PATHS } from "../../sites/dashboard-paths";
 import { siteUrl } from "../../sites/site-url";
 import { findBrandSubscription } from "../../sites/subscription";
@@ -9,11 +10,12 @@ import { brandRoleSchema } from "../../team/roles";
 import { defineCapability } from "../define-capability";
 
 const links = z.object({
-  billing: z.url().meta({ description: "Subscribe, change the monthly limit, see invoices" }),
+  billing: z.url().meta({ description: "The plan, the monthly limit and invoices" }),
   changes: z.url().meta({ description: "Changes waiting for approval" }),
   domain: z.url().meta({ description: "Use the company's own address" }),
   people: z.url().meta({ description: "Export people" }),
   team: z.url().meta({ description: "Invite people, change roles, remove people" }),
+  tools: z.url().meta({ description: "The company's AI tools and what they may see" }),
 });
 
 export const getCompany = defineCapability({
@@ -36,6 +38,12 @@ export const getCompany = defineCapability({
     languages: z.array(z.string()).meta({ description: "The first is the main one" }),
     links,
     name: z.string(),
+    seesTeamOnly: z
+      .boolean()
+      .meta({
+        description:
+          "false: what only the company's team sees is left out of every answer, until an owner allows it at links.tools",
+      }),
     slug: z.string(),
     subscribed: z.boolean(),
     url: z.url().meta({ description: "The public page" }),
@@ -47,7 +55,7 @@ export const getCompany = defineCapability({
   }),
   path: "",
   role: "member",
-  run: async ({ organizationId, role, slug }) => {
+  run: async ({ organizationId, role, seesTeam, slug }) => {
     const [company, subscription, waiting] = await Promise.all([
       prisma.organization.findUniqueOrThrow({
         include: { brandSite: true },
@@ -60,6 +68,8 @@ export const getCompany = defineCapability({
         where: { organizationId, status: "proposed" },
       }),
     ]);
+
+    const seen = await withoutTeamOnly(waiting, { organizationId, seesTeam });
 
     const link = (path: string) => siteUrl({ path, slug });
 
@@ -76,12 +86,14 @@ export const getCompany = defineCapability({
           domain: link(DASHBOARD_PATHS.domain),
           people: link(DASHBOARD_PATHS.people),
           team: link(DASHBOARD_PATHS.team),
+          tools: link(DASHBOARD_PATHS.aiTools),
         },
         name: company.name,
+        seesTeamOnly: seesTeam,
         slug,
         subscribed: subscription !== null,
         url: link("/"),
-        waitingChanges: waiting.length,
+        waitingChanges: seen.length,
         website: company.website,
         yourRole: role,
       },

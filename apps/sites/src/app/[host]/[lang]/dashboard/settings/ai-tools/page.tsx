@@ -1,6 +1,7 @@
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ConnectedTools } from "@/components/dashboard/settings/connected-tools";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
+import { TeamAccess } from "@/components/dashboard/settings/team-access";
 import { ToolList } from "@/components/dashboard/settings/tool-list";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
@@ -11,7 +12,7 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 async function Tools() {
-  const [{ connections }, { person, subscribed }] = await Promise.all([
+  const [{ connections, toolsSeeTeam }, { person, subscribed }] = await Promise.all([
     listBrandConnections().then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
@@ -20,7 +21,10 @@ async function Tools() {
     <>
       {connections.length > 0 && <ConnectedTools connections={connections} />}
       {subscribed ? (
-        <ToolList mcpUrl={MCP_URL} />
+        <>
+          <ToolList mcpUrl={MCP_URL} />
+          {toolsSeeTeam !== null && <TeamAccess allowed={toolsSeeTeam} />}
+        </>
       ) : (
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="tools" />
       )}

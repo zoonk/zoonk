@@ -25,7 +25,13 @@ export type BrandConnection = {
 export async function listBrandConnections({
   organizationId,
 }: { organizationId?: string } = {}): Promise<
-  BrandRefusal | { connections: BrandConnection[]; status: "ready" }
+  | BrandRefusal
+  | {
+      connections: BrandConnection[];
+      status: "ready";
+      /** Whether they see what only the team does; null for anyone who can't change that. */
+      toolsSeeTeam: boolean | null;
+    }
 > {
   const actor = await getBrandActor({ organizationId, role: "member" });
 
@@ -35,17 +41,20 @@ export async function listBrandConnections({
 
   const company = actor.organizationId;
 
-  const tokens = await prisma.oauthRefreshToken.findMany({
-    distinct: ["clientId", "userId"],
-    include: { client: { select: { name: true, uri: true } }, user: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-    where: {
-      OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
-      expiresAt: { gt: new Date() },
-      revoked: null,
-      user: { members: { some: { organizationId: company } } },
-    },
-  });
+  const [site, tokens] = await Promise.all([
+    prisma.brandSite.findUniqueOrThrow({ where: { organizationId: company } }),
+    prisma.oauthRefreshToken.findMany({
+      distinct: ["clientId", "userId"],
+      include: { client: { select: { name: true, uri: true } }, user: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+      where: {
+        OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
+        expiresAt: { gt: new Date() },
+        revoked: null,
+        user: { members: { some: { organizationId: company } } },
+      },
+    }),
+  ]);
 
   return {
     connections: tokens.map(({ client, clientId, createdAt, user, userId }) => {
@@ -63,5 +72,6 @@ export async function listBrandConnections({
       };
     }),
     status: "ready",
+    toolsSeeTeam: actor.role === "owner" ? site.toolsSeeTeam : null,
   };
 }

@@ -1726,6 +1726,26 @@ msgid "Limit your bill to {price} a month?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "WAgf3P"
+msgid "Everything in them can then reach the companies that make those tools."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "gYn2xN"
+msgid "Let your AI tools see team-only courses and docs?"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "nLtY2J"
+msgid "It applies to every tool right away."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "xTLGjp"
+msgid "Keep team-only courses and docs away from your AI tools?"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "DRHK_M"
 msgid "{price} a month, as before."
 msgstr ""

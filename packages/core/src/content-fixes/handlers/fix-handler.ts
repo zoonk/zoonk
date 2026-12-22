@@ -142,7 +142,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
       return `${spec.model} can't change this way.`;
     }
 
-    return companyRowProblem(db, { named, organizationId: scope.organizationId });
+    return companyRowProblem(db, named, scope);
   }
 
   async function resolveInScope(db: TransactionClient, proposed: Proposed, scope: FixScope) {

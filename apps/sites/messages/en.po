@@ -1137,6 +1137,11 @@ msgctxt "zINlao"
 msgid "Owner"
 msgstr "Owner"
 
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "fg1Emc"
+msgid "Let your tools see team-only courses and docs"
+msgstr "Let your tools see team-only courses and docs"
+
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
 msgid "Change {name}"

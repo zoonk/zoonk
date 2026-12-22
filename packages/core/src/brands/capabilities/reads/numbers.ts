@@ -30,9 +30,9 @@ export const getNumbers = defineCapability({
   }),
   path: "/numbers",
   role: "member",
-  run: async ({ organizationId }) => {
+  run: async ({ organizationId, seesTeam }) => {
     const [weeks, views, unnamed] = await Promise.all([
-      countWeeklyFinishers({ now: new Date(), organizationId }),
+      countWeeklyFinishers({ now: new Date(), organizationId, seesTeam }),
       countViews(organizationId),
       countUnnamed(organizationId),
     ]);

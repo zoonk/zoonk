@@ -69,9 +69,14 @@ const newDocumentFields = z.strictObject({
 export const documentCreate = createHandler({
   fields: newDocumentFields,
   model: "BrandDocument",
-  prepare: async (db, { fields, organizationId }) => {
+  prepare: async (db, { fields, organizationId, seesTeam }) => {
     const same = await db.brandDocument.findFirst({
-      where: { archivedAt: null, organizationId, url: fields.url },
+      where: {
+        archivedAt: null,
+        organizationId,
+        url: fields.url,
+        ...(!seesTeam && { audience: "public" }),
+      },
     });
 
     return same ? { problem: `${same.title} already reads that address.` } : { row: fields };

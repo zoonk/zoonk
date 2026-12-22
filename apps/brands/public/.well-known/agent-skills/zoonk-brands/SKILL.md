@@ -35,4 +35,5 @@ A new lesson needs only a title, what it covers and what someone can do after it
 - Never say something is published before `get_changes` says `applied`.
 - Don't ask for the status in a loop. Approving can take days.
 - Approving, paying, inviting people, the domain and exporting people are done by a person. Give them the page from `links` in `get_company`.
+- When `get_company` says `seesTeamOnly: false`, team-only courses, docs and changes are left out of every answer. If the person asks about one, say so, and that an owner can allow it at `links.tools`.
 - When 50 suggestions already wait, stop and tell the person where to read them.

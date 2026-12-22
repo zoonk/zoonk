@@ -33,6 +33,7 @@ function changeLimit({ organization, organizationId, owner }: Company, limitCent
     clientId: "dashboard",
     organizationId,
     role: "owner",
+    seesTeam: true,
     slug: organization.slug,
     userId: owner.id,
   } as const;

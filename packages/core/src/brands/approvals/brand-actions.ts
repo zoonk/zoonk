@@ -1,6 +1,7 @@
 import "server-only";
 import { setMonthlyLimit } from "../billing/set-monthly-limit";
 import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-company";
+import { setToolsSeeTeam } from "../connections/set-tools-see-team";
 import { connectDomain, disconnectDomain } from "../domains/actions";
 import { exportPeople } from "../people/export-people";
 import { changeMemberRole } from "../team/change-member-role";
@@ -20,6 +21,7 @@ export const BRAND_ACTIONS = {
   inviteMember,
   removeMember,
   setMonthlyLimit,
+  setToolsSeeTeam,
   subscribeCompany,
 } as const;
 

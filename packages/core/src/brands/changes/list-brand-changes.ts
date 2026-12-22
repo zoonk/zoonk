@@ -2,8 +2,14 @@ import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import {
+  type BrandActor,
+  type BrandRefusal,
+  DASHBOARD_CLIENT,
+  getBrandActor,
+} from "../_utils/brand-actor";
 import { type ChangedWords, readChangedWords } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
 import { loadReviewNames } from "./_utils/review-names";
@@ -52,16 +58,10 @@ function toOwnUnitSql(organizationId: string): Sql {
   ))`;
 }
 
+type Listing = { after?: string; show: "history" | "waiting" };
+
 /** One row per batch, by its newest fix, so a page never splits or repeats one. */
-function findNewest({
-  after,
-  organizationId,
-  show,
-}: {
-  after?: string;
-  organizationId: string;
-  show: "history" | "waiting";
-}) {
+function findNewest({ after, organizationId, show }: Listing & { organizationId: string }) {
   const own = sql`fix.organization_id = ${organizationId}::uuid`;
 
   const shown =
@@ -76,6 +76,20 @@ function findNewest({
       SELECT DISTINCT ON (fix.batch_id) fix.batch_id, fix.id FROM content_fixes fix
       WHERE ${shown} ORDER BY fix.batch_id, fix.id DESC
     ) newest ${before} ORDER BY newest.id DESC LIMIT ${PAGE_SIZE + 1}`);
+}
+
+/** A full page of what this person or tool may see: one left out makes room for the next. */
+async function findShown(
+  actor: BrandActor,
+  { after, show }: Listing,
+): Promise<{ batchId: string; id: string }[]> {
+  const found = await findNewest({ after, organizationId: actor.organizationId, show });
+  const shown = await withoutTeamOnly(found, actor);
+  const last = found.at(-1);
+
+  return found.length <= PAGE_SIZE || shown.length > PAGE_SIZE || !last
+    ? shown
+    : [...shown, ...(await findShown(actor, { after: last.id, show }))].slice(0, PAGE_SIZE + 1);
 }
 
 async function readVia(clientIds: readonly string[]): Promise<Map<string, string>> {
@@ -111,7 +125,7 @@ export async function listBrandChanges({
   }
 
   const company = actor.organizationId;
-  const found = await findNewest({ after, organizationId: company, show });
+  const found = await findShown(actor, { after, show });
   const firsts = found.slice(0, PAGE_SIZE);
 
   const fixes = await prisma.contentFix.findMany({

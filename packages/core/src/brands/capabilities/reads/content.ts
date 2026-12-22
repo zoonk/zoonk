@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { documentsSeenBy } from "../../_utils/team-only";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
@@ -79,11 +80,15 @@ export const listDocuments = defineCapability({
   }),
   path: "/documents",
   role: "member",
-  run: async ({ organizationId }, { archived, page }) => {
+  run: async (actor, { archived, page }) => {
     const found = await prisma.brandDocument.findMany({
       include: { _count: { select: { sources: true } } },
       orderBy: { id: "desc" },
-      where: { organizationId, ...whereArchived(archived) },
+      where: {
+        organizationId: actor.organizationId,
+        ...documentsSeenBy(actor),
+        ...whereArchived(archived),
+      },
       ...readPage(page),
     });
 

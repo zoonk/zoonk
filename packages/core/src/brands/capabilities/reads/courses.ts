@@ -4,6 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { chaptersOwnedBy, lessonsOwnedBy } from "../../../library/_utils/content-organization";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
+import { type BrandActor } from "../../_utils/brand-actor";
+import { contentSeenBy } from "../../_utils/team-only";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
@@ -22,8 +24,8 @@ const courseFields = {
 };
 
 /** A plan written for one customer's own case is a course too, and is theirs: never listed or read here. */
-function companyCourses(organizationId: string) {
-  return { organizationId, userId: null };
+function companyCourses(actor: BrandActor) {
+  return { organizationId: actor.organizationId, userId: null, ...contentSeenBy(actor) };
 }
 
 function toCourse(course: {
@@ -64,13 +66,15 @@ export const listCourses = defineCapability({
   }),
   path: "/courses",
   role: "member",
-  run: async ({ organizationId }, { archived, page }) => {
+  run: async (actor, { archived, page }) => {
+    const { organizationId } = actor;
+
     const found = await prisma.course.findMany({
       include: {
         _count: { select: { courseChapters: true, goals: { where: { organizationId } } } },
       },
       orderBy: { id: "desc" },
-      where: { ...companyCourses(organizationId), archivedAt: archived ? { not: null } : null },
+      where: { ...companyCourses(actor), archivedAt: archived ? { not: null } : null },
       ...readPage(page),
     });
 
@@ -118,20 +122,30 @@ export const getCourse = defineCapability({
   output: z.object({ ...courseFields, chapters: z.array(chapterSchema) }),
   path: "/courses/{courseId}",
   role: "member",
-  run: async ({ organizationId }, { courseId }) => {
+  run: async (actor, { courseId }) => {
+    const { organizationId } = actor;
+
     const course = await prisma.course.findFirst({
       include: {
         courseChapters: {
           include: {
             chapter: {
-              include: { lessons: { include: { lesson: true }, orderBy: { position: "asc" } } },
+              include: {
+                lessons: {
+                  include: { lesson: true },
+                  orderBy: { position: "asc" },
+                  where: { lesson: contentSeenBy(actor) },
+                },
+              },
             },
           },
           orderBy: [{ level: "asc" }, { position: "asc" }],
-          where: { chapter: { ...chaptersOwnedBy(organizationId), ownerId: null } },
+          where: {
+            chapter: { ...chaptersOwnedBy(organizationId), ownerId: null, ...contentSeenBy(actor) },
+          },
         },
       },
-      where: { ...companyCourses(organizationId), id: courseId },
+      where: { ...companyCourses(actor), id: courseId },
     });
 
     return course
@@ -192,7 +206,7 @@ export const getLesson = defineCapability({
   }),
   path: "/lessons/{lessonId}",
   role: "member",
-  run: async ({ organizationId }, { lessonId }) => {
+  run: async (actor, { lessonId }) => {
     const lesson = await prisma.lesson.findFirst({
       include: {
         steps: {
@@ -203,7 +217,12 @@ export const getLesson = defineCapability({
           where: CURRENT_STEPS,
         },
       },
-      where: { ...lessonsOwnedBy(organizationId), id: lessonId, ownerId: null },
+      where: {
+        ...lessonsOwnedBy(actor.organizationId),
+        id: lessonId,
+        ownerId: null,
+        ...contentSeenBy(actor),
+      },
     });
 
     return lesson
