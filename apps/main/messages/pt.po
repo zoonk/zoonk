@@ -4651,7 +4651,7 @@ msgstr "Oto"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.DkRe1q"
 msgid "Pick who you <em>study with.</em>"
-msgstr "Escolha com quem você <em>estuda.</em>"
+msgstr "Escolha com quem <em>você estuda.</em>"
 
 #. The goal box's example on the Personal tutor page, after “I want to”.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -5627,31 +5627,31 @@ msgstr "Prepare-se para <em>seu próximo emprego.</em>"
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.tBmU4G"
 msgid "You know the job <em>you want.</em>"
-msgstr "Você sabe qual trabalho <em>quer.</em>"
+msgstr "Você sabe <em>qual trabalho quer.</em>"
 
 #. A job on a card, on the Career change page. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.NKqoro"
 msgid "Data <em>analyst</em>"
-msgstr "Analista de <em>dados</em>"
+msgstr "Analista <em>de dados</em>"
 
 #. A job on a card, on the Career change page. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.LZsm2Y"
 msgid "UX <em>designer</em>"
-msgstr "Designer de <em>UX</em>"
+msgstr "Designer <em>de UX</em>"
 
 #. A job on a card, on the Career change page. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.aV1hno"
 msgid "Software <em>developer</em>"
-msgstr "Desenvolvedor de <em>software</em>"
+msgstr "Desenvolvedor <em>de software</em>"
 
 #. A job on a card, on the Career change page. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.dNZw9G"
 msgid "Project <em>manager</em>"
-msgstr "Gerente de <em>projetos</em>"
+msgstr "Gerente <em>de projetos</em>"
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/career-change.tsx

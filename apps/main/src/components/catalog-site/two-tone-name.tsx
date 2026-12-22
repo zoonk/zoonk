@@ -1,6 +1,10 @@
+/** A short word that only leads to the next one, such as "de", "of" or "the". */
+const JOINING_WORD = /^\p{Ll}{1,4}$/u;
+
 /**
  * A course's, chapter's or lesson's own name as a poster's two lines, the second in the accent. It
- * parts at the space nearest the middle; a name without one stays whole.
+ * parts at the space nearest the middle, taking a "de" or an "of" before it along; a name without a
+ * space stays whole.
  */
 export function TwoToneName({ name }: { name: string }) {
   const words = name.split(" ");
@@ -17,9 +21,12 @@ export function TwoToneName({ name }: { name: string }) {
     return name;
   }
 
+  const lastKept = words.slice(0, cut.at).findLastIndex((word) => !JOINING_WORD.test(word));
+  const at = lastKept === -1 ? cut.at : lastKept + 1;
+
   return (
     <>
-      {words.slice(0, cut.at).join(" ")} <em>{words.slice(cut.at).join(" ")}</em>
+      {words.slice(0, at).join(" ")} <em>{words.slice(at).join(" ")}</em>
     </>
   );
 }
