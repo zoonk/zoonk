@@ -10,8 +10,6 @@ import { type BrandRole } from "../team/roles";
 import { countPreparing } from "./_utils/count-preparing";
 import { type JobsPageState, toJobsPageState } from "./_utils/jobs-page-state";
 
-export type { JobsPageState } from "./_utils/jobs-page-state";
-
 export type CompanyJob = {
   id: string;
   isOpen: boolean;

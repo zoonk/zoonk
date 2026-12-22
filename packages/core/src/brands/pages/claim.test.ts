@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -10,6 +12,8 @@ import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-ap
 import { getSession } from "../../users/get-session";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
 import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
+import { undoHandover } from "./handovers";
+import { nameBrandPage } from "./name-page";
 import { checkBrandPreview } from "./preview";
 import { checkWebProof, eligibleAddress } from "./proofs";
 import { requestBrandPage } from "./request-page";
@@ -18,8 +22,8 @@ vi.mock("node:dns/promises", () => ({ resolveTxt: vi.fn() }));
 
 const html = (body: string) => new PageResponse(body, { headers: { "content-type": "text/html" } });
 
-async function setup() {
-  const slug = `elm${randomUUID().replaceAll("-", "")}`;
+async function setup(prefix = "elm") {
+  const slug = `${prefix}${randomUUID().replaceAll("-", "")}`;
   const domain = `${slug}.com`;
 
   const [one, two] = await Promise.all([
@@ -57,7 +61,7 @@ async function startEmail(
     throw new Error(result.status);
   }
 
-  const token = vi.mocked(sendEmail).mock.calls.at(-1)?.[0].subject.match(/\d{6}/u)?.[0];
+  const token = vi.mocked(sendEmail).mock.calls.at(-1)?.[0].subject.match(/\d{8}/u)?.[0];
 
   if (!token) {
     throw new Error("No verification code");
@@ -177,43 +181,77 @@ describe("Page claims", () => {
     ]);
   });
 
-  it("blocks reserved and visually similar names and gives a released name no access to the previous site", async () => {
-    const [original, second, owner, other] = await Promise.all([
-      setup(),
-      setup(),
-      userFixture(),
-      userFixture(),
-    ]);
+  it("gives a page only an address its proven website spells, and staff any other", async () => {
+    const [page, owner] = await Promise.all([setup("get"), userFixture()]);
+    const { organizationId } = page;
+    const short = page.slug.replace("get", "");
+    const famous = `famous${short}`;
+    await signInAs(owner);
+    const claim = { method: "dns" as const, organizationId };
 
-    await signInAs(other);
-    const claim = { method: "dns" as const, organizationId: second.organizationId };
+    for (const slug of [famous, "admin", `${page.slug}-bank`, short]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each name is asked for by the same person.
+      await expect(beginBrandClaim({ ...claim, slug })).resolves.toStrictEqual({
+        status: "unrelated",
+      });
+    }
 
-    await expect(beginBrandClaim({ ...claim, slug: "admin" })).resolves.toMatchObject({
-      status: "reserved",
+    // Its website says the company goes by the shorter name.
+    await prisma.organization.update({ data: { name: short }, where: { id: organizationId } });
+    const proof = await beginBrandClaim({ ...claim, slug: page.slug });
+
+    if (proof.status !== "proof") {
+      throw new Error(proof.status);
+    }
+
+    vi.mocked(resolveTxt).mockResolvedValue([[proof.record.value]]);
+    const finish = { ...claim, id: proof.id, token: proof.token };
+
+    await expect(finishBrandClaim({ ...finish, slug: famous })).resolves.toStrictEqual({
+      status: "unrelated",
     });
 
-    await expect(beginBrandClaim({ ...claim, slug: original.slug })).resolves.toMatchObject({
-      status: "taken",
+    await expect(finishBrandClaim({ ...finish, slug: short })).resolves.toStrictEqual({
+      slug: short,
+      status: "claimed",
     });
+
+    const name = (approval?: PasskeyAssertion) =>
+      nameBrandPage({ approval, organizationId, slug: famous });
+
+    await expect(name()).resolves.toStrictEqual({ status: "forbidden" });
+
+    const { key } = await signInStaffWithPasskey();
+
+    await expect(withApproval(key, name)).resolves.toStrictEqual({ status: "named" });
 
     await expect(
-      beginBrandClaim({ ...claim, slug: original.slug.replace("elm", "elrn") }),
-    ).resolves.toMatchObject({ status: "lookalike" });
+      prisma.organization.findUnique({ where: { id: organizationId } }),
+    ).resolves.toMatchObject({ slug: famous });
+  });
 
-    const moved = await startEmail({ ...original, slug: `new${original.slug}` }, owner);
+  it("gives a released name no access to the page that had it", async () => {
+    const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const moved = await startEmail({ ...page, slug: `${page.slug}-com` }, owner);
 
     await expect(finishBrandClaim(moved)).resolves.toMatchObject({ status: "claimed" });
 
-    const reused = await startEmail({ ...second, slug: original.slug }, other);
+    const next = await requestBrandPage({ locale: "en", website: `${page.slug}.org` });
 
-    await expect(finishBrandClaim(reused)).resolves.toMatchObject({ status: "claimed" });
-    await expect(checkBrandPreview(original)).resolves.toBe(false);
+    expect(next).toMatchObject({ slug: page.slug, status: "accepted" });
 
-    await expect(
-      prisma.member.findFirst({
-        where: { organizationId: original.organizationId, userId: other.id },
-      }),
-    ).resolves.toBeNull();
+    if (next.status !== "accepted" || !next.job) {
+      throw new Error("Missing page");
+    }
+
+    const { organizationId } = next.job;
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+    await expect(proveWebsite({ organizationId, slug: page.slug }, other)).resolves.toMatchObject({
+      status: "claimed",
+    });
+
+    await expect(ownersOf(page.organizationId)).resolves.toMatchObject([{ userId: owner.id }]);
   });
 
   it("leaves a page two people proved to staff, and gives it whole to the one they pick", async () => {
@@ -295,20 +333,81 @@ describe("Page claims", () => {
     );
   });
 
-  it("sends an address only so many codes, however many accounts ask", async () => {
-    const [page, ...users] = await Promise.all([
+  it("never lets whoever lost a page to an undo take it again without staff", async () => {
+    const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const { organizationId } = page;
+    await finishBrandClaim(await startEmail(page, owner));
+
+    await prisma.subscription.create({
+      data: { plan: "company", referenceId: organizationId, status: "active" },
+    });
+
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+
+    const { id: disputeId } = await prisma.brandClaimDispute.findFirstOrThrow({
+      where: { organizationId },
+    });
+
+    const { key } = await signInStaffWithPasskey();
+
+    await withApproval(key, (approval) =>
+      settleClaimDispute({ approval, disputeId, outcome: "granted" }),
+    );
+
+    await expect(undoHandover({ disputeId })).resolves.toMatchObject({ status: "approvalNeeded" });
+
+    await expect(
+      withApproval(key, (approval) => undoHandover({ approval, disputeId })),
+    ).resolves.toStrictEqual({ status: "undone" });
+
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+    await expect(ownersOf(organizationId)).resolves.toMatchObject([{ userId: owner.id }]);
+  });
+
+  it("mails a company only so many codes, whoever asks, and still takes proof from its website", async () => {
+    const [page, founder, ...strangers] = await Promise.all([
       setup(),
       ...Array.from({ length: 6 }, () => userFixture()),
     ]);
 
-    const last = users.pop();
+    const { domain, organizationId } = page;
+    const key = `brand-claim-mail:${organizationId}`;
 
-    for (const user of users) {
+    const ask = async (user: User, email: string) => {
+      await signInAs(user);
+      return beginBrandClaim({ email, method: "email", organizationId, slug: page.slug });
+    };
+
+    for (const [index, stranger] of strangers.entries()) {
       // oxlint-disable-next-line no-await-in-loop -- Each account asks after the one before.
-      await startEmail(page, user);
+      await expect(ask(stranger, `made-up${index}@${domain}`)).resolves.toMatchObject({
+        status: "sent",
+      });
     }
 
-    await expect(last && startEmail(page, last)).rejects.toThrow("limited");
+    vi.mocked(sendEmail).mockClear();
+
+    if (!founder) {
+      throw new Error("Missing founder");
+    }
+
+    await expect(ask(founder, `ana@${domain}`)).resolves.toStrictEqual({ status: "mailLimited" });
+
+    // The open ones are ten minutes old, and the day has room for more.
+    const past = new Date(Date.now() + MS_PER_DAY - 11 * MS_PER_MINUTE);
+
+    await prisma.verification.updateMany({ data: { expiresAt: past }, where: { identifier: key } });
+
+    await expect(ask(founder, `ana@${domain}`)).resolves.toMatchObject({ status: "sent" });
+
+    await prisma.verification.createMany({
+      data: Array.from({ length: 14 }, () => ({ expiresAt: past, identifier: key, value: "" })),
+    });
+
+    await expect(ask(founder, `ana@${domain}`)).resolves.toStrictEqual({ status: "mailLimited" });
+    expect(sendEmail).toHaveBeenCalledOnce();
+
+    await expect(proveWebsite(page, founder)).resolves.toMatchObject({ status: "claimed" });
   });
 
   it("keeps shared inboxes, schools, public mail, lookalikes and another tenant out", () => {

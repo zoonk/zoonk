@@ -36,6 +36,7 @@ export async function getSignInCompany(redirectTo: string | null) {
   return site?.claimed
     ? {
         color: site.color,
+        domain: site.website,
         logo: site.logo,
         name: site.name,
         savesPlan: saves,

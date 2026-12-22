@@ -79,6 +79,12 @@ private actor BrandsAPIStub: BrandsAPIClient {
     throw APIError.notFound
   }
 
+  func jobs(slug: String) async throws -> [BrandJobSummary] { [] }
+
+  func job(slug: String, brandSlug: String, language: String) async throws -> BrandJob {
+    throw APIError.notFound
+  }
+
   func followed(token: String, language: String) async throws -> FollowedBrands {
     FollowedBrands(
       following: Self.brands.filter { following.contains($0.id) }.map(followed),
@@ -104,6 +110,10 @@ private actor BrandsAPIStub: BrandsAPIClient {
   func unfollow(token: String, brandID: Brand.ID) async throws {
     following.remove(brandID)
   }
+
+  func sharing(token: String) async throws -> [Brand] { [] }
+
+  func stopSharing(token: String, brandID: Brand.ID) async throws {}
 
   func markNewsSeen(token: String, brandID: Brand.ID) async throws {
     seen.insert(brandID)

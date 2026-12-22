@@ -23,7 +23,7 @@ const STAFF = { image: null, name: "Zoonk" };
 /** What changed comes first, then on what and by whom. */
 async function RowWords({ change }: { change: BrandChangeRow }) {
   const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
-  const { changed, firstWords, kind, via } = change;
+  const { changed, firstWords, kind, setting, via } = change;
   const [first, ...others] = changed;
   const person = change.proposer ?? STAFF;
   const thing = first?.title ?? (first && words.units[first.unit]) ?? t("Company details");
@@ -53,7 +53,11 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
     ? findChangedSentence({ after: firstWords.after ?? "", before: firstWords.before ?? "" })
     : things;
 
-  const facts = [title !== things && things, kind && kinds[kind], name].filter(Boolean);
+  const detail =
+    setting && (words.values[setting.part]?.[setting.value ?? ""] ?? words.parts[setting.part]);
+
+  const what = kind ? kinds[kind] : !firstWords && detail;
+  const facts = [title !== things && things, what, name].filter(Boolean);
 
   return (
     <>

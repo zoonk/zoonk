@@ -4,6 +4,7 @@ import { toCheckedChart, toCheckedFileLine } from "./file-numbers";
 
 const csv = 'Hour,Visitors,Note\n8 am,900,"quiet, as usual"\n9 am,"12,600",sale\n10 am,8200,\n';
 const file = toTableLines(csv).join("\n");
+const id = "0190f0a0-0000-7000-8000-000000000001";
 
 const chart = {
   categoryLabel: "Hour",
@@ -25,12 +26,13 @@ function withPoint(point: { label: string; value: string }) {
 
 describe(toCheckedChart, () => {
   it("draws the numbers the file has", () => {
-    const drawn = toCheckedChart({ chart, file, fileName: "sale-day" });
+    const drawn = toCheckedChart({ chart, file: { id, text: file } });
 
     expect(drawn).toMatchObject({
       categories: ["8 am", "9 am", "10 am"],
+      fileId: id,
       series: [{ name: "Visitors", values: [900, 12_600, 8200] }],
-      source: "sale-day",
+      source: null,
     });
   });
 
@@ -39,7 +41,7 @@ describe(toCheckedChart, () => {
     (values) => {
       const points = values.map((value, index) => ({ label: `Day ${index}`, value }));
       const lines = points.map(({ label, value }) => `${label} | ${value}`).join("\n");
-      const drawn = toCheckedChart({ chart: { ...chart, points }, file: lines, fileName: "days" });
+      const drawn = toCheckedChart({ chart: { ...chart, points }, file: { id, text: lines } });
 
       expect(drawn?.series[0]?.values).toStrictEqual([12_600, 3.5, 1_234_567.8]);
     },
@@ -52,7 +54,7 @@ describe(toCheckedChart, () => {
     ["the label's own number as its value", { label: "10 am", value: "10" }],
     ["the same label twice", { label: "9 am", value: "12,600" }],
   ])("draws nothing with %s", (_, point) => {
-    expect(toCheckedChart({ chart: withPoint(point), file, fileName: "sale-day" })).toBeNull();
+    expect(toCheckedChart({ chart: withPoint(point), file: { id, text: file } })).toBeNull();
   });
 });
 

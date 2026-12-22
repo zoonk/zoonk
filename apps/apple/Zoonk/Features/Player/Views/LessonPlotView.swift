@@ -66,8 +66,10 @@ struct LessonPlotView: View {
         Self.key(layout.key)
       }
 
-      if let source = plot.source {
-        DataNote(source: source, url: plot.sourceUrl.flatMap(URL.init(string:)))
+      if plot.source != nil || plot.fileId != nil {
+        DataNote(
+          source: plot.source, url: plot.sourceUrl.flatMap(URL.init(string:)),
+          fileId: plot.fileId, fileName: plot.fileName)
       }
     }
   }

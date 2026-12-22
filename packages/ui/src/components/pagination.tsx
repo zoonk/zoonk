@@ -79,7 +79,7 @@ function PaginationPrevious({ link, words }: StepProps) {
       aria-disabled={!link}
       aria-label={words.previousPage}
       className={cn("pl-2!", !link && OFF_CLASS)}
-      render={link ?? <span />}
+      render={link ?? <span role="link" />}
       size="default"
     >
       <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
@@ -94,7 +94,7 @@ function PaginationNext({ link, words }: StepProps) {
       aria-disabled={!link}
       aria-label={words.nextPage}
       className={cn("pr-2!", !link && OFF_CLASS)}
-      render={link ?? <span />}
+      render={link ?? <span role="link" />}
       size="default"
     >
       <span className="hidden sm:block">{words.next}</span>

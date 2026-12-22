@@ -59,6 +59,8 @@ const NEWS = {
   kept: { body: "brandClaimKept", subject: "brandClaimKeptSubject" },
   /** To someone whose page went to the person who proved the website is theirs. */
   lost: { body: "brandClaimLost", subject: "brandClaimLostSubject" },
+  /** To a team whose page went to someone else by mistake. */
+  returned: { body: "brandClaimReturned", subject: "brandClaimReturnedSubject" },
 } as const;
 
 /** `language` is the page's own: these reach people who may never have chosen one on Zoonk. */
@@ -68,6 +70,7 @@ export async function sendBrandClaimNews({
   email = "",
   language,
   news,
+  planEnded = false,
   to,
   url,
 }: {
@@ -77,16 +80,23 @@ export async function sendBrandClaimNews({
   email?: string;
   language: string;
   news: keyof typeof NEWS;
+  /** For `lost`: the plan they paid for ended with it. */
+  planEnded?: boolean;
   to: string;
   url: string;
 }): Promise<void> {
   const t = await getTranslation(language);
   const values = { company, domain, email };
   const body = escapeHtml(fill(t[NEWS[news].body], values));
+
+  const plan = planEnded
+    ? `<p style="margin:0 0 20px">${escapeHtml(t.brandClaimLostPlan)}</p>`
+    : "";
+
   const open = `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(t.brandClaimOpen)}</a></p>`;
 
   await send({
-    html: `<p style="margin:0 0 20px">${body}</p>${open}${quiet(t.brandClaimQuestions)}`,
+    html: `<p style="margin:0 0 20px">${body}</p>${plan}${open}${quiet(t.brandClaimQuestions)}`,
     subject: fill(t[NEWS[news].subject], values),
     to,
   });

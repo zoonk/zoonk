@@ -23,8 +23,13 @@ function MapDataNote({ visual }: { visual: MapVisual }) {
     item.regions.some((region) => region.value !== null),
   );
 
-  return visual.source || hasValues ? (
-    <DataNote source={visual.source} url={visual.sourceUrl} />
+  return visual.source || visual.fileId || hasValues ? (
+    <DataNote
+      fileId={visual.fileId}
+      fileName={visual.fileName}
+      source={visual.source}
+      url={visual.sourceUrl}
+    />
   ) : null;
 }
 

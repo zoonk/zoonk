@@ -138,12 +138,22 @@ function toStatus({
 }
 
 async function loadCompany(organizationId: string | null): Promise<BrandRequestView["company"]> {
-  const { brandSite, ...company } = await prisma.organization.findUniqueOrThrow({
-    select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
+  const { brandSite, domain, ...company } = await prisma.organization.findUniqueOrThrow({
+    select: {
+      brandSite: { select: { claimedAt: true, color: true } },
+      domain: true,
+      logo: true,
+      name: true,
+      slug: true,
+    },
     where: { id: organizationId ?? undefined },
   });
 
-  return { ...company, color: brandSite?.color ?? null };
+  return {
+    ...company,
+    color: brandSite?.color ?? null,
+    domain: brandSite?.claimedAt ? domain : null,
+  };
 }
 
 export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView> {

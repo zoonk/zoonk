@@ -2,15 +2,17 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
+import { countOnceToday } from "../_utils/daily-count";
 import { getRequestSite, sitePageTags } from "../sites/get-site";
 import { sourceKey } from "./generation";
-import { PAGE_MICROS, type PageJob } from "./request-page";
+import { type PageJob } from "./request-page";
 
 const MAX_WORDS = 2000;
 const MAX_CHARACTERS = 60_000;
+/** The company's own, so nobody else asking for pages keeps a proven team from having theirs. */
+const MAX_DAILY_DESCRIPTIONS = 5;
 
 type Description = { sourceIds: string[]; words: string };
 
@@ -89,7 +91,12 @@ export async function describeBrandPage(description: Description): Promise<Descr
       return { status: "notFound" };
     }
 
-    if (!(await claimGuestSpend({ costMicros: PAGE_MICROS, now, transaction: tx }))) {
+    const canWrite = await countOnceToday(tx, {
+      key: `brand-description:${organizationId}`,
+      limit: MAX_DAILY_DESCRIPTIONS,
+    });
+
+    if (!canWrite) {
       await tx.brandSite.updateMany({
         data: { state: "unreadable" },
         where: { organizationId, state: "reading" },

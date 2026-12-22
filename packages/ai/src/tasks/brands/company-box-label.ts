@@ -1,4 +1,4 @@
-import { type SupportedLocale } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 
 /**
  * The words a company page's box starts with, as the catalog translates "I want to" in
@@ -17,3 +17,11 @@ export const COMPANY_BOX_LABELS: Record<SupportedLocale, string> = {
   pt: "Quero",
   tr: "Hedefim",
 };
+
+/** Fills `{{BOX_LABEL}}` in a prompt whose words finish the label. */
+export function fillBoxLabel({ language, prompt }: { language: string; prompt: string }): string {
+  return prompt.replaceAll(
+    "{{BOX_LABEL}}",
+    () => COMPANY_BOX_LABELS[getContentLocale(language) ?? DEFAULT_LOCALE],
+  );
+}

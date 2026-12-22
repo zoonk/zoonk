@@ -22,7 +22,7 @@ type Step =
   | { kind: "form" }
   | { kind: "proof"; proof: Proof };
 
-const CODE_LENGTH = 6;
+const CODE_LENGTH = 8;
 const CODE_PLACES = Array.from({ length: CODE_LENGTH }, (_, index) => index);
 
 function breakAnywhere(address: React.ReactNode) {
@@ -144,7 +144,7 @@ function useClaim({
       } else if (data?.status === "yours") {
         globalThis.location.assign(data.url);
       } else {
-        if (data?.status === "hasOwner") {
+        if (data?.status === "hasOwner" || data?.status === "mailLimited") {
           setMethod("dns");
         }
 
@@ -204,12 +204,15 @@ function useClaim({
  * back to what they had filled in.
  */
 export function ClaimClient({
+  addresses,
   emailAllowed,
   hasAccount,
   hasOwner,
   initial,
   website,
 }: {
+  /** The names its page can have, which all come from its website. */
+  addresses: string[];
   emailAllowed: boolean;
   hasAccount: boolean;
   /** Whoever takes over a page someone already runs keeps its address. */
@@ -219,7 +222,7 @@ export function ClaimClient({
   website: string;
 }) {
   const t = useExtracted();
-  const refusalText = useRefusalText();
+  const refusalText = useRefusalText(website);
   const methodNames = useMethodNames();
 
   const claim = useClaim({
@@ -317,6 +320,7 @@ export function ClaimClient({
       })}
     >
       <ClaimForm
+        addresses={addresses}
         busy={busy}
         emailAllowed={emailAllowed}
         error={error}

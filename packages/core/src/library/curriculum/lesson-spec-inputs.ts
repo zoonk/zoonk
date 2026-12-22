@@ -1,6 +1,7 @@
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { loadCourseReadersKnow } from "../../brands/problems/customers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { COURSE_ORGANIZATION_SELECT, getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
@@ -236,7 +237,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, data] =
+  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, data, readersKnow] =
     await Promise.all([
       loadLessonDocuments({
         ...goalsOf,
@@ -251,6 +252,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
       loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
       loadLessonDataTables(lessonId),
+      loadCourseReadersKnow(goalsOf.courseId),
     ]);
 
   return {
@@ -269,6 +271,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
+      readersKnow,
       shortAnswers,
       sources: sources.length > 0 ? formatMaterialPages(sources) : undefined,
       targetLanguage: lesson.targetLanguage,

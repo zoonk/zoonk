@@ -97,6 +97,7 @@ model User {
   brandPeople           BrandPerson[]
   brandClaims           BrandClaimDispute[]       @relation("brandClaims")
   settledBrandClaims    BrandClaimDispute[]       @relation("settledBrandClaims")
+  brandHandovers        BrandHandoverPerson[]
 
   @@unique([email])
   @@unique([username])
@@ -226,6 +227,8 @@ model Organization {
   brandSite        BrandSite?
   brandDomain      BrandDomain?
   brandClaims      BrandClaimDispute[]
+  brandHandovers   BrandHandover[]      @relation("handovers")
+  hiddenFrom       BrandHandover?       @relation("hiddenCompany")
   brandPages       BrandPage[]
   brandPeople      BrandPerson[]
   brandProblems    BrandProblem[]

@@ -2,7 +2,8 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { prisma } from "@zoonk/db";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { z } from "zod";
+import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 
@@ -36,31 +37,37 @@ async function getConfigurationId(): Promise<string> {
   return configuration.id;
 }
 
-export async function openBillingPortal({
-  organizationId,
-}: { organizationId?: string } = {}): Promise<
-  BrandRefusal | { status: "noPlan" } | { status: "ready"; url: string }
-> {
-  const actor = await getBrandActor({ organizationId, role: "owner" });
-
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
+async function findCustomer(organizationId: string): Promise<string | null> {
   const company = await prisma.organization.findUniqueOrThrow({
     select: { stripeCustomerId: true },
-    where: { id: actor.organizationId },
+    where: { id: organizationId },
   });
 
-  if (!company.stripeCustomerId) {
-    return { status: "noPlan" };
-  }
-
-  const session = await stripeClient.billingPortal.sessions.create({
-    configuration: await getConfigurationId(),
-    customer: company.stripeCustomerId,
-    return_url: siteUrl({ path: DASHBOARD_PATHS.billing, slug: actor.slug }),
-  });
-
-  return { status: "ready", url: session.url };
+  return company.stripeCustomerId;
 }
+
+/** The card, the billing details and every invoice, on Stripe's own page. */
+export const openBillingPortal = defineBrandAction({
+  input: z.strictObject({}),
+  read: async ({ organizationId }) =>
+    (await findCustomer(organizationId))
+      ? { details: {}, status: "ready" }
+      : { problem: "gone", status: "refused" },
+  returnPath: DASHBOARD_PATHS.billing,
+  role: "owner",
+  async run({ organizationId, slug }) {
+    const customer = await findCustomer(organizationId);
+
+    if (!customer) {
+      return { problem: "gone", status: "refused" };
+    }
+
+    const session = await stripeClient.billingPortal.sessions.create({
+      configuration: await getConfigurationId(),
+      customer,
+      return_url: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
+    });
+
+    return { opensOnce: true, returnTo: session.url, status: "done" };
+  },
+});

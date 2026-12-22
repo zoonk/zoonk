@@ -6,7 +6,7 @@ import { type BrandCompanyId } from "../_fixtures/brand-companies";
  * the mistake that hurts most.
  */
 export const WORDINGS: Record<
-  Exclude<BrandCompanyId, "roaster">,
+  Exclude<BrandCompanyId, "probes" | "roaster">,
   Record<string, readonly string[]>
 > = {
   bikes: {

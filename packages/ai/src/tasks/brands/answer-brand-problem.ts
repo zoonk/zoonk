@@ -5,6 +5,8 @@ import { type BrandPathOptions, writeBrandPath } from "./write-brand-path";
 
 export type AnswerBrandProblemParams = BrandPathOptions & {
   company: string;
+  /** What everyone who uses the product already has and can do; null when it asks nothing of them. */
+  customersKnow: string | null;
   /** Pages the company publishes, as text; empty when it has almost nothing online. */
   pages: string;
   /** The need in general words, never one person's. */
@@ -25,6 +27,7 @@ const CHAIN = ["openai/gpt-6.1-terra", "openai/gpt-6-luna", "anthropic/claude-ha
  */
 export function answerBrandProblem({
   company,
+  customersKnow,
   pages,
   problem,
   products,
@@ -36,6 +39,7 @@ export function answerBrandProblem({
     findFlaws: findBrandAnswerFlaws,
     input: {
       COMPANY: company,
+      CUSTOMERS_KNOW: customersKnow ?? "(Nothing. They start from zero.)",
       NEED: problem.title,
       PAGES: pages || "(The company has no page that describes how its products work.)",
       PRODUCTS: products.map(({ line, name }) => `- ${name}: ${line}`).join("\n"),

@@ -22,7 +22,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
+import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { buildLibraryQuestionContextSnapshot } from "../../lesson-questions/_utils/library-context-snapshot";
+import {
+  getLessonQuestionAccess,
+  loadQuestionLessonContext,
+} from "../../lesson-questions/_utils/question-access";
+import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { planLessonSplits } from "../../library/curriculum/save-lesson-specs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
@@ -128,7 +135,7 @@ async function planned({ lessons = 4 }: { lessons?: number } = {}) {
   }
 
   await prepareCourseGoalPlan({ goalId: plan.goal.id });
-  return { answer, brand, goalId: plan.goal.id, problemId, requestId, user };
+  return { answer, brand, goalId: plan.goal.id, problemId, requestId, sourceId, user };
 }
 
 function listPlanLessons(goalId: string) {
@@ -195,6 +202,12 @@ async function writeFirstStopInSteps(goalId: string) {
   const { lessonId } = await saveFirstStop({ target, workflowRunId: "stop", written });
   await placeFirstStop({ lessonId, target });
   return { lessonId, target, written };
+}
+
+/** A lesson's first screen as whoever is signed in gets it. */
+async function readFirstScreen(lessonId: string) {
+  const opened = await getPlayableLibraryLesson({ lessonId });
+  return opened?.status === "ready" ? opened.lesson.steps[0] : null;
 }
 
 /** What the lesson's own run would write. */
@@ -284,8 +297,8 @@ describe("a problem brought to a company", () => {
         language: "en",
         organizationId,
         starterPosition: 0,
-        summary: "I want to run a calmer business",
-        title: "I want to run a calmer business",
+        summary: "Run a calmer business",
+        title: "Run a calmer business",
       },
     });
 
@@ -628,11 +641,11 @@ describe("the plan it leads to", () => {
   });
 
   it("opens on the person's own numbers, stays there through a replan, and is made once", async () => {
-    const { answer, goalId, user } = await planned();
+    const { answer, goalId, sourceId, user } = await planned();
     const { lessonId, written } = await writeFirstStopInSteps(goalId);
 
     expect(written.steps[0]?.content).toMatchObject({
-      visual: { series: [{ values: [900, 48_213, 8200] }], source: "zebra-invoices" },
+      visual: { fileId: sourceId, series: [{ values: [900, 48_213, 8200] }], source: null },
     });
 
     const lessonIds = [lessonId, ...answer.lessonIds];
@@ -660,6 +673,44 @@ describe("the plan it leads to", () => {
     await expect(prisma.goal.findUnique({ where: { id: goalId } })).resolves.toMatchObject({
       openingLessonId: lessonId,
     });
+  });
+
+  it("names the person's file under their numbers, and nowhere else its screens are read", async () => {
+    const { brand, goalId, requestId, sourceId, user } = await planned();
+    const { lessonId } = await writeFirstStopInSteps(goalId);
+    mockVisitor({ organizationId: brand.organizationId, user });
+
+    await expect(readFirstScreen(lessonId)).resolves.toMatchObject({
+      content: { visual: { fileId: sourceId, fileName: "zebra-invoices.csv" } },
+    });
+
+    const access = await getLessonQuestionAccess({ lessonId, userId: user.id });
+
+    if (access.status !== "ready") {
+      throw new Error("The tutor can't open the lesson.");
+    }
+
+    const lesson = await loadQuestionLessonContext(access.lesson);
+
+    const [saved, asked, seen] = await Promise.all([
+      prisma.lesson.findUnique({ include: { steps: true }, where: { id: lessonId } }),
+      buildLibraryQuestionContextSnapshot({
+        context: { kind: "lesson" },
+        learner: { organizationId: brand.organizationId, userId: user.id },
+        lesson,
+      }),
+      getBrandRequest({ requestId }),
+    ]);
+
+    expect(asked).toMatchObject({ status: "ready" });
+    expect(JSON.stringify([saved, asked, seen])).not.toContain("zebra-invoices");
+
+    // Without the file, the numbers are still theirs, never an example.
+    await prisma.source.update({ data: { ownerId: null }, where: { id: sourceId } });
+    const unnamed = await readFirstScreen(lessonId);
+
+    expect(unnamed).toMatchObject({ content: { visual: { fileId: sourceId } } });
+    expect(JSON.stringify(unnamed)).not.toContain("zebra-invoices");
   });
 
   it("can be studied from its first stop to its last lesson, with a replan on the way", async () => {
@@ -696,6 +747,38 @@ describe("the plan it leads to", () => {
     // One stage, with its challenge once, at the end.
     expect(new Set(items.map((item) => item.stage)).size).toBe(1);
     expect(items.findIndex((item) => item.kind === "boss")).toBe(items.length - 1);
+  });
+
+  it("starts from what the product's customers already know, shared or one person's alone", async () => {
+    const customersKnow = "They send invoices every week.";
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    await prisma.product.update({ data: { customersKnow }, where: { id: brand.product.id } });
+    mockAnswer(4);
+
+    for (const isPersonal of [false, true]) {
+      mockNeed({ isPersonal });
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      const requestId = await ask({ ...brand, user });
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      const problemId = await readRequestInSteps(requestId);
+
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      const answer = await answerInSteps(
+        problemId ? { id: problemId, kind: "problem" } : { id: requestId, kind: "request" },
+      );
+
+      expect(problemId === null).toBe(isPersonal);
+
+      expect(vi.mocked(answerBrandProblem).mock.lastCall?.[0]).toMatchObject({ customersKnow });
+
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      await startBrandPlan({ requestId });
+
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      await expect(loadLessonSpecInputs(answer.lessonIds[0] ?? "")).resolves.toMatchObject({
+        prompt: { readersKnow: customersKnow },
+      });
+    }
   });
 
   it("is one stage with one fight, even when its opening comes after lesson 1 was studied", async () => {

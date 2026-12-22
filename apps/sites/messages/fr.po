@@ -79,6 +79,7 @@ msgid "Older changes"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
@@ -364,13 +365,13 @@ msgstr ""
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
-msgstr "Cette page ne s’est pas chargée"
+msgstr ""
 
 #: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr "Réessayer"
+msgstr ""
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/page.tsx
@@ -656,17 +657,6 @@ msgid "Monthly limit reached"
 msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx
-#: src/components/dashboard/changes/change-decision.tsx
-#: src/components/dashboard/courses/study-course-bar.tsx
-#: src/components/dashboard/courses/use-write-course.ts
-#: src/components/dashboard/lesson-editor/ask-for-change.tsx
-#: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr ""
-
-#: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -773,6 +763,16 @@ msgstr ""
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "Vqc1Ov"
 msgid "Still open. Learners use their own plans."
+msgstr ""
+
+#: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
+#: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
 msgstr ""
 
 #. Agrees to publish a proposed change.

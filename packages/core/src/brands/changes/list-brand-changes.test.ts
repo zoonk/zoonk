@@ -97,4 +97,29 @@ describe(listBrandChanges, () => {
     expect(seen).toHaveLength(batches.length);
     expect(new Set(seen)).toStrictEqual(new Set(batches));
   });
+
+  it("says what happened to a job instead of showing its stored values as words", async () => {
+    const world = await companyWorld();
+    const { organizationId } = world;
+    await signInAs(world.owner);
+
+    const changes = [
+      { create: { applyUrl: "https://jobs.example/2", title: "Buyer" }, model: "BrandOpening" },
+      { id: world.opening.id, model: "BrandOpening", set: { status: "closed" } },
+      { id: world.opening.id, model: "BrandOpening", set: { title: "Support lead" } },
+    ];
+
+    for (const change of changes) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- The history keeps their order.
+      await publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId });
+    }
+
+    await expect(history(world)).resolves.toMatchObject({
+      changes: [
+        { firstWords: { after: "Support lead" }, setting: null },
+        { firstWords: null, setting: { part: "status", value: "closed" } },
+        { changed: [{ title: "Buyer" }], firstWords: null, kind: "created" },
+      ],
+    });
+  });
 });

@@ -13,8 +13,8 @@ import { shortenTable, toTableLines } from "./file-table";
 const MAX_FILE_CHARACTERS = 12_000;
 
 export type RequestFiles = {
-  /** Names the files a chart is drawn from. */
-  name: string;
+  /** Each file whole, so a chart is drawn from one of them. */
+  files: { id: string; text: string; title: string }[];
   /** What a model reads of them. */
   text: string;
   /** Everything they say, which a number is checked against. */
@@ -57,11 +57,11 @@ export async function loadRequestFiles(
     ...(pages.length > 0 ? [formatMaterialPages(pages)] : []),
   ].join("\n\n");
 
-  return {
-    name: sources.map((source) => source.title).join(", "),
-    text,
-    whole: sources
-      .flatMap((source) => (isTable(source) ? toTableLines(source.text) : source.text))
-      .join("\n"),
-  };
+  const files = sources.map((source) => ({
+    id: source.id,
+    text: isTable(source) ? toTableLines(source.text).join("\n") : source.text,
+    title: source.title,
+  }));
+
+  return { files, text, whole: files.map((file) => file.text).join("\n") };
 }

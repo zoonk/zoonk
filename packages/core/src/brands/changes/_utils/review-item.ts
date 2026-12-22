@@ -9,6 +9,7 @@ export type ReviewPart =
   | "chapter"
   | "color"
   | "course"
+  | "customersKnow"
   | "description"
   | "example"
   | "explorer"

@@ -13,8 +13,17 @@ export type FollowedBrands =
   | { following: FollowedBrand[]; more: FollowableBrand[]; status: "ready" }
   | { status: "unauthorized" };
 
-function toSummary({ color, id, kind, line, logo, name, slug }: BrandSummary): BrandSummary {
-  return { color, id, kind, line, logo, name, slug };
+function toSummary({
+  color,
+  domain,
+  id,
+  kind,
+  line,
+  logo,
+  name,
+  slug,
+}: BrandSummary): BrandSummary {
+  return { color, domain, id, kind, line, logo, name, slug };
 }
 
 /** The brands someone follows, the newest news first, then the others they could follow. */

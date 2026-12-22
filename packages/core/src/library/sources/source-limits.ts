@@ -31,6 +31,25 @@ export const SOURCE_UPLOAD_CONTENT_TYPES = [
   ...IMAGE_CONTENT_TYPES,
 ] as const;
 
+const FILE_ENDINGS: ReadonlyMap<string, string> = new Map([
+  [CSV_CONTENT_TYPE, ".csv"],
+  [DOCX_CONTENT_TYPE, ".docx"],
+  [PDF_CONTENT_TYPE, ".pdf"],
+  [PPTX_CONTENT_TYPE, ".pptx"],
+]);
+
+/** An upload's title drops its file's ending; its owner knows the file by the whole name. */
+export function toFileName({
+  mimeType,
+  title,
+}: {
+  mimeType: string | null;
+  title: string;
+}): string {
+  const ending = FILE_ENDINGS.get(mimeType ?? "") ?? "";
+  return !title || title.toLowerCase().endsWith(ending) ? title : `${title}${ending}`;
+}
+
 export type SourceUploadContentType = (typeof SOURCE_UPLOAD_CONTENT_TYPES)[number];
 
 export function isSourceUploadContentType(value: string): value is SourceUploadContentType {
