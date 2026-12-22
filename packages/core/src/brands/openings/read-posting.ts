@@ -1,14 +1,15 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
+import { readHtmlText } from "../../library/products/page-tags";
 import { decodePage } from "../../library/sources/decode-page";
 import { PermanentDocumentError, fetchDocument } from "../../library/sources/fetch-document";
 import { sitePageTags } from "../sites/get-site";
-import { type JobPosting, readJobPosting } from "./_utils/job-posting";
+import { type JobPosting, MAX_POSTING_TEXT, readJobPosting } from "./_utils/job-posting";
 import { MAX_JOBS_PAGE_BYTES, isCompanyJobsAddress } from "./_utils/posting-links";
+import { createOpening, getPostingKey } from "./_utils/posting-rows";
 
 function hash(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -16,16 +17,15 @@ function hash(value: string): string {
 
 type Posting = { language: string; organizationId: string; posting: JobPosting; url: string };
 
-function saveSource(tx: TransactionClient, { language, organizationId, posting, url }: Posting) {
-  const identityKey = `brand-opening:${organizationId}:${hash(url)}`;
+type Page = Omit<Posting, "posting"> & { readState: "owed" | "read"; text: string; title: string };
 
-  const read = {
-    contentHash: hash(posting.text),
-    extractedText: posting.text,
-    fetchedAt: new Date(),
-    readState: "read" as const,
-    title: posting.title,
-  };
+function saveSource(
+  tx: TransactionClient,
+  { language, organizationId, readState, text, title, url }: Page,
+) {
+  const identityKey = getPostingKey({ organizationId, url });
+  const contentHash = hash(text);
+  const read = { contentHash, extractedText: text, fetchedAt: new Date(), readState, title };
 
   return tx.source.upsert({
     create: { ...read, identityKey, kind: "official", language, url },
@@ -34,30 +34,25 @@ function saveSource(tx: TransactionClient, { language, organizationId, posting, 
   });
 }
 
-async function createOpening(
-  tx: TransactionClient,
-  { organizationId, posting, sourceId, url }: Posting & { sourceId: string },
-) {
-  const taken = await tx.brandOpening.findMany({
-    select: { slug: true },
-    where: { organizationId },
+/**
+ * A page that doesn't say in its own data that it's a job waits for a model to read it. One whose
+ * words are the same keeps what was read from them.
+ */
+async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "unread"> {
+  const { language, organizationId, text, url } = page;
+  const identityKey = getPostingKey({ organizationId, url });
+
+  const { count } = await prisma.source.updateMany({
+    data: { fetchedAt: new Date() },
+    where: { contentHash: hash(text), identityKey, language },
   });
 
-  await tx.brandOpening.create({
-    data: {
-      applyUrl: url,
-      organizationId,
-      place: posting.place,
-      postingUrl: url,
-      slug: pickAvailableSlug({
-        base: toSlug(posting.title) || "job",
-        taken: taken.map((opening) => opening.slug),
-      }),
-      sourceHash: hash(posting.text),
-      sourceId,
-      title: posting.title,
-    },
-  });
+  if (count > 0) {
+    return "unchanged";
+  }
+
+  await saveSource(prisma, { ...page, readState: "owed" });
+  return "unread";
 }
 
 /**
@@ -81,10 +76,15 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
       return "closed";
     }
 
-    const source = await saveSource(tx, input);
+    const source = await saveSource(tx, {
+      ...input,
+      readState: "read",
+      text: posting.text,
+      title: posting.title,
+    });
 
     if (!opening) {
-      await createOpening(tx, { ...input, sourceId: source.id });
+      await createOpening(tx, { ...input, source });
       return "saved";
     }
 
@@ -109,9 +109,12 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
   });
 }
 
-export type PostingReading = { status: "closed" | "notAJob" | "saved" | "unchanged" };
+export type PostingReading = {
+  /** `unread`: its words are saved, and a model says whether it's a job. */
+  status: "closed" | "notAJob" | "saved" | "unchanged" | "unread";
+};
 
-/** One link of a company's jobs page: saved when its page says it's a job, closed when it's gone. */
+/** One link of a company's jobs page: saved when it says it's a job, closed when it's gone. */
 export async function readPosting({
   organizationId,
   url,
@@ -154,21 +157,16 @@ export async function readPosting({
     return { status: count > 0 ? "closed" : "notAJob" };
   }
 
-  const posting = readJobPosting({
-    html: decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true }),
-    now: new Date(),
-  });
+  const html = decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true });
+  const posting = readJobPosting({ html, now: new Date() });
+  const address = { language: site.languages[0] ?? "en", organizationId, url };
 
   if (!posting) {
-    return { status: "notAJob" };
+    const text = readHtmlText({ html, limit: MAX_POSTING_TEXT });
+    return { status: text ? await savePage({ ...address, text, title: url }) : "notAJob" };
   }
 
-  const status = await savePosting({
-    language: site.languages[0] ?? "en",
-    organizationId,
-    posting,
-    url,
-  });
+  const status = await savePosting({ ...address, posting });
 
   if (status !== "unchanged") {
     revalidateCourseContent(sitePageTags(organizationId));

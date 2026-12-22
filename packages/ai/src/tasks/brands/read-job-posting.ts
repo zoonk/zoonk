@@ -26,7 +26,7 @@ const schema = z.object({
 /* oxlint-enable sort-keys */
 
 export type ReadJobPosting = {
-  /** By language code, in the order that matters for the work. */
+  /** For each language asked for, what matters most for the work first. */
   asks: Record<string, string[]>;
   /** One job people can still apply to. */
   isOpen: boolean;
@@ -74,11 +74,11 @@ function toReading({
   }
 
   const asks = Object.fromEntries(
-    languages.flatMap((language) => {
+    languages.map((language) => {
       const read = raw.asks.find((entry) => entry.language === language);
       const lines = read?.lines.map((line) => toPlainLine(line)) ?? [];
       const kept = [...new Set(lines)].filter((line) => line && !ADDRESS.test(line));
-      return read ? [[language, kept.slice(0, MAX_ASKS)]] : [];
+      return [language, kept.slice(0, MAX_ASKS)];
     }),
   );
 

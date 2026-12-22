@@ -89,6 +89,7 @@
     "./brands/openings/contract": "./src/brands/openings/contract.ts",
     "./brands/openings/get-openings": "./src/brands/openings/get-openings.ts",
     "./brands/openings/jobs-page": "./src/brands/openings/jobs-page.ts",
+    "./brands/openings/owed-postings": "./src/brands/openings/owed-postings.ts",
     "./brands/openings/read-posting": "./src/brands/openings/read-posting.ts",
     "./brands/pages/brand-page-claims": "./src/brands/pages/brand-page-claims.ts",
     "./brands/pages/change-brand-logo": "./src/brands/pages/change-brand-logo.ts",

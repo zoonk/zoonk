@@ -16,6 +16,7 @@ import {
   findPostingLinks,
   isCompanyJobsAddress,
 } from "./_utils/posting-links";
+import { getPostingKey } from "./_utils/posting-rows";
 
 const MAX_BOARDS = 3;
 const MAX_POSTINGS = 60;
@@ -142,18 +143,17 @@ export async function readJobsPage(
     return { due: [], listed: null };
   }
 
-  const fresh = await prisma.brandOpening.findMany({
-    select: { postingUrl: true },
+  const fresh = await prisma.source.findMany({
+    select: { url: true },
     where: {
-      organizationId,
-      postingUrl: { in: listed },
-      source: { fetchedAt: { gt: new Date(jobsReadAt.getTime() - MS_PER_WEEK) } },
+      fetchedAt: { gt: new Date(jobsReadAt.getTime() - MS_PER_WEEK) },
+      identityKey: { in: listed.map((url) => getPostingKey({ organizationId, url })) },
     },
   });
 
   await prisma.brandSite.update({ data: { jobsHash, jobsReadAt }, where: { organizationId } });
 
-  const known = new Set(jobsHash === site.jobsHash ? fresh.map((row) => row.postingUrl) : []);
+  const known = new Set(jobsHash === site.jobsHash ? fresh.map((row) => row.url) : []);
   return { due: listed.filter((url) => !known.has(url)), listed };
 }
 
