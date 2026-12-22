@@ -2,18 +2,21 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { groupBrandTickets } from "@zoonk/ai/tasks/brands/group-brand-tickets";
 import { type TransactionClient } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { normalizeString } from "@zoonk/utils/string";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { toProvenanceData } from "../../library/_utils/library-rows";
+import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { holdCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
+import { hasPersonalDetails } from "../problems/_utils/personal-details";
 import { withTeamLocked } from "../team/lock-team";
-import { ticketSubjects } from "./ticket-subjects";
+import { type Ticket, ticketSubjects } from "./ticket-subjects";
 
 const IMPORT_MICROS = 20_000;
 
 const MATCH_LIMIT = 100;
+/** One that broke can be tried again after this long, and one that worked the next day. */
+const READING_MINUTES = 2;
 
 async function pageLanguage(tx: TransactionClient, { organizationId, userId }: BrandActor) {
   const site = await tx.brandSite.findUnique({
@@ -45,8 +48,12 @@ async function reserveImport(actor: BrandActor) {
       return { status: "limited" as const };
     }
 
-    await tx.verification.create({
-      data: { expiresAt: new Date(Date.now() + MS_PER_DAY), identifier, value: randomUUID() },
+    const { id: importId } = await tx.verification.create({
+      data: {
+        expiresAt: new Date(Date.now() + READING_MINUTES * MS_PER_MINUTE),
+        identifier,
+        value: randomUUID(),
+      },
     });
 
     const problems = await tx.brandProblem.findMany({
@@ -60,10 +67,53 @@ async function reserveImport(actor: BrandActor) {
       where: { language, organizationId },
     });
 
-    return { language, problems, status: "ready" as const };
+    return { importId, language, problems, status: "ready" as const };
   });
 }
 
+type Groups = Awaited<ReturnType<typeof groupBrandTickets>>["data"]["groups"];
+type Known = { identityKey: string; title: string };
+
+/** How many tickets ask about each problem. A new one that still names its customer isn't kept. */
+function countProblems({
+  groups,
+  problems,
+  tickets,
+}: {
+  groups: Groups;
+  problems: Known[];
+  tickets: Ticket[];
+}) {
+  const counts = new Map<string, { count: number; title: string }>();
+
+  for (const { existing, question, tickets: places } of groups) {
+    const known = existing === null ? null : problems[existing];
+    const asked = places.flatMap((place) => tickets[place] ?? []);
+    const identityKey = known?.identityKey ?? getProblemIdentityKey(question);
+
+    const isPrivate =
+      !known &&
+      hasPersonalDetails({
+        companyText: "",
+        names: asked.flatMap((ticket) => ticket.names),
+        personText: asked.map((ticket) => ticket.text).join("\n"),
+        shared: [question],
+      });
+
+    if (identityKey && !isPrivate) {
+      const before = counts.get(identityKey)?.count ?? 0;
+      counts.set(identityKey, { count: before + asked.length, title: known?.title ?? question });
+    }
+  }
+
+  return counts;
+}
+
+/**
+ * Counts what customers ask from a help desk's export, before paying. The file is read here and
+ * dropped: only problems in general words and their counts stay. A later file's counts replace the
+ * earlier one's, since two exports usually share tickets. `read` of `total` is how many it looked at.
+ */
 export async function importBrandTickets({
   csv,
   organizationId: id,
@@ -89,7 +139,7 @@ export async function importBrandTickets({
     return admission;
   }
 
-  const { language, problems } = admission;
+  const { importId, language, problems } = admission;
   const { organizationId } = actor;
 
   const holdId = await holdCompanyWork({
@@ -102,27 +152,25 @@ export async function importBrandTickets({
     analytics: { contentScope: "personal", distinctId: actor.userId, ...(holdId && { holdId }) },
     existing: problems.map((problem) => problem.title),
     language,
-    tickets: sample.tickets,
+    tickets: sample.tickets.map((ticket) => ticket.text),
   }).finally(() => holdId && settleHold(holdId));
 
-  const counts = new Map<string, { title: string; count: number }>();
-
-  for (const group of data.groups) {
-    const existing = group.existing === null ? null : problems[group.existing];
-    const identityKey = existing?.identityKey ?? normalizeString(group.question);
-
-    if (identityKey) {
-      counts.set(identityKey, {
-        count: (counts.get(identityKey)?.count ?? 0) + group.tickets.length,
-        title: group.question,
-      });
-    }
-  }
+  const counts = countProblems({ groups: data.groups, problems, tickets: sample.tickets });
 
   return withTeamLocked(organizationId, async (tx) => {
     if ((await pageLanguage(tx, actor)) !== language) {
       return { status: "notFound" as const };
     }
+
+    await tx.verification.updateMany({
+      data: { expiresAt: new Date(Date.now() + MS_PER_DAY) },
+      where: { id: importId },
+    });
+
+    await tx.brandProblem.updateMany({
+      data: { ticketCount: 0 },
+      where: { language, organizationId, ticketCount: { gt: 0 } },
+    });
 
     const selected = await Promise.all(
       [...counts].map(([identityKey, { title, count }]) => {
@@ -138,7 +186,7 @@ export async function importBrandTickets({
             title,
           },
           select: { id: true, identityKey: true, title: true },
-          update: { ticketCount: { increment: count } },
+          update: { ticketCount: count },
           where: { organizationLanguageIdentity: key },
         });
       }),

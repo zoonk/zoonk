@@ -66,4 +66,45 @@ export const TEST_CASES = [
       ],
     },
   },
+  {
+    expected: {
+      existing: [null, null],
+      groups: [
+        [0, 2],
+        [1, 3],
+      ],
+    },
+    id: "en-names-left-in-subjects",
+    userInput: {
+      existing: [],
+      language: "en",
+      tickets: [
+        "Invoice For Maria Lopes Never Arrived",
+        "Integration with QuickBooks fails",
+        "I DIDN'T GET MY INVOICE",
+        "QuickBooks won't connect, Priya already asked twice",
+      ],
+    },
+  },
+  {
+    expected: {
+      existing: [0, null],
+      groups: [
+        [1, 3],
+        [0, 2],
+      ],
+    },
+    id: "de-nouns-and-politeness",
+    language: "de",
+    userInput: {
+      existing: ["Wie setze ich mein Passwort zurück?"],
+      language: "de",
+      tickets: [
+        "Rechnung für März fehlt",
+        "Passwort zurücksetzen funktioniert nicht",
+        "Bitte Rechnung erneut senden",
+        "Login nicht möglich, neues Passwort nötig",
+      ],
+    },
+  },
 ];

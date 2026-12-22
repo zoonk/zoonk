@@ -1,16 +1,17 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type SubscriptionWhereInput, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { io } from "next/cache";
 
 /** A failed renewal keeps its access for a week from the start of the unpaid period. */
-function liveSubscriptionWhere(now: Date) {
+function liveSubscriptionWhere(now: Date): SubscriptionWhereInput {
   return {
     OR: [
       { status: { in: ["active", "trialing"] } },
       { periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now }, status: "past_due" },
     ],
     endedAt: null,
-    provider: "stripe" as const,
+    provider: "stripe",
   };
 }
 
@@ -19,6 +20,8 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
   if (organizationIds.length === 0) {
     return new Set<string>();
   }
+
+  await io();
 
   const subscriptions = await prisma.subscription.findMany({
     select: { referenceId: true },

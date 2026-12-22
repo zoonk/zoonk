@@ -23,10 +23,14 @@ function fakeVercel(hostname: string) {
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites");
   vi.stubEnv("VERCEL_ORG_ID", "team");
   const changes: string[] = [];
-  const state = { attached: false, verified: false };
+  const state = { attached: false, down: false, verified: false };
 
   vi.stubGlobal("fetch", async (url: URL, init: RequestInit) => {
     const path = url.pathname;
+
+    if (state.down) {
+      return Response.json({}, { status: 503 });
+    }
 
     if (init.method !== "GET") {
       changes.push(`${init.method} ${path}`);
@@ -69,7 +73,7 @@ function fakeVercel(hostname: string) {
     });
   });
 
-  return changes;
+  return { changes, state };
 }
 
 describe("Custom domains", () => {
@@ -83,7 +87,7 @@ describe("Custom domains", () => {
     const organizationId = organization.id;
     const key = await signInWithPasskey(owner);
     const hostname = `learn.${randomUUID()}.com`;
-    const changes = fakeVercel(hostname);
+    const { changes } = fakeVercel(hostname);
     const action = { input: { hostname }, kind: "connectDomain" as const };
 
     await expect(requestBrandAction({ action, organizationId })).resolves.toMatchObject({
@@ -157,6 +161,58 @@ describe("Custom domains", () => {
       `POST /v9/projects/sites/domains/${hostname}/verify`,
       `DELETE /v9/projects/sites/domains/${hostname}`,
     ]);
+  });
+
+  it("gives an address two companies ask for to the one that proves it, and frees it even when Vercel was down", async () => {
+    const hostname = `learn.${randomUUID()}.com`;
+    const { changes, state } = fakeVercel(hostname);
+    const [first, second] = await Promise.all([brandSiteFixture(), brandSiteFixture()]);
+
+    const [mine, theirs] = await Promise.all(
+      [first, second].map(async ({ organization }) => {
+        await prisma.subscription.create({
+          data: { plan: "brand", referenceId: organization.id, status: "active" },
+        });
+
+        return prisma.brandDomain.create({
+          data: { challenge: randomUUID(), hostname, organizationId: organization.id },
+        });
+      }),
+    );
+
+    if (!mine || !theirs) {
+      throw new Error("Missing addresses");
+    }
+
+    const proofs = [mine, theirs].map((row) => [domainProof(row).value]);
+    vi.mocked(resolveTxt).mockImplementation(async () => [...proofs, ["provider-proof"]]);
+
+    await expect(refreshDomain(mine.id)).resolves.toBe("live");
+    await expect(refreshDomain(theirs.id)).resolves.toBe("taken");
+    await expect(findLiveSite(hostname)).resolves.toMatchObject({ slug: first.organization.slug });
+
+    const key = await signInWithPasskey(first.owner);
+    const organizationId = first.organization.id;
+    const action = { input: { id: mine.id }, kind: "disconnectDomain" as const };
+    const requestId = await openBrandAction({ action, organizationId });
+    const signed = await signBrandAction({ key, requestId });
+    state.down = true;
+
+    await expect(approveBrandAction(signed)).resolves.toMatchObject({ status: "done" });
+    await expect(findLiveSite(hostname)).resolves.toBeNull();
+
+    await expect(getBrandDomain(organizationId)).resolves.toMatchObject({ status: "removing" });
+
+    state.down = false;
+
+    await expect(refreshDomain(mine.id)).resolves.toBe("removed");
+    await expect(getBrandDomain(organizationId)).resolves.toStrictEqual({ status: "empty" });
+
+    expect(changes.at(-1)).toBe(`DELETE /v9/projects/sites/domains/${hostname}`);
+
+    await prisma.brandDomain.update({ data: { checkedAt: null }, where: { id: theirs.id } });
+
+    await expect(refreshDomain(theirs.id)).resolves.toBe("live");
   });
 
   it("never delegates platform names, public suffixes, credentials or wildcards", () => {
