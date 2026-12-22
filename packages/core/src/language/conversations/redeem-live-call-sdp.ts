@@ -51,6 +51,7 @@ type Prepared =
   | {
       connection: OwnedLiveCallConnection;
       instructions: string;
+      pace: "conversation" | "exam";
       status: "prepared";
       voice: LiveConversationVoice;
     };
@@ -131,11 +132,12 @@ async function prepareCreation({
       where: { id: connection.id },
     });
 
-    const { instructions } = buildCall(starting.continuesCall);
+    const { instructions, pace } = buildCall(starting.continuesCall);
 
     return {
       connection: { ...starting, userId },
       instructions,
+      pace,
       status: "prepared" as const,
       voice: getLiveConversationVoice(conversation),
     };
@@ -208,9 +210,9 @@ async function connectApp({
   sdp: string;
   turns: readonly ConversationTurn[];
 }): Promise<string | null> {
-  const { connection, instructions, voice } = prepared;
+  const { connection, instructions, pace, voice } = prepared;
   const start = { connectionId: connection.id, userId: connection.userId };
-  const sessionId = await createLiveCallSession({ instructions, turns, voice });
+  const sessionId = await createLiveCallSession({ instructions, pace, turns, voice });
 
   // Saved before the app can connect, so no call Google bills is one we can't name.
   if (!(await moveStart({ ...start, data: { providerSessionId: sessionId } }))) {

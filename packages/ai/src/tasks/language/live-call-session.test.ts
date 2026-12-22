@@ -20,6 +20,7 @@ vi.mock("../../_utils/block-test-provider-fetch", () => ({ blockTestProviderFetc
 
 const SESSION = {
   instructions: "Be Linda.",
+  pace: "conversation" as const,
   turns: [],
   voice: { language: "en-US", voice: "callirrhoe" },
 };
@@ -80,6 +81,7 @@ describe("a live call session", () => {
 
     await createLiveCallSession({
       ...SESSION,
+      pace: "exam",
       turns: [{ speaker: "learner", text: "Is the room free?" }],
     });
 
@@ -100,6 +102,7 @@ describe("a live call session", () => {
     });
 
     expect(bodies[1]).toMatchObject({
+      generation_config: { audio_config: { silence_duration_ms: 3000 } },
       input: [{ content: [{ text: "Is the room free?", type: "text" }], type: "user_input" }],
       input_mode: "silent",
     });

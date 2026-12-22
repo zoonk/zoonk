@@ -167,7 +167,7 @@ function toResult({
   };
 }
 
-type LiveCall = { instructions: string; script: LiveCallScript };
+type LiveCall = { instructions: string; pace: "conversation" | "exam"; script: LiveCallScript };
 
 /** Null when the conversation can't be called; otherwise builds its call, new or continued. */
 export function getLiveCallBuilder({
@@ -209,6 +209,7 @@ export function getLiveCallBuilder({
 
   return (continuesCall) => ({
     instructions: buildLiveConversationInstructions({ ...params, continuesCall }),
+    pace: examiner ? "exam" : "conversation",
     script: buildLiveCallScript({
       character: data.character,
       continuesCall,

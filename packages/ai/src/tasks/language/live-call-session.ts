@@ -15,10 +15,11 @@ const TOKEN_LIFETIME_MS = 60_000;
 const BAD_GATEWAY = 502;
 
 /**
- * Measured on learners who pause a second inside a sentence: the defaults talked over them, and
- * these waited.
+ * How long a silence ends the learner's turn. Measured (22 Dec 2026): Google's default talked over a
+ * learner pausing a second inside a sentence, and 1.2 s didn't; in an exam's long turn 1.2 s cut in
+ * at every pause to think, and 3 s waited through pauses of 2.5 s.
  */
-const VOICE_ACTIVITY = { end_of_speech_sensitivity: "low", silence_duration_ms: 1200 };
+const TURN_ENDS_AFTER_MS = { conversation: 1200, exam: 3000 };
 
 function readField(answer: unknown, field: string): string {
   const value = getString(answer, field);
@@ -37,10 +38,12 @@ function readField(answer: unknown, field: string): string {
  */
 export async function createLiveCallSession({
   instructions,
+  pace,
   turns,
   voice,
 }: {
   instructions: string;
+  pace: "conversation" | "exam";
   turns: readonly LiveCallTurn[];
   voice: LiveConversationVoice;
 }): Promise<string> {
@@ -59,7 +62,13 @@ export async function createLiveCallSession({
 
   const created = await postLiveCall({
     body: {
-      generation_config: { audio_config: VOICE_ACTIVITY, speech_config: [voice] },
+      generation_config: {
+        audio_config: {
+          end_of_speech_sensitivity: "low",
+          silence_duration_ms: TURN_ENDS_AFTER_MS[pace],
+        },
+        speech_config: [voice],
+      },
       model: LIVE_CONVERSATION_MODEL.replace(/^google\//u, ""),
       store: false,
       system_instruction: instructions,

@@ -249,6 +249,16 @@ describe("live calls", () => {
     expect(createLiveCallSession).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    { kind: "practice", pace: "conversation" },
+    { kind: "examSpeaking", pace: "exam" },
+  ] as const)("waits as long as a $kind call needs while the learner thinks", async (call) => {
+    const { conversation } = await learner({ kind: call.kind, plus: true });
+    await live(conversation.id);
+
+    expect(lastCreation()?.pace).toBe(call.pace);
+  });
+
   it("[1] refuses a free learner a practice length that comes with Plus, without a session", async () => {
     const { conversation, user } = await learner({ minutes: 5 });
 
