@@ -14,12 +14,13 @@ import { pickReviewers } from "../../_utils/model-family";
  * GPT-6.3 Astra caught all 50 error runs to GPT-6 Astra's 47 but blocked 15 of 36 clean runs to 1,
  * mostly over points the verifier found true but minor. A block that a fix and two redrafts don't
  * clear sets a live lesson aside, and 6.3 has no flex tier ($43/1k against GPT-6 Astra's $28/1k on
- * flex), so GPT-6 Astra stays.
+ * flex), so GPT-6 Astra stays. Opus 5.6 judged 20 of 27 cases right to Opus 5.5's 16, at $41/1k
+ * against $47, holding good lessons but passing no bad one (22 Dec 2026), so it backs both up.
  */
 const WRITTEN_REVIEWERS = [
   "openai/gpt-6-astra",
   "openai/gpt-6.1-sol",
-  "anthropic/claude-opus-5.5",
+  "anthropic/claude-opus-5.6",
 ] as const;
 
 /**
