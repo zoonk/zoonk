@@ -28,25 +28,23 @@ function ExamLine() {
   );
 }
 
-/** After the exam, why the bar asks to keep studying or archive the goal. */
+/** After the exam, why the bar offers to keep studying or archive the goal. */
 function ExamOverLine() {
   const t = useExtracted();
 
-  return (
-    <PageSubtitle>{t("Your exam is over. Keep studying, or archive this goal?")}</PageSubtitle>
-  );
+  return <PageSubtitle>{t("Your exam is over.")}</PageSubtitle>;
 }
 
 /** `pictured` is Today drawn as a picture inside another page, whose title is that page's own. */
 export function TodayHeading({ pictured = false }: { pictured?: boolean }) {
   const t = useExtracted();
-  const { examOver } = useTodayScreen();
+  const { today } = useTodayScreen();
 
   return (
     <PageHeader>
       <PageHeaderContent className="w-full">
         <PageTitle as={pictured ? "p" : "h1"}>{t("Today")}</PageTitle>
-        {examOver ? <ExamOverLine /> : <ExamLine />}
+        {today.examOver ? <ExamOverLine /> : <ExamLine />}
       </PageHeaderContent>
     </PageHeader>
   );

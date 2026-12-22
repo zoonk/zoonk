@@ -54,6 +54,7 @@
 - “the Trickster”: “le Farceur”
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
 - “Stage” (the plan’s numbered part, “Stage 2”): “phase” (“Phase 2”), not “étape”
+- “Beat” a stage of the plan, as in a game: “réussir” (“Réussir 5 phases”), never “terminer”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”
 - “Logbook”: “Journal de bord”
 - “Fading” (needs review): “À revoir”

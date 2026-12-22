@@ -14,16 +14,19 @@ import com.zoonk.api.models.CollectionOpens
 
 internal val CollectionGlasses.pair: BuddyGlasses get() = BuddyGlasses.of(glasses.value)
 
-/** The pairs whose rule counts toward a number, drawn with a meter until they're earned. */
-private val COUNTED = setOf(BuddyGlasses.CatEye, BuddyGlasses.Retro)
-
 /** Main's `useGlassesActionLabel`: what the learner does to earn a pair, as the button that starts it. */
 @Composable
 internal fun glassesAction(
-    glasses: BuddyGlasses,
+    pair: CollectionGlasses,
     buddyName: String,
-): String =
-    when (glasses) {
+): String {
+    val glasses = pair.pair
+    // A language's stages have no fight: its lessons earn the pairs a fight earns elsewhere.
+    if (pair.opens is CollectionOpens.CollectionOpensTodayValue && glasses != BuddyGlasses.CatEye) {
+        return stringResource(R.string.collection_do_lessons)
+    }
+
+    return when (glasses) {
         BuddyGlasses.Star -> stringResource(R.string.collection_do_star)
         BuddyGlasses.Aviator -> stringResource(R.string.collection_do_aviator)
         BuddyGlasses.CatEye -> stringResource(R.string.collection_do_cat_eye)
@@ -38,6 +41,7 @@ internal fun glassesAction(
         BuddyGlasses.FlipUp -> stringResource(R.string.collection_do_flip_up)
         BuddyGlasses.Round -> stringResource(R.string.collection_do_round)
     }
+}
 
 /** A counted pair's progress and its count under the meter (the line under the title says what it counts), or null for a pair that isn't counted. */
 internal class PairProgress(
@@ -49,7 +53,6 @@ internal class PairProgress(
 internal fun pairProgress(pair: CollectionGlasses): PairProgress? {
     val current = pair.current ?: return null
     val target = pair.target?.takeIf { it > 0 } ?: return null
-    if (pair.pair !in COUNTED) return null
 
     val locale = currentLocale()
     val shownCurrent = formatNumber(current.toDouble(), locale)

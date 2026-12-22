@@ -94,7 +94,7 @@ export type ExamView = {
   passMarks: PassMarks | null;
   result: ExamResultView | null;
   runningMocks: ExamRunningMock[];
-  /** Days the learner studied this goal. */
+  /** Days the learner finished something for this goal. Apps built from v2.13.0 read it. */
   sessionsDone: number;
   scoring: {
     method: MockScoring;
@@ -120,9 +120,10 @@ export type ExamMomentView = {
   day: ExamDay | null;
   examName: string;
   mocksTaken: number;
+  /** Once the exam is over, whether its result is in. False before then. */
   resultReported: boolean;
-  /** Days the learner studied this goal. */
+  /** Days the learner finished something for this goal. */
   sessionsDone: number;
-  stage: Exclude<ExamStage, "preparing">;
+  stage: Extract<ExamStage, "afterExam" | "dayBefore" | "examDay">;
   timeZone: string | null;
 };

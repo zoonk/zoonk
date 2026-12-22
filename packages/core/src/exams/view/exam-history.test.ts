@@ -114,18 +114,8 @@ async function historySetup(mocks = MOCKS) {
         finished({ goalId: otherGoal.id, index: 1 }),
       ],
     }),
-    studySessionFixture({
-      goalId: goal.id,
-      localDate: daysAgo(2),
-      startedAt: daysAgo(2),
-      userId: user.id,
-    }),
-    studySessionFixture({
-      goalId: goal.id,
-      localDate: daysAgo(1),
-      startedAt: daysAgo(1),
-      userId: user.id,
-    }),
+    studySessionFixture({ goalId: goal.id, localDate: daysAgo(2), userId: user.id }),
+    studySessionFixture({ goalId: goal.id, localDate: daysAgo(1), userId: user.id }),
     studySessionFixture({ goalId: goal.id, localDate: SESSION_NOW, userId: user.id }),
   ]);
 

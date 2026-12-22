@@ -39213,7 +39213,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Days the learner studied this goal"
+            "description": "Local days the learner finished something for this goal"
           },
           "speaking": {
             "nullable": true,
@@ -67087,6 +67087,10 @@
               }
             ]
           },
+          "examOver": {
+            "type": "boolean",
+            "description": "The exam's last day passed with something left on the path, and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal"
+          },
           "focusTest": {
             "nullable": true,
             "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
@@ -67224,7 +67228,7 @@
           },
           "exam": {
             "nullable": true,
-            "description": "An exam goal's final stretch, day before, exam day or \"How did it go?\"; null otherwise",
+            "description": "An exam goal's day before, exam day and every day after it; null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ExamMoment"
@@ -67304,6 +67308,7 @@
         "required": [
           "dailyMissionsTomorrow",
           "examChoice",
+          "examOver",
           "focusTest",
           "goal",
           "lessonStatus",
@@ -67430,18 +67435,18 @@
             "maximum": 9007199254740991
           },
           "resultReported": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Once the exam is over, whether its result is reported. False before then"
           },
           "sessionsDone": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Days the learner studied this goal"
+            "description": "Local days the learner finished something for this goal"
           },
           "stage": {
             "type": "string",
             "enum": [
-              "finalStretch",
               "dayBefore",
               "examDay",
               "afterExam"

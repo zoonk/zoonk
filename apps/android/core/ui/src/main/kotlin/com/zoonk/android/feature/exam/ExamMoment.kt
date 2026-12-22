@@ -3,16 +3,12 @@ package com.zoonk.android.feature.exam
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,87 +18,35 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatTimeOfDay
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamDay
 import com.zoonk.api.models.ExamMoment
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalTime
 
-/**
- * Main's `ExamMomentCard`: what the exam being close means for today, the exam day's checklist,
- * and the way to the exam page ([onOpen], none when it's already there). Empty once a reported
- * result leaves nothing to say.
- */
-@Composable
-fun ExamMomentCard(
-    moment: ExamMoment,
-    onOpen: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-) {
-    if (!moment.hasWords) return
-    val words = examMomentWords(moment)
-    val afterExam = moment.stage == ExamMoment.Stage.AFTER_EXAM
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            // In a list row's mark slot, so its words start where the rows' labels do.
-            Box(Modifier.size(MARK_SLOT), contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(moment.stage.icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(examMomentTitle(moment), Modifier.semantics { heading() }, style = titleStyle)
-                moment.day?.takeUnless { afterExam }?.let {
-                    Text(examDayText(it), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
-                }
-                words?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
-            }
-        }
-
-        ExamChecklist(moment.checklist, moment.tools)
-
-        onOpen?.let {
-            OutlinedButton(onClick = it) {
-                Text(stringResource(if (afterExam) R.string.exam_add_result else R.string.exam_see_exam))
-            }
-        }
-    }
-}
-
 @Composable
 fun examMomentTitle(moment: ExamMoment): String =
     when (moment.stage) {
-        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> moment.examName
+        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> moment.examName
         ExamMoment.Stage.DAY_BEFORE -> stringResource(R.string.exam_tomorrow, moment.examName)
         ExamMoment.Stage.EXAM_DAY -> stringResource(R.string.exam_today, moment.examName)
         ExamMoment.Stage.AFTER_EXAM -> stringResource(R.string.exam_how_did_it_go)
@@ -112,7 +56,7 @@ fun examMomentTitle(moment: ExamMoment): String =
 val ExamMoment.Stage.icon: Int
     get() =
         when (this) {
-            ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> R.drawable.ic_flag
+            ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> R.drawable.ic_flag
             ExamMoment.Stage.DAY_BEFORE -> R.drawable.ic_bedtime
             ExamMoment.Stage.EXAM_DAY -> R.drawable.ic_event_upcoming
             ExamMoment.Stage.AFTER_EXAM -> R.drawable.ic_contact_support
@@ -128,22 +72,13 @@ fun examDayText(day: ExamDay): String {
     return stringResource(R.string.exam_day_time, date, time)
 }
 
-/** Whether the moment has anything to say: the last 30 days need no words (Today counts the days), nor a reported result. */
-val ExamMoment.hasWords: Boolean
-    get() =
-        when (stage) {
-            ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> false
-            ExamMoment.Stage.DAY_BEFORE, ExamMoment.Stage.EXAM_DAY -> true
-            ExamMoment.Stage.AFTER_EXAM -> !resultReported
-        }
-
 /** What the moment says under its title; null when it has nothing to add, such as no study yet on the day before. */
 @Composable
 fun examMomentWords(moment: ExamMoment): AnnotatedString? =
     when (moment.stage) {
-        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API, ExamMoment.Stage.FINAL_STRETCH -> null
+        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> null
         ExamMoment.Stage.DAY_BEFORE, ExamMoment.Stage.EXAM_DAY -> workLine(moment)
-        ExamMoment.Stage.AFTER_EXAM -> if (moment.resultReported) null else stringResource(R.string.exam_add_result_detail)
+        ExamMoment.Stage.AFTER_EXAM -> stringResource(R.string.exam_add_result_detail)
     }?.let(::AnnotatedString)
 
 /** "12 days of study and 3 mock exams done.", saying only what was done: a zero would read as a shortfall the night before. */
@@ -245,5 +180,3 @@ private fun checklistLabel(item: ExamMoment.Checklist): String {
         },
     )
 }
-
-private val MARK_SLOT = 24.dp
