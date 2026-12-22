@@ -22,7 +22,6 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "language",
   "name",
   "origin",
-  "paysJobPrep",
   "place",
   "product",
   "question",
@@ -41,14 +40,8 @@ function isPlain(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-/** A switch reads as text, so its words can say what each side means. */
-function toPlain(value: unknown): unknown {
-  return typeof value === "boolean" ? String(value) : value;
-}
-
-function toFieldItem(field: string, was: unknown, is: unknown): ReviewItem[] {
+function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem[] {
   const part = isPart(field) ? field : null;
-  const [before, after] = [toPlain(was), toPlain(is)];
 
   if (field === "languages") {
     const listed = z.array(z.string());

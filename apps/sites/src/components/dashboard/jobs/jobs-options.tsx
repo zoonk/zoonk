@@ -1,6 +1,7 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { stopPayingAction } from "@/lib/dashboard/job-actions";
+import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { type CompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
 import {
   ListGroup,
@@ -11,10 +12,12 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
 import { TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useOptimistic } from "react";
-import { usePublish } from "../use-publish";
+import { useOptimistic, useTransition } from "react";
+import { useProtectedAction } from "../use-protected-action";
 import { toShownAddress } from "./web-address";
 
 function PageValue({ jobsPage }: { jobsPage: NonNullable<CompanyJobs["jobsPage"]> }) {
@@ -36,16 +39,63 @@ function PageValue({ jobsPage }: { jobsPage: NonNullable<CompanyJobs["jobsPage"]
   );
 }
 
-/** Where the jobs come from and who pays to prepare for them, which an admin decides. */
+/** Who pays when someone prepares for a job. It spends the company's money, so only an owner turns it on. */
+function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }) {
+  const t = useExtracted();
+  const { ask, pending } = useProtectedAction();
+  const [stopping, startTransition] = useTransition();
+  const [shown, show] = useOptimistic(pays);
+
+  function getDescription() {
+    if (shown) {
+      return isOwner
+        ? t("You pay for AI usage and finished lessons.")
+        : t("You pay for AI usage and finished lessons. Only an owner can turn it back on.");
+    }
+
+    return isOwner
+      ? t("Applicants need their own Zoonk subscription.")
+      : t("Applicants need their own Zoonk subscription. An owner can change this.");
+  }
+
+  function stop() {
+    startTransition(async () => {
+      show(false);
+      const { data } = await safeAsync(() => stopPayingAction());
+
+      if (data?.status === "saved") {
+        showSuccessToast(t("Applicants pay"));
+      } else {
+        showErrorToast(t("That didn’t work. Try again."));
+      }
+    });
+  }
+
+  return (
+    <SwitchSettingRow
+      checked={shown}
+      description={getDescription()}
+      disabled={pending || stopping || (!shown && !isOwner)}
+      label={t("Pay for applicants")}
+      onCheckedChange={(next) => {
+        if (next) {
+          ask(() => requestProtectedAction({ input: {}, kind: "payForApplicants" }));
+        } else {
+          stop();
+        }
+      }}
+    />
+  );
+}
+
+/** Where the jobs come from and who pays to prepare for them, for admins and owners. */
 export function JobsOptions({
   domain,
+  isOwner,
   jobsPage,
   paysJobPrep,
-  siteId,
-}: Pick<CompanyJobs, "domain" | "jobsPage" | "paysJobPrep" | "siteId">) {
+}: Pick<CompanyJobs, "domain" | "jobsPage" | "paysJobPrep"> & { isOwner: boolean }) {
   const t = useExtracted();
-  const { publish } = usePublish();
-  const [pays, show] = useOptimistic(paysJobPrep);
 
   return (
     <ListGroup>
@@ -57,23 +107,7 @@ export function JobsOptions({
           {jobsPage && <PageValue jobsPage={jobsPage} />}
         </ListRowLink>
       )}
-      <SwitchSettingRow
-        checked={pays}
-        description={
-          pays
-            ? t("You pay for AI usage and finished lessons.")
-            : t("Applicants need their own Zoonk subscription.")
-        }
-        label={t("Pay for applicants")}
-        onCheckedChange={(next) =>
-          publish({
-            message: next ? t("You pay for applicants") : t("Applicants pay"),
-            onStart: () => show(next),
-            save: () =>
-              publishChangeAction({ id: siteId, model: "BrandSite", set: { paysJobPrep: next } }),
-          })
-        }
-      />
+      <PayForApplicants isOwner={isOwner} pays={paysJobPrep} />
     </ListGroup>
   );
 }

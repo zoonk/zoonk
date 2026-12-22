@@ -197,6 +197,10 @@
                     "name": {
                       "type": "string"
                     },
+                    "paysForApplicants": {
+                      "type": "boolean",
+                      "description": "true: anyone with an account can prepare for the company's jobs, on the company's bill. false: preparing takes the person's own subscription. An owner turns it on in the dashboard, under Jobs"
+                    },
                     "seesTeamOnly": {
                       "type": "boolean",
                       "description": "false: what only the company's team sees is left out of every answer, until an owner allows it at links.tools"
@@ -241,6 +245,7 @@
                     "languages",
                     "links",
                     "name",
+                    "paysForApplicants",
                     "seesTeamOnly",
                     "slug",
                     "subscribed",

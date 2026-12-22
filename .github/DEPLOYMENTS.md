@@ -23,23 +23,23 @@ Staging is on request, for trying `main` before a release: a push to `main` does
 
 Provider tokens live in GitHub repository secrets. Non-secret resource identifiers and deployment selectors live in repository variables. The workflows read these values:
 
-| Setting                                                                                                                            | Storage            | Purpose                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
-| `VERCEL_TOKEN`                                                                                                                     | Secret             | Access to the five Vercel projects.                               |
-| `VERCEL_ORG_ID`                                                                                                                    | Variable           | Team owning those projects.                                       |
-| `VERCEL_PROJECT_ID_API`, `VERCEL_PROJECT_ID_MAIN`, `VERCEL_PROJECT_ID_ADMIN`, `VERCEL_PROJECT_ID_BRANDS`, `VERCEL_PROJECT_ID_BLOG` | Variables          | App-to-project mapping.                                           |
-| `NEON_API_KEY`                                                                                                                     | Secret             | Neon branch management and connection strings.                    |
-| `NEON_PROJECT_ID`                                                                                                                  | Variable           | Neon project selected by the GitHub integration.                  |
-| `NEON_PRODUCTION_BRANCH`                                                                                                           | Optional variable  | Production branch name or ID; defaults to `production`.           |
-| `NEON_STAGING_BRANCH`                                                                                                              | Optional variable  | Staging branch name or ID; defaults to `staging`.                 |
-| `NEON_DATABASE`, `NEON_ROLE`                                                                                                       | Optional variables | Explicit selection when a branch has multiple databases or roles. |
-| `TURBO_TOKEN`, `TURBO_TEAM`                                                                                                        | Secret, variable   | Turborepo remote cache for CI.                                    |
+| Setting                                                                                                                                                       | Storage            | Purpose                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| `VERCEL_TOKEN`                                                                                                                                                | Secret             | Access to the six Vercel projects.                                |
+| `VERCEL_ORG_ID`                                                                                                                                               | Variable           | Team owning those projects.                                       |
+| `VERCEL_PROJECT_ID_API`, `VERCEL_PROJECT_ID_MAIN`, `VERCEL_PROJECT_ID_ADMIN`, `VERCEL_PROJECT_ID_SITES`, `VERCEL_PROJECT_ID_BRANDS`, `VERCEL_PROJECT_ID_BLOG` | Variables          | App-to-project mapping.                                           |
+| `NEON_API_KEY`                                                                                                                                                | Secret             | Neon branch management and connection strings.                    |
+| `NEON_PROJECT_ID`                                                                                                                                             | Variable           | Neon project selected by the GitHub integration.                  |
+| `NEON_PRODUCTION_BRANCH`                                                                                                                                      | Optional variable  | Production branch name or ID; defaults to `production`.           |
+| `NEON_STAGING_BRANCH`                                                                                                                                         | Optional variable  | Staging branch name or ID; defaults to `staging`.                 |
+| `NEON_DATABASE`, `NEON_ROLE`                                                                                                                                  | Optional variables | Explicit selection when a branch has multiple databases or roles. |
+| `TURBO_TOKEN`, `TURBO_TEAM`                                                                                                                                   | Secret, variable   | Turborepo remote cache for CI.                                    |
 
 The workflow resolves the two existing Neon branches and refuses to proceed if either is missing or both resolve to the same branch. The pinned Neon CLI retrieves pooled and direct connection strings and automatically selects a database/role when the branch has only one of each. Ambiguous selection fails instead of choosing arbitrarily. Connection strings are masked and kept within the deployment job.
 
 PR branches are children of staging, named `preview/pr-<number>`, and are reused by later previews of the same PR. The official Neon create-branch action receives the database/role resolved from the staging parent. PR database credentials are passed to migrations and deployments within the same job.
 
-Set the repository variable `VERCEL_PROJECT_ID_SITES` to the ID of `zoonk-sites`. Sites serves the wildcard `*.zoonk.app` and verified company domains. The reserved host `sites.zoonk.app` receives cache invalidations. Set the same `APP_CACHE_SECRET` across apps in each environment. On a PR preview, open Sites with `?site=<slug>` to select a company.
+Set the repository variable `VERCEL_PROJECT_ID_SITES` to the ID of `zoonk-sites`. Sites serves the wildcard `*.zoonk.app` and verified company domains. The reserved host `sites.zoonk.app` receives cache invalidations. Set the same `APP_CACHE_SECRET` across apps in each environment.
 
 Each Vercel project has a custom environment named `staging` and its own domain:
 
@@ -51,11 +51,15 @@ Each Vercel project has a custom environment named `staging` and its own domain:
 | Sites  | `sites.zoonk.dev`  | `sites.zoonk.app`  |
 | Brands | `brands.zoonk.dev` | `brands.zoonk.com` |
 
+Before a release or a staging run migrates or builds anything, `pnpm deploy check-settings` reads the names of every project's settings and its domain, and stops with what each one lacks (`scripts/deploy/project-settings.mts`). The apps go live together, so one missing setting would otherwise stop them all halfway. Add a setting there when new code can't run without it.
+
+API, Main, Sites and Brands report server errors to their own Sentry project (`zoonk-api`, `zoonk`, `zoonk-sites`, `zoonk-brands`). Create the project before giving the app `SENTRY_AUTH_TOKEN`: with it, the build uploads source maps there. An error on a company's site carries its address as the tag `site.host`.
+
 App settings and service credentials are scoped to the deployment environment. The four database-connected apps (API, Main, Admin and Sites) share their non-production authentication secret and database; production uses its separate credentials. App/API URLs are supplied explicitly for staging and production.
 
 ### Protected API requests
 
-Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites to call the API in the same environment. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
+Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites to call the API in the same environment, and the API, main and admin to call sites, whose cache they expire. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
 
 Main's browser API calls use its same-origin `/v1` proxy when Vercel's built-in `NEXT_PUBLIC_VERCEL_ENV` is `preview`. Custom environments, including staging, also report `preview`; `NEXT_PUBLIC_VERCEL_TARGET_ENV` identifies their custom name. Vercel supplies these variables automatically with system environment variables exposed. The proxy preserves paths, queries, bodies, streams, and application bearer headers while adding platform authentication on the server. It removes ambient browser cookies and rejects unsafe requests from other origins. `/v1/auth` is excluded; central login and provider callbacks remain on the API host.
 
@@ -77,9 +81,13 @@ Vitest and both E2E suites run on PRs that change code (a PR that changes only d
 
 Previews are on request: `pnpm preview` previews the current branch's PR, and `pnpm preview <number>` any open PR from this repository. Both start the PR Preview workflow from the PR's branch, which deploys the PR's current commit. Pushing to a PR deploys nothing; request a new preview to see later commits.
 
-The workflow deploys only the apps the PR changes. A change under `apps/blog` deploys a blog preview, which needs no database: a PR that changes only the blog, such as a new post, gets just the blog, in about a minute. A change anywhere else creates the PR's Neon branch and deploys the three database-connected apps and the brands site.
+The workflow deploys only the apps the PR changes. A change under `apps/blog` deploys a blog preview, which needs no database: a PR that changes only the blog, such as a new post, gets just the blog, in about a minute. A change anywhere else creates the PR's Neon branch and deploys the four database-connected apps and the brands site.
 
 When both deploy, the blog and API share a random newsletter signup secret for that run. The blog gets the API’s PR address at build time and sends its OIDC token with each signup. In the API project’s Trusted Sources, allow the blog’s Preview environment to call Preview. A blog-only preview has no signup form.
+
+Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four database-connected apps, and an invented `BRAND_AI_PRICE`, so a company can subscribe with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
+
+A preview has no `*.zoonk.app`, so one address serves every company, one at a time: `https://zoonk-sites-pr-<number>-zoonk.vercel.app/?site=<slug>` opens that company's page and `/dashboard?site=<slug>` its dashboard. The choice stays in a cookie until another `?site=`. Links from the other apps already carry it, and production ignores it. A company's own domain can't be connected in a preview, Stripe's events don't reach one, and no schedule runs there.
 
 The brands site is static and gets no database address. Its server asks the API for a company's page at `/internal/brand-pages` with `BRAND_PAGES_SECRET`: a preview's two projects get one made from its database's address, and staging and production need the same value set on both. In the API project's Trusted Sources, allow the brands project from the same environment, as for the blog. A release checks and moves only the database-connected apps' Skew Protection before migrating.
 
@@ -93,7 +101,7 @@ A new request cancels the previous run for the same PR and its queued/building A
 
 For the regular release, choose a commit that passed CI on `main`, create a `v*` tag on it, and publish a stable GitHub release. The tag workflow reuses successful CI for that exact commit, and the release starts as soon as any CI run of the commit has passed. Publishing the release is the production deployment trigger; the weekly cadence is determined by when releases are published.
 
-The release job checks out only the deploy scripts, the migrations and the workspace manifests, installs only the root and `@zoonk/db`, then requires CI, loads the database credentials, checks the apps run one release, migrates and deploys. None of those steps checks anything CI didn't, so a failure is the commit's CI, a migration or build that fails, or a provider outage. Re-run the failed job after an outage: migrations already applied are skipped, and the apps build and go live together again. A failed migration or build needs a fix and a new release.
+The release job checks out only the deploy scripts, the migrations and the workspace manifests, installs only the root and `@zoonk/db`, then requires CI, checks every project has its settings, loads the database credentials, checks the apps run one release, migrates and deploys. None of those steps checks anything CI didn't, so a failure is the commit's CI, a migration or build that fails, or a provider outage. Re-run the failed job after an outage: migrations already applied are skipped, and the apps build and go live together again. A failed migration or build needs a fix and a new release.
 
 For a patch, branch from the last successfully deployed release tag, apply the fix, and push a new patch `v*` tag. CI runs for that commit, even when it is outside `main`. Publish its stable GitHub release; the release workflow waits for that commit's CI to succeed. Bring the fix back to `main` through a PR, using a cherry-pick when merging the hotfix branch would reintroduce unrelated release history. Hotfix branches must include this deployment automation; tags predating its introduction need the automation brought forward first.
 

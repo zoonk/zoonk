@@ -194,7 +194,6 @@ describe(deploy, () => {
       expect(call.body.env).toMatchObject({
         DATABASE_URL: "postgresql://pr-database?sslmode=verify-full&channel_binding=require",
         DATABASE_URL_UNPOOLED: "postgresql://pr-database-direct?sslmode=require",
-        NEXT_PUBLIC_APP_DOMAIN: "",
       });
 
       expect(call.body.build).toMatchObject({ env: call.body.env });
@@ -336,10 +335,6 @@ describe("preview course cache access", () => {
         return { slug: "zoonk" };
       }
 
-      if (call.url.pathname === "/v9/projects/sites-project") {
-        return { protectionBypass: { "sites-bypass": { scope: "automation-bypass" } } };
-      }
-
       if (call.url.pathname === "/v9/projects/main-project") {
         return {
           protectionBypass: {
@@ -367,13 +362,18 @@ describe("preview course cache access", () => {
 
     expect(api).toHaveProperty("NEWSLETTER_SIGNUP_SECRET", "run-secret");
     expect(main).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
+    expect(main).toHaveProperty("NEXT_PUBLIC_APP_DOMAIN", "zoonk-pr-42-zoonk.vercel.app");
+
+    expect(sites).toMatchObject({
+      NEXT_PUBLIC_APP_DOMAIN: "",
+      SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
+    });
+
     expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
     expect(api).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(admin).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(main).not.toHaveProperty("MAIN_CACHE_BYPASS_SECRET");
-    expect(main).toHaveProperty("SITES_CACHE_BYPASS_SECRET", "sites-bypass");
     expect(api).toHaveProperty("SITES_APP_URL", "https://zoonk-sites-pr-42-zoonk.vercel.app");
-    expect(sites).not.toHaveProperty("SITES_CACHE_BYPASS_SECRET");
     expect(sites).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(main).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(admin).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
@@ -382,6 +382,17 @@ describe("preview course cache access", () => {
 
     expect(shared.BRAND_PAGES_SECRET).not.toBe(secret.APP_CACHE_SECRET);
     expect(main).not.toHaveProperty("BRAND_PAGES_SECRET");
+
+    const signedIn = z
+      .object({
+        APP_FOLLOW_UP_SECRET: z.string().regex(/^[a-f0-9]{64}$/u),
+        BETTER_AUTH_SECRET: z.string().regex(/^[a-f0-9]{64}$/u),
+      })
+      .parse(sites);
+
+    for (const env of [api, main, admin, sites]) {
+      expect(env).toMatchObject({ ...signedIn, BRAND_AI_PRICE: "2" });
+    }
 
     expect(brands).toStrictEqual({
       BRAND_PAGES_SECRET: shared.BRAND_PAGES_SECRET,
@@ -414,6 +425,9 @@ describe("preview course cache access", () => {
 
       for (const call of submissions) {
         expect(call.body.env).not.toHaveProperty("APP_CACHE_SECRET");
+        expect(call.body.env).not.toHaveProperty("APP_FOLLOW_UP_SECRET");
+        expect(call.body.env).not.toHaveProperty("BETTER_AUTH_SECRET");
+        expect(call.body.env).not.toHaveProperty("BRAND_AI_PRICE");
       }
     },
   );

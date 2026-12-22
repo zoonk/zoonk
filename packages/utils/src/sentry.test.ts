@@ -14,7 +14,12 @@ import {
 import { ServerRuntimeClient, nodeStackLineParser } from "@sentry/core/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { recordFailureReports } from "./_test-utils/failure-reports";
-import { getSentryPrivacyOptions, reportRequestError, sendFailureReport } from "./sentry";
+import {
+  getSentryPrivacyOptions,
+  reportRequestError,
+  sendFailureReport,
+  withSiteHost,
+} from "./sentry";
 
 type Sent = { context: { fingerprint: string[] }; kind: string; title: string };
 
@@ -243,6 +248,19 @@ describe(getSentryPrivacyOptions, () => {
     expect(envelopes.length).toBeGreaterThan(0);
     expect(sent).not.toContain(PRIVATE);
     expect(sent).toContain("GET https://androidpublisher.googleapis.com");
+  });
+});
+
+describe(withSiteHost, () => {
+  it("names the company's site a failed request was for, and nothing without one", () => {
+    const event = { request: { headers: { host: "learn.cedar.example" } }, tags: { kept: "yes" } };
+
+    expect(withSiteHost(event).tags).toStrictEqual({
+      kept: "yes",
+      "site.host": "learn.cedar.example",
+    });
+
+    expect(withSiteHost({ tags: { kept: "yes" } }).tags).toStrictEqual({ kept: "yes" });
   });
 });
 

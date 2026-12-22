@@ -5,6 +5,7 @@ export const DASHBOARD_PATHS = {
   changes: "/dashboard/changes",
   domain: "/dashboard/settings/domain",
   home: "/dashboard",
+  jobs: "/dashboard/jobs",
   people: "/dashboard/people",
   team: "/dashboard/settings/team",
 } as const;

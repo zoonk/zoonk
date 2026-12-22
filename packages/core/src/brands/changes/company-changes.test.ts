@@ -258,42 +258,4 @@ describe(proposeBrandChanges, () => {
 
     expect(answers).toStrictEqual([{ status: "forbidden" }, { status: "forbidden" }]);
   });
-
-  it("lets an admin choose whether the company pays for people who prepare for its jobs", async () => {
-    const { organizationId } = await companyWorld();
-    const { user } = await brandMemberFixture({ organizationId, role: "admin" });
-    await signInAs(user);
-
-    const { id } = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
-
-    const input = toInput({ id, model: "BrandSite", set: { color: "#1a5fb4", paysJobPrep: true } });
-
-    const proposed = await proposeBrandChanges({ input, organizationId });
-
-    const review = await getBrandChangeReview({
-      batchId: "batchId" in proposed ? proposed.batchId : "",
-    });
-
-    // Whoever approves it reads who pays, also beside a change of color.
-    expect(review).toMatchObject({
-      changes: [
-        {
-          items: expect.arrayContaining([
-            { after: "true", before: "false", kind: "field", part: "paysJobPrep" },
-          ]),
-        },
-      ],
-    });
-
-    const published = await publishBrandChanges({
-      input: { ...input, requestKey: randomUUID() },
-      organizationId,
-    });
-
-    expect(published).toMatchObject({ status: "published" });
-
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { paysJobPrep: true },
-    );
-  });
 });

@@ -65,12 +65,14 @@ export function SettingRow({
 export function SwitchSettingRow({
   checked,
   description,
+  disabled = false,
   label,
   leading,
   onCheckedChange,
 }: {
   checked: boolean;
   description?: React.ReactNode;
+  disabled?: boolean;
   label: string;
   leading?: React.ReactNode;
   onCheckedChange: (checked: boolean) => void;
@@ -84,7 +86,7 @@ export function SwitchSettingRow({
       description={description}
       descriptionId={descriptionId}
       label={
-        <label className="cursor-pointer" htmlFor={switchId} id={labelId}>
+        <label className={cn(!disabled && "cursor-pointer")} htmlFor={switchId} id={labelId}>
           {label}
         </label>
       }
@@ -94,6 +96,7 @@ export function SwitchSettingRow({
         aria-describedby={description ? descriptionId : undefined}
         aria-labelledby={labelId}
         checked={checked}
+        disabled={disabled}
         id={switchId}
         onCheckedChange={onCheckedChange}
       />

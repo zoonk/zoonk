@@ -65,6 +65,8 @@ jobs:
         run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
       - name: Require successful CI for the commit
         run: pnpm deploy:require-ci
+      - name: Check every app has the settings it needs, before anything changes
+        run: pnpm deploy check-settings
       - name: Load staging database credentials
         run: pnpm deploy:database
       - name: Migrate staging once
