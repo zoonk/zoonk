@@ -23,7 +23,7 @@ import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity"
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
-import { loadLessonDocuments } from "./lesson-sources";
+import { getTeamName, loadLessonDocuments } from "./lesson-sources";
 import { parseStoredLessonSpec } from "./stored-lesson-spec";
 
 const MAX_LESSON_SITUATIONS = 32;
@@ -48,6 +48,7 @@ export type LessonWritingInputs = {
   ownerId: string | null;
   sources: MaterialPage[];
   shortAnswers: boolean;
+  team?: string;
 };
 
 type LessonWritingState =
@@ -149,6 +150,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       }),
       sources,
       spec,
+      team: getTeamName({ course, lesson }),
       usedSituations: [...new Set([...usedSituations.values()].flat())].slice(
         0,
         MAX_LESSON_SITUATIONS,
@@ -191,6 +193,7 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
+    team: inputs.team,
     thematicMaps: inputs.spec.screens.some(
       (screen) => screen.visualKind === "map" || screen.activityTemplate === "mapExplorer",
     )

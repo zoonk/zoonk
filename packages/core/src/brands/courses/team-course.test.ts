@@ -1,9 +1,10 @@
-import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
+import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { describe, expect, it, vi } from "vitest";
 import { approveOnZoonk, signInAs } from "../../_test-utils/brand-member";
+import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { SECRET, readHistory, studied, teamCourse } from "./_test-utils/team-course";
 import { startTeamCourse } from "./start-team-course";
@@ -12,18 +13,23 @@ describe(startTeamCourse, () => {
   it("writes from the team's documents, for the team alone", async () => {
     const { answer, organizationId } = await teamCourse();
 
-    const { material, sources } = await loadLessonDocuments({
+    const { material } = await loadLessonDocuments({
       chapterId: answer.chapterId,
       courseId: answer.courseId,
       lessonId: answer.lessonIds[0] ?? "",
       query: "Lend a bike",
     });
 
-    expect([...material, ...sources].map((page) => page.text)).toStrictEqual([SECRET]);
-    expect(JSON.stringify(vi.mocked(answerBrandProblem).mock.lastCall)).toContain(SECRET);
+    // The lesson teaches what the document says, not only what it doesn't contradict.
+    expect(material.map((page) => page.text)).toStrictEqual([SECRET]);
+    expect(JSON.stringify(vi.mocked(writeTeamPath).mock.lastCall)).toContain(SECRET);
 
-    expect(vi.mocked(answerBrandProblem).mock.lastCall?.[0].analytics).toMatchObject({
+    expect(vi.mocked(writeTeamPath).mock.lastCall?.[0].analytics).toMatchObject({
       contentScope: "personal",
+    });
+
+    await expect(loadLessonSpecInputs(answer.lessonIds[0] ?? "")).resolves.toMatchObject({
+      prompt: { material: expect.stringContaining(SECRET), team: "Papertrail Ledger" },
     });
 
     const team = { organizationId, ownerId: null, visibility: "private" };

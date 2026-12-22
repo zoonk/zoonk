@@ -6,6 +6,7 @@ import {
 import { type BrandAnswer } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
+import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { type CurriculumScope, getScopeModel } from "../../library/curriculum/curriculum-scope";
@@ -148,7 +149,19 @@ async function writeFor({
   }
 
   const prompt = await loadAnswerPrompt({ courseId, target });
-  return prompt && answerBrandProblem({ ...prompt, ...options });
+
+  if (!prompt) {
+    return null;
+  }
+
+  return target.kind === "team"
+    ? writeTeamPath({
+        ...options,
+        company: prompt.company,
+        need: prompt.problem,
+        pages: prompt.pages,
+      })
+    : answerBrandProblem({ ...prompt, ...options });
 }
 
 export async function writeAnswer({

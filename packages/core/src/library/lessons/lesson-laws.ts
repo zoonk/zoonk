@@ -2,6 +2,7 @@ import "server-only";
 import { type Lesson, type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
+import { toPrivateTo } from "../private-to";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { lockReadEditions } from "../sources/content-review-flags";
 import { hasLessonMaterial } from "../sources/goal-material";
@@ -46,6 +47,8 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
+    // What a company wrote is what its team is taught.
+    toPrivateTo(lesson).teamId !== null ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)
   );
 }

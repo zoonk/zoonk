@@ -120,6 +120,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
+      team: Boolean(params.team),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },

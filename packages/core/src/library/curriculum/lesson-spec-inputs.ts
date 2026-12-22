@@ -10,7 +10,7 @@ import { loadLessonDataTables } from "../data-tables/load-data-tables";
 import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";
 import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
-import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
+import { getTeamName, loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
 import { readLessonMapSentences } from "../lessons/lesson-map";
 import { toPrivateTo } from "../private-to";
@@ -103,6 +103,7 @@ function readLessonForSpec(lessonId: string) {
               audience: true,
               country: true,
               id: true,
+              organization: { select: { name: true, slug: true } },
               title: true,
             },
           },
@@ -272,6 +273,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       shortAnswers,
       sources: sources.length > 0 ? formatMaterialPages(sources) : undefined,
       targetLanguage: lesson.targetLanguage,
+      team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },
     scope: {
       audience,
