@@ -34,6 +34,7 @@ export type {
   Attempt,
   BrandBillNoticeKind,
   BrandChargeKind,
+  BrandDocument,
   BrandDomain,
   BrandHold,
   BrandPage,
