@@ -74,10 +74,11 @@ internal fun PlayPractice(
 
     LaunchedEffect(kept) { kept?.let(model::restore) }
 
+    // The last sound ends the set, so it's kept with the result on screen too. A set only opened again keeps nothing: that
+    // would count as work, and keep out newer notes on their way.
     LaunchedEffect(work, view) {
-        if (view == PlayView.Set && work.isStarted) {
-            viewModel.dispatch(LessonAction.PracticeEdit(step.id, PlayWork.KEY, work.encode()))
-        }
+        if (model.snapshot.stage == PlayStage.Idle || state.phase != LessonPhase.Playing || !work.isStarted) return@LaunchedEffect
+        viewModel.dispatch(LessonAction.PracticeEdit(step.id, PlayWork.KEY, work.encode()))
     }
 
     LaunchedEffect(isDone, state.phase, view) {
@@ -149,7 +150,10 @@ internal fun PlayPractice(
                                 modifier = main,
                                 busy = !isChecked && !state.checkFailed,
                                 trailingIcon = enterHint(),
-                            ) { Text(stringResource(R.string.activities_play_continue)) }
+                            ) {
+                                val label = if (state.checkFailed) R.string.load_failed_try_again else R.string.activities_play_continue
+                                Text(stringResource(label))
+                            }
                         }
                     }
                 }
