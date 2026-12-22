@@ -11,7 +11,7 @@ export function PriceRows({ rows }: { rows: { amount: string; name: string; note
             {name}
             {note && <span className="text-muted-foreground font-normal">{note}</span>}
           </dt>
-          <dd className="shrink-0 font-mono tabular-nums">{amount}</dd>
+          <dd className="shrink-0 tabular-nums">{amount}</dd>
         </div>
       ))}
     </dl>

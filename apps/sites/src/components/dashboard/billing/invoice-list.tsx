@@ -35,7 +35,7 @@ function InvoiceRow({ invoice }: { invoice: CompanyInvoice }) {
         </ListRowTitle>
         <ListRowDescription>{states[invoice.status]}</ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>{price(invoice.amountCents)}</ListRowTrailing>
+      <ListRowTrailing className="font-sans">{price(invoice.amountCents)}</ListRowTrailing>
     </>
   );
 
