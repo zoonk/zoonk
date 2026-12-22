@@ -158,7 +158,7 @@ export function buildInstrumentCourse({
   const words = methodWords(language);
 
   const chapters = [...Map.groupBy(method, (lesson) => lesson.chapter)].map(([key, lessons]) => ({
-    ...words.chapters[key],
+    ...words.chapters[lessons.some((lesson) => lesson.key === "first-chord") ? "firstChords" : key],
     key,
     lessons: lessons.map((lesson) => toLesson({ instrument, lesson, words })),
   }));

@@ -3,6 +3,7 @@ import { type LanguageWords } from "./language-words";
 
 export const ja: LanguageWords = {
   chapters: {
+    firstChords: { description: "いくつもの音を同時に鳴らす", title: "コード入門" },
     firstSounds: { description: "楽な姿勢で、最初の音を出す", title: "はじめての音" },
     firstTune: { description: "長い音と短い音、そしてベートーヴェンの曲", title: "はじめての曲" },
     inTime: { description: "ゆっくりから速くまで、拍を保つ", title: "リズムに乗る" },

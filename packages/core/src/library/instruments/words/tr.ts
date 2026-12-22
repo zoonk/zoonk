@@ -3,6 +3,7 @@ import { type LanguageWords } from "./language-words";
 
 export const tr: LanguageWords = {
   chapters: {
+    firstChords: { description: "Birkaç notayı aynı anda çal", title: "İlk akorlar" },
     firstSounds: { description: "Rahatça yerleş ve ilk notalarını çal", title: "İlk sesler" },
     firstTune: {
       description: "Uzun ve kısa notalar, bir de Beethoven ezgisi",

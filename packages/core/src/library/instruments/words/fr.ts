@@ -3,6 +3,7 @@ import { type LanguageWords } from "./language-words";
 
 export const fr: LanguageWords = {
   chapters: {
+    firstChords: { description: "Joue plusieurs notes à la fois", title: "Premiers accords" },
     firstSounds: {
       description: "Installe-toi bien et joue tes premières notes",
       title: "Premiers sons",

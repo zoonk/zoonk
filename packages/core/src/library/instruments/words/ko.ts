@@ -3,6 +3,7 @@ import { type LanguageWords } from "./language-words";
 
 export const ko: LanguageWords = {
   chapters: {
+    firstChords: { description: "여러 음을 한꺼번에 내기", title: "코드 입문" },
     firstSounds: { description: "편하게 자리 잡고 첫 음을 내기", title: "첫 소리" },
     firstTune: { description: "긴 음과 짧은 음, 그리고 베토벤의 선율", title: "첫 곡" },
     inTime: { description: "느리게부터 빠르게까지 박자 지키기", title: "박자 맞추기" },
