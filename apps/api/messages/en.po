@@ -11,6 +11,24 @@ msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
 msgstr "Log in to Zoonk"
 
+#. Before someone signs up on a company's site, what the company gets to know. {company} is its name, like “Halden Bikes”.
+#: src/app/auth/[locale]/login/company/page.tsx
+msgctxt "Kotmk7"
+msgid "{company} gets your name, email, questions and progress, and can email you."
+msgstr "{company} gets your name, email, questions and progress, and can email you."
+
+#. Title of sign-up for someone who already has a plan and would lose it.
+#: src/app/auth/[locale]/login/company/page.tsx
+msgctxt "5K4tT1"
+msgid "Save your plan"
+msgstr "Save your plan"
+
+#: src/app/auth/[locale]/login/company/page.tsx
+#: src/app/auth/[locale]/login/login-screen.tsx
+msgctxt "tUBpHv"
+msgid "Log in or create an account"
+msgstr "Log in or create an account"
+
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vfGboh"
@@ -51,11 +69,6 @@ msgstr "you@example.com"
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
-
-#: src/app/auth/[locale]/login/login-screen.tsx
-msgctxt "tUBpHv"
-msgid "Log in or create an account"
-msgstr "Log in or create an account"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
@@ -203,6 +216,12 @@ msgstr "This page isn’t here"
 msgctxt "m-X1D0"
 msgid "Back to Zoonk"
 msgstr "Back to Zoonk"
+
+#. The link shows only the company's name, so keep {company} as a separate word, with no ending or particle attached.
+#: src/components/auth-frame.tsx
+msgctxt "tr8eOK"
+msgid "Back to {company}"
+msgstr "Back to {company}"
 
 #: src/components/open-zoonk-screen.tsx
 #: src/lib/reminders/reminder-copy.ts

@@ -14,19 +14,23 @@ import { useBeltLabel } from "../lib/belt-label";
 function LevelLink({ level }: { level: { color: BeltColor; level: number } }) {
   const belt = useBeltLabel(level.color);
 
-  const { stats } = useLearnerSite().places;
+  const { level: levelPage, stats } = useLearnerSite().places;
 
-  return stats && <LearnLevelLink belt={belt} href={stats} level={level} link={Link} />;
+  return (
+    levelPage && stats && <LearnLevelLink belt={belt} href={stats} level={level} link={Link} />
+  );
 }
 
 /** A learner's search is the tab bar's last item; a visitor's, with no tab bar, starts the bar. */
 type BarEndProps = { visitor: React.ReactNode };
 
 function PendingBarEnd({ visitor }: BarEndProps) {
+  const { places } = useLearnerSite();
+
   return (
     <>
       <VisitorLook>{visitor}</VisitorLook>
-      <PendingLevel />
+      {places.level && <PendingLevel />}
       <PendingAccountAvatar className="size-7" />
     </>
   );

@@ -83,6 +83,7 @@
     "./process": "./src/process.ts",
     "./program-output": "./src/program-output.ts",
     "./prompt-version": "./src/prompt-version.ts",
+    "./public-image-hosts": "./src/public-image-hosts.ts",
     "./reading-script": "./src/reading-script.ts",
     "./release": "./src/release.ts",
     "./rounded-answer": "./src/rounded-answer.ts",
