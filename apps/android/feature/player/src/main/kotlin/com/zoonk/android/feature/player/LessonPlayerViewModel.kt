@@ -605,17 +605,25 @@ class LessonPlayerViewModel(
             state?.let { reduce(it, action, now()).recordPlace(it, action) }
         }
         val after = mutableState.value ?: return
-        if (after.localPlace != before?.localPlace) savePlace(after)
+        if (after.localPlace != before?.localPlace) savePlace(after, waits = action is LessonAction.PracticeEdit && action.waits)
         heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
         keepWork(after.original ?: after)
     }
 
-    private fun savePlace(state: LessonPlayerState) {
+    /** A set that stopped has no more edits coming, so the place that waits its turn goes now. */
+    fun sendPlace() {
+        owner?.takeIf { it == sessions.current }?.let { store.places.sendNow(drafts, it, lessonId) }
+    }
+
+    private fun savePlace(
+        state: LessonPlayerState,
+        waits: Boolean = false,
+    ) {
         val place = state.localPlace ?: return
         val session = owner?.takeIf { it == sessions.current } ?: return
         val runId = admittedRunId ?: return
-        store.places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId))
+        store.places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId), waits)
     }
 
     /**
@@ -1147,7 +1155,7 @@ class LessonPlayerViewModel(
                         runClock(outcome.run)
                         val runId = outcome.run.runId
                         admittedRunId = runId
-                        mutableState.value?.let(::savePlace)
+                        mutableState.value?.let { savePlace(it) }
                         val hasHeld = heldDeviceVerdicts.isNotEmpty()
                         heldDeviceVerdicts.forEach { held -> unsaved.getOrPut(held.stepId) { mutableListOf() } += held.inRun(runId) }
                         heldDeviceVerdicts.clear()

@@ -9,6 +9,8 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -18,6 +20,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import java.util.UUID
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** A lesson's latest place per run, kept across navigation until the server takes it or retires the run. */
 class LessonPlaceSaves(
@@ -25,6 +30,11 @@ class LessonPlaceSaves(
     private val cache: AppCache,
 ) {
     private val lock = Mutex()
+
+    /** When the latest place went out, and what sends the one waiting its turn. */
+    private var sentAt: TimeMark? = null
+    private var later: Job? = null
+    private var isWaiting = false
 
     fun reconnect(
         drafts: DraftStore,
@@ -37,12 +47,15 @@ class LessonPlaceSaves(
         }
     }
 
+    /** [waits]: more places follow in a row, so the server gets only the latest every few seconds. */
     fun save(
         drafts: DraftStore,
         session: AuthenticatedSession,
         lessonId: String,
         input: LessonPlaceInput,
+        waits: Boolean = false,
     ) {
+        isWaiting = waits
         cache.scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val key = "$lessonId/${input.runId}"
             val entry = ApiJson.encodeToJsonElement(input)
@@ -50,8 +63,30 @@ class LessonPlaceSaves(
                 val pending = drafts.places(session)
                 pending.save(JsonObject(pending.value.first().orEmpty() + (key to entry)))
             }
-            send(drafts, session, lessonId, input)
+            val rest = sentAt?.takeIf { waits }?.let { WAIT - it.elapsedNow() }
+            if (rest == null || !rest.isPositive()) {
+                send(drafts, session, lessonId, input)
+            } else if (later?.isActive != true) {
+                later =
+                    cache.scope.launch {
+                        delay(rest)
+                        later = null
+                        isWaiting = false
+                        resend(drafts, session, lessonId)
+                    }
+            }
         }
+    }
+
+    /** Sends the place that waits its turn now, if one does. */
+    fun sendNow(
+        drafts: DraftStore,
+        session: AuthenticatedSession,
+        lessonId: String,
+    ) {
+        if (!isWaiting) return
+        isWaiting = false
+        cache.scope.launch { resend(drafts, session, lessonId) }
     }
 
     suspend fun resend(
@@ -78,6 +113,9 @@ class LessonPlaceSaves(
         input: LessonPlaceInput,
     ): Boolean {
         if (cache.session.current != session) return false
+        later?.cancel()
+        later = null
+        sentAt = TimeSource.Monotonic.markNow()
         val sent = cache.mutate(invalidating = setOf(DataDomain.UserProgress), shows = null) { api.place(session, lessonId, input) }
         if (sent !is MutationResult.Done && !(sent is MutationResult.Failed && sent.status in setOf(400, 404))) return false
         lock.withLock {
@@ -93,4 +131,9 @@ class LessonPlaceSaves(
 
     private fun DraftStore.places(session: AuthenticatedSession) =
         open(session, "player.places.${session.accountId}", JsonObject.serializer())
+
+    private companion object {
+        /** How long a place that can wait stays only on this device. */
+        val WAIT = 10.seconds
+    }
 }
