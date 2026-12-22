@@ -49,16 +49,17 @@ export async function countViews(organizationId: string): Promise<Record<PeopleV
 }
 
 type Search = {
+  openingId?: string;
   organizationId: string;
   /** Part of a name or an email. */
   search?: string;
   view: PeopleView;
 };
 
-function foundPeople({ organizationId, search, view }: Search): BrandPersonWhereInput {
+function foundPeople({ search, ...people }: Search): BrandPersonWhereInput {
   const contains = { contains: search, mode: "insensitive" as const };
   const found = search ? { user: { OR: [{ name: contains }, { email: contains }] } } : {};
-  return { AND: [namedPeople({ organizationId, view }), found] };
+  return { AND: [namedPeople(people), found] };
 }
 
 export function countNamedPeople(search: Search): Promise<number> {
@@ -66,6 +67,7 @@ export function countNamedPeople(search: Search): Promise<number> {
 }
 
 export async function listPeople({
+  openingId,
   organizationId,
   page,
   search,
@@ -81,7 +83,11 @@ export async function listPeople({
             orderBy: { updatedAt: "desc" },
             select: PLAN_NAME_SELECT,
             take: 1,
-            where: { ...sharedGoals(organizationId), ...goalsSeenBy({ seesTeam }) },
+            where: {
+              ...sharedGoals(organizationId),
+              ...goalsSeenBy({ seesTeam }),
+              brandOpeningId: openingId,
+            },
           },
           image: true,
           name: true,
@@ -95,10 +101,11 @@ export async function listPeople({
     ],
     skip: getPageOffset(page),
     take: LIST_PAGE_SIZE,
-    where: foundPeople({ organizationId, search, view }),
+    where: foundPeople({ openingId, organizationId, search, view }),
   });
 
   const lessons = await countFinishedLessons({
+    openingId,
     organizationId,
     seesTeam,
     userIds: rows.map((row) => row.userId),

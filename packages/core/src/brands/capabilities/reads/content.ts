@@ -9,7 +9,7 @@ import {
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { documentsSeenBy } from "../../_utils/team-only";
-import { sharedGoals } from "../../people/_utils/named-people";
+import { countPreparing } from "../../openings/_utils/count-preparing";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
@@ -137,18 +137,18 @@ export const listOpenings = defineCapability({
   role: "member",
   run: async ({ organizationId }, { page, status }) => {
     const found = await prisma.brandOpening.findMany({
-      include: { _count: { select: { goals: { where: sharedGoals(organizationId) } } } },
       orderBy: { id: "desc" },
       where: { organizationId, status },
       ...readPage(page),
     });
 
     const { nextPage, rows } = toPage(found, page);
+    const preparing = await countPreparing(organizationId);
 
     return {
       data: {
         nextPage,
-        openings: rows.map(({ _count, ...row }) => ({ ...row, preparing: _count.goals })),
+        openings: rows.map((row) => ({ ...row, preparing: preparing.get(row.id) ?? 0 })),
       },
       status: "ok",
     };

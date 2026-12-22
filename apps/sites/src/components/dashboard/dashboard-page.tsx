@@ -1,4 +1,10 @@
-import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
+import {
+  Page,
+  PageHeader,
+  PageHeaderContent,
+  PageSubtitle,
+  PageTitle,
+} from "@zoonk/learn/_components/page";
 import { NO_WAY_BACK } from "@zoonk/learn/shell/learn-shell";
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -56,6 +62,7 @@ export function DashboardChildPage({
   back,
   bar,
   children,
+  subtitle,
   title,
   ...page
 }: PageProps & {
@@ -63,6 +70,7 @@ export function DashboardChildPage({
   back: { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
+  subtitle?: React.ReactNode;
   title: React.ReactNode;
 }) {
   return (
@@ -72,6 +80,7 @@ export function DashboardChildPage({
         <PageHeader>
           <PageHeaderContent>
             <PageTitle>{title}</PageTitle>
+            {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
           </PageHeaderContent>
         </PageHeader>
         {children}

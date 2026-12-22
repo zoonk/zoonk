@@ -2,8 +2,8 @@ import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboa
 import { DocumentActions } from "@/components/dashboard/docs/document-actions";
 import { DocumentFacts, DocumentProblem } from "@/components/dashboard/docs/document-facts";
 import { DocumentPages } from "@/components/dashboard/docs/document-pages";
-import { ReadingRefresh } from "@/components/dashboard/docs/reading-refresh";
 import { ListPages } from "@/components/dashboard/list-pages";
+import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getBrandDocument } from "@zoonk/core/brands/documents/list-brand-documents";
