@@ -1,5 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { getSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { AccountAskMark } from "@zoonk/learn/_components/account-ask";
 import {
   Page,
@@ -39,7 +39,7 @@ type Gate = {
 
 /** A guest is asked for an account; a browser whose session ended is told so, since its plan is still there. */
 async function readGate({ ended, next }: { ended?: boolean; next: AppHref }): Promise<Gate> {
-  const session = await getSession();
+  const session = await getLearnerSession();
   const locale = await getAppLocale();
   const login = getLoginPath({ locale, next });
 

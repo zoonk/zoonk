@@ -2,7 +2,7 @@ import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tag
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
-import { getSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { type Preview } from "@zoonk/learn/language/conversation/call-preview";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
@@ -44,7 +44,7 @@ export async function getCheckpointMetadata(): Promise<Metadata> {
 async function loadCheckpoint(blockId: string) {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (session) {
     cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
@@ -60,7 +60,7 @@ async function CheckpointContent({ params, renderCall, searchParams }: Props) {
   const [call, tutor, session, skip] = await Promise.all([
     openLanguageCheckpointCall(blockId),
     getTutorAsker(),
-    getSession(),
+    getLearnerSession(),
     readBlockSkip(blockId),
   ]);
 
