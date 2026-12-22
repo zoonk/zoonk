@@ -97,6 +97,8 @@ const OWNERS: Record<string, string> = {
     "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
   "Features/Plan/PlanScreen.swift: addBack.request, alphabetSkip, decisions, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
     "The Plan, which holds its PaneSplit.",
+  "Features/Plan/PlanScreen.swift: revealStart":
+    "Plan itself, above its states: the reveal's start ends the reveal, which swaps it for the plan before the step opens.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
   "Features/Player/Views/LessonEndViews.swift: offerDismissal":
     "The lesson's end, which holds its PaneSplit; a task over it keeps the offer's answer.",
