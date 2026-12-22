@@ -3,7 +3,7 @@ import {
   type PositionOf,
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { HintBar, HintGlow, InstrumentDrawing } from "./drawing";
+import { DARK_INK_CLASS, HintBar, HintGlow, InstrumentDrawing } from "./drawing";
 import { DRAWING_WIDTH } from "./drawing-size";
 
 const LADDER = { gap: 30, height: 10, highest: 8, room: 60, short: 22, wide: 46 } as const;
@@ -33,7 +33,7 @@ function LipLadder({
     const place = { height: LADDER.height, width, x: x - width / 2, y: y + index * LADDER.gap };
 
     return (
-      <g key={rung}>
+      <g className={isHinted && isPlayed ? DARK_INK_CLASS : undefined} key={rung}>
         {isHinted && isPlayed && <HintBar room={LADDER.height} {...place} />}
         <rect
           className={isPlayed ? "fill-foreground" : "fill-foreground/15"}
@@ -108,25 +108,30 @@ export function ValvesDrawing({
                 y={top}
               />
             )}
-            <rect
-              className={isDown ? "fill-foreground" : "stroke-foreground/40 fill-none"}
-              height={VALVE.capHeight - VALVE.line}
-              rx={12}
-              strokeWidth={3}
-              width={VALVE.capWidth}
-              x={x - VALVE.capWidth / 2}
-              y={top + VALVE.line / 2}
-            />
-            <text
-              fontSize={24}
-              className={cn("font-semibold", isDown ? "fill-background" : "fill-muted-foreground")}
-              dominantBaseline="central"
-              textAnchor="middle"
-              x={x}
-              y={top + VALVE.capHeight / 2}
-            >
-              {valve}
-            </text>
+            <g className={isHinted && isDown ? DARK_INK_CLASS : undefined}>
+              <rect
+                className={isDown ? "fill-foreground" : "stroke-foreground/40 fill-none"}
+                height={VALVE.capHeight - VALVE.line}
+                rx={12}
+                strokeWidth={3}
+                width={VALVE.capWidth}
+                x={x - VALVE.capWidth / 2}
+                y={top + VALVE.line / 2}
+              />
+              <text
+                fontSize={24}
+                className={cn(
+                  "font-semibold",
+                  isDown ? "fill-background" : "fill-muted-foreground",
+                )}
+                dominantBaseline="central"
+                textAnchor="middle"
+                x={x}
+                y={top + VALVE.capHeight / 2}
+              >
+                {valve}
+              </text>
+            </g>
           </g>
         );
       })}
@@ -177,7 +182,7 @@ export function SlideDrawing({
         const isHere = place === position.position;
 
         return (
-          <g key={place}>
+          <g className={isHinted && isHere ? DARK_INK_CLASS : undefined} key={place}>
             {isHere && isHinted && (
               <HintGlow radius={PLACE_RADIUS} room={PLACE_ROOM} x={xOf(place)} y={TICKS_Y} />
             )}
@@ -269,7 +274,7 @@ export function HolesDrawing({
         const isClosed = position.closed.includes(hole.id);
 
         const style = isClosed
-          ? "fill-foreground stroke-foreground"
+          ? cn("fill-foreground stroke-foreground", isHinted && DARK_INK_CLASS)
           : "fill-background stroke-foreground/35";
 
         return hole.shape === "hole" ? (

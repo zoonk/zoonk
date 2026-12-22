@@ -1,6 +1,13 @@
 import { type PlayPosition } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FingerMark, HINT_CLASS, HintBar, HintGlow, InstrumentDrawing } from "./drawing";
+import {
+  DARK_INK_CLASS,
+  FingerMark,
+  HINT_CLASS,
+  HintBar,
+  HintGlow,
+  InstrumentDrawing,
+} from "./drawing";
 import { type NeckLayout, type Press, layoutNeck, pressesOf } from "./neck-layout";
 import { stringWidths } from "./string-widths";
 
@@ -226,12 +233,16 @@ export function NeckDrawing({
       {names.map((name, string) => {
         const press = presses[string] ?? null;
         const y = layout.yOf(string);
+        const ink = press && isHinted(press.midi) ? DARK_INK_CLASS : undefined;
 
         return (
           // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck; two can share a name.
           <g key={string}>
             <line
-              className={press && !isChord ? "stroke-foreground" : "stroke-muted-foreground/60"}
+              className={cn(
+                press && !isChord ? "stroke-foreground" : "stroke-muted-foreground/60",
+                ink,
+              )}
               strokeWidth={widths[string]}
               x1={layout.nutX}
               x2={layout.endX}
@@ -248,24 +259,32 @@ export function NeckDrawing({
             >
               {name}
             </text>
-            <OpenMark isChord={isChord} press={press} x={layout.openX} y={y} />
+            <g className={ink}>
+              <OpenMark isChord={isChord} press={press} x={layout.openX} y={y} />
+            </g>
           </g>
         );
       })}
 
       {barres.map((barre) => (
-        <BarreMark barre={barre} key={barre.finger} layout={layout} />
+        <g
+          className={
+            presses.some((press) => press?.finger === barre.finger && isHinted(press.midi))
+              ? DARK_INK_CLASS
+              : undefined
+          }
+          key={barre.finger}
+        >
+          <BarreMark barre={barre} layout={layout} />
+        </g>
       ))}
 
       {presses.map((press, string) =>
         press && press.fret > 0 && !barres.some(({ finger }) => finger === press.finger) ? (
-          <FingerMark
-            finger={press.finger}
-            // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck.
-            key={string}
-            x={layout.xOf(press.fret)}
-            y={layout.yOf(string)}
-          />
+          // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck.
+          <g className={isHinted(press.midi) ? DARK_INK_CLASS : undefined} key={string}>
+            <FingerMark finger={press.finger} x={layout.xOf(press.fret)} y={layout.yOf(string)} />
+          </g>
         ) : null,
       )}
     </InstrumentDrawing>

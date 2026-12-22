@@ -5,6 +5,10 @@ const MARK_RADIUS = 19;
 const NUMBER_SIZE = 21;
 const HINT_ROOM = 14;
 
+/** On a light surface, in the dark too: a white key, or a place help lights up. */
+export const DARK_INK_CLASS =
+  "[--background:var(--color-white)] [--foreground:var(--color-neutral-950)]";
+
 /** What help lights up, under the place to play. */
 export const HINT_CLASS = "fill-warning motion-safe:animate-pulse";
 

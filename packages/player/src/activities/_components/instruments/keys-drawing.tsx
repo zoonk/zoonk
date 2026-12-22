@@ -4,7 +4,7 @@ import { semitones } from "@zoonk/core/library/activities/templates/_utils/music
 import { type PositionOf } from "@zoonk/core/library/instruments/play-position-contract";
 import { useExtracted } from "next-intl";
 import { isBlackKey } from "../../_utils/music-notes";
-import { FingerMark, HINT_CLASS, InstrumentDrawing } from "./drawing";
+import { DARK_INK_CLASS, FingerMark, HINT_CLASS, InstrumentDrawing } from "./drawing";
 import { DRAWING_WIDTH } from "./drawing-size";
 
 const HEIGHT = 226;
@@ -186,7 +186,7 @@ function KeyMark({
       className={
         isBlack
           ? "[--background:var(--color-neutral-900)] [--foreground:var(--color-white)]"
-          : "[--background:var(--color-white)] [--foreground:var(--color-neutral-950)]"
+          : DARK_INK_CLASS
       }
     >
       <FingerMark finger={finger} radius={radius} x={x} y={y} />
