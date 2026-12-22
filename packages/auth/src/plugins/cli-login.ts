@@ -15,7 +15,7 @@ import {
   STAFF_READ_SCOPE,
   STAFF_REPAIR_SCOPE,
 } from "../cli-login-contract";
-import { SITE_SCOPE } from "../site-login";
+import { SITE_SCOPE, SITE_SESSION_SECONDS } from "../site-login";
 
 /**
  * Within this window a rotated refresh token gets the same new pair again, so a CLI that lost the
@@ -27,6 +27,7 @@ const REFRESH_TOKEN_REUSE_SECONDS = 120;
 const APPROVAL_URL = new URL(CLI_LOGIN_APPROVAL_PATH, MAIN_URL).toString();
 
 const cliOAuthProvider = oauthProvider({
+  accessTokenExpiresIn: SITE_SESSION_SECONDS,
   // No one registers or edits OAuth clients over HTTP; the CLI's client comes from a migration.
   clientPrivileges: () => false,
   clientRegistrationDefaultScopes: [],
@@ -38,6 +39,12 @@ const cliOAuthProvider = oauthProvider({
   loginPage: APPROVAL_URL,
   refreshTokenReuseInterval: REFRESH_TOKEN_REUSE_SECONDS,
   resourcePrivileges: () => false,
+  scopeExpirations: {
+    [STAFF_PROPOSE_SCOPE]: "1h",
+    [STAFF_READ_SCOPE]: "1h",
+    [STAFF_REPAIR_SCOPE]: "1h",
+    offline_access: "1h",
+  },
   scopes: [SITE_SCOPE, STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE, STAFF_REPAIR_SCOPE, "offline_access"],
 });
 

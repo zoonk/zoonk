@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import {
   authorizeSite,
@@ -127,6 +128,31 @@ describe("Site sign-in", () => {
     await prisma.session.deleteMany({ where: { userId } });
 
     await expect(readSiteToken({ site, token })).resolves.toBeNull();
+  });
+
+  it("still works the next day, but never after the account session ends", async () => {
+    const flow = await login();
+    const token = await redeemSiteCode(flow);
+
+    if (!token) {
+      throw new Error("Missing access token");
+    }
+
+    const { site, userId } = flow;
+    const nextDay = new Date(Date.now() + MS_PER_DAY);
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      vi.setSystemTime(nextDay);
+
+      await expect(readSiteToken({ site, token })).resolves.toMatchObject({ user: { id: userId } });
+
+      await prisma.session.updateMany({ data: { expiresAt: nextDay }, where: { userId } });
+
+      await expect(readSiteToken({ site, token })).resolves.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("ends only this login when the learner signs out of a site", async () => {

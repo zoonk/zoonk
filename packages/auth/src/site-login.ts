@@ -5,7 +5,9 @@ import { getString } from "@zoonk/utils/json";
 import { isAPIError } from "better-auth/api";
 import { symmetricEncrypt } from "better-auth/crypto";
 import { getAuthSecret } from "./auth-secret";
+import { SESSION_EXPIRES_IN_DAYS } from "./config";
 
+export const SITE_SESSION_SECONDS = 60 * 60 * 24 * SESSION_EXPIRES_IN_DAYS;
 const STATE_BYTES = 32;
 export const SITE_SCOPE = "site:learn";
 
