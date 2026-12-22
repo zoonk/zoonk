@@ -369,6 +369,7 @@ describe(sessionPreparationWorkflow, () => {
             language: course.language,
             ownerId: null,
             targetLanguage: course.targetLanguage,
+            teamId: null,
           },
         },
       ]);
