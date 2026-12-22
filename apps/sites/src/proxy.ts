@@ -10,6 +10,7 @@ import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
+import { isLearnerOperation } from "./lib/learner-api";
 
 const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
 const PERMANENT = 308;
@@ -22,7 +23,7 @@ function missing() {
 async function proxyApi(request: NextRequest, host: string) {
   const { pathname, search } = request.nextUrl;
 
-  if (/^\/v1\/auth(?:\/|$)/iu.test(pathname) || pathname.includes("%")) {
+  if (!isLearnerOperation(pathname, request.method)) {
     return missing();
   }
 

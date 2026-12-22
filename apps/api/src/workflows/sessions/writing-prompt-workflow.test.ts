@@ -24,7 +24,7 @@ import { ensureWritingPrompts, writingPromptWorkflow } from "./writing-prompt-wo
 
 // The writer's provider is external. The prompt bank, guest spend, and step persistence use the local test database.
 vi.mock("@zoonk/ai/tasks/items/write-writing-prompt", () => ({ writeWritingPrompt: vi.fn() }));
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 async function setup() {
   const [blueprint, user] = await Promise.all([
