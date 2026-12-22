@@ -29,6 +29,7 @@
     "./audio/speech-clip-key": "./src/audio/speech-clip-key.ts",
     "./audio/upload-audio": "./src/audio/upload-audio.ts",
     "./audio/voice-clip": "./src/audio/voice-clip.ts",
+    "./auth/hooks/use-email-code": "./src/auth/hooks/use-email-code.ts",
     "./auth/hooks/use-username-availability": "./src/auth/hooks/use-username-availability.ts",
     "./auth/ott-callback": "./src/auth/ott-callback.ts",
     "./auth/ott-login-route": "./src/auth/ott-login-route.ts",
