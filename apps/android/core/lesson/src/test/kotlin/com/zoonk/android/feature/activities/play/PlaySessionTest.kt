@@ -242,6 +242,17 @@ class PlaySessionTest {
     }
 
     @Test
+    fun aSetPlayedToItsEndOpensAgainOnWhatWasPlayed() {
+        val set = OpenSet(beat)
+        set.wait(FIRST_BEAT + 20 * SECOND)
+        val kept = set.read.toKeep
+
+        val again = PlaySession(beat, sound = set, work = kept, now = { set.clock })
+
+        assertEquals(PlayStage.Done to kept, again.snapshot.stage to again.snapshot.work)
+    }
+
+    @Test
     fun letsAStepPassAfterEnoughMissesAndSaysSoInTheAnswer() {
         val set = OpenSet(guitar)
 

@@ -100,7 +100,13 @@ internal class PlayContext(
     private val clock: () -> Double,
     work: PlayWork,
 ) {
-    var read by mutableStateOf(PlaySnapshot(work, step = work.marks[work.part].size))
+    var read by mutableStateOf(
+        PlaySnapshot(
+            work,
+            stage = if (work.isFinished(set)) PlayStage.Done else PlayStage.Idle,
+            step = work.marks[work.part].size,
+        ),
+    )
         private set
 
     var ear: PlayEar? = null

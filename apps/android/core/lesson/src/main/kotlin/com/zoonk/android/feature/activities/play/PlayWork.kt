@@ -68,6 +68,9 @@ data class PlayWork(
 fun PlayWork.fits(set: PlaySet): Boolean =
     marks.size == set.parts.size && part in set.parts.indices && marks.indices.all { marks[it].size <= set.parts[it].sequence.size }
 
+/** The set was played to its end, whether or not its answer was sent. */
+internal fun PlayWork.isFinished(set: PlaySet): Boolean = marks.indices.all { marks[it].size == set.parts[it].sequence.size }
+
 private fun heardShare(marks: List<PlayMark>): Double {
     val played = marks.filter { it != PlayMark.Rest }
     return if (played.isEmpty()) 0.0 else played.count { it == PlayMark.Heard }.toDouble() / played.size
