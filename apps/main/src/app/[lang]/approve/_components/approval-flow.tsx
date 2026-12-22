@@ -5,6 +5,7 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
 import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { KeyRoundIcon } from "lucide-react";
@@ -77,7 +78,7 @@ export function ApprovalFlow({
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isSettingUp, setIsSettingUp] = useState(false);
   const [canSign, setCanSign] = useState(hasPasskey);
-  const [leaving, setLeaving] = useState(false);
+  const { leave, leaving } = useLeavePage();
   const [isPending, startTransition] = useTransition();
 
   const setUp = async () => {
@@ -94,8 +95,7 @@ export function ApprovalFlow({
     if (result === "notSigned") {
       setNotice(result);
     } else if (result.status === "done") {
-      setLeaving(true);
-      globalThis.location.assign(result.returnTo);
+      leave(result.returnTo);
     } else if (result.status === "partly") {
       router.refresh();
     } else if (result.status === "problem") {
