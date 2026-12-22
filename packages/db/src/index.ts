@@ -51,6 +51,7 @@ export type {
   StaffJobKind,
   Goal,
   GoalSource,
+  InstrumentWaitlistEntry,
   Item,
   ItemSet,
   LanguageConversation,

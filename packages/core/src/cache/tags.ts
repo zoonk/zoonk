@@ -91,6 +91,10 @@ export function getOnboardingDraftsCacheTag(userId: string): string {
   return `onboarding-drafts:${userId}`;
 }
 
+export function getInstrumentWaitlistCacheTag(userId: string): string {
+  return `instrument-waitlist:${userId}`;
+}
+
 export function getCertificatesCacheTag(userId: string): string {
   return `certificates:${userId}`;
 }

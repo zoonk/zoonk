@@ -30,7 +30,7 @@ model GoalUnderstanding {
   @@map("goal_understandings")
 }
 
-/// Unused.
+/// `normalizedInstrument` keeps one entry per instrument per learner.
 model InstrumentWaitlistEntry {
   id                   String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId               String   @map("user_id") @db.Uuid
@@ -43,7 +43,6 @@ model InstrumentWaitlistEntry {
   @@unique([userId, normalizedInstrument], name: "userInstrument")
   @@index([normalizedInstrument])
   @@map("instrument_waitlist_entries")
-  @@ignore
 }
 
 /// Kept so a refresh shows the same screen. `understanding` is null while the run reads the words.
