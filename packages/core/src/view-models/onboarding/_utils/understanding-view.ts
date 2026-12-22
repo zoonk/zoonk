@@ -197,6 +197,7 @@ async function toGoalView({
       title: goal.title,
     },
     examDates: exam?.dates ?? [],
+    instrumentChoices: [],
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
     ...getCardLanguageFocus({ details, goal }),
     regionChoices,
@@ -257,7 +258,7 @@ export async function toUnderstandingView({
     case "explain":
       return { question: understanding.question, status: "explain" };
     case "instrument":
-      return { instrument: understanding.instrument, status: "instrument" };
+      return { instrument: understanding.instrument, instrumentChoices: [], status: "instrument" };
     case "goals":
       return toGoalsView({ context, exams, understanding });
     case "unclear":

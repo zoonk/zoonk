@@ -75,23 +75,35 @@ export function nearestTonic(midis: readonly number[], { tonic }: Tonality): num
   return base + Math.ceil((middle - base) / OCTAVE - 1 / 2) * OCTAVE;
 }
 
-/** Spells a tune's degree in a key, with degree 1 at `octave`. */
+function staffPlace(name: string, octave: number): number {
+  return octave * LETTERS.length + LETTERS.indexOf(name.charAt(0));
+}
+
+/** Spells a degree of a key, with degree 1 at `octave`, 8 the tonic above and 0 the seventh below. */
 export function noteAtDegree({
-  alter = 0,
   degree,
   octave,
   tonality: { signature, tonic },
 }: {
-  alter?: -1 | 0 | 1;
   degree: number;
   octave: number;
   tonality: Tonality;
 }): NoteName {
-  const place = LETTERS.indexOf(tonic.charAt(0)) + degree - 1;
-  const letter = LETTERS.charAt(((place % LETTERS.length) + LETTERS.length) % LETTERS.length);
-  const sign = signature[letter] ?? "";
-  const semitones = (sign === "" ? 0 : SIGNS[sign]) + alter;
-  const accidental = { [-2]: "bb", [-1]: "b", 0: "", 1: "#", 2: "##" }[semitones] ?? "";
+  const place = staffPlace(tonic, octave) + degree - 1;
+  const letter = LETTERS.charAt(place % LETTERS.length);
 
-  return `${letter}${accidental}${octave + Math.floor(place / LETTERS.length)}`;
+  return `${letter}${signature[letter] ?? ""}${Math.floor(place / LETTERS.length)}`;
+}
+
+/** The degree a note of the key stands on, counted from the tonic in `octave`. */
+export function degreeAtNote({
+  note,
+  octave,
+  tonality: { tonic },
+}: {
+  note: NoteName;
+  octave: number;
+  tonality: Tonality;
+}): number {
+  return staffPlace(note, Number(note.slice(-1))) - staffPlace(tonic, octave) + 1;
 }

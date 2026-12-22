@@ -284,6 +284,7 @@ export async function readPathOnboarding({
         required,
         testMinutes: readLevelTestMinutes({ goal, steps: plannedSteps }),
       }),
+      instrument: null,
       languageAim:
         goal.kind === "language"
           ? {

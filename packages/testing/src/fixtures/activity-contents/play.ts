@@ -20,7 +20,7 @@ type Part = {
   view: "blocks" | "notation";
 };
 
-/** `E5 D5:2 z` is a beat of E5, two of D5 and a beat of rest. */
+/** `B4 A4:2 z` is a beat of B4, two of A4 and a beat of rest. */
 function notes(line: string): Step[] {
   return line.split(" ").map((item) => {
     const [note = "z", beats = "1"] = item.split(":");
@@ -57,7 +57,7 @@ function playSet({ instrument, parts }: { instrument: string; parts: Part[] }) {
 export const play = playSet({
   instrument: "guitar",
   parts: [
-    { ...base, key: "three-notes/down", steps: notes("E5 D5 C5"), times: 2, tonality: "C" },
+    { ...base, key: "three-notes/down", steps: notes("B4 A4 G4"), times: 2, tonality: "G" },
     { ...base, key: "em/alone", steps: [chord("E", "minor")], times: 2, tonality: "Em" },
     {
       ...base,
@@ -75,7 +75,7 @@ export const playModes = {
     instrument: "flute",
     parts: [
       { ...base, key: "three-notes/down", steps: notes("B4 A4 G4:2"), tonality: "G" },
-      { ...base, key: "low-notes/f", steps: notes("G4 F4 E4 z"), tonality: "C", view: "notation" },
+      { ...base, key: "low-notes/f", steps: notes("G4 F#4 E4 z"), tonality: "G", view: "notation" },
     ],
   }),
   onTheBeat: playSet({
@@ -85,10 +85,10 @@ export const playModes = {
         ...base,
         key: "ode-to-joy/tune",
         pace: "beat",
-        steps: notes("E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:1.5 D5:0.5 D5:2"),
+        steps: notes("B4 B4 C5 D5 D5 C5 B4 A4 G4 G4 A4 B4 B4:1.5 A4:0.5 A4:2"),
         tempo: 80,
         title: "Ode to Joy",
-        tonality: "C",
+        tonality: "G",
         view: "notation",
       },
     ],
@@ -112,7 +112,7 @@ export const playModes = {
         ...base,
         key: "three-notes/up",
         pace: "beat",
-        steps: notes("Bb3 C4 D4:2"),
+        steps: notes("Bb2 C3 D3:2"),
         tonality: "Bb",
         view: "notation",
       },
@@ -137,9 +137,9 @@ export const playModes = {
         ...base,
         key: "saints/start",
         pickup: 3,
-        steps: notes("A4 C#5 D5 E5:4 z A4 C#5 D5 E5:4"),
+        steps: notes("D4 F#4 G4 A4:4 z D4 F#4 G4 A4:4"),
         title: "When the Saints Go Marching In",
-        tonality: "A",
+        tonality: "D",
         view: "notation",
       },
     ],
