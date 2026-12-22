@@ -51,6 +51,14 @@ function isChoice(schema: Schema) {
   return list(schema.enum).filter((value) => value !== null).length > 1;
 }
 
+/** Words the API can add to. One with a single word so far is decided only when a list names it: the check asks until then. */
+function isEnum(schema: Schema) {
+  return (
+    isChoice(schema) ||
+    (list(schema.enum).some((value) => typeof value === "string") && !schema["x-zoonk-closed-enum"])
+  );
+}
+
 /** The variant the generators fall back to for a tag newer than the build, which the API never sends. */
 function isFallback(variant: unknown): boolean {
   const name = isSchema(variant) ? named(variant.$ref) : null;
@@ -62,8 +70,12 @@ function isFallback(variant: unknown): boolean {
 }
 
 /** What one schema holds itself: its enums and unions by path, as Kotlin's `unknownValue` names them, and the schemas it refers to. */
-function contents(schema: unknown, owner: string): { fields: string[]; refers: string[] } {
+function contents(
+  schema: unknown,
+  owner: string,
+): { fields: string[]; refers: string[]; singles: string[] } {
   const fields = new Set<string>();
+  const singles = new Set<string>();
   const refers = new Set<string>();
 
   function walk(value: unknown, at: string) {
@@ -74,8 +86,8 @@ function contents(schema: unknown, owner: string): { fields: string[]; refers: s
     const reference = named(value.$ref);
 
     if (reference) {
-      if (isChoice(component(reference))) {
-        fields.add(at);
+      if (isEnum(component(reference))) {
+        (isChoice(component(reference)) ? fields : singles).add(at);
       } else {
         refers.add(reference);
       }
@@ -83,8 +95,8 @@ function contents(schema: unknown, owner: string): { fields: string[]; refers: s
       return;
     }
 
-    if (isChoice(value)) {
-      fields.add(at);
+    if (isEnum(value)) {
+      (isChoice(value) ? fields : singles).add(at);
     }
 
     for (const variants of VARIANTS.map((key) => list(value[key]))) {
@@ -110,7 +122,7 @@ function contents(schema: unknown, owner: string): { fields: string[]; refers: s
   }
 
   walk(schema, owner);
-  return { fields: [...fields], refers: [...refers] };
+  return { fields: [...fields], refers: [...refers], singles: [...singles] };
 }
 
 /** The schemas `from` leads to, itself included, without going into `except`. */
@@ -167,6 +179,8 @@ function proven(): string[] {
 }
 
 const all = new Set(fieldsOf(reached(answers())));
+const singles = [...reached(answers())].flatMap((name) => contents(component(name), name).singles);
+const known = new Set([...all, ...singles]);
 const handled = list(read("unknown-values.json")).map(String);
 
 const asked = Object.values(within(read("unknown-values-asked.json"))).map((fields) =>
@@ -198,7 +212,7 @@ describe("values newer than the build", () => {
   it("lists no field twice and none the API no longer has", () => {
     const listed = [...handled, ...askedFields];
     const twice = listed.filter((field, index) => listed.indexOf(field) !== index);
-    const gone = listed.filter((field) => !all.has(field));
+    const gone = listed.filter((field) => !known.has(field));
 
     assert.deepEqual({ gone, twice }, { gone: [], twice: [] });
   });

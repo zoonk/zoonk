@@ -12,6 +12,8 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.perform
 import com.zoonk.api.apis.ExamsApi
+import com.zoonk.api.models.MockOption
+import com.zoonk.api.models.MockOptionSectionsInner
 import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockOptionsRequested
 import com.zoonk.api.models.MockShape
@@ -68,7 +70,7 @@ class MockStore(
     private val cache: AppCache,
 ) {
     val options: KeyedResources<UUID, MockOptions> =
-        cache.keyed(Audience.SignedIn, OPTIONS_DOMAINS) { session, goalId -> session?.let { api.options(it, goalId) } }
+        cache.keyed(Audience.SignedIn, OPTIONS_DOMAINS) { session, goalId -> session?.let { api.options(it, goalId)?.known() } }
 
     /**
      * The server refused a start because it needs a subscription: that answer is the access now, so a
@@ -121,3 +123,13 @@ internal suspend fun <T> notAnExamAsNull(read: suspend () -> T): T? =
     }
 
 private const val NOT_AN_EXAM = "NOT_AN_EXAM"
+
+/** Without the mocks this build couldn't name, time or run. */
+private fun MockOptions.known() =
+    copy(
+        options =
+            options.filter { option ->
+                option.kind != MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API && option.pacing != MockOption.Pacing.UNKNOWN_DEFAULT_OPEN_API &&
+                    option.sections.orEmpty().none { it.kind == MockOptionSectionsInner.Kind.UNKNOWN_DEFAULT_OPEN_API }
+            },
+    )

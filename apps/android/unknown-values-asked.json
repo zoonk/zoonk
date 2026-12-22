@@ -102,7 +102,6 @@
     "WrittenProjection.objectiveSource"
   ],
   "Decides what the learner can do next, or whether something is done, locked or still on its way.": [
-    "AllowanceItem.kind",
     "AllowanceLimit.period",
     "AllowanceLimit.tier",
     "AllowanceResponse.tier",
@@ -129,7 +128,6 @@
     "Essay.status",
     "ExamMockProgress.mocks.purpose",
     "ExamMockSummary.purpose",
-    "ExamMoment.stage",
     "ExamView.runningMocks.purpose",
     "ExamView.stage",
     "Explanation.status",
@@ -185,8 +183,6 @@
     "LessonReadiness.status",
     "LessonResource.generationStatus",
     "LibraryLessonCompletion.placementOffer",
-    "LiveCallCue.channel",
-    "LiveCallEndResponse.endReason",
     "MapArea.state",
     "MemoryInsight.status",
     "MindMapAllowanceStop.period",
@@ -197,9 +193,6 @@
     "MockExam.purpose",
     "MockExam.sections.status",
     "MockExam.status",
-    "MockOption.kind",
-    "MockOption.pacing",
-    "MockOption.sections.kind",
     "MockOptions.access",
     "MockOptions.requested.status",
     "MockOptions.running.purpose",
@@ -229,8 +222,6 @@
     "PathChapter.state",
     "PathChapterLesson.plan",
     "PathChapterLesson.state",
-    "PathCloser.kind",
-    "PathCloser.state",
     "PathGoal.kind",
     "PathGoal.rebuild",
     "PathGoal.status",
@@ -238,7 +229,6 @@
     "PathGoalChapter.goal.kind",
     "PathGoalDraftOutput.kind",
     "PathGoalUnderstanding",
-    "PathNextLevelOffer",
     "PathOnboarding.dateProblem",
     "PathOnboardingDraft.status",
     "PathPlanChange.status",
@@ -247,8 +237,6 @@
     "PathPlanOperationOutputSetMockCadence.cadence",
     "PathPlanOperationOutputSetPractice.amount",
     "PathPlanOperationOutputSetWrittenCadence.cadence",
-    "PathStageEnd.kind",
-    "PathStageEnd.state",
     "PathSyllabus.goal.kind",
     "PathSyllabus.kind",
     "PathSyllabusChapter.state",
@@ -265,7 +253,6 @@
     "PlanPlacementTest",
     "PlanPlacementTestLanguage.state",
     "PlanPlacementTestLearn.state",
-    "PlanSkippedRow.kind",
     "PlayableLibraryLessonResponse",
     "PreparationComponents.mocks.kind",
     "ProfileQuestionView.status",
@@ -312,7 +299,6 @@
     "Today.notice",
     "Today.rebuild",
     "Today.uploadRequest.goalKind",
-    "Today.uploadRequest.reason",
     "TutorFigure.status",
     "TutorToolOffer",
     "TutorToolOfferCountry.kind",
@@ -441,7 +427,6 @@
     "LanguageProgress.speakingMock",
     "LanguageReason.aim",
     "LanguageReason.reason",
-    "LanguageUnit.mistakes.skill",
     "LanguageUnit.pattern.kind",
     "LearnerReadingScript.readingScript",
     "LearnerSaying.source",
@@ -482,7 +467,6 @@
     "MockSizeSource.time",
     "NextLevelOfferAim.from",
     "NextLevelOfferAim.to",
-    "NextLevelOfferLevel.level",
     "OnboardingGuide.steps.key",
     "OnboardingStep.blockedBy",
     "OwnLevelChange.direction",
@@ -532,7 +516,6 @@
     "PlanChange.examDocument",
     "PlanCourse.nextLevel",
     "PlanCourseLevel.level",
-    "PlayableLibraryLessonResponseReady.lesson.level",
     "PlayableLibraryLessonResponseReady.lesson.readingScript",
     "PreparationComponents.mocks.activity",
     "ProfileQuestionView.id",
@@ -571,5 +554,12 @@
     "UnitCalls.mock",
     "WritingPacing.source",
     "WritingPromptOutput.keySource"
+  ],
+  "Says which model took the call: one this build can't speak to ends it at once as a call that didn't connect, with a way to call again.": [
+    "LiveCallSdpResponse.protocol"
+  ],
+  "Only in the answers of call operations earlier builds use and this one doesn't.": [
+    "GptLiveCue.channel",
+    "GptLiveEndResponse.endReason"
   ]
 }

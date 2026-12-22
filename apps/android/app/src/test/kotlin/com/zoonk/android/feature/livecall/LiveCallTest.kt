@@ -9,6 +9,7 @@ import com.zoonk.api.models.LanguageConversationObjectiveCheck
 import com.zoonk.api.models.LanguageConversationSetup
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
+import com.zoonk.api.models.LiveCallSdpResponse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -432,6 +433,19 @@ class LiveCallTest {
             assertTrue(transport.closed)
             assertEquals(listOf(CONNECTION), client.ended)
             assertEquals(listOf("failed"), endReasons)
+        }
+
+    @Test
+    fun aCallAModelThisBuildCannotSpeakToTakesFailsToConnectAtOnceAndHangsUp() =
+        runTest(dispatcher) {
+            client.answer = ANSWER.copy(protocol = LiveCallSdpResponse.Protocol.UNKNOWN_DEFAULT_OPEN_API)
+            val call = call()
+            call.start(microphone = true)
+            runCurrent()
+
+            assertEquals(LiveCallFailure.Connect, call.state.value.failure)
+            assertTrue(transport.closed)
+            assertEquals(listOf(CONNECTION), client.ended)
         }
 
     @Test

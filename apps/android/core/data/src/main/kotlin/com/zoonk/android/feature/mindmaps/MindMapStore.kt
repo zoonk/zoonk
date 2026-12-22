@@ -185,8 +185,10 @@ class MindMapStore(
     val list: KeyedResources<UUID, GoalMindMaps> =
         cache.keyed(Audience.SignedIn, DOMAINS) { session, goalId ->
             session?.let {
-                read(goalId, wholeList = true, { maps -> maps.chapters.map { it.chapterId } }) { api.list(it, goalId) }
-                    .also { listed(goalId, it) }
+                read(goalId, wholeList = true, { maps -> maps.chapters.map { it.chapterId } }) {
+                    // A saved map of a kind this build can't open.
+                    api.list(it, goalId).run { copy(saved = saved.filter { map -> map.kind != SavedMindMapKind.UNKNOWN_DEFAULT_OPEN_API }) }
+                }.also { listed(goalId, it) }
             }
         }
 

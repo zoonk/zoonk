@@ -92,6 +92,8 @@ class FakeTransport(
     override suspend fun makeOffer(): String = "offer"
 
     override suspend fun accept(answer: LiveCallSdpResponse) {
+        // As the real one does, which fails on a model this build can't speak to.
+        liveCallWire(answer.protocol)
         this.answer = answer
     }
 
@@ -120,6 +122,7 @@ class FakeCallClient : LiveCallClient {
     var reservations = ArrayDeque<CallReservation>(listOf(CallReservation.Ready(setup())))
     var connects = 0
         private set
+    var answer = ANSWER
     val redeemed = mutableListOf<Pair<UUID, String>>()
     val offeredTurns = mutableListOf<List<LanguageConversationTurn>>()
     val ended = mutableListOf<UUID>()
@@ -150,7 +153,7 @@ class FakeCallClient : LiveCallClient {
     ): LiveCallSdpResponse {
         redeemed += connectionId to offer
         offeredTurns += turns
-        return ANSWER
+        return answer
     }
 
     override suspend fun end(connectionId: UUID) {
