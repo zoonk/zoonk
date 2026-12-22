@@ -27,14 +27,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr ""
 
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
-#: src/components/dashboard/page-preview.tsx
-#: src/components/site-palette.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr ""
-
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx

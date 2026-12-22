@@ -1,5 +1,6 @@
 import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
   getAllowanceCacheTag,
@@ -54,7 +55,7 @@ async function readPlanTitle({
       ? await prisma.brandProblem.findUnique({ select: { title: true }, where: { id: target.id } })
       : null;
 
-  return problem?.title ?? title;
+  return capitalizeFirst(problem?.title ?? title);
 }
 
 /**

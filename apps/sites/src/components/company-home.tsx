@@ -3,6 +3,7 @@ import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteProduct } from "@zoonk/core/brands/sites/site-content";
 import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { WantLabel } from "@zoonk/learn/company/want-label";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { ActivityExplore } from "@zoonk/player/activities/activity-explore";
@@ -81,7 +82,9 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
         {page && page.starters.length > 0 && (
           <PageSection>
-            <PageSectionTitle className="text-base">{t("I want to")}</PageSectionTitle>
+            <PageSectionTitle className="text-base">
+              <WantLabel />
+            </PageSectionTitle>
             <StarterList companySlug={site.slug} starters={page.starters} />
           </PageSection>
         )}

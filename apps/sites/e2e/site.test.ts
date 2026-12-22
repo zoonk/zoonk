@@ -101,7 +101,7 @@ for (const custom of [false, true]) {
         await expect(page.locator("body")).not.toContainText(ELSEWHERE);
         await expect(page.locator("body")).not.toContainText(PERSONAL);
 
-        if (route === "today") {
+        if (route === "plan") {
           await expect(page.getByText(CURRENT, { exact: false }).first()).toBeVisible();
         }
       });

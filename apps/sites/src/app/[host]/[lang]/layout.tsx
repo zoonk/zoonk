@@ -86,6 +86,7 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
         languages: getSiteLanguages(site),
         pages: site.claimed ? pages : [],
       }}
+      searchable={site.state === "ready"}
     >
       <LearnerProvider>
         <LearnerSpeechProvider>
