@@ -1,6 +1,6 @@
 import { NoCompany } from "@/components/no-company";
 import { SitePalette } from "@/components/site-palette";
-import { getAllMessages } from "@/i18n/messages";
+import { SiteMessages } from "@/i18n/site-messages/site-messages";
 import { getSiteLanguages, keepToSiteLanguages, readSitePage, toCompany } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
@@ -25,10 +25,8 @@ import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { getFormattingLocale } from "@zoonk/utils/locale";
 import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { host } from "next/root-params";
 import { Suspense } from "react";
@@ -116,15 +114,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
       </head>
       <body className="font-sans antialiased">
         <Toaster />
-        <NextIntlClientProvider
-          locale={getFormattingLocale(locale)}
-          messages={await getAllMessages(locale)}
-          timeZone="UTC"
-        >
+        <SiteMessages locale={locale}>
           <Suspense>
             <SiteFrame>{children}</SiteFrame>
           </Suspense>
-        </NextIntlClientProvider>
+        </SiteMessages>
         <HeldPressCommit />
         <AuthChangeReload />
         <Suspense fallback={null}>
