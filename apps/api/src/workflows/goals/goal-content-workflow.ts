@@ -7,6 +7,9 @@ import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getWorkflowMetadata } from "workflow";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { closeStepStream } from "../_shared/stream-status";
+import { settle } from "../_shared/workflow-report";
+import { writeGoalFirstStop } from "../brands/problems/first-stop-workflow";
+import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
@@ -100,6 +103,29 @@ async function reconcileRestartedResearch({
   await reconcileStoredPlan({ context, curriculum, inputs, researchId, scope });
 }
 
+/**
+ * `opened` settles once the plan opens on what it will open on: the stop written for this person,
+ * or its first lesson when it has none or none could be written.
+ */
+function openWithFirstStop({
+  context,
+  inputs,
+}: {
+  context: GoalRunContext;
+  inputs: GoalCurriculumInputs;
+}): { finished: Promise<unknown>; opened: Promise<unknown> } {
+  if (!inputs.fromCompany) {
+    return { finished: Promise.resolve(), opened: Promise.resolve() };
+  }
+
+  const opened = settle("firstStop", [writeGoalFirstStop({ ...context, goalId: inputs.goal.id })]);
+
+  return {
+    finished: opened.then(([stop]) => (stop.status === "fulfilled" ? stop.value?.() : undefined)),
+    opened,
+  };
+}
+
 async function prepareExistingPlan({
   context,
   inputs,
@@ -110,6 +136,7 @@ async function prepareExistingPlan({
   researchId?: string | null;
 }): Promise<GoalContentResult> {
   const goalId = inputs.goal.id;
+  const firstStop = openWithFirstStop({ context, inputs });
 
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
 
@@ -127,7 +154,13 @@ async function prepareExistingPlan({
   await goalProgressStep({ entityId: goalId, status: "started", step: "prepareFirstLessons" });
 
   const [[{ firstLesson, started }]] = await Promise.all([
-    prepareAhead({ context, inputs, rebuild: false, reportedLessonId: null }),
+    prepareAhead({
+      context,
+      inputs,
+      opened: firstStop.opened,
+      rebuild: false,
+      reportedLessonId: null,
+    }),
     preparePlanPlacement({ context, goalId }),
     startPairLevelTest({ context, goal: inputs.goal }),
   ]);
@@ -136,6 +169,7 @@ async function prepareExistingPlan({
 
   await Promise.all([
     firstLesson.then(() => closeStepStream()),
+    firstStop.finished,
     followPlanStart({ context, inputs, started }),
     reconcileRestartedResearch({ context, inputs, researchId }),
   ]);
@@ -250,6 +284,10 @@ async function loadInitialCurriculum({
   }
 
   try {
+    if (initial.fromCompany) {
+      await waitForGoalAnswer({ analytics, goalId });
+    }
+
     await prepareCourseGoalPlanStep({ goalId: input.goalId, platform: input.platform ?? null });
     await updateCoursesBehind([initial.startedCourse.id]);
     const prepared = await loadGoalCurriculumStep(goalId);
