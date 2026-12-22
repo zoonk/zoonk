@@ -8,8 +8,13 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./understand-brand-need.prompt.md";
 
+/**
+ * On 19 requests in 5 languages (22 Dec 2026), Luna without reasoning passed every code check,
+ * Haiku 5.5 17 and Flash Lite 16. On 200 reworded needs it counted 8 twice to Haiku's 17.
+ */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
@@ -23,6 +28,7 @@ const schema = z.object({
   title: z.string(),
   summary: z.string(),
   searchTerms: z.array(z.string()),
+  sameAs: z.string(),
   isPersonal: z.boolean(),
   fileLine: z.string(),
   products: z.array(z.object({ key: z.string(), line: z.string() })),
@@ -38,6 +44,8 @@ export type UnderstandBrandNeedParams = {
   /** What the person's file says, read as text; null without one. */
   file: string | null;
   language: string;
+  /** Needs others brought to this company, in the shared words the company reads. */
+  problems?: readonly { key: string; title: string }[];
   products: readonly BrandNeedProduct[];
   words: string;
   model?: string;
@@ -50,12 +58,14 @@ function formatProducts(products: readonly BrandNeedProduct[]): string {
   return products.map(({ key, line, name }) => `${key}: ${name}. ${line}`).join("\n");
 }
 
-/** A product the model made up is dropped, and a need nothing helps with is `beyond`. */
+/** A product or a problem the model made up is dropped, and a need nothing helps with is `beyond`. */
 function repair({
   need,
+  problems,
   products,
 }: {
   need: UnderstoodBrandNeed;
+  problems: readonly { key: string }[];
   products: readonly BrandNeedProduct[];
 }): UnderstoodBrandNeed {
   const known = new Set(products.map((product) => product.key));
@@ -79,6 +89,7 @@ function repair({
     isPersonal: need.isPersonal,
     outcome,
     products: outcome === "helps" ? helping : [],
+    sameAs: problems.some(({ key }) => key === need.sameAs) ? need.sameAs : "",
     searchTerms: need.searchTerms
       .map((term) => toPlainLine(term))
       .filter(Boolean)
@@ -95,6 +106,7 @@ export async function understandBrandNeed({
   file,
   language,
   model = defaultModel,
+  problems = [],
   products,
   reasoning = defaultReasoning,
   useFallback = true,
@@ -103,12 +115,18 @@ export async function understandBrandNeed({
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: undefined,
-    template: promptTemplate,
+    template: selectPromptVariants({
+      template: promptTemplate,
+      variants: { problems: problems.length > 0 },
+    }),
   });
 
   const userPrompt = formatUntrustedInput({
     COMPANY: company,
     PRODUCTS: formatProducts(products),
+    ...(problems.length > 0 && {
+      PROBLEMS: problems.map(({ key, title }) => `${key}: ${title}`).join("\n"),
+    }),
     ...(file && { FILE: file }),
     WORDS: words,
   });
@@ -140,7 +158,7 @@ export async function understandBrandNeed({
   failFilteredAnswer(result);
 
   return {
-    data: repair({ need: result.output, products }),
+    data: repair({ need: result.output, problems, products }),
     provenance,
     systemPrompt,
     usage: result.usage,

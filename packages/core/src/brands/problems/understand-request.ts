@@ -41,6 +41,19 @@ export async function recordRequestRun({
   });
 }
 
+/** What fits a prompt, the needs most people have first; the search finds any other. */
+const MAX_KNOWN_PROBLEMS = 150;
+
+/** The company's problems in the words everyone reads, for a reading to recognize one more of. */
+function listKnownProblems({ language, organizationId }: ProblemScope) {
+  return prisma.brandProblem.findMany({
+    orderBy: [{ onboardingDrafts: { _count: "desc" } }, { id: "asc" }],
+    select: { id: true, title: true },
+    take: MAX_KNOWN_PROBLEMS,
+    where: { language, organizationId },
+  });
+}
+
 /**
  * Reads the person's words and file once. What others will read of it is only the need in general
  * words: one that still carries a detail of theirs is kept as theirs alone.
@@ -57,9 +70,10 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
 
   const { language, organizationId, prompt, userId } = draft;
 
-  const [products, files] = await Promise.all([
+  const [products, files, problems] = await Promise.all([
     loadCompanyProducts({ language, organizationId }),
     loadRequestFiles(draft),
+    listKnownProblems({ language, organizationId }),
   ]);
 
   const { data, provenance } = await understandBrandNeed({
@@ -67,11 +81,12 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
     company: draft.organization.name,
     file: files?.text ?? null,
     language,
+    problems: problems.map(({ title }, index) => ({ key: `N${index + 1}`, title })),
     products: products.map(({ line, name }, index) => ({ key: `P${index + 1}`, line, name })),
     words: prompt,
   });
 
-  const { fileLine, isPersonal, outcome, searchTerms, summary, title } = data;
+  const { fileLine, isPersonal, outcome, sameAs, searchTerms, summary, title } = data;
 
   const helping = data.products.flatMap(({ key, line }) => {
     const product = products[Number(key.slice(1)) - 1];
@@ -92,6 +107,7 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
     isPersonal: isPersonal || carriesDetails,
     need: { outcome, searchTerms, summary, title },
     organizationId,
+    problemId: problems[Number(sameAs.slice(1)) - 1]?.id ?? null,
     products: helping,
     provenance,
   };

@@ -103,7 +103,8 @@ export function toCheckedFileLine({
   file: string | null;
   line: string;
 }): string | null {
-  if (!file || !line) {
+  // A row copied as it is says nothing to the person who sent it.
+  if (!file || !line || line.includes("|")) {
     return null;
   }
 
