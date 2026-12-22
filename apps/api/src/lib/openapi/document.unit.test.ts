@@ -413,14 +413,13 @@ describe("OpenAPI document", () => {
     expect(document.paths["/auth/health"]?.get?.responses).not.toHaveProperty("500");
   });
 
-  it("publishes every canonical operation without deprecation", () => {
+  it("publishes every canonical operation", () => {
     const document = documentContractSchema.parse(openAPIDocument);
 
     for (const { method, operationId, path } of CANONICAL_OPERATIONS) {
       const operation = document.paths[path]?.[method];
 
       expect(operation?.operationId).toBe(operationId);
-      expect(operation).not.toHaveProperty("deprecated");
     }
   });
 

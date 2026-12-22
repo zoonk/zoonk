@@ -1,9 +1,5 @@
-[
-  {
-    "contract": "apps/android/api/openapi.json",
-    "release": "v2.13.0",
-    "Android": "0.1.0 (3748)",
-    "iOS": "1.0 (4)",
-    "handled": []
-  }
-]
+{
+  "ios": { "oldest": "2.13.0", "since": "2026-12-22" },
+  "android": { "oldest": "2.13.0", "since": "2026-12-22" },
+  "handled": []
+}

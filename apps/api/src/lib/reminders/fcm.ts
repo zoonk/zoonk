@@ -1,3 +1,4 @@
+import { type StudyReminderPush } from "@/lib/openapi/schemas/events";
 import { hasFirebaseServiceAccount, sendFirebaseMessage } from "@zoonk/auth/google/service-account";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getEnvironment } from "@zoonk/utils/environment";
@@ -35,7 +36,7 @@ export async function sendFcmReminder({
         notification: { channel_id: "study_reminders", tag: "study-reminder" },
         ttl: `${ttlSeconds}s`,
       },
-      data: { goalId, type: "study_reminder" },
+      data: { goalId, type: "study_reminder" } satisfies StudyReminderPush,
       fid,
       notification: text,
     }),

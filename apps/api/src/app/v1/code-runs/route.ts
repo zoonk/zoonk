@@ -1,17 +1,14 @@
 import { createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
+import { type CodeRunEvent } from "@/lib/openapi/schemas/events";
 import { parseInput, readBody } from "@/lib/request-input";
 import {
   MAX_CODE_BYTES,
   isCodeTooLong,
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { runLearnerProgram } from "@zoonk/core/library/activities/programs/run-learner-program";
-import {
-  type CodeRunPhase,
-  type CodeRunResult,
-  codeRunInputSchema,
-} from "@zoonk/core/library/activities/programs/sandbox-contract";
+import { codeRunInputSchema } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { z } from "zod";
@@ -27,17 +24,17 @@ function streamRun(admission: Extract<RunAdmission, { status: "replay" | "start"
       delivery.abort();
     },
     async start(controller) {
-      function send(event: "phase" | "result", data: { phase: CodeRunPhase } | CodeRunResult) {
+      function send({ data, event }: CodeRunEvent) {
         if (!delivery.signal.aborted) {
           controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
         }
       }
 
       if (admission.status === "replay") {
-        send("result", admission.result);
+        send({ data: admission.result, event: "result" });
       } else {
         // A dropped connection must not stop a paid run before its row finishes.
-        const running = admission.run((phase) => send("phase", { phase }));
+        const running = admission.run((phase) => send({ data: { phase }, event: "phase" }));
 
         after(
           running.catch((error: unknown) => {
@@ -45,7 +42,7 @@ function streamRun(admission: Extract<RunAdmission, { status: "replay" | "start"
           }),
         );
 
-        send("result", await running);
+        send({ data: await running, event: "result" });
       }
 
       if (!delivery.signal.aborted) {

@@ -18,6 +18,7 @@ import { isStepCount, simulateReadableStream, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { POST as postAnswer } from "./route";
 import type * as NextServer from "next/server";
 
@@ -723,6 +724,77 @@ describe("lesson question answer route", () => {
         revision: 2,
       }),
     );
+  });
+
+  it("sends only the chunk types v2.13.0 of the apps was built to read, in its order", async () => {
+    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
+      claim: {
+        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
+        contextSnapshot: { scope: { kind: "plan" } },
+        learnerMemory: [],
+        priorTurns: [],
+        question: "No studying on Saturdays",
+        questionId: QUESTION_ID,
+        revision: 2,
+        shareAnswer: false,
+      },
+      status: "ready",
+    } as never);
+
+    vi.mocked(proposeTutorPlanChange).mockResolvedValue({
+      cautions: [],
+      change: PROPOSED_CHANGE,
+      entries: [...ENTRIES],
+      replaced: [REPLACED_CHANGE_ID],
+      status: "proposed",
+    });
+
+    vi.mocked(offerTutorTool).mockResolvedValue({ offer: OFFERED_TEST, status: "offered" });
+    vi.mocked(streamGoalTutorAnswer).mockImplementation(createGoalTutorGeneration);
+
+    vi.mocked(rememberLessonQuestionAnswer).mockResolvedValue([
+      { action: "removed", fact: null } as never,
+    ]);
+
+    const response = await createAnswerResponse();
+    const body = await response.text();
+    const frames = body.split("\n\n").filter(Boolean);
+    await Promise.all(afterTasks);
+
+    expect(frames.at(-1)).toBe("data: [DONE]");
+
+    const chunks = frames
+      .slice(0, -1)
+      .map((frame) =>
+        z
+          .looseObject({ delta: z.string().optional(), type: z.string() })
+          .parse(JSON.parse(frame.replace(/^data: /u, ""))),
+      );
+
+    expect(
+      chunks.filter(({ type }) => type === "text-delta").every(({ delta }) => delta !== undefined),
+    ).toBe(true);
+
+    expect(chunks.map(({ type }) => type)).toStrictEqual([
+      "start",
+      "start-step",
+      "text-start",
+      "text-delta",
+      "text-end",
+      "data-plan-change",
+      "data-plan-changes-replaced",
+      "data-tool-offer",
+      "finish-step",
+      "start-step",
+      "text-start",
+      "text-delta",
+      "text-delta",
+      "text-end",
+      "finish-step",
+      "data-saved-answer",
+      "finish",
+      "data-memory",
+    ]);
   });
 
   it("shows the plan change beside a feature the model offered first", async () => {
