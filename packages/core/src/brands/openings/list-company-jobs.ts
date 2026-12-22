@@ -28,7 +28,6 @@ export type CompanyJobs = {
   /** The company pays for everyone who prepares for its jobs. */
   paysJobPrep: boolean;
   role: BrandRole;
-  siteId: string;
   subscribed: boolean;
 };
 
@@ -100,7 +99,6 @@ export async function listCompanyJobs({
     pages: countPages(jobs.length),
     paysJobPrep: brandSite.paysJobPrep,
     role: reader.role,
-    siteId: brandSite.id,
     status: "ready",
     subscribed: reader.subscribed,
   };

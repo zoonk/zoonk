@@ -38,6 +38,12 @@ export const getCompany = defineCapability({
     languages: z.array(z.string()).meta({ description: "The first is the main one" }),
     links,
     name: z.string(),
+    paysForApplicants: z
+      .boolean()
+      .meta({
+        description:
+          "true: anyone with an account can prepare for the company's jobs, on the company's bill. false: preparing takes the person's own subscription. An owner turns it on in the dashboard, under Jobs",
+      }),
     seesTeamOnly: z
       .boolean()
       .meta({
@@ -89,6 +95,7 @@ export const getCompany = defineCapability({
           tools: link(DASHBOARD_PATHS.aiTools),
         },
         name: company.name,
+        paysForApplicants: company.brandSite?.paysJobPrep ?? false,
         seesTeamOnly: seesTeam,
         slug,
         subscribed: subscription !== null,

@@ -32,7 +32,7 @@ function getSentryDataCollection() {
 
 type SentEvent = {
   exception?: { values?: { value?: string }[] };
-  request?: { url?: string };
+  request?: { headers?: Record<string, string>; url?: string };
   tags?: Record<string, unknown>;
 };
 
@@ -138,6 +138,12 @@ export function getSentryPrivacyOptions() {
     dataCollection: getSentryDataCollection(),
     maxBreadcrumbs: 0,
   };
+}
+
+/** For an app that serves many companies: which one's address the request that failed was for. */
+export function withSiteHost<Event extends SentEvent>(event: Event): Event {
+  const host = event.request?.headers?.host;
+  return host ? { ...event, tags: { ...event.tags, "site.host": host } } : event;
 }
 
 type CaptureContext = { fingerprint: string[]; level?: "error"; tags: Record<string, string> };

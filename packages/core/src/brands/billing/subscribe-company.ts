@@ -13,6 +13,7 @@ import { ensureCompanyCustomer } from "./_utils/company-customer";
 import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
 import { getCompanyPriceId } from "./_utils/company-price";
 import { syncCompanySubscription } from "./handle-company-event";
+import { settleUnsavedCheckout } from "./settle-checkout";
 
 function findLiveSubscription(organizationId: string): Promise<Subscription | null> {
   return prisma.subscription.findFirst({
@@ -124,8 +125,13 @@ export const subscribeCompany = defineBrandAction({
       return isEnding(live) ? resume(live) : { problem: "alreadySubscribed", status: "refused" };
     }
 
-    return readAiPrice() === null
-      ? { problem: "unavailable", status: "refused" }
+    if (readAiPrice() === null) {
+      return { problem: "unavailable", status: "refused" };
+    }
+
+    // Paid in another tab, before Stripe's event reached us: a second checkout would charge twice.
+    return (await settleUnsavedCheckout(actor.organizationId))
+      ? { problem: "alreadySubscribed", status: "refused" }
       : openCheckout(actor);
   },
 });

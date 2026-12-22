@@ -20,6 +20,7 @@
     "typecheck": "node ../../scripts/dev/typegen.mts brands && tsrs --noEmit"
   },
   "dependencies": {
+    "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@zoonk/brand-prices": "workspace:*",
     "@zoonk/ui": "workspace:*",

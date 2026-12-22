@@ -238,12 +238,6 @@ msgctxt "dM-p3_"
 msgid "From"
 msgstr "From"
 
-#. Over who pays when someone makes a plan to get ready for one of the company's jobs.
-#: src/brands/review-words.ts
-msgctxt "4uniY8"
-msgid "Preparing for your jobs"
-msgstr "Preparing for your jobs"
-
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
 msgctxt "VfktxJ"
@@ -379,16 +373,6 @@ msgstr "Everyone"
 msgctxt "pgShkF"
 msgid "Only your team"
 msgstr "Only your team"
-
-#: src/brands/review-words.ts
-msgctxt "lknUfv"
-msgid "People use their own subscription"
-msgstr "People use their own subscription"
-
-#: src/brands/review-words.ts
-msgctxt "ADPFm1"
-msgid "Your company pays for everyone"
-msgstr "Your company pays for everyone"
 
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"

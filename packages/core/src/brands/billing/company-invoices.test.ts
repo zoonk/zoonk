@@ -4,6 +4,7 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
 import { claimBillNotices } from "./bill-notices";
@@ -15,6 +16,7 @@ import {
 } from "./handle-company-event";
 import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
+import { isCheckoutUnsaved, settleCheckout } from "./settle-checkout";
 import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
@@ -61,6 +63,32 @@ async function subscribedCompany(days = LIVE_DAYS) {
   } as const;
 
   return { actor, customer, organizationId, subscriptionId: subscription.id };
+}
+
+/** In the dashboard, on the company's own address. */
+async function signInOnSite({
+  organizationId,
+  role,
+  user,
+}: {
+  organizationId: string;
+  role: string;
+  user: { email: string; id: string; name: string };
+}) {
+  const session = await prisma.session.create({
+    data: {
+      expiresAt: new Date(Date.now() + MS_PER_DAY),
+      token: crypto.randomUUID(),
+      userId: user.id,
+    },
+  });
+
+  vi.mocked(getMemberSession).mockResolvedValue({
+    role,
+    session,
+    site: { custom: false, hostname: "acme.zoonk.app", organizationId },
+    user: { ...user, isAnonymous: false },
+  });
 }
 
 async function use({
@@ -363,6 +391,66 @@ describe("a company's invoices", () => {
     await expect(
       prisma.subscription.count({ where: { referenceId: { in: [target.id, organizationId] } } }),
     ).resolves.toBe(1);
+  });
+
+  it("reads a paid checkout from Stripe itself, whether its event comes late, twice or never", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const organizationId = organization.id;
+
+    const plans = () =>
+      prisma.subscription.findMany({
+        select: { id: true, status: true, stripeSubscriptionId: true },
+        where: { referenceId: organizationId },
+      });
+
+    await signInOnSite({ organizationId, role: "owner", user: owner });
+
+    const actor = {
+      clientId: "dashboard",
+      organizationId,
+      role: "owner",
+      seesTeam: true,
+      slug: organization.slug,
+      userId: owner.id,
+    } as const;
+
+    const subscribe = subscribeCompany.bind({});
+
+    await expect(isCheckoutUnsaved()).resolves.toBe(false);
+
+    await subscribe?.run(actor);
+
+    // Open, but not paid yet.
+    await expect(isCheckoutUnsaved()).resolves.toBe(false);
+
+    const customer = fake.rows.customers[0]!.id;
+    const paid = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    Object.assign(fake.rows.checkouts[0]!, { status: "complete", subscription: paid.id });
+
+    await expect(isCheckoutUnsaved()).resolves.toBe(true);
+    await expect(plans()).resolves.toStrictEqual([]);
+
+    // Another tab still has the button.
+    await expect(subscribe?.run(actor)).resolves.toStrictEqual({
+      problem: "alreadySubscribed",
+      status: "refused",
+    });
+
+    expect(fake.rows.checkouts).toHaveLength(1);
+
+    await expect(settleCheckout()).resolves.toBe(true);
+    await expect(isCheckoutUnsaved()).resolves.toBe(false);
+
+    const saved = await plans();
+
+    expect(saved).toMatchObject([{ status: "active", stripeSubscriptionId: paid.id }]);
+
+    const completed = companyEvent("checkout.session", paid.id);
+    await handleCompanyEvent(completed);
+    await handleCompanyEvent(completed);
+
+    await expect(plans()).resolves.toStrictEqual(saved);
+    await expect(prisma.brandPeriod.count({ where: { organizationId } })).resolves.toBe(1);
   });
 
   it("opens one checkout for two tabs, and refunds a second subscription", async () => {
