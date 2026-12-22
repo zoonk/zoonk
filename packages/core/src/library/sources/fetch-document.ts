@@ -131,9 +131,15 @@ async function fetchSecureFirst({ signal, url }: { signal: AbortSignal; url: str
   return error ? fetchPublicUrl({ redirects: 0, signal, url }) : data;
 }
 
-/** Throws on failed HTTP status so the workflow step can retry. */
-export async function fetchDocument(url: string): Promise<FetchedDocument> {
-  const signal = AbortSignal.timeout(DOCUMENT_DEADLINE_MS);
+/**
+ * Throws on failed HTTP status so the workflow step can retry. A read someone watches passes a
+ * shorter `deadlineMs`.
+ */
+export async function fetchDocument(
+  url: string,
+  { deadlineMs = DOCUMENT_DEADLINE_MS }: { deadlineMs?: number } = {},
+): Promise<FetchedDocument> {
+  const signal = AbortSignal.timeout(deadlineMs);
   const fetched = await fetchSecureFirst({ signal, url });
 
   if (!fetched.response.ok) {
