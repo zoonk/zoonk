@@ -71,10 +71,6 @@ fun blockTitle(block: StudyBlock): String {
     val unitCall = checkpoint?.unitCall
 
     return when {
-        block.maps != null -> {
-            stringResource(R.string.navigation_mind_maps)
-        }
-
         checkpoint != null -> {
             when {
                 checkpoint.weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
