@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { type Organization, type User, getListedCourseWhere, prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
+import { customerFixture } from "../../_test-utils/brand-tool";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
@@ -24,6 +26,8 @@ import { openBillingPortal } from "../billing/open-billing-portal";
 import { subscribeCompany } from "../billing/subscribe-company";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
+import { getBrandPerson } from "../people/get-brand-person";
+import { listBrandPeople } from "../people/list-brand-people";
 import { getMyCompanies } from "../sites/companies";
 import { findBrandSubscription } from "../sites/subscription";
 import { settleClaimDispute } from "./claim-disputes";
@@ -344,6 +348,83 @@ describe("a page given to someone else", () => {
     const subjects = vi.mocked(sendEmail).mock.calls.map(([{ subject, to }]) => [to, subject]);
 
     expect(subjects).toContainEqual([owner.email, expect.stringContaining("yours again")]);
+  });
+
+  it("names nobody to the next team until they agree again, and gives the first its people back", async () => {
+    const [{ organization, owner, problem }, winner, customer] = await Promise.all([
+      brandSiteFixture(),
+      userFixture(),
+      userFixture({ email: `ana-${randomUUID()}@customer.test`, name: "Ana Customer" }),
+    ]);
+
+    const organizationId = organization.id;
+
+    await Promise.all([
+      customerFixture({
+        organizationId,
+        problemId: problem.id,
+        prompt: "My invoice 4471 is three weeks late",
+        user: customer,
+      }),
+      goalFixture({ brandProblemId: problem.id, organizationId, userId: customer.id }),
+    ]);
+
+    const agreed = await prisma.brandPerson.findUniqueOrThrow({
+      where: { organizationUser: { organizationId, userId: customer.id } },
+    });
+
+    async function readAs(reader: User) {
+      await signInAs(reader);
+
+      return JSON.stringify(
+        await Promise.all([
+          listBrandPeople({ organizationId }),
+          getBrandPerson({ organizationId, personId: customer.id }),
+        ]),
+      );
+    }
+
+    const { disputeId } = await givePage(organizationId, winner);
+    await pay({ customer: await openCheckout(organization, winner), organizationId });
+
+    const read = await readAs(winner);
+
+    for (const secret of ["Ana Customer", customer.email, "4471"]) {
+      expect(read).not.toContain(secret);
+    }
+
+    await expect(
+      prisma.goal.count({ where: { organizationId, status: "active", userId: customer.id } }),
+    ).resolves.toBe(1);
+
+    await undoHandover({ disputeId });
+    await pay({ customer: await openCheckout(organization, owner), organizationId });
+
+    await expect(readAs(owner)).resolves.toContain("Ana Customer");
+
+    await expect(
+      prisma.brandPerson.findUniqueOrThrow({
+        where: { organizationUser: { organizationId, userId: customer.id } },
+      }),
+    ).resolves.toMatchObject({ consentedAt: agreed.consentedAt, followedAt: agreed.followedAt });
+  });
+
+  it("makes no Stripe customer for an owner whose page went to someone else as they subscribed", async () => {
+    const [{ organization, owner }, winner] = await Promise.all([
+      brandSiteFixture(),
+      userFixture(),
+    ]);
+
+    // Approved while they still ran it.
+    const subscribing = subscribeCompany.bind({});
+    await givePage(organization.id, winner);
+
+    await expect(subscribing?.run(actorOf(organization, owner))).resolves.toStrictEqual({
+      problem: "gone",
+      status: "refused",
+    });
+
+    expect(fake.rows.customers).toStrictEqual([]);
   });
 
   it("can be undone for 30 days, even after whoever got the page deleted their account", async () => {
