@@ -1,14 +1,16 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
+import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
 
-function siteHostTag(hostname: string) {
+export function siteHostTag(hostname: string) {
   return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
 }
 
@@ -147,8 +149,29 @@ export async function getSitePage({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  return prisma.brandPage.findUnique({
-    select: { example: true, question: true },
-    where: { organizationLanguage: { language, organizationId } },
+  const page = await prisma.brandPage.findUnique({
+    select: { example: true, explorer: true, productLines: true, question: true },
+    where: {
+      organization: {
+        brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
+      },
+      organizationLanguage: { language, organizationId },
+    },
   });
+
+  if (!page) {
+    return null;
+  }
+
+  const { explorer, ...words } = page;
+  const written = brandExplorerSchema.safeParse(explorer);
+  const piece = written.success ? buildExplorerActivity(written.data) : null;
+
+  const starters = await prisma.brandProblem.findMany({
+    orderBy: { starterPosition: "asc" },
+    select: { id: true, title: true },
+    where: { language, organizationId, starterPosition: { not: null } },
+  });
+
+  return { ...words, activity: piece?.ok ? piece.content : null, starters };
 }

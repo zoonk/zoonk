@@ -69,11 +69,22 @@ export type MindMapIdentityRequest = {
   title: string;
 };
 
+/** A need customers bring to one company, in general words: never one person's. */
+export type ProblemIdentityRequest = {
+  kind: "problem";
+  language: string;
+  organizationId: string;
+  ownerId?: null;
+  summary: string;
+  title: string;
+};
+
 export type LibraryIdentityRequest =
   | ChapterIdentityRequest
   | MindMapIdentityRequest
   | CourseIdentityRequest
   | LessonIdentityRequest
+  | ProblemIdentityRequest
   | SkillIdentityRequest
   | SourceIdentityRequest;
 

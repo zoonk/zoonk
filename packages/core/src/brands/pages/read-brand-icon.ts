@@ -12,7 +12,10 @@ type BrandIcon = { bytes: Uint8Array; color: string | null; url: string };
 async function readIcon(url: string): Promise<BrandIcon | null> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- A page without an icon shows the company's first letter.
   const { data } = await safeAsync(async () => {
-    const { bytes } = await fetchDocument(url, { deadlineMs: ICON_DEADLINE_MS });
+    const { bytes } = await fetchDocument(url, {
+      deadlineMs: ICON_DEADLINE_MS,
+      maxBytes: 1_000_000,
+    });
 
     return (await readIconEdge(bytes)) >= MIN_EDGE
       ? { bytes, color: await readIconColor(bytes), url }
