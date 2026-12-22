@@ -11,20 +11,22 @@ import { settleLiveCall } from "./_utils/settle-live-call";
 export type EndLiveCallResult = { status: "ended" | "held" | "notFound" };
 
 /**
- * An app that left says so, and its call was live until now. One that vanished pays up to the last
- * time it was known to be in use: a drop's callback stands in for that when nothing else did, and a
- * call nobody came back to is free.
+ * An app that left says so, and its call was live until now, as was one the server hung up under it.
+ * One that vanished pays up to the last time it was known to be in use: a drop's callback stands in
+ * for that when nothing else did, and a call nobody came back to is free.
  */
 function getLiveUntil({
   connection: { lastActiveAt, startedAt },
+  hungUp,
   now,
   reason,
 }: {
   connection: LiveCallConnection;
+  hungUp: boolean;
   now: Date;
   reason: LiveCallEndReason;
 }): Date {
-  if (reason === "learner" || reason === "completion") {
+  if (hungUp || reason === "learner" || reason === "completion") {
     return now;
   }
 
@@ -33,9 +35,11 @@ function getLiveUntil({
 
 async function settle({
   connection,
+  hungUp,
   reason,
 }: {
   connection: LiveCallConnection;
+  hungUp: boolean;
   reason: LiveCallEndReason;
 }): Promise<{ costMicros: number; seconds: number } | "moved" | null> {
   return prisma.$transaction(async (transaction) => {
@@ -50,7 +54,7 @@ async function settle({
     }
 
     const now = new Date();
-    const liveUntil = getLiveUntil({ connection: current, now, reason });
+    const liveUntil = getLiveUntil({ connection: current, hungUp, now, reason });
     const charge = getEndingCharge({ connection: current, liveUntil, now });
 
     const settled = await settleLiveCall({
@@ -90,10 +94,10 @@ export async function endLiveCall({
 
   const provider = getLiveCallProvider(connection.liveModel);
 
-  if (
-    connection.providerSessionId &&
-    (await provider.close(connection.providerSessionId)) === "held"
-  ) {
+  const closing =
+    connection.providerSessionId && (await provider.close(connection.providerSessionId));
+
+  if (closing === "held") {
     await prisma.liveCallConnection.updateMany({
       data: { lastActiveAt: new Date() },
       where: { id: connection.id, state: "live" },
@@ -102,7 +106,7 @@ export async function endLiveCall({
     return { status: "held" };
   }
 
-  const settled = await settle({ connection, reason });
+  const settled = await settle({ connection, hungUp: closing === "hungUp", reason });
 
   // The provider was given the call meanwhile, so what it said before, or wasn't asked, no longer holds.
   if (settled === "moved") {

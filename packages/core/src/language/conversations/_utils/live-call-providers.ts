@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { recordLiveConversationUsage } from "@zoonk/ai/tasks/language/live-conversation-usage";
 import { type LiveCallConnection } from "@zoonk/db";
+import { getLiveCallCostMicros } from "../../../entitlements/limits";
 import { type ConversationTurn } from "../conversation-contract";
 import { gptLive } from "../gpt-live/gpt-live-provider";
 
@@ -32,9 +33,13 @@ type LiveCallUsage = {
 };
 
 export type LiveCallProvider = {
-  /** `held`: an app is still connected, and only that app can end the call. Rejects without proof. */
-  close: (sessionId: string) => Promise<"ended" | "held">;
+  /**
+   * `hungUp`: someone was on it until now. `held`: an app still is, and only that app can end the
+   * call. Rejects without proof.
+   */
+  close: (sessionId: string) => Promise<"ended" | "held" | "hungUp">;
   delegates: boolean;
+  getCostMicros: (seconds: number) => number;
   isAvailable: () => boolean;
   model: string;
   /** Answers the app's offer. `save` keeps the session's name, and says no once the call is unwanted. */
@@ -48,6 +53,7 @@ export type LiveCallProvider = {
 export const geminiLive: LiveCallProvider = {
   close: closeLiveCallSession,
   delegates: false,
+  getCostMicros: getLiveCallCostMicros,
   isAvailable: isLiveCallAvailable,
   model: LIVE_CONVERSATION_MODEL,
   async open({ instructions, pace, sdp, turns, voice }, save) {

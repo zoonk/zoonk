@@ -1,19 +1,23 @@
 import { type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import {
-  LIVE_CALL_CONNECT_WINDOW_SECONDS,
-  getLiveCallCostMicros,
-} from "../../../entitlements/limits";
+import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../../../entitlements/limits";
+import { getLiveCallProvider } from "./live-call-providers";
 
-/** Google drops any connection within an hour; allow for its goodbye. */
+/** Google drops any connection within an hour; allow for its goodbye. The store apps hang up well before. */
 const LONGEST_BILLED_SECONDS = 3720;
 
 export function secondsBetween(from: Date, to: Date): number {
   return Math.max(0, Math.ceil((to.getTime() - from.getTime()) / MS_PER_SECOND));
 }
 
-function getCostSince(startedAt: Date, now: Date): number {
-  return getLiveCallCostMicros(Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now)));
+function getCostSince({
+  liveModel,
+  now,
+  startedAt,
+}: Pick<LiveCallConnection, "liveModel"> & { now: Date; startedAt: Date }): number {
+  return getLiveCallProvider(liveModel).getCostMicros(
+    Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now)),
+  );
 }
 
 export function isWithinConnectWindow({
@@ -48,7 +52,10 @@ export function getCallExposureMicros({
     return connection.costMicros;
   }
 
-  return Math.max(connection.costMicros, getCostSince(connection.startedAt, now));
+  return Math.max(
+    connection.costMicros,
+    getCostSince({ liveModel: connection.liveModel, now, startedAt: connection.startedAt }),
+  );
 }
 
 /** Admission, the app's countdown and the learner's charge all end the talk time here. */
@@ -80,7 +87,7 @@ export function getEndingCharge({
   const talkUntil = new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection)));
 
   return {
-    costMicros: getCostSince(startedAt, now),
+    costMicros: getCostSince({ liveModel: connection.liveModel, now, startedAt }),
     learnerSeconds: secondsBetween(startedAt, talkUntil),
   };
 }

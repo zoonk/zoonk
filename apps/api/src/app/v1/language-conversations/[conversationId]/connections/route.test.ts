@@ -101,7 +101,7 @@ async function anotherConversation(conversationId: string) {
 describe("the calls of the v2.13.0 store apps", () => {
   beforeEach(() => {
     vi.mocked(createLiveCallSession).mockReset();
-    vi.mocked(hangUpGptLiveSession).mockReset();
+    vi.mocked(hangUpGptLiveSession).mockReset().mockResolvedValue("hungUp");
 
     vi.mocked(createGptLiveSession)
       .mockReset()
@@ -183,6 +183,15 @@ describe("the calls of the v2.13.0 store apps", () => {
     const first = await liveCall(conversationId);
     const { id } = await anotherConversation(conversationId);
 
+    // It has been on for two minutes, past its one minute of talk time.
+    await prisma.liveCallConnection.update({
+      data: {
+        createdAt: new Date(Date.now() - 120_000),
+        startedAt: new Date(Date.now() - 120_000),
+      },
+      where: { id: first.id },
+    });
+
     await expect(connect(id)).resolves.toMatchObject({
       json: {
         error: { code: "CALL_IN_PROGRESS", details: { connectionId: first.id, conversationId } },
@@ -202,6 +211,13 @@ describe("the calls of the v2.13.0 store apps", () => {
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: first.id } }),
     ).resolves.toMatchObject({ endReason: "takeover", state: "ended" });
+
+    // Nothing but the hangup says the first call was in use, and its learner pays for that time.
+    const usage = await prisma.usageRecord.findFirstOrThrow({ where: { targetId: first.id } });
+
+    expect(usage.seconds).toBe(60);
+    // Two minutes at GPT-Live's price, and the call's checks.
+    expect(usage.costMicros).toBeGreaterThanOrEqual(110_000);
   });
 
   it("ends a call whose hangup OpenAI didn't confirm, so the next one can start", async () => {

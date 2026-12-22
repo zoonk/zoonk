@@ -126,8 +126,8 @@ async function isAlreadyEnded(response: Response): Promise<boolean> {
   return getString(error, "code") === "session_id_not_found";
 }
 
-/** Resolves once the session is over; rejects when OpenAI's answer doesn't say. */
-export async function hangUpGptLiveSession(sessionId: string): Promise<void> {
+/** Resolves once the session is over, saying whether it already was; rejects when OpenAI doesn't say. */
+export async function hangUpGptLiveSession(sessionId: string): Promise<"alreadyEnded" | "hungUp"> {
   // The SDK has no hangup helper: the session's REST path sits beside its WebSocket one.
   const { headers, url } = await getModel().getServerWebSocketConfig();
   const endpoint = new URL(`${url}/${encodeURIComponent(sessionId)}/hangup`);
@@ -139,8 +139,12 @@ export async function hangUpGptLiveSession(sessionId: string): Promise<void> {
     signal: AbortSignal.timeout(HANGUP_TIMEOUT_MS),
   });
 
-  if (response.ok || (await isAlreadyEnded(response.clone()))) {
-    return;
+  if (response.ok) {
+    return "hungUp";
+  }
+
+  if (await isAlreadyEnded(response.clone())) {
+    return "alreadyEnded";
   }
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- The status alone is thrown next when the body can't be read.

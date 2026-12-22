@@ -15,8 +15,8 @@ import { type LiveCallProvider } from "../_utils/live-call-providers";
  * ends the call: waiting for proof would block the learner's next call for good. Measured: a session
  * whose app vanished closed itself about 28 s later, and the apps hang up at the hard stop.
  */
-async function close(sessionId: string): Promise<"ended"> {
-  const { error } = await safeAsync(() => hangUpGptLiveSession(sessionId));
+async function close(sessionId: string): Promise<"ended" | "hungUp"> {
+  const { data, error } = await safeAsync(() => hangUpGptLiveSession(sessionId));
 
   if (error) {
     logWarning("[live-calls] OpenAI didn't confirm a hangup; the call ends anyway:", {
@@ -25,12 +25,22 @@ async function close(sessionId: string): Promise<"ended"> {
     });
   }
 
-  return "ended";
+  return data === "hungUp" ? "hungUp" : "ended";
 }
+
+const MINUTE_COST_MICROS = 50_000;
+const SECONDS_PER_MINUTE = 60;
+const CALL_CHECKS_COST_MICROS = 10_000;
+
+/** GPT-Live bills at least this much of a session. */
+const LEAST_BILLED_SECONDS = 15;
 
 export const gptLive: LiveCallProvider = {
   close,
   delegates: true,
+  getCostMicros: (seconds) =>
+    CALL_CHECKS_COST_MICROS +
+    Math.ceil((Math.max(LEAST_BILLED_SECONDS, seconds) * MINUTE_COST_MICROS) / SECONDS_PER_MINUTE),
   isAvailable: isGptLiveAvailable,
   model: GPT_LIVE_MODEL,
   async open({ instructions, opening, sdp, targetLanguage, turns }, save) {
