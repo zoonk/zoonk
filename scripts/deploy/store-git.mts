@@ -20,7 +20,8 @@ async function git(args: string[], { env = {}, input = "", timeout = 0 } = {}): 
     timeout,
   });
 
-  running.child.stdin?.end(input);
+  // Git's exit says why it stopped reading, which a write to a closed pipe would hide.
+  running.child.stdin?.on("error", () => null).end(input);
   const { stdout } = await running;
   return stdout.trimEnd();
 }
@@ -160,8 +161,10 @@ export function filesAt(commit: string): Files {
       const partial = await succeeds(["config", "--get", "remote.origin.promisor"]);
 
       if (partial && files.length > 1) {
+        // As git's own lazy fetch: told which commits this clone has, origin would leave their files out.
+        const noop = ["-c", "fetch.negotiationAlgorithm=noop"];
         const options = ["--quiet", "--no-tags", "--no-write-fetch-head", "--filter=blob:none"];
-        await git(["fetch", ...options, "--stdin", "origin"], { input });
+        await git([...noop, "fetch", ...options, "--stdin", "origin"], { input });
       }
 
       const contents = await git(["cat-file", "--batch=%(objectname)"], { input });
