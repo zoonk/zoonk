@@ -41,6 +41,7 @@ export const TASK_WAITS = {
   "explain-wrong-answer": "learner",
   "extract-exam-blueprint": "learner",
   "extract-question-formats": "learner",
+  "find-changed-lessons": "later",
   "find-choice-options": "soon",
   "find-course-weights": "soon",
   "find-data-table": "soon",

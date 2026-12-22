@@ -5,6 +5,7 @@ import { listOwedMediaChecksStep } from "../_shared/media-check-steps";
 import { startOnce } from "../_shared/run-token";
 import { settleEach } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
+import { readDueDocuments } from "../brands/documents/start-document-reading";
 import { checkBrandDomains } from "../brands/pages/domain-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
@@ -263,6 +264,7 @@ async function sweep(): Promise<SweepCounts> {
   const swept = await settleEach({
     abandonedAiCalls: failAbandonedCallsStep(),
     access: purgeExpiredAuthRecordsStep(),
+    brandDocuments: readDueDocuments(),
     brandDomains: checkBrandDomains(),
     brandPages: startOwedBrandPages(),
     checks: checkFreshness(),

@@ -1,0 +1,193 @@
+import "server-only";
+import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
+import { prisma } from "@zoonk/db";
+import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
+import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import {
+  MAX_SOURCE_UPLOAD_BYTES,
+  SOURCE_UPLOAD_CONTENT_TYPES,
+} from "../../library/sources/source-limits";
+import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { toDocumentAddress } from "./_utils/document-address";
+import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
+
+const TOKEN_LIFETIME_MS = 900_000;
+const UNREGISTERED_UPLOAD_DAYS = 1;
+
+const UPLOAD_URL_OPTIONS = {
+  addRandomSuffix: false,
+  allowOverwrite: false,
+  ttlDays: UNREGISTERED_UPLOAD_DAYS,
+};
+
+const PRINTABLE_ASCII = /^[ -~]+$/u;
+
+function isCompanyFile({
+  organizationId,
+  pathname,
+}: {
+  organizationId: string;
+  pathname: string;
+}): boolean {
+  return (
+    PRINTABLE_ASCII.test(pathname) &&
+    isFileInFolder({ folder: getSourceUploadFolder(organizationId), pathname })
+  );
+}
+
+type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
+
+type Added = { documentId: string; status: "added" };
+
+/**
+ * A place for one file of the company's, straight in our private storage. Its folder is the
+ * company's, so it stays when whoever sent it leaves.
+ */
+export async function createDocumentUpload({
+  organizationId,
+  pathname,
+}: {
+  organizationId?: string;
+  pathname: string;
+}): Promise<
+  | EditorRefusal
+  | { status: "invalid" }
+  | { status: "ready"; token: IssuedSignedToken; urlOptions: typeof UPLOAD_URL_OPTIONS }
+> {
+  const actor = await getBrandEditor({ organizationId, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  if (!isCompanyFile({ organizationId: actor.organizationId, pathname })) {
+    return { status: "invalid" };
+  }
+
+  const token = await issueSignedToken({
+    allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
+    maximumSizeInBytes: MAX_SOURCE_UPLOAD_BYTES,
+    operations: ["put"],
+    pathname,
+    validUntil: Date.now() + TOKEN_LIFETIME_MS,
+    ...getPrivateBlobStore(),
+  });
+
+  return { status: "ready", token, urlOptions: UPLOAD_URL_OPTIONS };
+}
+
+/**
+ * Adds a file, or puts a newer one in the place of `documentId`'s. It's read in the background, and
+ * who it's for can't change afterwards, since its lessons were written for those people.
+ */
+export async function addDocumentFile({
+  input,
+  organizationId: asked,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<Added | EditorRefusal | { status: "invalid" }> {
+  const parsed = documentFileSchema.safeParse(input);
+  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const { organizationId, userId } = actor;
+
+  if (!parsed.success || !isCompanyFile({ organizationId, pathname: parsed.data.pathname })) {
+    return { status: "invalid" };
+  }
+
+  const { documentId: replaced, fileName, pathname, use } = parsed.data;
+
+  const documentId = await prisma.$transaction(async (tx) => {
+    const row = { problem: null, state: "owed" as const, title: fileName };
+
+    if (replaced) {
+      const { count } = await tx.brandDocument.updateMany({
+        data: row,
+        where: { archivedAt: null, id: replaced, organizationId, origin: "upload" },
+      });
+
+      if (count === 0) {
+        return null;
+      }
+    }
+
+    const created = replaced
+      ? { id: replaced }
+      : await tx.brandDocument.create({
+          data: { ...row, ...DOCUMENT_USES[use], organizationId, origin: "upload" },
+        });
+
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { documentId: created.id, pathname }, kind: "readBrandDocument" }],
+      userId,
+    });
+
+    return created.id;
+  });
+
+  return documentId ? { documentId, status: "added" } : { status: "notFound" };
+}
+
+/**
+ * Adds a website, a section of one or a GitHub folder. It's in the company's history like any
+ * edit.
+ */
+export async function addDocumentAddress({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<
+  Added | EditorRefusal | { status: "alreadyAdded"; title: string } | { status: "invalid" }
+> {
+  const parsed = documentAddressSchema.safeParse(input);
+  const address = parsed.success ? toDocumentAddress(parsed.data.url) : null;
+  const actor = await getBrandEditor({ organizationId, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  if (!parsed.success || !address) {
+    return { status: "invalid" };
+  }
+
+  const { audience, topic } = DOCUMENT_USES[parsed.data.use];
+
+  const same = await prisma.brandDocument.findFirst({
+    where: { archivedAt: null, audience, organizationId: actor.organizationId, url: address.url },
+  });
+
+  if (same) {
+    return { status: "alreadyAdded", title: same.title };
+  }
+
+  const published = await publishBrandChanges({
+    input: {
+      fixes: [
+        { changes: [{ create: { audience, topic, url: address.url }, model: "BrandDocument" }] },
+      ],
+    },
+    organizationId: actor.organizationId,
+  });
+
+  if (published.status !== "published") {
+    return { status: "invalid" };
+  }
+
+  const fix = await prisma.contentFix.findFirst({
+    select: { unitId: true },
+    where: { batchId: published.batchId, status: "applied" },
+  });
+
+  return fix ? { documentId: fix.unitId, status: "added" } : { status: "invalid" };
+}

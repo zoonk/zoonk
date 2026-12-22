@@ -8,6 +8,7 @@ import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
+import { startDocumentReading } from "../brands/documents/start-document-reading";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getPreparationToken } from "../courses/outline-tokens";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
@@ -190,6 +191,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     }
     case "preparePlacementItems":
       return startPlacementPreparation(followUp);
+    case "readBrandDocument":
+      return startDocumentReading(followUp);
     case "researchGoal":
       return startOrResumeResearch(followUp.input.goalId);
 

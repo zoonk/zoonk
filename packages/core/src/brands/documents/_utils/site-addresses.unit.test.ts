@@ -22,6 +22,16 @@ describe(parseSitemap, () => {
   });
 });
 
+describe("a map built to be slow", () => {
+  it("is read at once", () => {
+    const xml = `<urlset>${`<url><loc>${" ".repeat(100_000)}`.repeat(50)}</urlset>`;
+    const startedAt = performance.now();
+
+    expect(parseSitemap(xml).urls).toStrictEqual([]);
+    expect(performance.now() - startedAt).toBeLessThan(1000);
+  });
+});
+
 describe(isPageOf, () => {
   it("keeps to the section it was given", () => {
     const urls = [

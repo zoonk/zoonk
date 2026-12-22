@@ -1,7 +1,10 @@
 const OUR_AGENT = "zoonkbot";
+/** https://www.rfc-editor.org/rfc/rfc9309#section-2.5 lets a reader stop somewhere. */
+const MAX_RULES = 1000;
 
 type Rule = { allow: boolean; path: string };
 
+/** `rules` go from the longest to the shortest, an allow before a disallow as long. */
 export type Robots = { rules: Rule[]; sitemaps: string[] };
 
 type Group = { agents: string[]; rules: Rule[] };
@@ -46,7 +49,10 @@ export function parseRobots(text: string): Robots {
   const chosen = ours.length > 0 ? ours : groups.filter((group) => group.agents.includes("*"));
 
   return {
-    rules: chosen.flatMap((group) => group.rules),
+    rules: chosen
+      .flatMap((group) => group.rules)
+      .slice(0, MAX_RULES)
+      .toSorted((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow)),
     sitemaps: lines.flatMap(({ field, value }) => (field === "sitemap" ? value : [])),
   };
 }
@@ -78,13 +84,10 @@ function matchesRule({ path, rule }: { path: string; rule: Rule }): boolean {
   return last === undefined ? path === first : path.endsWith(last);
 }
 
-/** The longest rule that names the address decides, and an allow wins a tie. */
+/** The first rule that names the address decides. */
 export function isAllowed({ rules, url }: { rules: readonly Rule[]; url: string }): boolean {
   const { pathname, search } = new URL(url);
 
-  const [winner] = rules
-    .filter((rule) => matchesRule({ path: `${pathname}${search}`, rule }))
-    .toSorted((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow));
-
-  return winner?.allow ?? true;
+  const path = `${pathname}${search}`;
+  return rules.find((rule) => matchesRule({ path, rule }))?.allow ?? true;
 }

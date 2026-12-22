@@ -1,0 +1,121 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { findBrandSubscription } from "../sites/subscription";
+
+const MAX_DUE = 200;
+
+export type DocumentToRead = {
+  /** The addresses its last reading kept. */
+  known: string[];
+  organizationId: string;
+  origin: BrandDocumentOrigin;
+  url: string | null;
+};
+
+/**
+ * Internal workflow bridge: the run holds the document's token, so it's the only one reading it.
+ * Null when the company took the document out or stopped paying.
+ */
+export async function startDocumentReading({
+  documentId,
+  runId,
+}: {
+  documentId: string;
+  runId: string;
+}): Promise<DocumentToRead | null> {
+  const document = await prisma.brandDocument.findFirst({
+    include: { sources: { select: { source: { select: { url: true } } } } },
+    where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
+  });
+
+  if (!document || !(await findBrandSubscription({ organizationId: document.organizationId }))) {
+    return null;
+  }
+
+  await prisma.brandDocument.update({
+    data: { runId, state: "reading" },
+    where: { id: documentId },
+  });
+
+  return {
+    known: document.sources.flatMap(({ source }) => source.url ?? []),
+    organizationId: document.organizationId,
+    origin: document.origin,
+    url: document.url,
+  };
+}
+
+export type ReadingOutcome =
+  /** `gone` are addresses that don't exist anymore, and `found` how many pages it has in all. */
+  | { found: number; gone: string[]; status: "read" }
+  | { problem: BrandDocumentProblem; status: "failed" };
+
+/** Internal workflow bridge. A reading that failed keeps every page, and the next one tries again. */
+export async function finishDocumentReading({
+  documentId,
+  outcome,
+  runId,
+}: {
+  documentId: string;
+  outcome: ReadingOutcome;
+  runId: string;
+}): Promise<void> {
+  const now = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    const { count: owned } = await tx.brandDocument.updateMany({
+      data: {
+        ...(outcome.status === "read"
+          ? { problem: null, readAt: now, state: "ready" }
+          : { problem: outcome.problem, state: "failed" }),
+        runId: null,
+      },
+      where: { id: documentId, runId },
+    });
+
+    if (owned === 0) {
+      return;
+    }
+
+    if (outcome.status === "read" && outcome.gone.length > 0) {
+      await tx.brandDocumentSource.deleteMany({
+        where: { documentId, source: { url: { in: outcome.gone } } },
+      });
+    }
+
+    const document = await tx.brandDocument.findUniqueOrThrow({
+      select: { _count: { select: { sources: true } }, origin: true },
+      where: { id: documentId },
+    });
+
+    const kept = document._count.sources;
+    const found = outcome.status === "read" && outcome.found > kept ? outcome.found : null;
+
+    await tx.brandDocument.update({
+      data: {
+        nextReadAt: document.origin === "upload" ? null : new Date(now.getTime() + MS_PER_WEEK),
+        ...(outcome.status === "read" && { pagesFound: found }),
+      },
+      where: { id: documentId },
+    });
+  });
+}
+
+/** Internal bridge for the daily sweep: every address whose week is up, and any reading that died. */
+export async function listDueDocuments(now = new Date()): Promise<string[]> {
+  const documents = await prisma.brandDocument.findMany({
+    orderBy: { nextReadAt: "asc" },
+    select: { id: true },
+    take: MAX_DUE,
+    where: {
+      OR: [{ nextReadAt: { lte: now } }, { state: { in: ["owed", "reading"] } }],
+      archivedAt: null,
+      organization: { brandSite: { removedAt: null } },
+      origin: { not: "upload" },
+    },
+  });
+
+  return documents.map((document) => document.id);
+}

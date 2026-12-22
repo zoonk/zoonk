@@ -3,7 +3,8 @@ import { readPathUnder } from "../../../library/products/site-addresses";
 
 /** What a help page never is: a picture, a style, a download, a feed. */
 const FILE = /\.(?!html?$|md$|mdx$|txt$|pdf$|php$|aspx?$)[a-z\d]{2,5}$/iu;
-const LOCATION = /<loc>\s*(?:<!\[CDATA\[)?\s*(?<url>[^<\]]+?)\s*(?:\]\]>)?\s*<\/loc>/giu;
+/** The most a sitemap may say one address takes. */
+const MAX_LOCATION = 2048;
 const SITEMAP_INDEX = /<sitemapindex[\s>]/iu;
 
 const ENTITIES: Readonly<Record<string, string>> = {
@@ -16,13 +17,21 @@ const ENTITIES: Readonly<Record<string, string>> = {
 
 export type Sitemap = { kind: "index" | "pages"; urls: string[] };
 
+function readLocation(entry: string): string | null {
+  const end = entry.slice(0, MAX_LOCATION * 2).indexOf("</loc>");
+  const text = entry.slice(0, Math.max(0, end)).replace("<![CDATA[", "").replace("]]>", "").trim();
+
+  return text && text.length <= MAX_LOCATION
+    ? text.replaceAll(/&(?:amp|apos|gt|lt|quot);/gu, (entity) => ENTITIES[entity] ?? "")
+    : null;
+}
+
 /** https://www.sitemaps.org/protocol.html */
 export function parseSitemap(xml: string): Sitemap {
-  const urls = [...xml.matchAll(LOCATION)].flatMap(
-    ({ groups }) =>
-      groups?.url?.replaceAll(/&(?:amp|apos|gt|lt|quot);/gu, (entity) => ENTITIES[entity] ?? "") ??
-      [],
-  );
+  const urls = xml
+    .split("<loc>")
+    .slice(1)
+    .flatMap((entry) => readLocation(entry) ?? []);
 
   return { kind: SITEMAP_INDEX.test(xml) ? "index" : "pages", urls };
 }

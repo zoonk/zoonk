@@ -1,7 +1,7 @@
 import "server-only";
 import { type BrandDocument, type Source, prisma } from "@zoonk/db";
 import { buildSourceIdentityKey, scopeCompanyKey } from "@zoonk/utils/identity-key";
-import { SOURCE_READ_VERSION } from "../../library/sources/source-contract";
+import { SOURCE_READ_VERSION, type SourceStructure } from "../../library/sources/source-contract";
 import { appendTextChange, summarizeTextChange } from "../../library/sources/text-change";
 import { type DocumentPage } from "./_utils/document-page";
 import { getMainLanguage } from "./_utils/main-language";
@@ -39,7 +39,12 @@ export async function saveChangedPage({
   content,
   sourceId,
 }: {
-  content: Omit<ReturnType<typeof toContent>, "url"> & { url?: string };
+  content: Pick<Source, "contentHash" | "fetchedAt" | "mimeType" | "readVersion" | "title"> & {
+    blobUrl?: string;
+    extractedText: string;
+    structure?: SourceStructure;
+    url?: string;
+  };
   sourceId: string;
 }): Promise<void> {
   await prisma.$transaction(async (tx) => {

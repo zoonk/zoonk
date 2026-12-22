@@ -16,6 +16,8 @@ const DEADLINE_MS = 240_000;
 const MAX_BYTES = 1_000_000_000;
 const NOT_FOUND = "404";
 const MAX_FILE_BYTES = 1_000_000;
+/** What a thousand long pages take. */
+const MAX_KEPT_BYTES = 50_000_000;
 const TEXT_FILE = /\.(?:md|mdx|markdown|rst|adoc|txt)$/iu;
 /** The project's own housekeeping, and other people's code kept beside it. */
 const NOT_DOCS =
@@ -57,6 +59,7 @@ async function readArchive({
   const archive = extract();
   const pages: DocumentPage[] = [];
   let found = 0;
+  let kept = 0;
   let unpacked = 0;
 
   const reading = (async () => {
@@ -74,17 +77,19 @@ async function readArchive({
       if (wanted && isDoc({ file, folder })) {
         found += 1;
 
-        const page =
-          pages.length < MAX_DOCUMENT_PAGES
-            ? toTextPage({
-                mimeType: "text/markdown",
-                name: file,
-                text: await text(entry),
-                url: toFileUrl({ file, folder }),
-              })
-            : null;
+        const hasRoom = pages.length < MAX_DOCUMENT_PAGES && kept + size <= MAX_KEPT_BYTES;
+
+        const page = hasRoom
+          ? toTextPage({
+              mimeType: "text/markdown",
+              name: file,
+              text: await text(entry),
+              url: toFileUrl({ file, folder }),
+            })
+          : null;
 
         if (page) {
+          kept += size;
           pages.push(page);
         }
       }

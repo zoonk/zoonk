@@ -41,29 +41,34 @@ async function fetchText({
   return unzipped ? new TextDecoder().decode(unzipped) : null;
 }
 
+/** The pages under `base`, one map at a time until there are enough. */
 async function readSitemaps({
-  left = MAX_SITEMAPS,
-  read = [],
-  urls,
+  asked,
+  base,
 }: {
-  left?: number;
-  read?: readonly string[];
-  urls: readonly string[];
+  asked: readonly string[];
+  base: string;
 }): Promise<string[]> {
-  const next = listNewAddresses({ found: urls, known: read }).slice(0, left);
+  const queue = listNewAddresses({ found: asked, known: [] });
+  const pages: string[] = [];
 
-  if (next.length === 0) {
-    return [];
+  for (let index = 0; index < queue.length && index < MAX_SITEMAPS; index += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- The next map is read only when more pages are wanted.
+    const text = await fetchText({ maxBytes: SITEMAP_BYTES, url: queue[index] ?? "" });
+    const map = parseSitemap(text ?? "");
+
+    if (map.kind === "index") {
+      queue.push(...listNewAddresses({ found: map.urls.slice(0, MAX_SITEMAPS), known: queue }));
+    } else {
+      pages.push(...map.urls.filter((url) => isPageOf({ base, url })).slice(0, MAX_LISTED));
+    }
+
+    if (pages.length >= MAX_LISTED) {
+      break;
+    }
   }
 
-  const texts = await Promise.all(next.map((url) => fetchText({ maxBytes: SITEMAP_BYTES, url })));
-  const maps = texts.flatMap((text) => (text === null ? [] : parseSitemap(text)));
-  const nested = maps.flatMap((map) => (map.kind === "index" ? map.urls : []));
-
-  return [
-    ...maps.flatMap((map) => (map.kind === "pages" ? map.urls : [])),
-    ...(await readSitemaps({ left: left - next.length, read: [...read, ...next], urls: nested })),
-  ];
+  return pages.slice(0, MAX_LISTED);
 }
 
 /**
@@ -102,19 +107,17 @@ export async function listSitePages(address: string): Promise<SitePages> {
   const robots = parseRobots(text ?? "");
 
   const listed = await readSitemaps({
-    urls: [
+    asked: [
       ...robots.sitemaps.filter((url) => URL.canParse(url)),
-      `${base.replace(/\/+$/u, "")}/sitemap.xml`,
+      new URL("sitemap.xml", base.endsWith("/") ? base : `${base}/`).toString(),
       `${origin}/sitemap.xml`,
     ],
+    base,
   });
 
-  const urls = listNewAddresses({
-    found: [base, ...listed.filter((url) => isPageOf({ base, url }))],
-    known: [],
-  })
-    .filter((url) => isAllowed({ rules: robots.rules, url }))
-    .slice(0, MAX_LISTED);
+  const urls = listNewAddresses({ found: [base, ...listed], known: [] }).filter((url) =>
+    isAllowed({ rules: robots.rules, url }),
+  );
 
   return { base, rules: robots.rules, urls };
 }

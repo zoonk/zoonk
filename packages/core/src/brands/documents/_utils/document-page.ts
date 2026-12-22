@@ -19,9 +19,10 @@ const MIN_CHARACTERS = 120;
 
 const HTML = "text/html";
 const READABLE_TYPES = new Set([HTML, PDF_CONTENT_TYPE, "text/markdown", "text/plain"]);
-const HEADING = /^#{1,3}\s+(?<title>.+)$/mu;
-const FRONT_MATTER = /^---\r?\n(?<fields>[\s\S]*?)\r?\n---\r?\n/u;
-const TITLE_FIELD = /^title:\s*(?<quote>["']?)(?<title>.+?)\k<quote>\s*$/mu;
+const FENCE = "---";
+/** Past this the fence opens a page's first section, not its fields. */
+const MAX_FIELD_LINES = 200;
+const QUOTES = new Set(['"', "'"]);
 
 /** A page as its document keeps it. */
 export type DocumentPage = {
@@ -62,6 +63,38 @@ function encode(text: string): Uint8Array {
   return new TextEncoder().encode(text);
 }
 
+/** A docs file keeps its title in fields fenced at its top (https://jekyllrb.com/docs/front-matter/). */
+function splitFields(text: string): { fields: string[]; words: string } {
+  const lines = text.split("\n");
+  const end = lines.slice(1, MAX_FIELD_LINES).findIndex((line) => line.trimEnd() === FENCE);
+
+  return lines[0]?.trimEnd() === FENCE && end !== -1
+    ? {
+        fields: lines.slice(1, end + 1),
+        words: lines
+          .slice(end + 2)
+          .join("\n")
+          .trim(),
+      }
+    : { fields: [], words: text.trim() };
+}
+
+function readTitleField(fields: readonly string[]): string | null {
+  const value = fields
+    .find((line) => line.startsWith("title:"))
+    ?.slice("title:".length)
+    .trim();
+
+  const isQuoted = value && QUOTES.has(value.charAt(0)) && value.endsWith(value.charAt(0));
+
+  return (isQuoted ? value.slice(1, -1).trim() : value) || null;
+}
+
+function readHeading(text: string): string | null {
+  const line = text.split("\n").find((candidate) => candidate.startsWith("#"));
+  return line?.replace(/^#+/u, "").trim() || null;
+}
+
 /** The words of a page or file, as whoever wrote it means them to be read. */
 export function toTextPage({
   mimeType,
@@ -75,11 +108,8 @@ export function toTextPage({
   url: string;
 }): DocumentPage | null {
   const clean = text.replaceAll("\u0000", "");
-  const fields = FRONT_MATTER.exec(clean)?.groups?.fields ?? "";
-  const words = clean.replace(FRONT_MATTER, "").trim();
-
-  const title =
-    TITLE_FIELD.exec(fields)?.groups?.title ?? HEADING.exec(words)?.groups?.title?.trim() ?? name;
+  const { fields, words } = splitFields(clean);
+  const title = readTitleField(fields) ?? readHeading(words) ?? name;
 
   return words.length < MIN_CHARACTERS
     ? null
