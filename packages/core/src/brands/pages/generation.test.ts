@@ -8,7 +8,7 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { getSitePage } from "../sites/get-site";
 import { type Save, assessPage, beginPage, publishWords } from "./generation";
-import { removeBrandPage, setBrandLanguages } from "./manage";
+import { removeBrandPage, setBrandLanguage } from "./manage";
 import { readBrandSite } from "./read-brand-site";
 import { requestBrandPage } from "./request-page";
 
@@ -92,9 +92,9 @@ describe("Making a company page", () => {
     await prisma.brandSite.update({ data: { claimedAt: new Date() }, where: { organizationId } });
     const next = { language: "en", organizationId, runId: randomUUID() };
 
-    await expect(setBrandLanguages({ languages: ["en"], organizationId })).resolves.toMatchObject({
-      jobs: [{ language: "en", organizationId }],
-    });
+    await expect(
+      setBrandLanguage({ language: "en", on: true, organizationId }),
+    ).resolves.toMatchObject({ jobs: [{ language: "en", organizationId }] });
 
     await expect(beginPage(next)).resolves.toMatchObject({
       site: { pages: "business" },
@@ -130,7 +130,7 @@ describe("Making a company page", () => {
     await expect(publishWords(translated)).resolves.toBeNull();
     await expect(getSitePage(next)).resolves.toMatchObject({ question: "Edited" });
 
-    await setBrandLanguages({ languages: [], organizationId });
+    await setBrandLanguage({ language: "en", on: false, organizationId });
 
     await expect(getSitePage(next)).resolves.toBeNull();
     await expect(getSitePage(first)).resolves.toMatchObject({ question: first.page.question });

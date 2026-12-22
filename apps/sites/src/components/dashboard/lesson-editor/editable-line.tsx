@@ -3,22 +3,33 @@
 import { type EditableText } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { withoutBold } from "@zoonk/utils/bold-parts";
 import { BoldIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { TheirChange } from "../their-change";
 import { AskForChange, type LinePlace } from "./ask-for-change";
 import { LessonWords } from "./lesson-words";
 import { useBoldField } from "./use-bold-field";
+import { type LineDraft } from "./use-line-drafts";
 
 type LineProps = {
   line: EditableText;
+  onAsk: React.ComponentProps<typeof AskForChange>["onAsk"];
   onChange: (text: string) => void;
   place: LinePlace;
   /** The line as it stands, this person's own changes included. */
   shown: string;
 };
 
-function OpenLine({ line, onChange, onClose, place, shown }: LineProps & { onClose: () => void }) {
+function OpenLine({
+  line,
+  onAsk,
+  onChange,
+  onClose,
+  place,
+  shown,
+}: LineProps & { onClose: () => void }) {
   const t = useExtracted();
   const { isBold, ref, save, toggle } = useBoldField({ onChange, value: shown });
   // A title is drawn heavy already, so bold inside it wouldn't show.
@@ -67,7 +78,7 @@ function OpenLine({ line, onChange, onClose, place, shown }: LineProps & { onClo
             <BoldIcon aria-hidden="true" />
           </Button>
         )}
-        <AskForChange line={shown} onRewritten={onChange} place={place} />
+        <AskForChange line={shown} onAsk={onAsk} place={place} />
       </div>
     </div>
   );
@@ -82,31 +93,46 @@ export function EditableLine({
   language,
   line,
   ...edit
-}: Omit<LineProps, "shown"> & { draft: string | undefined; language: string }) {
+}: Omit<LineProps, "shown"> & { draft: LineDraft | undefined; language: string }) {
   const t = useExtracted();
   const id = useId();
   const [open, setOpen] = useState(false);
-  const shown = draft ?? line.text;
+  const shown = draft?.text ?? line.text;
+  const isTheirs = draft && draft.started !== line.text && shown.trim() !== line.text;
+
+  const theirs = isTheirs && (
+    <div className="mt-4">
+      <TheirChange onTake={() => edit.onChange(line.text)} words={withoutBold(line.text)} />
+    </div>
+  );
 
   if (open) {
-    return <OpenLine {...edit} line={line} onClose={() => setOpen(false)} shown={shown} />;
+    return (
+      <>
+        <OpenLine {...edit} line={line} onClose={() => setOpen(false)} shown={shown} />
+        {theirs}
+      </>
+    );
   }
 
   return (
-    <div className="relative">
-      <button
-        aria-describedby={id}
-        aria-label={t("Change this line")}
-        className={cn(
-          "min-h-control hover:bg-muted focus-visible:ring-ring/50 absolute -inset-2 cursor-text rounded-lg outline-none focus-visible:ring-[3px]",
-          shown !== line.text && "bg-selected-tint hover:bg-selected-tint",
-        )}
-        onClick={() => setOpen(true)}
-        type="button"
-      />
-      <div className="pointer-events-none relative" id={id}>
-        <LessonWords language={language} role={line.role} text={shown.trim() || line.text} />
+    <>
+      <div className="relative">
+        <button
+          aria-describedby={id}
+          aria-label={t("Change this line")}
+          className={cn(
+            "min-h-control hover:bg-muted focus-visible:ring-ring/50 absolute -inset-2 cursor-text rounded-lg outline-none focus-visible:ring-[3px]",
+            shown !== line.text && "bg-selected-tint hover:bg-selected-tint",
+          )}
+          onClick={() => setOpen(true)}
+          type="button"
+        />
+        <div className="pointer-events-none relative" id={id}>
+          <LessonWords language={language} role={line.role} text={shown.trim() || line.text} />
+        </div>
       </div>
-    </div>
+      {theirs}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.brands
 
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
@@ -16,15 +17,16 @@ import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowableBrand
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.SharedCompany
+import kotlinx.coroutines.flow.first
 import java.util.UUID
 import kotlin.time.Duration.Companion.hours
 
 interface BrandsApi {
-    /** Every brand, or those [query] finds by their name or a product's. */
-    suspend fun list(
-        language: String,
-        query: String? = null,
-    ): List<BrandSummary>
+    /** The brands of [list] after [cursor]; its first ones without it. */
+    suspend fun brands(
+        list: BrandList,
+        cursor: String?,
+    ): BrandPage
 
     suspend fun profile(
         slug: String,
@@ -94,9 +96,16 @@ data class JobInLanguage(
     val language: String,
 )
 
-data class BrandSearch(
-    val words: String,
+/** Every brand, or those [words] find by their name or a product's. */
+data class BrandList(
     val language: String,
+    val words: String = "",
+)
+
+data class BrandPage(
+    val brands: List<BrandSummary>,
+    /** Where the brands after these start; null once all are here. */
+    val nextCursor: String?,
 )
 
 enum class FollowAnswer {
@@ -127,15 +136,13 @@ class BrandsStore(
     private val api: BrandsApi,
     private val cache: AppCache,
 ) {
-    /** Every brand by the app's language, for someone without a session. */
-    val list: KeyedResources<String, List<BrandSummary>> =
-        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE, isEmpty = { it.isEmpty() }) { _, language -> api.list(language) }
-
-    /** The brands words find by a product's name too, which the lists don't carry. */
-    val search: KeyedResources<BrandSearch, Set<UUID>> =
-        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, search ->
-            api.list(search.language, search.words).map { it.id }.toSet()
-        }
+    /** The brands read so far of each list anyone can see. Words also find a brand by a product's name, which its row doesn't carry. */
+    val list: KeyedResources<BrandList, BrandPage> =
+        cache.keyed(
+            Audience.Everyone,
+            maxAge = PUBLIC_MAX_AGE,
+            isEmpty = { it.brands.isEmpty() },
+        ) { _, list -> api.brands(list, cursor = null) }
 
     val profile: KeyedResources<BrandInLanguage, BrandProfile> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, brand -> api.profile(brand.slug, brand.language) }
@@ -169,6 +176,28 @@ class BrandsStore(
         followed[language].state.value.value?.let { brands ->
             brands.following.any { it.id == id } || brands.more.any { it.brand.id == id && it.followed }
         } == true
+
+    /** Adds the brands after those read of [list]; false when they couldn't be read. A list read again meanwhile starts over from its new end. */
+    suspend fun more(list: BrandList): Boolean {
+        val read = this.list[list]
+        while (true) {
+            val cursor =
+                read.state.value.value
+                    ?.nextCursor ?: return true
+            val revision = read.revision
+            val next =
+                try {
+                    api.brands(list, cursor)
+                } catch (_: ApiException) {
+                    return false
+                }
+            read.isRefreshing.first { !it }
+            if (read.revision == revision) {
+                read.update { shown -> BrandPage((shown.brands + next.brands).distinctBy { it.id }, next.nextCursor) }
+                return true
+            }
+        }
+    }
 
     /** The companies that see the learner, or will again once they pay; empty without one. */
     val sharing: Resource<List<SharedCompany>> =

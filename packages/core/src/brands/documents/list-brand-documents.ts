@@ -43,7 +43,7 @@ function toSummary(row: DocumentRow): DocumentSummary {
     problem: row.state === "failed" ? row.problem : null,
     readAt: row.readAt?.toISOString() ?? null,
     reading: row.state === "owed" || row.state === "reading",
-    title: row.title,
+    title: row.replacementTitle ?? row.title,
     url: row.origin === "upload" ? null : row.url,
     use: toDocumentUse(row),
   };

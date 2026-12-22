@@ -1256,6 +1256,11 @@ msgid "We can’t open this. Check that it’s still there and public."
 msgstr "We can’t open this. Check that it’s still there and public."
 
 #: src/components/dashboard/docs/document-facts.tsx
+msgctxt "za1LID"
+msgid "We couldn’t read every page. Send a clearer copy."
+msgstr "We couldn’t read every page. Send a clearer copy."
+
+#: src/components/dashboard/docs/document-facts.tsx
 msgctxt "FAg7WP"
 msgid "This is too big to read whole. Add one of its folders."
 msgstr "This is too big to read whole. Add one of its folders."
@@ -1264,6 +1269,26 @@ msgstr "This is too big to read whole. Add one of its folders."
 msgctxt "3Z6yBf"
 msgid "We can’t read this kind of file. Send it as a PDF."
 msgstr "We can’t read this kind of file. Send it as a PDF."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr "The new file has no text we can read, so this one stays."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr "The new file didn’t arrive, so this one stays. Send it again."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "jsiR03"
+msgid "We couldn’t read every page of the new file, so this one stays. Send a clearer copy."
+msgstr "We couldn’t read every page of the new file, so this one stays. Send a clearer copy."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr "We can’t read the new file, so this one stays. Send it as a PDF."
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "olByc0"
@@ -2095,6 +2120,27 @@ msgctxt "b7N3rn"
 msgid "Subscribe to work on your page from your own AI."
 msgstr "Subscribe to work on your page from your own AI."
 
+#: src/components/dashboard/their-change.tsx
+msgctxt "of_sdm"
+msgid "Someone else changed this to “{words}”."
+msgstr "Someone else changed this to “{words}”."
+
+#: src/components/dashboard/their-change.tsx
+msgctxt "OrLCWT"
+msgid "Someone else left this empty."
+msgstr "Someone else left this empty."
+
+#: src/components/dashboard/their-change.tsx
+msgctxt "Qp9Pbl"
+msgid "Someone else changed this too."
+msgstr "Someone else changed this too."
+
+#. Drops what I typed and keeps what a teammate wrote instead.
+#: src/components/dashboard/their-change.tsx
+msgctxt "UXz3wv"
+msgid "Use theirs"
+msgstr "Use theirs"
+
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "T4loxC"
 msgid "We couldn’t find the ticket subjects. Export them as a CSV with a “Subject” column."
@@ -2197,9 +2243,9 @@ msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "Subscribing isn’t open yet. Try again soon."
 
 #: src/components/dashboard/use-publish.ts
-msgctxt "bzi5vL"
-msgid "Someone changed this since you opened it. Reload the page to see it."
-msgstr "Someone changed this since you opened it. Reload the page to see it."
+msgctxt "CXg3Hg"
+msgid "Someone else changed this first. Check it and try again."
+msgstr "Someone else changed this first. Check it and try again."
 
 #: src/components/dashboard/use-publish.ts
 msgctxt "TChwDH"

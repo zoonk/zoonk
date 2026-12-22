@@ -201,7 +201,10 @@ export async function deleteTeamContent(
   await tx.brandDocument.deleteMany({ where: { audience: "team", organizationId } });
   await tx.source.deleteMany({ where: own });
 
-  return { files: documents.flatMap(({ url }) => url ?? []), tags };
+  return {
+    files: documents.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),
+    tags,
+  };
 }
 
 /** Nothing opens these files anymore, so one that stays is reported, never undone. */

@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
-import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { changeBrandLogo } from "./change-brand-logo";
 import { drawBrandPiece } from "./draw-brand-piece";
 import { getBrandPage } from "./get-brand-page";
@@ -32,7 +33,11 @@ describe("a company's page as its team edits it", () => {
     await memberOf(organizationId);
 
     const published = await publishBrandPage({
-      edit: { language: "en", question: "Who owes you money?" },
+      edit: {
+        language: "en",
+        set: { question: "Who owes you money?" },
+        was: { question: "What's slowing down your invoices?" },
+      },
       organizationId,
     });
 
@@ -58,7 +63,10 @@ describe("a company's page as its team edits it", () => {
     await memberOf(organizationId);
 
     await expect(
-      publishBrandPage({ edit: { language: "en", name: "Mine now" }, organizationId }),
+      publishBrandPage({
+        edit: { language: "en", set: { name: "Mine now" }, was: { name: "Papertrail Ledger" } },
+        organizationId,
+      }),
     ).resolves.toStrictEqual({ status: "forbidden" });
 
     await expect(changeBrandLogo({ image, organizationId })).resolves.toStrictEqual({
@@ -84,6 +92,91 @@ describe("a company's page as its team edits it", () => {
     await expect(drawBrandPiece({ organizationId, piece: {} })).resolves.toStrictEqual({
       status: "subscriptionNeeded",
     });
+  });
+
+  it("keeps what someone else wrote meanwhile, and publishes the rest", async () => {
+    const { organizationId, owner } = await companyWorld();
+    await signInAs(owner);
+
+    // Both opened the form before either published.
+    const was = {
+      color: "#2f6f4f",
+      example: "get paid by my customers on time",
+      question: "What's slowing down your invoices?",
+    };
+
+    const publish = (set: { color?: string; example?: string; question?: string }) =>
+      publishBrandPage({ edit: { language: "en", set, was }, organizationId });
+
+    await expect(publish({ question: "Who owes you money?" })).resolves.toMatchObject({
+      status: "published",
+    });
+
+    await expect(publish({ question: "Which bill is late?" })).resolves.toStrictEqual({
+      status: "changed",
+    });
+
+    await expect(
+      publish({ color: "#123456", example: "chase a late bill", question: "Which bill is late?" }),
+    ).resolves.toMatchObject({ kept: ["question"], status: "published" });
+
+    await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
+      company: { color: "#123456" },
+      page: { example: "chase a late bill", question: "Who owes you money?" },
+    });
+
+    await expect(
+      publishBrandPage({
+        edit: { language: "en", set: { example: "x" }, was: {} },
+        organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+  });
+
+  it("takes any other edit while a product is archived or a language is being written", async () => {
+    const { organizationId, owner, page, product } = await companyWorld();
+    await signInAs(owner);
+    const other = await productFixture({ name: "Reminders", organizationId });
+
+    const change = (edit: { [operation: string]: unknown; id: string; model: string }) =>
+      publishBrandChanges({ input: { fixes: [{ changes: [edit] }] }, organizationId });
+
+    await change({ archive: true, id: product.id, model: "Product" });
+
+    await prisma.brandSite.update({ data: { languages: ["en", "fr"] }, where: { organizationId } });
+
+    await expect(
+      publishBrandPage({
+        edit: {
+          language: "en",
+          set: { color: "#123456", question: "Who owes you money?" },
+          was: { color: "#2f6f4f", question: page.question },
+        },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const lines = [{ line: "Reminds them for you.", productId: other.id }];
+    await change({ id: page.id, model: "BrandPage", set: { productLines: lines } });
+
+    await expect(
+      prisma.brandPage.findUniqueOrThrow({ where: { id: page.id } }),
+    ).resolves.toMatchObject({
+      productLines: [...lines, { line: "Sends an invoice in a minute.", productId: product.id }],
+    });
+
+    await change({ archive: true, id: other.id, model: "Product" });
+    await change({ id: product.id, model: "Product", restore: true });
+    const third = await productFixture({ name: "Reports", organizationId });
+    await change({ archive: true, id: third.id, model: "Product" });
+
+    await expect(
+      change({
+        id: page.id,
+        model: "BrandPage",
+        set: { productLines: [{ line: "New", productId: third.id }] },
+      }),
+    ).resolves.toMatchObject({ message: expect.stringContaining("Reports is archived") });
   });
 
   it("refuses a logo that would blur or that isn't made of pixels", async () => {

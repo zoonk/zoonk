@@ -21,7 +21,9 @@ async function listBrands(request: Request) {
     withApiImageUrls(
       createPaginatedResponse({
         hasMore: brands.length > offset + limit,
-        items: brands.slice(offset, offset + limit).map(({ match: _match, ...brand }) => brand),
+        items: brands
+          .slice(offset, offset + limit)
+          .map(({ isListed: _isListed, productNames: _productNames, ...brand }) => brand),
         offset,
       }),
     ),

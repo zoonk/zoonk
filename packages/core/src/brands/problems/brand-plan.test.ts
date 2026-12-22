@@ -344,6 +344,46 @@ describe("a problem brought to a company", () => {
     });
   });
 
+  it("is read with a bounded part of a large catalog, and names the product that helps", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    const { organizationId } = brand;
+
+    const added = await prisma.product.createManyAndReturn({
+      data: Array.from({ length: 200 }, (_, index) => ({
+        createdAt: new Date(Date.now() + index),
+        description: index === 199 ? "Turns receipts into a tax report." : "Prints a label.",
+        model: "test",
+        name: `Item ${index}`,
+        normalizedName: `item ${index}`,
+        organizationId,
+        promptVersion: "test",
+        runId: "test",
+        slug: `item-${index}`,
+        website: "https://example.com",
+      })),
+    });
+
+    const read = vi.mocked(understandBrandNeed);
+    mockNeed({ products: [{ key: "P40", line: "Makes the report for you" }] });
+    const words = "my receipts are a mess at tax time";
+    const reading = await readRequest(await ask({ ...brand, user, words }));
+    const { products } = read.mock.lastCall?.[0] ?? { products: [] };
+
+    expect(products).toHaveLength(201);
+    expect(products.filter((product) => product.line !== null)).toHaveLength(40);
+    expect(products[39]).toMatchObject({ key: "P40", name: "Item 199" });
+
+    expect(reading?.products).toStrictEqual([
+      { line: "Makes the report for you", productId: added.at(-1)?.id },
+    ]);
+
+    // One picked by its name alone shows what the company says of it.
+    mockNeed({ products: [{ key: "P201", line: "" }] });
+    const other = await readRequest(await ask({ ...brand, user, words }));
+
+    expect(other?.products).toMatchObject([{ line: "Prints a label." }]);
+  });
+
   it("gets one course however many people start its plan at once", async () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     mockNeed();

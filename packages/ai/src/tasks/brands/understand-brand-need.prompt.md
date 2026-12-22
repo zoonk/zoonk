@@ -41,6 +41,9 @@ With `unclear` or `unsafe`, leave every text empty and every list empty.
 
 - `fileLine`: the one thing in `FILE` that matters most for this need, in at most 10 words, such as "Visits jump from 900 to 12,600 at 9 am" or "The middle ring looks worn". Write it as you'd say it to them, never as a row of a table. Copy every number exactly as the file has it. Never a number the file doesn't show, never a sum or an average of your own. Leave it empty when there's no file, or when the file says nothing about the need.
 - `products`: the entries that help, the one that helps most first, at most 3, by their `key`. One good answer beats three weak ones, and with `helps` there's always one: the product they'd do it with or do it to. `line` says what that product does for this need, in at most 8 words, never a feature its description doesn't show: "Checkout that grows with the crowd". No price, no promise, no praise. The line is shared too, so it holds nothing about this person.
+{{#namedProducts}}
+- The company offers a lot, so many entries are a name alone. Judge those by the name, and pick one over an entry with a description when it answers the need better. Leave its `line` empty: the company's own words are shown instead.
+{{/namedProducts}}
 
 With `beyond`, `products` is empty, and `title` and `summary` still say the need: the company learns from them.
 

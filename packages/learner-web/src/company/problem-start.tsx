@@ -82,18 +82,18 @@ function useSentMaterial(sent: BrandRequestView | undefined): StartAttachment[] 
   }));
 }
 
-/** The company's box, wired to its site. `sent` puts back an earlier request, to change it. */
-export function ProblemStart({
+/**
+ * A company's box, however a page draws it. A send that doesn't go keeps the words and the files.
+ * `sent` puts back an earlier request, to change it.
+ */
+export function useProblemBox({
   companySlug,
-  example,
   sent,
 }: {
   companySlug: string;
-  example: string;
   sent?: BrandRequestView;
 }) {
   const language = useAppLocale();
-  const signUpHref = useSignUpHref();
   const defaultAttached = useSentMaterial(sent);
 
   const problem = useSendProblem({
@@ -113,10 +113,26 @@ export function ProblemStart({
     },
   });
 
+  return { box, error: problem.error };
+}
+
+/** The company's box, wired to its site. */
+export function ProblemStart({
+  companySlug,
+  example,
+  sent,
+}: {
+  companySlug: string;
+  example: string;
+  sent?: BrandRequestView;
+}) {
+  const signUpHref = useSignUpHref();
+  const { box, error } = useProblemBox({ companySlug, sent });
+
   return (
     <div className="flex flex-col gap-4">
       <ProblemBox box={box} example={example} />
-      <GoalErrorAlert error={problem.error} signUpHref={signUpHref} />
+      <GoalErrorAlert error={error} signUpHref={signUpHref} />
     </div>
   );
 }

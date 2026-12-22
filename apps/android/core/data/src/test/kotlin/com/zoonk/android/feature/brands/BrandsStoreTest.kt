@@ -89,11 +89,41 @@ class BrandsStoreTest {
         }
 
     @Test
+    fun aListShowsItsFirstBrandsAtOnceAndKeepsThemWhenTheRestFails() =
+        runTest(dispatcher) {
+            val api = FakeBrandsApi(halden)
+            val store = BrandsStore(api, cache)
+            val list = BrandList("en")
+            val names = {
+                store.list[list]
+                    .state.value.value
+                    ?.brands
+                    ?.map { it.name }
+            }
+            store.list[list].load()
+            assertEquals(listOf("Halden Bikes"), names())
+
+            api.restFails = true
+            assertEquals(false, store.more(list))
+            assertEquals(listOf("Halden Bikes"), names())
+
+            api.restFails = false
+            assertEquals(true, store.more(list))
+            assertEquals(listOf("Halden Bikes", "Kite Calendar"), names())
+            assertEquals(
+                null,
+                store.list[list]
+                    .state.value.value
+                    ?.nextCursor,
+            )
+        }
+
+    @Test
     fun anApiWithoutBrandsShowsNobodyInsteadOfAFailure() =
         CountingApi(emptyMap()).use { api ->
             val store = BrandsStore(LiveBrandsApi(api.clients), AppCache(session, CoroutineScope(SupervisorJob())))
             runBlocking {
-                val reads = listOf(store.list["en"], store.followed["en"], store.news["en"], store.jobs["halden"], store.sharing)
+                val reads = listOf(store.list[BrandList("en")], store.followed["en"], store.news["en"], store.jobs["halden"], store.sharing)
                 reads.forEach { it.load() }
                 assertEquals(reads.map { LoadState.Empty }, reads.map { it.state.value })
             }
@@ -126,19 +156,22 @@ private class FakeBrandsApi(
     private val id: UUID,
 ) : BrandsApi {
     private var following = false
+    var restFails = false
 
     override suspend fun followed(
         session: AuthenticatedSession,
         language: String,
     ) = if (following) {
         FollowedBrands(
-            listOf(FollowedBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", false, null)),
+            listOf(FollowedBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", false, null, emptyList())),
             emptyList(),
         )
     } else {
         FollowedBrands(
             emptyList(),
-            listOf(BrandToFollow(FollowableBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", true))),
+            listOf(
+                BrandToFollow(FollowableBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", true, emptyList())),
+            ),
         )
     }
 
@@ -152,10 +185,20 @@ private class FakeBrandsApi(
         return FollowAnswer.Saved
     }
 
-    override suspend fun list(
-        language: String,
-        query: String?,
-    ): List<BrandSummary> = unused()
+    override suspend fun brands(
+        list: BrandList,
+        cursor: String?,
+    ): BrandPage {
+        if (cursor == null) return BrandPage(listOf(brand(id, "Halden Bikes")), nextCursor = "1")
+        if (restFails) throw ApiException(ApiError.Network)
+        // One listed since moved the first brand onto this page too.
+        return BrandPage(listOf(brand(id, "Halden Bikes"), brand(UUID.randomUUID(), "Kite Calendar")), nextCursor = null)
+    }
+
+    private fun brand(
+        id: UUID,
+        name: String,
+    ) = BrandSummary(null, null, id, BrandKind.COMPANY, null, null, name, name.lowercase())
 
     override suspend fun profile(
         slug: String,

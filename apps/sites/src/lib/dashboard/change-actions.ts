@@ -4,49 +4,62 @@ import {
   rejectBrandChanges,
   withdrawBrandChanges,
 } from "@zoonk/core/brands/changes/decide-brand-changes";
-import { toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
+import { type PublishAnswer, toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import {
   publishBrandChanges,
   publishPreparedChanges,
   undoBrandChanges,
 } from "@zoonk/core/brands/changes/publish-brand-changes";
+import { type SeenEdit, publishEdits } from "@zoonk/core/brands/changes/publish-edits";
 import {
   type LessonEdits,
   publishLessonEdits,
 } from "@zoonk/core/brands/courses/publish-lesson-edits";
-import { type BrandPageEdit, publishBrandPage } from "@zoonk/core/brands/pages/publish-brand-page";
+import { publishBrandPage } from "@zoonk/core/brands/pages/publish-brand-page";
 import { refresh } from "next/cache";
 
-/** The page a change shows on is read again in the answer that says it's live. */
-function refreshWhenLive<Answer extends { status: string }>(answer: Answer): Answer {
-  if (answer.status === "published") {
+/**
+ * The page a change shows on is read again in the answer that says it's live, or that someone else
+ * changed it first.
+ */
+function refreshWhenNew(answer: PublishAnswer): PublishAnswer {
+  if (answer.status === "published" || answer.status === "changed") {
     refresh();
   }
 
   return answer;
 }
 
-/** One change to a course, its chapters or its lessons, which the change engine checks. */
-export async function publishChangeAction(change: { [operation: string]: unknown; model: string }) {
+/** Changes something that's there, with what the person saw in it, so nobody's newer edit is lost. */
+export async function publishEditAction(edit: SeenEdit) {
+  return refreshWhenNew(await publishEdits({ edits: [edit] }));
+}
+
+/** Adds or archives something, which replaces nobody's words. */
+export async function publishChangeAction(
+  change: { archive: true; id: string; model: string } | { create: object; model: string },
+) {
   const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });
-  return refreshWhenLive(toPublishAnswer(result));
+  return refreshWhenNew(toPublishAnswer(result));
 }
 
 export async function publishLessonAction(input: LessonEdits) {
-  return refreshWhenLive(await publishLessonEdits({ input }));
+  return refreshWhenNew(await publishLessonEdits({ input }));
 }
 
-export async function publishPageAction(edit: BrandPageEdit) {
-  return refreshWhenLive(await publishBrandPage({ edit }));
+export async function publishPageAction(
+  edit: Pick<SeenEdit, "was"> & { language: string; set: SeenEdit["was"] },
+) {
+  return refreshWhenNew(await publishBrandPage({ edit }));
 }
 
 /** Asks again whether an edit's new pictures or audio are ready, and publishes it once they are. */
 export async function finishChangeAction(batchId: string) {
-  return refreshWhenLive(toPublishAnswer(await publishPreparedChanges({ batchId })));
+  return refreshWhenNew(toPublishAnswer(await publishPreparedChanges({ batchId })));
 }
 
 export async function undoChangeAction(target: { batchId: string } | { fixId: string }) {
-  return refreshWhenLive(toPublishAnswer(await undoBrandChanges({ input: target })));
+  return refreshWhenNew(toPublishAnswer(await undoBrandChanges({ input: target })));
 }
 
 /** Turns down what waits, or takes back what this person or their AI proposed. */

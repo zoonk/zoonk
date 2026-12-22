@@ -34,8 +34,12 @@ async function send({
 }) {
   const pathname = `sources/${document.organizationId}/${randomUUID()}`;
   keepPrivateBlobsInMemory({ [pathname]: { bytes: new Uint8Array(bytes), contentType } });
-  await prisma.brandDocument.update({ data: { url: pathname }, where: { id: document.id } });
-  const opened = await openDocumentFile(document.id);
+
+  const opened = await openDocumentFile({
+    organizationId: document.organizationId,
+    title: "handbook.pdf",
+    url: pathname,
+  });
 
   if (opened.status !== "opened") {
     return opened;

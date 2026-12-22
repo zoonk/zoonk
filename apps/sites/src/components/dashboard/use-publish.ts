@@ -34,7 +34,7 @@ function useProblemWords() {
   const failed = useChangeSaveErrorMessage();
 
   const words: Partial<Record<PublishAnswer["status"], string>> = {
-    changed: t("Someone changed this since you opened it. Reload the page to see it."),
+    changed: t("Someone else changed this first. Check it and try again."),
     forbidden: t("Only an owner or an admin can do this."),
     limitReached: t("Your monthly limit is full. This goes live once it’s raised."),
     preparing: t("This needs new pictures or audio. It goes live when they’re ready."),
@@ -74,7 +74,8 @@ export function usePublish() {
   }: {
     /** What the person hears once it's live. */
     message: string;
-    onPublished?: () => void;
+    /** `kept` names the fields someone else changed first, which didn't go live. */
+    onPublished?: (kept: readonly string[]) => void;
     /** Shows the edit before the server answers. */
     onStart?: () => void;
     save: () => Promise<PublishAnswer>;
@@ -91,7 +92,7 @@ export function usePublish() {
         return;
       }
 
-      startTransition(() => onPublished?.());
+      startTransition(() => onPublished?.((data && "kept" in data && data.kept) || []));
 
       showSuccessToast(message, {
         label: t("Undo"),

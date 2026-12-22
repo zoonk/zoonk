@@ -1,10 +1,12 @@
 import {
   type ChangedPage,
   listChangedPages,
+  listDocumentsOwingChecks,
   loadChangedPage,
   recordFailedPageCheck,
 } from "@zoonk/core/brands/documents/changed-pages";
 import {
+  discardUnreadFile,
   holdScan,
   openDocumentFile,
   saveDocumentFile,
@@ -28,9 +30,9 @@ export async function readDocumentAddressStep(input: Parameters<typeof readDocum
   return readDocumentAddress(input);
 }
 
-export async function openDocumentFileStep(documentId: string) {
+export async function openDocumentFileStep(input: Parameters<typeof openDocumentFile>[0]) {
   "use step";
-  return openDocumentFile(documentId);
+  return openDocumentFile(input);
 }
 
 export async function holdScanStep(file: Parameters<typeof holdScan>[0]) {
@@ -43,6 +45,11 @@ export async function saveDocumentFileStep(input: Parameters<typeof saveDocument
   return saveDocumentFile(input);
 }
 
+export async function discardUnreadFileStep(input: Parameters<typeof discardUnreadFile>[0]) {
+  "use step";
+  return discardUnreadFile(input);
+}
+
 export async function finishDocumentReadingStep(
   input: Parameters<typeof finishDocumentReading>[0],
 ) {
@@ -53,6 +60,11 @@ export async function finishDocumentReadingStep(
 export async function listChangedPagesStep(documentId: string) {
   "use step";
   return listChangedPages(documentId);
+}
+
+export async function listDocumentsOwingChecksStep(): Promise<string[]> {
+  "use step";
+  return listDocumentsOwingChecks();
 }
 
 export async function loadChangedPageStep(sourceId: string): Promise<ChangedPage | null> {

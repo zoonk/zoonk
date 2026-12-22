@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type Source, type TransactionClient } from "@zoonk/db";
+import { type BrandOpening, type Source, type TransactionClient } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { lockBrandProducts } from "../../../library/products/brand-lock";
 
@@ -55,6 +55,23 @@ export async function createOpening(
       title,
     },
   });
+}
+
+/**
+ * What a posting says of a job, unless a person edited it. The write itself decides, never a row read
+ * before it: someone can edit or close the job while a model reads its posting.
+ */
+export async function writeUneditedOpening(
+  tx: TransactionClient,
+  {
+    data,
+    id,
+  }: {
+    data: Partial<Pick<BrandOpening, "applicantsKnow" | "place" | "status" | "title">>;
+    id: string;
+  },
+): Promise<void> {
+  await tx.brandOpening.updateMany({ data, where: { editedAt: null, id } });
 }
 
 /**

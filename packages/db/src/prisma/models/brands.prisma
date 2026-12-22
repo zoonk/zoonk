@@ -284,34 +284,39 @@ enum BrandDocumentProblem {
   empty
   unsupported
   tooBig
+  /// A file with a page that can't be read, so none of it is used.
+  pagesUnread
 }
 
 /// One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails
 /// keeps the pages an earlier one brought.
 model BrandDocument {
-  id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String                @map("organization_id") @db.Uuid
-  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  origin         BrandDocumentOrigin
-  audience       BrandDocumentAudience @default(public)
-  topic          BrandDocumentTopic    @default(product)
-  title          String
+  id               String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String                @map("organization_id") @db.Uuid
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  origin           BrandDocumentOrigin
+  audience         BrandDocumentAudience @default(public)
+  topic            BrandDocumentTopic    @default(product)
+  title            String
   /// Where its pages are read from: an address, or a file's place in our private storage.
-  url            String?
-  state          BrandDocumentState    @default(owed)
+  url              String?
+  /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole.
+  replacementUrl   String?               @map("replacement_url")
+  replacementTitle String?               @map("replacement_title")
+  state            BrandDocumentState    @default(owed)
   /// Why the last reading brought nothing.
-  problem        BrandDocumentProblem?
-  runId          String?               @map("run_id")
+  problem          BrandDocumentProblem?
+  runId            String?               @map("run_id")
   /// How many pages it has, when that's more than we read.
-  pagesFound     Int?                  @map("pages_found")
-  readAt         DateTime?             @map("read_at")
+  pagesFound       Int?                  @map("pages_found")
+  readAt           DateTime?             @map("read_at")
   /// Null for a file, which only changes when someone sends it again.
-  nextReadAt     DateTime?             @map("next_read_at")
+  nextReadAt       DateTime?             @map("next_read_at")
   /// The company took it out: nothing lists it, reads it or writes from it.
-  archivedAt     DateTime?             @map("archived_at")
-  createdAt      DateTime              @default(now()) @map("created_at")
-  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at")
-  sources        BrandDocumentSource[]
+  archivedAt       DateTime?             @map("archived_at")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  sources          BrandDocumentSource[]
 
   @@index([organizationId])
   @@index([nextReadAt])
@@ -333,25 +338,28 @@ model BrandDocumentSource {
 /// `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
 /// cost. A company with a bill can't be deleted.
 model BrandPeriod {
-  id                  String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId      String            @map("organization_id") @db.Uuid
-  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  startsAt            DateTime          @map("starts_at")
-  endsAt              DateTime          @map("ends_at")
-  reservedMicros      BigInt            @default(0) @map("reserved_micros")
-  settledMicros       BigInt            @default(0) @map("settled_micros")
-  stripeInvoiceId     String?           @map("stripe_invoice_id")
-  aiInvoiceItemId     String?           @map("ai_invoice_item_id")
-  lessonInvoiceItemId String?           @map("lesson_invoice_item_id")
-  closedAt            DateTime?         @map("closed_at")
-  createdAt           DateTime          @default(now()) @map("created_at")
-  updatedAt           DateTime          @default(now()) @updatedAt @map("updated_at")
-  charges             BrandCharge[]
-  holds               BrandHold[]
-  notices             BrandBillNotice[]
+  id             String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// The plan it's a month of. Work a plan admitted is never on another plan's bill.
+  subscriptionId String            @map("subscription_id") @db.Uuid
+  subscription   Subscription      @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  startsAt       DateTime          @map("starts_at")
+  endsAt         DateTime          @map("ends_at")
+  reservedMicros BigInt            @default(0) @map("reserved_micros")
+  settledMicros  BigInt            @default(0) @map("settled_micros")
+  /// When nothing more could be added to it.
+  closedAt       DateTime?         @map("closed_at")
+  /// When its invoice matched it and was sent, or it turned out to owe nothing.
+  billedAt       DateTime?         @map("billed_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at")
+  charges        BrandCharge[]
+  holds          BrandHold[]
+  notices        BrandBillNotice[]
 
-  @@unique([organizationId, startsAt], name: "organizationStart")
-  @@index([closedAt, endsAt])
+  @@unique([subscriptionId, startsAt], name: "subscriptionStart")
+  @@index([organizationId, startsAt])
   @@map("brand_periods")
 }
 
@@ -380,21 +388,22 @@ model BrandBillNotice {
 /// plain ids, so the bill outlives them. Deleting an account clears the person and goal, and the
 /// person inside `workKey`.
 model BrandHold {
-  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  id               String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
   /// Names the piece of work, so a retry finds its hold instead of holding twice.
-  workKey        String      @unique @map("work_key")
-  organizationId String      @map("organization_id") @db.Uuid
-  periodId       String      @map("period_id") @db.Uuid
-  period         BrandPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  userId         String?     @map("user_id") @db.Uuid
-  goalId         String?     @map("goal_id") @db.Uuid
-  lessonId       String?     @map("lesson_id") @db.Uuid
-  heldMicros     Int         @map("held_micros")
+  workKey          String            @unique @map("work_key")
+  organizationId   String            @map("organization_id") @db.Uuid
+  periodId         String            @map("period_id") @db.Uuid
+  period           BrandPeriod       @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  userId           String?           @map("user_id") @db.Uuid
+  goalId           String?           @map("goal_id") @db.Uuid
+  lessonId         String?           @map("lesson_id") @db.Uuid
+  heldMicros       Int               @map("held_micros")
   /// What its calls and finish cost so far; null until the first.
-  settledMicros  Int?        @map("settled_micros")
+  settledMicros    Int?              @map("settled_micros")
   /// When the work ended and gave back what it didn't use. A late call still adds to the bill.
-  settledAt      DateTime?   @map("settled_at")
-  createdAt      DateTime    @default(now()) @map("created_at")
+  settledAt        DateTime?         @map("settled_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  drafts OnboardingDraft[]
 
   @@index([periodId, settledAt])
   @@index([settledAt, createdAt])
