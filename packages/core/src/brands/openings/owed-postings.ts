@@ -8,7 +8,7 @@ import { type CompanyWork, holdCompanyWork } from "../billing/hold-company-work"
 import { sitePageTags } from "../sites/get-site";
 import { asksSchema } from "./_utils/asks";
 import { isCompanyJobsAddress } from "./_utils/posting-links";
-import { createOpening, getPostingKeys } from "./_utils/posting-rows";
+import { createOpening, getPostingKeys, writeUneditedOpening } from "./_utils/posting-rows";
 
 /** A long posting read by the priciest model of the chain. */
 const READING_MICROS = 10_000;
@@ -78,7 +78,7 @@ export function holdPostingReading({
 }
 
 type Read = {
-  opening: { editedAt: Date | null; id: string } | null;
+  opening: { id: string } | null;
   organizationId: string;
   provenance: Awaited<ReturnType<typeof readJobPosting>>["provenance"];
   reading: ReadJobPosting;
@@ -108,19 +108,16 @@ async function savePageReading(
   }
 
   await tx.brandOpening.update({
-    data: {
-      sourceHash: source.contentHash,
-      ...(!opening.editedAt && { place, status: "open" as const, title }),
-    },
+    data: { sourceHash: source.contentHash },
     where: { id: opening.id },
   });
 
+  await writeUneditedOpening(tx, { data: { place, status: "open", title }, id: opening.id });
   return opening.id;
 }
 
 async function saveReading({ provenance, reading, ...read }: Read) {
   const { organizationId, source } = read;
-  const asks = reading.asks;
 
   return prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
@@ -145,13 +142,11 @@ async function saveReading({ provenance, reading, ...read }: Read) {
     }
 
     await tx.brandOpening.update({
-      data: {
-        asks,
-        ...(!read.opening?.editedAt && { applicantsKnow: reading.applicantsKnow }),
-        ...toProvenanceData(provenance),
-      },
+      data: { asks: reading.asks, ...toProvenanceData(provenance) },
       where: { id },
     });
+
+    await writeUneditedOpening(tx, { data: { applicantsKnow: reading.applicantsKnow }, id });
 
     return "read" as const;
   });

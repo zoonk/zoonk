@@ -172,6 +172,11 @@ msgid "Now a right answer"
 msgstr ""
 
 #: src/brands/review-words.ts
+msgctxt "Jf6UtZ"
+msgid "What applicants already know"
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "PxD4Pq"
 msgid "Apply link"
 msgstr ""

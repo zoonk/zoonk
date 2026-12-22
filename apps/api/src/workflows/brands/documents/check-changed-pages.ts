@@ -1,7 +1,7 @@
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import { type CheckedPage } from "@zoonk/core/brands/documents/propose-rewrites";
 import { chunk } from "@zoonk/utils/chunk";
-import pLimit from "p-limit";
+import pLimit, { type LimitFunction } from "p-limit";
 import {
   findLessonsToRewriteStep,
   listChangedPagesStep,
@@ -11,14 +11,18 @@ import {
 } from "./steps";
 
 const PAGES_AT_ONCE = 5;
+/** Of all pages together, since each holds its lessons' text while the model reads it. */
+const CHECKS_AT_ONCE = 5;
 /** What one call weighs well; a page more lessons read takes several. */
 const LESSONS_PER_CHECK = 15;
 
 /** Null when no lesson read the page, or the model can't judge it, which a later change tries again. */
 async function checkPage({
+  limitChecks,
   sourceId,
   workflowRunId,
 }: {
+  limitChecks: LimitFunction;
   sourceId: string;
   workflowRunId: string;
 }): Promise<CheckedPage | null> {
@@ -28,23 +32,17 @@ async function checkPage({
     return null;
   }
 
-  const { lessons, ...page } = changed;
+  const { lessonIds, ...page } = changed;
   const { contentHash, revision } = page;
 
   try {
     const found = await Promise.all(
-      chunk(lessons, LESSONS_PER_CHECK).map((some) =>
-        findLessonsToRewriteStep({ lessons: some, page, workflowRunId }),
+      chunk(lessonIds, LESSONS_PER_CHECK).map((some) =>
+        limitChecks(findLessonsToRewriteStep, { lessonIds: some, page, workflowRunId }),
       ),
     );
 
-    return {
-      contentHash,
-      lessonIds: lessons.map((lesson) => lesson.id),
-      revision,
-      rewrites: found.flat(),
-      sourceId,
-    };
+    return { contentHash, lessonIds, revision, rewrites: found.flat(), sourceId };
   } catch (error) {
     await recordFailedPageCheckStep({ revision, sourceId });
 
@@ -65,10 +63,11 @@ export async function checkChangedPages({
   workflowRunId: string;
 }): Promise<void> {
   const limit = pLimit(PAGES_AT_ONCE);
+  const limitChecks = pLimit(CHECKS_AT_ONCE);
   const sourceIds = await listChangedPagesStep(documentId);
 
   const checked = await Promise.all(
-    sourceIds.map((sourceId) => limit(checkPage, { sourceId, workflowRunId })),
+    sourceIds.map((sourceId) => limit(checkPage, { limitChecks, sourceId, workflowRunId })),
   );
 
   const pages = checked.filter((page) => page !== null);

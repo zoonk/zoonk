@@ -37,7 +37,8 @@ const schema = z.object({
 
 export type UnderstoodBrandNeed = z.infer<typeof schema>;
 
-type BrandNeedProduct = { key: string; line: string; name: string };
+/** `line` is null for one of a big catalog that's read by its name alone. */
+type BrandNeedProduct = { key: string; line: string | null; name: string };
 
 export type UnderstandBrandNeedParams = {
   company: string;
@@ -55,7 +56,9 @@ export type UnderstandBrandNeedParams = {
 };
 
 function formatProducts(products: readonly BrandNeedProduct[]): string {
-  return products.map(({ key, line, name }) => `${key}: ${name}. ${line}`).join("\n");
+  return products
+    .map(({ key, line, name }) => `${key}: ${line === null ? name : `${name}. ${line}`}`)
+    .join("\n");
 }
 
 /** A product or a problem the model made up is dropped, and a need nothing helps with is `beyond`. */
@@ -68,7 +71,7 @@ function repair({
   problems: readonly { key: string }[];
   products: readonly BrandNeedProduct[];
 }): UnderstoodBrandNeed {
-  const known = new Set(products.map((product) => product.key));
+  const known = new Map(products.map((product) => [product.key, product]));
 
   const helping = need.products
     .filter(
@@ -76,8 +79,13 @@ function repair({
         known.has(key) && all.findIndex((other) => other.key === key) === index,
     )
     .slice(0, MAX_PRODUCTS)
-    .map(({ key, line }) => ({ key, line: toPlainLine(line) }))
-    .filter(({ line }) => line !== "");
+    // One read by its name says nothing of its own here: the caller has the company's words for it.
+    .map(({ key, line }) => ({
+      isNamed: known.get(key)?.line === null,
+      key,
+      line: known.get(key)?.line === null ? "" : toPlainLine(line),
+    }))
+    .flatMap(({ isNamed, key, line }) => (isNamed || line !== "" ? [{ key, line }] : []));
 
   const title = toPlainLine(need.title);
   const asks = need.outcome === "helps" || need.outcome === "beyond";
@@ -117,7 +125,10 @@ export async function understandBrandNeed({
     targetLanguage: undefined,
     template: selectPromptVariants({
       template: promptTemplate,
-      variants: { problems: problems.length > 0 },
+      variants: {
+        namedProducts: products.some((product) => product.line === null),
+        problems: problems.length > 0,
+      },
     }),
   });
 

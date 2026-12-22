@@ -8,6 +8,7 @@ import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { Button } from "@zoonk/ui/components/button";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -54,7 +55,8 @@ function useClaim({
   const [method, setMethod] = useState(initialMethod);
   const [step, setStep] = useState<Step>({ kind: "form" });
   const [refusal, setRefusal] = useState<Refusal | null>(null);
-  const [busy, startTransition] = useTransition();
+  const [asking, startTransition] = useTransition();
+  const { leave, leaving } = useLeavePage();
   const login = useSignUpHref({ pathname: "/claim", query: { method, name, slug } });
 
   const email = `${name.trim()}@${website}`;
@@ -75,7 +77,7 @@ function useClaim({
 
   const begin = () => {
     if (!hasAccount) {
-      globalThis.location.assign(login);
+      leave(login);
       return;
     }
 
@@ -89,10 +91,10 @@ function useClaim({
       } else if (data?.status === "proof") {
         setStep({ kind: "proof", proof: data });
       } else if (data?.status === "yours") {
-        globalThis.location.assign(data.url);
+        leave(data.url);
       } else if (data?.status === "refused") {
         // Nothing was proved yet, so what's refused is the account: it logged out meanwhile.
-        globalThis.location.assign(login);
+        leave(login);
       } else {
         stop(data?.status ?? "failed");
       }
@@ -106,7 +108,7 @@ function useClaim({
       const { data } = await safeAsync(() => finishClaimAction({ ...claim, ...proof }));
 
       if (data?.status === "claimed") {
-        globalThis.location.assign(data.url);
+        leave(data.url);
         return;
       }
 
@@ -117,7 +119,7 @@ function useClaim({
 
       // A website is only ever found or not, so a refusal is the account's: it logged out meanwhile.
       if (data?.status === "refused" && method !== "email") {
-        globalThis.location.assign(login);
+        leave(login);
         return;
       }
 
@@ -132,7 +134,7 @@ function useClaim({
 
   return {
     begin,
-    busy,
+    busy: asking || leaving,
     email,
     finish,
     method,
