@@ -384,7 +384,7 @@ describe("a page given to someone else", () => {
     await expect(prisma.contentFix.count({ where: { id: change.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.brandHandoverPerson.count({ where: { hiddenId: old.hiddenId } }),
+      prisma.brandHandoverPerson.count({ where: { handover: { hiddenId: old.hiddenId } } }),
     ).resolves.toBe(0);
 
     await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });

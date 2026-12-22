@@ -97,7 +97,7 @@ export async function returnToTeam(
 /** Deletes for good what a hidden company still keeps. Its bills stay. */
 export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
   const deleted = await deleteTeamContent(tx, hiddenId);
-  await tx.brandHandoverPerson.deleteMany({ where: { hiddenId } });
+  await tx.brandHandoverPerson.deleteMany({ where: { handover: { hiddenId } } });
   await tx.brandHandover.update({ data: { sweptAt: new Date() }, where: { hiddenId } });
   return deleted;
 }
