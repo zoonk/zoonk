@@ -26,7 +26,14 @@ Run the `pnpm --filter studio` commands with absolute paths: they run from the s
    ```
 
 4. **Score it** with [sound](audio.md).
-5. **Watch a draft:** the same command with `--draft --audio <mix.wav> --out <file.mp4>`, and `--from` and `--to` for part of it. Then sample it six times a second and look at every frame: a still can't show a beat with nothing on it, or a shot that has stopped moving.
+5. **Watch a draft,** with `--from <shot>` and `--to <shot>` for part of it:
+
+   ```sh
+   pnpm --filter studio film:render --film zoonk-2 --lang pt --cut tall --assets <work>/assets --audio <work>/mix-pt.wav --draft --out <work>/draft-pt-tall.mp4
+   ```
+
+   Then sample it six times a second and look at every frame: a still can't show a beat with nothing on it, or a shot that has stopped moving.
+
 6. **Get it watched.** You can't watch or listen, so show the draft to a model that can: `pnpm --filter studio film:watch <draft.mp4> "<question>"`. Ask, with timestamps, what the product is, how childish it looks, what drags, what's too fast to read and what sounds wrong, and for the Portuguese one, which lines sound translated. Ask two models: act on what both say or what you can confirm in the frames.
 7. **Render** without `--draft`. The wide cut is 4K.
 8. **Check the files** against [formats](formats.md), then open full-size frames from every shot of every file. For a 4K file, `python scripts/marketing/film/tiles.py <4k.mp4> <draft.mp4>` finds a frame where Chrome left a piece out, which sampled frames miss.
