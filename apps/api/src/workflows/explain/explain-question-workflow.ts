@@ -66,7 +66,7 @@ async function saveAndDraw({
 
   const imageScope = getImageScope({
     owner: ownerId ? { isAnonymous: goal.isGuest } : null,
-    ownerId,
+    visibility: ownerId ? "private" : "public",
   });
 
   if (saved.status === "saved" && imageScope) {

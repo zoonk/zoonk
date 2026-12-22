@@ -6,6 +6,8 @@ import { type AnswerExplanationTarget } from "../answer-explanations";
 import { parseItemContent } from "../item-content";
 
 export type OpenAnswerContext = {
+  /** The question is private, so its explanation is too. */
+  isPrivate: boolean;
   country: string | null;
   /** A language goal's question happens where this language is spoken. */
   targetLanguage: string | null;
@@ -21,7 +23,7 @@ export type OpenAnswerContext = {
 
 async function getItemContext(itemId: string): Promise<OpenAnswerContext | null> {
   const item = await prisma.item.findUnique({
-    include: { skill: { select: { country: true, targetLanguage: true } } },
+    include: { skill: { select: { country: true, targetLanguage: true, visibility: true } } },
     where: { id: itemId },
   });
 
@@ -38,6 +40,7 @@ async function getItemContext(itemId: string): Promise<OpenAnswerContext | null>
   return {
     ...parsed.content,
     country: item.skill.country,
+    isPrivate: item.teamOnly || item.skill.visibility === "private",
     language: item.language,
     storedContent: item.content,
     targetLanguage: item.skill.targetLanguage,
@@ -58,6 +61,7 @@ async function getStepContext({
           homeChapter: { select: { homeCourse: { select: { country: true } } } },
           language: true,
           targetLanguage: true,
+          visibility: true,
         },
       },
       skill: { select: { country: true } },
@@ -75,6 +79,7 @@ async function getStepContext({
     acceptedAnswers: content.acceptedAnswers ?? [],
     context: content.context ?? null,
     country: getLessonCountry({ course: step.lesson.homeChapter?.homeCourse, skill: step.skill }),
+    isPrivate: step.lesson.visibility === "private",
     keyPoints: content.keyPoints,
     language: step.lesson.language,
     question: content.question,

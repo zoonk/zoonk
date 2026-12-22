@@ -33,7 +33,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     model: "BrandDocument",
   }),
   "BrandDocument create": () => ({
-    create: { origin: "site", title: "Pricing", url: "https://papertrail.example/pricing" },
+    create: { title: "Pricing", url: "https://papertrail.example/pricing" },
     model: "BrandDocument",
   }),
   "BrandDocument set": ({ document }) => ({

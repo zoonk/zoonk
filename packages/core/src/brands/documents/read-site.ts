@@ -1,0 +1,120 @@
+import "server-only";
+import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/document-page";
+import { isAllowed } from "./_utils/robots";
+import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
+import { withoutTranslations } from "./_utils/translations";
+import { MAX_DOCUMENT_PAGES } from "./contract";
+import { type ReadingOutcome } from "./document-reading";
+import { listSitePages } from "./list-site-pages";
+
+const PAGES_AT_ONCE = 6;
+/** Refused this often with nothing read, the site is keeping us out. */
+const MAX_REFUSED = 18;
+const MAX_ADDRESSES = 20_000;
+/** Leaves the step running it time to finish before the platform ends it at 800 seconds. */
+const READING_MS = 600_000;
+
+type Results = { gone: string[]; problems: PageProblem[]; read: number };
+
+/** What a reading that brought nothing says went wrong: the reason most of its pages gave. */
+function toOutcome({ gone, problems, read }: Results, addresses: number): ReadingOutcome {
+  if (read > 0) {
+    const empty = problems.filter((problem) => problem === "empty").length;
+    return { found: addresses - gone.length - empty, gone, status: "read" };
+  }
+
+  if (problems.includes("blocked")) {
+    return { problem: "blocked", status: "failed" };
+  }
+
+  return { problem: problems.includes("empty") ? "empty" : "notFound", status: "failed" };
+}
+
+/**
+ * Reads a site or its section, following its map and its links up to the page limit. `savePages`
+ * gets each few pages as they arrive, so what's read shows while the rest is read. `known` are the
+ * addresses an earlier reading kept: one that answers no more is gone, and one that only failed to
+ * answer this time isn't.
+ */
+export async function readSite({
+  address,
+  known,
+  language,
+  now = Date.now,
+  savePages,
+}: {
+  address: string;
+  known: readonly string[];
+  /** The company's own: a page's translations are left out. */
+  language: string;
+  now?: () => number;
+  savePages: (pages: DocumentPage[]) => Promise<unknown>;
+}): Promise<ReadingOutcome> {
+  const endsAt = now() + READING_MS;
+  const { base, rules, urls } = await listSitePages(address);
+  const seen = new Set<string>();
+  const asked: string[] = [];
+  let waiting: string[] = [];
+
+  const results: Results = {
+    gone: known.filter((url) => !isPageOf({ base, url })),
+    problems: [],
+    read: 0,
+  };
+
+  const enqueue = (found: readonly string[]) => {
+    const added = found.filter((url) => {
+      const key = toAddressKey(url);
+      const isNew = !seen.has(key) && seen.size < MAX_ADDRESSES;
+
+      if (isNew) {
+        seen.add(key);
+      }
+
+      return isNew;
+    });
+
+    if (added.length > 0) {
+      const all = [...waiting, ...added];
+      waiting = withoutTranslations({ addresses: all, among: [...asked, ...all], base, language });
+    }
+  };
+
+  enqueue([...urls, ...known.filter((url) => isPageOf({ base, url }))]);
+
+  while (waiting.length > 0 && results.read < MAX_DOCUMENT_PAGES && now() < endsAt) {
+    const batch = waiting.slice(0, PAGES_AT_ONCE);
+    waiting = waiting.slice(PAGES_AT_ONCE);
+    asked.push(...batch);
+
+    // oxlint-disable-next-line no-await-in-loop -- A few pages at a time, so we never crowd a site.
+    const reads = await Promise.all(batch.map((url) => readDocumentPage({ base, url })));
+    const pages = reads.flatMap((read) => (read.status === "read" ? read.page : []));
+
+    // oxlint-disable-next-line no-await-in-loop -- Saved before the next pages take its memory.
+    await savePages(pages);
+    results.read += pages.length;
+
+    reads.forEach((read, position) => {
+      if (read.status !== "read") {
+        results.problems.push(read.status);
+      }
+
+      if (read.status === "notFound") {
+        results.gone.push(batch[position] ?? "");
+      }
+    });
+
+    enqueue(
+      reads
+        .flatMap((read) => read.links)
+        .filter((url) => isLinkedPageOf({ base, url }) && isAllowed({ rules, url })),
+    );
+
+    if (results.read === 0 && results.problems.length >= MAX_REFUSED) {
+      break;
+    }
+  }
+
+  return toOutcome(results, asked.length + waiting.length);
+}

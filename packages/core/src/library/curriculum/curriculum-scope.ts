@@ -12,6 +12,8 @@ export type CurriculumScope = {
   generalGoal: string | null;
   language: string;
   ownerId: string | null;
+  /** Set when only this company's team reads the content. */
+  teamId?: string | null;
   targetLanguage: string | null;
 };
 

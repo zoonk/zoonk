@@ -3,7 +3,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { COURSE_ORGANIZATION_SELECT, getContentOwner } from "../_utils/content-organization";
-import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
 import { loadLessonDataTables } from "../data-tables/load-data-tables";
@@ -13,6 +13,7 @@ import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
 import { readLessonMapSentences } from "../lessons/lesson-map";
+import { toPrivateTo } from "../private-to";
 import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-product";
 import {
   getSiblingsChapterId,
@@ -49,6 +50,7 @@ async function loadSecondTakeSpecInputs({
   skillId: string;
 }): Promise<LessonSpecInputs | null> {
   const { language, ownerId, targetLanguage } = lesson;
+  const { teamId } = toPrivateTo(lesson);
 
   const source = await findSecondTakeSource({
     contentOwner: getContentOwner(lesson),
@@ -74,7 +76,7 @@ async function loadSecondTakeSpecInputs({
       chapterTitle: chapter?.title ?? source.title,
       country,
       courseTitle: chapter?.homeCourse?.title ?? chapter?.title ?? source.title,
-      isPrivate: ownerId !== null,
+      isPrivate: lesson.visibility === "private",
       language,
       lessonCanDo: source.canDo ?? undefined,
       lessonDescription: source.description,
@@ -85,7 +87,7 @@ async function loadSecondTakeSpecInputs({
       skills: [skill.name],
       targetLanguage,
     },
-    scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage },
+    scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage, teamId },
   };
 }
 
@@ -132,7 +134,8 @@ async function loadDeepeningSpecInputs({
   anchorId: string;
   lesson: LessonForSpec;
 }): Promise<LessonSpecInputs | null> {
-  const { language, ownerId, targetLanguage } = lesson;
+  const { language, targetLanguage } = lesson;
+  const readers = toPrivateTo(lesson);
 
   const anchor = await prisma.lesson.findFirst({
     select: {
@@ -147,7 +150,7 @@ async function loadDeepeningSpecInputs({
       summary: true,
       title: true,
     },
-    where: { ...libraryRowsVisibleTo(ownerId), id: anchorId, language, targetLanguage },
+    where: { ...libraryRowsFor(readers), id: anchorId, language, targetLanguage },
   });
 
   if (!anchor) {
@@ -185,7 +188,7 @@ async function loadDeepeningSpecInputs({
       skills,
       targetLanguage,
     },
-    scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage },
+    scope: { audience, country, generalGoal: null, language, targetLanguage, ...readers },
   };
 }
 
@@ -242,7 +245,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       loadChapterLessons({
         chapterId: getSiblingsChapterId(lesson),
         lessonId,
-        ownerId: lesson.ownerId,
+        readers: toPrivateTo(lesson),
       }),
       loadLessonExams({ ...goalsOf, language: lesson.language }),
       loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
@@ -275,8 +278,8 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       country,
       generalGoal: null,
       language: lesson.language,
-      ownerId: lesson.ownerId,
       targetLanguage: lesson.targetLanguage,
+      ...toPrivateTo(lesson),
     },
   };
 }

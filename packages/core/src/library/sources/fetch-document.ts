@@ -20,6 +20,11 @@ export class PermanentDocumentError extends Error {
   override name = "PermanentDocumentError";
 }
 
+/** The status a server answered instead of the document. */
+export function readFailedStatus(error: Error): number | null {
+  return typeof error.cause === "number" ? error.cause : null;
+}
+
 export type FetchedDocument = {
   bytes: Uint8Array;
   /** The charset the response declares, which outranks one the page declares itself. */
@@ -167,7 +172,7 @@ export async function fetchDocument(
         ? PermanentDocumentError
         : Error;
 
-    throw new Failure(`Fetching ${fetched.url} failed with status ${status}`);
+    throw new Failure(`Fetching ${fetched.url} failed with status ${status}`, { cause: status });
   }
 
   const contentType = fetched.response.headers.get("content-type") ?? "";
