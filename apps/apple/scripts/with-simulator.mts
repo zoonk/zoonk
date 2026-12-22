@@ -180,7 +180,8 @@ async function test({
 
       const result = await runForegroundCommand({
         args: [
-          ...testArgs,
+          // CI's log names each test as it starts, so a run that is cut off still shows where it was.
+          ...testArgs.filter((arg) => !process.env.CI || arg !== "-quiet"),
           ...defaultResultBundleArgs,
           "-testProductsPath",
           testProductsPath,
