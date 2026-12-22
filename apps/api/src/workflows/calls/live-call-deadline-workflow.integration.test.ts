@@ -1,6 +1,6 @@
 import { waitForSleep } from "@workflow/vitest";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { closeGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -28,7 +28,7 @@ async function liveConnection() {
       costMicros: 72_500,
       deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
       heldSeconds: HELD_SECONDS,
-      liveModel: LIVE_CONVERSATION_MODEL,
+      liveModel: GEMINI_LIVE_MODEL,
       providerSessionId,
       startedAt,
       state: "live",

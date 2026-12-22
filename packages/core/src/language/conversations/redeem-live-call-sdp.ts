@@ -42,16 +42,13 @@ type Prepared =
   | Refusal
   | {
       /** What each provider is told differs, such as GPT-Live's rule never to delegate. */
-      buildCall: (provider: LiveCallProvider) => Omit<StartingLiveCall, "sdp" | "signal" | "turns">;
+      buildCall: (
+        provider: LiveCallProvider,
+      ) => Omit<StartingLiveCall, "sdp" | "signal" | "turns" | "usage">;
       chain: LiveCallProvider[];
       connection: OwnedLiveCallConnection;
       status: "prepared";
     };
-
-/** The provider an attempt belongs to, whose bill may start as its session is asked for. */
-function bindTo({ billsFromCreation, model }: LiveCallProvider, now: Date) {
-  return { liveModel: model, providerSessionId: null, startedAt: billsFromCreation ? now : null };
-}
 
 function unusableReservation({
   connection,
@@ -127,15 +124,14 @@ async function prepareCreation({
       return unchanged({ status: "callsPaused" as const });
     }
 
-    const lockedAt = new Date();
-    const unusable = unusableReservation({ connection, now: lockedAt });
+    const unusable = unusableReservation({ connection, now: new Date() });
 
     if (unusable) {
       return unchanged(unusable);
     }
 
     const starting = await transaction.liveCallConnection.update({
-      data: { ...bindTo(first, lockedAt), state: "starting" },
+      data: { liveModel: first.model, state: "starting" },
       where: { id: connection.id },
     });
 
@@ -194,17 +190,11 @@ async function moveStart({
       return unchanged(false);
     }
 
-    const moved = await transaction.liveCallConnection.update({
-      data: {
-        ...data,
-        ...(data.state === "live" && { startedAt: connection.startedAt ?? new Date() }),
-      },
-      where: { id: connection.id },
-    });
+    await transaction.liveCallConnection.update({ data, where: { id: connection.id } });
 
-    if (moved.startedAt && moved.providerSessionId) {
+    if (data.startedAt) {
       await transaction.languageConversation.updateMany({
-        data: { liveModel: moved.liveModel, startedAt: moved.startedAt },
+        data: { liveModel: provider.model, startedAt: data.startedAt },
         where: { id: conversation.id, startedAt: null },
       });
     }
@@ -231,26 +221,6 @@ async function abandonStart({ connectionId }: Pick<Attempt, "connectionId">) {
 const HAND_OVER_MS = 10_000;
 const LAST_ATTEMPT_MS = 15_000;
 
-/** Measured: a session OpenAI made and nobody joined closed itself after this long. */
-const UNCLAIMED_SESSION_SECONDS = 28;
-
-function isTimeout(error: Error) {
-  return error.name === "TimeoutError";
-}
-
-/**
- * The learner's time isn't charged for our provider's failure. One that bills from creation and
- * never answered may have made a session all the same, so its cost is recorded as an estimate.
- */
-async function recordLostAttempt({ connectionId, provider, userId }: Attempt) {
-  await provider.recordUsage({
-    analytics: { contentScope: "personal", distinctId: userId },
-    costMicros: provider.getCostMicros(UNCLAIMED_SESSION_SECONDS),
-    runId: connectionId,
-    seconds: UNCLAIMED_SESSION_SECONDS,
-  });
-}
-
 type Connected = { protocol: LiveCallProtocol; sdp: string; sessionId: string };
 
 /** The first provider in the chain to answer, or null when the call was ended while it was starting. */
@@ -272,14 +242,23 @@ async function connectApp({
   const signal = AbortSignal.timeout(next ? HAND_OVER_MS : LAST_ATTEMPT_MS);
 
   const opened = await safeAsync(() =>
-    provider.open({ ...prepared.buildCall(provider), ...offer, signal }, (providerSessionId) =>
-      moveStart({ ...attempt, data: { providerSessionId } }),
+    provider.open(
+      {
+        ...prepared.buildCall(provider),
+        ...offer,
+        signal,
+        usage: { analytics: { contentScope: "personal", distinctId: userId }, runId: connectionId },
+      },
+      {
+        goLive: (providerSessionId, startedAt) =>
+          moveStart({ ...attempt, data: { providerSessionId, startedAt, state: "live" } }),
+        save: (providerSessionId) => moveStart({ ...attempt, data: { providerSessionId } }),
+      },
     ),
   );
 
   if (!opened.error) {
-    const live = opened.data && (await moveStart({ ...attempt, data: { state: "live" } }));
-    return opened.data && live ? { ...opened.data, protocol: provider.protocol } : null;
+    return opened.data && { ...opened.data, protocol: provider.protocol };
   }
 
   if (!next) {
@@ -293,11 +272,11 @@ async function connectApp({
     to: next.model,
   });
 
-  if (provider.billsFromCreation && isTimeout(opened.error)) {
-    await recordLostAttempt(attempt);
-  }
+  const handedOver = await moveStart({
+    ...attempt,
+    data: { liveModel: next.model, providerSessionId: null },
+  });
 
-  const handedOver = await moveStart({ ...attempt, data: bindTo(next, new Date()) });
   return handedOver ? connectApp({ chain: rest, prepared, ...offer }) : null;
 }
 

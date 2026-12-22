@@ -1,4 +1,5 @@
 import {
+  closeGeminiLiveSession,
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
@@ -205,6 +206,36 @@ describe("a live call's fallback", () => {
     ).resolves.toMatchObject([{ seconds: 0 }]);
   });
 
+  it.each([
+    { order: "first", providers: GPT_FIRST },
+    { order: "last", providers: GEMINI_FIRST },
+  ])(
+    "records once, and never charges, a GPT-Live session nobody joined because the learner ended the call, tried $order",
+    async ({ providers }) => {
+      const { connectionId, offer, user } = await call(providers);
+      vi.mocked(createGeminiLiveSession).mockRejectedValue(new Error("Google is down (503)"));
+
+      vi.mocked(createGptLiveSession).mockImplementation(async () => {
+        await endLiveCall({ connectionId, reason: "learner" });
+        return { sdp: "test-answer", sessionId: "gpt-unwanted" };
+      });
+
+      await expect(offer()).resolves.toStrictEqual({ status: "previousConnectionClosing" });
+
+      expect(hangUpGptLiveSession).toHaveBeenCalledExactlyOnceWith("gpt-unwanted");
+      expect(recordGptLiveUsage).toHaveBeenCalledOnce();
+
+      const row = await connection(connectionId);
+
+      // No session on the row, so it opens no talk window and uses up no checkpoint.
+      expect(row).toMatchObject({ costMicros: 0, providerSessionId: null, startedAt: null });
+
+      await expect(
+        prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      ).resolves.toMatchObject([{ costMicros: 0, seconds: 0 }]);
+    },
+  );
+
   it("doesn't hand a call over that the learner ended meanwhile", async () => {
     const { connectionId, offer } = await call();
 
@@ -223,8 +254,8 @@ describe("a live call's fallback", () => {
     const saves: Promise<boolean>[] = [];
 
     // Its request was given up on, yet Google made the session and says so later.
-    const open = vi.spyOn(geminiLive, "open").mockImplementation((_call, save) => {
-      saves.push(late.promise.then(() => save("late-session")));
+    const open = vi.spyOn(geminiLive, "open").mockImplementation((_call, start) => {
+      saves.push(late.promise.then(() => start.save("late-session")));
       return Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
     });
 
@@ -266,6 +297,35 @@ describe("a live call's fallback", () => {
     vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
 
     await expect(start()).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("leaves a call alone that moved to GPT-Live and went live while another tab asked Google about it", async () => {
+    const { connectionId, offer, user } = await call();
+    const other = await anotherLiveConversation({ userId: user.id });
+    const google = Promise.withResolvers<"ended">();
+    const connecting = Promise.withResolvers<string>();
+    vi.mocked(connectGeminiLiveSession).mockReturnValue(connecting.promise);
+    vi.mocked(closeGeminiLiveSession).mockReturnValue(google.promise);
+    vi.mocked(isGptLiveSessionOn).mockResolvedValue(true);
+
+    const starting = offer();
+    await vi.waitFor(() => expect(connectGeminiLiveSession).toHaveBeenCalledOnce());
+
+    const secondTab = connectLanguageConversation({
+      conversationId: other.id,
+      scheduleDeadline: async () => null,
+    });
+
+    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
+    connecting.reject(new Error("Google can't answer the offer (502)"));
+
+    await expect(starting).resolves.toMatchObject({ protocol: "gpt-live", status: "ready" });
+
+    google.resolve("ended");
+
+    await expect(secondTab).resolves.toMatchObject({ connectionId, status: "callInProgress" });
+    await expect(connection(connectionId)).resolves.toMatchObject({ state: "live" });
+    expect(hangUpGptLiveSession).not.toHaveBeenCalled();
   });
 
   it("pauses calls only without any model to take them", async () => {

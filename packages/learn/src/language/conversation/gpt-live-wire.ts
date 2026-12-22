@@ -73,6 +73,14 @@ export function createGptLiveWire(): LiveCallWire {
   let turnAt: number | null = null;
   let opening: Opening | null = null;
   let asked = false;
+  /** The call waits for the greeting's turn, so one that won't come still ends. */
+  let skipped = false;
+
+  /** The learner spoke or wrote first: the greeting would talk over them, so nobody waits for it. */
+  const dropOpening = () => {
+    skipped ||= opening !== null;
+    opening = null;
+  };
 
   const readWords = (event: unknown, speaker: LiveCallSpeaker, at: number): LiveCallEvent[] => {
     const text = getString(event, "delta");
@@ -91,6 +99,7 @@ export function createGptLiveWire(): LiveCallWire {
     heard[speaker] = { endMs: getNumber(event, "end_ms") ?? startMs, startMs, stretch };
 
     if (speaker === "learner") {
+      dropOpening();
       // Late words of an exchange the character is already answering, not the learner's next ones.
       turnAt = turnAt !== null && answered ? at : turnAt;
       return [words];
@@ -108,7 +117,6 @@ export function createGptLiveWire(): LiveCallWire {
     }
   };
 
-  /** The call waits for the character's first turn, so one that never comes ends here. */
   const retryOpening = (at: number): WireStep => {
     if (!opening || opening.heardAt === null || at - opening.heardAt < OPENING_RETRY_MS) {
       return { events: [], replies: [] };
@@ -160,9 +168,15 @@ export function createGptLiveWire(): LiveCallWire {
         return append({ channel: "commentary", eventId: openingId(1), text });
       }
 
+      dropOpening();
       return append({ channel: "commentary", text });
     },
     tick: (at) => {
+      if (skipped) {
+        skipped = false;
+        return { events: turnAt === null ? [{ type: "turnEnded" }] : [], replies: [] };
+      }
+
       if (turnAt !== null && at - turnAt >= TURN_SETTLED_MS) {
         turnAt = null;
         return { events: [{ type: "turnEnded" }], replies: [] };

@@ -1,11 +1,14 @@
 import "server-only";
 import { type LiveCallConnection, type LiveCallEndReason, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
-import { getEndingCharge, secondsBetween } from "./_utils/live-call-money";
-import { type LiveCallClosing } from "./_utils/live-call-provider";
+import { getEndingCharge } from "./_utils/live-call-money";
+import { type LiveCallClosing, type LiveCallProvider } from "./_utils/live-call-provider";
 import { getLiveCallProvider } from "./_utils/live-call-providers";
+import { secondsBetween } from "./_utils/seconds-between";
 import { settleLiveCall } from "./_utils/settle-live-call";
 
 /** `held`: an app is still connected, and only that app can end the call. */
@@ -76,15 +79,51 @@ async function settle({
   });
 }
 
+type OpenCall = { connection: LiveCallConnection; provider: LiveCallProvider };
+
+/** A call still starting has nobody to ask about yet; one whose app vanished cuts nobody off. */
+async function wouldCutOff({
+  connection: { providerSessionId, state },
+  provider: { isOn },
+}: OpenCall): Promise<boolean> {
+  if (!isOn || state === "reserved") {
+    return false;
+  }
+
+  if (!providerSessionId) {
+    return true;
+  }
+
+  const { data, error } = await safeAsync(() => isOn(providerSessionId));
+
+  if (error) {
+    logWarning("[live-calls] The provider didn't say whether a call is on, so it counts as on:", {
+      error,
+    });
+  }
+
+  return data ?? true;
+}
+
+async function closeSession({
+  connection: { providerSessionId },
+  provider,
+}: OpenCall): Promise<LiveCallClosing | null> {
+  return providerSessionId ? provider.close(providerSessionId) : null;
+}
+
 /**
  * Trusted callers only: ownership of the connection must already be checked. Throws when the provider
  * doesn't say how the call stands, and the call stays open: it's over only once the provider says so.
  */
 export async function endLiveCall({
   connectionId,
+  cutsOff = true,
   reason,
 }: {
   connectionId: string;
+  /** False leaves a call someone may be on alone, as one an app still holds, whoever provides it. */
+  cutsOff?: boolean;
   reason: LiveCallEndReason;
 }): Promise<EndLiveCallResult> {
   const connection = await prisma.liveCallConnection.findUnique({ where: { id: connectionId } });
@@ -99,9 +138,10 @@ export async function endLiveCall({
 
   const provider = getLiveCallProvider(connection.liveModel);
 
-  const closing = connection.providerSessionId
-    ? await provider.close(connection.providerSessionId)
-    : null;
+  const closing =
+    cutsOff || !(await wouldCutOff({ connection, provider }))
+      ? await closeSession({ connection, provider })
+      : "held";
 
   if (closing === "held") {
     await prisma.liveCallConnection.updateMany({
@@ -116,7 +156,7 @@ export async function endLiveCall({
 
   // A provider was given the call meanwhile, so what was said before, or never asked, no longer holds.
   if (settled === "moved") {
-    return endLiveCall({ connectionId, reason });
+    return endLiveCall({ connectionId, cutsOff, reason });
   }
 
   if (settled) {

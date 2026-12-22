@@ -17,6 +17,15 @@ export type GptLiveAnswer = {
   status: number;
 };
 
+function parseBody(text: string): unknown {
+  try {
+    return JSON.parse(text);
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Plain text is an answer too, told by its status.
+  } catch {
+    return text;
+  }
+}
+
 export async function callGptLive({
   body,
   method = "POST",
@@ -38,8 +47,8 @@ export async function callGptLive({
     signal,
   });
 
-  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON is told by its status alone.
-  const answer: unknown = await response.json().catch(() => null);
+  // Read before it's parsed, so an answer that stops halfway is a failed request, not an odd body.
+  const answer = parseBody(await response.text());
   const error = isJsonObject(answer) ? answer.error : null;
 
   const isOver =

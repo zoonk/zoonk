@@ -11,6 +11,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { getGptLiveCostMicros } from "../../../entitlements/limits";
 import { type LiveCallClosing, type LiveCallProvider } from "./live-call-provider";
+import { secondsBetween } from "./seconds-between";
 
 /**
  * OpenAI can answer 503 even for a session it already closed, so a hangup it doesn't confirm still
@@ -30,34 +31,51 @@ async function close(sessionId: string): Promise<LiveCallClosing> {
   return data ?? "hungUp";
 }
 
+/** Measured: a session OpenAI made and nobody joined closed itself after this long. */
+const UNCLAIMED_SESSION_SECONDS = 28;
+
 export const gptLive: LiveCallProvider = {
-  billsFromCreation: true,
   close,
   delegates: true,
   getCostMicros: getGptLiveCostMicros,
   isAvailable: isGptLiveAvailable,
   isOn: isGptLiveSessionOn,
   model: GPT_LIVE_MODEL,
-  async open({ instructions, opening, sdp, signal, targetLanguage, turns }, save) {
-    const created = await createGptLiveSession({
-      greeting: opening,
-      instructions,
-      sdp,
-      signal,
-      turns,
-      voice: getGptLiveVoice(targetLanguage),
-    });
+  async open({ instructions, opening, sdp, signal, targetLanguage, turns, usage }, start) {
+    const startedAt = new Date();
 
-    const saved = await safeAsync(() => save(created.sessionId));
+    const created = await safeAsync(() =>
+      createGptLiveSession({
+        greeting: opening,
+        instructions,
+        sdp,
+        signal,
+        turns,
+        voice: getGptLiveVoice(targetLanguage),
+      }),
+    );
 
-    if (saved.data) {
-      return created;
+    if (created.error) {
+      // OpenAI may have made a session without our hearing its name, and it bills from there.
+      if (created.error.name === "TimeoutError") {
+        await recordGptLiveUsage({ ...usage, seconds: UNCLAIMED_SESSION_SECONDS });
+      }
+
+      throw created.error;
     }
 
-    await close(created.sessionId);
+    const { sessionId } = created.data;
+    const live = await safeAsync(() => start.goLive(sessionId, startedAt));
 
-    if (saved.error) {
-      throw saved.error;
+    if (live.data) {
+      return created.data;
+    }
+
+    await close(sessionId);
+    await recordGptLiveUsage({ ...usage, seconds: secondsBetween(startedAt, new Date()) });
+
+    if (live.error) {
+      throw live.error;
     }
 
     return null;

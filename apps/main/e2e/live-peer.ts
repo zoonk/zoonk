@@ -82,12 +82,11 @@ function installPeer({
         : null,
   };
 
-  const model = mode === "fallback" ? openAi : google;
-
   class FakeChannel extends EventTarget {
     binaryType = "blob";
     earlierTurns = 0;
     label = "events";
+    model: typeof google | typeof openAi = google;
     readyState = "connecting";
     private said = 0;
     private speaking = Promise.resolve();
@@ -99,7 +98,7 @@ function installPeer({
     }
 
     send(data: string) {
-      const cue = model.textOf(JSON.parse(data));
+      const cue = this.model.textOf(JSON.parse(data));
 
       if (cue === null) {
         throw new Error(`The model doesn't answer this aloud: ${data}`);
@@ -130,13 +129,13 @@ function installPeer({
 
     private async say(line: string) {
       this.said += 1;
-      this.emit(model.before);
+      this.emit(this.model.before);
 
       await new Promise((resolve) => {
         setTimeout(resolve, answerMs);
       });
 
-      this.emit([...model.say(line, this.said), ...model.after]);
+      this.emit([...this.model.say(line, this.said), ...this.model.after]);
     }
   }
 
@@ -146,7 +145,7 @@ function installPeer({
     localDescription: RTCSessionDescriptionInit | null = null;
     /** With Google the app's own channel never opens, so a call that used it goes nowhere. */
     private readonly offered = new FakeChannel();
-    private readonly channel = mode === "fallback" ? this.offered : new FakeChannel();
+    private channel = new FakeChannel();
     private readonly senders: { track: MediaStreamTrack }[] = [];
     private readonly drop = () => this.channel.drop();
 
@@ -174,6 +173,12 @@ function installPeer({
       this.dispatchEvent(new Event("connectionstatechange"));
 
       const turns = /^a=x-e2e-turns:(?<count>\d+)$/mu.exec(answer.sdp ?? "")?.groups?.count;
+
+      if (answer.sdp?.includes("x-e2e-gpt-live")) {
+        this.channel = this.offered;
+        this.channel.model = openAi;
+      }
+
       this.channel.earlierTurns = Number(turns ?? 0);
       this.channel.readyState = "open";
 
@@ -182,7 +187,7 @@ function installPeer({
       }
 
       if (mode !== "silent") {
-        this.channel.emit([model.start]);
+        this.channel.emit([this.channel.model.start]);
       }
 
       return Promise.resolve();

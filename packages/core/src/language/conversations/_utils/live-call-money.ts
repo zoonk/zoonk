@@ -2,13 +2,10 @@ import { type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../../../entitlements/limits";
 import { getLiveCallProvider } from "./live-call-providers";
+import { secondsBetween } from "./seconds-between";
 
 /** Google drops any connection within an hour; allow for its goodbye. GPT-Live's calls are hung up well before. */
 const LONGEST_BILLED_SECONDS = 3720;
-
-export function secondsBetween(from: Date, to: Date): number {
-  return Math.max(0, Math.ceil((to.getTime() - from.getTime()) / MS_PER_SECOND));
-}
 
 function getCostSince({
   liveModel,

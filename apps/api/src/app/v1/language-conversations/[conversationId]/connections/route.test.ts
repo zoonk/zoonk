@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { authenticatedCallFixture } from "@/workflows/calls/_test-utils/live-call-fixtures";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import {
   closeGeminiLiveSession,
   createGeminiLiveSession,
@@ -8,7 +9,6 @@ import {
   createGptLiveSession,
   hangUpGptLiveSession,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { NextRequest } from "next/server";
@@ -113,7 +113,7 @@ async function openGeminiCall(conversationId: string) {
     costMicros: 0,
     deadlineAt: new Date(Date.now() + 120_000),
     heldSeconds: 60,
-    liveModel: LIVE_CONVERSATION_MODEL,
+    liveModel: GEMINI_LIVE_MODEL,
     userId,
   };
 }

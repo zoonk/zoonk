@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import {
   closeGeminiLiveSession,
   connectGeminiLiveSession,
@@ -10,7 +11,6 @@ import {
   createGptLiveSession,
   isGptLiveAvailable,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -813,7 +813,7 @@ describe("live calls", () => {
 
       await transaction.liveCallConnection.update({
         data: {
-          liveModel: LIVE_CONVERSATION_MODEL,
+          liveModel: GEMINI_LIVE_MODEL,
           providerSessionId: "session-saved",
           state: "starting",
         },

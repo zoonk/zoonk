@@ -12,6 +12,8 @@ export type StartingLiveCall = {
   targetLanguage: string;
   targetRegion: string | null;
   turns: readonly ConversationTurn[];
+  /** Whose spend a start that fails is. */
+  usage: Pick<LiveCallUsage, "analytics" | "runId">;
 };
 
 type LiveCallUsage = {
@@ -21,10 +23,16 @@ type LiveCallUsage = {
   seconds: number;
 };
 
+/** Each step holds only while nothing ended the call and it's still this provider's to start. */
+type LiveCallStart = {
+  /** Keeps the session's name before anyone can be on it. */
+  save: (sessionId: string) => Promise<boolean>;
+  /** The app is about to get its answer. `startedAt` is when the provider's bill started. */
+  goLive: (sessionId: string, startedAt: Date) => Promise<boolean>;
+};
+
 /** One company's live model. Everything that differs between them on our server is in here. */
 export type LiveCallProvider = {
-  /** Its clock starts as the session is asked for, so a start that fails can cost too. */
-  billsFromCreation: boolean;
   /**
    * `hungUp`: someone was on it until now. `alreadyEnded`: nobody has been for a while. `held`: an
    * app still is, and only that app can end the call. Rejects without proof.
@@ -39,10 +47,13 @@ export type LiveCallProvider = {
    */
   isOn: ((sessionId: string) => Promise<boolean>) | null;
   model: string;
-  /** Answers the app's offer. `save` keeps the session's name, and says no once the call is unwanted. */
+  /**
+   * Answers the app's offer, or null once the call is unwanted. What it spent on a start that never
+   * went live, it records itself: the learner isn't charged for one.
+   */
   open: (
     call: StartingLiveCall,
-    save: (sessionId: string) => Promise<boolean>,
+    start: LiveCallStart,
   ) => Promise<{ sdp: string; sessionId: string } | null>;
   /** What the app speaks on the call's data channel. */
   protocol: LiveCallProtocol;

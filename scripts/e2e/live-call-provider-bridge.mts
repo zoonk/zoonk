@@ -71,10 +71,12 @@ function createSession({
 }
 
 function connectSession({
+  gptLive,
   response,
   sdp,
   session,
 }: {
+  gptLive: boolean;
   response: ServerResponse;
   sdp: string;
   session: Session;
@@ -86,8 +88,10 @@ function connectSession({
     return;
   }
 
-  // The browser's fake peer hears how many earlier turns reached the provider through its answer.
-  json(response, { sdp: `${TEST_LIVE_SDP_ANSWER}a=x-e2e-turns:${session.turns}\r\n` });
+  // The browser's fake peer hears through its answer which model it plays, and how many earlier
+  // turns reached the provider.
+  const model = gptLive ? "a=x-e2e-gpt-live\r\n" : "";
+  json(response, { sdp: `${TEST_LIVE_SDP_ANSWER}a=x-e2e-turns:${session.turns}\r\n${model}` });
 }
 
 function checkSession(session: Session | undefined, response: ServerResponse) {
@@ -132,7 +136,7 @@ function runOperation({
   }
 
   if ((operation === "webrtc" || operation === "gpt-live") && body.sdp) {
-    connectSession({ response, sdp: body.sdp, session });
+    connectSession({ gptLive: operation === "gpt-live", response, sdp: body.sdp, session });
     return;
   }
 

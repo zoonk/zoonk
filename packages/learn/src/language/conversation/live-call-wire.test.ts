@@ -206,6 +206,21 @@ describe("the GPT-Live wire", () => {
     ]);
   });
 
+  it("drops the opening once the learner speaks or writes first, so the character doesn't greet over them", () => {
+    const opening = [{ at: 0, say: "Greet the caller." }, acknowledged(100, "opening-1")];
+
+    expect(
+      runGptLive({ steps: [...opening, learner(5000, 3500, "Hello?")], until: 12_000 }).slice(1),
+    ).toStrictEqual(["5000 learner-0: Hello?", "5000 turnEnded"]);
+
+    expect(
+      runGptLive({
+        steps: [...opening, { at: 200, say: "They typed: hello" }],
+        until: 12_000,
+      }).slice(1),
+    ).toStrictEqual(["200 sent session.commentary.append | They typed: hello", "200 turnEnded"]);
+  });
+
   it("never asks again once the character spoke", () => {
     expect(
       runGptLive({
