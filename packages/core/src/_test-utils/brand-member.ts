@@ -52,7 +52,7 @@ export async function signInWithPasskey(user: User): Promise<RestoreKeyAuthentic
   return key;
 }
 
-export function signOnMain({
+function signOnMain({
   challenge,
   key,
 }: {
