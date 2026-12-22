@@ -188,7 +188,12 @@ describe(toUnderstandingView, () => {
   it("reads an instrument it teaches as a goal to play it, which the card can change", async () => {
     const { card, view } = await instrumentView("Sax");
 
-    expect(card?.draft).toMatchObject({ instrument: "altoSax", kind: "learn", title: "Alto sax" });
+    expect(card?.draft).toMatchObject({
+      details: { playsInstrument: "altoSax" },
+      instrument: "altoSax",
+      kind: "learn",
+      title: "Alto sax",
+    });
 
     const understanding = view.status === "goals" ? view : { goals: [], status: "goals" as const };
 

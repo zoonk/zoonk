@@ -252,6 +252,44 @@ async function toEndBeats({
   };
 }
 
+/**
+ * An app that can't play sets (the store's up to v2.13.0) goes on without them, so a lesson can end
+ * the last of its block with nothing played there. What closes that block would only play its
+ * lessons' sets again, so it's passed over too. Whether it was.
+ */
+async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promise<boolean> {
+  const { closer } = place.block;
+  const played = closer?.key === place.stage.end?.key ? place.stage.items : place.block.lessons;
+
+  const due =
+    getPlanInstrument(facts) !== null &&
+    item.kind === "lesson" &&
+    closer?.status === "todo" &&
+    place.block.lessons.every((row) => row.status !== "todo") &&
+    !facts.active.some(({ payload }) => payload.planItemId === closer.id);
+
+  if (!due || !closer.id) {
+    return false;
+  }
+
+  const attempt = await tx.attempt.findFirst({
+    select: { id: true },
+    where: {
+      skill: {
+        lessons: { some: { lessonId: { in: played.flatMap((row) => row.lessonId ?? []) } } },
+      },
+      userId: goal.userId,
+    },
+  });
+
+  if (attempt) {
+    return false;
+  }
+
+  await tx.planItem.update({ data: { status: "skipped" }, where: { id: closer.id } });
+  return true;
+}
+
 async function loadEnded(
   tx: TransactionClient,
   { itemId, now }: Pick<FinishedStop, "itemId" | "now">,
@@ -278,7 +316,12 @@ export async function settleFinishedStop(
   tx: TransactionClient,
   { duel = false, itemId, now, outcome, wasTodo }: FinishedStop & { duel?: boolean },
 ): Promise<FinishFacts> {
-  const ended = await loadEnded(tx, { itemId, now });
+  const finished = await loadEnded(tx, { itemId, now });
+
+  const ended =
+    finished && (await passOverUnplayed(finished))
+      ? await loadEnded(tx, { itemId, now })
+      : finished;
 
   if (!ended) {
     return NOTHING_FINISHED;

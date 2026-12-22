@@ -1,5 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { getActivityDay } from "../../learner/_utils/activity-day";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { playTemplate } from "../../library/activities/templates/play";
 import { type PlayFields, type PlayedSet } from "../../library/instruments/play-contract";
@@ -15,10 +16,13 @@ import { doneBeat } from "../story-facts";
 import { completeBlockMoment } from "./block-completion";
 import { getBlockEvents } from "./block-events";
 import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
-import { completePlanItem } from "./plan-items";
+import { finishNeutralMoment } from "./finish-empty-block";
+import { completePlanItem, passOverPlanItem } from "./plan-items";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { trackBlockCompleted } from "./session-events";
+import { buildSkipStory } from "./story-beats";
 import { type StudySessionRow } from "./study-session-access";
+import { loadWeekBeat } from "./week-beat";
 
 type PlayedBlock = {
   block: StudySessionBlock;
@@ -141,10 +145,77 @@ async function settlePlayedSet(
   return { energy: progress.energy, payload: settled, seconds };
 }
 
+async function passOverLockedSet(
+  tx: TransactionClient,
+  { block, session, timeZone, userId }: Omit<PlayedBlock, "played">,
+): Promise<void> {
+  const payload = readBlockPayload(block);
+  const { planItemId } = payload;
+  const now = new Date();
+  const wasTodo = planItemId ? await passOverPlanItem(tx, { planItemId, userId }) : false;
+
+  const facts =
+    planItemId && wasTodo
+      ? await settleFinishedStop(tx, { itemId: planItemId, now, outcome: "skipped", wasTodo })
+      : {};
+
+  const completionId = block.id;
+  const story = buildSkipStory({ completionId, facts });
+  const localDate = getActivityDay({ finishedAt: now, goal: session.goal, timeZone });
+
+  // The iPhone's v2.13.0 draws a story with no screen as a blank one nothing closes.
+  const beats =
+    story.beats.length > 0
+      ? story.beats
+      : [await loadWeekBeat({ client: tx, completionId, localDate, userId })];
+
+  await tx.studySessionBlock.update({
+    data: {
+      payload: {
+        ...payload,
+        skippedAt: now.toISOString(),
+        story: { ...story, beats },
+        timing: pausedBlockTiming({ block, now }),
+      },
+      status: "skipped",
+    },
+    where: { id: block.id },
+  });
+}
+
+/**
+ * The store builds up to v2.13.0 can't play a set: they show its block as one with nothing left to
+ * answer, whose Finish says nothing about playing. That Finish skips the set, so the plan goes on
+ * and nothing counts as played.
+ */
+async function passOverSet(input: PlayedBlock): Promise<FinishStudyBlockResult> {
+  const { block, session, userId } = input;
+
+  await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
+    const current = await tx.studySessionBlock.findUnique({ where: { id: block.id } });
+
+    return current?.status === "active"
+      ? passOverLockedSet(tx, { ...input, block: current })
+      : unchanged(null);
+  });
+
+  const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+  // Skipped from the menu instead, it has no story to tell.
+  return current.status === "skipped" && readBlockPayload(current).story
+    ? finishNeutralMoment({ ...input, block: current })
+    : { status: "blockFinished" };
+}
+
 /** The set's first finish counts; the same one sent again, or beside it, gets that finish back. */
 export async function finishPlayedSet(input: PlayedBlock): Promise<FinishStudyBlockResult> {
   const { block, played, session, timeZone, userId } = input;
   const fields = readBlockPayload(block).play;
+
+  if (fields && !played && block.status !== "completed") {
+    return passOverSet(input);
+  }
 
   if (!fields || block.status === "skipped") {
     return { status: "blockFinished" };

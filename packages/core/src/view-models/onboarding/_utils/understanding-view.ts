@@ -259,7 +259,12 @@ function toInstrumentGoalView({
     countryDependent: false,
     cutoff: null,
     draft: {
-      details: { answered: [], onboardingId, subject: instrument.name },
+      details: {
+        answered: [],
+        onboardingId,
+        playsInstrument: instrument.id,
+        subject: instrument.name,
+      },
       displayName: instrument.name,
       instrument: instrument.id,
       kind: "learn",

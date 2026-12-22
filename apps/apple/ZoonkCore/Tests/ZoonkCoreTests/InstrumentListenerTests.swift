@@ -74,6 +74,9 @@ struct InstrumentListenerTests {
 
 @MainActor
 struct LiveListenerTests {
+  /// These check what is heard, not how fast a busy machine hears it.
+  private let patience = Duration.seconds(60)
+
   @Test func hearsEverySampleOnAPhoneThatFellBehind() async throws {
     let guitar = try Sound("guitar-g-then-d")
     var plain = InstrumentListener(sampleRate: guitar.sampleRate)
@@ -84,7 +87,7 @@ struct LiveListenerTests {
     live.setTarget(.chord(pitchClasses: [2, 7, 11]))
     live.capture(guitar.samples[...])
 
-    try await waitForTestCondition { heard.count >= expected.count }
+    try await waitForTestCondition(timeout: patience) { heard.count >= expected.count }
     #expect(heard == expected)
   }
 
@@ -99,7 +102,7 @@ struct LiveListenerTests {
 
     let hops = Double(piano.samples.count / Frame.hop)
     let end = hops * Double(Frame.hop) / piano.sampleRate
-    try await waitForTestCondition { live.reading.seconds >= end }
+    try await waitForTestCondition(timeout: patience) { live.reading.seconds >= end }
     await mainQueueDelivers()
     #expect(heard == [])
   }
@@ -116,7 +119,7 @@ struct LiveListenerTests {
     live.capture(guitar.samples[...])
     live.setTarget(asked)
 
-    try await waitForTestCondition { heard.count >= expected.count }
+    try await waitForTestCondition(timeout: patience) { heard.count >= expected.count }
     #expect(heard == expected)
   }
 
