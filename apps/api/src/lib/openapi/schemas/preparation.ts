@@ -115,7 +115,7 @@ export const goalPreparationResponseSchema = z
       .optional()
       .meta({
         description:
-          "Whether mock exams can bring an estimated score. False for an exam goal that prepares only some of the exam's subjects, whose mocks never speak for the whole exam: show nothing about a score still to come, `writtenProjection`'s empty `objective` included. Absent means true",
+          "Whether mock exams can bring an estimated score. False for an exam goal that prepares only some of the exam's subjects, whose mocks never speak for the whole exam: `estimatedScore` and `writtenProjection.objective` then stay null however many are taken. Absent means true",
       }),
     goalId: uuidSchema(),
     sections: z
