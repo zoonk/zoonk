@@ -134,7 +134,7 @@ struct FollowButton: View {
       }
     } message: {
       if let domain = brand.domain {
-        Text("\(Text(verbatim: domain))\n\(agreement)")
+        Text("\(Text(verbatim: domain))\n\n\(agreement)")
       } else {
         agreement
       }

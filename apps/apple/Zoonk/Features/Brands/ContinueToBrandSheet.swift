@@ -29,19 +29,27 @@ struct ContinueToBrandSheet: View {
 
       if let user = session.account?.user {
         Section {
-          if let name {
-            ListRow(Text(verbatim: name)) {
-              AccountAvatar(user: user, size: markWidth)
-                .accessibilityHidden(true)
+          let username = user.username.map { "@\($0)" }
+          let identity = name ?? username
+
+          // The company sees all of it, so without a name the username stands in, and a picture
+          // alone sits beside the email.
+          if let identity {
+            ListRow(Text(verbatim: identity)) {
+              picture(of: user)
             } trailing: {
-              if let username = user.username {
-                Text(verbatim: "@\(username)")
+              if name != nil, let username {
+                Text(verbatim: username)
               }
             }
           }
 
           ListRow(Text(verbatim: user.email)) {
-            symbol("envelope")
+            if identity == nil, user.image != nil {
+              picture(of: user)
+            } else {
+              symbol("envelope")
+            }
           }
 
           ListRow(
@@ -91,6 +99,11 @@ struct ContinueToBrandSheet: View {
     }
     .interactiveDismissDisabled(isStarting)
     .zoonkSheet()
+  }
+
+  private func picture(of user: AccountUser) -> some View {
+    AccountAvatar(user: user, size: markWidth)
+      .accessibilityHidden(true)
   }
 
   private func symbol(_ name: String) -> some View {
