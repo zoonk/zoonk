@@ -6,7 +6,7 @@ const NOTE_ID = "goal-note";
 
 const CLOSING = {
   accent: "your goal?",
-  example: "understand quantum physics",
+  example: "speak Spanish",
   note: "Start free, no account needed.",
   title: "What’s",
   want: "I want to",
