@@ -54,9 +54,10 @@ const mockModel = "openai/gpt-6.2-sol";
  * 29 for Gemini 4 Hydrogen (8.81 to Terra's 9.01, $86 against $11 per 1k). Once each call held one
  * kind of drawing, Anthropic compiled every schema: on 35 cases × 2 runs (10 Dec 2026) Hydrogen
  * scored 8.51 with 30 of 175 items' keys flagged at $107/1k, Sonnet 5.5 8.31 with 40 of 175 at
- * $52/1k and Haiku 5.5 8.02 with 48 of 179 at $3/1k. Hydrogen is the route off OpenAI.
+ * $52/1k and Haiku 5.5 8.02 with 48 of 179 at $3/1k. Gemini is the route off OpenAI: on the same 3 cases, Helium's 9
+ * keys and Hydrogen's 9 all held, at $89/1k against $111/1k (22 Dec 2026).
  */
-const fallbackModels = ["google/gemini-4-hydrogen"] as const;
+const fallbackModels = ["google/gemini-helium"] as const;
 
 const DEFAULT_COUNT = 4;
 const MAX_COUNT = 10;

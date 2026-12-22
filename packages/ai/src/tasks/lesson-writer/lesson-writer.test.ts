@@ -87,7 +87,7 @@ function option(text: string, isCorrect: boolean) {
   return { isCorrect, reason: "Why.", text };
 }
 
-const OPUS = "anthropic/claude-opus-5.5";
+const OPUS = "anthropic/claude-opus-5.6";
 const TERRA = "openai/gpt-6.1-terra";
 const NEON = "google/gemini-4-neon";
 const REUSES: CallReuse[] = ["bounded", "library", "personal"];
@@ -228,7 +228,7 @@ describe(writeLessonDraft, () => {
       spec: spec([screen("hook"), screen("check")]),
     } satisfies Parameters<typeof writeLessonDraft>[0];
 
-    await writeLessonDraft({ ...params, model: "anthropic/claude-opus-5.5" });
+    await writeLessonDraft({ ...params, model: "anthropic/claude-opus-5.6" });
     const opus = vi.mocked(generateText).mock.lastCall?.[0].providerOptions?.gateway;
 
     await writeLessonDraft(params);
@@ -236,7 +236,7 @@ describe(writeLessonDraft, () => {
 
     expect(opus).toMatchObject({ models: ["openai/gpt-6.1-terra", "google/gemini-4-neon"] });
 
-    expect(terra).toMatchObject({ models: ["anthropic/claude-opus-5.5", "google/gemini-4-neon"] });
+    expect(terra).toMatchObject({ models: ["anthropic/claude-opus-5.6", "google/gemini-4-neon"] });
   });
 
   it("reads a key the model left out as null when null is all it could hold", async () => {

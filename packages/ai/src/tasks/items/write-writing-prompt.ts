@@ -18,9 +18,10 @@ import taskPrompt from "./write-writing-prompt.prompt.md";
  * On 10 cases × 2 runs (9 Dec 2026), every output valid, Terra scored 8.43 at $8.67 per 1k and 20 s
  * p50. For the outage route, Opus 5.5 scored 8.08 at $103 and 42 s, Gemini 3.8 Flash 7.95 at $17
  * and Haiku 5.5 7.92 at $3.70 and 29 s. Opus stays until a blind read shows a cheaper one as good.
+ * Opus 5.6 beat 5.5 on 2 of 3 prompts, at $98 against $114 (22 Dec 2026, `opus-5-6`).
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["anthropic/claude-opus-5.5"] as const;
+const fallbackModels = ["anthropic/claude-opus-5.6"] as const;
 const points = z.number().positive().nullable();
 
 const schema = z.object({
