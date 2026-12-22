@@ -8,6 +8,7 @@ import { useFrameLearner } from "../components/learner/learner-seed-provider";
 export function toSwitcherGoals(goals: readonly LearnerSummaryGoal[]) {
   return goals.flatMap(
     ({
+      company,
       daysLeft,
       displayName,
       id,
@@ -22,6 +23,7 @@ export function toSwitcherGoals(goals: readonly LearnerSummaryGoal[]) {
         ? []
         : [
             {
+              company,
               daysLeft,
               displayName,
               id,

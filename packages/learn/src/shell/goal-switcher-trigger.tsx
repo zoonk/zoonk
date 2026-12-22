@@ -4,10 +4,12 @@ import { DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { GoalCountryName, GoalMark } from "./goal-mark";
+import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalKind } from "./goal-menu-row";
 
 export type SwitcherGoal = {
+  /** Null for the learner's own goal, and where every goal is the same company's. */
+  company: GoalCompany | null;
   daysLeft: number | null;
   id: string;
   kind: GoalKind;
@@ -52,6 +54,7 @@ function CurrentGoalName({
       <span className={TITLE_CLASS[placement]}>{goal.displayName}</span>
       {/* After the title, so the trigger's name starts with the words on screen. */}
       <GoalCountryName goal={goal} />
+      <GoalCompanyName goal={goal} />
       <span className="sr-only">{t(", current goal. Switch goal")}</span>
     </>
   );

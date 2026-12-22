@@ -1,9 +1,4 @@
 import "server-only";
-import {
-  type AnswerBrandProblemParams,
-  answerBrandProblem,
-} from "@zoonk/ai/tasks/brands/answer-brand-problem";
-import { type BrandAnswer } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
@@ -11,10 +6,9 @@ import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
-import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
+import { toProvenanceData } from "../../library/_utils/library-rows";
 import { attachChapterToCourseInTransaction } from "../../library/chapters/attach-course-chapter";
 import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
-import { type CurriculumScope, getScopeModel } from "../../library/curriculum/curriculum-scope";
 import { planOutlineChapter } from "../../library/curriculum/save-outline-chapter";
 import {
   type ContentAnalytics,
@@ -23,7 +17,7 @@ import {
 import { type Asked, readAsked } from "./_utils/asked";
 import { ANSWER_LEVEL, getAnswerChapterKey } from "./answer-chapter";
 import { type AnswerTarget } from "./brand-request-contract";
-import { loadAnswerPages } from "./company-pages";
+import { type WrittenAnswer } from "./write-answer";
 
 function getChapterKey({ asked, target }: { asked: Asked; target: AnswerTarget }): string {
   return scopeIdentityKey({ key: getAnswerChapterKey(target), ownerId: asked.ownerId });
@@ -141,90 +135,6 @@ export async function ensureAnswerCourse(target: AnswerTarget): Promise<AnswerCo
 }
 
 /**
- * Everything the answer's writer reads: the need in general words and what the company publishes,
- * never the words, name, file or numbers of whoever brought it.
- */
-async function loadAnswerPrompt(
-  target: AnswerTarget,
-): Promise<Pick<
-  AnswerBrandProblemParams,
-  "company" | "language" | "pages" | "problem" | "products"
-> | null> {
-  const asked = await readAsked(target);
-
-  if (!asked) {
-    return null;
-  }
-
-  const productIds = asked.products.map((product) => product.productId);
-
-  const [organization, products] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: { name: true },
-      where: { id: asked.organizationId },
-    }),
-    prisma.product.findMany({
-      select: { id: true, name: true },
-      where: { archivedAt: null, id: { in: productIds } },
-    }),
-  ]);
-
-  const names = new Map(products.map(({ id, name }) => [id, name]));
-
-  const helping = asked.products.flatMap(({ line, productId }) => {
-    const name = names.get(productId);
-    return name ? [{ line, name }] : [];
-  });
-
-  return {
-    company: organization.name,
-    language: asked.language,
-    pages: await loadAnswerPages({
-      organizationId: asked.organizationId,
-      productIds,
-      query: [
-        asked.need.title,
-        asked.need.summary,
-        ...helping.map(({ line, name }) => `${name} ${line}`),
-      ].join(" "),
-    }),
-    problem: asked.need,
-    products: helping,
-  };
-}
-
-type AnswerScope = Pick<CurriculumScope, "ownerId">;
-
-export type WrittenAnswer = { answer: BrandAnswer; provenance: LibraryProvenance };
-
-export async function writeAnswer({
-  analytics,
-  target,
-  workflowRunId,
-}: {
-  analytics?: ContentAnalytics;
-  target: AnswerTarget;
-  workflowRunId: string;
-}): Promise<WrittenAnswer | null> {
-  const prompt = await loadAnswerPrompt(target);
-  const asked = await readAsked(target);
-
-  if (!prompt || !asked) {
-    return null;
-  }
-
-  const scope: AnswerScope = { ownerId: asked.ownerId };
-
-  const { data, provenance } = await answerBrandProblem({
-    ...prompt,
-    analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
-    model: getScopeModel(scope),
-  });
-
-  return { answer: data, provenance };
-}
-
-/**
  * The run holding the answer's token is the only one writing it, so what an earlier run left
  * unfinished is taken over. False when the answer is already whole.
  */
@@ -324,11 +234,20 @@ export async function findGoalAnswer(
   goalId: string,
 ): Promise<{ course: AnswerCourse; target: AnswerTarget } | null> {
   const goal = await prisma.goal.findUnique({
-    select: { brandProblemId: true, onboardingDraftId: true, organizationId: true },
+    select: {
+      brandOpeningId: true,
+      brandProblemId: true,
+      language: true,
+      onboardingDraftId: true,
+      organizationId: true,
+    },
     where: { id: goalId },
   });
 
   const targets: (AnswerTarget | null)[] = [
+    goal?.brandOpeningId
+      ? { id: goal.brandOpeningId, kind: "opening", language: goal.language }
+      : null,
     goal?.brandProblemId ? { id: goal.brandProblemId, kind: "problem" } : null,
     goal?.organizationId && goal.onboardingDraftId
       ? { id: goal.onboardingDraftId, kind: "request" }
