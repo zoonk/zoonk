@@ -32,6 +32,10 @@ export const en: LanguageWords = {
             text: "Hold the bow as you’d hold a small bird. Let your shoulders drop.",
             title: "Hold it lightly",
           },
+          newThing: {
+            text: "The thickest line is your thickest string. An open ring means no finger.",
+            title: "One note",
+          },
         },
         "fourth-note": {
           body: {
@@ -139,6 +143,10 @@ export const en: LanguageWords = {
             text: "Stand them on their tips. Sore fingertips are normal at first, pain isn’t.",
             title: "Curl your fingers",
           },
+          newThing: {
+            text: "The thickest line is your thickest string, and an open ring means no finger. The numbers are your fingers, counted from the index.",
+            title: "Many notes at once",
+          },
         },
         "first-notes": {
           body: {
@@ -146,6 +154,10 @@ export const en: LanguageWords = {
               "Someone sitting with the instrument on one leg, one hand on its neck and the other over the strings",
             text: "Sit up and lean it gently against your body. Let your shoulders drop.",
             title: "Rest it on your leg",
+          },
+          newThing: {
+            text: "The thickest line is your thickest string. An open ring means no finger.",
+            title: "Three notes",
           },
         },
         "fourth-note": {

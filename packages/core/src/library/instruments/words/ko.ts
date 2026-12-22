@@ -26,6 +26,10 @@ export const ko: LanguageWords = {
             text: "활을 작은 새처럼 쥐세요. 어깨 힘은 빼세요.",
             title: "가볍게 쥐세요",
           },
+          newThing: {
+            text: "가장 굵은 선이 가장 굵은 줄이에요. 빈 동그라미는 손가락으로 누르지 않는다는 뜻이에요.",
+            title: "한 음",
+          },
         },
         "fourth-note": {
           body: {
@@ -121,12 +125,20 @@ export const ko: LanguageWords = {
             text: "손끝을 세워서 올리세요. 처음에는 손끝이 얼얼할 수 있지만 아프면 쉬세요.",
             title: "손가락을 둥글게",
           },
+          newThing: {
+            text: "가장 굵은 선이 가장 굵은 줄이고, 빈 동그라미는 누르지 않는다는 뜻이에요. 숫자는 검지부터 센 손가락 번호예요.",
+            title: "여러 음을 한 번에",
+          },
         },
         "first-notes": {
           body: {
             picture: "악기를 한쪽 다리에 올리고 앉아 한 손은 넥에, 다른 손은 줄 위에 둔 사람",
             text: "허리를 펴고 악기를 몸에 살짝 기대세요. 어깨 힘은 빼세요.",
             title: "다리 위에 올리세요",
+          },
+          newThing: {
+            text: "가장 굵은 선이 가장 굵은 줄이에요. 빈 동그라미는 손가락으로 누르지 않는다는 뜻이에요.",
+            title: "세 음",
           },
         },
         "fourth-note": {

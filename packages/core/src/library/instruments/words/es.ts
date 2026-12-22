@@ -38,6 +38,10 @@ export const es: LanguageWords = {
             text: "Sostén el arco como a un pajarito. Suelta los hombros.",
             title: "Sostenlo con suavidad",
           },
+          newThing: {
+            text: "La línea más gruesa es tu cuerda más gruesa. Un círculo vacío quiere decir que no pones ningún dedo.",
+            title: "Una nota",
+          },
         },
         "fourth-note": {
           body: {
@@ -145,6 +149,10 @@ export const es: LanguageWords = {
             text: "Apóyalos en las puntas. Las yemas sensibles son normales al principio, el dolor no.",
             title: "Curva los dedos",
           },
+          newThing: {
+            text: "La línea más gruesa es tu cuerda más gruesa y un círculo vacío quiere decir ningún dedo. Los números son tus dedos, contados desde el índice.",
+            title: "Varias notas a la vez",
+          },
         },
         "first-notes": {
           body: {
@@ -152,6 +160,10 @@ export const es: LanguageWords = {
               "Una persona sentada con el instrumento sobre una pierna, una mano en el mástil y la otra sobre las cuerdas",
             text: "Siéntate con la espalda recta y acércalo al cuerpo. Suelta los hombros.",
             title: "Apóyalo en la pierna",
+          },
+          newThing: {
+            text: "La línea más gruesa es tu cuerda más gruesa. Un círculo vacío quiere decir que no pones ningún dedo.",
+            title: "Tres notas",
           },
         },
         "fourth-note": {

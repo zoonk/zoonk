@@ -41,6 +41,10 @@ export const fr: LanguageWords = {
             text: "Tiens l’archet comme un petit oiseau. Relâche les épaules.",
             title: "Tiens-le légèrement",
           },
+          newThing: {
+            text: "La ligne la plus épaisse est ta corde la plus épaisse. Avec un cercle vide, tu ne poses aucun doigt.",
+            title: "Une note",
+          },
         },
         "fourth-note": {
           body: {
@@ -148,6 +152,10 @@ export const fr: LanguageWords = {
             text: "Pose-les sur leur pointe. Le bout des doigts sensible, c’est normal au début, la douleur non.",
             title: "Arrondis les doigts",
           },
+          newThing: {
+            text: "La ligne la plus épaisse est ta corde la plus épaisse, et un cercle vide veut dire aucun doigt. Les numéros sont tes doigts, comptés à partir de l’index.",
+            title: "Plusieurs notes à la fois",
+          },
         },
         "first-notes": {
           body: {
@@ -155,6 +163,10 @@ export const fr: LanguageWords = {
               "Une personne assise, l’instrument sur une jambe, une main sur le manche et l’autre au-dessus des cordes",
             text: "Garde le dos droit et appuie l’instrument contre toi. Relâche les épaules.",
             title: "Pose-le sur ta jambe",
+          },
+          newThing: {
+            text: "La ligne la plus épaisse est ta corde la plus épaisse. Avec un cercle vide, tu ne poses aucun doigt.",
+            title: "Trois notes",
           },
         },
         "fourth-note": {

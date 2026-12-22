@@ -29,6 +29,10 @@ export const tr: LanguageWords = {
             text: "Yayı küçük bir kuş gibi tut. Omuzlarını bırak.",
             title: "Hafifçe tut",
           },
+          newThing: {
+            text: "En kalın çizgi en kalın telin. Boş halka, parmak yok demek.",
+            title: "Bir nota",
+          },
         },
         "fourth-note": {
           body: { text: "Biraz kayık duyulursa parmağını azıcık oynat.", title: "Kulağına güven" },
@@ -118,6 +122,10 @@ export const tr: LanguageWords = {
             text: "Onları uçlarına bastır. Başta parmak uçlarının hassaslaşması normal, ağrı değil.",
             title: "Parmaklarını bük",
           },
+          newThing: {
+            text: "En kalın çizgi en kalın telin, boş halka ise parmak yok demek. Sayılar parmakların, işaret parmağından başlayarak.",
+            title: "Aynı anda birkaç nota",
+          },
         },
         "first-notes": {
           body: {
@@ -125,6 +133,10 @@ export const tr: LanguageWords = {
               "Enstrümanı bir bacağına koymuş, bir eli sapta, öbür eli tellerin üzerinde oturan biri",
             text: "Dik otur ve çalgıyı hafifçe gövdene yasla. Omuzlarını bırak.",
             title: "Bacağına yasla",
+          },
+          newThing: {
+            text: "En kalın çizgi en kalın telin. Boş halka, parmak yok demek.",
+            title: "Üç nota",
           },
         },
         "fourth-note": {

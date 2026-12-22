@@ -35,6 +35,10 @@ export const de: LanguageWords = {
             text: "Halt den Bogen wie einen kleinen Vogel. Lass die Schultern sinken.",
             title: "Halt ihn ganz leicht",
           },
+          newThing: {
+            text: "Die dickste Linie ist deine dickste Saite. Ein offener Ring heißt: kein Finger.",
+            title: "Ein Ton",
+          },
         },
         "fourth-note": {
           body: {
@@ -142,6 +146,10 @@ export const de: LanguageWords = {
             text: "Stell sie auf die Spitzen. Empfindliche Kuppen sind am Anfang normal, Schmerzen nicht.",
             title: "Mach die Finger rund",
           },
+          newThing: {
+            text: "Die dickste Linie ist deine dickste Saite, ein offener Ring heißt: kein Finger. Die Zahlen sind deine Finger, ab dem Zeigefinger gezählt.",
+            title: "Mehrere Töne zugleich",
+          },
         },
         "first-notes": {
           body: {
@@ -149,6 +157,10 @@ export const de: LanguageWords = {
               "Jemand sitzt mit dem Instrument auf einem Bein, eine Hand am Hals und die andere über den Saiten",
             text: "Sitz aufrecht und lehn das Instrument sanft an dich. Lass die Schultern sinken.",
             title: "Leg es auf dein Bein",
+          },
+          newThing: {
+            text: "Die dickste Linie ist deine dickste Saite. Ein offener Ring heißt: kein Finger.",
+            title: "Drei Töne",
           },
         },
         "fourth-note": {
