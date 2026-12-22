@@ -28,8 +28,8 @@ import { cookies } from "next/headers";
 import { getAppLocale } from "../i18n/locale";
 import { Link } from "../i18n/navigation";
 import { type AppHref, getLoginPath } from "../lib/auth/login-href";
-import { MainLearnProvider } from "./learn/main-learn-provider";
-import { MainDocumentLink } from "./main-document-link";
+import { LearnerProvider } from "./learn/learner-provider";
+import { LearnerDocumentLink } from "./learner-document-link";
 
 type Gate = {
   kind: "account" | "ended" | "login";
@@ -185,7 +185,7 @@ export async function AuthGateScreen({ next }: { next: AppHref }) {
   const words = await getGateWords(gate);
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <TaskFrame exitHref="/" exitToApp footer={<GateActions gate={gate} />}>
         <div className="flex flex-1 flex-col gap-6 pt-4 pb-8" data-account-ask>
           <AccountAskMark />
@@ -197,7 +197,7 @@ export async function AuthGateScreen({ next }: { next: AppHref }) {
           />
         </div>
       </TaskFrame>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 
@@ -245,9 +245,9 @@ async function GateActions({ gate }: { gate: Gate }) {
         </Link>
       )}
 
-      <MainDocumentLink href={gate.login}>
+      <LearnerDocumentLink href={gate.login}>
         {gate.kind === "account" ? t("Create a free account") : t("Log in")}
-      </MainDocumentLink>
+      </LearnerDocumentLink>
     </BottomBarActions>
   );
 }

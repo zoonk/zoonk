@@ -10,14 +10,16 @@ import { storyUpNext } from "./lazy-story-up-next";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
 
-const MainStoryHost = dynamic(() => import("./main-story-host").then((mod) => mod.MainStoryHost));
+const LearnerStoryHost = dynamic(() =>
+  import("./learner-story-host").then((mod) => mod.LearnerStoryHost),
+);
 
 const SessionLessonMoment = dynamic(() =>
   import("./lesson-story").then((mod) => mod.SessionLessonMoment),
 );
 
 /**
- * A lesson's end tells its story from Main: what it marks as seen, plays and links to, and, for a
+ * A lesson's end tells its story from the app: what it marks as seen, plays and links to, and, for a
  * stop of the goal's path, Up next as its last screen. The session screen's frame is static, so it's
  * prefetched for the step that opens there.
  */
@@ -35,7 +37,7 @@ export function useLessonStorySlots({
   useEffect(() => {
     function warmEnding() {
       void import("./lesson-story").catch(() => null);
-      void import("./main-story-host").catch(() => null);
+      void import("./learner-story-host").catch(() => null);
       void storyScreens.load();
       void storyUpNext.load();
 
@@ -55,9 +57,9 @@ export function useLessonStorySlots({
 
   return useMemo(() => {
     const providers = (story: React.ReactNode, soundsEnabled: boolean) => (
-      <MainStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
+      <LearnerStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
         {story}
-      </MainStoryHost>
+      </LearnerStoryHost>
     );
 
     if (!inSession) {

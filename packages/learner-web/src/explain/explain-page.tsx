@@ -6,7 +6,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { type RouteProps } from "../i18n/route-props";
@@ -41,7 +41,7 @@ async function ExplainContent({ params }: Props) {
   const tutorWords = lesson ? await wordLessonTutor(lesson.language) : undefined;
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <StoryHostView>
         <ExplainClient
           explanation={result.explanation}
@@ -51,7 +51,7 @@ async function ExplainContent({ params }: Props) {
           tutorWords={tutorWords}
         />
       </StoryHostView>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

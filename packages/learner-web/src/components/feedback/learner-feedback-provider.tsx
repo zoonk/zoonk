@@ -20,14 +20,12 @@ async function getViewerEmail(): Promise<string | null> {
   return user && !user.isAnonymous ? user.email : null;
 }
 
-const MAIN_FEEDBACK_ADAPTERS: ContentFeedbackAdapters = {
+const FEEDBACK_ADAPTERS: ContentFeedbackAdapters = {
   getViewerEmail,
   platform: "web",
   sendMessage: sendFeedbackRequest,
 };
 
-export function MainFeedbackProvider({ children }: { children: React.ReactNode }) {
-  return (
-    <ContentFeedbackProvider adapters={MAIN_FEEDBACK_ADAPTERS}>{children}</ContentFeedbackProvider>
-  );
+export function LearnerFeedbackProvider({ children }: { children: React.ReactNode }) {
+  return <ContentFeedbackProvider adapters={FEEDBACK_ADAPTERS}>{children}</ContentFeedbackProvider>;
 }

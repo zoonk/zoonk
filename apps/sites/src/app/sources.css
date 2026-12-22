@@ -1,5 +1,3 @@
-@import "@zoonk/ui/styles/globals.css";
-@import "@zoonk/player/questions/streamdown.css";
 @import "@zoonk/player/questions/sources.css";
 
 @source "../";

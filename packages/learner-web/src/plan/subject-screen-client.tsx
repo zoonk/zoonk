@@ -10,7 +10,7 @@ import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-a
 import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
 import { useParams } from "next/navigation";
 import { createContext, use, useMemo } from "react";
-import { MainTutorScope, type TutorViewer } from "../components/learn/main-ask-tutor";
+import { LearnerTutorScope, type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { SiteTitle } from "../components/learn/site-title";
 import { useRouter } from "../i18n/navigation";
 import { useWriteNow } from "../lib/essays/use-write-now";
@@ -101,7 +101,7 @@ function ChosenSubject({
 
   return (
     <TopicOutlineProvider value={outlineActions}>
-      <MainTutorScope {...tutor} isModule={namesModules(syllabus.goal.kind)} target={target}>
+      <LearnerTutorScope {...tutor} isModule={namesModules(syllabus.goal.kind)} target={target}>
         <SubjectScreen
           actions={{
             restore: (areas) => change([{ areas, kind: "restoreAreas" }]),
@@ -122,7 +122,7 @@ function ChosenSubject({
           subject={subject}
           syllabus={syllabus}
         />
-      </MainTutorScope>
+      </LearnerTutorScope>
     </TopicOutlineProvider>
   );
 }
