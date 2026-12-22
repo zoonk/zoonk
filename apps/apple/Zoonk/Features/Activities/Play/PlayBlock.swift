@@ -13,6 +13,7 @@ struct PlayBlock: View {
   @State private var set: PlaySet
   @State private var shown: Shown
   @State private var finishing = VisitRequest<End>()
+  @AppStorage(ListenedOnDevice.key) private var hasListened = false
 
   let detail: QuestionBlockDetail
   let score: PlayScore
@@ -79,7 +80,7 @@ struct PlayBlock: View {
   }
 
   private var bridge: some View {
-    PracticeTaskLayout {
+    PracticeTaskLayout(note: hasListened ? nil : .microphone) {
       Text(
         "Keep the screen where you can see it", tableName: "ActivitiesPlay",
         comment: "Before playing an instrument with both hands, with the phone standing on a table."

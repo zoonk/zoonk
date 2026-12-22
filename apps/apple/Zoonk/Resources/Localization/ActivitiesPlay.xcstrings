@@ -2505,6 +2505,65 @@
           }
         }
       }
+    },
+    "Zoonk listens on this device. Nothing is recorded." : {
+      "comment" : "Before the first set, over the button that opens the microphone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk hört auf diesem Gerät zu. Nichts wird aufgenommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk escucha en este dispositivo. Nada se graba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk écoute sur cet appareil. Rien n’est enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk ascolta su questo dispositivo. Niente viene registrato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonkはこの端末の中で音を聴きます。録音はしません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk는 이 기기 안에서만 소리를 들어요. 녹음은 하지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk słucha na tym urządzeniu. Nic nie jest nagrywane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Zoonk ouve neste aparelho. Nada é gravado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

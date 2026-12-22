@@ -4,6 +4,7 @@ import SwiftUI
 struct PlayPractice: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var set: PlaySet
+  @AppStorage(ListenedOnDevice.key) private var hasListened = false
 
   let store: LessonPlayerStore
   let state: LessonPlayerState
@@ -77,7 +78,7 @@ struct PlayPractice: View {
         LessonRichText(practice.bridge.text).typeStyle(.lessonText)
         PlayBridgePicture(score: score)
       }
-      .bottomBar {
+      .bottomBar(note: hasListened ? nil : .microphone) {
         StepBackButton(label: Text("Previous screen", tableName: "Player")) { store.goBack() }
           .disabled(!state.canGoBack)
         Button {

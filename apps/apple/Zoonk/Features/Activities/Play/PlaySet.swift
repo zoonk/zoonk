@@ -81,6 +81,10 @@ final class PlaySet {
       run()
     }
   }
+      if microphone.status == .listening {
+        ListenedOnDevice.keep()
+      }
+
 
   func pause() {
     if session.stage.isRunning {
@@ -239,6 +243,16 @@ enum TunedStrings {
   private static func key(_ instrument: PlayScore.Instrument) -> String {
     "tunedStrings:\(instrument.id)"
   }
+
+/// Whether a set has listened here yet: until one has, its bridge says what the microphone is for.
+/// The system's own permission doesn't tell, since speaking exercises ask for it too.
+enum ListenedOnDevice {
+  static let key = "listenedOnDevice"
+
+  static func keep() {
+    UserDefaults.standard.set(true, forKey: key)
+  }
+}
 
   static func apply(to instrument: PlayScore.Instrument) -> Bool {
     switch instrument.drawing {

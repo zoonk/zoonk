@@ -10,6 +10,22 @@ extension View {
   }
 }
 
+extension BarNote {
+  /// Why the device is about to ask for the microphone, until a set has listened here.
+  static var microphone: BarNote {
+    BarNote {
+      Label {
+        Text(
+          "Zoonk listens on this device. Nothing is recorded.", tableName: "ActivitiesPlay",
+          comment: "Before the first set, over the button that opens the microphone.")
+      } icon: {
+        Image(systemName: "mic")
+      }
+      .foregroundStyle(.mutedForeground)
+    }
+  }
+}
+
 private struct PlayBarActions: View {
   let set: PlaySet
 
