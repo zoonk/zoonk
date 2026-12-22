@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { loadSkillSurvivorMap } from "../../learner/_utils/update-learner-skill";
@@ -67,8 +68,14 @@ async function loadCompanyCourses(courseIds: string[], client: TransactionClient
   );
 }
 
+/** One owner per organization. A skill any team-only course teaches keeps its questions to the team. */
 function listOwners(owners: readonly ContentOwner[]): ContentOwner[] {
-  return [...new Map(owners.map((owner) => [owner.organizationId, owner])).values()];
+  return [...Map.groupBy(owners, (owner) => owner.organizationId)].map(
+    ([organizationId, same]) => ({
+      organizationId,
+      teamOnly: same.some((owner) => owner.teamOnly),
+    }),
+  );
 }
 
 /** Internal: the plan must be the viewer's, or shared. */
@@ -98,7 +105,7 @@ export async function readQuestionBank({
 
   const taught = skills.flatMap((skill) => {
     const owners = listOwners((skill.courseIds ?? []).map((id) => ownerOf(id)));
-    const isDefault = owners.length === 1 && owners[0]?.organizationId === owner.organizationId;
+    const isDefault = isDeepStrictEqual(owners, [owner]);
     return owners.length === 0 || isDefault ? [] : [[skill.skillId, owners] as const];
   });
 

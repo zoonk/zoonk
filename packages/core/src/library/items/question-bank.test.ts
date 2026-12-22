@@ -13,7 +13,7 @@ import { loadPlacementItems } from "../../learner/placement/_utils/placement-ban
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
-import { type QuestionBank, loadQuestionBank } from "./question-bank";
+import { type QuestionBank, getQuestionOwner, loadQuestionBank } from "./question-bank";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
 const TIME_ZONE = "UTC";
@@ -226,6 +226,41 @@ describe(loadQuestionBank, () => {
     await prisma.member.deleteMany({ where: { userId: colleague.id } });
 
     await expect(ask(team.course.id, colleague.id)).resolves.not.toContain(teamItemId);
+  });
+
+  it("keeps a question for the team when a team course teaches its skill beside a public one", async () => {
+    const [{ id: organizationId }, user] = await Promise.all([brandFixture(), userFixture()]);
+
+    const [open, team] = await Promise.all([
+      companyCourseFixture({ lessons: 1, organizationId }),
+      companyCourseFixture({ lessons: 1, organizationId, visibility: "private" }),
+    ]);
+
+    const both = await skillFixture();
+
+    const [openSkill, teamSkill, bothSkill] = [
+      open.lessons[0]?.skillId ?? "",
+      team.lessons[0]?.skillId ?? "",
+      both.id,
+    ];
+
+    const bank = await bankOf({
+      courseId: open.course.id,
+      skills: [
+        { courseIds: [open.course.id], skillId: openSkill },
+        { courseIds: [team.course.id], skillId: teamSkill },
+        { courseIds: [team.course.id, open.course.id], skillId: bothSkill },
+      ],
+      userId: user.id,
+    });
+
+    expect(
+      [openSkill, teamSkill, bothSkill].map((skillId) => getQuestionOwner(bank, skillId)),
+    ).toStrictEqual([
+      { organizationId, teamOnly: false },
+      { organizationId, teamOnly: true },
+      { organizationId, teamOnly: true },
+    ]);
   });
 
   it("reads what the previous release wrote in a company's course as the company's", async () => {
