@@ -6,11 +6,11 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { EditableLine } from "./editable-line";
-import { RichLine } from "./rich-line";
+import { LessonWords } from "./lesson-words";
 
 const ROLE_CLASS: Record<EditableText["role"], string> = {
   answer: "",
-  text: "whitespace-pre-line",
+  text: "",
   title: "text-section",
 };
 
@@ -47,12 +47,14 @@ function isAboutAnswer({ path, role }: EditableText): boolean {
 export function ScreenCard({
   canEdit,
   draft,
+  language,
   lessonId,
   onChange,
   screen,
 }: {
   canEdit: boolean;
   draft: ScreenDraft;
+  language: string;
   lessonId: string;
   onChange: (line: EditableText, text: string) => void;
   screen: LessonScreen;
@@ -64,6 +66,7 @@ export function ScreenCard({
       aria-labelledby={id}
       className="flex scroll-mt-20 flex-col gap-4 rounded-2xl border p-5 leading-7 sm:p-7"
       id={screen.id}
+      lang={language}
     >
       {screen.texts.map((line, index) => {
         const key = toLineKey(line);
@@ -72,12 +75,13 @@ export function ScreenCard({
           canEdit && line.canEdit ? (
             <EditableLine
               draft={draft[key]}
+              language={language}
+              line={line}
               onChange={(text) => onChange(line, text)}
               place={{ lessonId, path: line.path, screenId: screen.id }}
-              text={line.text}
             />
           ) : (
-            <RichLine text={line.text} />
+            <LessonWords language={language} role={line.role} text={line.text} />
           );
 
         return (

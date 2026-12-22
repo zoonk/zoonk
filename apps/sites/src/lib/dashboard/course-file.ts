@@ -1,4 +1,5 @@
 import { type ExportedCourse, type ExportedLine } from "@zoonk/core/brands/courses/export-course";
+import { toBoldParts } from "@zoonk/utils/bold-parts";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 
 const STYLE =
@@ -17,10 +18,11 @@ function escapeHtml(text: string): string {
 }
 
 function toRichText(text: string): string {
-  return escapeHtml(text).replaceAll(
-    /\*\*(?<words>\S(?:.*?\S)?)\*\*/gu,
-    "<strong>$<words></strong>",
-  );
+  return toBoldParts(text)
+    .map((part) =>
+      part.isBold ? `<strong>${escapeHtml(part.text)}</strong>` : escapeHtml(part.text),
+    )
+    .join("");
 }
 
 function toLine({ isRight, role, text }: ExportedLine): string {

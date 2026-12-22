@@ -1,4 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { Fragment } from "react";
+import { BoldWords } from "./bold-words";
 import { type TextPart, compareText } from "./compare-text";
 import { MarkedWords } from "./marked-words";
 
@@ -58,10 +60,11 @@ function ValueSide({
         {value.text === null && <span className="text-muted-foreground">{none}</span>}
         {parts.map(({ kind, text }, index) =>
           kind === "kept" ? (
-            text
+            // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
+            <Fragment key={index}>{value.isCode ? text : <BoldWords text={text} />}</Fragment>
           ) : (
             // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
-            <MarkedWords key={index} kind={kind} text={text} />
+            <MarkedWords isCode={value.isCode} key={index} kind={kind} text={text} />
           ),
         )}
       </p>

@@ -34,6 +34,8 @@ export type BrandLessonDetail = {
   course: { id: string; title: string } | null;
   history: LessonChange[];
   id: string;
+  /** What it's written in, which isn't always what its team reads the dashboard in. */
+  language: string;
   screens: LessonScreen[];
   title: string;
 };
@@ -120,6 +122,7 @@ export async function getBrandLesson({
       course: course && !course.archivedAt ? { id: course.id, title: course.title } : null,
       history: await readHistory({ lessonId, organizationId: reader.organizationId }),
       id: lesson.id,
+      language: lesson.language,
       screens: lesson.steps.map(({ content, id, kind, mediaAsset }) => ({
         id,
         picture: mediaAsset?.url ? { alt: mediaAsset.alt, url: mediaAsset.url } : null,

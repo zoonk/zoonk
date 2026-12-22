@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { BoldWords } from "./bold-words";
 
 export const ADDED_MARK =
   "bg-success/15 text-foreground decoration-success rounded-xs underline decoration-2 underline-offset-4";
@@ -10,7 +11,16 @@ export const REMOVED_MARK = "bg-destructive/15 text-foreground rounded-xs line-t
  * lone highlighted sliver at a line's end when the line breaks there. A change of spaces alone
  * stays marked, or it wouldn't show.
  */
-export function MarkedWords({ kind, text }: { kind: "added" | "removed"; text: string }) {
+export function MarkedWords({
+  isCode = false,
+  kind,
+  text,
+}: {
+  /** Shows every character as it's stored. */
+  isCode?: boolean;
+  kind: "added" | "removed";
+  text: string;
+}) {
   const Mark = kind === "added" ? "ins" : "del";
   const className = cn(kind === "added" ? ADDED_MARK : REMOVED_MARK, "box-decoration-clone px-0.5");
 
@@ -27,7 +37,7 @@ export function MarkedWords({ kind, text }: { kind: "added" | "removed"; text: s
   return (
     <>
       {lead}
-      <Mark className={className}>{words}</Mark>
+      <Mark className={className}>{isCode ? words : <BoldWords text={words} />}</Mark>
       {trail}
     </>
   );

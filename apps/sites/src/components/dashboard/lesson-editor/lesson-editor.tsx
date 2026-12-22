@@ -5,6 +5,7 @@ import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-les
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
+import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { usePublish } from "../use-publish";
@@ -43,7 +44,7 @@ function ScreenLinks({ screens }: Pick<BrandLessonDetail, "screens">) {
               <span className="text-muted-foreground w-4 shrink-0 font-mono text-xs leading-5 tabular-nums">
                 {index + 1}
               </span>
-              <span className="truncate">{screen.texts[0]?.text}</span>
+              <span className="truncate">{withoutBold(screen.texts[0]?.text ?? "")}</span>
             </a>
           </li>
         ))}
@@ -73,6 +74,7 @@ export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: Br
               canEdit={canEdit && !publishing}
               draft={drafts[screen.id] ?? NO_DRAFT}
               key={screen.id}
+              language={lesson.language}
               lessonId={lesson.id}
               onChange={(line, text) =>
                 setDrafts((current) => ({

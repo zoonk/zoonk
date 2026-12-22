@@ -1,4 +1,7 @@
+import { withoutBold } from "@zoonk/utils/bold-parts";
 import { diffArrays } from "diff";
+
+type Texts = { after: string; before: string };
 
 export type TextPart = { kind: "added" | "kept" | "removed"; text: string };
 
@@ -8,10 +11,13 @@ const WORDS = new Intl.Segmenter(undefined, { granularity: "word" });
 /** An edit still reads in place up to this many words, and up to this share of its sentence. */
 const SMALL_EDIT = { share: 0.5, words: 4 };
 
-const BOLD = /\*\*(?<words>\S(?:.*?\S)?)\*\*/gu;
-
 function toSentences(text: string): string[] {
   return [...SENTENCES.segment(text)].map(({ segment }) => segment);
+}
+
+/** Bold can hold several sentences but never a line break, so a line keeps both of its marks. */
+function toLines(text: string): string[] {
+  return text.split(/(?<=\n)/u);
 }
 
 function toWords(text: string): string[] {
@@ -22,14 +28,13 @@ function countWords(text: string): number {
   return [...WORDS.segment(text)].filter(({ isWordLike }) => isWordLike).length;
 }
 
-function withoutBold(text: string): string {
-  return text.replaceAll(BOLD, "$<words>");
-}
-
-/** The texts as people read them. The marks that make words bold show only when nothing else changed. */
-function toRead({ after, before }: { after: string; before: string }) {
+/** What people read, in pieces. What's bold counts only when nothing else changed. */
+function toPieces({ after, before }: Texts): { after: string[]; before: string[] } {
   const plain = { after: withoutBold(after), before: withoutBold(before) };
-  return before !== after && plain.after === plain.before ? { after, before } : plain;
+
+  return before !== after && plain.after === plain.before
+    ? { after: toLines(after), before: toLines(before) }
+    : { after: toSentences(plain.after), before: toSentences(plain.before) };
 }
 
 function countShared(left: readonly string[], right: readonly string[]): number {
@@ -81,18 +86,23 @@ function compareRun(before: readonly string[], after: readonly string[]): TextPa
 
   return after.flatMap((sentence, index) => {
     const was = before[index] ?? "";
+
+    // Only its bold changed, and a mark inside it would split its `**` in two.
+    if (withoutBold(was) === withoutBold(sentence)) {
+      return replaceWhole(was, sentence);
+    }
+
     return markInPlace(was, sentence) ?? replaceWhole(was, sentence);
   });
 }
 
-type Texts = { after: string; before: string };
 type SentenceRun = { parts: TextPart[]; stays: boolean };
 
 /** The texts' sentences in order, in runs that stayed and runs that changed. */
 function compareSentences(texts: Texts): SentenceRun[] {
-  const { after, before } = toRead(texts);
+  const { after, before } = toPieces(texts);
 
-  const runs = diffArrays(toSentences(before), toSentences(after), {
+  const runs = diffArrays(before, after, {
     comparator: (left, right) => left.trim() === right.trim(),
   });
 
@@ -139,10 +149,5 @@ export function findChangedSentence(texts: Texts): string {
   const now = parts.filter((part) => part.kind !== "removed");
   const shown = now.length > 0 ? now : parts;
 
-  return shown.length > 0
-    ? shown
-        .map((part) => part.text)
-        .join("")
-        .trim()
-    : texts.after;
+  return withoutBold(shown.map((part) => part.text).join("") || texts.after).trim();
 }
