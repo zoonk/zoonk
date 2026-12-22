@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { getPracticeTimeZone } from "../mistake-availability";
 import { findPracticeMock, mockMistakeWhere } from "./mock-practice";
@@ -8,17 +9,18 @@ import { canAnswerBlockMistake } from "./practice-claim";
 import { visibleMistakeWhere } from "./visible-mistake";
 
 async function getMockAnswerScope({
+  learner,
   mistakeId,
   mockId,
   timeZone,
-  userId,
 }: {
+  learner: LearnerScope;
   mistakeId: string;
   mockId: string;
   timeZone?: string;
-  userId: string;
 }) {
-  const mock = await findPracticeMock({ mockId, userId });
+  const { userId } = learner;
+  const mock = await findPracticeMock({ learner, mockId });
 
   if (!mock) {
     return null;
@@ -43,23 +45,25 @@ async function getMockAnswerScope({
 export async function getPracticeAnswerScope({
   blockId,
   goalId,
+  learner,
   mistakeId,
   mockId,
   timeZone,
-  userId,
 }: {
   blockId?: string;
   goalId?: string;
+  learner: LearnerScope;
   mistakeId: string;
   mockId?: string;
   timeZone?: string;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   if (mockId) {
-    return blockId ? null : getMockAnswerScope({ mistakeId, mockId, timeZone, userId });
+    return blockId ? null : getMockAnswerScope({ learner, mistakeId, mockId, timeZone });
   }
 
-  const block = blockId ? await findPracticeBlock({ blockId, userId }) : null;
+  const block = blockId ? await findPracticeBlock({ blockId, learner }) : null;
 
   if (blockId && (!block || !canAnswerBlockMistake({ block: block.block, mistakeId }))) {
     return null;
@@ -67,6 +71,10 @@ export async function getPracticeAnswerScope({
 
   const owned = !block && goalId ? await findOwnedGoal(goalId) : null;
   const goal = block?.session.goal ?? (owned?.status === "ready" ? owned.goal : null);
+
+  if (learner.organizationId && !goal) {
+    return null;
+  }
 
   return {
     goalId: block ? (goal?.id ?? undefined) : goalId,

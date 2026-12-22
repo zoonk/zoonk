@@ -30,6 +30,7 @@ msgstr ""
 
 #. The button that follows a brand.
 #: src/brands/follow-button.tsx
+#: src/brands/profile-follow.tsx
 msgctxt "ieGrWo"
 msgid "Follow"
 msgstr ""

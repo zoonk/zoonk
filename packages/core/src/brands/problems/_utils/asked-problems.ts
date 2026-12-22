@@ -1,0 +1,55 @@
+import { type Sql, prisma, sql } from "@zoonk/db";
+
+export type AskedProblem = {
+  hasLesson: boolean;
+  id: string;
+  language: string;
+  /** People who brought it, guests included. */
+  people: number;
+  tickets: number;
+  title: string;
+};
+
+/** A problem as the dashboard's lists show it: what it is and how often it came up. */
+export type ProblemSummary = Omit<AskedProblem, "hasLesson">;
+
+/**
+ * A company's problems with how often each was asked, the most asked first. One nobody asked yet,
+ * such as a suggestion nobody picked, isn't there.
+ */
+export function askedProblems(organizationId: string): Sql {
+  return sql`
+    SELECT
+      problem.id,
+      problem.language,
+      problem.title,
+      problem.ticket_count AS tickets,
+      count(DISTINCT asking.user_id)::int AS people,
+      EXISTS (
+        SELECT 1 FROM course_chapters placed
+        JOIN chapter_lessons taught ON taught.chapter_id = placed.chapter_id
+        WHERE placed.course_id = problem.course_id
+      ) AS "hasLesson"
+    FROM brand_problems problem
+    LEFT JOIN (
+      SELECT brand_problem_id, user_id FROM goals WHERE organization_id = ${organizationId}::uuid
+      UNION
+      SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE organization_id = ${organizationId}::uuid
+    ) asking ON asking.brand_problem_id = problem.id
+    WHERE problem.organization_id = ${organizationId}::uuid
+    GROUP BY problem.id
+    HAVING problem.ticket_count > 0 OR count(asking.user_id) > 0
+  `;
+}
+
+/** The one most people have that no lesson answers. */
+export async function findTopProblem(organizationId: string): Promise<AskedProblem | null> {
+  const [top] = await prisma.$queryRaw<AskedProblem[]>`
+    SELECT * FROM (${askedProblems(organizationId)}) asked
+    WHERE NOT "hasLesson"
+    ORDER BY people + tickets DESC, id
+    LIMIT 1
+  `;
+
+  return top ?? null;
+}

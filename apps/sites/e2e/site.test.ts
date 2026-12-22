@@ -1,13 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { type Page } from "@playwright/test";
-import { SESSION_HINT, SESSION_HINT_COOKIE } from "@zoonk/auth/session-hint";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { prisma } from "@zoonk/db";
-import { expect, test } from "@zoonk/e2e/fixtures";
 import { type Account, CURRENT, ELSEWHERE, PERSONAL, siteAccount, siteToken } from "./site-account";
+import { expect, test } from "./test";
 
 const routes = readdirSync(join(process.cwd(), "src/app/[host]/[lang]"), {
   encoding: "utf8",
@@ -28,65 +26,6 @@ function fill(route: string, ids: Record<string, string | undefined>) {
   );
 }
 
-// Keep the browser's origin and cookie jar, and send only the invented hosts to the local Next server.
-async function openSite({
-  page,
-  baseURL,
-  host,
-  cookie,
-}: {
-  page: Page;
-  baseURL: string;
-  host: string;
-  cookie: string;
-}) {
-  const origin = `https://${host}`;
-
-  const cookies = cookie
-    .split("; ")
-    .filter((entry) => !entry.startsWith(`${SESSION_HINT_COOKIE}=`))
-    .map((entry) => {
-      const index = entry.indexOf("=");
-
-      return {
-        httpOnly: true,
-        name: entry.slice(0, index),
-        secure: true,
-        url: origin,
-        value: entry.slice(index + 1),
-      };
-    });
-
-  await page
-    .context()
-    .addCookies([
-      ...cookies,
-      { name: SESSION_HINT_COOKIE, secure: true, url: origin, value: SESSION_HINT },
-    ]);
-
-  await page.route("**/*", async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-
-    if (url.origin !== origin || request.method() !== "GET") {
-      await route.abort();
-      return;
-    }
-
-    const headers = await request.allHeaders();
-
-    const response = await route.fetch({
-      headers: { ...headers, host, "x-forwarded-proto": "https" },
-      maxRedirects: 0,
-      url: baseURL + url.pathname + url.search,
-    });
-
-    await route.fulfill({ response });
-  });
-
-  return origin;
-}
-
 for (const custom of [false, true]) {
   test.describe(custom ? "custom domain" : "company subdomain", () => {
     let account: Account;
@@ -99,8 +38,8 @@ for (const custom of [false, true]) {
       cookie = custom ? `${SITE_COOKIE}=${await siteToken(account)}` : account.cookies;
     });
 
-    test("recognizes just this company's goals", async ({ page, baseURL }) => {
-      const origin = await openSite({ baseURL: baseURL ?? "", cookie, host, page });
+    test("recognizes just this company's goals", async ({ page, visitSite }) => {
+      const origin = await visitSite({ cookie, host });
       const result = await page.goto(`${origin}/api/learner/summary`);
       const summary = await result?.text();
 
@@ -112,17 +51,24 @@ for (const custom of [false, true]) {
     });
 
     routes.forEach((route) => {
-      test(`scopes /${route}`, async ({ page, baseURL }) => {
-        const origin = await openSite({ baseURL: baseURL ?? "", cookie, host, page });
+      test(`scopes /${route}`, async ({ baseURL, page, request, visitSite }) => {
+        const origin = await visitSite({ cookie, host });
         const path = fill(route, account.ids);
-        const response = await page.goto(`${origin}/${path}`, { waitUntil: "domcontentloaded" });
 
-        expect(response?.status()).toBeLessThan(500);
+        // Everything the server sends, a screen the page then leaves included.
+        const sent = await request.get(`${baseURL}/${path}`, {
+          headers: { cookie, host },
+          maxRedirects: 0,
+        });
 
-        const html = await response?.text();
+        const html = await sent.text();
 
+        expect(sent.status()).toBeLessThan(500);
         expect(html).not.toContain(ELSEWHERE);
         expect(html).not.toContain(PERSONAL);
+
+        await page.goto(`${origin}/${path}`);
+
         await expect(page.locator("body")).not.toContainText(ELSEWHERE);
         await expect(page.locator("body")).not.toContainText(PERSONAL);
 
@@ -191,7 +137,11 @@ test("refuses an expired domain's cookie and an unknown host", async ({ request,
   expect(unknown.status()).toBe(404);
 });
 
-test("binds a custom sign-in to the browser that started it", async ({ request, baseURL }) => {
+test("binds a custom sign-in to the browser that started it", async ({
+  playwright,
+  request,
+  baseURL,
+}) => {
   const { cookies, site, userId } = await siteAccount();
   const host = site.hostname;
   const login = await request.get(`${baseURL}/login`, { headers: { host }, maxRedirects: 0 });
@@ -223,9 +173,14 @@ test("binds a custom sign-in to the browser that started it", async ({ request, 
   }
 
   const callback = `${baseURL}/auth/callback?${new URLSearchParams({ code, state })}`;
-  const stolen = await request.get(callback, { headers: { host }, maxRedirects: 0 });
+
+  // `request` keeps the sign-in's cookie, so the thief gets a browser of their own.
+  const thief = await playwright.request.newContext();
+  const stolen = await thief.get(callback, { headers: { host }, maxRedirects: 0 });
 
   expect(stolen.status()).toBe(400);
+
+  await thief.dispose();
 
   const response = await request.get(callback, { headers: { cookie, host }, maxRedirects: 0 });
 

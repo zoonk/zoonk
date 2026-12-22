@@ -6,8 +6,9 @@ import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
 import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { readLanguageAim } from "../../language/aims/language-aims";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
-import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { loadNotebookSkillIds } from "../../mistakes/notebook-skills";
 import { getGoalPath } from "../../plans/get-goal-plan";
@@ -108,7 +109,7 @@ function shorten(text: string | null | undefined): string | null {
 
 /** Fixed ones too: a learner who fixed a mistake still asks about it. */
 async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeContext["mistakes"]>> {
-  const skillIds = await loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
+  const skillIds = await loadNotebookSkillIds({ goal });
 
   if (skillIds.length === 0) {
     return [];
@@ -118,7 +119,7 @@ async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeCont
     orderBy: { createdAt: "desc" },
     select: { skill: { select: { name: true } }, snapshot: true, status: true },
     take: RECENT_MISTAKES,
-    where: { ...visibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
   });
 
   return mistakes.map((mistake) => {
@@ -208,10 +209,10 @@ async function buildPlanBuildingSnapshot(goal: Goal): Promise<PlanScopeContext> 
 export async function buildPlanContextSnapshot(
   goal: Goal,
   {
-    conversation = false,
+    conversation,
   }: {
     /** Only the goal's own conversation may link actions on the currently open goal. */
-    conversation?: boolean;
+    conversation?: LearnerScope;
   } = {},
 ): Promise<PlanScopeContext | null> {
   const result = await getGoalPath(goal.id);
@@ -227,7 +228,11 @@ export async function buildPlanContextSnapshot(
   const { plan } = result;
 
   const countries = await loadCountryFacts(goal);
-  const activeGoalId = conversation ? await findActiveGoalId(goal.userId, countries.profile) : null;
+
+  const activeGoalId = conversation
+    ? await findActiveGoalId(goal.userId, countries.profile, prisma, conversation.organizationId)
+    : null;
+
   const scope = { activeGoal: activeGoalId === goal.id };
 
   const [{ country: sourceCountry, course, ownCourse }, day, mistakes, exam, cutoff] =

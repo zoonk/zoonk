@@ -26,5 +26,5 @@ export async function readPracticeMistakes(
     return [];
   }
 
-  return loadPracticeMistakes({ skillIds, userId });
+  return loadPracticeMistakes({ goal, skillIds });
 }

@@ -30,6 +30,7 @@ const operations = new Map<string, string>([
   ["essays/:id/starts", "POST"],
   ["essays/:id/submissions", "POST"],
   ["essays/attempts/:id", "GET"],
+  ["feedback", "POST"],
   ["generations/:generationId/events", "GET"],
   ["generations/:generationId", "GET"],
   ["goals/:id/alphabet-skips", "POST"],

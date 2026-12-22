@@ -23,6 +23,7 @@
     "./brands/brand-mark": "./src/brands/brand-mark.tsx",
     "./brands/follow-button": "./src/brands/follow-button.tsx",
     "./brands/following-page": "./src/brands/following-page.tsx",
+    "./brands/profile-follow": "./src/brands/profile-follow.tsx",
     "./buddy/buddy-conversation-page": "./src/buddy/buddy-conversation-page.tsx",
     "./buddy/buddy-layout": "./src/buddy/buddy-layout.tsx",
     "./buddy/buddy-tab-page": "./src/buddy/buddy-tab-page.tsx",

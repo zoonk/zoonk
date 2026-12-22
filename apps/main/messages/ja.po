@@ -241,6 +241,7 @@ msgid "Mind maps"
 msgstr "マインドマップ"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/components/brands/brand-profile-page.tsx
 #: src/components/brands/brand-search.tsx
 #: src/components/brands/brands-page.tsx
 #: src/components/public/public-footer.tsx
@@ -1329,6 +1330,7 @@ msgid "This course is also in {language}."
 msgstr "このコースは{language}でも学べます。"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/brands/brand-profile-page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
 #: src/components/public/public-footer.tsx
@@ -1364,6 +1366,17 @@ msgstr "{course}対策：学習計画とレッスン"
 msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "{course}を学ぶオンライン講座"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
+msgctxt "he1P6q"
+msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
+msgstr ""
+
+#. A search result's title for a brand's page. {brand} is its name.
+#: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
+msgctxt "vLm1QY"
+msgid "Learn to use {brand}"
+msgstr ""
 
 #. A search result's title for the page that lists brands.
 #: src/app/[lang]/(courses)/brands/page.tsx
@@ -1931,6 +1944,42 @@ msgstr "ログインできませんでした。"
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
+
+#. On the page of a brand Zoonk wrote about, to someone who works at that company. {brand} is its name. <em> marks the part on its own line.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "hFM_Ly"
+msgid "Work at {brand}? <em>Make this page yours.</em>"
+msgstr ""
+
+#. The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "ye9pTv"
+msgid "get started with {product}"
+msgstr ""
+
+#. The question on a brand's page. {product} is something it makes, like “Lumen One”. <em> marks the part on its own line.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "QnTVn9"
+msgid "What do you want to do <em>with {product}?</em>"
+msgstr ""
+
+#. Under the box on the page of a brand that didn't make it. {brand} is the company's name.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "W6aCkZ"
+msgid "Made by Zoonk, not by {brand}."
+msgstr ""
+
+#. The question on a company's page when it has none in this language. {brand} is its name.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "k-5zwH"
+msgid "What do you want to do with {brand}?"
+msgstr ""
+
+#. A link to the company's own learning site. {brand} is its name.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "frqbfM"
+msgid "Go to {brand}’s own page"
+msgstr ""
 
 #. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
 #: src/components/brands/brand-search.tsx

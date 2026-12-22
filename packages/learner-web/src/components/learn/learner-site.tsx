@@ -56,6 +56,8 @@ export type LearnerSite = {
   notFoundSearch?: ComponentType;
   /** The policy the visitor is asked to agree with. */
   privacyHref: string;
+  /** Opens the app's search. An app without one leaves it out, and no screen draws a way into it. */
+  openSearch?: () => void;
   places: Partial<Record<SitePlace, string>>;
   /** Where a learner past a limit subscribes. A site that sells no subscription leaves it out. */
   upgradeHref?: string;

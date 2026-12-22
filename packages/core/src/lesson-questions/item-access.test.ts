@@ -66,7 +66,7 @@ describe("item tutor access", () => {
       buildItemContextSnapshot({
         context: { answered: false, kind: "item" },
         itemId: item.id,
-        userId: user.id,
+        learner: { userId: user.id },
       }),
     ).resolves.toMatchObject({ answer: null, skill: skill.name });
   });
@@ -102,7 +102,7 @@ describe("item tutor access", () => {
           buildItemContextSnapshot({
             context: { answered: false, blockId, kind: "item" },
             itemId: item.id,
-            userId: caller.id,
+            learner: { userId: caller.id },
           }),
         ),
       );
@@ -133,7 +133,7 @@ describe("item tutor access", () => {
       buildItemContextSnapshot({
         context: { answered: false, kind: "item" },
         itemId: item.id,
-        userId: caller.id,
+        learner: { userId: caller.id },
       }),
     ).resolves.toBeNull();
   });

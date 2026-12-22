@@ -4,7 +4,6 @@ import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provi
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
-import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { MessageSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type SitePlace, useLearnerSite } from "../components/learn/learner-site";
@@ -13,20 +12,25 @@ import { SidebarLink, type SidebarLinkProps, type StudyMenu } from "./sidebar-li
 
 export function LearnSidebarSearch() {
   const t = useExtracted();
-  return <SidebarSearch label={t("Search or ask…")} onClick={openCommandPalette} />;
+  const { openSearch } = useLearnerSite();
+
+  return openSearch && <SidebarSearch label={t("Search or ask…")} onClick={openSearch} />;
 }
 
 /** Under `lg` there is no sidebar, so the bar's icon opens the same palette. */
 export function LearnBarSearch({ edge }: { edge?: "start" }) {
   const t = useExtracted();
+  const { openSearch } = useLearnerSite();
 
   return (
-    <BarSearch
-      className="text-muted-foreground"
-      edge={edge}
-      label={t("Search")}
-      onClick={openCommandPalette}
-    />
+    openSearch && (
+      <BarSearch
+        className="text-muted-foreground"
+        edge={edge}
+        label={t("Search")}
+        onClick={openSearch}
+      />
+    )
   );
 }
 

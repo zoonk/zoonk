@@ -10,6 +10,7 @@ import {
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
 import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
@@ -87,7 +88,9 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
       }}
     >
       <LearnerProvider>
-        <LearnerSpeechProvider>{children}</LearnerSpeechProvider>
+        <LearnerSpeechProvider>
+          <LearnerFeedbackProvider>{children}</LearnerFeedbackProvider>
+        </LearnerSpeechProvider>
         {site.state === "ready" && <SitePalette companySlug={site.slug} />}
       </LearnerProvider>
     </SiteProvider>
@@ -121,8 +124,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
             <SiteFrame>{children}</SiteFrame>
           </Suspense>
         </NextIntlClientProvider>
-        <AuthChangeReload />
         <HeldPressCommit />
+        <AuthChangeReload />
         <Suspense fallback={null}>
           <LearnerSummarySync />
           <RefreshStalePages />

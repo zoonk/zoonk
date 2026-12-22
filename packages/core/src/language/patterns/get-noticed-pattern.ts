@@ -26,6 +26,7 @@ export async function getNoticedPattern(
   const pattern = await findFreshMistakePattern({
     goalId: goal.id,
     language: goal.targetLanguage,
+    organizationId: goal.organizationId,
     userId,
   });
 
