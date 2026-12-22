@@ -347,8 +347,6 @@ final class EssayWriter {
       // The answer shown is the one this admission saved, by its attempt, even when another device
       // has a newer one; a rewrite finds that newer one when it starts.
       answers = [answer] + answers.filter { $0.attemptId != answer.attemptId }
-      essay.invalidate()
-      await essay.refresh()
 
       if answer.text != text {
         editsAfterGrading = .init(text: text, over: answer.attemptId)
@@ -359,6 +357,9 @@ final class EssayWriter {
       } else {
         replaceKept(nil)
       }
+
+      essay.invalidate()
+      await essay.refresh()
       status = .idle
       failures = 0
       writingTime = .zero
