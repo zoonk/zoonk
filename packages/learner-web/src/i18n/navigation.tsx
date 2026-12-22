@@ -7,15 +7,27 @@ import { routing } from "./routing";
 
 export { Link, useRouter } from "./client-navigation";
 
-type RootedRoute<Href extends string> = Href extends "/"
-  ? `/${SupportedLocale}`
-  : `/${SupportedLocale}${Href}`;
+/**
+ * What an app's routes start with before the language. One that serves many hosts from one tree
+ * declares it (`interface AppRouteBase { path: "/host" }`); for the rest it's empty.
+ *
+ * @public
+ */
+// oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-interface, typescript/no-empty-object-type -- An app adds `path` by declaration merging, which only an interface takes.
+export interface AppRouteBase {}
 
-type UnrootedRoute<Href extends string> = Href extends `/${SupportedLocale}${infer Pathname}`
-  ? Pathname extends ""
-    ? "/"
-    : Pathname
-  : never;
+type BasePath = AppRouteBase extends { path: infer Path extends string } ? Path : "";
+
+type RootedRoute<Href extends string> = Href extends "/"
+  ? `${BasePath}/${SupportedLocale}`
+  : `${BasePath}/${SupportedLocale}${Href}`;
+
+type UnrootedRoute<Href extends string> =
+  Href extends `${BasePath}/${SupportedLocale}${infer Pathname}`
+    ? Pathname extends ""
+      ? "/"
+      : Pathname
+    : never;
 
 // oxlint-disable-next-line typescript/no-redundant-type-constituents -- It's `never` only here, where no routes are generated.
 type CheckedRoute<Href extends string> = Href & UnrootedRoute<Route<RootedRoute<Href>>>;
