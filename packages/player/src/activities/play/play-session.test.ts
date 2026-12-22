@@ -386,7 +386,11 @@ describe("before the first note", () => {
 
     set.wait(SECOND, (lowA ?? 0) - 3);
 
-    expect(set.read().tuning).toMatchObject({ cents: -300, current: 1 });
+    expect(set.read().tuning).toMatchObject({ cents: -300, current: 1, direction: "higher" });
+
+    set.wait(SECOND, (lowA ?? 0) + 1 / 5);
+
+    expect(set.read().tuning).toMatchObject({ cents: 20, current: 1, direction: "lower" });
 
     [lowA, ...rest].forEach((midi) => set.wait(SECOND, midi));
 

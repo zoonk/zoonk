@@ -51,8 +51,15 @@ final class PlaySet {
   /// The steady pitch now, for a singer's dot.
   var pitch: Double? { microphone.reading?.midi }
 
+  /// What's playing stops first: a set the app plays closes the microphone as it opens, and the
+  /// change of route would read as headphones pulled out.
   func start(along: Bool = false, again: Bool = false) {
+    if session.stage.isRunning {
+      session.pause()
+    }
+
     letGo()
+    sound.audio.close()
     isOpening = true
     isReported = false
     problem = nil
@@ -72,6 +79,10 @@ final class PlaySet {
 
       if case .failedToStart(let problem) = microphone.status {
         self.problem = problem
+      }
+
+      if microphone.status == .listening {
+        ListenedOnDevice.keep()
       }
 
       isOpening = false
@@ -112,7 +123,6 @@ final class PlaySet {
   /// The screen is gone.
   func leave() {
     pause()
-    sound.audio.close()
   }
 
   private func letGo() {
@@ -180,6 +190,8 @@ final class PlaySet {
     if !isRunning {
       clock?.cancel()
       clock = nil
+      // Another app's music comes back while the learner reads the result or takes a break.
+      sound.audio.close()
     }
 
     if stage == .done, !isReported {
@@ -229,6 +241,16 @@ final class InstrumentSound: PlaySpeaker {
 
   func stop() {
     audio.stop()
+  }
+}
+
+/// Whether a set has listened here yet: until one has, its bridge says what the microphone is for.
+/// The system's own permission doesn't tell, since speaking exercises ask for it too.
+enum ListenedOnDevice {
+  static let key = "listenedOnDevice"
+
+  static func keep() {
+    UserDefaults.standard.set(true, forKey: key)
   }
 }
 

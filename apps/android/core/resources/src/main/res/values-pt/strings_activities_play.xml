@@ -43,6 +43,8 @@
   "activities_play_tune": "340a53106ce96488f4996cc9c4c0bf9bb25059692fa6b295793d135faaa8e3b7",
   "activities_play_tune_each": "d2a8d249effcdf60e641d16364e1642ccf325606397529da0e4d452cc60a6a3c",
   "activities_play_tune_string": "ac67674c63cf53432b0652ee9861b6f69f6d86e250e897b1a98b67197550cded",
+  "activities_play_tune_string_higher": "e065cfd363fa226689a39215cea4833586fb53e09b10447038d456ec87181edb",
+  "activities_play_tune_string_lower": "4fffa7ec847e7cca4a2a2198aa8c7179542475888e49793697d074b7b6144b89",
   "activities_play_valves": "ead32fbf4065ab5a6b8f47459ddc75f17f388fbcefb9a2e4fe8a1846c9fc69aa"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Afinar</string>
     <string name="activities_play_tune_each">Afine cada corda</string>
     <string name="activities_play_tune_string">Afine a corda %1$s</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Afine a corda %1$s mais aguda</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Afine a corda %1$s mais grave</string>
     <string name="activities_play_skip">Pular</string>
     <string name="activities_play_pause">Pausar</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

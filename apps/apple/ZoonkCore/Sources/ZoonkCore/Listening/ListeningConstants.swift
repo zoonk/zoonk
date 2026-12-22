@@ -17,9 +17,6 @@ enum Frame {
 }
 
 enum LevelLimits {
-  /// Share of a second's samples at full scale before the input counts as clipped.
-  static let clippedShare = 0.002
-  static let clippedValue = 0.985
   static let loudestFallDbPerSecond = 1.0
   /// Sounds this far above the room are played on purpose; a fan or a road isn't.
   static let overRoomDb = 5.0
@@ -87,8 +84,4 @@ enum ChordLimits {
   static let soundingAbove = 0.5
   /// Strings of one slow strum start this close together.
   static let strumGapSeconds = 0.18
-}
-
-enum TunerLimits {
-  static let inTuneCents = 8
 }

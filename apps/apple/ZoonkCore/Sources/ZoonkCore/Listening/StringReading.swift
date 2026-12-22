@@ -3,7 +3,6 @@ import Foundation
 public struct StringReading: Equatable, Sendable {
   /// Below zero is flat, above is sharp.
   public let cents: Int
-  public let isInTune: Bool
   public let stringIndex: Int
 
   /// Which string a steady pitch belongs to, and how far off it is. Nil without strings.
@@ -16,7 +15,6 @@ public struct StringReading: Equatable, Sendable {
     }
 
     cents = Int((distances[nearest] * Pitches.cents).roundedHalfUp)
-    isInTune = abs(cents) <= TunerLimits.inTuneCents
     stringIndex = nearest
   }
 }

@@ -104,7 +104,7 @@ private fun PlayAnnouncer(
     val said =
         when {
             snapshot.stage == PlayStage.Paused -> stringResource(R.string.activities_play_paused)
-            tuned != null -> stringResource(R.string.activities_play_tune_string, words.spokenString(tuned))
+            tuned != null -> stringResource(tuneWords(snapshot.tuning.direction), words.spokenString(tuned))
             snapshot.stage == PlayStage.Humming -> stringResource(R.string.activities_play_hum)
             snapshot.stage == PlayStage.Playing -> stepWords(set, snapshot, words)
             else -> ""
@@ -117,6 +117,13 @@ private fun PlayAnnouncer(
         },
     )
 }
+
+private fun tuneWords(direction: TuningDirection?): Int =
+    when (direction) {
+        TuningDirection.Higher -> R.string.activities_play_tune_string_higher
+        TuningDirection.Lower -> R.string.activities_play_tune_string_lower
+        null -> R.string.activities_play_tune_string
+    }
 
 private fun stepWords(
     set: PlaySet,

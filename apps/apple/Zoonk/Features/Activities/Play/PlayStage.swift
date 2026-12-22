@@ -409,9 +409,20 @@ private struct PlayAnnouncer: ViewModifier {
       guard let tuning = session.tuning, let strings = session.score.instrument.drawing.strings
       else { return "" }
       let note = MusicLabels.spoken(strings[tuning.current].written)
-      return String(
-        localized: "Tune the \(note) string", table: "ActivitiesPlay",
-        comment: "VoiceOver: the instrument's string to tune now, by its note.")
+      return switch tuning.direction {
+      case .higher:
+        String(
+          localized: "Tune the \(note) string higher", table: "ActivitiesPlay",
+          comment: "VoiceOver: the string sounds too low, so tighten it.")
+      case .lower:
+        String(
+          localized: "Tune the \(note) string lower", table: "ActivitiesPlay",
+          comment: "VoiceOver: the string sounds too high, so loosen it.")
+      case nil:
+        String(
+          localized: "Tune the \(note) string", table: "ActivitiesPlay",
+          comment: "VoiceOver: the instrument's string to tune now, by its note.")
+      }
     case .playing:
       return stepWords
     }

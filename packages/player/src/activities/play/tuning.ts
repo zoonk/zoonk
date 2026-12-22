@@ -3,15 +3,24 @@ import { readString } from "../../listening/tuner";
 const OCTAVE = 12;
 const CENTS = 100;
 const HOLD_MS = 200;
+/** A string sounds sharp as it's plucked, so which way to turn waits for it to settle. */
+const SETTLE_MS = 400;
 /** Cheap pegs move in jumps, so a string that takes long gets twice the room. */
 const PATIENCE_MS = 10_000;
 /** Only a string this close to its own note is taken for it, so a slack one isn't mistaken for the one below. */
 const OWN_CENTS = 50;
 
+type Direction = "higher" | "lower";
+
 export type TuningView = {
   /** Below zero is flat. Null until something sounds. */
   cents: number | null;
   current: number;
+  /**
+   * Which way the string's sound must go, for a learner who hears it instead of seeing the needle: it
+   * changes only once the string is clearly off the other way.
+   */
+  direction: Direction | null;
   toleranceCents: number;
   tuned: readonly boolean[];
 };
@@ -32,11 +41,13 @@ export function createTuning({
   strings: readonly number[];
 }) {
   let heldSince: number | null = null;
+  let lean: { direction: Direction; since: number } | null = null;
   let since = now;
 
   let view: TuningView = {
     cents: null,
     current: 0,
+    direction: null,
     toleranceCents: inTuneCents,
     tuned: strings.map(() => false),
   };
@@ -44,7 +55,16 @@ export function createTuning({
   function moveTo(current: number, at: number, tuned = view.tuned) {
     since = at;
     heldSince = null;
-    view = { cents: null, current, toleranceCents: inTuneCents, tuned };
+    lean = null;
+    view = { cents: null, current, direction: null, toleranceCents: inTuneCents, tuned };
+  }
+
+  function turn(direction: Direction, at: number) {
+    lean = lean?.direction === direction ? lean : { direction, since: at };
+
+    if (at - lean.since >= SETTLE_MS) {
+      view = { ...view, direction };
+    }
   }
 
   /** The string plucked, when the pitch is close enough to one string's own note to say. */
@@ -58,6 +78,7 @@ export function createTuning({
     read(midi: number | null, at: number): TuningView {
       if (midi === null) {
         heldSince = null;
+        lean = null;
         return view;
       }
 
@@ -78,9 +99,11 @@ export function createTuning({
 
       if (Math.abs(cents) > toleranceCents) {
         heldSince = null;
+        turn(cents < 0 ? "higher" : "lower", at);
         return view;
       }
 
+      lean = null;
       heldSince ??= at;
 
       if (at - heldSince >= HOLD_MS) {

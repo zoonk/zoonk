@@ -39,7 +39,7 @@ struct InstrumentListenerTests {
   @Test func timesEachStrum() throws {
     let expected = try Expected.load()
 
-    let starts = try answers(to: "guitar-g-then-d", asking: .rhythm).compactMap { event in
+    let starts = try answers(to: "guitar-g-then-d", asking: .note(midi: 57)).compactMap { event in
       if case .start(let at) = event { at } else { nil }
     }
 
@@ -104,6 +104,22 @@ struct LiveListenerTests {
     #expect(heard == [])
   }
 
+  @Test func answersAStrumInTimeOnceTheNextIsAsked() async throws {
+    let guitar = try Sound("guitar-g-then-d")
+    let asked = ListenTarget.chord(pitchClasses: [2, 7, 11], inTime: true)
+    var plain = InstrumentListener(sampleRate: guitar.sampleRate)
+    plain.setTarget(asked)
+    let expected = plain.push(guitar.samples)
+    var heard: [ListenerEvent] = []
+    let live = LiveListener(sampleRate: guitar.sampleRate) { heard += $0 }
+    live.setTarget(asked)
+    live.capture(guitar.samples[...])
+    live.setTarget(asked)
+
+    try await waitForTestCondition { heard.count >= expected.count }
+    #expect(heard == expected)
+  }
+
   private func mainQueueDelivers() async {
     await withCheckedContinuation { continuation in
       DispatchQueue.main.async { continuation.resume() }
@@ -125,7 +141,7 @@ extension LiveListener {
 
 private let listeningURL = repoRootURL().appending(path: "packages/player/src/listening")
 
-private struct Sound {
+struct Sound {
   let sampleRate: Double
   let samples: [Float]
 

@@ -43,6 +43,8 @@
   "activities_play_tune": "172936e27ac130b88bf8db1379ae6da1d3397d701a07c488de986b6fb76dc70b",
   "activities_play_tune_each": "3fecc1a6f74e7bc7351138d91beb5af40dd53a41e5f5f8aabc21a1a9b9e70e27",
   "activities_play_tune_string": "c172743a6e17d54561ffe8dd2f136d8b21ed0324c95dee9bd788625c837f4266",
+  "activities_play_tune_string_higher": "a9da0ec49e5c6a06e3d3655ea41cfb5a025b20c82c8105b618f175ac421b87a2",
+  "activities_play_tune_string_lower": "d2eaded6744dca4c0810769174c4988c51db29e04a6526d8fd985eae1d47e382",
   "activities_play_valves": "0c8ce33fd264652b06d8313ac7e69a6df85e8a12afd9467596e1a42f751d87cc"
 }
 -->
@@ -53,6 +55,10 @@
     <string name="activities_play_tune">Accorder</string>
     <string name="activities_play_tune_each">Accorde chaque corde</string>
     <string name="activities_play_tune_string">Accorde la corde %1$s</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Accorde la corde %1$s plus haut</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Accorde la corde %1$s plus bas</string>
     <string name="activities_play_skip">Sauter</string>
     <string name="activities_play_pause">Pause</string>
     <!-- [playing] Said when a set played on an instrument stops for a while. -->

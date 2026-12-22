@@ -2034,6 +2034,124 @@
         }
       }
     },
+    "Tune the %@ string higher" : {
+      "comment" : "VoiceOver: the string sounds too low, so tighten it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimm die Saite %@ höher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afina la cuerda %@ más aguda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorde la corde %@ plus haut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorda la corda %@ più acuta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の弦をもっと高く合わせてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 줄을 더 높게 조율해 보세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastrój strunę %@ wyżej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afine a corda %@ mais aguda"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ telini daha tize akort et"
+          }
+        }
+      }
+    },
+    "Tune the %@ string lower" : {
+      "comment" : "VoiceOver: the string sounds too high, so loosen it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimm die Saite %@ tiefer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afina la cuerda %@ más grave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorde la corde %@ plus bas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorda la corda %@ più grave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の弦をもっと低く合わせてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 줄을 더 낮게 조율해 보세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastrój strunę %@ niżej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afine a corda %@ mais grave"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ telini daha pese akort et"
+          }
+        }
+      }
+    },
     "Valve %@" : {
       "comment" : "VoiceOver: the one trumpet valve to press, by number.",
       "localizations" : {
@@ -2384,6 +2502,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Birlikte söyledin"
+          }
+        }
+      }
+    },
+    "Zoonk listens on this device. Nothing is recorded." : {
+      "comment" : "Before the first set, over the button that opens the microphone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk hört auf diesem Gerät zu. Nichts wird aufgenommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk escucha en este dispositivo. Nada se graba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk écoute sur cet appareil. Rien n’est enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk ascolta su questo dispositivo. Niente viene registrato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonkはこの端末の中で音を聴きます。録音はしません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk는 이 기기 안에서만 소리를 들어요. 녹음은 하지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk słucha na tym urządzeniu. Nic nie jest nagrywane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Zoonk ouve neste aparelho. Nada é gravado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez."
           }
         }
       }

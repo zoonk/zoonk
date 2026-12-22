@@ -2,6 +2,21 @@ import XCTest
 
 @testable import ZoonkCore
 
+/// One of core's sets, changed for the test.
+func score(
+  _ name: String, changing change: (inout [String: Any]) -> Void = { _ in }
+) throws -> PlayScore {
+  let url = URL(filePath: #filePath)
+    .appending(path: "../../../../../../packages/core/fixtures/play-sets.json")
+    .standardizedFileURL
+  let file = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+  let steps = try XCTUnwrap(file?["steps"] as? [String: [String: Any]])
+  var score = try XCTUnwrap(steps[name]?["score"] as? [String: Any])
+  change(&score)
+  return try JSONDecoder().decode(
+    PlayScore.self, from: JSONSerialization.data(withJSONObject: score))
+}
+
 /// The web's `play-session.test.ts`, on core's `play-sets.json`: a set with a clock moved by hand
 /// and an ear that hears what the test says was played.
 @MainActor
@@ -57,7 +72,7 @@ final class PlaySessionTests: XCTestCase {
     func event(_ heard: Heard, at: Double) -> ListenerEvent {
       if case .start = heard { return .start(at: at) }
 
-      if case .chord(let asked) = ear.target {
+      if case .chord(let asked, let inTime) = ear.target {
         let missing =
           switch heard {
           case .right: [Int]()
@@ -65,7 +80,8 @@ final class PlaySessionTests: XCTestCase {
           default: [asked[0]]
           }
         let chances = (0..<12).map { asked.contains($0) && !missing.contains($0) ? 1.0 : 0 }
-        return .chord(ChordCheck(asked: asked, chances: chances), at: at, heardAt: at)
+        return .chord(
+          ChordCheck(asked: asked, inTime: inTime, chances: chances), at: at, heardAt: at)
       }
 
       let asked = if case .note(let midi) = ear.target { midi } else { 0 }
@@ -87,20 +103,6 @@ final class PlaySessionTests: XCTestCase {
 
   private static let guitarNotes = 6
   private static let guitarSteps = 16
-
-  private func score(
-    _ name: String, changing change: (inout [String: Any]) -> Void = { _ in }
-  ) throws -> PlayScore {
-    let url = URL(filePath: #filePath)
-      .appending(path: "../../../../../../packages/core/fixtures/play-sets.json")
-      .standardizedFileURL
-    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
-    let steps = try XCTUnwrap(file?["steps"] as? [String: [String: Any]])
-    var score = try XCTUnwrap(steps[name]?["score"] as? [String: Any])
-    change(&score)
-    return try JSONDecoder().decode(
-      PlayScore.self, from: JSONSerialization.data(withJSONObject: score))
-  }
 
   func testMovesOnByItselfToTheEnd() throws {
     let set = OpenSet(try score("guitar"))
@@ -278,6 +280,10 @@ final class PlaySessionTests: XCTestCase {
     set.wait(1, midi: 42)
     XCTAssertEqual(set.session.tuning?.current, 1)
     XCTAssertEqual(set.session.tuning?.cents, -300)
+    XCTAssertEqual(set.session.tuning?.direction, .higher)
+
+    set.wait(1, midi: 45.2)
+    XCTAssertEqual(set.session.tuning?.direction, .lower)
 
     for midi in [45, 50, 55, 59, 64] { set.wait(1, midi: Double(midi)) }
     XCTAssertEqual(set.session.stage, .playing)

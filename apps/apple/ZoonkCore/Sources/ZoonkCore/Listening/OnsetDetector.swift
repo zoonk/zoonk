@@ -23,8 +23,10 @@ struct OnsetDetector {
     sinceOnset = minGap
   }
 
-  /// Called once per hop with the newest samples. True one hop after the rise peaks.
-  mutating func read(_ window: [Double]) -> Bool {
+  /// Called once per hop with the newest samples. True one hop after the rise peaks. A rise too
+  /// quiet to be playing, such as a hand brushing the strings, doesn't hide the strum right behind
+  /// it.
+  mutating func read(_ window: [Double], isPlaying: Bool) -> Bool {
     let loudness = bandLoudness(window)
     let rise = riseOf(loudness)
     past.append(loudness)
@@ -41,7 +43,7 @@ struct OnsetDetector {
     let mean = rises.reduce(0, +) / Double(rises.count)
 
     let starts =
-      peak >= earlier && peak > rise
+      isPlaying && peak >= earlier && peak > rise
       && peak > OnsetLimits.threshold + mean * OnsetLimits.overMean && sinceOnset >= minGap
 
     if starts {

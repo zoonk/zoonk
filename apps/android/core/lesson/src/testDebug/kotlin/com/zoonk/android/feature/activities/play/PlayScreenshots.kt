@@ -135,7 +135,11 @@ class PlayScreenshots {
     ): @Composable () -> Unit =
         {
             val set = PlaySets.named("guitar")
-            TunerView(set.strings.orEmpty(), TuningView(cents, tuned, 8.0, List(6) { it < tuned }), rememberPlayWords(set))
+            TunerView(
+                set.strings.orEmpty(),
+                TuningView(cents, tuned, direction = null, 8.0, List(6) { it < tuned }),
+                rememberPlayWords(set),
+            )
         }
 
     private fun leftHanded(set: PlaySet): @Composable () -> Unit =

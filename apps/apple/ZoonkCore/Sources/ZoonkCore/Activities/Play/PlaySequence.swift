@@ -31,6 +31,15 @@ extension PlayStep {
     }
   }
 
+  /// The names of `midis`, spelled for the key or the chord.
+  public var written: [String] {
+    switch sound {
+    case .note(let written, _, _): [written]
+    case .chord(_, _, let written, _, _, _): written
+    case .rest: []
+    }
+  }
+
   public var position: PlayPosition? {
     switch sound {
     case .note(_, _, let position), .chord(_, _, _, _, _, let position): position
@@ -38,10 +47,12 @@ extension PlayStep {
     }
   }
 
-  func target(transpose: Int?) -> ListenTarget? {
+  /// `inTime` when the music goes on whether or not it was right.
+  func target(transpose: Int?, inTime: Bool = false) -> ListenTarget? {
     switch sound {
     case .note(_, let midi, _): .note(midi: midi + (transpose ?? 0))
-    case .chord(_, _, _, _, let pitchClasses, _): .chord(pitchClasses: pitchClasses)
+    case .chord(_, _, _, _, let pitchClasses, _):
+      .chord(pitchClasses: pitchClasses, inTime: inTime)
     case .rest: nil
     }
   }
