@@ -4,6 +4,7 @@ import { CourseArt } from "@/components/catalog-site/course-art";
 import { CourseArtPiece } from "@/components/catalog-site/course-art-piece";
 import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
+import { getInstrumentArt } from "@/components/catalog-site/instrument-art";
 import { LessonQuestion, LessonWords } from "@/components/catalog-site/lesson-opening";
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
 import { placeLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
@@ -189,7 +190,13 @@ export async function LibraryLessonPage({
         scene={
           screen?.kind === "choice" ? (
             <div className="st-asking">
-              <CourseArt course={course} eager sizes="280px" subject={subject} />
+              <CourseArt
+                course={course}
+                eager
+                instrumentArt={getInstrumentArt(course)}
+                sizes="280px"
+                subject={subject}
+              />
               <CourseProgressScope courseId={course.id} lessonId={lesson.id}>
                 <LessonQuestion {...opening} screen={screen} />
               </CourseProgressScope>

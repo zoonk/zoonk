@@ -16,7 +16,7 @@ export function CourseScene({
   subject,
 }: {
   cast: CastName;
-  course: { imageUrl: string | null; targetLanguage: string | null };
+  course: { imageUrl: string | null; instrument: string | null; targetLanguage: string | null };
   lesson: ShownLesson | null;
   subject: Subject;
 }) {
