@@ -3,6 +3,7 @@ import { type APIResponse, request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { appleAccountFixture } from "@zoonk/testing/fixtures/accounts";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -11,7 +12,6 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getString } from "@zoonk/utils/json";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-import { getOTPForEmail } from "./helpers/db";
 
 const PASSWORD = "password123";
 

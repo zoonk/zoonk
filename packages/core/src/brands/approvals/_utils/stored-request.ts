@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
+import { io } from "next/cache";
 import { z } from "zod";
 import { type BrandActor } from "../../_utils/brand-actor";
 import {
@@ -49,6 +50,8 @@ export async function readRequest(requestId: string) {
   if (!isUuid(requestId)) {
     return null;
   }
+
+  await io();
 
   const row = await prisma.verification.findFirst({
     where: { expiresAt: { gt: new Date() }, identifier: requestIdentifier(requestId) },

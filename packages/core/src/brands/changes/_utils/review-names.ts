@@ -7,6 +7,8 @@ import { type StoredChange } from "../../../content-fixes/contract";
 export type ReviewPicture = { alt: string | null; url: string };
 
 export type ReviewNames = {
+  /** What a practice question asks, for a change that only names it. */
+  questions: ReadonlyMap<string, unknown>;
   pictures: ReadonlyMap<string, ReviewPicture>;
   screens: ReadonlyMap<string, { mediaAssetId: string | null; position: number }>;
   titles: ReadonlyMap<string, string>;
@@ -32,7 +34,7 @@ export async function loadReviewNames({
   const where = { id: { in: ids } };
   const own = { ...where, organizationId };
 
-  const [courses, chapters, lessons, products, documents, openings, steps, pictures] =
+  const [courses, chapters, lessons, products, documents, openings, steps, pictures, items] =
     await Promise.all([
       prisma.course.findMany({ select: { id: true, title: true }, where: own }),
       prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
@@ -45,6 +47,7 @@ export async function loadReviewNames({
         where: { ...where, lesson: { organizationId } },
       }),
       prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
+      prisma.item.findMany({ select: { content: true, id: true }, where: own }),
     ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
@@ -59,6 +62,7 @@ export async function loadReviewNames({
 
   return {
     pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
+    questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(steps.map(({ id, ...step }) => [id, step])),
     titles: new Map([
       ...[...courses, ...chapters, ...lessons, ...documents, ...openings].map(

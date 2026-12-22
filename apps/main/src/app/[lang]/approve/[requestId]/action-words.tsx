@@ -1,0 +1,131 @@
+import { type BrandActionReview } from "@zoonk/core/brands/approvals/brand-actions";
+import { type BrandActionProblem } from "@zoonk/core/brands/approvals/define-brand-action";
+import { type BrandRole } from "@zoonk/core/brands/team/roles";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { formatPrice } from "@zoonk/utils/currency";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { getExtracted } from "next-intl/server";
+
+type Words = {
+  /** Who or what it's about, under the question. */
+  subject?: string;
+  /** What follows from it, when the question doesn't say it all. */
+  after?: string;
+  title: string;
+};
+
+type WordsByKind = {
+  [Kind in BrandActionReview["kind"]]: (
+    details: Extract<BrandActionReview, { kind: Kind }>["details"],
+  ) => Words;
+};
+
+async function getRoleWords(): Promise<Record<BrandRole, string>> {
+  const t = await getExtracted();
+
+  return {
+    admin: t("Admins edit content, approve changes and download the list of people."),
+    member: t("Members edit content and suggest changes."),
+    owner: t("Owners can do everything, including the team, billing and the domain."),
+  };
+}
+
+/** An action without words here doesn't compile. */
+async function getWordsByKind(): Promise<WordsByKind> {
+  const [t, locale, roles] = await Promise.all([getExtracted(), getAppLocale(), getRoleWords()]);
+
+  const price = (cents: number) => formatPrice(cents, "usd", locale);
+
+  return {
+    cancelCompanyPlan: ({ endsAt }) => ({
+      after: t("You keep it until {date}. After that, new lessons use each learner’s own plan.", {
+        date: formatIsoDate({
+          isoDate: endsAt.slice(0, "YYYY-MM-DD".length),
+          locale,
+          role: "sentence",
+          today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
+        }),
+      }),
+      title: t("Cancel your subscription?"),
+    }),
+    changeMemberRole: ({ email, name, role }) => ({
+      after: roles[role],
+      subject: email,
+      title: {
+        admin: t("Make {name} an admin?", { name }),
+        member: t("Make {name} a member?", { name }),
+        owner: t("Make {name} an owner?", { name }),
+      }[role],
+    }),
+    connectDomain: ({ hostname }) => ({
+      after: t("Next, you’ll add a record where you manage this domain."),
+      title: t("Use {domain} for your page?", { domain: hostname }),
+    }),
+    disconnectDomain: ({ hostname }) => ({
+      after: t("Links to it stop working. Your zoonk.app address stays."),
+      title: t("Stop using {domain}?", { domain: hostname }),
+    }),
+    exportPeople: ({ people }) => ({
+      after: t("The file has names and emails. You can download it for an hour."),
+      title: t("{count, plural, one {Download # person?} other {Download # people?}}", {
+        count: people,
+      }),
+    }),
+    inviteMember: ({ email, role }) => ({
+      after: roles[role],
+      subject: email,
+      title: {
+        admin: t("Invite an admin?"),
+        member: t("Invite a member?"),
+        owner: t("Invite an owner?"),
+      }[role],
+    }),
+    removeMember: ({ email, name }) => ({
+      after: t("They lose access to your dashboard right away."),
+      subject: email,
+      title: t("Remove {name} from the team?", { name }),
+    }),
+    setMonthlyLimit: ({ fromCents, toCents }) => ({
+      after:
+        toCents === null
+          ? t("Your bill can then grow with every new learner.")
+          : t("At the limit, new lessons use each learner’s own plan."),
+      subject: fromCents === null ? undefined : t("Now {price}", { price: price(fromCents) }),
+      title:
+        toCents === null
+          ? t("Remove your monthly limit?")
+          : t("Limit your bill to {price} a month?", { price: price(toCents) }),
+    }),
+    subscribeCompany: ({ monthlyCents, resumes }) =>
+      resumes
+        ? {
+            after: t("{price} a month, as before.", { price: price(monthlyCents) }),
+            title: t("Keep your subscription?"),
+          }
+        : {
+            after: t("You’ll pay on the next page."),
+            title: t("Subscribe for {price} a month?", { price: price(monthlyCents) }),
+          },
+  };
+}
+
+export async function getActionWords(action: BrandActionReview): Promise<Words> {
+  const words = await getWordsByKind();
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each kind's words take that kind's details, which TypeScript can't follow through a lookup.
+  return (words[action.kind] as (details: unknown) => Words)(action.details);
+}
+
+/** Why it can't be done now. A new problem without words here doesn't compile. */
+export async function getProblemWords(problem: BrandActionProblem): Promise<string> {
+  const t = await getExtracted();
+
+  const words: Record<BrandActionProblem, string> = {
+    alreadyMember: t("They’re already on the team"),
+    alreadySubscribed: t("You’re already subscribed"),
+    gone: t("There’s nothing left to approve here"),
+    lastOwner: t("Make someone else an owner first"),
+    unavailable: t("Subscribing isn’t open yet"),
+  };
+
+  return words[problem];
+}

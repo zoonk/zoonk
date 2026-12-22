@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { io } from "next/cache";
 import { getSession } from "../../users/get-session";
 import { getBrandActor } from "../_utils/brand-actor";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -9,7 +10,12 @@ import { withTeamLocked } from "./lock-team";
 import { type BrandRole, holdsRole, readBrandRole } from "./roles";
 
 /** An invitation still open to `email`, on a page still up. */
-function findOpenInvitation(db: TransactionClient, { email, id }: { email: string; id: string }) {
+async function findOpenInvitation(
+  db: TransactionClient,
+  { email, id }: { email: string; id: string },
+) {
+  await io();
+
   return db.invitation.findFirst({
     include: {
       organization: {

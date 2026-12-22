@@ -1,0 +1,73 @@
+import "server-only";
+import { type ReviewWords } from "@zoonk/review/review-words";
+import { LOCALE_LABELS } from "@zoonk/utils/locale";
+import { getExtracted } from "next-intl/server";
+
+/** What a company's team reads about its changes, on zoonk.com and in its dashboard alike. */
+export async function getReviewWords(): Promise<ReviewWords> {
+  const t = await getExtracted();
+
+  return {
+    drawing: t("A picture for this is still being drawn."),
+    drawingFailed: t("A picture for this couldn’t be drawn, so it can’t be published."),
+    ideas: t("Ideas in this lesson"),
+    languages: LOCALE_LABELS,
+    lists: {
+      chapters: t("Chapters"),
+      languages: t("Languages"),
+      lessons: t("Lessons"),
+      products: t("Products"),
+    },
+    moved: t({ description: "Beside an item whose place in a list changes.", message: "Moved" }),
+    noLongerRight: t("No longer a right answer"),
+    nowRight: t("Now a right answer"),
+    parts: {
+      applyUrl: t("Apply link"),
+      audience: t("Who can open it"),
+      canDo: t("What people can do after it"),
+      chapter: t("Chapter"),
+      color: t("Color"),
+      course: t("Course"),
+      description: t("Description"),
+      example: t("Example answer"),
+      explorer: t("Activity on your page"),
+      language: t("Language"),
+      name: t("Name"),
+      origin: t({
+        description: "Where a document comes from, such as a website.",
+        message: "From",
+      }),
+      place: t({ description: "Where a job is, such as a city.", message: "Place" }),
+      product: t("Product"),
+      question: t("Question"),
+      status: t({ description: "Whether a job is open or closed.", message: "Status" }),
+      team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
+      title: t("Title"),
+      topic: t("Topic"),
+      website: t("Website"),
+    },
+    pictures: { added: t("New picture"), removed: t("Removed picture") },
+    presence: {
+      archived: t("This will be archived."),
+      created: t("This is new."),
+      removed: t("This will be removed."),
+      restored: t("This comes back."),
+    },
+    right: t("Right answer"),
+    screens: { added: t("New"), changed: t("Changed"), removed: t("Removed") },
+    units: {
+      brandPage: t("Your page"),
+      item: t("Practice question"),
+      organization: t("Company details"),
+    },
+    unseen: t("Part of how this works also changes."),
+    values: {
+      audience: { public: t("Everyone"), team: t("Only your team") },
+      language: LOCALE_LABELS,
+      origin: { github: "GitHub", site: t("Website") },
+      status: { closed: t("Closed"), open: t("Open") },
+      topic: { culture: t("How you work"), product: t("Help with your products") },
+    },
+    words: t("Words in this lesson"),
+  };
+}
