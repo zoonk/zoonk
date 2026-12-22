@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -134,6 +135,24 @@ describe("a picture an AI tool asks for", () => {
       changes: [{ media: "waiting" }],
       mediaCents: 0,
     });
+  });
+
+  it("never starts for another company, even when a filter is sent for its id", async () => {
+    const [world, other] = await Promise.all([payingWorld(), payingWorld()]);
+    const { batchId, fix } = await proposeByTool(world);
+    await signInAs(other.owner);
+
+    // Matches the attacker's own company and everyone else's.
+    const filter = { not: randomUUID() } as unknown as string;
+
+    await Promise.all(
+      [world.organizationId, filter].map((organizationId) =>
+        makeProposedMedia({ batchId, organizationId }),
+      ),
+    );
+
+    await expect(countOwed(fix.id)).resolves.toBe(0);
+    await expect(holdFixMedia(fix.id)).resolves.toStrictEqual({ status: "waiting" });
   });
 
   it("is approved with a passkey only once it's there to see", async () => {
