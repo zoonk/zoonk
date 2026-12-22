@@ -64,6 +64,12 @@ export function getMainPageUrl({ locale, path }: { locale: string; path: string 
   return new URL(`${prefix}${path}`, MAIN_URL).toString();
 }
 
+/** What a company agrees to when it claims its page or subscribes, for the current reader. */
+export function getCompanyTermsUrl(locale: string): string {
+  const prefix = isValidLocale(locale) ? `/${locale}` : "";
+  return new URL(`${prefix}/terms`, BRANDS_URL).toString();
+}
+
 export const APPLE_SUBSCRIPTIONS_URL = "https://apps.apple.com/account/subscriptions";
 
 export const GOOGLE_PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscriptions";

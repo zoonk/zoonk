@@ -334,6 +334,12 @@ msgctxt "gLcdCG"
 msgid "Send me a code"
 msgstr ""
 
+#. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
+#: src/components/claim-form.tsx
+msgctxt "EKUpgp"
+msgid "By continuing, you agree to our <terms>terms for companies</terms>."
+msgstr ""
+
 #: src/components/claim-form.tsx
 msgctxt "vnsx4G"
 msgid "I don’t have that email"

@@ -3,9 +3,12 @@ import {
   followableBrandSchema,
   followedBrandSchema,
 } from "@zoonk/core/brands/directory/contract";
+import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
+import { planAgreedSchema } from "@zoonk/core/brands/problems/brand-request-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { paginationSchema } from "./common";
+import { brandPathParamsSchema } from "./paths";
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_QUERY_LENGTH = 200;
@@ -80,3 +83,28 @@ export const brandFollowStateSchema = brandFollowSchema
       }),
   })
   .meta({ id: "BrandFollowState" });
+
+export const brandOpeningPathParamsSchema = brandPathParamsSchema
+  .extend({ openingSlug: z.string().min(1).meta({ description: "The job's name in its address" }) })
+  .meta({ id: "BrandOpeningPathParams" });
+
+export const brandOpeningListSchema = z
+  .object({ openings: z.array(brandOpeningSummarySchema) })
+  .meta({ id: "BrandOpeningList" });
+
+const MAX_TIME_ZONE_LENGTH = 200;
+
+export const openingPlanInputSchema = z
+  .object({
+    agreed: planAgreedSchema,
+    language: z
+      .string()
+      .min(2)
+      .max(10)
+      .meta({
+        description: "The person's app language. One the company doesn't offer gets its main one",
+      }),
+    timeZone: z.string().max(MAX_TIME_ZONE_LENGTH).optional(),
+  })
+  .strict()
+  .meta({ id: "OpeningPlanInput" });
