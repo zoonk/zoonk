@@ -110,6 +110,7 @@ export const studyBlockSchema = z
         "Saved generation state of the lesson this block teaches. Null when there is no lesson or the response does not read lesson state.",
       ),
     lessonId: idSchema.nullable(),
+    maps: z.null().describe("Always null: apps built from v2.13.0 read it."),
     mistakesOnly: z
       .boolean()
       .meta({

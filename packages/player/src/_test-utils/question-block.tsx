@@ -64,6 +64,7 @@ const BLOCK: Detail["block"] = {
   kind: "practice",
   lesson: null,
   lessonId: null,
+  maps: null,
   mistakesOnly: false,
   netScored: false,
   oftenTested: false,

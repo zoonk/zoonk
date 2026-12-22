@@ -244,6 +244,7 @@ export function toBlockView({
     kind: block.kind,
     lesson: null,
     lessonId: block.lessonId,
+    maps: null,
     mistakesOnly:
       block.kind === "practice" && payload.drills.length > 0 && payload.itemIds.length === 0,
     netScored: payload.netScored,
