@@ -20,9 +20,11 @@ import basePrompt from "./check-sentence-orders.prompt.md";
  * dropped 46.1% at $23.78. Once candidates could leave out a word or use a distractor tile (14 Dec
  * 2026, eight runs a case), Sonnet 5.5 kept 0.7% of the earlier cases' wrong orders against 0.6%
  * before and dropped 8.0% against 7.9%, and dropped none of the 72 right answers on the new cases;
- * Gemini 3.8 Flash kept 0.5% against 0.2% and dropped 13.7% against 15.9%.
+ * Gemini 3.8 Flash kept 0.5% against 0.2% and dropped 13.7% against 15.9%. On all 19 cases x 8 runs
+ * (21 Dec 2026), Sonnet 5.6 tied Sonnet 5.5: it kept 14 wrong orders to 12 and dropped 50 right ones
+ * to 72, at $8.30 to $8.47 per 1k and 4.4 s p50 to 5.9 s.
  */
-const defaultModel = "anthropic/claude-sonnet-5.5";
+const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 const verdicts = z.array(z.boolean());

@@ -60,10 +60,11 @@ const systemPrompt = specTemplate.replace("{{ACTIVITIES}}", () => activityRules.
  * visual plans x 2 runs (11 Dec 2026, lesson-spec/astra-6-3-visual), GPT-6.3 Astra had 1 run with a
  * wrong key to Sol's 4 and no visual misses, at $114/1k against $49/1k (p50 30 s against 80 s for
  * a plan made ahead). The lesson reviewer checks keys downstream, so the keys it saves don't pay
- * for twice the cost. A learner's own lesson is planned with its scope's models.
+ * for twice the cost. Opus 5.6 split 3 plans with 5.5 (1 to 1, 1 unresolved) with one flawed key to
+ * its two, at the same cost (22 Dec 2026, `opus-5-6`). A learner's own lesson is planned with its scope's models.
  */
 const defaultModel = "openai/gpt-6.1-sol";
-const defaultFallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
+const defaultFallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.6"] as const;
 
 const skillSchema = z.object({
   description: z.string(),

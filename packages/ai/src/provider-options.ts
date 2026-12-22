@@ -53,7 +53,7 @@ type ProviderOptionsResult = {
 
 type ImageProviderOptionsResult = {
   gateway: Pick<GatewayProviderOptions, "models">;
-  openai: { background?: "transparent"; output_format: "webp"; quality: ImageGenerationQuality };
+  openai?: { background?: "transparent"; output_format: "webp"; quality: ImageGenerationQuality };
 };
 
 type ChainModel = { model: string; reasoning?: Reasoning };
@@ -134,7 +134,7 @@ function isSupportedModelPrefix(value: string): value is SupportedModelPrefix {
  * MAI-Image-2.7-Flash matched or beat MAI-Image-2.6 on the lesson-image, course-icon and
  * mind-map-image evals at about a quarter of the cost (18 Nov 2026). The other no-training models
  * fell short: MAI-Image-2.7 draws flawed course icons, MAI-Image-2.6-Flash misdraws lesson scenes,
- * Seedream misspells words, Muse rejects the `quality` option and Grok ignores `size`.
+ * Seedream misspells words and Grok ignores `size`.
  */
 const IMAGE_FALLBACK_MODELS = [
   "openai/gpt-image-2.5-sunburst",
@@ -154,10 +154,12 @@ const TRAINING_IMAGE_FALLBACKS: readonly { model: string; sizes?: readonly strin
 ];
 
 function getImageFallbackModels({
+  fallbackModels,
   promptTraining,
   size,
   useFallback,
 }: {
+  fallbackModels: readonly string[];
   promptTraining: boolean;
   size: string;
   useFallback: boolean;
@@ -170,27 +172,76 @@ function getImageFallbackModels({
     ? TRAINING_IMAGE_FALLBACKS.filter(({ sizes }) => !sizes || sizes.includes(size))
     : [];
 
-  return [...IMAGE_FALLBACK_MODELS, ...training.map(({ model }) => model)];
+  return [...fallbackModels, ...training.map(({ model }) => model)];
 }
 
-/** Evals turn `useFallback` off, so each image comes from the model under test. */
-export function buildImageProviderOptions({
+function hasFamily({ family, models }: { family: string; models: readonly string[] }): boolean {
+  return models.some((model) => getModelFamily(model) === family);
+}
+
+/** Muse refuses the call ("unknown parameter `quality`"), even beside `meta` options of its own. */
+function refusesOpenAIOptions(models: readonly string[]): boolean {
+  return hasFamily({ family: "meta", models });
+}
+
+/**
+ * OpenAI's models need their options: without `quality`, Flare took 75 s and $0.21 for a mind map
+ * instead of 12 s and $0.01 (21 Dec 2026). Other makers ignore them.
+ */
+function canShareImageCall(models: readonly string[]): boolean {
+  return !(refusesOpenAIOptions(models) && hasFamily({ family: "openai", models }));
+}
+
+export type ImageCall = { model: string; providerOptions: ImageProviderOptionsResult };
+
+/**
+ * The gateway sends one set of options to every model of a call, so a model that can't take the
+ * ones before it starts a call of its own, made when the call before it fails (`runImageChain`).
+ * Evals turn `useFallback` off, so each image comes from the model under test.
+ */
+export function buildImageCalls({
   background,
+  fallbackModels = IMAGE_FALLBACK_MODELS,
+  model,
   promptTraining,
   quality,
   size,
   useFallback,
 }: {
   background?: "transparent";
+  fallbackModels?: readonly string[];
+  model: string;
   promptTraining: boolean;
   quality: ImageGenerationQuality;
   size: string;
   useFallback: boolean;
-}): ImageProviderOptionsResult {
-  return {
-    gateway: { models: getImageFallbackModels({ promptTraining, size, useFallback }) },
-    openai: { ...(background ? { background } : {}), output_format: "webp", quality },
-  };
+}): ImageCall[] {
+  const calls: [string, ...string[]][] = [[model]];
+
+  for (const next of getImageFallbackModels({
+    fallbackModels,
+    promptTraining,
+    size,
+    useFallback,
+  })) {
+    const current = calls.at(-1);
+
+    if (current && canShareImageCall([...current, next])) {
+      current.push(next);
+    } else {
+      calls.push([next]);
+    }
+  }
+
+  return calls.map(([first, ...models]) => ({
+    model: first,
+    providerOptions: {
+      gateway: { models },
+      ...(!refusesOpenAIOptions([first, ...models]) && {
+        openai: { ...(background ? { background } : {}), output_format: "webp", quality },
+      }),
+    },
+  }));
 }
 
 /**

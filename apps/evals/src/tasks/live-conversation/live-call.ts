@@ -6,12 +6,12 @@ import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai
 export type LiveCallScript = LanguageConversationSetup["script"];
 export type LiveCallCue = LiveCallScript["cues"]["opening"];
 
-const SAMPLE_RATE = 24_000;
-const CHUNK_MS = 100;
-const BYTES_PER_SAMPLE = 2;
-const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PER_SECOND);
-const START_TIMEOUT_MS = 20_000;
-const REPLY_TIMEOUT_MS = 20_000;
+export const SAMPLE_RATE = 24_000;
+export const CHUNK_MS = 100;
+export const BYTES_PER_SAMPLE = 2;
+export const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PER_SECOND);
+export const START_TIMEOUT_MS = 20_000;
+export const REPLY_TIMEOUT_MS = 20_000;
 const CLOSE_TIMEOUT_MS = 5000;
 
 /** GPT-Live asks a backend for help, even without one. */

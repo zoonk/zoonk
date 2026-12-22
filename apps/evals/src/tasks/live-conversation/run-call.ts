@@ -7,6 +7,7 @@ import {
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
 import { buildLiveCallScript } from "@zoonk/core/language/conversations/_utils/live-call-script";
 import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
+import { openGatewayRealtimeCall, runsOnGatewayRealtime } from "./gateway-realtime-call";
 import { openGeminiLiveCall } from "./gemini-live-call";
 import {
   type CallTurn,
@@ -117,6 +118,14 @@ async function playStep({
   };
 }
 
+function pickCallOpener(model: string) {
+  if (runsOnGatewayRealtime(model)) {
+    return openGatewayRealtimeCall;
+  }
+
+  return model.startsWith("google/") ? openGeminiLiveCall : openLiveCall;
+}
+
 /**
  * A practice call as the app runs it, with the production instructions, cues and goodbye check.
  * A cheap text model plays the learner from the case's plan, typing each line once the character
@@ -141,9 +150,7 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
     targetLanguage: call.targetLanguage,
   });
 
-  const open = model.startsWith("google/") ? openGeminiLiveCall : openLiveCall;
-
-  const live = await open({
+  const live = await pickCallOpener(model)({
     instructions,
     modelId: model,
     script,

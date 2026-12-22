@@ -45,9 +45,11 @@ import {
  * read preferred Fable to Opus on 6 and Opus left two keys ambiguous, and on 11 banks (8 Nov 2026)
  * Opus beat Sonnet by 0.58. On today's 23 banks, one run each (9 Dec 2026), both still wrote every
  * bank, Sonnet scoring 7.11 at $588/1k to Opus's 7.01 at $955/1k: too close to reorder unread.
+ * Opus 5.6 filled all 24 sections of 2 banks with all 48 keys right (22 Dec 2026). Sonnet 5.6's 40
+ * were right too, but it left one of its 24 sections empty, as 5.5 did in 2 of 23 banks.
  */
 const defaultModel = "openai/gpt-6.2-sol";
-const fallbackModels = ["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5"] as const;
+const fallbackModels = ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.5"] as const;
 
 /** The test's scoring counts on a one-in-four guess, so every question shows four options. */
 const WRONG_OPTIONS = 3;

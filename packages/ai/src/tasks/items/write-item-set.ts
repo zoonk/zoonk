@@ -33,10 +33,11 @@ import taskPrompt from "./write-item-set.prompt.md";
  * flagged at $157/1k, so fewer items are dropped while OpenAI is down. Once each call held one kind
  * of drawing, Anthropic compiled the schemas: on 9 cases × 2 runs (10 Dec 2026) Sonnet 5.5 scored
  * 7.90 with 7 of 52 keys flagged at $81/1k and 47 s p50, against Hydrogen's 7.85, 7 of 43, $162/1k
- * and 86 s. Sonnet stays a candidate until the owner reads the two blind.
+ * and 86 s. Gemini Helium matched Hydrogen on 2 cases, all 4 keys right on both and the same chart
+ * missing, at $158/1k against $167/1k (22 Dec 2026). Sonnet stays a candidate until the owner reads the two blind.
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["google/gemini-4-hydrogen"] as const;
+const fallbackModels = ["google/gemini-helium"] as const;
 
 const DEFAULT_OPTION_COUNT = 4;
 const MIN_QUESTIONS = 2;
