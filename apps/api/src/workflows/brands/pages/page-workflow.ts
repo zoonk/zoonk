@@ -1,5 +1,6 @@
 import { type PageJob } from "@zoonk/core/brands/pages/request-page";
 import { getWorkflowMetadata } from "workflow";
+import { holdCompanyWorkStep, settleHoldStep } from "../steps/hold-steps";
 import {
   assessPageStep,
   beginPageStep,
@@ -15,6 +16,9 @@ import {
 const COMPANY_CONTEXT = 3000;
 type Reading = Parameters<typeof writePageStep>[0];
 
+/** One page in one language, with its interactive piece. */
+const PAGE_MICROS = 60_000;
+
 async function finishPiece(input: Reading, pageId: string) {
   const explorer = await writePieceStep(input);
 
@@ -22,6 +26,7 @@ async function finishPiece(input: Reading, pageId: string) {
     await checkPieceStep({
       company: input.site.pages.slice(0, COMPANY_CONTEXT),
       explorer,
+      holdId: input.holdId,
       organizationId: input.organizationId,
       pageId,
     });
@@ -45,7 +50,11 @@ async function makePage(input: Reading, translation: boolean, searched: boolean)
     !searched &&
     (written.page.products.length === 0 || written.page.problems.length === 0)
   ) {
-    const more = await searchPageStep({ domain: input.site.domain, runId: input.runId });
+    const more = await searchPageStep({
+      domain: input.site.domain,
+      holdId: input.holdId,
+      runId: input.runId,
+    });
 
     if (more) {
       return makePage(
@@ -67,7 +76,15 @@ async function makePage(input: Reading, translation: boolean, searched: boolean)
 
 export async function brandPageWorkflow(job: PageJob) {
   "use workflow";
-  const run = { ...job, runId: getWorkflowMetadata().workflowRunId };
+  const { workflowRunId: runId } = getWorkflowMetadata();
+
+  const holdId = await holdCompanyWorkStep({
+    costMicros: PAGE_MICROS,
+    id: `page:${runId}`,
+    organizationId: job.organizationId,
+  });
+
+  const run = { ...job, holdId, runId };
 
   try {
     const start = await beginPageStep(run);
@@ -76,7 +93,7 @@ export async function brandPageWorkflow(job: PageJob) {
       return;
     }
 
-    const site = start.site ?? (await searchPageStep({ domain: start.domain, runId: run.runId }));
+    const site = start.site ?? (await searchPageStep({ domain: start.domain, holdId, runId }));
 
     if (!site) {
       await closePageStep({ ...run, state: "unreadable" });
@@ -87,5 +104,9 @@ export async function brandPageWorkflow(job: PageJob) {
   } catch (error) {
     await closePageStep({ ...run, state: "unreadable" });
     throw error;
+  } finally {
+    if (holdId) {
+      await settleHoldStep(holdId);
+    }
   }
 }
