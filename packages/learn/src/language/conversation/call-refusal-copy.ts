@@ -8,7 +8,7 @@ export function useRefusalCopy() {
 
   return {
     callInProgress: {
-      text: t("It’s open in another tab or on another device. End it there, then try again."),
+      text: t("It’s open in another tab or on another device. End it there first."),
       title: t("You’re in another call"),
     },
     callsPaused: {

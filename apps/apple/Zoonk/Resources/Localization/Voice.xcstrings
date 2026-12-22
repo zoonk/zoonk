@@ -9385,60 +9385,60 @@
         }
       }
     },
-    "It’s open in another tab or on another device. End it there, then try again." : {
+    "It’s open in another tab or on another device. End it there first." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es dort und versuch es dann noch einmal."
+            "value" : "Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es zuerst dort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está abierta en otra pestaña o en otro dispositivo. Termínala ahí e inténtalo de nuevo."
+            "value" : "Está abierta en otra pestaña o en otro dispositivo. Primero termínala ahí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le là-bas, puis réessaie."
+            "value" : "Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le d’abord là-bas."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È aperta in un’altra scheda o su un altro dispositivo. Chiudila lì, poi riprova."
+            "value" : "È aperta in un’altra scheda o su un altro dispositivo. Prima chiudila lì."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "別のタブまたは別の端末で開いています。そちらを終了してから、もう一度お試しください。"
+            "value" : "別のタブまたは別の端末で開いています。先にそちらを終了してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 탭이나 기기에서 열려 있어요. 거기서 대화를 끝낸 뒤 다시 시도해 주세요."
+            "value" : "다른 탭이나 기기에서 열려 있어요. 먼저 거기서 대화를 끝내 주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jest otwarta w innej karcie lub na innym urządzeniu. Zakończ ją tam, a potem spróbuj ponownie."
+            "value" : "Jest otwarta w innej karcie lub na innym urządzeniu. Najpierw zakończ ją tam."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá e tente de novo."
+            "value" : "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá primeiro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başka bir sekmede veya cihazda açık. Sohbeti orada bitir, sonra tekrar dene."
+            "value" : "Başka bir sekmede veya cihazda açık. Önce sohbeti orada bitir."
           }
         }
       }

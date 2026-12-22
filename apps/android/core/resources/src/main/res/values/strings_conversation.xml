@@ -72,7 +72,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">It’s the same for everyone right now. Try again later.</string>
     <string name="conversation_in_progress_title">You’re in another call</string>
-    <string name="conversation_in_progress">It’s open in another tab or on another device. End it there, then try again.</string>
+    <string name="conversation_in_progress">It’s open in another tab or on another device. End it there first.</string>
     <string name="conversation_dropped_title">The call dropped</string>
     <string name="conversation_dropped">Call again, or end the call to get feedback on what you said.</string>
     <string name="conversation_end_call">End call</string>

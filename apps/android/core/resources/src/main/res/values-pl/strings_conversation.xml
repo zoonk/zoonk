@@ -91,7 +91,7 @@
   "conversation_goals_met": "8ceeb310f8bb9ed4666927ac1127a68e3f7319d653e04ae1c5c16723ffce9329",
   "conversation_help": "1ec6df061b78bf870f72f6bead4b98bcb44490d48d5b19f584e7f87e502fd028",
   "conversation_ielts_mock": "747b275ece637b7fd4421d461c8332253378ded91ddb4647acd0580171c1f418",
-  "conversation_in_progress": "35b680760aeca90078a0a1be047055c94239dd0f9cefaf98f39640d30e23bf2c",
+  "conversation_in_progress": "8d71ecf1c0c404c1c6837e1300f7d222903eebe375fc5c1abbff5d893b2397dd",
   "conversation_in_progress_title": "72d54f639e8bcdb1660ff6a6e23b6e1c91681972c1ee4da0f8fbbb50e56d7b97",
   "conversation_intro_meta": "95bbd2f2585f0c0bb0fe65266a5acb8e747aa30363392a1af40517b1b61de94f",
   "conversation_keep_talking": "fcd4efb2d5c632d4a4cd4ec70a2219617035cfbdc4092c4250bce8ea01c34647",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Dotyczy to teraz wszystkich. Spróbuj ponownie później.</string>
     <string name="conversation_in_progress_title">Prowadzisz już inną rozmowę</string>
-    <string name="conversation_in_progress">Jest otwarta w innej karcie lub na innym urządzeniu. Zakończ ją tam, a potem spróbuj ponownie.</string>
+    <string name="conversation_in_progress">Jest otwarta w innej karcie lub na innym urządzeniu. Najpierw zakończ ją tam.</string>
     <string name="conversation_dropped_title">Rozmowa została przerwana</string>
     <string name="conversation_dropped">Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi.</string>
     <string name="conversation_end_call">Zakończ rozmowę</string>

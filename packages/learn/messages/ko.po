@@ -5688,9 +5688,9 @@ msgid "We couldn’t save the call."
 msgstr "대화를 저장하지 못했어요."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "BTQnNo"
-msgid "It’s open in another tab or on another device. End it there, then try again."
-msgstr "다른 탭이나 기기에서 열려 있어요. 거기서 대화를 끝낸 뒤 다시 시도해 주세요."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "다른 탭이나 기기에서 열려 있어요. 먼저 거기서 대화를 끝내 주세요."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"

@@ -91,7 +91,7 @@
   "conversation_goals_met": "9c1a88c3480834d64120d24c5e5b144286f88e98d276b811e0b74831ea2adcc9",
   "conversation_help": "96f7756688f26866df8c8170f18cf412392aba6b33f24c90900c72fe7d69f61f",
   "conversation_ielts_mock": "ded47d23e8f1f3ccfe4599f502ba9e9733b092511689c6ed08f101d76004f904",
-  "conversation_in_progress": "a79877ad8148d7afbbe7540fe3bea9decf928180173edcdc01dcaeb7c235f45f",
+  "conversation_in_progress": "e08137b4ec0ba50fc0ed7296742097134012e98824b6bf72116594fc28895cc2",
   "conversation_in_progress_title": "e7f5ce58744c2e611b7d37ee3608fab5abc252d103f53ac4b2e885f499f01875",
   "conversation_intro_meta": "e0b1754761f3150c9e9cfe9357dfa41a34f8d7acf71a135ca6f0769696b68b01",
   "conversation_keep_talking": "e43de8e0a9dde952998e437672c2d91496bea1f916b576ac9982c3beffa26b9f",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">C’est pareil pour tout le monde en ce moment. Réessaie plus tard.</string>
     <string name="conversation_in_progress_title">Tu as déjà un appel en cours</string>
-    <string name="conversation_in_progress">Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le là-bas, puis réessaie.</string>
+    <string name="conversation_in_progress">Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le d’abord là-bas.</string>
     <string name="conversation_dropped_title">L’appel a été coupé</string>
     <string name="conversation_dropped">Rappelle ou termine l’appel pour recevoir un retour sur ce que tu as dit.</string>
     <string name="conversation_end_call">Terminer l’appel</string>

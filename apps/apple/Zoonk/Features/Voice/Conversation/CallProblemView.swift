@@ -270,7 +270,7 @@ private enum CallRefusal {
       )
     case .callInProgress:
       Text(
-        "It’s open in another tab or on another device. End it there, then try again.",
+        "It’s open in another tab or on another device. End it there first.",
         tableName: "Voice")
     case .limit:
       limit?.words(.callTime, now: now).line.map(Text.init)

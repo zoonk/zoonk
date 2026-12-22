@@ -5688,9 +5688,9 @@ msgid "We couldn’t save the call."
 msgstr "We couldn’t save the call."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "BTQnNo"
-msgid "It’s open in another tab or on another device. End it there, then try again."
-msgstr "It’s open in another tab or on another device. End it there, then try again."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "It’s open in another tab or on another device. End it there first."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"

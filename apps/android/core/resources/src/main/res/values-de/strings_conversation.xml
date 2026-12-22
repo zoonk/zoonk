@@ -91,7 +91,7 @@
   "conversation_goals_met": "92fb89831e0e5b57f8bf9b7319b8c04db934abcf7169d8f01a1d33ca6a84d250",
   "conversation_help": "3a3fbff574dff046233853794846de94b56e41334d70a0fa8e97d9fa4e4ddad9",
   "conversation_ielts_mock": "bc8ef7d71312cd84c4a1d0ce9ac6287ec31f984511c3aeb469d93292b01e5e86",
-  "conversation_in_progress": "9174952bb33be6a572ec83549ab749ed48778a2bc6760630355a22421db7c996",
+  "conversation_in_progress": "2c471e9e0869b264480d174436367f0a50603e81d5cdf8ea7bef2f1719b63981",
   "conversation_in_progress_title": "e5802876ab0da5fccccd2e9be6648dccfd84a88e38e2e8fe9beeee043d2c8de3",
   "conversation_intro_meta": "8904825ca6439c67b28ffc876529f497e203dd503d48636bcf7bfd8ece89d345",
   "conversation_keep_talking": "ac6119a00b9f9d8ee8be42bb28bff483081d741d1aa132d778c7dcca8a1147d0",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Das gilt gerade für alle. Versuch es später noch einmal.</string>
     <string name="conversation_in_progress_title">Du bist gerade in einem anderen Gespräch</string>
-    <string name="conversation_in_progress">Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es dort und versuch es dann noch einmal.</string>
+    <string name="conversation_in_progress">Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es zuerst dort.</string>
     <string name="conversation_dropped_title">Die Verbindung wurde unterbrochen</string>
     <string name="conversation_dropped">Starte das Gespräch noch einmal oder beende es, um Feedback dazu zu bekommen, was du gesagt hast.</string>
     <string name="conversation_end_call">Gespräch beenden</string>

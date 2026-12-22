@@ -5688,9 +5688,9 @@ msgid "We couldn’t save the call."
 msgstr "Sohbeti kaydedemedik."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "BTQnNo"
-msgid "It’s open in another tab or on another device. End it there, then try again."
-msgstr "Başka bir sekmede veya cihazda açık. Sohbeti orada bitir, sonra tekrar dene."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "Başka bir sekmede veya cihazda açık. Önce sohbeti orada bitir."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
