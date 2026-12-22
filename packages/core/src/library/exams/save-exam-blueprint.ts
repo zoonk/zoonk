@@ -43,7 +43,6 @@ export type SaveExamBlueprintInput = {
   sourceId: string;
   provenance: LibraryProvenance;
   notice?: BlueprintNotice | null;
-  reread?: boolean;
   /** Addresses of the notice's required documents this reading couldn't download. */
   notDownloaded?: string[];
 };
@@ -157,7 +156,6 @@ async function updateBlueprint({
         ...toContentColumns(written),
         board,
         sourceId: input.sourceId,
-        ...(input.reread && { noticeRereadSource: content.edition.sourceHash ?? input.sourceId }),
         ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
       },
       where: { id: current.id },

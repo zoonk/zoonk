@@ -109,7 +109,6 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
         promptVersion: "fixture",
         runId: "fixture",
       },
-      reread: true,
       sourceId: source.id,
     });
 

@@ -12,7 +12,6 @@ import {
 import { aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-languages";
-import { enabledRunnerIds } from "../runner-languages";
 import {
   INPUT_RULES,
   inputIssues,
@@ -34,7 +33,7 @@ const COLUMNS_TARGET = 6;
 const ROWS_TARGET = 30;
 const TABLES_TARGET = 3;
 
-const runnerLanguageConventions = enabledRunnerIds.map((id) => {
+const runnerLanguageConventions = PROGRAM_LANGUAGE_IDS.map((id) => {
   const { name, convention }: { name: string; convention?: string } = PROGRAM_LANGUAGES[id];
   return convention ? `${name} (${convention.replace(/\.$/u, "")})` : name;
 });
@@ -95,7 +94,7 @@ export const codeRunnerTemplate = defineActivityTemplate({
     ...solutionIssues(fields),
     ...inputIssues(fields.input),
   ],
-  writtenFields: codeRunnerFields.extend({ language: z.enum(enabledRunnerIds) }),
+  writtenFields: codeRunnerFields.extend({ language: z.enum(PROGRAM_LANGUAGE_IDS) }),
 });
 
 const traceValueSchema = z.union([

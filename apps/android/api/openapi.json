@@ -12357,79 +12357,6 @@
         }
       }
     },
-    "/me/earlier-questions": {
-      "get": {
-        "description": "The learner's questions about lessons from an earlier version of their courses (before every course was rewritten), newest first, a page at a time (`nextCursor`), with the answers they got and the course and lesson titles they saw then. The lessons are gone, so these are read-only history with nothing to open. Empty for a learner who has none.",
-        "operationId": "listEarlierQuestions",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "List the learner's questions from an earlier version of their courses",
-        "tags": [
-          "Lessons"
-        ],
-        "parameters": [
-          {
-            "in": "query",
-            "name": "cursor",
-            "schema": {
-              "description": "Opaque cursor returned in nextCursor",
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Opaque cursor returned in nextCursor"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A page of the learner's earlier questions, newest first",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EarlierQuestions"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/mocks/{blockId}/questions": {
       "get": {
         "description": "The current learner's private questions about one of the learner's mock exams.",
@@ -51454,72 +51381,6 @@
         ],
         "additionalProperties": false
       },
-      "EarlierQuestions": {
-        "type": "object",
-        "properties": {
-          "nextCursor": {
-            "nullable": true,
-            "description": "Reads the page of older questions; null on the last page",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "questions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EarlierQuestion"
-            }
-          }
-        },
-        "required": [
-          "nextCursor",
-          "questions"
-        ],
-        "additionalProperties": false
-      },
-      "EarlierQuestion": {
-        "type": "object",
-        "properties": {
-          "answer": {
-            "nullable": true,
-            "description": "The answer the learner got, null when none was saved",
-            "type": "string"
-          },
-          "askedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "courseTitle": {
-            "nullable": true,
-            "description": "The course the lesson was in, as the learner saw it",
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "lessonTitle": {
-            "nullable": true,
-            "description": "The lesson the question was about, as the learner saw it",
-            "type": "string"
-          },
-          "question": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "answer",
-          "askedAt",
-          "courseTitle",
-          "id",
-          "lessonTitle",
-          "question"
-        ],
-        "additionalProperties": false,
-        "description": "A question the learner asked about a lesson from an earlier version of a course, which no longer exists: history that can't be continued, with no link"
-      },
       "TeachingChangeDecision": {
         "type": "object",
         "properties": {
@@ -52854,34 +52715,6 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "maps": {
-            "nullable": true,
-            "description": "The ordered mind map deck on the eve of an exam, kept as the block started with it. Null for other work.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "chapterId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "The chapter the mind map is filed under."
-                },
-                "lessonId": {
-                  "nullable": true,
-                  "description": "The lesson's id, or null for a chapter map.",
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                }
-              },
-              "required": [
-                "chapterId",
-                "lessonId"
-              ],
-              "additionalProperties": false
-            }
-          },
           "mistakesOnly": {
             "type": "boolean",
             "description": "A practice block that only fixes the learner's mistakes (their drills, no practice questions), unlike mixed practice"
@@ -53022,7 +52855,6 @@
           "kind",
           "lesson",
           "lessonId",
-          "maps",
           "mistakesOnly",
           "netScored",
           "oftenTested",

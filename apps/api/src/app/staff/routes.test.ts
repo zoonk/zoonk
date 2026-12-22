@@ -5,9 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
-import { POST as repairCareerPlans } from "./career-plans-repair/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
-import { POST as repairLanguagePlanBands } from "./language-plan-bands-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
@@ -35,10 +33,6 @@ const exampleMap = {
 const routes = [
   { call: () => getModels(), path: "/staff/models" },
   {
-    call: () => repairCareerPlans(staffRequest({ body: {}, path: "/staff/career-plans-repair" })),
-    path: "/staff/career-plans-repair",
-  },
-  {
     call: () =>
       repairExamReading(
         staffRequest({
@@ -47,17 +41,6 @@ const routes = [
         }),
       ),
     path: "/staff/exam-reading-repair",
-  },
-  {
-    // After the last possible id, so the page reads no plan.
-    call: () =>
-      repairLanguagePlanBands(
-        staffRequest({
-          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
-          path: "/staff/language-plan-bands-repair",
-        }),
-      ),
-    path: "/staff/language-plan-bands-repair",
   },
   {
     // After the last possible id, so the page reads no plan.

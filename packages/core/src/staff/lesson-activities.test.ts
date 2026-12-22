@@ -46,10 +46,7 @@ async function started(lessonIds: string[]) {
 
 /** Ends what a test left running: one job of a kind runs at a time across staff. */
 async function endRunningJobs() {
-  await prisma.staffJob.updateMany({
-    data: { endedAt: new Date() },
-    where: { endedAt: null, kind: "lessonActivities" },
-  });
+  await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
 }
 
 describe(startLessonActivitiesJob, () => {
@@ -101,12 +98,7 @@ describe(startLessonActivitiesJob, () => {
     const user = await signInProposer();
 
     const filler = await prisma.staffJob.create({
-      data: {
-        endedAt: new Date(),
-        key: randomUUID(),
-        kind: "lessonActivities",
-        proposerId: user.id,
-      },
+      data: { endedAt: new Date(), key: randomUUID(), proposerId: user.id },
     });
 
     try {
@@ -119,8 +111,7 @@ describe(startLessonActivitiesJob, () => {
         })),
       });
 
-      const ownJobs = { where: { kind: "lessonActivities" as const } };
-      const before = await prisma.staffJob.count(ownJobs);
+      const before = await prisma.staffJob.count();
 
       await expect(startLessonActivitiesJob({ lessonIds: ids(20) })).resolves.toStrictEqual({
         message: expect.stringMatching(
@@ -132,7 +123,7 @@ describe(startLessonActivitiesJob, () => {
         status: "limited",
       });
 
-      await expect(prisma.staffJob.count(ownJobs)).resolves.toBe(before);
+      await expect(prisma.staffJob.count()).resolves.toBe(before);
     } finally {
       await prisma.staffJob.delete({ where: { id: filler.id } });
     }
@@ -212,12 +203,7 @@ describe(readLessonActivitiesProposal, () => {
     );
 
     const job = await prisma.staffJob.create({
-      data: {
-        endedAt: new Date(),
-        key: randomUUID(),
-        kind: "lessonActivities",
-        proposerId: user.id,
-      },
+      data: { endedAt: new Date(), key: randomUUID(), proposerId: user.id },
     });
 
     await prisma.lessonActivityDraft.createMany({

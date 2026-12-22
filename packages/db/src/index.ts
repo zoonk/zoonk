@@ -48,7 +48,6 @@ export type {
   FollowUp,
   GenerationStatus,
   StaffJobItemStatus,
-  StaffJobKind,
   Goal,
   GoalSource,
   InstrumentWaitlistEntry,

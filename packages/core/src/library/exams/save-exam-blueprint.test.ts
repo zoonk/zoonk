@@ -305,7 +305,6 @@ describe(saveExamBlueprint, () => {
           ["Língua Inglesa", "Inglês"],
         ]),
         deferred: deferred ? ["en"] : [],
-        reread: true,
       });
 
       await expect(
