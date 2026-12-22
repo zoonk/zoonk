@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { prisma } from "@zoonk/db";
+import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -25,8 +26,9 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { FINISHED_LESSON_MICROS, LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
+import { chargeFinishedLesson } from "./charges";
 import { holdLessonWriting } from "./hold-lesson-writing";
-import { settleHold } from "./holds";
+import { placeHolds, settleHold } from "./holds";
 
 function call({
   costUsd = 0.01,
@@ -283,8 +285,76 @@ describe("what a company pays for", () => {
     }
 
     await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { kind: "lesson", lessonId: again.id, userId: user.id },
+      { kind: "lesson", lessonId: again.id },
     ]);
+  });
+
+  it("keeps the bill whole and names nobody on it once a learner deletes their account", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId });
+
+    const [leaving, staying] = await Promise.all([
+      companyLearner({ lessonIds: [lesson.id], organizationId }),
+      companyLearner({ lessonIds: [lesson.id], organizationId }),
+    ]);
+
+    for (const { goal, user } of [leaving, staying]) {
+      // oxlint-disable-next-line no-await-in-loop -- One mocked session at a time.
+      const finish = await study({ goalId: goal.id, lessonId: lesson.id, userId: user.id });
+      // oxlint-disable-next-line no-await-in-loop -- One mocked session at a time.
+      await finish();
+    }
+
+    const userId = leaving.user.id;
+
+    const open = await prisma.$transaction((tx) =>
+      placeHolds(tx, {
+        asks: [{ id: randomUUID(), micros: 50_000, work: "call" }],
+        goalId: leaving.goal.id,
+        now: new Date(),
+        organizationId,
+        userId,
+      }),
+    );
+
+    const before = await getBillPeriod(organizationId);
+
+    await prisma.$transaction((transaction) =>
+      anonymizeLearnerRecords({ emails: [], transaction, userIds: [userId] }),
+    );
+
+    await expect(getBillPeriod(organizationId)).resolves.toStrictEqual(before);
+
+    const retry = { finishedAt: new Date(), isReview: false, lessonId: lesson.id };
+
+    await prisma.$transaction((tx) => chargeFinishedLesson(tx, { ...retry, run: { userId } }));
+
+    await prisma.$transaction((tx) =>
+      chargeFinishedLesson(tx, { ...retry, run: { userId: staying.user.id } }),
+    );
+
+    // An answer that was still being written is saved after its learner left.
+    await prisma.user.delete({ where: { id: userId } });
+    const late = call({ holdId: open.status === "held" ? open.ids[0] : null });
+
+    await logAiCall({
+      ...late,
+      context: { ...late.context, distinctId: userId, goalId: leaving.goal.id },
+    });
+
+    const [charges, holds] = await Promise.all([
+      listCharges(organizationId),
+      prisma.brandHold.findMany({ where: { organizationId } }),
+    ]);
+
+    expect(charges.map(({ kind }) => kind)).toStrictEqual(["lesson", "lesson", "ai"]);
+    expect(charges.every(({ periodId }) => periodId === before.id)).toBe(true);
+    expect(holds.filter((hold) => hold.userId === staying.user.id)).toHaveLength(1);
+
+    const bill = JSON.stringify([charges, holds]);
+
+    expect(bill).not.toContain(userId);
+    expect(bill).not.toContain(leaving.goal.id);
   });
 
   it("lets only as many new lessons start as the limit still holds", async () => {
