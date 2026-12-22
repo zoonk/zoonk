@@ -8,7 +8,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.feature.exam.ExamChecklist
 import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
@@ -43,7 +42,6 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LanguageToday
-import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
 
@@ -79,8 +77,8 @@ internal fun TodayNotice(
     val read = state.read
     val viewModel = state.viewModel
     val picked = read.today.notice
-    val opens = state.settled || viewModel.isAnsweringNotice
-    LaunchedEffect(read.today.goal.id, read.week.today, picked, read.today.insight?.id, opens) {
+    val opens = state.settled || viewModel.isSavingExamChoice
+    LaunchedEffect(read.today.goal.id, read.week.today, picked, opens) {
         viewModel.holdNotice(read, picked, opens)
     }
     val hold = viewModel.heldNotice(read)
@@ -96,10 +94,6 @@ internal fun TodayNotice(
 
         Today.Notice.REBUILD -> {
             TodayRebuildRow(state, modifier)
-        }
-
-        Today.Notice.INSIGHT -> {
-            (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, layout, modifier) }
         }
 
         Today.Notice.FOCUS_TEST -> {
@@ -256,15 +250,6 @@ private fun ExamChoiceNotice(
 private fun TodayViewModel.heldNotice(read: TodayRead.Day) =
     noticeHold?.takeIf { it.goalId == read.today.goal.id && it.date == read.week.today }
 
-/** The notice Today shows, as main counts it: an insight. */
-internal fun TodayViewModel.noticeEvent(read: TodayRead.Day): AnalyticsEvent? {
-    val hold = heldNotice(read)
-    return when (hold?.kind ?: read.today.notice) {
-        Today.Notice.INSIGHT -> (read.today.insight ?: hold?.insight)?.let { AnalyticsEvent.InsightShown(it.id, it.kind) }
-        else -> null
-    }
-}
-
 /** The Focus test before the goal's first set is finished: "Not now" stops the suggestion for this goal. */
 @Composable
 private fun FocusTestNotice(
@@ -309,47 +294,5 @@ private fun FocusTestNotice(
             }
         }
         if (viewModel.focusTestFailedOn == state.read.noticeVisit()) SuggestionSaveError()
-    }
-}
-
-/** A tip from the learner's own answers, read in its row and answered there with "Got it". */
-@Composable
-private fun InsightNotice(
-    insight: MemoryInsight,
-    state: TodayNoticeState,
-    layout: SuggestionLayout,
-    modifier: Modifier,
-) {
-    if (insight.kind != MemoryInsight.Kind.TIP) return
-    val viewModel = state.viewModel
-    val answer = viewModel.insightAnswers[insight.id]
-    val result = if (answer == InsightAnswer.Noted) stringResource(R.string.today_noted) else null
-    val label = stringResource(R.string.today_insight_label)
-    val failed = answer == InsightAnswer.Failed
-    // Secondary, so Today's own action stays the screen's one filled button.
-    val gotIt = @Composable {
-        SuggestionAction(
-            stringResource(R.string.today_insight_got_it),
-            { viewModel.noteInsight(insight) },
-            busy = viewModel.isAnsweringInsight,
-            secondary = true,
-        )
-    }
-
-    Suggestion(
-        label = label,
-        summary = result ?: insight.message,
-        layout = layout,
-        modifier = modifier,
-        mark = SuggestionMark.Symbol(R.drawable.ic_lightbulb),
-        answered = result != null,
-        failed = failed,
-        row = true,
-        lineAction = if (result == null) ({ SuggestionActions { gotIt() } }) else null,
-    ) {
-        SuggestionHeader(label)
-        SuggestionDescription(insight.message)
-        if (result != null) SuggestionResult(result) else SuggestionActions { gotIt() }
-        if (failed) SuggestionSaveError()
     }
 }

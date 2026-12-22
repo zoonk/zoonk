@@ -180,12 +180,11 @@ private fun DuelCountLine(
 /** Main's `DuelOver`: every question is answered, or the fight is decided and he stands as it left him. */
 @Composable
 internal fun DuelOver(
-    duel: Boolean,
     count: DuelCount,
     aside: Boolean,
 ) {
     val decision = count.decision
-    if (!duel || decision == null) {
+    if (decision == null) {
         Text(
             stringResource(R.string.checkpoint_every_answered),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -218,7 +217,7 @@ internal fun duelRematch(
     val planItemId = checkpoint.planItemId
     return when {
         checkpoint.retry == Checkpoint.Retry.PASSED -> DuelRematch(stringResource(R.string.checkpoint_rematch_won))
-        planItemId == null || checkpoint.kind == Checkpoint.Kind.WEEKLY -> null
+        planItemId == null -> null
         else -> DuelRematch(stringResource(R.string.session_block_rematch)) { onOpen(planItemId) }
     }
 }

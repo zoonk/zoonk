@@ -41,13 +41,15 @@ struct Contract: @unchecked Sendable {
 
   init() throws {
     let folder = testSourceURL().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "ZoonkAPI/Sources/ZoonkAPI")
-    let data = try Data(contentsOf: folder.appending(path: "openapi.json"))
+      .appending(path: "ZoonkAPI")
+    // Written by `make api-client`, which every build runs first.
+    let data = try Data(contentsOf: folder.appending(path: ".generated-contract.json"))
     let whole = try JSONSerialization.jsonObject(with: data) as? Schema ?? [:]
     document = Self.merged(whole) as? Schema ?? [:]
     schemas = (document["components"] as? Schema)?["schemas"] as? [String: Schema] ?? [:]
     let settings = try String(
-      contentsOf: folder.appending(path: "openapi-generator-config.yaml"), encoding: .utf8)
+      contentsOf: folder.appending(path: "Sources/ZoonkAPI/openapi-generator-config.yaml"),
+      encoding: .utf8)
     operations = settings.split(separator: "\n").filter { $0.hasPrefix("    - ") }
       .map { String($0.dropFirst(6)) }
   }

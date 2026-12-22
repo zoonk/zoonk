@@ -38,7 +38,7 @@ jobs:
       NEON_ROLE: ${{ vars.NEON_ROLE }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
-      # The release reads only the deploy scripts and the migrations; every workspace manifest
+      # The release reads only the deploy scripts, the contract's own and the migrations; every workspace manifest
       # comes along so the frozen lockfile still matches. A blobless fetch skips the other 22,000
       # files.
       - name: Check out the release tag
@@ -50,6 +50,7 @@ jobs:
           sparse-checkout: |
             /*
             !/*/
+            /apps/api/contract/*.mts
             /scripts/deploy/
             /packages/db/
             /**/package.json

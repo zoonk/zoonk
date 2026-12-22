@@ -4,13 +4,12 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
-import { PlanInputWriteConflictError } from "../../_utils/plan-input-write";
 import { changedExamNames } from "./changed-exam-names";
 import { readPublishedExamText } from "./exam-publication";
 import { type ExamText } from "./exam-text";
 import { changedWordingProblems } from "./exam-word-problems";
 import { type ExamWords, toExamWords } from "./exam-words";
-import { lockExamLanguagePlans } from "./lock-exam-language";
+import { lockExamPlans } from "./lock-exam-language";
 import { renameExamNames } from "./rename-exam-names";
 
 export async function loadExamWords(
@@ -53,7 +52,7 @@ export async function saveExamWords(
   ).plans;
 
   if (lockPlans) {
-    await lockExamLanguagePlans(tx, examBlueprintId, code);
+    await lockExamPlans(tx, { examBlueprintId, languages: [code] });
   } else {
     await lockSourceBlueprint(tx, examBlueprintId);
   }
@@ -75,9 +74,7 @@ export async function saveExamWords(
   const first = !locked?.worded_at;
 
   if (!lockPlans && changedExamNames(current, before, merged, first).plans) {
-    throw new PlanInputWriteConflictError(
-      "The exam changed while its plan names were being locked.",
-    );
+    throw new Error("The exam changed while its plan names were being locked.");
   }
 
   const problems = [

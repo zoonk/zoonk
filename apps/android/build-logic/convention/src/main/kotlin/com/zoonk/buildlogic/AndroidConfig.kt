@@ -77,19 +77,18 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // Gradle's short format drops an assertion's message, so a failure in CI would say only its line.
                 test.testLogging.exceptionFormat = TestExceptionFormat.FULL
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
-                val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
-                // Name review render classes *Screenshots or *Shots and run them with -Pzoonk.shots=<folder>.
-                if (shots.isEmpty()) test.exclude("**/*Screenshots.class", "**/*Shots.class")
+                // Name review render classes *Screenshots and run them with -Pzoonk.shots=<folder>.
+                if (shots.isEmpty()) test.exclude("**/*Screenshots.class")
                 // Each module draws in a folder of its own: modules run in separate processes, so two using one name would overwrite each other unseen.
                 test.systemProperty("zoonk.shots", if (shots.isEmpty()) "" else shots + path.replace(':', '/'))
-                test.systemProperty("zoonk.drawOnly", drawOnly)
                 // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).
                 test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))
-                // The API's contract, from which `unknownValue` makes an answer holding a value newer than the build.
+                // The contract `:api` is generated from, from which `unknownValue` makes an answer holding a value newer than the build.
+                test.dependsOn(":api:projectContract")
                 test.fixturePath(
                     "zoonk.apiContract",
                     isolated.rootProject.projectDirectory
-                        .file("api/openapi.json")
+                        .file("api/build/contract/openapi.json")
                         .asFile,
                 )
                 // Core's base-map drawings, which `FixtureBaseMaps` reads as the API serves them.

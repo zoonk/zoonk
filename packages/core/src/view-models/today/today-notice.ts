@@ -2,7 +2,6 @@ export const TODAY_NOTICE_KINDS = [
   "exam",
   "examChoice",
   "focusTest",
-  "insight",
   "practice",
   "rebuild",
   "sourceChange",
@@ -17,7 +16,6 @@ type GoalTodayNotices = {
   exam: { resultReported: boolean } | null;
   examChoice: unknown;
   focusTest: unknown;
-  insight: unknown;
   practice: boolean;
   rebuild: unknown;
   sourceChange: unknown;
@@ -35,7 +33,6 @@ export function pickGoalTodayNotice(today: GoalTodayNotices): GoalTodayNoticeKin
     ["sourceChange", today.sourceChange !== null],
     ["uploadRequest", today.uploadRequest !== null],
     ["examChoice", today.examChoice !== null],
-    ["insight", today.insight !== null],
     ["practice", today.practice],
     ["focusTest", today.focusTest !== null],
   ];

@@ -16,9 +16,7 @@ import {
   toLibraryVisibility,
   toProvenanceData,
 } from "../_utils/library-rows";
-import { writePlanInputs } from "../_utils/plan-input-write";
 import { getContentCountryScope } from "../content-country";
-import { lockSkillPlanInputs } from "./_utils/skill-input-write";
 
 export type CreateSkillInput = {
   audience?: ContentAudience | null;
@@ -84,12 +82,13 @@ export async function addSkillsPrerequisites(
     return;
   }
 
-  await writePlanInputs(async (tx) => {
-    await lockSkillPlanInputs({
-      referencedSkillIds: links.map((link) => link.prerequisiteId),
-      skillIds: links.map((link) => link.skillId),
-      tx,
-    });
+  const skillIds = links.flatMap((link) => [link.skillId, link.prerequisiteId]);
+
+  await prisma.$transaction(async (tx) => {
+    // Two graphs that link the same skills, or a merge of one, wait here instead of deadlocking.
+    await tx.$queryRaw`
+      SELECT id FROM skills WHERE id = ANY(${skillIds}::uuid[]) ORDER BY id FOR NO KEY UPDATE
+    `;
 
     await tx.skillPrerequisite.createMany({ data: links, skipDuplicates: true });
   });

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type LanguageLessonContent,
@@ -7,7 +6,7 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LANGUAGE_LESSON_CRITERIA } from "./criteria";
-import { checkLanguageLessonOutput, scoreLanguageLesson } from "./scorer";
+import { checkLanguageLessonOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonContent> = {
@@ -19,19 +18,6 @@ export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonConten
   id: "language-lesson",
   name: "Language lesson",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        pairAwareness: "counts",
-        plainLanguage: "counts",
-        practiceDesign: "counts",
-        situationAndLevel: "counts",
-        style: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads and practices the lesson",
@@ -40,6 +26,5 @@ export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonConten
     waits: "Prepared ahead, or a learner waits when it's opened live",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLanguageLesson,
   testCases: TEST_CASES,
 };

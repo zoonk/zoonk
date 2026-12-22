@@ -4,10 +4,6 @@
   "type": "module",
   "scripts": {
     "fixtures:activities": "tsx scripts/activities/export-fixtures.mts",
-    "i18n": "node scripts/i18n/translate.mts",
-    "i18n:accept": "node scripts/i18n/accept.mts",
-    "i18n:lint": "node scripts/i18n/check-catalogs.mts && eloqnt lint --strict && node scripts/i18n/synchronize-catalogs.mts --check",
-    "i18n:prune": "node scripts/i18n/synchronize-catalogs.mts",
     "palette": "node scripts/generate-palette.mts",
     "sandbox": "node scripts/sandbox/generate-sandbox-page.mts",
     "symbol": "node scripts/icons/add-symbol.mts",
@@ -15,18 +11,12 @@
     "typecheck": "tsrs --noEmit"
   },
   "devDependencies": {
-    "@eloqnt/cli": "catalog:",
-    "@eloqnt/format-android-xml": "catalog:",
     "@types/node": "catalog:",
     "@zoonk/core": "workspace:*",
-    "@zoonk/i18n": "workspace:*",
     "@zoonk/player": "workspace:*",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "@zoonk/utils": "workspace:*",
     "esbuild": "0.28.2",
-    "fast-xml-builder": "1.3.2",
-    "fast-xml-parser": "5.12.1",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -1,11 +1,15 @@
 import "server-only";
-import { type Sql, sql } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import {
   type LearnerWriteTransaction,
   lockLearner,
   markLockedPlanInputsChanged,
   markPlanInputsChanged,
 } from "@zoonk/db/learner-writes";
+import {
+  type PlanInputRoots,
+  resolvePlanInputDependents,
+} from "../../plans/_utils/plan-input-dependencies";
 
 /** Call once before domain writes in the owning transaction; acquires plan locks before the learner lock. */
 export async function markLearnerChanged(
@@ -29,8 +33,9 @@ export async function markLearnerChanged(
   await lockLearner(tx, { lockPlanIds: planInputs ? [] : lockPlanIds, userId });
 }
 
-function selectLockedPlans(planIds: readonly string[]): Sql {
-  return sql`
+/** In id order, so writers that lock several plans wait for each other instead of deadlocking. */
+export async function lockPlans(tx: LearnerWriteTransaction, planIds: readonly string[]) {
+  return tx.$queryRaw<{ id: string; userId: string }[]>`
     SELECT plan.id, goal.user_id AS "userId" FROM plans AS plan
     JOIN goals AS goal ON goal.id = plan.goal_id
     WHERE plan.id = ANY(${[...planIds]}::uuid[])
@@ -38,8 +43,14 @@ function selectLockedPlans(planIds: readonly string[]): Sql {
   `;
 }
 
-async function lockDependentPlans(tx: LearnerWriteTransaction, planIds: readonly string[]) {
-  return tx.$queryRaw<{ id: string; userId: string }[]>`${selectLockedPlans(planIds)}`;
+/** For a write that takes content away from the plans reading it, or gives it back. */
+export async function markReadingPlansChanged(
+  tx: TransactionClient,
+  roots: PlanInputRoots,
+): Promise<void> {
+  const planIds = await resolvePlanInputDependents(tx, roots);
+  await lockPlans(tx, planIds);
+  await markLockedPlanInputsChanged(tx, { planIds });
 }
 
 /** Locks learners in id order after their plans to avoid deadlocks between shared-content writers. */
@@ -51,7 +62,7 @@ export async function markPlansChanged(
     return;
   }
 
-  const plans = await lockDependentPlans(tx, planIds);
+  const plans = await lockPlans(tx, planIds);
   await markLockedPlanInputsChanged(tx, { planIds: plans.map((plan) => plan.id) });
   const userIds = [...new Set(plans.map((plan) => plan.userId))].toSorted();
 
@@ -59,19 +70,5 @@ export async function markPlansChanged(
     SELECT id FROM users
     WHERE id = ANY(${userIds}::uuid[])
     ORDER BY id FOR UPDATE
-  `;
-}
-
-export async function markPlanSourcesChanged(
-  tx: LearnerWriteTransaction,
-  { planIds }: { planIds: readonly string[] },
-): Promise<void> {
-  if (planIds.length === 0) {
-    return;
-  }
-
-  await tx.$executeRaw`
-    WITH locked AS (${selectLockedPlans(planIds)})
-    UPDATE plans SET source_version = source_version + 1 FROM locked WHERE plans.id = locked.id
   `;
 }

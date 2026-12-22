@@ -908,12 +908,28 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     /// The practice tests preparation counts: `fullReviews` for a learner without mock exams,
     /// whose day calls them "Review".
     struct Parts: Decodable, Equatable, Sendable {
-      struct Mocks: Decodable, Equatable, Sendable {
-        let kind: String
-        let taken: Int?
+      struct Mastery: Decodable, Equatable, Sendable {
+        let answered: Int
+        let correct: Int
+        let value: Double?
       }
 
+      struct Mocks: Decodable, Equatable, Sendable {
+        let kind: String
+        let taken: Int
+      }
+
+      struct Retention: Decodable, Equatable, Sendable {
+        let value: Double?
+      }
+
+      let mastery: Mastery
       let mocks: Mocks
+      let retention: Retention
+    }
+
+    struct Skills: Decodable, Equatable, Sendable {
+      let fading: Int
     }
 
     let areas: [Area]
@@ -926,11 +942,19 @@ struct GoalStanding: Decodable, Equatable, Sendable {
 
     let components: Parts
     let estimatedScore: Estimate?
+    /// `false` when the goal prepares only part of its exam, so no mock brings an estimate.
+    var estimatesScore: Bool? = nil
+    let skills: Skills
     let writtenProjection: WrittenProjection?
     let value: Double
   }
 
+  struct StillNeeded: Decodable, Equatable, Sendable {
+    let left: Int
+  }
+
   let preparation: Preparation?
+  let stillNeeded: StillNeeded
 }
 
 /// Read and shown in UTC, so the day never moves with the device's zone. Every day shown in words
@@ -1024,18 +1048,6 @@ enum PlanDate {
   /// Main's "long" date: "May 5", with the year when it isn't this year's.
   static func longDay(_ isoDate: String, today: String) -> String {
     format(isoDate, .sentence, today: today)
-  }
-
-  /// "Nov 3 – 9", with the year when either end isn't in this year.
-  static func range(from start: String, to end: String, today: String) -> String {
-    guard let first = date(start), let last = date(end), first <= last else {
-      return start
-    }
-
-    let style = Date.IntervalFormatStyle(locale: .appLanguage, timeZone: .gmt)
-      .month(.abbreviated).day()
-    let anotherYear = inAnotherYear(start, today: today) || inAnotherYear(end, today: today)
-    return (first..<last).formatted(anotherYear ? style.year() : style)
   }
 
   /// The learner's own calendar day, for a screen whose response carries no `today`.

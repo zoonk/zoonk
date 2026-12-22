@@ -1,6 +1,5 @@
 import "server-only";
 import { type CourseLevel, prisma } from "@zoonk/db";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
 export type EarlyOutlineChapter = { chapterId: string; goalIds: string[]; position: number };
 
@@ -24,12 +23,8 @@ export async function findEarlyOutlineChapter({
   }
 
   if (placement.chapter.outlineStatus !== "completed") {
-    await writePlanInputs(async (tx) => {
-      await lockPlanSourceWrite(tx, { chapterIds: [placement.chapterId], courseIds: [courseId] });
-
-      await tx.courseChapter.delete({
-        where: { courseId_chapterId: { chapterId: placement.chapterId, courseId } },
-      });
+    await prisma.courseChapter.delete({
+      where: { courseId_chapterId: { chapterId: placement.chapterId, courseId } },
     });
 
     return null;

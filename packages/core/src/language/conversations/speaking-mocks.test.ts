@@ -109,10 +109,7 @@ describe("speaking mocks", () => {
 
     vi.mocked(checkConversationObjectives).mockResolvedValue({
       ...GENERATED,
-      data: {
-        goodbye: false,
-        met: [{ label: "Listen and Repeat", learnerWords: TURNS[1]?.text ?? "" }],
-      },
+      data: { goodbye: false, met: ["Listen and Repeat"] },
       userPrompt: "",
     });
   });

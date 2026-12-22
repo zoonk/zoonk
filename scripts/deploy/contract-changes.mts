@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { type Node, PUSH_EVENTS, isNode, operationsIn, schemasIn } from "./contract-parts.mts";
+import { PUSH_EVENTS, operationsIn, schemasIn } from "../../apps/api/contract/contract-parts.mts";
+import { type Node, isObject } from "../../apps/api/contract/native-union-names.mts";
 
 const OUTPUT_LIMIT_MB = 256;
 const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
@@ -42,7 +43,7 @@ const ANY = " (any value)";
 const ANY_VARIANT = "x-any-variant";
 
 function resolvedIn(schemas: Node, value: unknown): Node {
-  if (!isNode(value)) {
+  if (!isObject(value)) {
     return {};
   }
 
@@ -60,8 +61,8 @@ function openToAny(schemas: Node, value: unknown): Node {
       enum: schema.enum.map((item: unknown) => (typeof item === "string" ? item + ANY : item)),
     }),
     ...((schema.oneOf ?? schema.anyOf) !== undefined && { [ANY_VARIANT]: true }),
-    ...(isNode(schema.items) && { items: openToAny(schemas, schema.items) }),
-    ...(isNode(schema.additionalProperties) && {
+    ...(isObject(schema.items) && { items: openToAny(schemas, schema.items) }),
+    ...(isObject(schema.additionalProperties) && {
       additionalProperties: openToAny(schemas, schema.additionalProperties),
     }),
     ...(Array.isArray(schema.allOf) && {
@@ -80,13 +81,13 @@ function openAt(schemas: Node, value: unknown, path: string[]): Node | undefined
   const [key = "", ...rest] = path;
   const { properties } = schema;
 
-  if (isNode(properties) && properties[key] !== undefined) {
+  if (isObject(properties) && properties[key] !== undefined) {
     const opened = openAt(schemas, properties[key], rest);
     return opened && { ...schema, properties: { ...properties, [key]: opened } };
   }
 
   for (const inner of ["items", "additionalProperties"]) {
-    const opened = isNode(schema[inner]) ? openAt(schemas, schema[inner], path) : undefined;
+    const opened = isObject(schema[inner]) ? openAt(schemas, schema[inner], path) : undefined;
 
     if (opened) {
       return { ...schema, [inner]: opened };
@@ -114,7 +115,7 @@ export function markUnknownValues(contract: Node, unknownValues: string[]): stri
 
   return unknownValues.filter((entry) => {
     const [name = "", ...path] = entry.split(".");
-    const opened = isNode(schemas[name]) ? openAt(schemas, schemas[name], path) : undefined;
+    const opened = isObject(schemas[name]) ? openAt(schemas, schemas[name], path) : undefined;
 
     if (opened) {
       schemas[name] = opened;
@@ -156,7 +157,7 @@ function showEvents(contract: Node, streams: Set<string>) {
 
     if (typeof operationId === "string" && streams.has(operationId) && events.has(operationId)) {
       operation.responses = {
-        ...(isNode(responses) && responses),
+        ...(isObject(responses) && responses),
         ...answerWith(events.get(operationId)),
       };
 
@@ -169,7 +170,10 @@ function showEvents(contract: Node, streams: Set<string>) {
     { get: { responses: answerWith(name) } },
   ]);
 
-  contract.paths = { ...(isNode(contract.paths) && contract.paths), ...Object.fromEntries(pushes) };
+  contract.paths = {
+    ...(isObject(contract.paths) && contract.paths),
+    ...Object.fromEntries(pushes),
+  };
 }
 
 /**
@@ -192,7 +196,7 @@ function comparable({
 
   function fields(variant: unknown): Node {
     const { properties } = resolvedIn(schemas, variant);
-    return isNode(properties) ? properties : {};
+    return isObject(properties) ? properties : {};
   }
 
   function values(variant: unknown, key: string): unknown[] {
@@ -234,7 +238,7 @@ function comparable({
 
   return JSON.stringify(
     JSON.parse(JSON.stringify(contract), (key, value: unknown) => {
-      if (!isNode(value)) {
+      if (!isObject(value)) {
         return key === "deprecated" && value === true ? undefined : value;
       }
 

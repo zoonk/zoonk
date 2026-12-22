@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import {
@@ -6,11 +5,7 @@ import {
   toOrderCandidates,
 } from "@zoonk/core/library/language/sentence-orders";
 import { SENTENCE_ORDERS_CRITERIA } from "./criteria";
-import {
-  type CheckedSentenceOrders,
-  checkLanguageSentenceOrders,
-  scoreLanguageSentenceOrders,
-} from "./scorer";
+import { type CheckedSentenceOrders, checkLanguageSentenceOrders } from "./scorer";
 import { type SentenceOrdersExpected, type SentenceOrdersInput, TEST_CASES } from "./test-cases";
 
 /** The pipeline production runs: the model under test generates, then the reviewer keeps what a teacher accepts. */
@@ -46,12 +41,6 @@ export const languageSentenceOrdersTask: Task<
   id: "language-sentence-orders",
   name: "Language sentence orders",
   priorities: {
-    comparison: {
-      criteria: { precision: "counts", recall: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { precision: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Code accepts these orders as right answers in an exercise",
@@ -59,6 +48,5 @@ export const languageSentenceOrdersTask: Task<
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLanguageSentenceOrders,
   testCases: TEST_CASES,
 };

@@ -46,7 +46,6 @@
   "LanguageSkillLevel.skill",
   "LanguageSkillLevel.trend",
   "LanguageUnit.mistakes.skill",
-  "LanguageUnit.pattern.kind",
   "LearnerSummaryGoal.courseLevel",
   "LearnerSummaryGoal.suggested.tag",
   "LessonExercise",

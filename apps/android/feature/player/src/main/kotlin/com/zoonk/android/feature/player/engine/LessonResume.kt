@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.models.LessonPlace
 
@@ -98,44 +99,45 @@ private fun LessonPlayerState.restoreExercise(): LessonPlayerState {
 }
 
 /**
- * A run that lands after the learner acted on this visit leaves them where they are: screens they haven't touched, other
- * than the one in play, show the run's answers, and a check it missed once comes back at the end.
+ * A run that lands after the learner acted on this visit leaves them where they are. Screens they worked on, and the one in
+ * play, keep what they show; every other one takes the run's answer, result and retry. First verdicts are the run's wherever
+ * it has one, since it counts those.
  */
 internal fun LessonPlayerState.fillUntouched(
     answers: List<RunAnswer>,
     workedStepIds: Set<String>,
+    now: Long,
 ): LessonPlayerState {
-    val inPlay = currentStep?.id?.takeIf { it !in results }
-    val saved =
-        answers.filter {
-            val id = it.stepId
-            val sample = id in skippedWritingStepIds && id in results
-            val untouched = id !in workedStepIds && id !in this.answers && id !in results
-            id in steps && id != inPlay && (sample || untouched)
-        }
+    val inView = currentStep?.id?.takeIf { phase != LessonPhase.Completed }
+    val inPlay = inView?.takeIf { it !in results }
+    val known = answers.filter { it.stepId in steps }
+    val answered = known.map(RunAnswer::stepId).toSet()
+    val untouched =
+        steps.values
+            .filter { it.isAnswerable && it.id != inPlay }
+            .map(LessonStep::id)
+            .filter { it !in workedStepIds || (it in skippedWritingStepIds && it in results && it in answered) }
+            .toSet()
+    val saved = known.filter { it.stepId in untouched }
+    val lesson = quickCheck?.returnQueue ?: queue
+    val lessonPosition = quickCheck?.returnPosition ?: position
+    val kept = lesson.filterIndexed { index, id -> index <= lessonPosition || id !in untouched || lesson.indexOf(id) == index }
+    val cleared =
+        copy(answers = this.answers - untouched, results = results - untouched, queue = kept.distinct()).answeredAs(saved)
+    val missed = cleared.missedOnce(saved)
+    val lessonQueue = kept + missed.filter { id -> kept.count { it == id } == 1 }
+    val changed = untouched.filter { this.answers[it] != cleared.answers[it] || results[it] != cleared.results[it] }
+    val filled =
+        cleared.copy(
+            firstVerdicts = firstVerdicts.filterKeys(workedStepIds::contains) + runVerdicts(known),
+            queue = if (quickCheck == null) lessonQueue else queue,
+            quickCheck = quickCheck?.copy(returnQueue = lessonQueue),
+            retried = (retried - untouched + retriedIn(saved) + missed).distinct(),
+            skippedWritingStepIds = skippedWritingStepIds.filterNot { it in untouched && it in answered },
+            rounds = rounds + changed.associateWith { round(it) + 1 },
+        )
 
-    val hydrated = copy(firstVerdicts = firstVerdicts + runVerdicts(answers))
-    if (saved.isEmpty()) return hydrated
-
-    val lessonQueue = quickCheck?.returnQueue ?: queue
-    val owed =
-        saved
-            .groupBy(RunAnswer::stepId)
-            .filter { (id, tries) ->
-                steps[id]?.isRetryStep == true && tries.size == 1 && tries.first().counted &&
-                    !tries.first().isCorrect && (steps[id]?.practice == null || !tries.first().result.isCorrect)
-            }.keys
-            .filter { id -> lessonQueue.count { it == id } == 1 }
-    val filled = saved.map(RunAnswer::stepId).toSet()
-
-    return hydrated
-        .copy(
-            queue = if (quickCheck == null) queue + owed else queue,
-            quickCheck = quickCheck?.copy(returnQueue = lessonQueue + owed),
-            retried = (retried + retriedIn(saved) + owed).distinct(),
-            skippedWritingStepIds = skippedWritingStepIds - filled,
-            rounds = rounds + filled.associateWith { round(it) + 1 },
-        ).answeredAs(saved)
+    return if (inView != null && inView != inPlay && inView !in filled.results) filled.enterPosition(position, now) else filled
 }
 
 /** "I don't know yet": an open answer's sample, or the guess's answer with no pick, without a verdict; neither counts. */

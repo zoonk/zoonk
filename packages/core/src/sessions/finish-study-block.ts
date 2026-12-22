@@ -11,7 +11,6 @@ import { type ProgressChange } from "../stats/credit-activity";
 import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
-import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { loadLessonResult } from "./_utils/lesson-block";
 import { getNetScore } from "./_utils/net-score";
@@ -19,7 +18,7 @@ import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { parseSessionItem } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
-import { type BlockPayload, isMapReview, readBlockPayload } from "./block-payload";
+import { type BlockPayload, readBlockPayload } from "./block-payload";
 import { type StudyBlockCompletion } from "./completion-contract";
 import { type StudySessionTimeZoneInput } from "./contract";
 import { type MissionCompletionSource } from "./missions/settle-missions";
@@ -214,7 +213,6 @@ type FinishStudyBlockInput = {
   blockId: string;
   input: StudySessionTimeZoneInput;
   sessionId: string;
-  showsMapReview?: boolean;
 };
 
 /**
@@ -225,7 +223,6 @@ export async function finishStudyBlockFor({
   blockId,
   input,
   sessionId,
-  showsMapReview,
   userId,
 }: FinishStudyBlockInput & { userId: string }): Promise<FinishStudyBlockResult> {
   const owned = await findStudyBlockFor({ blockId, sessionId, userId });
@@ -249,18 +246,8 @@ export async function finishStudyBlockFor({
   const timeZone = getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone });
   const context = { ...owned, timeZone };
 
-  if (isMapReview(payload)) {
-    return finishMapReview({ ...context, showsMapReview });
-  }
-
   if (owned.block.kind === "learn") {
     return finishLessonBlock(context);
-  }
-
-  const { mistakeIds, patternId } = readBlockPayload(owned.block);
-
-  if (mistakeIds.length > 0 || patternId) {
-    return { status: "notFound" };
   }
 
   const source = await findMissionSource(owned.block);

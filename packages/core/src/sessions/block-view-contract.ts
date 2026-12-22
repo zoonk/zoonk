@@ -9,8 +9,6 @@ import {
   returningLessonSchema,
 } from "./block-identity";
 import { unitCallBlockSchema } from "./block-payload";
-import { WEEKLY_ACTIVITIES } from "./brain-power";
-import { studyMapRefSchema } from "./map-review-contract";
 
 const idSchema = uuidSchema();
 
@@ -21,7 +19,6 @@ const checkpointDetails = {
   passMark: z.int().min(0),
   timeLimitMinutes: z.int().min(0).nullable(),
   unitCall: unitCallBlockSchema.optional(),
-  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
 };
 
 export const studyCheckpointSchema = z
@@ -111,12 +108,7 @@ export const studyBlockSchema = z
         "Saved generation state of the lesson this block teaches. Null when there is no lesson or the response does not read lesson state.",
       ),
     lessonId: idSchema.nullable(),
-    maps: z
-      .array(studyMapRefSchema)
-      .nullable()
-      .describe(
-        "The ordered mind map deck on the eve of an exam, kept as the block started with it. Null for other work.",
-      ),
+    maps: z.null().describe("Always null: apps built from v2.13.0 read it."),
     mistakesOnly: z
       .boolean()
       .meta({
@@ -137,7 +129,7 @@ export const studyBlockSchema = z
     opensInPlayer: z
       .boolean()
       .describe("Written work that can navigate to the player before the combined start admits it"),
-    patternId: idSchema.nullable(),
+    patternId: z.null().describe("Always null: apps built from v2.13.0 read it."),
     planItemId: idSchema.nullable(),
     planItemKey: z
       .string()
@@ -161,7 +153,7 @@ export const studyBlockSchema = z
     returning: returningLessonSchema.nullable(),
     screen: blockScreenSchema.meta({
       description:
-        "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `pattern`: the existing pattern drill identified by patternId. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it",
+        "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it",
     }),
     status: z.enum(StudyBlockStatus),
     subject: z

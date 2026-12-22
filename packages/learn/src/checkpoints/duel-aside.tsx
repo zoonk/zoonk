@@ -8,11 +8,10 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { TaskMeta } from "../_components/task-meta";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
-import { useChallengeName } from "./checkpoint-labels";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 import { TricksterShieldPlates, TricksterShieldRings } from "./trickster-shield";
-import { useDuelCount, useDuelQuestions, useIsDuel } from "./use-duel-count";
+import { useDuelCount, useDuelQuestions } from "./use-duel-count";
 
 function useAsideReactions() {
   const { duel } = useCheckpointScreen();
@@ -33,7 +32,6 @@ function useAsideReactions() {
 function PrizeRow() {
   const t = useExtracted();
   const { checkpoint } = useCheckpointScreen();
-  const isDuel = useIsDuel();
   const points = useFormatter().number(checkpoint.reward.brainPower);
 
   return (
@@ -41,17 +39,11 @@ function PrizeRow() {
       <StepRow>
         <BrainIcon aria-hidden="true" />
         <span className="min-w-0 flex-1 font-medium">
-          {isDuel
-            ? t({
-                description:
-                  "Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.",
-                message: "Winning",
-              })
-            : t({
-                description:
-                  "Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.",
-                message: "Finishing",
-              })}
+          {t({
+            description:
+              "Heading of a reward row: the Brain Power that beating the Trickster earns. Not something still to win.",
+            message: "Winning",
+          })}
         </span>
         <span className="text-brain-text shrink-0 font-mono text-xs tabular-nums">
           {t("+{points}", { points })}
@@ -116,17 +108,14 @@ function TricksterPanel() {
 export function useDuelAside(): TaskFrameAside {
   const t = useExtracted();
   const { checkpoint } = useCheckpointScreen();
-  const name = useChallengeName(checkpoint);
-  const isDuel = useIsDuel();
+  const name = t("The Trickster");
 
   return {
-    children: isDuel ? <TricksterPanel /> : <PrizeRow />,
+    children: <TricksterPanel />,
     label: name,
-    meta: isDuel
-      ? t("{count, plural, one {# right to win} other {# right to win}}", {
-          count: checkpoint.passMark,
-        })
-      : null,
+    meta: t("{count, plural, one {# right to win} other {# right to win}}", {
+      count: checkpoint.passMark,
+    }),
     title: name,
   };
 }

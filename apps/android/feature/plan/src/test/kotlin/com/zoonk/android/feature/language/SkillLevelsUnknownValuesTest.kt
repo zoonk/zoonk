@@ -24,7 +24,7 @@ class SkillLevelsUnknownValuesTest {
         val newSkill = unknownValue<LanguageSkillLevel>("LanguageSkillLevel.skill").copy(label = "C2")
         val newTrend =
             unknownValue<LanguageSkillLevel>("LanguageSkillLevel.trend").copy(label = "B1", skill = LanguageSkillLevel.Skill.READING)
-        val progress = languageProgressNotYet().copy(levels = listOf(newSkill, newTrend))
+        val progress = languageProgress().copy(levels = listOf(newSkill, newTrend))
 
         compose.setContent { ZoonkTheme { SkillLevelsCard(progress, ranges = emptyMap()) } }
 

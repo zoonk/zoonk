@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type ExamWordTranslations,
@@ -35,17 +34,6 @@ export const translateExamWordsTask: Task<TranslateExamWordsParams, ExamWordTran
   id: "translate-exam-words",
   name: "Translate exam words",
   priorities: {
-    comparison: {
-      criteria: {
-        consistent: "counts",
-        faithful: "counts",
-        naming: "counts",
-        plainLanguage: "counts",
-      },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { faithful: 3 },
-    },
     distribution: "shared",
     first: "cost",
     reads: "Every learner who reads that language sees these words across their exam's screens",

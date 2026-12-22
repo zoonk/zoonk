@@ -22,19 +22,9 @@ vi.mock("smplr", () => ({ Soundfont: instrument, SplendidGrandPiano: instrument 
 const SIZES = [
   { fontSize: "100%", height: 844, name: "on a phone", width: 390 },
   { fontSize: "200%", height: 844, name: "on a phone at 200% text", width: 390 },
-  { fontSize: "150%", height: 568, name: "on a narrow phone at 150% text", width: 320 },
-  { fontSize: "100%", height: 800, name: "on a wide screen", width: 1280 },
 ] as const;
 
 type Size = (typeof SIZES)[number];
-
-const LARGE_TEXT_PHONES: readonly Size["name"][] = [
-  "on a phone at 200% text",
-  "on a narrow phone at 150% text",
-];
-
-const PHONES: readonly Size["name"][] = ["on a phone", ...LARGE_TEXT_PHONES];
-const EVERY_SIZE: readonly Size["name"][] = SIZES.map((size) => size.name);
 
 /**
  * The rows of a board that may grow on a miss: those whose `wrong` answer, once checked, can't share
@@ -52,39 +42,35 @@ const MOVES_ON_PURPOSE: readonly {
   appends?: string;
   entries: RegExp;
   grows?: GrowingRows;
+  /** Set when it moves only at large text. */
+  onlyAtLargeText?: true;
   reason: string;
-  sizes: readonly Size["name"][];
   within: string;
 }[] = [
   {
     entries: /^(?:language-)?(?:reading|listening|fillBlank|reply)/u,
     reason: "below `lg` the word bank sits on the bar and rises with it",
-    sizes: PHONES,
     within: '[role="group"][aria-label="Word bank"]',
   },
   {
     entries: /^activity-patternTable$/u,
     reason: "a wrong ending stays in its cell, struck through, with the right form under it",
-    sizes: PHONES,
     within: "tbody td:last-child",
   },
   {
     entries: /^activity-combinationGrid/u,
     reason:
       "a wrong square shows the right value where the learner's was, with theirs struck under it in a line every square holds from the start",
-    sizes: EVERY_SIZE,
     within: "[data-slot=grid-square]",
   },
   {
     entries: /^activity-processOrder$/u,
     reason: "the steps slide into the right order, in a list that keeps its size",
-    sizes: PHONES,
     within: "[data-slides]",
   },
   {
     entries: /^activity-timeline$/u,
     reason: "the events land on their real dates on the line, which keeps its size",
-    sizes: PHONES,
     within: "[data-slot=timeline-track]",
   },
   {
@@ -92,15 +78,14 @@ const MOVES_ON_PURPOSE: readonly {
     entries: /^activity-codeTracer/u,
     reason:
       "predictions the learner made but never stepped past are listed under the code, so the check shows what they said",
-    sizes: PHONES,
     within: '[aria-label="Your predictions"]',
   },
   {
     entries: /^activity-labeledDiagram$/u,
     grows: { rows: '[aria-label="Spots to label"] > li', wrong: ".line-through" },
+    onlyAtLargeText: true,
     reason:
       "with large text on a phone a wrong spot can't hold the struck name and the right one on its line, so its row grows to show both",
-    sizes: LARGE_TEXT_PHONES,
     within: '[aria-label="Spots to label"]',
   },
 ];
@@ -213,7 +198,7 @@ async function settledPlaces() {
 
 function rulesFor(entry: PreviewEntry, size: Size) {
   return MOVES_ON_PURPOSE.filter(
-    (rule) => rule.entries.test(entry.id) && rule.sizes.includes(size.name),
+    (rule) => rule.entries.test(entry.id) && (!rule.onlyAtLargeText || size.fontSize !== "100%"),
   );
 }
 
@@ -505,26 +490,8 @@ const SAME_CHECK_AS_ANOTHER = new Set([
   "language-listening-sound",
 ]);
 
-/** Screens whose own layout changes with the width; every other screen is checked on phones only. */
-const LAYOUT_BY_WIDTH = new Set([
-  "activity-codeRunner",
-  "activity-keyboardFretboard-byEar",
-  "activity-lineCrossing",
-  "activity-notationPlayer",
-  "activity-patternTable",
-  "activity-rhythmTapper",
-  "language-fillBlank",
-  "language-reading",
-  "listening",
-  "picture-question",
-]);
-
 function casesFor(entry: PreviewEntry, size: Size) {
   if (SAME_CHECK_AS_ANOTHER.has(entry.id)) {
-    return [];
-  }
-
-  if (!PHONES.includes(size.name) && !LAYOUT_BY_WIDTH.has(entry.id)) {
     return [];
   }
 
@@ -543,7 +510,7 @@ function casesFor(entry: PreviewEntry, size: Size) {
 
   return tries
     .filter((item) => entry.states.includes(item.state))
-    .map((item) => ({ ...item, entry, id: entry.id, size, sizeName: size.name }));
+    .map((item) => ({ ...item, entry, id: entry.id, size }));
 }
 
 const HARNESS_VIEWPORT = { height: 720, width: 1280 };

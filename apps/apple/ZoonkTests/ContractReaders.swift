@@ -70,7 +70,7 @@ let contractReaders: [String: ContractReader] = [
   // Today and the session
   "getToday": { try await StudyAPI(clients: $0).getToday(token: "t", timeZone: "UTC") },
   "getCurrentUserWeeklyRecap": {
-    try await StudyAPI(clients: $0).getWeeklyRecap(token: "t", goalID: "1")
+    try await StudyAPI(clients: $0).getWeeklyRecap(token: "t", goalID: "1", day: "2026-01-01")
   },
   "getLanguageToday": { try await StudyAPI(clients: $0).getLanguageToday(token: "t", goalID: "1") },
   "getStudyBlockStory": {
@@ -202,15 +202,6 @@ let contractReaders: [String: ContractReader] = [
   "listCurrentUserMistakes": {
     try await PracticeAPI(clients: $0).mistakes(
       token: "t", goalId: "1", status: .open, cursor: nil)
-  },
-  "getMistakePattern": { try await PracticeAPI(clients: $0).pattern(token: "t", patternId: "1") },
-  "getGoalMistakePattern": {
-    try await PracticeAPI(clients: $0).notebookPattern(token: "t", goalId: "1") as Any
-  },
-  "practiceMistakePattern": {
-    let done = try await PracticeAPI(clients: $0).practicePattern(
-      token: "t", patternId: "1", answers: ["1"], requestId: "1")
-    return DayResult(done) as Any
   },
   "createMistakePracticeCompletion": {
     let done = try await PracticeAPI(clients: $0).finishMistakePractice(

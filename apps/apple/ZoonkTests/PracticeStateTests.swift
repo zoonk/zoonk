@@ -144,15 +144,13 @@ final class MistakePracticeStateTests: XCTestCase {
 final class CheckpointDuelTests: XCTestCase {
   func testABossIsWonAtThePassMarkAndLostWhenItCantBeReached() {
     XCTAssertEqual(
-      DuelDecision.decide(answered: 3, correct: 3, isDuel: true, passMark: 3, questions: 5), .won)
+      DuelDecision.decide(answered: 3, correct: 3, passMark: 3, questions: 5), .won)
     XCTAssertEqual(
-      DuelDecision.decide(answered: 3, correct: 0, isDuel: true, passMark: 3, questions: 5), .lost)
+      DuelDecision.decide(answered: 3, correct: 0, passMark: 3, questions: 5), .lost)
     XCTAssertNil(
-      DuelDecision.decide(answered: 2, correct: 0, isDuel: true, passMark: 3, questions: 5))
+      DuelDecision.decide(answered: 2, correct: 0, passMark: 3, questions: 5))
     XCTAssertNil(
-      DuelDecision.decide(answered: 5, correct: 0, isDuel: false, passMark: 3, questions: 5))
-    XCTAssertNil(
-      DuelDecision.decide(answered: 0, correct: 0, isDuel: true, passMark: 0, questions: 0))
+      DuelDecision.decide(answered: 0, correct: 0, passMark: 0, questions: 0))
   }
 
   func testTheDuelResumesAtTheFirstUnansweredQuestionAndStopsOnceDecided() throws {
@@ -185,14 +183,9 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertEqual(state.currentQuestion?.itemId, "a")
   }
 
-  func testTheWeeksTricksterIsAFightAndAnOlderWeeklySetIsNot() throws {
-    var fight = CheckpointDuelState(
-      load: try makeCheckpoint(passMark: 2, answered: [:], kind: "weekly", weekly: "trickster"))
-    let plain = CheckpointDuelState(
-      load: try makeCheckpoint(passMark: 2, answered: [:], kind: "weekly"))
+  func testAFightCountsThePlatesItBreaksAndTheMissesItCanSpare() throws {
+    var fight = CheckpointDuelState(load: try makeCheckpoint(passMark: 2, answered: [:]))
 
-    XCTAssertTrue(fight.isDuel)
-    XCTAssertFalse(plain.isDuel)
     XCTAssertEqual(fight.chances, 2, "three questions, two to win: the second miss loses")
 
     for itemId in ["a", "b"] {
@@ -297,7 +290,7 @@ final class CheckpointDuelTests: XCTestCase {
 
   private func makeCheckpoint(
     passMark: Int, answered: [String: Bool], status: String = "active", kind: String = "boss",
-    weekly: String? = nil, result: String = "null"
+    result: String = "null"
   ) throws
     -> CheckpointLoad
   {
@@ -308,9 +301,8 @@ final class CheckpointDuelTests: XCTestCase {
       return question
     }
 
-    let weeklyField = weekly.map { #""weeklyActivity":"\#($0)","# } ?? ""
     let json = #"""
-      {"blockId":"b","checklist":[],"kind":"\#(kind)",\#(weeklyField)"mock":false,"passMark":\#(passMark),
+      {"blockId":"b","checklist":[],"kind":"\#(kind)","mock":false,"passMark":\#(passMark),
        "stage":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":\#(result),
        "retry":null,"reward":{"badge":true,"brainPower":500,"glasses":null},
        "sessionId":"s","status":"\#(status)","timeLimitMinutes":null,"title":null,"trueFalseLabels":"trueFalse"}

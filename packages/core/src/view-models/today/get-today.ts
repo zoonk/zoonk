@@ -24,8 +24,6 @@ import {
   toGoalUploadRequest,
 } from "../../library/sources/goal-upload-request";
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
-import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memory-insight";
-import { type MemoryInsightView } from "../../memory/memory-contract";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
@@ -49,7 +47,6 @@ export type GoalTodayView = Omit<TodayFields, "notice"> & {
   allowance: Allowance | null;
   /** The exam's eve, its day and what follows it; null on every other day. */
   exam: ExamMomentView | null;
-  insight: MemoryInsightView | null;
   /** The one notice Today shows, the most pressing first; null when nothing needs saying. */
   notice: GoalTodayNoticeKind | null;
   /** The document research couldn't read, asked of the learner until they upload or dismiss it. */
@@ -120,33 +117,25 @@ async function loadLessonStatus(next: GoalNext): Promise<TodayFields["lessonStat
 }
 
 async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
-  const [allowance, examChoice, sourceChange, practice, uploadRequest, rebuild] = await Promise.all(
-    [
-      getAllowance(),
-      loadOpenExamChoice(goal),
-      loadSourceChange(goal.id),
-      hasPronunciationDue(goal),
-      toGoalUploadRequest(goal),
-      loadGoalRebuild(goal),
-    ],
-  );
-
-  const [{ exam, examOver }, insight] = await Promise.all([
+  const [
+    allowance,
+    { exam, examOver },
+    examChoice,
+    sourceChange,
+    practice,
+    uploadRequest,
+    rebuild,
+  ] = await Promise.all([
+    getAllowance(),
     loadTodayExam({ goal, today }),
-    getCurrentMemoryInsight({ goalId: goal.id }),
+    loadOpenExamChoice(goal),
+    loadSourceChange(goal.id),
+    hasPronunciationDue(goal),
+    toGoalUploadRequest(goal),
+    loadGoalRebuild(goal),
   ]);
 
-  return {
-    allowance,
-    exam,
-    examChoice,
-    examOver,
-    insight: insight.status === "ready" ? insight.insight : null,
-    practice,
-    rebuild,
-    sourceChange,
-    uploadRequest,
-  };
+  return { allowance, exam, examChoice, examOver, practice, rebuild, sourceChange, uploadRequest };
 }
 
 async function readAdmittedToday({

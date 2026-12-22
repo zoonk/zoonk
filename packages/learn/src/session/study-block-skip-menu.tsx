@@ -51,7 +51,7 @@ function useSkipLabels(): Readonly<Record<SkipNoun, string>> {
 
   return {
     call: t("Skip this call"),
-    challenge: t("Skip this challenge"),
+    challenge: t("Skip the Trickster"),
     lesson: t("Skip this lesson"),
     mock: t("Skip this mock exam"),
     practice: t({

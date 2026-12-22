@@ -1,16 +1,10 @@
 {
   "extends": ["//"],
   "tasks": {
-    "i18n:lint": {
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/utils/src/locale.ts",
-        "$TURBO_ROOT$/packages/i18n/src/define-eloqnt-config.ts"
-      ]
-    },
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/apps/api/contract/**",
         "$TURBO_ROOT$/packages/player/src/activities/**",
         "$TURBO_ROOT$/packages/core/src/library/activities/**",
         "$TURBO_ROOT$/packages/testing/src/fixtures/activity-contents*/**"

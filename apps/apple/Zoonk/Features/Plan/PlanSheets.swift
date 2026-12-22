@@ -50,18 +50,15 @@ private struct PlanSheets: ViewModifier {
         Group {
           switch sheet {
           case .standing:
-            NavigationStack {
-              if context.goal.kind == .language,
-                let language = store.languageStanding(goalId: context.goal.id).value
-              {
-                LanguageLevelSheet(
-                  standing: language, assessment: context.plan.placementTest?.languageResult,
-                  testRow: PlanTestRow(goalId: context.goal.id, plan: context.plan))
-              } else {
-                PlanStandingSheet(context: context)
-              }
+            if context.goal.kind == .language,
+              let language = store.languageStanding(goalId: context.goal.id).value
+            {
+              LanguageLevelSheet(
+                standing: language, assessment: context.plan.placementTest?.languageResult,
+                testRow: PlanTestRow(goalId: context.goal.id, plan: context.plan))
+            } else {
+              PlanStandingSheet(context: context)
             }
-            .presentationDetents([.medium, .large])
           case .examDate:
             if let examDate = context.plan.examDate {
               ExamDateSheet(

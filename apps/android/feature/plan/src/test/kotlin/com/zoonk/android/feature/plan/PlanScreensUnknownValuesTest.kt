@@ -12,15 +12,12 @@ import com.zoonk.android.feature.goalcontent.PlanSyllabusSection
 import com.zoonk.android.feature.goalcontent.PracticeState
 import com.zoonk.android.feature.goalcontent.TopicGroup
 import com.zoonk.android.feature.goalcontent.TopicGroupRow
-import com.zoonk.android.feature.language.UnitActions
-import com.zoonk.android.feature.language.UnitPage
 import com.zoonk.android.feature.mindmaps.isDrawing
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgress
-import com.zoonk.api.models.LanguageUnit
 import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusSubject
@@ -113,18 +110,6 @@ class PlanScreensUnknownValuesTest {
 
         val leftOut = words(unknownValue("PathSyllabusTopic.notPlannedReason"))
         assertTrue(leftOut.any { appString(R.string.plan_not_in_your_plan) in it })
-    }
-
-    @Test
-    fun aUnitsPatternShowsByItsTitleWhateverItsKind() {
-        val shown = ShownWords(compose)
-
-        fun words(unit: LanguageUnit) = shown.of { UnitPage(unit, upNext = false, actions = UnitActions(open = {})) }
-
-        val typos = appString(R.string.language_pattern_typos)
-        val new = words(unknownValue("LanguageUnit.pattern.kind"))
-        assertEquals(words(knownValue("LanguageUnit.pattern.kind")), new)
-        assertFalse(typos in new)
     }
 
     @Test

@@ -139,6 +139,8 @@ jobs:
       id-token: write
     env:
       BUILD: ${{ needs.version.outputs.build }}
+      # setup-node gives this job its Node, so pnpm skips downloading devEngines' runtime.
+      PNPM_CONFIG_RUNTIME: "false"
       # The version this Android Gradle Plugin asks for. Without it the bundle carries no native symbols.
       NDK: ndk;28.2.13676358
       VERSION: ${{ needs.version.outputs.version }}
@@ -161,6 +163,23 @@ jobs:
         id: store
         working-directory: scripts/deploy
         run: bundle exec fastlane android uploaded
+
+      - name: Setup Node.js
+        if: steps.store.outputs.uploaded == 'false'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Setup pnpm
+        if: steps.store.outputs.uploaded == 'false'
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+
+      # The build generates the app's translations with these.
+      - name: Install the translation generator
+        if: steps.store.outputs.uploaded == 'false'
+        run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
 
       - name: Set up JDK 25
         if: steps.store.outputs.uploaded == 'false'

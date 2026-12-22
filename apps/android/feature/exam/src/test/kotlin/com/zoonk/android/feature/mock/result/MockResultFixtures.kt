@@ -32,17 +32,6 @@ internal fun result(
 internal const val NET =
     """"net":{"blank":10,"max":120,"net":41.5,"partial":0,"penalty":1,"right":58,"wrong":52},"previous":35"""
 
-/** A full mock in the notice's points: P1 missed its minimum, the rest reached theirs and the discursive test is still ahead. */
-internal const val FULL_POINTS =
-    """"points":{"asked":260,"earned":182,"max":260,"met":true,"minimum":{"unit":"points","value":130},"projected":null,"short":null,
-    "parts":[{"asked":60,"earned":6,"max":60,"met":false,"minimum":{"unit":"points","value":8},"projected":null,"short":2,"name":"P1","qualifying":false},
-    {"asked":200,"earned":176,"max":200,"met":true,"minimum":{"unit":"percent","value":40},"projected":null,"short":null,"name":"P2","qualifying":false},
-    {"asked":10,"earned":8,"max":10,"met":true,"minimum":{"unit":"percent","value":50},"projected":null,"short":null,"name":"Libras","qualifying":true}],
-    "unjudged":[{"minimum":{"unit":"points","value":20},"name":"Discursive test"}]}"""
-
-/** What core sends with a result in the notice's points. */
-internal const val POINTS_NOTES = """"scoreNotes":{"counts":"points","noticeScoring":null,"relative":false,"scale":null}"""
-
 /** A scaled exam's primary points (ЕГЭ physics: 12 tasks at 1 point, 8 at 2), before the real exam converts them. */
 internal const val RAW_POINTS =
     """"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[]},
@@ -50,38 +39,6 @@ internal const val RAW_POINTS =
     {"correct":5,"name":"Electrodynamics","colorKey":"science","points":{"asked":14,"earned":7},"score":null,"secondsPerQuestion":80,"targetSecondsPerQuestion":null,"total":10}],
     "topics":[{"area":"Mechanics","correct":6,"name":"Kinematics","points":{"asked":14,"earned":9},"skillId":"s1","total":10},
     {"area":"Electrodynamics","correct":5,"name":"Circuits","points":{"asked":14,"earned":7},"skillId":"s2","total":10}],"correct":11,"total":20"""
-
-internal const val RAW_POINTS_NOTES =
-    """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,
-    "scale":{"max":100,"min":0,"name":"100-point scale","passScore":null,"score":null}}"""
-
-internal const val CONVERTED_NOTES =
-    """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,"total":{"low":24,"high":28,"max":45},
-    "scale":{"max":100,"min":0,"name":null,"passScore":36,"score":70,"range":{"low":68,"high":72}}}"""
-
-internal const val COMBINED_POINTS =
-    """"total":20,"correct":8,"areas":[],"topics":[],"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[],
-    "written":[{"name":"Written test","max":17,"minimum":null,"range":{"low":8,"high":12},"standing":null,"tasks":[]}]}"""
-
-internal fun writtenPoints(
-    standing: String,
-    range: String?,
-): String =
-    """"points":{"asked":260,"earned":182,"max":260,"met":true,"minimum":{"unit":"points","value":130},"projected":null,"short":null,
-    "parts":[{"asked":60,"earned":40,"max":60,"met":true,"minimum":{"unit":"points","value":8},"projected":null,"short":null,"name":"P1","qualifying":false},
-    {"asked":200,"earned":142,"max":200,"met":true,"minimum":{"unit":"percent","value":40},"projected":null,"short":null,"name":"P2","qualifying":false}],
-    "unjudged":[],
-    "written":[{"name":"Discursive test","max":100,"minimum":{"unit":"points","value":50},"range":$range,"standing":"$standing","decimals":0,
-      "tasks":[{"key":"q1","name":"Question 1","max":100,"range":$range}]}]}"""
-
-/** Half of the same exam: each test projected onto its whole length, nothing judged. */
-internal const val HALF_POINTS =
-    """"points":{"asked":130,"earned":91,"max":260,"met":null,"minimum":{"unit":"points","value":130},"projected":182,"short":null,
-    "parts":[{"asked":30,"earned":9,"max":60,"met":null,"minimum":{"unit":"points","value":8},"projected":18,"short":null,"name":"P1","qualifying":false},
-    {"asked":100,"earned":82,"max":200,"met":null,"minimum":{"unit":"percent","value":40},"projected":164,"short":null,"name":"P2","qualifying":false}],
-    "unjudged":[]}"""
-
-internal const val HALF_SHAPE = """"fullLength":false,"shape":{"area":null,"day":1,"kind":"half"}"""
 
 internal const val IRT = """"irt":{"high":680,"low":610,"scale":$IRT_SCALE,"score":645,"se":18,"theta":0.4},"previous":612"""
 

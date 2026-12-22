@@ -37,13 +37,13 @@ class CollectionUnknownValuesTest {
     }
 
     @Test
-    fun aWinOfAKindThisBuildDoesNotKnowIsJustAChallenge() {
+    fun aWinOfAKindThisBuildDoesNotKnowIsJustTheTrickster() {
         val win = unknownValue<ChallengeWin>("ChallengeWin.kind")
         var name: String? = null
 
         compose.setContent { name = winKindName(win.kind) }
         compose.waitForIdle()
 
-        assertEquals(appString(R.string.collection_kind_boss), name)
+        assertEquals(appString(R.string.collection_kind_trickster), name)
     }
 }

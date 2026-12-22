@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks } from "@/lib/types";
 import { type writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { checkWrittenActivities } from "@zoonk/core/library/lessons/_utils/written-activities";
 import { publishedLesson } from "../lesson-activity-plan/published-lessons";
@@ -44,22 +43,8 @@ export const checkLessonActivities: TaskCodeChecks = async ({ output, testCase }
   );
 
   return {
-    judgedOutput: JSON.stringify(
-      checked.map(({ converted, index }) => ({
-        screen: index + 1,
-        ...(converted.ok ? { content: converted.content } : {}),
-      })),
-    ),
     passed: checked.filter(({ problems: found }) => found.length === 0).length,
     problems,
     total: checked.length,
   };
 };
-
-export const scoreLessonActivities: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLessonActivities({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

@@ -100,7 +100,7 @@ export function CertificateRequirements() {
   const requirements = [
     { icon: <FlagIcon />, title: t("Finish a level or plan") },
     { icon: <ContrastIcon />, title: t("Study at least half the lessons") },
-    { icon: <TrophyIcon />, title: t("Win the required challenges") },
+    { icon: <TrophyIcon />, title: t("Win every Trickster fight") },
   ];
 
   return (

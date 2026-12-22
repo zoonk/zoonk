@@ -4,10 +4,9 @@ import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
 import { settleWithCheckpoints } from "./concurrency";
-import { JudgmentPendingError } from "./judge";
 import { getModelById, onlyClassifies } from "./models";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
-import { generateScore } from "./score";
+import { PaidScoringOffError } from "./paid-scoring";
 import { meterAttempt } from "./spend-meter";
 import { getTestCaseRunIds } from "./test-case-runs";
 import {
@@ -20,7 +19,6 @@ import {
   type TaskEvalResults,
   type TaskScoreResult,
   type TestCase,
-  getJudgeExpectations,
 } from "./types";
 
 const EVAL_RESULTS_DIR = path.join(process.cwd(), "eval-results");
@@ -78,6 +76,39 @@ export async function removeModelResultRuns({
   }
 }
 
+/** A task people read has no score, only what its code checks found. */
+async function runScorer({
+  output,
+  task,
+  testCase,
+}: {
+  output: string;
+  task: RegisteredTask;
+  testCase: TestCase;
+}): Promise<TaskScoreResult> {
+  if (task.score) {
+    return task.score({ output, testCase } as never);
+  }
+
+  if (!task.codeChecks) {
+    throw new Error(`${task.id} has nothing that scores an output.`);
+  }
+
+  const { passed, problems, total } = await task.codeChecks({ output, testCase } as never);
+  return { codeCheck: { passed, problems, total }, score: null };
+}
+
+function describeScore({ classification, codeCheck, listeningReview, score }: TaskScoreResult) {
+  if (classification?.labelOnly) {
+    return `Label only: ${classification.predicted ?? "missing"}`;
+  }
+
+  return (
+    listeningReview?.conclusion ??
+    (codeCheck ? `Code checks: ${codeCheck.passed}/${codeCheck.total}` : `Score: ${score}`)
+  );
+}
+
 async function scoreOutput({
   output,
   task,
@@ -87,22 +118,8 @@ async function scoreOutput({
   task: RegisteredTask;
   testCase: TestCase;
 }): Promise<ScoredResult> {
-  const criteria = task.criteria ?? [];
-
-  const scoreResult: TaskScoreResult = task.score
-    ? await task.score({ criteria, output: output.output, testCase } as never)
-    : await generateScore({
-        criteria,
-        expectations: getJudgeExpectations(testCase),
-        output: output.output,
-        prompt: output.userPrompt,
-      });
-
-  logInfo(
-    scoreResult.classification?.labelOnly
-      ? `Label only: ${scoreResult.classification.predicted ?? "missing"}`
-      : (scoreResult.listeningReview?.conclusion ?? `Score: ${scoreResult.score}`),
-  );
+  const scoreResult = await runScorer({ output: output.output, task, testCase });
+  logInfo(describeScore(scoreResult));
 
   const testCaseWithRun: TestCase = { ...testCase, id: output.testCaseId };
 
@@ -111,12 +128,9 @@ async function scoreOutput({
     classification: scoreResult.classification,
     codeCheck: scoreResult.codeCheck,
     gradingHash: gradedAgainst(testCase),
-    itemsScored: scoreResult.itemsScored,
     judge: scoreResult.judge,
-    keyFlaws: scoreResult.keyFlaws,
     listeningReview: scoreResult.listeningReview,
     outputHash: hashJson(output),
-    problems: scoreResult.problems,
     score: scoreResult.score ?? undefined,
     steps: scoreResult.steps,
     testCase: testCaseWithRun,
@@ -190,7 +204,9 @@ function scoreState({
     const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
 
     return (
-      testCase && gradedAgainst(testCase) === (result.gradingHash ?? gradedAgainst(result.testCase))
+      testCase &&
+      (task.score || result.codeCheck) &&
+      gradedAgainst(testCase) === (result.gradingHash ?? gradedAgainst(result.testCase))
     );
   });
 
@@ -245,6 +261,10 @@ export async function outputsToScore(
   modelId: string,
   runIds: ReadonlySet<string>,
 ): Promise<OutputEntry[]> {
+  if (!task.score && !task.codeChecks) {
+    return [];
+  }
+
   const modelOutputs = await loadModelOutputs(task.id, modelId);
   const existingResults = await loadExistingScoredResults(task.id, modelId);
   const outputs = modelOutputs?.outputs ?? [];
@@ -262,7 +282,7 @@ export async function outputsToScore(
 
 /**
  * Scores the sampled runs that need it, saving each score as it arrives so a stopped run keeps
- * what it paid for. Returns how many still wait for the judge.
+ * what it paid for. Returns how many wait for paid scoring.
  */
 export async function scoreOutputs(
   registeredTask: RegisteredTask,
@@ -281,10 +301,6 @@ export async function scoreOutputs(
   );
 
   const saved = await loadScores(task.id, modelId);
-
-  const recorded = new Set(
-    saved.scoringCalls.flatMap((run) => run.calls.flatMap((call) => call.batchItem ?? [])),
-  );
 
   const results = new Map(saved.results.map((result) => [result.testCase.id, result]));
   let waiting = 0;
@@ -319,17 +335,15 @@ export async function scoreOutputs(
         results.set(output.testCaseId, result);
         dirty = true;
       } catch (error) {
-        if (error instanceof JudgmentPendingError) {
+        if (error instanceof PaidScoringOffError) {
           waiting += 1;
           return;
         }
 
         reportFailure("Scoring an eval output failed", { error, key: output.testCaseId });
       } finally {
-        const incurred = calls.filter((call) => !call.batchItem || !recorded.has(call.batchItem));
-
-        if (incurred.length > 0) {
-          saved.scoringCalls.push({ calls: incurred, testCaseId: output.testCaseId });
+        if (calls.length > 0) {
+          saved.scoringCalls.push({ calls, testCaseId: output.testCaseId });
           dirty = true;
         }
       }
@@ -360,16 +374,12 @@ function combineOutputsAndResults(
       imageReview: scored.imageReview,
       images: output.images,
       inputTokens: output.inputTokens,
-      itemsScored: scored.itemsScored,
       judge: scored.judge,
-      keyFlaws: scored.keyFlaws,
       listeningReview: scored.listeningReview,
       output: output.output,
       outputTokens: output.outputTokens,
-      problems: scored.problems,
       reasoningTokens: output.reasoningTokens,
-      score: scored.score,
-      steps: scored.steps,
+      ...(task.score && { score: scored.score, steps: scored.steps }),
       testCase: scored.testCase,
     }),
   );

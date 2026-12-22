@@ -15,34 +15,7 @@ export const readerSchema = z.object({
 export type Reader = z.infer<typeof readerSchema>;
 const criterionSchema = z.object({ expectations: text, id: text, label: text });
 
-const tradeSchema = z.object({
-  majorIncreasePer100: z
-    .number()
-    .min(0)
-    .max(100)
-    .describe("Additional weighted major-affected runs allowed per 100 matched runs."),
-  saveCostShare: z
-    .number()
-    .min(0)
-    .max(1)
-    .nullable()
-    .describe("Minimum fraction of incumbent cost per delivery saved."),
-  saveSeconds: z
-    .number()
-    .nonnegative()
-    .nullable()
-    .describe("Minimum seconds saved at p50 when the learner waits."),
-});
-
 const prioritiesSchema = z.object({
-  comparison: z
-    .object({
-      criteria: z.record(text, z.enum(["disqualifies", "counts"])),
-      preference: z.enum(["canBlock", "separates"]),
-      trade: tradeSchema.nullable(),
-      weights: z.record(text, z.int().positive()).optional(),
-    })
-    .optional(),
   distribution: z.enum(["shared", "private"]),
   first: z.enum(["quality", "cost", "latency"]),
   reads: text,
@@ -252,12 +225,10 @@ export const checkSchema = z.object({
   side,
   total: z.int(),
 });
-export const replaySchema = z.object({
-  checks: z
-    .array(checkSchema.pick({ blockingProblems: true, caseId: true, run: true, side: true }))
-    .optional(),
-  priorities: prioritiesSchema,
-});
+/** Save checks rerun on a comparison sealed before they existed, kept in its saved decision. */
+export const rerunChecksSchema = z
+  .array(checkSchema.pick({ blockingProblems: true, caseId: true, run: true, side: true }))
+  .optional();
 export const verificationAttemptSchema = z.object({
   claims: z.array(
     z.object({
@@ -285,6 +256,5 @@ export type Comparison = {
   outputs: Record<string, string | Buffer>;
   attempts: Attempt[];
   checks: z.infer<typeof checkSchema>[];
-  replay?: z.infer<typeof replaySchema>;
   verifications: z.infer<typeof verificationAttemptSchema>[];
 };

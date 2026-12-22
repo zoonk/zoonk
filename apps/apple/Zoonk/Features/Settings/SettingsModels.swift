@@ -72,7 +72,7 @@ enum PreferencesUpdate: Equatable, Sendable {
   }
 }
 
-/// What undoing a memory change did, on the Memory page and in the buddy's answers.
+/// What undoing a memory change did, on the About you page and in the buddy's answers.
 enum MemoryUndo: Equatable, Sendable {
   /// One of the changes was undone or changed since, which no retry undoes.
   case changedSince
@@ -93,8 +93,7 @@ struct LearnerMemory: Equatable, Sendable {
 struct MemoryFact: Equatable, Identifiable, Sendable {
   static let statementLimit = 300
 
-  /// Listed in this order: what learners aim for first, then who they are.
-  enum Category: String, CaseIterable, Sendable {
+  enum Category: String, Sendable {
     case goals
     case background
     case routine
@@ -115,7 +114,7 @@ struct MemoryFact: Equatable, Identifiable, Sendable {
   let category: Category
   let source: Source?
   let createdAt: Date
-  /// The About you question this fact answers, which is where it's changed.
+  /// The About you question this fact answers, whose row shows it.
   var profileQuestion: ProfileQuestion?
 }
 

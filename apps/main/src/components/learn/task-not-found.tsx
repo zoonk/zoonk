@@ -1,5 +1,6 @@
 import { MainDocumentLink } from "@/components/main-document-link";
-import { NOT_FOUND_ICON, getNotFoundWords } from "@/components/public/not-found-message";
+import { NOT_FOUND_ICON } from "@/components/public/not-found-message";
+import { getNotFoundWords } from "@/components/public/not-found-words";
 import { TaskActions, TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { MainLearnProvider } from "./main-learn-provider";

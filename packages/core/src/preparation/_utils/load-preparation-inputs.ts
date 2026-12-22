@@ -1,10 +1,7 @@
 import { type Attempt, type LearnerSkill, type TransactionClient, prisma, sql } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
-import {
-  CHECKPOINT_LEDGER_KINDS,
-  WEEKLY_TRICKSTER_LEDGER_KIND,
-} from "../../checkpoints/_utils/checkpoint-results";
+import { FIGHT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
 import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
 import { getSkillOwners } from "../../learner/_utils/goal-skill-graph";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
@@ -144,10 +141,7 @@ function getTestEvents(kind: PreparationTestKind) {
     case "mockExams":
       return { kind: "mock" as const };
     case "weeklyChallenges":
-      return {
-        kind: "checkpoint" as const,
-        lessonKind: { in: [CHECKPOINT_LEDGER_KINDS.weekly, WEEKLY_TRICKSTER_LEDGER_KIND] },
-      };
+      return { kind: "checkpoint" as const, lessonKind: { in: FIGHT_LEDGER_KINDS } };
     default:
       return kind satisfies never;
   }
@@ -174,16 +168,12 @@ async function loadTests({
       endedAt: true,
       incorrectAnswers: true,
       kind: true,
-      lessonKind: true,
     },
     where: { endedAt: { not: null }, goalId, userId, ...getTestEvents(kind) },
   });
 
   const toResult = (event: (typeof events)[number]): MockResult[] => {
-    const planItemId =
-      event.lessonKind === WEEKLY_TRICKSTER_LEDGER_KIND && isJsonObject(event.contentIds)
-        ? event.contentIds.planItemId
-        : null;
+    const planItemId = isJsonObject(event.contentIds) ? event.contentIds.planItemId : null;
 
     return event.endedAt
       ? [

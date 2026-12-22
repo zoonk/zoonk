@@ -1,7 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { getActivityDay } from "../../learner/_utils/activity-day";
 import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
@@ -12,7 +11,6 @@ import {
   listPathStages,
   toPathStage,
 } from "../../plans/path/path-stages";
-import { toIsoDate } from "../../plans/path/plan-date";
 import { type StoryFacts } from "../../sessions/story-facts";
 import { type StopKind } from "../goal-next-contract";
 import { loadBlockTitle } from "./block-title";
@@ -187,28 +185,12 @@ export async function owePreparation(
   });
 }
 
-async function oweBlockEnd({ facts, goal, item, now, tx }: Ended & { now: Date }): Promise<void> {
+async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
 
   const secondTakes = await listSecondTakesOwed({ client: tx, facts, now, userId: goal.userId });
 
-  await oweFollowUps({
-    db: tx,
-    followUps: [
-      {
-        input: {
-          date: toIsoDate(getActivityDay({ finishedAt: now, goal })),
-          endedAt: now.toISOString(),
-          goalId: goal.id,
-          itemId: item.id ?? undefined,
-          timeZone: facts.timeZone,
-        },
-        kind: "checkDailyInsight",
-      },
-      ...secondTakes,
-    ],
-    userId: goal.userId,
-  });
+  await oweFollowUps({ db: tx, followUps: secondTakes, userId: goal.userId });
 }
 
 async function toEndBeats({

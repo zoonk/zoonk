@@ -1,6 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
 import {
@@ -19,13 +16,12 @@ const checkDrawing: TaskCodeChecks<Expected> = ({ output, testCase }) => {
 
   if (testCase.expected?.decline) {
     const problems = fields === null ? [] : ["The form does not fit this explanation."];
-    return { judgedOutput: output, passed: Number(problems.length === 0), problems, total: 1 };
+    return { passed: Number(problems.length === 0), problems, total: 1 };
   }
 
   const checked = validateFigure({ fields, form: brief, language });
 
   return {
-    judgedOutput: checked.ok ? JSON.stringify(checked.content) : output,
     passed: Number(checked.ok),
     problems: checked.ok ? [] : checked.issues.map((issue) => `${issue.path}: ${issue.message}`),
     total: 1,
@@ -50,30 +46,11 @@ export const drawFigureTask: Task<DrawingInput, Output, Expected> = {
   id: "draw-figure",
   name: "Draw a tutor figure",
   priorities: {
-    comparison: {
-      criteria: { accuracy: "counts", plainLanguage: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { accuracy: 3 },
-    },
     distribution: "private",
     first: "quality",
     reads: "A learner looking at a second view of a lesson on a phone",
     reason: "An unusable drawing leaves the learner with only the original view.",
     waits: "The learner can continue while the drawing is made.",
-  },
-  score: async ({ criteria, output, testCase }) => {
-    if (testCase.expected?.decline) {
-      const { passed, problems } = await checkDrawing({ output, testCase });
-      return createFixedScore({ conclusion: problems[0] ?? "Declined", score: passed ? 10 : 1 });
-    }
-
-    return scoreWithCodeChecks({
-      check: (value) => checkDrawing({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    });
   },
   testCases: TEST_CASES,
 };

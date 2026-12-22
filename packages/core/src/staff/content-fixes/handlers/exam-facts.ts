@@ -7,6 +7,8 @@ import {
   topicFrequencySchema,
 } from "../../../library/exams/blueprint-contract";
 import { toDateColumns } from "../../../library/exams/save-exam-blueprint";
+import { toExamText } from "../../../library/exams/words/learner-exam";
+import { renamePublishedSubjects } from "../../../library/exams/words/rename-published-subjects";
 import { courseWeightSubjectsSchema } from "../../../plans/path/course-weights";
 import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
@@ -105,6 +107,8 @@ export const blueprintSet = sharedRowHandler({
     return null;
   },
   write: async (tx, id, values) => {
+    const before = await tx.examBlueprint.findUniqueOrThrow({ where: { id } });
+
     const updated = await tx.examBlueprint.update({
       data: {
         ...z
@@ -147,6 +151,13 @@ export const blueprintSet = sharedRowHandler({
     });
 
     if (values.structure !== undefined) {
+      await renamePublishedSubjects(tx, {
+        after: toExamText(updated),
+        before: toExamText(before),
+        examBlueprintId: id,
+        language: updated.language,
+      });
+
       await refreshBlueprintWritingSkills({ blueprint: updated, tx });
     }
 

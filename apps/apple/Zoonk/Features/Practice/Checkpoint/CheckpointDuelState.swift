@@ -4,22 +4,13 @@ enum DuelDecision: Equatable {
   case lost
   case won
 
-  /// Mirrors core's `getDuelDecision`. A set of questions with no duel asks every question; a pass
-  /// mark of 0 (a language call) is never decided.
-  static func decide(answered: Int, correct: Int, isDuel: Bool, passMark: Int, questions: Int)
-    -> DuelDecision?
-  {
-    if !isDuel || passMark <= 0 { return nil }
+  /// Mirrors core's `getDuelDecision`.
+  static func decide(answered: Int, correct: Int, passMark: Int, questions: Int) -> DuelDecision? {
+    if passMark <= 0 { return nil }
     if correct >= passMark { return .won }
     let missed = answered - correct
     return missed > 0 && questions - missed < passMark ? .lost : nil
   }
-}
-
-extension Components.Schemas.Checkpoint {
-  /// Mirrors core's `isTricksterDuel`: a stage's fight or the week's. An older weekly question set
-  /// has no duel.
-  var isDuel: Bool { kind != .weekly || weeklyActivity == .trickster }
 }
 
 /// What each answer did to the fight shows after it, never the answer or why; the result explains
@@ -44,7 +35,6 @@ struct CheckpointDuelState: Equatable {
   private(set) var verdicts: [String: Bool]
   /// Right answers in a row, the one just checked included.
   private(set) var streak: Int
-  let isDuel: Bool
   let passMark: Int
   let questions: [PracticeQuestion]
 
@@ -61,7 +51,6 @@ struct CheckpointDuelState: Equatable {
     let asked = load.questions.compactMap { $0.answered?.isCorrect }
     self.verdicts = verdicts
     streak = asked.reversed().prefix { $0 }.count
-    isDuel = checkpoint.isDuel
     passMark = checkpoint.passMark
     questions = load.questions
     reinforcementLessons = checkpoint.reinforcementLessons
@@ -117,7 +106,7 @@ struct CheckpointDuelState: Equatable {
   var correct: Int { verdicts.values.filter(\.self).count }
 
   func passed(_ checkpoint: Components.Schemas.Checkpoint) -> Bool {
-    !isDuel || (completion?.checkpoint?.passed ?? checkpoint.result?.passed ?? false)
+    completion?.checkpoint?.passed ?? checkpoint.result?.passed ?? false
   }
 
   func resultBeats(
@@ -125,10 +114,6 @@ struct CheckpointDuelState: Equatable {
   ) -> [StoryBeat] {
     if let moment, let story = moment.story, !story.shownBeats.isEmpty {
       return moment.storyBeats()
-    }
-
-    if let moment, !isDuel, moment.story == nil {
-      return moment.storyBeats(taskKind: .checkpoint)
     }
 
     let result = completion?.checkpoint
@@ -141,7 +126,7 @@ struct CheckpointDuelState: Equatable {
     let id = "checkpoint:\(checkpoint.sessionId)"
 
     let reopensWithoutPrize = completion == nil && won && !checkpoint.reward.badge
-    if !isDuel || reopensWithoutPrize {
+    if reopensWithoutPrize {
       return [
         .done(
           StoryBeat.Done(
@@ -164,8 +149,7 @@ struct CheckpointDuelState: Equatable {
 
   var decision: DuelDecision? {
     DuelDecision.decide(
-      answered: verdicts.count, correct: correct, isDuel: isDuel, passMark: passMark,
-      questions: questionCount)
+      answered: verdicts.count, correct: correct, passMark: passMark, questions: questionCount)
   }
 
   /// His shield's plates, one for each right answer the fight needs.

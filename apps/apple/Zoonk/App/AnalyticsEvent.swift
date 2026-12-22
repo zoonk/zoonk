@@ -7,10 +7,6 @@ enum AnalyticsEvent: Equatable {
     case monthly, yearly
   }
 
-  enum Insight: String {
-    case tip
-  }
-
   enum PublicPage: String {
     case chapter, course, lesson
   }
@@ -106,8 +102,6 @@ enum AnalyticsEvent: Equatable {
   case goalTyped(hasAttachment: Bool, attemptID: String, submittedAt: Date)
   case homeViewed
   case hookAnswered(lessonID: String)
-  case insightShown(Insight)
-  case logbookViewed
   case onboardingProgressed(OnboardingStage, at: Date)
   case planLinkOpened(planID: String)
   case publicPageViewed(contentID: String, page: PublicPage)
@@ -145,8 +139,6 @@ enum AnalyticsEvent: Equatable {
     case .goalTyped: "Goal Typed"
     case .homeViewed: "Home Viewed"
     case .hookAnswered: "Hook Answered"
-    case .insightShown: "Insight Shown"
-    case .logbookViewed: "Logbook Viewed"
     case .onboardingProgressed: "Onboarding Progressed"
     case .planLinkOpened: "Plan Link Opened"
     case .publicPageViewed: "Public Page Viewed"
@@ -207,8 +199,6 @@ enum AnalyticsEvent: Equatable {
       stage.properties.merging(["at": epochMilliseconds(at)]) { first, _ in first }
     case .hookAnswered(let lessonID):
       ["lesson_id": lessonID]
-    case .insightShown(let insight):
-      ["insight": insight.rawValue]
     case .planLinkOpened(let planID):
       ["plan_id": planID]
     case .publicPageViewed(let contentID, let page):
@@ -236,7 +226,7 @@ enum AnalyticsEvent: Equatable {
       test.properties.merging(["row": TestRow.notNow.rawValue]) { first, _ in first }
     case .writingPromptWaitViewed(let generationID, let surface):
       ["generation_id": generationID, "surface": surface]
-    case .homeViewed, .logbookViewed, .subscriptionGateShown, .todayViewed:
+    case .homeViewed, .subscriptionGateShown, .todayViewed:
       [:]
     }
   }
@@ -301,15 +291,6 @@ private func epochMilliseconds(_ date: Date) -> Int {
 extension AnalyticsEvent.BillingPeriod {
   init(productID: String) {
     self = productID == AppStoreSubscriptionProduct.plusYearly ? .yearly : .monthly
-  }
-}
-
-extension AnalyticsEvent.Insight {
-  init?(_ insight: MemoryInsight) {
-    switch insight.kind {
-    case .tip: self = .tip
-    case .unrecognized: return nil
-    }
   }
 }
 

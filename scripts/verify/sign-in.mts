@@ -25,7 +25,7 @@ const signedInSchema = z.object({
   user: z.object({ email: z.string(), id: z.string(), name: z.string() }),
 });
 
-async function readCode({
+export async function readCode({
   email,
   mailboxUrl,
   since,

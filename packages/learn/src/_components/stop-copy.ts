@@ -77,7 +77,7 @@ export function useQuestionCount() {
       ? exam(count)
       : t({
           description:
-            "[practice-count] The number of practice or challenge questions outside an exam.",
+            "[practice-count] The number of practice or fight questions outside an exam.",
           id: "practiceQuestionCount",
           message: "{count, plural, one {# question} other {# questions}}",
           values: { count },

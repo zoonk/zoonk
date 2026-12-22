@@ -69,19 +69,20 @@ async function setUpGitLfs(): Promise<void> {
 
   if (!installed) {
     log(
-      "Git LFS isn't installed, so saved eval results stay pointers. Install it (brew install git-lfs) before running evals.",
+      "Git LFS isn't installed, so the public site's pictures don't show and evals can't run. Install it (brew install git-lfs), then run pnpm worktree:setup.",
     );
 
     return;
   }
 
-  await run({ args: ["lfs", "install", "--local"], command: "git", cwd: worktree }).catch(
-    (error: unknown) => {
-      log(
-        `Git LFS couldn't set up this checkout, so pushes may leave saved eval results behind: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    },
-  );
+  try {
+    await run({ args: ["lfs", "install", "--local"], command: "git", cwd: worktree });
+    await run({ args: ["lfs", "pull"], command: "git", cwd: worktree });
+  } catch (error) {
+    log(
+      `Git LFS couldn't set up this checkout, so the public site's pictures may not show and pushes may leave files behind: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
 }
 
 function setGitConfig(key: string, value: string): Promise<string> {

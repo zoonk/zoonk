@@ -1,5 +1,12 @@
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import {
+  operationsIn,
+  schemasIn,
+  withoutDeprecated,
+} from "../../apps/api/contract/contract-parts.mts";
+import { type Node, isObject } from "../../apps/api/contract/native-union-names.mts";
+import { prepareContract } from "../../apps/api/contract/project.mts";
 import { type Store } from "./app-release.mts";
 import {
   type ContractChange,
@@ -10,13 +17,6 @@ import {
   question,
   sourceWords,
 } from "./contract-changes.mts";
-import {
-  type Node,
-  isNode,
-  operationsIn,
-  schemasIn,
-  withoutDeprecated,
-} from "./contract-parts.mts";
 import olderEvents from "./events-2.13.0.json" with { type: "json" };
 import {
   type Build,
@@ -37,10 +37,10 @@ import {
 import { type WebRoutes, losesRoutes, lostAddresses, readWebRoutes } from "./store-routes.mts";
 
 const BUILDS = "apps/store-builds.json";
-const CONTRACT = "apps/api/openapi.json";
+const CONTRACT = "apps/api/contract/openapi.json";
 
-/** What builds made before `CONTRACT` was committed read. */
-const APP_CONTRACT = "apps/android/api/openapi.json";
+/** Where the first builds' release keeps the contract they read, already prepared for Android. */
+const FIRST_CONTRACT = "apps/android/api/openapi.json";
 
 const APPS: Record<Store, { folders: string[]; source: RegExp; unknownValues: string }> = {
   android: {
@@ -59,6 +59,11 @@ const contractSchema = z.record(z.string(), z.unknown());
 
 function parseContract(text: string): Node {
   return contractSchema.parse(JSON.parse(text));
+}
+
+/** Both sides take Android's names and shapes, since the first builds' contract has no others. */
+function prepared(contract: Node): Node {
+  return contractSchema.parse(prepareContract(contract, "android"));
 }
 
 /** The API and the site the builds are compared with. */
@@ -92,7 +97,7 @@ function withOlderEvents(contract: Node): Node {
 
   const { components } = contract;
   const schemas = { ...schemasIn(contract), ...olderEvents.schemas };
-  return { ...contract, components: { ...(isNode(components) && components), schemas } };
+  return { ...contract, components: { ...(isObject(components) && components), schemas } };
 }
 
 /** Compares each contract once, however many builds read it. */
@@ -109,15 +114,16 @@ function contractReader(current: Current) {
     const contract = parseContract(text);
 
     return contractChanges({
-      current: parseContract(current.contract),
-      released: path === CONTRACT ? withoutDeprecated(contract) : withOlderEvents(contract),
+      current: prepared(parseContract(current.contract)),
+      released:
+        path === CONTRACT ? prepared(withoutDeprecated(contract)) : withOlderEvents(contract),
       unknownValues,
     });
   }
 
   return async function changesFor({ platform, tag }: Build, files: Files) {
     const { unknownValues } = APPS[platform];
-    const found = await files.list([CONTRACT, APP_CONTRACT, unknownValues]);
+    const found = await files.list([CONTRACT, FIRST_CONTRACT, unknownValues]);
     const [contract] = found.filter(({ path }) => path !== unknownValues).toReversed();
     const list = found.find(({ path }) => path === unknownValues);
 

@@ -219,7 +219,7 @@ private struct StoryDoneScreen: View {
         "Writing complete", table: "Session", comment: "A writing task's end.")
     case .checkpoint:
       LocalizedStringResource(
-        "Challenge complete", table: "Session", comment: "A challenge's end.")
+        "You beat the Trickster!", table: "Session", comment: "A won Trickster duel.")
     }
   }
 }

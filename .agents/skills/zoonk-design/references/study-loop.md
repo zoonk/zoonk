@@ -36,7 +36,7 @@ Every task ends with one full screen per reward. `Story` draws each in turn, nev
 
 ## The Trickster
 
-His fights come where [challenges](plan-and-progress.md#the-path-stages-and-challenges) say.
+His fights come where [the path](plan-and-progress.md#the-path-and-its-stages) says.
 
 - **His intro is a stage** (`DuelIntro`): him, the title, his shield as the plates it takes to break, and the prize.
 - **An answer is a beat of the fight** (`DuelBand`), never "Correct" or "Not quite" and never the right answer, which waits for the end. A hit cracks the shield and lands a plate; a block lands a ring; one count says what's left. He reacts in the band on a phone and in the aside from `lg`.

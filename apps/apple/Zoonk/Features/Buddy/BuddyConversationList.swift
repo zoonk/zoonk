@@ -147,7 +147,7 @@ struct BuddyListFailure: View {
       Text(
         "Something went wrong. Try again.", tableName: "Buddy",
         comment:
-          "A list on the buddy's pages, such as its conversations or the challenge wins, couldn't be read"
+          "A list on the buddy's pages, such as its conversations or the fight wins, couldn't be read"
       )
       .foregroundStyle(.mutedForeground)
 

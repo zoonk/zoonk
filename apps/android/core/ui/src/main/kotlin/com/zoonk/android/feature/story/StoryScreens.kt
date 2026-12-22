@@ -160,7 +160,7 @@ private fun doneTitle(
             StoryTask.Review -> R.string.story_review_complete
             StoryTask.Practice -> R.string.story_practice_complete
             StoryTask.Produce -> R.string.story_writing_complete
-            StoryTask.Checkpoint -> R.string.player_challenge_complete
+            StoryTask.Checkpoint -> R.string.checkpoint_beat
         },
     )
 

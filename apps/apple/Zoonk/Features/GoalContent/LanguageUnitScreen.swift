@@ -25,17 +25,6 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
     let skill: Skill
   }
 
-  /// A pattern noticed in the unit's recent mistakes; `typos` when they were slips.
-  struct Pattern: Decodable, Equatable, Sendable {
-    enum Kind: String, OmittableAPIContent, Sendable {
-      case pattern, typos
-    }
-
-    let id: String
-    let kind: Kind?
-    let title: String
-  }
-
   /// Mispronounced words due to be said again today; `words` names the first few.
   struct Pronunciation: Decodable, Equatable, Sendable {
     let count: Int
@@ -71,7 +60,6 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
   var lessonChange: ChapterLessonChange?
   let lessons: [GoalChapter.Lesson]
   let mistakes: [Mistake]
-  let pattern: Pattern?
   let pronunciation: Pronunciation?
   /// The finished lessons' summary cards, in lesson order.
   let summaries: [GoalChapter.Summary]
@@ -269,7 +257,7 @@ struct LanguageUnitContent: View {
 
   @ViewBuilder
   private var practice: some View {
-    if unit.conversation != nil || unit.canTestOut || !unit.mistakes.isEmpty || unit.pattern != nil
+    if unit.conversation != nil || unit.canTestOut || !unit.mistakes.isEmpty
       || unit.pronunciation != nil
     {
       Section {
@@ -299,7 +287,7 @@ struct LanguageUnitContent: View {
           }
         }
 
-        patternAndPronunciation
+        pronunciation
       } header: {
         SectionTitle(
           Text("Practice", tableName: "Plan", comment: "[noun] Section of a chapter's practice"))
@@ -372,27 +360,7 @@ struct LanguageUnitContent: View {
   }
 
   @ViewBuilder
-  private var patternAndPronunciation: some View {
-    if let pattern = unit.pattern {
-      Button {
-        router.open(.pattern(patternId: pattern.id))
-      } label: {
-        if pattern.kind == .typos {
-          practiceRow(
-            title: Text("Just typos", tableName: "Plan", comment: "Recent mistakes were slips"),
-            detail: Text(
-              "Your recent mistakes were typos, not a rule to learn.", tableName: "Plan"),
-            systemImage: "keyboard")
-        } else {
-          practiceRow(
-            title: Text(
-              "We noticed a pattern", tableName: "Plan",
-              comment: "A rule the learner keeps getting wrong, noticed in the unit's mistakes"),
-            detail: Text(pattern.title), systemImage: "sparkles")
-        }
-      }
-    }
-
+  private var pronunciation: some View {
     if let pronunciation = unit.pronunciation {
       Button {
         router.open(.pronunciation(goalId: unit.goalId))

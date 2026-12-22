@@ -146,7 +146,6 @@ export async function seedLearnerData({
     prisma.mistakePattern.create({
       data: {
         content: {},
-        goalId: goal.id,
         kind: "pattern",
         language: "es",
         model: "test-model",

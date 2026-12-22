@@ -4,24 +4,16 @@ import { toChoiceOptionsFinding } from "./choice-options-finding";
 const PAGE = "https://www.gov.br/inep/pt-br/enem/provas-e-gabaritos";
 const searched = (url: string) => url.startsWith("https://www.gov.br/");
 
-const raw = {
-  board: "INEP",
-  edition: " Enem 2025 ",
-  options: 5,
-  sourceTitle: "Provas e gabaritos",
-  sourceUrl: PAGE,
-  status: "found" as const,
-};
+const raw = { board: "INEP", options: 5, sourceUrl: PAGE, status: "found" as const };
 
-const UNKNOWN = { board: null, edition: null, options: null, source: null, status: "unknown" };
+const UNKNOWN = { board: null, options: null, source: null, status: "unknown" };
 
 describe(toChoiceOptionsFinding, () => {
   it("keeps the number of options with its source", () => {
     expect(toChoiceOptionsFinding({ board: "Inep", isSearched: searched, raw })).toStrictEqual({
       board: "INEP",
-      edition: "Enem 2025",
       options: 5,
-      source: { title: "Provas e gabaritos", url: PAGE },
+      source: { url: PAGE },
       status: "found",
     });
   });

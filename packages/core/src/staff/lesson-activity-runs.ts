@@ -6,12 +6,11 @@ import {
   advanceLessonActivitiesDraft,
   saveLessonActivitiesDraft,
 } from "../library/lessons/add-lesson-activities";
-import { LESSON_ACTIVITIES } from "./_utils/lesson-activity-job";
 import { listStaffJobLanes } from "./_utils/staff-job";
 import { LESSON_ACTIVITY_LANES } from "./lesson-activities";
 
 export function listLessonActivityLanes(jobId: string): Promise<number[]> {
-  return listStaffJobLanes({ jobId, kind: LESSON_ACTIVITIES, maxLanes: LESSON_ACTIVITY_LANES });
+  return listStaffJobLanes({ jobId, maxLanes: LESSON_ACTIVITY_LANES });
 }
 
 export {

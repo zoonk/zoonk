@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { assertJudging } from "@/lib/judge";
+import { assertPaidScoring } from "@/lib/paid-scoring";
 import { createFixedScore } from "@/lib/score";
 import { calculateScore } from "@/lib/score-calculation";
 import { type CategoryScore, type TaskScorer, toTokenUsage } from "@/lib/types";
@@ -146,7 +146,7 @@ export const scoreMockItems: TaskScorer<GenerateMockItemsExpected> = async ({
     testCase: { id: testCase.id, userInput: testCase.userInput },
   });
 
-  const { items } = JSON.parse(checked.judgedOutput) as { items: GeneratedItem[] };
+  const { items } = JSON.parse(checked.keySolveOutput ?? output) as { items: GeneratedItem[] };
   const written = items.flatMap((item) => toBlindQuestion(item, command) ?? []);
 
   if (written.length === 0) {
@@ -156,7 +156,7 @@ export const scoreMockItems: TaskScorer<GenerateMockItemsExpected> = async ({
     });
   }
 
-  assertJudging();
+  assertPaidScoring();
 
   const mix = shuffle([
     ...written.map((question) => ({ ...question, source: "written" as const })),

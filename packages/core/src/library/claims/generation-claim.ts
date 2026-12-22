@@ -6,7 +6,6 @@ import {
   getCourseCurriculumCacheTag,
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
-import { writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags } from "../chapters/chapter-cache-tags";
 import { retireUnaskedQuestions, startLessonVersion } from "../lessons/lesson-versions";
 
@@ -69,8 +68,7 @@ const CLAIM_TARGETS: Readonly<Record<LibraryGenerationTarget, ClaimTargetOps>> =
     tags: (id) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)],
   },
   lessonContent: {
-    // Its own transaction locks plans before anything else, as placement does, so they can't deadlock.
-    afterClaim: (id) => writePlanInputs((tx) => retireUnaskedQuestions(tx, { lessonId: id })),
+    afterClaim: (id) => prisma.$transaction((tx) => retireUnaskedQuestions(tx, { lessonId: id })),
     claim: (db, { id, workflowRunId }) =>
       db.lesson.updateMany({
         data: { contentRunId: workflowRunId, contentStatus: "running" },

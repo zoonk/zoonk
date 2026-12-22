@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
+import { CONTRACT_PATH, projectContract } from "../../api/contract/project.mts";
 
 /**
  * Every enum and union the API answers with, and what this app does with a value newer than the build.
@@ -36,7 +37,10 @@ function within(value: unknown, ...keys: string[]): Schema {
   return isSchema(inner) ? inner : {};
 }
 
-const contract = read("api/openapi.json");
+const contract: unknown = JSON.parse(
+  projectContract(readFileSync(CONTRACT_PATH, "utf8"), "android"),
+);
+
 const schemas = within(contract, "components", "schemas");
 
 function named(reference: unknown) {

@@ -81,7 +81,7 @@ export function getIsoDateOptions({
 }
 
 /** A range of calendar days, such as a week: both ends carry the year when either is in another year. */
-export function getIsoRangeOptions({
+function getIsoRangeOptions({
   end,
   start,
   today,

@@ -60,7 +60,7 @@ internal fun <T : Any> Resource<T>.accountSetting(session: SessionState): LoadSt
     if (session is SessionState.SignedIn) collectShown().value else LoadState.Idle
 
 /**
- * Main's settings hub: the account, then Preferences, Reminders, About you, Memory and Privacy, then Subscription and Help, and
+ * Main's settings hub: the account, then Preferences, Reminders, About you and Privacy, then Subscription and Help, and
  * Log out. A guest is offered an account instead of logging out, which would lose their plan.
  */
 @Composable
@@ -97,7 +97,7 @@ fun SettingsScreen(
         val learner = app.learnerSummary.summary.accountSetting(session)
         val reminder = app.reminders.reminder.accountSetting(session)
         val questions = app.profileQuestions.questions.accountSetting(session)
-        val memory = app.memory.memory.accountSetting(session)
+        val sayings = app.sayings.sayings.accountSetting(session)
         Box(
             modifier =
                 Modifier
@@ -137,12 +137,7 @@ fun SettingsScreen(
 
                 val current = navigator.currentRoute
                 val look = learner.value?.buddy?.look()
-                val aboutYou = questions.value?.let { countAboutYouAnswers(it) }?.takeIf { it.second > 0 }
-                val facts =
-                    memory.value
-                        ?.facts
-                        ?.size
-                        ?.takeIf { it > 0 }
+                val aboutYou = questions.value?.let { view -> sayings.value?.let { countAboutYouAnswers(view, it.sayings) } }
                 PageGroup(
                     listOf(
                         SettingsPage(
@@ -166,19 +161,6 @@ fun SettingsScreen(
                             R.drawable.ic_person,
                             selected = current == AppRoute.AboutYou || current is AppRoute.ProfileQuestionEdit,
                             value = aboutYou?.let { (answered, total) -> { AboutYouValue(answered, total) } },
-                        ),
-                        SettingsPage(
-                            stringResource(R.string.settings_how_you_learn),
-                            AppRoute.HowYouLearn,
-                            current,
-                            R.drawable.ic_menu_book,
-                        ),
-                        SettingsPage(
-                            stringResource(R.string.settings_memory),
-                            AppRoute.Memory,
-                            current,
-                            R.drawable.ic_psychology,
-                            value = facts?.let { { MemoryValue(it) } },
                         ),
                         SettingsPage(stringResource(R.string.settings_privacy), AppRoute.PrivacySettings, current, R.drawable.ic_shield),
                     ).filter { session.isResolved || it.route == AppRoute.Preferences },
@@ -229,13 +211,7 @@ internal fun RemindersValue(
     Text(if (on) reminderTime(time) else stringResource(R.string.settings_reminders_off), style = MaterialTheme.zoonkType.data)
 }
 
-@Composable
-internal fun MemoryValue(count: Int) {
-    val saved = pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count)
-    Text(formatCount(count), modifier = Modifier.semantics { contentDescription = saved }, style = MaterialTheme.zoonkType.data)
-}
-
-/** Main's `AboutYouValue`: how many About you questions have an answer, such as "4 of 10". */
+/** Main's `AboutYouValue`: how many About you questions have an answer, such as "4 of 11". */
 @Composable
 internal fun AboutYouValue(
     answered: Int,
@@ -299,8 +275,6 @@ private val SETTINGS_PAGES =
         AppRoute.Preferences,
         AppRoute.Reminders,
         AppRoute.AboutYou,
-        AppRoute.HowYouLearn,
-        AppRoute.Memory,
         AppRoute.PrivacySettings,
         AppRoute.Subscription,
         AppRoute.Help,

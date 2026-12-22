@@ -37,7 +37,7 @@ describe(listCurrentUserMilestoneWins, () => {
         contentIds: { planItemId: untitledPlanItemId },
         endedAt: earnedAt,
         kind: "checkpoint",
-        lessonKind: "weeklyTrickster",
+        lessonKind: "boss",
         titleSnapshot: "",
         userId: owner.id,
       }),
@@ -94,7 +94,7 @@ describe(listCurrentUserMilestoneWins, () => {
     const untitledWin = wins.find(({ key }) => key === `trapHunter:${untitledPlanItemId}`);
 
     expect(all.find(({ id }) => id === untitledWin?.id)).toMatchObject({
-      kind: "weeklyTrickster",
+      kind: "boss",
       title: null,
     });
 

@@ -41,7 +41,7 @@ export function catalogFailures(offenders: Offender[]): Offender[] {
   );
 }
 
-export function treeCatalogs(repository = resolve(import.meta.dirname, "../..")) {
+function treeCatalogs(repository = resolve(import.meta.dirname, "../..")) {
   const pathspecs = ["apps", "packages"].flatMap((directory) => [
     `${directory}/*.po`,
     `${directory}/*.xcstrings`,

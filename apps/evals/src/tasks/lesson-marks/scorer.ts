@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { type LessonMarksParams } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import {
@@ -67,30 +66,6 @@ function ideaProblem({
   return findHiddenIdea({ asked, ideaCount, kept }) === null
     ? "idea number out of range"
     : "idea goes back in the map's order";
-}
-
-/** Shows the judge each idea hidden for going back, so it still judges the model's choice there. */
-function toJudgedMarks({
-  askedScreens,
-  input,
-  marks,
-}: {
-  askedScreens: AskedScreens;
-  input: MarksInput;
-  marks: LessonMarks;
-}) {
-  return {
-    ...marks,
-    screens: marks.screens.map((screen, index) => {
-      const hiddenIdeaIndex = findHiddenIdea({
-        asked: askedScreens.get(index + 1)?.idea,
-        ideaCount: input.ideas.length,
-        kept: screen.ideaIndex,
-      });
-
-      return hiddenIdeaIndex === null ? screen : { ...screen, hiddenIdeaIndex };
-    }),
-  };
 }
 
 function screenProblems({
@@ -171,18 +146,5 @@ export const checkLessonMarks: TaskCodeChecks = ({ output, testCase }) => {
   const total = input.screens.length + input.ideas.length;
   const failing = new Set(problems.map((problem) => problem.split(":")[0]));
 
-  return {
-    judgedOutput: JSON.stringify(toJudgedMarks({ askedScreens, input, marks }), null, 2),
-    passed: total - failing.size,
-    problems,
-    total,
-  };
+  return { passed: total - failing.size, problems, total };
 };
-
-export const scoreLessonMarks: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLessonMarks({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

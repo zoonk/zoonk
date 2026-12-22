@@ -1,10 +1,9 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { SKILL_GRAPH_CRITERIA } from "./criteria";
 import { type SkillGraphCase, toLibraryLookup } from "./library-cases";
 import { repairNotice } from "./notice-cases";
-import { type SkillGraphOutput, checkSkillGraphOutput, scoreSkillGraph } from "./scorer";
+import { type SkillGraphOutput, checkSkillGraphOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 /**
@@ -46,18 +45,6 @@ export const skillGraphTask: Task<SkillGraphCase, SkillGraphOutput> = {
   id: "skill-graph",
   name: "Skill graph",
   priorities: {
-    comparison: {
-      criteria: {
-        aiEraSkills: "counts",
-        coverage: "counts",
-        goalFit: "counts",
-        granularity: "counts",
-        noFiller: "counts",
-        orderAndPrerequisites: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner sees their plan's skills as they're named",
@@ -65,6 +52,5 @@ export const skillGraphTask: Task<SkillGraphCase, SkillGraphOutput> = {
       "Skills are reused across goals; the pricier model kept foundations the cheaper one dropped",
     waits: "A learner waits: skills stream as they're named",
   },
-  score: scoreSkillGraph,
   testCases: TEST_CASES,
 };

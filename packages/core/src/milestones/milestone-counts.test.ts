@@ -104,7 +104,6 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
   it.each([
     { finalStages: 0, lessonKind: "boss" },
     { finalStages: GLASSES_TARGETS.stages + 1, lessonKind: "finalBoss" },
-    { finalStages: 0, lessonKind: "weeklyTrickster" },
   ])("$lessonKind fights won past the target", async ({ finalStages, lessonKind }) => {
     expect.hasAssertions();
 

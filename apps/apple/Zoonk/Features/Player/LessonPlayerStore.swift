@@ -1520,9 +1520,9 @@ final class LessonPlayerStore {
       refusedSteps.remove(answer.stepId)
       release(answer)
       originalPractice?.confirm(
-        answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
+        answer.stepId, attemptId: answer.attemptId, savedMistake: verdict.savedMistake)
       state?.confirm(
-        answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
+        answer.stepId, attemptId: answer.attemptId, savedMistake: verdict.savedMistake)
       return true
     case .done(.refused):
       refusedSteps.insert(answer.stepId)

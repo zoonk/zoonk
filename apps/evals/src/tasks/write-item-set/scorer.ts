@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   type WriteItemSetParams,
   type WrittenItemSet,
@@ -72,7 +71,8 @@ export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) =>
         ? [`Fewer than ${MIN_SET_QUESTIONS} questions passed the set checks.`]
         : []),
     ],
-    judgedOutput: JSON.stringify(
+    keyFlawLocators: passing.map((entry) => entry.itemLocator),
+    keySolveOutput: JSON.stringify(
       {
         ...set,
         questions: passing.map(({ question, itemLocator }) => ({ ...question, itemLocator })),
@@ -80,17 +80,8 @@ export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) =>
       null,
       2,
     ),
-    keyFlawLocators: passing.map((entry) => entry.itemLocator),
     passed: passing.length === 0 ? 0 : passing.length + (check.set.length === 0 ? SET_CHECKS : 0),
     problems: [...check.set, ...checked.flatMap((entry) => entry.problems)],
     total: checked.length + SET_CHECKS,
   };
 };
-
-export const scoreWriteItemSet: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkWriteItemSetOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

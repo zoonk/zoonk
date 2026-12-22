@@ -7,10 +7,10 @@ import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
 import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { toStoredGraph } from "../../plans/path/stored-graph";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
@@ -107,8 +107,8 @@ export async function saveExamSkillGraph({
     return;
   }
 
-  await writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, examBlueprintId);
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
 
     const latest = await findExamSkillGraph(key, tx);
 

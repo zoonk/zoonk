@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { type SuggestProfileToolsSchema } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -41,22 +40,5 @@ export const checkSuggestProfileTools: TaskCodeChecks<SuggestProfileToolsExpecte
 
   const total = expected.expectAny.length > 0 ? 3 : 2;
 
-  return {
-    judgedOutput: JSON.stringify({ tools }, null, 2),
-    passed: total - problems.length,
-    problems,
-    total,
-  };
+  return { passed: total - problems.length, problems, total };
 };
-
-export const scoreSuggestProfileTools: TaskScorer<SuggestProfileToolsExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkSuggestProfileTools({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

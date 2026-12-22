@@ -5,7 +5,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
-import { getNotFoundWords } from "./not-found-message";
+import { getNotFoundWords } from "./not-found-words";
 import { PublicPage } from "./public-page";
 import "./public-site.css";
 

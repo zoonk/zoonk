@@ -65,7 +65,6 @@ describe("source download durability", () => {
             url: "https://example.org/missing.pdf",
           },
         ],
-        officialFound: true,
         searchCalls: 1,
       }),
     );

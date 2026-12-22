@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { prepareContract } from "../../apps/api/contract/project.mts";
 import {
   calls,
   contractChanges,
@@ -468,9 +469,13 @@ describe("The fields an app handles any new value of", () => {
   });
 
   it.each(["android", "apple"])("exist in the contract, for %s", (app) => {
-    const openapi = z.record(z.string(), z.unknown()).parse(readJson("apps/api/openapi.json"));
+    const openapi = z
+      .record(z.string(), z.unknown())
+      .parse(readJson("apps/api/contract/openapi.json"));
+
+    const prepared = z.record(z.string(), z.unknown()).parse(prepareContract(openapi, "android"));
     const fields = z.array(z.string()).parse(readJson(`apps/${app}/unknown-values.json`));
 
-    expect(markUnknownValues(openapi, fields)).toStrictEqual([]);
+    expect(markUnknownValues(prepared, fields)).toStrictEqual([]);
   });
 });

@@ -9,14 +9,12 @@ import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { startLanguageConversation } from "../../language/conversations/start-language-conversation";
-import { practiceMistakePattern } from "../../language/patterns/practice-mistake-pattern";
 import { answerPronunciationReview } from "../../language/pronunciation/answer-pronunciation-review";
 import { finishPronunciationRound } from "../../language/pronunciation/finish-pronunciation-round";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
@@ -39,39 +37,6 @@ async function readShownMissions(goalId: string) {
 async function readSavedMissions(goalId: string) {
   const days = await prisma.studySession.findMany({ where: { goalId } });
   return days.map((day) => readMissionDocument(day.missions)?.picks.map((pick) => pick.kind));
-}
-
-function patternFixture({ goalId, userId }: { goalId: string; userId: string }) {
-  return prisma.mistakePattern.create({
-    data: {
-      content: {
-        contrast: [],
-        drill: [
-          {
-            answer: "for",
-            feedback: "Use for with a length of time.",
-            options: ["for", "since"],
-            sentence: "I've lived here ___ two years.",
-          },
-        ],
-        examples: [],
-        rule: "Use for with durations.",
-      },
-      createdAt: new Date(SESSION_NOW.getTime() - MS_PER_DAY),
-      goalId,
-      kind: "pattern",
-      language: "en",
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-      title: "Since and for",
-      userId,
-    },
-  });
-}
-
-function drillInput() {
-  return { answers: ["for"], requestId: crypto.randomUUID(), timeZone: TIME_ZONE };
 }
 
 async function dueWordFixture(userId: string) {
@@ -266,35 +231,5 @@ describe("an activity done from Today before the learner starts the day", () => 
     await expect(
       prisma.studySession.count({ where: { userId: { in: [user.id, other.user.id] } } }),
     ).resolves.toBe(0);
-  });
-
-  it("saves nothing for a paused goal or one whose day can't open, and the drill still counts", async () => {
-    const user = await userFixture();
-
-    const [paused, unplanned] = await Promise.all([
-      languageGoalFixture({ userId: user.id }).then(({ goal }) =>
-        prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } }),
-      ),
-      goalFixture({ kind: "language", targetLanguage: "en", timezone: TIME_ZONE, userId: user.id }),
-    ]);
-
-    mockSession(user.id);
-
-    const patterns = await Promise.all(
-      [paused, unplanned].map((goal) => patternFixture({ goalId: goal.id, userId: user.id })),
-    );
-
-    const drilled = await Promise.all(
-      patterns.map((pattern) =>
-        practiceMistakePattern({ input: drillInput(), patternId: pattern.id }),
-      ),
-    );
-
-    expect(drilled).toMatchObject([
-      { result: { correct: 1, missionMoment: null }, status: "ready" },
-      { result: { correct: 1, missionMoment: null }, status: "ready" },
-    ]);
-
-    await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 });

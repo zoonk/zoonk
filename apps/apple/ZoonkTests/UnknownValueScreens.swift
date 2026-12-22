@@ -107,6 +107,8 @@ enum UnknownValueScreens {
           }
         })(answer)
     },
+    "WeeklyRecap.turnaround.reason": turnaround(\.reason, isNew: .unrecognized, known: .gold),
+    "WeeklyRecap.turnaround.state": turnaround(\.state, isNew: .unrecognized, known: .solid),
     // Its estimate says nothing about the minimum, as one the API hasn't judged.
     "WrittenPartPoints.standing": check(
       WrittenPartPoints.self, isNew: { $0.standing == .unrecognized },
@@ -158,6 +160,20 @@ enum UnknownValueScreens {
         })
       return conversations(answer) || intros(answer)
     }
+  }
+
+  /// The week's sheet names the topic that grew and its two numbers, whatever the value.
+  private static func turnaround<Value: Equatable>(
+    _ field: WritableKeyPath<Components.Schemas.WeeklyRecap.TurnaroundPayload, Value>,
+    isNew new: Value, known: Value
+  ) -> @MainActor (Any) -> Bool {
+    check(
+      WeeklyRecap.self, isNew: { $0.turnaround?[keyPath: field] == new },
+      isLeftOut: { recap in
+        var other = recap
+        other.turnaround?[keyPath: field] = known
+        return drawsAlike(recap, other) { WeekAdded(recap: $0) {} }
+      })
   }
 
   private static func drawsAlike<Value>(

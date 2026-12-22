@@ -122,7 +122,8 @@ export type SeedCheckpoint = {
   correct: number;
   total: number;
   title: SeedText;
-  win?: "boss" | { weeklyPlanItemId: string };
+  /** A win; `planItemId` names a fight of an earlier plan, which has no item left. */
+  win?: true | { planItemId: string };
 };
 
 type SeedHistory = {

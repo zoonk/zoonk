@@ -1,6 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import {
   type LessonScreen,
   type LessonScreenKind,
@@ -312,7 +311,6 @@ function checkLessonSpecs({
       ...(passing.length === lessons.length && lessons.length > 0 ? [] : ["screenPlan"]),
       ...(expectedChecks.problems.length > 0 ? ["activitiesAndVisuals"] : []),
     ],
-    judgedOutput: JSON.stringify({ lessons: passing.map((result) => result.lesson) }, null, 2),
     ...answerKeyEvidence((label) => ({
       lessons: lessons.map((lesson, lessonIndex) => ({
         ...lesson,
@@ -337,22 +335,3 @@ function checkLessonSpecs({
 
 export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ output, testCase }) =>
   checkLessonSpecs({ expected: testCase.expected, output });
-
-export const scoreLessonSpec: TaskScorer<LessonSpecExpected> = async ({
-  criteria,
-  output,
-  testCase,
-}) => {
-  const checks = await checkLessonSpecOutput({ output, testCase });
-  const result = await scoreWithCodeChecks({ check: () => checks, criteria, output, testCase });
-
-  if (
-    testCase.expected?.pictures &&
-    checks.criteria?.includes("activitiesAndVisuals") &&
-    result.score !== null
-  ) {
-    return { ...result, score: Math.min(6, result.score) };
-  }
-
-  return result;
-};

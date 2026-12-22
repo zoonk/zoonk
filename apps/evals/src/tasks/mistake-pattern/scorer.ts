@@ -1,6 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import {
   type FindMistakePatternParams,
   type FindMistakePatternSchema,
@@ -94,7 +93,6 @@ function checkMistakePattern({
 
   return {
     criteria: [...new Set(failed.map((check) => check.criterion))],
-    judgedOutput: output,
     ...answerKeyEvidence((label) => ({
       ...parsed,
       drill: parsed.drill.map((question, index) => label(question, `drill[${index}]`)),
@@ -124,15 +122,3 @@ export const checkMistakePatternOutput: TaskCodeChecks<MistakePatternExpected> =
 
   return checkMistakePattern({ expected, output, sameLanguage });
 };
-
-export const scoreMistakePattern: TaskScorer<MistakePatternExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkMistakePatternOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });
