@@ -2,6 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { siteTag } from "../../cache/tags";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
@@ -82,7 +84,12 @@ async function writeForCustomers({
   problemId,
   userId,
 }: { problemId: string } & Pick<BrandActor, "userId">): Promise<string | null> {
-  await prisma.brandProblem.update({ data: { answerable: true }, where: { id: problemId } });
+  // Someone on the team wants customers to learn this, so its title may go on the company's pages.
+  const { organizationId } = await prisma.brandProblem.update({
+    data: { answerable: true, publishedAt: new Date() },
+    where: { id: problemId },
+  });
+
   const course = await ensureAnswerCourse({ id: problemId, kind: "problem" });
 
   if (!course) {
@@ -91,6 +98,7 @@ async function writeForCustomers({
 
   const { courseId } = course;
   await prisma.$transaction((tx) => oweWriting(tx, { courseId, userId }));
+  revalidateCourseContent([siteTag(organizationId)]);
   return courseId;
 }
 

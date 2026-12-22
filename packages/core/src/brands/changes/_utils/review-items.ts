@@ -126,6 +126,11 @@ function pictureItem(
   };
 }
 
+/** Everyone reads a problem on the company's page, and only the team one in the dashboard. */
+function toReaders(onPage: unknown): "public" | "team" {
+  return onPage ? "public" : "team";
+}
+
 /** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Every other operation is a list of fields.
@@ -188,6 +193,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
         typeof id === "string" ? (names.titles.get(id) ?? "") : null;
 
       return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
+    }
+
+    if (field.field === "onPage") {
+      const [before, after] = [toReaders(field.before), toReaders(field.after)];
+      return [{ after, before, kind: "field", part: "audience" }];
     }
 
     return field.field === "productLines"

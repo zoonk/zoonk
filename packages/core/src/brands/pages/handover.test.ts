@@ -305,11 +305,20 @@ describe("a page given to someone else", () => {
     const [change, course] = await Promise.all([
       unpublished(organizationId, owner),
       companyCourseFixture({ organizationId, visibility: "private" }),
+      prisma.brandProblem.updateMany({
+        data: { publishedAt: new Date() },
+        where: { organizationId },
+      }),
     ]);
 
     const { disputeId, hiddenId } = await givePage(organizationId, winner);
 
     await expect(ownerOf(course)).resolves.toStrictEqual([hiddenId, hiddenId]);
+
+    // What the last team chose to show speaks for them, not for whoever runs the page now.
+    await expect(
+      prisma.brandProblem.count({ where: { organizationId, publishedAt: { not: null } } }),
+    ).resolves.toBe(0);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });

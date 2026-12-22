@@ -1807,6 +1807,26 @@ msgctxt "oce4E5"
 msgid "Pages of “{title}”"
 msgstr "Pages of “{title}”"
 
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "4ai2N9"
+msgid "It’s off your page"
+msgstr "It’s off your page"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "gOpVNW"
+msgid "It’s on your page"
+msgstr "It’s on your page"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "NqPvqd"
+msgid "Take off your page"
+msgstr "Take off your page"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "F_VSqb"
+msgid "Show on your page"
+msgstr "Show on your page"
+
 #: src/components/dashboard/problem-words.tsx
 msgctxt "JzQxyB"
 msgid "In their words"
