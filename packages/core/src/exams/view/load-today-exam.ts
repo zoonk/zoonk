@@ -34,7 +34,7 @@ type TodayExam = {
 
 const NO_EXAM: TodayExam = { exam: null, examOver: false };
 
-/** The exam's card on Today, only on the days it has something to say, and whether the exam is over. */
+/** The exam on Today: its eve, its day and what follows it, and whether it is over. */
 export async function loadTodayExam({
   goal,
   today,
@@ -85,12 +85,6 @@ export async function loadTodayExam({
     over ? readSavedPlan(goal.userId, goal.id) : null,
   ]);
 
-  const examOver = over && !parsePlanSettings(plan?.settings).fullCourse;
-
-  if (result) {
-    return { exam: null, examOver };
-  }
-
   const hasChecklist = CHECKLIST_STAGES.has(stage);
   const structure = blueprint ? readLearnerExamContent(blueprint).structure : null;
 
@@ -103,12 +97,12 @@ export async function loadTodayExam({
       }),
       examName: getExamName({ blueprint, goal }),
       mocksTaken,
-      resultReported: false,
+      resultReported: result !== null,
       sessionsDone,
       stage,
       timeZone: calendar.timeZone,
       tools: hasChecklist ? listExamTools(structure) : [],
     },
-    examOver,
+    examOver: over && !parsePlanSettings(plan?.settings).fullCourse,
   };
 }

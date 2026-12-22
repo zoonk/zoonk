@@ -8,8 +8,7 @@ import { uploadRequestSchema } from "./upload-request";
 const examSchema = examMomentSchema
   .nullable()
   .meta({
-    description:
-      "An exam goal's day before, exam day, or the days after it until the learner reports the result; null otherwise",
+    description: "An exam goal's day before, exam day and every day after it; null otherwise",
   });
 
 const studyWeekSchema = weekSchema

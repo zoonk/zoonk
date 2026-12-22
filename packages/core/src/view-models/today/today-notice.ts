@@ -14,7 +14,7 @@ type TodayNoticeKind = (typeof TODAY_NOTICE_KINDS)[number];
 export type GoalTodayNoticeKind = TodayNoticeKind;
 
 type GoalTodayNotices = {
-  exam: unknown;
+  exam: { resultReported: boolean } | null;
   examChoice: unknown;
   focusTest: unknown;
   insight: unknown;
@@ -30,7 +30,7 @@ type GoalTodayNotices = {
  */
 export function pickGoalTodayNotice(today: GoalTodayNotices): GoalTodayNoticeKind | null {
   const candidates: [GoalTodayNoticeKind, boolean][] = [
-    ["exam", today.exam !== null],
+    ["exam", today.exam !== null && !today.exam.resultReported],
     ["rebuild", today.rebuild !== null],
     ["sourceChange", today.sourceChange !== null],
     ["uploadRequest", today.uploadRequest !== null],

@@ -74,7 +74,9 @@ export const examMomentSchema = z
     mocksTaken: z.int().min(0),
     resultReported: z
       .boolean()
-      .meta({ description: "Always false: the card is null once a result is reported" }),
+      .meta({
+        description: "Once the exam is over, whether its result is reported. False before then",
+      }),
     sessionsDone: z
       .number()
       .int()

@@ -47,7 +47,7 @@ type TodayFields = z.infer<typeof todayViewSchema>;
 /** Today, read from what comes next in the goal. */
 export type GoalTodayView = Omit<TodayFields, "notice"> & {
   allowance: Allowance | null;
-  /** The exam's card: its eve, its day, then "How did it go?" until the result is in. */
+  /** The exam's eve, its day and what follows it; null on every other day. */
   exam: ExamMomentView | null;
   insight: MemoryInsightView | null;
   /** The one notice Today shows, the most pressing first; null when nothing needs saying. */

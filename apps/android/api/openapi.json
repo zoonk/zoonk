@@ -67228,7 +67228,7 @@
           },
           "exam": {
             "nullable": true,
-            "description": "An exam goal's day before, exam day, or the days after it until the learner reports the result; null otherwise",
+            "description": "An exam goal's day before, exam day and every day after it; null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ExamMoment"
@@ -67436,7 +67436,7 @@
           },
           "resultReported": {
             "type": "boolean",
-            "description": "Always false: the card is null once a result is reported"
+            "description": "Once the exam is over, whether its result is reported. False before then"
           },
           "sessionsDone": {
             "type": "integer",

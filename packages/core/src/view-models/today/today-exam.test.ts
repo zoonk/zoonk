@@ -97,7 +97,7 @@ describe("Today around the exam", () => {
     });
 
     await expect(readToday(goal.id)).resolves.toMatchObject({
-      exam: null,
+      exam: { resultReported: true, stage: "afterExam" },
       examOver: true,
       notice: "sourceChange",
     });
