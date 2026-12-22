@@ -84,7 +84,7 @@ private fun InstrumentScope.neckLight(
         }
 
         when {
-            press?.fret == 0 -> glow(light, Offset(layout.openX, y), if (isChord) CHORD_OPEN else LONE_OPEN)
+            press?.fret == 0 -> glow(light, Offset(layout.openX, y), OPEN_LIGHT, room = 0f)
             press != null && barres.none { it.holds(press) } -> glow(light, Offset(layout.xOf(press.fret), y))
         }
     }
@@ -182,6 +182,9 @@ private const val TAPE_WIDTH = 4f
 private const val NUT_WIDTH = 7f
 private const val CHORD_OPEN = 11f
 private const val LONE_OPEN = 15f
+
+/** Stops short of the string's name. */
+private const val OPEN_LIGHT = 25f
 private const val CROSS = 6f
 private const val LABEL_SIZE = 16f
 private const val STRING_ROOM = 14f
