@@ -66,6 +66,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        working-directory: scripts/deploy
         run: bundle exec fastlane ios uploaded
 
       # `simulator` restores the Swift packages and the generated client without main's Debug build, which a Release
@@ -118,6 +119,7 @@ jobs:
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           IPA: ${{ github.workspace }}/apps/apple/DerivedData/Export/Zoonk.ipa
+        working-directory: scripts/deploy
         run: bundle exec fastlane ios upload
 
       - name: Remove the store certificate and profile
@@ -157,6 +159,7 @@ jobs:
 
       - name: Look for this build in Google Play
         id: store
+        working-directory: scripts/deploy
         run: bundle exec fastlane android uploaded
 
       - name: Set up JDK 25
@@ -192,4 +195,5 @@ jobs:
         if: steps.store.outputs.uploaded == 'false'
         env:
           AAB: ${{ github.workspace }}/apps/android/app/build/outputs/bundle/release/app-release.aab
+        working-directory: scripts/deploy
         run: bundle exec fastlane android upload

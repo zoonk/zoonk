@@ -1,5 +1,5 @@
 name: Set up fastlane
-description: Installs Ruby and the exact gems fastlane/Gemfile.lock names. `bundle exec fastlane` then works from the repository root.
+description: Installs Ruby and the exact gems scripts/deploy/fastlane/Gemfile.lock names. `bundle exec fastlane` then works from scripts/deploy.
 
 runs:
   using: composite
@@ -8,13 +8,13 @@ runs:
       with:
         ruby-version: "4.0"
         bundler: Gemfile.lock
-        working-directory: fastlane
+        working-directory: scripts/deploy/fastlane
 
     - name: Install fastlane
       shell: bash
       run: |
         {
-          echo "BUNDLE_GEMFILE=$GITHUB_WORKSPACE/fastlane/Gemfile"
+          echo "BUNDLE_GEMFILE=$GITHUB_WORKSPACE/scripts/deploy/fastlane/Gemfile"
           echo "BUNDLE_FROZEN=true"
           echo "BUNDLE_PATH=$RUNNER_TEMP/gems"
           echo "FASTLANE_SKIP_UPDATE_CHECK=1"

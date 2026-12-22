@@ -12,7 +12,7 @@ def build = ENV.fetch("BUILD")
 def notes(store) = JSON.parse(ENV.fetch("NOTES")).fetch(store)
 
 def report(uploaded)
-  puts("::notice::The store already has #{version} (#{build}), so there's nothing to build.") if uploaded
+  $stdout.puts("::notice::The store already has #{version} (#{build}), so there's nothing to build.") if uploaded
   File.write(ENV.fetch("GITHUB_OUTPUT"), "uploaded=#{uploaded}\n", mode: "a")
 end
 

@@ -105,6 +105,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        working-directory: scripts/deploy
         run: bundle exec fastlane ios submit
 
   android:
@@ -129,6 +130,7 @@ jobs:
           service_account: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
           workload_identity_provider: ${{ secrets.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
       - name: Submit the tested build to Google Play
+        working-directory: scripts/deploy
         run: bundle exec fastlane android submit
 
   # Runs after a refused or expired approval too. When a newer submission cancels this one, that one cleans up.

@@ -104,7 +104,7 @@ Two workflows of their own ship the apps, so neither can hold back or fail a web
 **`apps-submit.yml`** runs by hand on a tag:
 
 - `protect` holds no store key. It cancels a submission still waiting for approval, checks the notes (`store-notes.mts`), tags the release's commit `ios-v*` and `android-v*`, and only then checks that the builds can read the API at production and on `main` (`check-candidate.mts`). In that order a contract change can't slip between: one merged before is on `main` when the check runs, and one merged later has CI that sees the tags.
-- `ios` and `android` wait for the owner in the `app-stores` environment, then send the build testers have to review with [fastlane](../fastlane/Fastfile). They build nothing, hold no signing key, and do nothing when the build was already sent, so a failed one can be re-run.
+- `ios` and `android` wait for the owner in the `app-stores` environment, then send the build testers have to review with [fastlane](../scripts/deploy/fastlane/Fastfile). They build nothing, hold no signing key, and do nothing when the build was already sent, so a failed one can be re-run.
 - `clean` deletes the tag of a build whose store job never started (`store-tags.mts`), since nobody has it. The next submission's `protect` does the same for a run that ended without it.
 
 The approval is a convention for agents, not a lock: they use the owner's GitHub login, so `scripts/agents/guard-command.mts` blocks the commands that approve a deployment or change an environment.
