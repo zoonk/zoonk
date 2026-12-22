@@ -1,6 +1,7 @@
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { companyLinkProblem } from "../_utils/company-links";
 import { companyRowProblem } from "../_utils/company-rows";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Json, type Resolution, refuse } from "../_utils/resolved-change";
@@ -145,6 +146,12 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
   }
 
   async function resolveInScope(db: TransactionClient, proposed: Proposed, scope: FixScope) {
+    const linkProblem = scope.kind === "company" ? companyLinkProblem(proposed) : null;
+
+    if (linkProblem) {
+      return refuse(linkProblem);
+    }
+
     const problem = await reachProblem(db, spec.named ? spec.named(proposed) : proposed, scope);
     return problem ? refuse(problem) : spec.resolve(db, proposed, scope);
   }

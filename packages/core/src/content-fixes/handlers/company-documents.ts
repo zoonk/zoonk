@@ -1,5 +1,6 @@
 import { sql } from "@zoonk/db";
 import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "@zoonk/db/enums";
+import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
@@ -62,7 +63,7 @@ const newDocumentFields = z.strictObject({
   origin: z.enum(BrandDocumentOrigin).exclude(["upload"]),
   title,
   topic: topic.default("product"),
-  url: z.url({ protocol: /^https$/u }).meta({ description: "The site's or folder's address" }),
+  url: webUrlSchema.meta({ description: "The site's or folder's address" }),
 });
 
 export const documentCreate = createHandler({

@@ -1,9 +1,10 @@
 import { type TransactionClient, sql } from "@zoonk/db";
+import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Json } from "../_utils/resolved-change";
-import { productNameProblem, productWebsiteProblem } from "./company-products";
+import { companyWebsiteProblem, productNameProblem } from "./company-products";
 import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
@@ -49,7 +50,7 @@ async function companyProductProblem(
     (await productNameProblem(db, { id, name: text.parse(next.name), organizationId })) ??
     (current === website
       ? null
-      : await productWebsiteProblem(db, { current, organizationId, website }))
+      : await companyWebsiteProblem(db, { current, organizationId, website }))
   );
 }
 
@@ -75,7 +76,7 @@ async function renamed(tx: TransactionClient, { id, name }: { id: string; name?:
       };
 }
 
-const productFields = { description: text, name: text, website: z.url() };
+const productFields = { description: text, name: text, website: webUrlSchema };
 
 export const productSet = sharedRowHandler({
   audience: "everyone",
@@ -185,7 +186,7 @@ export const productReleaseSet = sharedRowHandler({
   },
 });
 
-const brandFields = { description: text, name: text, website: z.url() };
+const brandFields = { description: text, name: text, website: webUrlSchema };
 
 /**
  * Staff change a brand research wrote, claimed or not; other organizations belong to an account. A
@@ -236,6 +237,13 @@ export const organizationSet = sharedRowHandler({
   rules:
     "A brand research wrote: it has a domain, and a page if it has members. Its slug and domain stay, so course addresses keep working.",
   table: sql`organizations`,
+  validate: (row, next, { db, scope }) =>
+    scope.kind === "company" && next.website !== row.website
+      ? companyWebsiteProblem(db, {
+          organizationId: scope.organizationId,
+          website: text.parse(next.website),
+        })
+      : null,
   write: (tx, id, values) =>
     tx.organization.update({ data: z.object(brandFields).partial().parse(values), where: { id } }),
 });

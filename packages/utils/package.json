@@ -107,6 +107,7 @@
     "./user-blobs": "./src/user-blobs.ts",
     "./uuid": "./src/uuid.ts",
     "./uuid-schema": "./src/uuid-schema.ts",
+    "./web-url": "./src/web-url.ts",
     "./waves": "./src/waves.ts"
   },
   "scripts": {

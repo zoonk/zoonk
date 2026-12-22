@@ -1,10 +1,13 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
-import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
 import { archiveHandlers } from "./company-archive";
 import { idSchema } from "./fix-handler";
-import { type CourseChapterPlace, writeCourseChapters } from "./structure-placements";
+import {
+  type CourseChapterPlace,
+  writeChapterLessons,
+  writeCourseChapters,
+} from "./structure-placements";
 
 export const courseArchive = archiveHandlers({
   load: async (db, id) => {
@@ -104,7 +107,7 @@ export const lessonArchive = archiveHandlers({
       const others = rows.map((row) => row.lessonId);
 
       // oxlint-disable-next-line no-await-in-loop -- As above.
-      await placeChapterLessonsInTransaction(tx, {
+      await writeChapterLessons(tx, {
         chapterId,
         lessonIds: archived ? others : insertAt(others, id, position),
       });

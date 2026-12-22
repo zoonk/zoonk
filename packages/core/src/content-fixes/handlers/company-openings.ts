@@ -1,6 +1,7 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { BrandOpeningStatus } from "@zoonk/db/enums";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { createHandler } from "./company-create";
@@ -9,7 +10,7 @@ import { sharedRowHandler } from "./shared-row";
 const MAX_TITLE = 160;
 const MAX_PLACE = 120;
 
-const applyUrl = z.url({ protocol: /^https$/u }).meta({ description: "Where people apply" });
+const applyUrl = webUrlSchema.meta({ description: "Where people apply" });
 const place = z.string().trim().min(1).max(MAX_PLACE);
 const title = z.string().trim().min(1).max(MAX_TITLE);
 
