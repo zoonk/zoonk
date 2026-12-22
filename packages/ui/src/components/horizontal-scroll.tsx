@@ -1,8 +1,10 @@
 "use client";
 
+import { revealFocused } from "@zoonk/ui/lib/scroll-overflow";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { buttonVariants } from "./button";
 
 /**
@@ -35,6 +37,24 @@ function HorizontalScroll({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
+  // Measured from its children's boxes, not `scrollWidth`: a small last item's `hit-area` reaches
+  // past it and would read as content that scrolls.
+  function checkScroll() {
+    const el = scrollRef.current;
+
+    if (!el) {
+      return;
+    }
+
+    const viewport = el.getBoundingClientRect();
+    const bounds = Array.from(el.children, (child) => child.getBoundingClientRect());
+
+    setCanScrollLeft(bounds.some((box) => box.left < viewport.left - 1));
+    setCanScrollRight(bounds.some((box) => box.right > viewport.right + 1));
+  }
+
+  const onScrollChange = useEffectEvent(checkScroll);
+
   useEffect(() => {
     const el = scrollRef.current;
 
@@ -42,36 +62,36 @@ function HorizontalScroll({
       return;
     }
 
-    // Measured from its children's boxes, not `scrollWidth`: a small last item's `hit-area` reaches
-    // past it and would read as content that scrolls.
-    const checkScroll = () => {
-      const viewport = el.getBoundingClientRect();
-      const bounds = Array.from(el.children, (child) => child.getBoundingClientRect());
+    const update = () => onScrollChange();
 
-      setCanScrollLeft(bounds.some((box) => box.left < viewport.left - 1));
-      setCanScrollRight(bounds.some((box) => box.right > viewport.right + 1));
-    };
-
-    checkScroll();
+    update();
 
     // The content is watched too: typing a longer line widens it without resizing the box.
-    const observer = new ResizeObserver(checkScroll);
+    const observer = new ResizeObserver(update);
     observer.observe(el);
 
     for (const child of el.children) {
       observer.observe(child);
     }
 
-    el.addEventListener("scroll", checkScroll, { passive: true });
+    el.addEventListener("scroll", update, { passive: true });
 
     return () => {
       observer.disconnect();
-      el.removeEventListener("scroll", checkScroll);
+      el.removeEventListener("scroll", update);
     };
   }, []);
 
   function scroll(direction: "left" | "right") {
     scrollRef.current?.scrollBy({ behavior: "smooth", left: direction === "left" ? -200 : 200 });
+  }
+
+  function revealItem(event: React.FocusEvent) {
+    revealFocused(event);
+
+    // The button this scroll brings beside the row pushes the item back under the fade.
+    flushSync(checkScroll);
+    revealFocused(event);
   }
 
   return (
@@ -86,17 +106,13 @@ function HorizontalScroll({
     >
       <div
         className={cn(
-          "min-w-0 scrollbar-none overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
-          canScrollLeft &&
-            canScrollRight &&
-            "mask-[linear-gradient(to_right,transparent,black_64px,black_calc(100%-64px),transparent)]",
-          canScrollLeft &&
-            !canScrollRight &&
-            "mask-[linear-gradient(to_right,transparent,black_64px)]",
-          !canScrollLeft &&
-            canScrollRight &&
-            "mask-[linear-gradient(to_right,black_calc(100%-64px),transparent)]",
+          "min-w-0 scroll-px-[min(25%,max(64px,2.25rem))] scrollbar-none overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
+          (canScrollLeft || canScrollRight) &&
+            "mask-[linear-gradient(to_right,transparent,black_var(--fade-left,0px),black_calc(100%-var(--fade-right,0px)),transparent)]",
+          canScrollLeft && "[--fade-left:min(25%,64px)]",
+          canScrollRight && "[--fade-right:min(25%,64px)]",
         )}
+        onFocus={revealItem}
         ref={scrollRef}
       >
         {children}
