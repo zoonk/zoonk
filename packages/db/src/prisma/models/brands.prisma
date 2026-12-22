@@ -174,12 +174,18 @@ model BrandProblem {
   generatedAt      DateTime?             @map("generated_at")
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  /// The problem it's the same as, which it counts under. Its people, tickets and course stay its own,
+  /// so emptying this undoes the merge.
+  mergedIntoId     String?               @map("merged_into_id") @db.Uuid
+  mergedInto       BrandProblem?         @relation("MergedProblems", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  merged           BrandProblem[]        @relation("MergedProblems")
   products         BrandProblemProduct[]
   goals            Goal[]
   onboardingDrafts OnboardingDraft[]
 
   @@unique([organizationId, language, identityKey], name: "organizationLanguageIdentity")
   @@index([courseId])
+  @@index([mergedIntoId])
   @@map("brand_problems")
 }
 
