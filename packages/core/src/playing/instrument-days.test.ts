@@ -17,6 +17,7 @@ import {
   findLessonSet,
   findPlaySet,
   finishSet,
+  goPastInstrumentLesson,
   openLesson,
   playInstrumentLesson,
   playedAll,
@@ -268,6 +269,28 @@ describe("what no written question or picture can do for an instrument", () => {
 });
 
 describe("a build that can't play a set", () => {
+  it("goes from a block's last lesson to the next block when none of its sets was played", async () => {
+    const { goalId, userId } = await startLearner();
+    const items = await listPathLessons(goalId);
+    const lessons = items.filter((item) => item.kind === "lesson");
+
+    for (const lesson of lessons.slice(0, 4)) {
+      // oxlint-disable-next-line no-await-in-loop -- A learner plays one lesson at a time.
+      await goPastInstrumentLesson(lesson.lessonId ?? "");
+    }
+
+    await expect(readNext(goalId)).resolves.toMatchObject({
+      nextKey: `lesson:${lessons[4]?.lessonId}`,
+    });
+
+    const { attempts, reps } = await readProgress(userId);
+
+    expect({ attempts, played: reps.filter((count) => count > 0) }).toStrictEqual({
+      attempts: 0,
+      played: [],
+    });
+  });
+
   it("goes on past a practice it finishes with nothing heard, and leaves it to play later", async () => {
     const { goalId, userId } = await startLearner();
     await playLessons({ goalId, heard: [1, 1, 1, 1] });
