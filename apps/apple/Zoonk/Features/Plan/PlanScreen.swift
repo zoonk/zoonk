@@ -1,14 +1,11 @@
 import SwiftUI
 
 struct PlanScreen: View {
-  @State private var revealStart = VisitRequest<RevealStartFailure>()
-
   var body: some View {
     ShownGoalPage { goal in
       GoalPlanView(goal: goal)
     }
-    .environment(\.revealStart, revealStart)
-    .onVisitEnd { revealStart.leave() }
+    .hostsRevealStart()
     .barTitleAfterHero(
       String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
   }
@@ -29,8 +26,7 @@ private struct GoalPlanView: View {
     let standing = store.standing(goalId: goal.id)
 
     Group {
-      // The reveal stays while its start ends it and opens the step.
-      if goal.isSettingUp || revealStart?.isRunning == true {
+      if goal.isSettingUp || revealStart?.keepsReveal == true {
         PlanSetupLeft(goal: goal)
           .modifier(GoalOptionsToolbar(goal: goal))
       } else if goal.kind == .language {
@@ -141,7 +137,7 @@ private struct PlanSetupLeft: View {
       if goal.status != .paused, let test = setup.value?.returningTest {
         testLeft(test)
           .lonePage()
-      } else if goal.status != .paused, let view = setup.value, showsReveal(view) {
+      } else if goal.status == .active, let view = setup.value, showsReveal(view) {
         PlanStep(view: view, offersTailor: view.canTailor, pageTitle: Self.title)
       } else {
         inSetup
@@ -155,7 +151,7 @@ private struct PlanSetupLeft: View {
   }
 
   private func showsReveal(_ view: GoalOnboarding) -> Bool {
-    revealStart?.isRunning == true
+    revealStart?.keepsReveal == true
       || (view.planReadiness.ready && !view.planRevealed && view.required.isEmpty)
   }
 

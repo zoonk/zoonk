@@ -43,6 +43,7 @@ import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.plan.PathStageList
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.PathStop
@@ -117,6 +118,9 @@ class RevealViewModel internal constructor(
 
     internal var starting by mutableStateOf(false)
         private set
+
+    /** The reveal stays while its Start ends it and opens the step, and to say the step didn't open. */
+    val keepsReveal: Boolean get() = starting || failed == RevealFailure.Open
 
     /** A mission the wait's "See plan" finished, played over the reveal it shows. */
     internal val seen = visit.outcome<OnboardingMissions>()
@@ -197,8 +201,9 @@ fun rememberReveal(
     store: OnboardingStore,
     doors: RevealDoors,
     navigator: AppNavigator,
+    key: String = "reveal",
 ): RevealViewModel {
-    val reveal = viewModel(key = "reveal") { RevealViewModel(store, doors) }
+    val reveal = viewModel(key = key) { RevealViewModel(store, doors) }
     VisitOf(reveal.visit)
     ActOn(reveal.revealed) { leadToRevealed(navigator, it) }
     ActOn(reveal.seen, navigator::celebrate)
@@ -483,12 +488,20 @@ fun RevealPathPane(shown: RevealShown) {
     }
 }
 
-/** A tab's reveal Start: Today read again and the first stop started from the app's container. */
+/** A tab's reveal Start, for the goal it shows: Today read again and the first stop started from the app's container. */
 @Composable
 fun rememberTabReveal(
     app: AppContainer,
     navigator: AppNavigator,
-): RevealViewModel = rememberReveal(app.onboarding, RevealDoors({ app.today.today.refresh() }, app.goalStops), navigator)
+): RevealViewModel {
+    val summary by app.learnerSummary.summary.collectShown()
+    return rememberReveal(
+        app.onboarding,
+        RevealDoors({ app.today.today.refresh() }, app.goalStops),
+        navigator,
+        key = "reveal-${summary.value?.planGoal?.id}",
+    )
+}
 
 /**
  * Today and Plan for a goal whose plan is ready but not seen yet: the reveal itself in the tab's [frame], laid out as the

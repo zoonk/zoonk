@@ -150,6 +150,30 @@ extension EnvironmentValues {
   @Entry var revealStart: VisitRequest<RevealStartFailure>?
 }
 
+extension VisitRequest<RevealStartFailure> {
+  /// The reveal stays while its start ends it and opens the step, and to say the step didn't open.
+  var keepsReveal: Bool { isRunning || outcome == .open }
+}
+
+extension View {
+  /// A tab that shows a ready plan's reveal: its start belongs to this visit and to the shown goal.
+  func hostsRevealStart() -> some View {
+    modifier(RevealStartHost())
+  }
+}
+
+private struct RevealStartHost: ViewModifier {
+  @Environment(LearnerSummaryStore.self) private var learner
+  @State private var revealStart = VisitRequest<RevealStartFailure>()
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.revealStart, revealStart)
+      .onVisitEnd { revealStart.leave() }
+      .onChange(of: learner.summary.value?.shownGoal?.id) { revealStart.leave() }
+  }
+}
+
 /// The reveal's action: it opens the first set's next stop the way Today's does, so the learner
 /// comes back from it to Today; with none to open, Today. Either way the reveal ends first: until
 /// that's saved, Today brings the learner back to it, so a failed save stays there to try again.

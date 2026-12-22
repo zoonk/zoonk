@@ -101,7 +101,7 @@ fun PlanScreen(
     ActOn(navigation.event) { if (navigation.isCurrent(it)) navigator.select(com.zoonk.android.navigation.AppTab.Today) }
     val summary by app.learnerSummary.summary.collectShown()
     val scope = rememberCoroutineScope()
-    // Plan drops its reveal as soon as the plan is marked seen, so Start leads on from here.
+    // The summary says the plan was seen before Start opens its step, so Start leads on from here.
     val reveal = rememberTabReveal(app, navigator)
 
     TabRootScaffold { padding ->
@@ -208,7 +208,7 @@ private fun GoalPlan(
 
     when {
         // A plan is built while the questions are still answered, on a time the learner hasn't chosen yet.
-        goal.isSettingUp -> {
+        goal.isSettingUp || reveal.keepsReveal -> {
             PlanInSetup(goal, summary, app, navigator, reveal, padding)
         }
 
@@ -290,7 +290,9 @@ private fun PlanInSetup(
     val setupLeft: @Composable () -> Unit = { PlanSetupLeft(goal, app, navigator, padding) }
     val revealed =
         onboarding?.takeIf {
-            it.left() == OnboardingLeft.Reveal && it.required.isEmpty() && goal.status != LearnerSummaryGoal.Status.PAUSED
+            (it.left() == OnboardingLeft.Reveal || reveal.keepsReveal) &&
+                it.required.isEmpty() &&
+                goal.status == LearnerSummaryGoal.Status.ACTIVE
         }
 
     if (revealed == null) {

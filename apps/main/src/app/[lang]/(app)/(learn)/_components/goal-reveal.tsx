@@ -7,7 +7,8 @@ import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
-import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
+import { useStepOpenFailedToast } from "@zoonk/learn/_components/step-open-failed";
+import { type OpenStop, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
 
@@ -40,8 +41,19 @@ export function GoalReveal({
   userId: string;
 }) {
   const router = useRouter();
-  const openStop = useOpenStop(userId);
+  const startStop = useOpenStop(userId);
+  const openFailed = useStepOpenFailedToast();
   const place = { goalId: goal.id, today: true };
+
+  // The save already ended the reveal, so a step that then fails to open is started again from Today.
+  const openStop: OpenStop = async (stop) => {
+    if (!(await startStop(stop))) {
+      openFailed();
+      toToday();
+    }
+
+    return true;
+  };
 
   return (
     <OnboardingEmbedded header={header} leads titled={titled}>
