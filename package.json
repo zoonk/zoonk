@@ -117,8 +117,5 @@
       "onFail": "download"
     }
   },
-  "engines": {
-    "node": "^26"
-  },
   "packageManager": "pnpm@12.30.1"
 }
