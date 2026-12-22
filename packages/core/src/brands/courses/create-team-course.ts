@@ -6,7 +6,8 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { createAnswerCourse } from "../problems/answer-course";
 import { TEAM_COURSE } from "../team/_utils/end-team-study";
 
-function oweWriting(
+/** The course's lessons are named by a run of its own, once the company's documents are read. */
+export function oweWriting(
   tx: TransactionClient,
   { courseId, userId }: { courseId: string; userId: string },
 ) {

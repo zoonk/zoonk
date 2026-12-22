@@ -1,17 +1,21 @@
 import "server-only";
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
 import { prisma } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
 import { decodeRouteParam } from "../../navigation/decode-route-param";
+import { DOCUMENT_USES } from "../documents/contract";
 import { readAsked } from "./_utils/asked";
 import { MAX_PICKED_PAGES, listCompanyPageNames } from "./_utils/company-sources";
 import { type AnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
 import { findAnsweringCompany } from "./company-pages";
 
+/** A site stops being read after ten minutes, plus its turn to start. */
+const LONGEST_READING_MS = 12 * MS_PER_MINUTE;
 /** A posting says what the job needs near its top. */
 const MAX_POSTING_CHARACTERS = 4000;
 
@@ -77,4 +81,25 @@ export async function pickAnswerPages({
     }),
     skipDuplicates: true,
   });
+}
+
+/**
+ * Internal workflow bridge: documents just added that a course reads, and that are still being read.
+ * One added longer ago than any reading takes has stopped, and nothing waits for it.
+ */
+export async function countUnreadDocuments(courseId: string): Promise<number> {
+  const reading = await findAnsweringCompany(courseId);
+
+  return reading
+    ? prisma.brandDocument.count({
+        where: {
+          OR: reading.uses.map((use) => DOCUMENT_USES[use]),
+          archivedAt: null,
+          createdAt: { gt: new Date(Date.now() - LONGEST_READING_MS) },
+          organizationId: reading.organizationId,
+          readAt: null,
+          state: { in: ["owed", "reading"] },
+        },
+      })
+    : 0;
 }

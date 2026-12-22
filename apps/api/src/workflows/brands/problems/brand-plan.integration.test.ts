@@ -1,6 +1,8 @@
+import { setTimeout } from "node:timers/promises";
 import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
 import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
 import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
+import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
@@ -24,6 +26,8 @@ vi.mock("@zoonk/ai/tasks/brands/write-first-stop-practice", () => ({
   writeFirstStopPractice: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/brands/write-team-path", () => ({ writeTeamPath: vi.fn() }));
+
 vi.mock("@zoonk/ai/tasks/explain/quick-explanation", () => ({ generateQuickExplanation: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({
@@ -31,6 +35,9 @@ vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({
 }));
 
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
+
+/** The course looks again this often while its document is read. */
+const READING_POLL_MS = 5000;
 
 const CHECK = {
   options: [
@@ -90,6 +97,24 @@ function listPlanTitles(goalId: string) {
     .then((items) => items.map((item) => item.titleSnapshot));
 }
 
+const writePath = async () =>
+  taskResult({
+    description: "Send reminders that work.",
+    lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
+      (title) => ({
+        canDo: title,
+        description: `${title}.`,
+        estimatedMinutes: 3,
+        skills: [`${title} ${crypto.randomUUID()}`],
+        title,
+      }),
+    ),
+    objectives: ["Get paid"],
+    skillKeys: [],
+    title: "Paid on time",
+    tools: [],
+  });
+
 describe("a company's plan", () => {
   beforeEach(() => {
     vi.mocked(understandBrandNeed)
@@ -107,26 +132,8 @@ describe("a company's plan", () => {
         }),
       );
 
-    vi.mocked(answerBrandProblem)
-      .mockReset()
-      .mockImplementation(async () =>
-        taskResult({
-          description: "Send reminders that work.",
-          lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
-            (title) => ({
-              canDo: title,
-              description: `${title}.`,
-              estimatedMinutes: 3,
-              skills: [`${title} ${crypto.randomUUID()}`],
-              title,
-            }),
-          ),
-          objectives: ["Get paid"],
-          skillKeys: [],
-          title: "Paid on time",
-          tools: [],
-        }),
-      );
+    vi.mocked(answerBrandProblem).mockReset().mockImplementation(writePath);
+    vi.mocked(writeTeamPath).mockReset().mockImplementation(writePath);
 
     vi.mocked(generateQuickExplanation)
       .mockReset()
@@ -211,13 +218,10 @@ describe("a company's plan", () => {
       },
     });
 
+    const { courseId = "" } = (await ensureAnswerCourse({ id: problem.id, kind: "problem" })) ?? {};
+
     await prisma.followUp.create({
-      data: {
-        input: { problemId: problem.id },
-        key: problem.id,
-        kind: "answerBrandProblem",
-        userId: owner.id,
-      },
+      data: { input: { courseId }, key: courseId, kind: "writeBrandCourse", userId: owner.id },
     });
 
     await start(followUpsWorkflow, [{ userId: owner.id }]);
@@ -241,7 +245,7 @@ describe("a company's plan", () => {
     ).resolves.toBe(4);
   });
 
-  it("names the lessons of a course for the team alone, and keeps them there", async () => {
+  it("names the lessons of a course for the team alone, once its document is read", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
 
@@ -252,7 +256,19 @@ describe("a company's plan", () => {
       userId: owner.id,
     });
 
+    const document = await prisma.brandDocument.create({
+      data: { audience: "team", organizationId, origin: "upload", title: "Playbook.pdf" },
+    });
+
     await start(followUpsWorkflow, [{ userId: owner.id }]);
+    await setTimeout(READING_POLL_MS);
+
+    expect(writeTeamPath).not.toHaveBeenCalled();
+
+    await prisma.brandDocument.update({
+      data: { readAt: new Date(), state: "ready" },
+      where: { id: document.id },
+    });
 
     await vi.waitFor(
       async () => {

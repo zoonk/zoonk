@@ -158,10 +158,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
     case "prepareContentFixMedia":
     case "voiceContentFix":
       return prepareContentFixMedia(task.input.fixId);
-    case "answerBrandProblem":
-      return answerForCompany({ id: task.input.problemId, kind: "problem" });
     case "writeBrandCourse":
-      return answerForCompany({ id: task.input.courseId, kind: "team" });
+      return answerForCompany(task.input.courseId);
     case "readJobsPage":
       return readOpenings(task.input.organizationId);
     case "endWebPlusBesideStore":
