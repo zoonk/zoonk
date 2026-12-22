@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activities_play_along">Play along</string>
-    <string name="activities_play_sing_along">Sing along</string>
+    <string name="activities_play_no_microphone">No microphone</string>
     <string name="activities_play_left_handed">Left-handed</string>
     <string name="activities_play_tune">Tune</string>
     <string name="activities_play_tune_each">Tune each string</string>
+    <!-- The title while a string sounds too low: turn its peg to make it tighter. -->
+    <string name="activities_play_tighten_string">Tighten the string</string>
+    <!-- The title while a string sounds too high: turn its peg to make it looser. -->
+    <string name="activities_play_loosen_string">Loosen the string</string>
     <string name="activities_play_tune_string">Tune the %1$s string</string>
     <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
     <string name="activities_play_tune_string_higher">Tune the %1$s string higher</string>
@@ -36,6 +39,8 @@
     <string name="activities_play_string_finger">String %1$s, finger %2$s</string>
     <string name="activities_play_key_left">%1$s, left hand, finger %2$s</string>
     <string name="activities_play_key_right">%1$s, right hand, finger %2$s</string>
+    <!-- Said by a screen reader: a clarinet note played with every hole open. -->
+    <string name="activities_play_no_fingers">No fingers</string>
     <string name="activities_play_no_valves">No valves</string>
     <plurals name="activities_play_valves">
         <item quantity="one">Valve %1$s</item>

@@ -26,6 +26,9 @@ data class PlayTimeline(
         times: List<Double>,
     ): Int = max(from, times.indexOfLast { it <= now })
 
+    /** How many clicks of the count-in have sounded, null once the first note is due. */
+    fun countedAt(now: Double): Int? = if (now < firstAt) clicks.count { it <= now } else null
+
     companion object {
         /** The learner sees where the hands go before the count starts. */
         private const val READY_MS = 1500

@@ -104,6 +104,8 @@ internal fun TrackScope.Chips(
     part: PlayPart,
     states: List<StepState>,
     words: PlayWords,
+    /** Help lights up the note to sing, which has no drawing of its own. */
+    isHinted: Boolean = false,
     place: (index: Int) -> Modifier,
 ) {
     val density = LocalDensity.current
@@ -122,6 +124,7 @@ internal fun TrackScope.Chips(
                     .width(width)
                     .then(place(index))
                     .padding(horizontal = GAP / 2),
+                isHinted = isHinted && state == StepState.Now,
                 nameAt = { inSight(index) },
             )
         }
@@ -152,6 +155,7 @@ private fun TabTrack(
     val ink = MaterialTheme.colorScheme.onSurface
     val line = ink.copy(alpha = 0.2f)
     val inks = StepState.entries.associateWith { stepInk(it).ink }
+    val now = ink.takeIf { snapshot.timeline == null }
     val style =
         MaterialTheme.typography.titleLarge
             .copy(
@@ -180,7 +184,6 @@ private fun TabTrack(
         snapshot = snapshot,
         layoutOf = layoutOf,
         modifier = modifier.height(with(density) { (top + (strings - 1) * row + row / 2).toDp() }),
-        countsOver = true,
         ground = { repeat(strings) { drawLine(line, Offset(0f, top + it * row), Offset(size.width, top + it * row), 1.dp.toPx()) } },
     ) {
         val inset = with(density) { TAB_INSET.toPx() }
@@ -197,7 +200,7 @@ private fun TabTrack(
             for (index in visible) {
                 val state = states[index]
                 val x = offset + layout.xs[index] + inset
-                mark(state, x, inks.getValue(state), ink)
+                mark(state, x, inks.getValue(state), now)
                 if (state == StepState.Hidden) continue
 
                 (part.sequence[index] as? PlayStep.Sounded)?.position.presses().forEachIndexed { string, press ->
@@ -232,6 +235,7 @@ private fun StaffTrack(
     val states = remember(snapshot, part) { snapshot.stepStates(part) }
     val ink = MaterialTheme.colorScheme.onSurface
     val inks = StepState.entries.associateWith { stepInk(it).ink }
+    val now = ink.takeIf { snapshot.timeline == null }
 
     val staff =
         remember(abc, part.times, density, typography) {
@@ -260,10 +264,9 @@ private fun StaffTrack(
         snapshot = snapshot,
         layoutOf = layoutOf,
         modifier = modifier.height(staff.drawing.height.dp + MARK_ROOM + STAFF_PAD),
-        countsOver = true,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            for (index in visible) mark(states[index], offset + layout.xs[index], inks.getValue(states[index]), ink)
+            for (index in visible) mark(states[index], offset + layout.xs[index], inks.getValue(states[index]), now)
 
             translate(offset, MARK_ROOM.toPx()) {
                 with(staff) {
@@ -287,12 +290,13 @@ private fun AbcTune.repeated(times: Int): AbcTune {
     return copy(bars = List(times - 1) { between }.flatten() + bars)
 }
 
-/** Over written music: a check for each note heard, an open ring for each one that wasn't, a dot for now. */
+/** Over written music: a check for each note heard, an open ring for each one that wasn't, a dot for the one it waits for. */
 private fun DrawScope.mark(
     state: StepState,
     x: Float,
     color: Color,
-    now: Color,
+    /** Null on the beat, where the line over the notes marks now. */
+    now: Color?,
 ) {
     val center = Offset(x, MARK_CENTER.toPx())
 
@@ -309,7 +313,7 @@ private fun DrawScope.mark(
         }
 
         StepState.Now -> {
-            drawCircle(now, 7.dp.toPx(), center)
+            now?.let { drawCircle(it, 7.dp.toPx(), center) }
         }
 
         StepState.Open -> {

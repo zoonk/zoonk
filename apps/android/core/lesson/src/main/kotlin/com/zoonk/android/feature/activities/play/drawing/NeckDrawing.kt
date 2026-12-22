@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -17,47 +19,88 @@ internal fun NeckDrawing(
     position: Position.Neck,
     positions: List<Position.Neck>,
     labels: MusicLabels,
-    hint: Int?,
+    light: HintLight?,
     isFlipped: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val layout = remember(drawing, positions, isFlipped) { NeckLayout(drawing.hasFrets, isFlipped, positions, drawing.strings.size) }
     val names = remember(drawing, labels) { stringLabels(drawing, labels) }
+    val widths = remember(drawing) { stringWidths(drawing.strings) }
     val presses = position.strings
     val isChord = presses.count { it != null } > 1
+    val barres = barresOf(presses)
 
     InstrumentCanvas(DRAWING_WIDTH, layout.height, modifier) {
-        board(layout)
+        fun isLit(press: Position.Press?) = press != null && light?.isOn(press.midi) == true
 
-        drawing.strings.forEachIndexed { string, open ->
+        fun inkOf(press: Position.Press?) = colors.markOn(isLit(press))
+
+        board(layout)
+        light?.let { neckLight(it, layout, presses, barres, widths) }
+
+        names.forEachIndexed { string, name ->
             val press = presses.getOrNull(string)
             val y = layout.yOf(string)
-            val line = if (press != null && !isChord) colors.ink else colors.quiet.copy(alpha = 0.6f)
+            val line = if (press != null && !isChord) inkOf(press).ink else colors.quiet.copy(alpha = 0.6f)
 
-            drawLine(line, Offset(layout.nutX, y), Offset(layout.endX, y), thickness(open.midi))
-            label(names[string], Offset(layout.labelX, y), LABEL_SIZE, if (press == null) colors.quiet else colors.ink)
+            drawLine(line, Offset(layout.nutX, y), Offset(layout.endX, y), widths[string])
+            label(name, Offset(layout.labelX, y), LABEL_SIZE, if (press == null) colors.quiet else colors.ink)
 
             when {
-                press?.fret == 0 -> openString(Offset(layout.openX, y), isChord, isHinted = press.midi == hint)
+                press?.fret == 0 -> openString(Offset(layout.openX, y), isChord, inkOf(press).ink)
                 press == null && isChord -> silentString(Offset(layout.openX, y))
             }
         }
 
-        val barres = barresOf(presses)
-        barres.forEach { barre(it, layout) }
+        barres.forEach { barre -> barre(barre, layout, colors.markOn(presses.any { barre.holds(it) && isLit(it) })) }
 
         presses.forEachIndexed { string, press ->
             if (press != null && press.fret > 0 && barres.none { it.finger == press.finger }) {
-                finger(press.finger, Offset(layout.xOf(press.fret), layout.yOf(string)), isHinted = press.midi == hint)
+                finger(press.finger, Offset(layout.xOf(press.fret), layout.yOf(string)), mark = inkOf(press))
             }
         }
     }
 }
 
-/** Low strings are the thick ones, which says which way round the neck is drawn. */
-private fun thickness(midi: Int): Float {
-    val share = (THINNEST_MIDI - midi) / (THINNEST_MIDI - THICKEST_MIDI)
-    return THINNEST + share.coerceIn(0f, 1f) * (THICKEST - THINNEST)
+/** Each place to press or leave open, a barre whole, and for a lone note its string too. */
+private fun InstrumentScope.neckLight(
+    light: HintLight,
+    layout: NeckLayout,
+    presses: List<Position.Press?>,
+    barres: List<Barre>,
+    widths: List<Float>,
+) {
+    val isChord = presses.count { it != null } > 1
+    val lit = presses.withIndex().filter { (_, press) -> press != null && light.isOn(press.midi) }
+
+    lit.forEach { (string, press) ->
+        val y = layout.yOf(string)
+
+        if (!isChord) {
+            drawLine(
+                colors.hint,
+                Offset(layout.nutX, y),
+                Offset(layout.endX, y),
+                widths[string] + STRING_ROOM,
+                alpha = light.alpha,
+            )
+        }
+
+        when {
+            press?.fret == 0 -> glow(light, Offset(layout.openX, y), if (isChord) CHORD_OPEN else LONE_OPEN)
+            press != null && barres.none { it.holds(press) } -> glow(light, Offset(layout.xOf(press.fret), y))
+        }
+    }
+
+    barres.filter { barre -> lit.any { (_, press) -> barre.holds(press) } }.forEach { barre ->
+        val finger = InstrumentScope.MARK_RADIUS
+        val high = layout.yOf(barre.high)
+        glow(
+            light,
+            Offset(layout.xOf(barre.fret) - finger, high - finger),
+            Size(finger * 2, layout.yOf(barre.low) - high + finger * 2),
+        )
+    }
 }
 
 private fun InstrumentScope.board(layout: NeckLayout) {
@@ -93,12 +136,8 @@ private fun InstrumentScope.board(layout: NeckLayout) {
 private fun InstrumentScope.openString(
     center: Offset,
     isChord: Boolean,
-    isHinted: Boolean,
-) {
-    val radius = if (isChord) CHORD_OPEN else LONE_OPEN
-    drawCircle(colors.ink, radius, center, style = Stroke(if (isChord) 3f else 6f))
-    if (isHinted) hintRing(center, radius)
-}
+    ink: Color,
+) = drawCircle(ink, if (isChord) CHORD_OPEN else LONE_OPEN, center, style = Stroke(if (isChord) 3f else 6f))
 
 private fun InstrumentScope.silentString(center: Offset) {
     listOf(1f, -1f).forEach { slope ->
@@ -117,7 +156,9 @@ private class Barre(
     val fret: Int,
     val low: Int,
     val high: Int,
-)
+) {
+    fun holds(press: Position.Press?): Boolean = press?.finger == finger
+}
 
 /** One finger across several strings. */
 private fun barresOf(presses: List<Position.Press?>): List<Barre> =
@@ -130,12 +171,13 @@ private fun barresOf(presses: List<Position.Press?>): List<Barre> =
 private fun InstrumentScope.barre(
     barre: Barre,
     layout: NeckLayout,
+    mark: MarkInk,
 ) {
     val x = layout.xOf(barre.fret)
     val low = layout.yOf(barre.low)
     val high = layout.yOf(barre.high)
-    drawLine(colors.ink, Offset(x, low), Offset(x, high), InstrumentScope.MARK_RADIUS * 2, StrokeCap.Round)
-    finger(barre.finger, Offset(x, (low + high) / 2))
+    drawLine(mark.ink, Offset(x, low), Offset(x, high), InstrumentScope.MARK_RADIUS * 2, StrokeCap.Round)
+    finger(barre.finger, Offset(x, (low + high) / 2), mark = mark)
 }
 
 private const val FRET_WIDTH = 3f
@@ -145,8 +187,5 @@ private const val CHORD_OPEN = 11f
 private const val LONE_OPEN = 15f
 private const val CROSS = 6f
 private const val LABEL_SIZE = 16f
-private const val THICKEST_MIDI = 28f
-private const val THICKEST = 4.5f
-private const val THINNEST_MIDI = 76f
-private const val THINNEST = 1.25f
+private const val STRING_ROOM = 14f
 private val TAPE_DOTS = PathEffect.dashPathEffect(floatArrayOf(1f, 9f))

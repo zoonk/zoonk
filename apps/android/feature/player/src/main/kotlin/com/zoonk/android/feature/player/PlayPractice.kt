@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.play.MicrophoneNote
+import com.zoonk.android.feature.activities.play.NoMicrophoneButton
 import com.zoonk.android.feature.activities.play.PlayBar
 import com.zoonk.android.feature.activities.play.PlayBridgePages
 import com.zoonk.android.feature.activities.play.PlayFrame
@@ -36,7 +37,6 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.StepMenuItem
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.enterHint
@@ -125,10 +125,10 @@ internal fun PlayPractice(
                 PlayView.Bridge -> {
                     TaskActionBar {
                         LessonStepActions({ viewModel.dispatch(LessonAction.GoBack) }, screen.canGoBack, ask) { main ->
-                            OutlinedButton(onClick = {
+                            NoMicrophoneButton(onClick = {
                                 viewModel.dispatch(LessonAction.Continue)
                                 model.start(along = true)
-                            }) { Text(stringResource(set.says.along)) }
+                            })
                             Button(
                                 onClick = {
                                     viewModel.dispatch(LessonAction.Continue)
@@ -175,7 +175,6 @@ internal fun PlayPractice(
             PlayView.Bridge -> {
                 val bridge = step.practice?.bridge
                 PlayBridgePages(model) {
-                    Eyebrow(stringResource(R.string.player_in_practice))
                     bridge?.let {
                         QuestionTitle(it.title)
                         RichText(it.text, style = MaterialTheme.typography.bodyLarge)

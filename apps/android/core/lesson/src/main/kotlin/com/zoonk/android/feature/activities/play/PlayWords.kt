@@ -76,6 +76,7 @@ internal class PlayWords(
                     .filter { it.id in position.closed }
                     .mapNotNull(::onHole)
                     .joinToString(", ")
+                    .ifEmpty { resources.getString(R.string.activities_play_no_fingers) }
             }
 
             is Position.Height -> {

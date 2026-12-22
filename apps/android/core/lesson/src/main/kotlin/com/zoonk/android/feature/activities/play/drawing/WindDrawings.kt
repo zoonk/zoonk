@@ -23,14 +23,18 @@ import kotlin.math.max
 private fun InstrumentScope.lipLadder(
     partial: Int,
     top: Float,
+    light: HintLight?,
 ) {
     LADDER_RUNGS.forEachIndexed { index, rung ->
         val isPlayed = rung == partial
         val width = if (isPlayed) LADDER_WIDE else LADDER_SHORT
+        val topLeft = Offset(DRAWING_WIDTH - LADDER_WIDE / 2 - width / 2, top + index * LADDER_GAP)
+        val size = Size(width, LADDER_HEIGHT)
+        if (light != null && isPlayed) glow(light, topLeft, size, room = LADDER_HEIGHT)
         drawRoundRect(
-            if (isPlayed) colors.ink else colors.ink.copy(alpha = 0.15f),
-            Offset(DRAWING_WIDTH - LADDER_WIDE / 2 - width / 2, top + index * LADDER_GAP),
-            Size(width, LADDER_HEIGHT),
+            if (isPlayed) colors.markOn(light != null).ink else colors.ink.copy(alpha = 0.15f),
+            topLeft,
+            size,
             CornerRadius(LADDER_HEIGHT / 2),
         )
     }
@@ -40,32 +44,42 @@ private fun InstrumentScope.lipLadder(
 internal fun ValvesDrawing(
     count: Int,
     position: Position.Valves,
+    light: HintLight?,
     modifier: Modifier = Modifier,
 ) {
     InstrumentCanvas(DRAWING_WIDTH, VALVES_HEIGHT, modifier) {
         val gap = (DRAWING_WIDTH - LADDER_ROOM) / count
         val quiet = colors.ink.copy(alpha = 0.25f)
+        val mark = colors.markOn(light != null)
+        val centers = List(count) { it * gap + gap / 2 }
 
-        repeat(count) { index ->
-            val x = index * gap + gap / 2
+        centers.forEach { x ->
+            drawRoundRect(quiet, Offset(x - BODY_WIDTH / 2, BODY_TOP), Size(BODY_WIDTH, BODY_HEIGHT), CornerRadius(10f), style = Stroke(3f))
+        }
+
+        if (light != null) {
+            position.pressed.forEach { valve ->
+                glow(light, Offset(centers[valve - 1] - CAP_WIDTH / 2, CAP_DOWN), Size(CAP_WIDTH, CAP_HEIGHT))
+            }
+        }
+
+        centers.forEachIndexed { index, x ->
             val isDown = index + 1 in position.pressed
             val top = if (isDown) CAP_DOWN else CAP_UP
             val cap = Offset(x - CAP_WIDTH / 2, top + 1.5f)
             val capSize = Size(CAP_WIDTH, CAP_HEIGHT - 3)
 
-            drawRoundRect(quiet, Offset(x - BODY_WIDTH / 2, BODY_TOP), Size(BODY_WIDTH, BODY_HEIGHT), CornerRadius(10f), style = Stroke(3f))
-
             if (isDown) {
-                drawRoundRect(colors.ink, cap, capSize, CornerRadius(12f))
+                drawRoundRect(mark.ink, cap, capSize, CornerRadius(12f))
             } else {
                 drawLine(quiet, Offset(x, top + CAP_HEIGHT), Offset(x, BODY_TOP), 8f)
                 drawRoundRect(colors.ink.copy(alpha = 0.4f), cap, capSize, CornerRadius(12f), style = Stroke(3f))
             }
 
-            label("${index + 1}", Offset(x, top + CAP_HEIGHT / 2), 24f, if (isDown) colors.ground else colors.quiet, FontWeight.SemiBold)
+            label("${index + 1}", Offset(x, top + CAP_HEIGHT / 2), 24f, if (isDown) mark.ground else colors.quiet, FontWeight.SemiBold)
         }
 
-        lipLadder(position.partial, top = 22f)
+        lipLadder(position.partial, top = 22f, light)
     }
 }
 
@@ -73,6 +87,7 @@ internal fun ValvesDrawing(
 internal fun SlideDrawing(
     positions: Int,
     position: Position.Slide,
+    light: HintLight?,
     modifier: Modifier = Modifier,
 ) {
     val xOf = { place: Float -> SLIDE_START + (place - 1) / (positions - 1) * (SLIDE_END - SLIDE_START) }
@@ -96,16 +111,18 @@ internal fun SlideDrawing(
             }
         drawPath(slide, colors.ink, style = Stroke(8f, cap = StrokeCap.Round))
 
+        light?.let { glow(it, Offset(xOf(position.place.toFloat()), TICKS_Y), room = PLACE_ROOM) }
+
         repeat(positions) { index ->
             val center = Offset(xOf(index + 1f), TICKS_Y)
             if (index + 1 == position.place) {
-                finger(index + 1, center)
+                finger(index + 1, center, mark = colors.markOn(light != null))
             } else {
                 label("${index + 1}", center, 16f, colors.quiet)
             }
         }
 
-        lipLadder(position.partial, top = 16f)
+        lipLadder(position.partial, top = 16f, light)
     }
 }
 
@@ -114,6 +131,7 @@ internal fun SlideDrawing(
 internal fun HolesDrawing(
     holes: List<PlayDrawingHolesHolesInner>,
     position: Position.Holes,
+    light: HintLight?,
     modifier: Modifier = Modifier,
 ) {
     val side = max(holes.maxOf { abs(it.x) }.toFloat(), TUBE) + HOLE_ROOM
@@ -121,23 +139,33 @@ internal fun HolesDrawing(
     val height = holes.maxOf { it.y }.toFloat() + HOLE_ROOM - top
 
     InstrumentCanvas(side * 2 * UNIT, height * UNIT, modifier) {
+        fun centerOf(hole: PlayDrawingHolesHolesInner) = Offset((hole.x.toFloat() + side) * UNIT, (hole.y.toFloat() - top) * UNIT)
+
+        val closed = holes.filter { it.id in position.closed }
+
+        // With no hole to close, the instrument itself takes the light.
+        val tube = light?.takeIf { closed.isEmpty() }
         drawRoundRect(
-            colors.ink.copy(alpha = 0.05f),
+            if (tube == null) colors.ink.copy(alpha = 0.05f) else colors.hint,
             Offset((side - TUBE) * UNIT, 0f),
             Size(TUBE * 2 * UNIT, height * UNIT),
             CornerRadius(TUBE * UNIT),
+            alpha = tube?.alpha ?: 1f,
         )
+        if (light != null) closed.forEach { glow(light, centerOf(it), HOLE_RADIUS) }
+
+        // A half-closed hole is two holes in one place, and both sit on its light.
+        fun markOf(hole: PlayDrawingHolesHolesInner) = colors.markOn(light != null && closed.any { centerOf(it) == centerOf(hole) })
 
         val (half, whole) = holes.partition { it.shape == PlayDrawingHolesHolesInner.Shape.HALF }
         whole.forEach { hole ->
-            val center = Offset((hole.x.toFloat() + side) * UNIT, (hole.y.toFloat() - top) * UNIT)
-            hole(center, isKey = hole.shape == PlayDrawingHolesHolesInner.Shape.KEY, isClosed = hole.id in position.closed)
+            hole(centerOf(hole), isKey = hole.shape == PlayDrawingHolesHolesInner.Shape.KEY, isClosed = hole in closed, markOf(hole))
         }
 
         // The finger rolls down and leaves the hole half open.
-        half.filter { it.id in position.closed }.forEach { hole ->
-            val center = Offset((hole.x.toFloat() + side) * UNIT, (hole.y.toFloat() - top) * UNIT)
-            drawArc(colors.ink, 0f, 180f, true, center - Offset(HOLE_RADIUS, HOLE_RADIUS), Size(HOLE_RADIUS * 2, HOLE_RADIUS * 2))
+        half.filter { it in closed }.forEach { hole ->
+            val topLeft = centerOf(hole) - Offset(HOLE_RADIUS, HOLE_RADIUS)
+            drawArc(markOf(hole).ink, 0f, 180f, true, topLeft, Size(HOLE_RADIUS * 2, HOLE_RADIUS * 2))
         }
     }
 }
@@ -146,9 +174,10 @@ private fun InstrumentScope.hole(
     center: Offset,
     isKey: Boolean,
     isClosed: Boolean,
+    mark: MarkInk,
 ) {
-    val fill = if (isClosed) colors.ink else colors.ground
-    val edge = if (isClosed) colors.ink else colors.ink.copy(alpha = 0.35f)
+    val fill = if (isClosed) mark.ink else mark.ground
+    val edge = if (isClosed) mark.ink else mark.ink.copy(alpha = 0.35f)
 
     if (isKey) {
         val topLeft = center - Offset(KEY_SIZE.width / 2, KEY_SIZE.height / 2)
@@ -186,6 +215,9 @@ private const val SLIDE_START = 98f
 private const val SLIDE_END = 276f
 private const val MOUTH = 50f
 private const val TICKS_Y = 172f
+
+/** Less than elsewhere: the next place is close. */
+private const val PLACE_ROOM = 9f
 
 private const val UNIT = 40f
 private const val HOLE_RADIUS = 0.42f * UNIT

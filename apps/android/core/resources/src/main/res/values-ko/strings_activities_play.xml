@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_play_again": "d0c9c4c71c0845e44efb98086909ad6b3d37df10a89aeacb081e7858739a91e2",
-  "activities_play_along": "87811a9272636c95255329e4b29eed4e0719eed33c40244f53de9e25fea280e3",
   "activities_play_continue": "0b87c20b59c88fe6bd12f75c3e2a868bc4119768e1ec75bdc6eb4744d91c5154",
   "activities_play_half_hole": "1f18085852d874d4163656a7aa3ecb219ed8f915aee5bd598dee3919ef0f26f5",
   "activities_play_hear": "551288fb953e3c3f0df1d0ad5e4fd42976ae88bb9f917c6f2bea9494d7b9c88b",
@@ -19,7 +18,10 @@
   "activities_play_left_ring": "f6839b3749a28ccee50943e10773c6093eaf52455342ed6afd7fa9f3d16503de",
   "activities_play_left_thumb": "22f647bc8798b66342def00cef117f0892daa38b6ad1f357882b0456356dc8d6",
   "activities_play_listens_here": "0733611606b0619b1abedba5f0dbc3d86c92a2be8757458b662f6b1caec08e7a",
+  "activities_play_loosen_string": "11edeb85465b0101a90fe9a680f67135c8dfb1fbf8b59570431acc0f416cd22f",
   "activities_play_microphone_off": "b568235204c1bbc10bc99f3d3afbb530eb25b5734f7360a22aac8e4b1b5ded21",
+  "activities_play_no_fingers": "9f6214225f56cb3cc1b674648bdbfaa2932a07fba461bce85732fd91a60a2b58",
+  "activities_play_no_microphone": "42ffd12334535688fe79d86a8e36e757a98c8978d7b419bd0e258c9aeec560b7",
   "activities_play_no_valves": "01ff66440803a64c19ed16e5834c16d34aa7b04da932ac6426e705f6bcd3d1ad",
   "activities_play_pause": "3224294e71a603db9f29f3ab11ea57109ec1e47e730dafe4c919c6dfcc09cac1",
   "activities_play_paused": "511b6906f018285c8403923ac36c349e20123e7f29b5fd89a3013933cd38df0c",
@@ -31,7 +33,6 @@
   "activities_play_right_middle": "3ce8f882c0cd20576214327b48931c1897ac5e8f7585f467aa899e277f8ab242",
   "activities_play_right_ring": "583e8564fffd8993281706cf5e3bff53c078c0486b38076adb76cf9e95c385a4",
   "activities_play_right_thumb": "08fd54c0a7e45da63bd92ad1a64a2fb7c0c288ee6e823d839c5e5d5b34d5ce8d",
-  "activities_play_sing_along": "cb5476f73aa71d479ac299f7eaa0da810c2f784e929628310c270169ff5eaa3f",
   "activities_play_skip": "d8fd56fe15a713af3fcb3b65b4966c239129638796b7cb5c326d7a36267c52f2",
   "activities_play_slide": "a59978af84e67379556c3a0749b23d821a547296ed200f130ef936c2208e655b",
   "activities_play_start": "680cc4ea75d510ac8e89395e560aa10b6a592a309f7f3ba85bb7025103776183",
@@ -40,6 +41,7 @@
   "activities_play_string_open": "3fe148c2d975101896884c746aed1ce55057e2987aa903a60637e06ff06b4787",
   "activities_play_sung": "c33a82b90216b8cff0260a1aef89aaf26defb9afc3a57650beebd4ac221c251e",
   "activities_play_sung_along": "0eddc2fe34a2b9504f22b5de797f523757955d3982b45b57877f6fbd84f44c79",
+  "activities_play_tighten_string": "3c3ce584b86dc6e391d35e8cd4c24cdfdcb7fee57aa35f2b9b7b23335a4ef61a",
   "activities_play_tune": "a570c1578dce47e1e89a3d3386bc79f1fd7512a02922e58718efacc236f0efb1",
   "activities_play_tune_each": "33d45ad13c65c7c156cd3228e284c79e930c371857b6ca93731e1258a51dee2e",
   "activities_play_tune_string": "4219eb155f33b2726b0355233bb60c50ef8fde78c478ae2795c4f19d6aff59da",
@@ -49,8 +51,11 @@
 }
 -->
 <resources>
-    <string name="activities_play_along">함께 연주하기</string>
-    <string name="activities_play_sing_along">함께 부르기</string>
+    <string name="activities_play_no_microphone">마이크 없이</string>
+    <!-- The title while a string sounds too low: turn its peg to make it tighter. -->
+    <string name="activities_play_tighten_string">줄을 조여 보세요</string>
+    <!-- The title while a string sounds too high: turn its peg to make it looser. -->
+    <string name="activities_play_loosen_string">줄을 풀어 보세요</string>
     <string name="activities_play_left_handed">왼손잡이용</string>
     <string name="activities_play_tune">조율하기</string>
     <string name="activities_play_tune_each">줄을 하나씩 조율하기</string>
@@ -85,6 +90,8 @@
     <string name="activities_play_string_finger">%1$s번 줄, %2$s번 손가락</string>
     <string name="activities_play_key_left">%1$s, 왼손, %2$s번 손가락</string>
     <string name="activities_play_key_right">%1$s, 오른손, %2$s번 손가락</string>
+    <!-- Said by a screen reader: a clarinet note played with every hole open. -->
+    <string name="activities_play_no_fingers">손가락으로 누르지 않기</string>
     <string name="activities_play_no_valves">밸브 누르지 않기</string>
     <plurals name="activities_play_valves">
         <item quantity="other">밸브 %1$s</item>
