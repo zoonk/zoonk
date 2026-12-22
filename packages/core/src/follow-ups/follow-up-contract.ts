@@ -62,10 +62,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({
     input: z.object({
       /** The block whose finish owes it. */
-      blockId: uuidSchema().optional(),
-      /** Unique to a write that skipped or removed blocks, when no block finished. */
-      removalId: uuidSchema().optional(),
-      rewardMissions: z.boolean().optional(),
+      blockId: uuidSchema(),
       sessionId: uuidSchema(),
       source: z.object({ id: z.string(), kind: z.string() }).optional(),
       timeZone: z.string(),

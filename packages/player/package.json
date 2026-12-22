@@ -12,7 +12,6 @@
     "./lesson/say-it-step": "./src/lesson/say-it-step.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
-    "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",
     "./mind-maps/mind-map-deck": "./src/mind-maps/mind-map-deck.ts",
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
     "./preview/activity-answers": "./src/preview/activity-answers.ts",

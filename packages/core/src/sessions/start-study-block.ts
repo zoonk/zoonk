@@ -10,13 +10,12 @@ import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
 import { type MockShape } from "../exams/mocks/mock-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { loadMapReview } from "./_utils/load-map-review";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
 } from "./_utils/start-block-transaction";
 import { findOwnedStudyBlock } from "./_utils/study-session-access";
-import { isMapReview, readBlockPayload } from "./block-payload";
+import { readBlockPayload } from "./block-payload";
 import { type StudyBlockStartInput } from "./contract";
 
 type StartedStudyBlock = Pick<
@@ -45,13 +44,11 @@ export async function startStudyBlock({
   expectedLessonId,
   input,
   sessionId,
-  showsMapReview,
 }: {
   blockId: string;
   expectedLessonId?: string;
   input: StudyBlockStartInput;
   sessionId: string;
-  showsMapReview?: boolean;
 }): Promise<StartStudyBlockResult> {
   const owned = await findOwnedStudyBlock({ blockId, sessionId });
 
@@ -69,15 +66,7 @@ export async function startStudyBlock({
     return { status: "plusRequired" };
   }
 
-  const snapshotAt = new Date();
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
-
-  const startsMapReview =
-    showsMapReview && !block.startedAt && isMapReview(readBlockPayload(block));
-
-  const reviewMaps = startsMapReview
-    ? await (session.goal ? loadMapReview({ goal: session.goal, now: snapshotAt }) : [])
-    : null;
 
   const mockSetup =
     session.goal && readBlockPayload(block).checkpoint?.mock
@@ -91,7 +80,6 @@ export async function startStudyBlock({
         expectedLessonId,
         input,
         mockSetup,
-        reviewMaps,
         session,
         timeZone,
         tx,

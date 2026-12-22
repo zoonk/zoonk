@@ -4948,12 +4948,10 @@ msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Tes leçons"
 
-#. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/mind-maps-screen.tsx
 #: src/mind-maps/own-mind-map-screen.tsx
 #: src/mind-maps/own-mind-maps-list.tsx
-#: src/session/use-block-copy.ts
 #: src/syllabus/subject-more.tsx
 msgctxt "Z9Sg5E"
 msgid "Mind maps"

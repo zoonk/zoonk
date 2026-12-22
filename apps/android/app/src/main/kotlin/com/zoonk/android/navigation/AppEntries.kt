@@ -23,7 +23,6 @@ import com.zoonk.android.feature.goalcontent.goalContentEntries
 import com.zoonk.android.feature.language.languageEntries
 import com.zoonk.android.feature.lessons.lessonsEntries
 import com.zoonk.android.feature.memory.memoryEntries
-import com.zoonk.android.feature.mindmaps.MindMapReviewScreen
 import com.zoonk.android.feature.mindmaps.mindMapsEntries
 import com.zoonk.android.feature.mistakes.mistakesEntries
 import com.zoonk.android.feature.mock.chooser.mockChooserEntries
@@ -37,7 +36,6 @@ import com.zoonk.android.feature.placementtest.placementTestEntries
 import com.zoonk.android.feature.plan.planEntries
 import com.zoonk.android.feature.planlink.planLinkEntries
 import com.zoonk.android.feature.player.playerEntries
-import com.zoonk.android.feature.practice.block.MapReview
 import com.zoonk.android.feature.practice.block.practiceBlockEntries
 import com.zoonk.android.feature.pronunciation.pronunciationEntries
 import com.zoonk.android.feature.recap.recapEntries
@@ -77,7 +75,7 @@ fun appEntries(
         recapEntries(app, navigator)
         playerEntries(app, navigator)
         explainEntries(app, navigator, declined = { question, onNewGoal -> DeclinedGoalPage(question, onNewGoal) })
-        practiceBlockEntries(app, navigator, mapReview = { BlockMapReview(it, app, navigator) })
+        practiceBlockEntries(app, navigator)
         mistakesEntries(app, navigator)
         lessonsEntries(app, navigator)
         certificatesEntries(app, navigator)
@@ -105,21 +103,3 @@ fun appEntries(
         catalogEntries(app, navigator)
         statsEntries(app, navigator)
     }
-
-@Composable
-private fun BlockMapReview(
-    review: MapReview,
-    app: AppContainer,
-    navigator: AppNavigator,
-) = MindMapReviewScreen(
-    goalId = review.goalId,
-    blockId = review.blockId,
-    refs = review.refs,
-    app = app,
-    navigator = navigator,
-    close = review.close,
-    finish = review.finish,
-    keepPlace = review.keepPlace,
-    finishing = review.finishing,
-    finishFailed = review.finishFailed,
-)

@@ -31,7 +31,6 @@
   "mindmaps_empty": "bd61da6acb4d5eb23bfaa4b3ab0fdd740424e18efc67c3cf194a4a4f8042e8f3",
   "mindmaps_empty_stopped": "1fe8df166e6a3f033615795a35795eb8fa4575454b4830b889ca45e3b68314dd",
   "mindmaps_failed": "52df209fee859978bfcacbd24a44a6cdda922276ccce4fcada77ca6380990a29",
-  "mindmaps_finish_review": "0b825e2b6734d9b6a7adcd072a57b3066f921969bf046f4b83d788c1e9eb0e25",
   "mindmaps_fit": "13ce7ea637bbd0381a39ca82b622679f58a53abfb0c3e68542dd559d79e512ca",
   "mindmaps_in_short": "510935e0b38e3a3470604c09f491aaa500aa08dad6b824f8660861ff1b97a43a",
   "mindmaps_learn_about_question": "6ef1270e3ac9cdef3d62cd9080fe43795f415f377d5ff887257947d6edcf2420",
@@ -76,8 +75,6 @@
   "mindmaps_remove": "9d85b1552e2be2eecbab1dfee4d1f260aaaf4485abe734084081006be37f6956",
   "mindmaps_remove_map_failed": "d01080c05fbad587f72433f1a26e5a27c6b45572edcb79803f74675c3b241225",
   "mindmaps_remove_spoken": "32ef42f7fdc03b64f0a365cff21dd3d7cbe44d0c02d7be0bf1f73474e165951e",
-  "mindmaps_review_empty": "441bd95fe0b1720ec179a3f7f98f5252ac3148ea4163883d39a50a1ebccf53d7",
-  "mindmaps_review_progress": "a0e8bdc5559cb437860a62b2166d614028c677508f95f41a9c7ab52fbf6ed0eb",
   "mindmaps_row_title": "66858ed33aa31d5d49a19b4bae7e37ede863966cfc751847b8e3a66eb67bf318",
   "mindmaps_save": "10a84a5b5d7c489b2475721d25fa111249b0463e674e8c0cbe2420405ef409cc",
   "mindmaps_save_failed": "d6f220aeeacf8bf806132b2545c5b6ed1fe3d21a33f19959c553d7154da5fbbc",
@@ -131,9 +128,6 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mindmaps_review_progress">Harita %1$d / %2$d</string>
-    <string name="mindmaps_review_empty">Burada henüz çalışabileceğin bir harita yok.</string>
-    <string name="mindmaps_finish_review">Tekrarı tamamla</string>
     <plurals name="mindmaps_chapter_count">
         <item quantity="one">%d ünite</item>
         <item quantity="other">%d ünite</item>

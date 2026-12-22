@@ -75,7 +75,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   const { blockId, sessionId, timeZone } = parsed.data;
 
   const { data: result, error } = await safeAsync(() =>
-    finishStudyBlock({ blockId, input: { timeZone }, sessionId, showsMapReview: true }),
+    finishStudyBlock({ blockId, input: { timeZone }, sessionId }),
   );
 
   if (error) {

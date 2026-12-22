@@ -50,7 +50,6 @@ const BLOCK: StudyBlockDetail["block"] = {
   kind: "practice",
   lesson: null,
   lessonId: null,
-  maps: null,
   mistakesOnly: false,
   netScored: false,
   oftenTested: false,

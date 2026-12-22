@@ -14,7 +14,6 @@ import { longTaskSchema, mockIdentitySchema, returningLessonSchema } from "./blo
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
-import { studyMapRefSchema } from "./map-review-contract";
 import { missionSchema } from "./mission-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
 import { storyFactsSchema } from "./story-facts";
@@ -137,7 +136,6 @@ const blockPayloadSchema = z.object({
   lessonQuestions: z.array(lessonQuestionSchema).optional(),
   lessonRedoId: z.string().optional(),
   longTask: longTaskSchema.optional(),
-  maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
     .object({ bossWon: z.boolean(), brainPower: brainPowerRewardSchema })
@@ -236,10 +234,6 @@ export function isCallCheckpoint({
   }
 
   return checkpoint.kind === "weekly" ? checkpoint.call === true : goalKind === "language";
-}
-
-export function isMapReview(payload: Pick<BlockPayload, "maps">): boolean {
-  return payload.maps !== null;
 }
 
 export function isRemedialPractice({

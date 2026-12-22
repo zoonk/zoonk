@@ -10,7 +10,6 @@ import {
 } from "./block-identity";
 import { unitCallBlockSchema } from "./block-payload";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
-import { studyMapRefSchema } from "./map-review-contract";
 
 const idSchema = uuidSchema();
 
@@ -111,12 +110,6 @@ export const studyBlockSchema = z
         "Saved generation state of the lesson this block teaches. Null when there is no lesson or the response does not read lesson state.",
       ),
     lessonId: idSchema.nullable(),
-    maps: z
-      .array(studyMapRefSchema)
-      .nullable()
-      .describe(
-        "The ordered mind map deck on the eve of an exam, kept as the block started with it. Null for other work.",
-      ),
     mistakesOnly: z
       .boolean()
       .meta({

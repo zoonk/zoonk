@@ -269,14 +269,14 @@ class QuestionBlockScreenshots {
         name: String,
         fold: Boolean = false,
         dark: Boolean = false,
-        mapReview: Boolean = false,
+        review: Boolean = false,
         direction: LayoutDirection = LayoutDirection.Ltr,
         day: Array<Pair<String, Any?>> = emptyArray(),
     ) {
         val completion: StudyBlockCompletion =
             com.zoonk.android.feature.session.decodeFixture(
                 "study-block-completion",
-                "story" to blockStory(mapReview),
+                "story" to blockStory(review),
                 "missions" to missions,
                 "completedMissions" to JsonArray(listOf(JsonPrimitive("practice"))),
                 "reached" to
@@ -295,10 +295,10 @@ class QuestionBlockScreenshots {
                     ),
                 "blocks" to studyBlocks(PRACTICE to COMPLETED),
                 "blockId" to blockId(0).toString(),
-                "brainPower" to if (mapReview) 0 else 50,
-                "correct" to if (mapReview) 0 else 2,
+                "brainPower" to if (review) 0 else 50,
+                "correct" to if (review) 0 else 2,
                 "nextBlockId" to blockId(1).toString(),
-                "total" to if (mapReview) 0 else 3,
+                "total" to if (review) 0 else 3,
                 *day,
             )
         val cache =
@@ -311,7 +311,7 @@ class QuestionBlockScreenshots {
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     BlockFinished(
                         completion,
-                        review = mapReview,
+                        review = review,
                         onClose = {},
                     )
                 }
@@ -319,14 +319,14 @@ class QuestionBlockScreenshots {
         }
         rule.mainClock.advanceTimeBy(10_000)
         if (fold) rule.unfoldBook(folds)
-        rule.onNodeWithText(appString(if (mapReview) R.string.story_review_complete else R.string.story_practice_complete)).assertExists()
+        rule.onNodeWithText(appString(if (review) R.string.story_review_complete else R.string.story_practice_complete)).assertExists()
         write(name)
     }
 
-    private fun blockStory(mapReview: Boolean): JsonObject {
+    private fun blockStory(review: Boolean): JsonObject {
         val id = blockId(0)
         val opening =
-            if (mapReview) {
+            if (review) {
                 """{"kind":"done","id":"done:$id","taskKind":"review","brainPower":0,"correct":0,"total":0,"netScore":null}"""
             } else {
                 """{"kind":"done","id":"done:$id","taskKind":"practice","brainPower":50,"correct":2,"total":3,"netScore":null},
@@ -343,10 +343,10 @@ class QuestionBlockScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun mapReviewDone() =
+    fun reviewDone() =
         showDone(
-            "map-review-done",
-            mapReview = true,
+            "review-done",
+            review = true,
             day =
                 arrayOf(
                     "blocks" to studyBlocks(REVIEW to COMPLETED),

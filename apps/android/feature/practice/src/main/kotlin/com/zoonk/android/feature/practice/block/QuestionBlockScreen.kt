@@ -8,7 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,13 +15,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
@@ -64,8 +61,6 @@ import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
-import com.zoonk.api.models.StudyBlockMapsInner
-import kotlinx.coroutines.launch
 import java.util.UUID
 
 @Composable
@@ -73,14 +68,12 @@ fun QuestionBlockScreen(
     route: AppRoute.QuestionBlock,
     app: AppContainer,
     navigator: AppNavigator,
-    mapReview: @Composable (MapReview) -> Unit,
 ) {
     QuestionBlock(
         route.sessionId,
         route.blockId,
         app,
         navigator,
-        mapReview,
         onClose = navigator::closeTask,
         onLeave = navigator::leaveTaskFor,
     )
@@ -97,7 +90,6 @@ fun QuestionBlock(
     blockId: String,
     app: AppContainer,
     navigator: AppNavigator,
-    mapReview: @Composable (MapReview) -> Unit,
     onClose: () -> Unit,
     onLeave: (AppRoute) -> Unit,
     finished: (@Composable (StudyBlockCompletion) -> Unit)? = null,
@@ -114,7 +106,7 @@ fun QuestionBlock(
         ) { QuestionBlockViewModel(key, app.questionBlocks, app.todayChoices, app.sessions) }
     val skip = studyBlockSkip(app, navigator) { it.blockId == key.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
-        QuestionBlockContent(viewModel, app, navigator, mapReview, onClose, onLeave, finished)
+        QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
     }
 }
 
@@ -123,7 +115,6 @@ internal fun QuestionBlockContent(
     viewModel: QuestionBlockViewModel,
     app: AppContainer,
     navigator: AppNavigator,
-    mapReview: @Composable (MapReview) -> Unit,
     onClose: () -> Unit,
     onLeave: (AppRoute) -> Unit,
     finished: (@Composable (StudyBlockCompletion) -> Unit)? = null,
@@ -139,12 +130,6 @@ internal fun QuestionBlockContent(
 
     when (val state = loaded) {
         is LoadState.Loaded -> {
-            val block = state.value.block
-            if (block.maps != null) {
-                MapReviewBlock(block, app, navigator, viewModel, mapReview, close, onLeave, finished)
-                return
-            }
-
             LaunchedEffect(state.value) { viewModel.begin(state.value) }
             val shownRead by viewModel.read.collectAsStateWithLifecycle()
             val run by viewModel.state.collectAsStateWithLifecycle()
@@ -182,75 +167,6 @@ internal fun QuestionBlockContent(
         }
 
         LoadState.Empty -> {
-            TaskNotFound(navigator)
-        }
-
-        else -> {
-            RunLoading(close)
-        }
-    }
-}
-
-/** A block's mind maps to review: which they are, the learner's place in them, and how the block ends. */
-class MapReview(
-    val goalId: UUID,
-    val blockId: UUID,
-    val refs: List<StudyBlockMapsInner>,
-    val close: () -> Unit,
-    val finish: ((DraftHandle<MapPlace>) -> Unit)?,
-    val keepPlace: (DraftHandle<MapPlace>, MapPlace) -> Unit,
-    val finishing: Boolean,
-    val finishFailed: Boolean,
-)
-
-@Composable
-private fun MapReviewBlock(
-    block: StudyBlock,
-    app: AppContainer,
-    navigator: AppNavigator,
-    viewModel: QuestionBlockViewModel,
-    mapReview: @Composable (MapReview) -> Unit,
-    close: () -> Unit,
-    onLeave: (AppRoute) -> Unit,
-    finished: (@Composable (StudyBlockCompletion) -> Unit)?,
-) {
-    val review = viewModel.mapReviewFinish.value
-    val saving by viewModel.mapReviewSaving.collectAsStateWithLifecycle()
-    val completion = (review as? MapReviewFinish.Done)?.completion
-    if (completion != null) {
-        if (finished != null) {
-            finished(completion)
-        } else {
-            BlockFinished(completion, true, close, onLeave, navigator::open)
-        }
-        return
-    }
-
-    val summary = app.learnerSummary.summary
-    val learner by summary.collectShown()
-    val goalId = learner.value?.activeGoalId
-    val scope = rememberCoroutineScope()
-    when {
-        goalId != null -> {
-            mapReview(
-                MapReview(
-                    goalId = goalId,
-                    blockId = block.id,
-                    refs = block.maps.orEmpty(),
-                    close = close,
-                    finish = if (block.status == StudyBlock.Status.ACTIVE) viewModel::finishMapReview else null,
-                    keepPlace = viewModel::keepMapReviewPlace,
-                    finishing = saving,
-                    finishFailed = review == MapReviewFinish.Failed,
-                ),
-            )
-        }
-
-        learner is LoadState.Failed -> {
-            RunLoadFailed(close, onRetry = { scope.launch { summary.refresh() } })
-        }
-
-        learner is LoadState.Loaded -> {
             TaskNotFound(navigator)
         }
 

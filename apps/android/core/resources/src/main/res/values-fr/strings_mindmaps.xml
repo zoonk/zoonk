@@ -31,7 +31,6 @@
   "mindmaps_empty": "7be6643e20abacb915a2d212a946707d72cf25001c78f5dbfc1afd4df5603926",
   "mindmaps_empty_stopped": "76094e6a745e12afdb8a79edf582990e38b4d2d7df4be172463706c1116d4abe",
   "mindmaps_failed": "4d8aeedf162644af5d08b0934c6412436a0ac6986fc184084d7fd2d9d13cfe90",
-  "mindmaps_finish_review": "6e20edb637d92bd9729743e39eb168db0971c7ec9e627c2b854bb4051b61d195",
   "mindmaps_fit": "3f91b91c817f76ae407b94fc49afcc196ad499e9cf544af3a271f1ef5e0fc18b",
   "mindmaps_in_short": "e2d3882f2bac2ce645ffcb2c96f779d79ca2d2f6c8fbf1e207187dd96c007c18",
   "mindmaps_learn_about_question": "9caf89961ecba832e0a1920ac9885d6709406cacaa7adbda3bd79757bdac44cb",
@@ -76,8 +75,6 @@
   "mindmaps_remove": "2d28f831d0be6253041c12f977e9e3c7b5437d28a377e3cd9cd78996ccf8793c",
   "mindmaps_remove_map_failed": "4fada6a44e524af41776b29d78ef5963ce8201dccb8064d455c5d27b800fa736",
   "mindmaps_remove_spoken": "11706463dadcc5ae1dc97eaee57485276f502c8b6f44315dd1a2a6ae6c50bb56",
-  "mindmaps_review_empty": "d63faf8b2c05f23284fbdf7db22cc279bf7d507d097276ee3cd832a4b20c08b7",
-  "mindmaps_review_progress": "659cdfc6e17aaa330ad75e8725ef134f391c093397d4a4a2f88dfba42dc6e236",
   "mindmaps_row_title": "9646c5603d66f99b8c793ae7c246bd115d30af4ffdb4af7259231cf12d14ac88",
   "mindmaps_save": "4abdff6818189cf654674ff11057a0d6d4a0f68cf5afe20a1ffed5fe2a30bc27",
   "mindmaps_save_failed": "90cb1eb663657c97b4a21f2ccbde10f5b39fb329631732e393281bf475660150",
@@ -131,9 +128,6 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mindmaps_review_progress">Carte mentale %1$d sur %2$d</string>
-    <string name="mindmaps_review_empty">Il n’y a pas encore de cartes mentales à étudier ici.</string>
-    <string name="mindmaps_finish_review">Terminer la révision</string>
     <plurals name="mindmaps_chapter_count">
         <item quantity="one">%d chapitre</item>
         <item quantity="many">%d chapitres</item>

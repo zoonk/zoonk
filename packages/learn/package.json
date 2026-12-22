@@ -310,7 +310,6 @@
     "./session/study-block-skip-menu": "./src/session/study-block-skip-menu.tsx",
     "./session/up-next": "./src/session/up-next.tsx",
     "./session/use-lesson-readiness": "./src/session/use-lesson-readiness.ts",
-    "./session/use-session-action": "./src/session/use-session-action.ts",
     "./shell/goal-room": "./src/shell/goal-room.ts",
     "./shell/goal-slots": "./src/shell/goal-slots.tsx",
     "./shell/goal-switch-options": "./src/shell/goal-switch-options.ts",

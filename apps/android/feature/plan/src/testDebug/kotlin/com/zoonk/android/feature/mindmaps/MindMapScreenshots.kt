@@ -146,7 +146,7 @@ class MindMapScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun mapReviewMenu() {
+    fun studyMenu() {
         val lesson = chapterLessonMaps().lessons[1].copy(saved = true)
         val chapterId = mapChapter(3)
         val slot = DeckSlot.Lesson(chapterId, lesson.lessonId.toString())
@@ -157,14 +157,12 @@ class MindMapScreenshots {
                     start = 0,
                     slide = { Slide.Lesson(UUID.fromString(chapterId), lesson) },
                     saves = emptyMap(),
-                    actions = STUDY_ACTIONS.copy(finish = {}),
-                    showsProgress = true,
+                    actions = STUDY_ACTIONS,
                 )
             }
         }
-        write("map-review-reader", compose.onRoot().captureRender(scenario = "map-review-reader").asAndroidBitmap())
         compose.onNodeWithContentDescription(appString(R.string.mindmaps_options)).performSemanticsAction(SemanticsActions.OnClick)
-        val name = "map-review-menu"
+        val name = "study-menu"
         write(name, compose.onNode(isPopup()).captureRender(scenario = name).asAndroidBitmap())
     }
 

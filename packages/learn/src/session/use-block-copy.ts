@@ -17,7 +17,6 @@ type BlockCopyInput = Pick<
   | "fullReview"
   | "hasWritingDraft"
   | "kind"
-  | "maps"
   | "mistakesOnly"
   | "patternId"
   | "questions"
@@ -84,13 +83,6 @@ export function useBlockTitle() {
   return (block: BlockCopyInput): string => {
     if (block.checkpoint) {
       return checkpointTitle(block);
-    }
-
-    if (block.maps) {
-      return t({
-        description: "The name of a study step that reviews mind maps the day before an exam.",
-        message: "Mind maps",
-      });
     }
 
     if (block.kind === "review" || block.fullReview) {

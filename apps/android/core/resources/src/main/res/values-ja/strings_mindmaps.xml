@@ -31,7 +31,6 @@
   "mindmaps_empty": "090719d32939ed5dd3a358bae80361ad004d21832f9ff2728eb5cc1a5eb03997",
   "mindmaps_empty_stopped": "00f58805f198cc63ecafe40098b2501028a10cf079e553667e5109cf80da5075",
   "mindmaps_failed": "db4828f42ffac078e9c856b621d3467c3822d802cffd4757b10ace8478003dad",
-  "mindmaps_finish_review": "59795fae44152719c1312dd4a3272c3a520c30ffe6e4f4df280f895537c55f38",
   "mindmaps_fit": "25bb327d7426d900d38a8f3e341ea10e2843f67ceab5143fe12313a9419eaf7b",
   "mindmaps_in_short": "f0d66cba29693fc07d5eaa4b72204893e7db8d2905cdbdf1e417ef90a15f3ad7",
   "mindmaps_learn_about_question": "570a6c9d52860610973168f7ff523df4a65b2dcc915352fa8fe10d181322ead0",
@@ -76,8 +75,6 @@
   "mindmaps_remove": "04244703d5cbac35cd8133d1d43b9d72bda0801510b7d823c0c11718b23dd24d",
   "mindmaps_remove_map_failed": "46959954fce28219a5b40bfc637ee28cf6568301907220adbf31b049c8b456b4",
   "mindmaps_remove_spoken": "6a1f50bd645f407e8b07e3f84c7e2f89a43c71ccaa2677b78528bda32b7edae9",
-  "mindmaps_review_empty": "c927f0118828650e296dff29de00640fb42f5145493407cce69ed92e98066c27",
-  "mindmaps_review_progress": "9ca43160d6dbed7c1ed49c48e0e74298c77c741c5991d807dca47e44bf3e8387",
   "mindmaps_row_title": "ca87cfc326c43b8e006d542244d318580d0f062a3db6da5b8fcdc14817412497",
   "mindmaps_save": "f70109488da1e809d6a79642de33cfee54ce297edfc261fb5b5dffcc7503c8b6",
   "mindmaps_save_failed": "ddbff6317fc6c435e0d8286a9a263a9e8874b5efea97edd2f49463a5c95427c1",
@@ -131,9 +128,6 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mindmaps_review_progress">全%2$d件中%1$d件目のマインドマップ</string>
-    <string name="mindmaps_review_empty">ここにはまだ学習できるマップがありません。</string>
-    <string name="mindmaps_finish_review">復習を終える</string>
     <plurals name="mindmaps_chapter_count">
         <item quantity="other">%d章</item>
     </plurals>
