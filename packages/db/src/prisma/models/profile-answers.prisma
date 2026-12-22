@@ -23,14 +23,6 @@ enum AddressForm {
   neutral
 }
 
-enum LearningNeed {
-  stepByStep    @map("step_by_step")
-  plainWords    @map("plain_words")
-  shortAnswers  @map("short_answers")
-  examplesFirst @map("examples_first")
-  shorterDays   @map("shorter_days")
-}
-
 enum LearnerConditionKind {
   adhd
   autism
@@ -45,7 +37,7 @@ enum LearnerConditionKind {
   other
 }
 
-/// Records the version answered or declined; the answer lives in memory, conditions, needs or the
+/// Records the version answered or declined; the answer lives in memory, conditions, sayings or the
 /// address form. `noticed`: read from the learner's goals, not given by them.
 model ProfileAnswer {
   id         String               @id @default(dbgenerated("uuidv7()")) @db.Uuid

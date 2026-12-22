@@ -54,13 +54,14 @@ describe("getWorkflowAuthHeaders", () => {
     expect(auth.getSession).toHaveBeenCalledTimes(4);
   });
 
-  it("sends a new guest's token at once, whatever session reads are in flight", async () => {
+  it("knows a new guest at once, whatever session reads are in flight", async () => {
     const beforeCheck = Promise.withResolvers<SessionRead>();
     const duringSignIn = Promise.withResolvers<SessionRead>();
 
     auth.getSession
       .mockReturnValueOnce(beforeCheck.promise)
-      .mockReturnValueOnce(duringSignIn.promise);
+      .mockReturnValueOnce(duringSignIn.promise)
+      .mockResolvedValueOnce(session("guest"));
 
     const helpers = await loadHelpers();
 
@@ -78,14 +79,18 @@ describe("getWorkflowAuthHeaders", () => {
       Authorization: "Bearer guest",
     });
 
+    const guestRead = helpers.readBrowserSession();
     duringSignIn.resolve({ data: null, error: null });
+
+    await expect(guestRead).resolves.toStrictEqual(session("guest"));
+
     await feedbackRead;
 
     await expect(helpers.getWorkflowAuthHeaders()).resolves.toStrictEqual({
       Authorization: "Bearer guest",
     });
 
-    expect(auth.getSession).toHaveBeenCalledTimes(2);
+    expect(auth.getSession).toHaveBeenCalledTimes(3);
   });
 
   it("follows the session a read finds, such as another tab's new guest, and keeps it when none is found", async () => {

@@ -603,6 +603,7 @@
   padding: 10px max(var(--st-margin), calc(50vw - 600 * var(--u))) calc(50 * var(--u));
   scrollbar-width: none;
   outline: none;
+  outline-offset: -2px;
 
   @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;

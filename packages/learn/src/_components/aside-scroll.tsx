@@ -35,7 +35,7 @@ export function TaskAsideScroll({ className, ...props }: React.ComponentProps<"d
       className={cn(
         className,
         scrolls &&
-          "scroll-fade-b focus-visible:shadow-ring/50 outline-hidden focus-visible:shadow-[inset_3px_0,inset_-3px_0]",
+          "scroll-fade-b focus-visible:shadow-ring/50 -outline-offset-2 outline-none focus-visible:shadow-[inset_3px_0,inset_-3px_0]",
       )}
       ref={ref}
       role={labelId ? "region" : undefined}
