@@ -90,6 +90,8 @@ class MusicNotesTest {
                 listOf(2, 5, 7, 11),
                 listOf(1, 4, 8),
                 listOf(0, 4, 8),
+                listOf(2, 6, 10),
+                listOf(3, 6, 9),
             )
 
         assertEquals(chords.map { it.third }, chords.map { MusicNotes.spellChord(it.first, it.second) })
