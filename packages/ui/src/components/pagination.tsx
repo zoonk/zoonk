@@ -51,7 +51,7 @@ function PaginationLink({
         "aria-current": isActive ? "page" : undefined,
         className: cn(
           buttonVariants({ className, size, variant: isActive ? "outline" : "ghost" }),
-          isActive && "forced-fill",
+          "picked:forced-fill",
         ),
       },
       props,

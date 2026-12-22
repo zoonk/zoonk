@@ -17,6 +17,12 @@
  * The look and the frame they share with the blog are `posters.css` and `site-frame.css` in `@zoonk/ui`.
  */
 
+/* The header's word, or a menu's or a list's chip, for the page or the part of the site someone is on. */
+.st-chip[aria-current="page"],
+.st-nav-word:is([aria-current="page"], [data-current]) {
+  @apply forced-fill;
+}
+
 /* ================= menus: laptop panels of small posters ================= */
 .st-panel {
   position: fixed;

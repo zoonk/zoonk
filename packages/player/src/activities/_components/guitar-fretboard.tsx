@@ -145,7 +145,7 @@ function StringPicker({
                   "size-3.5 rounded-full border-2",
                   isChecked
                     ? "border-foreground bg-foreground/10 forced-fill"
-                    : "border-muted-foreground/30",
+                    : "border-muted-foreground/30 forced-colors:border-[CanvasText]",
                 )}
               />
             )}

@@ -90,10 +90,6 @@
     color: var(--st-accent);
   }
 
-  &:is([aria-current="page"], [data-current]) {
-    @apply forced-fill;
-  }
-
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
   }

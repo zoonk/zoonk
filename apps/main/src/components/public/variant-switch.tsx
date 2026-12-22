@@ -91,7 +91,7 @@ export function VariantSwitchOption({
 }) {
   return (
     <label
-      className={cn("has-checked:forced-fill relative cursor-pointer", className)}
+      className={cn("picked:forced-fill! relative cursor-pointer", className)}
       data-slot="variant-switch-option"
     >
       <input

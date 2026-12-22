@@ -575,12 +575,10 @@
 
   /*
    * An element with nothing in it is a drawing made of its fill (a meter's part, a chart's bar, a
-   * dot), which forced colors would paint as the page. It keeps its fill there, as an SVG does, and
-   * its line stays the theme's.
+   * dot), which forced colors would paint as the page. It keeps its own colors there, as an SVG does.
    */
   @media (forced-colors: active) {
     :is(div, span):empty {
-      border-color: CanvasText !important;
       forced-color-adjust: none;
     }
   }

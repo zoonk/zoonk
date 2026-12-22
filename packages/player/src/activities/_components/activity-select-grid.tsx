@@ -49,12 +49,11 @@ export function ActivitySelectGridItem({
     <button
       aria-pressed={isSelected}
       className={cn(
-        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:forced-fill data-[held=checked]:border-selected data-[held=unchecked]:border-border! flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-sm tabular-nums transition-colors outline-none select-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent!",
+        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:border-selected data-[held=unchecked]:border-border! flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-sm tabular-nums transition-colors outline-none select-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent!",
         !resultState && !isSelected && "border-border focus-visible:border-ring hover:bg-accent",
         // A tile has no mark of its own, so its pick also takes the text color's line.
-        !resultState &&
-          isSelected &&
-          "bg-selected-tint border-selected not-data-[held=unchecked]:forced-fill",
+        !resultState && isSelected && "bg-selected-tint border-selected",
+        !resultState && "picked:forced-fill",
         resultState === "correct" &&
           "border-success/60 bg-success/10 text-success-text font-medium",
         resultState === "incorrect" &&
