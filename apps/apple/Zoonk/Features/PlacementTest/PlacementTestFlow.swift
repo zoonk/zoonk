@@ -48,12 +48,15 @@ struct PlacementTestFlow: View {
   @State private var run: GenerationWait?
   /// The saves and answers: a test left during one does nothing when it answers.
   @State private var tasks = ScreenTasks()
+  @State private var update = TestUpdate()
 
   private var isOnboarding: Bool { onOnboardingDone != nil }
 
   var body: some View {
     Group {
-      if let read {
+      if update.isNeeded {
+        PracticeLoadFailureView(error: .updateNeeded) {}
+      } else if let read {
         test(read)
           .loads(read, refreshable: false)
           .id(ObjectIdentifier(read))
@@ -301,7 +304,7 @@ struct PlacementTestFlow: View {
       visit.started()
     }
 
-    try await show(try await store.startPlacementTest(goalID: goalID))
+    try await show(try await update.reading { try await store.startPlacementTest(goalID: goalID) })
   }
 
   /// A test that's over finishes in the same save; if that fails, its screen holds the retry.
@@ -335,7 +338,9 @@ struct PlacementTestFlow: View {
     case .stale:
       // A finish whose reply was lost, or another device's, already applied this test: its
       // result shows.
-      reached = phase(for: try await store.placement(goalID: goalID), attemptID: attempt.id)
+      reached = phase(
+        for: try await update.reading { try await store.placement(goalID: goalID) },
+        attemptID: attempt.id)
     }
   }
 
@@ -356,9 +361,11 @@ struct PlacementTestFlow: View {
       let result: Components.Schemas.PlacementAnswerResult
 
       do {
-        result = try await store.answerPlacement(
-          goalID: goalID, itemID: asked.question.itemId, answer: answer,
-          duration: .milliseconds(sent.durationMs), attemptID: asked.attempt.id)
+        result = try await update.reading {
+          try await store.answerPlacement(
+            goalID: goalID, itemID: asked.question.itemId, answer: answer,
+            duration: .milliseconds(sent.durationMs), attemptID: asked.attempt.id)
+        }
       } catch is CancellationError {
         return
       } catch {
@@ -382,7 +389,7 @@ struct PlacementTestFlow: View {
   /// tried again, or moved on without it (another device stopped or answered it), so the screen
   /// follows the read.
   private func reread(after sent: SentAnswer, refused asked: PlacementTestQuestion) async {
-    guard let placement = try? await store.placement(goalID: goalID),
+    guard let placement = try? await update.reading({ try await store.placement(goalID: goalID) }),
       let moved = PlacementTestPhase(refused: asked, placement, onboarding: isOnboarding)
     else {
       failedAnswer = sent
@@ -445,7 +452,9 @@ struct PlacementTestFlow: View {
           return true
         }
 
-        if let placement = try? await store.placement(goalID: goalID), phase == .waiting {
+        if let placement = try? await update.reading({ try await store.placement(goalID: goalID) }),
+          phase == .waiting
+        {
           let arrived =
             placement.activeTestAttempt == nil
             && (placement.status == .asking || placement.status == .done)

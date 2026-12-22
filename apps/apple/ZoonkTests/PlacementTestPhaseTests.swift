@@ -173,7 +173,7 @@ final class PlacementTestPhaseTests: XCTestCase {
     let reading = LevelTest.Question(
       id: "q4", options: ["A", "B", "C", "D"], passage: "Hola", question: "?", skill: .reading,
       audio: nil, audioPending: false)
-    let next = LevelTest.Next(kind: "question", question: reading)
+    let next = LevelTest.Next(kind: .question, question: reading)
 
     XCTAssertEqual(
       LanguageTestPhase(levelTest(answered: 3, next: next, canStop: false), attemptID: "a1"),
@@ -187,7 +187,7 @@ final class PlacementTestPhaseTests: XCTestCase {
     let listening = LevelTest.Question(
       id: "q6", options: ["A", "B", "C", "D"], passage: "Hola", question: "?", skill: .listening,
       audio: nil, audioPending: false)
-    var open = levelTest(answered: 5, next: .init(kind: "question", question: listening))
+    var open = levelTest(answered: 5, next: .init(kind: .question, question: listening))
     open.attemptId = "a1"
 
     XCTAssertEqual(
@@ -195,7 +195,7 @@ final class PlacementTestPhaseTests: XCTestCase {
       .question(
         attemptID: "a1", listening, selectsAll: false, number: 6, total: 12, canStop: false))
 
-    var finished = levelTest(answered: 6, next: .init(kind: "done", question: nil))
+    var finished = levelTest(answered: 6, next: .init(kind: .done, question: nil))
     finished.attemptId = "a1"
     finished.result = PlacementTestResult(finishedAt: .now, lessonsSkipped: 0)
     finished.result?.attemptId = "a1"

@@ -228,13 +228,17 @@ final class UnknownValueTests: XCTestCase {
   }
 
   /// Whether the app shows what's around a value that never changes what it gets. A lesson's
-  /// content is read by types that take each part or leave it, whatever the values beside it, so
-  /// there it means nothing reads the value. Elsewhere a screen may read it only in another state.
+  /// content and a mistake practice are read by types that take each part or leave it, whatever the
+  /// values beside it, so there it means nothing reads the value. Elsewhere a screen may read it
+  /// only in another state.
   private static func isLeftUnread(
     _ site: Contract.Site, known: String,
     result: (Contract.Site, Contract.Change?) async throws -> String
   ) async -> Bool {
-    guard site.within.contains(where: ["PlayableLibraryStep", "TutorFigureContent"].contains) else {
+    guard
+      site.within.contains(
+        where: ["PlayableLibraryStep", "TutorFigureContent", "MistakePractice"].contains)
+    else {
       return false
     }
 

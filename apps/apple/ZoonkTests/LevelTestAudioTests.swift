@@ -35,7 +35,7 @@ final class LevelTestAudioTests: XCTestCase {
   private func test(showing question: LevelTest.Question) -> LevelTest {
     LevelTest(
       status: .ready, startedAt: nil, answered: 2, total: 12, estimatedMinutes: 6, levels: [],
-      next: LevelTest.Next(kind: "question", question: question))
+      next: LevelTest.Next(kind: .question, question: question))
   }
 
   func testTheQuestionTakesItsClipOnceAReadHasIt() async throws {

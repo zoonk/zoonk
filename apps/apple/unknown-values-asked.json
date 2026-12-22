@@ -54,6 +54,7 @@
     "CurrentUserScorePatternsResponse.patterns.times.period",
     "CurrentUserScorePatternsResponse.patterns.weekdays.dayOfWeek",
     "EstimatedScore.scale",
+    "ExamMockSummary.scoring",
     "ExamResult.scale",
     "ExamView.scoring.method",
     "ExamView.scoring.rule",
@@ -83,7 +84,6 @@
     "PointsMinimum.unit",
     "PronunciationGradedPiece.status",
     "ScriptChoice.code",
-    "SketchAssessment.subject",
     "SpeakingCriterion.display",
     "SpeakingPassRule",
     "SpokenWordResult.status",
@@ -100,7 +100,6 @@
     "WritingResultOutputPoints.zeroKind",
     "WrittenPartPoints.minimum.unit",
     "WrittenPartPoints.scale",
-    "WrittenPartPoints.standing",
     "WrittenPractice.subjects.scale",
     "WrittenProjection.objectiveScale"
   ],
@@ -263,14 +262,6 @@
     "WrittenPractice.subjects.writeActions.availability",
     "WrittenProjection.objectiveSource"
   ],
-  "No screen reads it, which no test shows.": [
-    "MistakePractice.practice.cause",
-    "SpeakingPaperTask.mode",
-    "SpeakingPaperTask.stimulus",
-    "SpeakingTask.mode",
-    "SpeakingTask.stimulus",
-    "TutorFigure.form"
-  ],
   "Part of a question, a screen or a saved answer: without it the learner may not be able to answer.": [
     "ActivityHintFocus.kind",
     "BaseMapGeometry.labels.kind",
@@ -332,7 +323,9 @@
     "FocusTestSubject.state",
     "FocusTestSummary.state",
     "GoalReviewStop.status",
+    "GoalReviewStop.wait",
     "GoalStop.status",
+    "GoalStop.wait",
     "GoalStopSkip",
     "GoalStopStart",
     "LanguageConversation.status",

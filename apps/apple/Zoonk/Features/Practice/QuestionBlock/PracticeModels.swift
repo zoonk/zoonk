@@ -311,6 +311,9 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     skillId = try container.decodeIfPresent(String.self, forKey: .skillId)
     unit = try container.decodeIfPresent(PracticeNumericUnit.self, forKey: .unit)
     visual = try container.decodeIfPresent(LessonVisual.self, forKey: .visual)
+
+    // A question about a visual this version can't draw can't be answered, as in a lesson.
+    if visual == .unknown || set?.visual == .unknown { throw UnsupportedAPIEnum() }
   }
 }
 

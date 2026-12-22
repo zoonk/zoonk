@@ -327,7 +327,7 @@ private func makeEntry(
   questions: [String]
 ) -> MistakePracticeEntry {
   MistakePracticeEntry(
-    cause: nil, drill: drill, ideasFirst: drill.isIdeaFirst, mistakeId: mistakeId,
+    drill: drill, ideasFirst: drill.isIdeaFirst, mistakeId: mistakeId,
     questions: questions.map {
       PracticeQuestion(itemId: $0, format: .multipleChoice, question: $0, options: ["x", "y"])
     },

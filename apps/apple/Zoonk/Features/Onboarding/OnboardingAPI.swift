@@ -264,12 +264,17 @@ struct LevelTest: Decodable, Equatable, Sendable {
   }
 
   struct Next: Decodable, Equatable, Sendable {
-    /// `question`; `confirmation`, a question at the level the answers propose, where every right
-    /// option is picked; or `done`.
-    let kind: String
+    enum Kind: String, Decodable, Sendable {
+      case question
+      /// A question at the level the answers propose, where every right option is picked.
+      case confirmation
+      case done
+    }
+
+    let kind: Kind
     let question: Question?
 
-    var isQuestion: Bool { kind == "question" || kind == "confirmation" }
+    var isQuestion: Bool { kind != .done }
   }
 
   /// The open test; nil before one starts.
@@ -656,7 +661,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.askable()
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -675,7 +680,9 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      let answered = try response.body.json
+      _ = try answered.placement.askable()
+      return answered
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -692,7 +699,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.askable()
     case .unauthorized:
       throw APIError.unauthorized
     default:

@@ -313,6 +313,10 @@ let contractReaders: [String: ContractReader] = [
   "createGoalMindMapGenerations": {
     try await MindMapsAPI(clients: $0).createAll(token: "t", goalId: "1") as Any
   },
+  "saveMindMap": {
+    try await MindMapsAPI(clients: $0).save(
+      token: "t", goalId: "1", key: MindMapKey(kind: .chapter, targetId: "1"), saved: true)
+  },
   "getLibraryMindMap": {
     try await OwnMindMapsAPI(clients: $0).publicMap(token: "t", slug: "1")
   },
