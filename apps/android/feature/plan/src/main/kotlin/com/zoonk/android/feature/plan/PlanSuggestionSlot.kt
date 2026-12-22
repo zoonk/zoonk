@@ -161,7 +161,6 @@ internal class Slot(
     val state: SlotState,
     val layout: SuggestionLayout,
     val focus: SlotFocus,
-    /** The options ticked of each exam choice by its group, from above the panes. */
     val examPicks: Map<String, MutableState<List<String>>>,
 ) {
     val answered: SlotResult? get() = state.answered(edits)

@@ -14,7 +14,6 @@ enum TodaySheet: Identifiable {
   var id: Self { self }
 }
 
-/// What a sheet's row leads to, once the sheet is down.
 enum TodayAfterSheet {
   case mission(StudyMission)
   case onboardingStep(OnboardingMissions.Opens)

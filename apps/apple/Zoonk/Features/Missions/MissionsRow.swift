@@ -21,7 +21,6 @@ struct MissionsRow: View {
   }
 }
 
-/// What `MissionsRow` opens: the day's missions, one row each.
 struct MissionsSheet: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
