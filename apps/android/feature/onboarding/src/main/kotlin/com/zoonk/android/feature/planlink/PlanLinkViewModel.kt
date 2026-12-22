@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PlanLinkStarted
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.course.CourseStartFailure
 import com.zoonk.android.feature.onboarding.goalLimitReason
@@ -20,8 +21,8 @@ internal class PlanLinkViewModel(
     /** This visit to the shared plan: the goal it started opens, or its failure shows, only on it. */
     val visit = Visit()
 
-    /** The learner's own goal from the plan started: their Plan opens. */
-    val started = visit.outcome<Unit>()
+    /** The learner's own goal from the plan started: its setup opens, or their Plan for one they already had. */
+    val started = visit.outcome<PlanLinkStarted>()
 
     private val startFailure = visit.outcome<CourseStartFailure>()
 
@@ -66,15 +67,18 @@ internal class PlanLinkViewModel(
         }
     }
 
-    fun start(planId: String) {
+    fun start(
+        planId: String,
+        language: String,
+    ) {
         if (isStarting) return
         isStarting = true
         startFailure.clear()
         val asked = visit.number
         viewModelScope.launch {
-            when (val outcome = store.startFromPlanLink(planId)) {
+            when (val outcome = store.startFromPlanLink(planId, language)) {
                 is WriteOutcome.Done -> {
-                    started.send(asked, Unit)
+                    started.send(asked, outcome.value)
                 }
 
                 is WriteOutcome.Refused -> {

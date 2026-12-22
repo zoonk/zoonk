@@ -352,10 +352,11 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): GoalStart {
+    ): PlanLinkStarted {
         fromPlans += planId to input
         refusal?.let { throw it }
-        return GoalStart(goal = goalCreated().goals.single(), onboardingMissions = null)
+        val goal = goalCreated().goals.single()
+        return PlanLinkStarted(goal.id.toString(), isNew = true)
     }
 
     var setup: (String) -> PathOnboarding = { throw ApiException(ApiError.NotFound) }
