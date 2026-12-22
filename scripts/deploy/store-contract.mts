@@ -11,7 +11,6 @@ const OUTPUT_LIMIT_MB = 256;
 const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
 const ROOT = resolve(import.meta.dirname, "../..");
 
-/** The code that calls the API in each app. */
 const SOURCES = {
   Android: [":(glob)apps/android/**/src/main/**/*.kt"],
   iOS: [":(glob)apps/apple/Zoonk/**/*.swift", ":(glob)apps/apple/ZoonkCore/Sources/**/*.swift"],
@@ -134,7 +133,6 @@ function matters({ id, level }: ContractChange) {
   return HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
 }
 
-/** What may stop an app built from `released` from working with `current`. */
 export function contractChanges({ current, released }: { current: string; released: string }) {
   const folder = mkdtempSync(join(tmpdir(), "zoonk-store-contract-"));
 

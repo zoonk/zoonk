@@ -93,7 +93,6 @@ function changes(schemas: Record<string, unknown>, paths?: Record<string, unknow
   });
 }
 
-/** The released union with its `Choice` replaced by a schema of another name. */
 function renamedChoice(schema: unknown) {
   return {
     Picked: schema,
