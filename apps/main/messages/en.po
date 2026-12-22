@@ -2030,12 +2030,11 @@ msgctxt "deviceLogin.Yq_rew"
 msgid "Suggest edits"
 msgstr "Suggest edits"
 
-#. At the end of the Suggest edits row on the CLI login page: nothing changes until a person approves it.
-#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#. At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.Ygnj_F"
-msgid "you approve"
-msgstr "you approve"
+msgctxt "deviceLogin.CyZoUv"
+msgid "your team approves"
+msgstr "your team approves"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
@@ -2058,6 +2057,12 @@ msgstr "The CLI reads production data as {email}, such as accounts, plans and an
 msgctxt "deviceLogin.deulsC"
 msgid "Propose content fixes"
 msgstr "Propose content fixes"
+
+#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "deviceLogin.Ygnj_F"
+msgid "you approve"
+msgstr "you approve"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.IpYj6L"

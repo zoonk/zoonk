@@ -56,7 +56,7 @@ export function ConnectForm({
       )}
       <p className="text-sm text-balance">
         {t(
-          "{tool} can read company data and suggest edits. Nothing changes without your approval.",
+          "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves.",
           { tool },
         )}
       </p>

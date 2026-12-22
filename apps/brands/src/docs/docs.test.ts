@@ -21,6 +21,7 @@ describe("the guide to connecting an AI tool", () => {
   it("links only to pages it has, and lists each for an AI", () => {
     const known = new Set<string>([
       ...DOC_SLUGS.map((slug) => getDocPath(slug)),
+      "/",
       "/docs/openapi.json",
     ]);
 

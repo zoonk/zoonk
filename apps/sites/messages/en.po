@@ -203,6 +203,11 @@ msgid "Review the warning, choose Create as a plugin and install it."
 msgstr "Review the warning, choose Create as a plugin and install it."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "XcIh2I"
+msgid "Log in to Zoonk and pick your company."
+msgstr "Log in to Zoonk and pick your company."
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "F5NB4h"
 msgid "Open Grok"
 msgstr "Open Grok"
@@ -213,9 +218,9 @@ msgid "In Connectors, choose New Connector, then Custom."
 msgstr "In Connectors, choose New Connector, then Custom."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "zPrmXE"
-msgid "Paste the address and sign in."
-msgstr "Paste the address and sign in."
+msgctxt "au9EIi"
+msgid "Paste the address."
+msgstr "Paste the address."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "9WyylR"
@@ -228,14 +233,14 @@ msgid "Command line guide"
 msgstr "Command line guide"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "yfYyvt"
-msgid "Run the command in your terminal."
-msgstr "Run the command in your terminal."
+msgctxt "sqFK9S"
+msgid "Run the command in your terminal. You need Node.js 24 or later."
+msgstr "Run the command in your terminal. You need Node.js 24 or later."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "24QwmD"
-msgid "Open the link and enter the code from your terminal."
-msgstr "Open the link and enter the code from your terminal."
+msgctxt "ZxDOzJ"
+msgid "Your browser opens. Check that it shows the same code, and approve."
+msgstr "Your browser opens. Check that it shows the same code, and approve."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 #: src/components/dashboard/settings/connected-tools.tsx
@@ -1642,6 +1647,18 @@ msgstr "Invited"
 msgctxt "OKhxcB"
 msgid "{name} (you)"
 msgstr "{name} (you)"
+
+#. An example of what a company asks its own AI, such as Claude, about its Zoonk page.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "-k0v4I"
+msgid "Add our new return policy to the course. And what did customers struggle with this week?"
+msgstr "Add our new return policy to the course. And what did customers struggle with this week?"
+
+#. The AI's answer: it lists what customers struggled with (not shown), and the return policy waits for someone on the company's team.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "j8YcCd"
+msgid "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
+msgstr "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "sqZ1KN"
