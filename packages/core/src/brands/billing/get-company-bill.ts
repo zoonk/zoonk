@@ -8,6 +8,7 @@ import { toCents, toWorkKey } from "./_utils/bill-amounts";
 import { COMPANY_PLAN, PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
 import { isCompanyFull } from "./full-bills";
+import { listWaitingRewrites } from "./hold-approved-rewrite";
 import type Stripe from "stripe";
 
 const INVOICES_SHOWN = 24;
@@ -35,20 +36,22 @@ function toPlanStatus(subscription: Subscription | null): CompanyPlanStatus {
 
 /** Edits whose pictures or audio wait, and lessons whose rewrite does. */
 async function countWaiting(organizationId: string): Promise<CompanyMonth["waiting"]> {
-  const [changes, lessons] = await Promise.all([
+  const [changes, flagged, approved] = await Promise.all([
     prisma.contentFix.count({
       where: { mediaOwedAt: { not: null }, organizationId, status: "proposed" },
     }),
-    prisma.lesson.count({
+    prisma.lesson.findMany({
+      select: { id: true },
       where: {
         contentStatus: "completed",
         organizationId,
         reviewFlags: { some: { status: "open" } },
       },
     }),
+    listWaitingRewrites(organizationId),
   ]);
 
-  return { changes, lessons };
+  return { changes, lessons: new Set([...flagged.map(({ id }) => id), ...approved]).size };
 }
 
 async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise<CompanyMonth> {
