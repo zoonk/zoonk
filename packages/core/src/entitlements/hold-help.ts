@@ -46,5 +46,5 @@ export async function holdHelp({
       userId,
     }));
 
-  return held?.ids[0] ?? null;
+  return held?.status === "held" ? (held.ids[0] ?? null) : null;
 }
