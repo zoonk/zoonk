@@ -5,6 +5,7 @@ import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
+import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getPastedTitle } from "@zoonk/learn/onboarding/entry/pasted-material";
@@ -62,9 +63,7 @@ function Refused({ refusal }: { refusal: Refusal }) {
   return refusal.status === "limitReached" ? (
     <LimitLine limit={refusal} />
   ) : (
-    <p className="text-destructive-text text-sm" role="alert">
-      {t("We couldn’t send your question. Try again.")}
-    </p>
+    <ChangeSaveError>{t("We couldn’t send your question. Try again.")}</ChangeSaveError>
   );
 }
 

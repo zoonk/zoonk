@@ -7,6 +7,7 @@ import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";
 import { askToWriteLesson } from "@/lib/lessons/lesson-writing-request";
 import { withOrigin } from "@/lib/public/public-hrefs";
 import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
+import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { LogInIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -61,6 +62,8 @@ function useLessonStart({ lessonId, origin }: { lessonId: string; origin: string
 /** The start button above is the way to try again, so the failure only offers logging in. */
 function StartFailure() {
   const t = useExtracted();
+
+  useReportShownFailure("a lesson that didn't open");
 
   return (
     <div
