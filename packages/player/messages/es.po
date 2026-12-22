@@ -344,6 +344,7 @@ msgstr "Mostrar el código que funciona"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/play/play-screen.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/activities/sketch/reopen-sketch.tsx
@@ -2538,6 +2539,7 @@ msgid "Start"
 msgstr "Empezar"
 
 #: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "3kJE8G"

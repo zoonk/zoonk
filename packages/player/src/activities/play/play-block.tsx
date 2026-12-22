@@ -44,7 +44,7 @@ import { useMicrophoneNote } from "./microphone-note";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, partSegments, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
-import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
+import { type PlayWork, isPlayedOut, newPlayWork, toPlayedSet } from "./play-work";
 import { PlayedStrips } from "./played-strips";
 import { type PlaySet, usePlaySet } from "./use-play-set";
 import { useSetWords } from "./use-set-words";
@@ -206,7 +206,13 @@ function BlockSet({
     () => readPlayWork({ [PLAY_WORK_KEY]: readKept(key) ?? "" }) ?? newPlayWork(score),
   );
 
-  const [view, setView] = useState<View>(() => (work.listened || work.isAlong ? "set" : "bridge"));
+  const [view, setView] = useState<View>(() => {
+    if (isPlayedOut({ parts: score.parts, work })) {
+      return "result";
+    }
+
+    return work.listened || work.isAlong ? "set" : "bridge";
+  });
 
   const [status, setStatus] = useState<"failed" | "finishing" | "idle">("idle");
 

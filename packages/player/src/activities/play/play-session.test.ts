@@ -38,9 +38,15 @@ const SECOND = 1000;
 /** A set with a clock moved by hand, and an ear that hears what the test says was played. */
 function openSet({
   fields = play.fields,
+  starts = true,
   tunes = false,
   work,
-}: { fields?: { instrument: string; parts: unknown[] }; tunes?: boolean; work?: PlayWork } = {}) {
+}: {
+  fields?: { instrument: string; parts: unknown[] };
+  starts?: boolean;
+  tunes?: boolean;
+  work?: PlayWork;
+} = {}) {
   const score = scorePlay(playFieldsSchema.parse(fields));
 
   if (!score) {
@@ -112,7 +118,9 @@ function openSet({
     }
   }
 
-  start();
+  if (starts) {
+    start();
+  }
 
   return {
     clicks,
@@ -372,6 +380,17 @@ describe("a part that keeps time", () => {
     };
 
     expect(openSet({ fields, work }).read()).toMatchObject({ marks: [[]], step: 0 });
+  });
+
+  it("keeps what was played when a finished set is opened again", () => {
+    const set = openSet({ fields });
+    set.wait(60 * SECOND);
+    const work = set.read();
+
+    expect(openSet({ fields, starts: false, work }).read()).toMatchObject({
+      marks: work.marks,
+      stage: "done",
+    });
   });
 });
 

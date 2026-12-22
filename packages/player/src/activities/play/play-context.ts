@@ -2,7 +2,7 @@ import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contr
 import { type Listener, type ListenerEvent } from "../../listening/listener";
 import { type PlayHint } from "./play-help";
 import { type PlayTimeline } from "./play-timeline";
-import { type PlayMark, type PlayWork } from "./play-work";
+import { type PlayMark, type PlayWork, isPlayedOut } from "./play-work";
 import { type TuningView } from "./tuning";
 
 const TARGET_MS = 1200;
@@ -68,7 +68,7 @@ export function createPlayContext({
     hummed: 0,
     isSounding: false,
     listensNext: false,
-    stage: "idle",
+    stage: isPlayedOut({ parts: score.parts, work }) ? "done" : "idle",
     step: work.marks[work.part]?.length ?? 0,
     timeline: null,
     tuning: null,
