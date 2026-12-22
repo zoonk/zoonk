@@ -6,8 +6,7 @@ import {
 } from "@zoonk/learner-web/components/learn/learner-site";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { BRAND_NAME } from "@zoonk/utils/brand";
-
-const ACCOUNT_SITE = "https://www.zoonk.com";
+import { MAIN_URL } from "@zoonk/utils/url";
 
 const SITE: LearnerSite = {
   homeHref: "/",
@@ -15,12 +14,12 @@ const SITE: LearnerSite = {
   name: BRAND_NAME,
   // The account covers every site, so its own pages stay on zoonk.com.
   places: {
-    certificates: `${ACCOUNT_SITE}/certificates`,
-    profile: `${ACCOUNT_SITE}/profile`,
-    stats: `${ACCOUNT_SITE}/stats`,
-    support: `${ACCOUNT_SITE}/support`,
+    certificates: `${MAIN_URL}/certificates`,
+    profile: `${MAIN_URL}/profile`,
+    stats: `${MAIN_URL}/stats`,
+    support: `${MAIN_URL}/support`,
   },
-  privacyHref: `${ACCOUNT_SITE}/privacy`,
+  privacyHref: `${MAIN_URL}/privacy`,
 };
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
