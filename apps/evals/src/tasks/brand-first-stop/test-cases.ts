@@ -107,4 +107,19 @@ export const TEST_CASES = [
     need: "Stack mixed boxes without lifting them",
     question: "we stack mixed boxes by hand at the end of the line and backs are giving out",
   }),
+  toCase({
+    at: "roaster",
+    helps: ["P1"],
+    id: "en-roaster-sour-espresso",
+    need: "Make espresso taste less sour",
+    question: "my espresso at home always tastes sour and I don't know what to change",
+  }),
+  toCase({
+    absent: ["related lesson"],
+    at: "booking",
+    helps: ["P5"],
+    id: "en-booking-product-near-the-need",
+    need: "Notice when the booking page stops working",
+    question: "my page goes down and I only find out when someone complains",
+  }),
 ];

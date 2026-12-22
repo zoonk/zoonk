@@ -20,6 +20,10 @@
     "typecheck": "node ../../scripts/dev/typegen.mts brands && tsrs --noEmit"
   },
   "dependencies": {
+    "@mdx-js/loader": "catalog:",
+    "@mdx-js/react": "catalog:",
+    "@next/mdx": "catalog:",
+    "@types/mdx": "catalog:",
     "@vercel/analytics": "catalog:",
     "@zoonk/brand-prices": "workspace:*",
     "@zoonk/ui": "workspace:*",

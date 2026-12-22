@@ -56,13 +56,13 @@ export async function toTaskAnalytics({
   workflowRunId,
 }: CheckContext): Promise<LessonAnalytics> {
   const lesson = await prisma.lesson.findUnique({
-    select: { ownerId: true },
+    select: { visibility: true },
     where: { id: lessonId },
   });
 
   return {
     ...analytics,
-    contentScope: lesson?.ownerId ? "personal" : "shared",
+    contentScope: lesson?.visibility === "private" ? "personal" : "shared",
     traceId: workflowRunId,
   };
 }

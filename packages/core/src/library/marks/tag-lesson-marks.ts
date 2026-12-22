@@ -37,7 +37,6 @@ async function findLessonToTag(lessonId: string) {
     select: {
       id: true,
       language: true,
-      ownerId: true,
       stagedSummary: true,
       steps: {
         orderBy: { position: "asc" },
@@ -47,6 +46,7 @@ async function findLessonToTag(lessonId: string) {
       summary: true,
       targetLanguage: true,
       title: true,
+      visibility: true,
     },
     where: { id: lessonId },
   });
@@ -224,7 +224,7 @@ export async function tagLessonMarks({
     return null;
   }
 
-  const contentScope = lesson.ownerId ? "personal" : "shared";
+  const contentScope = lesson.visibility === "private" ? "personal" : "shared";
   const steps = toTaggedSteps(lesson);
   const map = readSavedLessonMap(lesson.summary);
 

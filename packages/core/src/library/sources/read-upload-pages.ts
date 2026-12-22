@@ -14,7 +14,14 @@ import { readUploadedBlob, stagePdf } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {
   const source = await prisma.source.findFirst({
-    select: { blobUrl: true, mimeType: true, ownerId: true, structure: true, updatedAt: true },
+    select: {
+      blobUrl: true,
+      mimeType: true,
+      organizationId: true,
+      ownerId: true,
+      structure: true,
+      updatedAt: true,
+    },
     where: { id: sourceId, kind: "upload", readState: "owed", visibility: "private" },
   });
 
@@ -28,6 +35,7 @@ export async function findOwedUpload(sourceId: string) {
     blobUrl: source.blobUrl,
     indices: structure?.visualPages ?? [],
     mimeType: source.mimeType,
+    organizationId: source.organizationId,
     ownerId: source.ownerId,
     updatedAt: source.updatedAt,
   };
@@ -84,10 +92,14 @@ export async function readPublicPdfPage({
   return image ? transcribePage({ analytics: { contentScope: "shared" }, image }) : null;
 }
 
-export async function readUploadPage(input: PageInput): Promise<string | null> {
+/** `holdId` is the company's, for its own document. */
+export async function readUploadPage({
+  holdId,
+  ...input
+}: PageInput & { holdId?: string }): Promise<string | null> {
   const { upload } = input;
 
-  if (!("public" in upload) && !upload.ownerId) {
+  if (!("public" in upload) && !upload.ownerId && !upload.organizationId) {
     throw new Error("The uploaded material could not be opened");
   }
 
@@ -101,7 +113,7 @@ export async function readUploadPage(input: PageInput): Promise<string | null> {
     analytics:
       "public" in upload
         ? { contentScope: "shared" }
-        : { contentScope: "personal", distinctId: upload.ownerId ?? undefined },
+        : { contentScope: "personal", distinctId: upload.ownerId ?? undefined, holdId },
     image,
   });
 }

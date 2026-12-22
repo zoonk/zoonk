@@ -33,6 +33,7 @@ async function findSourceCandidateIds({
   return findRankedIds({
     document: SOURCE_DOCUMENT,
     filters: sql`s.language = ${request.language}
+      AND s.organization_id IS NULL
       AND s.visibility = 'public'
       AND ${READABLE_SOURCE_FILTER}`,
     search,

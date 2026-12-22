@@ -4,13 +4,16 @@ import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
 type Words = {
+  /** The way out, where "Cancel" would read as the action itself. */
+  stay?: string;
   /** Who or what it's about, under the question. */
   subject?: string;
   /** What follows from it, when the question doesn't say it all. */
-  after?: string;
+  after?: React.ReactNode;
   title: string;
 };
 
@@ -46,6 +49,7 @@ async function getWordsByKind(): Promise<WordsByKind> {
           today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
         }),
       }),
+      stay: t("Keep subscription"),
       title: t("Cancel your subscription?"),
     }),
     changeMemberRole: ({ email, name, role }) => ({
@@ -59,17 +63,18 @@ async function getWordsByKind(): Promise<WordsByKind> {
     }),
     connectDomain: ({ hostname }) => ({
       after: t("Next, you’ll add a record where you manage this domain."),
-      title: t("Use {domain} for your page?", { domain: hostname }),
+      subject: hostname,
+      title: t("Use this domain for your page?"),
     }),
     disconnectDomain: ({ hostname }) => ({
       after: t("Links to it stop working. Your zoonk.app address stays."),
-      title: t("Stop using {domain}?", { domain: hostname }),
+      subject: hostname,
+      title: t("Stop using this domain?"),
     }),
     exportPeople: ({ people }) => ({
-      after: t("The file has names and emails. You can download it for an hour."),
-      title: t("{count, plural, one {Download # person?} other {Download # people?}}", {
-        count: people,
-      }),
+      after: t("You can download the file for an hour."),
+      subject: t("{count, plural, one {# person} other {# people}}", { count: people }),
+      title: t("Download names and emails?"),
     }),
     inviteMember: ({ email, role }) => ({
       after: roles[role],
@@ -103,7 +108,24 @@ async function getWordsByKind(): Promise<WordsByKind> {
             title: t("Keep your subscription?"),
           }
         : {
-            after: t("You’ll pay on the next page."),
+            after: t.rich({
+              description:
+                "Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.",
+              message:
+                "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>.",
+              values: {
+                terms: (chunks) => (
+                  <a
+                    className="soft-link"
+                    href={getCompanyTermsUrl(locale)}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              },
+            }),
             title: t("Subscribe for {price} a month?", { price: price(monthlyCents) }),
           },
   };

@@ -49,6 +49,7 @@
     "./tasks/brands/brand-site-kind": "./src/tasks/brands/brand-site-kind.ts",
     "./tasks/brands/check-brand-explorer": "./src/tasks/brands/check-brand-explorer.ts",
     "./tasks/brands/company-box-label": "./src/tasks/brands/company-box-label.ts",
+    "./tasks/brands/find-changed-lessons": "./src/tasks/brands/find-changed-lessons.ts",
     "./tasks/brands/group-brand-tickets": "./src/tasks/brands/group-brand-tickets.ts",
     "./tasks/brands/read-job-posting": "./src/tasks/brands/read-job-posting.ts",
     "./tasks/brands/search-brand-site": "./src/tasks/brands/search-brand-site.ts",

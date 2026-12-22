@@ -2,7 +2,7 @@ import { getPathname } from "@/i18n/navigation";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { BRANDS_URL } from "@zoonk/utils/url";
 
-export const PAGES = ["/", "/pricing"] as const;
+export const PAGES = ["/", "/pricing", "/terms"] as const;
 
 type Page = (typeof PAGES)[number];
 

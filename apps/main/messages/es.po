@@ -1626,6 +1626,11 @@ msgid "You keep it until {date}. After that, new lessons use each learner’s ow
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "KiHDv6"
+msgid "Keep subscription"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
 msgstr ""
@@ -1651,8 +1656,8 @@ msgid "Next, you’ll add a record where you manage this domain."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "08pI-O"
-msgid "Use {domain} for your page?"
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1661,18 +1666,23 @@ msgid "Links to it stop working. Your zoonk.app address stays."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8AnV-O"
-msgid "Stop using {domain}?"
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "g8v2rA"
-msgid "The file has names and emails. You can download it for an hour."
+msgctxt "x_aeEl"
+msgid "You can download the file for an hour."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8lCWlw"
-msgid "{count, plural, one {Download # person?} other {Download # people?}}"
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "sSu6hm"
+msgid "Download names and emails?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1735,9 +1745,10 @@ msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
 msgstr ""
 
+#. Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xmrv2_"
-msgid "You’ll pay on the next page."
+msgctxt "sREtPZ"
+msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -2397,6 +2408,21 @@ msgstr ""
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr ""
+
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Quiero"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Crear mi plan"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3946,13 +3972,6 @@ msgstr "Herramientas"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "Ver precios"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "Quiero"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6719,11 +6738,6 @@ msgstr "No pudimos iniciar el pago. Escríbenos a contacto@zoonk.com"
 msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "Idioma"
-
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Crear mi plan"
 
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"

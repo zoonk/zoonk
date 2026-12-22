@@ -1,6 +1,7 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { answerForCompany } from "../brands/problems/answer-for-company";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
@@ -32,6 +33,7 @@ export type BackgroundTask = Exclude<
       | "answerResearchUpload"
       | "checkSpeechClip"
       | "checkUploadVisibility"
+      | "readBrandDocument"
       | "readUpload"
       | "makeChapterMindMap"
       | "makeMindMap"
@@ -155,6 +157,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
     case "prepareContentFixMedia":
     case "voiceContentFix":
       return prepareContentFixMedia(task.input.fixId);
+    case "answerBrandProblem":
+      return answerForCompany(task.input.problemId);
     case "endWebPlusBesideStore":
       return endWebPlusBesideStoreStep(userId);
     case "askToCancelSecondStorePlus":
