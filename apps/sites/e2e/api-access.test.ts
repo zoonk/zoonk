@@ -1,74 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { type APIRequestContext } from "@playwright/test";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { prisma } from "@zoonk/db";
 import { isLearnerOperation } from "../src/lib/learner-api";
-import {
-  type Ids,
-  type Operation,
-  getPathNames,
-  listAddresses,
-  operations,
-  toBody,
-} from "./operations";
+import { callAll, describeCalls } from "./call-api";
+import { type Ids, type Operation, getPathNames, operations } from "./operations";
 import { listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { expect, test } from "./test";
 
 const REFUSED = 400;
 const SERVER_FAILURE = 500;
-const AT_ONCE = 8;
-
-type Call = { address: string; operation: Operation; status: number; text: string };
-
-async function callAll({
-  headers,
-  ids,
-  operations: asked,
-  origin,
-  request,
-}: {
-  headers: Record<string, string>;
-  ids: Ids;
-  operations: Operation[];
-  origin: string;
-  request: APIRequestContext;
-}): Promise<Call[]> {
-  const calls = asked.flatMap((operation) =>
-    listAddresses({ ids, operation }).map((address) => ({ address, operation })),
-  );
-
-  const answers: Call[] = [];
-  const waiting = calls.values();
-
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (const { address, operation } of waiting) {
-        const { body, method } = operation;
-
-        // oxlint-disable-next-line eslint/no-await-in-loop -- Each worker takes the next call once its own is answered.
-        const response = await request.fetch(`${origin}/v1${address}`, {
-          data: body && toBody({ ids, schema: body }),
-          headers,
-          maxRedirects: 0,
-          method: method.toUpperCase(),
-        });
-
-        // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
-        const text = await response.text();
-        answers.push({ address, operation, status: response.status(), text });
-      }
-    }),
-  );
-
-  return answers;
-}
-
-function describeCalls(calls: Call[]) {
-  return calls.map(
-    ({ address, operation, status, text }) =>
-      `${operation.method} ${address} -> ${status} ${text.slice(0, 200)}`,
-  );
-}
 
 /** The operation's address names something of the learner's, not only the shared catalog's. */
 function namesLearnerRow({ ids, operation }: { ids: Ids; operation: Operation }) {

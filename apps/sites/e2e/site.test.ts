@@ -1,31 +1,10 @@
-import { randomUUID } from "node:crypto";
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { prisma } from "@zoonk/db";
 import { listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { type Account, CURRENT, ELSEWHERE, PERSONAL, siteAccount, siteToken } from "./site-account";
+import { fill, routes } from "./site-pages";
 import { expect, test } from "./test";
-
-const routes = readdirSync(join(process.cwd(), "src/app/[host]/[lang]"), {
-  encoding: "utf8",
-  recursive: true,
-})
-  .filter((file) => file.endsWith("page.tsx"))
-  .map((file) =>
-    file
-      .split("/")
-      .filter((part) => !(part.startsWith("(") || part === "page.tsx"))
-      .join("/"),
-  );
-
-function fill(route: string, ids: Record<string, string | undefined>) {
-  return route.replaceAll(
-    /\[(?<key>[^/]+?)\]/gu,
-    (_match, key: string) => ids[key] ?? randomUUID(),
-  );
-}
 
 for (const custom of [false, true]) {
   test.describe(custom ? "custom domain" : "company subdomain", () => {
