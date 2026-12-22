@@ -872,6 +872,7 @@ describe("live calls", () => {
     vi.mocked(closeLiveCallSession).mockResolvedValue("held");
 
     await expect(reserve(other.id)).resolves.toStrictEqual({
+      connectionId: first.connectionId,
       conversationId: conversation.id,
       status: "callInProgress",
     });
