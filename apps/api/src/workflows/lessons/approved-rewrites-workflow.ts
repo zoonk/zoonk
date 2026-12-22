@@ -4,7 +4,7 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { holdLessonUpkeepStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { holdApprovedRewriteStep, settleHoldStep } from "../brands/steps/hold-steps";
 import { moveCourse } from "../products/move-course";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
@@ -20,11 +20,11 @@ const MAX_ROOM_WAITS = 140;
 
 type Rewrite = ApprovedRewrites["lessons"][number];
 
-/** Still `waiting` when the company's bill had no room for it in over a month. */
-function waitForRoom({ fixId, lessonId }: Rewrite) {
+/** Still `waiting` when the company had no room for it, or no plan, in over a month. */
+function waitForRoom(rewrite: Rewrite) {
   return repeatUntil({
     done: (payer) => payer.status === "ready",
-    run: () => holdLessonUpkeepStep({ lessonId, runId: fixId }),
+    run: () => holdApprovedRewriteStep(rewrite),
     times: MAX_ROOM_WAITS,
     wait: () => sleep(ROOM_WAIT),
   });
