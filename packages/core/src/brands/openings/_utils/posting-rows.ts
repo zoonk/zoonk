@@ -2,6 +2,12 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { type Source, type TransactionClient } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { lockBrandProducts } from "../../../library/products/brand-lock";
+
+/** What every posting of one company is saved under. */
+export function getPostingKeys(organizationId: string): string {
+  return `brand-opening:${organizationId}:`;
+}
 
 /** One company's posting at one address, whatever words it has. */
 export function getPostingKey({
@@ -11,7 +17,7 @@ export function getPostingKey({
   organizationId: string;
   url: string;
 }): string {
-  return `brand-opening:${organizationId}:${createHash("sha256").update(url).digest("hex")}`;
+  return `${getPostingKeys(organizationId)}${createHash("sha256").update(url).digest("hex")}`;
 }
 
 /** Inside `lockBrandProducts`, so two readings of a new posting make one opening. */
@@ -49,4 +55,31 @@ export async function createOpening(
       title,
     },
   });
+}
+
+/**
+ * Postings the company took down: their jobs close, and one waiting to be read no longer is. If it
+ * comes back it's read again, whatever was read before. Answers how many jobs closed.
+ */
+export async function withdrawPostings(
+  tx: TransactionClient,
+  { organizationId, url }: { organizationId: string; url: string | { notIn: string[] } },
+): Promise<number> {
+  await lockBrandProducts(tx, organizationId);
+
+  await tx.source.updateMany({
+    data: { readState: null },
+    where: { identityKey: { startsWith: getPostingKeys(organizationId) }, url },
+  });
+
+  const { count } = await tx.brandOpening.updateMany({
+    data: { status: "closed" },
+    where: {
+      AND: [{ postingUrl: { not: null } }, { postingUrl: url }],
+      organizationId,
+      status: "open",
+    },
+  });
+
+  return count;
 }

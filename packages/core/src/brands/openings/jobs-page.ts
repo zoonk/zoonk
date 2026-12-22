@@ -16,7 +16,7 @@ import {
   findPostingLinks,
   isCompanyJobsAddress,
 } from "./_utils/posting-links";
-import { getPostingKey } from "./_utils/posting-rows";
+import { getPostingKey, withdrawPostings } from "./_utils/posting-rows";
 
 const MAX_BOARDS = 3;
 const MAX_POSTINGS = 60;
@@ -169,14 +169,9 @@ export async function closeMissingOpenings({
     return 0;
   }
 
-  const { count } = await prisma.brandOpening.updateMany({
-    data: { status: "closed" },
-    where: {
-      AND: [{ postingUrl: { not: null } }, { postingUrl: { notIn: [...listed] } }],
-      organizationId,
-      status: "open",
-    },
-  });
+  const count = await prisma.$transaction((tx) =>
+    withdrawPostings(tx, { organizationId, url: { notIn: [...listed] } }),
+  );
 
   if (count > 0) {
     revalidateCourseContent(sitePageTags(organizationId));

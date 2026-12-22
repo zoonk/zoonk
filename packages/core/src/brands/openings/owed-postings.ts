@@ -7,7 +7,8 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { type CompanyWork, holdCompanyWork } from "../billing/hold-company-work";
 import { sitePageTags } from "../sites/get-site";
 import { asksSchema } from "./_utils/asks";
-import { createOpening } from "./_utils/posting-rows";
+import { isCompanyJobsAddress } from "./_utils/posting-links";
+import { createOpening, getPostingKeys } from "./_utils/posting-rows";
 
 /** A long posting read by the priciest model of the chain. */
 const READING_MICROS = 10_000;
@@ -16,55 +17,64 @@ type OwedPosting = { organizationId: string; sourceId: string };
 
 function findSite(organizationId: string) {
   return prisma.brandSite.findFirst({
-    select: { languages: true },
+    select: { languages: true, organization: { select: { domain: true } } },
     where: { claimedAt: { not: null }, organizationId, removedAt: null },
   });
 }
 
 /**
  * The company's postings a model still has to read: a page that may be a job, and a job whose needs
- * nobody read in a language its page is in. They stay owed until its bill has room.
+ * nobody read in a language its page is in. They stay owed until its bill has room, and only while
+ * they're at an address that's still the company's.
  */
 export async function listOwedPostings(organizationId: string): Promise<string[]> {
   const site = await findSite(organizationId);
+  const domain = site?.organization.domain;
 
-  if (!site) {
+  if (!site || !domain) {
     return [];
   }
 
   const [pages, openings] = await Promise.all([
     prisma.source.findMany({
-      select: { id: true },
-      where: { identityKey: { startsWith: `brand-opening:${organizationId}:` }, readState: "owed" },
+      select: { id: true, url: true },
+      where: { identityKey: { startsWith: getPostingKeys(organizationId) }, readState: "owed" },
     }),
     prisma.brandOpening.findMany({
-      select: { asks: true, sourceId: true },
+      select: { asks: true, postingUrl: true, sourceId: true },
       where: { organizationId, postingUrl: { not: null }, sourceId: { not: null }, status: "open" },
     }),
   ]);
 
-  const unread = openings.flatMap(({ asks, sourceId }) => {
+  const unread = openings.flatMap(({ asks, postingUrl, sourceId }) => {
     const read = asksSchema.safeParse(asks).data ?? {};
-    return sourceId && site.languages.some((language) => !read[language]) ? [sourceId] : [];
+
+    return sourceId && site.languages.some((language) => !read[language])
+      ? [{ id: sourceId, url: postingUrl }]
+      : [];
   });
 
-  return [...new Set([...pages.map((page) => page.id), ...unread])];
+  const theirs = [...pages, ...unread].filter(
+    ({ url }) => url !== null && isCompanyJobsAddress({ domain, url }),
+  );
+
+  return [...new Set(theirs.map(({ id }) => id))];
 }
 
-/** Admits one reading to the company's bill, once for each version of the posting's words. */
-export async function holdPostingReading({
+/**
+ * Admits one reading to the company's bill. Each run asks again, so a posting read before is never
+ * read on a hold that ended.
+ */
+export function holdPostingReading({
   organizationId,
+  runId,
   sourceId,
-}: OwedPosting): Promise<CompanyWork> {
-  const source = await prisma.source.findUnique({ where: { id: sourceId } });
-
-  return source
-    ? holdCompanyWork({
-        costMicros: READING_MICROS,
-        id: `posting:${sourceId}:${source.contentHash}`,
-        organizationId,
-      })
-    : { status: "unpaid" };
+}: OwedPosting & { runId: string }): Promise<CompanyWork> {
+  return holdCompanyWork({
+    costMicros: READING_MICROS,
+    id: `posting:${runId}:${sourceId}`,
+    organizationId,
+  });
 }
 
 type Read = {
@@ -117,11 +127,11 @@ async function saveReading({ provenance, reading, ...read }: Read) {
 
     const { count } = await tx.source.updateMany({
       data: { readState: "read" },
-      where: { contentHash: source.contentHash, id: source.id },
+      where: { contentHash: source.contentHash, id: source.id, readState: source.readState },
     });
 
     if (count === 0) {
-      // The words changed while they were read, so they're owed again.
+      // The words changed, or the company took them down, while they were read.
       return "changed" as const;
     }
 
@@ -154,7 +164,11 @@ export async function readOwedPosting({
   const [site, source, opening] = await Promise.all([
     findSite(organizationId),
     prisma.source.findFirst({
-      where: { id: sourceId, identityKey: { startsWith: `brand-opening:${organizationId}:` } },
+      where: {
+        id: sourceId,
+        identityKey: { startsWith: getPostingKeys(organizationId) },
+        readState: { not: null },
+      },
     }),
     prisma.brandOpening.findFirst({ where: { organizationId, sourceId } }),
   ]);

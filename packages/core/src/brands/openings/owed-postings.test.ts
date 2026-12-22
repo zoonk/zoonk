@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
 import { toRun } from "../problems/_test-utils/company-requests";
 import { getBrandOpening } from "./get-openings";
+import { closeMissingOpenings } from "./jobs-page";
 import { holdPostingReading, listOwedPostings, readOwedPosting } from "./owed-postings";
 import { readPosting } from "./read-posting";
 
@@ -166,15 +167,67 @@ describe("Postings a model still has to read", () => {
     const hold = async ({ organizationId, url }: typeof open) => {
       await readPosting({ organizationId, url });
       const [sourceId = ""] = await listOwedPostings(organizationId);
-      return holdPostingReading({ organizationId, sourceId });
+      return holdPostingReading({ organizationId, runId: randomUUID(), sourceId });
     };
 
-    const held = await hold(open);
+    await expect(hold(open)).resolves.toMatchObject({ status: "held" });
 
-    expect(held).toMatchObject({ status: "held" });
-    await expect(hold(open)).resolves.toStrictEqual(held);
+    // The same words again, once the month filled up: nothing rides on the hold they had.
+    await prisma.brandSite.update({
+      data: { monthlyLimitMicros: 49_350_000n },
+      where: { organizationId: open.organizationId },
+    });
+
+    await expect(hold(open)).resolves.toStrictEqual({ status: "full" });
     await expect(hold(full)).resolves.toStrictEqual({ status: "full" });
     await expect(listOwedPostings(full.organizationId)).resolves.toHaveLength(1);
+  });
+
+  it("never publishes a posting taken down before it was read, and reads it if it's back", async () => {
+    const { organizationId, url } = await hiringCompany();
+    const listed = [url.replace("mechanic", "other")];
+    serve("<body>Workshop Mechanic.</body>");
+    await readPosting({ organizationId, url });
+    const [sourceId = ""] = await listOwedPostings(organizationId);
+
+    vi.mocked(readJobPosting).mockImplementationOnce(async () => {
+      await closeMissingOpenings({ listed, organizationId });
+
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
+      return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
+    });
+
+    const read = () => readOwedPosting({ organizationId, sourceId });
+
+    await expect(read()).resolves.toStrictEqual({ status: "changed" });
+    await expect(read()).resolves.toStrictEqual({ status: "gone" });
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
+
+    answer(JOB);
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+    await closeMissingOpenings({ listed, organizationId });
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "closed" }]);
+
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "open" }]);
+  });
+
+  it("reads nothing at an address that stopped being the company's", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<body>Workshop Mechanic.</body>");
+    await readPosting({ organizationId, url });
+
+    await prisma.organization.update({
+      data: { domain: `${randomUUID()}.com` },
+      where: { id: organizationId },
+    });
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("reads nothing that belongs to another company", async () => {

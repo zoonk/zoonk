@@ -11,6 +11,7 @@ import {
 } from "@zoonk/core/brands/openings/owed-postings";
 import { readPosting } from "@zoonk/core/brands/openings/read-posting";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
+import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { startOnce } from "../../_shared/run-token";
 import { settle } from "../../_shared/workflow-report";
@@ -31,7 +32,7 @@ async function listOwedPostingsStep(organizationId: string) {
   return listOwedPostings(organizationId);
 }
 
-async function holdPostingReadingStep(input: { organizationId: string; sourceId: string }) {
+async function holdPostingReadingStep(input: Parameters<typeof holdPostingReading>[0]) {
   "use step";
   return holdPostingReading(input);
 }
@@ -54,8 +55,15 @@ async function closeMissingOpeningsStep(input: { listed: string[]; organizationI
 }
 
 /** With no room on the company's bill it stays owed, and the next day's run asks again. */
-async function readOwed(input: { organizationId: string; sourceId: string }) {
-  const work = await holdPostingReadingStep(input);
+async function readOwed({
+  runId,
+  ...input
+}: {
+  organizationId: string;
+  runId: string;
+  sourceId: string;
+}) {
+  const work = await holdPostingReadingStep({ ...input, runId });
 
   if (work.status !== "held") {
     return;
@@ -68,11 +76,12 @@ async function readOwed(input: { organizationId: string; sourceId: string }) {
   }
 }
 
-async function readListedPostings(organizationId: string): Promise<void> {
+/** False when the page couldn't be read as a list, so nothing says which jobs are still up. */
+async function readListedPostings(organizationId: string): Promise<boolean> {
   const { due, listed } = await readJobsPageStep(organizationId);
 
   if (!listed) {
-    return;
+    return false;
   }
 
   await settle(
@@ -81,18 +90,24 @@ async function readListedPostings(organizationId: string): Promise<void> {
   );
 
   await deliverCourseContent(closeMissingOpeningsStep({ listed, organizationId }));
+  return true;
 }
 
 /** Makes a company's openings the same as its jobs page. A page that can't be read changes nothing. */
 export async function openingsWorkflow(organizationId: string): Promise<void> {
   "use workflow";
 
-  await readListedPostings(organizationId);
+  const { workflowRunId: runId } = getWorkflowMetadata();
+
+  if (!(await readListedPostings(organizationId))) {
+    return;
+  }
+
   const owed = await listOwedPostingsStep(organizationId);
 
   await settle(
     "brandPostings",
-    owed.map((sourceId) => readOwed({ organizationId, sourceId })),
+    owed.map((sourceId) => readOwed({ organizationId, runId, sourceId })),
   );
 }
 

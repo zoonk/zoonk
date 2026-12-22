@@ -9,7 +9,7 @@ import { PermanentDocumentError, fetchDocument } from "../../library/sources/fet
 import { sitePageTags } from "../sites/get-site";
 import { type JobPosting, MAX_POSTING_TEXT, readJobPosting } from "./_utils/job-posting";
 import { MAX_JOBS_PAGE_BYTES, isCompanyJobsAddress } from "./_utils/posting-links";
-import { createOpening, getPostingKey } from "./_utils/posting-rows";
+import { createOpening, getPostingKey, withdrawPostings } from "./_utils/posting-rows";
 
 function hash(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -44,7 +44,7 @@ async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "u
 
   const { count } = await prisma.source.updateMany({
     data: { fetchedAt: new Date() },
-    where: { contentHash: hash(text), identityKey, language },
+    where: { contentHash: hash(text), identityKey, language, readState: { not: null } },
   });
 
   if (count > 0) {
@@ -69,10 +69,7 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
     const opening = await tx.brandOpening.findFirst({ where: { organizationId, postingUrl: url } });
 
     if (posting.isExpired) {
-      if (opening?.status === "open") {
-        await tx.brandOpening.update({ data: { status: "closed" }, where: { id: opening.id } });
-      }
-
+      await withdrawPostings(tx, { organizationId, url });
       return "closed";
     }
 
@@ -145,10 +142,7 @@ export async function readPosting({
   });
 
   if (!document) {
-    const { count } = await prisma.brandOpening.updateMany({
-      data: { status: "closed" },
-      where: { organizationId, postingUrl: url, status: "open" },
-    });
+    const count = await prisma.$transaction((tx) => withdrawPostings(tx, { organizationId, url }));
 
     if (count > 0) {
       revalidateCourseContent(sitePageTags(organizationId));
