@@ -21,7 +21,7 @@ import { TakeDownButton } from "./take-down-button";
 
 const COLUMNS: AdminTableColumn[] = [
   { label: "Website", twoLines: true },
-  { label: "Page", size: "wide" },
+  { label: "Page", phone: "fact", size: "wide" },
   { align: "right", label: "", size: "text" },
 ];
 
@@ -81,7 +81,7 @@ function CompanyRow({ page, timeZone }: { page: StaffBrandPage; timeZone: string
   );
 
   return (
-    <AdminTableRow>
+    <AdminTableRow className="md:[&>td]:py-3! md:[&>td]:align-middle!">
       <TableCell>
         {link ? (
           <AdminTableRowLink
@@ -100,7 +100,7 @@ function CompanyRow({ page, timeZone }: { page: StaffBrandPage; timeZone: string
         <PageState page={page} timeZone={timeZone} />
       </TableCell>
       <TableCell className="text-right">
-        <div className="flex justify-end gap-2 max-md:justify-start max-md:pt-2">
+        <div className="flex justify-end gap-2 max-md:justify-start">
           {link && <CopyLinkButton link={link} website={website} />}
           {!removedAt && <TakeDownButton organizationId={organizationId} website={website} />}
         </div>

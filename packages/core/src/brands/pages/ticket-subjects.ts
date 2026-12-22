@@ -6,7 +6,7 @@ const SAMPLE = 100;
 const MAX_LENGTH = 180;
 /** Read before cleaning, so one huge cell costs no more than any other. */
 const MAX_CELL = 500;
-const MAX_NAMES = 12;
+const MAX_PERSON_COLUMNS = 8;
 const DELIMITERS = [",", ";", "\t"];
 
 /** What help desks call the column, in the languages we support. */
@@ -78,7 +78,7 @@ function readNames(row: readonly string[], columns: readonly number[]): string[]
         .split(/[^\p{L}]+/u) ?? [],
   );
 
-  return [...new Set(words)].filter((word) => word.length >= MIN_NAME_LENGTH).slice(0, MAX_NAMES);
+  return [...new Set(words)].filter((word) => word.length >= MIN_NAME_LENGTH);
 }
 
 /** A file separates its columns the way its first line does most. */
@@ -118,9 +118,11 @@ function findSubjects(rows: string[][]) {
 
   return {
     index,
-    people: fields.flatMap((field, position) =>
-      position !== index && PERSON_COLUMN.test(field) ? [position] : [],
-    ),
+    people: fields
+      .flatMap((field, position) =>
+        position !== index && PERSON_COLUMN.test(field) ? [position] : [],
+      )
+      .slice(0, MAX_PERSON_COLUMNS),
     rows: rows.slice(1).filter((row) => row[index]),
   };
 }

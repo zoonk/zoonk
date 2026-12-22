@@ -1,6 +1,7 @@
 import "server-only";
 import { type SubscriptionWhereInput, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { io } from "next/cache";
 
 /** A failed renewal keeps its access for a week from the start of the unpaid period. */
 function paidWhere(now: Date): SubscriptionWhereInput {
@@ -16,6 +17,8 @@ function paidWhere(now: Date): SubscriptionWhereInput {
 
 /** Which of these companies pay now, for a list that shows many. */
 export async function listSubscribed(organizationIds: string[]): Promise<Set<string>> {
+  await io();
+
   const rows = await prisma.subscription.findMany({
     select: { referenceId: true },
     where: { ...paidWhere(new Date()), referenceId: { in: organizationIds } },

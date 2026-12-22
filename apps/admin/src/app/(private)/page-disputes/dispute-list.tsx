@@ -101,7 +101,7 @@ function Dispute({ dispute, timeZone }: { dispute: ClaimDispute; timeZone: strin
             <SettleButton
               consequence={
                 company.members.length > 1
-                  ? `${user.email} becomes its only owner. All ${company.members.length} people on the team lose access, and we tell them.`
+                  ? `${user.email} becomes its only owner. The ${company.members.length} people on its team lose access, and we tell everyone.`
                   : `${user.email} becomes its only owner. ${holder?.user.email ?? "The owner"} loses access, and we tell them both.`
               }
               disputeId={id}
