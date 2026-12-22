@@ -14,13 +14,8 @@
 }
 
 .blog-goal {
-  flex: 1;
-  min-width: 0;
-  margin-left: 10px;
+  width: 100%;
   background: none;
-  color: var(--st-ink);
-  caret-color: var(--st-accent);
-  letter-spacing: inherit;
   text-overflow: ellipsis;
   outline: none;
 

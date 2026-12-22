@@ -20,15 +20,17 @@ function GoalForm() {
           <label className="st-bar-label" htmlFor={GOAL_ID}>
             {CLOSING.want}
           </label>
-          <input
-            aria-describedby={NOTE_ID}
-            autoComplete="off"
-            className="blog-goal"
-            id={GOAL_ID}
-            name="goal"
-            placeholder={CLOSING.example}
-            required
-          />
+          <div className="st-bar-words">
+            <input
+              aria-describedby={NOTE_ID}
+              autoComplete="off"
+              className="blog-goal"
+              id={GOAL_ID}
+              name="goal"
+              placeholder={CLOSING.example}
+              required
+            />
+          </div>
         </div>
         <button className="st-button st-bar-go" type="submit">
           {START.label}
