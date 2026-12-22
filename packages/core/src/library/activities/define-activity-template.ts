@@ -14,6 +14,7 @@ import {
   activityDataSchema,
   practiceSchema,
   writtenActivityDataSchema,
+  writtenPracticeSchema,
 } from "./activity-schemas";
 import { type ExpressionRange } from "./expression/sample-expression";
 
@@ -116,6 +117,8 @@ type ActivityTemplateDefinition<
   presentation: { exercise: string; result: string };
   deferrable?: boolean;
   requiresPractice?: boolean;
+  /** Filled by core alone: no prompt offers it, and its practice needs no written hints. */
+  writtenBy?: "code";
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
   choicesNeedValues?: FieldsRule<z.output<TFields>>;
@@ -318,9 +321,10 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !verify ? [] : verify(parsed);
     },
+    writtenByCode: definition.writtenBy === "code",
     writtenContent: buildContentSchema(definition.id, writtenFields).extend({
       data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
-      practice: practiceSchema,
+      practice: writtenPracticeSchema,
       prompt: aimForCharacters(promptSchema, PRACTICE_PROMPT_CHARACTERS),
     }),
   };

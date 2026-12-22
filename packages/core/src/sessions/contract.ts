@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema, itemAnswerInputSchema } from "../learner/contract";
+import { playedSetSchema } from "../library/instruments/play-contract";
 import { type ListeningSetView } from "../library/listening/listening-set-view";
 import { MAX_SESSION_TYPED_ANSWER_LENGTH } from "./answer-limits";
 import { areaIdSchema } from "./block-identity";
@@ -27,6 +28,18 @@ export const studySessionTimeZoneInputSchema = z
   .meta({ id: "StudySessionTimeZone" });
 
 export type StudySessionTimeZoneInput = z.infer<typeof studySessionTimeZoneInputSchema>;
+
+export const studyBlockCompletionInputSchema = z
+  .object({
+    played: playedSetSchema
+      .optional()
+      .meta({ description: "What the device heard, for a block whose `play` is a set" }),
+    timeZone: answerTimeZoneSchema,
+  })
+  .strict()
+  .meta({ id: "StudyBlockCompletionInput" });
+
+export type StudyBlockCompletionInput = z.infer<typeof studyBlockCompletionInputSchema>;
 
 export const studyBlockStartInputSchema = z
   .object({

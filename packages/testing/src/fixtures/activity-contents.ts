@@ -3,6 +3,7 @@ import { budget, purchases, receipt } from "./activity-contents/fill-table";
 import { geometryProbabilityActivities } from "./activity-contents/geometry-probability";
 import { musicAnySubjectActivities } from "./activity-contents/music-any-subject";
 import { numbersAlgebraActivities } from "./activity-contents/numbers-algebra";
+import { play } from "./activity-contents/play";
 import { indicators, light, response, rods } from "./activity-contents/scene";
 import { scienceMoneyActivities } from "./activity-contents/science-money";
 import { societyReasoningActivities } from "./activity-contents/society-reasoning";
@@ -23,7 +24,7 @@ export const activityFixtureAreas: readonly {
   },
   { fixtures: computingLanguagesActivities, title: "Computing and languages" },
   { fixtures: societyReasoningActivities, title: "Society and reasoning" },
-  { fixtures: musicAnySubjectActivities, title: "Music and any subject" },
+  { fixtures: { ...musicAnySubjectActivities, play }, title: "Music and any subject" },
 ];
 
 /** Plain JSON: parse it with core's `activityContentSchema` for typed fields. */
@@ -36,9 +37,11 @@ export const activityContentFixtures = {
   ...computingLanguagesActivities,
   ...societyReasoningActivities,
   ...musicAnySubjectActivities,
+  play,
 };
 
 export { engineModeFixtures } from "./activity-contents/engine-modes";
+export { playedAnswers } from "./activity-contents/play";
 export { programInputFixtures } from "./activity-contents/program-input";
 export { sandboxCodeRunnerFixtures } from "./activity-contents/sandbox-code-runners";
 export { regionPractice } from "./activity-contents/society-reasoning";

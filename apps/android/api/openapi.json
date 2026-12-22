@@ -26911,7 +26911,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StudySessionTimeZone"
+                "$ref": "#/components/schemas/StudyBlockCompletionInput"
               }
             }
           }
@@ -28846,6 +28846,9 @@
             "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerOutput"
           },
           {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerPlayed"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerPattern"
           },
           {
@@ -28998,6 +29001,45 @@
         "required": [
           "name",
           "value"
+        ],
+        "additionalProperties": false
+      },
+      "PlayedPart": {
+        "type": "object",
+        "properties": {
+          "heard": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Share of its steps played, rests left out; 0 in Play along"
+          },
+          "helped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256,
+            "description": "Steps only help got through"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
+            "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
+          },
+          "switched": {
+            "type": "boolean",
+            "description": "It ended in Play along after starting by ear"
+          },
+          "tempo": {
+            "type": "integer",
+            "minimum": 40,
+            "maximum": 160
+          }
+        },
+        "required": [
+          "heard",
+          "helped",
+          "key",
+          "switched",
+          "tempo"
         ],
         "additionalProperties": false
       },
@@ -32037,14 +32079,45 @@
         ],
         "additionalProperties": false
       },
-      "StudySessionTimeZone": {
+      "StudyBlockCompletionInput": {
         "type": "object",
         "properties": {
+          "played": {
+            "description": "What the device heard, for a block whose `play` is a set",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayedSet"
+              }
+            ]
+          },
           "timeZone": {
             "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
+        "additionalProperties": false
+      },
+      "PlayedSet": {
+        "type": "object",
+        "properties": {
+          "listened": {
+            "type": "boolean",
+            "description": "False when the whole set was Play along, with no microphone"
+          },
+          "parts": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayedPart"
+            },
+            "description": "One for each of the set's parts, once each"
+          }
+        },
+        "required": [
+          "listened",
+          "parts"
+        ],
         "additionalProperties": false
       },
       "SayItListeningInput": {
@@ -41951,6 +42024,9 @@
             "$ref": "#/components/schemas/ActivityReadingsMarkText"
           },
           {
+            "$ref": "#/components/schemas/ActivityReadingsPlay"
+          },
+          {
             "$ref": "#/components/schemas/ActivityReadingsSheet"
           },
           {
@@ -47544,6 +47620,9 @@
             "$ref": "#/components/schemas/TutorActivityBeforeAfter"
           },
           {
+            "$ref": "#/components/schemas/TutorActivityPlay"
+          },
+          {
             "$ref": "#/components/schemas/TutorActivityUnknown"
           }
         ],
@@ -47596,6 +47675,34 @@
           }
         ],
         "type": "object"
+      },
+      "InstrumentId": {
+        "type": "string",
+        "enum": [
+          "accordion",
+          "altoSax",
+          "bassGuitar",
+          "bassoon",
+          "cello",
+          "clarinet",
+          "doubleBass",
+          "flute",
+          "frenchHorn",
+          "guitar",
+          "mandolin",
+          "oboe",
+          "piano",
+          "piccolo",
+          "sopranoSax",
+          "tenorSax",
+          "trombone",
+          "trumpet",
+          "tuba",
+          "ukulele",
+          "viola",
+          "violin",
+          "voice"
+        ]
       },
       "PlayableLibraryStep": {
         "anyOf": [
@@ -47695,7 +47802,6 @@
             "additionalProperties": false
           },
           "hints": {
-            "minItems": 2,
             "maxItems": 3,
             "type": "array",
             "items": {
@@ -47711,7 +47817,8 @@
                 "text"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "Empty when the activity helps by itself"
           }
         },
         "required": [
@@ -48428,6 +48535,945 @@
         "required": [
           "baseMapId",
           "places"
+        ],
+        "additionalProperties": false
+      },
+      "PlayScore": {
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/PlayInstrument"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlayLimits"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayScorePart"
+            }
+          }
+        },
+        "required": [
+          "instrument",
+          "limits",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "description": "All a client needs to draw, sound and judge a `play` set: computed from its fields and the instrument on every read, so a corrected position or limit reaches every lesson"
+      },
+      "PlayInstrument": {
+        "type": "object",
+        "properties": {
+          "drawing": {
+            "$ref": "#/components/schemas/PlayDrawing"
+          },
+          "id": {
+            "$ref": "#/components/schemas/InstrumentId"
+          },
+          "program": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127,
+            "description": "Its General MIDI sound, counted from 0"
+          }
+        },
+        "required": [
+          "drawing",
+          "id",
+          "program"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawing": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayDrawingFrets"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingString"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingKeys"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingValves"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingSlide"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingHoles"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingHeight"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingUnknown"
+          }
+        ],
+        "description": "The instrument itself. Its `kind` is the kind of every step's `position`",
+        "type": "object"
+      },
+      "PlayDrawingFrets": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "frets"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "strings": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "midi": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127,
+                  "description": "What the open string sounds, to tune to"
+                },
+                "written": {
+                  "type": "string",
+                  "pattern": "^[A-G](?:#|b)?[0-8]$"
+                }
+              },
+              "required": [
+                "midi",
+                "written"
+              ],
+              "additionalProperties": false
+            },
+            "description": "As they lie on the neck, the one players number highest first: string 6 to 1 on a guitar, G to E on a violin"
+          }
+        },
+        "required": [
+          "kind",
+          "strings"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawingString": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "string"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "strings": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "midi": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127,
+                  "description": "What the open string sounds, to tune to"
+                },
+                "written": {
+                  "type": "string",
+                  "pattern": "^[A-G](?:#|b)?[0-8]$"
+                }
+              },
+              "required": [
+                "midi",
+                "written"
+              ],
+              "additionalProperties": false
+            },
+            "description": "As they lie on the neck, the one players number highest first: string 6 to 1 on a guitar, G to E on a violin"
+          }
+        },
+        "required": [
+          "kind",
+          "strings"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawingKeys": {
+        "type": "object",
+        "properties": {
+          "highest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keys"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "lowest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          }
+        },
+        "required": [
+          "highest",
+          "kind",
+          "lowest"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawingValves": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "valves"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "valves": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind",
+          "valves"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawingSlide": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "slide"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "positions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind",
+          "positions"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawingHoles": {
+        "type": "object",
+        "properties": {
+          "holes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "finger": {
+                  "type": "string",
+                  "enum": [
+                    "thumb",
+                    "index",
+                    "middle",
+                    "ring",
+                    "little"
+                  ]
+                },
+                "hand": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "shape": {
+                  "type": "string",
+                  "enum": [
+                    "hole",
+                    "key"
+                  ],
+                  "description": "`hole` is round, `key` a small lever"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number",
+                  "description": "From the mouthpiece down. A main hole is 1 across, in `x` and `y`"
+                }
+              },
+              "required": [
+                "finger",
+                "hand",
+                "id",
+                "shape",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "holes"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "holes",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PlayDrawingHeight": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "height"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PlayLimits": {
+        "type": "object",
+        "properties": {
+          "anyOctave": {
+            "type": "boolean",
+            "description": "A single note counts in any octave: the listener's `octave` match"
+          },
+          "cents": {
+            "type": "number",
+            "description": "How far off a note still counts"
+          },
+          "earlyMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "On the beat, how long before a step's own time its sound already counts for it"
+          },
+          "help": {
+            "$ref": "#/components/schemas/PlayHelpLimits"
+          },
+          "holdMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How long a note is held to count"
+          },
+          "inTuneCents": {
+            "type": "number",
+            "description": "How close an open string is to be in tune"
+          }
+        },
+        "required": [
+          "anyOctave",
+          "cents",
+          "earlyMs",
+          "help",
+          "holdMs",
+          "inTuneCents"
+        ],
+        "additionalProperties": false
+      },
+      "PlayHelpLimits": {
+        "type": "object",
+        "properties": {
+          "hintAfterTries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Tries that sounded but didn't match before the position pulses"
+          },
+          "passAfterTries": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Such tries before the step passes, left open and counted in `helped`"
+          },
+          "pauseAfterMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Silence before the set pauses"
+          },
+          "playAfterMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Silence before the app plays the target once and waits again"
+          },
+          "switchAfterPassed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Steps passed in a row before the set switches to Play along"
+          }
+        },
+        "required": [
+          "hintAfterTries",
+          "passAfterTries",
+          "pauseAfterMs",
+          "playAfterMs",
+          "switchAfterPassed"
+        ],
+        "additionalProperties": false
+      },
+      "PlayScorePart": {
+        "type": "object",
+        "properties": {
+          "beatsPerBar": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
+            "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
+          },
+          "pace": {
+            "type": "string",
+            "enum": [
+              "free",
+              "beat"
+            ],
+            "description": "`free`: each step waits to be played. `beat`: the steps keep time"
+          },
+          "pickup": {
+            "description": "Beats before the first full bar, when the part starts on one",
+            "type": "number",
+            "minimum": 0.5,
+            "multipleOf": 0.5
+          },
+          "tempo": {
+            "type": "integer",
+            "minimum": 40,
+            "maximum": 160,
+            "description": "Beats per minute. Play along keeps it at either pace"
+          },
+          "times": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "How many times it is played"
+          },
+          "title": {
+            "description": "A tune's name. Absent for the rest",
+            "type": "string",
+            "minLength": 1
+          },
+          "abc": {
+            "nullable": true,
+            "description": "The part in ABC notation, in written pitch, one note or rest per step in order. Null for `blocks`",
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayScoreStep"
+            }
+          },
+          "tonicMidi": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127,
+            "description": "The key's first note, the same for every part of the set in that key. A singer's own hummed note takes its place, and every `midi` moves by the difference"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "blocks",
+              "staff",
+              "tab"
+            ],
+            "description": "How the coming steps are shown"
+          }
+        },
+        "required": [
+          "beatsPerBar",
+          "key",
+          "pace",
+          "tempo",
+          "times",
+          "abc",
+          "steps",
+          "tonicMidi",
+          "view"
+        ],
+        "additionalProperties": false
+      },
+      "PlayScoreStep": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayScoreNote"
+          },
+          {
+            "$ref": "#/components/schemas/PlayScoreChord"
+          },
+          {
+            "$ref": "#/components/schemas/PlayScoreRest"
+          },
+          {
+            "$ref": "#/components/schemas/PlayScoreStepUnknown"
+          }
+        ],
+        "type": "object"
+      },
+      "PlayScoreNote": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4,
+            "multipleOf": 0.5
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "midi": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127,
+            "description": "What it sounds: what to play and to listen for"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PlayPosition"
+          },
+          "written": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?[0-8]$",
+            "description": "As the instrument's music writes it, which can differ from what it sounds"
+          }
+        },
+        "required": [
+          "beats",
+          "kind",
+          "midi",
+          "position",
+          "written"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPosition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayPositionFrets"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionString"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionKeys"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionValves"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionSlide"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionHoles"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionHeight"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionUnknown"
+          }
+        ],
+        "description": "Where the hands go for one step",
+        "type": "object"
+      },
+      "PlayPositionFrets": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "frets"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "nullable": true,
+              "type": "object",
+              "properties": {
+                "finger": {
+                  "nullable": true,
+                  "description": "The finger's number as the instrument's teachers count it. Null for none: an open string, or a key any finger can take",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "fret": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Semitones above the open string; 0 is open"
+                },
+                "midi": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127,
+                  "description": "What this string sounds"
+                }
+              },
+              "required": [
+                "finger",
+                "fret",
+                "midi"
+              ],
+              "additionalProperties": false
+            },
+            "description": "One entry per string of the instrument, in its order. Null isn't played. The same finger on several strings of one fret is a barre"
+          }
+        },
+        "required": [
+          "kind",
+          "strings"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPositionString": {
+        "type": "object",
+        "properties": {
+          "finger": {
+            "nullable": true,
+            "description": "The finger's number as the instrument's teachers count it. Null for none: an open string, or a key any finger can take",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "fret": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Semitones above the open string; 0 is open"
+          },
+          "midi": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127,
+            "description": "What this string sounds"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "string"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "string": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Index in the instrument's strings"
+          }
+        },
+        "required": [
+          "finger",
+          "fret",
+          "midi",
+          "kind",
+          "string"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPositionKeys": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "finger": {
+                  "nullable": true,
+                  "description": "The finger's number as the instrument's teachers count it. Null for none: an open string, or a key any finger can take",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "hand": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "midi": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127
+                }
+              },
+              "required": [
+                "finger",
+                "hand",
+                "midi"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Lowest key first"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keys"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "keys",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPositionValves": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "valves"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "partial": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Which note of the harmonic series the lips pick; a higher one is a faster buzz"
+          },
+          "pressed": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "description": "Valve numbers from 1, the first finger's. Empty is open"
+          }
+        },
+        "required": [
+          "kind",
+          "partial",
+          "pressed"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPositionSlide": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "slide"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "partial": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "1 is closed, 7 fully out"
+          }
+        },
+        "required": [
+          "kind",
+          "partial",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPositionHoles": {
+        "type": "object",
+        "properties": {
+          "closed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the instrument's keys and holes held down"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "holes"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "closed",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PlayPositionHeight": {
+        "type": "object",
+        "properties": {
+          "degree": {
+            "nullable": true,
+            "description": "Step of the scale from 1; null outside the scale",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "height"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "semitones": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Above (or below) the part's `tonicMidi`"
+          }
+        },
+        "required": [
+          "degree",
+          "kind",
+          "semitones"
+        ],
+        "additionalProperties": false
+      },
+      "PlayScoreChord": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4,
+            "multipleOf": 0.5
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "midis": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 127
+            },
+            "description": "Every note that sounds, in order"
+          },
+          "pitchClasses": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 11
+            },
+            "description": "What to listen for: the chord's notes from 0 (C) to 11 (B)"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PlayPosition"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "augmented",
+              "diminished",
+              "dominant7",
+              "major",
+              "major7",
+              "minor",
+              "minor7"
+            ]
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?$",
+            "description": "The chord's root as written, without an octave"
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-G](?:#|b)?[0-8]$"
+            },
+            "description": "The name of each of `midis`, spelled as the chord spells it"
+          }
+        },
+        "required": [
+          "beats",
+          "kind",
+          "midis",
+          "pitchClasses",
+          "position",
+          "quality",
+          "root",
+          "written"
+        ],
+        "additionalProperties": false
+      },
+      "PlayScoreRest": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4,
+            "multipleOf": 0.5
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rest"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "beats",
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -66619,6 +67665,13 @@
             "type": "boolean",
             "description": "False in checkpoints: a duel without hints"
           },
+          "play": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaySetView"
+              }
+            ]
+          },
           "questions": {
             "type": "array",
             "items": {
@@ -66883,6 +67936,29 @@
           "trueFalseLabels"
         ],
         "additionalProperties": false
+      },
+      "PlaySetView": {
+        "type": "object",
+        "properties": {
+          "played": {
+            "nullable": true,
+            "description": "What was heard, once the block is finished",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayedSet"
+              }
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/PlayScore"
+          }
+        },
+        "required": [
+          "played",
+          "score"
+        ],
+        "additionalProperties": false,
+        "description": "The set an instrument course's practice, Review or stage end plays in place of questions. Finish the block with what was heard (`played`)"
       },
       "StudyBlockSayIt": {
         "type": "object",
@@ -69483,6 +70559,38 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerActivityAnswerPlayed": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "played"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "listened": {
+            "type": "boolean",
+            "description": "False when the whole set was Play along, with no microphone"
+          },
+          "parts": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayedPart"
+            },
+            "description": "One for each of the set's parts, once each"
+          }
+        },
+        "required": [
+          "kind",
+          "listened",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "description": "A `play` set as the device heard it, worth practice credit only. No sound is ever sent"
+      },
       "LessonStepAnswerActivityAnswerPattern": {
         "type": "object",
         "properties": {
@@ -69691,6 +70799,7 @@
               "numeric",
               "order",
               "output",
+              "played",
               "pattern",
               "revealed",
               "rhythm",
@@ -75640,6 +76749,37 @@
         ],
         "additionalProperties": false
       },
+      "ActivityReadingsPlay": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "play"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "listened": {
+            "type": "boolean",
+            "description": "False when the whole set was Play along, with no microphone"
+          },
+          "parts": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayedPart"
+            },
+            "description": "One for each of the set's parts, once each"
+          }
+        },
+        "required": [
+          "kind",
+          "listened",
+          "parts"
+        ],
+        "additionalProperties": false
+      },
       "ActivityReadingsSheet": {
         "type": "object",
         "properties": {
@@ -75811,6 +76951,7 @@
               "setup",
               "mapExplorer",
               "markText",
+              "play",
               "sheet",
               "shortWriting",
               "speak",
@@ -77225,6 +78366,7 @@
               "keyboardFretboard",
               "notationPlayer",
               "beforeAfter",
+              "play",
               "table",
               "workedSteps",
               "__unknown_api_union_tag__"
@@ -81357,6 +82499,246 @@
         ],
         "additionalProperties": false
       },
+      "TutorActivityPlay": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "instrument": {
+                "$ref": "#/components/schemas/InstrumentId"
+              },
+              "parts": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "beatsPerBar": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 4
+                    },
+                    "key": {
+                      "type": "string",
+                      "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
+                      "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
+                    },
+                    "pace": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "beat"
+                      ],
+                      "description": "`free`: each step waits to be played. `beat`: the steps keep time"
+                    },
+                    "pickup": {
+                      "description": "Beats before the first full bar, when the part starts on one",
+                      "type": "number",
+                      "minimum": 0.5,
+                      "multipleOf": 0.5
+                    },
+                    "tempo": {
+                      "type": "integer",
+                      "minimum": 40,
+                      "maximum": 160,
+                      "description": "Beats per minute. Play along keeps it at either pace"
+                    },
+                    "times": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4,
+                      "description": "How many times it is played"
+                    },
+                    "title": {
+                      "description": "A tune's name. Absent for the rest",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "beats": {
+                            "type": "number",
+                            "minimum": 0.5,
+                            "maximum": 4,
+                            "multipleOf": 0.5
+                          },
+                          "sound": {
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundNote"
+                              },
+                              {
+                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundChord"
+                              },
+                              {
+                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundRest"
+                              },
+                              {
+                                "$ref": "#/components/schemas/TutorActivityPlayFieldsPartsItemStepsItemSoundUnknown"
+                              }
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "beats",
+                          "sound"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "tonality": {
+                      "type": "string",
+                      "pattern": "^[A-G](?:#|b)?m?$",
+                      "description": "The written key: `G`, `Bb`, or `Em` for a minor one"
+                    },
+                    "view": {
+                      "type": "string",
+                      "enum": [
+                        "blocks",
+                        "notation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "beatsPerBar",
+                    "key",
+                    "pace",
+                    "tempo",
+                    "times",
+                    "steps",
+                    "tonality",
+                    "view"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "instrument",
+              "parts"
+            ],
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "play"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorActivityPlayFieldsPartsItemStepsItemSoundNote": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "note": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?[0-8]$",
+            "description": "The note as this instrument's music writes it"
+          }
+        },
+        "required": [
+          "kind",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "TutorActivityPlayFieldsPartsItemStepsItemSoundChord": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "augmented",
+              "diminished",
+              "dominant7",
+              "major",
+              "major7",
+              "minor",
+              "minor7"
+            ]
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?$",
+            "description": "The chord's root as written, without an octave"
+          }
+        },
+        "required": [
+          "kind",
+          "quality",
+          "root"
+        ],
+        "additionalProperties": false
+      },
+      "TutorActivityPlayFieldsPartsItemStepsItemSoundRest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rest"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "TutorActivityPlayFieldsPartsItemStepsItemSoundUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "note",
+              "chord",
+              "rest",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "TutorActivityUnknown": {
         "properties": {
           "template": {
@@ -81385,6 +82767,7 @@
               "keyboardFretboard",
               "notationPlayer",
               "beforeAfter",
+              "play",
               "table",
               "workedSteps",
               "__unknown_api_union_tag__"
@@ -81683,6 +83066,9 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentBoard"
               },
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentPlay"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentUnknown"
               }
             ],
@@ -81818,6 +83204,13 @@
               "runsOnDevice"
             ],
             "additionalProperties": false
+          },
+          "score": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayScore"
+              }
+            ]
           },
           "minTolerance": {
             "nullable": true,
@@ -89441,6 +90834,292 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepActivityContentPlay": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "instrument": {
+                "$ref": "#/components/schemas/InstrumentId"
+              },
+              "parts": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "beatsPerBar": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 4
+                    },
+                    "key": {
+                      "type": "string",
+                      "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
+                      "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
+                    },
+                    "pace": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "beat"
+                      ],
+                      "description": "`free`: each step waits to be played. `beat`: the steps keep time"
+                    },
+                    "pickup": {
+                      "description": "Beats before the first full bar, when the part starts on one",
+                      "type": "number",
+                      "minimum": 0.5,
+                      "multipleOf": 0.5
+                    },
+                    "tempo": {
+                      "type": "integer",
+                      "minimum": 40,
+                      "maximum": 160,
+                      "description": "Beats per minute. Play along keeps it at either pace"
+                    },
+                    "times": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4,
+                      "description": "How many times it is played"
+                    },
+                    "title": {
+                      "description": "A tune's name. Absent for the rest",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "beats": {
+                            "type": "number",
+                            "minimum": 0.5,
+                            "maximum": 4,
+                            "multipleOf": 0.5
+                          },
+                          "sound": {
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundNote"
+                              },
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundChord"
+                              },
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundRest"
+                              },
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundUnknown"
+                              }
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "beats",
+                          "sound"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "tonality": {
+                      "type": "string",
+                      "pattern": "^[A-G](?:#|b)?m?$",
+                      "description": "The written key: `G`, `Bb`, or `Em` for a minor one"
+                    },
+                    "view": {
+                      "type": "string",
+                      "enum": [
+                        "blocks",
+                        "notation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "beatsPerBar",
+                    "key",
+                    "pace",
+                    "tempo",
+                    "times",
+                    "steps",
+                    "tonality",
+                    "view"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "instrument",
+              "parts"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "play"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundNote": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "note": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?[0-8]$",
+            "description": "The note as this instrument's music writes it"
+          }
+        },
+        "required": [
+          "kind",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundChord": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "augmented",
+              "diminished",
+              "dominant7",
+              "major",
+              "major7",
+              "minor",
+              "minor7"
+            ]
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?$",
+            "description": "The chord's root as written, without an octave"
+          }
+        },
+        "required": [
+          "kind",
+          "quality",
+          "root"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundRest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rest"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepActivityContentPlayFieldsPartsItemStepsItemSoundUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "note",
+              "chord",
+              "rest",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "PlayableLibraryStepActivityContentUnknown": {
         "properties": {
           "template": {
@@ -89486,6 +91165,7 @@
               "sketch",
               "speak",
               "board",
+              "play",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -90343,6 +92023,9 @@
                     "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreBeforeAfter"
                   },
                   {
+                    "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExplorePlay"
+                  },
+                  {
                     "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreUnknown"
                   }
                 ],
@@ -90610,6 +92293,13 @@
               "runsOnDevice"
             ],
             "additionalProperties": false
+          },
+          "score": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayScore"
+              }
+            ]
           },
           "exploreExpected": {
             "oneOf": [
@@ -94763,6 +96453,246 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepExplanationContentExplorePlay": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "instrument": {
+                "$ref": "#/components/schemas/InstrumentId"
+              },
+              "parts": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "beatsPerBar": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 4
+                    },
+                    "key": {
+                      "type": "string",
+                      "pattern": "^[a-z\\d]+(?:-[a-z\\d]+)*\\/[a-z\\d]+(?:-[a-z\\d]+)*$",
+                      "description": "`<skill>/<part>`, such as `em-d/change`. The same part has the same key in every lesson, practice and Review"
+                    },
+                    "pace": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "beat"
+                      ],
+                      "description": "`free`: each step waits to be played. `beat`: the steps keep time"
+                    },
+                    "pickup": {
+                      "description": "Beats before the first full bar, when the part starts on one",
+                      "type": "number",
+                      "minimum": 0.5,
+                      "multipleOf": 0.5
+                    },
+                    "tempo": {
+                      "type": "integer",
+                      "minimum": 40,
+                      "maximum": 160,
+                      "description": "Beats per minute. Play along keeps it at either pace"
+                    },
+                    "times": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4,
+                      "description": "How many times it is played"
+                    },
+                    "title": {
+                      "description": "A tune's name. Absent for the rest",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "beats": {
+                            "type": "number",
+                            "minimum": 0.5,
+                            "maximum": 4,
+                            "multipleOf": 0.5
+                          },
+                          "sound": {
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundNote"
+                              },
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundChord"
+                              },
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundRest"
+                              },
+                              {
+                                "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundUnknown"
+                              }
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "beats",
+                          "sound"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "tonality": {
+                      "type": "string",
+                      "pattern": "^[A-G](?:#|b)?m?$",
+                      "description": "The written key: `G`, `Bb`, or `Em` for a minor one"
+                    },
+                    "view": {
+                      "type": "string",
+                      "enum": [
+                        "blocks",
+                        "notation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "beatsPerBar",
+                    "key",
+                    "pace",
+                    "tempo",
+                    "times",
+                    "steps",
+                    "tonality",
+                    "view"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "instrument",
+              "parts"
+            ],
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "play"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundNote": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "note": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?[0-8]$",
+            "description": "The note as this instrument's music writes it"
+          }
+        },
+        "required": [
+          "kind",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundChord": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "augmented",
+              "diminished",
+              "dominant7",
+              "major",
+              "major7",
+              "minor",
+              "minor7"
+            ]
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^[A-G](?:#|b)?$",
+            "description": "The chord's root as written, without an octave"
+          }
+        },
+        "required": [
+          "kind",
+          "quality",
+          "root"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundRest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rest"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepExplanationContentExplorePlayFieldsPartsItemStepsItemSoundUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "note",
+              "chord",
+              "rest",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "PlayableLibraryStepExplanationContentExploreUnknown": {
         "properties": {
           "template": {
@@ -94791,6 +96721,7 @@
               "keyboardFretboard",
               "notationPlayer",
               "beforeAfter",
+              "play",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -98939,6 +100870,74 @@
               "label",
               "date",
               "amount",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayDrawingUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "frets",
+              "string",
+              "keys",
+              "valves",
+              "slide",
+              "holes",
+              "height",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayScoreStepUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "note",
+              "chord",
+              "rest",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "beats": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4,
+            "multipleOf": 0.5
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayPositionUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "frets",
+              "string",
+              "keys",
+              "valves",
+              "slide",
+              "holes",
+              "height",
               "__unknown_api_union_tag__"
             ],
             "type": "string",

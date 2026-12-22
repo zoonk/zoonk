@@ -16,6 +16,7 @@ import { mapExplorerTemplate } from "./templates/map-explorer";
 import { keyboardFretboardTemplate, notationPlayerTemplate } from "./templates/music";
 import { areaModelTemplate, numberLineTemplate } from "./templates/numbers-algebra";
 import { patternTesterTemplate } from "./templates/pattern-tester";
+import { playTemplate } from "./templates/play";
 import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
 import { randomSimulationTemplate } from "./templates/random-simulation";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
@@ -45,4 +46,5 @@ export const exploreActivitySchema = z.discriminatedUnion("template", [
   keyboardFretboardTemplate.explore,
   notationPlayerTemplate.explore,
   beforeAfterTemplate.explore,
+  playTemplate.explore,
 ]);

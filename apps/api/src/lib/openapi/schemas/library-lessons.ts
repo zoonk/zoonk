@@ -5,8 +5,6 @@ import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contra
 import { appliedFigureSchema } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
-import { baseMapViewSchema } from "@zoonk/core/library/activities/base-maps/base-map-view";
-import { codeLanguageDescriptorSchema } from "@zoonk/core/library/activities/programs/code-language-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
 import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-contract";
@@ -15,6 +13,7 @@ import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fi
 import { CourseLevel } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { activityDetails } from "./activity-details";
 import { serializedStepSchema } from "./language-exercise";
 
 const stepBaseShape = {
@@ -130,23 +129,8 @@ const languageStepSchema = z
   })
   .meta({ description: "A language exercise screen: `exercise` holds what it shows and checks" });
 
-const baseMapSchema = baseMapViewSchema
-  .nullable()
-  .meta({
-    description:
-      "The map identifier and projected places for a mapExplorer activity; geometry is available from /base-maps/{baseMapId}. Null for other activities",
-    id: "ActivityBaseMap",
-  });
-
-const codeLanguageSchema = codeLanguageDescriptorSchema
-  .nullable()
-  .optional()
-  .meta({ description: "The code runner or tracer's language and default file name, if present" });
-
-const activityMedia = { baseMap: baseMapSchema, codeLanguage: codeLanguageSchema };
-
 const activityStepSchema = teachingStepSchema("activity").extend({
-  ...activityMedia,
+  ...activityDetails,
   minTolerance: toleranceSchema
     .nullable()
     .meta({
@@ -178,7 +162,7 @@ const activityStepSchema = teachingStepSchema("activity").extend({
 
 // A ref to the named union needs an allOf wrapper to be optional, which strict clients can't decode; its options stay refs.
 const explanationStepSchema = teachingStepSchema("explanation").extend({
-  ...activityMedia,
+  ...activityDetails,
   exploreExpected: z.discriminatedUnion("kind", activityExpectedSchema.options).optional(),
 });
 

@@ -1,6 +1,7 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import {
   type PlayableActivityStep,
+  type PlayableExplanationStep,
   type PlayableLanguageStep,
   type PlayableSpokenAnswerStep,
   type PlayableStepImage,
@@ -8,6 +9,7 @@ import {
   type TeachingStepKind,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
+import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type ExerciseKind } from "@zoonk/core/player/contracts/exercise-content";
@@ -113,14 +115,24 @@ export function activityStep({
     image: options.image === undefined ? diagramPicture(content) : options.image,
   });
 
-  return { ...step, ...getActivityAnswerRules(step.content) };
+  return {
+    ...step,
+    ...getActivityAnswerRules(step.content),
+    ...(step.content.template === "play" && { score: scorePlay(step.content.fields) ?? undefined }),
+  };
 }
 
 export function explanationStep(
   content: object,
   options: StepOptions = {},
-): PlayableTeachingStepOf<"explanation"> {
-  return contentStep("explanation", { content, ...options });
+): PlayableExplanationStep {
+  const step = contentStep("explanation", { content, ...options });
+  const { explore } = step.content;
+
+  return {
+    ...step,
+    ...(explore?.template === "play" && { score: scorePlay(explore.fields) ?? undefined }),
+  };
 }
 
 export function teachingStep<TKind extends ScreenKind>(

@@ -21,7 +21,7 @@ import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
 import { type BlockPayload, isMapReview, readBlockPayload } from "./block-payload";
 import { type StudyBlockCompletion } from "./completion-contract";
-import { type StudySessionTimeZoneInput } from "./contract";
+import { type StudyBlockCompletionInput } from "./contract";
 import { type MissionCompletionSource } from "./missions/settle-missions";
 
 export type FinishStudyBlockResult =
@@ -212,7 +212,7 @@ export async function finishLessonBlock({
 
 type FinishStudyBlockInput = {
   blockId: string;
-  input: StudySessionTimeZoneInput;
+  input: StudyBlockCompletionInput;
   sessionId: string;
   showsMapReview?: boolean;
 };

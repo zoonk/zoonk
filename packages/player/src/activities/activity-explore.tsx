@@ -5,6 +5,7 @@ import {
   type ActivityStepContent,
   type ExploreActivityContent,
 } from "@zoonk/core/library/activities/activity-templates";
+import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
 import { activityRenderers } from "./activity-registry";
 import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
@@ -27,10 +28,12 @@ export function ActivityExplore({
   content,
   fallback,
   labelId,
+  score,
 }: {
   content: ExploreActivityContent;
   fallback?: React.ReactNode;
   labelId: string;
+  score?: PlayScore;
 }) {
   return (
     <div className="flex w-full flex-col gap-2" data-slot="activity-explore">
@@ -44,6 +47,7 @@ export function ActivityExplore({
             labelId={labelId}
             onAnswerChange={noAnswer}
             phase="explore"
+            score={score}
           />
         </CanvasBoundary>
       </div>

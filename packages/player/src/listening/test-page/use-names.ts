@@ -1,7 +1,7 @@
 "use client";
 
-import { pitchClass } from "@zoonk/core/library/activities/templates/_utils/music";
-import { midiToNote, pitchClassName, spellChord } from "../../activities/_utils/music-notes";
+import { pitchClass, spellChord } from "@zoonk/core/library/activities/templates/_utils/music";
+import { midiToNote, pitchClassName } from "../../activities/_utils/music-notes";
 import { useChordName, useNoteNames } from "../../activities/_utils/use-music-labels";
 import { type TestItem } from "./test-instruments";
 

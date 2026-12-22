@@ -1,5 +1,7 @@
-import { chordPitchClasses } from "@zoonk/core/library/activities/templates/_utils/music";
-import { noteToMidi } from "../../activities/_utils/music-notes";
+import {
+  chordPitchClasses,
+  noteToMidi,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { type TestInstrument, type TestItem } from "./test-instruments";
 
 function chordItem(name: string): TestItem {

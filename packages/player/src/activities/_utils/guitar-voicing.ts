@@ -1,4 +1,4 @@
-import { noteToMidi } from "./music-notes";
+import { noteToMidi } from "@zoonk/core/library/activities/templates/_utils/music";
 
 const OCTAVE = 12;
 
