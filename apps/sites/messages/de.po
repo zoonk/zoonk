@@ -6,6 +6,18 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
+#: src/components/company-home.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr ""
+
 #: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
@@ -67,6 +79,7 @@ msgid "Older changes"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
@@ -125,9 +138,43 @@ msgid "Add a document"
 msgstr ""
 
 #. Adds a document to a company's docs.
+#. Adds a job to a company's jobs.
 #: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 msgctxt "2_2yg-"
 msgid "Add"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
+msgctxt "i_wj7z"
+msgid "Edit job"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
+msgctxt "wudLpU"
+msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/people/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/people-views.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "vXYeQn"
+msgid "Add a job"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "p5OoqC"
+msgid "Your jobs page"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/layout.tsx
@@ -141,14 +188,6 @@ msgstr ""
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "sy-pv5"
 msgid "Email"
-msgstr ""
-
-#: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/people/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-#: src/components/dashboard/people-views.tsx
-msgctxt "Tpy00S"
-msgid "People"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
@@ -326,13 +365,13 @@ msgstr ""
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
-msgstr "Diese Seite konnte nicht geladen werden"
+msgstr ""
 
 #: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr "Noch einmal versuchen"
+msgstr ""
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/page.tsx
@@ -358,8 +397,8 @@ msgid "This month"
 msgstr ""
 
 #: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "USKsNT"
-msgid "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
+msgctxt "XoOjvk"
+msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
 msgstr ""
 
 #. On a page we made for a company from its website, which opens only from its private link.
@@ -397,10 +436,14 @@ msgctxt "IG22au"
 msgid "We’re checking whose it is. We’ll email you."
 msgstr ""
 
-#. Title over the boxes for a code. {email} is where we sent it.
 #: src/components/claim-client.tsx
-msgctxt "zTpKYz"
-msgid "Enter the code we sent to {email}"
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr ""
+
+#: src/components/claim-client.tsx
+msgctxt "xNDAQj"
+msgid "Enter the code we sent to <address>{email}</address>."
 msgstr ""
 
 #: src/components/claim-client.tsx
@@ -572,16 +615,28 @@ msgid "Add a tag to your home page"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2T2jTI"
-msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-msgctxt "R4XjFT"
-msgid "{tickets, plural, one {# ticket} other {# tickets}}"
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Cifwbm"
+msgid "about {count, plural, one {# ticket} other {# tickets}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Zl8CGj"
+msgid "{count, plural, one {# ticket} other {# tickets}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
@@ -603,7 +658,9 @@ msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
@@ -760,6 +817,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr ""
 
+#. Two problems count as one now.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "9O0Gdr"
+msgid "Merged"
+msgstr ""
+
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "0OqCZG"
 msgid "New order"
@@ -787,6 +850,13 @@ msgstr ""
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "AxgRz5"
 msgid "New version"
+msgstr ""
+
+#. Two problems no longer count as one.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "-cif1G"
+msgid "Separated"
 msgstr ""
 
 #: src/components/dashboard/changes/change-list.tsx
@@ -869,15 +939,18 @@ msgctxt "rWYmbM"
 msgid "People will be able to"
 msgstr ""
 
+#. A switch: only the company's own people can open the new course.
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "mwA0rH"
+msgid "Team only"
+msgstr ""
+
 #. Starts writing a new course.
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "p1ih7d"
 msgid "Write it"
-msgstr ""
-
-#: src/components/dashboard/courses/course-list.tsx
-msgctxt "wrUVr5"
-msgid "A change is waiting"
 msgstr ""
 
 #: src/components/dashboard/courses/course-list.tsx
@@ -924,7 +997,16 @@ msgctxt "iXNbPf"
 msgid "Rename"
 msgstr ""
 
+#. Downloads a course's lessons as a file.
+#: src/components/dashboard/courses/export-lessons.tsx
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr ""
+
+#. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr ""
@@ -955,6 +1037,12 @@ msgctxt "H5wdcr"
 msgid "People keep asking about"
 msgstr ""
 
+#. Starts learning a course, or goes on with it.
+#: src/components/dashboard/courses/study-course-bar.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr ""
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
 msgid "Renamed"
@@ -968,6 +1056,11 @@ msgstr ""
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
 msgid "Your monthly limit is full. Raise it to write a new course."
+msgstr ""
+
+#: src/components/dashboard/courses/waiting-dot.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
 msgstr ""
 
 #: src/components/dashboard/courses/write-course-button.tsx
@@ -1053,6 +1146,8 @@ msgstr ""
 
 #: src/components/dashboard/docs/add-document.tsx
 #: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr ""
@@ -1081,6 +1176,7 @@ msgstr ""
 
 #. Reads a website's pages again now.
 #: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "2zjNsa"
 msgid "Read again"
 msgstr ""
@@ -1106,6 +1202,7 @@ msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written 
 msgstr ""
 
 #: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
@@ -1149,6 +1246,7 @@ msgstr ""
 
 #: src/components/dashboard/docs/document-facts.tsx
 #: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "MOK_yK"
 msgid "Reading"
 msgstr ""
@@ -1165,14 +1263,9 @@ msgid "Lessons"
 msgstr ""
 
 #: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "D0j8O-"
 msgid "Couldn’t be read"
-msgstr ""
-
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "mwA0rH"
-msgid "Team only"
 msgstr ""
 
 #: src/components/dashboard/docs/document-words.ts
@@ -1242,11 +1335,6 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr ""
 
-#: src/components/dashboard/export-people.tsx
-msgctxt "SVwJTM"
-msgid "Export"
-msgstr ""
-
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
 msgid "address"
@@ -1273,6 +1361,202 @@ msgctxt "490lok"
 msgid "Use your own address"
 msgstr ""
 
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "71mwon"
+msgid "The job is closed"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "vkaDCT"
+msgid "The job is open again"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "vOMJuu"
+msgid "Close job"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "FMkGJo"
+msgid "Open again"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-facts.tsx
+msgctxt "FU7UiP"
+msgid "Link to share"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-facts.tsx
+msgctxt "6-jz3N"
+msgid "Apply at"
+msgstr ""
+
+#. A job that no longer takes applications.
+#: src/components/dashboard/jobs/job-facts.tsx
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "ryqytZ"
+msgid "The job is updated"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "N1El6x"
+msgid "The job is on your page"
+msgstr ""
+
+#. The name of a job, such as “Designer”.
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "HsQ3BK"
+msgid "Job title"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "9Bc4py"
+msgid "Where people apply"
+msgstr ""
+
+#. A field a person can leave empty: where a job is.
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "hCs4Bp"
+msgid "Place (optional)"
+msgstr ""
+
+#. A field a person can leave empty: the team a job is in.
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "tQVZ96"
+msgid "Team (optional)"
+msgstr ""
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "PJNEWi"
+msgid "Add job"
+msgstr ""
+
+#. How many people are getting ready for a job.
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "jncShN"
+msgid "{count, plural, one {# preparing} other {# preparing}}"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "ORxsRu"
+msgid "You pay for AI usage and finished lessons."
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "H2f0D7"
+msgid "Applicants need their own Zoonk subscription."
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "GrzTgG"
+msgid "Pay for applicants"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "EDhHEd"
+msgid "You pay for applicants"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "XcMaxi"
+msgid "Applicants pay"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "Grvdwy"
+msgid "We found no open jobs on this page."
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "NJ4t7A"
+msgid "We couldn’t open this page."
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "MArVoF"
+msgid "Use a page on {domain}, your own website."
+msgstr ""
+
+#. Stops reading a company's jobs from its own jobs page.
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "rnKqEx"
+msgid "Stop reading it"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "AVS9BE"
+msgid "Stop reading your jobs page?"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "2bmzTT"
+msgid "The jobs that came from it close. The ones you added stay."
+msgstr ""
+
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "yFe6xf"
+msgid "Help people prepare for your jobs"
+msgstr ""
+
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "nMOMEy"
+msgid "Add the page that lists them. Each one shows up here."
+msgstr ""
+
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "TJFyAm"
+msgid "Add one job yourself"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "-vvKbq"
+msgid "That isn’t about this line. Say how it should read."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "0lIumK"
+msgid "Your monthly limit is full. You can still type the change yourself."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "rzYQ6t"
+msgid "Say what to change"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "fhLI1U"
+msgid "Say what to change…"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+msgctxt "8_DW2b"
+msgid "Rewrite this line"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+msgctxt "b5rrDz"
+msgid "New text"
+msgstr ""
+
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "iwp2S0"
 msgid "Screens"
@@ -1294,22 +1578,9 @@ msgctxt "XPKvU_"
 msgid "The lesson is updated"
 msgstr ""
 
-#. Puts an edit live on a company's page.
-#: src/components/dashboard/lesson-editor/lesson-editor.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr ""
-
 #: src/components/dashboard/lesson-editor/screen-card.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
-msgstr ""
-
-#: src/components/dashboard/lesson-editor/screen-card.tsx
-msgctxt "b5rrDz"
-msgid "New text"
 msgstr ""
 
 #: src/components/dashboard/list-pages.tsx
@@ -1331,6 +1602,48 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "k9hDFZ"
 msgid "Previous page"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "tkoDC3"
+msgid "Which one is it the same as?"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "aDVpgV"
+msgid "Search problems"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "VcxM-8"
+msgid "Search…"
+msgstr ""
+
+#. Counts two problems that are the same as one.
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "NLSvjh"
+msgid "Merge"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "XBTGMM"
+msgid "Merged into “{title}”"
+msgstr ""
+
+#. Stops counting two problems as one.
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "hRpt8V"
+msgid "Separate"
+msgstr ""
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr ""
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ZfsCPb"
+msgid "Also counts"
 msgstr ""
 
 #: src/components/dashboard/more-tab.tsx
@@ -1702,6 +2015,11 @@ msgid "Subscribe to change your page and its courses."
 msgstr ""
 
 #: src/components/dashboard/subscribe-invite.tsx
+msgctxt "vJD_KI"
+msgid "Subscribe to help people prepare for your jobs."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
 msgctxt "93YB2C"
 msgid "Subscribe to see names and emails as new learners join."
 msgstr ""
@@ -1840,6 +2158,11 @@ msgstr ""
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "aSJ85-"
 msgid "Week of {day}"
+msgstr ""
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
 msgstr ""
 
 #: src/components/dashboard/weekly-finishers.tsx

@@ -6,6 +6,7 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
+import { countOnceToday } from "../_utils/daily-count";
 import { requestSiteHost } from "../sites/request";
 import { siteIdentity } from "../sites/site-auth";
 import { lockNames } from "./address";
@@ -22,11 +23,15 @@ export type Claim = {
 
 const EMAIL_TTL = 10 * MS_PER_MINUTE;
 const WEB_TTL = MS_PER_DAY;
-const CODE_MIN = 100_000;
-const CODE_LIMIT = 1_000_000;
+/** Eight digits: with a company's daily codes tried once each, guessing one is hopeless. */
+const CODE_MIN = 10_000_000;
+const CODE_LIMIT = 100_000_000;
 const TOKEN_BYTES = 32;
-/** Active at once, for one person and method, and for one address whoever asks. */
-const MAX_CODES = 5;
+/** Active at once, for one person and method. */
+const MAX_PROOFS = 5;
+/** Codes mailed to one company's domain, whoever asks and whatever address they type. */
+const MAX_OPEN_CODES = 5;
+const MAX_DAILY_CODES = 20;
 const PROOFS = new Set<BrandClaimProof>(["dns", "email", "file", "tag"]);
 const SPENT = "spent";
 
@@ -120,23 +125,24 @@ export async function claimContext(input: Claim) {
     return { status: "address" } as const;
   }
 
-  const target = `:${method}:${digest(JSON.stringify([organizationId, domain, email]))}`;
-
   return {
     domain,
     email,
-    identifier: `brand-claim:${userId}${target}`,
+    identifier: `brand-claim:${userId}:${method}:${digest(JSON.stringify([organizationId, domain, email]))}`,
     row,
     slug: row.claimedAt ? row.organization.slug : input.slug,
     status: "ready",
-    target,
     userId,
   } as const;
 }
 
 export type Context = Extract<Awaited<ReturnType<typeof claimContext>>, { status: "ready" }>;
 
-/** A new code or token for this claim, stored hashed. Null when too many are still open. */
+/**
+ * A new code or token for this claim, stored hashed. `mailLimited` when this person or the company's
+ * domain got too many codes, which any proof on its website gets around, so a stranger asking for
+ * them never keeps the company out. `limited` when too many website proofs are still open.
+ */
 export async function saveProof({
   context,
   method,
@@ -144,7 +150,7 @@ export async function saveProof({
   context: Context;
   method: BrandClaimProof;
 }) {
-  const { identifier, target, userId } = context;
+  const { identifier, row, userId } = context;
   const byEmail = method === "email";
   const expiresAt = new Date(Date.now() + (byEmail ? EMAIL_TTL : WEB_TTL));
 
@@ -152,29 +158,38 @@ export async function saveProof({
     ? String(randomInt(CODE_MIN, CODE_LIMIT))
     : randomBytes(TOKEN_BYTES).toString("base64url");
 
-  const saved = await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
     await lockNames(tx);
-    const active = { expiresAt: { gt: new Date() } };
 
-    const [asked, sent] = await Promise.all([
-      tx.verification.count({
-        where: { ...active, identifier: { startsWith: `brand-claim:${userId}:${method}:` } },
-      }),
-      byEmail
-        ? tx.verification.count({
-            where: { ...active, identifier: { endsWith: target, startsWith: "brand-claim:" } },
-          })
-        : 0,
-    ]);
+    const open = await tx.verification.count({
+      where: {
+        expiresAt: { gt: new Date() },
+        identifier: { startsWith: `brand-claim:${userId}:${method}:` },
+      },
+    });
 
-    return asked >= MAX_CODES || sent >= MAX_CODES
-      ? null
-      : tx.verification.create({
-          data: { expiresAt, identifier, value: digest(identifier + token) },
-        });
+    if (open >= MAX_PROOFS) {
+      return { status: byEmail ? "mailLimited" : "limited" } as const;
+    }
+
+    const canMail =
+      !byEmail ||
+      (await countOnceToday(tx, {
+        burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
+        key: `brand-claim-mail:${row.organizationId}`,
+        limit: MAX_DAILY_CODES,
+      }));
+
+    if (!canMail) {
+      return { status: "mailLimited" } as const;
+    }
+
+    const { id } = await tx.verification.create({
+      data: { expiresAt, identifier, value: digest(identifier + token) },
+    });
+
+    return { expiresAt, id, status: "saved", token } as const;
   });
-
-  return saved && { expiresAt, id: saved.id, token };
 }
 
 /** One try for each code, right or wrong, so nobody can count up to it. */

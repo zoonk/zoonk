@@ -21,6 +21,7 @@ import {
   planAnswerChapter,
 } from "../answer-course";
 import { type AnswerTarget } from "../brand-request-contract";
+import { pickAnswerPages } from "../pick-answer-pages";
 import { toProblemRequest } from "../problem-request";
 import {
   completeRequest,
@@ -175,7 +176,8 @@ export async function answerInSteps(target: AnswerTarget) {
     throw new Error("There's nothing to answer.");
   }
 
-  const written = await writeAnswer({ target, workflowRunId: RUN });
+  await pickAnswerPages({ course, target, workflowRunId: RUN });
+  const written = await writeAnswer({ courseId: course.courseId, target, workflowRunId: RUN });
 
   if (!written) {
     throw new Error("The answer wasn't written.");

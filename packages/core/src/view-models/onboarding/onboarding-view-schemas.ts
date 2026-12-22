@@ -93,7 +93,7 @@ const understoodGoalSchema = z
       .default(null)
       .meta({
         description:
-          "Learn goals only: the open job the words name (“support engineer at Acme”), when the company has a page here. Offer POST /brands/{brandSlug}/openings/{openingSlug}/goals with the company's and the opening's slugs instead of POST /goals. Null otherwise",
+          "Learn goals only: the open job the words name (“support engineer at Acme”), when the company has a page here and its name is its proven website's. Its own plan starts with POST /brands/{brandSlug}/openings/{openingSlug}/goals, by the company's and the opening's slugs; POST /goals starts an ordinary one. Null otherwise",
       }),
     languageAim: languageAimViewSchema
       .nullable()

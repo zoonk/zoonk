@@ -74,7 +74,7 @@ export async function resolveQuestionSkillStep({
   workflowRunId,
 }: RunScope & { goal: ExplainGoal; ownerId: string | null }): Promise<QuestionSkill> {
   await explainProgressStep({ entityId: goal.id, status: "started", step: "findExplanation" });
-  const scope = { language: goal.language, ownerId, targetLanguage: null };
+  const scope = { language: goal.language, ownerId, targetLanguage: null, teamId: null };
 
   const request = {
     ...scope,
@@ -147,7 +147,7 @@ async function createQuestionSkill({
   goal: ExplainGoal;
   identityKey: string;
   provenance: ExplanationProvenance;
-  scope: { language: string; ownerId: string | null };
+  scope: { language: string; ownerId: string | null; teamId: null };
 }): Promise<string> {
   // A shared skill never carries the asker's own words.
   const created = await createSkill({
@@ -187,7 +187,7 @@ export async function saveExplanationStep({
 }): Promise<SavedExplanation & { skillId: string }> {
   "use step";
 
-  const scope = { language: goal.language, ownerId };
+  const scope = { language: goal.language, ownerId, teamId: null };
 
   const skillId =
     skill.kind === "existing"

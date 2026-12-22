@@ -19,10 +19,14 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
-  "Features/Brands/AskScreen.swift: work":
-    "What someone brought to a company, a task with no split; its notice is pushed inside it.",
+  "Features/Brands/AskScreen.swift: composer, work":
+    "What someone brought to a company, a task with no split; its notice is a sheet over it.",
+  "Features/Brands/BrandScreen.swift: composer":
+    "A brand's page has no split; files on their way keep going under what the box opened.",
   "Features/Brands/FollowButton.swift: visit":
     "A page's visit for follows (followVisit), attached to Brands and a brand's page above their layouts; the store finishes a follow.",
+  "Features/Brands/JobPlan.swift: start":
+    "Preparing for a job (jobPlanStart), attached to the job's page and to the goal that names it, neither with a split.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":
     "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
@@ -141,6 +145,8 @@ const OWNERS: Record<string, string> = {
     "Preferences, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PrivacyView.swift: saving":
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
+  "Features/Settings/SharedCompanies.swift: stopping":
+    "Privacy's companies, on the same page; the store finishes a stop.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
   "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, tapTask, undoSkip, uploadDismissal":

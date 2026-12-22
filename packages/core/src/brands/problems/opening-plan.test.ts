@@ -2,9 +2,12 @@ import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../../_test-utils/company-learner";
 import { answerInSteps, mockJobPath, mockVisitor } from "./_test-utils/company-requests";
 import { findGoalAnswer } from "./answer-course";
 import { findAnsweringCompany } from "./company-pages";
@@ -262,6 +265,45 @@ describe(startOpeningPlan, () => {
 
     await expect(prepare(paid)).resolves.toStrictEqual({ status: "signUpRequired" });
     await expect(prisma.goal.count({ where: { userId: stranger.id } })).resolves.toBe(0);
+  });
+
+  it("lifts the goal limit for a company that pays, from zoonk.com too, and bills no other", async () => {
+    setAiPrice();
+
+    const [paying, leaving] = await Promise.all([hiringCompany(), hiringCompany({ pays: false })]);
+
+    const now = Date.now();
+
+    await prisma.subscription.updateMany({
+      data: { periodEnd: new Date(now + MS_PER_WEEK), periodStart: new Date(now - MS_PER_DAY) },
+      where: { referenceId: { in: [paying.organizationId, leaving.organizationId] } },
+    });
+
+    const busy = await applicant(paying.organizationId);
+    await Promise.all([1, 2, 3].map(() => goalFixture({ userId: busy.id })));
+    mockVisitor({ user: busy });
+
+    await expect(prepare(paying)).resolves.toMatchObject({ status: "created" });
+
+    const subscriber = await applicant(leaving.organizationId);
+
+    await prisma.subscription.create({
+      data: { plan: "plus", provider: "stripe", referenceId: subscriber.id, status: "active" },
+    });
+
+    mockVisitor({ organizationId: leaving.organizationId, user: subscriber });
+
+    await expect(prepare(leaving)).resolves.toMatchObject({ status: "created" });
+
+    await expect(
+      prisma.brandHold.count({ where: { organizationId: leaving.organizationId } }),
+    ).resolves.toBe(0);
+
+    await expect(
+      prisma.brandHold.count({ where: { organizationId: paying.organizationId } }),
+    ).resolves.toBeGreaterThan(0);
+
+    vi.unstubAllEnvs();
   });
 
   it("starts nothing for a closed job, and keeps the plan someone has when it changes or closes", async () => {

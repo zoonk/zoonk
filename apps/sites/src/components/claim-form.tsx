@@ -1,5 +1,6 @@
 "use client";
 
+import { type ClaimMethod } from "@/lib/claim-methods";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
@@ -16,7 +17,8 @@ import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type WebMethod, useMethodNames } from "./claim-words";
 
-export type ClaimMethod = WebMethod | "email";
+const OPTION_CLASS =
+  "border-input has-checked:border-foreground has-checked:bg-muted min-h-control flex cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm font-medium";
 
 const WEB_METHODS: WebMethod[] = ["dns", "tag", "file"];
 
@@ -76,10 +78,7 @@ function WebMethods({
         })}
       </legend>
       {WEB_METHODS.map((option) => (
-        <label
-          className="border-input has-checked:border-foreground has-checked:bg-muted min-h-control flex cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm font-medium"
-          key={option}
-        >
+        <label className={OPTION_CLASS} key={option}>
           <RadioInput
             checked={method === option}
             name="method"
@@ -103,8 +102,59 @@ function linkToTerms(locale: string) {
   };
 }
 
-/** The page's address, already filled in with the one we kept, and how the person shows it's theirs. */
+function addressOf(name: string) {
+  return `${name}.zoonk.app`;
+}
+
+/** The names their website gives the page. Another one is for us to check. */
+function Addresses({
+  addresses,
+  onChange,
+  value,
+  website,
+}: {
+  addresses: string[];
+  onChange: (slug: string) => void;
+  value: string;
+  website: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">{t("Your page’s address")}</legend>
+      {addresses.length > 1 ? (
+        addresses.map((address) => (
+          <label className={OPTION_CLASS} key={address}>
+            <RadioInput
+              checked={address === value}
+              name="address"
+              onChange={() => onChange(address)}
+              value={address}
+            />
+            <span className="min-w-0 wrap-anywhere">{addressOf(address)}</span>
+          </label>
+        ))
+      ) : (
+        <p className="text-base wrap-anywhere">{addressOf(value)}</p>
+      )}
+      <a
+        className="soft-link text-muted-foreground self-start text-sm"
+        href={`mailto:hello@zoonk.com?subject=${encodeURIComponent(website)}`}
+      >
+        {t({
+          description:
+            "Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.",
+          message: "Ask for another",
+        })}
+      </a>
+    </fieldset>
+  );
+}
+
+/** The page's address, and how the person shows it's theirs. */
 export function ClaimForm({
+  addresses,
   busy,
   emailAllowed,
   error,
@@ -118,6 +168,7 @@ export function ClaimForm({
   slug,
   website,
 }: {
+  addresses: string[];
   busy: boolean;
   /** False for a website whose page waits for proof that only its site can give. */
   emailAllowed: boolean;
@@ -145,12 +196,7 @@ export function ClaimForm({
       }}
     >
       {!hasOwner && (
-        <EndedField
-          end=".zoonk.app"
-          label={t("Your page’s address")}
-          onChange={onSlug}
-          value={slug}
-        />
+        <Addresses addresses={addresses} onChange={onSlug} value={slug} website={website} />
       )}
 
       {byEmail ? (

@@ -3,15 +3,21 @@ import { randomBytes } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type BrandSite, type Organization, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
+import { siteTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { siteHostTag, siteTag } from "../sites/get-site";
+import { countOnceToday } from "../_utils/daily-count";
+import { siteHostTag } from "../sites/get-site";
 import { checkName, companyAddress, lockNames, reserveName } from "./address";
 import { startPages } from "./start-pages";
 
 const KEY_BYTES = 32;
-export const PAGE_MICROS = 40_000;
+/**
+ * Pages people ask for in a day, about $40 of writing. Their own ceiling, so someone typing websites
+ * all day never uses up what guests on zoonk.com learn with.
+ */
+const MAX_DAILY_PAGES = 1000;
 const MAX_BATCH = 50;
 export type PageJob = { organizationId: string; language: string };
 type Admission =
@@ -80,7 +86,7 @@ async function requestPage({
       return { status: "invalid" };
     }
 
-    if (!prospect && !(await claimGuestSpend({ costMicros: PAGE_MICROS, now, transaction: tx }))) {
+    if (!prospect && !(await countOnceToday(tx, { key: "brand-pages", limit: MAX_DAILY_PAGES }))) {
       return { status: "limited" };
     }
 
@@ -123,6 +129,10 @@ async function requestPage({
 
     return admitted(site, company.slug);
   });
+
+  if (result.status === "limited") {
+    reportFailure("Company pages reached the day's ceiling, so new ones wait");
+  }
 
   if (result.status === "accepted" && result.job) {
     revalidateCourseContent([

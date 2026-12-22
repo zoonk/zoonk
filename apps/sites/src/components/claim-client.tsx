@@ -1,5 +1,6 @@
 "use client";
 
+import { type ClaimMethod } from "@/lib/claim-methods";
 import { beginClaimAction, finishClaimAction } from "@/lib/page-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
@@ -11,7 +12,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@zoonk/ui/components/inpu
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { ClaimForm, type ClaimMethod } from "./claim-form";
+import { ClaimForm } from "./claim-form";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
 
@@ -21,8 +22,12 @@ type Step =
   | { kind: "form" }
   | { kind: "proof"; proof: Proof };
 
-const CODE_LENGTH = 6;
+const CODE_LENGTH = 8;
 const CODE_PLACES = Array.from({ length: CODE_LENGTH }, (_, index) => index);
+
+function breakAnywhere(address: React.ReactNode) {
+  return <span className="wrap-anywhere">{address}</span>;
+}
 
 function CodeForm({
   back,
@@ -49,11 +54,11 @@ function CodeForm({
       <InputOTP
         aria-label={t("Code from the email")}
         autoFocus
-        disabled={busy}
         inputMode="numeric"
         maxLength={CODE_LENGTH}
         onChange={setCode}
         onComplete={onCode}
+        readOnly={busy}
         value={code}
       >
         <InputOTPGroup>
@@ -78,6 +83,21 @@ function CodeForm({
   );
 }
 
+/** The way they had picked, when this page still takes it. */
+function getFirstMethod({
+  chosen,
+  emailAllowed,
+}: {
+  chosen: ClaimMethod | null;
+  emailAllowed: boolean;
+}): ClaimMethod {
+  if (chosen && (emailAllowed || chosen !== "email")) {
+    return chosen;
+  }
+
+  return emailAllowed ? "email" : "dns";
+}
+
 /** The claim as it goes: what's being proved, what stopped it, and the two requests it makes. */
 function useClaim({
   hasAccount,
@@ -96,7 +116,7 @@ function useClaim({
   const [step, setStep] = useState<Step>({ kind: "form" });
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [busy, startTransition] = useTransition();
-  const login = useSignUpHref({ pathname: "/claim", query: { name, slug } });
+  const login = useSignUpHref({ pathname: "/claim", query: { method, name, slug } });
 
   const email = `${name.trim()}@${website}`;
   const claim = { email: method === "email" ? email : undefined, method, slug };
@@ -124,7 +144,7 @@ function useClaim({
       } else if (data?.status === "yours") {
         globalThis.location.assign(data.url);
       } else {
-        if (data?.status === "hasOwner") {
+        if (data?.status === "hasOwner" || data?.status === "mailLimited") {
           setMethod("dns");
         }
 
@@ -184,27 +204,31 @@ function useClaim({
  * back to what they had filled in.
  */
 export function ClaimClient({
+  addresses,
   emailAllowed,
   hasAccount,
   hasOwner,
   initial,
   website,
 }: {
+  /** The names its page can have, which all come from its website. */
+  addresses: string[];
   emailAllowed: boolean;
   hasAccount: boolean;
   /** Whoever takes over a page someone already runs keeps its address. */
   hasOwner: boolean;
-  initial: { name: string; slug: string };
+  /** What they had filled in before signing in, or the address we kept for them. */
+  initial: { method: ClaimMethod | null; name: string; slug: string };
   website: string;
 }) {
   const t = useExtracted();
-  const refusalText = useRefusalText();
+  const refusalText = useRefusalText(website);
   const methodNames = useMethodNames();
 
   const claim = useClaim({
     hasAccount,
     initial,
-    initialMethod: emailAllowed ? "email" : "dns",
+    initialMethod: getFirstMethod({ chosen: initial.method, emailAllowed }),
     website,
   });
 
@@ -241,14 +265,13 @@ export function ClaimClient({
 
   if (step.kind === "code") {
     return (
-      <StepScreen
-        mark={mark}
-        title={t({
-          description: "Title over the boxes for a code. {email} is where we sent it.",
-          message: "Enter the code we sent to {email}",
-          values: { email },
-        })}
-      >
+      <StepScreen mark={mark} title={t("Check your email")}>
+        <p className="text-muted-foreground -mt-4 text-base">
+          {t.rich("Enter the code we sent to <address>{email}</address>.", {
+            address: breakAnywhere,
+            email,
+          })}
+        </p>
         <CodeForm
           back={back(t("Change email"))}
           busy={busy}
@@ -297,6 +320,7 @@ export function ClaimClient({
       })}
     >
       <ClaimForm
+        addresses={addresses}
         busy={busy}
         emailAllowed={emailAllowed}
         error={error}

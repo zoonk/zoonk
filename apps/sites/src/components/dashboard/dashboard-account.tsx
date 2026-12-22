@@ -55,18 +55,11 @@ function AccountMenu({
   );
 }
 
-function useAccountLabel(person: Person): string {
-  const t = useExtracted();
-  return t("{name}, account", { name: person.name });
-}
-
 function SideAccountMenu({ companiesUrl, person }: MenuProps) {
-  const label = useAccountLabel(person);
-
   return (
     <DropdownMenu>
       <SidebarTooltip label={person.name}>
-        <DropdownMenuTrigger aria-label={label} className={SIDEBAR_ACCOUNT_CLASS}>
+        <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
           <PersonAvatar person={person} />
           <span className="min-w-0 flex-1 truncate">{person.name}</span>
         </DropdownMenuTrigger>
@@ -90,15 +83,13 @@ export function DashboardSideAccount() {
 }
 
 function BarAccountMenu({ companiesUrl, person }: MenuProps) {
-  const label = useAccountLabel(person);
+  const t = useExtracted();
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={label}
-        className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]"
-      >
+      <DropdownMenuTrigger className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]">
         <PersonAvatar person={person} size="default" />
+        <span className="sr-only">{t("{name}, account", { name: person.name })}</span>
       </DropdownMenuTrigger>
       <AccountMenu align="end" companiesUrl={companiesUrl} person={person} side="bottom" />
     </DropdownMenu>

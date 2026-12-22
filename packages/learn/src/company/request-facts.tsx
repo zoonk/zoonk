@@ -18,7 +18,7 @@ import { Fact, FactList } from "./step-screen";
 type SentFile = BrandRequestView["files"][number];
 
 /** A person's file by what it is: they know which one they sent. */
-export function useFileLabel() {
+function useFileLabel() {
   const t = useExtracted();
 
   return function fileLabel(files: readonly SentFile[]): string {

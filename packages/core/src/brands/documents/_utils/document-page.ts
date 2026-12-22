@@ -9,6 +9,7 @@ import {
 } from "../../../library/sources/fetch-document";
 import { hashDocument, parseDocument } from "../../../library/sources/parse-document";
 import { PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
+import { decodeRouteParam } from "../../../navigation/decode-route-param";
 import { toArticleHtml } from "./article-html";
 import { isPageOf } from "./site-addresses";
 
@@ -133,7 +134,7 @@ export function toTextPage({
 function nameFromUrl(url: string): string {
   const { hostname, pathname } = new URL(url);
   const last = pathname.split("/").findLast(Boolean);
-  return last ? decodeURIComponent(last).replaceAll(/[-_]+/gu, " ") : hostname;
+  return last ? decodeRouteParam(last).replaceAll(/[-_]+/gu, " ") : hostname;
 }
 
 async function readHtml(document: FetchedDocument): Promise<PageRead> {

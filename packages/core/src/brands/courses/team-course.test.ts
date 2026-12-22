@@ -1,0 +1,128 @@
+import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { describe, expect, it, vi } from "vitest";
+import { approveOnZoonk, signInAs } from "../../_test-utils/brand-member";
+import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { SECRET, readHistory, studied, teamCourse } from "./_test-utils/team-course";
+import { startTeamCourse } from "./start-team-course";
+
+describe(startTeamCourse, () => {
+  it("writes from the team's documents, for the team alone", async () => {
+    const { answer, organizationId } = await teamCourse();
+
+    const { material, sources } = await loadLessonDocuments({
+      chapterId: answer.chapterId,
+      courseId: answer.courseId,
+      lessonId: answer.lessonIds[0] ?? "",
+      query: "Lend a bike",
+    });
+
+    expect([...material, ...sources].map((page) => page.text)).toStrictEqual([SECRET]);
+    expect(JSON.stringify(vi.mocked(answerBrandProblem).mock.lastCall)).toContain(SECRET);
+
+    expect(vi.mocked(answerBrandProblem).mock.lastCall?.[0].analytics).toMatchObject({
+      contentScope: "personal",
+    });
+
+    const team = { organizationId, ownerId: null, visibility: "private" };
+
+    const [course, chapter, lessons, skills] = await Promise.all([
+      prisma.course.findUniqueOrThrow({ where: { id: answer.courseId } }),
+      prisma.chapter.findUniqueOrThrow({ where: { id: answer.chapterId } }),
+      prisma.lesson.findMany({ where: { id: { in: answer.lessonIds } } }),
+      prisma.skill.findMany({
+        where: { lessons: { some: { lessonId: { in: answer.lessonIds } } } },
+      }),
+    ]);
+
+    expect(course).toMatchObject({ organizationId, userId: null, visibility: "private" });
+
+    const written = [chapter, ...lessons, ...skills].map((row) => ({
+      organizationId: row.organizationId,
+      ownerId: row.ownerId,
+      visibility: row.visibility,
+    }));
+
+    expect(written).toStrictEqual(Array.from({ length: 5 }, () => team));
+  });
+
+  it("can't teach a language, whose words would be spoken aloud from public files", async () => {
+    const { answer } = await teamCourse();
+
+    await expect(
+      prisma.course.update({ data: { targetLanguage: "it" }, where: { id: answer.courseId } }),
+    ).rejects.toThrow("courses_team_teaches_no_language");
+  });
+
+  it("opens for its members only", async () => {
+    const { answer, organizationId, teammate } = await teamCourse();
+    const elsewhere = await brandSiteFixture();
+    const input = { courseId: answer.courseId, organizationId };
+
+    await signInAs(elsewhere.owner);
+
+    await expect(startTeamCourse(input)).resolves.toStrictEqual({ status: "notFound" });
+
+    await signInAs(teammate.user);
+    const started = await startTeamCourse(input);
+
+    expect(started).toMatchObject({ needsConsent: true, status: "created" });
+
+    await expect(startTeamCourse(input)).resolves.toMatchObject({
+      goal: "goal" in started ? started.goal : null,
+      status: "existing",
+    });
+  });
+
+  it("is gone the moment someone leaves, for them alone", async () => {
+    const { answer, organizationId, owner, teammate } = await teamCourse();
+    const input = { courseId: answer.courseId, organizationId };
+
+    await signInAs(owner);
+    await startTeamCourse(input);
+    await signInAs(teammate.user);
+    await startTeamCourse(input);
+
+    const [lessonId = ""] = answer.lessonIds;
+    const { id: stepId } = await libraryStepFixture({ lessonId });
+
+    await Promise.all(
+      [owner, teammate.user].map((user) => studied({ lessonId, stepId, userId: user.id })),
+    );
+
+    await expect(
+      approveOnZoonk({
+        action: { input: { memberId: teammate.member.id }, kind: "removeMember" },
+        organizationId,
+        owner,
+      }),
+    ).resolves.toMatchObject({ status: "done" });
+
+    await expect(prisma.goal.findMany({ where: { organizationId } })).resolves.toMatchObject([
+      { userId: owner.id },
+    ]);
+
+    // The time and score of what they did stay; the team's words in it don't.
+    await expect(readHistory(teammate.user.id)).resolves.toStrictEqual({
+      lessons: 0,
+      mistakes: 0,
+      sessionTitles: [null, null],
+      threads: 0,
+      titles: [null, null],
+    });
+
+    await expect(readHistory(owner.id)).resolves.toStrictEqual({
+      lessons: 1,
+      mistakes: 2,
+      sessionTitles: [SECRET, SECRET],
+      threads: 1,
+      titles: [SECRET, SECRET],
+    });
+
+    await signInAs(teammate.user);
+
+    await expect(startTeamCourse(input)).resolves.toStrictEqual({ status: "notFound" });
+  });
+});

@@ -1,10 +1,12 @@
 "use client";
 
 import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Fact, FactList, StepScreen } from "@zoonk/learn/company/step-screen";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useLearnerSite } from "../components/learn/learner-site";
+import { Link } from "../i18n/navigation";
 import { CompanyHomeLink } from "./company-home-link";
 import { JobPrivacy, JobWork, PrepareAction, StopNote, useStartPlan } from "./job-plan";
 
@@ -38,10 +40,13 @@ function JobFacts({ job }: { job: BrandOpeningView }) {
 export function JobClient({
   companySlug,
   job,
+  jobsHref,
   upgradeHref,
 }: {
   companySlug: string;
   job: BrandOpeningView;
+  /** The company's other open jobs, or null when it has none. */
+  jobsHref: string | null;
   /** Where to subscribe when the company doesn't pay for this. */
   upgradeHref: string;
 }) {
@@ -50,7 +55,16 @@ export function JobClient({
   const { busy, start, stop } = useStartPlan({ companySlug, jobSlug: job.slug });
   const isOpen = job.isOpen && stop?.kind !== "closed";
 
-  const actions = isOpen && (
+  const otherJobs = !isOpen && jobsHref && (
+    <EnterLink className="grow lg:grow-0" href={jobsHref} link={Link} size="lg">
+      {t({
+        description: "The button on a closed job that shows the company's other jobs.",
+        message: "See open jobs",
+      })}
+    </EnterLink>
+  );
+
+  const actions = isOpen ? (
     <>
       <a
         className={buttonVariants({ className: "shrink-0", size: "lg", variant: "outline" })}
@@ -69,6 +83,8 @@ export function JobClient({
         })}
       </PrepareAction>
     </>
+  ) : (
+    otherJobs
   );
 
   return (

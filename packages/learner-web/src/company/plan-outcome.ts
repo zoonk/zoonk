@@ -1,15 +1,25 @@
-import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import "server-only";
+import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
+import {
+  type GoalLimit,
+  type StartUnderstandingOutcome,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { updateTag } from "next/cache";
 import { type LearnerApiResponse } from "../lib/api/learner-api";
 import { readRefusedLimit } from "../lib/api/refused-limit";
+import { toGoalStartFailure } from "../lib/goals/goal-limit-reason";
 
 export type Refusal = Exclude<
   StartUnderstandingOutcome,
   { status: "materialUnavailable" | "started" | "startFailed" }
 >;
 
+/** A goal limit keeps its reason, so the screen says what would make room for the plan. */
 export type PlanOutcome =
-  | Refusal
+  | ({ status: "limitReached" } & GoalLimit)
+  | { status: "failed" }
   | { companySlug: string; status: "consentNeeded" }
   | { goalId: string; status: "started" };
 
@@ -37,14 +47,24 @@ export function toRefusal({ json, status }: LearnerApiResponse): Refusal {
     : limit;
 }
 
-/** A plan with a company that started, or the one thing it still needs. */
-export function readPlanOutcome(response: LearnerApiResponse): PlanOutcome {
+/**
+ * A plan with a company that started, or the one thing it still needs. The API made the plan, so
+ * this app's copies of "no plan here yet" go with it, the pages a browser preloaded included.
+ */
+export async function readPlanOutcome(response: LearnerApiResponse): Promise<PlanOutcome> {
   if (response.ok) {
+    const session = await getLearnerSession();
+
+    if (session) {
+      updateTag(getGoalsCacheTag(session.user.id));
+    }
+
     const goalId = getString(response.json, "goalId");
     return goalId ? { goalId, status: "started" } : { status: "failed" };
   }
 
   const { code, details } = readErrorDetails(response.json);
   const companySlug = code === "CONSENT_NEEDED" ? getString(details, "brandSlug") : null;
-  return companySlug ? { companySlug, status: "consentNeeded" } : toRefusal(response);
+
+  return companySlug ? { companySlug, status: "consentNeeded" } : toGoalStartFailure(response.json);
 }

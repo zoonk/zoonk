@@ -6,26 +6,35 @@ import { holdCompanyWork } from "./hold-company-work";
 /** Naming an answer's lessons, their order and what each covers. */
 const ANSWER_MICROS = 60_000;
 
+async function findPayer({ id, kind }: CompanyAsk): Promise<string | null> {
+  const asked =
+    kind === "team"
+      ? await prisma.course.findUnique({ select: { organizationId: true }, where: { id } })
+      : await prisma.brandProblem.findUnique({ select: { organizationId: true }, where: { id } });
+
+  return asked?.organizationId ?? null;
+}
+
+/** A course a company asked to have written: a problem's answer, or one for its team alone. */
+export type CompanyAsk = { id: string; kind: "problem" | "team" };
+
 /**
- * For the run that answers a problem its company asked to have answered. While the company's limit
- * is full, or once its plan ended, the run waits and the follow-up that owes it stays.
+ * For the run that writes a course its company asked for. While the company's limit is full, or once
+ * its plan ended, the run waits and the follow-up that owes it stays.
  */
 export async function holdAnswerWork(
-  problemId: string,
+  asked: CompanyAsk,
 ): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const problem = await prisma.brandProblem.findUnique({
-    select: { organizationId: true },
-    where: { id: problemId },
-  });
+  const organizationId = await findPayer(asked);
 
-  if (!problem || readAiPrice() === null) {
+  if (!organizationId || readAiPrice() === null) {
     return { holdId: null, status: "ready" };
   }
 
   const work = await holdCompanyWork({
     costMicros: ANSWER_MICROS,
-    id: `answer:${problemId}`,
-    organizationId: problem.organizationId,
+    id: `answer:${asked.id}`,
+    organizationId,
   });
 
   return work.status === "held" ? { holdId: work.holdId, status: "ready" } : { status: "waiting" };

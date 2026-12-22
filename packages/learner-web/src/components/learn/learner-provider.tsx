@@ -18,17 +18,17 @@ const LEARN_ADAPTERS = {
 } satisfies Omit<LearnAdapters, "routes"> & { routes: Partial<LearnAdapters["routes"]> };
 
 export function LearnerProvider({ children }: { children: React.ReactNode }) {
-  const { upgradeHref } = useLearnerSite();
+  const { allGoalsHref, upgradeHref } = useLearnerSite();
   const signUp = useSignUpHref();
   const writeNow = useWriteNow();
 
   const adapters = useMemo(
     (): LearnAdapters => ({
       ...LEARN_ADAPTERS,
-      routes: { ...LEARN_ADAPTERS.routes, signUp, upgrade: upgradeHref },
+      routes: { ...LEARN_ADAPTERS.routes, allGoals: allGoalsHref, signUp, upgrade: upgradeHref },
       writeNow,
     }),
-    [signUp, upgradeHref, writeNow],
+    [allGoalsHref, signUp, upgradeHref, writeNow],
   );
 
   return (

@@ -46,6 +46,7 @@ const scope: CurriculumScope = {
   language: "pt",
   ownerId: null,
   targetLanguage: null,
+  teamId: null,
 };
 
 describe(mergeGraphSkillTwins, () => {

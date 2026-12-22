@@ -37,6 +37,10 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    if path.count == 4, path[0] == "b", path[2] == "jobs" {
+      return .route(.job(slug: path[3], brandSlug: path[1]))
+    }
+
     let session = value("session")
 
     let paddedPath = path + Array(repeating: "", count: max(0, 3 - path.count))

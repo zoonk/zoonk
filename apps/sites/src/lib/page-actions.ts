@@ -13,6 +13,7 @@ import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { CLAIM_METHODS } from "./claim-methods";
 
 const MAX_WORDS = 2000;
 const MAX_FILES = 5;
@@ -55,7 +56,7 @@ export async function resumePageAction() {
 
 const claimSchema = z.object({
   email: z.string().max(MAX_FIELD).optional(),
-  method: z.enum(["dns", "email", "file", "tag"]),
+  method: z.enum(CLAIM_METHODS),
   slug: z.string().trim().toLowerCase().max(MAX_FIELD),
 });
 

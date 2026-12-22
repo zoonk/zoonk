@@ -8,9 +8,9 @@ import { readScreenTexts } from "../changes/_utils/screen-lines";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { replaceText } from "./_utils/screen-edits";
+import { MAX_LINE_TEXT } from "./line-limits";
 
 const MAX_EDITS = 100;
-const MAX_TEXT = 5000;
 const MAX_DEPTH = 12;
 const MAX_KEY = 60;
 
@@ -20,9 +20,9 @@ const lessonEditsSchema = z.strictObject({
       z.strictObject({
         path: z.array(z.string().max(MAX_KEY)).min(1).max(MAX_DEPTH),
         screenId: uuidSchema(),
-        text: z.string().trim().min(1).max(MAX_TEXT),
+        text: z.string().trim().min(1).max(MAX_LINE_TEXT),
         /** What the person saw there, so nothing newer is written over. */
-        was: z.string().max(MAX_TEXT),
+        was: z.string().max(MAX_LINE_TEXT),
       }),
     )
     .min(1)

@@ -18,6 +18,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
       lessons: t("Lessons"),
       products: t("Products"),
     },
+    merges: { into: t("Counted together with"), out: t("No longer counted together with") },
     moved: t({ description: "Beside an item whose place in a list changes.", message: "Moved" }),
     newChapter: t("New chapter"),
     noLongerRight: t("No longer a right answer"),
@@ -29,6 +30,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
       chapter: t("Chapter"),
       color: t("Color"),
       course: t("Course"),
+      customersKnow: t("What customers already know"),
       description: t("Description"),
       example: t("Example answer"),
       explorer: t("Activity on your page"),
@@ -37,6 +39,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
       origin: t({
         description: "Where a document comes from, such as a website.",
         message: "From",
+      }),
+      paysJobPrep: t({
+        description:
+          "Over who pays when someone makes a plan to get ready for one of the company's jobs.",
+        message: "Preparing for your jobs",
       }),
       place: t({ description: "Where a job is, such as a city.", message: "Place" }),
       product: t("Product"),
@@ -69,6 +76,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
       audience: { public: t("Everyone"), team: t("Only your team") },
       language: LOCALE_LABELS,
       origin: { github: "GitHub", site: t("Website") },
+      paysJobPrep: {
+        false: t("People use their own subscription"),
+        true: t("Your company pays for everyone"),
+      },
       status: { closed: t("Closed"), open: t("Open") },
       topic: { culture: t("How you work"), product: t("Help with your products") },
     },

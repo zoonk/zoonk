@@ -31,6 +31,14 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
 
   await expect(page.getByText("Get paid sooner by my customers").first()).toBeVisible();
 
+  // They look around the company's page before deciding, which has nothing of theirs to open yet.
+  await page.getByRole("link", { name: company.name }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Today" })).toHaveCount(0);
+
+  await page.goBack();
+
   await page.getByRole("button", { name: "Build my plan" }).click();
   await page.waitForURL("**/today");
 
@@ -88,7 +96,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 
   await page.getByRole("link", { name: "Make it yours" }).click();
 
-  await expect(page.getByLabel("Your page’s address")).toHaveValue(company.slug);
+  await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
 });
 
 test("a claimed page is found at the company's own address, in the languages it offers", async ({

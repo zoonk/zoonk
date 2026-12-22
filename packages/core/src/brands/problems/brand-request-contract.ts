@@ -88,12 +88,13 @@ export const brandPlanInputSchema = z
   .meta({ id: "BrandPlanInput" });
 
 /**
- * What the course answers. A job's course and the company's one course on how it works (`culture`,
+ * What the course answers. A `team` course is asked for by the company for its members alone, and
+ * its `id` is its own. A job's course and the company's one course on how it works (`culture`,
  * by the company's id) are shared too, and written once in each language it offers.
  */
 export type AnswerTarget =
   | { id: string; kind: "culture" | "opening"; language: string }
-  | { id: string; kind: "problem" | "request" };
+  | { id: string; kind: "problem" | "request" | "team" };
 
 export const brandRequestViewSchema = z
   .object({
@@ -107,6 +108,13 @@ export const brandRequestViewSchema = z
     company: z
       .object({
         color: z.string().nullable(),
+        domain: z
+          .string()
+          .nullable()
+          .meta({
+            description:
+              "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null while nobody has claimed its page.",
+          }),
         logo: z.string().nullable(),
         name: z.string(),
         slug: z.string(),

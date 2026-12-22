@@ -1,6 +1,8 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
+import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { billPeriod, listPeriodsToBill } from "./bill-period";
@@ -28,7 +30,12 @@ async function findRenewalDraft(subscription: Stripe.Subscription): Promise<Stri
  * call this, so a repeated, late or missed event ends in the same place.
  */
 export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
-  const saved = await saveCompanySubscription(subscriptionId);
+  const found = await saveCompanySubscription(subscriptionId);
+
+  const saved =
+    found && (await endRemovedCompany(found))
+      ? await saveCompanySubscription(subscriptionId)
+      : found;
 
   if (!saved) {
     return;
@@ -61,6 +68,34 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
   "unpaid",
 ]);
 
+type CompanySubscription = { organizationId: string; subscription: Stripe.Subscription };
+
+/**
+ * A page that was taken down has no dashboard to cancel from, so its plan ends at once. A checkout
+ * or a renewal paid after that bought nothing, so its money goes back.
+ */
+async function endRemovedCompany({
+  organizationId,
+  subscription,
+}: CompanySubscription): Promise<boolean> {
+  if (!LIVE_STATUSES.has(subscription.status)) {
+    return false;
+  }
+
+  const site = await prisma.brandSite.findUnique({
+    select: { removedAt: true },
+    where: { organizationId },
+  });
+
+  if (!site?.removedAt) {
+    return false;
+  }
+
+  await refundLatest({ paidAfter: site.removedAt, reason: "requested_by_customer", subscription });
+  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
+  return true;
+}
+
 /**
  * Two checkouts paid at once would charge the company every month twice, so the first stays and the
  * newer ends at once with its money back.
@@ -68,10 +103,7 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
 async function endSecondSubscription({
   organizationId,
   subscription,
-}: {
-  organizationId: string;
-  subscription: Stripe.Subscription;
-}): Promise<boolean> {
+}: CompanySubscription): Promise<boolean> {
   const others = await prisma.subscription.count({
     where: {
       endedAt: null,
@@ -98,7 +130,7 @@ async function endSecondSubscription({
     return false;
   }
 
-  await refundSubscription(subscription);
+  await refundLatest({ reason: "duplicate", subscription });
   await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
 
   reportFailure("A company paid for its plan twice, so the second was refunded", {
@@ -108,19 +140,32 @@ async function endSecondSubscription({
   return true;
 }
 
-async function refundSubscription(subscription: Stripe.Subscription): Promise<void> {
+async function refundLatest({
+  paidAfter,
+  reason,
+  subscription,
+}: {
+  /** Leaves an earlier invoice alone. */
+  paidAfter?: Date;
+  reason: Stripe.RefundCreateParams.Reason;
+  subscription: Stripe.Subscription;
+}): Promise<void> {
   const invoiceId = getId(subscription.latest_invoice);
 
   const invoice = invoiceId
     ? await stripeClient.invoices.retrieve(invoiceId, { expand: ["payments"] })
     : null;
 
-  const paid = invoice?.payments?.data.find(({ status }) => status === "paid")?.payment;
+  if (!invoice || (paidAfter && toDate(invoice.created) <= paidAfter)) {
+    return;
+  }
+
+  const paid = invoice.payments?.data.find(({ status }) => status === "paid")?.payment;
   const paymentIntentId = getId(paid?.payment_intent);
 
   if (paymentIntentId) {
     await stripeClient.refunds.create(
-      { payment_intent: paymentIntentId, reason: "duplicate" },
+      { payment_intent: paymentIntentId, reason },
       { idempotencyKey: `company-refund-${subscription.id}` },
     );
   }
@@ -188,4 +233,19 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
   }
 
   await tidyBill(organizationId);
+}
+
+/**
+ * For staff who just took a page down: the page is already closed, so when Stripe doesn't answer,
+ * the hourly run ends the plan.
+ */
+export async function endPlanOfRemovedPage(organizationId: string): Promise<void> {
+  const { error } = await safeAsync(() => reconcileCompanyBill(organizationId));
+
+  if (error) {
+    reportFailure("A page was taken down and its plan hasn't ended yet", {
+      error,
+      key: organizationId,
+    });
+  }
 }

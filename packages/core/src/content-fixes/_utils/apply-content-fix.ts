@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
-import { sitePageTags, siteTag } from "../../brands/sites/get-site";
+import { sitePageTags } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
   getCourseCacheTag,
@@ -12,6 +12,7 @@ import {
   getMediaAssetCacheTag,
   getSkillCacheTag,
   getSourceCacheTag,
+  siteTag,
 } from "../../cache/tags";
 import { lockPlanBlueprintWrite, lockPlanSourceWrite } from "../../library/_utils/plan-input-write";
 import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
@@ -33,6 +34,7 @@ const UNIT_TABLES = {
   brandDocument: sql`brand_documents`,
   brandOpening: sql`brand_openings`,
   brandPage: sql`brand_pages`,
+  brandProblem: sql`brand_problems`,
   chapter: sql`library_chapters`,
   course: sql`courses`,
   examBlueprint: sql`exam_blueprints`,
@@ -216,7 +218,13 @@ async function courseCacheTags(courseId: string): Promise<string[]> {
   ];
 }
 
-const COMPANY_UNITS = ["brandDocument", "brandOpening", "brandPage", "product"] as const;
+const COMPANY_UNITS = [
+  "brandDocument",
+  "brandOpening",
+  "brandPage",
+  "brandProblem",
+  "product",
+] as const;
 
 async function companyOf(kind: (typeof COMPANY_UNITS)[number], id: string): Promise<string[]> {
   const select = { organizationId: true } as const;
@@ -226,6 +234,7 @@ async function companyOf(kind: (typeof COMPANY_UNITS)[number], id: string): Prom
     brandDocument: () => prisma.brandDocument.findUnique({ select, where }),
     brandOpening: () => prisma.brandOpening.findUnique({ select, where }),
     brandPage: () => prisma.brandPage.findUnique({ select, where }),
+    brandProblem: () => prisma.brandProblem.findUnique({ select, where }),
     product: () => prisma.product.findUnique({ select, where }),
   }[kind]();
 

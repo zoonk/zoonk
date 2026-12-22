@@ -14,7 +14,7 @@ export async function TicketsLink() {
 
   return person.role === "member" ? null : (
     <LearnLink
-      className={buttonVariants({ size: "bar", variant: "outline" })}
+      className={buttonVariants({ variant: "outline" })}
       href="/dashboard/problems/tickets"
     >
       <PlusIcon aria-hidden="true" data-icon="inline-start" />

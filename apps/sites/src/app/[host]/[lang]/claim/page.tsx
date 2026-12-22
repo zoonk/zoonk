@@ -1,5 +1,7 @@
 import { ClaimClient } from "@/components/claim-client";
+import { CLAIM_METHODS, type ClaimMethod } from "@/lib/claim-methods";
 import { getCompanySite } from "@/lib/site";
+import { listPageNames } from "@zoonk/core/brands/pages/address";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -25,6 +27,10 @@ function readField(value: string | string[] | undefined): string | null {
   return typeof value === "string" ? value : null;
 }
 
+function readMethod(value: string | string[] | undefined): ClaimMethod | null {
+  return CLAIM_METHODS.find((method) => method === value) ?? null;
+}
+
 async function Claim({ searchParams }: Pick<Props, "searchParams">) {
   const [site, session, query] = await Promise.all([
     getCompanySite(),
@@ -38,13 +44,26 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
     return redirect({ href: "/", locale: await getAppLocale() });
   }
 
+  const { name, organizationId, slug, website } = site;
+
+  const addresses = site.claimed
+    ? []
+    : await listPageNames({ domain: website, name, organizationId, slug });
+
+  const asked = readField(query.slug);
+
   return (
     <ClaimClient
+      addresses={addresses}
       emailAllowed={site.state === "ready" && !site.claimed}
       hasAccount={session !== null && !session.user.isAnonymous}
       hasOwner={site.claimed}
-      initial={{ name: readField(query.name) ?? "", slug: readField(query.slug) ?? site.slug }}
-      website={site.website}
+      initial={{
+        method: readMethod(query.method),
+        name: readField(query.name) ?? "",
+        slug: asked && addresses.includes(asked) ? asked : (addresses[0] ?? slug),
+      }}
+      website={website}
     />
   );
 }

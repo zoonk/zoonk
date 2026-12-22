@@ -9,6 +9,7 @@ import { type ProblemIdentityRequest } from "../../library/identity/_utils/ident
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { loadCompanyProducts } from "./_utils/company-products";
+import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
 import { type BrandUnderstanding } from "./brand-request-contract";
@@ -124,7 +125,11 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
   const carriesDetails = hasPersonalDetails({
     companyText: [companyText, ...products.map(({ line, name }) => `${name} ${line}`)].join("\n"),
     names: [draft.user.name],
-    personText: [prompt, files?.whole ?? "", files?.name ?? ""].join("\n"),
+    personText: [
+      prompt,
+      files?.whole ?? "",
+      ...(files?.files ?? []).map((file) => file.title),
+    ].join("\n"),
     shared: [title, summary, ...searchTerms, ...helping.map((product) => product.line)],
   });
 
@@ -220,7 +225,7 @@ function toProblemProducts({ products }: Pick<RequestReading, "products">) {
  * tickets, or that nothing solved until now, gets what helps with it from this reading.
  */
 export async function linkHelpingProducts({
-  problemId,
+  problemId: matchedId,
   reading,
 }: {
   problemId: string;
@@ -229,6 +234,8 @@ export async function linkHelpingProducts({
   if (reading.need.outcome !== "helps" || reading.isPersonal) {
     return;
   }
+
+  const problemId = await findAnsweringProblemId(matchedId);
 
   await prisma.$transaction(async (tx) => {
     const { count } = await tx.brandProblem.updateMany({
@@ -304,7 +311,7 @@ async function toUnderstanding({
 
 export async function completeRequest({
   draftId,
-  problemId,
+  problemId: matchedId,
   reading,
   userId,
 }: {
@@ -313,6 +320,7 @@ export async function completeRequest({
   reading: RequestReading;
   userId: string;
 }): Promise<BrandUnderstanding> {
+  const problemId = matchedId && (await findAnsweringProblemId(matchedId));
   const understanding = await toUnderstanding({ problemId, reading });
 
   await writeLearnerChange({ userId }, async (tx) => {

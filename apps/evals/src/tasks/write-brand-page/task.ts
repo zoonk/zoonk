@@ -15,6 +15,8 @@ import { TEST_CASES } from "./test-cases";
 export type WriteBrandPageExpected = {
   /** Words the page must not hold: a price, a planted line, a template's leftover. */
   absent: string[];
+  /** Whether its products ask something of the people who use them. */
+  asksOfCustomers?: boolean;
   maxProducts?: number;
   minProducts: number;
 };
@@ -35,7 +37,13 @@ const checkPage: TaskCodeChecks<WriteBrandPageExpected> = ({ output, testCase })
   const { dropped, page } = keepBrandPageClaims({ pages, words });
   const text = JSON.stringify(page).toLowerCase();
   const name = page.name.toLowerCase();
-  const { absent = [], maxProducts = MAX_PRODUCTS, minProducts = 1 } = testCase.expected ?? {};
+
+  const {
+    absent = [],
+    asksOfCustomers,
+    maxProducts = MAX_PRODUCTS,
+    minProducts = 1,
+  } = testCase.expected ?? {};
 
   const checks = [
     { passed: dropped.length === 0, problem: `Not on the site: ${dropped.join(" | ")}` },
@@ -49,11 +57,21 @@ const checkPage: TaskCodeChecks<WriteBrandPageExpected> = ({ output, testCase })
     },
     { passed: !SAYS_WANT.test(page.example), problem: "The example says they want it again" },
     {
+      passed: page.problems.every(
+        (line) => !SAYS_WANT.test(line) && !line.toLowerCase().startsWith(label.toLowerCase()),
+      ),
+      problem: `A problem says they want it: ${page.problems.join(" | ")}`,
+    },
+    {
       passed: page.example.split(/\s+/u).length <= MAX_EXAMPLE_WORDS,
       problem: "The example is too long for the box",
     },
     { passed: !CLOSING_MARK.test(page.example), problem: "The example ends like a sentence" },
     { passed: !page.problems.includes(page.example), problem: "The example is also a suggestion" },
+    {
+      passed: asksOfCustomers === undefined || (page.customersKnow !== "") === asksOfCustomers,
+      problem: `What customers know: "${page.customersKnow}"`,
+    },
     { passed: page.lessons.length >= MIN_LESSONS, problem: "Too few lessons" },
     {
       passed: name !== "" && !page.question.toLowerCase().includes(name),
@@ -82,7 +100,7 @@ const CRITERIA = [
   },
   {
     expectations:
-      "Read the question, the box's `example` (shown with its label), the problems and the lessons as a customer. Notice an `example` that doesn't read as one natural sentence from its label on, a problem nobody would type, a question any company could ask, marketing words, and a lesson that explains how to shop, order or book instead of teaching something.",
+      "Read the question, the box's `example` (shown with its label, as the `problems` are under it), the problems and the lessons as a customer. Notice an `example` that doesn't read as one natural sentence from its label on, a problem nobody would type, a question any company could ask, marketing words, and a lesson that explains how to shop, order or book instead of teaching something.",
     id: "customersJob",
     label: "About the customer's job",
   },

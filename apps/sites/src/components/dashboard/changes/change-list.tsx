@@ -23,7 +23,7 @@ const STAFF = { image: null, name: "Zoonk" };
 /** What changed comes first, then on what and by whom. */
 async function RowWords({ change }: { change: BrandChangeRow }) {
   const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
-  const { changed, firstWords, kind, via } = change;
+  const { changed, firstWords, kind, setting, via } = change;
   const [first, ...others] = changed;
   const person = change.proposer ?? STAFF;
   const thing = first?.title ?? (first && words.units[first.unit]) ?? t("Company details");
@@ -32,11 +32,13 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
   const kinds = {
     archived: t({ description: "Taken away from learners.", message: "Archived" }),
     created: t({ description: "Something new was made.", message: "Added" }),
+    merged: t({ description: "Two problems count as one now.", message: "Merged" }),
     order: t("New order"),
     release: t({ description: "A new version of a company's product.", message: "New release" }),
     removed: t({ description: "Taken out of something.", message: "Removed" }),
     restored: t({ description: "Brought back after it was archived.", message: "Brought back" }),
     rewrite: t({ description: "A lesson that is written again.", message: "New version" }),
+    separated: t({ description: "Two problems no longer count as one.", message: "Separated" }),
   };
 
   const things =
@@ -51,7 +53,11 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
     ? findChangedSentence({ after: firstWords.after ?? "", before: firstWords.before ?? "" })
     : things;
 
-  const facts = [title !== things && things, kind && kinds[kind], name].filter(Boolean);
+  const detail =
+    setting && (words.values[setting.part]?.[setting.value ?? ""] ?? words.parts[setting.part]);
+
+  const what = kind ? kinds[kind] : !firstWords && detail;
+  const facts = [title !== things && things, what, name].filter(Boolean);
 
   return (
     <>

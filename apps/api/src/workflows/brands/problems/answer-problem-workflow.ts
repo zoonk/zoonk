@@ -12,6 +12,7 @@ import {
   finishAnswerChapterStep,
   finishAnswerCourseStep,
   listPlacedLessonsStep,
+  pickAnswerPagesStep,
   planAnswerChapterStep,
   writeAnswerStep,
 } from "./steps/answer-steps";
@@ -47,7 +48,8 @@ async function saveAnswer({
   ...input
 }: AnswerProblemInput & { course: Course; workflowRunId: string }): Promise<void> {
   await nameCulture(input);
-  const written = await writeAnswerStep({ ...input, workflowRunId });
+  await pickAnswerPagesStep({ ...input, course, workflowRunId });
+  const written = await writeAnswerStep({ ...input, courseId: course.courseId, workflowRunId });
 
   if (!written) {
     throw new Error("The problem this answer is for is gone.");

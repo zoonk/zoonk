@@ -21,11 +21,12 @@ async function CompanyLogin({ searchParams }: Pick<Props, "searchParams">) {
     return <LoginScreen expired={expired} searchParams={searchParams} />;
   }
 
-  const { color, logo, name, savesPlan, subscribed } = company;
+  const { color, domain, logo, name, savesPlan, subscribed } = company;
 
   return (
     <LoginScreen
       company={{
+        domain,
         logo: <CompanyMark className="size-10" color={color} logo={logo} name={name} />,
         name,
         notice: subscribed && (

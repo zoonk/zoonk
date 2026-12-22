@@ -2,8 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
-import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
-import { siteTag } from "../sites/get-site";
+import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
 import { siteUrl } from "../sites/site-url";
 import { getPageLine } from "./_utils/page-line";
 import { type BrandProfile } from "./contract";
@@ -69,6 +68,7 @@ export async function getBrandProfile({
     return {
       ...shared,
       color: brandSite.color,
+      domain: brand.domain,
       example: page?.example ?? null,
       kind: "company",
       line: getPageLine(page),
@@ -83,6 +83,7 @@ export async function getBrandProfile({
     ? {
         ...shared,
         color: null,
+        domain: null,
         example: null,
         kind: "zoonk",
         line: null,

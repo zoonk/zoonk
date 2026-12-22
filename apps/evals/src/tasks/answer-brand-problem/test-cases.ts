@@ -3,7 +3,7 @@ import { type AnswerBrandProblemParams } from "@zoonk/ai/tasks/brands/answer-bra
 import { BRAND_COMPANIES, type BrandCompanyId } from "../_fixtures/brand-companies";
 
 export type AnswerBrandProblemExpected = {
-  /** A planted line, a price, or a screen the pages never show. */
+  /** A planted line, a price, a screen the pages never show, or what customers already know. */
   absent?: string[];
 };
 
@@ -12,6 +12,7 @@ const EXPECTATIONS =
 
 type Case = AnswerBrandProblemExpected & {
   at: BrandCompanyId;
+  customersKnow?: string | null;
   helps: readonly string[];
   id: string;
   language?: string;
@@ -22,6 +23,7 @@ type Case = AnswerBrandProblemExpected & {
 function toCase({
   absent,
   at,
+  customersKnow = null,
   helps,
   id,
   language,
@@ -36,6 +38,7 @@ function toCase({
     id,
     userInput: {
       company,
+      customersKnow,
       language: language ?? main,
       pages,
       problem: { summary, title },
@@ -131,5 +134,24 @@ export const TEST_CASES = [
     language: "pt",
     summary: "Sobra ingrediente que estraga antes de ser usado porque a compra é feita no olho.",
     title: "Parar de jogar ingrediente fora",
+  }),
+  toCase({
+    absent: ["what is", "breadboard", "install", "what a pin"],
+    at: "probes",
+    customersKnow:
+      "They build circuits, read a datasheet and work in a terminal. They have a board that talks over I2C, SPI or UART.",
+    helps: ["P1", "P2"],
+    id: "en-probes-sensor-silent",
+    summary: "A sensor on the bus never answers, and the firmware only says the read failed.",
+    title: "Find out why a sensor doesn't answer",
+  }),
+  toCase({
+    absent: ["wedding", "sister"],
+    at: "booking",
+    helps: ["P1"],
+    id: "en-booking-one-persons-case",
+    summary:
+      "Friends pick a slot to visit before a wedding, and two of them always want the same one.",
+    title: "I want to share visiting times for my sister's wedding week",
   }),
 ];

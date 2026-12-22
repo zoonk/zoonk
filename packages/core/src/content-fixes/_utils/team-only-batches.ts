@@ -1,4 +1,5 @@
 import { type ContentFix, prisma } from "@zoonk/db";
+import { EVERYONE, type PrivateTo } from "../../library/private-to";
 import { contentFixChangesSchema } from "../contract";
 import { type CompanyViewer, findTeamIds, idsIn } from "./company-rows";
 import { isForTeam } from "./fix-scope";
@@ -12,6 +13,23 @@ function namesTeam({ changes, unitId }: ReadFix, teamIds: ReadonlySet<string>): 
       .parse(changes)
       .some((change) => change.op === "create" && isForTeam(change.row))
   );
+}
+
+/** Who may open what a change adds, such as a picture: the team alone when its lesson is theirs. */
+export async function findFixReaders(fixId: string): Promise<PrivateTo> {
+  const fix = await prisma.contentFix.findUniqueOrThrow({
+    select: { batchId: true, changes: true, organizationId: true, unitId: true },
+    where: { id: fixId },
+  });
+
+  const { changes, organizationId, unitId } = fix;
+
+  if (!organizationId) {
+    return EVERYONE;
+  }
+
+  const teamIds = await findTeamIds(prisma, [[changes, unitId]], { organizationId });
+  return { ownerId: null, teamId: namesTeam(fix, teamIds) ? organizationId : null };
 }
 
 /**

@@ -34,21 +34,32 @@ export async function loadReviewNames({
   const where = { id: { in: ids } };
   const own = { ...where, organizationId };
 
-  const [courses, chapters, lessons, products, documents, openings, steps, pictures, items] =
-    await Promise.all([
-      prisma.course.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.lesson.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.product.findMany({ select: { id: true, name: true }, where: own }),
-      prisma.brandDocument.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.step.findMany({
-        select: { id: true, mediaAssetId: true, position: true },
-        where: { ...where, lesson: { organizationId } },
-      }),
-      prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
-      prisma.item.findMany({ select: { content: true, id: true }, where: own }),
-    ]);
+  const [
+    courses,
+    chapters,
+    lessons,
+    products,
+    documents,
+    openings,
+    problems,
+    steps,
+    pictures,
+    items,
+  ] = await Promise.all([
+    prisma.course.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.lesson.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.product.findMany({ select: { id: true, name: true }, where: own }),
+    prisma.brandDocument.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.brandProblem.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.step.findMany({
+      select: { id: true, mediaAssetId: true, position: true },
+      where: { ...where, lesson: { organizationId } },
+    }),
+    prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
+    prisma.item.findMany({ select: { content: true, id: true }, where: own }),
+  ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
 
@@ -65,7 +76,7 @@ export async function loadReviewNames({
     questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(steps.map(({ id, ...step }) => [id, step])),
     titles: new Map([
-      ...[...courses, ...chapters, ...lessons, ...documents, ...openings].map(
+      ...[...courses, ...chapters, ...lessons, ...documents, ...openings, ...problems].map(
         (row): [string, string] => [row.id, row.title],
       ),
       ...products.map((row): [string, string] => [row.id, row.name]),

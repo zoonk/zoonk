@@ -73,9 +73,12 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
       </header>
       <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
         <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
-        <h1 className="text-title text-balance wrap-anywhere">
-          {t("Continue to {brand} as {name}", { brand, name })}
-        </h1>
+        <div className="flex flex-col gap-2 wrap-anywhere">
+          <h1 className="text-title text-balance">
+            {t("Continue to {brand} as {name}", { brand, name })}
+          </h1>
+          {site.website && <p className="text-muted-foreground text-base">{site.website}</p>}
+        </div>
         <section className="flex flex-col gap-3 text-sm">
           <h2 className="font-semibold">{t("What {brand} sees", { brand })}</h2>
           <ul className="divide-y">

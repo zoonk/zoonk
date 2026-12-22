@@ -20,6 +20,7 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { onlyLearner } from "../../library/private-to";
 import { type PlanItemFacts } from "../../plans/_utils/plan-item-facts";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { createOwnSkill } from "./_utils/own-skill";
@@ -81,7 +82,7 @@ export async function writeFirstStop({
   }
 
   const { chart, data, provenance } = await generateQuickExplanation({
-    analytics: toContentAnalytics({ analytics, scope: { ownerId: target.userId }, workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: onlyLearner(target.userId), workflowRunId }),
     company,
     country: null,
     language: target.language,
@@ -90,7 +91,7 @@ export async function writeFirstStop({
   });
 
   const visual =
-    chart && files ? toCheckedChart({ chart, file: files.whole, fileName: files.name }) : null;
+    (chart && files?.files.flatMap((file) => toCheckedChart({ chart, file }) ?? [])[0]) ?? null;
 
   const { problems, steps } = toExplanationSteps(
     data,

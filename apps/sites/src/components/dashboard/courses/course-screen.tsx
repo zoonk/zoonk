@@ -14,10 +14,13 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
+import { ExportLessons } from "./export-lessons";
 import { OrderDrawer } from "./order-drawer";
 import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
+import { StudyCourseBar } from "./study-course-bar";
 import { type CoursePart, useCourseEdits } from "./use-course-edits";
+import { WaitingDot } from "./waiting-dot";
 
 const MAX_TITLE = 120;
 
@@ -53,7 +56,10 @@ function LessonRows({
 
         const title = (
           <ListRowContent>
-            <ListRowTitle>{lesson.title}</ListRowTitle>
+            <ListRowTitle>
+              {lesson.title}
+              {lesson.hasWaiting && <WaitingDot />}
+            </ListRowTitle>
           </ListRowContent>
         );
 
@@ -66,7 +72,7 @@ function LessonRows({
             {title}
           </ListRowLinkWithAction>
         ) : (
-          <div className="flex items-center gap-1" key={lesson.id}>
+          <div className="flex items-center gap-1" data-slot="list-row-with-action" key={lesson.id}>
             <ListRow className="min-w-0 flex-1">
               {title}
               <ListRowTrailing className="font-sans">{t("Not written yet")}</ListRowTrailing>
@@ -109,16 +115,23 @@ export function CourseScreen({
   return (
     <DashboardChildPage
       actions={
-        canEdit && (
-          <PartMenu
-            label={t("Change “{title}”", { title })}
-            onArchive={() => archive({ id, model: "Course" })}
-            onOrder={
-              chapters.length > 1 ? () => setEditing({ chapterId: null, kind: "order" }) : undefined
-            }
-            onRename={() => setEditing({ id, kind: "rename", model: "Course", title })}
-          />
-        )
+        <>
+          {chapters.some((chapter) => chapter.lessons.some((lesson) => lesson.isWritten)) && (
+            <ExportLessons courseId={id} />
+          )}
+          {canEdit && (
+            <PartMenu
+              label={t("Change “{title}”", { title })}
+              onArchive={() => archive({ id, model: "Course" })}
+              onOrder={
+                chapters.length > 1
+                  ? () => setEditing({ chapterId: null, kind: "order" })
+                  : undefined
+              }
+              onRename={() => setEditing({ id, kind: "rename", model: "Course", title })}
+            />
+          )}
+        </>
       }
       back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
@@ -128,7 +141,12 @@ export function CourseScreen({
       {course.teamOnly && (
         <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>
       )}
-      <OutlineState outline={course.outline} problemId={course.problemId} />
+      <OutlineState
+        id={id}
+        outline={course.outline}
+        problemId={course.problemId}
+        teamOnly={course.teamOnly}
+      />
       {course.outline === "ready" &&
         chapters.map((chapter) => (
           <PageSection key={chapter.id}>
@@ -187,6 +205,7 @@ export function CourseScreen({
         />
       )}
       {children}
+      {canEdit && course.teamOnly && course.outline === "ready" && <StudyCourseBar courseId={id} />}
     </DashboardChildPage>
   );
 }

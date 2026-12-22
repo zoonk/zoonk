@@ -1,5 +1,5 @@
 import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
-import { type Source, prisma } from "@zoonk/db";
+import { type BrandDocument, type Source, prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyWorld } from "../../_test-utils/company-world";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -35,9 +35,10 @@ async function teachFrom({ lessonId, source }: { lessonId: string; source: Sourc
 }
 
 /** Two lessons, each written from a page of its own. */
-async function taughtDocument() {
+async function taughtDocument(document: Partial<Pick<BrandDocument, "audience" | "title">> = {}) {
   const world = await companyWorld();
   const documentId = world.document.id;
+  await prisma.brandDocument.update({ data: document, where: { id: documentId } });
 
   await saveDocumentPages({
     documentId,
@@ -119,6 +120,22 @@ describe("a page its lessons were written from changes", () => {
     });
   });
 
+  it("says nothing of what a team's document holds, which a connected AI tool would read", async () => {
+    const { documentId, lessonId, organizationId } = await taughtDocument({
+      audience: "team",
+      title: "Severance terms",
+    });
+
+    await change(documentId, page("refunds", "Refunds take 20 days."));
+    answer([{ lesson: 1, reason: "Refunds now take 20 days, not 30." }]);
+    await checkLessons(documentId);
+
+    const waiting = await waitingFor(organizationId);
+
+    expect(waiting).toMatchObject([{ unitId: lessonId }]);
+    expect(JSON.stringify(waiting)).not.toMatch(/Severance|20 days/u);
+  });
+
   it("costs nothing when no lesson read the page, or none changed", async () => {
     const { documentId } = await taughtDocument();
     await change(documentId, page("brakes", "Check the pads."));
@@ -135,7 +152,7 @@ describe("a page its lessons were written from changes", () => {
     await expect(listChangedPages(documentId)).resolves.toStrictEqual([]);
   });
 
-  it("keeps an undecided lesson in the next proposal when another page changes within the hour", async () => {
+  it("keeps an undecided lesson waiting when another page changes within the hour", async () => {
     const { documentId, lessonId, organizationId, otherLessonId } = await taughtDocument();
     await change(documentId, page("refunds", "Refunds take 20 days."));
     answer([{ lesson: 1, reason: "Refunds now take 20 days, not 30." }]);

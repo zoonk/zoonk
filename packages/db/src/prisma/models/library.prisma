@@ -86,6 +86,7 @@ model Chapter {
   conversationScenarios ConversationScenario[]
   questionThreads       LessonQuestionThread[]
   mindMap               ChapterMindMap?
+  sources               ChapterSource[]
 
   @@unique([language, identityKey], name: "languageIdentity")
   @@unique([homeCourseId, slug], name: "homeCourseSlug")
@@ -93,6 +94,21 @@ model Chapter {
   @@index([ownerId])
   @@index([organizationId], map: "library_chapters_organization_id_idx", where: raw("organization_id IS NOT NULL"))
   @@map("library_chapters")
+}
+
+/// The company pages picked for a course that answers for it, the most useful first, since a help
+/// center has more than its writers can read. Whoever studies the course still decides which are read.
+model ChapterSource {
+  chapterId String   @map("chapter_id") @db.Uuid
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  sourceId  String   @map("source_id") @db.Uuid
+  source    Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([chapterId, sourceId])
+  @@index([sourceId])
+  @@map("chapter_sources")
 }
 
 model CourseChapter {

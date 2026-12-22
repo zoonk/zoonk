@@ -1,5 +1,4 @@
 import "server-only";
-import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -7,9 +6,11 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
-import { COMPANY_BOX_LABELS } from "./company-box-label";
+import { fillBoxLabel } from "./company-box-label";
+import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./write-brand-page.prompt.md";
 
 /**
@@ -28,14 +29,21 @@ const schema = z.object({
   question: z.string(),
   problems: z.array(z.string()),
   example: z.string(),
+  customersKnow: z.string(),
   products: z.array(
-    z.object({ line: z.string(), name: z.string(), quote: z.string(), uses: z.array(z.string()) }),
+    z.object({
+      name: z.string(),
+      line: z.string(),
+      uses: z.array(z.string()),
+      quote: z.string(),
+      customersKnow: z.string(),
+    }),
   ),
   lessons: z.array(z.string()),
 });
 /* oxlint-enable sort-keys */
 
-/** The screen puts an ellipsis after the example. */
+/** The screen puts an ellipsis after the example, and a problem is a title. */
 const CLOSING_MARK = /[\s.。…!！]+$/u;
 
 export type BrandPageWords = z.infer<typeof schema>;
@@ -58,11 +66,13 @@ function toLines(lines: readonly string[]): string[] {
 
 function repair(words: BrandPageWords): BrandPageWords {
   return {
+    customersKnow: toPlainLine(words.customersKnow),
     example: toPlainLine(words.example).replace(CLOSING_MARK, ""),
     lessons: toLines(words.lessons),
     name: toPlainLine(words.name),
-    problems: toLines(words.problems),
+    problems: toLines(words.problems.map((line) => line.replace(CLOSING_MARK, ""))),
     products: words.products.map((product) => ({
+      customersKnow: toPlainLine(product.customersKnow),
       line: toPlainLine(product.line),
       name: toPlainLine(product.name),
       quote: product.quote,
@@ -72,8 +82,7 @@ function repair(words: BrandPageWords): BrandPageWords {
   };
 }
 
-/** Every product is a claim until core finds it on the site (`keepBrandPageClaims`). */
-export async function writeBrandPage({
+async function draftPage({
   analytics,
   domain,
   language,
@@ -82,14 +91,14 @@ export async function writeBrandPage({
   reasoning = defaultReasoning,
   useFallback = true,
 }: WriteBrandPageParams) {
-  const systemPrompt = fillPromptLanguages({
-    learnerLanguage: language,
-    targetLanguage: language,
-    template: promptTemplate,
-  }).replaceAll(
-    "{{BOX_LABEL}}",
-    () => COMPANY_BOX_LABELS[getContentLocale(language) ?? DEFAULT_LOCALE],
-  );
+  const systemPrompt = fillBoxLabel({
+    language,
+    prompt: fillPromptLanguages({
+      learnerLanguage: language,
+      targetLanguage: language,
+      template: promptTemplate,
+    }),
+  });
 
   /** Last, after the pages: a site in Japanese otherwise got its Korean and Turkish pages in Japanese. */
   const userPrompt = [
@@ -125,4 +134,16 @@ export async function writeBrandPage({
   failFilteredAnswer(result);
 
   return { data: repair(result.output), provenance, systemPrompt, usage: result.usage, userPrompt };
+}
+
+/** Every product is a claim until core finds it on the site (`keepBrandPageClaims`). */
+export function writeBrandPage(params: WriteBrandPageParams) {
+  return draftAgainWhenFlawed({
+    countProblems: ({ data: { example, lessons, problems, question } }) =>
+      countLinesInAnotherScript({
+        language: params.language,
+        lines: [question, example, ...problems, ...lessons],
+      }),
+    draft: () => draftPage(params),
+  });
 }

@@ -50,7 +50,8 @@ export const namedOpeningSchema = z
       domain: z
         .string()
         .meta({
-          description: "The website it proved is its own. Show it: a company writes its own name",
+          description:
+            "The website the company proved is its own, unlike its name, which it writes itself",
         }),
       logo: z.string().nullable(),
       name: z.string(),

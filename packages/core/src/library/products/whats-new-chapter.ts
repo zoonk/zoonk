@@ -196,6 +196,7 @@ export async function saveWhatsNewChapter({
       language: course.language,
       ownerId: null,
       targetLanguage: null,
+      teamId: null,
     },
     workflowRunId,
   });

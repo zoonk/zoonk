@@ -46,7 +46,7 @@ export function ColorField({
             <RadioInput
               aria-label={label}
               checked={color === value}
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
+              className="absolute -inset-1.5 size-11 cursor-pointer opacity-0"
               name={name}
               onChange={() => onChange(color)}
             />
@@ -58,7 +58,7 @@ export function ColorField({
         >
           <input
             aria-label={t("Another color")}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
+            className="absolute -inset-1.5 size-11 cursor-pointer opacity-0"
             onChange={(event) => onChange(event.target.value)}
             type="color"
             value={value ?? "#000000"}

@@ -33,6 +33,18 @@ Over 42,000 members. Winner, Best Credit Union 2025.
 Visit a branch
 Our branches are in Millbrook, Easton and Pine Falls.`,
   },
+  crownLab: {
+    domain: "bracketandcrown.example",
+    pages: `# https://bracketandcrown.example/
+Bracket & Crown | Software for dental laboratories
+Margin
+Trace the margin on a scan and get the coping ready to mill.
+Shade Match
+Compare a photo of the stump with the VITA tabs before you layer.
+Bench List
+A shared list of today's cases. Tick one off and the next technician sees it.
+Works with your scanner and mill.`,
+  },
   dentist: {
     domain: "clinicasorrisoazul.example",
     pages: `# https://clinicasorrisoazul.example/
