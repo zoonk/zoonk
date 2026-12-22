@@ -245,7 +245,6 @@ private fun PreparationParts(
     val mastery = preparation.components.mastery
     val retention = preparation.components.retention
     val mocks = preparation.components.mocks
-    val taken = mocks.taken.toInt()
 
     @Composable
     fun count(
@@ -253,59 +252,53 @@ private fun PreparationParts(
         total: Long,
     ) = stringResource(R.string.plan_done_of_total, formatNumber(done.toDouble(), locale), formatNumber(total.toDouble(), locale))
 
-    Column {
-        when (standing) {
-            is Standing.Preparation -> {
-                standing.topics?.let { topics ->
-                    DetailRow(stringResource(R.string.plan_topics_studied), count(topics.studied, topics.total), mono = true)
-                    if (topics.known > 0) {
-                        DetailRow(stringResource(R.string.plan_topics_known), count(topics.known, topics.total), mono = true)
+    val parts =
+        buildList {
+            when (standing) {
+                is Standing.Preparation -> {
+                    standing.topics?.let { topics ->
+                        add(stringResource(R.string.plan_topics_studied) to count(topics.studied, topics.total))
+                        if (topics.known > 0) add(stringResource(R.string.plan_topics_known) to count(topics.known, topics.total))
                     }
                 }
-            }
 
-            is Standing.Progress -> {
-                val lessons = standing.lessons
-                DetailRow(stringResource(R.string.plan_lessons_studied), count(lessons.studied, lessons.total), mono = true)
-                if (lessons.known > 0) {
-                    DetailRow(stringResource(R.string.plan_lessons_known), count(lessons.known, lessons.total), mono = true)
+                is Standing.Progress -> {
+                    val lessons = standing.lessons
+                    add(stringResource(R.string.plan_lessons_studied) to count(lessons.studied, lessons.total))
+                    if (lessons.known > 0) add(stringResource(R.string.plan_lessons_known) to count(lessons.known, lessons.total))
                 }
-            }
 
-            is Standing.Language -> {}
+                is Standing.Language -> {}
+            }
+            if (mastery.value != null) add(stringResource(R.string.plan_right_answers) to count(mastery.correct, mastery.answered))
+            retention.value?.let { add(stringResource(R.string.plan_remembered) to formatPercent(it, locale)) }
+            if (mocks.taken > 0) testsTaken(mocks)?.let(::add)
         }
-        if (mastery.value != null) {
-            DetailRow(stringResource(R.string.plan_right_answers), count(mastery.correct, mastery.answered), mono = true)
+
+    Column {
+        parts.forEachIndexed { index, (label, value) -> DetailRow(label, value, mono = true, divided = index > 0) }
+    }
+}
+
+@Composable
+private fun testsTaken(mocks: PreparationComponentsMocks): Pair<String, String>? {
+    val taken = formatNumber(mocks.taken.toDouble(), currentLocale())
+    return when (mocks.kind) {
+        PreparationComponentsMocks.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
+            null
         }
-        retention.value?.let { DetailRow(stringResource(R.string.plan_remembered), formatPercent(it, locale), mono = true) }
-        if (taken > 0) {
-            when (mocks.kind) {
-                PreparationComponentsMocks.Kind.UNKNOWN_DEFAULT_OPEN_API -> {}
 
-                PreparationComponentsMocks.Kind.FULL_REVIEWS -> {
-                    DetailRow(
-                        stringResource(R.string.plan_reviews_of_every_topic),
-                        pluralStringResource(R.plurals.plan_reviews_done, taken, taken),
-                        mono = true,
-                    )
-                }
+        PreparationComponentsMocks.Kind.FULL_REVIEWS -> {
+            stringResource(R.string.plan_reviews_of_every_topic) to
+                pluralStringResource(R.plurals.plan_reviews_done, mocks.taken.toInt(), mocks.taken.toInt())
+        }
 
-                PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
-                    DetailRow(
-                        stringResource(R.string.plan_mock_exams),
-                        formatNumber(taken.toDouble(), locale),
-                        mono = true,
-                    )
-                }
+        PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
+            stringResource(R.string.plan_mock_exams) to taken
+        }
 
-                PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
-                    DetailRow(
-                        stringResource(R.string.plan_weekly_challenges),
-                        formatNumber(taken.toDouble(), locale),
-                        mono = true,
-                    )
-                }
-            }
+        PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
+            stringResource(R.string.plan_weekly_challenges) to taken
         }
     }
 }
@@ -391,7 +384,7 @@ private fun NextSteps(
     if (steps.isEmpty()) return
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_next))
+        PreparationLabel(stringResource(R.string.plan_next), isHeading = true)
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             steps.forEach { step ->
                 val opensExam = step.opensExam && links.hasExam
@@ -412,10 +405,17 @@ private const val MAX_STEPS_SHOWN = 2
 private const val TEST_THRESHOLD = 0.75
 
 @Composable
-internal fun PreparationLabel(label: String) {
+internal fun PreparationLabel(
+    label: String,
+    isHeading: Boolean = false,
+) {
     Text(
         text = label.uppercase(currentLocale()),
-        modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(label) },
+        modifier =
+            Modifier.clearAndSetSemantics {
+                text = AnnotatedString(label)
+                if (isHeading) heading()
+            },
         style = MaterialTheme.zoonkType.label,
         color = MaterialTheme.zoonk.faint,
     )

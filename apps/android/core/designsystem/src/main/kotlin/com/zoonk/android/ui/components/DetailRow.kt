@@ -19,16 +19,17 @@ import com.zoonk.android.ui.theme.zoonkType
 /**
  * Main's `DetailRow`: a fact's label and its value at the row's end, with the [action] that changes
  * or copies it. A value that doesn't fit beside its label goes under it, so a large font never
- * splits a date or a code mid-word.
+ * splits a date or a code mid-word. The first row under no heading isn't [divided] from what's above it.
  */
 @Composable
 fun DetailRow(
     label: String,
     value: String,
     mono: Boolean = false,
+    divided: Boolean = true,
     action: (@Composable () -> Unit)? = null,
 ) {
-    HorizontalDivider()
+    if (divided) HorizontalDivider()
     Row(
         Modifier.fillMaxWidth().padding(vertical = if (action == null) 10.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

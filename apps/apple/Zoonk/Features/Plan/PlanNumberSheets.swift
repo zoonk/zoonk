@@ -282,12 +282,14 @@ private struct NextSteps: View {
           }
         }
       } header: {
-        SectionTitle(
+        PreparationLabel(
           Text(
             "Next", tableName: "Plan",
             comment:
               "[next-steps-heading] A section heading over the next steps toward the learner's goal, such as \"Take your first mock exam\". Not a button."
-          ))
+          )
+        )
+        .accessibilityAddTraits(.isHeader)
       }
     }
   }
