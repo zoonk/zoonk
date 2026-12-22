@@ -130,6 +130,7 @@ export const TASK_WAITS = {
   "read-subject-topics": "learner",
   "read-written-grading": "learner",
   "research-plan": "soon",
+  "rewrite-lesson-line": "learner",
   "search-brand-site": "learner",
   "sketch-feedback": "learner",
   "skill-graph": "learner",
