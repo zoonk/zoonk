@@ -17,7 +17,7 @@ Before introducing or changing a constant, predicate, formula, schema, helper, c
 
 ## Answer the diff audit
 
-Run `pnpm verify:diff` (`--base <ref>` for a branch; for copy, run the app's `i18n` first). It lists what a principal engineer, a security researcher and a designer would question in the change, each with its question. It also lists the copies it suspects (a definition, a block, a class list or a sentence that reads like one elsewhere) and the new strings that run long, hedge, or use a word learners never see.
+Run `pnpm verify:diff` (`--base <ref>` for a branch; for copy, run `pnpm i18n:extract` first). It lists what a principal engineer, a security researcher and a designer would question in the change, each with its question. It also lists the copies it suspects (a definition, a block, a class list or a sentence that reads like one elsewhere) and the new strings that run long, hedge, or use a word learners never see.
 
 - Answer every item in your report, by fixing the code or saying why it's right.
 - Its duplication and copy items are leads, never proof and never blocking. It can't find a rule restated in other words or a piece drawn from other classes: the search above does.

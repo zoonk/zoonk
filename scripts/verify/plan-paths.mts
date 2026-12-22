@@ -136,7 +136,7 @@ function translationChecks(
         `i18n:${workspace.name}`,
         `pnpm --filter ${workspace.name} i18n`,
         "its copy or catalog changed; run once the English is final, or only `i18n:extract` when strings only moved",
-        { evidence: "the filled catalogs committed" },
+        { evidence: "the filled catalogs committed", stage: "ready" },
       ),
     );
 }
