@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -56,13 +57,7 @@ fun NotationStaff(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val drawn =
             remember(tune, showsTab, maxWidth, density, typography) {
-                val styles =
-                    TextStyles(
-                        chordSymbol = typography.bodySmall,
-                        tabFret = typography.labelSmall.copy(fontWeight = FontWeight.SemiBold).withTabularFigures(),
-                        tupletNumber = typography.labelSmall.copy(fontStyle = FontStyle.Italic),
-                        endingNumber = typography.labelSmall,
-                    )
+                val styles = NotationTextStyles.of(typography)
                 val drawing =
                     with(density) {
                         NotationDrawing.of(
@@ -76,7 +71,7 @@ fun NotationStaff(
                                     .value,
                         )
                     }
-                DrawnNotation(drawing, prepare(drawing, measurer, styles, density))
+                DrawnNotation.of(drawing, measurer, styles, density)
             }
 
         Canvas(
@@ -87,7 +82,7 @@ fun NotationStaff(
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
         ) {
             val current = playing()
-            drawn.marks.forEach { (mark, element) -> draw(mark, if (element != null && element == current) highlight else ink) }
+            with(drawn) { draw { element -> if (element != null && element == current) highlight else ink } }
         }
     }
 }
@@ -97,17 +92,42 @@ private val STAFF_SPACE = 8.sp
 /** abcjs's tab lines are a staff space and a half apart. */
 private val TAB_SPACE = STAFF_SPACE * 1.5f
 
-private class TextStyles(
+internal class NotationTextStyles(
     val chordSymbol: TextStyle,
     val tabFret: TextStyle,
     val tupletNumber: TextStyle,
     val endingNumber: TextStyle,
-)
+) {
+    companion object {
+        fun of(typography: Typography) =
+            NotationTextStyles(
+                chordSymbol = typography.bodySmall,
+                tabFret = typography.labelSmall.copy(fontWeight = FontWeight.SemiBold).withTabularFigures(),
+                tupletNumber = typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                endingNumber = typography.labelSmall,
+            )
+    }
+}
 
-private class DrawnNotation(
+/** A drawing measured once, to draw on every frame in the colors asked for. */
+internal class DrawnNotation private constructor(
     val drawing: NotationDrawing,
-    val marks: List<Pair<Drawn, NotationElementId?>>,
-)
+    private val marks: List<Pair<Drawn, NotationElementId?>>,
+) {
+    /** [colorOf] gets the note or rest a mark belongs to, null for the staff itself. */
+    fun DrawScope.draw(colorOf: (NotationElementId?) -> Color) {
+        marks.forEach { (mark, element) -> draw(mark, colorOf(element)) }
+    }
+
+    companion object {
+        fun of(
+            drawing: NotationDrawing,
+            measurer: TextMeasurer,
+            styles: NotationTextStyles,
+            density: Density,
+        ) = DrawnNotation(drawing, prepare(drawing, measurer, styles, density))
+    }
+}
 
 /** A mark ready to draw in pixels: paths built and texts measured once, not on every frame of a playback. */
 private sealed interface Drawn {
@@ -140,7 +160,7 @@ private sealed interface Drawn {
 private fun prepare(
     drawing: NotationDrawing,
     measurer: TextMeasurer,
-    styles: TextStyles,
+    styles: NotationTextStyles,
     density: Density,
 ): List<Pair<Drawn, NotationElementId?>> {
     val pixels = density.density
@@ -203,7 +223,7 @@ private fun prepare(
 private fun text(
     mark: NotationDrawing.Mark.Text,
     measurer: TextMeasurer,
-    styles: TextStyles,
+    styles: NotationTextStyles,
     density: Density,
 ): Drawn.Text {
     val style =
