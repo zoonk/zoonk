@@ -796,6 +796,7 @@ msgstr ""
 #: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
@@ -1497,23 +1498,28 @@ msgid "You pay for AI usage and finished lessons."
 msgstr ""
 
 #: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "PZJpHV"
+msgid "You pay for AI usage and finished lessons. Only an owner can turn it back on."
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "H2f0D7"
 msgid "Applicants need their own Zoonk subscription."
 msgstr ""
 
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "GrzTgG"
-msgid "Pay for applicants"
-msgstr ""
-
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "EDhHEd"
-msgid "You pay for applicants"
+msgctxt "CJ7fgY"
+msgid "Applicants need their own Zoonk subscription. An owner can change this."
 msgstr ""
 
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "XcMaxi"
 msgid "Applicants pay"
+msgstr ""
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "GrzTgG"
+msgid "Pay for applicants"
 msgstr ""
 
 #: src/components/dashboard/jobs/jobs-page-form.tsx

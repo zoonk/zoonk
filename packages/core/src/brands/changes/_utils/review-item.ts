@@ -16,7 +16,6 @@ export type ReviewPart =
   | "language"
   | "name"
   | "origin"
-  | "paysJobPrep"
   | "place"
   | "product"
   | "question"

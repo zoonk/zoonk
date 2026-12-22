@@ -4,6 +4,7 @@ import { setMonthlyLimit } from "../billing/set-monthly-limit";
 import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-company";
 import { setToolsSeeTeam } from "../connections/set-tools-see-team";
 import { connectDomain, disconnectDomain } from "../domains/actions";
+import { payForApplicants } from "../openings/pay-for-applicants";
 import { exportPeople } from "../people/export-people";
 import { changeMemberRole } from "../team/change-member-role";
 import { inviteMember } from "../team/invite-member";
@@ -21,6 +22,7 @@ export const BRAND_ACTIONS = {
   exportPeople,
   inviteMember,
   openBillingPortal,
+  payForApplicants,
   removeMember,
   setMonthlyLimit,
   setToolsSeeTeam,
