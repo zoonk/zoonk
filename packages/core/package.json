@@ -68,6 +68,7 @@
     "./brands/changes/propose-lesson-rewrites": "./src/brands/changes/propose-lesson-rewrites.ts",
     "./brands/changes/publish-answer": "./src/brands/changes/publish-answer.ts",
     "./brands/changes/publish-brand-changes": "./src/brands/changes/publish-brand-changes.ts",
+    "./brands/changes/publish-edits": "./src/brands/changes/publish-edits.ts",
     "./brands/changes/review-url": "./src/brands/changes/review-url.ts",
     "./brands/connections/connect-tool": "./src/brands/connections/connect-tool.ts",
     "./brands/connections/end-connection": "./src/brands/connections/end-connection.ts",

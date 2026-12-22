@@ -7,27 +7,10 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { usePublish } from "../use-publish";
 import { LessonHistory } from "./lesson-history";
-import { ScreenCard, type ScreenDraft, toLineKey } from "./screen-card";
-
-const NO_DRAFT: ScreenDraft = {};
-
-type Drafts = Readonly<Record<string, ScreenDraft>>;
-
-/** Only the lines that read differently now, each with what the person saw there. */
-function listEdits(screens: BrandLessonDetail["screens"], drafts: Drafts) {
-  return screens.flatMap((screen) =>
-    screen.texts.flatMap((line) => {
-      const text = drafts[screen.id]?.[toLineKey(line)]?.trim();
-
-      return text && text !== line.text
-        ? [{ path: line.path, screenId: screen.id, text, was: line.text }]
-        : [];
-    }),
-  );
-}
+import { ScreenCard } from "./screen-card";
+import { NO_DRAFT, useLineDrafts } from "./use-line-drafts";
 
 function ScreenLinks({ screens }: Pick<BrandLessonDetail, "screens">) {
   const t = useExtracted();
@@ -59,10 +42,9 @@ function ScreenLinks({ screens }: Pick<BrandLessonDetail, "screens">) {
  */
 export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: BrandLessonDetail }) {
   const t = useExtracted();
-  const [drafts, setDrafts] = useState<Drafts>({});
   const { preparing, publish, publishing } = usePublish();
   const screens = lesson.screens.filter((screen) => screen.texts.length > 0 || screen.picture);
-  const edits = listEdits(screens, drafts);
+  const { countAll, discard, drafts, edits, settle, waitFor, write } = useLineDrafts(screens);
 
   return (
     <>
@@ -76,12 +58,8 @@ export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: Br
               key={screen.id}
               language={lesson.language}
               lessonId={lesson.id}
-              onChange={(line, text) =>
-                setDrafts((current) => ({
-                  ...current,
-                  [screen.id]: { ...current[screen.id], [toLineKey(line)]: text },
-                }))
-              }
+              onAsk={(line) => waitFor(screen.id, line)}
+              onChange={(line, text) => write(screen.id, line, text)}
               screen={screen}
             />
           ))}
@@ -92,20 +70,23 @@ export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: Br
         <BottomBar note={preparing && t("Making the new pictures and audio. It takes a minute.")}>
           <BottomBarActions>
             {edits.length > 0 && !publishing && (
-              <Button onClick={() => setDrafts({})} size="xl" variant="outline">
+              <Button onClick={discard} size="xl" variant="outline">
                 {t({ description: "Throws away edits that aren't live yet.", message: "Discard" })}
               </Button>
             )}
             <EnterButton
               busy={publishing}
               disabled={edits.length === 0}
-              onClick={() =>
+              onClick={() => {
+                // An answer still on its way was asked for a text that's now being published.
+                countAll();
+
                 publish({
                   message: t("The lesson is updated"),
-                  onPublished: () => setDrafts({}),
+                  onPublished: () => settle(edits),
                   save: () => publishLessonAction({ edits, lessonId: lesson.id }),
-                })
-              }
+                });
+              }}
             >
               {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
             </EnterButton>

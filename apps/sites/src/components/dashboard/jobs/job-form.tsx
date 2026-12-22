@@ -1,14 +1,14 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { isWebUrl } from "@zoonk/utils/web-url";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { TextField } from "../text-field";
+import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { toWebAddress } from "./web-address";
 
@@ -16,45 +16,22 @@ const MAX_TITLE = 160;
 const MAX_PLACE = 120;
 const MAX_ADDRESS = 2000;
 
-type Words = { applyUrl: string; place: string; team: string; title: string };
+type Words = { applyUrl: string; place: string | null; team: string | null; title: string };
 
-function toWords(job?: CompanyJobDetail): Words {
-  return {
-    applyUrl: job?.applyUrl ?? "",
-    place: job?.place ?? "",
-    team: job?.team ?? "",
-    title: job?.title ?? "",
-  };
-}
-
+/** An emptied line goes. */
 function clean({ applyUrl, place, team, title }: Words): Words {
   return {
     applyUrl: toWebAddress(applyUrl),
-    place: place.trim(),
-    team: team.trim(),
+    place: place?.trim() || null,
+    team: team?.trim() || null,
     title: title.trim(),
   };
 }
 
-/** Only what differs from what's live, so nobody else's edit is written over. An emptied line goes. */
-function findEdits(words: Words, saved: Words) {
-  return {
-    ...(words.applyUrl !== saved.applyUrl && { applyUrl: words.applyUrl }),
-    ...(words.place !== saved.place && { place: words.place || null }),
-    ...(words.team !== saved.team && { team: words.team || null }),
-    ...(words.title !== saved.title && { title: words.title }),
-  };
-}
+const NO_WORDS: Words = { applyUrl: "", place: null, team: null, title: "" };
 
-function toChange({ job, words }: { job?: CompanyJobDetail; words: Words }) {
-  const { applyUrl, place, team, title } = words;
-
-  return job
-    ? { id: job.id, model: "BrandOpening", set: findEdits(words, toWords(job)) }
-    : {
-        create: { applyUrl, title, ...(place && { place }), ...(team && { team }) },
-        model: "BrandOpening",
-      };
+function toWords({ applyUrl, place, team, title }: CompanyJobDetail): Words {
+  return { applyUrl, place, team, title };
 }
 
 /** A job someone on the team adds, or the words of one that's already there. */
@@ -62,12 +39,13 @@ export function JobForm({ job }: { job?: CompanyJobDetail }) {
   const t = useExtracted();
   const router = useRouter();
   const { publish, publishing } = usePublish();
-  const [draft, setDraft] = useState(() => toWords(job));
-  const words = clean(draft);
-  const edit = (change: Partial<Words>) => setDraft((current) => ({ ...current, ...change }));
+  const saved = job ? toWords(job) : NO_WORDS;
+  const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({ clean, saved });
+  const isChanged = Object.keys(set).length > 0;
+  const isComplete = words.title.trim() !== "" && isWebUrl(toWebAddress(words.applyUrl));
 
-  const isComplete = words.title !== "" && isWebUrl(words.applyUrl);
-  const isChanged = !job || Object.keys(findEdits(words, toWords(job))).length > 0;
+  const toTheirs = (field: keyof Words) =>
+    isTheirs(field) && { onTake: () => takeTheirs(field), words: saved[field] };
 
   return (
     <form
@@ -78,44 +56,59 @@ export function JobForm({ job }: { job?: CompanyJobDetail }) {
         if (isComplete && isChanged && !publishing) {
           publish({
             message: job ? t("The job is updated") : t("The job is on your page"),
-            onPublished: () => router.push(job ? `/dashboard/jobs/${job.id}` : "/dashboard/jobs"),
-            save: () => publishChangeAction(toChange({ job, words })),
+            onPublished: (kept) => {
+              if (kept.length > 0) {
+                keep(kept);
+              } else {
+                router.push(job ? `/dashboard/jobs/${job.id}` : "/dashboard/jobs");
+              }
+            },
+            save: () =>
+              job
+                ? publishEditAction({ id: job.id, model: "BrandOpening", set, was })
+                : publishChangeAction({ create: set, model: "BrandOpening" }),
           });
         }
       }}
     >
-      <TextField
-        label={t({ description: "The name of a job, such as “Designer”.", message: "Job title" })}
-        maxLength={MAX_TITLE}
-        onChange={(title) => edit({ title })}
-        value={draft.title}
-      />
-      <TextField
-        isAddress
-        label={t("Where people apply")}
-        maxLength={MAX_ADDRESS}
-        onChange={(applyUrl) => edit({ applyUrl })}
-        placeholder="example.com/careers/designer"
-        value={draft.applyUrl}
-      />
-      <TextField
-        label={t({
-          description: "A field a person can leave empty: where a job is.",
-          message: "Place (optional)",
-        })}
-        maxLength={MAX_PLACE}
-        onChange={(place) => edit({ place })}
-        value={draft.place}
-      />
-      <TextField
-        label={t({
-          description: "A field a person can leave empty: the team a job is in.",
-          message: "Team (optional)",
-        })}
-        maxLength={MAX_PLACE}
-        onChange={(team) => edit({ team })}
-        value={draft.team}
-      />
+      <fieldset className="contents" disabled={publishing}>
+        <TextField
+          label={t({ description: "The name of a job, such as “Designer”.", message: "Job title" })}
+          maxLength={MAX_TITLE}
+          onChange={(title) => edit({ title })}
+          theirs={toTheirs("title")}
+          value={words.title}
+        />
+        <TextField
+          isAddress
+          label={t("Where people apply")}
+          maxLength={MAX_ADDRESS}
+          onChange={(applyUrl) => edit({ applyUrl })}
+          placeholder="example.com/careers/designer"
+          theirs={toTheirs("applyUrl")}
+          value={words.applyUrl}
+        />
+        <TextField
+          label={t({
+            description: "A field a person can leave empty: where a job is.",
+            message: "Place (optional)",
+          })}
+          maxLength={MAX_PLACE}
+          onChange={(place) => edit({ place })}
+          theirs={toTheirs("place")}
+          value={words.place ?? ""}
+        />
+        <TextField
+          label={t({
+            description: "A field a person can leave empty: the team a job is in.",
+            message: "Team (optional)",
+          })}
+          maxLength={MAX_PLACE}
+          onChange={(team) => edit({ team })}
+          theirs={toTheirs("team")}
+          value={words.team ?? ""}
+        />
+      </fieldset>
       <BottomBar>
         <BottomBarActions>
           <EnterButton

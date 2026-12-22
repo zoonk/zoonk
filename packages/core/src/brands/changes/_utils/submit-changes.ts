@@ -1,8 +1,10 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type z } from "zod";
 import {
   type BuiltProposal,
+  type PreparedProposal,
   type ProposedFix,
   buildRevert,
   prepareBatch,
@@ -10,6 +12,7 @@ import {
 } from "../../../content-fixes/_utils/fix-batch";
 import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
+import { type Json } from "../../../content-fixes/_utils/resolved-change";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { brandChangesSchema, brandUndoSchema } from "../contract";
 
@@ -19,6 +22,12 @@ const MAX_WAITING_BATCHES = 50;
 export type SubmitRefusal =
   | { message: string; status: "invalid" | "notFound" }
   | { status: "tooManyWaiting" };
+
+/** One field of one row, as someone's edit names it. */
+export type EditedField = { field: string; id: string };
+
+/** What a person saw in a field they changed. */
+export type SeenField = EditedField & { value: Json };
 
 export type Submission = { proposals: ProposedFix[]; requestKey?: string };
 
@@ -111,11 +120,38 @@ export async function prepareChanges(actor: BrandActor, { proposals }: Submissio
     : { fixes: batch.prepared, status: "ready" as const };
 }
 
-/** Stores a company's changes. The same `requestKey` again finds the batch it made the first time. */
-export async function submitChanges(
+/** The fields that no longer say what the person saw, by what the changes would replace. */
+export function findChangedSince(
+  fixes: readonly PreparedProposal[],
+  seen: readonly SeenField[],
+): EditedField[] {
+  const replaced = fixes.flatMap(({ fix }) =>
+    fix.changes.flatMap((change) =>
+      "fields" in change && "id" in change
+        ? change.fields.map(({ before, field }) => ({ before, field, id: change.id }))
+        : [],
+    ),
+  );
+
+  return seen
+    .filter(({ field, id, value }) =>
+      replaced.some(
+        (entry) =>
+          entry.id === id && entry.field === field && !isDeepStrictEqual(entry.before, value),
+      ),
+    )
+    .map(({ field, id }) => ({ field, id }));
+}
+
+/**
+ * Stores a company's changes. The same `requestKey` again finds the batch it made the first time.
+ * `check` reads what they would replace, and anything it returns is answered instead of storing.
+ */
+export async function submitChanges<Refused = never>(
   actor: BrandActor,
   submission: Submission,
-): Promise<SubmitRefusal | { batchId: string; status: "stored" }> {
+  check?: (fixes: readonly PreparedProposal[]) => Refused | null,
+): Promise<Refused | SubmitRefusal | { batchId: string; status: "stored" }> {
   const { requestKey } = submission;
   const earlier = await findSameRequest(prisma, { actor, requestKey });
 
@@ -127,6 +163,12 @@ export async function submitChanges(
 
   if (prepared.status !== "ready") {
     return prepared;
+  }
+
+  const refused = check?.(prepared.fixes);
+
+  if (refused) {
+    return refused;
   }
 
   const byHand = actor.clientId === DASHBOARD_CLIENT;
