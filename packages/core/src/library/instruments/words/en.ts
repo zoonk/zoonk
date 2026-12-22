@@ -267,7 +267,6 @@ export const en: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "Sing Happy Birthday" },
-        "hot-cross-buns": { canDo: "Sing a short tune from start to end" },
         "jingle-bells": { canDo: "Sing the chorus of Jingle Bells" },
         leaps: {
           body: { text: "Imagine the next note, then go there.", title: "Hear it before you sing" },
@@ -278,6 +277,7 @@ export const en: LanguageWords = {
             title: "Breathe between lines",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Sing a short tune from start to end" },
         "next-notes": { canDo: "Sing the start of Happy Birthday" },
         "ode-in-time": { canDo: "Sing a whole tune in time" },
         "ode-to-joy": { canDo: "Sing Ode to Joy" },
@@ -539,20 +539,6 @@ export const en: LanguageWords = {
       skill: "Holding and resting",
       title: "Hold and rest",
     },
-    "hot-cross-buns": {
-      bridge: {
-        text: "The quick part in the middle comes first, on its own.",
-        title: "From start to end",
-      },
-      canDo: "Play a short tune from start to end",
-      newThing: {
-        text: "It’s an old English song about warm buns. You already know all its notes.",
-        title: "Hear it once",
-      },
-      result: "A whole tune, from the first note to the last.",
-      skill: "First tune",
-      title: "Your first tune",
-    },
     "jingle-bells": {
       bridge: {
         text: "The first half comes back with a new ending.",
@@ -616,6 +602,17 @@ export const en: LanguageWords = {
       result: "Long notes give a tune room to breathe.",
       skill: "Long and short notes",
       title: "Long and short notes",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "The ending comes first, on its own.", title: "From start to end" },
+      canDo: "Play a short tune from start to end",
+      newThing: {
+        text: "You may have sung this one before. You already know all its notes.",
+        title: "Hear it once",
+      },
+      result: "A whole tune, from the first note to the last.",
+      skill: "First tune",
+      title: "Your first tune",
     },
     "more-notes": {
       bridge: {
@@ -771,7 +768,7 @@ export const en: LanguageWords = {
     },
     "third-note": {
       bridge: {
-        text: "The last part is the start of a very old song.",
+        text: "The last part is the start of a song you may know.",
         title: "Now they make a tune",
       },
       canDo: "Play three notes and the start of a tune",
@@ -806,7 +803,7 @@ export const en: LanguageWords = {
       bridge: { text: "Try “one and two and” as you go.", title: "Count in your head" },
       canDo: "Fit two notes into one beat",
       newThing: { text: "The beat stays the same. Two notes share it.", title: "Twice as quick" },
-      result: "Your first tune already had this rhythm in it.",
+      result: "That was your first tune, twice as quick.",
       skill: "Two notes to a beat",
       title: "Two notes to a beat",
     },
@@ -826,8 +823,8 @@ export const en: LanguageWords = {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "Happy Birthday",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Jingle Bells",
+    "mary-had-a-little-lamb": "Mary Had a Little Lamb",
     "ode-to-joy": "Ode to Joy",
     twinkle: "Twinkle, Twinkle, Little Star",
     "when-the-saints": "When the Saints Go Marching In",

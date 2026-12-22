@@ -273,7 +273,6 @@ export const it: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "Cantare Tanti auguri a te" },
-        "hot-cross-buns": { canDo: "Cantare una breve melodia dall’inizio alla fine" },
         "jingle-bells": { canDo: "Cantare il ritornello di Jingle Bells" },
         leaps: {
           body: {
@@ -287,6 +286,7 @@ export const it: LanguageWords = {
             title: "Respira tra le frasi",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Cantare una breve melodia dall’inizio alla fine" },
         "next-notes": { canDo: "Cantare l’inizio di Tanti auguri a te" },
         "ode-in-time": { canDo: "Cantare una melodia intera a tempo" },
         "ode-to-joy": { canDo: "Cantare l’Inno alla gioia" },
@@ -547,20 +547,6 @@ export const it: LanguageWords = {
       skill: "Note lunghe e pause",
       title: "Tieni e riposa",
     },
-    "hot-cross-buns": {
-      bridge: {
-        text: "La parte veloce in mezzo viene prima, da sola.",
-        title: "Dall’inizio alla fine",
-      },
-      canDo: "Suonare una breve melodia dall’inizio alla fine",
-      newThing: {
-        text: "È una vecchia canzone inglese sui panini dolci caldi. Conosci già tutte le note.",
-        title: "Ascoltala una volta",
-      },
-      result: "Una melodia intera, dalla prima nota all’ultima.",
-      skill: "Prima melodia",
-      title: "La tua prima melodia",
-    },
     "jingle-bells": {
       bridge: { text: "La prima metà torna con un finale nuovo.", title: "Metà, poi tutta" },
       canDo: "Suonare il ritornello di Jingle Bells",
@@ -624,6 +610,17 @@ export const it: LanguageWords = {
       result: "Le note lunghe fanno respirare la melodia.",
       skill: "Note lunghe e corte",
       title: "Note lunghe e corte",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "Il finale viene prima, da solo.", title: "Dall’inizio alla fine" },
+      canDo: "Suonare una breve melodia dall’inizio alla fine",
+      newThing: {
+        text: "Forse l’hai già cantata. Conosci già tutte le note.",
+        title: "Ascoltala una volta",
+      },
+      result: "Una melodia intera, dalla prima nota all’ultima.",
+      skill: "Prima melodia",
+      title: "La tua prima melodia",
     },
     "more-notes": {
       bridge: {
@@ -785,7 +782,7 @@ export const it: LanguageWords = {
     },
     "third-note": {
       bridge: {
-        text: "L’ultima parte è l’inizio di una canzone molto antica.",
+        text: "L’ultima parte è l’inizio di una canzone che forse conosci.",
         title: "Ora diventano una melodia",
       },
       canDo: "Suonare tre note e l’inizio di una melodia",
@@ -823,7 +820,7 @@ export const it: LanguageWords = {
         text: "Il battito resta uguale. Due note se lo dividono.",
         title: "Il doppio più veloce",
       },
-      result: "La tua prima melodia aveva già questo ritmo.",
+      result: "Era la tua prima melodia, due volte più veloce.",
       skill: "Due note per battito",
       title: "Due note per battito",
     },
@@ -843,8 +840,8 @@ export const it: LanguageWords = {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "Tanti auguri a te",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Jingle Bells",
+    "mary-had-a-little-lamb": "Mary aveva un agnellino",
     "ode-to-joy": "Inno alla gioia",
     twinkle: "Brilla, brilla, stellina",
     "when-the-saints": "When the Saints Go Marching In",

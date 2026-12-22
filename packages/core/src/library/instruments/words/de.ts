@@ -276,7 +276,6 @@ export const de: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "Zum Geburtstag viel Glück singen" },
-        "hot-cross-buns": { canDo: "Eine kurze Melodie von Anfang bis Ende singen" },
         "jingle-bells": { canDo: "Den Refrain von Jingle Bells singen" },
         leaps: {
           body: {
@@ -290,6 +289,7 @@ export const de: LanguageWords = {
             title: "Atme zwischen den Zeilen",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Eine kurze Melodie von Anfang bis Ende singen" },
         "next-notes": { canDo: "Den Anfang von Zum Geburtstag viel Glück singen" },
         "ode-in-time": { canDo: "Eine ganze Melodie im Takt singen" },
         "ode-to-joy": { canDo: "Die Ode an die Freude singen" },
@@ -565,20 +565,6 @@ export const de: LanguageWords = {
       skill: "Lange Töne und Pausen",
       title: "Halten und pausieren",
     },
-    "hot-cross-buns": {
-      bridge: {
-        text: "Die schnelle Stelle in der Mitte kommt zuerst, ganz allein.",
-        title: "Von Anfang bis Ende",
-      },
-      canDo: "Eine kurze Melodie von Anfang bis Ende spielen",
-      newThing: {
-        text: "Ein altes englisches Lied über warme Brötchen. Du kennst schon alle Töne.",
-        title: "Hör sie einmal an",
-      },
-      result: "Eine ganze Melodie, vom ersten bis zum letzten Ton.",
-      skill: "Erste Melodie",
-      title: "Deine erste Melodie",
-    },
     "jingle-bells": {
       bridge: {
         text: "Die erste Hälfte kommt mit neuem Schluss zurück.",
@@ -645,6 +631,17 @@ export const de: LanguageWords = {
       result: "Lange Töne lassen eine Melodie atmen.",
       skill: "Lange und kurze Töne",
       title: "Lange und kurze Töne",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "Zuerst kommt der Schluss, ganz allein.", title: "Von Anfang bis Ende" },
+      canDo: "Eine kurze Melodie von Anfang bis Ende spielen",
+      newThing: {
+        text: "Vielleicht hast du es schon einmal gesungen. Du kennst schon alle Töne.",
+        title: "Hör sie einmal an",
+      },
+      result: "Eine ganze Melodie, vom ersten bis zum letzten Ton.",
+      skill: "Erste Melodie",
+      title: "Deine erste Melodie",
     },
     "more-notes": {
       bridge: {
@@ -818,7 +815,7 @@ export const de: LanguageWords = {
     },
     "third-note": {
       bridge: {
-        text: "Der letzte Teil ist der Anfang eines sehr alten Liedes.",
+        text: "Der letzte Teil ist der Anfang eines Liedes, das du vielleicht kennst.",
         title: "Jetzt wird es eine Melodie",
       },
       canDo: "Drei Töne und den Anfang einer Melodie spielen",
@@ -859,7 +856,7 @@ export const de: LanguageWords = {
         text: "Der Schlag bleibt gleich. Zwei Töne teilen ihn sich.",
         title: "Doppelt so schnell",
       },
-      result: "Deine erste Melodie hatte diesen Rhythmus schon.",
+      result: "Das war deine erste Melodie, doppelt so schnell.",
       skill: "Zwei Töne pro Schlag",
       title: "Zwei Töne pro Schlag",
     },
@@ -882,8 +879,8 @@ export const de: LanguageWords = {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "Zum Geburtstag viel Glück",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Jingle Bells",
+    "mary-had-a-little-lamb": "Mary hatte ein kleines Lamm",
     "ode-to-joy": "Ode an die Freude",
     twinkle: "Funkel, funkel, kleiner Stern",
     "when-the-saints": "Oh When the Saints",

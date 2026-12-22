@@ -276,7 +276,6 @@ export const fr: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "Chanter Joyeux anniversaire" },
-        "hot-cross-buns": { canDo: "Chanter un petit air du début à la fin" },
         "jingle-bells": { canDo: "Chanter le refrain de Vive le vent" },
         leaps: {
           body: {
@@ -290,6 +289,7 @@ export const fr: LanguageWords = {
             title: "Respire entre les phrases",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Chanter un petit air du début à la fin" },
         "next-notes": { canDo: "Chanter le début de Joyeux anniversaire" },
         "ode-in-time": { canDo: "Chanter un air entier en rythme" },
         "ode-to-joy": { canDo: "Chanter l’Hymne à la joie" },
@@ -559,20 +559,6 @@ export const fr: LanguageWords = {
       skill: "Notes tenues et silences",
       title: "Tenir et se taire",
     },
-    "hot-cross-buns": {
-      bridge: {
-        text: "Le passage rapide du milieu vient d’abord, tout seul.",
-        title: "Du début à la fin",
-      },
-      canDo: "Jouer un petit air du début à la fin",
-      newThing: {
-        text: "C’est une vieille chanson anglaise sur des brioches chaudes. Tu connais déjà toutes ses notes.",
-        title: "Écoute-le une fois",
-      },
-      result: "Un air entier, de la première note à la dernière.",
-      skill: "Premier air",
-      title: "Ton premier air",
-    },
     "jingle-bells": {
       bridge: {
         text: "La première moitié revient avec une nouvelle fin.",
@@ -642,6 +628,17 @@ export const fr: LanguageWords = {
       result: "Les notes longues laissent respirer un air.",
       skill: "Notes longues et courtes",
       title: "Notes longues et courtes",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "La fin vient d’abord, toute seule.", title: "Du début à la fin" },
+      canDo: "Jouer un petit air du début à la fin",
+      newThing: {
+        text: "Tu l’as peut-être déjà chanté. Tu connais déjà toutes ses notes.",
+        title: "Écoute-le une fois",
+      },
+      result: "Un air entier, de la première note à la dernière.",
+      skill: "Premier air",
+      title: "Ton premier air",
     },
     "more-notes": {
       bridge: {
@@ -818,7 +815,7 @@ export const fr: LanguageWords = {
     },
     "third-note": {
       bridge: {
-        text: "La dernière partie est le début d’une très vieille chanson.",
+        text: "La dernière partie est le début d’une chanson que tu connais peut-être.",
         title: "Maintenant, c’est un air",
       },
       canDo: "Jouer trois notes et le début d’un air",
@@ -856,7 +853,7 @@ export const fr: LanguageWords = {
         text: "Le temps ne change pas. Deux notes se le partagent.",
         title: "Deux fois plus vite",
       },
-      result: "Ton premier air avait déjà ce rythme.",
+      result: "C’était ton premier air, deux fois plus vite.",
       skill: "Deux notes par temps",
       title: "Deux notes par temps",
     },
@@ -873,8 +870,8 @@ export const fr: LanguageWords = {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "Joyeux anniversaire",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Vive le vent",
+    "mary-had-a-little-lamb": "Marie avait un petit agneau",
     "ode-to-joy": "Hymne à la joie",
     twinkle: "Ah ! vous dirai-je, maman",
     "when-the-saints": "Oh When the Saints",

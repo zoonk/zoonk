@@ -267,7 +267,6 @@ export const pl: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "Zaśpiewać Happy Birthday" },
-        "hot-cross-buns": { canDo: "Zaśpiewać krótką melodię od początku do końca" },
         "jingle-bells": { canDo: "Zaśpiewać refren Jingle Bells" },
         leaps: {
           body: {
@@ -281,6 +280,7 @@ export const pl: LanguageWords = {
             title: "Oddychaj między wersami",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Zaśpiewać krótką melodię od początku do końca" },
         "next-notes": { canDo: "Zaśpiewać początek Happy Birthday" },
         "ode-in-time": { canDo: "Zaśpiewać całą melodię w rytmie" },
         "ode-to-joy": { canDo: "Zaśpiewać Odę do radości" },
@@ -529,20 +529,6 @@ export const pl: LanguageWords = {
       skill: "Długie dźwięki i pauzy",
       title: "Trzymaj i odpocznij",
     },
-    "hot-cross-buns": {
-      bridge: {
-        text: "Najpierw szybki fragment ze środka, osobno.",
-        title: "Od początku do końca",
-      },
-      canDo: "Zagrać krótką melodię od początku do końca",
-      newThing: {
-        text: "To stara angielska piosenka o ciepłych bułeczkach. Znasz już wszystkie jej dźwięki.",
-        title: "Posłuchaj raz",
-      },
-      result: "Cała melodia, od pierwszego dźwięku do ostatniego.",
-      skill: "Pierwsza melodia",
-      title: "Twoja pierwsza melodia",
-    },
     "jingle-bells": {
       bridge: {
         text: "Pierwsza połowa wraca z nowym zakończeniem.",
@@ -606,6 +592,17 @@ export const pl: LanguageWords = {
       result: "Długie dźwięki pozwalają melodii oddychać.",
       skill: "Długie i krótkie dźwięki",
       title: "Długie i krótkie dźwięki",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "Najpierw zakończenie, osobno.", title: "Od początku do końca" },
+      canDo: "Zagrać krótką melodię od początku do końca",
+      newThing: {
+        text: "Może już znasz tę piosenkę. Na pewno znasz wszystkie jej dźwięki.",
+        title: "Posłuchaj raz",
+      },
+      result: "Cała melodia, od pierwszego dźwięku do ostatniego.",
+      skill: "Pierwsza melodia",
+      title: "Twoja pierwsza melodia",
     },
     "more-notes": {
       bridge: {
@@ -773,7 +770,7 @@ export const pl: LanguageWords = {
     },
     "third-note": {
       bridge: {
-        text: "Ostatnia część to początek bardzo starej piosenki.",
+        text: "Ostatnia część to początek piosenki, którą może znasz.",
         title: "Teraz to melodia",
       },
       canDo: "Zagrać trzy dźwięki i początek melodii",
@@ -808,7 +805,7 @@ export const pl: LanguageWords = {
         text: "Miara się nie zmienia. Dzielą ją dwa dźwięki.",
         title: "Dwa razy szybciej",
       },
-      result: "Twoja pierwsza melodia miała już ten rytm.",
+      result: "To była twoja pierwsza melodia, dwa razy szybciej.",
       skill: "Dwa dźwięki na miarę",
       title: "Dwa dźwięki na miarę",
     },
@@ -828,8 +825,8 @@ export const pl: LanguageWords = {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "Happy Birthday",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Jingle Bells",
+    "mary-had-a-little-lamb": "Mary miała małego baranka",
     "ode-to-joy": "Oda do radości",
     twinkle: "Twinkle, Twinkle, Little Star",
     "when-the-saints": "When the Saints Go Marching In",

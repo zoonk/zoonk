@@ -42,11 +42,10 @@ function oneByOne({ notes }: Instrument, write: PartWriter): LessonDraft[] {
         "second-note/change",
         write.notes("alone", `${three}:4`, { ...blocks, times: 3 }),
         write.notes("beside", `${two}:2 ${three}:2 | ${two}:2 ${three}:2`, { ...blocks, times: 2 }),
-        write.tune("phrase", "hot-cross-buns", {
+        write.tune("phrase", "mary-had-a-little-lamb", {
           ...blocks,
           part: "first",
           place: write.home,
-          times: 2,
         }),
       ],
       shows: ["alone"],
@@ -63,11 +62,10 @@ function allThree({ notes }: Instrument, write: PartWriter): LessonDraft[] {
       key: "first-notes",
       play: [
         write.notes("each", "3 3 3:2 | 2 2 2:2 | 1 1 1:2", blocks),
-        write.tune("phrase", "hot-cross-buns", {
+        write.tune("phrase", "mary-had-a-little-lamb", {
           ...blocks,
           part: "first",
           place: write.home,
-          times: 2,
         }),
       ],
       shows: ["each"],
@@ -100,14 +98,15 @@ export function firstSounds(instrument: Instrument, write: PartWriter): LessonDr
   return [
     ...(needsBreathOrBow ? oneByOne(instrument, write) : allThree(instrument, write)),
     {
-      key: "hot-cross-buns",
+      key: "mary-had-a-little-lamb",
       play: [
         needsBreathOrBow ? "third-note/beside" : "jump/mixed",
-        write.notes("middle", "1:.5 1:.5 1:.5 1:.5 2:.5 2:.5 2:.5 2:.5", {
-          times: 2,
+        write.tune("second-half", "mary-had-a-little-lamb", {
+          part: "second",
+          place: write.home,
           view: "blocks",
         }),
-        write.tune("tune", "hot-cross-buns", { place: write.home, times: 2, view: "blocks" }),
+        write.tune("tune", "mary-had-a-little-lamb", { place: write.home, view: "blocks" }),
       ],
       shows: ["tune"],
     },
@@ -121,7 +120,7 @@ export function firstTune({ notes }: Instrument, write: PartWriter): LessonDraft
     {
       key: "long-and-short",
       play: [
-        "hot-cross-buns/tune",
+        "mary-had-a-little-lamb/tune",
         write.notes("lengths", "1 1 1:2 | 2 2 2:2 | 3 3 3:2 | 1:4"),
         write.tune("start", "au-clair-de-la-lune", { part: "first", place: write.home, times: 2 }),
         write.tune("tune", "au-clair-de-la-lune", { place: write.home, times: 2 }),
