@@ -5,6 +5,11 @@ import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type Item, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { asStoredJson } from "../../../_utils/stored-json";
+import {
+  type ContentOwner,
+  LESSON_ORGANIZATION_SELECT,
+  getContentOwner,
+} from "../../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { normalizeItem, parseItemContent, toStoredItem } from "../../items/item-content";
 import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity";
@@ -131,24 +136,32 @@ export async function reuseQuestionItem(
 }
 
 export function questionItemData({
+  contentOwner,
   language,
   question,
   skillId,
 }: {
+  contentOwner: ContentOwner;
   language: string;
   question: ScreenQuestion;
   skillId: string;
 }) {
-  return { ...toStoredItem(question), language, skillId };
+  return { ...toStoredItem(question), ...contentOwner, language, skillId };
 }
 
 export async function saveQuestionItem(
   tx: TransactionClient,
   {
     available,
+    contentOwner,
     language,
     screen,
-  }: { available: Map<string, AskedItem>; language: string; screen: QuestionScreen },
+  }: {
+    available: Map<string, AskedItem>;
+    contentOwner: ContentOwner;
+    language: string;
+    screen: QuestionScreen;
+  },
 ): Promise<string | null> {
   const { provenance, question, skillId } = screen;
 
@@ -164,7 +177,10 @@ export async function saveQuestionItem(
   }
 
   const item = await tx.item.create({
-    data: { ...questionItemData({ language, question, skillId }), ...toProvenanceData(provenance) },
+    data: {
+      ...questionItemData({ contentOwner, language, question, skillId }),
+      ...toProvenanceData(provenance),
+    },
   });
 
   return item.id;
@@ -187,7 +203,7 @@ export async function saveQuestionItems(
     return screens.map(() => null);
   }
 
-  const [asked, matchingSkills] = await Promise.all([
+  const [asked, { contentOwner, skills: matchingSkills }] = await Promise.all([
     tx.item.findMany({
       select: { content: true, format: true, id: true, skillId: true },
       where: { steps: { some: { lessonId, ...CURRENT_STEPS } } },
@@ -201,7 +217,7 @@ export async function saveQuestionItems(
   return Promise.all(
     screens.map((screen) =>
       screen.skillId && allowed.has(screen.skillId)
-        ? saveQuestionItem(tx, { available, language, screen })
+        ? saveQuestionItem(tx, { available, contentOwner, language, screen })
         : Promise.resolve(null),
     ),
   );
@@ -211,14 +227,25 @@ async function findMatchingSkills(
   tx: TransactionClient,
   { lessonId, skillIds }: { lessonId: string; skillIds: string[] },
 ) {
-  const { identityKey, ownerId } = await tx.lesson.findUniqueOrThrow({
-    select: { identityKey: true, ownerId: true },
+  const lesson = await tx.lesson.findUniqueOrThrow({
+    select: { ...LESSON_ORGANIZATION_SELECT, identityKey: true, ownerId: true, visibility: true },
     where: { id: lessonId },
   });
 
-  if (isSecondTakeIdentityKey(identityKey)) {
-    return [];
+  const contentOwner = getContentOwner(lesson);
+
+  if (isSecondTakeIdentityKey(lesson.identityKey)) {
+    return { contentOwner, skills: [] };
   }
 
-  return tx.skill.findMany({ select: { id: true }, where: { id: { in: skillIds }, ownerId } });
+  const skills = await tx.skill.findMany({
+    select: { id: true },
+    where: {
+      OR: [{ organizationId: null }, { organizationId: contentOwner.organizationId }],
+      id: { in: skillIds },
+      ownerId: lesson.ownerId,
+    },
+  });
+
+  return { contentOwner, skills };
 }

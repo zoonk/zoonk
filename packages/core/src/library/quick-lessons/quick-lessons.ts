@@ -1,6 +1,13 @@
 import "server-only";
-import { type CourseLevel, type LibraryVisibility, prisma } from "@zoonk/db";
+import { isDeepStrictEqual } from "node:util";
+import { type CourseLevel, prisma } from "@zoonk/db";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import {
+  CHAPTER_ORGANIZATION_SELECT,
+  type ContentOwner,
+  getContentOwner,
+} from "../_utils/content-organization";
+import { LIBRARY_BANK, type QuestionBank, getQuestionOwner } from "../items/question-bank";
 import { createLibraryLesson } from "../lessons/create-library-lesson";
 import { QUICK_LESSON_MINUTES, getQuickLessonIdentityKey } from "./quick-lesson-identity";
 
@@ -19,19 +26,24 @@ const QUICK_LESSON_TITLES: Readonly<Record<SupportedLocale, string>> = {
   tr: "Hızlı ders: {skill}",
 };
 
-type HomeCandidate = {
-  id: string;
-  level: CourseLevel;
-  ownerId: string | null;
-  visibility: LibraryVisibility;
-};
+type HomeCandidate = Parameters<typeof getContentOwner>[0] & { id: string; level: CourseLevel };
 
 async function loadSkills(skillIds: readonly string[]) {
   return prisma.skill.findMany({
     select: {
       chapters: {
         orderBy: { createdAt: "asc" },
-        select: { chapter: { select: { id: true, level: true, ownerId: true, visibility: true } } },
+        select: {
+          chapter: {
+            select: {
+              ...CHAPTER_ORGANIZATION_SELECT,
+              id: true,
+              level: true,
+              ownerId: true,
+              visibility: true,
+            },
+          },
+        },
       },
       description: true,
       id: true,
@@ -50,16 +62,18 @@ type QuickLessonSkill = Awaited<ReturnType<typeof loadSkills>>[number];
 
 function pickHomeChapter({
   chapters,
+  contentOwner,
   ownerId,
 }: {
   chapters: readonly HomeCandidate[];
+  contentOwner: ContentOwner;
   ownerId: string | null;
 }): HomeCandidate | null {
   return (
     chapters.find((chapter) =>
       ownerId
         ? chapter.visibility === "private" && chapter.ownerId === ownerId
-        : chapter.visibility === "public",
+        : chapter.ownerId === null && isDeepStrictEqual(getContentOwner(chapter), contentOwner),
     ) ?? null
   );
 }
@@ -83,17 +97,25 @@ function toQuickLessonRef(lesson: {
     : { estimatedMinutes: lesson.estimatedMinutes, lessonId: lesson.id, title: lesson.title };
 }
 
-async function ensureQuickLesson(skill: QuickLessonSkill): Promise<QuickLessonRef | null> {
+async function ensureQuickLesson(
+  skill: QuickLessonSkill,
+  contentOwner: ContentOwner,
+): Promise<QuickLessonRef | null> {
   const ownerId = getQuickLessonOwner(skill);
 
-  const home = pickHomeChapter({ chapters: skill.chapters.map((entry) => entry.chapter), ownerId });
+  const home = pickHomeChapter({
+    chapters: skill.chapters.map((entry) => entry.chapter),
+    contentOwner,
+    ownerId,
+  });
 
   const { lesson } = await createLibraryLesson({
     canDo: skill.name,
+    contentOwner,
     description: skill.description,
     estimatedMinutes: QUICK_LESSON_MINUTES,
     homeChapterId: home?.id ?? null,
-    identityKey: getQuickLessonIdentityKey({ ownerId, skillId: skill.id }),
+    identityKey: getQuickLessonIdentityKey({ contentOwner, ownerId, skillId: skill.id }),
     language: skill.language,
     level: skill.level ?? home?.level ?? "beginner",
     ownerId,
@@ -117,14 +139,19 @@ function toRefMap(entries: readonly (readonly [string, QuickLessonRef | null])[]
 
 /** Internal: authorize the plan's skills first; use `findQuickLessons` where creating rows is forbidden. */
 export async function ensureQuickLessons({
+  bank = LIBRARY_BANK,
   skillIds,
 }: {
+  bank?: QuestionBank;
   skillIds: readonly string[];
 }): Promise<Map<string, QuickLessonRef>> {
   const skills = await loadSkills(skillIds);
 
   const entries = await Promise.all(
-    skills.map(async (skill) => [skill.id, await ensureQuickLesson(skill)] as const),
+    skills.map(
+      async (skill) =>
+        [skill.id, await ensureQuickLesson(skill, getQuestionOwner(bank, skill.id))] as const,
+    ),
   );
 
   return toRefMap(entries);
@@ -136,9 +163,11 @@ export async function ensureQuickLessons({
  * them: a skill with no quick lesson yet gets one under the skill's own id, which no lesson has.
  */
 export async function findQuickLessons({
+  bank = LIBRARY_BANK,
   skillIds,
   standIns = false,
 }: {
+  bank?: QuestionBank;
   skillIds: readonly string[];
   standIns?: boolean;
 }): Promise<Map<string, QuickLessonRef>> {
@@ -149,6 +178,7 @@ export async function findQuickLessons({
 
   const keys = skills.map((skill) => ({
     identityKey: getQuickLessonIdentityKey({
+      contentOwner: getQuestionOwner(bank, skill.id),
       ownerId: getQuickLessonOwner(skill),
       skillId: skill.id,
     }),

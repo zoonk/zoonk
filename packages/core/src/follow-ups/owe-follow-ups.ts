@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { after } from "next/server";
 import { type FollowUp } from "./follow-up-contract";
 import { startFollowUps } from "./follow-up-starter";
@@ -32,8 +33,10 @@ function getFollowUpKey(followUp: FollowUp): string {
       return `${followUp.input.goalId}:${followUp.input.level}`;
     case "preparePlacementItems":
       return followUp.input.goalId;
-    case "writeSecondTake":
-      return followUp.input.skillId;
+    case "writeSecondTake": {
+      const { contentOwner, skillId } = followUp.input;
+      return contentOwner ? scopeCompanyKey({ ...contentOwner, key: skillId }) : skillId;
+    }
     case "writeLesson": {
       const { input } = followUp;
 

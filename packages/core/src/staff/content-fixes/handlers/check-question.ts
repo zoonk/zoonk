@@ -1,4 +1,8 @@
 import { type ItemFormat, type Step, type StepKind, type TransactionClient } from "@zoonk/db";
+import {
+  LESSON_ORGANIZATION_SELECT,
+  getContentOwner,
+} from "../../../library/_utils/content-organization";
 import { saveQuestionItem } from "../../../library/lessons/_utils/screen-question-item";
 import { retireUnaskedQuestions } from "../../../library/lessons/lesson-versions";
 import { toCheckQuestion } from "../../../library/steps/_utils/check-question";
@@ -46,7 +50,7 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
   }
 
   const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { language: true, ownerId: true },
+    select: { ...LESSON_ORGANIZATION_SELECT, language: true, ownerId: true, visibility: true },
     where: { id: step.lessonId },
   });
 
@@ -57,6 +61,7 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
 
   const itemId = await saveQuestionItem(tx, {
     available: new Map([[previous.id, previous]]),
+    contentOwner: getContentOwner(lesson),
     language: lesson.language,
     screen: { provenance: step, question, skillId: step.skillId },
   });

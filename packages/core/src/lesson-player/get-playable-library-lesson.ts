@@ -47,7 +47,7 @@ type SharedPlayableLessonResult =
   | { lesson: PlayableLibraryLesson; status: "ready" };
 
 type LoadedPlayableLesson = {
-  access: { ownerId: string | null; visibility: LibraryVisibility };
+  access: { organizationId: string | null; ownerId: string | null; visibility: LibraryVisibility };
   result: SharedPlayableLessonResult;
   targetLanguage: string | null;
   version: number | null;
@@ -79,7 +79,11 @@ async function toLoadedPlayableLesson(
   lesson: PlayableLessonRow,
   replaced: boolean,
 ): Promise<LoadedPlayableLesson> {
-  const access = { ownerId: lesson.ownerId, visibility: lesson.visibility };
+  const access = {
+    organizationId: lesson.organizationId,
+    ownerId: lesson.ownerId,
+    visibility: lesson.visibility,
+  };
 
   const outline = {
     description: lesson.description,

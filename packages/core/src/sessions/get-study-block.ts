@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
-import "server-only";
 import { io } from "next/cache";
+import "server-only";
 import {
   getAnswerTargets,
   getCheckpointQuestionCount,
@@ -16,6 +16,7 @@ import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { isQuotedItem } from "../library/items/item-content";
 import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
+import { itemsReadableBy } from "../library/items/question-bank";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
 import { getSession } from "../users/get-session";
@@ -203,7 +204,7 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
         ...ITEM_SET_INCLUDE,
         source: { select: citedSourceSelect },
       },
-      where: { id: { in: storedItemIds } },
+      where: { ...itemsReadableBy(owned.userId), id: { in: storedItemIds } },
     }),
     prisma.attempt.findMany({
       orderBy: [{ answeredAt: "asc" }, { id: "asc" }],

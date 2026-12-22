@@ -114,7 +114,7 @@ export async function getMistakePractice(
   const place = round && roundPlace(round);
 
   const lessons = await findTeachingLessonIds({
-    skillIds: [...selected, ...(answered ?? [])].flatMap(({ skillId }) => skillId ?? []),
+    mistakes: [...selected, ...(answered ?? [])],
     userId,
   });
 
@@ -127,11 +127,7 @@ export async function getMistakePractice(
     return {
       cause: mistake.cause,
       drill: toDrillView({
-        drill: {
-          kind,
-          lessonId:
-            kind === "reteach" && mistake.skillId ? (lessons.get(mistake.skillId) ?? null) : null,
-        },
+        drill: { kind, lessonId: kind === "reteach" ? (lessons.get(mistake.id) ?? null) : null },
         lessons: drillLessons,
       }),
       lesson:
@@ -155,8 +151,8 @@ export async function getMistakePractice(
 
   const seen = new Set(round?.seenLessonIds);
 
-  for (const { cause, skillId } of answered ?? []) {
-    const lessonId = skillId && getDrillKind(cause) === "reteach" && lessons.get(skillId);
+  for (const { cause, id } of answered ?? []) {
+    const lessonId = getDrillKind(cause) === "reteach" && lessons.get(id);
 
     if (lessonId) {
       seen.add(lessonId);
@@ -326,7 +322,7 @@ async function answeredDrills(round: MistakePracticeRound | null) {
   }
 
   return prisma.mistake.findMany({
-    select: { cause: true, skillId: true },
+    select: { cause: true, id: true, skillId: true },
     where: { ...visibleMistakeWhere, id: { in: ids }, userId: round.userId },
   });
 }

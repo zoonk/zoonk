@@ -71,8 +71,8 @@ async function moveUsageRecords({ guestUserId, transaction, userId }: GuestLinkC
       WHERE user_id = ${guestUserId}::uuid
       RETURNING *
     )
-    INSERT INTO usage_records (id, user_id, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at)
-    SELECT id, ${userId}::uuid, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at
+    INSERT INTO usage_records (id, user_id, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at, sponsor_organization_id)
+    SELECT id, ${userId}::uuid, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at, sponsor_organization_id
     FROM guest_rows
     ORDER BY kind, target_id
     ON CONFLICT (user_id, kind, target_id) DO UPDATE
@@ -265,6 +265,26 @@ async function moveLearnerLanguages({ guestUserId, transaction, userId }: GuestL
   `;
 }
 
+/** Both sides' ties to a company become one; the goal the guest was just on stays the current one there. */
+async function moveBrandPeople({ guestUserId, transaction, userId }: GuestLinkContext) {
+  await transaction.$executeRaw`
+    WITH guest_rows AS (
+      DELETE FROM brand_people
+      WHERE user_id = ${guestUserId}::uuid
+      RETURNING *
+    )
+    INSERT INTO brand_people (organization_id, user_id, consented_at, followed_at, current_goal_id, created_at, updated_at)
+    SELECT organization_id, ${userId}::uuid, consented_at, followed_at, current_goal_id, created_at, now()
+    FROM guest_rows
+    ORDER BY organization_id
+    ON CONFLICT (organization_id, user_id) DO UPDATE SET
+      consented_at = COALESCE(brand_people.consented_at, EXCLUDED.consented_at),
+      followed_at = COALESCE(brand_people.followed_at, EXCLUDED.followed_at),
+      current_goal_id = COALESCE(EXCLUDED.current_goal_id, brand_people.current_goal_id),
+      updated_at = now()
+  `;
+}
+
 export async function moveKeyedRows(context: GuestLinkContext) {
   await moveLearnerSkills(context);
   await moveMilestones(context);
@@ -281,4 +301,5 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveLearnerMindMaps(context);
   await moveSavedLessons(context);
   await moveLearnerLanguages(context);
+  await moveBrandPeople(context);
 }

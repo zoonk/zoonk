@@ -1,6 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { DbNull, type TransactionClient, sql } from "@zoonk/db";
 import {
+  LESSON_ORGANIZATION_SELECT,
+  getContentOwner,
+} from "../../../../library/_utils/content-organization";
+import {
   findQuestionMatch,
   questionItemData,
   reuseQuestionItem,
@@ -121,15 +125,17 @@ export async function applyLessonScreens(
   const provenance = { model: "staff", promptVersion: "setScreens", runId: context.fixId };
   const version = await startLessonVersion(tx, lessonId);
 
-  const { language } = await tx.lesson.findUniqueOrThrow({
-    select: { language: true },
+  const lesson = await tx.lesson.findUniqueOrThrow({
+    select: { ...LESSON_ORGANIZATION_SELECT, language: true, ownerId: true, visibility: true },
     where: { id: lessonId },
   });
+
+  const { language } = lesson;
 
   if (change.newItems.length > 0) {
     await tx.item.createMany({
       data: change.newItems.map(({ id, question, skillId }) => ({
-        ...questionItemData({ language, question, skillId }),
+        ...questionItemData({ contentOwner: getContentOwner(lesson), language, question, skillId }),
         ...provenance,
         id,
       })),

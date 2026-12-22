@@ -9,6 +9,7 @@ import {
 import { getTrueFalseLabels } from "../../../library/exams/true-false-labels";
 import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { itemsReadableBy } from "../../../library/items/question-bank";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { canUndoChange } from "../../../plans/_utils/plan-change-view";
 import { readChangeWithUndo } from "../../../plans/_utils/read-plan-changes";
@@ -68,10 +69,10 @@ export async function loadSittingAnswers({
   );
 }
 
-async function loadQuestions(refs: ReturnType<typeof readQuestionRefs>) {
+async function loadQuestions(refs: ReturnType<typeof readQuestionRefs>, userId: string) {
   const rows = await prisma.item.findMany({
     include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-    where: { id: { in: refs.map(({ id }) => id) } },
+    where: { ...itemsReadableBy(userId), id: { in: refs.map(({ id }) => id) } },
   });
 
   return refs.flatMap(({ id, sortsOptions }) => {
@@ -165,7 +166,7 @@ export async function readTestOutView({
   const finished = sitting.finishedAt !== null;
 
   const [questions, answers, chapter, structure, lessons, result] = await Promise.all([
-    finished ? [] : loadQuestions(refs),
+    finished ? [] : loadQuestions(refs, userId),
     loadSittingAnswers({ testOutId: sitting.id, userId }),
     sitting.chapterId
       ? prisma.chapter.findUnique({ select: { title: true }, where: { id: sitting.chapterId } })

@@ -52,6 +52,12 @@ model ContentFix {
   proposerId        String?          @map("proposer_id") @db.Uuid
   proposer          User?            @relation("ContentFixProposer", fields: [proposerId], references: [id], onDelete: SetNull)
   proposerClientId  String           @map("proposer_client_id")
+  /// The company whose content it changes, for its team to review. Null for Zoonk's staff. A plain
+  /// id, since losing it would hand the company's fix to staff.
+  organizationId    String?          @map("organization_id") @db.Uuid
+  /// The key a company's request came with, held by one fix of its batch, so the same request sent
+  /// again finds that batch.
+  requestKey        String?          @map("request_key")
   deciderId         String?          @map("decider_id") @db.Uuid
   decider           User?            @relation("ContentFixDecider", fields: [deciderId], references: [id], onDelete: SetNull)
   /// When it applied, went stale, was rejected or was withdrawn; an approved fix waiting to apply
@@ -68,7 +74,9 @@ model ContentFix {
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at")
 
+  @@unique([organizationId, requestKey], name: "organizationRequest")
   @@index([status, createdAt])
+  @@index([organizationId, status, createdAt], map: "content_fixes_organization_id_status_created_at_idx", where: raw("organization_id IS NOT NULL"))
   @@index([batchId])
   @@index([unit, unitId])
   @@index([feedbackId])

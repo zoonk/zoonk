@@ -2,6 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { type ContentOwner } from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
 import {
@@ -37,6 +38,8 @@ type ScopeLesson = NewLessonDetails & {
 };
 
 type LessonContext = ScopeContext & {
+  /** Whose lessons with no home are; see `createLibraryLesson`. */
+  contentOwner?: ContentOwner;
   course: IdentityCourse | null;
   goalSkills: readonly GoalSkillRef[];
   homeChapterId: string | null;
@@ -205,10 +208,11 @@ function resolveLessonSkills({
 }
 
 function toLessonBase({ context, lesson }: { context: LessonContext; lesson: ScopeLesson }) {
-  const { course, level, scope } = context;
+  const { contentOwner, course, level, scope } = context;
 
   return {
     audience: scope.audience,
+    contentOwner,
     country: scope.country,
     course,
     description: lesson.description,
@@ -251,10 +255,8 @@ function toNewLesson({
 }
 
 function toSkillSet(skills: readonly ResolvedLessonSkill[]): string {
-  return skills
-    .map((skill) => skill.id)
-    .toSorted()
-    .join("+");
+  const ids = skills.map((skill) => skill.id);
+  return ids.toSorted().join("+");
 }
 
 function findSharedSkillSets(lessonSkills: readonly (readonly ResolvedLessonSkill[])[]) {
@@ -319,6 +321,7 @@ export async function storeScopeLessons({
   );
 
   const created = await createHomeChapterLessons({
+    contentOwner: context.contentOwner,
     homeChapterId: context.homeChapterId,
     lessons: newLessons.map(({ identityKey, item }) =>
       toNewLesson({ context, identityKey, lesson: item.lesson, skills: item.skills }),

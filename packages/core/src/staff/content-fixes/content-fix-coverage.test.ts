@@ -20,6 +20,7 @@ const FIXED_THROUGH: Record<string, string> = {
 
 const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared content.";
 const SIGN_IN = "Sign-in, account or billing data.";
+const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
 
 /**
@@ -37,6 +38,19 @@ const NOT_FIXED: Record<string, string> = {
   AnonymousLevelTest: ONE_LEARNERS,
   AnonymousMockAnswer: ONE_LEARNERS,
   Attempt: ONE_LEARNERS,
+  BrandCharge: SIGN_IN,
+  BrandDocument: COMPANY_OWN,
+  BrandDocumentSource: COMPANY_OWN,
+  BrandDomain: COMPANY_OWN,
+  BrandGuestSpendDay: SIGN_IN,
+  BrandHold: SIGN_IN,
+  BrandOpening: COMPANY_OWN,
+  BrandPage: COMPANY_OWN,
+  BrandPeriod: SIGN_IN,
+  BrandPerson: ONE_LEARNERS,
+  BrandProblem: COMPANY_OWN,
+  BrandProblemProduct: COMPANY_OWN,
+  BrandSite: COMPANY_OWN,
   Certificate: ONE_LEARNERS,
   "Chapter: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   ClipAudit: BOOKKEEPING,

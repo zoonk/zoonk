@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { LIBRARY_BANK } from "../items/question-bank";
 import { loadUsedSituations } from "./used-situations";
 
 function caseItem({ context, ...attrs }: Parameters<typeof itemFixture>[0] & { context: string }) {
@@ -14,8 +15,8 @@ describe(loadUsedSituations, () => {
     await caseItem({ context: "Reserved case.", mockOnly: true, skillId: skill.id });
 
     const [practice, writing] = await Promise.all([
-      loadUsedSituations({ skillIds: [skill.id] }),
-      loadUsedSituations({ includeMockReserve: true, skillIds: [skill.id] }),
+      loadUsedSituations({ bank: LIBRARY_BANK, skillIds: [skill.id] }),
+      loadUsedSituations({ bank: LIBRARY_BANK, includeMockReserve: true, skillIds: [skill.id] }),
     ]);
 
     expect(practice.get(skill.id)).toStrictEqual([]);
@@ -39,8 +40,8 @@ describe(loadUsedSituations, () => {
     ]);
 
     const [forExam, forField] = await Promise.all([
-      loadUsedSituations({ examBlueprintId: exam.id, skillIds: [skill.id] }),
-      loadUsedSituations({ field: "nursing", skillIds: [skill.id] }),
+      loadUsedSituations({ bank: LIBRARY_BANK, examBlueprintId: exam.id, skillIds: [skill.id] }),
+      loadUsedSituations({ bank: LIBRARY_BANK, field: "nursing", skillIds: [skill.id] }),
     ]);
 
     expect(forExam.get(skill.id)?.toSorted()).toStrictEqual(["General case.", "This exam's case."]);

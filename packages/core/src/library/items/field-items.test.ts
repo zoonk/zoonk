@@ -76,8 +76,12 @@ describe(listLessonFieldItemTargets, () => {
       lessonSkillFixture({ lessonId: first.id, skillId: wordSkill.id }),
     ]);
 
+    const user = await userFixture();
+    const goal = await goalFixture({ userId: user.id });
+
     const targets = await listLessonFieldItemTargets({
       field: "retail",
+      goalId: goal.id,
       lessonIds: [first.id, second.id],
     });
 

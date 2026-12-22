@@ -23,7 +23,7 @@ export async function loadBankItem(
     return refuse(`No Item with id ${id}.`);
   }
 
-  if (item.skill.visibility === "private") {
+  if (item.teamOnly || item.skill.visibility === "private") {
     return refuse(PRIVATE_CONTENT);
   }
 

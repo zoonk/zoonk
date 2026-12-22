@@ -65,6 +65,8 @@ model Course {
   languageSkillGraphs   LanguageSkillGraph[]
   goFurtherLessons      Lesson[]
   certificates          Certificate[]
+  brandProblems         BrandProblem[]
+  brandOpenings         BrandOpening[]
 
   @@unique([organizationId, slug], name: "orgSlug")
   @@unique([userId, slug], name: "userSlug")

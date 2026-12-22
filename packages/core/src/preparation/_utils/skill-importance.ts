@@ -3,6 +3,8 @@ import "server-only";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getItemAudienceFilter } from "../../library/items/item-field";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
+import { type QuestionBank } from "../../library/items/question-bank";
 import { loadExamFacts } from "../../plans/_utils/planner-exam-facts";
 import { readCourseWeights } from "../../plans/path/course-weights";
 import { weighGraphForExam } from "../../plans/path/exam-weights";
@@ -12,9 +14,11 @@ import { getSkillImportance } from "../preparation-math";
 type ImportanceSkill = { memberSkillIds: readonly string[]; skillId: string };
 
 async function loadBankDifficulty({
+  bank,
   examBlueprintId,
   skillIds,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   skillIds: string[];
 }): Promise<Map<string, { count: number; sum: number }>> {
@@ -25,7 +29,7 @@ async function loadBankDifficulty({
     where: {
       difficulty: { not: null },
       skillId: { in: skillIds },
-      ...getItemAudienceFilter({ examBlueprintId }),
+      ...getItemAudienceFilter({ bank, examBlueprintId }),
     },
   });
 
@@ -51,7 +55,10 @@ export async function loadSkillImportance({
 }: {
   blueprint?: LearnerExamBlueprint | null;
   picks: ExamPicks;
-  goal: Pick<Goal, "details" | "examBlueprintId" | "kind" | "language"> | null;
+  goal: Pick<
+    Goal,
+    "details" | "examBlueprintId" | "id" | "kind" | "language" | "primaryCourseId" | "userId"
+  > | null;
   graph: PlanGraph;
   skills: readonly ImportanceSkill[];
   survivorOf: (skillId: string) => string;
@@ -60,7 +67,13 @@ export async function loadSkillImportance({
 
   const [facts, bank] = await Promise.all([
     goal ? loadExamFacts({ blueprint, goal, graph, picks }) : null,
-    loadBankDifficulty({ examBlueprintId: goal?.examBlueprintId ?? null, skillIds: members }),
+    loadQuestionBank({ goal, graph }).then((questionBank) =>
+      loadBankDifficulty({
+        bank: questionBank,
+        examBlueprintId: goal?.examBlueprintId ?? null,
+        skillIds: members,
+      }),
+    ),
   ]);
 
   const weighed = weighGraphForExam({

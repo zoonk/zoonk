@@ -2,6 +2,7 @@ import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
+import { COURSE_ORGANIZATION_SELECT, getContentOwner } from "../_utils/content-organization";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
@@ -36,7 +37,10 @@ async function loadSecondTakeSpecInputs({
   skill,
   skillId,
 }: {
-  lesson: { language: string; ownerId: string | null; targetLanguage: string | null };
+  lesson: Parameters<typeof getContentOwner>[0] & {
+    language: string;
+    targetLanguage: string | null;
+  };
   skill: {
     audience: NonNullable<CurriculumScope["audience"]> | null;
     country: string | null;
@@ -46,7 +50,12 @@ async function loadSecondTakeSpecInputs({
 }): Promise<LessonSpecInputs | null> {
   const { language, ownerId, targetLanguage } = lesson;
 
-  const source = await findSecondTakeSource({ language, ownerId, skillId });
+  const source = await findSecondTakeSource({
+    contentOwner: getContentOwner(lesson),
+    language,
+    ownerId,
+    skillId,
+  });
 
   if (!source) {
     return null;
@@ -87,6 +96,7 @@ function readLessonForSpec(lessonId: string) {
         include: {
           homeCourse: {
             select: {
+              ...COURSE_ORGANIZATION_SELECT,
               ...COURSE_PRODUCT_SELECT,
               audience: true,
               country: true,

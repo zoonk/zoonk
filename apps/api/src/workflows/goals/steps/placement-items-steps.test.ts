@@ -29,6 +29,7 @@ describe(storePlacementBatchStep, () => {
 
     const skills = [sourceSkill, questionSkill].map((skill) => ({
       ...skill,
+      contentOwner: { organizationId: null, teamOnly: false },
       exam: null,
       needsQuick: true,
       quickCount: 1,

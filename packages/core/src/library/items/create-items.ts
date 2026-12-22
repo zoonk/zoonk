@@ -1,5 +1,6 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item } from "@zoonk/db";
+import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
@@ -25,6 +26,7 @@ type ItemsToStore =
 
 type ItemRows = {
   answerFormat: ItemAnswerFormat;
+  contentOwner: ContentOwner;
   examBlueprintId: string | null;
   field: string | null;
   mockOnly: boolean;
@@ -68,7 +70,7 @@ async function storeBatch({
   pictured: boolean;
   rows: ItemRows;
 }): Promise<Item[]> {
-  const { answerFormat, format, provenance, skillId, source, ...shared } = rows;
+  const { answerFormat, contentOwner, format, provenance, skillId, source, ...shared } = rows;
 
   return writePlanInputs(async (transaction) => {
     const existing = await transaction.item.findMany({
@@ -109,6 +111,7 @@ async function storeBatch({
       data: entries.map(({ item, mediaAssetId }, index) => ({
         ...toStoredItem(item, { ...answerFormat, citesSource: shared.sourceCitation !== null }),
         ...shared,
+        ...contentOwner,
         mediaAssetId,
         skillId,
         sourceHash: sources[index]?.contentHash ?? null,
@@ -128,6 +131,7 @@ async function storeBatch({
 
 export async function storePlainItems({
   analytics,
+  contentOwner = LIBRARY_OWNER,
   entry: entryMode,
   examBlueprintId = null,
   field = null,
@@ -146,6 +150,8 @@ export async function storePlainItems({
 }: ItemAnswerFormat &
   ItemsToStore & {
     analytics?: ImageAnalytics;
+    /** Whose course teaches the skill, which alone asks them. An exam's are the library's. */
+    contentOwner?: ContentOwner;
     examBlueprintId?: string | null;
     field?: string | null;
     mockOnly?: boolean;
@@ -185,6 +191,7 @@ export async function storePlainItems({
 
   const rows = {
     answerFormat,
+    contentOwner,
     examBlueprintId,
     field,
     format,
