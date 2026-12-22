@@ -44,7 +44,7 @@ async function keepForMembers(membership: { organizationId: string; userId: stri
       return true;
     }
 
-    await endTeamStudy(tx, { organizationId });
+    await endTeamStudy(tx, { organizationId, userIds: [userId] });
     return false;
   });
 }

@@ -8,14 +8,14 @@ import { TEAM_COURSE, endTeamStudy } from "./end-team-study";
 /**
  * For a company's page that changes hands. Whoever proved its address may be a stranger, and being
  * its owner opens everything its team could, archived or not, so what the last team kept to itself
- * is deleted, and the company's changes with it. Call it once the last members are gone, and delete
+ * is deleted, and the company's changes with it. Call it once the last members, `userIds`, are gone, and delete
  * the files it returns after the transaction.
  */
 export async function deleteTeamContent(
   tx: TransactionClient,
-  organizationId: string,
+  { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },
 ): Promise<string[]> {
-  await endTeamStudy(tx, { organizationId });
+  await endTeamStudy(tx, { organizationId, userIds });
 
   const own = { organizationId, ownerId: null, visibility: "private" } as const;
   const ofTeam = { ...TEAM_COURSE, organizationId };

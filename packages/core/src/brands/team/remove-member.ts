@@ -29,7 +29,7 @@ export const removeMember = defineBrandAction({
       }
 
       await tx.member.delete({ where: { id: memberId } });
-      await endTeamStudy(tx, { organizationId });
+      await endTeamStudy(tx, { organizationId, userIds: [member.userId] });
       await endConnections(tx, { organizationId, userId: member.userId });
       await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });
       return { status: "done" };

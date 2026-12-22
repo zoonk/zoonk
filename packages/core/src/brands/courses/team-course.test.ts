@@ -1,8 +1,15 @@
 import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getString } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
 import { approveOnZoonk, brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
@@ -60,6 +67,42 @@ async function teamCourse() {
   mockAnswer(2);
   const answer = await answerInSteps(target);
   return { answer, organizationId, owner, teammate };
+}
+
+/** Someone partway through the first lesson who missed a question and asked about it. */
+async function studied({
+  lessonId,
+  stepId,
+  userId,
+}: {
+  lessonId: string;
+  stepId: string;
+  userId: string;
+}) {
+  const session = await studySessionFixture({ userId });
+
+  await Promise.all([
+    studySessionBlockFixture({ lessonId, payload: { title: SECRET }, sessionId: session.id }),
+    learningEventFixture({ contentIds: { lessonId }, titleSnapshot: SECRET, userId }),
+    prisma.mistake.create({ data: { snapshot: { question: SECRET }, stepId, userId } }),
+    prisma.lessonQuestionThread.create({ data: { libraryLessonId: lessonId, userId } }),
+  ]);
+}
+
+async function readHistory(userId: string) {
+  const [mistakes, threads, events, blocks] = await Promise.all([
+    prisma.mistake.count({ where: { userId } }),
+    prisma.lessonQuestionThread.count({ where: { userId } }),
+    prisma.learningEvent.findMany({ where: { userId } }),
+    prisma.studySessionBlock.findMany({ where: { session: { userId } } }),
+  ]);
+
+  return {
+    mistakes,
+    sessionTitles: blocks.map((block) => getString(block.payload, "title")),
+    threads,
+    titles: events.map((event) => event.titleSnapshot),
+  };
 }
 
 describe(startTeamCourse, () => {
@@ -131,6 +174,13 @@ describe(startTeamCourse, () => {
     await signInAs(teammate.user);
     await startTeamCourse(input);
 
+    const [lessonId = ""] = answer.lessonIds;
+    const { id: stepId } = await libraryStepFixture({ lessonId });
+
+    await Promise.all(
+      [owner, teammate.user].map((user) => studied({ lessonId, stepId, userId: user.id })),
+    );
+
     await expect(
       approveOnZoonk({
         action: { input: { memberId: teammate.member.id }, kind: "removeMember" },
@@ -142,6 +192,21 @@ describe(startTeamCourse, () => {
     await expect(prisma.goal.findMany({ where: { organizationId } })).resolves.toMatchObject([
       { userId: owner.id },
     ]);
+
+    // The time and score of what they did stay; the team's words in it don't.
+    await expect(readHistory(teammate.user.id)).resolves.toStrictEqual({
+      mistakes: 0,
+      sessionTitles: [""],
+      threads: 0,
+      titles: [null],
+    });
+
+    await expect(readHistory(owner.id)).resolves.toStrictEqual({
+      mistakes: 1,
+      sessionTitles: [SECRET],
+      threads: 1,
+      titles: [SECRET],
+    });
 
     await signInAs(teammate.user);
 

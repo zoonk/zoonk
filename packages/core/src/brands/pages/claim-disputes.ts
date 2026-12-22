@@ -46,7 +46,7 @@ export async function giveBrandPage({
   await lockTeam(tx, organizationId);
 
   const before = await tx.member.findMany({
-    select: { user: { select: { email: true } } },
+    select: { user: { select: { email: true } }, userId: true },
     where: { organizationId, userId: { not: userId } },
   });
 
@@ -54,7 +54,10 @@ export async function giveBrandPage({
   await tx.member.deleteMany({ where: { organizationId } });
   await tx.member.create({ data: { organizationId, role: "owner", userId } });
 
-  const files = await deleteTeamContent(tx, organizationId);
+  const files = await deleteTeamContent(tx, {
+    organizationId,
+    userIds: before.map((member) => member.userId),
+  });
 
   await tx.brandSite.update({
     data: { claimProof: proof, claimedAt: new Date() },
