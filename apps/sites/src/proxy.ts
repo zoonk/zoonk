@@ -31,4 +31,4 @@ export default function proxy(request: NextRequest) {
  * Paths with a dot go through too, unlike Main's: `/other.zoonk.app/en` would otherwise be read as
  * another company's page on this one's host. Folders in `public` are named here instead.
  */
-export const config = { matcher: ["/((?!api/|_next/|_vercel/|sounds/).*)"] };
+export const config = { matcher: ["/((?!api/|_next/|_vercel/).*)"] };
