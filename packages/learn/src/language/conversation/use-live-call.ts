@@ -95,7 +95,7 @@ function useLiveCallEvents({
   onTurnEnded,
   report,
   ...events
-}: { onTurnEnded: () => Promise<void>; report: CallReport } & Omit<
+}: { onLive: () => void; onTurnEnded: () => Promise<void>; report: CallReport } & Omit<
   Parameters<typeof useCallEvents>[0],
   "onCharacterWords" | "onTurnEnded"
 >) {
