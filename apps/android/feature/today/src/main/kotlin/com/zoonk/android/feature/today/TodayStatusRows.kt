@@ -9,6 +9,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -61,18 +62,31 @@ internal fun TodayStatusRows(
     val missions = model.read.missions
     Column(modifier) {
         model.allowance?.let {
-            LimitRow(it) { aside.navigate(AppRoute.Subscription) }
+            LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) }
             HorizontalDivider()
         }
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
-            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, aside.missions, Modifier.bleed(LIST_ITEM_INSET))
+            OnboardingMissionsRow(
+                onboarding,
+                aside.buddy,
+                aside.buddyName,
+                aside.missions,
+                Modifier.bleed(LIST_ITEM_INSET),
+                aside.sheets.missions,
+            )
             HorizontalDivider()
         } else if (model.dailyMissionsTomorrow) {
             DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
             HorizontalDivider()
         } else if (missions.isNotEmpty()) {
-            MissionsRow(missions.count(DayMission::done), missions.size, aside.buddy, Modifier.bleed(LIST_ITEM_INSET)) {
+            MissionsRow(
+                missions.count(DayMission::done),
+                missions.size,
+                aside.buddy,
+                Modifier.bleed(LIST_ITEM_INSET),
+                aside.sheets.missions,
+            ) {
                 MissionRows(
                     missions,
                     aside.buddy,
@@ -85,7 +99,7 @@ internal fun TodayStatusRows(
             }
             HorizontalDivider()
         }
-        TodayWeekRow(model.read.week, Modifier.bleed(LIST_ITEM_INSET), aside.navigate)
+        TodayWeekRow(model.read.week, Modifier.bleed(LIST_ITEM_INSET), aside.navigate, aside.sheets.week)
     }
 }
 
@@ -98,10 +112,17 @@ private fun TodayStatusFull(
     val missions = model.read.missions
     val locale = currentLocale()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(36.dp)) {
-        model.allowance?.let { LimitRow(it) { aside.navigate(AppRoute.Subscription) } }
+        model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) } }
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
-            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, aside.missions, Modifier.bleed(LIST_ITEM_INSET))
+            OnboardingMissionsRow(
+                onboarding,
+                aside.buddy,
+                aside.buddyName,
+                aside.missions,
+                Modifier.bleed(LIST_ITEM_INSET),
+                aside.sheets.missions,
+            )
         } else if (model.dailyMissionsTomorrow) {
             DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
         } else if (missions.isNotEmpty()) {
@@ -130,7 +151,7 @@ private fun TodayStatusFull(
                 )
             }
         }
-        TodayWeekRow(model.read.week, Modifier, aside.navigate, full = true)
+        TodayWeekRow(model.read.week, Modifier, aside.navigate, aside.sheets.week, full = true)
     }
 }
 
@@ -146,6 +167,7 @@ private val DayMission.tap: TodayTap? get() = (opens as? MissionOpens.Stop)?.let
 @Composable
 private fun LimitRow(
     shown: ShownAllowance,
+    opened: MutableState<Boolean>,
     onSubscribe: () -> Unit,
 ) {
     val label = stringResource(R.string.limit_free_lessons)
@@ -174,6 +196,7 @@ private fun LimitRow(
                 },
             )
         },
+        opened = opened,
         footer = { close ->
             Button(onClick = {
                 close()

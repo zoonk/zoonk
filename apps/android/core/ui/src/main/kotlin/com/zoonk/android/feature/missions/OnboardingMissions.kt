@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -248,10 +249,11 @@ fun OnboardingMissionsRow(
     buddyName: String,
     actions: OnboardingMissionActions,
     modifier: Modifier = Modifier,
+    opened: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
 ) {
     val title = stringResource(R.string.today_missions_row)
     val current = missions.current ?: return
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by opened
     val locale = currentLocale()
     ListRow(
         headline = { Text(title) },

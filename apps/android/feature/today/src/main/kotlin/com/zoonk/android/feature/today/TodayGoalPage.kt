@@ -40,6 +40,7 @@ import com.zoonk.android.feature.missions.MissionTarget
 import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.plan.rememberExamChoicePicks
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.PathStop
@@ -176,6 +177,8 @@ fun TodayGoalPage(
     val scope = rememberCoroutineScope()
     var pulled by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
+    val sheets = rememberTodaySheets()
+    val examPicks = rememberExamChoicePicks(read.today.examChoice)
     val actions =
         remember(viewModel, skips, navigator, model, switching) {
             val idle = { !switching && !skips.busy }
@@ -228,12 +231,14 @@ fun TodayGoalPage(
                             navigator::open,
                             language?.value,
                             onboarding,
+                            examPicks,
                         ),
                         layout,
                         onDismissed = onDismissed,
                     )
                     if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },
+                sheets = sheets,
                 canStart = actions.canStart,
                 onMission = actions.openMission,
                 pending = { viewModel.pending },

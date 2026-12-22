@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
@@ -20,6 +21,7 @@ import com.zoonk.android.feature.plan.ExamChoiceButtons
 import com.zoonk.android.feature.plan.ExamChoiceDescription
 import com.zoonk.android.feature.plan.ExamChoicePicks
 import com.zoonk.android.feature.plan.examChoiceQuestion
+import com.zoonk.android.feature.plan.rememberExamChoicePicks
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
 import com.zoonk.android.navigation.AppRoute
@@ -54,6 +56,8 @@ internal class TodayNoticeState(
     val navigate: (AppRoute) -> Unit,
     val language: LanguageToday? = null,
     val onboarding: OnboardingStore? = null,
+    /** The exam choice's ticked options, from above the panes. */
+    val examPicks: MutableState<List<String>>? = null,
 )
 
 /**
@@ -230,7 +234,7 @@ private fun ExamChoiceNotice(
         SuggestionHeader(question)
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onSave = choose) { save, enabled ->
+            ExamChoicePicks(choice, saving, onSave = choose, picks = state.examPicks ?: rememberExamChoicePicks(choice)) { save, enabled ->
                 SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
             }
         } else {
