@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { findOwnSources } from "../sources/own-sources";
 
 const MAX_RESEARCH_SOURCES = 5;
@@ -35,7 +35,7 @@ export async function getResearchAccess({
   goalId: string;
   sourceIds?: string[];
 }): Promise<ResearchAccess> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -48,7 +48,7 @@ export async function getResearchAccess({
   const [goal, readableIds] = await Promise.all([
     prisma.goal.findFirst({
       select: { id: true, researchRunId: true },
-      where: { id: goalId, userId: session.user.id },
+      where: { id: goalId, organizationId: session.site?.organizationId, userId: session.user.id },
     }),
     findOwnUploadIds({ sourceIds, userId: session.user.id }),
   ]);

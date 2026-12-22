@@ -18,7 +18,7 @@ import {
   namesGradedRecording,
   toGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { findFinishedPronunciationRound } from "./_utils/finished-round";
 import { heardTakeSchema, recordOrHoldTake } from "./_utils/record-or-hold-take";
@@ -170,7 +170,7 @@ export async function answerPronunciationReview({
   reviewId: string;
 }): Promise<AnswerPronunciationReviewResult> {
   const receivedAt = new Date();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

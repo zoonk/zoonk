@@ -124,7 +124,7 @@ export async function updatePathGoal({
   ]);
 
   const [view] = await loadGoalViews({
-    activeGoalId: await findActiveGoalId(userId),
+    activeGoalId: await findActiveGoalId(userId, undefined, prisma, goal.organizationId),
     goals: [saved.goal],
   });
 

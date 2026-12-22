@@ -1,4 +1,5 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -35,6 +36,7 @@ const visitorSummaryRewrite = {
       type: "cookie" as const,
     })),
     { key: "authorization", type: "header" as const },
+    { key: SITE_COOKIE, type: "cookie" as const },
   ],
   source: "/api/learner/summary",
 };
