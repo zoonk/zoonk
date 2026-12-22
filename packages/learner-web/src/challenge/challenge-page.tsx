@@ -7,7 +7,7 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "../components/session/task-study-block-skip";
 import { redirect } from "../i18n/navigation";
@@ -75,7 +75,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
   ]);
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <TaskStudyBlockSkip offer={skip}>
         <ChallengeClient
           challenge={challenge}
@@ -83,7 +83,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
           soundsEnabled={profile?.soundsEnabled ?? true}
         />
       </TaskStudyBlockSkip>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

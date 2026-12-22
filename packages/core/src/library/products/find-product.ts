@@ -20,7 +20,10 @@ const PRODUCT_INCLUDE = {
 } as const;
 
 function loadCandidates(nameKey: string) {
-  return prisma.product.findMany({ include: PRODUCT_INCLUDE, where: whereProductNamed(nameKey) });
+  return prisma.product.findMany({
+    include: PRODUCT_INCLUDE,
+    where: { archivedAt: null, ...whereProductNamed(nameKey) },
+  });
 }
 
 type Candidate = Awaited<ReturnType<typeof loadCandidates>>[number];

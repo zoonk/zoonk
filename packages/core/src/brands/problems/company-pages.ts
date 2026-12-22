@@ -49,7 +49,11 @@ async function loadPublicSources({
         {
           OR: [
             { id: { in: all } },
-            { brandDocuments: { some: { document: { audience: "public", organizationId } } } },
+            {
+              brandDocuments: {
+                some: { document: { archivedAt: null, audience: "public", organizationId } },
+              },
+            },
           ],
         },
         {

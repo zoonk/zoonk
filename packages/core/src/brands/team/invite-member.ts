@@ -6,7 +6,7 @@ import { MAIN_URL } from "@zoonk/utils/url";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
-import { withTeamLocked } from "./lock-team";
+import { changeTeam } from "./lock-team";
 import { brandRoleSchema } from "./roles";
 
 async function isMember({
@@ -39,15 +39,17 @@ export const inviteMember = defineBrandAction({
   },
   returnPath: DASHBOARD_PATHS.team,
   role: "owner",
-  async run({ organizationId, userId }, { email, role }) {
-    const invited = await withTeamLocked(organizationId, async (tx) => {
+  async run(actor, { email, role }) {
+    const { organizationId, userId } = actor;
+
+    const invited = await changeTeam(actor, async (tx) => {
       if (await isMember({ db: tx, email, organizationId })) {
-        return null;
+        return { problem: "alreadyMember", status: "refused" } as const;
       }
 
       await tx.invitation.deleteMany({ where: { email, organizationId, status: "pending" } });
 
-      return tx.invitation.create({
+      const invitation = await tx.invitation.create({
         data: {
           email,
           expiresAt: new Date(Date.now() + MS_PER_WEEK),
@@ -57,17 +59,21 @@ export const inviteMember = defineBrandAction({
         },
         include: { organization: { select: { name: true } }, user: { select: { name: true } } },
       });
+
+      return { invitation, status: "invited" } as const;
     });
 
-    if (!invited) {
-      return { problem: "alreadyMember", status: "refused" };
+    if (invited.status === "refused") {
+      return invited;
     }
 
+    const { id, organization, user } = invited.invitation;
+
     await sendTeamInvitation({
-      company: invited.organization.name,
+      company: organization.name,
       email,
-      inviter: invited.user.name,
-      url: new URL(`/join/${invited.id}`, MAIN_URL).toString(),
+      inviter: user.name,
+      url: new URL(`/join/${id}`, MAIN_URL).toString(),
     });
 
     return { status: "done" };

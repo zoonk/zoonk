@@ -7,7 +7,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { type RouteProps } from "../i18n/route-props";
 import { getAnswersHref } from "../lib/essays/answers-href";
@@ -40,11 +40,11 @@ async function AnswerContent({ params }: Props) {
   const answersHref = getAnswersHref({ currentGoalId, ...attempt });
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <DrawnMath content={attempt}>
         <AnswerClient answer={attempt} answersHref={answersHref} />
       </DrawnMath>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

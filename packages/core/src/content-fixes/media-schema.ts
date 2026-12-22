@@ -136,3 +136,12 @@ export function normalizeContentFixMediaNeed(need: ContentFixMediaNeed): Content
     Object.fromEntries(Object.entries(need).filter(([, value]) => value !== undefined)),
   );
 }
+
+/**
+ * A screen without its example box still teaches, so marks that can't be made, or that aren't
+ * waited for, never hold a fix: the result marks nothing new, and each screen keeps the quotes that
+ * still fit.
+ */
+export function withoutMarks(need: { key: string }): ProducedContentFixMedia {
+  return { key: need.key, kind: "marks", screens: [] };
+}

@@ -1,6 +1,6 @@
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { ReadyLessons } from "../components/learn/ready-lessons";
 import { type LessonRequest } from "../lib/lessons/use-lesson-writing";
 import { LazyLessonWaiting } from "./lazy-lesson-states";
@@ -30,7 +30,7 @@ export function LessonWaitingView({
   const request: LessonRequest = state?.setAside ? { status: "setAside" } : initialRequest;
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <ReadyLessons firstPage={readyLessons} origin={goalId ? { goalId } : "/start"}>
         <LazyLessonWaiting
           goalId={goalId}
@@ -42,6 +42,6 @@ export function LessonWaitingView({
           saved={state?.status ?? null}
         />
       </ReadyLessons>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }

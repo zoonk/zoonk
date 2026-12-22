@@ -1,4 +1,4 @@
 export {
-  CheckpointView as default,
+  CheckpointPage as default,
   getCheckpointMetadata as generateMetadata,
-} from "@zoonk/learner-web/checkpoint/checkpoint-view";
+} from "@zoonk/learner-web/checkpoint/checkpoint-page";

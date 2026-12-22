@@ -7,8 +7,8 @@ import {
 import { LearnTabRootBar } from "@zoonk/learn/shell/tab-root-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
-import { MainMissionDone } from "../components/learn/main-mission-done";
+import { LearnerMissionDone } from "../components/learn/learner-mission-done";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { LearnerSeedChannel } from "../components/learner/learner-seed-provider";
 import { UsageDataNotice } from "../components/usage-data/usage-data-notice";
 import { TabMissionsProvider } from "../lib/learn/tab-missions-provider";
@@ -61,11 +61,11 @@ const FRAME_BAR_VAR_CLASS = cn(
 function LearnFrameProviders({ children }: { children: React.ReactNode }) {
   return (
     <LearnerSeedChannel>
-      <MainLearnProvider>
-        <MainMissionDone>
+      <LearnerProvider>
+        <LearnerMissionDone>
           <TabMissionsProvider>{children}</TabMissionsProvider>
-        </MainMissionDone>
-      </MainLearnProvider>
+        </LearnerMissionDone>
+      </LearnerProvider>
     </LearnerSeedChannel>
   );
 }

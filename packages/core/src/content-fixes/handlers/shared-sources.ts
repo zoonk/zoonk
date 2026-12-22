@@ -154,7 +154,7 @@ export const lessonSourcesSet = sharedRowHandler({
   rules:
     "id is the lesson id; set.citations is the full list of { sourceId, articles, searchTerms }: a law's articles, or a guideline's searchTerms that pick its pages when read. Public sources and published public lessons only.",
   table: sql`library_lessons`,
-  validate: (_row, next, db) =>
+  validate: (_row, next, { db }) =>
     publicCitations(
       db,
       lessonCitations.parse(next.citations).map((row) => row.sourceId),
@@ -193,7 +193,7 @@ export const stepSourcesSet = sharedRowHandler({
   rules:
     "id is the step id; set.citations is the full list of { sourceId, contentHash }. Current public lesson screens and public sources only; existing hashes identify the edition cited.",
   table: sql`library_steps`,
-  validate: (_row, next, db) =>
+  validate: (_row, next, { db }) =>
     publicCitations(
       db,
       stepCitations.parse(next.citations).map((row) => row.sourceId),

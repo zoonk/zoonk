@@ -16,7 +16,7 @@ export async function loadCompanyProducts({
     prisma.product.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: { description: true, id: true, name: true },
-      where: { organizationId },
+      where: { archivedAt: null, organizationId },
     }),
     prisma.brandPage.findUnique({
       select: { productLines: true },

@@ -1,0 +1,9 @@
+/*
+ * What every page blocks on: the theme's tokens and plain rules, with no classes. They come from
+ * `site.css`, for what a company's own page draws, and `learner.css`, which only the learner's
+ * screens add. Its layer is the later one, so its rules decide where both set a style.
+ */
+@layer theme, base, components, site, utilities;
+
+@import "@zoonk/ui/styles/globals.css";
+@import "@zoonk/player/questions/streamdown.css";

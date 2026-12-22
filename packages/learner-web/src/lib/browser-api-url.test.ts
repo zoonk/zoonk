@@ -9,7 +9,7 @@ describe("browser API routing", () => {
   });
 
   it.each([{ origin: "https://main-preview.vercel.app", target: "preview" }])(
-    "routes Vercel $target calls through the current Main origin",
+    "routes Vercel $target calls through the app's own origin",
     ({ target, origin }) => {
       vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
       vi.stubEnv("NEXT_PUBLIC_VERCEL_TARGET_ENV", target);

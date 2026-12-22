@@ -10,7 +10,7 @@ import { Link } from "../../i18n/navigation";
 import { undoMemoryChangesAction } from "../../settings/memory-actions";
 import { getBrowserApiUrl } from "../browser-api-url";
 import { getWorkflowAuthHeaders } from "../workflow/auth-headers";
-import { type MainTutorCards } from "./use-tutor-cards";
+import { type LearnerTutorCards } from "./use-tutor-cards";
 
 type TutorNavigation = LessonTutorConfig["navigation"];
 
@@ -32,7 +32,7 @@ export function useTutorConfig({
   asksWhy?: boolean;
   buddy: LessonTutorConfig["buddy"];
   canAsk: boolean;
-  cards?: MainTutorCards | null;
+  cards?: LearnerTutorCards | null;
   lessonWords?: LessonTutorWords;
   suggestions?: LessonTutorConfig["suggestions"];
 }): LessonTutorConfig {

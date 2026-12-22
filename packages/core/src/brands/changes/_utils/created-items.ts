@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { type ReviewItem, type ReviewPart } from "./review-items";
+import { type ReviewNames } from "./review-names";
+
+/** Ids the server chose, which no one reads. */
+const ownIds = { id: z.string().optional(), skillId: z.string().optional() };
+
+const lessonSchema = z.strictObject({
+  ...ownIds,
+  canDo: z.string().nullish(),
+  description: z.string(),
+  title: z.string(),
+});
+
+const chapterSchema = z.strictObject({
+  ...ownIds,
+  description: z.string().optional(),
+  lessons: z.array(lessonSchema),
+  title: z.string(),
+});
+
+/** Strict, so a field added to what a company can create fails here until the approver sees it. */
+const createdSchema = z.strictObject({
+  ...ownIds,
+  applyUrl: z.string().optional(),
+  audience: z.string().optional(),
+  canDo: z.string().nullish(),
+  chapterId: z.string().optional(),
+  chapters: z.array(chapterSchema).optional(),
+  courseId: z.string().optional(),
+  description: z.string().optional(),
+  language: z.string().optional(),
+  lessons: z.array(lessonSchema).optional(),
+  name: z.string().optional(),
+  origin: z.string().optional(),
+  place: z.string().optional(),
+  productId: z.string().optional(),
+  team: z.string().optional(),
+  title: z.string().optional(),
+  topic: z.string().optional(),
+  url: z.string().optional(),
+  website: z.string().optional(),
+});
+
+function toOutline({ description, lessons, title }: z.infer<typeof chapterSchema>) {
+  return {
+    description: description ?? null,
+    kind: "outline" as const,
+    lessons: lessons.map((lesson) => ({
+      canDo: lesson.canDo ?? null,
+      description: lesson.description,
+      title: lesson.title,
+    })),
+    title,
+  };
+}
+
+/** Everything added, who can open it included: the approver has nothing else to read it in. */
+export function createdItems(created: unknown, names: ReviewNames): ReviewItem[] {
+  const row = createdSchema.parse(created);
+
+  const fields: [ReviewPart, string | null | undefined][] = [
+    ["course", row.courseId && names.titles.get(row.courseId)],
+    ["chapter", row.chapterId && names.titles.get(row.chapterId)],
+    ["audience", row.audience],
+    ["description", row.description],
+    ["canDo", row.canDo],
+    ["language", row.language],
+    ["product", row.productId && names.titles.get(row.productId)],
+    ["topic", row.topic],
+    ["origin", row.origin],
+    ["website", row.website ?? row.url],
+    ["applyUrl", row.applyUrl],
+    ["place", row.place],
+    ["team", row.team],
+  ];
+
+  return [
+    { change: "created", kind: "presence" },
+    ...fields.flatMap(([part, after]): ReviewItem[] =>
+      after ? [{ after, before: null, kind: "field", part }] : [],
+    ),
+    ...(row.chapters ?? []).map((chapter) => toOutline(chapter)),
+    ...(row.lessons ? [{ ...toOutline({ lessons: row.lessons, title: "" }), title: null }] : []),
+  ];
+}
