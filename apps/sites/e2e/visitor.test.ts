@@ -31,6 +31,14 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
 
   await expect(page.getByText("Get paid sooner by my customers").first()).toBeVisible();
 
+  // They look around the company's page before deciding, which has nothing of theirs to open yet.
+  await page.getByRole("link", { name: company.name }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Today" })).toHaveCount(0);
+
+  await page.goBack();
+
   await page.getByRole("button", { name: "Build my plan" }).click();
   await page.waitForURL("**/today");
 
