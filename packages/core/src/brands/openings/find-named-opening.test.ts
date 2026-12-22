@@ -4,8 +4,25 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { findNamedOpening } from "./find-named-opening";
 
-async function company({ name, titles }: { name: string; titles: Record<string, string> }) {
+function toLabel(name: string): string {
+  return name.replaceAll(/\W/gu, "").toLowerCase();
+}
+
+async function company({
+  domain,
+  name,
+  titles,
+}: {
+  domain?: string;
+  name: string;
+  titles: Record<string, string>;
+}) {
   const { organization, site } = await brandSiteFixture({ name });
+
+  await prisma.organization.update({
+    data: { domain: domain ?? `${toLabel(name)}.com` },
+    where: { id: organization.id },
+  });
 
   await prisma.brandOpening.createMany({
     data: Object.entries(titles).map(([slug, title]) => ({
@@ -46,14 +63,29 @@ describe(findNamedOpening, () => {
     await expect(find("Nobody Knows Them", "support engineer")).resolves.toBeNull();
   });
 
+  it("believes a name only at an address that has it", async () => {
+    const [word, titles] = [`halden${randomUUID().slice(0, 8)}`, { support: "Support Engineer" }];
+
+    await Promise.all([
+      company({ domain: `jobs-${word}.com`, name: word, titles }),
+      company({ domain: `${word}x.com`, name: `${word}x Bikes`, titles }),
+    ]);
+
+    await expect(find(word, "support engineer")).resolves.toBeNull();
+
+    await expect(find(`${word}x Bikes`, "support engineer")).resolves.toMatchObject({
+      opening: { slug: "support" },
+    });
+  });
+
   it("points to neither of two companies with one name, nor to a page that isn't public", async () => {
     const [shared, hidden] = [`Kite ${randomUUID()}`, `Tide ${randomUUID()}`];
     const titles = { support: "Support Engineer" };
 
     const [{ site }] = await Promise.all([
       company({ name: hidden, titles }),
-      company({ name: shared, titles }),
-      company({ name: shared, titles }),
+      company({ domain: `${toLabel(shared)}.com`, name: shared, titles }),
+      company({ domain: `${toLabel(shared)}.dev`, name: shared, titles }),
     ]);
 
     await prisma.brandSite.update({ data: { claimedAt: null }, where: { id: site.id } });

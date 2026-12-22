@@ -21,18 +21,34 @@ function countExtraWords(one: string, other: string): number | null {
     : null;
 }
 
-/** A name isn't unique, so one two companies share points to neither. */
+/**
+ * A company writes its own name, so only its proven address says it's really theirs: “Halden Bikes”
+ * at haldenbikes.com or halden.com, never at jobs-halden.com.
+ */
+function isNameOfDomain({ domain, name }: { domain: string | null; name: string }): boolean {
+  const label = toWords(domain?.split(".")[0] ?? "").join("");
+  const words = toWords(name);
+  return words.some((_, index) => words.slice(0, index + 1).join("") === label);
+}
+
+/** A name isn't unique either, so one two companies share points to neither. */
 async function findCompany(name: string) {
   const companies = await prisma.organization.findMany({
-    select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
-    take: 2,
+    select: {
+      brandSite: { select: { color: true } },
+      domain: true,
+      logo: true,
+      name: true,
+      slug: true,
+    },
     where: {
       brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
       name: { equals: name.trim(), mode: "insensitive" },
     },
   });
 
-  return companies.length === 1 ? companies[0] : undefined;
+  const theirs = companies.filter((company) => isNameOfDomain(company));
+  return theirs.length === 1 ? theirs[0] : undefined;
 }
 
 /**
