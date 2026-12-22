@@ -215,7 +215,19 @@ function section(title: string, lines: string[], advice: string) {
     : "";
 }
 
-function report(tags: string[], { broken, questions }: Findings, current: Current): string {
+const NOT_IN_A_STORE = `No learner has this build yet, so nothing needs to stay for it. It was built from another version than the one it would talk to: release that version first, or send the store a build of the one in production.`;
+
+function report({
+  current,
+  findings: { broken, questions },
+  isCandidate,
+  tags,
+}: {
+  current: Current;
+  findings: Findings;
+  isCandidate: boolean;
+  tags: string[];
+}): string {
   const names = tags.join(", ");
   const [newest = ""] = tags;
 
@@ -232,7 +244,9 @@ function report(tags: string[], { broken, questions }: Findings, current: Curren
     section(
       `error: ${names} can't work with ${current.name}:`,
       broken,
-      `Learners have these apps installed. Keep every operation, field, value and page they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Mark a field or an operation only they read "deprecated", and new apps never learn it; a page may redirect. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"builds": ${JSON.stringify(tags)}, "change": "${REMOVED}", "operations": ["GET /example"], "why": "what no longer leads there"}.`,
+      isCandidate
+        ? NOT_IN_A_STORE
+        : `Learners have these apps installed. Keep every operation, field, value and page they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Mark a field or an operation only they read "deprecated", and new apps never learn it; a page may redirect. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"builds": ${JSON.stringify(tags)}, "change": "${REMOVED}", "operations": ["GET /example"], "why": "what no longer leads there"}.`,
     ),
     section(
       `error: ${names} may lose something with ${current.name}:`,
@@ -242,7 +256,15 @@ function report(tags: string[], { broken, questions }: Findings, current: Curren
   ].join("");
 }
 
-async function errorsFor(builds: Build[], current: Current): Promise<string> {
+async function errorsFor({
+  builds,
+  current,
+  isCandidate,
+}: {
+  builds: Build[];
+  current: Current;
+  isCandidate: boolean;
+}): Promise<string> {
   const changesFor = contractReader(current);
 
   const found = await Promise.all(
@@ -255,7 +277,7 @@ async function errorsFor(builds: Build[], current: Current): Promise<string> {
   return [...Map.groupBy(found, ({ result }) => JSON.stringify(result)).values()]
     .map((same) => {
       const tags = same.map(({ build }) => build.tag);
-      return same[0] ? report(tags, same[0].result, current) : "";
+      return same[0] ? report({ current, findings: same[0].result, isCandidate, tags }) : "";
     })
     .join("");
 }
@@ -310,15 +332,19 @@ async function main() {
 
   const results = await Promise.all(
     currents.map(async (current) => {
-      const builds =
-        candidate.length > 0
-          ? candidates(candidate, refs.tags)
-          : supportedBuilds({ storeBuilds: current.storeBuilds, tags: refs.tags, today });
+      const isCandidate = candidate.length > 0;
+
+      const builds = isCandidate
+        ? candidates(candidate, refs.tags)
+        : supportedBuilds({ storeBuilds: current.storeBuilds, tags: refs.tags, today });
 
       const raise = against.length > 0 ? [] : await readRaise(refs.main, current, today);
 
       return {
-        errors: [...raise.map((problem) => `${problem}\n\n`), await errorsFor(builds, current)],
+        errors: [
+          ...raise.map((problem) => `${problem}\n\n`),
+          await errorsFor({ builds, current, isCandidate }),
+        ],
         passed: `${builds.map(({ tag }) => tag).join(", ")} can work with ${current.name}.\n`,
       };
     }),

@@ -33,7 +33,7 @@ export const storeBuildsSchema = z.strictObject({
 
 export type StoreBuilds = z.infer<typeof storeBuildsSchema>;
 
-export const PLATFORMS = ["ios", "android"] as const;
+const PLATFORMS = ["ios", "android"] as const;
 
 export type Platform = (typeof PLATFORMS)[number];
 

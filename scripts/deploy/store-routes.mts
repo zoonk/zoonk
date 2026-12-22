@@ -61,7 +61,7 @@ function answers(route: Route, address: Route): boolean {
  * The addresses an app's source spells out, with `*` where it fills something in: `"/map/$slug"` or
  * `"https://www.zoonk.com/m/\(code)"`. Most strings that look like one aren't, and no route answers those.
  */
-export function addressesIn(source: string): string[] {
+function addressesIn(source: string): string[] {
   const texts = source
     .replaceAll(/\\\((?:[^()\n]|\([^()\n]*\))*\)/gu, ANY)
     .replaceAll(/\$\{[^{}\n]*\}|\$\w+/gu, ANY)
