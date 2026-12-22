@@ -2,16 +2,15 @@ import { type ExportedPerson, openPeopleFile } from "@zoonk/core/brands/people/e
 
 const HEADER = ["name", "email", "username", "learning", "lessons_finished", "follows", "since"];
 
-/**
- * A spreadsheet runs a cell that starts like a formula, and people write their own names. Some
- * countries' spreadsheets split on `;` even inside quotes, so what follows any separator counts as a
- * cell's start too.
- */
-const FORMULA_START = /(?<before>^|[;,\t\r\n])(?<space>\s*)(?<sign>[=+\-@])/gu;
+/** What splits or reopens a cell in some spreadsheet: many countries' split on `;`, quoted or not. */
+const CELL_BREAKS = /[;"\p{Cc}\p{Zl}\p{Zp}]+/gu;
+
+/** A spreadsheet runs a cell that starts like a formula, and people write their own names. */
+const FORMULA = /^[=+\-@]/u;
 
 function csvField(value: string): string {
-  const safe = value.replaceAll(FORMULA_START, "$<before>$<space>'$<sign>");
-  return `"${safe.replaceAll('"', '""')}"`;
+  const text = value.replaceAll(CELL_BREAKS, " ").trim();
+  return `"${FORMULA.test(text) ? `'${text}` : text}"`;
 }
 
 function csvLine(fields: string[]): string {
