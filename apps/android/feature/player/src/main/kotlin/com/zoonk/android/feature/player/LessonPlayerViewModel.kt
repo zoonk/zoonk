@@ -364,6 +364,9 @@ class LessonPlayerViewModel(
     /** By screen: a server-graded answer sent with no verdict back yet, so Check sends it again under the same attempt. */
     private val unverdicted = HashMap<String, Pair<LessonAnswer, UUID>>()
 
+    /** The place this device kept, for a lesson opened from a link: a start brings its own. */
+    private var keptPlace: LessonPlace? = null
+
     fun open(lesson: PlayableLesson) {
         val session = sessions.current
 
@@ -410,7 +413,9 @@ class LessonPlayerViewModel(
         val reading = day.read(session, work)
         // Written content is usable while admission runs; server work still waits for its run.
         openedAt = now()
+        keptPlace = null
         showLesson(lesson)
+        if (!activated) work.launch { showKeptPlace() }
         readExampleLines()
         work.launch {
             reading.join()
@@ -419,12 +424,20 @@ class LessonPlayerViewModel(
         if (activated) startRun()
     }
 
+    private suspend fun showKeptPlace() {
+        keptPlace = owner?.let { store.places.latest(drafts, it, lessonId) } ?: return
+        val opened = lesson?.takeIf { !activated && !acted } ?: return
+        showLesson(opened)
+        leaveOutUnanswerable(opening = true)
+    }
+
     private fun showLesson(lesson: PlayableLesson) {
+        val place = lesson.place.withPendingPractice(keptPlace, lesson.playedSteps.map(LessonStep::id))
         this.lesson = lesson
         mutableState.value =
             LessonPlayerState
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
-                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place)
+                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, place)
                 .withFirstAnswer(openedAt)
     }
 

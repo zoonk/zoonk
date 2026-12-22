@@ -191,6 +191,28 @@ class LessonStartTest {
             assertEquals(listOf("0", "5", "9"), sent())
         }
 
+    @Test fun aLinkOpensASetOnTheNotesOnlyThisDeviceHas() =
+        runTest(dispatcher) {
+            val set = PlaySets.step("guitar")
+            lesson = playable(listOf(set, summaryStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val offline = player(tapped = true, draftStore = drafts)
+            offline.open(lesson)
+            advanceUntilIdle()
+            offline.dispatch(LessonAction.Continue)
+            runCurrent()
+            val stored = lesson.copy(place = api.places.last().place)
+            api.placeResponse = { throw ApiException(ApiError.Network) }
+            offline.dispatch(LessonAction.PracticeEdit(set.id, "set", "notes"))
+            runCurrent()
+
+            val opened = player(tapped = false, draftStore = drafts)
+            opened.open(stored)
+            runCurrent()
+            assertEquals("notes", opened.state.value!!.practiceWork["set"])
+        }
+
     @Test fun reconnectSendsTheOriginalRunOnlyForTheLearnerWhoLeftIt() =
         runTest(dispatcher) {
             lesson = playable(listOf(hookGuessStep(ONE), checkStep(TWO)))
