@@ -56,7 +56,7 @@ async function Paused() {
               message: "This month",
             })}
           >
-            {t("{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}", {
+            {t("{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}", {
               count: lessonsLeft,
             })}
           </Fact>

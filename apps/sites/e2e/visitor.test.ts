@@ -25,7 +25,7 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
     timeout: RUN_TIMEOUT_MS,
   });
 
-  await expect(page.getByText(company.product.name)).toBeVisible();
+  await expect(page.getByRole("main").getByText(company.product.name)).toBeVisible();
 
   await page.reload();
 
