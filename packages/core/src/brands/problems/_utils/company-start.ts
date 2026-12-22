@@ -8,16 +8,21 @@ import {
 } from "../../../cache/tags";
 import { setActiveGoal } from "../../../goals/_utils/set-active-goal";
 import { type LearnerSession } from "../../../users/get-session";
+import { saveConsent } from "../../sites/_utils/save-consent";
 import { findBrandSubscription } from "../../sites/subscription";
 
 /**
  * On a company's own site nobody gets this far without its notice. At zoonk.com an account accepts
- * it here first, since a subscribed company sees who learns with it. A guest shares nothing.
+ * it here first, since a subscribed company sees who learns with it: on its page, or with the start
+ * itself (`agreed`), as an app asks. A company can't say yes for someone, so a request through its
+ * site never does. A guest shares nothing.
  */
 export async function findMissingConsent({
+  agreed,
   organizationId,
   session,
 }: {
+  agreed: boolean;
   organizationId: string;
   session: LearnerSession;
 }): Promise<string | null> {
@@ -36,7 +41,16 @@ export async function findMissingConsent({
     }),
   ]);
 
-  return subscription && !person?.consentedAt ? organization.slug : null;
+  if (!subscription || person?.consentedAt) {
+    return null;
+  }
+
+  if (!agreed) {
+    return organization.slug;
+  }
+
+  await saveConsent({ organizationId, userId: session.user.id });
+  return null;
 }
 
 /**

@@ -1,13 +1,11 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getAllowanceCacheTag } from "../../cache/tags";
-import { findWorkSponsor } from "../../entitlements/_utils/find-sponsor";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { readSponsor } from "../../learner/facts/sponsor";
 import { getLearnerSession } from "../../users/get-session";
 import { siteTag } from "../sites/get-site";
-import { findBrandSubscription } from "../sites/subscription";
+import { findPauseEnd } from "./_utils/pause-end";
 
 export type CompanyPause = {
   /** When the company's next month starts, and its limit with it. */
@@ -34,35 +32,16 @@ export async function getCompanyPause(): Promise<CompanyPause | null> {
   const userId = session.user.id;
   cacheTag(getAllowanceCacheTag(userId), siteTag(organizationId));
 
-  const now = await getRequestInstant();
-
-  const [open, payer] = await Promise.all([
-    readSponsor({ organizationId, userId }),
-    findWorkSponsor({ now, organizationId, userId }),
-  ]);
-
-  if (open || !payer) {
-    return null;
-  }
-
-  const [subscription, allowance] = await Promise.all([
-    findBrandSubscription({ now, organizationId }),
-    getAllowance(),
-  ]);
-
+  const backAt = await findPauseEnd({ now: await getRequestInstant(), organizationId, userId });
+  const allowance = backAt && (await getAllowance());
   const lessons = allowance?.items.find((item) => item.kind === "lessonStart");
 
-  if (
-    !subscription?.periodEnd ||
-    subscription.cancelAtPeriodEnd ||
-    subscription.cancelAt ||
-    !lessons
-  ) {
+  if (!backAt || !lessons) {
     return null;
   }
 
   return {
-    backAt: subscription.periodEnd,
+    backAt,
     lessonsLeft:
       lessons.rollingLimit === null
         ? null

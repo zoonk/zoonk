@@ -71,6 +71,19 @@ export const brandRequestInputSchema = z
 
 export type BrandRequestInput = z.infer<typeof brandRequestInputSchema>;
 
+export const planAgreedSchema = z
+  .boolean()
+  .optional()
+  .meta({
+    description:
+      "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+  });
+
+export const brandPlanInputSchema = z
+  .object({ agreed: planAgreedSchema })
+  .strict()
+  .meta({ id: "BrandPlanInput" });
+
 /**
  * What the course answers. A job's course and the company's one course on how it works (`culture`,
  * by the company's id) are shared too, and written once in each language it offers.

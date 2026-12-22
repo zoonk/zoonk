@@ -4,6 +4,7 @@ import {
   followedBrandSchema,
 } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
+import { planAgreedSchema } from "@zoonk/core/brands/problems/brand-request-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { paginationSchema } from "./common";
@@ -95,6 +96,7 @@ const MAX_TIME_ZONE_LENGTH = 200;
 
 export const openingPlanInputSchema = z
   .object({
+    agreed: planAgreedSchema,
     language: z
       .string()
       .min(2)

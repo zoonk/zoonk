@@ -43,6 +43,7 @@ import {
   chooseExamOptionAction,
   decidePlanChangeAction,
 } from "../plan/journey-actions";
+import { CompanyLessonsNotice } from "./company-lessons-notice";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
@@ -270,7 +271,12 @@ export function TodayClient({
             decidePlanChangeAction(goalId, { changeId, status: "undone" }),
           weekSummaryHref: getMenu("logbook").url,
         }}
-        banner={banner}
+        banner={
+          <>
+            <CompanyLessonsNotice goalId={goalId} />
+            {banner}
+          </>
+        }
         buddy={data.buddy}
         examOver={data.examOver}
         lessons={data.lessons}

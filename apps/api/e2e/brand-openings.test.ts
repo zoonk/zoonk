@@ -6,6 +6,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { z } from "zod";
 import { brandOpeningListSchema } from "../src/lib/openapi/schemas/brands";
+import { learnerSummaryResponseSchema } from "../src/lib/openapi/schemas/learner-summary";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
@@ -32,11 +33,15 @@ async function hiringCompany() {
     }),
   ]);
 
-  return { organizationId, path: `/v1/brands/${organization.slug}/openings` };
+  return {
+    brandSlug: organization.slug,
+    organizationId,
+    path: `/v1/brands/${organization.slug}/openings`,
+  };
 }
 
 test("anyone reads a company's open jobs, and only a plan needs a yes, a payer and an open job", async () => {
-  const [{ organizationId, path }, { apiContext, user }, visitor] = await Promise.all([
+  const [{ brandSlug, organizationId, path }, { apiContext, user }, visitor] = await Promise.all([
     hiringCompany(),
     createAuthenticatedApiContext({ baseURL, prefix: "brand-opening" }),
     request.newContext({ baseURL }),
@@ -73,12 +78,8 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
   expect(unasked.status()).toBe(409);
   expect(await unasked.json()).toMatchObject({ error: { code: "CONSENT_NEEDED" } });
 
-  await prisma.brandPerson.create({
-    data: { consentedAt: new Date(), organizationId, userId: user.id },
-  });
-
   const plan = await readBody({
-    response: await apiContext.post(`${path}/guide/goals`, { data }),
+    response: await apiContext.post(`${path}/guide/goals`, { data: { ...data, agreed: true } }),
     schema: planSchema,
     status: 201,
   });
@@ -93,6 +94,15 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
   const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
 
   expect(profile?.activeGoalId).toBe(plan.goalId);
+
+  const { summary } = await readBody({
+    response: await apiContext.get("/v1/me/summary"),
+    schema: learnerSummaryResponseSchema,
+  });
+
+  expect(summary.goals).toMatchObject([
+    { company: { lessonsBackAt: null, slug: brandSlug }, id: plan.goalId },
+  ]);
 
   const closed = await apiContext.post(`${path}/closed/goals`, { data });
 

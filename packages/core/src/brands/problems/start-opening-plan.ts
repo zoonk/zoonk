@@ -53,11 +53,14 @@ async function needsOwnPlus({
  * keeps the plans it has. The company is told who prepares, never what they answer.
  */
 export async function startOpeningPlan({
+  agreed = false,
   brandSlug,
   language,
   openingSlug,
   timeZone,
 }: {
+  /** They accept what the company sees. */
+  agreed?: boolean;
   brandSlug: string;
   language: string;
   openingSlug: string;
@@ -100,7 +103,7 @@ export async function startOpeningPlan({
     return { status: "subscriptionNeeded" };
   }
 
-  const missingConsent = await findMissingConsent({ organizationId, session });
+  const missingConsent = await findMissingConsent({ agreed, organizationId, session });
 
   if (missingConsent) {
     return { brandSlug: missingConsent, status: "consentNeeded" };

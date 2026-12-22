@@ -31,6 +31,7 @@ import { readLearnerGoals, readLearningProfile, readSelection } from "../facts/l
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
+import { loadGoalCompanies } from "./_utils/goal-companies";
 import { loadLearnerFacts } from "./_utils/load-learner-facts";
 import { toSummaryGoals } from "./_utils/summary-goals";
 import { getPlaces } from "./_utils/summary-places";
@@ -125,7 +126,8 @@ async function loadSummaryGoals({
   profile: Awaited<ReturnType<typeof readLearningProfile>>;
   userId: string;
 }) {
-  const [nextFacts, courseStarts, scripts, countries] = await Promise.all([
+  const [companies, nextFacts, courseStarts, scripts, countries] = await Promise.all([
+    loadGoalCompanies({ goals, now, userId }),
     loadPlanNextFacts({ userId }),
     getCourseGoalIds(prisma, { organizationId: null, userId }),
     readReadingScripts(userId),
@@ -134,6 +136,7 @@ async function loadSummaryGoals({
 
   const listed = await toSummaryGoals({
     activeGoalId,
+    companies,
     countries,
     courseStarts,
     nextFacts,
@@ -224,6 +227,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     missions: countMissions(day.missions),
     next: day.next,
     nextChangeAt: getNextChangeAt({
+      companyReturns: listed.flatMap(({ company }) => company?.lessonsBackAt ?? []),
       deadlineTimeZones: goals
         .filter((goal) => listed.some(({ daysLeft, id }) => id === goal.id && daysLeft !== null))
         .map((goal) => getAnswerTimeZone({ goal })),

@@ -3,18 +3,23 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { companyConsentNeeded, prepareBrandPlan } from "@/lib/brand-requests";
 import { brandRequestPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError } from "@/lib/plan-errors";
-import { readPathParams } from "@/lib/request-input";
+import { readBody, readPathParams } from "@/lib/request-input";
+import { brandPlanInputSchema } from "@zoonk/core/brands/problems/brand-request-contract";
 import { startBrandPlan } from "@zoonk/core/brands/problems/start-brand-plan";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
 
 async function createBrandRequestGoal(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext<"/v1/brand-requests/[requestId]/goals">,
 ) {
-  const { requestId } = await readPathParams(context, brandRequestPathParamsSchema);
-  const plan = await startBrandPlan({ requestId });
+  const [{ agreed }, { requestId }] = await Promise.all([
+    readBody(request, brandPlanInputSchema, { emptyBody: {} }),
+    readPathParams(context, brandRequestPathParamsSchema),
+  ]);
+
+  const plan = await startBrandPlan({ agreed, requestId });
 
   switch (plan.status) {
     case "created":

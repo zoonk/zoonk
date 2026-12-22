@@ -103,7 +103,7 @@ export const brandPaths = {
         ),
         "403": guestRefusalResponse,
         "409": errorResponse(
-          "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them, which its site asks once at /continue on zoonk.com. `OPENING_CLOSED`: the company closed the job. Nothing is started",
+          "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. `OPENING_CLOSED`: the company closed the job. Nothing is started",
         ),
         "429": tooManyRequestsResponse,
       },

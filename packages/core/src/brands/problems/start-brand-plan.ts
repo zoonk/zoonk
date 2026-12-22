@@ -59,8 +59,11 @@ async function readPlanTitle({
  * plan already under way there.
  */
 export async function startBrandPlan({
+  agreed = false,
   requestId,
 }: {
+  /** They accept what the company sees. */
+  agreed?: boolean;
   requestId: string;
 }): Promise<StartBrandPlanResult> {
   const session = await getLearnerSession();
@@ -84,7 +87,7 @@ export async function startBrandPlan({
   }
 
   const { organizationId } = draft;
-  const brandSlug = await findMissingConsent({ organizationId, session });
+  const brandSlug = await findMissingConsent({ agreed, organizationId, session });
 
   if (brandSlug) {
     return { brandSlug, status: "consentNeeded" };

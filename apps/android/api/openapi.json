@@ -25470,7 +25470,7 @@
             }
           },
           "409": {
-            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them, which its site asks once at /continue on zoonk.com. `OPENING_CLOSED`: the company closed the job. Nothing is started",
+            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. `OPENING_CLOSED`: the company closed the job. Nothing is started",
             "content": {
               "application/json": {
                 "schema": {
@@ -26235,6 +26235,16 @@
             "description": "What a person brought to a company's page"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandPlanInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The plan already under way",
@@ -26297,7 +26307,7 @@
             }
           },
           "409": {
-            "description": "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them, which its site asks once at /continue on zoonk.com. Nothing is started",
+            "description": "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
             "content": {
               "application/json": {
                 "schema": {
@@ -33006,6 +33016,10 @@
       "OpeningPlanInput": {
         "type": "object",
         "properties": {
+          "agreed": {
+            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+            "type": "boolean"
+          },
           "language": {
             "type": "string",
             "minLength": 2,
@@ -33027,6 +33041,16 @@
         "properties": {
           "agreed": {
             "description": "The person accepted that the company sees their name and email",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BrandPlanInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
             "type": "boolean"
           }
         },
@@ -48454,7 +48478,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end"
+            "description": "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change, a goal's `company.lessonsBackAt` or the session's end"
           },
           "places": {
             "type": "object",
@@ -48708,6 +48732,15 @@
               }
             ]
           },
+          "company": {
+            "nullable": true,
+            "description": "The company whose plan the goal is; null for a goal of the learner's own, and once the company's page is taken down",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnerSummaryCompany"
+              }
+            ]
+          },
           "readingScript": {
             "nullable": true,
             "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
@@ -48846,6 +48879,7 @@
           "languageCountry",
           "suggested",
           "audience",
+          "company",
           "readingScript",
           "scriptChoices",
           "courseChapterId",
@@ -48865,6 +48899,42 @@
           "targetLanguage",
           "targetRegion",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "LearnerSummaryCompany": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "`#rrggbb`, behind its initials when it has no `logo`",
+            "type": "string"
+          },
+          "lessonsBackAt": {
+            "nullable": true,
+            "description": "When the company pays for this goal's lessons again, in milliseconds since the epoch. Null unless its month's limit is what stopped it; until then the goal's lessons are on the learner's own plan",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "logo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its name in its addresses, as `GET /brands/{brandSlug}` takes it"
+          }
+        },
+        "required": [
+          "color",
+          "lessonsBackAt",
+          "logo",
+          "name",
+          "slug"
         ],
         "additionalProperties": false
       },
