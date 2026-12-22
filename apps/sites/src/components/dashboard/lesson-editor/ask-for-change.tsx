@@ -66,7 +66,7 @@ export function AskForChange({
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex min-w-0 flex-1 flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
 

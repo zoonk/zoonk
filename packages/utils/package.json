@@ -50,6 +50,7 @@
     "./hashed-uuid": "./src/hashed-uuid.ts",
     "./http-status": "./src/http-status.ts",
     "./identity-key": "./src/identity-key.ts",
+    "./bold-parts": "./src/bold-parts.ts",
     "./inline-markup": "./src/inline-markup.ts",
     "./interleave": "./src/interleave.ts",
     "./json": "./src/json.ts",

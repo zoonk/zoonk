@@ -1598,6 +1598,17 @@ msgctxt "b5rrDz"
 msgid "New text"
 msgstr "New text"
 
+#. Makes the selected words bold.
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "Bold"
+
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+msgctxt "q2mtTy"
+msgid "Change this line"
+msgstr "Change this line"
+
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "iwp2S0"
 msgid "Screens"
