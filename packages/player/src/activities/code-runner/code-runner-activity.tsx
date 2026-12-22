@@ -4,7 +4,7 @@ import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/progr
 import {
   type HelpLimit,
   WaitOverStatus,
-  hasWayOn,
+  useHasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
 import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { useExtracted } from "next-intl";
@@ -139,6 +139,7 @@ function ProgramControls({
   "isExploring" | "onRun" | "onReset" | "solution"
 > & { codeRun: ReturnType<typeof useCodeRun>; isChecked: boolean }) {
   const { limit, run, isRunning } = codeRun;
+  const hasWayOn = useHasWayOn();
 
   return (
     <>

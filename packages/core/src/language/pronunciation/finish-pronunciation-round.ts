@@ -19,7 +19,7 @@ import { withActivityMissionMoment } from "../../sessions/missions/activity-miss
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange, creditActivity } from "../../stats/credit-activity";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { countHeldReviewTake } from "./_utils/count-held-review-take";
 import { findFinishedPronunciationRound } from "./_utils/finished-round";
 import {
@@ -115,7 +115,7 @@ async function runFinishPronunciationRound({
   input: PronunciationRoundInput;
   roundId: string;
 }): Promise<FinishPronunciationRoundResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

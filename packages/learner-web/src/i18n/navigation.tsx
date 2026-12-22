@@ -40,7 +40,7 @@ export type AppRoute<Href extends string> =
   string extends Route<RootedRoute<Href>> ? Href : CheckedRoute<Href>;
 
 /** A legal document opens in the language of the page that asks the reader to agree. */
-export function LegalLink(props: LinkProps<"/terms" | "/terms#fair-use" | "/privacy">) {
+export function LegalLink<const Href extends string>(props: LinkProps<Href>) {
   const locale = useAppLocale();
   return <Link {...props} locale={locale === routing.defaultLocale ? locale : undefined} />;
 }

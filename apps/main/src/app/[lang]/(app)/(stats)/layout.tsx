@@ -1,6 +1,6 @@
-import { SectionPage } from "@/components/learn/section-page";
-import { LearnerSummarySeed } from "@/components/learner/learner-summary-seed";
+import { SectionPage } from "@zoonk/learner-web/components/learn/section-page";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
+import { LearnerSummarySeed } from "@zoonk/learner-web/components/learner/learner-summary-seed";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

@@ -3,15 +3,16 @@ import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
+import { checkBrandPreview } from "../pages/preview";
 import { siteAddress } from "./host";
-import { requestSiteHost } from "./request";
+import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
 
-export function siteHostTag(hostname: string) {
+function siteHostTag(hostname: string) {
   return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
 }
 
-export function siteTag(organizationId: string) {
+function siteTag(organizationId: string) {
   return `site:${organizationId}`;
 }
 
@@ -25,7 +26,9 @@ async function lookup(hostname: string) {
   const row = await prisma.organization.findFirst({
     select: {
       brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
-      brandSite: { select: { claimedAt: true, color: true, languages: true, removedAt: true } },
+      brandSite: {
+        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
+      },
       id: true,
       logo: true,
       name: true,
@@ -42,7 +45,7 @@ async function lookup(hostname: string) {
 type SiteRow = NonNullable<Awaited<ReturnType<typeof lookup>>>;
 
 async function activeSite(hostname: string, row: SiteRow | null) {
-  if (!row?.brandSite?.claimedAt || row.brandSite.removedAt) {
+  if (!row?.brandSite || row.brandSite.removedAt) {
     return null;
   }
 
@@ -66,6 +69,7 @@ async function activeSite(hostname: string, row: SiteRow | null) {
       : null;
 
   return {
+    claimed: Boolean(row.brandSite.claimedAt),
     client,
     color: row.brandSite.color,
     custom: Boolean(domain),
@@ -75,12 +79,36 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     name: row.name,
     organizationId: row.id,
     slug: row.slug,
+    state: row.brandSite.state,
     subscribed: Boolean(subscription),
   };
 }
 
-export async function findLiveSite(hostname: string) {
-  return activeSite(hostname, await lookup(hostname));
+type Site = Awaited<ReturnType<typeof activeSite>>;
+
+async function visible(site: Site, request?: Headers) {
+  if (!site || site.claimed) {
+    return site;
+  }
+
+  const prefix = `${PREVIEW_COOKIE}=`;
+
+  const previewKey =
+    request?.get(PREVIEW_HEADER) ??
+    request
+      ?.get("cookie")
+      ?.split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(prefix))
+      ?.slice(prefix.length);
+
+  return previewKey && !site.custom && (await checkBrandPreview({ previewKey, slug: site.slug }))
+    ? site
+    : null;
+}
+
+export async function findLiveSite(hostname: string, request?: Headers) {
+  return visible(await activeSite(hostname, await lookup(hostname)), request);
 }
 
 async function readSite(hostname: string) {
@@ -96,13 +124,31 @@ async function readSite(hostname: string) {
   return activeSite(hostname, row);
 }
 
-export async function getSite(authority: string) {
+export async function getSite(authority: string, request?: Headers) {
   const address = siteAddress(authority);
-  return address ? readSite(address.hostname) : null;
+  return address ? visible(await readSite(address.hostname), request) : null;
 }
 
 export async function getRequestSite() {
   "use cache: private";
-  const host = requestSiteHost(await headers());
-  return host ? getSite(host) : null;
+  const request = await headers();
+  const host = requestSiteHost(request);
+  return host ? getSite(host, request) : null;
+}
+
+export async function getSitePage({
+  organizationId,
+  language,
+}: {
+  organizationId: string;
+  language: string;
+}) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(organizationId));
+
+  return prisma.brandPage.findUnique({
+    select: { example: true, question: true },
+    where: { organizationLanguage: { language, organizationId } },
+  });
 }

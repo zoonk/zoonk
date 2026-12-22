@@ -1,9 +1,9 @@
 import "server-only";
-import { getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getLessonUrls } from "@/lib/public/public-canonical";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
+import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 

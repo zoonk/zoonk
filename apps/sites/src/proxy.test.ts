@@ -1,3 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
@@ -44,6 +49,16 @@ describe("tenant routing", () => {
     expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/today");
   });
 
+  it("sends the reserved sign-in address to the membership chooser", async () => {
+    const response = await proxy(request("/login?next=//other.example", "www.zoonk.app"));
+
+    expect(response.headers.get("location")).toMatch(/\/companies$/u);
+
+    const landing = await proxy(request("/", "www.zoonk.app"));
+
+    expect(landing.headers.get("location")).toBe("https://brands.zoonk.com/");
+  });
+
   it("never trusts the caller's host on API calls", async () => {
     const response = await proxy(request("/v1/me/summary"));
 
@@ -55,5 +70,74 @@ describe("tenant routing", () => {
     const response = await proxy(request("/", host));
 
     expect(response.status).toBe(404);
+  });
+});
+
+const learnerGroups = new Set(
+  "call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+    " ",
+  ),
+);
+
+function siteRoute(path: string) {
+  const [root] = path.split("/");
+
+  return (
+    (root &&
+      learnerGroups.has(root) &&
+      !path.includes("mind-map") &&
+      !path.includes("certificates")) ||
+    path.startsWith("library/lessons/") ||
+    [
+      "me/completed-lessons",
+      "me/summary",
+      "me/learning-profile",
+      "me/onboarding-resume",
+      "me/allowance",
+    ].includes(path)
+  );
+}
+
+describe("site access to public API operations", () => {
+  const base = fileURLToPath(new URL("../../api/src/app/v1/", import.meta.url));
+
+  const routes = readdirSync(base, { encoding: "utf8", recursive: true }).filter((path) =>
+    path.endsWith("/route.ts"),
+  );
+
+  const operations = routes.flatMap((file) => {
+    const source = readFileSync(join(base, file), "utf8");
+    const path = file.slice(0, -"/route.ts".length);
+    const methods = new Set(source.match(/\b(?:GET|POST|PUT|DELETE|PATCH)\b/gu));
+    return [...methods].map((method) => ({ method, path }));
+  });
+
+  it.each(operations)("limits the site token on $method $path", async ({ method, path }) => {
+    const host = "cedar.example";
+    const origin = `https://${host}`;
+    const token = randomUUID();
+    const concrete = path.replace("[section]", "0").replaceAll(/\[[^/]+?\]/gu, () => randomUUID());
+
+    const response = await proxy(
+      new NextRequest(`${origin}/v1/${concrete}`, {
+        headers: {
+          authorization: "Bearer caller",
+          cookie: `${SITE_COOKIE}=${token}`,
+          host,
+          origin,
+        },
+        method,
+      }),
+    );
+
+    const allowed = siteRoute(path);
+
+    expect(response.headers.has("x-middleware-rewrite")).toBe(allowed);
+
+    expect(response.headers.get("x-middleware-request-authorization")).toBe(
+      allowed ? `Bearer ${token}` : null,
+    );
+
+    expect(response.status).toBe(allowed ? 200 : 404);
   });
 });

@@ -51,7 +51,7 @@ function TodayLimitRow() {
 
   return (
     <SheetRow
-      footer={<EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>}
+      footer={routes.upgrade && <EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>}
       icon={
         <ListRowIcon>
           <LockIcon />

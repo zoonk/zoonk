@@ -92,8 +92,11 @@ export function useStartStop({
           openSession({ goalId, limit: null, reason: outcome.status, stopKey });
           return true;
         case "plusRequired":
-          router.push(upgradeHref);
-          return true;
+          if (upgradeHref) {
+            router.push(upgradeHref);
+          }
+
+          return Boolean(upgradeHref);
         case "needsChoice":
           router.push(MOCK_ENTRY_HREFS.choose);
           return true;

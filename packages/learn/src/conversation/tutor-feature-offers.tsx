@@ -214,6 +214,10 @@ export function PlusOffer({ offer }: { offer: Offer<"plus"> }) {
   const t = useExtracted();
   const routes = useLearnRoutes();
 
+  if (!routes.upgrade) {
+    return null;
+  }
+
   return (
     <OfferCard
       description={

@@ -149,26 +149,28 @@ export function MakeRoomSheet({
             </p>
           )}
 
-          <div className="flex flex-col gap-2">
-            <p className="text-muted-foreground text-sm">
-              {t({
-                description:
-                  "Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.",
-                message: "Or subscribe to study more goals at once.",
-              })}
-            </p>
-            <LearnLink
-              className={buttonVariants({
-                className: "sm:self-start",
-                size: "lg",
-                variant: "outline",
-              })}
-              href={routes.upgrade}
-              onClick={() => room.setOpen(false)}
-            >
-              {t("Subscribe")}
-            </LearnLink>
-          </div>
+          {routes.upgrade && (
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground text-sm">
+                {t({
+                  description:
+                    "Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.",
+                  message: "Or subscribe to study more goals at once.",
+                })}
+              </p>
+              <LearnLink
+                className={buttonVariants({
+                  className: "sm:self-start",
+                  size: "lg",
+                  variant: "outline",
+                })}
+                href={routes.upgrade}
+                onClick={() => room.setOpen(false)}
+              >
+                {t("Subscribe")}
+              </LearnLink>
+            </div>
+          )}
         </DrawerContent>
       </DrawerPopup>
     </Drawer>

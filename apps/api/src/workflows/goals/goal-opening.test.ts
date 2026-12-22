@@ -56,7 +56,7 @@ import { rebuildGoalCurriculumWorkflow } from "./rebuild-goal-curriculum-workflo
 import * as openingSteps from "./steps/goal-opening-steps";
 import * as progressSteps from "./steps/goal-progress-step";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 type SkillGraph = Awaited<ReturnType<typeof generateWholeSkillGraph>>["data"];
 type Opening = Awaited<ReturnType<typeof generateGoalOpening>>["data"];

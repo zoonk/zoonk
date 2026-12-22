@@ -1,12 +1,14 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useGateTitle } from "../../_components/gate-title";
 import { StatusRegion } from "../../_components/status-region";
 import { GateWords, SubscribeGate } from "../../_components/subscribe-gate";
 
 function useChallengeCallGateTitle(): string {
   const t = useExtracted();
-  return t("This call needs a subscription");
+  const gateTitle = useGateTitle();
+  return gateTitle(t("This call needs a subscription"));
 }
 
 function ChallengeCallGateLine() {
@@ -40,13 +42,14 @@ export function ChallengeCallGate({
 type Kind = "practice" | "checkpoint" | "personal" | "examSpeaking" | "speakingMock";
 export function useCallGateTitle(kind: Kind) {
   const t = useExtracted();
+  const gateTitle = useGateTitle();
   const challenge = useChallengeCallGateTitle();
 
   if (kind === "practice" || kind === "personal") {
-    return t("Longer calls need a subscription");
+    return gateTitle(t("Longer calls need a subscription"));
   }
 
-  return kind === "checkpoint" ? challenge : t("Speaking practice needs a subscription");
+  return kind === "checkpoint" ? challenge : gateTitle(t("Speaking practice needs a subscription"));
 }
 
 export function CallGateNote({ id, kind, locked }: { id?: string; kind: Kind; locked: boolean }) {

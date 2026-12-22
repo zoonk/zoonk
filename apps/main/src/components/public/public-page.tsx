@@ -1,6 +1,6 @@
-import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { Field } from "@/components/marketing/poster-field";
 import { type Tone } from "@/lib/public/tones";
+import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";

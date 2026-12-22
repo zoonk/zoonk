@@ -1,1 +1,4 @@
-export { default } from "@/lib/not-here-yet";
+export {
+  MistakePracticePage as default,
+  getMistakePracticeMetadata as generateMetadata,
+} from "@zoonk/learner-web/mistakes/mistake-practice-page";

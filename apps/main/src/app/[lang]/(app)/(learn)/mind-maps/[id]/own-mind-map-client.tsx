@@ -24,7 +24,6 @@ function useLinks(): OwnMindMapLinks {
       publicUrl: (slug) => whole(publicPage(slug)),
       sharedUrl: (code) => whole(`/m/${code}`),
       signUp,
-      upgrade: "/subscription",
     };
   }, [signUp]);
 }

@@ -4,7 +4,7 @@ import { type MediaAsset, prisma } from "@zoonk/db";
 import { type SafeReturn } from "@zoonk/utils/error";
 import { getOtherScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { type RefusedUsage } from "../entitlements/contract";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findSpeechClip, toSpeechClip, voiceSpeechClip } from "./_utils/speech-clips";
 import {
   NEW_SPEECH_CLIP_MAX_CHARACTERS,
@@ -57,7 +57,7 @@ async function isListeningPassage({ language, text }: { language: string; text: 
  * A failed clip carries its error, without the learner's words, for the caller to report.
  */
 export async function requestSpeechClip(input: SpeechClipInput): Promise<RequestSpeechClipResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
