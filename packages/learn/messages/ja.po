@@ -11279,16 +11279,6 @@ msgid "{count, plural, one {# saved} other {# saved}}"
 msgstr "{count, plural, other {#件保存済み}}"
 
 #: src/profile-questions/about-you-screen.tsx
-msgctxt "k_33XN"
-msgid "“Your day” and “For fun” need Memory."
-msgstr "「今日のこと」と「楽しみのため」にはメモリが必要です。"
-
-#: src/profile-questions/about-you-screen.tsx
-msgctxt "D86MHA"
-msgid "Turn on Memory"
-msgstr "メモリをオンにする"
-
-#: src/profile-questions/about-you-screen.tsx
 msgctxt "zZ7gc2"
 msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
 msgstr "レッスンや学習計画を生活に合わせます。オフにすると、メモはここに残り、使われません。"

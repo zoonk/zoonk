@@ -1042,11 +1042,6 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "保存"
 
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "回答内容によって、例や相棒が変わります。"
-
 #: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
 msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."

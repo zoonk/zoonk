@@ -11279,16 +11279,6 @@ msgid "{count, plural, one {# saved} other {# saved}}"
 msgstr "{count, plural, one {# saved} other {# saved}}"
 
 #: src/profile-questions/about-you-screen.tsx
-msgctxt "k_33XN"
-msgid "“Your day” and “For fun” need Memory."
-msgstr "“Your day” and “For fun” need Memory."
-
-#: src/profile-questions/about-you-screen.tsx
-msgctxt "D86MHA"
-msgid "Turn on Memory"
-msgstr "Turn on Memory"
-
-#: src/profile-questions/about-you-screen.tsx
 msgctxt "zZ7gc2"
 msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
 msgstr "Makes lessons and plans fit your life. When off, your notes stay here, unused."

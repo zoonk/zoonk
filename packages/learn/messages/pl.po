@@ -11279,16 +11279,6 @@ msgid "{count, plural, one {# saved} other {# saved}}"
 msgstr "{count, plural, other {Zapisano #}}"
 
 #: src/profile-questions/about-you-screen.tsx
-msgctxt "k_33XN"
-msgid "“Your day” and “For fun” need Memory."
-msgstr "„Twój dzień” i „Dla przyjemności” wymagają włączonej funkcji Pamięć."
-
-#: src/profile-questions/about-you-screen.tsx
-msgctxt "D86MHA"
-msgid "Turn on Memory"
-msgstr "Włącz Pamięć"
-
-#: src/profile-questions/about-you-screen.tsx
 msgctxt "zZ7gc2"
 msgid "Makes lessons and plans fit your life. When off, your notes stay here, unused."
 msgstr "Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane."

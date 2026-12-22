@@ -134,9 +134,9 @@ export function AddSayingRow({
 
   return (
     <>
-      <ListRowButton aria-haspopup="dialog" chevron={false} onClick={() => setIsAdding(true)}>
+      <ListRowButton aria-haspopup="dialog" chevron={count > 0} onClick={() => setIsAdding(true)}>
         {children}
-        <RowPlus />
+        {count === 0 && <RowPlus />}
       </ListRowButton>
 
       {isAdding && (

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_questions_title">About you</string>
-    <string name="profile_questions_description">Your answers shape your examples and your buddy.</string>
     <string name="profile_questions_skip_all">Skip all</string>
     <string name="profile_questions_skip_all_label">Skip the rest of the questions about you</string>
     <string name="profile_questions_never_ask">Don’t ask me these again</string>
@@ -76,8 +75,6 @@
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="profile_questions_memory_off">“Your day” and “For fun” need Memory.</string>
-    <string name="profile_questions_turn_on_memory">Turn on Memory</string>
     <string name="profile_questions_you_told_us">You told us</string>
     <!-- About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">

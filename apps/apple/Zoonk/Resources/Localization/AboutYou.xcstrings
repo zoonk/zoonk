@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "“Your day” and “For fun” need Memory." : {
-      "comment" : "About you while memory is off: the two groups it can't change"
-    },
     "%@: course or subject (optional)" : {
       "comment" : "Box for the course or subject studied in a field, like journalism in Media"
     },
@@ -152,9 +149,6 @@
     "Skip the rest of the questions about you" : {
       "comment" : "Under Skip all"
     },
-    "Turn on Memory" : {
-      "comment" : "About you while memory is off: turns it on"
-    },
     "We use this to pick examples you’ll care about." : {
       "comment" : "Under Do you work or study?"
     },
@@ -212,7 +206,6 @@
     "You can still answer them anytime in Settings › About you." : {
       "comment" : "Under Don't ask me these again"
     },
-    "Your answers shape your examples and your buddy." : {},
     "Your day" : {
       "comment" : "About you group: work, studies, tools"
     },

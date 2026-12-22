@@ -1042,11 +1042,6 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "Tes réponses nous aident à adapter tes exemples et ton binôme."
-
 #: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
 msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."

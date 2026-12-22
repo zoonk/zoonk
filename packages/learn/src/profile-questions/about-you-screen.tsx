@@ -5,17 +5,10 @@ import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile
 import { isBiographyQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type SayingView } from "@zoonk/core/profile/sayings/saying-contract";
 import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
-import { Button } from "@zoonk/ui/components/button";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { ListGroup } from "../_components/list-group";
-import {
-  NoticeCard,
-  NoticeCardActions,
-  NoticeCardContent,
-  NoticeCardDescription,
-} from "../_components/notice-card";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { SwitchSettingRow } from "../_components/setting-rows";
 import { findRowMenu } from "../_utils/use-keep-focus";
@@ -25,23 +18,6 @@ import { GroupTitle } from "./about-you-names";
 import { ABOUT_YOU_GROUPS, countAboutYouAnswers, findAboutYouNotes } from "./about-you-order";
 import { QuestionLabel, QuestionRow } from "./about-you-question-row";
 import { AddSayingRow, type SayingActions, SayingRow, useSayings } from "./learner-sayings";
-
-function MemoryOffNotice({ onTurnOn }: { onTurnOn: () => void }) {
-  const t = useExtracted();
-
-  return (
-    <NoticeCard>
-      <NoticeCardContent>
-        <NoticeCardDescription>{t("“Your day” and “For fun” need Memory.")}</NoticeCardDescription>
-        <NoticeCardActions>
-          <Button onClick={onTurnOn} size="sm" variant="outline">
-            {t("Turn on Memory")}
-          </Button>
-        </NoticeCardActions>
-      </NoticeCardContent>
-    </NoticeCard>
-  );
-}
 
 function MemorySwitch({
   enabled,
@@ -161,12 +137,6 @@ export function AboutYouScreen({
     return () => findRowMenu(findScreen(), index);
   };
 
-  // The notice and its button go as memory turns on, so focus moves to the switch that stays.
-  const turnOnMemory = () => {
-    memory.setEnabled(true);
-    findScreen()?.querySelector<HTMLElement>("[role=switch]")?.focus({ preventScroll: true });
-  };
-
   return (
     <div className="flex flex-col gap-7" data-slot="about-you-screen">
       <AnsweredTally sayings={mine.sayings} view={view} />
@@ -211,7 +181,9 @@ export function AboutYouScreen({
 
         return (
           <Fragment key={group.id}>
-            {group.id === "day" && !memory.enabled && <MemoryOffNotice onTurnOn={turnOnMemory} />}
+            {group.id === "day" && (
+              <MemorySwitch enabled={memory.enabled} onChange={memory.setEnabled} />
+            )}
 
             {group.id === "learn" ? (
               <Topic id={group.id}>
@@ -230,8 +202,6 @@ export function AboutYouScreen({
           </Fragment>
         );
       })}
-
-      <MemorySwitch enabled={memory.enabled} onChange={memory.setEnabled} />
     </div>
   );
 }
