@@ -7,6 +7,7 @@ import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getBrandDocument } from "@zoonk/core/brands/documents/list-brand-documents";
+import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -24,7 +25,11 @@ async function Document({ params, searchParams }: Props) {
       actions={subscribed && <DocumentActions document={document} lessons={lessons} />}
       back={{ href: "/dashboard/docs", label: t("Docs") }}
       measure="column"
-      title={<span className="wrap-anywhere hyphens-none">{document.title}</span>}
+      title={
+        <span className="wrap-anywhere hyphens-none">
+          <SoftBreaks breaksHost>{document.title}</SoftBreaks>
+        </span>
+      }
     >
       {document.problem && !document.reading && <DocumentProblem problem={document.problem} />}
       <DocumentFacts document={document} lessons={lessons} />
