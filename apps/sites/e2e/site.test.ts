@@ -134,8 +134,8 @@ for (const { persona, state } of [
   { persona: "exam", state: "mock-ready" },
   { persona: "language", state: "call-result" },
 ] as const) {
-  test(`draws every page of a company's ${persona} goal`, async ({ page, visitSite }) => {
-    // Every page of the app in one signed-in tab.
+  test(`draws every page of a company's ${persona} goal`, async ({ context, visitSite }) => {
+    // Every page of the app, each in its own tab: a page that sends people on never cuts the next one short.
     test.slow();
 
     const { cookies, goalId, subdomain } = await personaAccount({ onSite: true, persona, state });
@@ -147,16 +147,22 @@ for (const { persona, state } of [
     );
 
     const failures: string[] = [];
-    page.on("pageerror", (error) => failures.push(`${page.url()} ${error.message}`));
 
     for (const route of routes) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- One tab, one page after another.
+      // oxlint-disable-next-line eslint/no-await-in-loop -- One page after another.
+      const page = await context.newPage();
+      page.on("pageerror", (error) => failures.push(`${route} ${error.message}`));
+
+      // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
       await page.goto(`${origin}/${fill(route, ids)}`);
 
       // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
       if (await page.getByText("This page didn’t load").count()) {
         failures.push(`${route} drew its error`);
       }
+
+      // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
+      await page.close();
     }
 
     expect(failures).toStrictEqual([]);
@@ -241,7 +247,13 @@ test("binds a custom sign-in to the browser that started it", async ({
   const thief = await playwright.request.newContext();
   const stolen = await thief.get(callback, { headers: { host }, maxRedirects: 0 });
 
-  expect(stolen.status()).toBe(400);
+  expect(
+    new URL(stolen.headers().location ?? "", `https://${host}`).searchParams.has("error"),
+  ).toBe(true);
+
+  expect(stolen.headersArray().some(({ value }) => value.startsWith(`${SITE_COOKIE}=`))).toBe(
+    false,
+  );
 
   await thief.dispose();
 

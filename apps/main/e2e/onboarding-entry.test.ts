@@ -211,7 +211,8 @@ test.describe("Coming back", () => {
 
     await expect(page).toHaveURL(/\/today$/u);
     await expect(box).toHaveValue("");
-    await expect(offer.getByText(goal, { exact: true })).toBeVisible();
+    // The card starts their words with a capital.
+    await expect(offer.getByText(goal)).toBeVisible();
 
     await offer.getByRole("link", { name: "Continue" }).click();
 

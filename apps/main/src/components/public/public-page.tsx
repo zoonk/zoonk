@@ -9,8 +9,6 @@ import { PublicHeader } from "./public-header";
 import { PublicStartBar } from "./public-start-bar";
 import { VisitorOnly } from "./visitor-only";
 
-export const PUBLIC_COLUMN_CLASS = "mx-auto w-full max-w-[704px] px-4 sm:px-6";
-
 export function PublicPage({
   children,
   className,

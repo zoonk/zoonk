@@ -499,6 +499,12 @@ msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "チャレンジ"
 
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/company/lessons-back.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr ""
+
 #: src/company/problem-start.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"
@@ -1082,7 +1088,7 @@ msgstr "レッスン1を作成しています…"
 #: src/onboarding/course-start-screen.tsx
 #: src/today/today-page.tsx
 #: src/today/today-setup.tsx
-#: src/today/unfinished-goal-notice.tsx
+#: src/today/unfinished-goal-link.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "続ける"

@@ -32,7 +32,7 @@ export function SiteFooter() {
                 message: "Privacy",
               })}
             </a>
-            <a href={`${zoonk}/terms`}>{t("Terms")}</a>
+            <Link href="/terms">{t("Terms")}</Link>
             <SiteLanguages
               label={t({
                 description: "[language-label] Label for choosing the app language.",

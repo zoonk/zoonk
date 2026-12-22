@@ -36,6 +36,17 @@ msgctxt "5Wwopw"
 msgid "Pricing"
 msgstr ""
 
+#. The page with what a company agrees to, in search results.
+#: src/app/[lang]/terms/page.tsx
+msgctxt "LAkajr"
+msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
+msgstr ""
+
+#: src/app/[lang]/terms/page.tsx
+msgctxt "7k9Z3B"
+msgid "Terms for companies"
+msgstr ""
+
 #: src/app/global-not-found.tsx
 #: src/components/not-found-page.tsx
 msgctxt "QRccCM"

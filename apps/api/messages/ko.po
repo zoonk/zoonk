@@ -122,6 +122,23 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
 
+#. Title when logging in broke on our side, after the person did their part.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "a5f73J"
+msgid "We couldn’t log you in"
+msgstr ""
+
+#. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "Br0wvT"
+msgid "Something went wrong on our side. Nothing you did is lost."
+msgstr ""
+
+#: src/app/auth/[locale]/login/failed/try-again-link.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr ""
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."

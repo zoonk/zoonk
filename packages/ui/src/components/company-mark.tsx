@@ -29,12 +29,15 @@ function toInitials(name: string, count: number): string {
 export function CompanyMark({
   className,
   color,
+  isTiny = false,
   logo,
   name,
 }: {
   className?: string;
   /** `#rrggbb`. */
   color?: string | null;
+  /** One larger letter, where two are too small to read. */
+  isTiny?: boolean;
   logo?: string | null;
   name: string;
 }) {
@@ -67,7 +70,9 @@ export function CompanyMark({
       data-slot="company-mark"
       style={color ? { backgroundColor: color, color: inkOn(color) } : undefined}
     >
-      <span className={LETTERS_CLASS}>{toInitials(name, 2)}</span>
+      <span className={isTiny ? "text-[66cqw] leading-none" : LETTERS_CLASS}>
+        {toInitials(name, isTiny ? 1 : 2)}
+      </span>
     </span>
   );
 }

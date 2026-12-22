@@ -1755,10 +1755,11 @@ msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
 msgstr "Keep your subscription?"
 
+#. Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xmrv2_"
-msgid "You’ll pay on the next page."
-msgstr "You’ll pay on the next page."
+msgctxt "sREtPZ"
+msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
+msgstr "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "WOnY7N"
@@ -2417,6 +2418,21 @@ msgstr "Learn it from <em>who makes it.</em>"
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr "Make something? <em>Teach people to use it.</em>"
+
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "I want to"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Build my plan"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3966,13 +3982,6 @@ msgstr "Tools"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "See prices"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "I want to"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6739,11 +6748,6 @@ msgstr "Unable to start checkout. Contact us at hello@zoonk.com"
 msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "Language"
-
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Build my plan"
 
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"

@@ -25158,6 +25158,316 @@
         }
       }
     },
+    "/brands/{brandSlug}/openings": {
+      "get": {
+        "description": "The jobs a company takes applications for now, by title.",
+        "operationId": "listBrandOpenings",
+        "security": [],
+        "summary": "List a company's jobs",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The company's open jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOpeningList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings/{openingSlug}": {
+      "get": {
+        "description": "One of a company's jobs. A closed one is still found, since people may be preparing for it.",
+        "operationId": "getBrandOpening",
+        "security": [],
+        "summary": "Get a company's job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOpening"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings/{openingSlug}/goals": {
+      "post": {
+        "description": "Starts the plan that prepares the person for a job, or opens the one they have: up to 10 lessons, first on how the company works, then on what the job asks for, ending in a practice interview. It becomes their current goal. The company sees that they're preparing, never what they answer. It counts against the goal limits.",
+        "operationId": "createBrandOpeningGoal",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Prepare for a company's job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The plan already under way",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The plan it started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "`PLUS_REQUIRED`: the company doesn't pay for this (`isPaidByCompany`), so it takes the person's own Plus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. `OPENING_CLOSED`: the company closed the job. Nothing is started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/brands": {
       "get": {
         "description": "The brands the person follows, newest news first, and the others they could.",
@@ -25863,7 +26173,7 @@
     },
     "/brand-requests/{requestId}/goals": {
       "post": {
-        "description": "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company's page, so it never becomes the person's current goal at zoonk.com. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
+        "description": "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company. Started on a company's own site it's current only there; started anywhere else it becomes the person's current goal. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
         "operationId": "createBrandRequestGoal",
         "security": [
           {
@@ -25891,6 +26201,16 @@
             "description": "What a person brought to a company's page"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandPlanInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The plan already under way",
@@ -25944,6 +26264,16 @@
           },
           "404": {
             "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
             "content": {
               "application/json": {
                 "schema": {
@@ -32599,11 +32929,44 @@
         ],
         "additionalProperties": false
       },
+      "OpeningPlanInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 10,
+            "description": "The person's app language. One the company doesn't offer gets its main one"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "additionalProperties": false
+      },
       "FollowBrandInput": {
         "type": "object",
         "properties": {
           "agreed": {
             "description": "The person accepted that the company sees their name and email",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BrandPlanInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
             "type": "boolean"
           }
         },
@@ -47804,7 +48167,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end"
+            "description": "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change, a goal's `company.lessonsBackAt` or the session's end"
           },
           "places": {
             "type": "object",
@@ -48053,6 +48416,15 @@
               }
             ]
           },
+          "company": {
+            "nullable": true,
+            "description": "The company whose plan the goal is; null for a goal of the learner's own, and once the company's page is taken down",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnerSummaryCompany"
+              }
+            ]
+          },
           "readingScript": {
             "nullable": true,
             "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
@@ -48195,6 +48567,7 @@
           "languageCountry",
           "suggested",
           "audience",
+          "company",
           "readingScript",
           "scriptChoices",
           "courseChapterId",
@@ -48214,6 +48587,41 @@
           "targetLanguage",
           "targetRegion",
           "title"
+        ]
+      },
+      "LearnerSummaryCompany": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "`#rrggbb`, behind its initials when it has no `logo`",
+            "type": "string"
+          },
+          "lessonsBackAt": {
+            "nullable": true,
+            "description": "When the company pays for this goal's lessons again, in milliseconds since the epoch. Null unless its month's limit is what stopped it; until then the goal's lessons are on the learner's own plan",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "logo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its name in its addresses, as `GET /brands/{brandSlug}` takes it"
+          }
+        },
+        "required": [
+          "color",
+          "lessonsBackAt",
+          "logo",
+          "name",
+          "slug"
         ]
       },
       "LearnerSummaryNext": {
@@ -66900,6 +67308,128 @@
           "url"
         ]
       },
+      "BrandOpeningList": {
+        "type": "object",
+        "properties": {
+          "openings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningSummary"
+            }
+          }
+        },
+        "required": [
+          "openings"
+        ]
+      },
+      "BrandOpeningSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "team": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The job's title, as the company writes it"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "slug",
+          "team",
+          "title"
+        ]
+      },
+      "BrandOpening": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "team": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The job's title, as the company writes it"
+          },
+          "applyUrl": {
+            "type": "string",
+            "description": "The company's own page to apply on"
+          },
+          "asks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the posting asks for, in the language asked for, or empty until it's been read in it"
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "False once the company closed it. Plans people started from it stay"
+          },
+          "isPaidByCompany": {
+            "type": "boolean",
+            "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "slug",
+          "team",
+          "title",
+          "applyUrl",
+          "asks",
+          "isOpen",
+          "isPaidByCompany"
+        ]
+      },
+      "BrandPlan": {
+        "type": "object",
+        "properties": {
+          "generationId": {
+            "nullable": true,
+            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
+            "type": "string"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "generationId",
+          "goalId"
+        ]
+      },
       "FollowedBrandList": {
         "type": "object",
         "properties": {
@@ -67125,6 +67655,32 @@
               "title"
             ]
           },
+          "company": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "nullable": true,
+                "type": "string"
+              },
+              "logo": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "color",
+              "logo",
+              "name",
+              "slug"
+            ],
+            "description": "The company the request was brought to"
+          },
           "fileLine": {
             "nullable": true,
             "description": "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
@@ -67233,6 +67789,7 @@
         },
         "required": [
           "answer",
+          "company",
           "fileLine",
           "files",
           "generationId",
@@ -67243,25 +67800,6 @@
           "products",
           "status",
           "words"
-        ]
-      },
-      "BrandPlan": {
-        "type": "object",
-        "properties": {
-          "generationId": {
-            "nullable": true,
-            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
-            "type": "string"
-          },
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "generationId",
-          "goalId"
         ]
       },
       "FreshnessCommand": {

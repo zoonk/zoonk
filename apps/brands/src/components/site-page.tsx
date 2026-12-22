@@ -4,13 +4,16 @@ import { SiteClosing } from "./site-closing";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
-/** Every page: the header in its first field's color, the page, the question again and the footer. */
+/** Every page: the header in its first field's color, the page and the footer. */
 export function SitePage({
   children,
+  closing = true,
   current,
   tone,
 }: {
   children: ReactNode;
+  /** The question again at the end, for a page that sells. */
+  closing?: boolean;
   current?: "pricing";
   tone: Tone;
 }) {
@@ -18,7 +21,7 @@ export function SitePage({
     <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
       <SiteHeader current={current} tone={tone} />
       <main className="flex-1">{children}</main>
-      <SiteClosing />
+      {closing && <SiteClosing />}
       <SiteFooter />
     </div>
   );

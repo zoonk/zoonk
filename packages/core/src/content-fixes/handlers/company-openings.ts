@@ -48,7 +48,7 @@ export const openingSet = sharedRowHandler({
   table: sql`brand_openings`,
   write: (tx, id, values) =>
     tx.brandOpening.update({
-      data: z.object(openingFields).partial().parse(values),
+      data: { ...z.object(openingFields).partial().parse(values), editedAt: new Date() },
       where: { id },
     }),
 });
