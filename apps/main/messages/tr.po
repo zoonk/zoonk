@@ -5452,7 +5452,7 @@ msgstr "Kısa bir test neleri bildiğini belirler, planında da bu dersler atlan
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.o8jQ2H"
 msgid "Or build it from <em>your own material.</em>"
-msgstr "Ya da planını <em>kendi materyallerinden</em> oluştur."
+msgstr "Ya da kendi materyallerinden <em>bir plan oluştur.</em>"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.0eE8-A"

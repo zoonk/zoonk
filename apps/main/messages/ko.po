@@ -3631,7 +3631,7 @@ msgstr "몇 레슨마다 나타나는 도전 상대"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
-msgstr "<em>트릭스터</em>를 이겨요"
+msgstr "<em>트릭스터를</em> 이겨요"
 
 #. The home page, over a mind map: any topic drawn on one page. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -3884,7 +3884,7 @@ msgstr "학교 및 대학"
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "marketing.bCZ8zl"
 msgid "Every goal starts with <em>one sentence.</em>"
-msgstr "모든 목표는 <em>한 문장</em>에서 시작돼요."
+msgstr "모든 목표는 <em>한 문장에서 시작돼요.</em>"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.wxncZC"
@@ -5857,7 +5857,7 @@ msgstr "얼마나 걸리나요?"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jAlaQ5"
 msgid "Learn what you’re <em>curious about.</em>"
-msgstr "<em>궁금한 것</em>을 배워 보세요."
+msgstr "<em>궁금한 것을</em> 배워 보세요."
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/any-subject.tsx

@@ -30,7 +30,7 @@ Whatever is composed (headlines, scenes, cards, the room around them) is sized i
 
 ## Headlines
 
-The message marks the second line in `<em>`, which always closes the sentence, in every language ([translators' style guide](../../../../packages/i18n/.eloqnt/styleguide.md)): it takes a line of its own, so a phrase marked in the middle would break the sentence. Keep each half to two to four words: German and French need about a third more room, and a longer line only makes the type smaller. A headline that ends on one word alone is fixed by rewording it. `pnpm verify:widths` reads a reworded one in every language, at every width a window can have.
+The message marks one line in `<em>`: the second, or the first in a language that puts those words there ([translators' style guide](../../../../packages/i18n/.eloqnt/styleguide.md)). It takes a line of its own, so a phrase marked in the middle would break the sentence. Keep each half to two to four words: German and French need about a third more room, and a longer line only makes the type smaller. A headline that ends on one word alone is fixed by rewording it. `pnpm verify:widths` reads a reworded one in every language, at every width a window can have.
 
 ## Shared parts
 

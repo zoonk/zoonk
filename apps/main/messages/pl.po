@@ -3714,7 +3714,7 @@ msgstr "Nauka dowolnego przedmiotu: od czego mam zacząć?"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "Ułóż mapę myśli na dowolny temat."
+msgstr "Mapa myśli na każdy temat."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.JGsiIL"
@@ -4685,7 +4685,7 @@ msgstr "Generator map myśli: wpisz temat albo dodaj notatki, plik PDF lub zdję
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.uoNljX"
 msgid "Make a mind map <em>of any topic.</em>"
-msgstr "Ułóż mapę myśli <em>na dowolny temat.</em>"
+msgstr "Mapa myśli <em>na każdy temat.</em>"
 
 #. On the Mind map maker page: a map can be made from the visitor's notes. <em> marks the part on its own line.
 #. On the School and college page, over a plan made from the student's own file. <em> marks the part on its own line.

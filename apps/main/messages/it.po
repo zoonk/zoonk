@@ -3620,7 +3620,7 @@ msgstr "Le sezioni e il timer dell’esame vero"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.kukYjl"
 msgid "Try a timed <em>mock exam</em>"
-msgstr "Prova una <em>simulazione d’esame</em> a tempo"
+msgstr "Prova una <em>simulazione a tempo</em>"
 
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.XE5Dxa"
@@ -4468,7 +4468,7 @@ msgstr "Le prime righe di una storia, con l’ultima sottolineata e commentata."
 #: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing.tHuylI"
 msgid "Rehearse <em>the real conversation.</em>"
-msgstr "Allenati per <em>la conversazione vera.</em>"
+msgstr "Prova la conversazione <em>prima di quella vera.</em>"
 
 #: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing.ixOuJa"
