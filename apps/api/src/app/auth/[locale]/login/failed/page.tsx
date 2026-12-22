@@ -1,13 +1,12 @@
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { getAuthPageLocale } from "@/i18n/page-locale";
-import { EnterLink } from "@zoonk/ui/components/enter-button";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { getResumedLoginHref, readRedirectTo } from "../../../_utils/auth-redirect";
 import { getCompanyFrame } from "../../../_utils/company-frame";
 import { getReturnAppUrl } from "../../../_utils/return-app";
+import { TryAgainLink } from "./try-again-link";
 
 type Props = PageProps<"/auth/[locale]/login/failed">;
 
@@ -39,14 +38,7 @@ async function FailedLogin({ searchParams }: Pick<Props, "searchParams">) {
           })}
         </AuthDescription>
       </AuthHeader>
-      <EnterLink
-        className="w-full"
-        href={getResumedLoginHref({ locale, redirectTo })}
-        link={DocumentLink}
-        size="lg"
-      >
-        {t("Try again")}
-      </EnterLink>
+      <TryAgainLink href={getResumedLoginHref({ locale, redirectTo })} />
     </AuthFrame>
   );
 }

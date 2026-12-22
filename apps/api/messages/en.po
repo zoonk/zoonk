@@ -134,7 +134,7 @@ msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
 msgstr "Something went wrong on our side. Nothing you did is lost."
 
-#: src/app/auth/[locale]/login/failed/page.tsx
+#: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Try again"
