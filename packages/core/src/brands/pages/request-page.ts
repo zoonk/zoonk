@@ -11,7 +11,7 @@ import { checkName, companyAddress, lockNames, reserveName } from "./address";
 import { startPages } from "./start-pages";
 
 const KEY_BYTES = 32;
-const PAGE_MICROS = 20_000;
+const PAGE_MICROS = 40_000;
 const MAX_BATCH = 50;
 export type PageJob = { organizationId: string; language: string };
 type Admission =
