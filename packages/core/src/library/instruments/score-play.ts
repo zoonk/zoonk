@@ -89,7 +89,13 @@ function spellMidi(midi: number, names: readonly string[]): string {
   return `${name}${MIDDLE_OCTAVE + (midi - inMiddle(name)) / OCTAVE}`;
 }
 
-type StepPlace = { instrument: Instrument; path: string; tonality: Tonality; tonic: number };
+type StepPlace = {
+  instrument: Instrument;
+  notes: readonly string[];
+  path: string;
+  tonality: Tonality;
+  tonic: number;
+};
 
 function scoreChord({
   beats,
@@ -135,6 +141,7 @@ function scoreNote({
   beats,
   instrument,
   note,
+  notes,
   path,
   tonality,
   tonic,
@@ -149,7 +156,7 @@ function scoreNote({
   }
 
   const degree = scaleDegree(note, tonality);
-  const position = notePosition({ degree, instrument, note, tonic });
+  const position = notePosition({ degree, instrument, note, notes, tonic });
 
   return position
     ? {
@@ -165,20 +172,34 @@ function scoreNote({
     : problem(path, `The ${instrument.id} has no position for ${note}`);
 }
 
-/** Parts of a set in one key share their tonic, so a singer hums it once. */
+function notesOf({ steps }: PlayPart): string[] {
+  return steps.flatMap(({ sound }) => (sound.kind === "note" ? [sound.note] : []));
+}
+
+/**
+ * Parts of a set in one key share their tonic, so a singer hums it once. In the instrument's own key
+ * it's always the same one, or a note shown alone would sit on the other side of it.
+ */
 function sharedTonic({
   instrument,
   part,
   parts,
   tonality,
-}: Omit<StepPlace, "path" | "tonic"> & { part: PlayPart; parts: readonly PlayPart[] }): number {
+}: Omit<StepPlace, "notes" | "path" | "tonic"> & {
+  part: PlayPart;
+  parts: readonly PlayPart[];
+}): number {
+  const { home, soundsAt } = instrument;
+
+  if (part.tonality === home.tonality) {
+    return midiOf(`${home.tonality}${home.octave}`) + soundsAt;
+  }
+
   const written = parts
     .filter((other) => other.tonality === part.tonality)
-    .flatMap(({ steps }) =>
-      steps.flatMap(({ sound }) => (sound.kind === "note" ? [midiOf(sound.note)] : [])),
-    );
+    .flatMap((other) => notesOf(other).map((note) => midiOf(note)));
 
-  return nearestTonic(written, tonality) + instrument.soundsAt;
+  return nearestTonic(written, tonality) + soundsAt;
 }
 
 function resolveView(view: PlayPart["view"], instrument: Instrument): PlayScorePart["view"] {
@@ -222,10 +243,11 @@ function scorePart({
     return problem(`${path}.steps`, "A step can't cross a bar line in notation");
   }
 
+  const notes = notesOf(part);
   const tonic = sharedTonic({ instrument, part, parts, tonality });
 
   const scored = part.steps.map(({ beats, sound }, index): Scored<PlayScoreStep> => {
-    const place = { instrument, path: `${path}.steps.${index}`, tonality, tonic };
+    const place = { instrument, notes, path: `${path}.steps.${index}`, tonality, tonic };
 
     switch (sound.kind) {
       case "chord":

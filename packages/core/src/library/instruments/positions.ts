@@ -90,25 +90,38 @@ function staffPlace(note: string): number {
 }
 
 /** Only the home key keeps the hands still enough to number the fingers. */
+function reachesOf(instrument: KeyedInstrument, note: string) {
+  return instrument.hands.map(({ hand, lowest }) => ({
+    hand,
+    place: staffPlace(note) - staffPlace(lowest),
+  }));
+}
+
+function isUnderHand({ place }: { place: number }): boolean {
+  return place >= 0 && place < HAND_KEYS;
+}
+
+/** A finger is named only when no note of the part makes the hand move, or it would run out. */
 function pressKey({
   instrument,
   note,
+  notes,
   tonic,
 }: {
   instrument: KeyedInstrument;
   note: string;
+  notes: readonly string[];
   tonic: number;
 }) {
   const isHome = tonic % OCTAVE === pitchClass(instrument.home.tonality);
+  const reaches = reachesOf(instrument, note);
+  const inHand = reaches.find((reach) => isUnderHand(reach));
 
-  const reaches = instrument.hands.map(({ hand, lowest }) => ({
-    hand,
-    place: staffPlace(note) - staffPlace(lowest),
-  }));
+  const staysPut = notes.every((other) =>
+    reachesOf(instrument, other).some((reach) => isUnderHand(reach)),
+  );
 
-  const inHand = reaches.find(({ place }) => place >= 0 && place < HAND_KEYS);
-
-  if (inHand && isHome) {
+  if (inHand && isHome && staysPut) {
     const finger = inHand.hand === "right" ? inHand.place + 1 : HAND_KEYS - inHand.place;
     return { finger, hand: inHand.hand };
   }
@@ -146,11 +159,14 @@ export function notePosition({
   degree,
   instrument,
   note,
+  notes,
   tonic,
 }: {
   degree: number | null;
   instrument: Instrument;
   note: string;
+  /** Every note of its part. */
+  notes: readonly string[];
   tonic: number;
 }): PlayPosition | null {
   const midi = midiOf(note) + instrument.soundsAt;
@@ -165,7 +181,7 @@ export function notePosition({
     case "frets":
       return frettedNote(instrument, midi);
     case "keys":
-      return { keys: [{ ...pressKey({ instrument, note, tonic }), midi }], kind: "keys" };
+      return { keys: [{ ...pressKey({ instrument, note, notes, tonic }), midi }], kind: "keys" };
     case "voice":
       return { degree, kind: "height", semitones: midi - tonic };
     case "woodwind":

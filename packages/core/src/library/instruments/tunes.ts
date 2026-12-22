@@ -6,6 +6,7 @@ export const tunes = [
     beatsPerBar: 4,
     first: line("3 2 1:2 | 3 2 1:2"),
     id: "hot-cross-buns",
+    // The year is the rhyme's. The tune is traditional, and its own first printing isn't known.
     origin: { by: null, year: 1798 },
     second: line("1:.5 1:.5 1:.5 1:.5 2:.5 2:.5 2:.5 2:.5 | 3 2 1:2"),
   },
@@ -13,7 +14,7 @@ export const tunes = [
     beatsPerBar: 4,
     first: line("1 1 1 2 | 3:2 2:2"),
     id: "au-clair-de-la-lune",
-    origin: { by: null, year: 1820 },
+    origin: { by: null, year: 1821 },
     second: line("1 3 2 2 | 1:4"),
   },
   {
@@ -30,7 +31,7 @@ export const tunes = [
       "3 3 3:2 | 3 3 3:2 | 3 5 1:1.5 2:.5 | 3:4 | 4 4 4:1.5 4:.5 | 4 3 3 3:.5 3:.5 | 3 2 2 3 | 2:2 5:2",
     ),
     id: "jingle-bells",
-    origin: { by: "James Lord Pierpont", year: 1857 },
+    origin: { by: "James Lord Pierpont", year: 1923 },
     second: line(
       "3 3 3:2 | 3 3 3:2 | 3 5 1:1.5 2:.5 | 3:4 | 4 4 4:1.5 4:.5 | 4 3 3 3:.5 3:.5 | 5 5 4 2 | 1:4",
     ),
@@ -70,7 +71,7 @@ export const tunes = [
   },
   {
     beatsPerBar: 3,
-    chords: line("1:3 | 5:3 | 5:3 | 1:3 | 1:3 | 4:3 | 5:3 | 1:3"),
+    chords: line("1:3 | 5:3 | 5:3 | 1:3 | 1:3 | 4:3 | 1:2 5:1 | 1:3"),
     first: line("5,:.5 5,:.5 | 6, 5, 1 | 7,:2 5,:.5 5,:.5 | 6, 5, 2 | 1:2"),
     id: "happy-birthday",
     origin: { by: "Mildred J. Hill", year: 1893 },
