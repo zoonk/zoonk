@@ -2,7 +2,7 @@
 
 import { GoalForm } from "@/components/public/goal-form";
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
+import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
 import { normalizeString } from "@zoonk/utils/string";
@@ -72,14 +72,7 @@ function BrandItem({ brand }: { brand: ListedBrand }) {
   return (
     <li>
       <Link className="st-brand" href={`/b/${brand.slug}`}>
-        <CompanyMark
-          className={
-            brand.kind === "zoonk" ? "st-brand-mark bg-muted text-foreground" : "st-brand-mark"
-          }
-          color={brand.color}
-          logo={brand.logo}
-          name={brand.name}
-        />
+        <BrandMark brand={brand} className="st-brand-mark" />
         <span className="st-brand-words">
           <b>{brand.name}</b>
           {line && <span>{line}</span>}

@@ -20,6 +20,8 @@
     "./api/step-check-route": "./src/api/step-check-route.ts",
     "./api/study-answer-route": "./src/api/study-answer-route.ts",
     "./api/visitor-summary-route": "./src/api/visitor-summary-route.ts",
+    "./brands/brand-mark": "./src/brands/brand-mark.tsx",
+    "./brands/following-page": "./src/brands/following-page.tsx",
     "./buddy/buddy-conversation-page": "./src/buddy/buddy-conversation-page.tsx",
     "./buddy/buddy-layout": "./src/buddy/buddy-layout.tsx",
     "./buddy/buddy-tab-page": "./src/buddy/buddy-tab-page.tsx",

@@ -23,6 +23,7 @@ const MAIN_SITE: LearnerSite = {
   places: {
     aboutYou: getMenu("aboutYou").url,
     activity: getMenu("activity").url,
+    brands: getMenu("brands").url,
     certificates: getMenu("certificates").url,
     courses: getMenu("courses").url,
     energy: getMenu("energy").url,
