@@ -9,7 +9,7 @@ import { siteTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { countOnceToday } from "../_utils/daily-count";
 import { siteHostTag } from "../sites/get-site";
-import { checkName, companyAddress, lockNames, reserveName } from "./address";
+import { checkName, companyAddress, isNameOfDomain, lockNames, reserveName } from "./address";
 import { startPages } from "./start-pages";
 
 const KEY_BYTES = 32;
@@ -110,9 +110,12 @@ async function requestPage({
         },
       }));
 
-    const slugAvailable = await checkName({ organizationId: company.id, slug: company.slug, tx });
+    // A brand we wrote about before keeps its address only when its own website spells it.
+    const keepsName =
+      isNameOfDomain({ domain, name: company.name, slug: company.slug }) &&
+      (await checkName({ organizationId: company.id, slug: company.slug, tx })) === "available";
 
-    if (slugAvailable !== "available") {
+    if (existing && !keepsName) {
       const slug = await reserveName({ domain, tx });
       await tx.organization.update({ data: { slug }, where: { id: company.id } });
       company.slug = slug;

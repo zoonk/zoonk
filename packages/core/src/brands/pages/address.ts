@@ -94,15 +94,19 @@ type Named = { domain: string; name: string };
 
 /**
  * The names a website gives its company's page. A shorter one counts only when it's what the company
- * goes by: "getacme.com" is Acme's, and "theatre.com" isn't "atre".
+ * goes by: "getacme.com" is Acme's, and "theatre.com" isn't "atre". An address under a hosting
+ * service, such as `acme.pages.dev`, is anyone's to open, so it gives its whole name alone.
  */
 function namesOf({ domain, name }: Named) {
-  const { domainWithoutSuffix } = parse(domain, { allowPrivateDomains: true });
+  const { domainWithoutSuffix, isPrivate } = parse(domain, { allowPrivateDomains: true });
   const label = domainWithoutSuffix ?? "";
   const short = label.replaceAll(DOMAIN_AFFIX, "");
   const goesByShort = short.length >= MIN_NAME_LENGTH && flat(toSlug(name)) === flat(short);
 
-  return { label, short: goesByShort ? short : label, whole: domain.replaceAll(".", "-") };
+  return {
+    short: isPrivate ? [] : [label, ...(goesByShort ? [short] : [])],
+    whole: domain.replaceAll(".", "-"),
+  };
 }
 
 function flat(slug: string) {
@@ -114,20 +118,25 @@ function flat(slug: string) {
  * people read as someone else's. Staff give any other.
  */
 export function isNameOfDomain({ slug, ...company }: Named & { slug: string }): boolean {
-  const { label, short, whole } = namesOf(company);
-  return [label, flat(label), short, whole].includes(slug);
+  const { short, whole } = namesOf(company);
+  return [...short, ...short.map((name) => flat(name)), whole].includes(slug);
 }
 
-/** The addresses someone claiming a page picks from, the one we kept for it first. */
+/**
+ * The addresses someone claiming a page picks from. One staff gave it comes first, then the short
+ * ones its website spells, and last the whole one it has had since it was made.
+ */
 export async function listPageNames({
   organizationId,
   slug,
   ...company
 }: Named & { organizationId: string; slug: string }): Promise<string[]> {
-  const { label, short } = namesOf(company);
+  const { short, whole } = namesOf(company);
+  const isKept = slug.startsWith(whole.slice(0, SLUG_BASE_LIMIT));
+  const names = isKept ? [...short, slug] : [slug, ...short];
 
   const options = await Promise.all(
-    [...new Set([slug, label, short])].map(async (option) => ({
+    [...new Set(names)].map(async (option) => ({
       isFree: (await checkName({ organizationId, slug: option, tx: prisma })) === "available",
       option,
     })),
@@ -136,18 +145,18 @@ export async function listPageNames({
   return options.filter(({ isFree }) => isFree).map(({ option }) => option);
 }
 
+/**
+ * The name a page has until someone proves its website: the whole address, such as `acme-com`.
+ * Typing a website proves nothing, so the short one stays free for whoever proves it first.
+ */
 export async function reserveName({ domain, tx }: { domain: string; tx: TransactionClient }) {
-  const [first = ""] = domain.split(".");
-  const base = first.startsWith("xn--") || skeleton(first).includes("zoonk") ? "company" : first;
-  const qualified = domain.replaceAll(".", "-");
+  const whole = domain.replaceAll(".", "-");
 
-  if ((await checkName({ slug: base, tx })) === "available") {
-    return base;
+  if ((await checkName({ slug: whole, tx })) === "available") {
+    return whole;
   }
 
-  if ((await checkName({ slug: qualified, tx })) === "available") {
-    return qualified;
-  }
-
-  return `${base.slice(0, SLUG_BASE_LIMIT)}-${randomBytes(RANDOM_SUFFIX_BYTES).toString("hex")}`;
+  const isReadable = !whole.startsWith("xn--") && !skeleton(whole).includes("zoonk");
+  const base = isReadable ? whole.slice(0, SLUG_BASE_LIMIT) : "company";
+  return `${base}-${randomBytes(RANDOM_SUFFIX_BYTES).toString("hex")}`;
 }
