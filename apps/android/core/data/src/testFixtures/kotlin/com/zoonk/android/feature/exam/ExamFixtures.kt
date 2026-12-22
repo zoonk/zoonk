@@ -30,13 +30,13 @@ fun exam(extra: String): ExamView {
         ApiJson
             .parseToJsonElement(
                 """
-                {"calibration":null,"checklist":[],"cutoff":null,"dayBefore":"learn",
+                {"calibration":null,"checklist":[],"cutoff":null,
                  "days":[{"date":"2026-11-08","label":null,"startTime":"13:30"}],"daysEstimated":false,"daysLeft":10,
                  "estimate":null,"examDocument":"notice","examName":"ENEM","format":[],"goalId":"$GOAL","map":null,
                  "mocks":[],"mocksRequirePlus":false,"namedMonth":false,"noSitting":null,"noticeDay":null,
-                 "passMarks":null,"prepared":false,"progress":null,"result":null,"runningMocks":[],
+                 "passMarks":null,"progress":null,"result":null,"runningMocks":[],
                  "scoring":{"method":"irt","note":null,"noticeScale":null,"rule":"irt","scale":null,"stated":true,"wrongPenalty":0},
-                 "sessionsDone":12,"speaking":null,"speakingMock":null,"speakingMockPaused":false,"stage":"preparing",
+                 "speaking":null,"speakingMock":null,"speakingMockPaused":false,"stage":"preparing",
                  "targetScore":null,"timeZone":"America/Sao_Paulo","tools":[]}
                 """.trimIndent(),
             ).jsonObject

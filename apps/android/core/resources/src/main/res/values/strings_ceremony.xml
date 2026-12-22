@@ -12,15 +12,18 @@
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_adult">%1$s is fully grown, thanks to your Brain Power.</string>
     <string name="ceremony_glasses_star">Star glasses!</string>
-    <string name="ceremony_glasses_star_detail">For winning your first challenge.</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_star_detail">For beating your first stage.</string>
     <string name="ceremony_glasses_aviator">Aviator glasses!</string>
-    <string name="ceremony_glasses_aviator_detail">For finishing your first Trickster fight.</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_aviator_detail">For beating 5 stages.</string>
     <string name="ceremony_glasses_cat_eye">Cat-eye glasses!</string>
     <string name="ceremony_glasses_cat_eye_detail">For studying on 7 different days.</string>
     <string name="ceremony_glasses_retro">Retro glasses!</string>
     <string name="ceremony_glasses_retro_detail">For finishing 50 reviews.</string>
     <string name="ceremony_glasses_monocle">A monocle!</string>
-    <string name="ceremony_glasses_monocle_detail">For winning your plan’s last challenge.</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_monocle_detail">For beating your plan’s last stage.</string>
     <string name="ceremony_glasses_diamond">Diamond glasses!</string>
     <string name="ceremony_glasses_diamond_detail">For asking your first question.</string>
     <string name="ceremony_glasses_heart">Heart glasses!</string>

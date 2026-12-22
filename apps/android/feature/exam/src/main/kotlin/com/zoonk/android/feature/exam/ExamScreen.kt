@@ -254,7 +254,7 @@ private fun LazyListScope.examSections(
             }
 
             ExamSection.Checklist -> {
-                item(key = "moment", contentType = "checklist") { ExamChecklist(exam.moment.checklist, exam.moment.tools) }
+                item(key = "moment", contentType = "checklist") { ExamChecklist(exam.dayChecklist, exam.tools) }
             }
 
             ExamSection.Result -> {

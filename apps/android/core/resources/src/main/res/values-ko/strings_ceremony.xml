@@ -4,7 +4,7 @@
   "ceremony_belt": "efc7ba49817c8477d1101ea15b44fc91078d0b5a644adbaa7fde2588d5ea8e15",
   "ceremony_belt_detail": "54c46b76fa2bb61fa4ffe6f46c17c041f9bce92270db29af448e5164320ce474",
   "ceremony_glasses_aviator": "fa8bc02a1757a8ffe2bcd0151bc85f63611ab880222e85fc587f0730443f18b9",
-  "ceremony_glasses_aviator_detail": "e24cb7f513d324389d84aed47b767d403b3b18ac48f75159c0a9cd385aa680c9",
+  "ceremony_glasses_aviator_detail": "7f0bf4ee68bc94ab725a6002490a45bbf550ce92b3d8f72a0d60edc239fc7922",
   "ceremony_glasses_cat_eye": "c9b58e9f19662e182a2dff5732f6beea3e12742873d95af74e76575edcf99e82",
   "ceremony_glasses_cat_eye_detail": "f1175816254239363b7fa993bb3aca430f2f382580e68e63cc08dcf78e7d03c1",
   "ceremony_glasses_diamond": "fbcffb7c49e40cd5db056c98c7dd9f02a6d3d02d11dfcef5c46aa1cdf519e163",
@@ -20,7 +20,7 @@
   "ceremony_glasses_hexagon": "21415a9c3ad44f802e0f297362368af899b36faad3a03f0b1667e72e558cdd7f",
   "ceremony_glasses_hexagon_detail": "1014b6e71796cf50ec6d7c3edddc852751e428eccd96e58a420f50c3fd1eb699",
   "ceremony_glasses_monocle": "bba9d880855c12207deeab3748a49e4f8eda58d2e96b7882467a7b23e14ddbd2",
-  "ceremony_glasses_monocle_detail": "e8452b4f91b3e28f44af8d996d2f6c92667b9328499deeac1e7073d15a84752e",
+  "ceremony_glasses_monocle_detail": "499de89ad8adf209c76899518ea30545007c017c143e880f6c546bb61b49faec",
   "ceremony_glasses_new": "32da88657fe739c8ae29b930f26867bc29f478d35284d8c9393d03d5199f871a",
   "ceremony_glasses_new_detail": "9434b1498227447c9ecd56548e29c1a6e7edddfda2f8d41c90c9a660ae767813",
   "ceremony_glasses_retro": "9c493966a0b9c1beac2e9aa3c8a4a8970160a8cd402b5bb40d704a193828c314",
@@ -28,7 +28,7 @@
   "ceremony_glasses_shutter": "992380e26a11025522e24f43b64db844349b2715e0d9e0c03e8f01023bc9b89d",
   "ceremony_glasses_shutter_detail": "35a74587afc9a2292c2c0d19280675690f87bc3c59a5cc6d1aedee731b6c2486",
   "ceremony_glasses_star": "235adac9f5b036e97baeac431991a765eb4dd565386c892867e94ecd6e603707",
-  "ceremony_glasses_star_detail": "a559ab1abca0ae0150eec3375ee7990acee78bec73c8aa9d77b293e0fbe459db",
+  "ceremony_glasses_star_detail": "cb29d66c6082f176ed1bbb8c3f1056d0aa4bc3124114dce70a068e186937042f",
   "ceremony_grew_up": "723b7ba328811e60db9f8cc344637cbe2c641c833175adc606708921701553c5",
   "ceremony_new_belt": "df05a047f34c8fd2fcf92961ceb299ed7488afc3db716e058b3674457aafd72b",
   "ceremony_not_now": "27f34a5b48bf82d7b7f23f2bab035cddc077676f27f90e4d358a3c7530386a09",
@@ -51,15 +51,18 @@
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_adult">두뇌력 덕분에 %1$s(이)가 다 자랐어요.</string>
     <string name="ceremony_glasses_star">별 모양 안경!</string>
-    <string name="ceremony_glasses_star_detail">첫 챌린지에서 이겨서 받았어요.</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_star_detail">첫 단계를 클리어해서 받았어요.</string>
     <string name="ceremony_glasses_aviator">파일럿 안경!</string>
-    <string name="ceremony_glasses_aviator_detail">첫 트릭스터 대결을 완료하면 받을 수 있어요.</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_aviator_detail">5개 단계를 클리어해서 받았어요.</string>
     <string name="ceremony_glasses_cat_eye">캣아이 안경!</string>
     <string name="ceremony_glasses_cat_eye_detail">서로 다른 날에 7일 학습하면 받을 수 있어요.</string>
     <string name="ceremony_glasses_retro">복고풍 안경!</string>
     <string name="ceremony_glasses_retro_detail">복습을 50번 마쳐서 받았어요.</string>
     <string name="ceremony_glasses_monocle">외알안경!</string>
-    <string name="ceremony_glasses_monocle_detail">계획의 마지막 챌린지에서 이겨서 받았어요.</string>
+    <!-- What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="ceremony_glasses_monocle_detail">내 계획의 마지막 단계를 클리어해서 받았어요.</string>
     <string name="ceremony_glasses_diamond">다이아몬드 안경!</string>
     <string name="ceremony_glasses_diamond_detail">처음 질문한 기념이에요.</string>
     <string name="ceremony_glasses_heart">하트 안경!</string>

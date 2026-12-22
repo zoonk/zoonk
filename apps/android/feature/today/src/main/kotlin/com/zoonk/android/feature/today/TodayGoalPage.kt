@@ -75,8 +75,6 @@ import kotlin.time.Duration.Companion.seconds
 /** What Today shows of a goal, worked out once per read. */
 internal class TodayModel(
     val read: TodayRead.Day,
-    /** The exam's day passed and the learner hasn't said whether they go on; null until that's read. */
-    val examOver: Boolean? = false,
     /** A connection failure lets the learner ask again. */
     waitEnded: Boolean = false,
 ) {
@@ -134,7 +132,6 @@ fun TodayGoalPage(
     refreshIfChanged: suspend () -> Boolean,
     refreshIfLessonsMoved: suspend (Set<UUID>) -> Unit,
     openStep: (MissionTarget) -> Unit,
-    examOver: Boolean? = false,
     practice: @Composable () -> Unit = {},
     language: LoadState<LanguageToday>? = null,
     onboarding: OnboardingStore? = null,
@@ -147,7 +144,7 @@ fun TodayGoalPage(
             context = read.today.goal.id to read.week.today,
             poll = refreshIfChanged,
         )
-    val model = remember(read, examOver, poll.stalled) { TodayModel(read, examOver, poll.stalled) }
+    val model = remember(read, poll.stalled) { TodayModel(read, poll.stalled) }
     if (!switching && !navigator.isTaskOpen) {
         LaunchedEffect(model.writtenLessons) {
             model.writtenLessons.forEach { id -> launch { loadLesson(id) } }

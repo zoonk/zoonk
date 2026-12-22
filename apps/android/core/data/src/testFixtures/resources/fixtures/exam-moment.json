@@ -1,13 +1,10 @@
 {
   "checklist": [],
   "day": null,
-  "dayBefore": "learn",
+  "daysStudied": 0,
   "examName": "x",
   "mocksTaken": 0,
-  "prepared": false,
-  "resultReported": false,
-  "sessionsDone": 0,
-  "stage": "finalStretch",
+  "stage": "dayBefore",
   "timeZone": null,
   "tools": []
 }
