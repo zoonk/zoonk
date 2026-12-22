@@ -21,7 +21,10 @@ import { getUsagePeriodStarts } from "./usage-periods";
 
 const SECONDS_PER_MINUTE = 60;
 
-/** A dropped call Google still holds; a second would let a tampered app hold calls side by side. */
+/**
+ * A dropped call Google still holds doesn't keep the learner from calling back, once and only while
+ * that call had time left: otherwise a tampered app could hold calls side by side past their end.
+ */
 const MAX_HELD_CALLS = 1;
 
 type RequestedCall = { reconnect: boolean; seconds: number };
@@ -103,7 +106,11 @@ async function clearOpenConnection({
     return { conversationId: elsewhere.conversationId, status: "callInProgress" };
   }
 
-  return running.length > MAX_HELD_CALLS ? { status: "previousConnectionClosing" } : null;
+  const overstayed = running.some((connection) => connection.deadlineAt <= now);
+
+  return overstayed || running.length > MAX_HELD_CALLS
+    ? { status: "previousConnectionClosing" }
+    : null;
 }
 
 async function newConnectionId(transaction: TransactionClient): Promise<string> {

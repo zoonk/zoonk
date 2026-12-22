@@ -805,6 +805,18 @@ describe("live calls", () => {
     ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(40), seconds: 40 });
   });
 
+  it("[2] refuses a new call while an app holds the last one past its end", async () => {
+    const { conversation } = await learner({ plus: true });
+    const setup = await live(conversation.id);
+
+    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    advance(setup.seconds);
+
+    await expect(reserve(conversation.id)).resolves.toStrictEqual({
+      status: "previousConnectionClosing",
+    });
+  });
+
   it("[2] keeps a call that says it ended but is still held running, on the learner's time too", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
