@@ -1,29 +1,33 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { type ChangeObject, diffWordsWithSpace } from "diff";
+import { type TextPart, compareText } from "./compare-text";
 import { MarkedWords } from "./marked-words";
 
 export type ChangedValue = {
-  /** Shown whole and marked, such as an id's name or JSON, instead of word by word. */
+  /** Shown whole and marked, such as an id's name or JSON, instead of sentence by sentence. */
   isWhole?: boolean;
   isCode?: boolean;
   text: string | null;
 };
 
-/** Taking the other side's words out leaves this side's runs in pieces. */
-function joinRuns(parts: readonly ChangeObject<string>[]): ChangeObject<string>[] {
-  const joined: ChangeObject<string>[] = [];
+/** One side's text: what it shares with the other, and what only it says. */
+function toSide({
+  after,
+  before,
+  side,
+}: {
+  after: ChangedValue;
+  before: ChangedValue;
+  side: "after" | "before";
+}): TextPart[] {
+  const own = side === "after" ? "added" : "removed";
 
-  for (const part of parts) {
-    const last = joined.at(-1);
+  const parts = compareText({
+    after: after.text ?? "",
+    before: before.text ?? "",
+    isWhole: after.isWhole || before.isWhole,
+  });
 
-    if (last && last.added === part.added && last.removed === part.removed) {
-      last.value += part.value;
-    } else {
-      joined.push({ ...part });
-    }
-  }
-
-  return joined;
+  return parts.filter((part) => part.kind === own || part.kind === "kept");
 }
 
 function ValueSide({
@@ -39,17 +43,8 @@ function ValueSide({
   none: string;
   side: "after" | "before";
 }) {
-  const [own, other] =
-    side === "after" ? (["added", "removed"] as const) : (["removed", "added"] as const);
-
   const value = side === "after" ? after : before;
-  const isWhole = after.isWhole || before.isWhole;
-
-  const parts = isWhole
-    ? [{ [own]: value.text !== null, value: value.text ?? "" }]
-    : joinRuns(
-        diffWordsWithSpace(before.text ?? "", after.text ?? "").filter((part) => !part[other]),
-      );
+  const parts = toSide({ after, before, side });
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
@@ -61,12 +56,12 @@ function ValueSide({
         )}
       >
         {value.text === null && <span className="text-muted-foreground">{none}</span>}
-        {parts.map((part, index) =>
-          part[own] ? (
-            // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
-            <MarkedWords key={index} kind={own} text={part.value} />
+        {parts.map(({ kind, text }, index) =>
+          kind === "kept" ? (
+            text
           ) : (
-            part.value
+            // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
+            <MarkedWords key={index} kind={kind} text={text} />
           ),
         )}
       </p>
@@ -74,7 +69,7 @@ function ValueSide({
   );
 }
 
-/** A value before and after, side by side, with the words only one side has marked. */
+/** A value before and after, side by side, with the text only one side has marked. */
 export function ChangedSides({
   after,
   before,

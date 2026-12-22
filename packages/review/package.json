@@ -5,8 +5,8 @@
   "exports": {
     "./change-review": "./src/change-review.tsx",
     "./changed-list": "./src/changed-list.tsx",
-    "./changed-text": "./src/changed-text.tsx",
     "./changed-sides": "./src/changed-sides.tsx",
+    "./compare-text": "./src/compare-text.ts",
     "./decide-with-passkey": "./src/decide-with-passkey.ts",
     "./marked-words": "./src/marked-words.tsx",
     "./review-bar": "./src/review-bar.tsx",

@@ -12,7 +12,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
-import { ChangedText } from "@zoonk/review/changed-text";
+import { findChangedSentence } from "@zoonk/review/compare-text";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { UndoChange } from "./undo-change";
@@ -43,7 +43,12 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle className="line-clamp-2">
-          {firstWords ? <ChangedText {...firstWords} /> : things}
+          {firstWords
+            ? findChangedSentence({
+                after: firstWords.after ?? "",
+                before: firstWords.before ?? "",
+              })
+            : things}
         </ListRowTitle>
         <ListRowDescription>{firstWords ? `${things} · ${name}` : name}</ListRowDescription>
       </ListRowContent>
