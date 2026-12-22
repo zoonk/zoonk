@@ -44,7 +44,8 @@ function repeatAbc(abc: string, times: number): string {
 function useStaff(part: PlayScorePart, scale: number) {
   const canvas = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState<Drawn>({ end: 0, notes: [] });
-  const abcjs = notationEngine.useModule({ wait: true });
+  // Waiting for it would suspend the screen, whose cleanup pauses the set under way.
+  const abcjs = notationEngine.useModule({ wait: false });
 
   useLayoutEffect(() => {
     const host = canvas.current;
@@ -124,7 +125,7 @@ export function StaffTrack({
         timeline={snapshot.timeline}
         width={width}
       >
-        <TrackMarks states={states} xs={layout.xs} />
+        {drawn.notes.length > 0 && <TrackMarks states={states} xs={layout.xs} />}
         <div ref={canvas} className="w-max" style={{ height, marginTop: MARK_ROOM }} />
       </Track>
     </div>

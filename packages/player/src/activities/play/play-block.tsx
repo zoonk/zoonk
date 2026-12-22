@@ -35,9 +35,10 @@ import { getBlockStoryBeats } from "@zoonk/learn/session/story/story-beats";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { keep, readKept } from "../../_utils/kept-on-device";
 import { CanvasBoundary } from "../browser-canvas";
+import { notationEngine } from "../notation-player/notation-engine";
 import { LeftHandedProvider, type LeftHandedSetting, useLeftHanded } from "./left-handed";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, partSegments, readPlayWork } from "./play-progress";
@@ -212,6 +213,14 @@ function BlockSet({
     score,
     work,
   });
+
+  const readsStaff = score.parts.some((part) => part.view === "staff");
+
+  useEffect(() => {
+    if (readsStaff) {
+      void notationEngine.load();
+    }
+  }, [readsStaff]);
 
   function start(options: { again?: boolean; along?: boolean }) {
     setStatus("idle");
