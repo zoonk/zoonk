@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { siteAddress } from "./host";
 import { requestSiteHost } from "./request";
+import { findBrandSubscription } from "./subscription";
 
 export function siteHostTag(hostname: string) {
   return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
@@ -47,16 +48,7 @@ async function activeSite(hostname: string, row: SiteRow | null) {
 
   const domain = row.brandDomain?.hostname === hostname ? row.brandDomain : null;
 
-  const subscription = await prisma.subscription.findFirst({
-    orderBy: { id: "desc" },
-    select: { id: true },
-    where: {
-      endedAt: null,
-      provider: "stripe",
-      referenceId: row.id,
-      status: { in: ["active", "trialing"] },
-    },
-  });
+  const subscription = await findBrandSubscription({ organizationId: row.id });
 
   if (domain && (!domain.verifiedAt || !subscription)) {
     return null;

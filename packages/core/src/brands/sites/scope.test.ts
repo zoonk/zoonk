@@ -4,6 +4,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { moveActiveGoalAway } from "../../goals/_utils/goal-status";
@@ -17,6 +18,7 @@ import { getLearnerSession, getMemberSession, getSession } from "../../users/get
 import { continueToSite, getSiteConsent } from "./consent";
 import { getSite } from "./get-site";
 import { siteHeaders } from "./request";
+import { findBrandSubscription } from "./subscription";
 
 vi.unmock("../../users/get-session");
 
@@ -133,6 +135,25 @@ describe("Company boundaries", () => {
     await prisma.member.deleteMany({ where: { organizationId, userId } });
 
     await expect(getMemberSession()).resolves.toBeNull();
+  });
+
+  it("keeps the same subscription for seven days after a missed renewal", async () => {
+    const organizationId = randomUUID();
+    const periodStart = new Date();
+
+    const subscription = await prisma.subscription.create({
+      data: { periodStart, plan: "brand", referenceId: organizationId, status: "past_due" },
+    });
+
+    const cutoff = periodStart.getTime() + MS_PER_WEEK;
+
+    await expect(
+      findBrandSubscription({ now: new Date(cutoff - 1), organizationId }),
+    ).resolves.toStrictEqual({ id: subscription.id });
+
+    await expect(
+      findBrandSubscription({ now: new Date(cutoff), organizationId }),
+    ).resolves.toBeNull();
   });
 
   it("requires a verified address and an active subscription, and refuses a removed site", async () => {
