@@ -999,6 +999,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@zoonk/brand-prices':
+        specifier: workspace:*
+        version: link:../../packages/brand-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1784,6 +1787,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../auth
+      '@zoonk/brand-prices':
+        specifier: workspace:*
+        version: link:../brand-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core
