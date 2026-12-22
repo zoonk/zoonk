@@ -51,6 +51,10 @@ Each Vercel project has a custom environment named `staging` and its own domain:
 | Sites  | `sites.zoonk.dev`  | `sites.zoonk.app`  |
 | Brands | `brands.zoonk.dev` | `brands.zoonk.com` |
 
+Before a release or a staging run migrates or builds anything, `pnpm deploy check-settings` reads the names of every project's settings and its domain, and stops with what each one lacks (`scripts/deploy/project-settings.mts`). The apps go live together, so one missing setting would otherwise stop them all halfway. Add a setting there when new code can't run without it.
+
+API, Main, Sites and Brands report server errors to their own Sentry project (`zoonk-api`, `zoonk`, `zoonk-sites`, `zoonk-brands`). Create the project before giving the app `SENTRY_AUTH_TOKEN`: with it, the build uploads source maps there. An error on a company's site carries its address as the tag `site.host`.
+
 App settings and service credentials are scoped to the deployment environment. The four database-connected apps (API, Main, Admin and Sites) share their non-production authentication secret and database; production uses its separate credentials. App/API URLs are supplied explicitly for staging and production.
 
 ### Protected API requests
@@ -97,7 +101,7 @@ A new request cancels the previous run for the same PR and its queued/building A
 
 For the regular release, choose a commit that passed CI on `main`, create a `v*` tag on it, and publish a stable GitHub release. The tag workflow reuses successful CI for that exact commit, and the release starts as soon as any CI run of the commit has passed. Publishing the release is the production deployment trigger; the weekly cadence is determined by when releases are published.
 
-The release job checks out only the deploy scripts, the migrations and the workspace manifests, installs only the root and `@zoonk/db`, then requires CI, loads the database credentials, checks the apps run one release, migrates and deploys. None of those steps checks anything CI didn't, so a failure is the commit's CI, a migration or build that fails, or a provider outage. Re-run the failed job after an outage: migrations already applied are skipped, and the apps build and go live together again. A failed migration or build needs a fix and a new release.
+The release job checks out only the deploy scripts, the migrations and the workspace manifests, installs only the root and `@zoonk/db`, then requires CI, checks every project has its settings, loads the database credentials, checks the apps run one release, migrates and deploys. None of those steps checks anything CI didn't, so a failure is the commit's CI, a migration or build that fails, or a provider outage. Re-run the failed job after an outage: migrations already applied are skipped, and the apps build and go live together again. A failed migration or build needs a fix and a new release.
 
 For a patch, branch from the last successfully deployed release tag, apply the fix, and push a new patch `v*` tag. CI runs for that commit, even when it is outside `main`. Publish its stable GitHub release; the release workflow waits for that commit's CI to succeed. Bring the fix back to `main` through a PR, using a cherry-pick when merging the hotfix branch would reintroduce unrelated release history. Hotfix branches must include this deployment automation; tags predating its introduction need the automation brought forward first.
 
