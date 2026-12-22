@@ -283,11 +283,15 @@ msgctxt "IG22au"
 msgid "We’re checking whose it is. We’ll email you."
 msgstr "We’re checking whose it is. We’ll email you."
 
-#. Title over the boxes for a code. {email} is where we sent it.
 #: src/components/claim-client.tsx
-msgctxt "zTpKYz"
-msgid "Enter the code we sent to {email}"
-msgstr "Enter the code we sent to {email}"
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "Check your email"
+
+#: src/components/claim-client.tsx
+msgctxt "xNDAQj"
+msgid "Enter the code we sent to <address>{email}</address>."
+msgstr "Enter the code we sent to <address>{email}</address>."
 
 #: src/components/claim-client.tsx
 msgctxt "ChATeO"

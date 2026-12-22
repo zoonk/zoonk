@@ -24,6 +24,10 @@ type Step =
 const CODE_LENGTH = 6;
 const CODE_PLACES = Array.from({ length: CODE_LENGTH }, (_, index) => index);
 
+function breakAnywhere(address: React.ReactNode) {
+  return <span className="wrap-anywhere">{address}</span>;
+}
+
 function CodeForm({
   back,
   busy,
@@ -49,11 +53,11 @@ function CodeForm({
       <InputOTP
         aria-label={t("Code from the email")}
         autoFocus
-        disabled={busy}
         inputMode="numeric"
         maxLength={CODE_LENGTH}
         onChange={setCode}
         onComplete={onCode}
+        readOnly={busy}
         value={code}
       >
         <InputOTPGroup>
@@ -241,14 +245,13 @@ export function ClaimClient({
 
   if (step.kind === "code") {
     return (
-      <StepScreen
-        mark={mark}
-        title={t({
-          description: "Title over the boxes for a code. {email} is where we sent it.",
-          message: "Enter the code we sent to {email}",
-          values: { email },
-        })}
-      >
+      <StepScreen mark={mark} title={t("Check your email")}>
+        <p className="text-muted-foreground -mt-4 text-base">
+          {t.rich("Enter the code we sent to <address>{email}</address>.", {
+            address: breakAnywhere,
+            email,
+          })}
+        </p>
         <CodeForm
           back={back(t("Change email"))}
           busy={busy}
