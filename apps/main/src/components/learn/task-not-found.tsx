@@ -1,8 +1,8 @@
 import { MainDocumentLink } from "@/components/main-document-link";
-import { NOT_FOUND_ICON, getNotFoundWords } from "@/components/public/not-found-message";
 import { TaskActions, TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { MainLearnProvider } from "./main-learn-provider";
+import { NOT_FOUND_ICON, getNotFoundWords } from "./not-found-words";
 
 export async function TaskNotFound() {
   const words = await getNotFoundWords();

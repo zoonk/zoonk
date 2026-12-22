@@ -1,11 +1,11 @@
 /* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
+import { getNotFoundWords } from "@/components/learn/not-found-words";
 import { Cast, Scene } from "@/components/marketing/poster";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
-import { getNotFoundWords } from "./not-found-message";
 import { PublicPage } from "./public-page";
 import "./public-site.css";
 

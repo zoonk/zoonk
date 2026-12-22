@@ -6,33 +6,29 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { useMemo } from "react";
+import { useLearnerSite } from "./learner-site";
 import { LearningLink } from "./learning-link";
 import { useSignUpHref } from "./use-sign-up-href";
 
-const MAIN_LEARN_ADAPTERS: LearnAdapters = {
+const MAIN_LEARN_ADAPTERS = {
   analytics: { track: trackEvent },
   linkComponent: LearningLink,
   loadCountries,
-  routes: {
-    buddy: "/buddy",
-    journey: "/plan",
-    signUp: "/login",
-    today: "/today",
-    upgrade: "/subscription",
-  },
-};
+  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/today" },
+} satisfies Omit<LearnAdapters, "routes"> & { routes: Partial<LearnAdapters["routes"]> };
 
 export function MainLearnProvider({ children }: { children: React.ReactNode }) {
+  const { upgradeHref } = useLearnerSite();
   const signUp = useSignUpHref();
   const writeNow = useWriteNow();
 
   const adapters = useMemo(
     (): LearnAdapters => ({
       ...MAIN_LEARN_ADAPTERS,
-      routes: { ...MAIN_LEARN_ADAPTERS.routes, signUp },
+      routes: { ...MAIN_LEARN_ADAPTERS.routes, signUp, upgrade: upgradeHref },
       writeNow,
     }),
-    [signUp, writeNow],
+    [signUp, upgradeHref, writeNow],
   );
 
   return (

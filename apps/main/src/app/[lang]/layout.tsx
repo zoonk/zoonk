@@ -1,4 +1,5 @@
 import { MainFeedbackProvider } from "@/components/feedback/main-feedback-provider";
+import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { MainSpeechProvider } from "@/components/speech/main-speech-provider";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { routing } from "@/i18n/routing";
@@ -142,6 +143,14 @@ function AppCommandPaletteSlot() {
   );
 }
 
+function SiteProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <MainFeedbackProvider>
+      <MainLearnerSite>{children}</MainLearnerSite>
+    </MainFeedbackProvider>
+  );
+}
+
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await lang();
 
@@ -163,11 +172,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Toaster />
         <NuqsAdapter>
           <ClientMessagesProvider scope="shell">
-            <MainFeedbackProvider>
+            <SiteProviders>
               <MainSpeechProvider>{children}</MainSpeechProvider>
               <AppCommandPaletteSlot />
               <AccountDeletedToast />
-            </MainFeedbackProvider>
+            </SiteProviders>
           </ClientMessagesProvider>
         </NuqsAdapter>
         <AuthChangeReload />

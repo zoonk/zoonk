@@ -1,7 +1,5 @@
 "use client";
 
-import { preloadToday } from "@/app/[lang]/(app)/(learn)/today/today-client-code";
-import { preloadLessonPlayer } from "@/app/[lang]/explain/[goalId]/lesson-player-code";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";
@@ -10,6 +8,7 @@ import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLinkStatus } from "next/link";
 import { type ComponentProps, useEffect, useRef, useState, useTransition } from "react";
+import { useLearnerSite } from "./learner-site";
 
 const LESSON_PATH = /^\/learn\/(?<lessonId>[\da-f-]{36})$/u;
 
@@ -47,6 +46,7 @@ export function LearningLink({
   ...props
 }: ComponentProps<typeof Link> & { busy?: boolean; lessonWritten?: boolean }) {
   const router = useRouter();
+  const { preloadLessonPlayer, preloadToday } = useLearnerSite();
   const opening = useRef(false);
   const [requesting, setRequesting] = useState(false);
   const [navigating, startTransition] = useTransition();
@@ -64,7 +64,7 @@ export function LearningLink({
     } else if (href === "/today" && !location.pathname.endsWith("/today")) {
       preloadToday();
     }
-  }, [href, lessonWritten, prefetch]);
+  }, [href, lessonWritten, prefetch, preloadLessonPlayer, preloadToday]);
 
   async function openLesson(lessonId: string) {
     const signIn = ensureGuestSession();

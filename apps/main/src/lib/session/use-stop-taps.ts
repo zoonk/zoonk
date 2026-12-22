@@ -1,6 +1,7 @@
 "use client";
 
 import { addBackToPlanAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
+import { useLearnerSite } from "@/components/learn/learner-site";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
@@ -54,6 +55,7 @@ export function useStartStop({
   const router = useRouter();
   const go = useGoToStudyDestination();
   const openSession = useOpenSession();
+  const { upgradeHref } = useLearnerSite();
 
   const apply = useCallback(
     (outcome: StopStartOutcome, tapped: TappedStop, here: () => Promise<boolean>) => {
@@ -90,7 +92,7 @@ export function useStartStop({
           openSession({ goalId, limit: null, reason: outcome.status, stopKey });
           return true;
         case "plusRequired":
-          router.push("/subscription");
+          router.push(upgradeHref);
           return true;
         case "needsChoice":
           router.push(MOCK_ENTRY_HREFS.choose);
@@ -102,7 +104,7 @@ export function useStartStop({
           return outcome satisfies never;
       }
     },
-    [go, onNext, onWriting, openSession, router],
+    [go, onNext, onWriting, openSession, router, upgradeHref],
   );
 
   return useCallback(
