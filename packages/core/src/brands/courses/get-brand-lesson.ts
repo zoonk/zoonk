@@ -5,9 +5,8 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type BrandRefusal, DASHBOARD_CLIENT } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { toReviewItems } from "../changes/_utils/review-items";
+import { type ChangedWords, readChangedWords } from "../changes/_utils/changed-words";
 import { loadReviewNames } from "../changes/_utils/review-names";
-import { changesLine } from "../changes/_utils/screen-lines";
 import { type EditableText, readEditableTexts } from "./_utils/screen-edits";
 
 export type { EditableText } from "./_utils/screen-edits";
@@ -23,7 +22,7 @@ export type LessonScreen = {
 export type LessonChange = {
   at: string;
   id: string;
-  lines: { after: string | null; before: string | null }[];
+  lines: ChangedWords[];
   proposer: { image: string | null; name: string } | null;
   undone: boolean;
   /** A tool proposed it for them, such as Claude. */
@@ -70,19 +69,7 @@ async function readHistory({
   return parsed.map(({ changes, fix }) => ({
     at: (fix.decidedAt ?? fix.createdAt).toISOString(),
     id: fix.id,
-    lines: changes
-      .flatMap((change) => toReviewItems(change, names))
-      .flatMap((item) => {
-        if (item.kind === "field") {
-          return [{ after: item.after, before: item.before }];
-        }
-
-        return item.kind === "screen" || item.kind === "lesson"
-          ? item.lines
-              .filter((line) => changesLine(line))
-              .map(({ after, before }) => ({ after, before }))
-          : [];
-      }),
+    lines: readChangedWords(changes, names),
     proposer: fix.proposer,
     undone: fix.revertedBy.length > 0,
     viaTool: fix.proposerClientId !== DASHBOARD_CLIENT,

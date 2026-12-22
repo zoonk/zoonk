@@ -1,5 +1,9 @@
 "use server";
 
+import {
+  rejectBrandChanges,
+  withdrawBrandChanges,
+} from "@zoonk/core/brands/changes/decide-brand-changes";
 import { toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import {
   publishBrandChanges,
@@ -43,4 +47,22 @@ export async function finishChangeAction(batchId: string) {
 
 export async function undoChangeAction(target: { batchId: string } | { fixId: string }) {
   return refreshWhenLive(toPublishAnswer(await undoBrandChanges({ input: target })));
+}
+
+/** Turns down what waits, or takes back what this person or their AI proposed. */
+export async function closeChangesAction({
+  as,
+  batchId,
+}: {
+  as: "reject" | "withdraw";
+  batchId: string;
+}) {
+  const close = as === "reject" ? rejectBrandChanges : withdrawBrandChanges;
+  const { status } = await close({ batchId });
+
+  if (status === "decided") {
+    refresh();
+  }
+
+  return { status };
 }

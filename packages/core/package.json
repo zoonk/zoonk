@@ -66,6 +66,7 @@
     "./brands/changes/propose-brand-changes": "./src/brands/changes/propose-brand-changes.ts",
     "./brands/changes/publish-answer": "./src/brands/changes/publish-answer.ts",
     "./brands/changes/publish-brand-changes": "./src/brands/changes/publish-brand-changes.ts",
+    "./brands/changes/review-url": "./src/brands/changes/review-url.ts",
     "./brands/connections/connect-tool": "./src/brands/connections/connect-tool.ts",
     "./brands/connections/end-connection": "./src/brands/connections/end-connection.ts",
     "./brands/connections/list-connections": "./src/brands/connections/list-connections.ts",

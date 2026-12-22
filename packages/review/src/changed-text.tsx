@@ -1,6 +1,18 @@
 import { diffWordsWithSpace } from "diff";
 import { MarkedWords } from "./marked-words";
 
+const BOLD = /\*\*(?<words>\S(?:.*?\S)?)\*\*/gu;
+
+function withoutBold(text: string): string {
+  return text.replaceAll(BOLD, "$<words>");
+}
+
+/** The words as people read them. The marks that make some bold show only when nothing else changed. */
+function toRead({ after, before }: { after: string; before: string }) {
+  const plain = { after: withoutBold(after), before: withoutBold(before) };
+  return before !== after && plain.after === plain.before ? { after, before } : plain;
+}
+
 /** Below this share of words in common, two texts read better one after the other than interleaved. */
 const REWRITTEN = 0.4;
 
@@ -35,13 +47,13 @@ export function ChangedText({
   before: string | null;
   isWhole?: boolean;
 }) {
+  const words = toRead({ after: after ?? "", before: before ?? "" });
+
   if (before === after) {
-    return after;
+    return words.after;
   }
 
-  const parts = toParts({ after: after ?? "", before: before ?? "", isWhole }).filter(
-    (part) => part.value !== "",
-  );
+  const parts = toParts({ ...words, isWhole }).filter((part) => part.value !== "");
 
   return parts.map(({ added, removed, value }, index) => {
     const next = parts[index + 1];

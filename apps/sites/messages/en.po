@@ -42,17 +42,45 @@ msgctxt "GGuGR8"
 msgid "Make this page yours"
 msgstr "Make this page yours"
 
-#: src/app/[host]/[lang]/dashboard/layout.tsx
-#: src/components/dashboard/dashboard-navigation.tsx
-msgctxt "hzSNj4"
-msgid "Dashboard"
-msgstr "Dashboard"
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "dgqhUM"
+msgid "Changes"
+msgstr "Changes"
 
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Your monthly limit is full. The pictures wait until it’s raised."
+
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+msgctxt "rEOGdz"
+msgid "You can approve it once its pictures are ready."
+msgstr "You can approve it once its pictures are ready."
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+msgctxt "xktYmj"
+msgid "Nothing has changed yet."
+msgstr "Nothing has changed yet."
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+msgctxt "k7yKzP"
+msgid "Older changes"
+msgstr "Older changes"
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Home"
+
+#: src/app/[host]/[lang]/dashboard/layout.tsx
+#: src/components/dashboard/dashboard-navigation.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr "Dashboard"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -415,6 +443,7 @@ msgid "Monthly limit reached"
 msgstr "Monthly limit reached"
 
 #: src/components/dashboard/billing/billing-actions.tsx
+#: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -528,6 +557,81 @@ msgstr "From {date}, new lessons use each learner’s own plan."
 msgctxt "Vqc1Ov"
 msgid "Still open. Learners use their own plans."
 msgstr "Still open. Learners use their own plans."
+
+#. Agrees to publish a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "Approve"
+
+#. Turns down a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "VzIOKf"
+msgid "Reject"
+msgstr "Reject"
+
+#. Withdraws a change this person proposed.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "C-KnTM"
+msgid "Take back"
+msgstr "Take back"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "Company details"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0e1Fjj"
+msgid "{name} via {tool}"
+msgstr "{name} via {tool}"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jJ5Eva"
+msgid "{thing} and {count, plural, one {# more} other {# more}}"
+msgstr "{thing} and {count, plural, one {# more} other {# more}}"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "kjUNOW"
+msgid "Waiting for approval"
+msgstr "Waiting for approval"
+
+#. A change someone took back later.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "Egy6OC"
+msgid "Undone"
+msgstr "Undone"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "Taken back"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "Turned down"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "PGJpP6"
+msgid "Not published"
+msgstr "Not published"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "djJp6c"
+msgid "History"
+msgstr "History"
+
+#: src/components/dashboard/changes/undo-change.tsx
+#: src/components/dashboard/use-publish.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Undo"
+
+#: src/components/dashboard/changes/waiting-row.tsx
+msgctxt "k4m7GM"
+msgid "Changes waiting"
+msgstr "Changes waiting"
 
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
@@ -975,6 +1079,7 @@ msgid "Subscribe to use an address of your own."
 msgstr "Subscribe to use an address of your own."
 
 #: src/components/dashboard/subscribe-invite.tsx
+#: src/components/dashboard/use-publish.ts
 msgctxt "ihuepD"
 msgid "Subscribe to change your page and its courses."
 msgstr "Subscribe to change your page and its courses."
@@ -1055,6 +1160,7 @@ msgid "Use another account"
 msgstr "Use another account"
 
 #: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-publish.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "Only an owner or an admin can do this."
@@ -1083,6 +1189,26 @@ msgstr "Make someone else an owner first."
 msgctxt "e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "Subscribing isn’t open yet. Try again soon."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "bzi5vL"
+msgid "Someone changed this since you opened it. Reload the page to see it."
+msgstr "Someone changed this since you opened it. Reload the page to see it."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "TChwDH"
+msgid "Your monthly limit is full. This goes live once it’s raised."
+msgstr "Your monthly limit is full. This goes live once it’s raised."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "V-QUKb"
+msgid "This needs new pictures or audio. It goes live when they’re ready."
+msgstr "This needs new pictures or audio. It goes live when they’re ready."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "wdDqLU"
+msgid "Someone changed it since, so it stays."
+msgstr "Someone changed it since, so it stays."
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
@@ -1178,6 +1304,12 @@ msgid "Remove"
 msgstr "Remove"
 
 #: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "133esS"
+msgid "Your page is updated"
+msgstr "Your page is updated"
+
+#: src/components/dashboard/your-page/page-form.tsx
 #: src/components/page-arriving.tsx
 msgctxt "LIVM_k"
 msgid "Your question"
@@ -1257,21 +1389,6 @@ msgstr "Bar {number}"
 msgctxt "SHryPO"
 msgid "Bar"
 msgstr "Bar"
-
-#: src/components/dashboard/your-page/use-publish-page.ts
-msgctxt "wdDqLU"
-msgid "Someone changed it since, so it stays."
-msgstr "Someone changed it since, so it stays."
-
-#: src/components/dashboard/your-page/use-publish-page.ts
-msgctxt "133esS"
-msgid "Your page is updated"
-msgstr "Your page is updated"
-
-#: src/components/dashboard/your-page/use-publish-page.ts
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "Undo"
 
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx
