@@ -71,7 +71,7 @@ function PrivacySkeleton() {
   return <Skeleton className="h-15 rounded-lg" />;
 }
 
-/** `accountData` is what an account can do with its data, where the app serves the whole account. */
+/** `accountData` is what an account can do with its data in the app that serves the page. */
 export async function PrivacyPage({ accountData }: { accountData?: React.ReactNode }) {
   const t = await getExtracted();
 

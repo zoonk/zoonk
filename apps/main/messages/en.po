@@ -1848,10 +1848,11 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Page not found"
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
 #: src/app/[lang]/continue/page.tsx
-msgctxt "HdN0nR"
-msgid "Your questions here"
-msgstr "Your questions here"
+msgctxt "t84KFp"
+msgid "What you ask {brand} for"
+msgstr "What you ask {brand} for"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
@@ -1872,6 +1873,13 @@ msgstr "What {brand} sees"
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
 msgstr "{brand} can email you. Adults only."
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/app/[lang]/continue/page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "Privacy"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "acrOoz"
@@ -2398,6 +2406,21 @@ msgstr "Learn it from <em>who makes it.</em>"
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr "Make something? <em>Teach people to use it.</em>"
+
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "I want to"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Build my plan"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3947,13 +3970,6 @@ msgstr "Tools"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "See prices"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "I want to"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6721,11 +6737,6 @@ msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "Language"
 
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Build my plan"
-
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
@@ -6784,12 +6795,6 @@ msgstr "© {year} Zoonk"
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Footer"
-
-#. [policy-link] A public footer link to Zoonk’s privacy policy.
-#: src/components/public/public-footer.tsx
-msgctxt "cXBJ7U"
-msgid "Privacy"
-msgstr "Privacy"
 
 #: src/components/public/public-footer.tsx
 msgctxt "xkr-zo"

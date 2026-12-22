@@ -27,6 +27,11 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr ""
 
+#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr ""
+
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -224,12 +229,6 @@ msgstr "Riprova"
 #: src/app/[host]/[lang]/page.tsx
 msgctxt "eh54Fj"
 msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr ""
-
-#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "i5kB6Z"
-msgid "Lessons from {company} are back on {date}"
 msgstr ""
 
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
@@ -1664,6 +1663,12 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
+msgstr ""
+
+#. At the foot of a company's page: the page is only for adults.
+#: src/components/site-footer.tsx
+msgctxt "pbV587"
+msgid "Adults only"
 msgstr ""
 
 #: src/components/site-menu.tsx

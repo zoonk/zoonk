@@ -1848,9 +1848,10 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "ページが見つかりません"
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
 #: src/app/[lang]/continue/page.tsx
-msgctxt "HdN0nR"
-msgid "Your questions here"
+msgctxt "t84KFp"
+msgid "What you ask {brand} for"
 msgstr ""
 
 #: src/app/[lang]/continue/page.tsx
@@ -1872,6 +1873,13 @@ msgstr ""
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
 msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/app/[lang]/continue/page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "プライバシーポリシー"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "acrOoz"
@@ -2398,6 +2406,21 @@ msgstr ""
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr ""
+
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "やりたいこと"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3947,13 +3970,6 @@ msgstr "ツール"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "料金を見る"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "やりたいこと"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6721,11 +6737,6 @@ msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "言語"
 
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "学習計画を作る"
-
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
@@ -6784,12 +6795,6 @@ msgstr "© {year} Zoonk"
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"
-
-#. [policy-link] A public footer link to Zoonk’s privacy policy.
-#: src/components/public/public-footer.tsx
-msgctxt "cXBJ7U"
-msgid "Privacy"
-msgstr "プライバシーポリシー"
 
 #: src/components/public/public-footer.tsx
 msgctxt "xkr-zo"

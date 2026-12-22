@@ -2,12 +2,12 @@ import "@/app/utilities.css";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { Avatar, AvatarFallback } from "@zoonk/ui/components/avatar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
-import { ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon, UserRoundIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -47,19 +47,29 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
   const name = user.name.split(" ")[0] || user.name;
 
   const rows = [
-    { detail: user.username && `@${user.username}`, icon: UserRoundIcon, label: user.name },
-    { icon: MailIcon, label: user.email },
-    { icon: MessageCircleIcon, label: t("Your questions here") },
-    { icon: ChartNoAxesColumnIcon, label: t("Your progress here") },
+    {
+      detail: user.username && `@${user.username}`,
+      label: user.name,
+      mark: <PersonAvatar person={user} />,
+    },
+    { label: user.email, mark: <MailIcon /> },
+    {
+      label: t({
+        description:
+          "In the list of what a company sees about someone: what they asked for help with on its page.",
+        message: "What you ask {brand} for",
+        values: { brand },
+      }),
+      mark: <MessageCircleIcon />,
+    },
+    { label: t("Your progress here"), mark: <ChartNoAxesColumnIcon /> },
   ];
 
   return (
     <div className="flex min-h-dvh flex-col p-5">
       <header className="flex items-center justify-between">
         <ZoonkLogo className="size-7" />
-        <Avatar>
-          <AvatarFallback>{user.name[0]}</AvatarFallback>
-        </Avatar>
+        <PersonAvatar person={user} size="default" />
       </header>
       <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
         <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
@@ -69,16 +79,26 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         <section className="flex flex-col gap-3 text-sm">
           <h2 className="font-semibold">{t("What {brand} sees", { brand })}</h2>
           <ul className="divide-y">
-            {rows.map(({ icon: Icon, label, detail }) => (
+            {rows.map(({ detail, label, mark }) => (
               <li className="flex min-h-11 items-center gap-3 py-2 wrap-anywhere" key={label}>
-                <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
+                <span
+                  aria-hidden="true"
+                  className="text-muted-foreground flex size-6 shrink-0 items-center justify-center [&>svg]:size-4"
+                >
+                  {mark}
+                </span>
                 {label}
                 {detail && <span className="text-muted-foreground ms-auto text-xs">{detail}</span>}
               </li>
             ))}
           </ul>
         </section>
-        <p className="text-sm">{t("{brand} can email you. Adults only.", { brand })}</p>
+        <p className="text-sm">
+          {t("{brand} can email you. Adults only.", { brand })}{" "}
+          <Link className="soft-link font-medium" href="/privacy#companies">
+            {t("Privacy")}
+          </Link>
+        </p>
         <form
           {...{ [OPENS_PAGE_ATTRIBUTE]: "" }}
           action={action}
