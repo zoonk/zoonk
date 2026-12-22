@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type UsageDecision } from "../../entitlements/contract";
 import { runMetered } from "../../entitlements/run-metered";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import {
   type MaterialPage,
   findMaterialPage,
@@ -54,7 +54,7 @@ function toCitations({
 export async function answerMaterialQuestion(
   input: MaterialQuestionInput,
 ): Promise<MaterialQuestionResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
