@@ -17,6 +17,7 @@ import { useLessonPlayer } from "../../lesson/lesson-player-context";
 import { type LessonPlayerState } from "../../lesson/lesson-player-state";
 import { LessonStepActions } from "../../lesson/lesson-step-actions";
 import { useLeftHanded } from "./left-handed";
+import { useMicrophoneNote } from "./microphone-note";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, type PlayStep, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
@@ -65,6 +66,7 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
   const { actions, screen, state } = useLessonPlayer();
   const { isOn: isFlipped } = useLeftHanded();
   const send = useSendPlayed(stepId);
+  const microphoneNote = useMicrophoneNote();
   const view = screen.practice?.view;
 
   const set = usePlaySet({
@@ -109,7 +111,11 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
                   void set.start({ again: true });
                 }}
               >
-                {t("Again")}
+                {t({
+                  description: "[replay] Button that plays the finished set once more.",
+                  id: "playSetAgain",
+                  message: "Again",
+                })}
               </QuestionSecondAction>
             }
           >
@@ -142,7 +148,7 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
         </InteractiveStepLayout>
       </div>
 
-      <TaskActionBar>
+      <TaskActionBar note={microphoneNote}>
         <LessonStepActions
           backEnabled={screen.canGoBack}
           onBack={actions.goBack}

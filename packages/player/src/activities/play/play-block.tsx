@@ -40,6 +40,7 @@ import { keep, readKept } from "../../_utils/kept-on-device";
 import { CanvasBoundary } from "../browser-canvas";
 import { notationEngine } from "../notation-player/notation-engine";
 import { LeftHandedProvider, type LeftHandedSetting, useLeftHanded } from "./left-handed";
+import { useMicrophoneNote } from "./microphone-note";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, partSegments, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
@@ -106,6 +107,7 @@ function BridgeView({
   const t = useExtracted();
   const words = useSetWords(score);
   const { isOn: isFlipped } = useLeftHanded();
+  const microphoneNote = useMicrophoneNote();
 
   return (
     <>
@@ -113,7 +115,7 @@ function BridgeView({
         <h1 className="text-title">{t("Keep the screen where you can see it")}</h1>
         <PlayBridgePicture isFlipped={isFlipped} score={score} />
       </TaskBody>
-      <TaskActionBar>
+      <TaskActionBar note={microphoneNote}>
         <TaskActions
           secondary={
             <QuestionSecondAction onClick={() => onStart({ along: true })}>
@@ -163,7 +165,11 @@ function ResultView({
         <TaskActions
           secondary={
             <QuestionSecondAction disabled={finishing} onClick={onAgain}>
-              {t("Again")}
+              {t({
+                description: "[replay] Button that plays the finished set once more.",
+                id: "playSetAgain",
+                message: "Again",
+              })}
             </QuestionSecondAction>
           }
         >

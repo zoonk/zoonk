@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.play.MicrophoneNote
 import com.zoonk.android.feature.activities.play.PlayBar
 import com.zoonk.android.feature.activities.play.PlayBridgePages
 import com.zoonk.android.feature.activities.play.PlayFrame
@@ -94,10 +95,18 @@ internal fun PlayPractice(
         actions = { actions(if (view == PlayView.Set) ({ close -> PlayMenuItems(model, start, close) }) else null) },
         progress = { Segments(screen.segments, state) },
         note =
-            if (view == PlayView.Result && state.checkFailed) {
-                { Text(stringResource(R.string.player_practice_error), color = MaterialTheme.colorScheme.error) }
-            } else {
-                null
+            when {
+                view == PlayView.Bridge && !model.hasListened -> {
+                    { MicrophoneNote() }
+                }
+
+                view == PlayView.Result && state.checkFailed -> {
+                    { Text(stringResource(R.string.player_practice_error), color = MaterialTheme.colorScheme.error) }
+                }
+
+                else -> {
+                    null
+                }
             },
         bottomBar = {
             when (view) {

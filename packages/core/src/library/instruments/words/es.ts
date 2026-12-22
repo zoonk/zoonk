@@ -101,7 +101,7 @@ export const es: LanguageWords = {
         },
         leaps: {
           body: {
-            text: "Sopla más rápido para subir. Apretar más los labios no ayuda.",
+            text: "Sopla más rápido para subir. Apretar más contra los labios no ayuda.",
             title: "Aire más rápido, nota más aguda",
           },
         },
@@ -269,7 +269,7 @@ export const es: LanguageWords = {
             title: "Postura alta, aire abajo",
           },
           bridge: {
-            text: "Tararea una nota cómoda y partimos de ahí. Nada se graba.",
+            text: "Tararea una nota cómoda y partimos de ahí.",
             title: "Empieza donde te sea fácil",
           },
           canDo: "Cantar tres notas y el comienzo de una melodía",
@@ -482,7 +482,7 @@ export const es: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk escucha en este dispositivo. Nada se graba.",
+        text: "Tómate tu tiempo. Zoonk espera hasta oírte.",
         title: "Pon la pantalla donde la veas",
       },
       canDo: "Tocar tres notas y el comienzo de una melodía",
@@ -496,7 +496,7 @@ export const es: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk escucha en este dispositivo. Nada se graba.",
+        text: "Tómate tu tiempo. Zoonk espera hasta oírte.",
         title: "Pon la pantalla donde la veas",
       },
       canDo: "Hacer un sonido largo y parejo",

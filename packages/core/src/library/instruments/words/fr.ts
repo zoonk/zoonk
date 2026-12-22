@@ -272,7 +272,7 @@ export const fr: LanguageWords = {
             title: "Le corps droit, le souffle en bas",
           },
           bridge: {
-            text: "Fredonne une note confortable et on part de là. Rien n’est enregistré.",
+            text: "Fredonne une note confortable et on part de là.",
             title: "Commence là où c’est facile",
           },
           canDo: "Chanter trois notes et le début d’un air",
@@ -485,7 +485,7 @@ export const fr: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk écoute sur cet appareil. Rien n’est enregistré.",
+        text: "Prends ton temps. Zoonk attend de t’entendre.",
         title: "Pose l’écran où tu le vois bien",
       },
       canDo: "Jouer trois notes et le début d’un air",
@@ -499,7 +499,7 @@ export const fr: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk écoute sur cet appareil. Rien n’est enregistré.",
+        text: "Prends ton temps. Zoonk attend de t’entendre.",
         title: "Pose l’écran où tu le vois bien",
       },
       canDo: "Faire un son long et régulier",

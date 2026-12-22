@@ -263,7 +263,7 @@ export const pl: LanguageWords = {
             title: "Stań prosto, oddychaj nisko",
           },
           bridge: {
-            text: "Zanuć wygodny dźwięk, a zaczniemy od niego. Nic nie jest nagrywane.",
+            text: "Zanuć wygodny dźwięk, a zaczniemy od niego.",
             title: "Zacznij tam, gdzie łatwo",
           },
           canDo: "Zaśpiewać trzy dźwięki i początek melodii",
@@ -461,7 +461,7 @@ export const pl: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk słucha na tym urządzeniu. Nic nie jest nagrywane.",
+        text: "Nie spiesz się. Zoonk czeka, aż cię usłyszy.",
         title: "Ustaw ekran tak, żeby go widzieć",
       },
       canDo: "Zagrać trzy dźwięki i początek melodii",
@@ -475,7 +475,7 @@ export const pl: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk słucha na tym urządzeniu. Nic nie jest nagrywane.",
+        text: "Nie spiesz się. Zoonk czeka, aż cię usłyszy.",
         title: "Ustaw ekran tak, żeby go widzieć",
       },
       canDo: "Wydobyć jeden długi, równy dźwięk",

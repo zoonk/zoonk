@@ -272,7 +272,7 @@ export const de: LanguageWords = {
             title: "Steh aufrecht, atme tief",
           },
           bridge: {
-            text: "Summ einen bequemen Ton und wir beginnen dort. Nichts wird aufgenommen.",
+            text: "Summ einen bequemen Ton und wir beginnen dort.",
             title: "Fang da an, wo es leicht ist",
           },
           canDo: "Drei Töne und den Anfang einer Melodie singen",
@@ -337,7 +337,7 @@ export const de: LanguageWords = {
         },
         leaps: {
           body: {
-            text: "Manche Sprünge bewegen viele Finger. Lass sie alle im selben Moment los.",
+            text: "Manche Sprünge bewegen viele Finger. Beweg sie alle im selben Moment.",
             title: "Alle zusammen",
           },
         },
@@ -488,7 +488,7 @@ export const de: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk hört auf diesem Gerät zu. Nichts wird aufgenommen.",
+        text: "Lass dir Zeit. Zoonk wartet, bis du zu hören bist.",
         title: "Stell alles gut sichtbar hin",
       },
       canDo: "Drei Töne und den Anfang einer Melodie spielen",
@@ -502,7 +502,7 @@ export const de: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk hört auf diesem Gerät zu. Nichts wird aufgenommen.",
+        text: "Lass dir Zeit. Zoonk wartet, bis du zu hören bist.",
         title: "Stell alles gut sichtbar hin",
       },
       canDo: "Einen langen, ruhigen Ton erzeugen",

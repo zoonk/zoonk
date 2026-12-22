@@ -227,7 +227,7 @@ export const tr: LanguageWords = {
             title: "Dik dur, derinden nefes al",
           },
           bridge: {
-            text: "Rahat bir nota mırıldan, oradan başlayalım. Hiçbir şey kaydedilmez.",
+            text: "Rahat bir nota mırıldan, oradan başlayalım.",
             title: "Sana kolay gelen yerden başla",
           },
           canDo: "Üç nota ve bir ezginin başını söylemek",
@@ -404,7 +404,7 @@ export const tr: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez.",
+        text: "Acele etme. Zoonk seni duyana kadar bekler.",
         title: "Ekranı görebileceğin bir yere koy",
       },
       canDo: "Üç nota ve bir ezginin başını çalmak",
@@ -415,7 +415,7 @@ export const tr: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez.",
+        text: "Acele etme. Zoonk seni duyana kadar bekler.",
         title: "Ekranı görebileceğin bir yere koy",
       },
       canDo: "Uzun ve dengeli bir ses çıkarmak",

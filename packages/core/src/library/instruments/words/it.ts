@@ -269,7 +269,7 @@ export const it: LanguageWords = {
             title: "Schiena dritta, respiro basso",
           },
           bridge: {
-            text: "Canticchia una nota comoda e partiamo da lì. Niente viene registrato.",
+            text: "Canticchia una nota comoda e partiamo da lì.",
             title: "Comincia dove ti viene facile",
           },
           canDo: "Cantare tre note e l’inizio di una melodia",
@@ -482,7 +482,7 @@ export const it: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk ascolta su questo dispositivo. Niente viene registrato.",
+        text: "Fai con calma. Zoonk aspetta di sentirti.",
         title: "Metti lo schermo dove lo vedi bene",
       },
       canDo: "Suonare tre note e l’inizio di una melodia",
@@ -493,7 +493,7 @@ export const it: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk ascolta su questo dispositivo. Niente viene registrato.",
+        text: "Fai con calma. Zoonk aspetta di sentirti.",
         title: "Metti lo schermo dove lo vedi bene",
       },
       canDo: "Fare un suono lungo e regolare",

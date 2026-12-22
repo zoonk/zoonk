@@ -98,7 +98,7 @@ export const pt: LanguageWords = {
         },
         leaps: {
           body: {
-            text: "Sopre mais rápido para subir. Apertar os lábios com mais força não ajuda.",
+            text: "Sopre mais rápido para subir. Pressionar mais contra os lábios não ajuda.",
             title: "Ar mais rápido, nota mais aguda",
           },
         },
@@ -267,7 +267,7 @@ export const pt: LanguageWords = {
             title: "Corpo ereto, ar embaixo",
           },
           bridge: {
-            text: "Cante de boca fechada uma nota confortável e a gente parte dela. Nada é gravado.",
+            text: "Cante de boca fechada uma nota confortável e a gente parte dela.",
             title: "Comece onde for fácil",
           },
           canDo: "Cantar três notas e o começo de uma música",
@@ -327,7 +327,7 @@ export const pt: LanguageWords = {
         },
         leaps: {
           body: {
-            text: "Alguns saltos mexem muitos dedos. Solte todos no mesmo instante.",
+            text: "Alguns saltos mexem muitos dedos. Mexa todos no mesmo instante.",
             title: "Mexa todos juntos",
           },
         },
@@ -478,7 +478,7 @@ export const pt: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "O Zoonk ouve neste aparelho. Nada é gravado.",
+        text: "Vá com calma. O Zoonk espera até ouvir você.",
         title: "Deixe a tela onde você consiga ver",
       },
       canDo: "Tocar três notas e o começo de uma música",
@@ -492,7 +492,7 @@ export const pt: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "O Zoonk ouve neste aparelho. Nada é gravado.",
+        text: "Vá com calma. O Zoonk espera até ouvir você.",
         title: "Deixe a tela onde você consiga ver",
       },
       canDo: "Fazer um som longo e firme",

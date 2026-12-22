@@ -21,6 +21,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.feature.activities.play.LocalLeftHanded
+import com.zoonk.android.feature.activities.play.MicrophoneNote
 import com.zoonk.android.feature.activities.play.PlayBar
 import com.zoonk.android.feature.activities.play.PlayBridgePages
 import com.zoonk.android.feature.activities.play.PlayFrame
@@ -133,10 +134,18 @@ private fun PlayBlockSet(
             }
         },
         note =
-            if (finish == PlayBlockViewModel.Finish.Failed) {
-                { Text(stringResource(R.string.player_practice_error), color = MaterialTheme.colorScheme.error) }
-            } else {
-                null
+            when {
+                !isPlaying && !isDone && !model.hasListened -> {
+                    { MicrophoneNote() }
+                }
+
+                finish == PlayBlockViewModel.Finish.Failed -> {
+                    { Text(stringResource(R.string.player_practice_error), color = MaterialTheme.colorScheme.error) }
+                }
+
+                else -> {
+                    null
+                }
             },
         bottomBar = {
             when {

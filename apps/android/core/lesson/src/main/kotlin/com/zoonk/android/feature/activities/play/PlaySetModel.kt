@@ -33,6 +33,7 @@ class PlaySetModel(
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val tuned = TunedOnDevice(context)
+    private val listened = ListenedOnDevice(context)
     private val music = MusicAudio(context)
     private val listening = InstrumentListening(context, music)
     private val sound = InstrumentSound(set, music)
@@ -49,6 +50,7 @@ class PlaySetModel(
 
     val snapshot: PlaySnapshot get() = session.snapshot
     val canListen: Boolean get() = listening.hasPermission
+    val hasListened: Boolean get() = listened.hasListened
 
     /** Between Start and the microphone's first sound. */
     var isOpening by mutableStateOf(false)
@@ -122,7 +124,10 @@ class PlaySetModel(
     }
 
     private fun heard(heard: Heard) {
-        if (isOpening) begin(ear)
+        if (isOpening) {
+            listened.keepListened()
+            begin(ear)
+        }
         pitch = heard.reading.midi
         readLevel(heard.reading.level.db)
         session.hear(heard.events.map { HeardEvent((heard.openedAt + it.at) * MS, it) }, heard.reading.midi)

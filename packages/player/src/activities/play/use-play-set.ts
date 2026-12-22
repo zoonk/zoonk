@@ -8,6 +8,7 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { type InstrumentEar, openInstrumentEar } from "./instrument-ear";
+import { keepListened } from "./microphone-note";
 import { createPlaySession } from "./play-session";
 import { type PlayWork, newPlayWork } from "./play-work";
 import { keepTuned, needsTuning } from "./tuned-on-device";
@@ -95,6 +96,11 @@ export function usePlaySet({
     }
 
     ear.current = opened?.data ?? null;
+
+    if (ear.current) {
+      keepListened();
+    }
+
     setProblem(opened?.error ? getMicrophoneProblem(opened.error) : null);
     setIsOpening(false);
     next.start({ ear: ear.current, tunes: "strings" in drawing && needsTuning(id) });

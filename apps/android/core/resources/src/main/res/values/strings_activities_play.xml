@@ -13,10 +13,12 @@
     <string name="activities_play_continue">Continue</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="activities_play_start">Start</string>
+    <!-- [replay] Button that plays the finished set once more. -->
     <string name="activities_play_again">Again</string>
     <string name="activities_play_microphone_off">Microphone is off</string>
     <string name="activities_play_hum">Hum a note that feels easy</string>
     <string name="activities_play_hear">Hear it</string>
+    <string name="activities_play_listens_here">Zoonk listens on this device. Nothing is recorded.</string>
     <string name="activities_play_keep_in_sight">Keep the screen where you can see it</string>
     <string name="activities_play_played">What you played</string>
     <string name="activities_play_played_along">You played along</string>

@@ -263,7 +263,7 @@ export const en: LanguageWords = {
             title: "Stand tall, breathe low",
           },
           bridge: {
-            text: "Hum any note that feels good and we’ll begin there. Nothing is recorded.",
+            text: "Hum any note that feels good and we’ll begin there.",
             title: "Start where it’s easy",
           },
           canDo: "Sing three notes and the start of a tune",
@@ -468,7 +468,7 @@ export const en: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk listens on this device. Nothing is recorded.",
+        text: "Take your time. Zoonk waits until it hears you.",
         title: "Put the screen where you can see it",
       },
       canDo: "Play three notes and the start of a tune",
@@ -482,7 +482,7 @@ export const en: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk listens on this device. Nothing is recorded.",
+        text: "Take your time. Zoonk waits until it hears you.",
         title: "Put the screen where you can see it",
       },
       canDo: "Make one long, steady sound",

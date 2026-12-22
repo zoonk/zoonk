@@ -44,7 +44,7 @@ function playSet({ instrument, parts }: { instrument: string; parts: Part[] }) {
     fields: { instrument, parts },
     practice: {
       bridge: {
-        text: "Your phone listens. Nothing is recorded.",
+        text: "Take your time. Zoonk waits until it hears you.",
         title: "Put the phone where you can see it",
       },
       hints: [],

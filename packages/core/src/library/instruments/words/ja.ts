@@ -237,7 +237,7 @@ export const ja: LanguageWords = {
             title: "まっすぐ立って、深く息を",
           },
           bridge: {
-            text: "出しやすい音をハミングすると、そこから始まります。録音はしません。",
+            text: "出しやすい音をハミングすると、そこから始まります。",
             title: "楽なところから始めましょう",
           },
           canDo: "三つの音と曲の出だしを歌う",
@@ -429,7 +429,7 @@ export const ja: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonkはこの端末の中で音を聴きます。録音はしません。",
+        text: "ゆっくりで大丈夫です。音が聴こえるまで待ちます。",
         title: "画面を見やすい場所に置きましょう",
       },
       canDo: "三つの音と曲の出だしを演奏する",
@@ -443,7 +443,7 @@ export const ja: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonkはこの端末の中で音を聴きます。録音はしません。",
+        text: "ゆっくりで大丈夫です。音が聴こえるまで待ちます。",
         title: "画面を見やすい場所に置きましょう",
       },
       canDo: "長く安定した音を一つ出す",

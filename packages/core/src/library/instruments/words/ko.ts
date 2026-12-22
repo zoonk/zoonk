@@ -224,7 +224,7 @@ export const ko: LanguageWords = {
             title: "곧게 서서 깊게 숨 쉬기",
           },
           bridge: {
-            text: "편한 음을 흥얼거리면 거기서 시작해요. 녹음은 하지 않아요.",
+            text: "편한 음을 흥얼거리면 거기서 시작해요.",
             title: "편한 곳에서 시작하세요",
           },
           canDo: "세 음과 곡의 첫머리 부르기",
@@ -395,7 +395,7 @@ export const ko: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Zoonk는 이 기기 안에서만 소리를 들어요. 녹음은 하지 않아요.",
+        text: "천천히 하세요. 소리가 들릴 때까지 기다려요.",
         title: "화면을 잘 보이는 곳에 두세요",
       },
       canDo: "세 음과 곡의 첫머리 연주하기",
@@ -406,7 +406,7 @@ export const ko: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Zoonk는 이 기기 안에서만 소리를 들어요. 녹음은 하지 않아요.",
+        text: "천천히 하세요. 소리가 들릴 때까지 기다려요.",
         title: "화면을 잘 보이는 곳에 두세요",
       },
       canDo: "길고 고른 소리 한 번 내기",
