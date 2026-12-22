@@ -56,6 +56,7 @@
     "./brands/billing/hold-lesson-writing": "./src/brands/billing/hold-lesson-writing.ts",
     "./brands/billing/hold-request-work": "./src/brands/billing/hold-request-work.ts",
     "./brands/billing/holds": "./src/brands/billing/holds.ts",
+    "./brands/billing/settle-checkout": "./src/brands/billing/settle-checkout.ts",
     "./brands/capabilities/check-tool-token": "./src/brands/capabilities/check-tool-token.ts",
     "./brands/capabilities/define-capability": "./src/brands/capabilities/define-capability.ts",
     "./brands/capabilities/list-companies": "./src/brands/capabilities/list-companies.ts",
