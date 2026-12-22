@@ -94,18 +94,25 @@ export function useConnectCall({
       onReserved(setup.talkSeconds);
       const { length, turns } = prepare(setup, Date.now());
 
-      const created: LiveCallSession = opened.live.createLiveCallSession({
-        onEvent: (event) => handleEvent(created, event, length),
-        onLost: () => {
-          stopEnding();
-          fail(phaseRef.current === "live" ? "dropped" : "connect");
-        },
-        sessionUrl: setup.sessionUrl,
-        turns,
-      });
+      const onLost = () => {
+        stopEnding();
+        fail(phaseRef.current === "live" ? "dropped" : "connect");
+      };
 
-      keepSession(created);
-      void created.connect(opened.audio.stream);
+      try {
+        const created: LiveCallSession = opened.live.createLiveCallSession({
+          onEvent: (event) => handleEvent(created, event, length),
+          onLost,
+          sessionUrl: setup.sessionUrl,
+          turns,
+        });
+
+        keepSession(created);
+        void created.connect(opened.audio.stream);
+      } catch {
+        // A browser with calls turned off throws on the connection itself.
+        onLost();
+      }
     },
     [
       fail,

@@ -30,8 +30,8 @@ export type ConversationConnection =
 
 export type CallConnectionActions = {
   connect: () => Promise<ConversationConnection>;
-  /** Tells the server the learner left the call, which settles it. */
-  end: (connectionId: string) => Promise<unknown>;
+  /** Tells the server the learner left the call, which settles it. False when it didn't hear. */
+  end: (connectionId: string) => Promise<boolean>;
 };
 
 const FAILED = { status: "failed" } as const;
@@ -53,14 +53,13 @@ export function useCallConnection(actions: CallConnectionActions) {
     const id = connectionId.current;
 
     if (id) {
-      ending.current ??= actionsRef.current.end(id).then(
-        () => {
-          told.current = true;
-        },
-        () => {
-          ending.current = null;
-        },
-      );
+      ending.current ??= actionsRef.current
+        .end(id)
+        .catch(() => false)
+        .then((heard) => {
+          told.current ||= heard;
+          ending.current = heard ? ending.current : null;
+        });
 
       await ending.current;
     }

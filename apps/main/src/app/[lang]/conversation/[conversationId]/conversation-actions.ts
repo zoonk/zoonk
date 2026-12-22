@@ -59,10 +59,12 @@ export async function connectConversationAction({
 export async function endConversationConnectionAction(
   conversationId: string,
   connectionId: string,
-): Promise<void> {
-  await postAsLearner({
+): Promise<boolean> {
+  const response = await postAsLearner({
     path: `/v1/language-conversations/${conversationId}/connections/${connectionId}/end`,
   });
+
+  return response.ok;
 }
 
 export async function checkObjectivesAction(
