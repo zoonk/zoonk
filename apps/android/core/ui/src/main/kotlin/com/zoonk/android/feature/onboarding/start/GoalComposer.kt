@@ -169,7 +169,7 @@ fun AttachButton(
             }
             AttachItem(R.string.onboarding_attach_choose_file, R.drawable.ic_description) {
                 open = false
-                files.launch(UPLOAD_CONTENT_TYPES.toTypedArray())
+                files.launch((UPLOAD_CONTENT_TYPES + ANDROID_CSV_TYPE).toTypedArray())
             }
         }
     }
@@ -665,6 +665,9 @@ fun SignUpPrompt(
     )
 }
 
+/** What many Android versions call a CSV file, which the API knows as `text/csv`. */
+private const val ANDROID_CSV_TYPE = "text/comma-separated-values"
+
 fun ContentResolver.picked(uri: Uri): PickedFile {
     var name = uri.lastPathSegment ?: "file"
     var size: Long? = null
@@ -674,7 +677,8 @@ fun ContentResolver.picked(uri: Uri): PickedFile {
             if (!cursor.isNull(1)) size = cursor.getLong(1)
         }
     }
-    return PickedFile(name = name, mimeType = getType(uri), size = size, open = {
+    val mimeType = getType(uri).let { if (it == ANDROID_CSV_TYPE) "text/csv" else it }
+    return PickedFile(name = name, mimeType = mimeType, size = size, open = {
         openInputStream(uri)
             ?: throw java.io.IOException("Unreadable $uri")
     })

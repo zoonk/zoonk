@@ -15,12 +15,17 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
+import { checkLessonStep } from "../../lesson-player/check-lesson-step";
+import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { planLessonSplits } from "../../library/curriculum/save-lesson-specs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { listGoalPreparation } from "../../lookahead/goal-preparation";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import {
@@ -194,6 +199,54 @@ async function writeFirstStopInSteps(goalId: string) {
   return { lessonId, target, written };
 }
 
+/** What the lesson's own run would write. */
+async function writeLesson(lessonId: string) {
+  await prisma.step.create({
+    data: {
+      ...PROVENANCE,
+      content: playableStepContent.check,
+      kind: "check",
+      lessonId,
+      position: 0,
+    },
+  });
+
+  await prisma.lesson.update({
+    data: { contentStatus: "completed", specStatus: "completed" },
+    where: { id: lessonId },
+  });
+}
+
+async function study({ goalId, lessonId }: { goalId: string; lessonId: string }) {
+  const timeZone = "UTC";
+  const started = await startLibraryLesson({ input: { goalId, timeZone }, lessonId });
+
+  if (started.status !== "started") {
+    throw new Error(`The lesson didn't open: ${started.status}`);
+  }
+
+  const { runId } = started.run;
+  const steps = await prisma.step.findMany({ where: { kind: "check", lessonId } });
+
+  await Promise.all(
+    steps.map((step) => {
+      const { options } = parseStepContent("check", step.content);
+      const optionId = options.find((option) => option.isCorrect)?.id ?? "";
+
+      return checkLessonStep({
+        input: { answer: { kind: "check", optionId }, durationMs: 5000, runId, timeZone },
+        stepId: step.id,
+      });
+    }),
+  );
+
+  const finished = await completeLibraryLesson({ input: { runId, timeZone }, lessonId });
+
+  if (finished.status !== "completed") {
+    throw new Error(`The lesson didn't finish: ${finished.status}`);
+  }
+}
+
 describe("a problem brought to a company", () => {
   it("is saved once when two people bring it in different words at the same moment", async () => {
     const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
@@ -220,6 +273,48 @@ describe("a problem brought to a company", () => {
     );
 
     expect(saved.map((result) => result.status).toSorted()).toStrictEqual(["saved", "searchAgain"]);
+  });
+
+  it("is the one already there when the reading recognizes it, even said with private details", async () => {
+    const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
+    mockNeed();
+    const problemId = await readRequestInSteps(await ask({ ...brand, user: first }));
+
+    const line = "Reminds all 48,213 of them";
+    const products = [{ key: "P1", line }];
+    mockNeed({ isPersonal: true, products, sameAs: "N1", title: "Get my 48,213 invoices paid" });
+    const requestId = await ask({ ...brand, user: second, words: "48,213 invoices, none paid" });
+
+    await expect(readRequestInSteps(requestId)).resolves.toBe(problemId);
+
+    const { problems } = vi.mocked(understandBrandNeed).mock.lastCall?.[0] ?? {};
+
+    expect(problems).toStrictEqual([{ key: "N1", title: "Get paid on time" }]);
+
+    // The same words can't lend their private line to a problem nobody has read yet.
+    await prisma.brandProblemProduct.deleteMany({ where: { problemId: problemId ?? "" } });
+
+    await expect(
+      readRequestInSteps(
+        await ask({ ...brand, user: second, words: "48,213 invoices, still none paid" }),
+      ),
+    ).resolves.toBeNull();
+
+    await expect(
+      prisma.brandProblem.findMany({
+        include: { products: true },
+        where: { organizationId: brand.organizationId },
+      }),
+    ).resolves.toMatchObject([{ id: problemId, products: [] }]);
+
+    mockNeed({ outcome: "unsafe", sameAs: "N1" });
+    const refusedId = await ask({ ...brand, user: second, words: "do harm" });
+
+    await expect(readRequestInSteps(refusedId)).resolves.toBeNull();
+
+    await expect(getBrandRequest({ requestId: refusedId })).resolves.toMatchObject({
+      request: { status: "unsafe" },
+    });
   });
 
   it("gets one course however many people start its plan at once", async () => {
@@ -523,6 +618,12 @@ describe("the plan it leads to", () => {
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
 
+    const [, second] = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      where: { plan: { goalId } },
+    });
+
+    expect(second?.kind).toBe("lesson");
     await expect(findFirstStop({ goalId })).resolves.toBeNull();
 
     await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
@@ -538,6 +639,34 @@ describe("the plan it leads to", () => {
     await expect(prisma.goal.findUnique({ where: { id: goalId } })).resolves.toMatchObject({
       openingLessonId: lessonId,
     });
+  });
+
+  it("can be studied from its first stop to its last lesson, with a replan on the way", async () => {
+    const { answer, brand, goalId, user } = await planned();
+    const { lessonId: firstStopId } = await writeFirstStopInSteps(goalId);
+    const lessonIds = [firstStopId, ...answer.lessonIds];
+    await Promise.all(answer.lessonIds.map((lessonId) => writeLesson(lessonId)));
+    mockVisitor({ organizationId: brand.organizationId, user });
+
+    for (const [index, lessonId] of lessonIds.entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- Lessons are studied one after another.
+      await study({ goalId, lessonId });
+
+      if (index === 1) {
+        // oxlint-disable-next-line no-await-in-loop -- The replan lands between two lessons.
+        await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+        // oxlint-disable-next-line no-await-in-loop -- The replan lands between two lessons.
+        await refreshGoalPath({ goalId });
+      }
+    }
+
+    const items = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      select: { lessonId: true, status: true },
+      where: { kind: "lesson", plan: { goalId } },
+    });
+
+    expect(items).toStrictEqual(lessonIds.map((lessonId) => ({ lessonId, status: "done" })));
   });
 
   it("writes only the lesson after the one being studied", async () => {

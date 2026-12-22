@@ -19,7 +19,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContentFixChanges } from "../_components/content-fix-changes";
-import { ReviewBar, ReviewBarSkeleton } from "../_components/content-fix-decision";
+import { FixReviewBar, ReviewBarSkeleton } from "../_components/content-fix-decision";
 import { ContentFixEffects } from "../_components/content-fix-effects";
 import { ContentFixTechnicalDetails, proposalFacts } from "../_components/content-fix-facts";
 import { ContentFixMedia, MediaWaitingNote } from "../_components/content-fix-media";
@@ -218,7 +218,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
       <AdminDetailBody
         bar={
           isProposed || (fix.status === "approved" && fix.deciderId === viewer.id) ? (
-            <ReviewBar
+            <FixReviewBar
               approveLabel="Approve with passkey"
               batchId={fix.batchId}
               finishing={isProposed ? 0 : 1}

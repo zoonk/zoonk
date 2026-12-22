@@ -50,7 +50,7 @@ model BrandSite {
 }
 
 /// `explorer` holds only the stops, bars and words. Core draws the activity on read. `productLines` is
-/// `[{ productId, line }]`, in the page's order.
+/// `[{ productId, line }]`, in the page's order. `example` finishes the box's label, "I want to".
 model BrandPage {
   id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid

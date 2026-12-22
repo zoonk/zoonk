@@ -1,7 +1,7 @@
 import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
-import { buildAuthLoginUrl } from "@zoonk/utils/origin";
+import { type AuthLoginError, buildAuthLoginUrl } from "@zoonk/utils/origin";
 import {
   USAGE_DATA_COOKIE,
   parseUsageDataCookie,
@@ -53,19 +53,30 @@ export function getUsageDataSharing(request: NextRequest): boolean | null {
   });
 }
 
+/** What the callback sent back to `/login` with, so the login says it and waits for a press. */
+export function readLoginError(searchParams: URLSearchParams): AuthLoginError | null {
+  const error = searchParams.get("error");
+
+  if (error === "failed") {
+    return "failed";
+  }
+
+  return error === "auth" ? "expired" : null;
+}
+
 /**
  * A route-based login binds state only on a document navigation, including a Link's document
  * fallback. `shareUsageData` comes only from the app that keeps the visitor's choice (Main).
  */
 export function startOneTimeTokenLogin({
   callbackPath,
-  expired = false,
+  error = null,
   locale,
   request,
   shareUsageData = null,
 }: {
   callbackPath: string;
-  expired?: boolean;
+  error?: AuthLoginError | null;
   locale: SupportedLocale;
   request: NextRequest;
   shareUsageData?: boolean | null;
@@ -83,7 +94,7 @@ export function startOneTimeTokenLogin({
 
   const headers = new Headers({
     "Cache-Control": "no-store",
-    Location: buildAuthLoginUrl({ callbackUrl, expired, locale, shareUsageData }),
+    Location: buildAuthLoginUrl({ callbackUrl, error, locale, shareUsageData }),
   });
 
   headers.append("set-cookie", getLoginStateCookie({ secure: origin.startsWith("https:"), state }));

@@ -40,19 +40,19 @@ export function getAppProtocol(): "http" | "https" {
   return isLocalhostSupported() && !getBaseUrl().startsWith("https:") ? "http" : "https";
 }
 
-/** @public */
-export const AUTH_LOGIN_EXPIRED_ERROR = "expired";
+/** Why a login starts over: it waited too long, or it broke on our side. */
+export type AuthLoginError = "expired" | "failed";
 
 export const AUTH_LOGIN_USAGE_DATA_PARAM = "usageData";
 
 export function buildAuthLoginUrl({
   callbackUrl,
-  expired = false,
+  error = null,
   locale,
   shareUsageData = null,
 }: {
   callbackUrl: string;
-  expired?: boolean;
+  error?: AuthLoginError | null;
   locale: SupportedLocale;
   shareUsageData?: boolean | null;
 }): string {
@@ -60,8 +60,8 @@ export function buildAuthLoginUrl({
   authUrl.searchParams.set("locale", locale);
   authUrl.searchParams.set("redirectTo", callbackUrl);
 
-  if (expired) {
-    authUrl.searchParams.set("error", AUTH_LOGIN_EXPIRED_ERROR);
+  if (error) {
+    authUrl.searchParams.set("error", error);
   }
 
   if (shareUsageData !== null) {

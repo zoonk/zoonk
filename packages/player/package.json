@@ -16,6 +16,7 @@
     "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",
     "./mind-maps/mind-map-deck": "./src/mind-maps/mind-map-deck.ts",
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
+    "./activities/activity-explore": "./src/activities/activity-explore.tsx",
     "./preview/activity-answers": "./src/preview/activity-answers.ts",
     "./preview/player-preview": "./src/preview/player-preview.tsx",
     "./preview/preview-action": "./src/preview/preview-action.tsx",

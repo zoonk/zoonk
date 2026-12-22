@@ -56,6 +56,7 @@ export const instant = {
       ],
       params: {
         attemptId: "sample",
+        batchId: "sample",
         blockId: "sample",
         brandSlug: "sample",
         chapterId: "sample",
@@ -66,6 +67,7 @@ export const instant = {
         courseSlug: "sample",
         goalId: "sample",
         id: "sample",
+        invitationId: "sample",
         lang: "en",
         lessonId: "sample",
         lessonSlug: "sample",
@@ -79,6 +81,7 @@ export const instant = {
         testOutId: "sample",
       },
       searchParams: {
+        access: null,
         again: null,
         answer: null,
         at: null,

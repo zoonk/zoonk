@@ -10,7 +10,7 @@ import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixt
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 
-export function subscribe(organizationId: string) {
+function subscribe(organizationId: string) {
   return prisma.subscription.create({
     data: { plan: "brand", referenceId: organizationId, status: "active" },
   });
@@ -57,7 +57,7 @@ export async function companyWorld() {
     subscribe(organizationId),
     prisma.brandPage.create({
       data: {
-        example: "Meus clientes atrasam",
+        example: "receber dos clientes em dia",
         language: "pt",
         organizationId,
         question: "O que atrasa suas faturas?",

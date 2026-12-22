@@ -69,53 +69,69 @@ type HoldInput = {
   lessonId?: string | null;
   now: Date;
   organizationId: string;
+  /** The least the bill must have room for, when that's more than the work itself. */
+  roomMicros?: number;
   /** The work belongs to a lesson the company already admitted, so a full bill doesn't stop it. */
   started?: boolean;
   userId?: string | null;
 };
 
+/** `full`: the company's limit has no room. `unpaid`: it has no open bill to put the work on. */
+export type PlacedHolds = { ids: string[]; status: "held" } | { status: "full" | "unpaid" };
+
 /**
- * Holds money for work about to start, all or none, in the write that admits it. Null means the
- * company doesn't pay: it has no open bill, or its limit has no room. A repeat gets the same holds.
+ * Holds money for work about to start, all or none, in the write that admits it. A repeat gets the
+ * same holds.
  */
 export async function placeHolds(
   tx: TransactionClient,
-  { asks, goalId, lessonId, now, organizationId, started = false, userId }: HoldInput,
-): Promise<{ ids: string[] } | null> {
+  {
+    asks,
+    goalId,
+    lessonId,
+    now,
+    organizationId,
+    roomMicros = 0,
+    started = false,
+    userId,
+  }: HoldInput,
+): Promise<PlacedHolds> {
   await lockBill(tx, organizationId);
 
   const keys = asks.map(({ id, work }) => toWorkKey(work, id));
   const existing = await tx.brandHold.findMany({ where: { workKey: { in: keys } } });
 
   if (existing.some((hold) => hold.organizationId !== organizationId)) {
-    return null;
+    return { status: "unpaid" };
   }
 
   const idByKey = new Map(existing.map((hold) => [hold.workKey, hold.id]));
   const fresh = asks.filter(({ id, work }) => !idByKey.has(toWorkKey(work, id)));
 
   if (fresh.length === 0) {
-    return { ids: keys.flatMap((key) => idByKey.get(key) ?? []) };
+    return { ids: keys.flatMap((key) => idByKey.get(key) ?? []), status: "held" };
   }
 
   const opened = await openPeriod(tx, { now, organizationId });
   const limit = await readLimit(tx, organizationId);
 
   if (!opened) {
-    return null;
+    return { status: "unpaid" };
   }
 
   const micros = fresh.reduce((sum, ask) => sum + ask.micros, 0);
 
-  const period = fits({ limit, micros, period: opened })
+  const needed = Math.max(micros, roomMicros);
+
+  const period = fits({ limit, micros: needed, period: opened })
     ? opened
     : await releaseStaleHolds(tx, { now, period: opened });
 
-  const isFull = !fits({ limit, micros, period });
+  const isFull = !fits({ limit, micros: needed, period });
 
   if (isFull && !started) {
     await noteBill(tx, { limit, period });
-    return null;
+    return { status: "full" };
   }
 
   const created = await tx.brandHold.createManyAndReturn({
@@ -138,7 +154,7 @@ export async function placeHolds(
   await noteBill(tx, { limit, period: reserved });
 
   const all = new Map([...idByKey, ...created.map((hold) => [hold.workKey, hold.id] as const)]);
-  return { ids: keys.flatMap((key) => all.get(key) ?? []) };
+  return { ids: keys.flatMap((key) => all.get(key) ?? []), status: "held" };
 }
 
 export function findHold({

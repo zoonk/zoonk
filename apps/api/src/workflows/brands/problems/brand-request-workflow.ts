@@ -40,6 +40,11 @@ async function findProblem({
   reading: RequestReading;
   workflowRunId: string;
 }): Promise<string | null> {
+  if (reading.problemId) {
+    await linkHelpingProductsStep({ problemId: reading.problemId, reading });
+    return reading.problemId;
+  }
+
   const request = toProblemRequest({ draft, reading });
 
   if (!request) {

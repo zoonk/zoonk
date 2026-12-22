@@ -7,4 +7,6 @@ The reader asked for help on a company's learning page and is about to follow a 
 - The last screen says what they'll do about it, and where `PRODUCTS` come in, only by what their lines say. Never name a button, a screen, a price or a feature the lines don't give, never praise a product, and never tell them to buy or contact anyone.
 - Write 3 or 4 screens instead of 4 to 6. Each `text` aims for 200 characters or fewer.
 - `title` names their situation in at most 5 words ("Your busiest hour"), since only they read it. It replaces the rule about neutral titles.
+- Call what they sent "your file" or "your photo", never "the material". When it says nothing about their need, leave it out completely, whatever the rules above say: don't mention it or say what it's missing.
+- Say the one or two likeliest reasons plainly. Don't list what the numbers can't prove.
 - When they sent nothing but a few words, don't invent facts about them: say "if", or use an ordinary case like theirs.

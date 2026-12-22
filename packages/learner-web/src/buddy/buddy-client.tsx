@@ -12,8 +12,10 @@ import {
   useBuddyTutor,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
+import { SITE_URL } from "@zoonk/utils/url";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLearnerSite } from "../components/learn/learner-site";
 import { useRouter } from "../i18n/navigation";
 import { useReportTabMissions } from "../lib/learn/tab-missions-provider";
 import { useTutorConfig } from "../lib/learn/tutor-config";
@@ -28,6 +30,14 @@ const HREFS: BuddyHrefs = {
   energy: "/energy",
   logbook: "/logbook",
   memory: "/settings/memory",
+};
+
+/** The buddy belongs to the whole account, so from a company's site its own pages are on zoonk.com. */
+const ACCOUNT_HREFS: BuddyHrefs = {
+  collection: `${SITE_URL}${HREFS.collection}`,
+  energy: `${SITE_URL}${HREFS.energy}`,
+  logbook: `${SITE_URL}${HREFS.logbook}`,
+  memory: `${SITE_URL}${HREFS.memory}`,
 };
 
 type ThreadPage = ReturnType<ReturnType<typeof useBuddyPages>["readOf"]>;
@@ -111,6 +121,7 @@ export function BuddyClient({
   viewerId: string;
 }) {
   const router = useRouter();
+  const { company } = useLearnerSite();
   const { decide, tools } = useTutorCardActions(goalId);
 
   const pages = useBuddyPages(null);
@@ -157,7 +168,7 @@ export function BuddyClient({
         tools,
       }}
       conversations={list}
-      hrefs={HREFS}
+      hrefs={company ? ACCOUNT_HREFS : HREFS}
       situation={situation}
       status={status}
     >

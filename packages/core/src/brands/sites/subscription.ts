@@ -31,18 +31,29 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
   return new Set(subscriptions.map((subscription) => subscription.referenceId));
 }
 
-export function findBrandSubscription({
+export async function findBrandSubscription({
   organizationId,
-  now = new Date(),
+  now,
   db = prisma,
 }: {
   organizationId: string;
   now?: Date;
   db?: TransactionClient;
 }) {
+  if (!now) {
+    await io();
+  }
+
   return db.subscription.findFirst({
     orderBy: { id: "desc" },
-    select: { id: true, periodEnd: true, periodStart: true, status: true },
-    where: { ...liveSubscriptionWhere(now), referenceId: organizationId },
+    select: {
+      cancelAt: true,
+      cancelAtPeriodEnd: true,
+      id: true,
+      periodEnd: true,
+      periodStart: true,
+      status: true,
+    },
+    where: { ...liveSubscriptionWhere(now ?? new Date()), referenceId: organizationId },
   });
 }

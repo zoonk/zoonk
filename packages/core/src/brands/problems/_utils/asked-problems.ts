@@ -15,9 +15,11 @@ export type ProblemSummary = Omit<AskedProblem, "hasLesson">;
 
 /**
  * A company's problems with how often each was asked, the most asked first. One nobody asked yet,
- * such as a suggestion nobody picked, isn't there.
+ * such as a suggestion nobody picked, isn't there. `since` counts only the people who asked from then on.
  */
-export function askedProblems(organizationId: string): Sql {
+export function askedProblems(organizationId: string, since?: Date): Sql {
+  const asked = sql`organization_id = ${organizationId}::uuid ${since ? sql`AND created_at >= ${since}` : sql``}`;
+
   return sql`
     SELECT
       problem.id,
@@ -32,9 +34,9 @@ export function askedProblems(organizationId: string): Sql {
       ) AS "hasLesson"
     FROM brand_problems problem
     LEFT JOIN (
-      SELECT brand_problem_id, user_id FROM goals WHERE organization_id = ${organizationId}::uuid
+      SELECT brand_problem_id, user_id FROM goals WHERE ${asked}
       UNION
-      SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE organization_id = ${organizationId}::uuid
+      SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE ${asked}
     ) asking ON asking.brand_problem_id = problem.id
     WHERE problem.organization_id = ${organizationId}::uuid
     GROUP BY problem.id

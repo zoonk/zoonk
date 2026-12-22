@@ -1,4 +1,6 @@
-import { holdCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
+import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
+import { holdFixMedia } from "@zoonk/core/brands/billing/hold-fix-media";
+import { holdLessonUpkeep } from "@zoonk/core/brands/billing/hold-lesson-upkeep";
 import { holdLessonWriting } from "@zoonk/core/brands/billing/hold-lesson-writing";
 import { holdRequestWork } from "@zoonk/core/brands/billing/hold-request-work";
 import { findHold, settleHold } from "@zoonk/core/brands/billing/holds";
@@ -38,12 +40,24 @@ export async function holdRequestWorkStep(requestId: string): Promise<string | n
   return holdRequestWork(requestId);
 }
 
-export async function holdCompanyWorkStep(
-  input: Parameters<typeof holdCompanyWork>[0],
+export async function holdPageWorkStep(
+  input: Parameters<typeof holdBoundedCompanyWork>[0],
 ): Promise<string | null> {
   "use step";
 
-  return holdCompanyWork(input);
+  return holdBoundedCompanyWork(input);
+}
+
+export async function holdLessonUpkeepStep(input: Parameters<typeof holdLessonUpkeep>[0]) {
+  "use step";
+
+  return holdLessonUpkeep(input);
+}
+
+export async function holdFixMediaStep(fixId: string) {
+  "use step";
+
+  return holdFixMedia(fixId);
 }
 
 export async function settleHoldStep(holdId: string): Promise<void> {

@@ -13,6 +13,7 @@ Write in {{LEARNER_LANGUAGE}}, in plain everyday words. Names of products, butto
 - Start with the first thing they'd do, not with background: no lesson on what the field is, why it matters, the company's story or a tour of the product. What a step rests on is taught inside that step.
 - Order the lessons the way the work goes. Finding out what's wrong comes before fixing it, and checking that it worked comes last.
 - As few lessons as the need takes: 4 or 5 for a small one, 10 only for a big one. Never two lessons that teach the same move.
+- Each lesson has something to get good at: a sign to recognize, a choice to weigh, a technique to do well, a cause to tell from another. Someone who never had the lesson would likely get it wrong. Making a list, reviewing settings or following up is an errand, not a lesson: put it inside the lesson that needs it, and give that lesson the skill ("Tell which plants are thirsty", not "List your plants").
 - Each lesson leaves them better at something they do. No lesson on ordering, paying, shipping, booking, making an account or contacting support.
 
 ## Only what the company shows

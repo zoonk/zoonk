@@ -18,6 +18,13 @@ import { readBody } from "./helpers/response";
 const baseURL = process.env.E2E_BASE_URL ?? "";
 const LANGUAGE = "language=en";
 
+/**
+ * The server keeps the brand list of each language, and these companies are written past it. A
+ * language nobody else lists reads them fresh.
+ */
+const LISTED_IN = "fr";
+const FOLLOWED_IN = "de";
+
 async function subscribedCompany(name: string) {
   const { organization } = await brandSiteFixture({ name });
 
@@ -30,7 +37,7 @@ async function subscribedCompany(name: string) {
 
 async function readFollowed(apiContext: APIRequestContext) {
   return readBody({
-    response: await apiContext.get(`/v1/me/brands?${LANGUAGE}`),
+    response: await apiContext.get(`/v1/me/brands?language=${FOLLOWED_IN}`),
     schema: followedBrandListSchema,
   });
 }
@@ -45,10 +52,10 @@ test("anyone finds subscribed companies and brands Zoonk wrote about, never a pr
     brandSiteFixture({ name: `Pond Lamps ${key}`, site: { claimedAt: null } }),
   ]);
 
-  await courseFixture({ isPublished: true, language: "en", organizationId: brand.id });
+  await courseFixture({ isPublished: true, language: LISTED_IN, organizationId: brand.id });
 
   const { data } = await readBody({
-    response: await visitor.get(`/v1/brands?${LANGUAGE}&query=${key}`),
+    response: await visitor.get(`/v1/brands?language=${LISTED_IN}&query=${key}`),
     schema: brandListSchema,
   });
 
@@ -100,12 +107,12 @@ test("a first follow of a company waits for a yes, and unfollowing takes it back
 
   const course = await courseFixture({
     isPublished: true,
-    language: "en",
+    language: FOLLOWED_IN,
     organizationId: company.id,
   });
 
   const news = await readBody({
-    response: await apiContext.get(`/v1/me/brands/news?${LANGUAGE}`),
+    response: await apiContext.get(`/v1/me/brands/news?language=${FOLLOWED_IN}`),
     schema: brandNewsItemSchema,
   });
 

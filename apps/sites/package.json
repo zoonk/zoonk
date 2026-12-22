@@ -21,11 +21,13 @@
   },
   "dependencies": {
     "@zoonk/auth": "workspace:*",
+    "@zoonk/brand-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/learner-web": "workspace:*",
     "@zoonk/player": "workspace:*",
+    "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",

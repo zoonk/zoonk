@@ -1,0 +1,35 @@
+{
+  "name": "@zoonk/review",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./changed-list": "./src/changed-list.tsx",
+    "./changed-sides": "./src/changed-sides.tsx",
+    "./changed-text": "./src/changed-text.tsx",
+    "./changes-review": "./src/changes-review.tsx",
+    "./compare-text": "./src/compare-text.ts",
+    "./decide-with-passkey": "./src/decide-with-passkey.ts",
+    "./marked-words": "./src/marked-words.tsx",
+    "./review-bar": "./src/review-bar.tsx",
+    "./review-words": "./src/review-words.ts"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@zoonk/auth": "workspace:*",
+    "@zoonk/core": "workspace:*",
+    "@zoonk/ui": "workspace:*",
+    "@zoonk/utils": "workspace:*",
+    "diff": "9.0.0",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@zoonk/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "lucide-react": "catalog:"
+  }
+}

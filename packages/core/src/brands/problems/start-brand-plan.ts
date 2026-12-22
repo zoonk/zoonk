@@ -1,5 +1,6 @@
 import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
@@ -49,7 +50,7 @@ async function readPlanTitle({
       ? await prisma.brandProblem.findUnique({ select: { title: true }, where: { id: target.id } })
       : null;
 
-  return problem?.title ?? title;
+  return capitalizeFirst(problem?.title ?? title);
 }
 
 /**

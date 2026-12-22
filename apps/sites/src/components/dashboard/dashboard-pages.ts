@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpenIcon,
   HouseIcon,
   type LucideIcon,
   MessageCircleQuestionIcon,
@@ -29,6 +30,7 @@ export function useDashboardPages(): DashboardPage[] {
       label: t("Problems"),
       tab: true,
     },
+    { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
     { href: "/dashboard/people", icon: UsersIcon, label: t("People"), tab: true },
   ];
 }
@@ -44,7 +46,8 @@ export function useYourPageLabel(): string {
   return t({ description: "Opens the company's own public page.", message: "Your page" });
 }
 
-/** Home is every other page's parent, so it's current only on its own address. */
+/** Home is every other page's parent, so it's current only on its own address and on what it leads to. */
 export function isCurrentPage(pathname: string, href: string): boolean {
-  return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+  const under = href === "/dashboard" ? "/dashboard/changes" : href;
+  return pathname === href || pathname === under || pathname.startsWith(`${under}/`);
 }

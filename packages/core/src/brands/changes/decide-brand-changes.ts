@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { BRAND_PROPOSE_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
 import { type ContentFix, prisma } from "@zoonk/db";
@@ -191,7 +192,11 @@ export async function withdrawBrandChanges({
   batchId: string;
   organizationId?: string;
 }) {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getBrandActor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_PROPOSE_SCOPE,
+  });
 
   return actor.status === "ready"
     ? close({ action: "withdraw", actor, batchId, onlyOwn: true })

@@ -68,6 +68,7 @@ export function mockNeed(need: Partial<UnderstoodBrandNeed> = {}): void {
       isPersonal: false,
       outcome: "helps",
       products: [{ key: "P1", line: "Reminds customers for you" }],
+      sameAs: "",
       searchTerms: ["late invoices"],
       summary: "Customers pay late because nobody reminds them.",
       title: "Get paid on time",
@@ -147,6 +148,12 @@ export async function readRequestInSteps(draftId: string): Promise<string | null
 
   if (!draft || !reading) {
     throw new Error("The request is missing.");
+  }
+
+  if (reading.problemId) {
+    const { problemId } = reading;
+    await completeRequest({ draftId, problemId, reading, userId: draft.userId });
+    return problemId;
   }
 
   const request = toProblemRequest({ draft, reading });
