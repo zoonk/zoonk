@@ -40,7 +40,7 @@ function usableGroups({
   for (const group of data.groups) {
     const title = group.existing === null ? toPlainLine(group.question) : existing[group.existing];
 
-    if (title && !/[@#\d]|https?:|www\./iu.test(title)) {
+    if (title && !/[@#]|\d{4}|https?:|www\./iu.test(title)) {
       const indices = [...new Set(group.tickets)].filter(
         (index) => tickets[index] && !seen.has(index),
       );

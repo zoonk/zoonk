@@ -8,9 +8,9 @@ import {
 } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { writeBrandPage } from "@zoonk/ai/tasks/brands/write-brand-page";
 import { type BrandSite as SiteRow, prisma } from "@zoonk/db";
-import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
+import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { copyBrandLogo } from "../../library/products/product-media";
 import { siteTag } from "../sites/get-site";
@@ -234,7 +234,7 @@ export async function publishWords(input: Save) {
         ...key,
         ...provenance,
         answerable: true,
-        identityKey: normalizeString(title),
+        identityKey: getProblemIdentityKey(title),
         starterPosition,
         summary: title,
         title,
