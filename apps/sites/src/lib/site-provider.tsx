@@ -6,7 +6,7 @@ import {
   type SiteCompany,
 } from "@zoonk/learner-web/components/learn/learner-site";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
-import { MAIN_URL } from "@zoonk/utils/url";
+import { SITE_URL } from "@zoonk/utils/url";
 import { useMemo } from "react";
 
 function toLearnerSite(company: SiteCompany): LearnerSite {
@@ -23,12 +23,12 @@ function toLearnerSite(company: SiteCompany): LearnerSite {
     name,
     // The account covers every site, so its own pages stay on zoonk.com.
     places: {
-      certificates: `${MAIN_URL}/certificates`,
-      profile: `${MAIN_URL}/profile`,
-      stats: `${MAIN_URL}/stats`,
-      support: `${MAIN_URL}/support`,
+      certificates: `${SITE_URL}/certificates`,
+      profile: `${SITE_URL}/profile`,
+      stats: `${SITE_URL}/stats`,
+      support: `${SITE_URL}/support`,
     },
-    privacyHref: `${MAIN_URL}/privacy`,
+    privacyHref: `${SITE_URL}/privacy`,
   };
 }
 
