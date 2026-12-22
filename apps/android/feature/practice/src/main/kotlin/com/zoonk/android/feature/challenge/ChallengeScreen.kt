@@ -46,7 +46,6 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -141,11 +140,7 @@ fun ChallengeScreen(
                 RunLoading(navigator::closeTask)
                 return
             }
-            val skipId = route.blockId?.toUuidOrNull() ?: blockId
-            val skip =
-                skipId?.let { id ->
-                    studyBlockSkip(app, navigator) { it.blockId == id }
-                }
+            val skip = studyBlockSkip(app, navigator) { it.planItemId == challenge.planItemId }
             val view = LocalView.current
             val profile by app.learningProfile.profile.collectShown()
             val soundsOn = (profile as? LoadState.Loaded)?.value?.soundsEnabled ?: true
@@ -155,7 +150,7 @@ fun ChallengeScreen(
                 viewModel,
                 navigator,
                 route.sessionId,
-                blockSkip = skip ?: StudyBlockSkipAction(),
+                blockSkip = skip,
                 onTheme = { app.sounds.play(SoundCue.Theme, view, silent = !soundsOn) },
             )
         }

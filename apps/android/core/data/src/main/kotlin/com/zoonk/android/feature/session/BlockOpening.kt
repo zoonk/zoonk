@@ -31,7 +31,7 @@ fun StudyBlockOpening.route(): AppRoute? =
         }
 
         is StudyBlockOpening.StudyBlockOpeningChallengeValue -> {
-            AppRoute.Challenge(value.planItemId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
+            AppRoute.Challenge(value.planItemId.toString(), value.sessionId.toString())
         }
 
         is StudyBlockOpening.StudyBlockOpeningSessionValue -> {

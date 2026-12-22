@@ -324,7 +324,6 @@ sealed interface AppRoute : NavKey {
     data class Challenge(
         val planItemId: String,
         val sessionId: String? = null,
-        val blockId: String? = null,
     ) : AppRoute
 
     @Serializable

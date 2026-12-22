@@ -11,8 +11,8 @@ extension PracticeHooks {
           router.open(.mistakePractice(scope))
         case .checkpoint(let blockId, let sessionId):
           router.open(.checkpoint(blockId: blockId, sessionId: sessionId))
-        case .challenge(let planItemId, let sessionId, let blockId):
-          router.open(.challenge(planItemId: planItemId, sessionId: sessionId, blockId: blockId))
+        case .challenge(let planItemId, let sessionId):
+          router.open(.challenge(planItemId: planItemId, sessionId: sessionId))
         case .mock(let blockId, let sessionId):
           router.open(.mock(blockId: blockId, sessionId: sessionId))
         case .plan:

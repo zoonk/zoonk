@@ -46,7 +46,7 @@ enum AppRoute: Hashable, Identifiable {
   /// A language course's level test, beside the next level's test-out; `testOutFirst` picks the
   /// test-out, as a lesson's "Test out of" offer does.
   case levelTest(goalId: String, testOutFirst: Bool = false)
-  case challenge(planItemId: String, sessionId: String? = nil, blockId: String? = nil)
+  case challenge(planItemId: String, sessionId: String? = nil)
   case checkpoint(blockId: String, sessionId: String? = nil)
   /// `start`: what opening it answered, from the tap that opened it.
   case essay(blockId: String, start: WritingStart? = nil)

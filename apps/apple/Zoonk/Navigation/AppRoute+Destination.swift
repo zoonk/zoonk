@@ -154,8 +154,8 @@ extension AppRoute {
       PlacementTestScreen(goalId: goalId)
     case .levelTest(let goalId, let testOutFirst):
       LevelTestScreen(goalId: goalId, testOutFirst: testOutFirst)
-    case .challenge(let planItemId, let sessionId, let blockId):
-      ChallengeScreen(planItemId: planItemId, sessionId: sessionId, blockId: blockId)
+    case .challenge(let planItemId, let sessionId):
+      ChallengeScreen(planItemId: planItemId, sessionId: sessionId)
     case .checkpoint(let blockId, let sessionId):
       CheckpointScreen(blockId: blockId, sessionId: sessionId)
     case .essay(let blockId, let start):

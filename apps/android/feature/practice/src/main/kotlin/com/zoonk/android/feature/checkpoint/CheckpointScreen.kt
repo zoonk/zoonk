@@ -198,7 +198,7 @@ private fun CheckpointRead(
                     (checkpoint.status == Checkpoint.Status.SKIPPED && checkpoint.endedWithoutQuestions != true)
             val elsewhere =
                 when {
-                    intro -> checkpoint.planItemId?.let { AppRoute.Challenge(it.toString(), route.sessionId, route.blockId) }
+                    intro -> checkpoint.planItemId?.let { AppRoute.Challenge(it.toString(), route.sessionId) }
                     checkpoint.mock -> AppRoute.Mock(route.blockId, route.sessionId)
                     else -> null
                 }

@@ -5,7 +5,6 @@ import SwiftUI
 struct ChallengeScreen: View {
   let planItemId: String
   var sessionId: String?
-  var blockId: String?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -24,10 +23,9 @@ struct ChallengeScreen: View {
   /// its checkpoint or starts the next request later.
   @State private var action: Task<Void, Never>?
 
-  init(planItemId: String, sessionId: String? = nil, blockId: String? = nil) {
+  init(planItemId: String, sessionId: String? = nil) {
     self.planItemId = planItemId
     self.sessionId = sessionId
-    self.blockId = blockId
   }
 
   private var itemId: String { currentPlanItemId ?? planItemId }
@@ -55,7 +53,7 @@ struct ChallengeScreen: View {
         }
       }
       .studySkipOptions(
-        isStarting ? nil : blockId.map { .task(blockID: $0) },
+        isStarting ? nil : .intro(planItemID: itemId),
         showsOptions: topicsTitle != nil
       ) {
         if let topicsTitle {

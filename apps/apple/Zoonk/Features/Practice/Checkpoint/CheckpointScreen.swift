@@ -66,8 +66,7 @@ struct CheckpointScreen: View {
             case .challenge(let planItemId):
               PracticeRedirect {
                 dismiss()
-                hooks.navigate(
-                  .challenge(planItemId: planItemId, sessionId: sessionId, blockId: blockId))
+                hooks.navigate(.challenge(planItemId: planItemId, sessionId: sessionId))
               }
             case .mock:
               PracticeRedirect {
