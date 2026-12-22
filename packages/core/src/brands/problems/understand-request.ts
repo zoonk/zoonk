@@ -48,10 +48,31 @@ const MAX_KNOWN_PROBLEMS = 150;
 function listKnownProblems({ language, organizationId }: ProblemScope) {
   return prisma.brandProblem.findMany({
     orderBy: [{ onboardingDrafts: { _count: "desc" } }, { id: "asc" }],
-    select: { id: true, title: true },
+    select: { _count: { select: { products: true } }, answerable: true, id: true, title: true },
     take: MAX_KNOWN_PROBLEMS,
     where: { language, organizationId },
   });
+}
+
+type KnownProblem = Awaited<ReturnType<typeof listKnownProblems>>[number];
+
+/**
+ * The problem the reading recognized. A refused request has none, and one that's personal joins only
+ * a problem that lacks nothing, since what this reading says about it can't be shared.
+ */
+function findRecognized({
+  isPersonal,
+  outcome,
+  problem,
+}: {
+  isPersonal: boolean;
+  outcome: RequestReading["need"]["outcome"];
+  problem: KnownProblem | undefined;
+}): string | null {
+  const asks = outcome === "helps" || outcome === "beyond";
+  const isWhole = Boolean(problem?.answerable && problem._count.products > 0);
+
+  return problem && asks && (!isPersonal || isWhole) ? problem.id : null;
 }
 
 /**
@@ -102,12 +123,18 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
     shared: [title, summary, ...searchTerms, ...helping.map((product) => product.line)],
   });
 
+  const isTheirs = isPersonal || carriesDetails;
+
   return {
     fileLine: toCheckedFileLine({ file: files?.whole ?? null, line: fileLine }),
-    isPersonal: isPersonal || carriesDetails,
+    isPersonal: isTheirs,
     need: { outcome, searchTerms, summary, title },
     organizationId,
-    problemId: problems[Number(sameAs.slice(1)) - 1]?.id ?? null,
+    problemId: findRecognized({
+      isPersonal: isTheirs,
+      outcome,
+      problem: problems[Number(sameAs.slice(1)) - 1],
+    }),
     products: helping,
     provenance,
   };
@@ -194,7 +221,7 @@ export async function linkHelpingProducts({
   problemId: string;
   reading: RequestReading;
 }): Promise<void> {
-  if (reading.need.outcome !== "helps") {
+  if (reading.need.outcome !== "helps" || reading.isPersonal) {
     return;
   }
 
@@ -236,8 +263,10 @@ async function toUnderstanding({
   problemId: string | null;
   reading: RequestReading;
 }): Promise<BrandUnderstanding> {
+  const { outcome } = reading.need;
+
   const problem =
-    problemId === null
+    problemId === null || outcome === "unclear" || outcome === "unsafe"
       ? null
       : await prisma.brandProblem.findUniqueOrThrow({
           include: { products: { orderBy: { position: "asc" } } },

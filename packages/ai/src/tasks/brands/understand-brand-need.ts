@@ -89,7 +89,7 @@ function repair({
     isPersonal: need.isPersonal,
     outcome,
     products: outcome === "helps" ? helping : [],
-    sameAs: problems.some(({ key }) => key === need.sameAs) ? need.sameAs : "",
+    sameAs: asks && problems.some(({ key }) => key === need.sameAs) ? need.sameAs : "",
     searchTerms: need.searchTerms
       .map((term) => toPlainLine(term))
       .filter(Boolean)

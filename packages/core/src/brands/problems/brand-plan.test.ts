@@ -227,7 +227,9 @@ describe("a problem brought to a company", () => {
     mockNeed();
     const problemId = await readRequestInSteps(await ask({ ...brand, user: first }));
 
-    mockNeed({ isPersonal: true, sameAs: "N1", title: "Get my 48,213 invoices paid" });
+    const line = "Reminds all 48,213 of them";
+    const products = [{ key: "P1", line }];
+    mockNeed({ isPersonal: true, products, sameAs: "N1", title: "Get my 48,213 invoices paid" });
     const requestId = await ask({ ...brand, user: second, words: "48,213 invoices, none paid" });
 
     await expect(readRequestInSteps(requestId)).resolves.toBe(problemId);
@@ -236,9 +238,30 @@ describe("a problem brought to a company", () => {
 
     expect(problems).toStrictEqual([{ key: "N1", title: "Get paid on time" }]);
 
+    // The same words can't lend their private line to a problem nobody has read yet.
+    await prisma.brandProblemProduct.deleteMany({ where: { problemId: problemId ?? "" } });
+
     await expect(
-      prisma.brandProblem.count({ where: { organizationId: brand.organizationId } }),
-    ).resolves.toBe(1);
+      readRequestInSteps(
+        await ask({ ...brand, user: second, words: "48,213 invoices, still none paid" }),
+      ),
+    ).resolves.toBeNull();
+
+    await expect(
+      prisma.brandProblem.findMany({
+        include: { products: true },
+        where: { organizationId: brand.organizationId },
+      }),
+    ).resolves.toMatchObject([{ id: problemId, products: [] }]);
+
+    mockNeed({ outcome: "unsafe", sameAs: "N1" });
+    const refusedId = await ask({ ...brand, user: second, words: "do harm" });
+
+    await expect(readRequestInSteps(refusedId)).resolves.toBeNull();
+
+    await expect(getBrandRequest({ requestId: refusedId })).resolves.toMatchObject({
+      request: { status: "unsafe" },
+    });
   });
 
   it("gets one course however many people start its plan at once", async () => {
