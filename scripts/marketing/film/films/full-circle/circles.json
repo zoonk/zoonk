@@ -1,0 +1,174 @@
+{
+  "en/call-quiet-tall": {
+    "radius": 16,
+    "x": 32,
+    "y": 335,
+    "close": { "width": 72, "x": 0, "y": 295 }
+  },
+  "en/call-quiet-wide": {
+    "radius": 16,
+    "x": 32,
+    "y": 335,
+    "close": { "width": 72, "x": 0, "y": 295 }
+  },
+  "en/call-tall": { "radius": 16, "x": 32, "y": 335, "close": { "width": 72, "x": 0, "y": 295 } },
+  "en/call-wide": { "radius": 16, "x": 32, "y": 335, "close": { "width": 72, "x": 0, "y": 295 } },
+  "en/chord-tall": {
+    "radius": 14,
+    "x": 53.140625,
+    "y": 252.5,
+    "close": { "width": 70, "x": 18.140625, "y": 217.5 }
+  },
+  "en/chord-wide": {
+    "radius": 14,
+    "x": 53.140625,
+    "y": 252.5,
+    "close": { "width": 70, "x": 18.140625, "y": 217.5 }
+  },
+  "en/earth-tall": {
+    "radius": 58.1215125,
+    "x": 180,
+    "y": 197.9921875,
+    "close": { "width": 290.6075625000001, "x": 34.696218749999986, "y": 52.688406249999986 }
+  },
+  "en/earth-wide": {
+    "radius": 58.1215125,
+    "x": 180,
+    "y": 197.9921875,
+    "close": { "width": 290.6075625000001, "x": 34.696218749999986, "y": 52.688406249999986 }
+  },
+  "en/exam-0-tall": {
+    "radius": 8,
+    "x": 320,
+    "y": 207,
+    "close": { "width": 40, "x": 300, "y": 187 }
+  },
+  "en/exam-0-wide": {
+    "radius": 8,
+    "x": 320,
+    "y": 207,
+    "close": { "width": 40, "x": 300, "y": 187 }
+  },
+  "en/exam-1-tall": {
+    "radius": 8,
+    "x": 320,
+    "y": 207,
+    "close": { "width": 40, "x": 300, "y": 187 }
+  },
+  "en/exam-1-wide": {
+    "radius": 8,
+    "x": 320,
+    "y": 207,
+    "close": { "width": 40, "x": 300, "y": 187 }
+  },
+  "en/exam-2-tall": {
+    "radius": 8,
+    "x": 320,
+    "y": 207,
+    "close": { "width": 40, "x": 300, "y": 187 }
+  },
+  "en/exam-2-wide": {
+    "radius": 8,
+    "x": 320,
+    "y": 113,
+    "close": { "width": 40, "x": 300, "y": 93 }
+  },
+  "en/plan-tall": {
+    "radius": 32.796875,
+    "x": 64,
+    "y": 56.796875,
+    "close": { "width": 145.9921875, "x": 0, "y": 0 }
+  },
+  "en/plan-wide": {
+    "radius": 32.796875,
+    "x": 64,
+    "y": 56.796875,
+    "close": { "width": 145.9921875, "x": 0, "y": 0 }
+  },
+  "pt/call-quiet-tall": {
+    "radius": 16,
+    "x": 32,
+    "y": 335,
+    "close": { "width": 72, "x": 0, "y": 295 }
+  },
+  "pt/call-quiet-wide": {
+    "radius": 16,
+    "x": 32,
+    "y": 335,
+    "close": { "width": 72, "x": 0, "y": 295 }
+  },
+  "pt/call-tall": { "radius": 16, "x": 32, "y": 335, "close": { "width": 72, "x": 0, "y": 295 } },
+  "pt/call-wide": { "radius": 16, "x": 32, "y": 335, "close": { "width": 72, "x": 0, "y": 295 } },
+  "pt/chord-tall": {
+    "radius": 14,
+    "x": 53.140625,
+    "y": 252.5,
+    "close": { "width": 70, "x": 18.140625, "y": 217.5 }
+  },
+  "pt/chord-wide": {
+    "radius": 14,
+    "x": 53.140625,
+    "y": 252.5,
+    "close": { "width": 70, "x": 18.140625, "y": 217.5 }
+  },
+  "pt/earth-tall": {
+    "radius": 58.1215125,
+    "x": 180,
+    "y": 197.9921875,
+    "close": { "width": 290.6075625000001, "x": 34.696218749999986, "y": 52.688406249999986 }
+  },
+  "pt/earth-wide": {
+    "radius": 58.1215125,
+    "x": 180,
+    "y": 197.9921875,
+    "close": { "width": 290.6075625000001, "x": 34.696218749999986, "y": 52.688406249999986 }
+  },
+  "pt/exam-0-tall": {
+    "radius": 8,
+    "x": 320,
+    "y": 234,
+    "close": { "width": 40, "x": 300, "y": 214 }
+  },
+  "pt/exam-0-wide": {
+    "radius": 8,
+    "x": 320,
+    "y": 234,
+    "close": { "width": 40, "x": 300, "y": 214 }
+  },
+  "pt/exam-1-tall": {
+    "radius": 8,
+    "x": 320,
+    "y": 234,
+    "close": { "width": 40, "x": 300, "y": 214 }
+  },
+  "pt/exam-1-wide": {
+    "radius": 8,
+    "x": 320,
+    "y": 234,
+    "close": { "width": 40, "x": 300, "y": 214 }
+  },
+  "pt/exam-2-tall": {
+    "radius": 8,
+    "x": 320,
+    "y": 234,
+    "close": { "width": 40, "x": 300, "y": 214 }
+  },
+  "pt/exam-2-wide": {
+    "radius": 8,
+    "x": 320,
+    "y": 140,
+    "close": { "width": 40, "x": 300, "y": 120 }
+  },
+  "pt/plan-tall": {
+    "radius": 32.796875,
+    "x": 64,
+    "y": 56.796875,
+    "close": { "width": 145.9921875, "x": 0, "y": 0 }
+  },
+  "pt/plan-wide": {
+    "radius": 32.796875,
+    "x": 64,
+    "y": 56.796875,
+    "close": { "width": 145.9921875, "x": 0, "y": 0 }
+  }
+}

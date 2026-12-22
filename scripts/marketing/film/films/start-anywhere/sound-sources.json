@@ -1,0 +1,128 @@
+{
+  "models": {
+    "music": "elevenlabs/music-v2.5",
+    "vo": "google/gemini-3.8-flash-tts",
+    "fx": "elevenlabs/sound-effects-v2"
+  },
+  "music": [
+    {
+      "id": "glass",
+      "seconds": 40,
+      "text": "Instrumental, exactly 120 BPM, 4/4, D major. Joyful contemporary classical minimalism played live by a chamber orchestra in a warm hall: interlocking marimba, piano and pizzicato strings in running eighth notes, bassoon and clarinet countermelody, then violins and french horns opening out wide over it. Organic, human, bright, full of wonder and quick on its feet. Real players, real room. Moving from the first beat to the last. Not epic trailer music, no booms, no synths, no vocals, no fade."
+    },
+    {
+      "id": "swell",
+      "seconds": 14,
+      "text": "Instrumental, exactly 120 BPM, D major. A live orchestra's single long crescendo: it begins as one solo violin holding one soft high note alone, then cellos, woodwinds in quick rising arpeggios, harp, horns and rolling timpani pile in, rushing upward and louder for eight seconds until the whole orchestra lands together on one radiant, wide D major chord and lets it ring. Real players, real hall. No drum kit, no synths, no trailer booms, no vocals."
+    },
+    {
+      "id": "flight",
+      "seconds": 32,
+      "text": "Instrumental, exactly 120 BPM, 4/4, D major. A soaring flying theme played by a live symphony orchestra: violins racing in sixteenth notes, french horns singing one bold, wide, hopeful melody over them, sparkling harp, celesta and flutes, warm basses, timpani and orchestral cymbals on the downbeats. The joy of seeing the whole world from above for the first time. Full orchestra from the first beat to the last, big hall, real players. No drum kit, no synths, no trailer booms, no choir, no vocals, no intro, no fade."
+    },
+    {
+      "id": "held",
+      "seconds": 10,
+      "text": "One solo violin holding a single high A note, very soft and pure, with a slow bow and almost no vibrato, for ten seconds, in a large silent hall. Nothing else."
+    }
+  ],
+  "vo": [
+    {
+      "id": "taxi-en",
+      "voice": "Algenib",
+      "text": "Buenas tardes, ¿a dónde lo llevo?",
+      "instructions": "A friendly taxi driver in Mexico City, middle-aged, always in a rush. Rattles the whole line off very fast in one breath, with no pause at the comma. Native Mexican Spanish."
+    },
+    {
+      "id": "reply-en",
+      "voice": "Puck",
+      "text": "Al Museo de Antropología, por favor.",
+      "instructions": "An adult learner, confident and in a hurry to catch a taxi. Says it fast and brightly in one breath, with no pause at the comma. Good Spanish with a light American accent."
+    },
+    {
+      "id": "taxi-pt",
+      "voice": "Algenib",
+      "text": "Good afternoon! Where can I take you?",
+      "instructions": "A friendly London taxi driver, middle-aged, always in a rush. Rattles the whole line off very fast in one breath, with no pause between the sentences. British English."
+    },
+    {
+      "id": "reply-pt",
+      "voice": "Puck",
+      "text": "To the Natural History Museum, please.",
+      "instructions": "An adult learner, confident and in a hurry to catch a taxi. Says it fast and brightly in one breath, with no pause at the comma. Good English with a light Brazilian accent."
+    }
+  ],
+  "fx": [
+    {
+      "id": "pull",
+      "seconds": 5,
+      "text": "Cinematic riser: air rushing past faster and faster, deep and wide, building for five seconds to a sudden stop. No music, no melody."
+    },
+    {
+      "id": "boom",
+      "seconds": 3,
+      "text": "Deep soft cinematic impact with a long airy tail, sub bass, huge open space, no melody"
+    },
+    {
+      "id": "swish",
+      "seconds": 1.2,
+      "text": "Fast smooth airy whoosh flying past from left to right, clean, no rumble"
+    },
+    {
+      "id": "dive",
+      "seconds": 2.5,
+      "text": "Diving fast through space, airy whoosh that accelerates and lands with a soft thump"
+    },
+    {
+      "id": "open",
+      "seconds": 0.8,
+      "text": "Brass telescope lens iris opening, quick precise mechanical twist with a glassy shimmer"
+    },
+    {
+      "id": "stars",
+      "seconds": 3,
+      "text": "Hundreds of tiny glass chimes twinkling and spreading out, delicate, high, no melody"
+    },
+    {
+      "id": "keys",
+      "seconds": 1.5,
+      "text": "Fast soft typing on a quiet laptop keyboard, close, continuous, dry"
+    },
+    {
+      "id": "press",
+      "seconds": 0.6,
+      "text": "Soft deep button press, satisfying low click with a small warm thud"
+    },
+    {
+      "id": "tap",
+      "seconds": 0.5,
+      "text": "One light fingertip tap on a glass phone screen, dry, close, short"
+    },
+    {
+      "id": "suck",
+      "seconds": 1.6,
+      "text": "Everything sucked backward into a tiny point, reversed whoosh that ends abruptly in a small pop"
+    },
+    {
+      "id": "hole",
+      "seconds": 4,
+      "text": "Low powerful hum of a gigantic spinning object in space, slowly swelling, awe, no melody"
+    },
+    { "id": "ping", "seconds": 1.2, "text": "One small clear sonar ping with a round soft tail" },
+    {
+      "id": "weight",
+      "seconds": 0.8,
+      "text": "One small brass weight lifted off a balance scale, clean short metal clink, close, dry"
+    },
+    {
+      "id": "tilt",
+      "seconds": 1.0,
+      "text": "Old brass balance scale tipping to one side, short soft mechanical creak that settles, close, dry"
+    },
+    {
+      "id": "light",
+      "seconds": 2.0,
+      "text": "One star lighting up: a warm glassy shimmer that blooms quickly with a soft low thump, no melody"
+    }
+  ]
+}

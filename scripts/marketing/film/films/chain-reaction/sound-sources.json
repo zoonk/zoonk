@@ -1,0 +1,122 @@
+{
+  "models": {
+    "music": "elevenlabs/music-v2.5",
+    "vo": "google/gemini-3.8-flash-tts",
+    "fx": "elevenlabs/sound-effects-v2"
+  },
+  "music": [
+    {
+      "id": "song2",
+      "seconds": 44,
+      "text": "Instrumental, exactly 120 BPM, 4/4, C major. Modern chamber pop with groove, built from the sounds of a mechanical workshop: muted piano pattern, clicking metal hi-hats, wood block backbeat, deep warm bass, bowed strings and a brass swell. Starts sparse and hypnotic for 4 bars, builds for 4 bars, then a big euphoric full-band section to the end. Confident, cinematic, adult. No toy sounds, no whistling, no ukulele, no vocals, no fade."
+    }
+  ],
+  "vo": [
+    {
+      "id": "sirvo",
+      "voice": "Kore",
+      "text": "¡Hola! ¿Qué te sirvo?",
+      "instructions": "A friendly young barista in Mexico City behind a busy counter, quick, natural and warm. Native Mexican Spanish."
+    },
+    {
+      "id": "cafe",
+      "voice": "Puck",
+      "text": "Un café con leche, por favor.",
+      "instructions": "An American adult ordering coffee in Spanish and pleased with how well it went. Clear, relaxed, natural speed, with a light American accent."
+    },
+    {
+      "id": "getyou",
+      "voice": "Kore",
+      "text": "Hi! What can I get you?",
+      "instructions": "A friendly young barista in London behind a busy counter, quick, natural and warm. British English."
+    },
+    {
+      "id": "coffee",
+      "voice": "Puck",
+      "text": "A coffee with milk, please.",
+      "instructions": "A Brazilian adult ordering coffee in English and pleased with how well it went. Clear, relaxed, natural speed, with a light Brazilian accent."
+    }
+  ],
+  "fx": [
+    {
+      "id": "tap",
+      "seconds": 0.5,
+      "text": "One single firm tap of a rubber tipped metal rod on phone glass, close, dry"
+    },
+    {
+      "id": "latch",
+      "seconds": 0.5,
+      "text": "One small precise brass latch releasing, single mechanical click, close and dry"
+    },
+    {
+      "id": "roll",
+      "seconds": 8,
+      "text": "A steel ball bearing rolling steadily along two thin metal rails, continuous, close microphone, no impacts"
+    },
+    {
+      "id": "domino",
+      "seconds": 0.5,
+      "text": "One single domino tile tapping another, one dry short click, close"
+    },
+    {
+      "id": "drop",
+      "seconds": 1,
+      "text": "A steel marble dropping down a short glass tube, two quick clinks"
+    },
+    {
+      "id": "pan",
+      "seconds": 1.5,
+      "text": "A steel ball landing in a small brass scale pan, one bright metallic ring"
+    },
+    {
+      "id": "playkey",
+      "seconds": 0.8,
+      "text": "Pressing the play key of a vintage reel to reel tape recorder, one heavy mechanical clunk"
+    },
+    {
+      "id": "reels",
+      "seconds": 5,
+      "text": "Vintage tape recorder reels turning, soft motor hum and faint tape hiss, continuous"
+    },
+    {
+      "id": "stop",
+      "seconds": 0.5,
+      "text": "A steel ball bumping softly into a metal gate and stopping, one short clack"
+    },
+    {
+      "id": "ratchet",
+      "seconds": 0.5,
+      "text": "One single click of a heavy combination lock wheel falling into place, close, dry, satisfying"
+    },
+    {
+      "id": "gate",
+      "seconds": 0.8,
+      "text": "A metal gate bolt snapping open upward, one satisfying mechanical clack"
+    },
+    {
+      "id": "bell",
+      "seconds": 4,
+      "text": "A large brass bell struck once by a steel ball, clear bright tone in C, long natural ring"
+    },
+    {
+      "id": "cascade",
+      "seconds": 3,
+      "text": "Real recording of a long line of about seventy solid wooden dominoes toppling one after another on a wooden table, warm, soft, even patter, natural room, no ratchet, no buzz"
+    },
+    {
+      "id": "glass4",
+      "seconds": 6,
+      "text": "A heavy marble rolling around and around in a thick glass vase, bright glassy resonance, continuous, dry close recording, no water"
+    },
+    {
+      "id": "piano-c4",
+      "seconds": 4,
+      "text": "One single soft note on a real felted upright piano, middle C, close microphones, wooden hammer noise, natural long ring, nothing else"
+    },
+    {
+      "id": "piano-c5",
+      "seconds": 4,
+      "text": "One single soft high note on a real felted upright piano, C5, close microphones, natural long ring, nothing else"
+    }
+  ]
+}
