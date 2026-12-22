@@ -99,6 +99,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
         <p>{t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}</p>
         <nav aria-label={t("Footer")}>
           <Link href="/courses">{t("Courses")}</Link>
+          <Link href="/brands">{t("Brands")}</Link>
           <Link href="/pricing">{t("Pricing")}</Link>
           <a href={BLOG_URL}>{t("Blog")}</a>
           <Link href="/support">
