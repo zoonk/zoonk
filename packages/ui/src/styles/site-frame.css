@@ -114,6 +114,7 @@
 
 .st-login {
   @apply hit-area;
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -191,7 +192,7 @@
     0 24px 60px #00103d38,
     0 2px 5px #0c1c5712;
 
-  &:has(textarea:focus-visible) {
+  &:has(:is(input, textarea):focus-visible) {
     box-shadow:
       0 24px 60px #00103d38,
       0 0 0 3px color-mix(in oklch, var(--st-accent) 28%, transparent);
@@ -228,7 +229,7 @@
   display: grid;
 
   & [data-slot="goal-example"],
-  & textarea {
+  & :is(input, textarea) {
     padding: 0;
     font-size: inherit;
     line-height: inherit;
@@ -241,8 +242,21 @@
     text-wrap: balance;
   }
 
+  & input {
+    width: 100%;
+    min-width: 0;
+    background: none;
+    outline: none;
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+      opacity: 1;
+    }
+  }
+
   /* As tall as a control where it's pressed, its words where they were: padding the margin takes back. */
-  & textarea {
+  & :is(input, textarea) {
     --st-field-pad: max(0px, (var(--control-height) - 1lh) / 2);
     min-height: calc(1lh + 2 * var(--st-field-pad));
     max-height: calc(3lh + 2 * var(--st-field-pad));
@@ -263,7 +277,7 @@
     background: var(--st-accent);
   }
 
-  &:has(textarea:focus, textarea:not(:placeholder-shown))::before {
+  &:has(:is(input, textarea):is(:focus, :not(:placeholder-shown)))::before {
     display: none;
   }
 }
