@@ -51,7 +51,7 @@ Each Vercel project has a custom environment named `staging` and its own domain:
 | Sites  | `sites.zoonk.dev`  | `sites.zoonk.app`  |
 | Brands | `brands.zoonk.dev` | `brands.zoonk.com` |
 
-App settings and service credentials are scoped to the deployment environment. The three database-connected apps share their non-production authentication secret and database; production uses its separate credentials. App/API URLs are supplied explicitly for staging and production.
+App settings and service credentials are scoped to the deployment environment. The four database-connected apps (API, Main, Admin and Sites) share their non-production authentication secret and database; production uses its separate credentials. App/API URLs are supplied explicitly for staging and production.
 
 ### Protected API requests
 

@@ -29,7 +29,6 @@ function serve(html: string) {
 
 function answer(reading: ReadJobPosting) {
   vi.mocked(readJobPosting).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
     toRun(reading) as unknown as Awaited<ReturnType<typeof readJobPosting>>,
   );
 }
@@ -151,7 +150,6 @@ describe("Postings a model still has to read", () => {
       serve("<body>New words.</body>");
       await readPosting({ organizationId, url });
 
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
       return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
     });
 
@@ -193,7 +191,6 @@ describe("Postings a model still has to read", () => {
     vi.mocked(readJobPosting).mockImplementationOnce(async () => {
       await closeMissingOpenings({ listed, organizationId });
 
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
       return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
     });
 

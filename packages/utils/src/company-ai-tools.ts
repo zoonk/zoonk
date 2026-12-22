@@ -1,5 +1,5 @@
 /** Cursor identifies itself with a fixed client instead of a document it publishes. */
-export const CURSOR_CLIENT_ID = "zoonk-cursor";
+const CURSOR_CLIENT_ID = "zoonk-cursor";
 
 export const COMMAND_LINE_LOGIN = "npx zoonk login";
 

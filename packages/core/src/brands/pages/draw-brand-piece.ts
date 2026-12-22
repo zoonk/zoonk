@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExploreActivityContent } from "../../library/activities/activity-templates";
+import { type FormulaModelContent } from "../../library/activities/activity-templates";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { type ExplorerMistake, buildExplorerActivity } from "./explorer-activity";
 import { pageExplorerSchema } from "./page-explorer-schema";
@@ -13,7 +13,7 @@ export async function drawBrandPiece({
   piece: unknown;
 }): Promise<
   | BrandRefusal
-  | { content: ExploreActivityContent; status: "drawn" }
+  | { content: FormulaModelContent; status: "drawn" }
   | { mistake: ExplorerMistake; status: "undrawable" }
   | { status: "subscriptionNeeded" }
 > {

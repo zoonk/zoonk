@@ -5,7 +5,7 @@ import { drawPieceAction } from "@/lib/dashboard/page-actions";
 import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
 import { MAX_BAR_LABEL, PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { ActivityExplore } from "@zoonk/player/activities/activity-explore";
+import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Slider,
@@ -184,7 +184,7 @@ export function PieceForm({
           {piece.title}
         </h2>
         {drawn.status === "drawn" ? (
-          <ActivityExplore content={drawn.content} labelId={titleId} />
+          <FormulaModelExplore content={drawn.content} labelId={titleId} />
         ) : (
           <p className="bg-muted rounded-xl px-5 py-14 text-center text-sm text-balance">
             {mistakeWords["mistake" in drawn ? drawn.mistake : "other"]}

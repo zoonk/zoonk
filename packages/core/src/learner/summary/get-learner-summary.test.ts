@@ -170,7 +170,7 @@ describe(getLearnerSummary, () => {
     // A job's plan the company doesn't pay for was never on its bill.
     const opening = await prisma.brandOpening.create({
       data: {
-        applyUrl: "https://halden.com/apply",
+        applyUrl: "https://halden.example/apply",
         organizationId: full.organizationId,
         slug: "mechanic",
         title: "Mechanic",

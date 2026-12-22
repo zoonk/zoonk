@@ -1,6 +1,6 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
 import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
-import { readInputFields } from "./input-fields";
+import { readInputFields } from "../../src/lib/brand-tools/input-fields";
 
 const OPTION_TYPES = ["boolean", "integer", "string"] as const;
 

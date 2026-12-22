@@ -23,7 +23,7 @@ async function hiringCompany() {
     }),
     prisma.brandOpening.createMany({
       data: ["guide", "closed"].map((slug) => ({
-        applyUrl: "https://harbor.com/apply",
+        applyUrl: "https://harbor.example/apply",
         asks: { en: ["Clear writing"] },
         organizationId,
         slug,
