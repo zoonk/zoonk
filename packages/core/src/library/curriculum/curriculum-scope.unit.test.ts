@@ -24,6 +24,7 @@ describe(keepMaterialPrivate, () => {
           language: "pt",
           ownerId: null,
           targetLanguage: null,
+          teamId: null,
         },
       }),
     ).toStrictEqual({
@@ -33,6 +34,7 @@ describe(keepMaterialPrivate, () => {
       language: "pt",
       ownerId: "learner",
       targetLanguage: null,
+      teamId: null,
     });
   });
 });

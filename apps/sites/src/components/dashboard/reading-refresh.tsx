@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 
 const CHECK_MS = 4000;
 
@@ -9,10 +9,7 @@ const CHECK_MS = 4000;
 export function ReadingRefresh() {
   const router = useRouter();
 
-  useEffect(() => {
-    const timer = setInterval(() => router.refresh(), CHECK_MS);
-    return () => clearInterval(timer);
-  }, [router]);
+  usePoll({ active: true, intervalMs: CHECK_MS, onPoll: () => router.refresh(), startNow: false });
 
   return null;
 }

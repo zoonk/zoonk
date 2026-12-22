@@ -53,6 +53,8 @@ export type BrandChangeReview = {
   organizationId: string;
   proposer: { image: string | null; name: string } | null;
   reason: string;
+  /** Said instead of `reason`, which stays empty when its words would name something private. */
+  cause: "teamDocument" | null;
   /** This review in the company's own dashboard. */
   returnTo: string;
   /** Names what this review shows, so a passkey approves that and nothing newer. */
@@ -154,11 +156,16 @@ export async function getBrandChangeReview({
 
   const waiting = fixes.filter((fix) => fix.status === "proposed" && fix.mediaOwedAt === null);
 
+  const isTeamDocument = parsed.some((fix) =>
+    fix.changes.some((change) => change.op === "rewrite" && change.source.kind === "teamDocument"),
+  );
+
   return {
     canApprove: holdsRole(actor.role, "admin"),
     canUndo:
       parsed.every((fix) => fix.status === "applied" && canGoBack(fix.changes)) &&
       fixes.some((fix) => fix.revertedBy.length === 0),
+    cause: isTeamDocument ? "teamDocument" : null,
     changes: parsed.map((fix) => ({
       id: fix.id,
       items: fix.changes.flatMap((change) => toReviewItems(change, names)),

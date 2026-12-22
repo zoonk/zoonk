@@ -32,6 +32,7 @@ const scope = {
   language: "pt",
   ownerId: null,
   targetLanguage: null,
+  teamId: null,
 };
 
 function outlineChapter({

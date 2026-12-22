@@ -1831,6 +1831,17 @@ msgctxt "JXdbo8"
 msgid "Done"
 msgstr ""
 
+#: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
+msgctxt "s1e4Tz"
+msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
+msgstr ""
+
+#. A search result's title for a company's job. {job} is its title.
+#: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
+msgctxt "mMDwKL"
+msgid "{job} at {brand}"
+msgstr ""
+
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
 msgctxt "4sKVPn"
@@ -2352,6 +2363,11 @@ msgstr "Oturumunu açamadık."
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
+
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr ""
 
 #. On the page of a brand Zoonk wrote about, to someone who works at that company. {brand} is its name. <em> marks the part on its own line.
 #: src/components/brands/brand-profile-page.tsx

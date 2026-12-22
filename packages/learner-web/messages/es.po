@@ -466,6 +466,11 @@ msgid "Not everything was published"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
+msgctxt "pI14ep"
+msgid "One of your team’s documents changed."
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
 msgctxt "ryvaD4"
 msgid "Proposed by {name} via {tool}"
 msgstr ""

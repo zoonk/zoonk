@@ -607,7 +607,13 @@ describe("the plan it leads to", () => {
       homeChapterId: answer.chapterId,
       lessonId: answer.lessonIds[0] ?? "",
       provenance: PROVENANCE,
-      scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+      scope: {
+        generalGoal: null,
+        language: "en",
+        ownerId: null,
+        targetLanguage: null,
+        teamId: null,
+      },
       specs: [spec, spec, spec, spec] as unknown as Parameters<typeof planLessonSplits>[0]["specs"],
       workflowRunId: "splitting",
     });

@@ -38,7 +38,7 @@ export async function writeExplanation({
       : null;
 
   const { data, provenance } = await generateQuickExplanation({
-    analytics: toContentAnalytics({ analytics, scope: { ownerId }, workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: { ownerId, teamId: null }, workflowRunId }),
     country: goal.country,
     language: goal.language,
     material,

@@ -34,6 +34,7 @@ export async function classifyGoalScope({
     language: goal.language,
     ownerId: null,
     targetLanguage: goal.targetLanguage,
+    teamId: null,
   };
 
   if (startedCourse) {

@@ -14,6 +14,12 @@ describe(toDocumentAddress, () => {
     ).toMatchObject({ origin: "github", title: "halden/examples/docs/fitting" });
   });
 
+  it("takes an address with a broken escape as it's written", () => {
+    expect(toDocumentAddress("halden.example/caf%E9")).toMatchObject({
+      title: "halden.example/caf%E9",
+    });
+  });
+
   it("refuses an address only somebody inside a network could open", () => {
     expect(
       [

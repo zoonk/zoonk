@@ -4,13 +4,24 @@ import { type Course, type LibraryVisibility } from "@zoonk/db";
  * Who alone may read private content: one learner or, with no owner, the team of the company
  * `teamId`. With neither, everyone shares it.
  */
-export type PrivateTo = { ownerId: string | null; teamId?: string | null };
+export type PrivateTo = { ownerId: string | null; teamId: string | null };
 
-/** Who a row's content is private to, or the row itself, whose `visibility` says it. */
-export type PrivateScope = PrivateTo & { visibility?: LibraryVisibility };
+export const EVERYONE: PrivateTo = { ownerId: null, teamId: null };
 
-export function isPrivateScope({ ownerId, teamId, visibility }: PrivateScope): boolean {
-  return Boolean(ownerId ?? teamId) || visibility === "private";
+export function onlyLearner(ownerId: string): PrivateTo {
+  return { ownerId, teamId: null };
+}
+
+/**
+ * A row, whose `visibility` says whether it's private, or who alone may read what isn't saved yet.
+ * Content with neither doesn't compile: whether an AI provider may train on it, and where its files
+ * are kept, is decided from this.
+ */
+export type PrivateScope = PrivateTo | { visibility: LibraryVisibility };
+
+export function isPrivateScope(scope: PrivateScope): boolean {
+  const isPrivateRow = "visibility" in scope && scope.visibility === "private";
+  return isPrivateRow || ("ownerId" in scope && getPrivateReaderId(scope) !== null);
 }
 
 type PrivateRow = {
@@ -31,7 +42,7 @@ export function toPrivateTo({ organizationId, ownerId, visibility }: PrivateRow)
 }
 
 /** The columns of a skill, picture or source only these readers may open. */
-export function toPrivateColumns({ ownerId, teamId = null }: PrivateTo): PrivateRow {
+export function toPrivateColumns({ ownerId, teamId }: PrivateTo): PrivateRow {
   return {
     organizationId: ownerId ? null : teamId,
     ownerId,

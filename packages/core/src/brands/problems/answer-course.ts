@@ -14,13 +14,14 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { getPrivateReaderId, isPrivateScope } from "../../library/private-to";
 import { type Asked, readAsked } from "./_utils/asked";
 import { ANSWER_LEVEL, getAnswerChapterKey } from "./answer-chapter";
 import { type AnswerTarget } from "./brand-request-contract";
 import { type WrittenAnswer } from "./write-answer";
 
 function getChapterKey({ asked, target }: { asked: Asked; target: AnswerTarget }): string {
-  return scopeIdentityKey({ key: getAnswerChapterKey(target), ownerId: asked.ownerId });
+  return scopeIdentityKey({ key: getAnswerChapterKey(target), ownerId: getPrivateReaderId(asked) });
 }
 
 export type AnswerCourse = { chapterId: string; courseId: string; status: GenerationStatus };
@@ -55,7 +56,7 @@ export async function readAnswerCourse(target: AnswerTarget): Promise<AnswerCour
 /** What a company made by hand or a private answer names as its writer is the answer that fills it. */
 const NOT_WRITTEN = { model: "none", promptVersion: "none", runId: "none" };
 
-async function createAnswerCourse({
+export async function createAnswerCourse({
   asked,
   target,
   tx,
@@ -65,7 +66,7 @@ async function createAnswerCourse({
   tx: TransactionClient;
 }): Promise<AnswerCourse> {
   const { language, need, organizationId, ownerId } = asked;
-  const visibility = ownerId ? ("private" as const) : ("public" as const);
+  const visibility = isPrivateScope(asked) ? ("private" as const) : ("public" as const);
   const home = ownerId ? { userId: ownerId } : { organizationId };
   const written = toProvenanceData(asked.provenance ?? { ...NOT_WRITTEN, generatedAt: new Date() });
 
@@ -73,6 +74,7 @@ async function createAnswerCourse({
     data: {
       ...home,
       ...written,
+      id: target.kind === "team" ? target.id : undefined,
       isPublished: false,
       language,
       normalizedTitle: normalizeString(need.title),
@@ -189,8 +191,8 @@ export async function planAnswerChapter({
     prisma.course.update({ data: { description }, where: { id: courseId } }),
   ]);
 
-  const { language, need, ownerId } = asked;
-  const scope = { generalGoal: need.title, language, ownerId, targetLanguage: null };
+  const { language, need, ownerId, teamId } = asked;
+  const scope = { generalGoal: need.title, language, ownerId, targetLanguage: null, teamId };
 
   return planOutlineChapter({
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
@@ -240,11 +242,16 @@ export async function findGoalAnswer(
       language: true,
       onboardingDraftId: true,
       organizationId: true,
+      primaryCourse: { select: { id: true, userId: true, visibility: true } },
     },
     where: { id: goalId },
   });
 
+  const course = goal?.primaryCourse;
+  const isTeams = course?.visibility === "private" && course.userId === null;
+
   const targets: (AnswerTarget | null)[] = [
+    isTeams ? { id: course.id, kind: "team" } : null,
     goal?.brandOpeningId
       ? { id: goal.brandOpeningId, kind: "opening", language: goal.language }
       : null,
@@ -255,7 +262,7 @@ export async function findGoalAnswer(
   ];
 
   const target = targets.find((item) => item !== null);
-  const course = target && (await readAnswerCourse(target));
+  const answer = target && (await readAnswerCourse(target));
 
-  return course ? { course, target } : null;
+  return answer ? { course: answer, target } : null;
 }

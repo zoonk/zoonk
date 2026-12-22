@@ -95,6 +95,7 @@ async function linkGoFurther({
       language: goal.language,
       ownerId: null,
       targetLanguage: null,
+      teamId: null,
     };
 
     await start(courseOutlineWorkflow, [

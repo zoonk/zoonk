@@ -23,15 +23,17 @@ type Work = { fixId: string; holdId: string | null };
 
 async function drawAndCheck({
   findings,
+  fixId,
   holdId,
   need,
 }: {
   findings: string[];
+  fixId: string;
   holdId: string | null;
   need: PictureNeed;
 }) {
   const scene = await planFixPictureStep({ findings, holdId, need });
-  const drawn = await drawFixPictureStep({ findings, holdId, need, scene });
+  const drawn = await drawFixPictureStep({ findings, fixId, holdId, need, scene });
   const review = await checkFixPictureStep({ drawn, holdId, need, scene });
 
   if (!review.usable) {
@@ -43,11 +45,11 @@ async function drawAndCheck({
 
 /** Like a lesson's own picture, one its check rejects is drawn once more from what it found. */
 async function preparePicture({ fixId, holdId }: Work, need: PictureNeed) {
-  const first = await drawAndCheck({ findings: [], holdId, need });
+  const first = await drawAndCheck({ findings: [], fixId, holdId, need });
 
   const { drawn, review, scene } = first.review.usable
     ? first
-    : await drawAndCheck({ findings: first.review.problems, holdId, need });
+    : await drawAndCheck({ findings: first.review.problems, fixId, holdId, need });
 
   if (!review.usable) {
     await failFixMediaStep({ fixId, need, problems: review.problems });

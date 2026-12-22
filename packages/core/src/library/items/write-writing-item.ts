@@ -210,6 +210,7 @@ export async function writeWritingItem({
       ownerId: blueprint.ownerId,
       provenance: blueprint,
       targetLanguage: null,
+      teamId: null,
     });
 
     skills.push({ id: skill.id, name: skill.name });

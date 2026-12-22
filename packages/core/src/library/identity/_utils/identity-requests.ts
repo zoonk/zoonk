@@ -51,7 +51,7 @@ export type SkillIdentityRequest = IdentityRequestBase & {
   description: string;
   course?: string | null;
   /** Set when only this company's team reads the skill. */
-  teamId?: string | null;
+  teamId: string | null;
 };
 
 export type SourceIdentityRequest = IdentityRequestBase & {

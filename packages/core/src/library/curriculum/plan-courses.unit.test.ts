@@ -12,6 +12,7 @@ const scope: CurriculumScope = {
   language: "pt",
   ownerId: null,
   targetLanguage: null,
+  teamId: null,
 };
 
 function graphWith(courses: GraphCourse[]): GoalSkillGraph {
@@ -25,6 +26,7 @@ function planCourse(attrs: Partial<PlanCourse>): PlanCourse {
     id: "planned-course",
     ownerId: null,
     skills: ["Explicar o ciclo menstrual"],
+    teamId: null,
     title: "Medicina reprodutiva",
     ...attrs,
   };

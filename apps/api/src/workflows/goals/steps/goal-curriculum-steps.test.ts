@@ -51,6 +51,7 @@ describe(decideGoalScopeStep, () => {
       language: "pt",
       ownerId: null,
       targetLanguage: "ja",
+      teamId: null,
     });
   });
 
@@ -70,7 +71,12 @@ describe(decideGoalScopeStep, () => {
       workflowRunId: "run",
     });
 
-    expect(scope).toMatchObject({ generalGoal: "Spanish", ownerId: null, targetLanguage: "es" });
+    expect(scope).toMatchObject({
+      generalGoal: "Spanish",
+      ownerId: null,
+      targetLanguage: "es",
+      teamId: null,
+    });
   });
 
   it("shares a class test's subjects by the classifier's general goal, never by the name of the class's test", async () => {
@@ -243,6 +249,7 @@ describe(buildGoalSkillGraph, () => {
         language: "pt",
         ownerId: null,
         targetLanguage: null,
+        teamId: null,
       },
       workflowRunId: "run",
     });

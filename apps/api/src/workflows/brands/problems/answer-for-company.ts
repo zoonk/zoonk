@@ -1,10 +1,11 @@
+import { type CompanyAsk } from "@zoonk/core/brands/billing/hold-answer-work";
 import { waitForRun } from "../../_shared/run-token";
 import { holdAnswerWorkStep, settleHoldStep } from "../steps/hold-steps";
 import { startAnswer } from "./start-answer";
 
 /** The follow-up that starts this placed the hold already, so asking again only finds it. */
-export async function answerForCompany(problemId: string): Promise<void> {
-  const payer = await holdAnswerWorkStep(problemId);
+export async function answerForCompany(asked: CompanyAsk): Promise<void> {
+  const payer = await holdAnswerWorkStep(asked);
 
   if (payer.status === "waiting") {
     return;
@@ -13,10 +14,7 @@ export async function answerForCompany(problemId: string): Promise<void> {
   const { holdId } = payer;
 
   try {
-    const runId = await startAnswer({
-      analytics: holdId ? { holdId } : undefined,
-      target: { id: problemId, kind: "problem" },
-    });
+    const runId = await startAnswer({ analytics: holdId ? { holdId } : undefined, target: asked });
 
     await waitForRun(runId);
   } finally {

@@ -94,6 +94,13 @@ export async function getReviewTitle({
   return t("Not everything was published");
 }
 
+/** Why these changes are asked for, when someone or something said. */
+export async function ReviewReason({ cause, reason }: Pick<BrandChangeReview, "cause" | "reason">) {
+  const t = await getExtracted();
+  const words = cause === "teamDocument" ? t("One of your team’s documents changed.") : reason;
+  return words ? <p className="wrap-anywhere">{words}</p> : null;
+}
+
 export async function ProposedBy({ proposer, via }: Pick<BrandChangeReview, "proposer" | "via">) {
   const t = await getExtracted();
 

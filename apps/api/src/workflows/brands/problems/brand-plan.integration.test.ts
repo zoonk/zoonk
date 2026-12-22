@@ -4,6 +4,7 @@ import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-
 import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { createTeamCourse } from "@zoonk/core/brands/courses/create-team-course";
 import { ensureAnswerCourse } from "@zoonk/core/brands/problems/answer-course";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -236,6 +237,38 @@ describe("a company's plan", () => {
     await expect(
       prisma.chapterLesson.count({
         where: { chapter: { homeCourse: { brandProblems: { some: { id: problem.id } } } } },
+      }),
+    ).resolves.toBe(4);
+  });
+
+  it("names the lessons of a course for the team alone, and keeps them there", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const organizationId = organization.id;
+
+    const courseId = await createTeamCourse({
+      language: "en",
+      organizationId,
+      title: "Lend a bike",
+      userId: owner.id,
+    });
+
+    await start(followUpsWorkflow, [{ userId: owner.id }]);
+
+    await vi.waitFor(
+      async () => {
+        await expect(
+          prisma.course.findUnique({
+            select: { outlineStatus: true, visibility: true },
+            where: { id: courseId },
+          }),
+        ).resolves.toStrictEqual({ outlineStatus: "completed", visibility: "private" });
+      },
+      { interval: 250, timeout: 20_000 },
+    );
+
+    await expect(
+      prisma.lesson.count({
+        where: { homeChapter: { homeCourseId: courseId }, organizationId, visibility: "private" },
       }),
     ).resolves.toBe(4);
   });
