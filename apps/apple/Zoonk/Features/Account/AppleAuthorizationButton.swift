@@ -8,7 +8,8 @@ struct AppleAuthorizationButton: View {
   let isDisabled: Bool
   let requestsProfile: Bool
   let onCredentials: (AppleSignInCredentials) -> Void
-  let onFailure: (AccountFailure) -> Void
+  var onStart: () -> Void = {}
+  let onFailure: (AppleAuthorizationFailure) -> Void
 
   var body: some View {
     SignInWithAppleButton(
@@ -24,6 +25,8 @@ struct AppleAuthorizationButton: View {
 
   /// Apple supplies personal details at most once, so only the initial sign-in asks for them.
   private func prepareRequest(_ request: ASAuthorizationAppleIDRequest) {
+    onStart()
+
     do {
       let nonce = try AuthenticationNonce.make()
       self.nonce = nonce
@@ -31,7 +34,7 @@ struct AppleAuthorizationButton: View {
       request.requestedScopes = requestsProfile ? [.email, .fullName] : []
     } catch {
       nonce = nil
-      fail(error)
+      onFailure(.failed(error))
     }
   }
 
@@ -46,7 +49,7 @@ struct AppleAuthorizationButton: View {
         let identityToken = String(data: tokenData, encoding: .utf8),
         let nonce
       else {
-        fail(AppleCredentialError.incomplete)
+        onFailure(.failed(AppleCredentialError.incomplete))
         return
       }
 
@@ -63,20 +66,20 @@ struct AppleAuthorizationButton: View {
       switch (error as? ASAuthorizationError)?.code {
       case .canceled:
         return
-      // What Apple answers once a learner closes its "Sign in to your Apple Account" prompt, or
-      // opens Settings from it.
       case .unknown:
-        onFailure(.appleAccountRequired)
+        onFailure(.noAppleAccount)
       default:
-        fail(error)
+        onFailure(.failed(error))
       }
     }
   }
+}
 
-  private func fail(_ error: any Error) {
-    FailedRequests.shared.heard(.apple, error)
-    onFailure(.signIn)
-  }
+enum AppleAuthorizationFailure {
+  /// What Apple answers once a learner closes its "Sign in to your Apple Account" prompt, or opens
+  /// Settings from it.
+  case noAppleAccount
+  case failed(any Error)
 }
 
 private enum AppleCredentialError: Error {

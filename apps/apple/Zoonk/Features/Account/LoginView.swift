@@ -30,7 +30,16 @@ struct LoginView: View {
                 await session.signInWithApple(credentials)
               }
             },
-            onFailure: session.reportSignInFailure)
+            onStart: session.clearFailure,
+            onFailure: { failure in
+              switch failure {
+              case .noAppleAccount:
+                session.reportSignInFailure(.appleAccountRequired)
+              case .failed(let error):
+                FailedRequests.shared.heard(.apple, error)
+                session.reportSignInFailure()
+              }
+            })
 
           if session.isGoogleSignInAvailable {
             GoogleAuthorizationButton(isDisabled: session.isWorking) { anchor in
@@ -42,6 +51,7 @@ struct LoginView: View {
 
           NavigationLink {
             EmailLoginView()
+              .onAppear(perform: session.clearFailure)
           } label: {
             HStack(spacing: 12) {
               Image(systemName: "envelope")

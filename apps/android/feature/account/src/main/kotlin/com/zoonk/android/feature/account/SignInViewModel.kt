@@ -242,7 +242,8 @@ class SignInViewModel(
 
                     error != null -> {
                         failure = AccountFailure.SignIn
-                        ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Apple, error)
+                        val code = error.takeIf(APPLE_ERROR_CODE::matches) ?: "unrecognized"
+                        ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Apple, code)
                     }
 
                     result == SignInResult.Obsolete -> {
@@ -280,6 +281,9 @@ class SignInViewModel(
     companion object {
         const val CODE_LENGTH = 6
         private const val APPLE_USER_CANCELED = "user_cancelled_authorize"
+
+        /** Apple's error codes, such as `invalid_request`: anything else in the return link isn't Apple's and isn't sent. */
+        private val APPLE_ERROR_CODE = Regex("[a-z_]{1,64}")
     }
 }
 
