@@ -3,11 +3,13 @@ package com.zoonk.android.feature.story
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.missions.current
+import com.zoonk.android.feature.missions.known
 import com.zoonk.android.feature.plan.PathStageView
 import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.stopStatus
+import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.session.toStopKind
 import com.zoonk.android.feature.today.StudiedDay
@@ -264,11 +266,9 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
         }
 
         is StudyStoryBeat.StudyStoryBeatMissionsValue -> {
-            StoryBeat.Missions(
-                value.id,
-                value.offered,
-                value.completed.mapNotNull { kind -> missionKind(kind.value) },
-            )
+            StoryBeat
+                .Missions(value.id, value.offered.known(), value.completed.mapNotNull { kind -> missionKind(kind.value) })
+                .takeIf { it.completed.isNotEmpty() }
         }
 
         is StudyStoryBeat.StudyStoryBeatMilestoneValue -> {
@@ -368,8 +368,10 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
     )
 }
 
-private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
-    StoryBeat.DuelOutcome(
+private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome? {
+    // An outcome this app doesn't know is neither a win nor a loss, so its screen is left out.
+    if (outcome == StudyStoryBeatDuelOutcome.Outcome.UNKNOWN_DEFAULT_OPEN_API) return null
+    return StoryBeat.DuelOutcome(
         id = id,
         won = outcome == StudyStoryBeatDuelOutcome.Outcome.WON,
         correct = correct.toInt(),
@@ -380,6 +382,7 @@ private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
         wins = wins,
         completes = completes?.toWon(),
     )
+}
 
 private fun StudyStoryBeatMilestone.toBeat(): StoryBeat.Milestone? =
     milestoneKind(milestoneKind.value)?.let { StoryBeat.Milestone(id, milestoneId, it, key, shownAt, beltStartBrainPower) }
@@ -392,7 +395,11 @@ private fun milestoneKind(value: String): MilestoneKind? =
         else -> null
     }
 
-private fun missionKind(value: String): StudyMission.Kind? = StudyMission.Kind.entries.firstOrNull { it.value == value }
+private fun missionKind(value: String): StudyMission.Kind? =
+    StudyMission.Kind.entries.firstOrNull { it.value == value && it != StudyMission.Kind.UNKNOWN_DEFAULT_OPEN_API }
+
+/** A mission this app doesn't know has no name or mark to draw. */
+private fun List<StudyMission>.known() = filter { it.toDayMission() != null }
 
 @Immutable
 class Earned(
@@ -414,7 +421,7 @@ fun earnedMissions(
     completed: List<String>,
 ): StoryBeat.Missions? =
     StoryBeat
-        .Missions("missions:$id", offered, completed.mapNotNull(::missionKind))
+        .Missions("missions:$id", offered.known(), completed.mapNotNull(::missionKind))
         .takeIf { it.completed.isNotEmpty() }
 
 private fun StudyWeekBeat.toBeat() =
@@ -511,7 +518,7 @@ fun LibraryLessonCompletion.storyBeats(
  * row goes on to ([current]). Only a write's own answer names them, so a read never plays one.
  */
 fun OnboardingMissions?.doneBeats(id: String): List<StoryBeat.MissionDone> {
-    val missions = this ?: return emptyList()
+    val missions = this?.known() ?: return emptyList()
     return missions.finished.mapNotNull { finished ->
         val done = missions.missions.find { it.key.value == finished.value } ?: return@mapNotNull null
         val next = missions.current

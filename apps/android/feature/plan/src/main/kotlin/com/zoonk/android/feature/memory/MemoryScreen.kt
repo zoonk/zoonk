@@ -267,7 +267,7 @@ private fun categoryName(category: MemoryCategory): String {
 }
 
 @Composable
-private fun sourceName(fact: MemoryFact): String? {
+internal fun sourceName(fact: MemoryFact): String? {
     return stringResource(
         when {
             fact.origin == MemoryFact.Origin.NOTICED -> R.string.memory_source_noticed

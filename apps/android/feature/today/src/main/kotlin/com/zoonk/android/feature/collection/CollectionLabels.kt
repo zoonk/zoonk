@@ -78,6 +78,9 @@ internal sealed interface PairDoor {
     ) : PairDoor
 }
 
+/** A pair this app can't draw has no tile. */
+internal fun List<CollectionGlasses>.known() = filterNot { it.glasses == CollectionGlasses.Glasses.UNKNOWN_DEFAULT_OPEN_API }
+
 internal val CollectionGlasses.door: PairDoor?
     get() =
         when (val to = opens) {

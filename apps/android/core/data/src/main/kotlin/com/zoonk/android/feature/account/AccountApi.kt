@@ -3,12 +3,12 @@ package com.zoonk.android.feature.account
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.perform
-import com.zoonk.api.models.AccountDataExport
 import com.zoonk.api.models.EmailCodeSessionRequest
 import com.zoonk.api.models.EmailSignInCodeRequest
 import com.zoonk.api.models.GoogleSessionRequest
 import com.zoonk.api.models.MeResponse
 import com.zoonk.api.models.MeUpdate
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -41,7 +41,7 @@ interface AccountApi {
         username: String?,
     ): MeResponse
 
-    suspend fun exportData(session: AuthenticatedSession): AccountDataExport
+    suspend fun exportData(session: AuthenticatedSession): JsonElement
 
     /** A code to the account's own email, proving it's the learner when the session is too old to delete the account. */
     suspend fun sendDeletionCode(
@@ -89,7 +89,7 @@ class LiveAccountApi(
         username: String?,
     ): MeResponse = perform { api.clients(session).account.updateCurrentUser(MeUpdate(name = name, username = username)) }
 
-    override suspend fun exportData(session: AuthenticatedSession): AccountDataExport =
+    override suspend fun exportData(session: AuthenticatedSession): JsonElement =
         perform { api.clients(session).account.exportCurrentUserData() }
 
     override suspend fun sendDeletionCode(

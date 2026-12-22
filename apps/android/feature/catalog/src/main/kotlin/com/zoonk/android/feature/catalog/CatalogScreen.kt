@@ -240,7 +240,7 @@ internal data class CategoryLink(
 
 /** Main lists a category only while it has courses, and the one being shown even when empty, by name. */
 @Composable
-private fun categoryLinks(
+internal fun categoryLinks(
     counts: CourseCategoryCounts?,
     selected: String?,
     locale: Locale,

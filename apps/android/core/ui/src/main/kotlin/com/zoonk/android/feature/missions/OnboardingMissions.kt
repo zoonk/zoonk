@@ -73,6 +73,7 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OnboardingMission
 import com.zoonk.api.models.OnboardingMissions
+import com.zoonk.api.models.OnboardingMissionsNext
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.OnboardingStepOpens
 import java.util.UUID
@@ -85,6 +86,23 @@ val OnboardingMissions.current: OnboardingMission?
 
 /** Every mission is done or skipped: daily missions start the next local day. */
 val OnboardingMissions.over: Boolean get() = missions.none { it.state == OnboardingMission.State.OPEN }
+
+/** Without the missions and steps added after this build, which it has no name for. */
+fun OnboardingMissions.known(): OnboardingMissions =
+    copy(
+        finished = finished.filterNot { it == OnboardingMissions.Finished.UNKNOWN_DEFAULT_OPEN_API },
+        missions =
+            missions
+                .filterNot { it.key == OnboardingMission.Key.UNKNOWN_DEFAULT_OPEN_API }
+                .map { mission ->
+                    mission.copy(steps = mission.steps.filterNot { it.key == OnboardingStep.Key.UNKNOWN_DEFAULT_OPEN_API })
+                },
+        next =
+            next?.takeUnless {
+                it.mission == OnboardingMissionsNext.Mission.UNKNOWN_DEFAULT_OPEN_API ||
+                    it.step == OnboardingMissionsNext.Step.UNKNOWN_DEFAULT_OPEN_API
+            },
+    )
 
 @Composable
 fun onboardingMissionName(key: String): String =
@@ -207,7 +225,7 @@ class MissionTarget(
     val requiresActiveGoal: UUID? = null,
 )
 
-private fun OnboardingStepOpens.target(): MissionTarget? =
+internal fun OnboardingStepOpens.target(): MissionTarget? =
     when (this) {
         is OnboardingStepOpens.OnboardingStepOpensStopValue -> MissionTarget(AppRoute.Session(value.goalId.toString(), value.stopKey))
         is OnboardingStepOpens.OnboardingStepOpensSetupValue -> MissionTarget(AppRoute.GoalSetup(value.goalId.toString(), tailor = true))

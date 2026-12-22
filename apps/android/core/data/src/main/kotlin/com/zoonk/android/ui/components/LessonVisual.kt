@@ -3,6 +3,7 @@ package com.zoonk.android.ui.components
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
@@ -15,7 +16,10 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** A kind this version doesn't know reads as [Unknown], which draws nothing, so a newer server never fails the screen it's on. */
+/**
+ * A kind this version doesn't know, or a known one with a layout it doesn't, reads as [Unknown], which draws nothing, so a
+ * newer server never fails the screen it's on.
+ */
 @Serializable(with = LessonVisualSerializer::class)
 sealed interface LessonVisual {
     val title: String?
@@ -158,7 +162,11 @@ internal object LessonVisualSerializer : KSerializer<LessonVisual> {
         val input = decoder as JsonDecoder
         val element = input.decodeJsonElement()
         val serializer = KINDS[element.jsonObject["kind"]?.jsonPrimitive?.contentOrNull] ?: return LessonVisual.Unknown
-        return input.json.decodeFromJsonElement(serializer, element)
+        return try {
+            input.json.decodeFromJsonElement(serializer, element)
+        } catch (_: SerializationException) {
+            LessonVisual.Unknown
+        }
     }
 
     override fun serialize(
