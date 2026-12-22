@@ -286,6 +286,32 @@ describe("Page claims", () => {
     expect(link).toContain(`/open/${typed.previewKey}`);
   });
 
+  it("keeps the address of a page we sent to a company from whoever proves a website spelled like it", async () => {
+    const [sent, stranger] = await Promise.all([setup(), userFixture()]);
+
+    await prisma.brandSite.update({
+      data: { prospectedAt: new Date() },
+      where: { organizationId: sent.organizationId },
+    });
+
+    const typed = await requestBrandPage({ locale: "en", website: `${sent.slug}-com.net` });
+
+    if (typed.status !== "accepted" || !typed.job) {
+      throw new Error("Missing page");
+    }
+
+    const { organizationId } = typed.job;
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+    await expect(
+      proveWebsite({ organizationId, slug: `${sent.slug}-com` }, stranger),
+    ).rejects.toThrow("taken");
+
+    await expect(
+      proveWebsite({ organizationId, slug: typed.slug }, stranger),
+    ).resolves.toMatchObject({ status: "claimed" });
+  });
+
   it("keeps a company's name from a free address under a hosting service", async () => {
     const [page, stranger] = await Promise.all([setup(), userFixture()]);
     const domain = `${page.slug}.pages.dev`;
