@@ -14,6 +14,7 @@ import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.LessonStepCitation
+import com.zoonk.api.models.PlayScore
 import com.zoonk.api.models.PlayableLibraryStepActivityContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelImage
 import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
@@ -103,6 +104,7 @@ sealed interface StepContent {
         val roundedAnswer: ActivityRoundedAnswer? = null,
         val minTolerance: ActivityTolerance? = null,
         val codeLanguage: CodeLanguageDescriptor? = null,
+        val score: PlayScore? = null,
     ) : StepContent {
         override val kind get() = StepKind.Activity
     }
@@ -216,6 +218,7 @@ data class ExploredActivity(
     val expected: ActivityExpected?,
     val baseMap: ActivityBaseMap? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
+    val score: PlayScore? = null,
 )
 
 /** What every activity template shares: the frame draws it, the template's renderer the rest. */

@@ -25,9 +25,9 @@ import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import com.zoonk.api.models.StudyBlockSayItAnswered
-import com.zoonk.api.models.StudySessionTimeZone
 import kotlinx.coroutines.Job
 import java.util.UUID
 
@@ -95,7 +95,7 @@ class LiveQuestionBlockApi(
         api
             .streamingClients(session)
             .studySessions
-            .createStudyBlockCompletion(key.sessionId, key.blockId, StudySessionTimeZone(timeZone))
+            .createStudyBlockCompletion(key.sessionId, key.blockId, StudyBlockCompletionInput(timeZone = timeZone))
     }
 
     override suspend fun speakSayIt(

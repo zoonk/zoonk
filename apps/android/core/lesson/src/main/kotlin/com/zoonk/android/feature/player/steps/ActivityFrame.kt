@@ -62,6 +62,7 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
+import com.zoonk.android.feature.activities.play.playRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
@@ -158,6 +159,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "numberLine" to numberLineRenderer,
         "patternTable" to patternTableRenderer,
         "patternTester" to patternTesterRenderer,
+        "play" to playRenderer,
         "processOrder" to processOrderRenderer,
         "randomSimulation" to randomSimulationRenderer,
         "rhythmTapper" to rhythmTapperRenderer,
@@ -263,6 +265,7 @@ internal fun ActivityView(
             navigator = navigator,
             codeLanguage = content.codeLanguage,
             readings = result?.readings,
+            score = content.score,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
@@ -519,6 +522,7 @@ internal fun ExploredActivityCanvas(
                 stepId = stepId,
                 navigator = navigator,
                 codeLanguage = explore.codeLanguage,
+                score = explore.score,
             ),
         )
     }
