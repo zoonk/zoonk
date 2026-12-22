@@ -1,4 +1,5 @@
 import { type TransactionClient, sql } from "@zoonk/db";
+import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { PRIVATE_CONTENT } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
@@ -6,7 +7,7 @@ import { sharedRowHandler } from "./shared-row";
 import { sourcePageSchema } from "./source-page";
 
 const text = z.string().trim().min(1);
-const sourceFields = { publisher: text.nullable(), title: text, url: z.url().nullable() };
+const sourceFields = { publisher: text.nullable(), title: text, url: webUrlSchema.nullable() };
 
 export const sourceSet = sharedRowHandler({
   fields: sourceFields,

@@ -66829,7 +66829,7 @@
           },
           "example": {
             "nullable": true,
-            "description": "Something its customers want to get done, in the words they'd type",
+            "description": "The rest of a sentence that starts with \"I want to\": something its customers get done",
             "type": "string"
           },
           "problems": {

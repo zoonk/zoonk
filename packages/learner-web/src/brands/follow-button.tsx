@@ -2,7 +2,6 @@
 
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

@@ -8,6 +8,8 @@ export type RequestReading = {
   isPersonal: boolean;
   need: Pick<UnderstoodBrandNeed, "outcome" | "searchTerms" | "summary" | "title">;
   organizationId: string;
+  /** The company's problem the reading recognized this need as; null when it saw none. */
+  problemId: string | null;
   products: { line: string; productId: string }[];
   provenance: LibraryProvenance;
 };

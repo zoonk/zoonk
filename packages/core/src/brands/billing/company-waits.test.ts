@@ -1,0 +1,207 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
+import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import {
+  companyLearner,
+  companyLesson,
+  payingCompany,
+  setAiPrice,
+} from "../../_test-utils/company-learner";
+import { startFollowUps } from "../../follow-ups/follow-up-starter";
+import { listCoursesBehind } from "../../library/products/course-release";
+import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
+import { MICROS_PER_DOLLAR } from "./_utils/bill-amounts";
+import { getCompanyBill } from "./get-company-bill";
+import { holdBoundedCompanyWork } from "./hold-company-work";
+import { holdFixMedia } from "./hold-fix-media";
+import { holdLessonUpkeep } from "./hold-lesson-upkeep";
+import { setMonthlyLimit } from "./set-monthly-limit";
+import { tidyBill } from "./tidy-bill";
+
+vi.mock("../../follow-ups/follow-up-starter", { spy: true });
+
+type Company = Awaited<ReturnType<typeof payingCompany>>;
+
+/** The plan alone fills this limit. */
+const FULL = 49;
+
+function changeLimit({ organization, organizationId, owner }: Company, limitCents: number | null) {
+  const actor = {
+    clientId: "dashboard",
+    organizationId,
+    role: "owner",
+    slug: organization.slug,
+    userId: owner.id,
+  } as const;
+
+  return setMonthlyLimit.bind({ limitCents })?.run(actor);
+}
+
+async function flaggedLesson(organizationId: string | null) {
+  const [lesson, source] = await Promise.all([companyLesson({ organizationId }), sourceFixture()]);
+  const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
+
+  const flag = await prisma.contentReviewFlag.create({
+    data: { lessonId: lesson.id, noticeId: notice.id },
+  });
+
+  return { flagId: flag.id, lesson };
+}
+
+function changeWithPicture({ organizationId, owner }: Company) {
+  const need = {
+    category: "photo",
+    key: randomUUID(),
+    kind: "picture",
+    language: "en",
+    request: "A bike with its saddle at hip height",
+  };
+
+  return prisma.contentFix.create({
+    data: {
+      batchId: randomUUID(),
+      changes: [],
+      effects: {},
+      media: [{ need, result: null }],
+      mediaOwedAt: new Date(),
+      organizationId,
+      proposerClientId: "dashboard",
+      proposerId: owner.id,
+      reason: "",
+      unit: "lesson",
+      unitId: randomUUID(),
+    },
+  });
+}
+
+describe("a company's own work at a full limit", () => {
+  beforeEach(() => {
+    setAiPrice();
+    vi.mocked(startFollowUps).mockResolvedValue();
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("leaves an outdated lesson up until the limit is raised, and never holds up anyone else's", async () => {
+    const company = await payingCompany({ limit: FULL });
+
+    const [own, library] = await Promise.all([
+      flaggedLesson(company.organizationId),
+      flaggedLesson(null),
+    ]);
+
+    const flagIds = [own.flagId, library.flagId];
+    const upkeep = { lessonId: own.lesson.id, runId: randomUUID() };
+
+    await expect(prepareFlaggedContent({ flagIds })).resolves.toMatchObject({
+      lessonIds: [library.lesson.id],
+    });
+
+    await expect(holdLessonUpkeep(upkeep)).resolves.toStrictEqual({ status: "waiting" });
+
+    await changeLimit(company, 6000);
+
+    const { lessonIds } = await prepareFlaggedContent({ flagIds });
+
+    expect(lessonIds.toSorted()).toStrictEqual([own.lesson.id, library.lesson.id].toSorted());
+
+    await expect(holdLessonUpkeep(upkeep)).resolves.toStrictEqual({
+      holdId: expect.any(String),
+      status: "ready",
+    });
+  });
+
+  it("starts a release's update once there's room", async () => {
+    const company = await payingCompany({ limit: FULL });
+    const { answer, organizationId } = company;
+    const lessonIds = answer.lessons.map(({ lesson }) => lesson.id);
+
+    const [product] = await Promise.all([
+      productFixture({ organizationId }),
+      companyLearner({ lessonIds, organizationId }).then(({ goal }) =>
+        prisma.goal.update({ data: { primaryCourseId: answer.course.id }, where: { id: goal.id } }),
+      ),
+    ]);
+
+    await productReleaseFixture({ productId: product.id, releasedAt: new Date("2026-01-10") });
+
+    await prisma.course.update({
+      data: { productId: product.id },
+      where: { id: answer.course.id },
+    });
+
+    const courses = { courseIds: [answer.course.id] };
+
+    await expect(listCoursesBehind(courses)).resolves.toStrictEqual([]);
+
+    await changeLimit(company, null);
+
+    await expect(listCoursesBehind(courses)).resolves.toStrictEqual([answer.course.id]);
+  });
+
+  it("keeps an edit's pictures waiting, tells the owner, and starts them on a raised limit", async () => {
+    const company = await payingCompany({ limit: FULL });
+    const { organizationId, owner } = company;
+    const [fix] = await Promise.all([changeWithPicture(company), flaggedLesson(organizationId)]);
+
+    await expect(holdFixMedia(fix.id)).resolves.toStrictEqual({ status: "waiting" });
+
+    await signInAs(owner);
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitReached: true, waiting: { changes: 1, lessons: 1 } },
+    });
+
+    await changeLimit(company, 6000);
+
+    expect(startFollowUps).toHaveBeenCalledExactlyOnceWith(owner.id);
+
+    await expect(holdFixMedia(fix.id)).resolves.toStrictEqual({
+      holdId: expect.any(String),
+      status: "ready",
+    });
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitReached: false, waiting: { changes: 0, lessons: 0 } },
+    });
+  });
+
+  it("starts what waited when a new month opens", async () => {
+    const company = await payingCompany({ limit: FULL + 1 });
+    const { organizationId, owner, subscription } = company;
+
+    await prisma.brandPeriod.create({
+      data: {
+        endsAt: new Date(),
+        organizationId,
+        settledMicros: MICROS_PER_DOLLAR,
+        startsAt: subscription.periodStart ?? new Date(),
+      },
+    });
+
+    const fix = await changeWithPicture(company);
+
+    await expect(holdFixMedia(fix.id)).resolves.toStrictEqual({ status: "waiting" });
+
+    await prisma.subscription.update({
+      data: { periodStart: new Date() },
+      where: { id: subscription.id },
+    });
+
+    await tidyBill(organizationId);
+
+    expect(startFollowUps).toHaveBeenCalledWith(owner.id);
+    await expect(holdFixMedia(fix.id)).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("still makes a page's one writing per language", async () => {
+    const { organizationId } = await payingCompany({ limit: FULL });
+
+    await expect(
+      holdBoundedCompanyWork({ costMicros: 1000, id: randomUUID(), organizationId }),
+    ).resolves.toBeNull();
+  });
+});

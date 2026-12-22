@@ -6,6 +6,7 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
+import { type LearnerScope, getLearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { trackActivityMissions } from "../../onboarding-missions/settle-onboarding-missions";
@@ -18,7 +19,6 @@ import { findActivityGoal, saveDayBeforeActivity } from "../../sessions/save-day
 import { doneBeat } from "../../sessions/story-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange, creditActivity } from "../../stats/credit-activity";
-import { getSession } from "../../users/get-session";
 import { findOwnedPattern } from "./get-mistake-pattern";
 import {
   type MistakePatternPracticeInput,
@@ -36,12 +36,12 @@ export type PracticeMistakePatternResult =
  */
 async function findDrillGoalId({
   language,
+  learner,
   ownerId,
-  userId,
 }: {
   language: string;
+  learner: LearnerScope;
   ownerId: string | null;
-  userId: string;
 }): Promise<string | null> {
   const owner = ownerId
     ? await prisma.goal.findFirst({
@@ -54,7 +54,7 @@ async function findDrillGoalId({
     return owner.id;
   }
 
-  const goal = await findActivityGoal({ language, userId });
+  const goal = await findActivityGoal({ language, ...learner });
   return goal?.id ?? ownerId;
 }
 
@@ -128,14 +128,14 @@ async function runPracticeMistakePattern({
   input: MistakePatternPracticeInput;
   patternId: string;
 }): Promise<PracticeMistakePatternResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
-  const owned = await findOwnedPattern({ patternId, userId });
+  const { userId } = learner;
+  const owned = await findOwnedPattern({ learner, patternId });
 
   if (!owned) {
     return { status: "notFound" };
@@ -163,8 +163,8 @@ async function runPracticeMistakePattern({
   });
 
   const [goalId] = await Promise.all([
-    findDrillGoalId({ language: row.language, ownerId: row.goalId, userId }),
-    saveDayBeforeActivity({ language: row.language, timeZone: input.timeZone, userId }),
+    findDrillGoalId({ language: row.language, learner, ownerId: row.goalId }),
+    saveDayBeforeActivity({ language: row.language, timeZone: input.timeZone, ...learner }),
   ]);
 
   const incorrect = verdicts.length - correct;

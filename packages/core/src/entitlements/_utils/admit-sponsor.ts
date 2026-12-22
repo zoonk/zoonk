@@ -178,8 +178,10 @@ export async function admitSponsor(claim: SponsoredClaim): Promise<AdmittedSpons
     userId,
   });
 
+  if (held.status !== "held") {
+    return null;
+  }
+
   // A lesson's own work comes first in `asks`; a finish alone has no calls to pay for.
-  return (
-    held && { holdId: asks[0]?.work === "finish" ? null : (held.ids[0] ?? null), organizationId }
-  );
+  return { holdId: asks[0]?.work === "finish" ? null : (held.ids[0] ?? null), organizationId };
 }

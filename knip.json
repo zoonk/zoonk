@@ -67,6 +67,7 @@
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
     "apps/sites": {
+      "ignoreBinaries": ["openssl"],
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },

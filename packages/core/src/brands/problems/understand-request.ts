@@ -9,11 +9,11 @@ import { type ProblemIdentityRequest } from "../../library/identity/_utils/ident
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { loadCompanyProducts } from "./_utils/company-products";
-import { toCheckedFileLine } from "./_utils/file-numbers";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
 import { type BrandUnderstanding } from "./brand-request-contract";
 import { loadAnswerPages } from "./company-pages";
+import { toCheckedFileLine } from "./file-numbers";
 import { type RequestReading } from "./problem-request";
 
 const PROBLEM_LOCK_NAMESPACE = 51_886;
@@ -42,6 +42,40 @@ export async function recordRequestRun({
   });
 }
 
+/** What fits a prompt, the needs most people have first; the search finds any other. */
+const MAX_KNOWN_PROBLEMS = 150;
+
+/** The company's problems in the words everyone reads, for a reading to recognize one more of. */
+function listKnownProblems({ language, organizationId }: ProblemScope) {
+  return prisma.brandProblem.findMany({
+    orderBy: [{ onboardingDrafts: { _count: "desc" } }, { id: "asc" }],
+    select: { _count: { select: { products: true } }, answerable: true, id: true, title: true },
+    take: MAX_KNOWN_PROBLEMS,
+    where: { language, organizationId },
+  });
+}
+
+type KnownProblem = Awaited<ReturnType<typeof listKnownProblems>>[number];
+
+/**
+ * The problem the reading recognized. A refused request has none, and one that's personal joins only
+ * a problem that lacks nothing, since what this reading says about it can't be shared.
+ */
+function findRecognized({
+  isPersonal,
+  outcome,
+  problem,
+}: {
+  isPersonal: boolean;
+  outcome: RequestReading["need"]["outcome"];
+  problem: KnownProblem | undefined;
+}): string | null {
+  const asks = outcome === "helps" || outcome === "beyond";
+  const isWhole = Boolean(problem?.answerable && problem._count.products > 0);
+
+  return problem && asks && (!isPersonal || isWhole) ? problem.id : null;
+}
+
 /**
  * Reads the person's words and file once. What others will read of it is only the need in general
  * words: one that still carries a detail of theirs is kept as theirs alone.
@@ -58,9 +92,10 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
 
   const { language, organizationId, prompt, userId } = draft;
 
-  const [products, files] = await Promise.all([
+  const [products, files, problems] = await Promise.all([
     loadCompanyProducts({ language, organizationId }),
     loadRequestFiles(draft),
+    listKnownProblems({ language, organizationId }),
   ]);
 
   const { data, provenance } = await understandBrandNeed({
@@ -68,11 +103,12 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
     company: draft.organization.name,
     file: files?.text ?? null,
     language,
+    problems: problems.map(({ title }, index) => ({ key: `N${index + 1}`, title })),
     products: products.map(({ line, name }, index) => ({ key: `P${index + 1}`, line, name })),
     words: prompt,
   });
 
-  const { fileLine, isPersonal, outcome, searchTerms, summary, title } = data;
+  const { fileLine, isPersonal, outcome, sameAs, searchTerms, summary, title } = data;
 
   const helping = data.products.flatMap(({ key, line }) => {
     const product = products[Number(key.slice(1)) - 1];
@@ -88,11 +124,18 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
     shared: [title, summary, ...searchTerms, ...helping.map((product) => product.line)],
   });
 
+  const isTheirs = isPersonal || carriesDetails;
+
   return {
     fileLine: toCheckedFileLine({ file: files?.whole ?? null, line: fileLine }),
-    isPersonal: isPersonal || carriesDetails,
+    isPersonal: isTheirs,
     need: { outcome, searchTerms, summary, title },
     organizationId,
+    problemId: findRecognized({
+      isPersonal: isTheirs,
+      outcome,
+      problem: problems[Number(sameAs.slice(1)) - 1],
+    }),
     products: helping,
     provenance,
   };
@@ -179,7 +222,7 @@ export async function linkHelpingProducts({
   problemId: string;
   reading: RequestReading;
 }): Promise<void> {
-  if (reading.need.outcome !== "helps") {
+  if (reading.need.outcome !== "helps" || reading.isPersonal) {
     return;
   }
 
@@ -221,8 +264,10 @@ async function toUnderstanding({
   problemId: string | null;
   reading: RequestReading;
 }): Promise<BrandUnderstanding> {
+  const { outcome } = reading.need;
+
   const problem =
-    problemId === null
+    problemId === null || outcome === "unclear" || outcome === "unsafe"
       ? null
       : await prisma.brandProblem.findUniqueOrThrow({
           include: {

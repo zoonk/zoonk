@@ -6,9 +6,9 @@ import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
-import { getSession } from "../users/get-session";
 import { hashSpokenAudio } from "./_utils/held-takes";
 import {
   getRecordingOfferStart,
@@ -131,13 +131,13 @@ export async function shareDisputedTake({
   audio: SpokenAudio;
   takeId: string;
 }): Promise<ShareDisputedTakeResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   const take = isUuid(takeId)
     ? await prisma.spokenTake.findFirst({ where: { ...unexpiredTakesWhere(), id: takeId, userId } })

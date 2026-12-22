@@ -69,10 +69,12 @@ function useAppearance({ actions, view }: { actions: AppearanceActions; view: Ap
 
 export function AppearanceScreen({
   actions,
+  languages,
   onLanguageChange,
   view,
 }: {
   actions: AppearanceActions;
+  languages?: readonly SupportedLocale[];
   onLanguageChange: (locale: SupportedLocale) => void;
   view: AppearanceView;
 }) {
@@ -105,7 +107,7 @@ export function AppearanceScreen({
             onCheckedChange={appearance.setSoundsEnabled}
           />
         )}
-        <LanguageSetting onChange={onLanguageChange} />
+        <LanguageSetting languages={languages} onChange={onLanguageChange} />
         {view.canPersonalize && (
           <HomeCountrySetting
             onChange={appearance.setHomeCountry}

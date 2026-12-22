@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { prepareE2EData } from "./e2e-data";
+import { prepareE2EData } from "@zoonk/e2e/e2e-data";
 
 /**
  * The database may be empty (a fresh CI shard) or reused after a cached build, so global setup

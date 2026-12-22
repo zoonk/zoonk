@@ -6,6 +6,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
@@ -34,6 +35,8 @@ export type BrandChangeReview = {
   canApprove: boolean;
   changes: ReviewedChange[];
   company: { color: string | null; logo: string | null; name: string };
+  /** Changes whose pictures aren't drawn yet wait for room under the company's limit. */
+  limitReached: boolean;
   /** This person approved some that a crash left unapplied. */
   finishing: boolean;
   hasPasskey: boolean;
@@ -135,6 +138,7 @@ export async function getBrandChangeReview({
     company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
+    limitReached: await isCompanyFull(organizationId),
     organizationId,
     proposer: first.proposer,
     reason: first.reason,

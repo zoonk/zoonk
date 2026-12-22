@@ -17,8 +17,12 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HookConflictError } from "workflow/errors";
+import {
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { mockSupplyWorkflow } from "../goals/mock-questions-workflow";
@@ -203,6 +207,59 @@ describe(followUpsWorkflow, () => {
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("keeps a company's pictures owed while its limit is full, and starts them once there's room", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    // The plan alone fills the first limit.
+    const { organizationId, owner } = await payingCompany({ limit: 49 });
+
+    const fix = await prisma.contentFix.create({
+      data: {
+        batchId: randomUUID(),
+        changes: [],
+        effects: {},
+        media: [
+          {
+            need: { key: "picture", kind: "picture", language: "en", request: "A bike at rest" },
+            result: null,
+          },
+        ],
+        mediaOwedAt: new Date(),
+        organizationId,
+        proposerClientId: "dashboard",
+        proposerId: owner.id,
+        reason: "",
+        unit: "lesson",
+        unitId: randomUUID(),
+      },
+    });
+
+    const owed = { key: fix.id, kind: "prepareContentFixMedia" as const, userId: owner.id };
+    await prisma.followUp.create({ data: { ...owed, input: { fixId: fix.id } } });
+
+    await followUpsWorkflow({ userId: owner.id });
+
+    expect(getStartMock()).not.toHaveBeenCalledWith(backgroundTaskWorkflow, expect.anything());
+    await expect(prisma.followUp.count({ where: owed })).resolves.toBe(1);
+
+    await prisma.brandSite.update({
+      data: { monthlyLimitMicros: 60_000_000 },
+      where: { organizationId },
+    });
+
+    await followUpsWorkflow({ userId: owner.id });
+
+    expect(getStartMock().mock.calls.map(([workflow]) => workflow)).toContain(
+      backgroundTaskWorkflow,
+    );
+
+    await expect(prisma.followUp.count({ where: owed })).resolves.toBe(0);
   });
 
   it("starts each owed audience judgment on a run of its own, so a newer answer isn't folded into a running one", async () => {
