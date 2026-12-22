@@ -148,7 +148,11 @@ internal fun HolesDrawing(
         val tubeAt = Offset((side - TUBE) * UNIT, 0f)
         val tube = Size(TUBE * 2 * UNIT, height * UNIT)
         val tubeEnd = CornerRadius(TUBE * UNIT)
-        if (tubeLight == null) drawRoundRect(colors.ink.copy(alpha = 0.05f), tubeAt, tube, tubeEnd) else shine(tubeLight, tubeAt, tube, tubeEnd)
+        if (tubeLight == null) {
+            drawRoundRect(colors.ink.copy(alpha = 0.05f), tubeAt, tube, tubeEnd)
+        } else {
+            shine(tubeLight, tubeAt, tube, tubeEnd)
+        }
         if (light != null) closed.forEach { glow(light, centerOf(it), HOLE_RADIUS) }
 
         // A half-closed hole is two holes in one place, and both sit on its light.

@@ -320,7 +320,9 @@ class PlayScreenshots {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(Modifier.fillMaxSize().testTag("shot"), color = MaterialTheme.colorScheme.background) {
                     // A task's bars take about this much of the window.
-                    Box(if (size.startsWith("side")) Modifier.padding(vertical = 72.dp) else Modifier.padding(top = 88.dp, bottom = 84.dp)) {
+                    Box(
+                        if (size.startsWith("side")) Modifier.padding(vertical = 72.dp) else Modifier.padding(top = 88.dp, bottom = 84.dp),
+                    ) {
                         key(shown) { scenes.getValue(shown)() }
                     }
                 }
