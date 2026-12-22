@@ -4,7 +4,7 @@ import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
-import { checkName, lockNames } from "./address";
+import { checkName, lockNames, makeWay } from "./address";
 
 /**
  * Gives a company's page an address its own website doesn't spell, after staff checked it's theirs.
@@ -40,14 +40,15 @@ export async function nameBrandPage({
       return { status: "notFound" } as const;
     }
 
-    const name = await checkName({ organizationId, slug, tx });
+    const name = await checkName({ organizationId, proven: true, slug, tx });
 
     if (name !== "available") {
       return { status: name } as const;
     }
 
+    const moved = await makeWay({ organizationId, slug, tx });
     await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    return { before: site.organization.slug, status: "named" } as const;
+    return { before: site.organization.slug, moved, status: "named" } as const;
   });
 
   if (result.status !== "named") {
@@ -58,6 +59,10 @@ export async function nameBrandPage({
     ...sitePageTags(organizationId),
     siteHostTag(`${result.before}.zoonk.app`),
     siteHostTag(`${slug}.zoonk.app`),
+    ...result.moved.flatMap((page) => [
+      ...sitePageTags(page.id),
+      siteHostTag(`${page.slug}.zoonk.app`),
+    ]),
   ]);
 
   return { status: "named" } as const;

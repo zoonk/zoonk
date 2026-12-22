@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, sql } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import { parse } from "tldts";
 import { isPublicUrl } from "../../library/sources/_utils/public-url";
@@ -58,14 +58,30 @@ export async function lockNames(tx: TransactionClient) {
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(51885, 0)::text`;
 }
 
+const SAME_LOOK = sql`replace(replace(translate(o.slug, '01-', 'ol'), 'rn', 'm'), 'vv', 'w')`;
+
+/** The name a page got from being typed, before anyone proved its website. */
+const IS_UNPROVEN = sql`EXISTS (
+  SELECT 1 FROM brand_sites site
+  WHERE site.organization_id = o.id
+    AND site.claimed_at IS NULL
+    AND o.slug = replace(o.domain, '.', '-')
+)`;
+
+/**
+ * Whether a company can have a name. `proven` is for someone who shows it's theirs, or staff: names
+ * that pages got only from being typed don't count then, since `makeWay` moves them.
+ */
 export async function checkName({
   tx,
   slug,
   organizationId,
+  proven = false,
 }: {
   tx: TransactionClient;
   slug: string;
   organizationId?: string;
+  proven?: boolean;
 }): Promise<"reserved" | "taken" | "lookalike" | "available"> {
   const key = skeleton(slug);
 
@@ -79,15 +95,53 @@ export async function checkName({
     return "reserved";
   }
 
-  const [match] = await tx.$queryRaw<{ slug: string }[]>`
- SELECT slug FROM organizations WHERE replace(replace(translate(slug,'01-','ol'),'rn','m'),'vv','w')=${key}
- AND id IS DISTINCT FROM ${organizationId ?? null}::uuid ORDER BY (slug=${slug}) DESC LIMIT 1`;
+  const [match] = await tx.$queryRaw<{ slug: string }[]>(sql`
+    SELECT o.slug FROM organizations o
+    WHERE ${SAME_LOOK} = ${key}
+      AND o.id IS DISTINCT FROM ${organizationId ?? null}::uuid
+      ${proven ? sql`AND NOT ${IS_UNPROVEN}` : sql``}
+    ORDER BY (o.slug = ${slug}) DESC
+    LIMIT 1
+  `);
 
   if (!match) {
     return "available";
   }
 
   return match.slug === slug ? "taken" : "lookalike";
+}
+
+/**
+ * Moves the pages whose typed name is, or looks like, one a company just proved: typing "open.ai"
+ * must not keep "openai" from openai.com. Their private links follow them. Returns the pages moved.
+ */
+export async function makeWay({
+  organizationId,
+  slug,
+  tx,
+}: {
+  organizationId: string;
+  slug: string;
+  tx: TransactionClient;
+}): Promise<{ id: string; slug: string }[]> {
+  const moved = await tx.$queryRaw<{ id: string; slug: string }[]>(sql`
+    SELECT o.id, o.slug FROM organizations o
+    WHERE ${SAME_LOOK} = ${skeleton(slug)}
+      AND o.id <> ${organizationId}::uuid
+      AND ${IS_UNPROVEN}
+  `);
+
+  await Promise.all(
+    moved.map((page) =>
+      tx.organization.update({ data: { slug: withSuffix(page.slug) }, where: { id: page.id } }),
+    ),
+  );
+
+  return moved;
+}
+
+function withSuffix(base: string) {
+  return `${base.slice(0, SLUG_BASE_LIMIT)}-${randomBytes(RANDOM_SUFFIX_BYTES).toString("hex")}`;
 }
 
 type Named = { domain: string; name: string };
@@ -137,7 +191,9 @@ export async function listPageNames({
 
   const options = await Promise.all(
     [...new Set(names)].map(async (option) => ({
-      isFree: (await checkName({ organizationId, slug: option, tx: prisma })) === "available",
+      isFree:
+        (await checkName({ organizationId, proven: true, slug: option, tx: prisma })) ===
+        "available",
       option,
     })),
   );
@@ -157,6 +213,5 @@ export async function reserveName({ domain, tx }: { domain: string; tx: Transact
   }
 
   const isReadable = !whole.startsWith("xn--") && !skeleton(whole).includes("zoonk");
-  const base = isReadable ? whole.slice(0, SLUG_BASE_LIMIT) : "company";
-  return `${base}-${randomBytes(RANDOM_SUFFIX_BYTES).toString("hex")}`;
+  return withSuffix(isReadable ? whole : "company");
 }
