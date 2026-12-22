@@ -263,6 +263,38 @@ describe(loadQuestionBank, () => {
     ]);
   });
 
+  it.each(["public", "private"] as const)(
+    "keeps merged skills' questions for the team when a team course teaches either, on a %s main course",
+    async (visibility) => {
+      const [{ id: organizationId }, user] = await Promise.all([brandFixture(), userFixture()]);
+
+      const [open, team] = await Promise.all([
+        companyCourseFixture({ lessons: 1, organizationId }),
+        companyCourseFixture({ lessons: 1, organizationId, visibility: "private" }),
+      ]);
+
+      const openSkill = open.lessons[0]?.skillId ?? "";
+      const teamSkill = team.lessons[0]?.skillId ?? "";
+      await mergeSkills({ duplicateId: openSkill, survivorId: teamSkill });
+
+      const bank = await bankOf({
+        courseId: visibility === "public" ? open.course.id : team.course.id,
+        skills: [
+          { courseIds: [open.course.id], skillId: openSkill },
+          { courseIds: [team.course.id], skillId: teamSkill },
+        ],
+        userId: user.id,
+      });
+
+      expect(
+        [openSkill, teamSkill].map((skillId) => getQuestionOwner(bank, skillId)),
+      ).toStrictEqual([
+        { organizationId, teamOnly: true },
+        { organizationId, teamOnly: true },
+      ]);
+    },
+  );
+
   it("reads what the previous release wrote in a company's course as the company's", async () => {
     const { fromLibrary, fromPaper, skill, user } = await sharedSkill();
     const [written] = fromPaper.lessons;

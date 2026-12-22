@@ -103,27 +103,28 @@ export async function readQuestionBank({
   const ownerOf = (courseId: string) => companies.get(courseId) ?? LIBRARY_OWNER;
   const owner = primaryCourseId ? ownerOf(primaryCourseId) : LIBRARY_OWNER;
 
-  const taught = skills.flatMap((skill) => {
-    const owners = listOwners((skill.courseIds ?? []).map((id) => ownerOf(id)));
-    const isDefault = isDeepStrictEqual(owners, [owner]);
-    return owners.length === 0 || isDefault ? [] : [[skill.skillId, owners] as const];
-  });
+  const taught = skills.filter((skill) => skill.courseIds && skill.courseIds.length > 0);
 
   const survivors = await loadSkillSurvivorMap(
-    taught.map(([skillId]) => skillId),
+    taught.map((skill) => skill.skillId),
     tx,
   );
 
-  return {
-    owner,
-    owners: new Map(
-      taught.flatMap(([skillId, owners]) => [
-        [skillId, owners] as const,
-        ...(survivors.has(skillId) ? [[survivors.get(skillId) ?? skillId, owners] as const] : []),
-      ]),
-    ),
-    viewerId,
-  };
+  const survivorOf = (skillId: string) => survivors.get(skillId) ?? skillId;
+
+  // Merged skills are one skill, so the owners of both decide who may be asked its questions.
+  const merged = Map.groupBy(taught, (skill) => survivorOf(skill.skillId));
+
+  const owners = [...merged].flatMap(([survivorId, same]) => {
+    const all = listOwners(
+      same.flatMap((skill) => (skill.courseIds ?? []).map((courseId) => ownerOf(courseId))),
+    );
+
+    const ids = new Set([survivorId, ...same.map((skill) => skill.skillId)]);
+    return isDeepStrictEqual(all, [owner]) ? [] : [...ids].map((id) => [id, all] as const);
+  });
+
+  return { owner, owners: new Map(owners), viewerId };
 }
 
 /** Internal: the goal must be the learner's. `graph` saves a read when the caller has the plan's. */
