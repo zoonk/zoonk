@@ -23,8 +23,7 @@ struct FocusTestCheckpoint: View {
   private var decideFailed: Bool { proposalSave.outcome == false }
   /// An accept that found today's numbers differ: the proposal again, with them.
   @State private var repriced: TodayView.PlanChange?
-  @State private var showsFocus = false
-  @State private var showsQuestions = false
+  @State private var sheet: Sheet?
   @State private var sheetExit: SheetExit?
 
   var body: some View {
@@ -35,6 +34,7 @@ struct FocusTestCheckpoint: View {
         result
       }
     }
+    .sheet(item: $sheet, onDismiss: leaveSheet, content: sheetContent)
     // The answer's buttons leave with it, so VoiceOver says what it did.
     .announcesStatus(decision.map(Self.answerLine))
     .testTop(.open)
@@ -275,70 +275,87 @@ struct FocusTestCheckpoint: View {
   /// On a plan: the plan's focus and more questions, each opening what the learner can change.
   @ViewBuilder
   private var planRows: some View {
-    let offered = focusTest.offer?.questions ?? 0
-
     Section {
       if focus != nil, changeFocus != nil {
-        ExamSheetRow(
-          title: focus?.currentSubjects?.isEmpty == false
-            ? Text(
-              "Change focus", tableName: "FocusTest",
-              comment: "Opens the choice of the subjects the plan gives more time")
-            : Text(
-              "Your plan’s focus", tableName: "FocusTest",
-              comment: "A row on the Focus test's result: the subjects the plan gives more time"),
-          systemImage: "scope",
-          tag: planFocusMark,
-          isOpen: $showsFocus,
-          onDismiss: leaveSheet
-        ) {
-          Section {
-            if let planLine {
-              Text(planLine)
-                .foregroundStyle(.mutedForeground)
-            }
-
-            Button {
-              leave(to: .changeFocus)
-            } label: {
-              Text(
-                "Change focus", tableName: "FocusTest",
-                comment: "Opens the choice of the subjects the plan gives more time"
-              )
-              .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.outline)
-            .controlSize(.large)
-            .listRowSeparator(.hidden)
-          }
+        ExamSheetRow(title: focusTitle, systemImage: "scope", tag: planFocusMark) {
+          sheet = .focus
         }
       }
 
       if focusTest.offer != nil {
         ExamSheetRow(
-          title: Text(
-            "More questions", tableName: "FocusTest",
-            comment: "A row on the Focus test's result: more of the test's questions"),
-          systemImage: "text.badge.plus",
-          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) },
-          isOpen: $showsQuestions,
-          onDismiss: leaveSheet
+          title: Self.moreQuestions, systemImage: "text.badge.plus",
+          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) }
         ) {
-          Section {
-            if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
-            Button {
-              leave(to: .moreQuestions)
-            } label: {
-              Text(
-                "Answer more questions", tableName: "FocusTest",
-                comment: "Opens another Focus test sitting from its result on the plan"
-              )
-              .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.outline)
-            .controlSize(.large)
-            .disabled(pressed != nil)
+          sheet = .questions
+        }
+      }
+    }
+  }
+
+  private static let moreQuestions = Text(
+    "More questions", tableName: "FocusTest",
+    comment: "A row on the Focus test's result: more of the test's questions")
+
+  private var focusTitle: Text {
+    focus?.currentSubjects?.isEmpty == false
+      ? Text(
+        "Change focus", tableName: "FocusTest",
+        comment: "Opens the choice of the subjects the plan gives more time")
+      : Text(
+        "Your plan’s focus", tableName: "FocusTest",
+        comment: "A row on the Focus test's result: the subjects the plan gives more time")
+  }
+
+  private enum Sheet: Identifiable {
+    case focus
+    case questions
+
+    var id: Self { self }
+  }
+
+  @ViewBuilder
+  private func sheetContent(_ sheet: Sheet) -> some View {
+    switch sheet {
+    case .focus:
+      DetailsSheet(title: focusTitle) {
+        Section {
+          if let planLine {
+            Text(planLine)
+              .foregroundStyle(.mutedForeground)
           }
+
+          Button {
+            leave(to: .changeFocus)
+          } label: {
+            Text(
+              "Change focus", tableName: "FocusTest",
+              comment: "Opens the choice of the subjects the plan gives more time"
+            )
+            .frame(maxWidth: .infinity)
+          }
+          .buttonStyle(.outline)
+          .controlSize(.large)
+          .listRowSeparator(.hidden)
+        }
+      }
+    case .questions:
+      let offered = focusTest.offer?.questions ?? 0
+      DetailsSheet(title: Self.moreQuestions) {
+        Section {
+          if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
+          Button {
+            leave(to: .moreQuestions)
+          } label: {
+            Text(
+              "Answer more questions", tableName: "FocusTest",
+              comment: "Opens another Focus test sitting from its result on the plan"
+            )
+            .frame(maxWidth: .infinity)
+          }
+          .buttonStyle(.outline)
+          .controlSize(.large)
+          .disabled(pressed != nil)
         }
       }
     }
@@ -352,8 +369,7 @@ struct FocusTestCheckpoint: View {
 
   private func leave(to exit: SheetExit) {
     sheetExit = exit
-    showsFocus = false
-    showsQuestions = false
+    sheet = nil
   }
 
   private func leaveSheet() {

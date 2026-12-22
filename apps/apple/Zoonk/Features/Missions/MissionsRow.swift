@@ -3,29 +3,37 @@ import SwiftUI
 /// Main's `MissionsRow`: the day's missions as the buddy's ring and how many are done, with the
 /// missions in the sheet it opens.
 struct MissionsRow: View {
-  @Environment(LearnerSummaryStore.self) private var learner
   @ScaledMetric(relativeTo: .body) private var markSize = MarkColumnMetrics.width
 
+  static let title = Text(
+    "Missions", tableName: "Today", comment: "Today's row of the day's missions")
+
   let missions: [StudyMission]
-  @Binding var isOpen: Bool
+  let open: () -> Void
+
+  var body: some View {
+    SheetRow(title: Self.title, open: open) {
+      MissionsFace(missions: missions, size: markSize)
+    } trailing: {
+      Text(
+        "\(missions.count(where: \.isDone)) of \(missions.count)", tableName: "DesignSystem")
+    }
+  }
+}
+
+/// What `MissionsRow` opens: the day's missions, one row each.
+struct MissionsSheet: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  let missions: [StudyMission]
   var busy: StudyMission.Kind?
   var startsEnabled = true
   var failed: StudyMission.Kind?
-  var onDismiss: (() -> Void)?
   /// Closes the sheet, then opens what the mission does.
   let go: (StudyMission) -> Void
 
   var body: some View {
-    let done = missions.count(where: \.isDone)
-
-    SheetRow(
-      title: Text("Missions", tableName: "Today", comment: "Today's row of the day's missions"),
-      isOpen: $isOpen, onDismiss: onDismiss
-    ) {
-      MissionsFace(missions: missions, size: markSize)
-    } trailing: {
-      Text("\(done) of \(missions.count)", tableName: "DesignSystem")
-    } content: {
+    DetailsSheet(title: MissionsRow.title) {
       Section {
         ForEach(missions, id: \.kind) { mission in
           MissionRow(
