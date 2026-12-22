@@ -1,0 +1,26 @@
+import { type StoredChange } from "../../../content-fixes/contract";
+import { toReviewItems } from "./review-items";
+import { type ReviewNames } from "./review-names";
+import { changesLine } from "./screen-lines";
+
+export type ChangedWords = { after: string | null; before: string | null };
+
+/** Every text a change replaced, added or took out, in the order a person meets them. */
+export function readChangedWords(
+  changes: readonly StoredChange[],
+  names: ReviewNames,
+): ChangedWords[] {
+  return changes
+    .flatMap((change) => toReviewItems(change, names))
+    .flatMap((item) => {
+      if (item.kind === "field") {
+        return [{ after: item.after, before: item.before }];
+      }
+
+      return item.kind === "screen" || item.kind === "lesson"
+        ? item.lines
+            .filter((line) => changesLine(line))
+            .map(({ after, before }) => ({ after, before }))
+        : [];
+    });
+}

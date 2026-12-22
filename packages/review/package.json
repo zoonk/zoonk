@@ -5,6 +5,7 @@
   "exports": {
     "./changed-list": "./src/changed-list.tsx",
     "./changed-sides": "./src/changed-sides.tsx",
+    "./changed-text": "./src/changed-text.tsx",
     "./changes-review": "./src/changes-review.tsx",
     "./decide-with-passkey": "./src/decide-with-passkey.ts",
     "./marked-words": "./src/marked-words.tsx",

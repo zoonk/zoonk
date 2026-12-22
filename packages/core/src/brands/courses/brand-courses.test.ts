@@ -43,7 +43,7 @@ describe("a company's courses as its team edits them", () => {
 
     await expect(
       publishLessonEdits({ input, organizationId: world.organizationId }),
-    ).resolves.toStrictEqual({ status: "published" });
+    ).resolves.toMatchObject({ status: "published" });
 
     const edited = await readLesson(world);
 

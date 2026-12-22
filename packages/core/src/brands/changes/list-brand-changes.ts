@@ -4,6 +4,7 @@ import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } fro
 import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { type ChangedWords, readChangedWords } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
 import { loadReviewNames } from "./_utils/review-names";
 import { getBrandReviewUrl } from "./review-url";
@@ -17,6 +18,8 @@ export type BrandChangeRow = {
   /** Everything it changed, by name; null for the page or the company's own details. */
   changed: { title: string | null; unit: ContentFixUnit }[];
   decider: string | null;
+  /** The first text it changed; null for one that changes no words, such as an order. */
+  firstWords: ChangedWords | null;
   id: string;
   isYours: boolean;
   proposer: { image: string | null; name: string } | null;
@@ -126,7 +129,11 @@ export async function listBrandChanges({
   }));
 
   const [names, clients] = await Promise.all([
-    loadReviewNames({ changes: [], organizationId: company, units: fixes }),
+    loadReviewNames({
+      changes: read.flatMap((fix) => fix.changes),
+      organizationId: company,
+      units: fixes,
+    }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
   ]);
 
@@ -149,6 +156,11 @@ export async function listBrandChanges({
           unit: fix.unit,
         })),
         decider: isStaff ? null : (first.decider?.name ?? null),
+        firstWords:
+          readChangedWords(
+            batch.flatMap((fix) => fix.changes),
+            names,
+          )[0] ?? null,
         id,
         isYours: first.proposerId === actor.userId,
         proposer: isStaff ? null : first.proposer,
