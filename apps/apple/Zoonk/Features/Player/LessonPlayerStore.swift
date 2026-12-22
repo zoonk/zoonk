@@ -452,7 +452,9 @@ final class LessonPlayerStore {
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     localPlace = nil
-    let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
+    // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
+    let unsent = activated ? [] : keptAnswers(lesson).map(\.runAnswer)
+    let known = (lesson.resume + unsent).filter { state.steps[$0.stepId] != nil }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
         lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults)
@@ -471,6 +473,15 @@ final class LessonPlayerStore {
     works = [:]
     acted = false
     screen = .playing
+    if !activated { placeSaves?.send() }
+  }
+
+  private func keptAnswers(_ lesson: PlayableLesson) -> [HeldAnswer] {
+    session.account.map {
+      HeldLessonAnswers(
+        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns
+      ).read()
+    } ?? []
   }
 
   func leave() {

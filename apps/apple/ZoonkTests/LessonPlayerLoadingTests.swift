@@ -1621,6 +1621,23 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(state.queue.last, "one", "the run has the first miss once, so it comes back")
   }
 
+  func testALinkOpensOnAnAnswerOnlyThisDeviceHas() async throws {
+    let defaults = ownDefaults()
+    let transport = HeldAnswersTransport(runAnswers: "[]")
+    let first = try checksPlayer(defaults: defaults, transport: transport)
+    await first.load()
+    await transport.failChecks(on: ["one"])
+    first.select(.check(optionId: "right"))
+    await first.check()
+    XCTAssertEqual(first.held.count, 1)
+
+    let opened = try checksPlayer(defaults: defaults, transport: transport, activated: false)
+    await opened.load()
+
+    XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
+    XCTAssertNotEqual(opened.state?.currentStep?.id, "one")
+  }
+
   /// The retry waits behind the miss to be sent, but not to be kept.
   func testAMissAndItsRetryAreBothKeptOnTheDeviceWhileSavesFail() async throws {
     let defaults = ownDefaults()
@@ -1965,14 +1982,16 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func checksPlayer(
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
     defaults: UserDefaults? = nil,
-    transport: HeldAnswersTransport, guestRuns: [String: String] = [:]
+    transport: HeldAnswersTransport, guestRuns: [String: String] = [:], activated: Bool = true
   ) throws -> LessonPlayerStore {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     var loaded = try checkLesson(steps, spoken: spoken)
     loaded.guestRuns = guestRuns
     let lesson = loaded
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
-    return player(cache: cache, content: content, transport: transport, defaults: defaults)
+    return player(
+      cache: cache, content: content, transport: transport, defaults: defaults,
+      activated: activated)
   }
 
   /// The day's choices live in a throwaway store, so the test never changes the device's.
