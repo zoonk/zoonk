@@ -6,6 +6,7 @@ import { z } from "zod";
 import { isActive, readTool } from "../_utils/brand-actor";
 import { brandRoleSchema, readBrandRole } from "../team/roles";
 
+/** @lintignore Knip's production run doesn't see the script that writes the companies' API document from this. */
 export const toolCompaniesSchema = z.object({
   companies: z.array(
     z.object({ id: uuidSchema(), name: z.string(), slug: z.string(), yourRole: brandRoleSchema }),
