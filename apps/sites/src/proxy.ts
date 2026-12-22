@@ -48,6 +48,10 @@ async function proxyApi(request: NextRequest, host: string) {
 }
 
 export default function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/api/cache/tags") {
+    return NextResponse.next();
+  }
+
   const authority = request.headers.get("host") ?? request.nextUrl.host;
   const host = hostnameOf(authority);
 

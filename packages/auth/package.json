@@ -24,6 +24,7 @@
     "./errors": "./src/errors.ts",
     "./google/service-account": "./src/google/service-account.ts",
     "./guests/guest-link-sink": "./src/guests/guest-link-sink.ts",
+    "./guests/link-guest-account": "./src/guests/link-guest-account.ts",
     "./name-rules": "./src/name-rules.ts",
     "./native-app-challenge": "./src/native-app-challenge.ts",
     "./native-apple": "./src/native-apple.ts",

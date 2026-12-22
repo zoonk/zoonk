@@ -196,3 +196,30 @@ export async function revokeSiteToken({ site, token }: { site: SiteClient; token
     where: { clientId: credentials(site).clientId, token: digest(token) },
   });
 }
+
+/** A custom host never gets even an anonymous Better Auth credential. */
+export async function startSiteGuest({ headers, site }: { headers: Headers; site: SiteClient }) {
+  const { createGuestSession } = await import("./native-sessions");
+  const { API_URL } = await import("@zoonk/utils/url");
+  const clientHeaders = new Headers();
+
+  for (const name of ["user-agent", "x-forwarded-for", "x-real-ip"]) {
+    const value = headers.get(name);
+
+    if (value) {
+      clientHeaders.set(name, value);
+    }
+  }
+
+  const guest = await createGuestSession({ headers: clientHeaders, requestURL: API_URL });
+  const { challenge, state, verifier } = siteLoginState();
+
+  const code = await authorizeSite({
+    challenge,
+    headers: new Headers({ authorization: `Bearer ${guest.token}` }),
+    site,
+    state,
+  });
+
+  return code ? redeemSiteCode({ code, site, verifier }) : null;
+}

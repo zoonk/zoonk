@@ -7,6 +7,7 @@ import {
   redeemSiteCode,
   revokeSiteToken,
   siteLoginState,
+  startSiteGuest,
 } from "./site-login";
 import { auth } from "./testing";
 
@@ -44,6 +45,23 @@ async function login() {
 }
 
 describe("Site sign-in", () => {
+  it("creates a guest whose credential works on just this host", async () => {
+    const { site } = await login();
+    const token = await startSiteGuest({ headers: new Headers(), site });
+
+    if (!token) {
+      throw new Error("Missing guest token");
+    }
+
+    await expect(readSiteToken({ site, token })).resolves.toMatchObject({
+      user: { isAnonymous: true },
+    });
+
+    await expect(
+      auth.api.getSession({ headers: new Headers({ authorization: `Bearer ${token}` }) }),
+    ).resolves.toBeNull();
+  });
+
   it("requires the verifier and the exact registered callback", async () => {
     const stolen = await login();
 

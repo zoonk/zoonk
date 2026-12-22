@@ -2,6 +2,7 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { requestSiteHost } from "../brands/sites/request";
+import { hasSiteConsent, siteIdentity } from "../brands/sites/site-auth";
 import { getUserSessionCacheTag } from "../cache/tags";
 
 /** Resolves cookie or bearer identity; the private cache must never share sessions across requests or browsers. */
@@ -36,12 +37,30 @@ export type LearnerSession = {
 export type MemberSession = LearnerSession & { role: string; site: LearnerSite };
 
 export async function getLearnerSession(): Promise<LearnerSession | null> {
+  "use cache: private";
+
+  const request = await headers();
+  const host = requestSiteHost(request);
+
+  if (host !== null) {
+    const learner = host ? await siteIdentity({ host, request }) : null;
+
+    if (!learner || !(await hasSiteConsent(learner))) {
+      return null;
+    }
+
+    cacheTag(getUserSessionCacheTag(learner.user.id));
+    return { session: learner.session, site: learner.site, user: learner.user };
+  }
+
   const account = await getSession();
   return account ? { ...account, site: null } : null;
 }
 
 export async function getMemberSession(): Promise<MemberSession | null> {
-  const learner = await getLearnerSession();
+  const request = await headers();
+  const host = requestSiteHost(request);
+  const learner = host ? await siteIdentity({ host, request }) : null;
 
   if (!learner?.site || learner.site.custom || learner.user.isAnonymous) {
     return null;
