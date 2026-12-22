@@ -8,7 +8,7 @@ const KEYCAP_LAST_CLASS = "*:data-[slot=shortcut-kbd]:order-last";
 
 const buttonVariants = cva(
   [
-    "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area press picked:forced-fill relative inline-flex items-center justify-center rounded-lg border text-center font-medium text-balance wrap-break-word whitespace-normal outline-none select-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50 aria-invalid:ring-[3px] data-held:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size,1rem)",
+    "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area press relative inline-flex items-center justify-center rounded-lg border text-center font-medium text-balance wrap-break-word whitespace-normal outline-none select-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50 aria-invalid:ring-[3px] data-held:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size,1rem)",
     KEYCAP_LAST_CLASS,
   ],
   {
@@ -224,7 +224,12 @@ function Button({
   return (
     <ButtonPrimitive
       aria-busy={busy || undefined}
-      className={cn(buttonVariants({ className, edge, size, variant }), "group/busy")}
+      className={cn(
+        buttonVariants({ className, edge, size, variant }),
+        "group/busy",
+        // Only a button that stays pressed is picked: a held press on any other just waits.
+        props["aria-pressed"] !== undefined && "picked:forced-fill",
+      )}
       data-size={size}
       data-slot="button"
       disabled={busy || disabled}
