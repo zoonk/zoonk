@@ -32,11 +32,13 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
   const kinds = {
     archived: t({ description: "Taken away from learners.", message: "Archived" }),
     created: t({ description: "Something new was made.", message: "Added" }),
+    merged: t({ description: "Two problems count as one now.", message: "Merged" }),
     order: t("New order"),
     release: t({ description: "A new version of a company's product.", message: "New release" }),
     removed: t({ description: "Taken out of something.", message: "Removed" }),
     restored: t({ description: "Brought back after it was archived.", message: "Brought back" }),
     rewrite: t({ description: "A lesson that is written again.", message: "New version" }),
+    separated: t({ description: "Two problems no longer count as one.", message: "Separated" }),
   };
 
   const things =

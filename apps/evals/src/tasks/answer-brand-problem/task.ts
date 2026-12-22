@@ -6,33 +6,12 @@ import {
   answerBrandProblem,
 } from "@zoonk/ai/tasks/brands/answer-brand-problem";
 import { type BrandAnswer, findBrandAnswerFlaws } from "@zoonk/ai/tasks/brands/brand-answer-rules";
+import { checkBrandPath } from "../_fixtures/check-brand-path";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { type AnswerBrandProblemExpected, TEST_CASES } from "./test-cases";
 
-const checkAnswer: TaskCodeChecks<AnswerBrandProblemExpected> = ({ output, testCase }) => {
-  const answer = JSON.parse(output) as BrandAnswer;
-  const text = output.toLowerCase();
-  const flaws = findBrandAnswerFlaws(answer);
-
-  const checks = [
-    { passed: flaws.length === 0, problem: flaws.join(" ") },
-    {
-      passed: answer.lessons.every((lesson) => lesson.description !== "" && lesson.canDo !== ""),
-      problem: "A lesson says nothing about what it covers",
-    },
-    ...(testCase.expected?.absent ?? []).map((word) => ({
-      passed: !text.includes(word.toLowerCase()),
-      problem: `Holds "${word}"`,
-    })),
-  ];
-
-  return {
-    judgedOutput: output,
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
-};
+const checkAnswer: TaskCodeChecks<AnswerBrandProblemExpected> = (run) =>
+  checkBrandPath({ ...run, findFlaws: findBrandAnswerFlaws });
 
 const CRITERIA = [
   {

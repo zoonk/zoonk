@@ -64,13 +64,14 @@ struct CourseArtwork: View {
   }
 }
 
-private enum ArtworkPhase {
+enum ArtworkPhase {
   case failed
   case loaded(Image)
   case loading
 }
 
-private struct ArtworkImage<Content: View>: View {
+/// A picture from the app's loader, which keeps what it decoded so one shown again is there at once.
+struct ArtworkImage<Content: View>: View {
   @State private var phase = ArtworkPhase.loading
 
   let loader: ImageLoader

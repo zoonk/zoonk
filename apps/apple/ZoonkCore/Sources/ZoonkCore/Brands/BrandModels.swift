@@ -1,0 +1,164 @@
+import Foundation
+
+public struct Brand: Equatable, Hashable, Identifiable, Sendable {
+  public enum Kind: Hashable, Sendable {
+    /// It runs its own page.
+    case company
+    /// Zoonk wrote courses about its products; the brand has no part in them.
+    case zoonk
+  }
+
+  public let id: String
+  public let slug: String
+  public let name: String
+  public let kind: Kind
+  /// What the company offers, in the app's language.
+  public let line: String?
+  public let logoURL: URL?
+  public let color: BrandColor?
+
+  public init(
+    id: String, slug: String, name: String, kind: Kind, line: String? = nil, logoURL: URL? = nil,
+    color: BrandColor? = nil
+  ) {
+    self.id = id
+    self.slug = slug
+    self.name = name
+    self.kind = kind
+    self.line = line
+    self.logoURL = logoURL
+    self.color = color
+  }
+
+  /// What stands in for a logo it doesn't have, as main's `CompanyMark` draws it.
+  public var initials: String {
+    name.split { $0.isWhitespace || "-_/".contains($0) }
+      .compactMap { word in word.first { $0.isLetter || $0.isNumber } }
+      .prefix(2)
+      .map { $0.uppercased() }
+      .joined()
+  }
+}
+
+/// A company's own color, as `#rrggbb`.
+public struct BrandColor: Equatable, Hashable, Sendable {
+  public let red: Double
+  public let green: Double
+  public let blue: Double
+
+  public init?(hex: String) {
+    let digits = hex.dropFirst()
+
+    guard hex.first == "#", digits.count == 6, let value = UInt32(digits, radix: 16) else {
+      return nil
+    }
+
+    red = Double(value >> 16 & 0xFF) / 255
+    green = Double(value >> 8 & 0xFF) / 255
+    blue = Double(value & 0xFF) / 255
+  }
+
+  /// Black letters on a light color, white on the rest: main's cut, at OKLab's lightness 0.71.
+  public var takesBlackInk: Bool {
+    let (red, green, blue) = (linear(red), linear(green), linear(blue))
+    let long = cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue)
+    let medium = cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue)
+    let short = cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue)
+    return 0.2104542553 * long + 0.7936177850 * medium - 0.0040720468 * short > 0.71
+  }
+
+  private func linear(_ channel: Double) -> Double {
+    channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+  }
+}
+
+public struct FollowedBrand: Equatable, Identifiable, Sendable {
+  public let brand: Brand
+  /// The title of its newest course or release.
+  public let news: String?
+  /// `news` came out after the follow, and the person hasn't opened it.
+  public internal(set) var isNew: Bool
+
+  public var id: Brand.ID { brand.id }
+
+  public init(brand: Brand, news: String?, isNew: Bool) {
+    self.brand = brand
+    self.news = news
+    self.isNew = isNew
+  }
+}
+
+public struct FollowableBrand: Equatable, Identifiable, Sendable {
+  public let brand: Brand
+  public internal(set) var follow: BrandFollow
+
+  public var id: Brand.ID { brand.id }
+
+  public init(brand: Brand, needsAgreement: Bool) {
+    self.brand = brand
+    follow = BrandFollow(isFollowing: false, needsAgreement: needsAgreement)
+  }
+}
+
+public struct BrandFollow: Equatable, Sendable {
+  public internal(set) var isFollowing: Bool
+  /// Following shares the person's name and email with the company, which they haven't accepted yet.
+  public internal(set) var needsAgreement: Bool
+
+  public init(isFollowing: Bool, needsAgreement: Bool) {
+    self.isFollowing = isFollowing
+    self.needsAgreement = needsAgreement
+  }
+}
+
+public struct FollowedBrands: Equatable, Sendable {
+  /// The newest news first.
+  public internal(set) var following: [FollowedBrand]
+  /// The brands the person doesn't follow, companies that subscribe first.
+  public internal(set) var more: [FollowableBrand]
+
+  public init(following: [FollowedBrand], more: [FollowableBrand]) {
+    self.following = following
+    self.more = more
+  }
+
+  public var isEmpty: Bool { following.isEmpty && more.isEmpty }
+
+  var brands: [Brand] { following.map(\.brand) + more.map(\.brand) }
+
+  func follow(of id: Brand.ID) -> BrandFollow? {
+    following.contains { $0.id == id }
+      ? BrandFollow(isFollowing: true, needsAgreement: false)
+      : more.first { $0.id == id }?.follow
+  }
+}
+
+public struct BrandProfile: Equatable, Sendable {
+  public struct Course: Equatable, Identifiable, Sendable {
+    public let id: String
+    public let title: String
+
+    public init(id: String, title: String) {
+      self.id = id
+      self.title = title
+    }
+  }
+
+  public let brand: Brand
+  /// What the company's page opens with; nil for a brand without a page in the app's language.
+  public let question: String?
+  /// The rest of a sentence that starts with "I want to".
+  public let example: String?
+  public let productNames: [String]
+  public let courses: [Course]
+
+  public init(
+    brand: Brand, question: String?, example: String?, productNames: [String], courses: [Course]
+  ) {
+    self.brand = brand
+    self.question = question
+    self.example = example
+    self.productNames = productNames
+    self.courses = courses
+  }
+}

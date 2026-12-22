@@ -14,14 +14,7 @@ import { chapterSchema } from "../curriculum/_utils/course-outline-schema";
 import { normalizeCourseOutline } from "../curriculum/_utils/normalize-course-outline";
 import { type BrandAnswer } from "./brand-answer-rules";
 
-/**
- * For a customer's problem, on 10 needs in 5 languages (22 Dec 2026), Terra and Luna both passed every
- * code check. Read side by side, Terra's lessons were the more concrete, and it answered in less than
- * half of Luna's time for under a cent. No blind comparison has run yet.
- */
-const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
 /** What every path's caller may choose. */
 export type BrandPathOptions = {
@@ -33,6 +26,8 @@ export type BrandPathOptions = {
 };
 
 type BrandPath = BrandPathOptions & {
+  /** The model that writes it, then the ones that take over when it can't. */
+  chain: readonly [string, ...string[]];
   findFlaws: (path: Pick<BrandAnswer, "lessons">) => string[];
   /** Each a page, a posting or a name someone else wrote, quoted as data. */
   input: Record<string, string>;
@@ -48,6 +43,7 @@ async function draftPath({ flaws, path }: { flaws: readonly string[]; path: Bran
     analytics,
     input,
     language,
+    chain: [defaultModel, ...fallbackModels],
     model = defaultModel,
     reasoning = defaultReasoning,
     task,

@@ -145,8 +145,11 @@ struct MakeRoomSheet: View {
   private func row(_ goal: LearnerGoal) -> some View {
     AccessibilityStack(spacing: 12, stackedSpacing: 8) {
       ListRow(Text(goal.displayName)) {
-        GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+        GoalMark(
+          title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji),
+          company: goal.company?.brand)
       }
+      .accessibilityLabel(Text(verbatim: goal.spokenName))
       .frame(maxWidth: .infinity, alignment: .leading)
 
       BusyButton(isBusy: pausingGoalID == goal.id) {

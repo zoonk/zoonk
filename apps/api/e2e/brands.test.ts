@@ -11,6 +11,7 @@ import {
   brandListSchema,
   brandNewsItemSchema,
   followedBrandListSchema,
+  sharedCompanyListSchema,
 } from "../src/lib/openapi/schemas/brands";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
@@ -133,6 +134,35 @@ test("a first follow of a company waits for a yes, and unfollowing takes it back
   });
 
   expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null, followedAt: null });
+
+  await apiContext.dispose();
+});
+
+test("someone sees the companies they share with and stops, once or twice", async () => {
+  const [company, { apiContext }] = await Promise.all([
+    subscribedCompany(`Harbor Kayaks ${randomUUID()}`),
+    createAuthenticatedApiContext({ baseURL, prefix: "brand-sharing" }),
+  ]);
+
+  await apiContext.put(`/v1/me/brands/${company.id}/follow`, { data: { agreed: true } });
+
+  const read = async () =>
+    readBody({
+      response: await apiContext.get("/v1/me/brands/sharing"),
+      schema: sharedCompanyListSchema,
+    });
+
+  const shared = await read();
+
+  expect(shared.companies).toMatchObject([{ id: company.id, name: company.name }]);
+
+  const path = `/v1/me/brands/${company.id}/sharing`;
+  const stopped = await apiContext.delete(path);
+  const repeated = await apiContext.delete(path);
+  const after = await read();
+
+  expect([stopped.status(), repeated.status()]).toEqual([204, 204]);
+  expect(after.companies).toEqual([]);
 
   await apiContext.dispose();
 });

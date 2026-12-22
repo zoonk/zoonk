@@ -7,18 +7,14 @@ func planDurationText(minutes: Double) -> String {
 /// The plan's test of what the learner knows, and the places a phone lists nowhere else: the
 /// lessons done, the mind maps and the exam's page.
 struct PlanMoreSection: View {
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.tabBarPlacement) private var tabBarPlacement
 
   let goal: LearnerGoal
   var testRow: PlanTestRow?
 
   var body: some View {
-    let places = learner.summary.value?.places
-    let hasPlaces =
-      places?.lessons == true || places?.mindMaps == true || goal.kind == .exam
     // A sidebar that lists the study places leaves only the test here.
-    let listsPlaces = tabBarPlacement?.listsStudyPlaces != true && hasPlaces
+    let listsPlaces = tabBarPlacement?.listsStudyPlaces != true
 
     if listsPlaces || testRow != nil {
       PageSection {
@@ -43,6 +39,10 @@ struct PlanMoreSection: View {
             }
           }
         }
+
+        if listsPlaces {
+          PlanBrandsRow()
+        }
       } header: {
         if listsPlaces {
           SectionTitle(
@@ -55,16 +55,27 @@ struct PlanMoreSection: View {
   }
 }
 
-/// Under the empty Plan, on a phone, which lists the study places nowhere else: the way to Mind maps,
-/// which every learner has, with or without a plan.
+/// The way to Brands, last in "More" as on main.
+private struct PlanBrandsRow: View {
+  var body: some View {
+    PageLink(route: .brands) {
+      ListRow(Text(AppTab.brands.title)) {
+        RowSymbol(AppTab.brands.systemImage)
+      }
+    }
+  }
+}
+
+/// Under the empty Plan, on a phone, which lists the study places nowhere else: the way to the ones
+/// every learner has, with or without a plan.
 struct PlanNoGoalMoreSection: View {
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.tabBarPlacement) private var tabBarPlacement
 
   var body: some View {
-    if tabBarPlacement?.listsStudyPlaces != true, learner.summary.value?.places.mindMaps == true {
+    if tabBarPlacement?.listsStudyPlaces != true {
       PageSection {
         PlanStudyPlaceRows()
+        PlanBrandsRow()
       } header: {
         SectionTitle(
           Text(

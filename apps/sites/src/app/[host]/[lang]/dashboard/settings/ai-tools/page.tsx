@@ -2,6 +2,8 @@ import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ConnectedTools } from "@/components/dashboard/settings/connected-tools";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { TeamAccess } from "@/components/dashboard/settings/team-access";
+import { ToolExample } from "@/components/dashboard/settings/tool-example";
+import { getConnectionKind } from "@/components/dashboard/settings/tool-kinds";
 import { ToolList } from "@/components/dashboard/settings/tool-list";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
@@ -17,13 +19,21 @@ async function Tools() {
     getBrandDashboard().then(readyOrMissing),
   ]);
 
+  const own = connections
+    .filter((connection) => connection.person.id === person.id)
+    .map((connection) => getConnectionKind(connection));
+
+  // It's about tools they have, so it waits for the first one.
+  const canShare = toolsSeeTeam !== null && (connections.length > 0 || toolsSeeTeam);
+
   return (
     <>
       {connections.length > 0 && <ConnectedTools connections={connections} />}
       {subscribed ? (
         <>
-          <ToolList mcpUrl={MCP_URL} />
-          {toolsSeeTeam !== null && <TeamAccess allowed={toolsSeeTeam} />}
+          {connections.length === 0 && <ToolExample />}
+          <ToolList connected={own} mcpUrl={MCP_URL} />
+          {canShare && <TeamAccess allowed={toolsSeeTeam} />}
         </>
       ) : (
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="tools" />

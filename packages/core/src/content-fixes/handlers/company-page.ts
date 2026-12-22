@@ -103,6 +103,12 @@ const siteFields = {
       error: "Each language appears once",
     })
     .meta({ description: "The first is the main one" }),
+  paysJobPrep: z
+    .boolean()
+    .meta({
+      description:
+        "true: anyone with an account can prepare for the company's jobs, on the company's bill. false: preparing takes the person's own subscription",
+    }),
 };
 
 export const brandSiteSet = sharedRowHandler({
@@ -113,13 +119,14 @@ export const brandSiteSet = sharedRowHandler({
 
     return (
       site && {
-        row: { color: site.color, languages: site.languages },
+        row: { color: site.color, languages: site.languages, paysJobPrep: site.paysJobPrep },
         unit: { id: site.organizationId, kind: "organization" },
       }
     );
   },
   model: "BrandSite",
-  rules: "The company's color and the languages its page is in.",
+  rules:
+    "The company's color, the languages its page is in, and whether it pays for people who prepare for its jobs.",
   table: sql`brand_sites`,
   validate: async (row, next, { db, id }) => {
     const languages = siteFields.languages.parse(next.languages);

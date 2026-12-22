@@ -27,6 +27,11 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr ""
 
+#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr ""
+
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -203,6 +208,11 @@ msgid "Review the warning, choose Create as a plugin and install it."
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "XcIh2I"
+msgid "Log in to Zoonk and pick your company."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "F5NB4h"
 msgid "Open Grok"
 msgstr ""
@@ -213,8 +223,8 @@ msgid "In Connectors, choose New Connector, then Custom."
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "zPrmXE"
-msgid "Paste the address and sign in."
+msgctxt "au9EIi"
+msgid "Paste the address."
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
@@ -228,13 +238,13 @@ msgid "Command line guide"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "yfYyvt"
-msgid "Run the command in your terminal."
+msgctxt "sqFK9S"
+msgid "Run the command in your terminal. You need Node.js 24 or later."
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "24QwmD"
-msgid "Open the link and enter the code from your terminal."
+msgctxt "ZxDOzJ"
+msgid "Your browser opens. Check that it shows the same code, and approve."
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
@@ -562,16 +572,28 @@ msgid "Add a tag to your home page"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2T2jTI"
-msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-msgctxt "R4XjFT"
-msgid "{tickets, plural, one {# ticket} other {# tickets}}"
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Cifwbm"
+msgid "about {count, plural, one {# ticket} other {# tickets}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Zl8CGj"
+msgid "{count, plural, one {# ticket} other {# tickets}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
@@ -750,6 +772,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr ""
 
+#. Two problems count as one now.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "9O0Gdr"
+msgid "Merged"
+msgstr ""
+
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "0OqCZG"
 msgid "New order"
@@ -777,6 +805,13 @@ msgstr ""
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "AxgRz5"
 msgid "New version"
+msgstr ""
+
+#. Two problems no longer count as one.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "-cif1G"
+msgid "Separated"
 msgstr ""
 
 #: src/components/dashboard/changes/change-list.tsx
@@ -912,6 +947,13 @@ msgstr ""
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
+msgstr ""
+
+#. Downloads a course's lessons as a file.
+#: src/components/dashboard/courses/export-lessons.tsx
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
 msgstr ""
 
 #: src/components/dashboard/courses/order-drawer.tsx
@@ -1232,11 +1274,6 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr ""
 
-#: src/components/dashboard/export-people.tsx
-msgctxt "SVwJTM"
-msgid "Export"
-msgstr ""
-
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
 msgid "address"
@@ -1321,6 +1358,48 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "k9hDFZ"
 msgid "Previous page"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "tkoDC3"
+msgid "Which one is it the same as?"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "aDVpgV"
+msgid "Search problems"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "VcxM-8"
+msgid "Search…"
+msgstr ""
+
+#. Counts two problems that are the same as one.
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "NLSvjh"
+msgid "Merge"
+msgstr ""
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "XBTGMM"
+msgid "Merged into “{title}”"
+msgstr ""
+
+#. Stops counting two problems as one.
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "hRpt8V"
+msgid "Separate"
+msgstr ""
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr ""
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ZfsCPb"
+msgid "Also counts"
 msgstr ""
 
 #: src/components/dashboard/more-tab.tsx
@@ -1643,6 +1722,18 @@ msgctxt "OKhxcB"
 msgid "{name} (you)"
 msgstr ""
 
+#. An example of what a company asks its own AI, such as Claude, about its Zoonk page.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "-k0v4I"
+msgid "Add our new return policy to the course. And what did customers struggle with this week?"
+msgstr ""
+
+#. The AI's answer: it lists what customers struggled with (not shown), and the return policy waits for someone on the company's team.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "j8YcCd"
+msgid "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
+msgstr ""
+
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
@@ -1818,6 +1909,11 @@ msgstr ""
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "aSJ85-"
 msgid "Week of {day}"
+msgstr ""
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
 msgstr ""
 
 #: src/components/dashboard/weekly-finishers.tsx
@@ -2042,6 +2138,12 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
+msgstr ""
+
+#. At the foot of a company's page: the page is only for adults.
+#: src/components/site-footer.tsx
+msgctxt "pbV587"
+msgid "Adults only"
 msgstr ""
 
 #: src/components/site-menu.tsx
