@@ -2,7 +2,6 @@
 
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
@@ -18,20 +17,12 @@ import {
   PageTitle,
 } from "@zoonk/learn/_components/page";
 import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
-import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  FileTextIcon,
-  FlagIcon,
-  GitBranchIcon,
-  GlobeIcon,
-  type LucideIcon,
-  PlusIcon,
-} from "lucide-react";
+import { FileTextIcon, GitBranchIcon, GlobeIcon, type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { DashboardFrame, Face, PlanFrame, ProblemBox } from "./brand-frame";
+import { DashboardFrame, Face, ProblemBox } from "./brand-frame";
 
 function Head({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
@@ -274,49 +265,5 @@ export function NewCoursePage() {
         </ListGroup>
       </PageSection>
     </DashboardFrame>
-  );
-}
-
-function PlanRow({ children, state }: { children: ReactNode; state: "current" | "done" | "todo" }) {
-  return (
-    <ListRow aria-current={state === "current" ? "step" : undefined}>
-      <ListRowLeading>
-        {state === "done" ? (
-          <DoneMark className="size-4" />
-        ) : (
-          <StatusMark status={state === "current" ? "next" : "todo"} />
-        )}
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle className={cn(state === "done" && "text-muted-foreground")}>
-          {children}
-        </ListRowTitle>
-      </ListRowContent>
-    </ListRow>
-  );
-}
-
-export function JobPlan() {
-  const t = useExtracted("brandDemo");
-
-  return (
-    <PlanFrame>
-      <Head>{t("Plan")}</Head>
-      <ListGroup>
-        <PlanRow state="done">{t("How app subscriptions work")}</PlanRow>
-        <PlanRow state="current">{t("What your product does")}</PlanRow>
-        <PlanRow state="todo">{t("Find out why a purchase failed")}</PlanRow>
-        <PlanRow state="todo">{t("Answer an upset developer")}</PlanRow>
-        <PlanRow state="todo">{t("Practice interview")}</PlanRow>
-        <ListRow>
-          <ListRowIcon>
-            <FlagIcon aria-hidden="true" className="text-foreground" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{t("Developer Support Engineer")}</ListRowTitle>
-          </ListRowContent>
-        </ListRow>
-      </ListGroup>
-    </PlanFrame>
   );
 }

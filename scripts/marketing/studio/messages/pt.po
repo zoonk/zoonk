@@ -267,44 +267,6 @@ msgctxt "brandDemo.Cv7xkS"
 msgid "Connect two calendars"
 msgstr ""
 
-#: src/demo/brand-dashboard.tsx
-#: src/demo/brand-frame.tsx
-msgctxt "brandDemo.fz0z4c"
-msgid "Plan"
-msgstr ""
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.QU002v"
-msgid "How app subscriptions work"
-msgstr ""
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.Iu96z2"
-msgid "What your product does"
-msgstr ""
-
-#: src/demo/brand-dashboard.tsx
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.HhGO2o"
-msgid "Find out why a purchase failed"
-msgstr ""
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.AVa5HE"
-msgid "Answer an upset developer"
-msgstr ""
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.TalwEL"
-msgid "Practice interview"
-msgstr ""
-
-#: src/demo/brand-dashboard.tsx
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.TY987a"
-msgid "Developer Support Engineer"
-msgstr ""
-
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.F8Dbf1"
 msgid "Your bike shop"
@@ -349,6 +311,12 @@ msgstr ""
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.zWgbGg"
 msgid "Today"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.fz0z4c"
+msgid "Plan"
 msgstr ""
 
 #: src/demo/brand-frame.tsx
@@ -473,6 +441,12 @@ msgctxt "brandDemo.ew4ad3"
 msgid "Swap it at home"
 msgstr ""
 
+#: src/demo/brand-pages.tsx
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.TY987a"
+msgid "Developer Support Engineer"
+msgstr ""
+
 #. Where a job is done.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ujaB7H"
@@ -505,6 +479,12 @@ msgstr ""
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ft0TQM"
 msgid "Answer app developers"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.HhGO2o"
+msgid "Find out why a purchase failed"
 msgstr ""
 
 #: src/demo/brand-pages.tsx
@@ -546,6 +526,26 @@ msgstr ""
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.M7KMFG"
 msgid "Move the robot until it reaches both boxes"
+msgstr ""
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.QU002v"
+msgid "How app subscriptions work"
+msgstr ""
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.Iu96z2"
+msgid "What your product does"
+msgstr ""
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.AVa5HE"
+msgid "Answer an upset developer"
+msgstr ""
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.TalwEL"
+msgid "Practice interview"
 msgstr ""
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.

@@ -8,6 +8,9 @@ import { BillCard } from "./bill-card";
 import { WEBSITE_AGAIN_ID } from "./section-ids";
 import { StartLink } from "./start-link";
 
+/** “$49” or “49 $”: a longer one, such as “US$ 49”, leaves no room for the word beside it. */
+const SHORT_PRICE = 4;
+
 function PriceCard() {
   const t = useExtracted();
   const { ai, lesson, month } = useBrandPriceLines(useAppLocale());
@@ -38,7 +41,7 @@ function PriceCard() {
 
   return (
     <div className="st-card st-plan">
-      <p className="st-price">
+      <p className="st-price" data-long={month.price.length > SHORT_PRICE || undefined}>
         <span className="st-price-amount">
           <b>{month.price}</b>
         </span>

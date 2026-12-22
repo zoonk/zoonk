@@ -1,5 +1,5 @@
 import { type ComponentType } from "react";
-import { DocsPage, JobPlan, NewCoursePage, PeoplePage, ProblemsPage } from "./brand-dashboard";
+import { DocsPage, NewCoursePage, PeoplePage, ProblemsPage } from "./brand-dashboard";
 import {
   BikeUnderstood,
   BikesPage,
@@ -8,6 +8,7 @@ import {
   RoasteryPage,
   RobotsPage,
 } from "./brand-pages";
+import { JobPlan } from "./brand-plan";
 import { BrandShareCard } from "./brand-share-card";
 
 /** The companies' pages the brands site pictures (`apps/brands/src/lib/pieces.ts`), and its share card. */

@@ -1,7 +1,7 @@
 "use client";
 
-import { useAppLocale } from "@/i18n/use-app-locale";
 import { getPathname, usePathname } from "@/i18n/navigation";
+import { useAppLocale } from "@/i18n/use-app-locale";
 import { LanguageMenu } from "@zoonk/ui/components/language-menu";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 
