@@ -1,22 +1,11 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
 import { readAiPrice } from "./_utils/ai-price";
 import { NEW_LESSON_MICROS } from "./_utils/bill-amounts";
 import { getRoom } from "./_utils/period";
 
-/** The room a company's running bill has now, as no hold is taken; null without a limit. */
-async function readRoom(
-  db: TransactionClient,
-  { limit, organizationId }: { limit: bigint; organizationId: string },
-): Promise<bigint | null> {
-  const period = await db.brandPeriod.findFirst({
-    orderBy: { startsAt: "desc" },
-    where: { closedAt: null, organizationId },
-  });
-
-  return getRoom({ limit, period: period ?? { reservedMicros: 0n, settledMicros: 0n } });
-}
+const UNUSED = { reservedMicros: 0n, settledMicros: 0n };
 
 /**
  * Which of these companies pay and have no room for a new lesson, so nothing they start or cause
@@ -27,26 +16,27 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
     return new Set();
   }
 
-  const [limited, subscribed] = await Promise.all([
+  const [limited, subscribed, periods] = await Promise.all([
     prisma.brandSite.findMany({
       select: { monthlyLimitMicros: true, organizationId: true },
       where: { monthlyLimitMicros: { not: null }, organizationId: { in: [...organizationIds] } },
     }),
     findSubscribedBrands(organizationIds),
+    prisma.brandPeriod.findMany({
+      distinct: ["organizationId"],
+      orderBy: [{ organizationId: "asc" }, { startsAt: "desc" }],
+      where: { closedAt: null, organizationId: { in: [...organizationIds] } },
+    }),
   ]);
 
-  const full = await Promise.all(
-    limited.map(async ({ monthlyLimitMicros: limit, organizationId }) => {
-      const room =
-        limit !== null && subscribed.has(organizationId)
-          ? await readRoom(prisma, { limit, organizationId })
-          : null;
+  const running = new Map(periods.map((period) => [period.organizationId, period]));
 
-      return room !== null && room < NEW_LESSON_MICROS ? [organizationId] : [];
-    }),
-  );
+  const full = limited.filter(({ monthlyLimitMicros: limit, organizationId }) => {
+    const room = getRoom({ limit, period: running.get(organizationId) ?? UNUSED });
+    return subscribed.has(organizationId) && room !== null && room < NEW_LESSON_MICROS;
+  });
 
-  return new Set(full.flat());
+  return new Set(full.map(({ organizationId }) => organizationId));
 }
 
 /** Whether this company's own work waits for room under its limit. */

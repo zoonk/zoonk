@@ -28,9 +28,16 @@ export async function moveBill(
   await tx.brandPeriod.updateMany(move);
 
   // Closed, so work still running for the last team is on nobody's bill.
+  const now = new Date();
+
   await tx.brandPeriod.updateMany({
-    data: { closedAt: new Date(), reservedMicros: 0 },
+    data: { closedAt: now, reservedMicros: 0 },
     where: { closedAt: null, organizationId: to },
+  });
+
+  await tx.brandHold.updateMany({
+    data: { settledAt: now },
+    where: { organizationId: to, settledAt: null },
   });
 
   await tx.brandSite.update({
