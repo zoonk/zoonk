@@ -89,6 +89,7 @@
     "./lib/forget-deleted-session": "./src/lib/forget-deleted-session.ts",
     "./lib/goals/goal-start-hrefs": "./src/lib/goals/goal-start-hrefs.ts",
     "./lib/goals/goal-uploads": "./src/lib/goals/goal-uploads.ts",
+    "./lib/goals/guest-attach-actions": "./src/lib/goals/guest-attach-actions.ts",
     "./lib/goals/held-goals": "./src/lib/goals/held-goals.ts",
     "./lib/goals/start-plan-link-goal": "./src/lib/goals/start-plan-link-goal.ts",
     "./lib/goals/use-send-goal": "./src/lib/goals/use-send-goal.ts",
