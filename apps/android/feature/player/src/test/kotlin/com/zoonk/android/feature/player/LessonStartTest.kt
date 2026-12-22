@@ -8,6 +8,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.play.PlaySets
@@ -211,6 +212,26 @@ class LessonStartTest {
             opened.open(stored)
             runCurrent()
             assertEquals("notes", opened.state.value!!.practiceWork["set"])
+
+            // The network is back: the notes go out while the lesson, read before them, opens.
+            val store = LessonPlayerStore(api, AppCache(session, backgroundScope))
+            val network = MutableSharedFlow<Unit>()
+            store.places.reconnect(drafts, network)
+            runCurrent()
+            api.load = LessonLoad.Ready(stored)
+            store.lesson(LESSON_ID).load()
+            api.placeResponse = { api.load = LessonLoad.Ready(lesson.copy(place = it.place)) }
+            network.emit(Unit)
+            runCurrent()
+            store.lesson(LESSON_ID).load()
+            val read = (store.lesson(LESSON_ID).state.value as LoadState.Loaded).value as LessonLoad.Ready
+            assertEquals(
+                "notes",
+                read.lesson.place
+                    ?.draft
+                    ?.work
+                    ?.get("set"),
+            )
         }
 
     @Test fun reconnectSendsTheOriginalRunOnlyForTheLearnerWhoLeftIt() =
