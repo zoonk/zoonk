@@ -13,13 +13,20 @@ import { readPosting } from "./read-posting";
 vi.mock("@zoonk/ai/tasks/brands/read-job-posting", () => ({ readJobPosting: vi.fn() }));
 
 const JOB: ReadJobPosting = {
+  applicantsKnow: "They repair bikes every day.",
   asks: { en: ["Repair brakes"] },
   isOpen: true,
   place: "Copperhill",
   title: "Workshop Mechanic",
 };
 
-const NOT_A_JOB: ReadJobPosting = { asks: {}, isOpen: false, place: null, title: null };
+const NOT_A_JOB: ReadJobPosting = {
+  applicantsKnow: null,
+  asks: {},
+  isOpen: false,
+  place: null,
+  title: null,
+};
 
 function serve(body: string, contentType = "text/html") {
   vi.mocked(fetch).mockImplementation(
@@ -79,7 +86,13 @@ describe("Postings a model still has to read", () => {
     await expect(readOwed(organizationId)).resolves.toStrictEqual([{ status: "read" }]);
 
     await expect(listOpenings(organizationId)).resolves.toMatchObject([
-      { applyUrl: url, asks: JOB.asks, place: "Copperhill", title: "Workshop Mechanic" },
+      {
+        applicantsKnow: JOB.applicantsKnow,
+        applyUrl: url,
+        asks: JOB.asks,
+        place: "Copperhill",
+        title: "Workshop Mechanic",
+      },
     ]);
 
     await expect(readPosting({ organizationId, url })).resolves.toStrictEqual({
@@ -94,6 +107,28 @@ describe("Postings a model still has to read", () => {
     await readOwed(organizationId);
 
     await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "closed" }]);
+  });
+
+  it("keeps what the company says applicants know when its posting changes", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<body>Workshop Mechanic. Copperhill. You repair brakes.</body>");
+    answer(JOB);
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await prisma.brandOpening.updateMany({
+      data: { applicantsKnow: null, editedAt: new Date() },
+      where: { organizationId },
+    });
+
+    serve("<body>Workshop Mechanic. Copperhill. You repair brakes and gears.</body>");
+    answer({ ...JOB, asks: { en: ["Repair gears"] } });
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([
+      { applicantsKnow: null, asks: { en: ["Repair gears"] } },
+    ]);
   });
 
   it("never makes a second job of the feed a jobs page links to", async () => {

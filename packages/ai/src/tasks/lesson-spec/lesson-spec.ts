@@ -111,7 +111,7 @@ type ActivityTemplateOption = { id: string; description: string; explore: boolea
 
 export type LessonSpecParams = {
   practitioner?: boolean;
-  /** What everyone who takes the lesson already has and can do, when it isn't nothing. */
+  /** What the people who take the lesson already have and can do, when it isn't nothing. */
   readersKnow?: string;
   language: string;
   /** The country the course is set in; null is the language's own. */

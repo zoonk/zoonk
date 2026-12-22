@@ -523,6 +523,13 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "customersKnow": {
+                            "description": "What its customers already have and can do, which new lessons start from. null when they start from zero",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "description": {
                             "type": "string"
                           },
@@ -539,6 +546,7 @@
                           }
                         },
                         "required": [
+                          "customersKnow",
                           "description",
                           "id",
                           "name",
@@ -1961,6 +1969,13 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "applicantsKnow": {
+                            "description": "What the job expects applicants to have already, which new lessons start from. null when they start from zero",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "applyUrl": {
                             "type": "string"
                           },
@@ -1999,6 +2014,7 @@
                           }
                         },
                         "required": [
+                          "applicantsKnow",
                           "applyUrl",
                           "id",
                           "place",

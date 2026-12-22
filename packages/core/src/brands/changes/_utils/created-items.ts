@@ -22,6 +22,7 @@ const chapterSchema = z.strictObject({
 /** Strict, so a field added to what a company can create fails here until the approver sees it. */
 const createdSchema = z.strictObject({
   ...ownIds,
+  applicantsKnow: z.string().nullish(),
   applyUrl: z.string().optional(),
   audience: z.string().optional(),
   canDo: z.string().nullish(),
@@ -66,6 +67,7 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ["audience", row.audience],
     ["description", row.description],
     ["customersKnow", row.customersKnow],
+    ["applicantsKnow", row.applicantsKnow],
     ["canDo", row.canDo],
     ["language", row.language],
     ["product", row.productId && names.titles.get(row.productId)],

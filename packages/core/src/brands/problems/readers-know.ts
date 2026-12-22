@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { getAnswerChapterKey } from "./answer-chapter";
 import { findAnsweringCompany } from "./company-pages";
 
 /**
@@ -16,8 +17,34 @@ export async function loadCustomersKnow(productIds: readonly string[]): Promise<
   return product?.customersKnow ?? null;
 }
 
+/** Where a job's lessons start: what its posting expects of whoever applies. */
+async function loadApplicantsKnow(courseId: string): Promise<string | null> {
+  const prefix = getAnswerChapterKey({ id: "", kind: "opening", language: "" });
+
+  const chapter = await prisma.chapter.findFirst({
+    where: { homeCourseId: courseId, identityKey: { startsWith: prefix } },
+  });
+
+  const opening =
+    chapter &&
+    (await prisma.brandOpening.findUnique({
+      where: { id: chapter.identityKey.slice(prefix.length) },
+    }));
+
+  return opening?.applicantsKnow ?? null;
+}
+
 /** What everyone who takes a course's lessons already has; undefined for any but a company's answer. */
 export async function loadCourseReadersKnow(courseId: string | null): Promise<string | undefined> {
   const company = courseId ? await findAnsweringCompany(courseId) : null;
-  return (company && (await loadCustomersKnow(company.productIds))) ?? undefined;
+
+  if (!courseId || !company) {
+    return;
+  }
+
+  return (
+    (await loadCustomersKnow(company.productIds)) ??
+    (await loadApplicantsKnow(courseId)) ??
+    undefined
+  );
 }

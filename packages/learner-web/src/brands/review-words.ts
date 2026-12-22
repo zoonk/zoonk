@@ -24,6 +24,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
     noLongerRight: t("No longer a right answer"),
     nowRight: t("Now a right answer"),
     parts: {
+      applicantsKnow: t("What applicants already know"),
       applyUrl: t("Apply link"),
       audience: t("Who can open it"),
       canDo: t("What people can do after it"),

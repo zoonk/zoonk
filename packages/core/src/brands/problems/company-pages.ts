@@ -109,6 +109,7 @@ export async function loadOpeningMaterial({
   const posting = (opening.source?.extractedText ?? title).slice(0, MAX_POSTING_CHARACTERS);
 
   return {
+    applicantsKnow: opening.applicantsKnow,
     company: opening.organization.name,
     pages: await loadAnswerPages({
       courseId,

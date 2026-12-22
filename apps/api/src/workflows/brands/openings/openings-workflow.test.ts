@@ -59,6 +59,7 @@ describe(openingsWorkflow, () => {
       holds.push(getCurrentHold());
 
       return taskResult({
+        applicantsKnow: null,
         asks: { en: ["Repair brakes"] },
         isOpen: true,
         place: null,

@@ -1,7 +1,7 @@
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { loadCourseReadersKnow } from "../../brands/problems/customers-know";
+import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { COURSE_ORGANIZATION_SELECT, getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
