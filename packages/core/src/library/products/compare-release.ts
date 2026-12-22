@@ -1,7 +1,8 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { compareReleaseLessons } from "@zoonk/ai/tasks/products/compare-release-lessons";
-import { type ReleaseComparisonInput, type ReleaseComparisonResult } from "./release-advance";
+import { type ReleaseComparisonInput } from "./release-advance";
+import { type ReleaseComparisonResult } from "./release-comparison";
 
 /** System work no learner waits on. */
 const SERVICE_TIER = chooseServiceTier({ wait: "later" });
@@ -32,6 +33,10 @@ export async function compareRelease({
   const changed = new Set(data.changed.map(({ lesson }) => lesson - 1));
 
   return {
+    changes: data.changed.flatMap(({ change, lesson }) => {
+      const lessonId = input.lessons[lesson - 1]?.id;
+      return lessonId ? [{ lessonId, what: change }] : [];
+    }),
     keptLessonIds: input.lessons.filter((_, index) => !changed.has(index)).map(({ id }) => id),
     page: { contentHash: input.page.contentHash, sourceId: input.page.sourceId },
     provenance,

@@ -75,7 +75,7 @@ async function Review({ params }: Props) {
     >
       <ProposedBy {...review} />
       {reason && <p className="wrap-anywhere">{reason}</p>}
-      <ReviewedChanges changes={changes} />
+      <ReviewedChanges {...review} />
     </BackToChanges>
   );
 }
