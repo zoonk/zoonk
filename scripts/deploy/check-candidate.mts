@@ -35,15 +35,19 @@ execFileSync(
   { stdio: "inherit" },
 );
 
-const failed = [...new Set([...releases, "origin/main"])].filter((ref) => {
-  process.stdout.write(`Checking ${tag} against ${ref}\n`);
-  const script = join(import.meta.dirname, "store-contract.mts");
-  const args = [script, "--candidate", tag, "--against", ref];
-  return spawnSync(process.execPath, args, { stdio: "inherit" }).status !== 0;
-});
+const refs = [...new Set([...releases, "origin/main"])];
+process.stdout.write(`Checking ${tag}'s apps against ${refs.join(", ")}\n`);
 
-if (failed.length > 0) {
-  throw new Error(
-    `${tag}'s apps can't read the API at ${failed.join(" or ")}. Submit a newer release instead.`,
-  );
+const { status } = spawnSync(
+  process.execPath,
+  [
+    join(import.meta.dirname, "store-contract.mts"),
+    ...[`ios-${tag}`, `android-${tag}`].flatMap((build) => ["--candidate", build]),
+    ...refs.flatMap((ref) => ["--against", ref]),
+  ],
+  { stdio: "inherit" },
+);
+
+if (status !== 0) {
+  throw new Error(`${tag}'s apps can't read the API. Submit a newer release instead.`);
 }
