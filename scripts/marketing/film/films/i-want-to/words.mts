@@ -12,9 +12,9 @@ type Words = {
   fast: readonly Fast[];
   flip: { from: string; to: string };
   goal: string;
-  guitar: string;
   hole: string;
   invest: string;
+  music: string;
   /** The last line: it's the viewer's turn. */
   nudge: string;
   plan: string;
@@ -25,7 +25,11 @@ type Words = {
   want: string;
 };
 
-/** Every word in the film. Portuguese is written, not translated. A `\n` breaks the vertical cut. */
+/**
+ * Every word in the film. A goal is something Zoonk teaches: learned by reading, answering, speaking
+ * or solving on a phone, never with the hands or the body. Portuguese is written, not translated. A
+ * `\n` breaks the vertical cut.
+ */
 export const WORDS: Record<Lang, Words> = {
   en: {
     ask: "What do you want to learn?",
@@ -34,29 +38,29 @@ export const WORDS: Record<Lang, Words> = {
     career: "switch\ncareers",
     exam: { ask: "ace the", name: "SAT" },
     fast: [
-      { lines: "bake\nbread" },
       { lines: "learn\nSQL" },
-      { lines: "fix my\nbike" },
-      { lines: "play\nchess" },
-      { lines: "write\na novel" },
+      { lines: "understand\nKant" },
+      { lines: "speak\nJapanese" },
       { lines: "pass\nthe bar" },
+      { lines: "code in\nPython" },
+      { lines: "do\ncalculus" },
       { lines: "read\nDante" },
-      { lines: "draw\nhands" },
-      { lines: "cook\nThai" },
-      { lines: "train\nmy dog" },
+      { lines: "explain\ninflation" },
+      { lines: "learn\nanatomy" },
+      { lines: "master\nstatistics" },
       { lines: "name\nstars" },
-      { lines: "do my\ntaxes" },
+      { lines: "design\napps" },
     ],
     flip: { from: "speak\nSpanish", to: "hablar\nespañol" },
     goal: "understand black holes",
-    guitar: "play\nguitar",
     hole: "understand black holes",
     invest: "invest",
+    music: "read\nmusic",
     nudge: "Finish the sentence.",
     plan: "Here’s\nyour plan.",
     slower: "Slower",
     start: "Now\nlearn it.",
-    tries: ["code", "debate"],
+    tries: ["code", "do math"],
     want: "I want to",
   },
   pt: {
@@ -66,29 +70,29 @@ export const WORDS: Record<Lang, Words> = {
     career: "mudar de\ncarreira",
     exam: { ask: "passar no", name: "Enem" },
     fast: [
-      { lines: "fazer\npão" },
       { lines: "aprender\nSQL" },
-      { lines: "abrir\num café" },
-      { lines: "jogar\nxadrez" },
-      { lines: "escrever\num livro" },
+      { lines: "entender\nKant" },
+      { lines: "falar\njaponês" },
       { lines: "passar\nna OAB" },
+      { lines: "programar\nem Python" },
+      { lines: "fazer\ncálculo" },
       { lines: "ler\nMachado" },
-      { lines: "desenhar\nmãos" },
-      { lines: "falar em\npúblico" },
-      { lines: "treinar\nmeu cão" },
-      { lines: "tirar\nfotos" },
-      { lines: "dançar\nsamba" },
+      { lines: "entender\na inflação" },
+      { lines: "trabalhar\ncom dados" },
+      { lines: "aprender\nestatística" },
+      { lines: "passar num\nconcurso" },
+      { lines: "ler um\nbalanço" },
     ],
     flip: { from: "falar\ninglês", to: "speak\nEnglish" },
     goal: "entender buracos negros",
-    guitar: "tocar\nviolão",
     hole: "entender buracos negros",
     invest: "investir",
+    music: "ler\npartitura",
     nudge: "Complete a frase.",
     plan: "Seu plano\ntá na mão.",
     slower: "Devagar",
     start: "Bora\naprender.",
-    tries: ["cantar", "debater"],
+    tries: ["traduzir", "programar"],
     want: "Quero",
   },
 };

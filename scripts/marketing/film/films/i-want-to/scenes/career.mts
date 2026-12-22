@@ -76,12 +76,12 @@ export const invest = shot("invest", 2, (now) => {
 });
 
 /** A switch the size of the frame. */
-export const career = shot("career", 3, (now) => {
+export const career = shot("career", 2, (now) => {
   const { beat, height, pick, width } = now;
   const rows = say(now).career.split("\n");
   // A switch hits its end and stops there.
-  const on = Math.min(1, spring(beat - 1.15, 8));
-  const done = beat >= 1.3;
+  const on = Math.min(1, spring(beat - 0.7, 8));
+  const done = beat >= 0.85;
 
   const pill = pick(
     { height: 640, width: 1720, x: 100, y: 330 },

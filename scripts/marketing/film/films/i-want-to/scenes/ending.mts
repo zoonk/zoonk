@@ -50,14 +50,18 @@ const mark = (x: number, y: number, size: number) =>
 
 /** When the cursor starts typing each try, and when it changes its mind. */
 const TRIES = [
-  { at: 1.5, gone: 3.75 },
-  { at: 4.75, gone: 7.25 },
+  { at: 1.25, gone: 3.6 },
+  { at: 4.6, gone: 7.1 },
 ] as const;
+
+/** The beats between two letters. */
+const TYPED = 3 / 16;
+const DELETED = 3 / 32;
 
 /** How many letters of a try are on screen: typed one by one, and deleted twice as fast. */
 function typed(beat: number, { at, gone }: (typeof TRIES)[number], length: number) {
-  const left = Math.max(0, length - 1 - Math.floor((beat - gone) * 8 + 1e-6));
-  const written = Math.min(length, Math.floor((beat - at) * 4 + 1e-6) + 1);
+  const left = Math.max(0, length - 1 - Math.floor((beat - gone) / DELETED + 1e-6));
+  const written = Math.min(length, Math.floor((beat - at) / TYPED + 1e-6) + 1);
   return beat < gone ? Math.max(0, written) : left;
 }
 
@@ -68,7 +72,7 @@ export const close = shot("close", 11, (now) => {
   const x = pick(100, 70);
   const size = fit([want], pick(1500, 900), pick(360, 400));
   const y = pick(450, 690);
-  const under = pick(size, fit(tries, 860, 400));
+  const under = fit(tries, pick(1560, 860), pick(size, 400));
   const below = y + pick(size * 0.93, 50 + under * 0.74);
 
   const written = tries.reduce((shown, goal, index) => {

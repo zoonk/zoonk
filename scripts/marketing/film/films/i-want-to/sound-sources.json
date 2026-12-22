@@ -75,16 +75,6 @@
       "text": "Thick card dropped flat on a desk, short dry punchy slap"
     },
     {
-      "id": "pluck",
-      "seconds": 1.5,
-      "text": "One single guitar string plucked hard, low open E string, steel string acoustic, close, twangy, ringing"
-    },
-    {
-      "id": "twang",
-      "seconds": 1.0,
-      "text": "Guitar string pulled far back and released like a slingshot, rubbery snap and wobbling twang"
-    },
-    {
       "id": "boom",
       "seconds": 1.2,
       "text": "One huge deep cinematic drum hit, tight low tom and kick together, dry, short tail"
@@ -93,11 +83,6 @@
       "id": "fall",
       "seconds": 0.7,
       "text": "Quick falling electronic tone sliding down fast, like a stock price dropping, short, dry, not cartoonish"
-    },
-    {
-      "id": "strum",
-      "seconds": 2.0,
-      "text": "One hard confident strum of an open E minor chord on a steel string acoustic guitar, close, ringing out"
     },
     {
       "id": "key",
