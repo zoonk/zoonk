@@ -9,6 +9,6 @@ Show someone new to Zoonk how a goal becomes a study plan they can start right a
 
 - **Words and search.** Each store locale has its own field files in [Apple](../../../apps/apple/store-listing/) or [Android](../../../apps/android/store-listing/). Follow [writing for each market](references/words.md) for the search fields, related languages and subscription terms. Run `pnpm dev:queue pnpm exec vitest run scripts/store-listing.test.mts` to check every field against the [limits](../../../scripts/store-listing.test.mts).
 - **Store media.** Follow [pictures and video](references/pictures.md) to plan the set, capture the product in action and inspect each size and language. A new store locale needs both words and pictures even when it shares an app language with another market.
-- **Store drafts.** Nothing uploads from the repository. [Save and reopen the drafts](references/consoles.md) in the same task. Never submit for review or publish. The owner does that.
+- **Store drafts.** Nothing uploads from the repository. [Save and reopen the drafts](references/consoles.md) in the same task. Never submit for review or publish. The App Store's saved listing goes out with the next [app release](../zoonk-app-release/SKILL.md), so save only what is true of that build; Play's waits for the owner to send it. What's new in each version belongs to the app release, not here.
 
 The references cover store limits, search behavior and upload requirements as of December 2026. Recheck in the console and the linked store guidance before relying on them.

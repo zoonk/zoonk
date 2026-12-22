@@ -5,7 +5,7 @@ description: Use when the user asks to publish a Zoonk production release or a h
 
 # Releases
 
-Publishing a stable GitHub release deploys production: the release workflow checks that the tagged commit passed CI, migrates the production database once and deploys the API, Main and Admin ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes)). The user's request to create a release approves publishing it. When they ask to review the notes first, create the release as a draft (`--draft`) and hand back its link; publishing the draft starts the deployment.
+Publishing a stable GitHub release deploys production: the release workflow checks that the tagged commit passed CI, migrates the production database once and deploys the API, Main and Admin ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes)). It also builds the apps for testers; learners get them through [zoonk-app-release](../zoonk-app-release/SKILL.md). The user's request to create a release approves publishing it. When they ask to review the notes first, create the release as a draft (`--draft`) and hand back its link; publishing the draft starts the deployment.
 
 ## 1. Pick the commit and the version
 
@@ -13,9 +13,9 @@ Choose both once and keep them. You can start reading what changed while a CI ru
 
 - **Last release:** the newest published stable release whose tag is on `main` (`gh release list --exclude-drafts --exclude-pre-releases`, then `git merge-base --is-ancestor <tag> origin/main`). A hotfix's tag sits on its own branch, so the release before it is the base.
 - **Release commit:** the newest commit in `git log --first-parent origin/main` whose CI passed (`gh run list --workflow ci.yml --commit <sha>`). When the newest commit's run is still going, wait for that run only, and keep that commit even if `main` moves on. When it failed, take the newest commit that passed and name the ones left out in the handoff.
-- **Version:** bump the minor of the newest release's tag, keeping its format (`v2.0` to `v2.1`). A hotfix bumps the patch (`v2.1` to `v2.1.1`), and the major changes only when the user asks. A version the user gives wins. A draft release that already has the version is this release's: finish it instead of creating another.
+- **Version:** bump the minor of the newest release's tag (`v2.13.2` to `v2.14.0`). A hotfix bumps the patch (`v2.14.0` to `v2.14.1`), and the major changes only when the user asks. A version the user gives wins. A draft release that already has the version is this release's: finish it instead of creating another.
 
-The tag is the release's version, and nothing in the repository reads it, so a release changes no files. Leave the `version` fields in `package.json` files, the OpenAPI document's `info.version` and the native apps' store versions alone.
+The tag is the release's version, and the app builds take theirs from it, so it needs all three numbers and a release changes no files: leave the versions in `package.json` files, the OpenAPI document and the native projects alone.
 
 A hotfix follows [releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes): its release commit is the fix on its branch, and its notes cover that fix.
 
@@ -29,7 +29,7 @@ Leave out what learners don't get from this release:
 
 - Agent instructions, CI, tooling, tests, evals, and refactors or dependency updates that change nothing a learner sees.
 - Admin, which only the team uses, and the blog, which deploys on its own.
-- Changes to the Apple or Android app while that app isn't in its store: `https://itunes.apple.com/lookup?bundleId=com.zoonk` returns `"resultCount":0`, and `https://play.google.com/store/apps/details?id=com.zoonk` returns a 404. Describe a PR that also changes the web by its web effect, without naming an app that isn't out. Once an app is in its store, include its changes and name the platform.
+- Changes to the Apple or Android app while that app isn't in its store: `https://itunes.apple.com/lookup?bundleId=com.zoonk` returns `"resultCount":0`, and `https://play.google.com/store/apps/details?id=com.zoonk` returns a 404. Describe a PR that also changes the web by its web effect, without naming an app that isn't out. Once it's there, include its changes, name the platform and say they come with the app's next update.
 - Performance work that only counted database statements or queries: learners notice time, not counts.
 - What a release since the last release tag already announced, such as a hotfix brought back to `main`.
 
@@ -72,7 +72,7 @@ Write the notes to a file outside the repository and publish:
 gh release create <tag> --target <release commit's full sha> --title <tag> --notes-file <notes file>
 ```
 
-This creates the tag on the release commit and publishes the release. To publish a draft the user reviewed, run `gh release edit <tag> --draft=false`. Either one starts the Production Release workflow: find the run whose branch is the new tag (`gh run list --workflow production.yml --event release`; it can take a few seconds to show up) and wait for it with `gh run watch <run id> --exit-status --interval 60`, whose exit code is the result. Investigate a failure from its log. Re-run the failed jobs (`gh run rerun <run id> --failed`) only after a provider outage ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes) says what else fails and why); never delete and republish the release to retry it.
+This creates the tag on the release commit and publishes the release. To publish a draft the user reviewed, run `gh release edit <tag> --draft=false`. Either one starts the Production Release workflow: find the run whose branch is the new tag (`gh run list --workflow production.yml --event release`, a few seconds later) and wait for it with `gh run watch <run id> --exit-status --interval 60`, whose exit code is the result. Investigate a failure from its log. Re-run the failed jobs (`gh run rerun <run id> --failed`) only after a provider outage; never delete and republish the release to retry it.
 
 A failed run means the release didn't ship: say so in the handoff's first line, and hold anything that announces it, such as its blog post, until a release of that version deploys (the post's PR fails code quality until then).
 
