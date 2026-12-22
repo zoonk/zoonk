@@ -9,6 +9,7 @@ import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
 import { ROUNDING, isAtMostSlight, isNewerModel } from "@/lib/newer-model";
+import { type NamedModel, findNamedModels, readModelFiles } from "@/lib/newer-model-gaps";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
@@ -152,7 +153,10 @@ async function readChains(taskId: string): Promise<Chain[]> {
  * Models a saved blind comparison generated for the task, counted only while every case it froze
  * still has the same input and expectations: a comparison on changed cases is stale evidence.
  */
-async function readCompared(task: RegisteredTask): Promise<ChainModel[]> {
+async function readCompared(
+  task: RegisteredTask,
+  { stale = false }: { stale?: boolean } = {},
+): Promise<ChainModel[]> {
   const ids = await listComparisons(task.id);
   const current = new Map(task.testCases.map((testCase) => [testCase.id, testCase]));
 
@@ -174,7 +178,9 @@ async function readCompared(task: RegisteredTask): Promise<ChainModel[]> {
       });
 
       const variants =
-        manifest && fresh ? [manifest.variants.challenger, manifest.variants.incumbent] : [];
+        manifest && (fresh || stale)
+          ? [manifest.variants.challenger, manifest.variants.incumbent]
+          : [];
 
       return variants.flatMap((variant) =>
         variant
@@ -575,6 +581,67 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
   };
 }
 
+/** Runs on this many cases, or on every case the older model has, count as a check. */
+const CASES_IN_A_CHECK = 10;
+
+/** A saved comparison settles a newer model even after its cases changed: the choice was looked at. */
+async function describeGap({
+  newer,
+  older,
+  task,
+}: {
+  newer: string;
+  older: string;
+  task: RegisteredTask;
+}): Promise<string | null> {
+  const [compared, { ran }] = await Promise.all([
+    readCompared(task, { stale: true }),
+    readEvidence(task),
+  ]);
+
+  const countCases = (model: string) =>
+    new Set(
+      ran
+        .filter((entry) => entry.gatewayModelId === model)
+        .flatMap((entry) => [...entry.runsPerCase.keys()]),
+    ).size;
+
+  const cases = countCases(newer);
+  const enough = Math.min(CASES_IN_A_CHECK, countCases(older) || CASES_IN_A_CHECK);
+
+  return cases >= enough || compared.some((entry) => entry.model === newer)
+    ? null
+    : `${newer} on ${task.id} (${cases} of ${task.testCases.length} cases)`;
+}
+
+/** Every production file that names a model with a newer one from its maker still unchecked there. */
+async function findNewerModelGaps(tasks: RegisteredTask[]): Promise<string[]> {
+  const [named, evals] = await Promise.all([
+    findNamedModels(),
+    Promise.all(tasks.map(async (task) => ({ files: await readModelFiles(task.id), task }))),
+  ]);
+
+  async function describeNamed({ file, model, newer }: NamedModel): Promise<string[]> {
+    const own = evals.filter(({ files }) => files.has(file));
+
+    if (own.length === 0) {
+      return [`- ${file}: ${model} → ${newer.join(", ")} (no eval imports this file)`];
+    }
+
+    const gaps = await Promise.all(
+      own.flatMap(({ task }) =>
+        newer.map((entry) => describeGap({ newer: entry, older: model, task })),
+      ),
+    );
+
+    const open = gaps.filter((gap) => gap !== null);
+    return open.length > 0 ? [`- ${file}: ${model} → ${open.join("; ")}`] : [];
+  }
+
+  const lines = await Promise.all(named.map((entry) => describeNamed(entry)));
+  return lines.flat();
+}
+
 /** AI tasks with a chain that no eval calls. */
 async function findUnevaluated(evaluated: ReadonlySet<string>): Promise<string[]> {
   const files = await readdir(AI_TASKS_DIR, { recursive: true });
@@ -599,6 +666,7 @@ async function main() {
   const evalIds = new Set(tasks.map((task) => task.id));
   const audits = await Promise.all(tasks.map((task) => auditTask(task, evalIds)));
   const unevaluated = await findUnevaluated(new Set(audits.flatMap((audit) => audit.aiTasks)));
+  const newerModelGaps = await findNewerModelGaps(tasks);
   const oneRun = audits.filter((audit) => audit.oneRunDefault).map((audit) => audit.taskId);
 
   process.stdout.write(
@@ -606,6 +674,9 @@ async function main() {
       "Leads, not verdicts: settle each with a model check (.agents/skills/zoonk-model-check).",
       "",
       ...audits.flatMap((audit) => (audit.report ? [audit.report] : [])),
+      "",
+      "Newer models from the same maker, for about the same price or less, not yet checked where the older one runs:",
+      ...(newerModelGaps.length > 0 ? newerModelGaps : ["none"]),
       "",
       `Defaults with fewer than two runs per case, so a miss that comes and goes can hide: ${oneRun.join(", ") || "none"}.`,
       `AI tasks with a model chain that no eval calls: ${unevaluated.join(", ") || "none"}.`,

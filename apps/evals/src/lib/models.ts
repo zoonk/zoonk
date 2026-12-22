@@ -188,7 +188,7 @@ const REALTIME_MODELS: ListedModel[] = [
   { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 
-const EVAL_MODELS: ModelConfig[] = [
+export const EVAL_MODELS: ModelConfig[] = [
   ...GENERATION_MODELS.map((model) => ({
     ...model,
     gatewayModelId: model.id,
