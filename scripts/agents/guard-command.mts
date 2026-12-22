@@ -68,20 +68,26 @@ const APPROVAL_PATH =
 const APPROVAL_MUTATION =
   /\b(?:approveDeployments|rejectDeployments|(?:create|update|delete)Environment)\b/u;
 
+function unquoteWords(command: string): string {
+  return command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>");
+}
+
 function decidesDeployment(command: string): boolean {
-  if (!API_TOOL.test(withoutQuotedText(command))) {
+  const joined = unquoteWords(command.replaceAll("\\\n", " "));
+
+  if (!API_TOOL.test(withoutQuotedText(joined))) {
     return false;
   }
 
-  const calls = command.replaceAll("\\\n", " ").match(API_CALL) ?? [];
+  const calls = (joined.match(API_CALL) ?? []).map((call) => call.replaceAll(/['"]/gu, ""));
 
-  return calls
-    .map((call) => call.replaceAll(/['"]/gu, ""))
-    .some(
-      (call) =>
-        APPROVAL_MUTATION.test(call) ||
-        (APPROVAL_PATH.test(call) && (call.startsWith("curl") || API_WRITE.test(call))),
-    );
+  // A GraphQL query can reach the call from a variable, a pipe or a heredoc.
+  return (
+    (calls.some((call) => /\bgraphql\b/u.test(call)) && APPROVAL_MUTATION.test(command)) ||
+    calls.some(
+      (call) => APPROVAL_PATH.test(call) && (call.startsWith("curl") || API_WRITE.test(call)),
+    )
+  );
 }
 
 const ISSUE_CREATE = /\bgh\b[^;&|\n]*?\sissue\s+(?:create|new)\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
@@ -116,9 +122,7 @@ export function issueReason(
   { command, repo = "", tool }: { command: string; repo?: string; tool: string },
   holdsTask: () => boolean,
 ): string | null {
-  const code = withoutQuotedText(
-    command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
-  );
+  const code = withoutQuotedText(unquoteWords(command));
 
   const files = tool.endsWith("create_issue")
     ? repo === "" || repo.endsWith("zoonk/zoonk")
