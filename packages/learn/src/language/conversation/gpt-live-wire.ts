@@ -73,12 +73,12 @@ export function createGptLiveWire(): LiveCallWire {
   let turnAt: number | null = null;
   let opening: Opening | null = null;
   let asked = false;
-  /** The call waits for the greeting's turn, so one that won't come still ends. */
-  let skipped = false;
+  /** Whose greeting was dropped: `since` starts the wait for the character's answer instead. */
+  let skipped: { since: number | null } | null = null;
 
   /** The learner spoke or wrote first: the greeting would talk over them, so nobody waits for it. */
   const dropOpening = () => {
-    skipped ||= opening !== null;
+    skipped ??= opening && { since: null };
     opening = null;
   };
 
@@ -108,6 +108,7 @@ export function createGptLiveWire(): LiveCallWire {
     const starts = turnAt === null;
     turnAt = at;
     opening = null;
+    skipped = null;
     return starts ? [{ type: "turnStarted" }, words] : [words];
   };
 
@@ -115,6 +116,17 @@ export function createGptLiveWire(): LiveCallWire {
     if (opening && getString(event, "client_event_id") === openingId(opening.tries)) {
       opening = { ...opening, heardAt: at };
     }
+  };
+
+  /** The call waits for the greeting's turn, so one that no answer replaces still ends. */
+  const releaseGreeting = ({ since }: { since: number | null }, at: number): WireStep => {
+    if (since === null || at - since < OPENING_RETRY_MS) {
+      skipped = { since: since ?? at };
+      return { events: [], replies: [] };
+    }
+
+    skipped = null;
+    return { events: [{ type: "turnEnded" }], replies: [] };
   };
 
   const retryOpening = (at: number): WireStep => {
@@ -173,8 +185,7 @@ export function createGptLiveWire(): LiveCallWire {
     },
     tick: (at) => {
       if (skipped) {
-        skipped = false;
-        return { events: turnAt === null ? [{ type: "turnEnded" }] : [], replies: [] };
+        return releaseGreeting(skipped, at);
       }
 
       if (turnAt !== null && at - turnAt >= TURN_SETTLED_MS) {

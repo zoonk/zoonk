@@ -211,14 +211,27 @@ describe("the GPT-Live wire", () => {
 
     expect(
       runGptLive({ steps: [...opening, learner(5000, 3500, "Hello?")], until: 12_000 }).slice(1),
-    ).toStrictEqual(["5000 learner-0: Hello?", "5000 turnEnded"]);
+    ).toStrictEqual(["5000 learner-0: Hello?", "10000 turnEnded"]);
 
     expect(
       runGptLive({
         steps: [...opening, { at: 200, say: "They typed: hello" }],
         until: 12_000,
       }).slice(1),
-    ).toStrictEqual(["200 sent session.commentary.append | They typed: hello", "200 turnEnded"]);
+    ).toStrictEqual(["200 sent session.commentary.append | They typed: hello", "5200 turnEnded"]);
+  });
+
+  it("ends one turn, with the answer in it, when the character answers a learner who went first", () => {
+    expect(
+      runGptLive({
+        steps: [
+          { at: 0, say: "Greet the caller." },
+          { at: 200, say: "They typed: hello" },
+          character(1500, 1300, "Hi!"),
+        ],
+        until: 12_000,
+      }).slice(2),
+    ).toStrictEqual(["1500 turnStarted", "1500 character-0: Hi!", "3500 turnEnded"]);
   });
 
   it("never asks again once the character spoke", () => {

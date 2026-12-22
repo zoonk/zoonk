@@ -236,16 +236,29 @@ describe("a live call's fallback", () => {
     },
   );
 
-  it("doesn't hand a call over that the learner ended meanwhile", async () => {
-    const { connectionId, offer } = await call();
+  it("doesn't hand over a call the learner ended while Google was still answering", async () => {
+    const { connectionId, conversation, offer } = await call();
+    const connecting = Promise.withResolvers<string>();
+    const closing = Promise.withResolvers<"ended">();
+    vi.mocked(connectGeminiLiveSession).mockReturnValue(connecting.promise);
+    vi.mocked(closeGeminiLiveSession).mockReturnValue(closing.promise);
 
-    vi.mocked(createGeminiLiveSession).mockImplementation(async () => {
-      await endLiveCall({ connectionId, reason: "learner" });
-      throw new Error("Google refused the call (503)");
-    });
+    const starting = offer();
+    await vi.waitFor(() => expect(connectGeminiLiveSession).toHaveBeenCalledOnce());
+    const ending = endLiveCall({ connectionId, reason: "learner" });
+    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
+    connecting.reject(new Error("Google can't answer the offer (502)"));
 
-    await expect(offer()).resolves.toStrictEqual({ status: "previousConnectionClosing" });
+    await expect(starting).resolves.toStrictEqual({ status: "previousConnectionClosing" });
+
+    closing.resolve("ended");
+    await ending;
+
     expect(createGptLiveSession).not.toHaveBeenCalled();
+
+    await expect(
+      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversation.id } }),
+    ).resolves.toMatchObject({ startedAt: null });
   });
 
   it("drops an answer from the first model that comes after the second took over", async () => {
@@ -299,33 +312,43 @@ describe("a live call's fallback", () => {
     await expect(start()).resolves.toMatchObject({ status: "ready" });
   });
 
-  it("leaves a call alone that moved to GPT-Live and went live while another tab asked Google about it", async () => {
+  it("leaves a call alone that's still starting in another tab, whichever model takes it", async () => {
     const { connectionId, offer, user } = await call();
     const other = await anotherLiveConversation({ userId: user.id });
-    const google = Promise.withResolvers<"ended">();
     const connecting = Promise.withResolvers<string>();
     vi.mocked(connectGeminiLiveSession).mockReturnValue(connecting.promise);
-    vi.mocked(closeGeminiLiveSession).mockReturnValue(google.promise);
-    vi.mocked(isGptLiveSessionOn).mockResolvedValue(true);
 
     const starting = offer();
     await vi.waitFor(() => expect(connectGeminiLiveSession).toHaveBeenCalledOnce());
 
-    const secondTab = connectLanguageConversation({
-      conversationId: other.id,
-      scheduleDeadline: async () => null,
-    });
+    await expect(
+      connectLanguageConversation({ conversationId: other.id, scheduleDeadline: async () => null }),
+    ).resolves.toMatchObject({ connectionId, status: "callInProgress" });
 
-    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
     connecting.reject(new Error("Google can't answer the offer (502)"));
 
     await expect(starting).resolves.toMatchObject({ protocol: "gpt-live", status: "ready" });
-
-    google.resolve("ended");
-
-    await expect(secondTab).resolves.toMatchObject({ connectionId, status: "callInProgress" });
     await expect(connection(connectionId)).resolves.toMatchObject({ state: "live" });
-    expect(hangUpGptLiveSession).not.toHaveBeenCalled();
+  });
+
+  it("keeps a vanished GPT-Live call free when OpenAI can't say whether it's on", async () => {
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
+    const { connectionId, offer, user } = await call();
+    await offer();
+    const other = await anotherLiveConversation({ userId: user.id });
+    vi.setSystemTime(new Date(Date.now() + 90 * MS_PER_SECOND));
+    vi.mocked(isGptLiveSessionOn).mockRejectedValue(new Error("OpenAI is down (503)"));
+
+    await expect(
+      connectLanguageConversation({ conversationId: other.id, scheduleDeadline: async () => null }),
+    ).resolves.toMatchObject({ status: "callInProgress" });
+
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
+    await endLiveCall({ connectionId, reason: "deadline" });
+
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+    ).resolves.toMatchObject([{ seconds: 0 }]);
   });
 
   it("pauses calls only without any model to take them", async () => {

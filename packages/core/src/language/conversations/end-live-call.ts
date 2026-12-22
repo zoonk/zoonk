@@ -5,7 +5,7 @@ import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
-import { getEndingCharge } from "./_utils/live-call-money";
+import { getEndingCharge, isWithinConnectWindow } from "./_utils/live-call-money";
 import { type LiveCallClosing, type LiveCallProvider } from "./_utils/live-call-provider";
 import { getLiveCallProvider } from "./_utils/live-call-providers";
 import { secondsBetween } from "./_utils/seconds-between";
@@ -56,7 +56,8 @@ async function settle({
 
     if (
       current.providerSessionId !== connection.providerSessionId ||
-      current.liveModel !== connection.liveModel
+      current.liveModel !== connection.liveModel ||
+      current.state !== connection.state
     ) {
       return "moved";
     }
@@ -81,17 +82,16 @@ async function settle({
 
 type OpenCall = { connection: LiveCallConnection; provider: LiveCallProvider };
 
-/** A call still starting has nobody to ask about yet; one whose app vanished cuts nobody off. */
-async function wouldCutOff({
-  connection: { providerSessionId, state },
-  provider: { isOn },
-}: OpenCall): Promise<boolean> {
-  if (!isOn || state === "reserved") {
-    return false;
+/** Someone is about to be on a call that's starting; one whose app vanished cuts nobody off. */
+async function wouldCutOff({ connection, provider: { isOn } }: OpenCall): Promise<boolean> {
+  const { providerSessionId, state } = connection;
+
+  if (state === "starting") {
+    return isWithinConnectWindow({ connection, now: new Date() });
   }
 
-  if (!providerSessionId) {
-    return true;
+  if (!isOn || !providerSessionId) {
+    return false;
   }
 
   const { data, error } = await safeAsync(() => isOn(providerSessionId));
@@ -110,6 +110,15 @@ async function closeSession({
   provider,
 }: OpenCall): Promise<LiveCallClosing | null> {
   return providerSessionId ? provider.close(providerSessionId) : null;
+}
+
+/** Its app never got an answer, so a session it had is only tidied up. */
+async function closeUnanswered(call: OpenCall) {
+  const { error } = await safeAsync(() => closeSession(call));
+
+  if (error) {
+    logWarning("[live-calls] A session nobody joined wasn't closed; it closes itself:", { error });
+  }
 }
 
 /**
@@ -138,10 +147,16 @@ export async function endLiveCall({
 
   const provider = getLiveCallProvider(connection.liveModel);
 
-  const closing =
-    cutsOff || !(await wouldCutOff({ connection, provider }))
-      ? await closeSession({ connection, provider })
-      : "held";
+  const call = { connection, provider };
+
+  if (!cutsOff && (await wouldCutOff(call))) {
+    return { status: "held" };
+  }
+
+  // Called off before anyone is asked, so a start on its way finds it ended and no other provider
+  // takes it over.
+  const unanswered = connection.state !== "live";
+  const closing = unanswered ? null : await closeSession(call);
 
   if (closing === "held") {
     await prisma.liveCallConnection.updateMany({
@@ -157,6 +172,10 @@ export async function endLiveCall({
   // A provider was given the call meanwhile, so what was said before, or never asked, no longer holds.
   if (settled === "moved") {
     return endLiveCall({ connectionId, cutsOff, reason });
+  }
+
+  if (unanswered) {
+    await closeUnanswered(call);
   }
 
   if (settled) {
