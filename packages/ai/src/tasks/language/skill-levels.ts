@@ -15,11 +15,13 @@ import promptTemplate from "./skill-levels.prompt.md";
  * at its default placed 99.3% at $182. Ergo 1.0 placed 93.8% at $52.94, one run flipping most of a
  * B1/B2 lesson. Haiku 5.5 and Gemini's Flash Lite models stayed under 89%. Asked for each skill's
  * main mode too (5 Dec 2026, three runs), Luna placed 95.8% and named all 136 labeled modes at $1.07
- * per 1k runs; Neon at low placed 98.0% and named all of them.
+ * per 1k runs; Neon at low placed 98.0% and named all of them. On the same 5 cases, three runs each
+ * (21 Dec 2026), Gemini Helium at low scored 9.96 to Neon's 9.97 at $18 per 1k against $50 and 10 s
+ * p50 against 24 s.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";
-const fallbackModels = [{ model: "google/gemini-4-neon", reasoning: "low" }] as const;
+const fallbackModels = [{ model: "google/gemini-helium", reasoning: "low" }] as const;
 
 const ANSWER_MODES = {
   listen: "listening",

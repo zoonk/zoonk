@@ -13,10 +13,15 @@ import {
 import { type MindMapStructure } from "./mind-map-schema";
 
 /**
- * Flare at low quality lettered every word right on 9 of 9 maps for about $0.01 (7 Oct 2026);
- * medium cost more for the same, and Sunburst, the first fallback, matched it but took longer.
+ * Muse Image 2.0 lettered every word right on 16 of 16 maps in the eight languages besides English
+ * and Portuguese (21 Dec 2026, read by production's check), in 5.4 s on average at $0.01 each. GPT
+ * Image 2.5 Flare, the default before, took 12 s at the same price and misspelled a Korean word in
+ * one of its 15. Blind readers preferred Muse on the English and Portuguese maps 6 to 3 with 5 ties
+ * and found no serious fault in either (comparison `mind-map-image/muse-image-2-0`).
  */
-const defaultModel = "openai/gpt-image-2.5-flare";
+const defaultModel = "meta/muse-image-2.0";
+
+/** For OpenAI models only: Muse takes no quality. */
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 
 /** Square, the size main draws icons at: the small print reads when the learner zooms in. */
@@ -58,6 +63,7 @@ export async function generateMindMapImage({
         maxImagesPerCall: 1,
         model,
         providerOptions: buildImageProviderOptions({
+          model,
           promptTraining,
           quality,
           size: IMAGE_SIZE,

@@ -25,10 +25,11 @@ const WRITTEN_REVIEWERS = [
 /**
  * Luna writes alphabet lessons; Sonnet 5.5 blocked all 20 planted mistakes in the review eval (9 Oct
  * 2026). Gemini 4 Hydrogen tied it (6 of 6 caught, no clean holds) on 18 Nov 2026 at $25.75/1k
- * against $15.22/1k, with a 39 s p95 against 8 s.
+ * against $15.22/1k, with a 39 s p95 against 8 s. Sonnet 5.6 caught all 12 planted runs and passed
+ * all 6 clean ones (21 Dec 2026, 3 lessons x 6 runs) at $16.28/1k, so the newer one reviews now.
  */
 const ALPHABET_REVIEWERS = [
-  "anthropic/claude-sonnet-5.5",
+  "anthropic/claude-sonnet-5.6",
   "google/gemini-3.8-flash",
   "openai/gpt-6.1-sol",
 ] as const;

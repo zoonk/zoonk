@@ -37,15 +37,19 @@ const REASONING_OPTIONS = [
 ] as const satisfies readonly { label: string; value: Reasoning }[];
 
 const GENERATION_MODELS: ListedModel[] = [
+  { id: "anthropic/claude-opus-5.6", name: "claude-opus-5.6" },
   { id: "anthropic/claude-opus-5.5", name: "claude-opus-5.5" },
   { id: "anthropic/claude-fable-5.2", name: "claude-fable-5.2" },
   { id: "anthropic/claude-fable-5.1", name: "claude-fable-5.1" },
+  { id: "anthropic/claude-sonnet-5.6", name: "claude-sonnet-5.6" },
   { id: "anthropic/claude-sonnet-5.5", name: "claude-sonnet-5.5" },
   { id: "anthropic/claude-sonnet-5", name: "claude-sonnet-5" },
   { id: "anthropic/claude-haiku-5.5", name: "claude-haiku-5.5" },
   { id: "anthropic/claude-haiku-4.5", name: "claude-haiku-4.5" },
+  { id: "deepseek/deepseek-v4.1-flash-1214", name: "deepseek-v4.1-flash-1214" },
   { id: "deepseek/deepseek-v4-pro", name: "deepseek-v4-pro" },
   { id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
+  { id: "google/gemini-helium", name: "gemini-helium" },
   { id: "google/gemini-4-carbon", name: "gemini-4-carbon" },
   { id: "google/gemini-4-neon", name: "gemini-4-neon" },
   { id: "google/gemini-4-hydrogen", name: "gemini-4-hydrogen" },
@@ -80,9 +84,11 @@ const GENERATION_MODELS: ListedModel[] = [
   { id: "openai/gpt-5.6-luna", name: "gpt-5.6-luna" },
   { id: "openai/gpt-5.5", name: "gpt-5.5" },
   { id: "openai/gpt-5.4-mini", name: "gpt-5.4-mini" },
+  { id: "meta/muse-glimmer-1.5", name: "muse-glimmer-1.5" },
   { id: "meta/muse-ember-1.1", name: "muse-ember-1.1" },
   { id: "meta/muse-ember", name: "muse-ember" },
   { id: "meta/muse-spark-open", name: "muse-spark-open" },
+  { id: "quiverai/arrow-2.5-telos", name: "arrow-2.5-telos" },
   { id: "xiaomi/mimo-v2.6-pro", name: "mimo-v2.6-pro" },
   { id: "xiaomi/mimo-v2.6-flash", name: "mimo-v2.6-flash" },
   { id: "moonshotai/kimi-k3.1-pro", name: "kimi-k3.1-pro" },
@@ -132,6 +138,7 @@ const IMAGE_MODELS: ListedModel[] = [
   { id: "microsoft/mai-image-2.7-flash", name: "mai-image-2.7-flash" },
   { id: "bytedance/seedream-5.0-pro", name: "seedream-5.0-pro" },
   { id: "google/gemini-nano-banana-3", name: "gemini-nano-banana-3" },
+  { id: "meta/muse-image-2.0", name: "muse-image-2.0" },
   { id: "bfl/flux-3.1-image", name: "flux-3.1-image" },
   { id: "bfl/flux-3-image", name: "flux-3-image" },
 ];
@@ -170,6 +177,14 @@ const REALTIME_MODELS: ListedModel[] = [
     name: "gpt-live-1",
     retired: "OpenAI shuts it down on 1 Jun 2027. GPT-Live 1.1 replaces it.",
   },
+  { id: "google/gemini-live-1", name: "gemini-live-1" },
+  {
+    id: "google/gemini-live-duplex-1",
+    name: "gemini-live-duplex-1",
+    retired:
+      "Through AI Gateway (21 Dec 2026) it closes the session on any text sent during a call, so it can't take the app's cues or typed replies, and it bills $0.09 a minute to GPT-Live's $0.05.",
+  },
+  { id: "meta/muse-realtime-voice-1.0", name: "muse-realtime-voice-1.0" },
   { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 

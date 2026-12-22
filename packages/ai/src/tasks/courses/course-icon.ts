@@ -58,6 +58,7 @@ export async function generateCourseIcon({
         maxImagesPerCall: 1,
         model,
         providerOptions: buildImageProviderOptions({
+          model,
           promptTraining,
           quality,
           size: ICON_SIZE,

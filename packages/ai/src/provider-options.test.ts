@@ -216,6 +216,7 @@ describe(buildImageProviderOptions, () => {
   it("lets shared Library pictures fall back to FLUX and Recraft, after Sunburst and MAI-Image", () => {
     expect(
       buildImageProviderOptions({
+        model: "openai/gpt-image-2.5-flare",
         promptTraining: true,
         quality: "low",
         size: "1024x1024",
@@ -237,6 +238,7 @@ describe(buildImageProviderOptions, () => {
   it("leaves Recraft out of sizes it can't draw", () => {
     expect(
       buildImageProviderOptions({
+        model: "openai/gpt-image-2.5-flare",
         promptTraining: true,
         quality: "low",
         size: "1024x1280",
@@ -252,6 +254,7 @@ describe(buildImageProviderOptions, () => {
   it("keeps pictures that can't train with providers that don't train on prompts", () => {
     expect(
       buildImageProviderOptions({
+        model: "openai/gpt-image-2.5-flare",
         promptTraining: false,
         quality: "medium",
         size: "1024x1024",
@@ -260,6 +263,20 @@ describe(buildImageProviderOptions, () => {
     ).toStrictEqual({
       gateway: { models: ["openai/gpt-image-2.5-sunburst", "microsoft/mai-image-2.7-flash"] },
       openai: { output_format: "webp", quality: "medium" },
+    });
+  });
+
+  it("sends Muse none of OpenAI's options, which it refuses, and falls back to MAI-Image before Flare", () => {
+    expect(
+      buildImageProviderOptions({
+        model: "meta/muse-image-2.0",
+        promptTraining: false,
+        quality: "low",
+        size: "1024x1024",
+        useFallback: true,
+      }),
+    ).toStrictEqual({
+      gateway: { models: ["microsoft/mai-image-2.7-flash", "openai/gpt-image-2.5-flare"] },
     });
   });
 });

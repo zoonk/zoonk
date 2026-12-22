@@ -48,6 +48,7 @@ export async function drawExamSpeakingPhoto({
         maxImagesPerCall: 1,
         model,
         providerOptions: buildImageProviderOptions({
+          model,
           promptTraining,
           quality,
           size: PHOTO_SIZE,

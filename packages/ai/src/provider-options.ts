@@ -53,7 +53,7 @@ type ProviderOptionsResult = {
 
 type ImageProviderOptionsResult = {
   gateway: Pick<GatewayProviderOptions, "models">;
-  openai: { background?: "transparent"; output_format: "webp"; quality: ImageGenerationQuality };
+  openai?: { background?: "transparent"; output_format: "webp"; quality: ImageGenerationQuality };
 };
 
 type ChainModel = { model: string; reasoning?: Reasoning };
@@ -134,11 +134,22 @@ function isSupportedModelPrefix(value: string): value is SupportedModelPrefix {
  * MAI-Image-2.7-Flash matched or beat MAI-Image-2.6 on the lesson-image, course-icon and
  * mind-map-image evals at about a quarter of the cost (18 Nov 2026). The other no-training models
  * fell short: MAI-Image-2.7 draws flawed course icons, MAI-Image-2.6-Flash misdraws lesson scenes,
- * Seedream misspells words, Muse rejects the `quality` option and Grok ignores `size`.
+ * Seedream misspells words and Grok ignores `size`. Muse can only be a default, never a fallback:
+ * the gateway hands it the OpenAI options of the call, and it refuses `quality`.
  */
 const IMAGE_FALLBACK_MODELS = [
   "openai/gpt-image-2.5-sunburst",
   "microsoft/mai-image-2.7-flash",
+] as const;
+
+/**
+ * Behind Muse no call carries `quality`, and Flare without it draws at its own choice: a mind map
+ * took 75 s and $0.21 instead of 12 s and $0.01 (21 Dec 2026). MAI takes no quality, so it goes
+ * first.
+ */
+const MUSE_FALLBACK_MODELS = [
+  "microsoft/mai-image-2.7-flash",
+  "openai/gpt-image-2.5-flare",
 ] as const;
 
 /**
@@ -154,10 +165,12 @@ const TRAINING_IMAGE_FALLBACKS: readonly { model: string; sizes?: readonly strin
 ];
 
 function getImageFallbackModels({
+  model,
   promptTraining,
   size,
   useFallback,
 }: {
+  model: string;
   promptTraining: boolean;
   size: string;
   useFallback: boolean;
@@ -170,26 +183,38 @@ function getImageFallbackModels({
     ? TRAINING_IMAGE_FALLBACKS.filter(({ sizes }) => !sizes || sizes.includes(size))
     : [];
 
-  return [...IMAGE_FALLBACK_MODELS, ...training.map(({ model }) => model)];
+  return [
+    ...(takesOpenAIOptions(model) ? IMAGE_FALLBACK_MODELS : MUSE_FALLBACK_MODELS),
+    ...training.map((fallback) => fallback.model),
+  ];
+}
+
+/** The gateway passes them to Meta too, which refuses the call ("unknown parameter `quality`"). */
+function takesOpenAIOptions(model: string): boolean {
+  return getModelFamily(model) !== "meta";
 }
 
 /** Evals turn `useFallback` off, so each image comes from the model under test. */
 export function buildImageProviderOptions({
   background,
+  model,
   promptTraining,
   quality,
   size,
   useFallback,
 }: {
   background?: "transparent";
+  model: string;
   promptTraining: boolean;
   quality: ImageGenerationQuality;
   size: string;
   useFallback: boolean;
 }): ImageProviderOptionsResult {
   return {
-    gateway: { models: getImageFallbackModels({ promptTraining, size, useFallback }) },
-    openai: { ...(background ? { background } : {}), output_format: "webp", quality },
+    gateway: { models: getImageFallbackModels({ model, promptTraining, size, useFallback }) },
+    ...(takesOpenAIOptions(model) && {
+      openai: { ...(background ? { background } : {}), output_format: "webp", quality },
+    }),
   };
 }
 

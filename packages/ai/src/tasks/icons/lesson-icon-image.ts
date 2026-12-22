@@ -53,6 +53,7 @@ export async function generateLessonIconImage({
         prompt,
         providerOptions: buildImageProviderOptions({
           background: "transparent",
+          model,
           promptTraining,
           quality,
           size: ICON_SIZE,

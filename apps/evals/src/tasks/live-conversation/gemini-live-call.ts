@@ -36,7 +36,7 @@ const VOICES: Record<string, { languageCode: string; voice: string }> = {
   "pt-PT": { languageCode: "pt-PT", voice: "pt-pt-assistant-1" },
 };
 
-function getVoice({
+export function getGeminiLiveVoice({
   targetLanguage,
   targetRegion,
 }: {
@@ -240,7 +240,7 @@ export async function openGeminiLiveCall({
     socket.addEventListener("error", () => reject(new Error("The Gemini Live socket failed.")));
   });
 
-  const { languageCode, voice } = getVoice({ targetLanguage, targetRegion });
+  const { languageCode, voice } = getGeminiLiveVoice({ targetLanguage, targetRegion });
 
   sendJson({
     setup: {
