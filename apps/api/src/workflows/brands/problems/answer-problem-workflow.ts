@@ -3,26 +3,50 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { saveLibraryLessons } from "../../_shared/library-lessons";
+import { startOnce, waitForRun } from "../../_shared/run-token";
 import {
   attachAnswerChapterStep,
   claimAnswerStep,
   ensureAnswerCourseStep,
+  findCultureTargetStep,
   finishAnswerChapterStep,
   finishAnswerCourseStep,
+  listPlacedLessonsStep,
   planAnswerChapterStep,
   writeAnswerStep,
 } from "./steps/answer-steps";
+
+/** One run a target, whoever needs it and however many at once, so its lessons are named once. */
+export function getAnswerToken(target: AnswerTarget): string {
+  const language = "language" in target ? `:${target.language}` : "";
+  return `brand-answer:${target.kind}:${target.id}${language}`;
+}
 
 export type AnswerProblemInput = { analytics?: ContentAnalytics; target: AnswerTarget };
 type AnswerProblemResult = { status: "missing" | "ready" };
 
 type Course = NonNullable<Awaited<ReturnType<typeof ensureAnswerCourseStep>>>;
 
+/**
+ * A job's path opens on how the company works, so those lessons are named first, by whichever job
+ * someone prepares for first. The job's own path goes on without them when they can't be.
+ */
+async function nameCulture({ analytics, target }: AnswerProblemInput): Promise<void> {
+  const culture = await findCultureTargetStep(target);
+
+  if (culture) {
+    const input = { analytics, target: culture };
+    const runId = await startOnce(answerProblemWorkflow, [input], getAnswerToken(culture));
+    await waitForRun(runId, "1s");
+  }
+}
+
 async function saveAnswer({
   course,
   workflowRunId,
   ...input
 }: AnswerProblemInput & { course: Course; workflowRunId: string }): Promise<void> {
+  await nameCulture(input);
   const written = await writeAnswerStep({ ...input, workflowRunId });
 
   if (!written) {
@@ -35,7 +59,13 @@ async function saveAnswer({
     attachAnswerChapterStep({ chapterId: course.chapterId, plan }),
   );
 
-  const lessonIds = lessons ? await deliverCourseContent(saveLibraryLessons(lessons)) : null;
+  const ownLessonIds = lessons ? await deliverCourseContent(saveLibraryLessons(lessons)) : null;
+
+  const lessonIds = ownLessonIds && [
+    ...(await listPlacedLessonsStep(input.target)),
+    ...ownLessonIds,
+  ];
+
   await deliverCourseContent(finishAnswerChapterStep({ chapterId, kept, lessonIds, plan }));
 }
 

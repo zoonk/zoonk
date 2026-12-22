@@ -244,3 +244,22 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
     themeColor: readMeta("name", "theme-color") || null,
   };
 }
+
+const MAX_READER_TEXT_NODES = 50_000;
+
+/** What a reader sees of a piece of HTML, up to `limit` characters. */
+export function readHtmlText({ html, limit }: { html: string; limit: number }): string {
+  const body = listElements(html).find((element) => element.tagName === "body");
+  return readText(body, { limit, maxNodes: MAX_READER_TEXT_NODES });
+}
+
+/** The blocks of structured data (JSON-LD) a page declares, as written. */
+export function readStructuredData(html: string): string[] {
+  return listElements(html).flatMap((element) => {
+    if (element.tagName !== "script" || readAttribute(element, "type") !== "application/ld+json") {
+      return [];
+    }
+
+    return element.childNodes.flatMap((child) => ("value" in child ? [child.value] : []));
+  });
+}

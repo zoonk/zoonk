@@ -21,11 +21,12 @@ import {
 import { SheetHeader } from "../_components/sheet-header";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName, GoalMark } from "./goal-mark";
+import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalRoom } from "./goal-room";
 import { type MakeRoom } from "./make-room";
 
 type PausableGoal = {
+  company: GoalCompany | null;
   displayName: string;
   id: string;
   languageFlag: string | null;
@@ -59,6 +60,7 @@ function PausableGoalRow({
         <ListRowTitle id={nameId}>
           {goal.displayName}
           <GoalCountryName goal={goal} />
+          <GoalCompanyName goal={goal} />
         </ListRowTitle>
       </ListRowContent>
 

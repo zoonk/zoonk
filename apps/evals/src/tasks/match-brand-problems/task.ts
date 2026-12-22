@@ -155,7 +155,7 @@ async function matchProblems({ at, language, model, problems }: MatchInput & { m
 }
 
 /** `duplicates` are needs counted more than once; `wrong` are people counted under another's need. */
-export function countMatches({ asked }: MatchOutput): { duplicates: number; wrong: number } {
+function countMatches({ asked }: MatchOutput): { duplicates: number; wrong: number } {
   const problems = Map.groupBy(asked, (item) => item.problem);
 
   const owners = [...problems.values()].map((people) => {
