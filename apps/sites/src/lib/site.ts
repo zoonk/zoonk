@@ -4,6 +4,7 @@ import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-co
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { PATH_HEADER } from "./path-header";
@@ -54,7 +55,17 @@ export async function readSitePage(site: LiveSite) {
   return { news, page, products };
 }
 
+/** Only a picture we store: another address would make a visitor, or the share card, ask it. */
+function isOwnPicture(url: string): boolean {
+  return (
+    URL.canParse(url) &&
+    new URL(url).protocol === "https:" &&
+    PUBLIC_IMAGE_HOSTS.some((host) => host === new URL(url).hostname)
+  );
+}
+
 /** The company as its site draws it: nobody else's logo shows on a page its owner hasn't claimed. */
 export function toCompany(site: LiveSite) {
-  return { color: site.color, logo: site.claimed ? site.logo : null, name: site.name };
+  const logo = site.claimed && site.logo && isOwnPicture(site.logo) ? site.logo : null;
+  return { color: site.color, logo, name: site.name };
 }

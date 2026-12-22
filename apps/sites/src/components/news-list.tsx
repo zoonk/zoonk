@@ -14,17 +14,17 @@ import { getFormatter } from "next-intl/server";
 type News = Awaited<ReturnType<typeof listSiteNews>>[number];
 
 export async function formatReleaseDay({
+  isThisYear,
   releasedMonthOnly,
   releasedOn,
-}: Pick<News, "releasedMonthOnly" | "releasedOn">): Promise<string> {
+}: Pick<News, "isThisYear" | "releasedMonthOnly" | "releasedOn">): Promise<string> {
   const format = await getFormatter();
 
   return format.dateTime(new Date(releasedOn), {
     day: releasedMonthOnly ? undefined : "numeric",
     month: "short",
     timeZone: "UTC",
-    year:
-      new Date(releasedOn).getUTCFullYear() === new Date().getUTCFullYear() ? undefined : "numeric",
+    year: isThisYear ? undefined : "numeric",
   });
 }
 

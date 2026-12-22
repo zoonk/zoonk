@@ -6,9 +6,11 @@ import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -91,4 +93,18 @@ export async function finishClaimAction(input: unknown) {
 
 export async function followCompanyAction(follows: boolean) {
   return setSiteFollowing(follows);
+}
+
+const searchSchema = z.object({
+  language: z.enum(SUPPORTED_LOCALES),
+  query: z.string().max(MAX_FIELD),
+});
+
+export async function searchSiteAction(input: unknown): Promise<SiteSearchResults | null> {
+  const parsed = searchSchema.safeParse(input);
+  const site = await getRequestSite();
+
+  return parsed.success && site
+    ? searchSite({ ...parsed.data, organizationId: site.organizationId })
+    : null;
 }

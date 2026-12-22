@@ -1,6 +1,6 @@
 import { getCompanySite, readSitePage } from "@/lib/site";
 import { getBrandRequest } from "@zoonk/core/brands/problems/get-brand-request";
-import { RequestClient } from "@zoonk/learner-web/company/request-client";
+import { RequestArriving, RequestClient } from "@zoonk/learner-web/company/request-client";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getMainPageUrl } from "@zoonk/utils/url";
@@ -40,7 +40,7 @@ async function Request({ params }: Pick<Props, "params">) {
 
 export default function RequestPage({ params }: Props) {
   return (
-    <Suspense>
+    <Suspense fallback={<RequestArriving />}>
       <Request params={params} />
     </Suspense>
   );

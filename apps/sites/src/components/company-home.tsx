@@ -19,10 +19,7 @@ const HOME_PRODUCTS = 6;
 /** One real piece to play with before anyone signs up. A page without one goes on to what follows. */
 function Piece({ activity, title }: { activity: ExploreActivityContent; title: string }) {
   return (
-    <section
-      aria-labelledby={PIECE_TITLE_ID}
-      className="ring-border bg-card flex flex-col gap-5 rounded-2xl p-5 ring-1 ring-inset sm:p-7"
-    >
+    <section aria-labelledby={PIECE_TITLE_ID} className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold tracking-tight text-balance" id={PIECE_TITLE_ID}>
         {title}
       </h2>
@@ -48,9 +45,9 @@ async function ProductLinks({ products }: { products: readonly SiteProduct[] }) 
 
   return (
     <nav aria-label={t("Products")}>
-      <ul className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-6">
+      <ul className="flex flex-wrap justify-center gap-y-8">
         {products.map((product) => (
-          <li key={product.id}>
+          <li className="basis-1/3 px-2 sm:basis-1/6" key={product.id}>
             <ProductLink product={product} />
           </li>
         ))}
@@ -84,13 +81,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
         {page && page.starters.length > 0 && (
           <PageSection>
-            <PageSectionTitle className="text-base">
-              {t({
-                description:
-                  "Title over a list of things people learn to do with what a company makes, each starting with a verb, like “Ship your first app”.",
-                message: "Learn to",
-              })}
-            </PageSectionTitle>
+            <PageSectionTitle className="text-base">{t("I want to")}</PageSectionTitle>
             <StarterList companySlug={site.slug} starters={page.starters} />
           </PageSection>
         )}

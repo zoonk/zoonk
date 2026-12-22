@@ -32,6 +32,9 @@ const CRAWLER_ROUTES = new Map([
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
 
 const PERMANENT = 308;
+
+/** The page reads whose site it is from the request, never from its path. */
+const SITE_SEGMENT = "site";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function missing() {
@@ -199,11 +202,9 @@ function routeSite({
   }
 
   headers.set(LOCALE_HEADER, locale);
-  // Only a built root parameter prefetches the learner's private reads.
-  const segment =
-    url.pathname === `/${locale}` || url.pathname === `/${locale}/` ? hostname : "site";
-
-  url.pathname = `/${segment}${url.pathname}`;
+  // One built root parameter for every company: another would have no prefetched private reads, and
+  // going from its page to the rest of the site would draw the whole document again.
+  url.pathname = `/${SITE_SEGMENT}${url.pathname}`;
   return NextResponse.rewrite(url, { request: { headers } });
 }
 

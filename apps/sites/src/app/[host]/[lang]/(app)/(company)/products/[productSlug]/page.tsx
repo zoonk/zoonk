@@ -111,13 +111,7 @@ async function Product({ params }: Pick<Props, "params">) {
         </PageHeader>
         {product.uses.length > 0 && (
           <PageSection>
-            <PageSectionTitle>
-              {t({
-                description:
-                  "Title over a list of things people learn to do with what a company makes, each starting with a verb, like “Ship your first app”.",
-                message: "Learn to",
-              })}
-            </PageSectionTitle>
+            <PageSectionTitle>{t("I want to")}</PageSectionTitle>
             <StarterList companySlug={site.slug} starters={product.uses} />
           </PageSection>
         )}

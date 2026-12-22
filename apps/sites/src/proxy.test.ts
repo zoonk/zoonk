@@ -41,11 +41,11 @@ describe("tenant routing", () => {
     },
   );
 
-  it("keeps public pages separate but shares the built learner shell", async () => {
+  it("serves every company's pages from one built shell", async () => {
     const home = await proxy(request("/", "CEDAR.ZOONK.APP."));
     const today = await proxy(request("/pt/today"));
 
-    expect(home.headers.get("x-middleware-rewrite")).toContain("/cedar.zoonk.app/en");
+    expect(home.headers.get("x-middleware-rewrite")).toContain("/site/en");
     expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/today");
   });
 

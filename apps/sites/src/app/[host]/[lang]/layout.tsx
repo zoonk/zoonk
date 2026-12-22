@@ -1,3 +1,4 @@
+import { SitePalette } from "@/components/site-palette";
 import { getAllMessages } from "@/i18n/messages";
 import {
   getCompanySite,
@@ -49,8 +50,10 @@ export async function generateMetadata(): Promise<Metadata> {
     return { robots: { follow: false, index: false }, title: site?.name };
   }
 
+  const { logo: icon } = toCompany(site);
+
   return {
-    icons: site.logo ? { icon: site.logo } : undefined,
+    icons: icon ? { icon } : undefined,
     metadataBase: new URL(`https://${site.canonicalHost}`),
     openGraph: { siteName: site.name, type: "website" },
     title: { default: site.name, template: `%s | ${site.name}` },
@@ -60,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function SiteFrame({ children }: { children: React.ReactNode }) {
   const [site, segment] = await Promise.all([getCompanySite(), host()]);
 
-  if (segment !== "site" && site.hostname !== segment) {
+  if (segment !== "site") {
     notFound();
   }
 
@@ -83,6 +86,7 @@ async function SiteFrame({ children }: { children: React.ReactNode }) {
     >
       <MainLearnProvider>
         <MainSpeechProvider>{children}</MainSpeechProvider>
+        {site.state === "ready" && <SitePalette companySlug={site.slug} />}
       </MainLearnProvider>
     </SiteProvider>
   );
@@ -125,7 +129,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
   );
 }
 
-/** Next.js wants one value for each root parameter at build; a company's own host is drawn on its first visit. */
+/** Every company's pages share this one value; the proxy puts it in the path. */
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ host: "site", lang: locale }));
 }
