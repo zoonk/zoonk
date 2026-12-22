@@ -7,6 +7,7 @@ export const PREVIEW_HEADER = "x-zoonk-site-preview";
 export const PREVIEW_COOKIE = "zoonk-site-preview";
 const SITE_HEADER = "x-zoonk-site";
 const PROOF_HEADER = "x-zoonk-site-proof";
+/** What a site's server passes on when it asks the API for the person it serves. */
 export const SITE_REQUEST_HEADERS = [SITE_HEADER, PROOF_HEADER] as const;
 export const SITE_COOKIE = "__Host-zoonk-site";
 
