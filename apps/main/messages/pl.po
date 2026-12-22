@@ -4395,12 +4395,12 @@ msgstr "Chwyć za gitarę. <em>Lekcja cię słucha.</em>"
 #: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing.1iV6BZ"
 msgid "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too."
-msgstr "Zagraj dźwięk, który widzisz na ekranie, a pojawi się następny. Możesz też użyć pianina, skrzypiec, trąbki albo głosu."
+msgstr "Zagraj dźwięk, który widzisz na ekranie, a pojawi się następny. Możesz też użyć pianina, skrzypiec, trąbki albo głosu."
 
 #: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing.2F6gp1"
 msgid "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes."
-msgstr "Melodia na lekcji gry na gitarze: zagrane dźwięki są odhaczone, a przy następnym widać, gdzie położyć palec."
+msgstr "Melodia na lekcji gry na gitarze: zagrane dźwięki są odhaczone, a przy następnym widać, gdzie położyć palec."
 
 #. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
@@ -4500,7 +4500,7 @@ msgstr "ćwiczyć wystąpienia publiczne"
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.BDzQtj"
 msgid "Play your own guitar or piano and the lesson listens. Practice public speaking, write a story, run an experiment or have a conversation. Start free."
-msgstr "Graj na własnej gitarze lub pianinie, a lekcja cię słucha. Ćwicz wystąpienia publiczne, pisz opowiadanie, przeprowadź eksperyment albo porozmawiaj. Zacznij za darmo."
+msgstr "Graj na własnej gitarze lub pianinie, a lekcja cię słucha. Ćwicz wystąpienia publiczne, pisz opowiadanie, przeprowadź eksperyment albo porozmawiaj. Zacznij za darmo."
 
 #. Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4543,7 +4543,7 @@ msgstr "Z jakich narzędzi będę korzystać?"
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.33kUsr"
 msgid "Guitar, bass, ukulele, mandolin, piano, accordion, violin, viola, cello, double bass, flute, piccolo, clarinet, oboe, bassoon, sax, trumpet, trombone, French horn and tuba. You can learn to sing, too."
-msgstr "Gitara, gitara basowa, ukulele, mandolina, pianino, akordeon, skrzypce, altówka, wiolonczela, kontrabas, flet poprzeczny, flet piccolo, klarnet, obój, fagot, saksofon, trąbka, puzon, waltornia i tuba. Możesz też uczyć się śpiewu."
+msgstr "Gitara, gitara basowa, ukulele, mandolina, pianino, akordeon, skrzypce, altówka, wiolonczela, kontrabas, flet poprzeczny, flet piccolo, klarnet, obój, fagot, saksofon, trąbka, puzon, waltornia i tuba. Możesz też uczyć się śpiewu."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.Upq1zR"
@@ -4554,7 +4554,7 @@ msgstr "Na jakich instrumentach mogę nauczyć się grać?"
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.QzuMVs"
 msgid "<back>You don’t learn the piano by reading about it.</back> So in your lessons, you play."
-msgstr "<back>Nie nauczysz się grać na pianinie, czytając o tym.</back> Dlatego na lekcjach grasz."
+msgstr "<back>Nie nauczysz się grać na pianinie, czytając o tym.</back> Dlatego na lekcjach grasz."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.T4DJCn"
@@ -5876,7 +5876,7 @@ msgstr "A jaki jest <em>twój cel?</em>"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.RrXV8n"
 msgid "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another."
-msgstr "Poćwicz muzykę, fizykę, historię, wystąpienia publiczne albo wybrany przez siebie przedmiot. Na jednej lekcji możesz zagrać na własnej gitarze, a na innej przeprowadzić doświadczenie."
+msgstr "Poćwicz muzykę, fizykę, historię, wystąpienia publiczne albo wybrany przez siebie przedmiot. Na jednej lekcji możesz zagrać na własnej gitarze, a na innej przeprowadzić doświadczenie."
 
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
