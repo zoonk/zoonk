@@ -2,9 +2,9 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
+import { siteTag } from "../../cache/tags";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { siteTag } from "../sites/get-site";
 
 const DAYS_COUNTED = 30;
 

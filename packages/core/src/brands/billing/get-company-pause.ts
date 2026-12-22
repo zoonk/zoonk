@@ -1,12 +1,11 @@
 import "server-only";
 import { cacheTag } from "next/cache";
-import { getAllowanceCacheTag } from "../../cache/tags";
+import { getAllowanceCacheTag, siteTag } from "../../cache/tags";
 import { findWorkSponsor } from "../../entitlements/_utils/find-sponsor";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSponsor } from "../../learner/facts/sponsor";
 import { getLearnerSession } from "../../users/get-session";
-import { siteTag } from "../sites/get-site";
 import { findBrandSubscription } from "../sites/subscription";
 
 export type CompanyPause = {

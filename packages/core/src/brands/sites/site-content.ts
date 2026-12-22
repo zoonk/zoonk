@@ -4,8 +4,8 @@ import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
+import { siteTag } from "../../cache/tags";
 import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
-import { siteTag } from "./get-site";
 
 type Place = { language: string; organizationId: string };
 
