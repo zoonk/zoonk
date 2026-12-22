@@ -1,3 +1,4 @@
+import { holdApprovedRewrite } from "@zoonk/core/brands/billing/hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
 import { holdFixMedia } from "@zoonk/core/brands/billing/hold-fix-media";
 import { holdLessonUpkeep } from "@zoonk/core/brands/billing/hold-lesson-upkeep";
@@ -52,6 +53,12 @@ export async function holdLessonUpkeepStep(input: Parameters<typeof holdLessonUp
   "use step";
 
   return holdLessonUpkeep(input);
+}
+
+export async function holdApprovedRewriteStep(input: Parameters<typeof holdApprovedRewrite>[0]) {
+  "use step";
+
+  return holdApprovedRewrite(input);
 }
 
 export async function holdFixMediaStep(fixId: string) {
