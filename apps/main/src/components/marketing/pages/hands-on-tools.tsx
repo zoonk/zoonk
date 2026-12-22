@@ -1,11 +1,10 @@
-import { type Tone } from "@/components/marketing/poster-field";
 import { type PieceName } from "@/lib/public/pieces";
+import { Play, Scene, StillPoster } from "@zoonk/ui/components/poster";
+import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { PlayableCurve } from "../playables/playable-curve";
 import { PlayablePiano } from "../playables/playable-piano";
-import { Play, Scene, StillPoster } from "../poster";
 import { Cast, Piece } from "../poster-art";
-import { Field, Headline, em } from "../poster-field";
 import { CenterIdea } from "./center-idea";
 
 /** A piano to play right under the first words, between two other tools. */

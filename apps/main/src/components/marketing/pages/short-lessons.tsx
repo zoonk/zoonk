@@ -1,11 +1,11 @@
 import { AskHero } from "@/components/tools/tool-heroes";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { getFeatureNames } from "../marketing-names";
-import { Scene, back } from "../poster";
 import { Cast, Piece } from "../poster-art";
-import { em } from "../poster-field";
-import { CenterHero } from "../poster-hero";
 import { CenterIdea } from "./center-idea";
 import { Bubble } from "./drawings";
 import { getAiLessonsQuestion } from "./shared-questions";

@@ -1,8 +1,8 @@
 import { Link } from "@/i18n/navigation";
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
+import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { ChevronRightIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode } from "react";
-import { IdeaField } from "./idea-field";
 
 /** One idea of a feature or solution page: its words beside the scene that shows it, on its own field. */
 export type Idea = Omit<ComponentProps<typeof IdeaField>, "children" | "flip"> & {

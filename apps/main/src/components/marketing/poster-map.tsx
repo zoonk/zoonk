@@ -3,8 +3,8 @@ import {
   type ExampleMindMapId,
   getExampleMindMap,
 } from "@/lib/public/examples/mind-maps/example-mind-maps";
+import { type Placed, placeStyle } from "@zoonk/ui/components/poster";
 import Image from "next/image";
-import { type Placed, placeStyle } from "./poster";
 
 /** One of the two real mind maps, a page laid on the field: always whole, and white in dark too. */
 export async function MapPiece({

@@ -1,13 +1,13 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
 import { getExperimentIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
-import { Say, Scene, back } from "../poster";
 import { Cast, Piece, Prop } from "../poster-art";
-import { em } from "../poster-field";
-import { SplitHero } from "../poster-hero";
 import { type SolutionContent } from "../solution-page";
 
 /** A desk seen from above: the class's notes, a question about them and the things around them. */

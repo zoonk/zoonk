@@ -1,11 +1,11 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { HeroGoal } from "../hero-goal";
-import { Scene, back } from "../poster";
 import { Cast, Piece } from "../poster-art";
-import { em } from "../poster-field";
-import { CenterHero } from "../poster-hero";
 import { Hops, Mark } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 

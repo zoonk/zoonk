@@ -1,6 +1,6 @@
 "use client";
 
-import { type Tone } from "@/components/marketing/poster-field";
+import { type Tone } from "@zoonk/ui/components/poster-field";
 import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
 import { type ReactNode, type Ref } from "react";
 

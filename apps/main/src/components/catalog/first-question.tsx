@@ -1,4 +1,3 @@
-import { DISCLOSURE_ANSWER_CLASS } from "@/components/public/disclosure";
 import { NoSessionNote } from "@/components/public/no-account-note";
 import { StartLink, getSecondaryStartControlClassName } from "@/components/public/public-start";
 import { getAppLocale } from "@/i18n/locale";
@@ -7,6 +6,7 @@ import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { DISCLOSURE_ANSWER_CLASS } from "@zoonk/ui/components/disclosure";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";

@@ -1,4 +1,3 @@
-import { JsonLd, faqJsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
@@ -8,6 +7,8 @@ import { type FeatureSlug, getFeatureHref, isToolPage } from "@/lib/public/marke
 import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { FEATURE_LOOKS } from "@/lib/public/tones";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
+import { Say } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
 import { RelatedPosters } from "./feature-posters";
@@ -15,7 +16,6 @@ import { type Idea, IdeaSection } from "./idea-section";
 import { getFeatureNames, getToolNames } from "./marketing-names";
 import { MarketingQuestions } from "./marketing-questions";
 import { type MarketingQuestion } from "./pages/shared-questions";
-import { Say } from "./poster";
 import "@/components/public/public-features.css";
 import "@/components/public/public-site.css";
 

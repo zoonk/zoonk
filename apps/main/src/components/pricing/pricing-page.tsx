@@ -1,6 +1,4 @@
 import { RelatedPosters } from "@/components/marketing/feature-posters";
-import { Field } from "@/components/marketing/poster-field";
-import { CenterHero } from "@/components/marketing/poster-hero";
 import { PricingQuestions, getPlusPricingMetadata } from "@/components/pricing/plus-pricing";
 import { getPricingName } from "@/components/pricing/pricing-words";
 import { PublicPage } from "@/components/public/public-page";
@@ -11,6 +9,8 @@ import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type FeatureSlug } from "@/lib/public/marketing-pages";
+import { Field } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

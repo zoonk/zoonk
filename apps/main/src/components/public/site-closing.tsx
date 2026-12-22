@@ -1,8 +1,8 @@
-import { Field, Headline, type Tone, em } from "@/components/marketing/poster-field";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy, type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { GoalForm } from "./goal-form";

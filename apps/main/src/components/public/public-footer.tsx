@@ -6,13 +6,13 @@ import {
 import { LegalLink, Link } from "@/i18n/navigation";
 import { subscribeToNewsletterAction } from "@/lib/newsletter-actions";
 import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
+import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { type ReactNode } from "react";
 import { FooterLanguages } from "./footer-languages";
 import { PageStartMark } from "./page-start";
-import { SiteLogo } from "./site-logo";
 
 /** Read once when the server starts, so rendering never depends on the clock. */
 const COPYRIGHT_YEAR = String(new Date().getFullYear());

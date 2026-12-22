@@ -1,7 +1,7 @@
+import { SiteQuestions } from "@zoonk/ui/components/site-questions";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { renderHelpLink } from "./help-link";
-import { SiteQuestions } from "./site-questions";
 
 /** Every public page's questions, with where to ask the rest beside them. */
 export async function PublicQuestions({ children, id }: { children: ReactNode; id: string }) {

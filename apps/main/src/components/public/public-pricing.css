@@ -1,4 +1,4 @@
-@import "./site-plans.css";
+@import "@zoonk/ui/styles/site-plans.css";
 
 /* Pricing's own pieces, in the public site's tokens (`public-site.css`). */
 

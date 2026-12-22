@@ -1,10 +1,10 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref, getSolutionHref } from "@/lib/public/marketing-pages";
+import { PosterWall, Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
-import { PosterWall, Scene } from "./poster";
 import { Cast, GoalWords, Piece, Poster, Prop } from "./poster-art";
-import { Field, Headline, em } from "./poster-field";
 import { MapPiece } from "./poster-map";
 import { ToolBoxLink } from "./tool-box-link";
 

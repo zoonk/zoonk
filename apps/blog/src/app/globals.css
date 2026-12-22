@@ -6,3 +6,5 @@
 
 @source "../../";
 @source "../../../../packages/ui/src";
+/* The blog is in one language. */
+@source not "../../../../packages/ui/src/components/language-menu.tsx";

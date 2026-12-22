@@ -1,8 +1,8 @@
 import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { Scene } from "@/components/marketing/poster";
 import { Cast, Prop } from "@/components/marketing/poster-art";
-import { Field, Headline, em } from "@/components/marketing/poster-field";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 import { type CourseTone } from "./course-tone";

@@ -1,5 +1,5 @@
+import { Field, Headline, type Tone } from "@zoonk/ui/components/poster-field";
 import { type ReactNode } from "react";
-import { Field, Headline, type Tone } from "./poster-field";
 
 /** One idea on its own field: its words beside the scene that shows it. */
 export function IdeaField({

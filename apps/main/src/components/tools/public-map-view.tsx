@@ -1,6 +1,5 @@
 "use client";
 
-import { Field, Headline } from "@/components/marketing/poster-field";
 import { PageStartMark } from "@/components/public/page-start";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { usePathname } from "@/i18n/navigation";
@@ -20,6 +19,7 @@ import {
   MindMapViewer,
 } from "@zoonk/learn/mind-maps/mind-map-viewer";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";

@@ -1,9 +1,9 @@
-/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
-import { Scene } from "@/components/marketing/poster";
 import { Cast } from "@/components/marketing/poster-art";
-import { Field, Headline, type Tone, em } from "@/components/marketing/poster-field";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { getNotFoundWords } from "./not-found-message";
 import { PublicPage } from "./public-page";

@@ -1,13 +1,12 @@
-import { type Tone } from "@/components/marketing/poster-field";
 import { type CastName } from "@/lib/public/cast";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { type FeaturePageContent } from "../feature-page";
 import { HeroGoal } from "../hero-goal";
-import { Scene, back } from "../poster";
 import { ArtImage, Cast, Piece } from "../poster-art";
-import { Field, Headline, em } from "../poster-field";
-import { SplitHero } from "../poster-hero";
 import { CenterIdea } from "./center-idea";
 import { Bubble } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";

@@ -1,10 +1,10 @@
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { CheckItem } from "@/components/public/check-mark";
-import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@/components/public/disclosure";
 import { DISCLOSURE_LINK_CLASS, renderHelpLink } from "@/components/public/help-link";
 import { QuestionsHeading } from "@/components/public/questions-heading";
 import { LegalLink } from "@/i18n/navigation";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
+import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@zoonk/ui/components/disclosure";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";

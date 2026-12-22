@@ -1,4 +1,4 @@
-import { Field, Headline } from "@/components/marketing/poster-field";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { type ReactNode } from "react";
 
 /** A page's questions: the heading beside them, with `help` under it, each a `Disclosure`. */

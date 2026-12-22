@@ -1,5 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
+import { Play, Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { HomeLessons } from "./home-lessons";
@@ -7,9 +9,7 @@ import { getFeatureNames } from "./marketing-names";
 import { PlayableCurve } from "./playables/playable-curve";
 import { PlayablePiano } from "./playables/playable-piano";
 import { PlayableTriangle } from "./playables/playable-triangle";
-import { Play, Scene } from "./poster";
 import { Cast } from "./poster-art";
-import { Field, Headline, em } from "./poster-field";
 
 /** Lessons are something you do, so this section is too: three lesson tools that work. */
 export async function PlaySection() {

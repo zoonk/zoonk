@@ -1,4 +1,4 @@
-import { type JsonLdObject } from "@/components/public/json-ld";
+import { type JsonLdObject } from "@zoonk/ui/components/json-ld";
 import { SITE_URL } from "@zoonk/utils/url";
 
 const SCHEMA_CONTEXT = "https://schema.org";

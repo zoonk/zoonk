@@ -3,10 +3,10 @@
 import { getPathname, usePathname } from "@/i18n/navigation";
 import { rememberLocale } from "@/i18n/remember-locale";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LanguageMenu } from "@zoonk/ui/components/language-menu";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
-import { LanguageMenu } from "./language-menu";
 
 function LanguageLinks({ pathname }: { pathname: string }) {
   const t = useExtracted("publicFrame");

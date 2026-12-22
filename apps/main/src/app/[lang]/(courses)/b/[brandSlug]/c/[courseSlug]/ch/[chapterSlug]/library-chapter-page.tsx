@@ -11,10 +11,7 @@ import {
   readShownLessons,
 } from "@/components/catalog-site/library-lessons";
 import { PointsSection } from "@/components/catalog-site/points-section";
-import { Scene } from "@/components/marketing/poster";
 import { Cast } from "@/components/marketing/poster-art";
-import { em } from "@/components/marketing/poster-field";
-import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { StartFreeNote } from "@/components/public/start-free-note";
@@ -25,6 +22,9 @@ import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
+import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { Scene } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";

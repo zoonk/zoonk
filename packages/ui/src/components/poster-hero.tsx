@@ -1,6 +1,6 @@
+import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { type ReactNode } from "react";
-import { Field, Headline, type HeadlineSize, type Tone } from "./poster-field";
 
 /** A page's first screen with its words beside the product at work. */
 export function SplitHero({

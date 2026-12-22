@@ -1,7 +1,7 @@
+import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
-import { Field, Headline, type HeadlineSize, type Tone } from "./poster-field";
 
 /** The width every screen is captured at. */
 const SHOT_WIDTH = 360;

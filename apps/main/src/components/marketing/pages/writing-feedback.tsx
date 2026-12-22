@@ -1,11 +1,11 @@
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { HeroGoal } from "../hero-goal";
-import { Scene, back } from "../poster";
 import { Cast, Piece, Prop } from "../poster-art";
-import { em } from "../poster-field";
-import { SplitHero } from "../poster-hero";
 import { EssayPage } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 

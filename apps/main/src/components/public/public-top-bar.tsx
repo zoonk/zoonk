@@ -1,9 +1,9 @@
-import { type Tone } from "@/components/marketing/poster-field";
 import { Link } from "@/i18n/navigation";
+import { type Tone } from "@zoonk/ui/components/poster-field";
+import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
-import { SiteLogo } from "./site-logo";
 
 /** Named by the brand it shows, so screen readers and voice control call it what the page calls it. */
 export function PublicHomeLink() {

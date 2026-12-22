@@ -1,4 +1,3 @@
-import { JsonLd, faqJsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
@@ -9,6 +8,7 @@ import { type FeatureSlug, type SolutionSlug, getSolutionHref } from "@/lib/publ
 import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { SOLUTION_LOOKS } from "@/lib/public/tones";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";

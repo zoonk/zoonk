@@ -4,9 +4,16 @@ import { type CastName } from "@/lib/public/cast";
 import { getPieceShots } from "@/lib/public/piece-shots";
 import { type PieceName } from "@/lib/public/pieces";
 import { type Art, type PropName, getArtSrc } from "@/lib/public/tones";
+import {
+  FIGURE_SIZE,
+  Figure,
+  type Placed,
+  PosterBody,
+  Shot,
+  posterProps,
+} from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps } from "react";
-import { FIGURE_SIZE, Figure, type Placed, PosterBody, Shot, posterProps } from "./poster";
 
 /** One of the site's pieces (`pieces.ts`), in the visitor's language. */
 export async function Piece({

@@ -1,5 +1,5 @@
-import { type Tone } from "@/components/marketing/poster-field";
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
+import { type Tone } from "@zoonk/ui/components/poster-field";
 import { type ComponentProps, type ReactNode } from "react";
 import { Poster } from "./poster-art";
 

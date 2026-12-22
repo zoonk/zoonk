@@ -8,9 +8,7 @@ import { LessonQuestion, LessonWords } from "@/components/catalog-site/lesson-op
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
 import { placeLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
 import { CourseProgressScope } from "@/components/catalog/course-progress";
-import { Scene } from "@/components/marketing/poster";
 import { Cast } from "@/components/marketing/poster-art";
-import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { NoSessionNote } from "@/components/public/no-account-note";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
@@ -23,6 +21,8 @@ import { getLevelLabels, getTotalDurationLabel } from "@/lib/public/public-label
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";

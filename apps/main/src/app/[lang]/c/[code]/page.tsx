@@ -2,9 +2,7 @@
 import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { Scene } from "@/components/marketing/poster";
 import { Cast } from "@/components/marketing/poster-art";
-import { Field } from "@/components/marketing/poster-field";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PageStartPassed } from "@/components/public/page-start";
 import { PublicPage } from "@/components/public/public-page";
@@ -21,6 +19,8 @@ import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-
 import { SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
 import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/certificate-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field } from "@zoonk/ui/components/poster-field";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import {

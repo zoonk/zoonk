@@ -1,6 +1,5 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { Field, Headline } from "@/components/marketing/poster-field";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
@@ -18,6 +17,7 @@ import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
