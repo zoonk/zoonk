@@ -21,10 +21,8 @@ public struct PlayScore: Codable, Hashable, Sendable {
     }
 
     public let anyOctave: Bool
-    public let cents: Double
     public let earlyMs: Int
     public let help: Help
-    public let holdMs: Int
     public let inTuneCents: Double
   }
 
