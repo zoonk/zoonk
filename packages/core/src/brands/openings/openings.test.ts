@@ -94,7 +94,10 @@ describe("Openings from a company's jobs page", () => {
     await expect(readJobsPage(organizationId)).resolves.toMatchObject({ listed: [`${board}/1`] });
 
     vi.mocked(fetch).mockResolvedValue(
-      new PageResponse(null, { headers: { location: "https://rival.com/careers" }, status: 302 }),
+      new PageResponse(null, {
+        headers: { location: "https://rival.example/careers" },
+        status: 302,
+      }),
     );
 
     await expect(readJobsPage(organizationId)).rejects.toThrow("Refused a redirect");
@@ -106,7 +109,7 @@ describe("Openings from a company's jobs page", () => {
     await prisma.brandOpening.createMany({
       data: [
         { applyUrl: mechanic, postingUrl: mechanic, slug: "listed", title: "Listed" },
-        { applyUrl: "https://apply.com", slug: "by-hand", title: "By hand" },
+        { applyUrl: "https://apply.example", slug: "by-hand", title: "By hand" },
       ].map((opening) => ({ ...opening, organizationId })),
     });
 
@@ -167,7 +170,7 @@ describe("Openings from a company's jobs page", () => {
     const userId = user.id;
 
     await expect(
-      saveJobsPage({ organizationId, url: "https://rival.com/careers" }),
+      saveJobsPage({ organizationId, url: "https://rival.example/careers" }),
     ).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(saveJobsPage({ organizationId, url: jobsUrl })).resolves.toMatchObject({
@@ -181,7 +184,7 @@ describe("Openings from a company's jobs page", () => {
     await prisma.brandOpening.createMany({
       data: [
         { applyUrl: mechanic, postingUrl: mechanic, slug: "listed", title: "Listed" },
-        { applyUrl: "https://apply.com", slug: "by-hand", title: "By hand" },
+        { applyUrl: "https://apply.example", slug: "by-hand", title: "By hand" },
       ].map((opening) => ({ ...opening, organizationId })),
     });
 
@@ -229,7 +232,7 @@ describe("Openings from a company's jobs page", () => {
         { asks: { en: ["Clear writing"] }, organizationId: open.organization.id, slug: "a" },
         { organizationId: open.organization.id, slug: "b", status: "closed" as const },
         { organizationId: hidden.organization.id, slug: "c" },
-      ].map((opening) => ({ ...opening, applyUrl: "https://apply.com", title: "Mechanic" })),
+      ].map((opening) => ({ ...opening, applyUrl: "https://apply.example", title: "Mechanic" })),
     });
 
     const brandSlug = open.organization.slug;

@@ -97,8 +97,8 @@ function listPlanTitles(goalId: string) {
     .then((items) => items.map((item) => item.titleSnapshot));
 }
 
-const writePath = async () =>
-  taskResult({
+async function writtenPath() {
+  return taskResult({
     description: "Send reminders that work.",
     lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
       (title) => ({
@@ -114,6 +114,7 @@ const writePath = async () =>
     title: "Paid on time",
     tools: [],
   });
+}
 
 describe("a company's plan", () => {
   beforeEach(() => {
@@ -132,8 +133,8 @@ describe("a company's plan", () => {
         }),
       );
 
-    vi.mocked(answerBrandProblem).mockReset().mockImplementation(writePath);
-    vi.mocked(writeTeamPath).mockReset().mockImplementation(writePath);
+    vi.mocked(answerBrandProblem).mockReset().mockImplementation(writtenPath);
+    vi.mocked(writeTeamPath).mockReset().mockImplementation(writtenPath);
 
     vi.mocked(generateQuickExplanation)
       .mockReset()

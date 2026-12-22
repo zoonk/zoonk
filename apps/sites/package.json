@@ -40,8 +40,6 @@
     "translation-resilience": "catalog:"
   },
   "devDependencies": {
-    "@eloqnt/format-po": "0.1.3",
-    "@eloqnt/icu-minify": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

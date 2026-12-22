@@ -33,6 +33,7 @@ import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
 import com.zoonk.api.models.ProfileQuestions
+import com.zoonk.api.models.SharedCompany
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +44,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.UUID
 
 /**
  * The Settings hub with each row's mark and value, and About you with its count. Its review screenshots are written only on
@@ -89,6 +91,14 @@ class SettingsScreenshots {
     fun aboutYouLargeText() = capture("about-you-large-text") { app, navigator -> AboutYouScreen(app, navigator, aboutYouStore()) }
 
     /** The hub's rows with what a signed-in learner's would hold: the buddy, the reminder, About you's count and memory's facts. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun companies() = capture("settings-companies") { _, _ -> SharedCompanyList(COMPANIES) {} }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi", fontScale = 2f)
+    fun companiesDarkLargeText() = capture("settings-companies-dark-font200") { _, _ -> SharedCompanyList(COMPANIES) {} }
+
     @Composable
     private fun HubRows(remindersOn: Boolean) {
         Surface {
@@ -173,3 +183,8 @@ class SettingsScreenshots {
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)
     }
 }
+
+private val COMPANIES =
+    listOf("Cedar School" to "#166534", "Harbor Kayaks and Outdoor Equipment Cooperative" to "#1d4ed8").mapIndexed { index, (name, color) ->
+        SharedCompany(color, UUID.fromString("00000000-0000-4000-8000-0000000000a$index"), name, null)
+    }

@@ -438,7 +438,7 @@ class OnboardingStore(
     }
 
     /** A visitor's write starts a guest first; what it returns instead when none started. */
-    private suspend fun startAsGuest(): WriteOutcome<Nothing>? {
+    internal suspend fun startAsGuest(): WriteOutcome<Nothing>? {
         if (sessions.current != null) return null
         return when (startGuest()) {
             SignInResult.SignedIn -> {
@@ -628,8 +628,10 @@ class OnboardingStore(
     private suspend fun attach(request: CreateUploadRequest) = attach { session -> api.attach(session, request) }
 
     /** Adding material a read failed on reads it again, so the answer replaces how that earlier read ended. */
-    private suspend fun attach(upload: suspend (AuthenticatedSession) -> Source): WriteOutcome<AttachedSource> =
-        when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, write = upload)) {
+    private suspend fun attach(upload: suspend (AuthenticatedSession) -> Source): WriteOutcome<AttachedSource> {
+        // A company's box takes a visitor's material, so adding it starts their guest as sending would.
+        startAsGuest()?.let { return it }
+        return when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, write = upload)) {
             is WriteOutcome.Done -> {
                 WriteOutcome.Done(outcome.value.attached())
             }
@@ -648,6 +650,7 @@ class OnboardingStore(
                 WriteOutcome.Obsolete
             }
         }
+    }
 
     private fun replacingDraft(draft: PathOnboardingDraft) = listOf(drafts[draft.id.toString()].replacing(draft))
 
@@ -667,25 +670,7 @@ class OnboardingStore(
         refuse: (ApiException) -> Refusal? = { it.refusal(clock.instant()) },
         shows: ShownFailure = ShownFailure.ChangeNotSaved,
         write: suspend (AuthenticatedSession) -> T,
-    ): WriteOutcome<T> {
-        val result =
-            cache.request<WriteOutcome<T>>(
-                invalidating = invalidating,
-                shows = shows,
-                replacing = { outcome -> (outcome as? WriteOutcome.Done)?.let { replacing(it.value) }.orEmpty() },
-            ) { session ->
-                try {
-                    WriteOutcome.Done(write(session))
-                } catch (e: ApiException) {
-                    WriteOutcome.Refused(refuse(e) ?: throw e)
-                }
-            }
-        return when (result) {
-            is MutationResult.Done -> result.value
-            is MutationResult.Failed -> WriteOutcome.Failed
-            MutationResult.Obsolete -> WriteOutcome.Obsolete
-        }
-    }
+    ): WriteOutcome<T> = cache.outcome(invalidating, replacing, refuse, shows, write)
 
     val placements =
         cache.keyed<String, Placement>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearnerModel)) { session, goalId ->
@@ -812,6 +797,33 @@ class OnboardingStore(
             if (e.code != "LEVEL_TEST_PREPARING") throw e
             null
         }
+    }
+}
+
+/** [AppCache.request], with what the learner's plan or the server's pace refused as its own outcome. */
+internal suspend fun <T> AppCache.outcome(
+    invalidating: Set<DataDomain> = emptySet(),
+    replacing: (T) -> List<Replacement> = { emptyList() },
+    refuse: (ApiException) -> Refusal? = { it.refusal(Instant.now()) },
+    shows: ShownFailure = ShownFailure.ChangeNotSaved,
+    write: suspend (AuthenticatedSession) -> T,
+): WriteOutcome<T> {
+    val result =
+        request<WriteOutcome<T>>(
+            invalidating = invalidating,
+            shows = shows,
+            replacing = { outcome -> (outcome as? WriteOutcome.Done)?.let { replacing(it.value) }.orEmpty() },
+        ) { session ->
+            try {
+                WriteOutcome.Done(write(session))
+            } catch (e: ApiException) {
+                WriteOutcome.Refused(refuse(e) ?: throw e)
+            }
+        }
+    return when (result) {
+        is MutationResult.Done -> result.value
+        is MutationResult.Failed -> WriteOutcome.Failed
+        MutationResult.Obsolete -> WriteOutcome.Obsolete
     }
 }
 

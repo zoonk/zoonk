@@ -1,5 +1,6 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
+import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
@@ -7,7 +8,6 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
-import { LESSON_HOLD_MICROS, toCents } from "../billing/_utils/bill-amounts";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -175,7 +175,7 @@ export async function getBrandChangeReview({
       unit: fix.unit,
     })),
     company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
-    costCents: toCents(BigInt(rewrites.length) * BigInt(LESSON_HOLD_MICROS)),
+    costCents: rewrites.length * BRAND_PRICES.newLessonAi,
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
     isYours: first.proposerId === actor.userId,

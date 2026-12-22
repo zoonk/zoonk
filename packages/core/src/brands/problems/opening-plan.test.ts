@@ -46,7 +46,7 @@ async function job({ organizationId, slug }: { organizationId: string; slug: str
 
   return prisma.brandOpening.create({
     data: {
-      applyUrl: "https://halden.com/apply",
+      applyUrl: "https://halden.example/apply",
       organizationId,
       slug,
       sourceId: source.id,

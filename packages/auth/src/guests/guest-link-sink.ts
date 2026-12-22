@@ -1,7 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 
 /** The account the guest linked to, and the goals the guest brought to it. */
-export type GuestLink = { goalIds: string[]; userId: string };
+type GuestLink = { goalIds: string[]; userId: string };
 
 type GuestLinkSink = (tx: TransactionClient, link: GuestLink) => Promise<boolean>;
 

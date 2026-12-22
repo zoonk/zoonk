@@ -442,7 +442,7 @@ describe("Page claims", () => {
       .mockResolvedValueOnce(html(`<body>${tag}</body>`))
       .mockResolvedValueOnce(html(`<head>${tag}</head>`))
       .mockResolvedValueOnce(
-        new PageResponse("", { headers: { location: "https://other.com/" }, status: 302 }),
+        new PageResponse("", { headers: { location: "https://other.example/" }, status: 302 }),
       )
       .mockResolvedValueOnce(new PageResponse("zoonk-verification=test-token"));
 

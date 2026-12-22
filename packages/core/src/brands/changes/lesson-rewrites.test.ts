@@ -153,8 +153,8 @@ describe(proposeLessonRewrites, () => {
       { status: "proposed", unitId: otherLessonId },
     ]);
 
-    expect(older).toMatchObject({ costCents: 50, waitingIds: [fixes[0]?.id] });
-    expect(newer).toMatchObject({ costCents: 50, waitingIds: [fixes[2]?.id] });
+    expect(older).toMatchObject({ costCents: 60, waitingIds: [fixes[0]?.id] });
+    expect(newer).toMatchObject({ costCents: 60, waitingIds: [fixes[2]?.id] });
   });
 
   it("asks only about the company's own lessons, and only a company that subscribes", async () => {

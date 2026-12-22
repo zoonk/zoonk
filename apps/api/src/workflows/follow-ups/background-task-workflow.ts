@@ -1,7 +1,7 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
-import { readOpenings } from "../brands/openings/openings-workflow";
+import { readOpenings } from "../brands/openings/start-openings";
 import { answerForCompany } from "../brands/problems/answer-for-company";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { voiceSilentAudio } from "../language/voice-silent-audio";

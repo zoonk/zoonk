@@ -74,7 +74,7 @@ async function companyWithJobs(titles: readonly string[]) {
 
   return prisma.brandOpening.createManyAndReturn({
     data: titles.map((title, index) => ({
-      applyUrl: "https://halden.com/apply",
+      applyUrl: "https://halden.example/apply",
       organizationId,
       slug: `job-${index}`,
       title,

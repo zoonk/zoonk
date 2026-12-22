@@ -9,13 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -30,29 +24,17 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.feature.missions.doneRoutes
-import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
-import com.zoonk.android.feature.onboarding.start.AttachButton
-import com.zoonk.android.feature.onboarding.start.ComposerAnnouncements
-import com.zoonk.android.feature.onboarding.start.ComposerNotes
-import com.zoonk.android.feature.onboarding.start.HeldTextSheet
-import com.zoonk.android.feature.onboarding.start.MaterialChips
-import com.zoonk.android.feature.onboarding.start.UnreadableNote
-import com.zoonk.android.feature.onboarding.start.canUpload
-import com.zoonk.android.feature.onboarding.start.followedChips
-import com.zoonk.android.feature.onboarding.start.picked
-import com.zoonk.android.feature.onboarding.start.shownUploads
+import com.zoonk.android.feature.onboarding.start.MaterialGoalBox
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.statusLink
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OwnMindMap
@@ -141,95 +123,24 @@ internal fun MindMapMaker(
     allowance: AllowanceResponse? = null,
     onMade: () -> Unit = {},
 ) {
-    val language = currentLocale().language
-    val composer = maker.composer
-    val resolver = LocalContext.current.contentResolver
-    val uploads = composer.shownUploads(allowance)
-    // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
-    val canUpload = composer.canUpload(uploads)
-    var openText by rememberSaveable { mutableStateOf<String?>(null) }
-    val toAccount = { navigate(AppRoute.Login) }
     VisitOf(maker.visit)
     ActOn(maker.made) {
         onMade()
         navigate(AppRoute.OwnMindMap(it.id.toString()))
         it.missions.doneRoutes().forEach(navigate)
     }
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val shown = followedChips(sources, composer.chips, maker.gone)
-        GoalBox(
-            state = maker.words,
-            onSubmit = { maker.make(language) },
-            canSubmitEmpty = composer.hasSendable,
-            isSubmitting = maker.isAsking || maker.held != null,
-            leading =
-                if (canUpload) {
-                    {
-                        AttachButton(
-                            onFile = { file, preview -> maker.addFile(file, language, preview, guest) },
-                            enabled = !composer.isFull,
-                        )
-                    }
-                } else {
-                    null
-                },
-            attachments =
-                if (shown.isNotEmpty()) {
-                    {
-                        Box {
-                            MaterialChips(shown, onRemove = maker::remove, onOpen = { openText = it })
-                            ComposerAnnouncements(composer)
-                        }
-                    }
-                } else {
-                    null
-                },
-            onPasteMaterial = { maker.paste(it, canUpload, language) },
-            onReceiveFiles = { uris ->
-                maker.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canUpload, language, guest)
-            },
-            placeholder = stringResource(R.string.mindmaps_maker_placeholder),
-            label = stringResource(R.string.mindmaps_maker_label),
-            submitLabel = stringResource(R.string.mindmaps_make),
-        )
-
-        maker.held?.let { held ->
-            // Sent once the material on its way is added, so the map is made from it too.
-            if (!composer.isAdding) LaunchedEffect(held) { maker.sendHeld(language) }
-        }
-
-        ComposerNotes(
-            composer,
-            uploads,
-            canAttach = true,
-            signUpAsked = false,
-            toAccount,
-            onSubscribe = { navigate(AppRoute.Subscription) },
-        )
-        UnreadableNote(shown)
+    MaterialGoalBox(
+        maker.box,
+        sources,
+        navigate,
+        placeholder = stringResource(R.string.mindmaps_maker_placeholder),
+        modifier = modifier,
+        label = stringResource(R.string.mindmaps_maker_label),
+        submitLabel = stringResource(R.string.mindmaps_make),
+        guest = guest,
+        allowance = allowance,
+    ) {
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { MakerRefusal(maker.refusal, navigate) }
-    }
-
-    val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
-    if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
-    open?.let { chip ->
-        val text = requireNotNull(chip.text)
-        val current = maker.words.text.trimEnd()
-        val fits = (if (current.isBlank()) 0 else current.length + 1) + text.length <= MAX_GOAL_LENGTH
-        HeldTextSheet(
-            text = text,
-            canPutBack = fits && !maker.isAsking && maker.held == null,
-            onPutBack = {
-                openText = null
-                maker.putBack(chip.key)
-            },
-            onRemove = {
-                openText = null
-                maker.remove(chip.key)
-            },
-            onDismiss = { openText = null },
-        )
     }
 }
 
@@ -256,7 +167,7 @@ internal fun MapRetry(
         it.missions.doneRoutes().forEach(navigate)
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(onClick = { maker.retry(map.id, map.words) }, busy = maker.isAsking) {
+        Button(onClick = { maker.retry(map.id, map.words) }, busy = maker.isRetrying) {
             Text(stringResource(R.string.mindmaps_try_again))
         }
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { MakerRefusal(maker.refusal, navigate) }

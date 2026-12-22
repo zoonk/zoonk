@@ -38,8 +38,6 @@ export const brandChangesSchema = z
   })
   .meta({ id: "BrandChanges" });
 
-export type BrandChanges = z.input<typeof brandChangesSchema>;
-
 export const brandUndoFields = { reason: reason.default(""), requestKey };
 
 export const brandUndoSchema = z

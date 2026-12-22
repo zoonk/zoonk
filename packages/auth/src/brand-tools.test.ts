@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { CURSOR_CLIENT_ID } from "@zoonk/utils/company-ai-tools";
 import { describe, expect, it, vi } from "vitest";
 import {
   TOOL_CLIENT_ID,
@@ -16,7 +15,7 @@ import {
   CONNECT_PATH,
 } from "./brand-access-contract";
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "./cli-login-contract";
-import { oAuthServer } from "./plugins/oauth";
+import { oAuthPlugins } from "./plugins/oauth";
 import { SITE_SCOPE } from "./site-login";
 import { auth } from "./testing";
 
@@ -91,7 +90,7 @@ describe("AI tools of a company", () => {
     "never offers a tool %s",
     async (scope) => {
       const browser = await toolBrowser(await person());
-      const cursor = { clientId: CURSOR_CLIENT_ID, redirectUri: "http://localhost:8787/callback" };
+      const cursor = { clientId: "zoonk-cursor", redirectUri: "http://localhost:8787/callback" };
 
       const asked = await Promise.all([
         askToConnect({ browser, scope }),
@@ -127,6 +126,7 @@ describe("AI tools of a company", () => {
   });
 
   it("ends every token but a site login's within the hour", () => {
+    const [oAuthServer] = oAuthPlugins;
     const { scopeExpirations, scopes } = oAuthServer.options;
 
     const longer = scopes?.filter(

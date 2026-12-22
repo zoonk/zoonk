@@ -77,7 +77,7 @@ export function BillCard() {
           </dt>
           <dd>
             {t({
-              description: "An estimated amount on an example bill, such as “about $10”.",
+              description: "An estimated amount on an example bill, such as “about $12”.",
               message: "about {price}",
               values: { price: price(month.ai) },
             })}

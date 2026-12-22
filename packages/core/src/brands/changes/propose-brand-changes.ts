@@ -22,7 +22,7 @@ type ProposeResult = Refusal | { batchId: string; reviewUrl: string; status: "pr
 
 type CheckResult = Refusal | { fixes: CheckedFix[]; status: "checked" };
 
-export type CheckedFix = Pick<ContentFixView, "changes" | "effects" | "reason" | "unit" | "unitId">;
+type CheckedFix = Pick<ContentFixView, "changes" | "effects" | "reason" | "unit" | "unitId">;
 
 async function propose(
   { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },

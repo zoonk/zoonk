@@ -48,7 +48,7 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
     }),
     prisma.brandOpening.create({
       data: {
-        applyUrl: "https://halden.com/apply",
+        applyUrl: "https://halden.example/apply",
         organizationId,
         slug: "mechanic",
         title: "Mechanic",

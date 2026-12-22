@@ -14,7 +14,11 @@ import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } fr
 const SEEDED_COURSES_CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
 const POSITION_OFFSET = 1_000_000;
 
+/** A company owns its course whole. Its one chapter's key ties the course to the problem it answers. */
+type SeedCompanyCourse = { chapterKey: string; organizationId: string };
+
 type CourseContext = {
+  company?: SeedCompanyCourse;
   course: SeedCourse;
   courseId: string;
   language: SeedLanguage;
@@ -219,7 +223,7 @@ async function writeLesson(
     level,
   }: { homeChapterId: string | null; lesson: SeedLesson; level: CourseLevel },
 ): Promise<string> {
-  const { course, courseId, language, prisma } = context;
+  const { company, course, courseId, language, prisma } = context;
   const id = libraryIds.lesson(course.key, lesson.key, language);
   const title = lesson.title.in(language);
   const skillIds = lesson.skills.map((skill) => skillIdOf(course, context.skillIds, skill));
@@ -243,6 +247,7 @@ async function writeLesson(
     language,
     level,
     normalizedTitle: normalizeString(title),
+    organizationId: company?.organizationId ?? null,
     slug: toSlug(title),
     targetLanguage,
     title,
@@ -292,7 +297,7 @@ async function writeLesson(
 }
 
 async function writeChapter(context: CourseContext, chapter: SeedChapter) {
-  const { course, courseId, language, prisma } = context;
+  const { company, course, courseId, language, prisma } = context;
   const id = libraryIds.chapter(course.key, chapter.key, language);
   const title = chapter.title.in(language);
   const targetLanguage = targetLanguageOf(course);
@@ -300,11 +305,14 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
   const data = {
     description: chapter.description.in(language),
     homeCourseId: courseId,
-    identityKey: buildChapterIdentityKey({ courseId, level: chapter.level, targetLanguage, title }),
+    identityKey:
+      company?.chapterKey ??
+      buildChapterIdentityKey({ courseId, level: chapter.level, targetLanguage, title }),
     language,
     level: chapter.level,
     normalizedTitle: normalizeString(title),
     objectives: chapter.objectives.map((objective) => objective.in(language)),
+    organizationId: company?.organizationId ?? null,
     outlineStatus: "completed" as const,
     slug: toSlug(title),
     targetLanguage,
@@ -379,11 +387,13 @@ async function writeOpeningSkills({ course, language, prisma, skillIds }: Course
 }
 
 async function writeCourseRow({
+  company,
   course,
   language,
   organizationId,
   prisma,
 }: {
+  company?: SeedCompanyCourse;
   course: SeedCourse;
   language: SeedLanguage;
   organizationId: string;
@@ -398,7 +408,7 @@ async function writeCourseRow({
     description: course.description.in(language),
     familyId: seedId(`family:${course.key}`),
     format: course.format,
-    imageUrl: `/catalog/chapters/${course.category}.webp`,
+    imageUrl: company ? null : `/catalog/chapters/${course.category}.webp`,
     isPublished: true,
     language,
     normalizedTitle: normalizeString(title),
@@ -472,10 +482,12 @@ async function writeOutline({ course, courseId, language, prisma }: CourseContex
  * database learners have used it keeps the skills and outline places the app wrote.
  */
 export async function writeLibraryCourse({
+  company,
   course,
   organizationId,
   prisma,
 }: {
+  company?: SeedCompanyCourse;
   course: SeedCourse;
   organizationId: string;
   prisma: PrismaClient;
@@ -502,11 +514,11 @@ export async function writeLibraryCourse({
       const skillIds = await writeSkills(base);
 
       const [courseId, vocabulary] = await Promise.all([
-        writeCourseRow({ ...base, organizationId }),
+        writeCourseRow({ ...base, company, organizationId }),
         writeVocabulary({ ...base, organizationId }),
       ]);
 
-      const context: CourseContext = { ...base, courseId, skillIds, ...vocabulary };
+      const context: CourseContext = { ...base, company, courseId, skillIds, ...vocabulary };
 
       await Promise.all([
         ...course.chapters.map((chapter) => writeChapter(context, chapter)),
