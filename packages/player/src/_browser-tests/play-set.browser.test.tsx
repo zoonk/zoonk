@@ -6,6 +6,16 @@ import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
 
+const voice = { start() {}, stop() {} };
+const sounds = vi.hoisted(() => ({ loading: Promise.resolve(null) }));
+
+vi.mock("../activities/_utils/instrument-voice", () => ({
+  getVoice: async () => {
+    await sounds.loading;
+    return voice;
+  },
+}));
+
 const { play } = activityContentFixtures;
 
 const oneNote = {
@@ -44,7 +54,10 @@ function lendMicrophone() {
     return Promise.resolve(stream);
   });
 
-  return () => tracks.map((track) => track.readyState);
+  return {
+    readTracks: () => tracks.map((track) => track.readyState),
+    takeAway: () => tracks.at(-1)?.dispatchEvent(new Event("ended")),
+  };
 }
 
 const press = (name: string) => page.getByRole("button", { exact: true, name }).click();
@@ -53,7 +66,7 @@ describe("a set on a real instrument", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("lets go of the microphone on a pause and on leaving", async () => {
-    const readTracks = lendMicrophone();
+    const { readTracks } = lendMicrophone();
     const screen = openSet();
 
     await press("Start");
@@ -71,6 +84,34 @@ describe("a set on a real instrument", () => {
     screen.unmount();
 
     await expect.poll(readTracks).toStrictEqual(["ended", "ended"]);
+  });
+
+  it("pauses when the device takes the microphone away", async () => {
+    const { takeAway } = lendMicrophone();
+    openSet();
+    await press("Start");
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Pause" })).toBeVisible();
+
+    takeAway();
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Continue" })).toBeVisible();
+  });
+
+  it("closes the microphone when the learner left while the sounds were loading", async () => {
+    const { promise, resolve } = Promise.withResolvers<null>();
+    sounds.loading = promise;
+    const { readTracks } = lendMicrophone();
+    openSet();
+    await press("Start");
+
+    await expect.poll(readTracks).toStrictEqual(["live"]);
+
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    resolve(null);
+
+    await expect.poll(readTracks).toStrictEqual(["ended"]);
   });
 
   it("plays along and finishes when the microphone is refused", async () => {

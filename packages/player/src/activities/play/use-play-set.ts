@@ -12,7 +12,7 @@ import { createPlaySession } from "./play-session";
 import { type PlayWork, newPlayWork } from "./play-work";
 import { keepTuned, needsTuning } from "./tuned-on-device";
 import { useInstrumentSound } from "./use-instrument-sound";
-import { useRunningSet } from "./use-running-set";
+import { isRunningStage, useRunningSet } from "./use-running-set";
 
 const SOUND_WAIT_MS = 4000;
 
@@ -55,7 +55,7 @@ export function usePlaySet({
   const starts = useRef(0);
   const { listened, marks, part, stage, transpose } = snapshot;
   const isAlongToTheEnd = snapshot.isAlong && !snapshot.listensNext;
-  const isRunning = useRunningSet({ onHide: pause, session, stage });
+  const isRunning = useRunningSet({ onHide: () => pause(), session, stage });
 
   function close() {
     starts.current += 1;
@@ -63,9 +63,9 @@ export function usePlaySet({
     ear.current = null;
   }
 
-  function pause() {
-    if (isRunning) {
-      session.pause();
+  function pause(current = session) {
+    if (isRunningStage(current.read().stage)) {
+      current.pause();
     }
 
     close();
@@ -84,7 +84,7 @@ export function usePlaySet({
       along
         ? null
         : safeAsync(() =>
-            openInstrumentEar({ onEnded: pause, onHeard: (heard) => next.hear(heard) }),
+            openInstrumentEar({ onEnded: () => pause(next), onHeard: (heard) => next.hear(heard) }),
           ),
       Promise.race([sound.open().catch(() => null), waitForSound()]),
     ]);
@@ -110,7 +110,7 @@ export function usePlaySet({
 
   const saveWork = useEffectEvent(onWork);
   const finish = useEffectEvent(onDone);
-  const letGo = useEffectEvent(pause);
+  const letGo = useEffectEvent(() => pause());
   const closeEar = useEffectEvent(close);
 
   useEffect(() => {

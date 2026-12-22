@@ -10,6 +10,10 @@ const TICK_MS = 40;
 
 const RUNNING = new Set<PlaySnapshot["stage"]>(["humming", "playing", "tuning"]);
 
+export function isRunningStage(stage: PlaySnapshot["stage"]): boolean {
+  return RUNNING.has(stage);
+}
+
 async function keepScreenOn(): Promise<WakeLockSentinel | null> {
   const { data } = await safeAsync(() => navigator.wakeLock.request("screen"));
   return data ?? null;
@@ -25,7 +29,7 @@ export function useRunningSet({
   session: PlaySession;
   stage: PlaySnapshot["stage"];
 }): boolean {
-  const isRunning = RUNNING.has(stage);
+  const isRunning = isRunningStage(stage);
   const hide = useEffectEvent(onHide);
 
   useEffect(() => {
@@ -43,6 +47,7 @@ export function useRunningSet({
     const screen = keepScreenOn();
     const release = holdReload();
     document.addEventListener("visibilitychange", watch);
+    watch();
 
     return () => {
       clearInterval(timer);
