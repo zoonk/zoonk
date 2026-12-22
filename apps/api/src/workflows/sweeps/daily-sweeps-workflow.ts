@@ -6,7 +6,7 @@ import { startOnce } from "../_shared/run-token";
 import { settleEach } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { readDueDocuments } from "../brands/documents/start-document-reading";
-import { startDueOpenings } from "../brands/openings/openings-workflow";
+import { startDueOpenings } from "../brands/openings/start-openings";
 import { checkBrandDomains } from "../brands/pages/domain-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";

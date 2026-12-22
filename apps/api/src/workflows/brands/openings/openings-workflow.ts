@@ -1,9 +1,5 @@
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
-import {
-  closeMissingOpenings,
-  listDueJobsPages,
-  readJobsPage,
-} from "@zoonk/core/brands/openings/jobs-page";
+import { closeMissingOpenings, readJobsPage } from "@zoonk/core/brands/openings/jobs-page";
 import {
   holdPostingReading,
   listOwedPostings,
@@ -13,7 +9,6 @@ import { readPosting } from "@zoonk/core/brands/openings/read-posting";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
-import { startOnce, waitForRun } from "../../_shared/run-token";
 import { settle } from "../../_shared/workflow-report";
 import { settleHoldStep } from "../steps/hold-steps";
 
@@ -109,23 +104,4 @@ export async function openingsWorkflow(organizationId: string): Promise<void> {
     "brandPostings",
     owed.map((sourceId) => readOwed({ organizationId, runId, sourceId })),
   );
-}
-
-function startOpenings(organizationId: string) {
-  return startOnce(openingsWorkflow, [organizationId], `brand-openings:${organizationId}`);
-}
-
-/** For a company that just said where its jobs are. One already being read is only waited for. */
-export async function readOpenings(organizationId: string): Promise<void> {
-  await waitForRun(await startOpenings(organizationId));
-}
-
-async function listDueJobsPagesStep() {
-  "use step";
-  return listDueJobsPages();
-}
-
-export async function startDueOpenings(): Promise<void> {
-  const organizationIds = await listDueJobsPagesStep();
-  await Promise.all(organizationIds.map((organizationId) => startOpenings(organizationId)));
 }
