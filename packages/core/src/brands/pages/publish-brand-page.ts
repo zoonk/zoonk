@@ -17,7 +17,7 @@ const fieldsSchema = z.strictObject({
 const editSchema = z.strictObject({ language: z.string(), set: fieldsSchema, was: fieldsSchema });
 
 /** What a person changed on their company's page, and what each of those fields said before. */
-export type BrandPageEdit = z.infer<typeof editSchema>;
+type BrandPageEdit = z.infer<typeof editSchema>;
 
 type Fields = BrandPageEdit["set"];
 
