@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
-import { hostnameOf, isPlatformHost } from "../brands/sites/host";
+import { requestSiteHost } from "../brands/sites/request";
 import { getUserSessionCacheTag } from "../cache/tags";
 
 /** Resolves cookie or bearer identity; the private cache must never share sessions across requests or browsers. */
@@ -9,10 +9,8 @@ export async function getSession() {
   "use cache: private";
 
   const [requestHeaders, { auth }] = await Promise.all([headers(), import("@zoonk/auth")]);
-  const authority = requestHeaders.get("host");
-  const host = authority && hostnameOf(authority);
 
-  if (requestHeaders.has("x-zoonk-site") || (authority && (!host || !isPlatformHost(host)))) {
+  if (requestSiteHost(requestHeaders) !== null) {
     return null;
   }
 

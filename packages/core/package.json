@@ -38,6 +38,8 @@
     "./auth/purge-expired-verifications": "./src/auth/purge-expired-verifications.ts",
     "./auth/revoke-cli-logins": "./src/auth/revoke-cli-logins.ts",
     "./auth/subscription": "./src/auth/subscription.ts",
+    "./brands/sites/host": "./src/brands/sites/host.ts",
+    "./brands/sites/request": "./src/brands/sites/request.ts",
     "./cache/course-content-tags": "./src/cache/course-content-tags.ts",
     "./cache/revalidate-course-content": "./src/cache/revalidate-course-content.ts",
     "./cache/tags": "./src/cache/tags.ts",
