@@ -10,6 +10,9 @@ export type AskedProblem = {
   title: string;
 };
 
+/** A problem as the dashboard's lists show it: what it is and how often it came up. */
+export type ProblemSummary = Omit<AskedProblem, "hasLesson">;
+
 /**
  * A company's problems with how often each was asked, the most asked first. One nobody asked yet,
  * such as a suggestion nobody picked, isn't there.

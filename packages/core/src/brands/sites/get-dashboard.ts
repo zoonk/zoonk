@@ -9,6 +9,7 @@ import { siteTag } from "./get-site";
 export type BrandDashboard = {
   company: {
     color: string | null;
+    id: string;
     languages: string[];
     logo: string | null;
     name: string;
@@ -46,6 +47,7 @@ export async function getBrandDashboard(
   return {
     company: {
       color: company.brandSite?.color ?? null,
+      id: reader.organizationId,
       languages: company.brandSite?.languages ?? [],
       logo: company.logo,
       name: company.name,

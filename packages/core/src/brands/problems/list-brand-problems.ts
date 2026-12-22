@@ -3,13 +3,11 @@ import { prisma } from "@zoonk/db";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { type AskedProblem, askedProblems } from "./_utils/asked-problems";
+import { type AskedProblem, type ProblemSummary, askedProblems } from "./_utils/asked-problems";
 
-export type ProblemList = {
-  page: number;
-  pages: number;
-  problems: Omit<AskedProblem, "hasLesson">[];
-};
+export type { ProblemSummary } from "./_utils/asked-problems";
+
+export type ProblemList = { page: number; pages: number; problems: ProblemSummary[] };
 
 type ListedRow = AskedProblem & { total: number };
 

@@ -2,7 +2,7 @@ import "server-only";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { type AskedProblem, findTopProblem } from "../problems/_utils/asked-problems";
+import { type ProblemSummary, findTopProblem } from "../problems/_utils/asked-problems";
 import { type LearningWeek, countWeeklyFinishers } from "./_utils/weekly-learners";
 
 export type { LearningWeek } from "./_utils/weekly-learners";
@@ -15,7 +15,7 @@ export async function getBrandHome(
   | {
       status: "ready";
       subscribed: boolean;
-      topProblem: Omit<AskedProblem, "hasLesson"> | null;
+      topProblem: ProblemSummary | null;
       weeks: LearningWeek[];
     }
 > {

@@ -4,7 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { type AskedProblem, askedProblems } from "./_utils/asked-problems";
+import { type AskedProblem, type ProblemSummary, askedProblems } from "./_utils/asked-problems";
 
 export type ProblemWords = {
   id: string;
@@ -12,7 +12,7 @@ export type ProblemWords = {
   words: string;
 };
 
-export type BrandProblemDetail = Omit<AskedProblem, "hasLesson"> & {
+export type BrandProblemDetail = ProblemSummary & {
   /** The course that answers it, once it has a lesson. */
   course: { id: string; title: string } | null;
 };

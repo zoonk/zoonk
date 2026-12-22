@@ -4,12 +4,15 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { countLearnersThisWeek } from "../numbers/_utils/weekly-learners";
+import { countRecentLearners } from "../numbers/_utils/weekly-learners";
 import { type AskedProblem, askedProblems } from "../problems/_utils/asked-problems";
 import { countFinishedLessons } from "./_utils/finished-lessons";
 import { PEOPLE_VIEWS, type PeopleView, namedPeople } from "./_utils/named-people";
 
-export type { PeopleView } from "./_utils/named-people";
+export { PEOPLE_VIEWS, type PeopleView } from "./_utils/named-people";
+
+/** What a company that doesn't subscribe reads about one need. */
+export type NeededHelp = Pick<AskedProblem, "id" | "people" | "title">;
 
 const COUNTED_PROBLEMS = 5;
 
@@ -117,8 +120,9 @@ export async function listBrandPeople({
   | BrandRefusal
   | (PeopleList & { status: "ready" })
   | {
-      learnersThisWeek: number;
-      problems: Pick<AskedProblem, "id" | "people" | "title">[];
+      /** In the last seven days. */
+      recentLearners: number;
+      problems: NeededHelp[];
       status: "counted";
     }
 > {
@@ -135,9 +139,9 @@ export async function listBrandPeople({
   if (!reader.subscribed) {
     const now = await getRequestInstant();
 
-    const [learnersThisWeek, problems] = await Promise.all([
-      countLearnersThisWeek({ ...company, now }),
-      prisma.$queryRaw<Pick<AskedProblem, "id" | "people" | "title">[]>`
+    const [recentLearners, problems] = await Promise.all([
+      countRecentLearners({ ...company, now }),
+      prisma.$queryRaw<NeededHelp[]>`
         SELECT id, people, title FROM (${askedProblems(company.organizationId)}) asked
         WHERE people > 0
         ORDER BY people DESC, id
@@ -145,7 +149,7 @@ export async function listBrandPeople({
       `,
     ]);
 
-    return { learnersThisWeek, problems, status: "counted" };
+    return { problems, recentLearners, status: "counted" };
   }
 
   const page = toListPage(askedPage);
