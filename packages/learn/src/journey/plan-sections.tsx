@@ -1,7 +1,14 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
-import { BookOpenIcon, GraduationCapIcon, HistoryIcon, NetworkIcon, TimerIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  GraduationCapIcon,
+  HistoryIcon,
+  NetworkIcon,
+  StoreIcon,
+  TimerIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListGroup,
@@ -19,6 +26,7 @@ import { type JourneyPathLinks } from "./journey-links";
 import { JourneyPathList } from "./journey-path-list";
 
 type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
+  brands: string | null;
   lessons: string | null;
   mindMaps: string | null;
   mocks: string | null;
@@ -83,7 +91,9 @@ export function MoreSection({
 }) {
   const t = useExtracted();
 
-  const hasLinks = Boolean(links.exam || links.mocks || links.lessons || links.mindMaps);
+  const hasLinks = Boolean(
+    links.exam || links.mocks || links.lessons || links.mindMaps || links.brands,
+  );
 
   if (!hasLinks && !hasChildren) {
     return null;
@@ -121,6 +131,11 @@ export function MoreSection({
         {links.exam && (
           <MoreRow href={links.exam} icon={<GraduationCapIcon />}>
             {t("Your exam")}
+          </MoreRow>
+        )}
+        {links.brands && (
+          <MoreRow href={links.brands} icon={<StoreIcon />}>
+            {t("Brands")}
           </MoreRow>
         )}
       </ListGroup>

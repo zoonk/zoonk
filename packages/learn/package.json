@@ -142,6 +142,7 @@
     "./collection/collection-screen": "./src/collection/collection-screen.tsx",
     "./collection/collection-skeleton": "./src/collection/collection-skeleton.tsx",
     "./collection/use-challenge-wins-label": "./src/collection/use-challenge-wins-label.ts",
+    "./company/company-mark": "./src/company/company-mark.tsx",
     "./conversation/tutor-cards": "./src/conversation/tutor-cards.tsx",
     "./conversation/tutor-composer": "./src/conversation/tutor-composer.tsx",
     "./conversation/tutor-conversation-content": "./src/conversation/tutor-conversation-content.tsx",

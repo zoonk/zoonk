@@ -8,7 +8,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getLearnerSession } from "../../users/get-session";
-import { siteHostTag, siteTag } from "../sites/get-site";
+import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { checkName, lockNames } from "./address";
 import { checkWebProof, eligibleAddress, proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
@@ -284,7 +284,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
 
   if (result.status === "claimed") {
     revalidateCourseContent([
-      siteTag(organizationId),
+      ...sitePageTags(organizationId),
       siteHostTag(`${slug}.zoonk.app`),
       siteHostTag(`${row.organization.slug}.zoonk.app`),
     ]);

@@ -8,7 +8,7 @@ import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { getBrandActor } from "../_utils/brand-actor";
 import { expireDomain, finishRemoval } from "../domains/lifecycle";
-import { siteHostTag, siteTag } from "../sites/get-site";
+import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { withTeamLocked } from "../team/lock-team";
 import { startPages } from "./start-pages";
 
@@ -136,7 +136,7 @@ export async function setBrandLanguages({
     return { jobs, status: "saved" as const };
   });
 
-  revalidateCourseContent([siteTag(id)]);
+  revalidateCourseContent(sitePageTags(id));
 
   if (result.status === "saved") {
     await startPages(result.jobs);
@@ -195,7 +195,10 @@ export async function removeBrandPage({
     return { status: "notFound" as const };
   }
 
-  revalidateCourseContent([siteTag(organizationId), siteHostTag(`${result.slug}.zoonk.app`)]);
+  revalidateCourseContent([
+    ...sitePageTags(organizationId),
+    siteHostTag(`${result.slug}.zoonk.app`),
+  ]);
 
   if (result.brandDomain) {
     expireDomain(result.brandDomain);

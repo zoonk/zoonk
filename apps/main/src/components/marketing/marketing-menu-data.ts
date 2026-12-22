@@ -18,7 +18,7 @@ import {
   getToolNames,
 } from "./marketing-names";
 
-export type MarketingSection = "courses" | "features" | "pricing" | "solutions";
+export type MarketingSection = "brands" | "courses" | "features" | "pricing" | "solutions";
 
 /** A page in the menus: its name, its line, and the color and picture its poster has. */
 export type MenuItem = {

@@ -3,6 +3,7 @@ export const MENU_URLS = {
   aboutYou: "/settings/about-you",
   activity: "/activity",
   appearance: "/settings/appearance",
+  brands: "/following",
   buddy: "/buddy",
   certificates: "/certificates",
   collection: "/collection",
