@@ -1,3 +1,4 @@
+import { getDevelopmentTrustedOrigins } from "@zoonk/utils/origin";
 import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
 import { oneTimeToken } from "better-auth/plugins";
@@ -52,7 +53,11 @@ export const auth = betterAuth({
   },
   socialProviders,
   // The tests open companies' own addresses over HTTPS, while this build's own address is on localhost.
-  trustedOrigins: [...baseAuthConfig.trustedOrigins, "https://*.zoonk.app"],
+  trustedOrigins: [
+    "https://appleid.apple.com",
+    "https://*.zoonk.app",
+    ...getDevelopmentTrustedOrigins(),
+  ],
 });
 
 /** Next's E2E alias replaces the package root with this module, so it mirrors the production export. */
