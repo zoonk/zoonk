@@ -14,6 +14,7 @@ import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../../mistakes/get-mistake-practice";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { openMistakeLesson } from "../../mistakes/open-mistake-lesson";
+import { getLanguageUnitView } from "../../view-models/language/get-language-unit-view";
 
 const YESTERDAY = new Date(Date.now() - 86_400_000);
 
@@ -56,7 +57,7 @@ async function learnerOfBoth() {
     prisma.brandPerson.create({ data: { currentGoalId: goal.id, organizationId, userId } }),
   ]);
 
-  return { first, goal, organizationId, personal, userId };
+  return { chapterId: answer.chapter.id, first, goal, organizationId, personal, userId };
 }
 
 function ask(lessonId: string, question: string, requestId: string = randomUUID()) {
@@ -170,5 +171,25 @@ describe("Studying on a company's site", () => {
     ]);
 
     expect(refused.map((result) => result.status)).toStrictEqual(refused.map(() => "notFound"));
+  });
+
+  it("shows a language unit's own mistakes to someone with no goal in the language", async () => {
+    const { chapterId, first, organizationId, userId } = await learnerOfBoth();
+    const shared = { createdAt: YESTERDAY, skillId: first.skillId, userId };
+
+    const [own] = await Promise.all([
+      playableMistakeFixture(shared),
+      playableMistakeFixture(shared),
+      prisma.chapter.update({ data: { targetLanguage: "en" }, where: { id: chapterId } }),
+    ]);
+
+    await prisma.item.update({ data: { organizationId }, where: { id: own.itemId ?? "" } });
+    mockSiteSession({ organizationId, userId });
+
+    const view = await getLanguageUnitView({ chapterId });
+
+    expect(view.status === "ready" ? view.unit.mistakes.map(({ id }) => id) : view).toStrictEqual([
+      own.id,
+    ]);
   });
 });

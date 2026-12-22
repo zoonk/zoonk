@@ -150,7 +150,8 @@ export async function getLanguageUnitView({
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const learner = toLearnerScope(session);
+  const { userId } = learner;
 
   const [chapter, activeGoal] = await Promise.all([
     isUuid(chapterId) ? findVisibleUnit({ chapterId, userId }) : null,
@@ -167,14 +168,9 @@ export async function getLanguageUnitView({
     return { status: "notLanguage" };
   }
 
-  const goal = await findLearnerLanguageGoal({
-    activeGoal,
-    goalId,
-    targetLanguage,
-    ...toLearnerScope(session),
-  });
+  const goal = await findLearnerLanguageGoal({ activeGoal, goalId, targetLanguage, ...learner });
 
-  const owner = goal ?? { organizationId: null, userId };
+  const owner = goal ?? learner;
 
   const lessonIds = chapter.lessons.map(({ lesson }) => lesson.id);
 
