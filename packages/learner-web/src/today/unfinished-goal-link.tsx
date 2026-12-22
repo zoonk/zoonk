@@ -11,11 +11,10 @@ export function UnfinishedGoalLink({ draftId }: { draftId: string }) {
   const t = useExtracted();
   const { company } = useLearnerSite();
 
+  const href: string = company ? `/ask/${draftId}` : `/start?${DRAFT_PARAM}=${draftId}`;
+
   return (
-    <Link
-      className={buttonVariants({ size: "sm", variant: "outline" })}
-      href={company ? `/ask/${draftId}` : `/start?${DRAFT_PARAM}=${draftId}`}
-    >
+    <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={href}>
       {t("Continue")}
     </Link>
   );
