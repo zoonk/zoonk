@@ -16,7 +16,7 @@ Rules for the native iPhone and iPad app. The commands, local setup, the API cli
 
 ## Platform Architecture
 
-- The deployment target is iOS 26: use iOS 26 APIs (Liquid Glass, the current `TabView` and toolbar APIs) directly, and guard only newer APIs with `if #available(iOS 27, *)` or `27.1`. The app is unreleased, so don't add fallbacks for older systems.
+- The deployment target is iOS 26: use iOS 26 APIs (Liquid Glass, the current `TabView` and toolbar APIs) directly, and guard only newer APIs with `if #available(iOS 27, *)` or `27.1`. The app never shipped for an older system, so don't add fallbacks for one.
 - Keep one `Zoonk` application target with the same feature code for iPhone and iPad, and keep the Designed for iPad destinations on Mac and Vision Pro enabled; they run the iPad app and aren't separate targets.
 - Keep application lifecycle and dependency composition in the `App` folder. Organize product code vertically by feature rather than creating global `Views`, `Models`, or `ViewModels` buckets.
 - Local packages: `ZoonkCore` owns pure logic and wire models (`ZoonkWire`) with zero external deps for fast `make test-core`; `ZoonkAPI` owns the generated client ([packages](setup.md#api-client)). Keep UI, localization, ambient globals and API glue in `Zoonk`.
