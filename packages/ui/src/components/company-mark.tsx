@@ -85,7 +85,11 @@ export function ProductMark({
   return (
     <span
       aria-hidden="true"
-      className={cn(MARK_CLASS, "bg-muted text-foreground @container-size", className)}
+      className={cn(
+        MARK_CLASS,
+        "bg-muted text-foreground in-aria-[current]:bg-background @container-size",
+        className,
+      )}
       data-slot="product-mark"
     >
       {image ? (

@@ -5,7 +5,11 @@ import {
   recordFailedPageCheck,
   settleChangedPage,
 } from "@zoonk/core/brands/documents/changed-pages";
-import { openDocumentFile, saveDocumentFile } from "@zoonk/core/brands/documents/document-file";
+import {
+  holdScan,
+  openDocumentFile,
+  saveDocumentFile,
+} from "@zoonk/core/brands/documents/document-file";
 import {
   finishDocumentReading,
   listDueDocuments,
@@ -24,9 +28,14 @@ export async function readDocumentAddressStep(input: Parameters<typeof readDocum
   return readDocumentAddress(input);
 }
 
-export async function openDocumentFileStep(input: Parameters<typeof openDocumentFile>[0]) {
+export async function openDocumentFileStep(documentId: string) {
   "use step";
-  return openDocumentFile(input);
+  return openDocumentFile(documentId);
+}
+
+export async function holdScanStep(file: Parameters<typeof holdScan>[0]) {
+  "use step";
+  return holdScan(file);
 }
 
 export async function saveDocumentFileStep(input: Parameters<typeof saveDocumentFile>[0]) {

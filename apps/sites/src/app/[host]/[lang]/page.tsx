@@ -1,38 +1,55 @@
-import { getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
-import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyHome } from "@/components/company-home";
+import { UnclaimedState } from "@/components/unclaimed-state";
+import { getPublicPageMetadata } from "@/lib/public-page-metadata";
+import { getCompanySite, readSitePage } from "@/lib/site";
+import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
-import { host, lang } from "next/root-params";
 import { Suspense } from "react";
 
-async function Home() {
-  const [site, segment, locale, t] = await Promise.all([
-    getRequestSite(),
-    host(),
-    lang(),
-    getExtracted(),
-  ]);
+/** A page nobody has claimed is named by its company in the tab and nowhere else. */
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getRequestSite();
 
-  if (!site || site.hostname !== segment) {
-    notFound();
+  if (!site?.claimed) {
+    return {};
   }
 
-  const language = site.languages.includes(locale) ? locale : (site.languages[0] ?? locale);
-  const page = await getSitePage({ language, organizationId: site.organizationId });
+  const [t, { page }] = await Promise.all([getExtracted(), readSitePage(site)]);
 
-  return (
-    <main className="mx-auto flex min-h-[75dvh] max-w-lg flex-col justify-center gap-6 px-5 py-12">
-      <h1 className="text-title text-balance wrap-anywhere">{page?.question ?? site.name}</h1>
-      {page && <p className="text-muted-foreground text-pretty wrap-anywhere">{page.example}</p>}
-      {(site.claimed || site.state === "ready") && (
-        <Link className={buttonVariants({ size: "lg" })} href="/start">
-          {t("Get started")}
-        </Link>
-      )}
-    </main>
-  );
+  return getPublicPageMetadata({
+    description: t({
+      description:
+        "The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.",
+      message:
+        "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now.",
+      values: { company: site.name },
+    }),
+    fullTitle: true,
+    path: "/",
+    site,
+    title: page ? `${page.question} | ${site.name}` : site.name,
+  });
 }
+
+async function Home() {
+  const [site, locale] = await Promise.all([getCompanySite(), getAppLocale()]);
+
+  if (site.state !== "ready") {
+    return <UnclaimedState site={site} />;
+  }
+
+  // Someone with a plan here came to go on with it; the box waits at `/start`.
+  if (await getActiveGoalId()) {
+    redirect({ href: "/today", locale });
+  }
+
+  return <CompanyHome site={site} />;
+}
+
 export default function SitePage() {
   return (
     <Suspense>

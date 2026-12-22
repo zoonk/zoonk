@@ -15,12 +15,14 @@ export type CompanyMonth = {
   lessonCents: number;
   /** The whole bill it may reach, the subscription included; null without a limit. */
   limitCents: number | null;
-  /** The limit has no room for another new lesson. */
+  /** The limit has no room for another new lesson, so nothing new goes on the bill. */
   limitReached: boolean;
   newLessons: number;
   startsAt: string;
   subscriptionCents: number;
   totalCents: number;
+  /** What the company started that waits for a higher limit or the next month. Zero while there's room. */
+  waiting: { changes: number; lessons: number };
 };
 
 export type CompanyInvoice = {

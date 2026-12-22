@@ -50,7 +50,22 @@ export async function startDocumentReading({
 export type ReadingOutcome =
   /** `gone` are addresses that don't exist anymore, and `found` how many pages it has in all. */
   | { found: number; gone: string[]; status: "read" }
-  | { problem: BrandDocumentProblem; status: "failed" };
+  | { problem: BrandDocumentProblem; status: "failed" }
+  /** The company's limit is full, so the next sweep tries again. */
+  | { status: "waiting" };
+
+function toState(outcome: ReadingOutcome, now: Date) {
+  switch (outcome.status) {
+    case "read":
+      return { problem: null, readAt: now, state: "ready" as const };
+    case "failed":
+      return { problem: outcome.problem, state: "failed" as const };
+    case "waiting":
+      return { state: "owed" as const };
+    default:
+      return outcome satisfies never;
+  }
+}
 
 /** Internal workflow bridge. A reading that failed keeps every page, and the next one tries again. */
 export async function finishDocumentReading({
@@ -66,12 +81,7 @@ export async function finishDocumentReading({
 
   await prisma.$transaction(async (tx) => {
     const { count: owned } = await tx.brandDocument.updateMany({
-      data: {
-        ...(outcome.status === "read"
-          ? { problem: null, readAt: now, state: "ready" }
-          : { problem: outcome.problem, state: "failed" }),
-        runId: null,
-      },
+      data: { ...toState(outcome, now), runId: null },
       where: { id: documentId, runId },
     });
 
@@ -103,7 +113,8 @@ export async function finishDocumentReading({
   });
 }
 
-/** Internal bridge for the daily sweep: every address whose week is up, and any reading that died. */
+/** Internal bridge for the daily sweep: every address whose week is up, and any document still
+ * waiting to be read. */
 export async function listDueDocuments(now = new Date()): Promise<string[]> {
   const documents = await prisma.brandDocument.findMany({
     orderBy: { nextReadAt: "asc" },
@@ -113,7 +124,6 @@ export async function listDueDocuments(now = new Date()): Promise<string[]> {
       OR: [{ nextReadAt: { lte: now } }, { state: { in: ["owed", "reading"] } }],
       archivedAt: null,
       organization: { brandSite: { removedAt: null } },
-      origin: { not: "upload" },
     },
   });
 

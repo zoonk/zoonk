@@ -11,6 +11,7 @@ import {
   DASHBOARD_CLIENT,
   getBrandEditor,
 } from "../_utils/brand-actor";
+import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
 import {
@@ -29,7 +30,9 @@ type PublishResult =
   | Refusal
   | { batchId: string; fixes: ContentFixOutcome[]; status: "published" }
   /** New pictures are still being drawn; `publishPreparedChanges` finishes once they're ready. */
-  | { batchId: string; status: "preparing" };
+  | { batchId: string; status: "preparing" }
+  /** Its pictures wait for room under the company's limit, then `publishPreparedChanges` finishes. */
+  | { batchId: string; status: "limitReached" };
 
 /** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
 async function getPublisher(organizationId?: string) {
@@ -64,7 +67,8 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
   }
 
   if (fixes.some((fix) => fix.status === "proposed" && fix.mediaOwedAt)) {
-    return { batchId, status: "preparing" };
+    const isFull = await isCompanyFull(actor.organizationId);
+    return { batchId, status: isFull ? "limitReached" : "preparing" };
   }
 
   await prisma.contentFix.updateMany({

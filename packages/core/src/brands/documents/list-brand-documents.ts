@@ -44,7 +44,7 @@ function toSummary(row: DocumentRow): DocumentSummary {
     readAt: row.readAt?.toISOString() ?? null,
     reading: row.state === "owed" || row.state === "reading",
     title: row.title,
-    url: row.url,
+    url: row.origin === "upload" ? null : row.url,
     use: toDocumentUse(row),
   };
 }

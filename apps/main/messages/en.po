@@ -241,6 +241,15 @@ msgid "Mind maps"
 msgstr "Mind maps"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/components/brands/brand-profile-page.tsx
+#: src/components/brands/brand-search.tsx
+#: src/components/brands/brands-page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "Brands"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/logbook/page.tsx
 msgctxt "ca-yU-"
 msgid "Weekly summary"
@@ -1321,6 +1330,7 @@ msgid "This course is also in {language}."
 msgstr "This course is also in {language}."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/brands/brand-profile-page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
 #: src/components/public/public-footer.tsx
@@ -1356,6 +1366,28 @@ msgstr "{course} prep: study plan and lessons"
 msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "Learn {course}: online course"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
+msgctxt "he1P6q"
+msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
+msgstr "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
+
+#. A search result's title for a brand's page. {brand} is its name.
+#: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
+msgctxt "vLm1QY"
+msgid "Learn to use {brand}"
+msgstr "Learn to use {brand}"
+
+#. A search result's title for the page that lists brands.
+#: src/app/[lang]/(courses)/brands/page.tsx
+msgctxt "lSz0BT"
+msgid "Learn to use what you have, from who makes it"
+msgstr "Learn to use what you have, from who makes it"
+
+#: src/app/[lang]/(courses)/brands/page.tsx
+msgctxt "zd5WC5"
+msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
+msgstr "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
 
 #: src/app/[lang]/(courses)/courses/page.tsx
 msgctxt "eaiDoo"
@@ -1912,6 +1944,95 @@ msgstr "We couldn’t sign you in."
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Try again"
+
+#. On the page of a brand Zoonk wrote about, to someone who works at that company. {brand} is its name. <em> marks the part on its own line.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "hFM_Ly"
+msgid "Work at {brand}? <em>Make this page yours.</em>"
+msgstr "Work at {brand}? <em>Make this page yours.</em>"
+
+#. The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "ye9pTv"
+msgid "get started with {product}"
+msgstr "get started with {product}"
+
+#. The question on a brand's page. {product} is something it makes, like “Lumen One”. <em> marks the part on its own line.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "QnTVn9"
+msgid "What do you want to do <em>with {product}?</em>"
+msgstr "What do you want to do <em>with {product}?</em>"
+
+#. Under the box on the page of a brand that didn't make it. {brand} is the company's name.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "W6aCkZ"
+msgid "Made by Zoonk, not by {brand}."
+msgstr "Made by Zoonk, not by {brand}."
+
+#. The question on a company's page when it has none in this language. {brand} is its name.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "k-5zwH"
+msgid "What do you want to do with {brand}?"
+msgstr "What do you want to do with {brand}?"
+
+#. A link to the company's own learning site. {brand} is its name.
+#: src/components/brands/brand-profile-page.tsx
+msgctxt "frqbfM"
+msgid "Go to {brand}’s own page"
+msgstr "Go to {brand}’s own page"
+
+#. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
+#: src/components/brands/brand-search.tsx
+msgctxt "uZ_MNg"
+msgid "I use"
+msgstr "I use"
+
+#. The gray example after “I use” in the search box on the page that lists brands.
+#: src/components/brands/brand-search.tsx
+msgctxt "KY22Yg"
+msgid "my camera, my booking app…"
+msgstr "my camera, my booking app…"
+
+#. The button that searches the list of brands.
+#: src/components/brands/brand-search.tsx
+msgctxt "qbwJ1I"
+msgid "Find it"
+msgstr "Find it"
+
+#: src/components/brands/brand-search.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr "Made by Zoonk"
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/components/brands/brand-search.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "“{query}” isn’t here yet."
+
+#: src/components/brands/brand-search.tsx
+msgctxt "WO0oNx"
+msgid "Say what you want to do with it, and we’ll build your plan."
+msgstr "Say what you want to do with it, and we’ll build your plan."
+
+#. Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.
+#: src/components/brands/brands-link.tsx
+msgctxt "u46V4i"
+msgid "Zoonk for brands"
+msgstr "Zoonk for brands"
+
+#. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
+#: src/components/brands/brands-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "ggjU2f"
+msgid "Learn it from <em>who makes it.</em>"
+msgstr "Learn it from <em>who makes it.</em>"
+
+#. At the end of the page that lists brands, to a company that makes a product. <em> marks the part on its own line.
+#: src/components/brands/brands-page.tsx
+msgctxt "mk4aIR"
+msgid "Make something? <em>Teach people to use it.</em>"
+msgstr "Make something? <em>Teach people to use it.</em>"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3141,6 +3262,12 @@ msgstr "Solutions"
 msgctxt "marketing.R85gsW"
 msgid "Courses"
 msgstr "Courses"
+
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.jWfWEA"
+msgid "Brands"
+msgstr "Brands"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx

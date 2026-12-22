@@ -6,6 +6,102 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#: src/brands/brand-row.tsx
+msgctxt "bW7B87"
+msgid "New"
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "DoRoGn"
+msgid "Follow {brand}?"
+msgstr ""
+
+#. Asked once, before someone first follows a company: what the company will see about them.
+#: src/brands/follow-button.tsx
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr ""
+
+#. The button that follows a brand.
+#: src/brands/follow-button.tsx
+#: src/brands/profile-follow.tsx
+msgctxt "ieGrWo"
+msgid "Follow"
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "8KW6U9"
+msgid "Following {brand}"
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "pzsUJc"
+msgid "Follow {brand}"
+msgstr ""
+
+#. On a button beside a brand the person already follows.
+#. Over the list of brands the person follows.
+#: src/brands/follow-button.tsx
+#: src/brands/following-client.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr ""
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/following-client.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr ""
+
+#. Over the brands the person doesn't follow yet, under the ones they do.
+#: src/brands/following-client.tsx
+msgctxt "44oJPp"
+msgid "More to follow"
+msgstr ""
+
+#. Over the list of brands when the person follows none yet.
+#: src/brands/following-client.tsx
+msgctxt "v-bxqD"
+msgid "Brands to follow"
+msgstr ""
+
+#: src/brands/following-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr ""
+
+#: src/brands/following-page.tsx
+msgctxt "HArUHG"
+msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr ""
+
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
 msgctxt "FRwDt3"
@@ -28,6 +124,99 @@ msgstr "Conversation"
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Défi"
+
+#: src/company/problem-start.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr ""
+
+#: src/company/problem-start.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr ""
+
+#: src/company/request-actions.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr ""
+
+#: src/company/request-actions.tsx
+msgctxt "ejW4yn"
+msgid "Learn it on Zoonk"
+msgstr ""
+
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
+
+#. The button beside “Build my plan”, for a person to correct what we understood of what they want.
+#: src/company/request-actions.tsx
+msgctxt "An59dM"
+msgid "Fix something"
+msgstr ""
+
+#: src/company/request-actions.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "Créer mon plan"
+
+#. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
+#: src/company/request-client.tsx
+msgctxt "z0Gr_R"
+msgid "Here’s what we understood"
+msgstr ""
+
+#. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
+#: src/company/request-client.tsx
+msgctxt "9tnhuB"
+msgid "This one goes beyond {company}"
+msgstr ""
+
+#. Title over the box when what a person wrote or sent doesn't say what they want to do.
+#: src/company/request-client.tsx
+msgctxt "MPTY0B"
+msgid "What do you want to be able to do?"
+msgstr ""
+
+#: src/company/request-client.tsx
+msgctxt "Szrsbi"
+msgid "We can’t help with this one"
+msgstr ""
+
+#: src/company/request-client.tsx
+msgctxt "L_vuR0"
+msgid "We couldn’t read this"
+msgstr ""
+
+#. Title while we look at the photo a person sent a company.
+#: src/company/request-client.tsx
+msgctxt "Y9WKrn"
+msgid "Looking at your photo"
+msgstr ""
+
+#. Title while we work out which of a company's products help with what a person wants.
+#: src/company/request-client.tsx
+msgctxt "mBf2KD"
+msgid "Finding what will help"
+msgstr ""
+
+#: src/company/request-client.tsx
+msgctxt "DLxv8Z"
+msgid "We couldn’t start your plan. Try again."
+msgstr ""
+
+#. Title over the box that puts back what a person wrote to a company, for them to change it.
+#: src/company/request-client.tsx
+msgctxt "Ub1lE8"
+msgid "What should we change?"
+msgstr ""
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
@@ -138,13 +327,6 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Connecte-toi pour continuer"
 
-#: src/components/auth-gate.tsx
-#: src/lesson/guest-plan-start.tsx
-#: src/plan/plan-goal-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Créer mon plan"
-
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
 msgctxt "nF8bKj"
@@ -155,13 +337,6 @@ msgstr "Voir le plan"
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "S’abonner"
-
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Réessayer"
 
 #: src/components/course-start/course-start-failure.tsx
 msgctxt "ndvSzU"
@@ -298,6 +473,21 @@ msgstr "Créer un plan pour toute la matière"
 msgctxt "xuyfqZ"
 msgid "I want to understand {topic} in depth"
 msgstr "Je veux comprendre {topic} en profondeur"
+
+#: src/frame/company-links.tsx
+msgctxt "m_7Y4k"
+msgid "What’s new"
+msgstr ""
+
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr ""
+
+#: src/frame/company-links.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr ""
 
 #: src/frame/learn-frame.tsx
 msgctxt "ZKtRoA"

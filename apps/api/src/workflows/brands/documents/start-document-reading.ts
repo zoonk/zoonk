@@ -1,26 +1,24 @@
-import { type FollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
+import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { startOnce } from "../../_shared/run-token";
-import { type DocumentReadingInput, brandDocumentWorkflow } from "./document-workflow";
+import { brandDocumentWorkflow } from "./document-workflow";
 import { listDueDocumentsStep } from "./steps";
 
-/** A file sent while another reading runs is read after it, under a token of its own. */
-function getDocumentToken({ documentId, pathname }: DocumentReadingInput): string {
-  return ["brand-document", documentId, pathname].filter(Boolean).join(":");
-}
-
 export function startDocumentReading({
+  id,
   input,
-}: Extract<FollowUp, { kind: "readBrandDocument" }>): Promise<string> {
-  return startOnce(brandDocumentWorkflow, [input], getDocumentToken(input));
+  revision,
+}: Pick<Extract<OwedFollowUp, { kind: "readBrandDocument" }>, "id" | "input" | "revision">) {
+  // A file sent while another is read is an ask of its own, which waits its turn.
+  return startOnce(brandDocumentWorkflow, [input], `brand-document-ask:${id}:${revision}`);
 }
 
-/** Every address whose week is up. */
+/** Every address whose week is up, and every document still waiting to be read. */
 export async function readDueDocuments(): Promise<number> {
   const documentIds = await listDueDocumentsStep();
 
   await Promise.all(
     documentIds.map((documentId) =>
-      startOnce(brandDocumentWorkflow, [{ documentId }], getDocumentToken({ documentId })),
+      startOnce(brandDocumentWorkflow, [{ documentId }], `brand-document-due:${documentId}`),
     ),
   );
 

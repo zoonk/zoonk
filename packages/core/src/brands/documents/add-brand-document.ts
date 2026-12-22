@@ -1,6 +1,7 @@
 import "server-only";
 import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -8,6 +9,7 @@ import {
   MAX_SOURCE_UPLOAD_BYTES,
   SOURCE_UPLOAD_CONTENT_TYPES,
 } from "../../library/sources/source-limits";
+import { keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { toDocumentAddress } from "./_utils/document-address";
@@ -104,8 +106,15 @@ export async function addDocumentFile({
 
   const { documentId: replaced, fileName, pathname, use } = parsed.data;
 
+  // An unregistered file expires in a day, and one that never arrived has nothing to keep.
+  const { error: missing } = await safeAsync(() => keepUploadedBlob(pathname));
+
+  if (missing) {
+    return { status: "invalid" };
+  }
+
   const documentId = await prisma.$transaction(async (tx) => {
-    const row = { problem: null, state: "owed" as const, title: fileName };
+    const row = { problem: null, state: "owed" as const, title: fileName, url: pathname };
 
     if (replaced) {
       const { count } = await tx.brandDocument.updateMany({
@@ -126,7 +135,7 @@ export async function addDocumentFile({
 
     await oweFollowUps({
       db: tx,
-      followUps: [{ input: { documentId: created.id, pathname }, kind: "readBrandDocument" }],
+      followUps: [{ input: { documentId: created.id }, kind: "readBrandDocument" }],
       userId,
     });
 

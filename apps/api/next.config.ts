@@ -71,6 +71,22 @@ const expiredLoginRewrites = [
   { has: [EXPIRED_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
 ].map((rule) => ({ ...rule, destination: "/auth/:locale/login/expired" }));
 
+/**
+ * What sign-in goes back to names a company's site, or zoonk.com's step that leads to one, so the
+ * company's own screen is there from the first paint.
+ */
+const COMPANY_QUERY = {
+  key: "redirectTo",
+  type: "query" as const,
+  value: String.raw`(?:https?://[a-z0-9-]+\.(?:zoonk\.app|localhost)[:/].*|.*api(?:/|%2[Ff])site-login.*)`,
+};
+
+const companyLoginRewrites = [
+  { has: [LOCALE_QUERY, COMPANY_QUERY], source: "/auth/login" },
+  { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: "/auth/login" },
+  { has: [COMPANY_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
+].map((rule) => ({ ...rule, destination: "/auth/:locale/login/company" }));
+
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
 ];
@@ -150,6 +166,7 @@ const nextConfig: NextConfig = {
     afterFiles: [],
     beforeFiles: [
       ...signedInRewrites,
+      ...companyLoginRewrites,
       ...expiredLoginRewrites,
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },

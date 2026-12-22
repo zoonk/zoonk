@@ -176,6 +176,7 @@ export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
+export type { ContentReviewFlagWhereInput } from "./generated/prisma/models/ContentReviewFlag";
 export type { CourseChapterWhereInput } from "./generated/prisma/models/CourseChapter";
 export type { CourseGetPayload } from "./generated/prisma/models/Course";
 export type {

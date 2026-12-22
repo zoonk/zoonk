@@ -7,12 +7,14 @@ import { readUploadedFile } from "../../library/sources/read-upload";
 import { type UploadPage, type UploadReading } from "../../library/sources/read-upload-pages";
 import { SOURCE_READ_VERSION, type SourceStructure } from "../../library/sources/source-contract";
 import { hasWords } from "../../library/sources/source-read-status";
-import { deleteUploadedBlob, keepUploadedBlob } from "../../library/sources/upload-blob";
+import { deleteUploadedBlob } from "../../library/sources/upload-blob";
+import { type CompanyWork, holdCompanyWork } from "../billing/hold-company-work";
 import { getMainLanguage } from "./_utils/main-language";
 import { saveChangedPage } from "./save-document-pages";
 
 export type DocumentFile = {
   contentHash: string;
+  organizationId: string;
   /** What a scan's pages are read from. */
   scan: UploadReading;
   structure: SourceStructure;
@@ -20,22 +22,18 @@ export type DocumentFile = {
 };
 
 /** Internal workflow bridge: a file as it arrived, with the pages only an eye can read still blank. */
-export async function openDocumentFile({
-  documentId,
-  pathname,
-}: {
-  documentId: string;
-  pathname: string;
-}): Promise<
+export async function openDocumentFile(
+  documentId: string,
+): Promise<
   | { file: DocumentFile; status: "opened" }
   | { problem: Extract<BrandDocumentProblem, "notFound" | "unsupported">; status: "failed" }
 > {
-  const { organizationId } = await prisma.brandDocument.findUniqueOrThrow({
-    select: { organizationId: true },
+  const { organizationId, url } = await prisma.brandDocument.findUniqueOrThrow({
+    select: { organizationId: true, url: true },
     where: { id: documentId },
   });
 
-  const read = await readUploadedFile(pathname);
+  const read = url ? await readUploadedFile(url) : ({ status: "notFound" } as const);
 
   if (read.status !== "ready" || !read.content.blobUrl) {
     return { problem: read.status === "notFound" ? "notFound" : "unsupported", status: "failed" };
@@ -46,6 +44,7 @@ export async function openDocumentFile({
   return {
     file: {
       contentHash: hash,
+      organizationId,
       scan: {
         blobUrl,
         indices: parsed.visualPages ?? [],
@@ -61,20 +60,36 @@ export async function openDocumentFile({
   };
 }
 
+/** What transcribing one scanned page costs us. */
+const PAGE_MICROS = 600;
+
+/** Internal workflow bridge: the company pays to have its scanned pages read. */
+export function holdScan({
+  contentHash,
+  organizationId,
+  scan,
+}: Pick<DocumentFile, "contentHash" | "organizationId" | "scan">): Promise<CompanyWork> {
+  return holdCompanyWork({
+    costMicros: scan.indices.length * PAGE_MICROS,
+    id: `scan:${organizationId}:${contentHash}`,
+    organizationId,
+  });
+}
+
 /**
  * Internal workflow bridge. A document keeps one row for its file, so a newer file is a change to it
  * and its lessons are checked like any page's. False when there are no words to teach from.
  */
 export async function saveDocumentFile({
   documentId,
-  file: { contentHash, scan, structure, text },
+  file: { contentHash, organizationId, scan, structure, text },
   readings,
 }: {
   documentId: string;
   file: DocumentFile;
   readings: UploadPage[];
 }): Promise<boolean> {
-  const { audience, organizationId, title } = await prisma.brandDocument.findUniqueOrThrow({
+  const { audience, title } = await prisma.brandDocument.findUniqueOrThrow({
     where: { id: documentId },
   });
 
@@ -98,8 +113,6 @@ export async function saveDocumentFile({
     structure,
     title,
   };
-
-  await keepUploadedBlob(scan.blobUrl);
 
   const stored = await prisma.source.findFirst({
     select: { blobUrl: true, contentHash: true, id: true },

@@ -3,8 +3,8 @@ import { getCourseHref } from "../data/courses/course-href";
 import { getPlanFocusTestHref } from "../lib/focus-test/focus-test-href";
 
 /**
- * The learner's places the Plan lists under "More" once each has something to show. Mind maps is
- * always listed: every learner can make maps of their own, whatever the goal.
+ * The learner's places the Plan lists under "More" once each has something to show. Where the site
+ * has mind maps they're always listed: every learner can make maps of their own, whatever the goal.
  */
 export type JourneyPlaces = { lessons: boolean };
 
@@ -13,8 +13,10 @@ export function getJourneyLinks({
   goalId,
   goalKind,
   lessons,
+  mindMaps,
 }: JourneyPlaces & {
   brands: string | null;
+  mindMaps: string | null;
   goalId: string;
   goalKind: React.ComponentProps<typeof JourneyScreen>["goal"]["kind"];
 }): JourneyLinks {
@@ -29,7 +31,7 @@ export function getJourneyLinks({
     focusTest: getPlanFocusTestHref(goalId),
     lessons: lessons ? "/lessons" : null,
     levelTest: "/level-test",
-    mindMaps: "/mind-maps",
+    mindMaps,
     mocks: goalKind === "exam" ? "/mock/new" : null,
     placementTest: "/placement-test",
     subject: (key) => `/plan/${key}`,

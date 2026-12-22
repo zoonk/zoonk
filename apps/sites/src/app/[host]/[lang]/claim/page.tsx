@@ -1,0 +1,58 @@
+import { ClaimClient } from "@/components/claim-client";
+import { getCompanySite } from "@/lib/site";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[host]/[lang]/claim">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return {
+    robots: { follow: false, index: false },
+    title: t({
+      description: "Title of the page where someone takes over the page we made for their company.",
+      message: "Make this page yours",
+    }),
+  };
+}
+
+function readField(value: string | string[] | undefined): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+async function Claim({ searchParams }: Pick<Props, "searchParams">) {
+  const [site, session, query] = await Promise.all([
+    getCompanySite(),
+    getLearnerSession(),
+    searchParams,
+  ]);
+
+  const canClaim = ["needsProof", "ready", "unreadable"].includes(site.state);
+
+  if (!canClaim || !site.website) {
+    return redirect({ href: "/", locale: await getAppLocale() });
+  }
+
+  return (
+    <ClaimClient
+      emailAllowed={site.state === "ready" && !site.claimed}
+      hasAccount={session !== null && !session.user.isAnonymous}
+      hasOwner={site.claimed}
+      initial={{ name: readField(query.name) ?? "", slug: readField(query.slug) ?? site.slug }}
+      website={site.website}
+    />
+  );
+}
+
+export default function ClaimPage({ searchParams }: Props) {
+  return (
+    <Suspense>
+      <Claim searchParams={searchParams} />
+    </Suspense>
+  );
+}

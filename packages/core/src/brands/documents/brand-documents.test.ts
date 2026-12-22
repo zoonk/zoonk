@@ -1,7 +1,8 @@
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
@@ -74,6 +75,10 @@ function toPathname(organizationId: string) {
 }
 
 describe(addDocumentFile, () => {
+  beforeEach(() => {
+    keepPrivateBlobsInMemory();
+  });
+
   it("takes a file only from the company's own folder", async () => {
     const { organizationId, user } = await company();
     const input = { fileName: "handbook.pdf", use: "team" };
@@ -91,9 +96,7 @@ describe(addDocumentFile, () => {
     const added = await addDocumentFile({ input: { ...input, pathname: own }, organizationId });
     const documentId = added.status === "added" ? added.documentId : "";
 
-    await expect(readingsOwedTo(user.id)).resolves.toStrictEqual([
-      { input: { documentId, pathname: own } },
-    ]);
+    await expect(readingsOwedTo(user.id)).resolves.toStrictEqual([{ input: { documentId } }]);
   });
 
   it("replaces only a file of its own", async () => {

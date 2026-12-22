@@ -32,7 +32,7 @@ async function addressOf(audience: BrandDocumentAudience) {
 }
 
 async function read(documentId: string) {
-  const runId = await startDocumentReading({ input: { documentId }, kind: "readBrandDocument" });
+  const runId = await startDocumentReading({ id: documentId, input: { documentId }, revision: 0 });
   await getRun(runId).returnValue;
 
   return prisma.brandDocument.findUniqueOrThrow({
