@@ -118,10 +118,16 @@ describe("fixing an exam's words", () => {
     const { blueprint, item, native, otherItem, reader, words } = await wordedExam();
 
     const versions = () =>
-      prisma.plan.findUniqueOrThrow({ select: { inputVersion: true }, where: { goalId: reader.id } });
+      prisma.plan.findUniqueOrThrow({
+        select: { inputVersion: true },
+        where: { goalId: reader.id },
+      });
 
     const nativeVersion = () =>
-      prisma.plan.findUniqueOrThrow({ select: { inputVersion: true }, where: { goalId: native.id } });
+      prisma.plan.findUniqueOrThrow({
+        select: { inputVersion: true },
+        where: { goalId: native.id },
+      });
 
     const nativeBefore = await nativeVersion();
     const before = await versions();
