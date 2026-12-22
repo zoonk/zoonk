@@ -1,5 +1,6 @@
 import "server-only";
 import { connectDomain, disconnectDomain } from "../domains/actions";
+import { exportPeople } from "../people/export-people";
 import { changeMemberRole } from "../team/change-member-role";
 import { inviteMember } from "../team/invite-member";
 import { removeMember } from "../team/remove-member";
@@ -12,6 +13,7 @@ export const BRAND_ACTIONS = {
   changeMemberRole,
   connectDomain,
   disconnectDomain,
+  exportPeople,
   inviteMember,
   removeMember,
 } as const;
