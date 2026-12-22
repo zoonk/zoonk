@@ -7,13 +7,14 @@ import { chromium } from "@playwright/test";
 import { saveClip } from "./social/clip.mts";
 import { captureSteps } from "./social/lesson-steps.mts";
 import { type Lang, capturePieces } from "./social/pieces.mts";
-import { saveStills, stills } from "./social/stills.mts";
+import { covers, saveStills, stills } from "./social/stills.mts";
 import { captureArt, captureMotion } from "./store/capture-art.mts";
 import { captureScenes } from "./store/capture-scenes.mts";
 
 const { values } = parseArgs({
   options: {
     base: { type: "string" },
+    covers: { type: "boolean" },
     lang: { multiple: true, type: "string" },
     out: { type: "string" },
     post: { multiple: true, type: "string" },
@@ -28,8 +29,8 @@ if (!values.base || !out || !isAbsolute(out)) {
 
 const base = values.base.replace(/\/$/u, "");
 const langs = (["en", "pt"] as const).filter((lang) => values.lang?.includes(lang) ?? true);
-const clips = values.post?.includes("clip") ?? true;
-const drawsStills = values.post?.some((id) => id !== "clip") ?? true;
+const clips = !values.covers && (values.post?.includes("clip") ?? true);
+const drawsStills = values.covers || (values.post?.some((id) => id !== "clip") ?? true);
 const source = await mkdtemp(join(tmpdir(), "zoonk-social-"));
 const browser = await chromium.launch();
 
@@ -55,7 +56,10 @@ try {
     const folder = join(out, lang);
 
     if (drawsStills) {
-      const pictures = stills({ lang, only: values.post, source });
+      const pictures = values.covers
+        ? covers({ lang, source })
+        : stills({ lang, only: values.post, source });
+
       // oxlint-disable-next-line no-await-in-loop -- One language at a time on a shared machine.
       await saveStills({ browser, out: folder, pictures });
       console.log(`${pictures.length} pictures in ${folder}`);

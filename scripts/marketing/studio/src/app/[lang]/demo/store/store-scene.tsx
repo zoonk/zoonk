@@ -47,6 +47,8 @@ function Field({ words }: { words: string }) {
 /** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
 const POST_MOODS = ["cheer", "happy", "kind", "sleepy", "think", "wow"] as const;
 
+const COVER_BUDDIES = ["beep", "noodle", "otto"] as const;
+
 function Artwork() {
   return (
     <>
@@ -71,6 +73,11 @@ function Artwork() {
       {POST_MOODS.map((mood) => (
         <div data-art={`zu-${mood}`} key={mood}>
           <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="blue" expression={mood} />
+        </div>
+      ))}
+      {COVER_BUDDIES.map((kind) => (
+        <div data-art={`${kind}-happy`} key={kind}>
+          <BuddyFigure kind={kind} energy={0.8} studiedToday beltColor="blue" expression="happy" />
         </div>
       ))}
       <div data-art="trickster-sly">

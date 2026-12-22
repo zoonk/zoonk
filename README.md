@@ -1,14 +1,10 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png">
-  <img alt="Zoonk logo next to the text: Turn your goal into a daily learning plan." src="./.github/assets/banner-light.png">
-</picture>
+<img alt="Learn anything. Fork everything. Zu, Zoonk's green buddy, among a molecule, a triangle, sheet music and a balance." src="./.github/assets/banner.png">
 
 <p align="center">
-  Tell us your goal in your own words. Zoonk plans every day until your date, with lessons, practice and reviews shaped by it.
+  Type what you want to learn. Your first lesson is ready in a few minutes, and a study plan follows it.
   <br />
   <br />
-  <a href="https://www.zoonk.com">Try for free</a>
+  <a href="https://www.zoonk.com">Start learning</a>
 </p>
 
 ## Table of Contents
