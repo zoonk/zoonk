@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type MethodPart, type Tune } from "../contract";
+import { type MethodPart } from "../contract";
 import { instruments } from "../find-instrument";
 import { type InstrumentId, instrumentIdSchema, playFieldsSchema } from "../play-contract";
 import { type PlayPosition } from "../play-position-contract";
 import { midiOf } from "../positions";
 import { scorePlayOn } from "../score-play";
-import { tunes } from "../tunes";
-import { verifyPlayOn } from "../verify-play";
+import { findTune } from "../tunes";
+import { verifyPlay } from "../verify-play";
 import { methodOf } from "./method-of";
 
 const OCTAVE = 12;
@@ -96,7 +96,7 @@ describe(methodOf, () => {
 
       return [play, shows]
         .filter((parts) => parts.length > 0)
-        .flatMap((parts) => verifyPlayOn(instrument, setFields(id, parts), taught))
+        .flatMap((parts) => verifyPlay(setFields(id, parts), taught))
         .map(({ message }) => `${key}: ${message}`);
     });
 
@@ -211,8 +211,16 @@ describe(methodOf, () => {
 
 describe("the tunes a path teaches", () => {
   it("are old enough for anyone to use, with a chord for every bar", () => {
-    const problems = tunes.flatMap((tune: Tune) => {
-      const { beatsPerBar, chords, first, id, origin, pickup = 0, second } = tune;
+    const taught = new Set(
+      paths.flatMap(({ lessons }) =>
+        lessons.flatMap(({ play }) => play.flatMap(({ tune }) => tune ?? [])),
+      ),
+    );
+
+    expect(taught.size).toBeGreaterThan(0);
+
+    const problems = [...taught].flatMap((id) => {
+      const { beatsPerBar, chords, first, origin, pickup = 0, second } = findTune(id);
       const bars = Math.ceil((sumBeats(first) + sumBeats(second) - pickup) / beatsPerBar);
 
       return [

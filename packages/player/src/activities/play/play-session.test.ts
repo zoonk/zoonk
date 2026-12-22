@@ -7,8 +7,10 @@ import {
 import { describe, expect, it } from "vitest";
 import { type ListenTarget, type ListenerEvent } from "../../listening/listener";
 import { type PlayNote } from "./play-context";
+import { partSequence } from "./play-sequence";
 import { createPlaySession } from "./play-session";
 import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
+import { stepStates } from "./step-state";
 
 const { play } = activityContentFixtures;
 const { play: playModes } = engineModeFixtures;
@@ -117,6 +119,7 @@ function openSet({
       wait(SECOND);
       send([toEvent(heard)]);
     },
+    part: score.parts[0] ?? { steps: [], times: 1 },
     played: () => toPlayedSet({ parts: score.parts, work: session.read() }),
     read: session.read,
     session,
@@ -221,20 +224,30 @@ describe("a hands-free set", () => {
     expect(set.played().parts[0]).toMatchObject({ helped: 1, switched: false });
   });
 
-  it("switches to Play along after two passed in a row, and finishes with nothing played", () => {
+  it("plays a part along after two passed in a row, and listens again from the next", () => {
     const set = openSet();
 
     times(12, () => set.hear("miss"));
 
     expect(set.read().isAlong).toBe(true);
+    expect(set.ear.isPaused).toBe(true);
 
-    set.wait(120 * SECOND);
+    set.wait(20 * SECOND);
+
+    expect(set.read()).toMatchObject({ isAlong: false, part: 1, stage: "playing" });
+    expect(set.ear.isPaused).toBe(false);
+
+    times(PART_STEPS.chords, () => set.hear("right"));
 
     expect(set.read().stage).toBe("done");
 
     expect(set.played()).toMatchObject({
       listened: true,
-      parts: [{ helped: 2, switched: true }, { switched: true }, { switched: true }],
+      parts: [
+        { helped: 2, switched: true },
+        { heard: 1, switched: false },
+        { heard: 1, switched: false },
+      ],
     });
   });
 
@@ -286,6 +299,29 @@ describe("a part that keeps time", () => {
     expect(set.played().parts[0]).toMatchObject({ heard: 0, helped: 0, switched: false });
   });
 
+  it("names large the same step the strip marks, a note already heard included", () => {
+    const set = openSet({ fields });
+    set.wait(firstBeat - SECOND);
+    set.hear("right");
+    set.wait(100);
+
+    const { marks, step } = set.read();
+
+    expect(marks[0]).toStrictEqual(["heard"]);
+    expect(step).toBe(0);
+
+    const steps = partSequence(set.part);
+
+    expect(stepStates({ snapshot: set.read(), steps }).slice(0, 2)).toStrictEqual([
+      "heard",
+      "ahead",
+    ]);
+
+    set.wait(beatMs);
+
+    expect(stepStates({ snapshot: set.read(), steps })[set.read().step]).not.toBe("ahead");
+  });
+
   it("counts a note struck again while it rings, and not someone talking", () => {
     const set = openSet({ fields });
     const target = 59;
@@ -306,6 +342,18 @@ describe("a part that keeps time", () => {
     set.session.pause();
 
     expect(set.read()).toMatchObject({ marks: [[]], step: 0 });
+  });
+
+  it("starts the part over when the page was reloaded halfway", () => {
+    const work: PlayWork = {
+      isAlong: false,
+      listened: true,
+      marks: [["missed", "missed"]],
+      part: 0,
+      transpose: null,
+    };
+
+    expect(openSet({ fields, work }).read()).toMatchObject({ marks: [[]], step: 0 });
   });
 });
 

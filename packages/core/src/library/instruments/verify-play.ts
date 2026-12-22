@@ -49,30 +49,19 @@ function partIssues({ parts }: PlayFields): ActivityIssue[] {
 }
 
 /** `taught` narrows what the instrument's whole path teaches to what the lessons so far have. */
-export function verifyPlayOn(
-  instrument: Instrument,
-  fields: PlayFields,
-  taught: TaughtSounds = everTaught(instrument),
-): ActivityIssue[] {
+export function verifyPlay(fields: PlayFields, taught?: TaughtSounds): ActivityIssue[] {
+  const instrument = findInstrument(fields.instrument);
+
+  if (!instrument) {
+    const message = `The ${fields.instrument} has no positions yet`;
+    return [issue("inconsistentFields", "fields.instrument", message)];
+  }
+
   return [
     ...partIssues(fields),
-    ...untaughtIssues(fields, taught),
+    ...untaughtIssues(fields, taught ?? everTaught(instrument)),
     ...scorePlayOn(instrument, fields).problems.map(({ message, path }) =>
       issue("inconsistentFields", path, message),
     ),
   ];
-}
-
-export function verifyPlay(fields: PlayFields, taught?: TaughtSounds): ActivityIssue[] {
-  const instrument = findInstrument(fields.instrument);
-
-  return instrument
-    ? verifyPlayOn(instrument, fields, taught)
-    : [
-        issue(
-          "inconsistentFields",
-          "fields.instrument",
-          `The ${fields.instrument} has no positions yet`,
-        ),
-      ];
 }

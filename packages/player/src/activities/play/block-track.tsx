@@ -28,7 +28,7 @@ function beatWidth({ beats, width }: { beats: readonly number[]; width: number }
 
 export function BlockTrack({
   part,
-  snapshot: { marks, part: index, stage, step, timeline },
+  snapshot,
   width,
 }: {
   part: PlayScorePart;
@@ -44,15 +44,15 @@ export function BlockTrack({
     return { beats, xs: beats.map((beat) => beat * unit) };
   }, [steps, width]);
 
-  const states = stepStates({ count: steps.length, marks: marks[index] ?? [], timeline });
+  const states = stepStates({ snapshot, steps });
 
   return (
     <Track
       className="h-20 lg:h-22"
-      isPaused={stage === "paused"}
+      isPaused={snapshot.stage === "paused"}
       layout={layout}
-      step={step}
-      timeline={timeline}
+      step={snapshot.step}
+      timeline={snapshot.timeline}
       width={width}
     >
       {steps.map((item, place) => {

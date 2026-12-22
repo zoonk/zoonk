@@ -5,7 +5,7 @@ import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { InstrumentPosition } from "../_components/instruments/instrument-position";
 import { BlockTrack } from "./block-track";
-import { isSounded, partSequence } from "./play-sequence";
+import { isSounded, partSequence, shownStepIndex } from "./play-sequence";
 import { PlayStageBody, PlayStageFrame, SHORT_STAGE_CLASS } from "./play-stage";
 import { StaffTrack } from "./staff-track";
 import { StepName } from "./step-name";
@@ -34,11 +34,9 @@ export function StepView({
   const steps = partSequence(part);
 
   const sounded = steps.filter((item) => isSounded(item));
+  const step = steps[shownStepIndex(steps, snapshot.step)];
 
-  // A rest shows the note after it, for the hands to get there in time.
-  const step = steps.slice(snapshot.step).find((item) => isSounded(item)) ?? sounded.at(-1);
-
-  if (!step) {
+  if (!step || !isSounded(step)) {
     return null;
   }
 

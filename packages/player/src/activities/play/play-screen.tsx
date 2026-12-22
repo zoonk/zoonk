@@ -16,13 +16,14 @@ import { exerciseDraft, replayDraft } from "../../lesson/_utils/lesson-place";
 import { useLessonPlayer } from "../../lesson/lesson-player-context";
 import { type LessonPlayerState } from "../../lesson/lesson-player-state";
 import { LessonStepActions } from "../../lesson/lesson-step-actions";
+import { useLeftHanded } from "./left-handed";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, type PlayStep, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
 import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
 import { PlayedStrips } from "./played-strips";
-import { useLeftHanded } from "./use-left-handed";
 import { usePlaySet } from "./use-play-set";
+import { useSetWords } from "./use-set-words";
 
 const playedKey = (stepId: string) => `zoonk:played:${stepId}`;
 
@@ -59,9 +60,10 @@ function useSendPlayed(stepId: string) {
 /** A lesson's set: the bridge, the playing, and what was played. */
 export function PlayScreen({ content, score, stepId }: PlayStep) {
   const t = useExtracted();
+  const words = useSetWords(score);
   const labelId = useId();
   const { actions, screen, state } = useLessonPlayer();
-  const [isFlipped] = useLeftHanded();
+  const { isOn: isFlipped } = useLeftHanded();
   const send = useSendPlayed(stepId);
   const view = screen.practice?.view;
 
@@ -87,7 +89,7 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
         <div className="flex flex-1 flex-col" data-slot="lesson-screen">
           <InteractiveStepLayout>
             <LessonQuestion id={labelId}>
-              {listened ? t("What you played") : t("You played along")}
+              {listened ? words.whatWasPlayed : words.playedAlong}
             </LessonQuestion>
             <PlayedStrips marks={work?.marks ?? []} score={score} />
             {content.check.kind === "explore" && (
@@ -145,9 +147,7 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
           backEnabled={screen.canGoBack}
           onBack={actions.goBack}
           secondary={
-            <QuestionSecondAction onClick={() => start(true)}>
-              {t("Play along")}
-            </QuestionSecondAction>
+            <QuestionSecondAction onClick={() => start(true)}>{words.along}</QuestionSecondAction>
           }
         >
           <EnterButton id={LESSON_PRIMARY_ID} onClick={() => start(false)}>

@@ -2,12 +2,12 @@
 
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { HumView } from "./hum-view";
+import { useLeftHanded } from "./left-handed";
 import { PlayAnnouncer } from "./play-announcer";
 import { PlayBar } from "./play-bar";
 import { usePlayMenu } from "./play-menu";
 import { StepView } from "./step-view";
 import { TunerView } from "./tuner-view";
-import { useLeftHanded } from "./use-left-handed";
 import { type PlaySet } from "./use-play-set";
 
 function SetStage({
@@ -36,20 +36,15 @@ function SetStage({
 
 /** The set under way, hands-free: its stage and the bar that shows it's listening. */
 export function PlaySetView({ score, set }: { score: PlayScore; set: PlaySet }) {
-  const [isFlipped, setIsFlipped] = useLeftHanded();
+  const leftHanded = useLeftHanded();
 
-  usePlayMenu({
-    hasStrings: "strings" in score.instrument.drawing,
-    isFlipped,
-    onFlip: setIsFlipped,
-    set,
-  });
+  usePlayMenu({ leftHanded, score, set });
 
   return (
     <>
-      <SetStage isFlipped={isFlipped} score={score} set={set} />
+      <SetStage isFlipped={leftHanded.isOn} score={score} set={set} />
       <PlayAnnouncer score={score} snapshot={set.snapshot} />
-      <PlayBar set={set} />
+      <PlayBar score={score} set={set} />
     </>
   );
 }
