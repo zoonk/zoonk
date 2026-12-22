@@ -57,6 +57,9 @@ filter:
     - createAppleSubscription
     - createAreaPractice
     - createBrandNewsView
+    - createBrandRequest
+    - createBrandRequestGeneration
+    - createBrandRequestGoal
     - createBuddyConversationQuestion
     - createChallengeGeneration
     - createChapterMindMapGeneration
@@ -127,6 +130,7 @@ filter:
     - getBaseMap
     - getBrand
     - getBrandFollow
+    - getBrandRequest
     - getBuddyConversationQuestionThread
     - getCallPage
     - getCatalogLesson

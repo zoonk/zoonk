@@ -50,6 +50,7 @@ enum AppLink: Equatable {
     case (1, "courses", _, _): return .route(.catalog)
     case (1, "mind-maps", _, _): return .route(.mindMaps())
     case (1, "brands", _, _), (1, "following", _, _): return .route(.brands)
+    case (2, "ask", let requestId, _): return .route(.ask(.request(id: requestId)))
     case (2, "b", let slug, _): return .route(.brand(slug: slug))
     case (1, "exam", _, _): return .route(.exam(speaking: value("section") == "speaking"))
     case (1, "mistakes", _, _): return .route(.mistakes)

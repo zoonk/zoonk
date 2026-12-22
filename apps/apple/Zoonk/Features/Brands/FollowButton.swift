@@ -134,7 +134,7 @@ struct FollowButton: View {
       }
     } message: {
       Text(
-        "\(brand.name) sees your name and email.", tableName: "Brands",
+        "\(brand.name) sees your name and email. Adults only.", tableName: "Brands",
         comment:
           "Asked once, before someone first follows a company: what the company will see about them."
       )

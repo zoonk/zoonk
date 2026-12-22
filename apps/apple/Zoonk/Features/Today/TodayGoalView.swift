@@ -52,6 +52,7 @@ struct TodayGoalView: View {
     PaneBeside(primaryShare: 0.55) {
       ZoonkList {
         header
+        companyNotice
         next
         news
       }
@@ -60,6 +61,7 @@ struct TodayGoalView: View {
       ZoonkList {
         if !isBeside {
           header
+          companyNotice
           next
           news
         }
@@ -190,6 +192,18 @@ struct TodayGoalView: View {
       }
     case .finished, .preparing:
       EmptyView()
+    }
+  }
+
+  /// Until the company pays for this goal's lessons again, they're on the learner's own plan.
+  @ViewBuilder
+  private var companyNotice: some View {
+    if let company = learner.summary.value?.goals.first(where: { $0.id == view.goal.id })?.company,
+      let backAt = company.lessonsBackAt
+    {
+      Section {
+        CompanyLessonsNotice(company: company.brand, backAt: backAt)
+      }
     }
   }
 

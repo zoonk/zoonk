@@ -43,6 +43,7 @@ struct BrandScreen: View {
 }
 
 private struct BrandPage: View {
+  @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
@@ -75,24 +76,21 @@ private struct BrandPage: View {
         .listBlock()
       }
 
-      GoalStartEntry(
-        part: .box,
-        notesFreeStart: brand.kind == .company && startsFree,
-        goal: $goal,
-        example: LocalizedStringResource(String.LocalizationValue(example)))
-
-      if brand.kind == .zoonk {
-        Section {
-          Text(
+      if brand.kind == .company {
+        GoalEntrySections(
+          words: $goal.words, showsLessons: false, notesFreeStart: startsFree,
+          example: goalExample
+        ) { words in
+          router.open(.ask(.send(brandSlug: brand.slug, words: words)))
+        }
+      } else {
+        GoalStartEntry(
+          part: .box, goal: $goal, example: goalExample,
+          note: Text(
             "Made by Zoonk, not by \(brand.name).", tableName: "Brands",
             comment:
               "Under the box on the page of a brand that didn't make it. The value is the company's name."
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-          .listBlock()
-        }
+          ))
       }
 
       if !profile.courses.isEmpty {
@@ -131,6 +129,10 @@ private struct BrandPage: View {
         comment:
           "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
       )
+  }
+
+  private var goalExample: LocalizedStringResource {
+    LocalizedStringResource(String.LocalizationValue(example))
   }
 
   private var example: String {

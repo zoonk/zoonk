@@ -5,13 +5,17 @@ import SwiftUI
 /// company's own mark. Its name sits beside it, so the mark says nothing to VoiceOver.
 struct CompanyMark: View {
   let brand: Brand
+  /// One larger letter, where two are too small to read.
+  private let isTiny: Bool
 
   @Environment(\.imageLoader) private var images
   @Environment(\.displayScale) private var displayScale
-  @ScaledMetric(relativeTo: .body) private var size = 40.0
+  @ScaledMetric private var size: Double
 
-  init(_ brand: Brand) {
+  init(_ brand: Brand, size: Double = 40) {
     self.brand = brand
+    isTiny = size < 24
+    _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
   var body: some View {
@@ -28,9 +32,9 @@ struct CompanyMark: View {
               .scaledToFit()
               .frame(width: size, height: size)
               .background(.white)
-          case .loading:
+          case .loading where !isTiny:
             Color.muted
-          case .failed:
+          case .loading, .failed:
             letters
           }
         }
@@ -47,8 +51,10 @@ struct CompanyMark: View {
   }
 
   private var letters: some View {
-    Text(verbatim: brand.initials)
-      .typeStyle(TypeStyle(size: size * 0.42, relativeTo: .body, weight: .semibold))
+    Text(verbatim: isTiny ? String(brand.initials.prefix(1)) : brand.initials)
+      .typeStyle(
+        TypeStyle(size: size * (isTiny ? 0.66 : 0.42), relativeTo: .body, weight: .semibold)
+      )
       // The tile already grows with Dynamic Type, so its letters only follow the tile.
       .dynamicTypeSize(.large)
       .foregroundStyle(ink)

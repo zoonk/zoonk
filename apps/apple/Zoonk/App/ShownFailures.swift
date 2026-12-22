@@ -30,7 +30,7 @@ extension AccountFailure {
 /// The first segment of main's path for the same screen, so a failure on web and on the app lands in
 /// one place when they share a cause.
 enum FailureScreen: String, Sendable {
-  case activity, buddy
+  case activity, ask, buddy
   /// Main's `/b/[brandSlug]`: one brand's page.
   case brand = "b"
   case catalog = "courses"
@@ -152,6 +152,7 @@ extension AppRoute {
     case .lessons: .lessons
     case .speaking: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
+    case .ask: .ask
     case .brands: .following
     case .brand: .brand
     case .certificates: .certificates

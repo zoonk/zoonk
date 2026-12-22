@@ -195,7 +195,7 @@ private struct UnfinishedGoalCard: View {
   var body: some View {
     TodaySuggestionCard(mark: .symbol("pencil.line")) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(draft.prompt)
+        Text(draft.prompt.labelCased())
           .typeStyle(.body.weight(.medium))
           .lineLimit(2)
 

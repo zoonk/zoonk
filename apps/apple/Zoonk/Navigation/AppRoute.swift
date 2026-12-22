@@ -77,6 +77,8 @@ enum AppRoute: Hashable, Identifiable {
   case startGoal(goal: String? = nil, draftId: String? = nil)
   /// `tailor` opens every setup question still left, also once lesson 1 was started.
   case goalSetup(goalId: String, tailor: Bool = false)
+  /// What the learner brings to a company, answered with what it makes.
+  case ask(BrandAsk)
   case courseStart(courseId: String, chapterId: String? = nil)
   case explain(goalId: String)
   case planLink(planId: String)
