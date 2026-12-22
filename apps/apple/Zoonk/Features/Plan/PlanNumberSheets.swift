@@ -219,50 +219,20 @@ private struct ProgressParts: View {
 
 /// Main's `StillNeeded`: at most two steps toward the goal, the fight's last.
 private struct NextSteps: View {
-  private struct Step: Identifiable {
-    let kind: LearnKind
-    let title: Text
-    var detail: Text?
-
-    var id: LearnKind { kind }
-  }
-
   private static let mostShown = 2
 
   let lessonsLeft: Int
   let fading: Int
   let fights: Int
 
-  private var steps: [Step] {
-    var steps: [Step] = []
-
-    if lessonsLeft > 0 {
-      steps.append(
-        Step(kind: .lesson, title: Text("Keep going with your lessons", tableName: "Plan")))
-    }
-
-    if fading > 0 {
-      steps.append(
-        Step(
-          kind: .review, title: Text("Review what you’re starting to forget", tableName: "Plan"),
-          detail: Text("\(fading) topics, in your next reviews", tableName: "Plan")))
-    }
-
-    if fights == 0 {
-      steps.append(Step(kind: .challenge, title: Text("Face the Trickster", tableName: "Plan")))
-    }
-
-    return Array(steps.prefix(Self.mostShown))
-  }
-
   var body: some View {
+    let steps = steps.prefix(Self.mostShown)
+
     if !steps.isEmpty {
       Section {
-        ForEach(steps) { step in
-          ListRow(step.title, description: step.detail) {
-            KindMark(kind: step.kind)
-          }
-          .accessibilityElement(children: .combine)
+        ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+          ListRow(step.title, description: step.detail)
+            .accessibilityElement(children: .combine)
         }
       } header: {
         SectionTitle(
@@ -273,6 +243,28 @@ private struct NextSteps: View {
           ))
       }
     }
+  }
+
+  private var steps: [(title: Text, detail: Text?)] {
+    var steps: [(title: Text, detail: Text?)] = []
+
+    if lessonsLeft > 0 {
+      steps.append((Text("Keep going with your lessons", tableName: "Plan"), nil))
+    }
+
+    if fading > 0 {
+      steps.append(
+        (
+          Text("Review what you’re starting to forget", tableName: "Plan"),
+          Text("\(fading) topics, in your next reviews", tableName: "Plan")
+        ))
+    }
+
+    if fights == 0 {
+      steps.append((Text("Face the Trickster", tableName: "Plan"), nil))
+    }
+
+    return steps
   }
 }
 
