@@ -39,8 +39,10 @@ function serveSettings({ without = {} }: { without?: Record<string, string[]> } 
         return Response.json(
           searchParams.has("until")
             ? {
-                data: has(projectId, EVERYTHING.slice(8)).map((key) => ({
-                  applyToAllCustomEnvironments: true,
+                data: has(projectId, EVERYTHING.slice(8)).map((key, index) => ({
+                  ...(index % 2 === 0
+                    ? { applyToAllCustomEnvironments: true }
+                    : { customEnvironmentIds: ["env_staging"] }),
                   key,
                   target: ["production"],
                   value: "secret-value",
