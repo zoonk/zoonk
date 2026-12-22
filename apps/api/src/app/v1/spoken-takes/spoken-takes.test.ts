@@ -9,7 +9,7 @@ import { mockSession } from "../../../../../../packages/core/src/_test-utils/moc
 import { POST as dispute } from "./[takeId]/dispute/route";
 import { POST as sendRecording } from "./[takeId]/recording/route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 vi.mock("@vercel/blob", () => ({
   put: vi.fn(async (pathname: string) => ({
