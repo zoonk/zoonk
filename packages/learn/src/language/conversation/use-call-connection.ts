@@ -41,7 +41,8 @@ export function useCallConnection(actions: CallConnectionActions) {
   const actionsRef = useRef(actions);
   const connectionId = useRef<string | null>(null);
   const sessionUrl = useRef<string | null>(null);
-  const ended = useRef(false);
+  const ending = useRef<Promise<void> | null>(null);
+  const told = useRef(false);
 
   useEffect(() => {
     actionsRef.current = actions;
@@ -51,9 +52,17 @@ export function useCallConnection(actions: CallConnectionActions) {
   const end = useCallback(async () => {
     const id = connectionId.current;
 
-    if (id && !ended.current) {
-      ended.current = true;
-      await actionsRef.current.end(id).catch(() => null);
+    if (id) {
+      ending.current ??= actionsRef.current.end(id).then(
+        () => {
+          told.current = true;
+        },
+        () => {
+          ending.current = null;
+        },
+      );
+
+      await ending.current;
     }
   }, []);
 
@@ -61,8 +70,8 @@ export function useCallConnection(actions: CallConnectionActions) {
   const endOnHide = () => {
     const url = sessionUrl.current;
 
-    if (url && !ended.current) {
-      ended.current = true;
+    if (url && !told.current) {
+      told.current = true;
       void fetch(url, { keepalive: true, method: "DELETE" }).catch(() => null);
     }
   };
