@@ -40,7 +40,7 @@
   "catalog_goal_example_math": "42a1e1dd2e1a2a5cf2b453bb151a6eab0c674207a284249472299411001617b4",
   "catalog_goal_example_science": "a7e0dfc6aa4b74ff339694f8bf1aaf1a3e422bb707a8074f5b61f1c78f3a052d",
   "catalog_goal_example_society": "879130a9fd8325691e168da11b8c9a10e0beb79aae7033c82095df6434bde33e",
-  "catalog_goal_example_tech": "7a861c2cf7b035072b5868dde8107b53669c6e9d5da0f1c496cc0a1f80b31fdd",
+  "catalog_goal_example_tech": "4696c79467748c8faabb4ebf86e2abe01e38bfdd3d267811d524282aff7ae253",
   "catalog_guess_chip": "f297fa7062b8ce34da642fe73275acb77421de1bef745e2fd374ab15883233ba",
   "catalog_ideas": "1bfc8de1f5a1995010064ea2118bede31adbb542ca49c37e06286f128d2e4c43",
   "catalog_keep_going_with": "e50b62d88acf1ffd91280e3ed841ac9480a46beaaa0b2da4eb9198cf0da26e97",
@@ -147,7 +147,7 @@
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_society">zrozumieć, jak działają wybory</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
-    <string name="catalog_goal_example_tech">pracować jako analityk danych</string>
+    <string name="catalog_goal_example_tech">zostać analitykiem danych</string>
     <string name="catalog_subtitle">Zacznij od kursu albo powiedz Zoonkowi, do czego się przygotowujesz.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Wszystkie</string>

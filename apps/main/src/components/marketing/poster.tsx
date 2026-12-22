@@ -298,14 +298,20 @@ export function Say({ children }: { children: ReactNode }) {
 /** A `Say`'s first sentence, a step back from the second. */
 export const back = (chunks: ReactNode) => <span>{chunks}</span>;
 
-/** "I want to" and a goal, as the two halves of a headline. */
+/** The space before a goal's last word; none in a goal of two words, which has no better place to wrap. */
+const LAST_SPACE = /(?<=\s\S+) (?=\S+$)/u;
+
+/**
+ * "I want to" and a goal, as the two halves of a headline. The goal's last two words stay together,
+ * so a wrap never leaves one alone; the goal itself is the one its pictures show.
+ */
 export async function GoalWords({ goal }: { goal: string }) {
   const t = await getExtracted("publicGoal");
 
   return (
     <>
       <span className="st-want">{t("I want to")}</span>
-      <em>{goal}</em>
+      <em>{goal.replace(LAST_SPACE, "\u00A0")}</em>
     </>
   );
 }

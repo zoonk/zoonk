@@ -2,7 +2,7 @@ import { type ExampleSet } from "../example-set.ts";
 
 export const pl: ExampleSet = {
   career: {
-    goal: "pracować jako analityk danych",
+    goal: "zostać analitykiem danych",
     name: "Analityk danych",
     skipped: "Podstawy SQL",
     topics: [

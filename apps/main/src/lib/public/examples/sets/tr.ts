@@ -45,7 +45,7 @@ export const tr: ExampleSet = {
   exams: "YKS, LGS, KPSS, ALES veya okul sınavı",
   goals: {
     anything: "kuantum fiziğini anlamak",
-    business: "ilk 10 müşterimi kazanmak",
+    business: "ilk 10 müşterimi bulmak",
     language: "Londra'da yaşamak için İngilizce konuşmak",
     school: "lineer cebir sınavımı geçmek",
   },
