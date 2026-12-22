@@ -12,11 +12,11 @@ export function canScrollAlong(element: Element, axis: "x" | "y"): boolean {
 
 /**
  * Brings what the keyboard focused whole into a sideways scroller, clear of its scroll padding: a
- * browser leaves it cut while about 32px of it shows. A press is left alone, since moving a control
- * under the pointer would lose its click.
+ * browser leaves it cut while about 32px of it shows. A press moves nothing, since that would lose
+ * its click or, in a text field (`:focus-visible` on a press too), the words being selected.
  */
 export function revealFocused({ currentTarget, target }: React.FocusEvent) {
-  if (target !== currentTarget && target.matches(":focus-visible")) {
+  if (target !== currentTarget && target.matches(":focus-visible:not(textarea)")) {
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }

@@ -106,16 +106,16 @@ function HorizontalScroll({
     >
       <div
         className={cn(
-          "min-w-0 scroll-px-(--scroll-edge) scrollbar-none overflow-x-auto overflow-y-hidden [--scroll-edge:min(25cqi,max(64px,2.25rem))] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
+          "min-w-0 scroll-px-[min(25%,max(64px,2.25rem))] scrollbar-none overflow-x-auto overflow-y-hidden [--fade:min(25%,64px)] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
           canScrollLeft &&
             canScrollRight &&
-            "mask-[linear-gradient(to_right,transparent,black_64px,black_calc(100%-64px),transparent)]",
+            "mask-[linear-gradient(to_right,transparent,black_var(--fade),black_calc(100%-var(--fade)),transparent)]",
           canScrollLeft &&
             !canScrollRight &&
-            "mask-[linear-gradient(to_right,transparent,black_64px)]",
+            "mask-[linear-gradient(to_right,transparent,black_var(--fade))]",
           !canScrollLeft &&
             canScrollRight &&
-            "mask-[linear-gradient(to_right,black_calc(100%-64px),transparent)]",
+            "mask-[linear-gradient(to_right,black_calc(100%-var(--fade)),transparent)]",
         )}
         onFocus={revealItem}
         ref={scrollRef}
