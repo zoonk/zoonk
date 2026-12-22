@@ -69,8 +69,14 @@ platform :ios do
 
   desc "Upload the build at IPA to TestFlight"
   lane :upload do
-    find_app.call
+    app = find_app.call
     upload_to_testflight(ipa: ENV.fetch("IPA"), skip_submission: true, skip_waiting_for_build_processing: true)
+
+    automatic = app.get_beta_groups.select { |group| group.is_internal_group && group.has_access_to_all_builds }
+    next unless automatic.empty?
+
+    $stdout.puts("::warning::No internal TestFlight group gets new builds by itself, so nobody will see this one. " \
+      "Make one with automatic distribution in App Store Connect.")
   end
 
   desc "Send the build already in TestFlight to review, live for everyone once approved"
