@@ -121,7 +121,12 @@ export async function insertGoalRecords(
   const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
   const reading = { card, draft, tx, userId };
   const exam = await resolveNewGoalExamName({ ...reading, examName });
-  const country = await resolveNewGoalCountry({ ...reading, courseCountry: courseStart?.country });
+
+  const country = await resolveNewGoalCountry({
+    ...reading,
+    courseCountry: courseStart?.country,
+    organizationId,
+  });
 
   const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
     ...reading,

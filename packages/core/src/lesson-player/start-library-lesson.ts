@@ -102,7 +102,7 @@ async function loadRunProgress({
       })),
       userId,
     }),
-    getRunHyperdrive({ run, steps: lesson.steps, studySessionId, userId }),
+    getRunHyperdrive({ learner, lessonId, run, steps: lesson.steps, studySessionId }),
   ]);
 
   return {

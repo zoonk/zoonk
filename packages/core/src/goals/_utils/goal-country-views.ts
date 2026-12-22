@@ -147,17 +147,20 @@ export async function loadGoalCountryViews({
   profile?: UserLearningProfile | null;
   readRecentCountries?: typeof loadRecentCountries;
 }) {
-  const userId = goals[0]?.userId;
+  const [first] = goals;
 
-  if (!userId) {
+  if (!first) {
     return [];
   }
+
+  // Goals come from one place: with a company, only its goals say where someone learns for.
+  const { organizationId, userId } = first;
 
   const ids = goals.map(({ id }) => id);
 
   const [savedProfile, recent, rebuilds, audienceGoals] = await Promise.all([
     profile === undefined ? prisma.userLearningProfile.findUnique({ where: { userId } }) : profile,
-    readRecentCountries(userId),
+    readRecentCountries(userId, organizationId ?? undefined),
     prisma.followUp.findMany({
       select: { failedAt: true, input: true, key: true },
       where: { key: { in: ids }, kind: "rebuildGoalCurriculum", userId },
@@ -182,7 +185,7 @@ export async function loadGoalCountryViews({
       countries: toGoalCountries({
         examCode: recent.find((row) => row.id === goal.id)?.examBlueprint?.country ?? null,
         goal,
-        homeCountry: savedProfile?.homeCountry ?? null,
+        homeCountry: organizationId ? null : (savedProfile?.homeCountry ?? null),
         recent,
       }),
       goal,

@@ -89,16 +89,21 @@ export async function savePractice({
  */
 export async function findReadyPractice({
   lessonId,
+  organizationId,
   userId,
 }: {
   lessonId: string;
+  organizationId?: string;
   userId: string;
 }): Promise<{ lessonId: string; title: string } | null> {
   const stops = await prisma.planItem.findMany({
     select: { lesson: { select: { identityKey: true } } },
     where: {
       facts: { equals: true, path: ["firstStop"] },
-      plan: { goal: { organizationId: { not: null }, userId }, items: { some: { lessonId } } },
+      plan: {
+        goal: { organizationId: organizationId ?? { not: null }, userId },
+        items: { some: { lessonId } },
+      },
     },
   });
 

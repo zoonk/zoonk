@@ -31,6 +31,7 @@ import { loadPlayedLesson } from "./_utils/load-played-lesson";
 import { findOwedPlanReveal } from "./_utils/owed-plan-reveal";
 import { fallbackSkillIds, loadLessonAttempts } from "./_utils/plan-skill-review";
 import { practiceAnswers } from "./_utils/practice-answers";
+import { sumBrainPower } from "./_utils/site-study";
 import { readDeferredStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
 import { type LibraryLessonCompletion } from "./contract";
@@ -78,15 +79,10 @@ async function toSiteCompletion(
     return completion;
   }
 
-  const earned = await prisma.learningEvent.aggregate({
-    _sum: { brainPower: true },
-    where: { goalId: { in: goalIds }, userId: learner.userId },
-  });
-
   return {
     ...toSiteResult(learner, completion),
     studyBlock: completion.studyBlock && toSiteResult(learner, completion.studyBlock),
-    totalBrainPower: earned._sum.brainPower ?? 0,
+    totalBrainPower: await sumBrainPower({ goalIds, userId: learner.userId }),
   };
 }
 

@@ -157,10 +157,13 @@ export async function resolveNewGoalCountry({
   courseCountry,
   draft,
   card,
+  organizationId,
   tx,
   userId,
 }: CardReading & {
   courseCountry?: string | null;
+  /** Where someone lives was told to Zoonk, so a goal with a company never starts from it. */
+  organizationId?: string | null;
   tx: TransactionClient;
   userId: string;
 }): Promise<NewGoalCountry> {
@@ -183,7 +186,7 @@ export async function resolveNewGoalCountry({
 
   const [understood, profile] = await Promise.all([
     readStoredUnderstanding({ card, draft, tx, userId }),
-    tx.userLearningProfile.findUnique({ where: { userId } }),
+    organizationId ? null : tx.userLearningProfile.findUnique({ where: { userId } }),
   ]);
 
   const { countryDependent, saved } = readUnderstoodCountry(understood);

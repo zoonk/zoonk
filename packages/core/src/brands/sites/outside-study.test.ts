@@ -3,11 +3,14 @@ import { get } from "@vercel/blob";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -15,6 +18,8 @@ import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { readOwnFile } from "../../files/read-own-file";
+import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
+import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
@@ -22,11 +27,17 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { getLessonVisit, hasStartedLesson } from "../../lesson-player/get-lesson-progress";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { offerCountry } from "../../lesson-questions/_utils/feature-offers";
+import { getTutorNeeds } from "../../lesson-questions/_utils/tutor-needs";
 import { answerMaterialQuestion } from "../../library/sources/answer-material-question";
 import { getSource } from "../../library/sources/get-source";
 import { registerSourceUpload } from "../../library/sources/register-upload";
 import { PAGE_BREAK } from "../../library/sources/source-contract";
+import { getLessonWaitingState } from "../../lookahead/get-lesson-waiting-state";
+import { loadPlanMemory } from "../../plans/_utils/plan-memory";
 import { getLearningProfile } from "../../profile/get-learning-profile";
+import { listCurrentUserSavedLessons } from "../../saved-lessons/list-saved-lessons";
+import { saveLesson } from "../../saved-lessons/save-lesson";
 import { getLearnerSession, getSession } from "../../users/get-session";
 import { getStartMaterial, saveStartMaterial } from "../../view-models/onboarding/start-material";
 import { startBrandRequest } from "../problems/start-brand-request";
@@ -52,7 +63,6 @@ function visit(user: Person, organizationId?: string) {
   vi.mocked(getLearnerSession).mockResolvedValue(session);
 
   vi.mocked(getSession).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the identity and the session's times.
     (organizationId ? null : session) as Awaited<ReturnType<typeof getSession>>,
   );
 }
@@ -111,12 +121,9 @@ function askAbout(sourceId: string) {
 }
 
 function answerFromFile() {
-  vi.mocked(answerFromMaterial).mockResolvedValueOnce(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the answer.
-    { data: { answer: "It leaks.", found: true, refs: [] } } as unknown as Awaited<
-      ReturnType<typeof answerFromMaterial>
-    >,
-  );
+  vi.mocked(answerFromMaterial).mockResolvedValueOnce({
+    data: { answer: "It leaks.", found: true, refs: [] },
+  } as unknown as Awaited<ReturnType<typeof answerFromMaterial>>);
 }
 
 async function sendText(text: string) {
@@ -275,6 +282,140 @@ describe("A company's site and what someone does outside it", () => {
       run: { answers: [], replay: false, saved: false },
       status: "started",
     });
+  });
+
+  it("offers something else to open while a lesson is written only from a plan with the company", async () => {
+    const { goal, organizationId, personal, user } = await learnerOfBoth();
+
+    const [waiting, elsewhere, here, skill, hereSkill] = await Promise.all([
+      libraryLessonFixture(),
+      libraryLessonFixture({ contentStatus: "completed", title: "Reading a payslip" }),
+      libraryLessonFixture({ contentStatus: "completed", title: "Sending an invoice" }),
+      skillFixture(),
+      skillFixture(),
+    ]);
+
+    const due = { due: new Date(Date.now() - MS_PER_HOUR), userId: user.id };
+
+    const [, plan] = await Promise.all([
+      planFixture({ goalId: personal.id, items: [{ kind: "lesson", lessonId: elsewhere.id }] }),
+      planFixture({ goalId: goal.id, items: [{ kind: "lesson", skillId: hereSkill.id }] }),
+      learnerSkillFixture({ ...due, skillId: skill.id }),
+    ]);
+
+    visit(user);
+
+    await expect(getLessonWaitingState({ lessonId: waiting.id })).resolves.toMatchObject({
+      state: { alternative: { lessonId: elsewhere.id } },
+    });
+
+    visit(user, organizationId);
+
+    await expect(getLessonWaitingState({ lessonId: waiting.id })).resolves.toMatchObject({
+      state: { alternative: null },
+    });
+
+    await learnerSkillFixture({ ...due, skillId: hereSkill.id });
+
+    await expect(getLessonWaitingState({ lessonId: waiting.id })).resolves.toMatchObject({
+      state: { alternative: { dueSkills: 1, kind: "review" } },
+    });
+
+    await planItemFixture({ lessonId: here.id, planId: plan.id, position: plan.items.length + 5 });
+
+    await expect(getLessonWaitingState({ lessonId: waiting.id })).resolves.toMatchObject({
+      state: { alternative: { lessonId: here.id } },
+    });
+  });
+
+  it("saves a lesson with the company apart from the save made on zoonk.com", async () => {
+    const { goal, organizationId, personal, user } = await learnerOfBoth();
+    const { lesson } = await playableLessonFixture({ steps: ["explanation", "summary"] });
+    await planFixture({ goalId: goal.id, items: [{ kind: "lesson", lessonId: lesson.id }] });
+
+    const saves = () => listCurrentUserSavedLessons({ goalId: goal.id });
+    const input = { goalId: goal.id, lessonId: lesson.id };
+
+    visit(user);
+    await saveLesson({ goalId: personal.id, lessonId: lesson.id, saved: true });
+    visit(user, organizationId);
+
+    await expect(saves()).resolves.toMatchObject({ lessons: [] });
+
+    await saveLesson({ ...input, saved: false });
+
+    await expect(prisma.savedLesson.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await saveLesson({ ...input, saved: true });
+
+    await expect(saves()).resolves.toMatchObject({ lessons: [{ lessonId: lesson.id }] });
+  });
+
+  it("never reads what they told zoonk.com about themselves", async () => {
+    const { goal, organizationId, user } = await learnerOfBoth();
+    const userId = user.id;
+
+    await Promise.all([
+      prisma.learnerCondition.create({
+        data: { condition: "other", note: "Migraines on bright screens", userId },
+      }),
+      prisma.learnerSaying.create({
+        data: { source: "settings", text: "Explain it with cooking", userId },
+      }),
+      prisma.learnerSaying.create({
+        data: { goalId: goal.id, source: "buddy", text: "Use shorter examples", userId },
+      }),
+      memoryFactFixture({ statement: "Works nights as a nurse", userId }),
+    ]);
+
+    visit(user);
+
+    await expect(readProfileQuestionState(userId)).resolves.toMatchObject({
+      conditions: [{ note: "Migraines on bright screens" }],
+    });
+
+    visit(user, organizationId);
+
+    await expect(
+      Promise.all([
+        readProfileQuestionState(userId),
+        getTutorNeeds({ goalId: goal.id, learner: { organizationId, userId } }),
+        loadPlanMemory({ goal, need: "A change to the study plan" }),
+        offerCountry({ country: "PT", goal, kind: "homeCountry" }),
+      ]),
+    ).resolves.toMatchObject([
+      { answers: [], conditions: [], facts: [], supportSaying: null },
+      { needs: { note: null, sayings: ["Use shorter examples"], variants: [] } },
+      [],
+      { reason: "countryNotOffered" },
+    ]);
+  });
+
+  it("suggests countries and knows answers only from their study with the company", async () => {
+    const { goal, organizationId, personal, user } = await learnerOfBoth();
+    const { lesson, steps } = await playableLessonFixture({ steps: ["check", "summary"] });
+
+    await Promise.all([
+      prisma.goal.update({ data: { contentCountry: "BR" }, where: { id: personal.id } }),
+      planFixture({ goalId: goal.id, items: [{ kind: "lesson", lessonId: lesson.id }] }),
+      attemptFixture({
+        answeredAt: new Date(Date.now() - MS_PER_HOUR),
+        stepId: stepOfKind(steps, "check").id,
+        userId: user.id,
+      }),
+    ]);
+
+    visit(user, organizationId);
+
+    const [view] = await loadGoalCountryViews({ goals: [goal] });
+    const codes = view?.countries.suggested.map(({ code }) => code);
+
+    expect(codes).not.toContain("BR");
+    expect(codes).not.toContain("PT");
+
+    await expect(
+      startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ run: { hyperdrive: { knownStepIds: [] } }, status: "started" });
   });
 
   it("opens one of their own lessons only when their study with the company made it", async () => {

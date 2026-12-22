@@ -185,7 +185,8 @@ export async function offerCountry({
 }): Promise<TutorToolResult> {
   const code = country?.trim().toUpperCase() ?? "";
 
-  if (!isCountryCode(code)) {
+  // Where someone lives is set, and known, on zoonk.com alone.
+  if (!isCountryCode(code) || (kind === "homeCountry" && goal.organizationId)) {
     return { reason: "countryNotOffered", status: "unavailable" };
   }
 

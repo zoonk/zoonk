@@ -464,6 +464,7 @@ describe(goalUnderstandingWorkflow, () => {
       id: randomUUID(),
       language: "en",
       materialIntent: "exam",
+      organizationId: null,
       prompt: "test on Friday",
       sourceIds: [upload.id],
       status: "understanding",

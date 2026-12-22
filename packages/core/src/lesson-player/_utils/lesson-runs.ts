@@ -85,7 +85,7 @@ export async function findCountedGoals(
 }
 
 /** Whose runs, and on a company's site which company's. */
-type RunsOf = { organizationId?: string | null; userId: string };
+export type RunsOf = { organizationId?: string | null; userId: string };
 
 /** Locks against completion; returns false once finished so late grades cannot record an answer. */
 export async function lockOpenRun(transaction: TransactionClient, runId: string): Promise<boolean> {
