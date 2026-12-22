@@ -129,7 +129,7 @@ internal fun TutorThreadView(
     val proposal = liveProposal(thread.turns)
     val latestOffer =
         thread.turns.lastOrNull {
-            it.showsCards && (it.hasToolOffer || (vm.goalId != null && it.planChange != null))
+            it.showsCards && (it.teachingChange != null || it.hasToolOffer || (vm.goalId != null && it.planChange != null))
         }
     val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
@@ -375,8 +375,16 @@ private fun TurnView(
         if (turn.showsCards) {
             val change = turn.planChange?.takeIf { vm.goalId != null }
             val asksPlanChange = change != null && change.id == liveProposal
-            if (change != null) {
+            val teaching = turn.teachingChange
+            if (teaching != null) {
                 CompositionLocalProvider(LocalTutorActionFilled provides latestOffer) {
+                    TeachingCard(teaching, turn.figure, state) { vm.decideTeachingChange(turn) }
+                }
+            } else {
+                turn.figure?.let { FigureFrame(it) }
+            }
+            if (change != null) {
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && teaching == null)) {
                     TutorPlanChange(
                         change = change,
                         deciding = change.id in state.decidingChanges,
@@ -396,7 +404,7 @@ private fun TurnView(
             }
             turn.toolOffer?.let { offer ->
                 val (save, apply) = offerWrite(vm, turn.id, offer, currentLocale().language)
-                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !asksPlanChange)) {
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !asksPlanChange && teaching == null)) {
                     TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
                 }
             }

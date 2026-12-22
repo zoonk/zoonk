@@ -6,9 +6,9 @@ import com.zoonk.android.feature.activities.jsRound
 import com.zoonk.android.feature.activities.seededRandom
 import com.zoonk.android.feature.activities.standardNormal
 import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceModel
-import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceModelBinomialHit
-import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsChanceModelBinomialHit.Comparison
 import com.zoonk.api.models.PlayableLibraryStepActivityContentRandomSimulationFieldsSamplingPopulation
+import com.zoonk.api.models.TutorActivityRandomSimulationFieldsChanceModelBinomialHit
+import com.zoonk.api.models.TutorActivityRandomSimulationFieldsChanceModelBinomialHit.Comparison
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -248,7 +248,7 @@ internal fun valueDigits(
     }
 }
 
-private fun PlayableLibraryStepActivityContentRandomSimulationFieldsChanceModelBinomialHit.matches(outcome: Int): Boolean =
+private fun TutorActivityRandomSimulationFieldsChanceModelBinomialHit.matches(outcome: Int): Boolean =
     when (comparison) {
         Comparison.UNKNOWN_DEFAULT_OPEN_API -> false
         Comparison.AT_LEAST -> outcome >= `value`

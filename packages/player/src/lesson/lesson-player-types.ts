@@ -168,10 +168,14 @@ export type ExampleLine = { line: string | null };
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */
+  uploadSketch?: (input: { file: File; runId: string; stepId: string }) => Promise<string | null>;
   checkStep: (input: {
+    practiceAction?: "prepare" | "defer" | "record";
+    recording?: string;
     answer: LessonStepAnswer;
     attemptId: string;
     durationMs: number;
+    retryRound?: number;
     runId: string;
     stepId: string;
     usedHelp: boolean;
@@ -186,6 +190,10 @@ export type LessonPlayerAdapters = {
   getExampleLine?: (input: { stepId: string }) => Promise<ExampleLine | null>;
   /** Writes all missing lesson examples in one call after a learner action. Null means failure or refusal. */
   requestExampleLine?: (input: { stepId: string }) => Promise<ExampleLine | null>;
+  getLessonFigures?: () => Promise<Pick<
+    PlayableLibraryLesson,
+    "appliedFigures" | "pendingChangeId"
+  > | null>;
   /** Omit `stepIds` to read every screen's pictures. */
   getLessonPictures?: (stepIds?: string[]) => Promise<LessonPicture[]>;
   explainAnswer?: (input: { answer: string; stepId: string }) => Promise<AnswerExplanationOutcome>;

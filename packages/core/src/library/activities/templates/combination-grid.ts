@@ -111,6 +111,10 @@ export const combinationGridTemplate = defineActivityTemplate({
   fields: combinationGridFields,
   id: "combinationGrid",
   needsData: false,
+  presentation: {
+    exercise: "Row and column headings. Cells fill as the learner works.",
+    result: "Expected combinations and counts.",
+  },
   value: (fields, target) => shareOf(fields, target.output ?? defaultOutput(fields)),
   verify: (fields) => {
     if (fields.rule !== "alleles") {

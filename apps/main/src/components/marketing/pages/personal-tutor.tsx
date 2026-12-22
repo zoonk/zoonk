@@ -1,15 +1,21 @@
+import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { ExampleTabs } from "../example-tabs";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { IdeaPlate, Pair, Stage, stagePicture } from "../feature-stage";
 import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
+const COMPOSER_CENTER_FROM_BOTTOM = 34;
+
 /** The tutor at work under the box: the question the learner is on, and its answer about it. */
 async function TutorHero() {
-  const t = await getExtracted("marketing");
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const lesson = stagePicture({ locale, name: "tutorHeroLesson" });
+  const reply = stagePicture({ locale, name: "tutorHeroCustomers" });
+  const composer = (lesson.height + reply.height) / 2 - reply.inset - COMPOSER_CENTER_FROM_BOTTOM;
 
   return (
     <ExampleTabs
@@ -37,9 +43,9 @@ async function TutorHero() {
           key="why"
           notes={[
             { at: 0.26, side: "left", text: t("It sees the question you’re on") },
-            { at: 0.6, side: "left", text: t("And the answer you picked") },
-            { at: 0.42, side: "right", text: t("It explains with the same numbers") },
-            { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
+            { at: 0.56, side: "left", text: t("And the answer you picked") },
+            { at: 0.56, side: "right", text: t("It explains with the same numbers") },
+            { at: 0.85, side: "right", text: t("Then ask whatever comes next") },
           ]}
         >
           <Pair>
@@ -64,9 +70,13 @@ async function TutorHero() {
         <Stage
           key="business"
           notes={[
-            { at: 0.3, side: "left", text: t("It sees the lesson you’re on") },
-            { at: 0.5, side: "right", text: t("It answers about your own case") },
-            { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
+            { at: 0.22, side: "left", text: t("It sees the lesson you’re on") },
+            { at: 0.55, side: "right", text: t("It answers about your own case") },
+            {
+              at: composer / lesson.height,
+              side: "right",
+              text: t("Then ask whatever comes next"),
+            },
           ]}
         >
           <Pair>
@@ -102,7 +112,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
   return {
     closing: example,
     description: t(
-      "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
+      "Zoonk’s personal tutor can explain your exercise with a diagram or a table. Keep that change for your next lessons. Start free.",
     ),
     example,
     headline: t.rich({
@@ -126,6 +136,25 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
               "A learner asks for another example, and the tutor gives one with a class of students.",
             )}
             name="tutorAnother"
+          />
+        ),
+      },
+      {
+        headline: t("Tell it how you learn. Your lessons change."),
+        label: t({
+          description:
+            "The word beside an idea's number: asking the tutor to teach the learner's way, such as with drawings.",
+          message: "Your way",
+        }),
+        lead: t(
+          "Ask for a diagram or a table. If it helps, keep it here and in your next lessons. You can undo the change.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons.",
+            )}
+            name="tutorWay"
           />
         ),
       },
@@ -176,6 +205,14 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
         answer: t("Yes. You see what it remembers, undo any of it, or turn memory off."),
         id: "memory",
         question: t("Can I take back what it remembers?"),
+      },
+      {
+        answer: t(
+          "Yes. Ask during a lesson, or open “{setting}” in settings and write what helps you, like “Use examples from astronomy.” You can edit or remove it.",
+          { setting: t("How you learn") },
+        ),
+        id: "way",
+        question: t("Can I tell it how I like to learn?"),
       },
       freeQuestion,
     ],

@@ -20,6 +20,13 @@ import com.zoonk.android.feature.player.DayChoices
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.engine.editPractice
+import com.zoonk.android.feature.player.engine.nextDraft
+import com.zoonk.android.feature.player.engine.practice
+import com.zoonk.android.feature.player.engine.practiceReady
+import com.zoonk.android.feature.player.engine.restorePractice
+import com.zoonk.android.feature.player.engine.retryAnswer
+import com.zoonk.android.feature.player.engine.showHint
 import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -52,8 +59,10 @@ import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeCompletion
 import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
+import com.zoonk.api.models.MistakePracticePracticeInnerSubmitted
 import com.zoonk.api.models.MistakePracticeProgress
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
+import com.zoonk.api.models.PracticeDraft
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,6 +92,8 @@ sealed interface MistakePracticeTask {
         val step: LessonStep,
         val tutorAvailable: Boolean,
         val missedQuestion: String,
+        val draft: PracticeDraft? = null,
+        val submitted: MistakePracticePracticeInnerSubmitted? = null,
     ) : MistakePracticeTask
 }
 
@@ -193,6 +204,7 @@ class MistakePracticeViewModel(
     private var refreshing: Pair<UUID, Int>? = null
     private val visit = Visit()
     val alreadyAnswered = visit.outcome<Unit>()
+    private var practiceDraft: PracticeDraft? = null
     private var lessonSent: Triple<LessonStepAnswer?, Long, UUID>? = null
     private var spokenSent: Triple<ByteArray, Long, UUID>? = null
     private val disputes = PendingTakeDisputes()
@@ -260,6 +272,8 @@ class MistakePracticeViewModel(
         val phase = if (lessonSent != null) RunPhase.AnswerFailed else RunPhase.Answering
         mutableState.value = PracticeState(read, QuestionRun(0, phase, read.openingStage(0)), lesson = lesson)
         shownAt = now()
+        val task = read.tasks.first() as? MistakePracticeTask.Lesson ?: return
+        task.submitted?.let { lessonAnswered(task, it.feedback) }
     }
 
     override fun startDrill() {
@@ -331,7 +345,12 @@ class MistakePracticeViewModel(
     }
 
     override fun next(questions: List<Question>) {
-        if (mutableState.value?.run?.phase !is RunPhase.Checked) return
+        val current = mutableState.value ?: return
+        if (current.run.phase !is RunPhase.Checked) return
+        val task = current.read.tasks[current.run.index] as? MistakePracticeTask.Lesson
+        if (task?.step?.practice != null) {
+            viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { store.place(key, current.read.roundId, task.mistakeId, null) }
+        }
         shownAt = now()
         mutableState.update { state ->
             state?.let {
@@ -425,11 +444,65 @@ class MistakePracticeViewModel(
                 val lesson = it.lesson ?: return@update state
                 val step = lesson.currentStep ?: return@update state
                 if (!it.run.canAnswer) return@update state
+                if (step.practice != null && lesson.answers[step.id] == answer) return@update state
                 saved["answer:${step.id}"] = answer?.let { value -> ApiJson.encodeToString(LessonAnswer.serializer(), value) }
                 val answers = if (answer == null) lesson.answers - step.id else lesson.answers + (step.id to answer)
                 it.copy(lesson = lesson.copy(answers = answers))
             }
         }
+        savePractice()
+    }
+
+    fun editPractice(
+        stepId: String,
+        key: String,
+        value: String,
+    ) {
+        val current = mutableState.value ?: return
+        val lesson = current.lesson ?: return
+        if (lesson.currentStep?.id != stepId || !current.run.canAnswer) return
+        mutableState.value = current.copy(lesson = lesson.editPractice(key, value))
+        savePractice()
+    }
+
+    fun showHint(stepId: String) {
+        val current = mutableState.value ?: return
+        val lesson = current.lesson ?: return
+        if (!current.run.canAnswer) return
+        mutableState.value = current.copy(lesson = lesson.showHint(stepId))
+        savePractice()
+    }
+
+    private fun savePractice() {
+        val current = mutableState.value ?: return
+        val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
+        if (current.run.index in current.run.answers) return
+        val draft = current.lesson?.nextDraft(practiceDraft) ?: return
+        if (practiceDraft?.copy(revision = draft.revision) == draft) return
+        practiceDraft = draft
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { store.place(key, current.read.roundId, task.mistakeId, draft) }
+    }
+
+    fun repeatPractice() {
+        val state = mutableState.value ?: return
+        val lesson = state.lesson ?: return
+        val step = lesson.currentStep ?: return
+        if (step.practice == null || state.lessonGrade?.answerId == null || state.run.phase !is RunPhase.Checked) return
+        val retry = step.retryAnswer(lesson.answers[step.id], lesson.results[step.id]?.expected)
+        mutableState.value =
+            state.copy(
+                run = state.run.copy(phase = RunPhase.Answering),
+                lesson =
+                    lesson.copy(
+                        answers = if (retry == null) emptyMap() else mapOf(step.id to retry),
+                        practiceWork = emptyMap(),
+                        results = emptyMap(),
+                        revealed = emptyMap(),
+                        rounds = mapOf(step.id to (lesson.rounds[step.id] ?: 0) + 1),
+                        phase = LessonPhase.Playing,
+                    ),
+                lessonGrade = null,
+            )
     }
 
     fun retryLesson() = checkLesson(dontKnow = lessonSent != null && lessonSent?.first == null)
@@ -438,6 +511,7 @@ class MistakePracticeViewModel(
         val current = mutableState.value ?: return
         val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
         if (!current.run.canAnswer) return
+        if (task.step.practice != null && !task.step.practiceReady(current.lesson?.answers?.get(task.step.id))) return
         val input =
             when {
                 dontKnow -> {
@@ -477,6 +551,8 @@ class MistakePracticeViewModel(
                         task.mistakeId,
                         task.step.id,
                         input,
+                        current.lesson?.helped?.contains(task.step.id) == true,
+                        current.run.index in current.run.answers,
                         duration,
                         attemptId,
                         current.answerIds,
@@ -585,14 +661,22 @@ class MistakePracticeViewModel(
                     state.run.answered(
                         Answer.DontKnow,
                         feedback.recode<MistakePracticeFeedback, AnswerFeedback>(),
-                        blank = feedback.lessonResult?.checked == false,
+                        blank = state.run.answers[state.run.index]?.blank ?: (feedback.lessonResult?.checked == false),
                     ),
                 lesson =
                     state.lesson?.copy(
                         phase = LessonPhase.Feedback,
+                        practiceWork = emptyMap(),
                         results = result?.let { state.lesson.results + (task.step.id to it) } ?: state.lesson.results,
                     ),
-                answerIds = state.answerIds + listOfNotNull(feedback.answerId),
+                answerIds =
+                    if (feedback.answerId in
+                        state.answerIds
+                    ) {
+                        state.answerIds
+                    } else {
+                        state.answerIds + listOfNotNull(feedback.answerId)
+                    },
                 reached = state.reached.then(ReachedFacts(feedback.reached.level, feedback.reached.energy)),
                 lessonGrade = feedback,
             )
@@ -667,9 +751,13 @@ class MistakePracticeViewModel(
         read: PracticeQuestions,
         index: Int,
     ): LessonPlayerState? {
-        val initial = read.lessonState(index) ?: return null
+        val task = read.tasks.getOrNull(index) as? MistakePracticeTask.Lesson ?: return null
+        practiceDraft = task.draft
+        val initial = read.lessonState(index)?.copy(notebook = true)?.restorePractice(task.draft) ?: return null
+        task.submitted?.let { return initial.copy(answers = mapOf(task.step.id to LessonAnswer.Activity(it.answer)), reviewing = true) }
         val step = initial.currentStep ?: return initial
         lessonSent = heldLesson(step.id)
+        if (task.draft != null && lessonSent == null) return initial
         val encoded = saved.get<String>("answer:${step.id}") ?: return initial
         val answer =
             runCatching {
@@ -746,6 +834,8 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
                         step,
                         entry.tutorAvailable,
                         entry.snapshot.question,
+                        entry.draft,
+                        entry.submitted,
                     ),
                 )
             } else {
@@ -765,7 +855,10 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
         }
     return PracticeQuestions(
         roundId = roundId,
-        progress = progress,
+        progress =
+            progress.filterNot { prior ->
+                prior.answerId != null && practice.any { it.submitted?.feedback?.answerId == prior.answerId }
+            },
         ideasFirst = practice.filter { it.ideasFirst }.mapTo(mutableSetOf()) { it.mistakeId.toString() },
         questions = tasks.mapNotNull { (it as? MistakePracticeTask.Bank)?.question },
         words = trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>(),

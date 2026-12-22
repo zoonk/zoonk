@@ -11,6 +11,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { MessageScrollerContent, MessageScrollerItem } from "@zoonk/ui/components/message-scroller";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { MessageSquareTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense, useState } from "react";
@@ -25,7 +26,6 @@ import {
   ThreadViewport,
   ThreadViewportSkeleton,
 } from "./lesson-question-thread-viewport";
-import { EarlierTurns, QuestionTurn, SENDING_TURN_ID, SendingTurn } from "./lesson-question-turn";
 import { useModuleSubject } from "./module-subject";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
@@ -207,7 +207,10 @@ function useTurnKeys(state: LessonQuestionController["state"]) {
 
 type QuestionThreadProps = { identity: TutorIdentity; quote?: React.ReactNode };
 
+const turns = createOnDemand(() => import("./lesson-question-turn"));
+
 function ThreadTurns({ identity, quote }: QuestionThreadProps) {
+  const { EarlierTurns, QuestionTurn, SENDING_TURN_ID, SendingTurn } = turns.useRequiredModule();
   const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
 

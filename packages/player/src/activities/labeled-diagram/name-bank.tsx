@@ -65,7 +65,6 @@ function NameChip({
 
 export function NameBank({
   activeNumber,
-  extraNames,
   isLocked,
   names,
   onPlace,
@@ -73,8 +72,6 @@ export function NameBank({
   activeNumber: number | null;
   /** Checked, the names left over stay where they were, so the spots under them hold still. */
   isLocked: boolean;
-  /** How many names belong to no spot, so the learner knows some are left over. */
-  extraNames: number;
   names: readonly string[];
   onPlace: (name: string) => void;
 }) {
@@ -97,44 +94,21 @@ export function NameBank({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className={cn("text-muted-foreground text-xs", isLocked && "invisible")}>
-        {activeNumber === null
-          ? t("Every spot has a name. Pick a spot to change it.")
-          : t("Pick a name for spot {number}, or drag it onto any spot.", {
-              number: String(activeNumber),
-            })}
-        {extraNames > 0 && (
-          <>
-            {" "}
-            {t(
-              "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}",
-              { count: extraNames },
-            )}
-          </>
-        )}
-      </p>
-
-      <ul
-        aria-label={isLocked ? t("Names left over") : t("Names")}
-        className="flex flex-wrap gap-2"
-        inert={isLocked}
-        ref={listRef}
-      >
-        {names.map((name, index) => (
-          <li key={name}>
-            {isLocked ? (
-              <span className={LEFT_OVER_CLASS}>{name}</span>
-            ) : (
-              <NameChip
-                activeNumber={activeNumber}
-                name={name}
-                onPlace={() => place(name, index)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul
+      aria-label={isLocked ? t("Names left over") : t("Names")}
+      className="flex flex-wrap gap-2"
+      inert={isLocked}
+      ref={listRef}
+    >
+      {names.map((name, index) => (
+        <li key={name}>
+          {isLocked ? (
+            <span className={LEFT_OVER_CLASS}>{name}</span>
+          ) : (
+            <NameChip activeNumber={activeNumber} name={name} onPlace={() => place(name, index)} />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

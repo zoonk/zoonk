@@ -60,6 +60,7 @@ const TRANSCRIPTION_PROMPT =
 const TRANSCRIPTION_VERSION = "5";
 
 export type TranscribeSpeechParams = {
+  practice?: boolean;
   audio: Uint8Array;
   language: string;
   model?: TranscriptionModelId;
@@ -72,17 +73,14 @@ export type SpeechTranscript = { text: string };
  * Given the locale, MAI-Transcribe rejects a language it can't hear instead of guessing one. Gemini
  * guesses the language without one: it wrote French "un" as 啊 and Portuguese "Cem" as Spanish "Sí".
  */
-function getProviderOptions(language: string) {
+function getProviderOptions(language: string, prompt: string) {
   const code = getBaseLanguage(language);
 
   return {
     azure: { locales: [code], transcribeStyle: "verbatim" },
     gateway: NO_PROMPT_TRAINING,
     google: { languageCodes: [code] } satisfies GoogleTranscriptionModelOptions,
-    openai: {
-      language: code,
-      prompt: TRANSCRIPTION_PROMPT,
-    } satisfies OpenAITranscriptionModelOptions,
+    openai: { language: code, prompt } satisfies OpenAITranscriptionModelOptions,
   };
 }
 
@@ -163,11 +161,16 @@ export async function transcribeSpeech({
   audio: recording,
   language,
   model = defaultModel,
+  practice = false,
 }: TranscribeSpeechParams) {
+  const prompt = practice
+    ? "Transcribe this short speech verbatim. Preserve repetitions, false starts and mistakes. Never complete a phrase or add words. Return empty text for silence, breathing or background noise alone."
+    : TRANSCRIPTION_PROMPT;
+
   const run = startTaskRun({
     analytics,
     promptVersion: TRANSCRIPTION_VERSION,
-    systemPrompt: TRANSCRIPTION_PROMPT,
+    systemPrompt: prompt,
     task: "transcribe-speech",
   });
 
@@ -178,7 +181,7 @@ export async function transcribeSpeech({
       transcribe({
         audio,
         model: zoonkGateway.transcriptionModel(model),
-        providerOptions: getProviderOptions(language),
+        providerOptions: getProviderOptions(language, prompt),
       }),
     model,
   );

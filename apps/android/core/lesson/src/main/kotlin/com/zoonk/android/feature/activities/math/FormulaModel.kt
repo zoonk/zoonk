@@ -1,19 +1,26 @@
 package com.zoonk.android.feature.activities.math
 
 import com.zoonk.android.feature.activities.ActivityExpression
+import com.zoonk.android.feature.activities.SnapRange
+import com.zoonk.android.feature.activities.code.withinTolerance
+import com.zoonk.android.feature.activities.sliderStop
+import com.zoonk.android.feature.activities.sliderStops
+import com.zoonk.android.feature.activities.sliderValue
+import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.ui.components.niceDomain
 import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.roundForDisplay
+import com.zoonk.api.models.ActivityNamedValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsOutputsInner
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 internal typealias FormulaFields = PlayableLibraryStepActivityContentFormulaModelFields
-internal typealias ModelOutput = PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
-internal typealias ModelVariable = PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
+internal typealias ModelOutput = TutorActivityFormulaModelFieldsOutputsInner
+internal typealias ModelVariable = TutorActivityFormulaModelFieldsVariablesInner
 internal typealias ModelValues = Map<String, Double>
 internal typealias PlotPoints = List<Pair<Double, Double>>
 
@@ -34,7 +41,6 @@ internal data class ModelReadout(
     val output: ModelOutput,
     val value: Double?,
     val before: Double?,
-    val change: Change?,
 )
 
 /** Main's `ModelView`: what the chart, the readouts and the text alternative show for the sliders and what-ifs. */
@@ -47,7 +53,6 @@ internal data class ModelView(
     val compared: Pair<Double, Double>?,
     val current: PlotPoints,
     val delta: Change?,
-    val readoutBaseline: Baseline?,
     val readouts: List<ModelReadout>,
     val x: Double,
     val yDomain: ClosedFloatingPointRange<Double>,
@@ -55,9 +60,28 @@ internal data class ModelView(
 
 /** Where a numeric check's answer sits on the chart's x axis: a repeated input takes its last value, as core reads it. */
 internal fun answerX(
-    inputs: List<PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner>?,
+    inputs: List<ActivityNamedValue>?,
     axis: ModelVariable,
 ): Double = inputs?.lastOrNull { it.name == axis.name }?.`value` ?: axis.initial
+
+internal fun practiceTarget(
+    axis: ModelVariable,
+    charted: ModelOutput,
+    values: ModelValues,
+    check: NumericCheck,
+    places: Int?,
+    isCorrect: Boolean?,
+): Pair<Double, Double>? {
+    if (isCorrect != false) return null
+    val range = SnapRange(axis.min, axis.max, axis.step)
+    val near = sliderStop(values.getValue(axis.name), range)
+    return (0..sliderStops(range)).sortedBy { abs(it - near) }.firstNotNullOfOrNull { stop ->
+        val x = sliderValue(stop, range)
+        val y = ActivityExpression.evaluate(charted.formula, values + (axis.name to x)) ?: return@firstNotNullOfOrNull null
+        val reading = places?.let { roundForDisplay(y, digits = it) } ?: y
+        if (withinTolerance(check.answer, check.tolerance, reading)) x to y else null
+    }
+}
 
 internal fun startingValues(variables: List<ModelVariable>): ModelValues = variables.associate { it.name to it.initial }
 
@@ -115,13 +139,19 @@ internal fun chartedOutput(
 internal fun chartAxis(fields: FormulaFields): ModelVariable? =
     fields.variables.find { it.name == fields.plot?.x } ?: fields.variables.firstOrNull()
 
+/** A reading shown at the answer's [places] changes by the difference of the readings as shown, so 0,2 A to 0,3 A is +0,1 A. */
 private fun shownChange(
     output: ModelOutput,
     value: Double?,
     before: Double?,
+    places: Int?,
 ): Change? {
     if (value == null || before == null) return null
     val unit = output.unit
+    if (places != null) {
+        val amount = roundForDisplay(roundForDisplay(value, unit, places) - roundForDisplay(before, unit, places), unit, places)
+        return if (amount == 0.0) null else Change(amount, places)
+    }
     val amount = roundForDisplay(value, unit) - roundForDisplay(before, unit)
     val shared = min(displayDigits(value, unit), displayDigits(before, unit))
     return if (amount == 0.0) null else Change(amount, max(displayDigits(amount, unit), shared))
@@ -133,6 +163,8 @@ internal fun modelView(
     charted: ModelOutput,
     sliders: ModelValues,
     events: ModelValues,
+    rounded: String? = null,
+    places: Int? = null,
 ): ModelView {
     val now = sliders + events
     val x = sliders[axis.name] ?: axis.initial
@@ -146,12 +178,6 @@ internal fun modelView(
             fields.variables.any { it.name != axis.name && sliders[it.name] != it.initial } -> startWithEvents
             else -> null
         }
-    val readoutBaseline =
-        when {
-            baseline?.kind == BaselineKind.WhatIf -> baseline
-            fields.variables.any { sliders[it.name] != it.initial } -> startWithEvents
-            else -> null
-        }
     val baselineCurve = baseline?.let { curveAt(it.values) }
     val chartedNow = outputAt(charted, now)
     val chartedBefore = baseline?.let { outputAt(charted, it.values + (axis.name to x)) }
@@ -159,8 +185,8 @@ internal fun modelView(
     val readouts =
         fields.outputs.map { output ->
             val value = outputAt(output, now)
-            val before = readoutBaseline?.let { outputAt(output, it.values) }
-            ModelReadout(output, value, before, shownChange(output, value, before))
+            val before = baseline?.takeIf { it.kind == BaselineKind.WhatIf }?.let { outputAt(output, it.values) }
+            ModelReadout(output, value, before)
         }
     val compared = fields.compareAt?.let { at -> outputAt(charted, now + (axis.name to at))?.let { at to it } }
 
@@ -176,8 +202,14 @@ internal fun modelView(
         chartedNow = chartedNow,
         compared = compared,
         current = curveAt(now),
-        delta = if (baseline?.kind == BaselineKind.WhatIf) shownChange(charted, chartedNow, chartedBefore) else null,
-        readoutBaseline = readoutBaseline,
+        delta =
+            if (baseline?.kind ==
+                BaselineKind.WhatIf
+            ) {
+                shownChange(charted, chartedNow, chartedBefore, places.takeIf { charted.id == rounded })
+            } else {
+                null
+            },
         readouts = readouts,
         x = x,
         yDomain = niceDomain((everyCurve + listOfNotNull(baselineCurve)).flatMap { curve -> curve.map { it.second } }),

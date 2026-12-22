@@ -3,6 +3,7 @@ import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
+import { restorePractice } from "./lesson-place";
 import {
   canSelfCorrect,
   getExplanationsAfter,
@@ -26,6 +27,7 @@ function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlay
     answers: omitKeys(state.answers, ids),
     firstAttempts: { ...state.firstAttempts, ...Object.fromEntries(attempts) },
     results: omitKeys(state.results, ids),
+    revealed: omitKeys(state.revealed, ids),
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },
   };
 }
@@ -70,7 +72,13 @@ export function showPosition(state: LessonPlayerState, position: number): Lesson
 
 export function enterPosition(state: LessonPlayerState, position: number): LessonPlayerState {
   const id = state.queue[position] ?? "";
-  return showPosition(startsOver(state, position) ? startOver(state, [id]) : state, position);
+
+  const entered = showPosition(
+    startsOver(state, position) ? startOver(state, [id]) : state,
+    position,
+  );
+
+  return restorePractice(entered);
 }
 
 function leaveQuickCheck(state: LessonPlayerState): LessonPlayerState {

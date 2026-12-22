@@ -11,7 +11,7 @@ extension ActivityRenderer {
 }
 
 struct NotationPlayerFields: Decodable, Hashable, Sendable {
-  enum View: String, Decodable, Hashable, Sendable {
+  enum View: String, Codable, Hashable, Sendable {
     case staff, tab
   }
 

@@ -8,7 +8,7 @@ import { useLessonInteraction } from "./lesson-player-interaction";
 import { useScreenTurns } from "./use-screen-turns";
 
 export function useLessonKeyboard() {
-  const { state } = useLessonPlayer();
+  const { state, screen } = useLessonPlayer();
   const primary = useLessonPrimary();
   const runPrimary = useRunPrimary();
   const { isPaused } = useLessonInteraction();
@@ -16,7 +16,11 @@ export function useLessonKeyboard() {
   const turns = useScreenTurns({ keepFocus: true });
 
   useEnterKey(() => {
-    if (isPaused || state.phase === "completed") {
+    if (
+      (screen.step?.kind === "activity" && screen.step.content.template === "speak") ||
+      isPaused ||
+      state.phase === "completed"
+    ) {
       return false;
     }
 

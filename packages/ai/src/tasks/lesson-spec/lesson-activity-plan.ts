@@ -15,6 +15,7 @@ import {
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
+import { isSkillMismatch, practiceFitSchema } from "./practice-gap";
 
 const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
@@ -27,7 +28,12 @@ const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRule
 const defaultModel = "openai/gpt-6.1-sol";
 const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
 
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a tool is chosen. */
 const schema = z.object({
+  drawingSkill: z.boolean(),
+  speakingSkill: z.boolean(),
+  writingSkill: z.boolean(),
+  practiceFit: practiceFitSchema,
   screens: z.array(
     z.object({
       activityTemplate: z.string(),
@@ -37,6 +43,7 @@ const schema = z.object({
     }),
   ),
 });
+/* oxlint-enable eslint/sort-keys */
 
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
@@ -153,16 +160,28 @@ export function applyLessonActivityPlan({
   proposed,
   spec,
   templateIds,
+  drawingSkill,
+  speakingSkill,
+  writingSkill,
 }: {
   proposed: readonly Proposed[];
   spec: LessonSpec;
   templateIds: ReadonlySet<string>;
+  drawingSkill?: boolean;
+  speakingSkill?: boolean;
+  writingSkill?: boolean;
 }): { changes: PlannedActivityChange[]; spec: LessonSpec } {
   const accepted = new Map(
     proposed
       .filter(
         (change) =>
           templateIds.has(change.activityTemplate) &&
+          !isSkillMismatch({
+            drawingSkill,
+            speakingSkill,
+            template: change.activityTemplate,
+            writingSkill,
+          }) &&
           changesScreen({ screen: change.screen, spec }),
       )
       .map((change) => [change.screen - 1, change] as const),
@@ -221,11 +240,25 @@ export async function planLessonActivities(params: LessonActivityPlanParams) {
     task: "lesson-activity-plan",
   });
 
+  const { practiceFit } = result.output;
+
   const data = applyLessonActivityPlan({
-    proposed: result.output.screens,
+    drawingSkill: result.output.drawingSkill,
+    proposed: practiceFit.limitation ? [] : result.output.screens,
+    speakingSkill: result.output.speakingSkill,
     spec: params.spec,
     templateIds: new Set(params.activityTemplates.map((template) => template.id)),
+    writingSkill: result.output.writingSkill,
   });
 
-  return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
+  const { action, limitation, template } = practiceFit;
+  const screen = params.spec.screens.findIndex((entry) => entry.kind === "application");
+
+  if (limitation && screen !== -1) {
+    data.spec.practiceLosses = [
+      { action, limitation, reason: "missingTool", screen, skill: params.spec.canDo, template },
+    ];
+  }
+
+  return { data, provenance, systemPrompt, trace: practiceFit, usage: result.usage, userPrompt };
 }

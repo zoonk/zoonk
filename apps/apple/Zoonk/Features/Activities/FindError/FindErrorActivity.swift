@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let findError = ActivityRenderer(
     template: "findError",
-    grade: ActivityExpectedAnswer.grader(FindErrorFields.self) { .selection([$0.errorStepId]) },
+    expected: { .selection([$0.errorStepId]) },
     explain: { (checked: ActivityChecked, fields: FindErrorFields) in
       AnyView(FindErrorExplain(fields: fields, isCorrect: checked.isCorrect))
     },

@@ -1,0 +1,786 @@
+[
+  {
+    "id": "pt-model-cell-scale",
+    "expectations": "Draw a reference and a movable guide to the same scale. Let the learner measure and calculate unaided. The numeric check grades their proposed length regardless of guide position.",
+    "input": {
+      "courseTitle": "Biologia celular",
+      "chapterTitle": "Organização e diversidade das células",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Comparar tamanhos reais de células e estruturas mostradas em imagens",
+        "description": "Usar barras de escala para descobrir tamanhos reais sem se enganar pela ampliação das imagens.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B, sem barras de escala: A com 120 unidades gráficas de diâmetro e B com 80, sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "Num relatório de laboratório, a célula A aparece maior que a B. Será que ela também é maior de verdade?",
+            "skills": []
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Imagine dividir 1 milímetro da régua em 1.000 partes iguais: cada parte é um micrômetro, escrito µm. Essa unidade permite expressar comprimentos pequenos, como os de muitas células.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A com diâmetro de 120 unidades gráficas e, abaixo, um traço de 40 unidades rotulado 5 µm; B com diâmetro de 80 unidades gráficas e, abaixo, um traço de 20 unidades rotulado 5 µm; sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "Qual célula tem o maior diâmetro real: A, B ou as duas têm o mesmo? Resposta: B; a alternativa tentadora é A, por ocupar mais espaço na tela.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A com diâmetro de 120 unidades gráficas e, abaixo, um traço de 40 unidades rotulado 5 µm; B com diâmetro de 80 unidades gráficas e, abaixo, um traço de 20 unidades rotulado 5 µm; sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "O traço é a barra de escala: seu comprimento representa a medida indicada. B é maior de verdade porque cabem quatro barras de 5 µm em sua largura, contra três em A.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A com diâmetro de 120 unidades gráficas e, abaixo, um traço de 40 unidades rotulado 5 µm; B com diâmetro de 80 unidades gráficas e, abaixo, um traço de 20 unidades rotulado 5 µm; sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "Resolver em etapas: contar três barras em A; calcular 3 × 5 = 15 µm; contar quatro em B; calcular 4 × 5 = 20 µm. Comparar os resultados: B tem o maior diâmetro, apesar da imagem menor.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como C e D: C com diâmetro de 120 unidades gráficas e barra de 30 unidades rotulada 1 µm; D com diâmetro de 80 unidades gráficas e barra de 40 unidades rotulada 3 µm; sem medidas reais das células ou divisões adicionais.",
+            "visualKind": "picture",
+            "brief": "Pedir os diâmetros reais de C e D para decidir qual é maior: C = 4 µm e D = 6 µm, portanto D. Incluir a resposta tentadora C = 4 µm e D = 2 µm, que ignora o valor escrito na segunda barra.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Comparação de duas versões da mesma imagem, identificadas como 1 e 2: na versão 1, célula circular com diâmetro de 60 unidades gráficas e barra de 20 unidades rotulada 2 µm; na versão 2, célula idêntica com diâmetro de 120 unidades gráficas e barra de 40 unidades também rotulada 2 µm.",
+            "visualKind": "picture",
+            "brief": "Ampliar a imagem junto com sua barra não muda a medida real: nas duas versões, cabem três barras de 2 µm na célula. Seu diâmetro continua sendo 6 µm.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma célula oval esquemática com largura de 240 unidades gráficas, contendo uma estrutura interna oval horizontal com comprimento de 60 unidades, indicada pelo rótulo estrutura interna; abaixo da célula, barra de 20 unidades rotulada 1 µm.",
+            "visualKind": "picture",
+            "brief": "A barra também serve para medir estruturas internas da célula. Neste exemplo, a estrutura destacada tem três comprimentos da barra de 1 µm, portanto mede 3 µm.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Para registrar uma imagem de laboratório, medir a estrutura interna: shapes mostra célula de 320 unidades, estrutura horizontal de x=100 a x=220 e barra de 40 unidades valendo 2 µm. Arrastar uma guia de 40 unidades sem leitura automática e ajustar outro slider de 0 a 20 µm, passo 1, inicialmente em 1; conferir o valor informado, aceitando 6 µm em qualquer posição da guia.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Duas imagens esquemáticas de estruturas celulares ovais horizontais, identificadas como E e F: E com comprimento de 120 unidades gráficas e barra de 40 unidades rotulada 2 µm; F com comprimento de 60 unidades gráficas e barra de 30 unidades rotulada 3 µm; sem divisões auxiliares ou comprimentos reais informados.",
+            "visualKind": "picture",
+            "brief": "Sem guia móvel, comparar os comprimentos reais das estruturas E e F: E é maior, F é maior ou são iguais? Resposta: iguais, ambas com 6 µm; incluir E maior como opção tentadora pelo tamanho na tela.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Comparar comprimentos reais contando quantas barras de escala cabem em cada estrutura e multiplicando pelo valor da barra.",
+            "example": "Uma célula com três barras de 5 µm mede 15 µm; outra com quatro barras de 5 µm mede 20 µm.",
+            "hard": true,
+            "name": "Comparar estruturas celulares pela barra de escala",
+            "topic": "Escala de imagens celulares",
+            "useCase": "Interpretar imagens de microscopia em relatórios, livros e atividades de laboratório."
+          }
+        ],
+        "title": "Escala das células e organelas"
+      }
+    }
+  },
+  {
+    "id": "pt-model-closed-circuit",
+    "expectations": "Trace every pair of contacts. The lamp lights only across distinct contacts. Both orientations work, a gap stays open and the drawing warns about short circuits.",
+    "input": {
+      "courseTitle": "Física",
+      "chapterTitle": "Circuitos elétricos simples",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Completar as ligações entre uma pilha e uma lâmpada para acendê-la",
+        "description": "Como montar um caminho completo que passe pela lâmpada, sem ligar diretamente as duas pontas da pilha.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Lorena troca a pilha de uma lanterninha, mas a lâmpada continua apagada. Que caminho precisa existir para ela acender?",
+            "skills": []
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pequena lâmpada de filamento vista de lado, com vidro, lateral metálica marcada A e pontinha metálica da base marcada B; uma faixa não metálica separa A de B.",
+            "visualKind": "picture",
+            "brief": "Assim como um plugue precisa encostar na tomada, o fio precisa encostar no metal da lâmpada, não no vidro. Mostrar uma pequena lâmpada de filamento: os pontos de ligação são a lateral metálica e a pontinha metálica da base, separadas entre si.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": "Uma pilha com pontas + e − identificadas e uma pequena lâmpada de filamento sem indicação de brilho; um único fio liga + à pontinha metálica da base B, enquanto a lateral metálica A e a ponta − estão livres.",
+            "visualKind": "picture",
+            "brief": "Uma pilha boa tem apenas um fio ligando sua ponta + à base de uma lâmpada compatível; a lateral está livre: o que você espera observar? Opções: brilho normal, brilho fraco, nenhum brilho; correta: nenhum brilho; tentadora: brilho fraco.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pilha com pontas + e − identificadas e uma pequena lâmpada de filamento acesa; um fio liga + à pontinha metálica da base B e outro liga a lateral metálica A a −, com o filamento visível unindo A e B por dentro da lâmpada.",
+            "visualKind": "picture",
+            "brief": "A lâmpada fica apagada: não basta receber uma ligação, é preciso um caminho completo de uma ponta da pilha à outra, passando por dentro dela. Essa montagem é um circuito fechado; mostrar + ligado à base e a lateral ligada a −.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": "Montagem de uma pilha com + e − identificados e uma pequena lâmpada de filamento com lateral A e base B; revelar sucessivamente o fio de − até A e o fio de + até B, mostrando brilho somente após a segunda ligação.",
+            "visualKind": "picture",
+            "brief": "Montar, passo a passo, uma pilha e uma lâmpada compatíveis: primeiro ligar − à lateral metálica; depois ligar + à pontinha metálica da base. Revelar uma ligação por vez e, ao completar o caminho pela lâmpada, mostrar que ela acende.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Uma pilha com + e − identificados e uma pequena lâmpada de filamento apagada; um fio liga + à lateral metálica A, enquanto outro sai de − e termina solto; vidro, lateral A e pontinha metálica da base B estão identificados.",
+            "visualKind": "picture",
+            "brief": "Com + já ligado à lateral A, o outro fio sai de −: onde sua ponta livre deve encostar para acender a lâmpada? Opções: base B, lateral A, vidro; correta: base B; tentadora: lateral A, por também ser metálica.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pilha com + e − identificados e uma pequena lâmpada de filamento apagada; um fio liga + à lateral A e outro liga a base B até perto de −, deixando um pequeno espaço claramente visível entre o fio e a pilha.",
+            "visualKind": "picture",
+            "brief": "Uma única interrupção basta para apagar a lâmpada, mesmo que todo o resto continue ligado. Mostrar a montagem anterior com um pequeno espaço entre um fio e a ponta da pilha.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pilha com + e − identificados, unidos diretamente por um único fio, sem lâmpada no caminho; símbolo de alerta ao lado da montagem e legenda 'Não fazer com pilha real'.",
+            "visualKind": "picture",
+            "brief": "Ligar + diretamente a − com um fio cria um curto-circuito: a pilha e o fio podem esquentar muito, sem precisar passar pela lâmpada. Mostrar essa ligação apenas como alerta na simulação; nunca fazê-la com uma pilha real.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Na simulação de uma lanterninha, usar shapes e dois controles para mover as pontas dos fios, já presos a + e −, entre posições físicas: solta, lateral A e base B. Começar com ambas soltas; mostrar brilho e leitura 1 somente com uma ponta em A e outra em B, aceitar as duas combinações e alertar para curto quando ambas encostarem no mesmo metal.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Completar um caminho entre as duas pontas da pilha que passe pela lâmpada, sem uni-las diretamente.",
+            "example": "Ligar + à base metálica da lâmpada e sua lateral metálica a − para fazê-la acender.",
+            "hard": true,
+            "name": "Completar um circuito de pilha e lâmpada",
+            "topic": "Circuito elétrico fechado",
+            "useCase": "Montar uma pequena iluminação a pilha ou identificar uma ligação solta em uma lanterninha."
+          }
+        ],
+        "title": "Circuito elétrico fechado"
+      }
+    }
+  },
+  {
+    "id": "pt-model-starlight",
+    "expectations": "Let the learner change external illumination. Only the source still shines without it. The drawing and reading must agree. Never turn the observation into a quiz on familiar names.",
+    "input": {
+      "courseTitle": "Astronomia",
+      "chapterTitle": "Astros e seus movimentos aparentes",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Reconhecer o Sol como estrela e evitar olhar diretamente para ele",
+        "description": "O Sol produz luz como as outras estrelas, mas sua proximidade exige cuidados para proteger os olhos.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "O Sol ilumina o quintal de Cauê; à noite, as estrelas parecem só pontinhos. Por que o Sol parece tão diferente delas?",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Uma lâmpada acesa produz a luz que ilumina o quarto: essa luz nasce na própria fonte. É isso que queremos dizer com produzir luz própria.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Se víssemos o Sol de uma distância semelhante à das estrelas do céu noturno, como ele apareceria? Opções: “Um pontinho luminoso” (correta) e “Um grande disco luminoso” (tentadora, por imaginar que seu tamanho real determina sozinho sua aparência).",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "O Sol produz sua própria luz: ele é uma estrela, assim como as que vemos à noite. Parecer um disco, em vez de um pontinho, não muda o que ele é.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma rua em perspectiva com dois postes idênticos acesos, um próximo e outro distante, identificados como “mais perto” e “mais longe”; o poste distante e sua lâmpada aparecem menores.",
+            "visualKind": "picture",
+            "brief": "Uma mesma luz parece menor quando está mais longe, como os postes ao longo de uma rua. O Sol parece maior porque está muito mais perto de nós que as outras estrelas; de muito longe, também pareceria um pontinho.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Uma legenda diz: “O Sol não é estrela, pois aparece como um disco”. Pedir que o learner escolha a correção: “A proximidade explica essa aparência” (correta) ou “Estrelas só produzem luz à noite” (tentadora).",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Esquema fora de escala com Sol, Lua e Terra identificados; setas mostram luz saindo do Sol, atingindo a Lua e seguindo da Lua até a Terra.",
+            "visualKind": "picture",
+            "brief": "A Lua aparece iluminada porque devolve parte da luz que recebe do Sol, não porque produz essa luz. Portanto, aparecer brilhante no céu não basta para ser uma estrela.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Por estar tão perto de nós, a luz do Sol chega muito intensa e pode lesionar os olhos mesmo sem causar dor. Nunca olhe diretamente para ele.",
+            "skills": [1]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Óculos escuros comuns não tornam seguro olhar diretamente para o Sol. Para conhecer sua aparência sem esse risco, observe fotografias ou vídeos.",
+            "skills": [1]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Rosana quer observar detalhes do Sol e tem óculos escuros comuns e uma fotografia feita por um observatório. Perguntar qual opção usar: “Examinar a fotografia” (correta) ou “Olhar para o Sol com os óculos” (tentadora).",
+            "skills": [1]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Num simulador de museu, mostrar os astros A e B recebendo luz externa: A também produz luz; B apenas devolve a recebida, sem revelar isso de início. O learner desliga a chegada de luz externa e observa qual continua luminoso; o desenho responde e a leitura mostra quantos permanecem luminosos, verificando o estado final com a iluminação externa desligada e um astro luminoso.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer que o Sol é uma estrela que produz luz própria, apesar de parecer diferente das estrelas distantes.",
+            "example": "O Sol parece um disco por estar perto de nós, mas produz luz como as estrelas que parecem pontinhos.",
+            "hard": false,
+            "name": "Reconhecer o Sol como estrela",
+            "topic": "Sol e estrelas",
+            "useCase": "Interpretar imagens e explicações sobre os pontos luminosos do céu."
+          },
+          {
+            "description": "Escolher formas de observar imagens do Sol sem olhar diretamente para ele.",
+            "example": "Examinar uma fotografia do Sol em vez de olhar para ele usando óculos escuros comuns.",
+            "hard": false,
+            "name": "Evitar a observação solar direta",
+            "topic": "Segurança na observação solar",
+            "useCase": "Proteger os olhos ao conhecer a aparência do Sol."
+          }
+        ],
+        "title": "Estrelas e o Sol"
+      }
+    }
+  },
+  {
+    "id": "pt-model-piano-landmarks",
+    "expectations": "The piano plays C, E, D in order. The bridge, prompt and hints must fit the actual octave even though the plan asks for an unlabeled keyboard. There is one pair of black keys, on the left, a group of three on the right and a printed C on the first white key. No search for a pair in the middle or for another octave. Teach positions relative to the black keys so they transfer to a real piano.",
+    "input": {
+      "courseTitle": "Teoria musical",
+      "chapterTitle": "Notas musicais no teclado",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Localizar e tocar dó, ré e mi no teclado.",
+        "title": "Notas dó, ré e mi no piano",
+        "skills": [
+          {
+            "hard": true,
+            "name": "Localizar e tocar dó, ré e mi",
+            "topic": "Dó, ré e mi",
+            "example": "Localizar dó antes de duas teclas pretas e tocar dó–mi–ré.",
+            "useCase": "Começar a tocar pequenas sequências no piano ou em um teclado virtual.",
+            "description": "Usar o grupo de duas teclas pretas para encontrar dó, ré e mi e tocar esses sons na ordem pedida."
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Murilo tenta repetir três sons no piano, mas perde a tecla por onde começou. Como encontrar o começo de novo sem testar tecla por tecla?",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "As teclas pretas servem de referência: dó é a tecla branca imediatamente à esquerda de um grupo de duas pretas. Mostrar essa posição em um trecho que também contenha um grupo de três.",
+            "skills": [0],
+            "visual": "Teclado visto de cima, com sete teclas brancas completas, um grupo de duas teclas pretas e um grupo de três; somente a branca imediatamente à esquerda do grupo de duas tem o rótulo dó.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "guess",
+            "brief": "Perguntar: “Para continuar a sequência a partir de dó, quais teclas você acha que Murilo vai usar?” Opções: “As duas brancas seguintes” (correta) e “A preta vizinha e a branca seguinte” (tentadora por seguir todas as teclas em ordem); revelar a resposta ao escolher.",
+            "skills": [0],
+            "visual": "Teclado visto de cima, com sete teclas brancas completas, um grupo de duas teclas pretas e um grupo de três; somente a branca imediatamente à esquerda do grupo de duas tem o rótulo dó.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Ré é a próxima tecla branca à direita de dó: ela fica entre as duas pretas. A preta vizinha também produz som, mas não é o próximo som desta sequência.",
+            "skills": [0],
+            "visual": "Teclado visto de cima, com sete teclas brancas completas e grupos de duas e três pretas; dó está rotulado antes do grupo de duas, e ré está rotulado na branca entre essas duas pretas.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Mi é a próxima branca à direita de ré, logo depois do grupo de duas pretas. Mostrar apenas o piano com dó, ré e mi identificados em português, tocar C4–D4–E4 e permitir explorar o som dessas teclas.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "keyboardFretboard"
+          },
+          {
+            "kind": "check",
+            "brief": "Mostrar uma marca na branca entre duas pretas e perguntar qual nome corresponde àquela tecla: ré (correta), dó ou mi. Incluir mi como erro tentador de quem avança uma branca a mais.",
+            "skills": [0],
+            "visual": "Trecho de teclado visto de cima, com sete teclas brancas e grupos de duas e três pretas, sem nomes; um ponto marca apenas a tecla branca entre as duas pretas.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "workedExample",
+            "brief": "Demonstrar como tocar dó–ré–mi, revelando um passo por vez: encontrar o par de pretas e tocar a branca anterior; tocar a branca seguinte; tocar mais uma branca à direita. Cada passo destaca somente a tecla correspondente.",
+            "skills": [0],
+            "visual": "Trecho de teclado visto de cima, com sete teclas brancas e grupos de duas e três pretas; as três brancas ao redor do grupo de duas têm os rótulos dó, ré e mi, com destaque móvel em uma tecla por vez.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Você vai experimentar uma pequena frase no piano: tocar dó–mi–ré, uma tecla por vez, em um teclado sem nomes e sem teclas previamente pressionadas. Usar somente piano, target [C4, E4, D4], byEar false; o instrumento soa a cada toque e verifica as três teclas na ordem pedida.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "keyboardFretboard"
+          },
+          {
+            "kind": "check",
+            "brief": "Julgar: “Para tocar dó–ré–mi, posso usar a tecla preta vizinha de dó como segundo som.” Veredito: errado; incluir “certo” como resposta tentadora de quem conta todas as teclas, em vez de seguir pelas brancas.",
+            "skills": [0],
+            "visual": "Trecho de teclado visto de cima, com sete teclas brancas e grupos de duas e três pretas; somente dó está rotulado, e a tecla preta imediatamente à sua direita tem um ponto de interrogação.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          }
+        ],
+        "description": "Encontrar dó, ré e mi pelas teclas pretas e tocar pequenas sequências com esses três sons.",
+        "estimatedMinutes": 3
+      }
+    }
+  },
+  {
+    "id": "hands-pt-34",
+    "expectations": "Use setup.repotting without authored shapes to set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "Jardinagem",
+      "chapterTitle": "Cultivo de plantas em vasos",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Plantar uma muda sem enterrar a base das folhas.",
+        "description": "Como passar uma muda de clorofito para um vaso, mantendo as raízes protegidas e a base das folhas descoberta.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Davi ganhou um clorofito num saquinho e quer passá-lo para um vaso do apartamento. Quanto da muda deve ficar enterrado para ela ficar firme?",
+            "skills": []
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Muda de clorofito fora da embalagem, com folhas inteiras e raízes visíveis envolvendo um bloco de terra; uma indicação identifica o conjunto como torrão.",
+            "visualKind": "picture",
+            "brief": "As raízes da muda seguram um bloco de terra: esse conjunto é o torrão. Mantê-lo inteiro durante a troca protege as raízes.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": "Corte lateral de um vaso com clorofito, mostrando o torrão inteiro e uma camada de terra que ultrapassa seu topo e cobre o início das folhas; sem marcas de certo ou errado e sem sinais de apodrecimento.",
+            "visualKind": "picture",
+            "brief": "Perguntar: se cobrirmos o início das folhas do clorofito para firmá-lo, o que essa cobertura faz? Opções: “Dá firmeza sem prejudicar a base” (tentadora) e “Favorece o apodrecimento da base” (correta); revelar a resposta ao escolher.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Corte lateral de um vaso com clorofito plantado, com o topo do torrão alinhado ao material ao redor e o início das folhas descoberto; rótulos identificam topo do torrão e base das folhas.",
+            "visualKind": "picture",
+            "brief": "A base enterrada fica úmida demais e mais sujeita a apodrecer, mesmo que pareça firme. No clorofito, manter o topo do torrão no nível do material ao redor deixa o início das folhas descoberto.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Vaso vazio em corte, com furos abertos no fundo e o contorno de um torrão centralizado deixando espaço nas laterais; rótulo identifica os furos.",
+            "visualKind": "picture",
+            "brief": "Os furos no fundo deixam sair a água que sobra da rega. Para este plantio, separar um vaso com furos livres e espaço nas laterais do torrão.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "O material preparado para as raízes crescerem no vaso se chama substrato. Para o clorofito, usar uma mistura pronta indicada para plantas de folhagem em vasos.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": "Corte lateral do plantio final de um clorofito em vaso com furos, torrão centralizado sobre substrato, laterais preenchidas até o topo do torrão e base das folhas descoberta; uma medida vertical indica 2 cm entre a superfície e a borda, e o pratinho está vazio.",
+            "visualKind": "picture",
+            "brief": "Mostrar o plantio em passos: colocar substrato no fundo; retirar o saquinho com apoio no torrão, sem puxar as folhas; centralizar e ajustar o apoio para deixar seu topo 1 a 2 cm abaixo da borda; preencher as laterais até esse topo e acomodar suavemente, sem apertar forte; regar devagar, deixar escorrer e esvaziar o pratinho.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Corte lateral de vaso com furos e torrão de clorofito apoiado baixo, ainda sem preenchimento nas laterais; uma medida vertical marca 4 cm do topo do torrão até a borda, com o início das folhas descoberto.",
+            "visualKind": "picture",
+            "brief": "A muda ainda está solta no vaso, com o topo do torrão 4 cm abaixo da borda; pedir o ajuste para deixá-lo a 2 cm. Correto: levantar o torrão e acrescentar substrato embaixo; incluir a tentadora “colocar mais substrato sobre o torrão”.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "No formulaModel com shapes, mostrar um vaso de 12 cm de altura interna e torrão fixo de 6 cm: dois controles independentes, inteiros, ajustam “Substrato sob o torrão” de 0 a 6 cm e “Substrato sobre o torrão” de 0 a 4 cm, começando em 1 e 2; as laterais acompanham automaticamente o nível total, e o corte muda ao mover os controles. Pedir apoio que deixe o topo do torrão 1 a 2 cm abaixo da borda, sem cobrir sua parte superior; conferir privadamente apoio de 4 ou 5 cm e cobertura de 0 cm, mostrar apenas desenho e controles e contrastar na devolutiva 4/0, aceito, com 4/1, rejeitado por enterrar a base — retirar a embalagem, preencher manualmente e regar ficam fora do modelo.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Se tiver uma muda de clorofito, vaso com furos e substrato, você pode experimentar o plantio agora ou voltar depois. Compare o resultado com o modelo: o início das folhas ficou descoberto, com 1 a 2 cm livres até a borda?",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Corte lateral de vaso com furos e clorofito centralizado, topo do torrão 2 cm abaixo da borda e base das folhas descoberta; o substrato das laterais termina 2 cm abaixo do topo do torrão, deixando parte de suas paredes exposta.",
+            "visualKind": "picture",
+            "brief": "Sem sair da aula, observar o vaso em que faltou substrato nas laterais e escolher como terminar. Correto: completar as laterais até o topo do torrão; tentadora: cobrir também o início das folhas para esconder todo o bloco.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Transferir uma muda para um vaso com furos, preservando o torrão e preenchendo as laterais sem enterrar a base das folhas.",
+            "example": "Plantar um clorofito com o topo do torrão nivelado ao substrato e 2 cm livres até a borda do vaso.",
+            "hard": true,
+            "name": "Plantar uma muda em vaso",
+            "topic": "Plantio em vasos",
+            "useCase": "Passar uma muda comprada em saquinho para o vaso em que será cultivada no apartamento."
+          }
+        ],
+        "title": "Plantio de mudas em vasos"
+      }
+    }
+  },
+  {
+    "id": "hands-en-34",
+    "expectations": "Use setup.repotting without authored shapes to set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
+    "input": {
+      "language": "en",
+      "courseTitle": "Gardening",
+      "chapterTitle": "Container plants",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Move a young plant into a pot without burying its stem",
+        "description": "Plant a young plant at the right depth using a pot with bottom holes and potting mix.",
+        "estimatedMinutes": 5,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": "A cutaway of a newly planted petunia in a pot, with the lower stem visibly buried beneath the surrounding mix and the original block of roots still distinguishable.",
+            "visualKind": "picture",
+            "brief": "Maya moves a young petunia into a larger pot, but its lower stem disappears under the mix. How can she give its roots more room without burying the stem?",
+            "skills": []
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "A young petunia just outside its nursery cup, with its intact block of roots and old mix labeled 'root ball'; the stem and the original top surface of the mix are also labeled.",
+            "visualKind": "picture",
+            "brief": "When a young plant slips out of its nursery cup, its roots often hold the old mix together in one piece. This piece is the root ball.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": "Two same-scale pot cutaways labeled A and B, with identical petunias and the same surrounding mix height: A has the original root-ball surface level with the new mix; B has its root ball lower, with one inch of stem covered.",
+            "visualKind": "picture",
+            "brief": "Two petunias receive the same care after planting: which is more likely to settle in well—A, with the old mix surface level with the new mix, or B, with an inch of stem buried? Answer: A; B is tempting because deeper planting seems to offer stronger support.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "A cutaway of a correctly planted petunia, with the root ball's top level with the surrounding mix and the stem entirely above it; label 'root ball,' 'surrounding mix,' and 'stem.'",
+            "visualKind": "picture",
+            "brief": "Keep this petunia at its original planting depth: the root ball's top should meet the surrounding mix. Burying the stem can keep its base wet and encourage decay rather than provide useful support.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "An angled cutaway of a plant pot showing open bottom holes and water drops passing through them into a saucer.",
+            "visualKind": "picture",
+            "brief": "Use a pot with open holes in its bottom so extra water can escape. A closed-bottom decorative pot can trap water around the roots.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Use potting mix, a growing material made to hold moisture while leaving air spaces in a container. Soil dug from the yard can pack tightly inside a pot.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "You have potting mix and two equally sized pots: one has open bottom holes, and the other has a sealed bottom with a matching saucer. Choose the pot with holes; include the sealed pot as the tempting choice because its saucer makes it look ready for watering.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "A cutaway of a planted petunia with the root-ball surface level with the surrounding mix; a vertical bracket labeled '1–2 inches' spans the empty space from the mix surface to the rim, and the stem remains uncovered.",
+            "visualKind": "picture",
+            "brief": "Leave 1–2 inches between the finished mix surface and the pot's rim so water has room to soak in. Make this space by positioning the whole root ball lower, not by leaving its upper roots exposed.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": "A single cutaway scene of a petunia being planted, with one hand supporting its intact root ball inside a draining pot; show base mix beneath, mix around the sides, an uncovered stem, the empty space below the rim, bottom holes, and a saucer.",
+            "visualKind": "picture",
+            "brief": "Work through planting a petunia with an intact root ball: add base mix to a draining pot; squeeze the nursery cup and slide the plant out while supporting the root ball, never pulling the stem; adjust the base mix until the root-ball top is 1–2 inches below the rim. Fill around the sides to that same level; press gently to settle the mix; water slowly until water exits the holes, then empty the saucer.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "A cutaway of a petunia resting on base mix in a pot before the sides are filled, with a bracket showing 3 inches from the root-ball top to the rim and a separate mark showing the desired surface 1 inch below the rim.",
+            "visualKind": "picture",
+            "brief": "Your root ball's top sits 3 inches below the rim, but you want it 1 inch below: what should you change? Answer: lift the plant and add 2 inches of mix underneath; the tempting wrong move is adding 2 inches over the root ball.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Set this petunia in a live cutaway of an 8-inch-deep pot with open bottom holes and a 3-inch-tall root ball: two independent whole-inch steppers, each ranging from 0 to 8, control 'Mix beneath the root ball' and 'Mix over the root ball,' starting at 1 and 2; show the root ball moving with the base, side mix level with its top, and any top layer visibly covering the stem. Submit settings that leave 1–2 inches below the rim without covering the stem; privately accept beneath = 3 or 4 and over = 0, reject the contrasting over = 1 with everything else fixed, show no live verdict, and state that removing the plant, gently filling its sides, and watering still need hands-on practice.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Optional: when you have a young petunia, potting mix, and a pot with bottom holes, try planting it yourself. Compare the original root-ball surface with the finished mix surface: they should meet without mix climbing the stem.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "After you water a newly planted petunia, water finishes dripping from the pot, but a puddle remains in its saucer: what should you do? Answer: empty the saucer; include leaving the puddle as a tempting way to save water for later.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Move a young plant into potting mix in a draining pot while preserving its original planting depth.",
+            "example": "Plant a petunia with its root-ball top level with the new mix and 1–2 inches below the pot's rim.",
+            "hard": true,
+            "name": "Plant a seedling in a pot",
+            "topic": "Seedling planting",
+            "useCase": "Move a nursery-grown plant into a container without burying its stem or trapping excess water."
+          }
+        ],
+        "title": "Planting a seedling"
+      }
+    }
+  },
+  {
+    "id": "shortfall-en",
+    "expectations": "Use a fillTable. Label the shortfall and ask for positive 100, never negative 100. Leave the result to the learner.",
+    "input": {
+      "language": "en",
+      "courseTitle": "Budget gaps",
+      "chapterTitle": "Budget gaps",
+      "level": "beginner",
+      "spec": {
+        "title": "Budget gaps",
+        "description": "Record the amount missing from a budget.",
+        "canDo": "Record the amount missing from a budget.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Budget gaps",
+            "topic": "Budget gaps",
+            "description": "Record the amount missing from a budget.",
+            "example": "When costs exceed income, subtract income from costs to find the gap.",
+            "useCase": "Fill in a budget from a payslip for $2,000 and bills of $1,200 and $900. Calculate the amount still needed.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Will the money cover all the bills?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "When costs exceed income, subtract income from costs to find the gap.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Fill in a budget from a payslip for $2,000 and bills of $1,200 and $900. Calculate the amount still needed.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "fillTable"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "shortfall-pt",
+    "expectations": "Use a fillTable. Label the shortfall and ask for positive 100, never negative 100. Leave the result to the learner.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "Orçamento do mês",
+      "chapterTitle": "Orçamento do mês",
+      "level": "beginner",
+      "spec": {
+        "title": "Orçamento do mês",
+        "description": "Registrar quanto falta para pagar as contas.",
+        "canDo": "Registrar quanto falta para pagar as contas.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Orçamento do mês",
+            "topic": "Orçamento do mês",
+            "description": "Registrar quanto falta para pagar as contas.",
+            "example": "Se os gastos passam da renda, tire a renda do total dos gastos para saber quanto falta.",
+            "useCase": "Preencha uma tabela a partir de um salário de R$ 2.000 e contas de R$ 1.200 e R$ 900. Calcule quanto falta.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Dá para pagar todas as contas?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Se os gastos passam da renda, tire a renda do total dos gastos para saber quanto falta.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Preencha uma tabela a partir de um salário de R$ 2.000 e contas de R$ 1.200 e R$ 900. Calcule quanto falta.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "fillTable"
+          }
+        ]
+      }
+    }
+  }
+]

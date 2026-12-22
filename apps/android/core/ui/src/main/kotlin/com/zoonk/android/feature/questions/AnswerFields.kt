@@ -12,12 +12,14 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,20 +82,29 @@ fun NumericAnswerField(
     question: String? = null,
 ) {
     val locale = entry.numberLocale(currentLocale())
-    val field = rememberTextFieldState(initialValue?.let { formatNumber(it, locale, initialDigits, grouping = false) }.orEmpty())
+    val number = initialValue?.let { formatNumber(it, locale, initialDigits, grouping = false) }
+    val field = rememberTextFieldState(number.orEmpty())
+
+    fun answerValue(text: String): Double? = if (text == number) initialValue else parseEntryAnswer(entry, text, locale)
+
+    LaunchedEffect(initialValue) {
+        if (number != null && answerValue(field.text.toString()) != initialValue) {
+            field.setTextAndPlaceCursorAtEnd(number)
+        }
+    }
     val shown = checkedText?.takeIf { mark != null }?.let { readOnlyFieldState(it) } ?: field
     var invalid by rememberSaveable { mutableStateOf(false) }
     val locked = !enabled || mark != null
 
     fun submit() {
         if (locked) return
-        val value = parseEntryAnswer(entry, field.text.toString(), locale)
+        val value = answerValue(field.text.toString())
         if (value == null) invalid = true else onSubmit(Answer.Numeric(value))
     }
 
     field.ObserveEdits {
         invalid = false
-        onAnswer(parseEntryAnswer(entry, it, locale)?.let(Answer::Numeric))
+        onAnswer(answerValue(it)?.let(Answer::Numeric))
     }
     val rule = entry?.takeIf { it.kind != NumericEntry.Kind.Number }?.let { entryRule(it) }
     val hint = invalidHint(entry, locale)

@@ -37,6 +37,16 @@ final class LessonPlayerDependencies {
     self.startStop = startStop
   }
 
+  func apply(
+    _ answer: Components.Schemas.TeachingChangeDecision, in lessonId: String, to stepId: String
+  ) {
+    for resource in lessons.values {
+      guard case .ready(let lesson) = resource.value, lesson.id == lessonId else { continue }
+      resource.update { $0.applying(answer, to: stepId) }
+      if answer.change.status == .undone { resource.invalidate() }
+    }
+  }
+
   /// A host that plays the lesson its own way, as an explanation, reshapes what's played; the tutor's
   /// suggestions still come with the lesson.
   func lesson(id: String, hostedAs host: LessonHost? = nil) -> Resource<LessonLoad> {
@@ -48,14 +58,17 @@ final class LessonPlayerDependencies {
     let api = api
     // A lesson follows the learner's goals and active goal: a language plan's skipped activities, and
     // the active goal's versions for a lesson in no plan.
-    let lesson = cache.resource(audience: .viewer, domains: [.goals, .learningProfile]) { session in
+    let lesson = cache.resource(
+      audience: .viewer, domains: [.goals, .learningProfile, .lessonProgress(id)]
+    ) { session in
       let load = try await api.getLesson(id: id, token: session?.bearerToken)
       guard let host, case .ready(let lesson) = load else { return load }
       return .ready(
         PlayableLesson(
           id: lesson.id, title: host.title, language: lesson.language,
           targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-          steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions))
+          steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
+          appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
     }
     lessons[key] = lesson
     return lesson
@@ -141,6 +154,7 @@ private struct LessonPlayerContent: View {
   let isHosted: Bool
   @State private var answerOption: LessonAnswerOption?
   @State private var isLeaving = false
+  @State private var reviewed = false
   @State private var isShowingMap = false
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
@@ -222,7 +236,7 @@ private struct LessonPlayerContent: View {
       }
     }
     .sheet(isPresented: isShowingAskSheet) {
-      LessonAskPanel(store: store, isBeside: false)
+      LessonAskPanel(store: store, isBeside: false, practice: deferredStep)
         .zoonkSheet()
     }
     .sheet(isPresented: $isShowingMap) {
@@ -251,6 +265,9 @@ private struct LessonPlayerContent: View {
 
       store.playable = activityRenderers.playable
       await store.load()
+    }
+    .task(id: [store.pendingChangeId, store.state?.currentStep?.id]) {
+      await store.followDrawings()
     }
     // Per opening: a lesson written on the learner's tap opens after `load()` has returned.
     .task(id: store.openedAt) {
@@ -352,6 +369,11 @@ private struct LessonPlayerContent: View {
       == false
   }
 
+  private var deferredStep: LessonStep? {
+    guard !reviewed, let open = store.lesson?.deferredPractice else { return nil }
+    return store.state?.steps[open.stepId]
+  }
+
   @ViewBuilder
   private var content: some View {
     if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
@@ -441,8 +463,29 @@ private struct LessonPlayerContent: View {
         } else if state.phase == .map, let lesson = store.lesson, let summary = lesson.summary {
           LessonMapStage(store: store, state: state, title: lesson.title, summary: summary)
         } else {
-          LessonStageView(store: store, state: state)
-            .onDisappear { sounds.stop() }
+          if let step = deferredStep, let open = store.lesson?.deferredPractice,
+            case .activity(let content) = step.content,
+            let fields = content.tool as? SketchFields
+          {
+            ReopenSketch(
+              store: store, step: step, content: content, fields: fields, runId: open.runId,
+              review: { reviewed = true })
+          } else if let step = deferredStep, let open = store.lesson?.deferredPractice,
+            case .activity(let content) = step.content,
+            let fields = content.tool as? SpeakFields
+          {
+            SpeakPractice(
+              store: store, state: state, step: step, content: content, fields: fields,
+              reopened: open.runId, review: { reviewed = true })
+          } else if let step = state.currentStep, case .activity(let content) = step.content,
+            let fields = content.tool as? SpeakFields
+          {
+            SpeakPractice(store: store, state: state, step: step, content: content, fields: fields)
+              .id(step.id)
+          } else {
+            LessonStageView(store: store, state: state)
+              .onDisappear { sounds.stop() }
+          }
         }
       }
     }
@@ -515,15 +558,14 @@ private struct LessonPlayerContent: View {
     }
   }
 
-  /// Ask's sheet, shown only when Ask was opened where the lesson is one column, so a size change
-  /// alone (closing iPhone Duo with Ask beside the lesson) never covers the lesson. SwiftUI turns a
-  /// presented inspector into a sheet on such a change, and presented while iPhone Duo is folded
-  /// it leaves the lesson running under it, so Ask is a pane beside the lesson instead.
+  /// Spread, Ask is a pane rather than an inspector: one presented while iPhone Duo is folded
+  /// leaves the lesson running under it.
   private var isShowingAskSheet: Binding<Bool> {
     Binding {
-      store.isAsking && store.isAskingInSheet
+      store.isAsking && !store.isSpread
     } set: { isShown in
-      if !isShown {
+      // SwiftUI also dismisses the sheet when the lesson spreads; Ask stays open beside it.
+      if !isShown, !store.isSpread {
         store.isAsking = false
       }
     }
@@ -744,16 +786,23 @@ struct LessonAskPanel: View {
 
   let store: LessonPlayerStore
   let isBeside: Bool
+  var practice: LessonStep?
 
   var body: some View {
     if let panel = tutor.panel, let lesson = store.lesson {
-      let stepId = store.state?.currentStep?.id
+      let stepId = practice?.id ?? store.state?.currentStep?.id
+      let number =
+        practice.flatMap { step in lesson.steps.firstIndex { $0.id == step.id } }
+        ?? store.state?.position
 
       panel(
         LessonTutorScope(
           lessonId: lesson.id, stepId: stepId,
-          stepNumber: store.state.flatMap { $0.currentStep == nil ? nil : $0.position + 1 },
-          answer: store.state?.answerInView, quote: store.state?.tutorQuote,
+          stepNumber: stepId == nil ? nil : number.map { $0 + 1 },
+          answer: practice == nil ? store.state?.answerInView : nil,
+          quote: practice == nil
+            ? store.state?.tutorQuote
+            : practice?.tutorSubject.map { LessonTutorQuote(subject: $0) },
           stepIds: store.state?.lessonOrder ?? [], suggestions: lesson.tutorSuggestions,
           language: lesson.language, asksWhy: lesson.tutorAsksWhy,
           startingOffer: store.startingOffer(about: stepId)),

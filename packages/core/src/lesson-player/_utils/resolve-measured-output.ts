@@ -1,9 +1,11 @@
-import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
+import { needsPrivateCheck } from "./private-check";
 
 type CodeRunnerStep = Extract<PlayableLibraryStep, { kind: "activity" }> & {
   content: { template: "codeRunner" };
@@ -18,9 +20,14 @@ function runsOnServer(step: PlayableLibraryStep): step is CodeRunnerStep {
   );
 }
 
-/** Asking for the working code needs no run: it's graded as a miss. */
 function isRevealed(answer: LessonStepAnswer): boolean {
   return answer.kind === "activity" && answer.answer.kind === "revealed";
+}
+
+function usesSavedAnswer(step: PlayableLibraryStep) {
+  return (
+    needsPrivateCheck(step) || (step.kind === "activity" && step.content.template === "timeline")
+  );
 }
 
 export async function resolveMeasuredOutput({
@@ -34,8 +41,13 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
-  if (step.kind === "activity" && step.content.template === "timeline" && savedAnswer) {
+  if (usesSavedAnswer(step) && savedAnswer) {
     const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
+
+    if (needsPrivateCheck(step) && !isDeepStrictEqual(saved.data, answer)) {
+      return null;
+    }
+
     return saved.success ? saved.data : null;
   }
 

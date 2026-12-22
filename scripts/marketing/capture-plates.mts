@@ -3,7 +3,11 @@
  * plate shows.
  */
 import { type Browser, type Page } from "@playwright/test";
-import { PLATES, getPlateCrop } from "../../apps/main/src/lib/public/plate-stills.ts";
+import {
+  PLATES,
+  getPlateCrop,
+  getPlateSizes,
+} from "../../apps/main/src/lib/public/plate-stills.ts";
 import {
   MAX_HEIGHT,
   type Size,
@@ -14,7 +18,10 @@ import {
 } from "./still-capture.mts";
 import { clearBelow, clearMarks, measureLines, measureMarks } from "./still-crops.mts";
 
-/** Room kept around a plate's part and under its `through` element, the screen's own margin. */
+/**
+ * Room kept around a plate's part and under the last thing its `through` element draws, the
+ * screen's own margin.
+ */
 const PART_MARGIN = 16;
 
 const PLAN_PLATES = [PLATES.planExam, PLATES.planLanguage, PLATES.planCareer];
@@ -46,12 +53,27 @@ async function measurePlanRows(page: Page, top: number) {
 
 /** The box around every element `selector` names, such as a result's picture, title and numbers. */
 async function unionBox(page: Page, selector: string) {
-  const boxes = await page.locator(selector).evaluateAll((nodes) =>
-    nodes
-      .map((node) => node.getBoundingClientRect())
+  const boxes = await page.locator(selector).evaluateAll((nodes) => {
+    const rects: DOMRect[] = [];
+
+    function measure(node: Element) {
+      if (getComputedStyle(node).display === "contents") {
+        for (const child of node.children) {
+          measure(child);
+        }
+      } else {
+        rects.push(node.getBoundingClientRect());
+      }
+    }
+
+    for (const node of nodes) {
+      measure(node);
+    }
+
+    return rects
       .filter((rect) => rect.height > 0)
-      .map((rect) => ({ bottom: rect.bottom, top: rect.top })),
-  );
+      .map((rect) => ({ bottom: rect.bottom, top: rect.top }));
+  });
 
   if (boxes.length === 0) {
     return null;
@@ -59,6 +81,22 @@ async function unionBox(page: Page, selector: string) {
 
   const top = Math.min(...boxes.map((box) => box.top));
   return { height: Math.max(...boxes.map((box) => box.bottom)) - top, y: top };
+}
+
+/** Fit the lesson to its content. A shorter viewport can hide a verdict's reason. */
+async function raisePinned(page: Page, pinned: string) {
+  const piece = page.locator(pinned).first();
+  await piece.waitFor({ state: "visible" });
+
+  await piece.evaluate((element) => {
+    const player = element.closest<HTMLElement>("[data-slot=lesson-player]");
+
+    if (!player) {
+      throw new Error("Expected the pinned piece in the lesson player");
+    }
+
+    player.style.height = "max-content";
+  });
 }
 
 /**
@@ -70,6 +108,7 @@ export async function capturePlate({
   browser,
   locale,
   part,
+  pinned,
   screen,
   size,
   theme,
@@ -79,6 +118,7 @@ export async function capturePlate({
   browser: Browser;
   locale: string;
   part?: string;
+  pinned?: string;
   screen: string;
   size: Size;
   theme: Theme;
@@ -93,6 +133,10 @@ export async function capturePlate({
     theme,
   });
 
+  if (pinned) {
+    await raisePinned(page, pinned);
+  }
+
   const box = await page.locator("[data-slot=demo-content]").boundingBox();
 
   if (!box) {
@@ -100,10 +144,9 @@ export async function capturePlate({
   }
 
   const partBox = part ? await unionBox(page, part) : null;
-  const throughBox = through ? await page.locator(through).first().boundingBox() : null;
   const contentHeight = await measureContentHeight(page);
   const lines = await measureLines(page);
-  const marks = await measureMarks(page);
+  const { drawnEnd, marks } = await measureMarks(page, through);
 
   const natural = Math.min(
     contentHeight ?? box.height,
@@ -112,36 +155,35 @@ export async function capturePlate({
     size.cut ?? MAX_HEIGHT,
   );
 
-  // A screen ends with its last line and the screen's margin, not its empty room under it.
-  const lastLine = Math.max(
-    ...lines.filter((line) => line.bottom <= natural).map((line) => line.bottom),
-  );
+  function lastLineBefore(limit: number) {
+    return Math.max(...lines.filter((line) => line.bottom <= limit).map((line) => line.bottom));
+  }
 
+  const lastLine = lastLineBefore(natural);
   const edge = Number.isFinite(lastLine) ? Math.min(natural, lastLine + PART_MARGIN) : natural;
 
-  const throughEnd = throughBox && throughBox.y + throughBox.height + PART_MARGIN - box.y;
+  const throughEnd = drawnEnd && drawnEnd + PART_MARGIN;
 
   const cutAt = throughEnd
     ? clearBelow({ edge: Math.min(throughEnd, size.cut ?? throughEnd), lines })
     : clearBelow({ edge, lines });
 
   // Where the cut ends the screen early, it ends on the last thing kept, never on a divider under it.
-  const kept = Math.max(
-    0,
-    ...lines.filter((line) => line.bottom <= cutAt).map((line) => line.bottom),
-  );
+  const kept = Math.max(0, lastLineBefore(cutAt));
 
   const end = contentHeight ?? box.height;
   const height = cutAt < end - PART_MARGIN ? clearMarks({ edge: cutAt, kept, marks }) : cutAt;
 
-  const clip = partBox
-    ? {
-        height: partBox.height + 2 * PART_MARGIN,
-        width: box.width,
-        x: box.x,
-        y: partBox.y - PART_MARGIN,
-      }
-    : { height, width: box.width, x: box.x, y: box.y };
+  const y = partBox
+    ? Math.max(partBox.y - PART_MARGIN, Math.ceil(box.y + lastLineBefore(partBox.y - box.y)))
+    : box.y;
+
+  const clip = {
+    height: partBox ? partBox.y + partBox.height + PART_MARGIN - y : height,
+    width: box.width,
+    x: box.x,
+    y,
+  };
 
   const planRows = PLAN_PLATES.some(
     (plate) => plate.screen === screen && getPlateCrop(plate.laptop) === getPlateCrop(size),
@@ -156,22 +198,45 @@ export async function capturePlate({
   return { height: file.height, planRows, src: file.src, width: file.width };
 }
 
-/** Every size each screen's plates take, once per screen and size. */
+/**
+ * Every size each screen's plates take, once per screen and size. Two plates that share a capture
+ * show the same part of the screen, or the later one would replace the other's picture.
+ */
 export function plateJobs(screens: ReadonlySet<string> | null) {
-  const jobs = new Map<string, { part?: string; screen: string; size: Size; through?: string }>();
+  const jobs = new Map<
+    string,
+    { part?: string; pinned?: string; screen: string; size: Size; through?: string }
+  >();
 
   for (const plate of Object.values(PLATES)) {
     if (!screens || screens.has(plate.screen)) {
-      for (const size of [plate.laptop, plate.tablet, plate.phone]) {
+      for (const size of Object.values(getPlateSizes(plate))) {
         const part = "part" in plate ? plate.part : undefined;
         const through = "through" in plate ? plate.through : undefined;
 
-        jobs.set(`${plate.screen} ${getPlateCrop(size)}`, {
+        const job = {
           part,
+          pinned: "pinned" in plate ? plate.pinned : undefined,
           screen: plate.screen,
           size,
           through: "through" in size ? size.through : through,
-        });
+        };
+
+        const name = `${plate.screen} ${getPlateCrop(size)}`;
+        const shared = jobs.get(name);
+
+        if (
+          shared &&
+          (shared.part !== job.part ||
+            shared.pinned !== job.pinned ||
+            shared.through !== job.through)
+        ) {
+          throw new Error(
+            `Two plates take ${name} and show different parts of the screen. Name one apart with its size's \`as\`.`,
+          );
+        }
+
+        jobs.set(name, job);
       }
     }
   }

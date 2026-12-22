@@ -28,16 +28,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -52,7 +55,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
-import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityDragDrop
 import com.zoonk.android.feature.activities.ActivityDragDropState
@@ -65,11 +67,11 @@ import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.wrappedLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -117,8 +119,8 @@ private fun DiagramBoard(props: ActivityProps) {
     val slots = remember(fields) { diagramSlots(fields.parts.map { it.label }) }
     val names =
         remember(fields) { seededShuffle(fields.parts.map { it.label } + fields.distractors, fields.parts.joinToString(",") { it.part }) }
-    var placements by rememberSaveable { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
-    var activeKey by rememberSaveable { mutableStateOf(nextEmptySlot(slots, null, placements)) }
+    var placements by rememberWork("placements") { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
+    var activeKey by rememberWork("activeKey") { mutableStateOf(nextEmptySlot(slots, null, placements)) }
     var announcement by remember { mutableStateOf("") }
     val focus = remember(names) { names.associateWith { FocusRequester() } }
     val resources = LocalResources.current
@@ -164,42 +166,29 @@ private fun DiagramBoard(props: ActivityProps) {
             val bank = unplacedNames(names, placements)
             // Checked, the names left over stay where they were, dimmed, so the spots under them hold still.
             if (bank.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val hint =
-                        active?.let { stringResource(R.string.activities_sorting_tap_a_name, it.number) }
-                            ?: stringResource(R.string.activities_sorting_every_spot_named)
-                    val extra =
-                        fields.distractors.size.takeIf { it > 0 }?.let {
-                            pluralStringResource(R.plurals.activities_sorting_names_dont_belong, it, it)
-                        }
-                    ActivityCanvasLabel(
-                        listOfNotNull(hint, extra).joinToString(" "),
-                        Modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
+                val namesLabel =
+                    stringResource(
+                        if (props.isChecked) R.string.activities_sorting_names_left_over else R.string.activities_sorting_names,
                     )
-                    val namesLabel =
-                        stringResource(
-                            if (props.isChecked) R.string.activities_sorting_names_left_over else R.string.activities_sorting_names,
-                        )
-                    FlowRow(
-                        Modifier.semantics { contentDescription = namesLabel },
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        bank.forEach { name ->
-                            if (props.isChecked) {
-                                LeftOverName(name)
-                                return@forEach
-                            }
-                            NameChip(
-                                name = name,
-                                activeNumber = active?.number,
-                                enabled = editable,
-                                dragDrop = dragDrop,
-                                actions = slots.map { stringResource(R.string.activities_sorting_put_on_spot, name, it.number) to it.key },
-                                onPlace = { active?.let { place(name, it.key) } },
-                                modifier = Modifier.focusRequester(focus.getValue(name)),
-                            )
+                FlowRow(
+                    Modifier.semantics { contentDescription = namesLabel },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    bank.forEach { name ->
+                        if (props.isChecked) {
+                            LeftOverName(name)
+                            return@forEach
                         }
+                        NameChip(
+                            name = name,
+                            activeNumber = active?.number,
+                            enabled = editable,
+                            dragDrop = dragDrop,
+                            actions = slots.map { stringResource(R.string.activities_sorting_put_on_spot, name, it.number) to it.key },
+                            onPlace = { active?.let { place(name, it.key) } },
+                            modifier = Modifier.focusRequester(focus.getValue(name)),
+                        )
                     }
                 }
             }
@@ -473,9 +462,13 @@ private class DiagramMixUp(
     val feedback: String,
 )
 
-private fun diagramMixUps(checked: ActivityChecked): List<DiagramMixUp> {
-    val fields = (checked.content as LabeledDiagramContent).value.fields
-    val placements = checked.answer.assignmentPairs.orEmpty()
+internal fun LabeledDiagramContent.mistakeReason(placements: Map<String, String>): String? = mixUps(placements).firstOrNull()?.feedback
+
+private fun diagramMixUps(checked: ActivityChecked): List<DiagramMixUp> =
+    (checked.content as LabeledDiagramContent).mixUps(checked.answer.assignmentPairs.orEmpty())
+
+private fun LabeledDiagramContent.mixUps(placements: Map<String, String>): List<DiagramMixUp> {
+    val fields = value.fields
     val mixUps = fields.mixUps.map { it.feedback to it.labels }
     return diagramSlots(fields.parts.map { it.label }).mapNotNull { slot ->
         val placed = placements[slot.key] ?: return@mapNotNull null
@@ -495,22 +488,29 @@ private fun SpotNumber(
             SpotState.Empty -> colors.surface to colors.onSurface
             SpotState.Filled -> colors.onSurface to colors.surface
             SpotState.Active -> accent to colors.surface
-            SpotState.Right -> colors.tertiary to colors.onTertiary
+            SpotState.Right -> colors.onTertiaryContainer to colors.onTertiary
             SpotState.Wrong -> colors.error to colors.onError
         }
+    val mark =
+        when (state) {
+            SpotState.Active -> {
+                Modifier.scale(1.1f).drawBehind {
+                    inset(-4.dp.toPx()) {
+                        drawRoundRect(accent.copy(alpha = 0.3f), cornerRadius = CornerRadius(size.minDimension / 2))
+                    }
+                }
+            }
+
+            SpotState.Empty -> {
+                Modifier.border(2.dp, colors.onSurface.copy(alpha = EMPTY_RING), CircleShape)
+            }
+
+            else -> {
+                Modifier
+            }
+        }
     Box(
-        Modifier
-            .defaultMinSize(SPOT, SPOT)
-            .background(fill, CircleShape)
-            .then(
-                if (state ==
-                    SpotState.Empty
-                ) {
-                    Modifier.border(2.dp, colors.onSurface.copy(alpha = EMPTY_RING), CircleShape)
-                } else {
-                    Modifier
-                },
-            ),
+        mark.defaultMinSize(SPOT, SPOT).background(fill, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(

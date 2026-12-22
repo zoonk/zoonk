@@ -4,6 +4,7 @@ import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { type LessonScreen } from "./lesson-player-screen";
@@ -13,21 +14,30 @@ import {
   type LessonPlayerAnswer,
   type LessonPlayerCompletionState,
   type LessonPlayerRoutes,
+  type LessonStepResult,
   type PlayableLibraryLesson,
+  type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { type ExampleLines } from "./use-example-lines";
 
 export type LessonPlayerActions = {
+  acceptRecording?: (stepId: string, result: LessonStepResult, retry: boolean) => void;
   check: () => void;
   continue: () => void;
   /** "I said it right" on the wrong spoken take the screen shows. */
   disputeSpokenAnswer: (stepId: string) => void;
+  uploadSketch?: (input: {
+    file: File;
+    stepId: string;
+    reopened?: string;
+  }) => Promise<string | null>;
+  deferPractice?: (stepId: string) => void;
   dontKnow: (stepId: string) => void;
   /** Any press or key in the player: a canvas can hold work it hasn't reported yet. */
   engage: () => void;
   explainFirst: () => void;
   goBack: () => void;
-  hintShown: (stepId: string) => void;
+  hintShown: (stepId: string, shown?: number) => void;
   knowThis: () => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;
@@ -39,6 +49,8 @@ export type LessonPlayerActions = {
   /** Leaves out speaking screens the learner can't answer while they can't talk, with a way to undo it. */
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
+  editPractice?: (stepId: string, key: string, value: string) => void;
+  startPractice: () => void;
   startRecording: () => void;
   /** Hands back a missed answer the learner fixes themselves, its verdict put away. */
   tryAgain: () => void;
@@ -85,11 +97,13 @@ export type LessonPlayerSlots = {
 };
 
 type LessonPlayerConfig = {
+  practiceTakes?: Map<string, Recording & { id: string }>;
   showWritingAlternatives?: boolean;
   canRecordSpokenAnswer?: boolean;
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
   exampleLines: ExampleLines;
+  deferred?: { step: PlayableLibraryStep; stepIndex: number; runId: string; dismiss: () => void };
   lesson: Pick<PlayableLibraryLesson, "id" | "language" | "summary" | "targetLanguage" | "title"> &
     ReaderScriptView;
   linkComponent: PlayerLinkComponent;

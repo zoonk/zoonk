@@ -288,15 +288,3 @@ extension LessonPlotLayout {
     scale(plot, text: text, width: width, measure: measure, locale: testEnglishLocale)
   }
 }
-
-extension FormulaModelView.ShownChange {
-  func label(unit: String?) -> String {
-    label(unit: unit, locale: testEnglishLocale)
-  }
-}
-
-extension FormulaModelView {
-  func change(in domain: ClosedRange<Double>, showsAnswer: Bool) -> Change? {
-    change(in: domain, showsAnswer: showsAnswer, locale: testEnglishLocale)
-  }
-}

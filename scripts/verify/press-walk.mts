@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
 import { safeAsync } from "../../packages/utils/src/error.ts";
+import { pressThrough } from "../marketing/demo-step.mts";
 import { type Finding } from "./checks.mts";
 import {
   type Press,
@@ -186,6 +187,11 @@ export function pressWalk(
 
       pending.push({ after, number: pictured, press });
       await overlaps(`after ${doing} ${controlName(action)}`, action.id);
+    },
+    async reachDemoStep() {
+      if (new URL(page.url()).pathname.includes("/demo/")) {
+        await pressThrough(page);
+      }
     },
     records,
     /** The snapshot the next undo is compared with: the screen before its press. */

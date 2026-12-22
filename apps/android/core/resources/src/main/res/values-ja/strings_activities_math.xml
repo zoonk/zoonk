@@ -40,10 +40,8 @@
   "activities_math_formula_at_start": "b0c43859a0d2ba07a4aa2fcfa2fc7ca6d55b1c2e09f71a2d17edde733cd794bd",
   "activities_math_formula_before": "12fcdc7d8a1b1beda9e1e6e4030cad8c46354e13a2c7538703e29626cfc69b32",
   "activities_math_formula_before_curve": "3611b898e118ff5c48f994686fa56664aa3376b5fde8863d31ad484855a6b08b",
-  "activities_math_formula_compared": "eb4852e8d78e787af2f3cb94c06e555ee942161f988665b40371df7cd806a75f",
   "activities_math_formula_comparison": "e7e38dd8379534dc8faa51bacc1ca787d1c9813f793f451d12040301e25e5cac",
   "activities_math_formula_description": "c5a9cbb37bb50da81b9024e9d05a1ba9051248f0a924cf9fc90f960e09e8f469",
-  "activities_math_formula_from_start": "1eee3c49b277995862c1ae560f6257874569fdb4b53090764bc9d21c8b785b5c",
   "activities_math_formula_no_what_ifs": "0005f5d93642481b7b15b47e379c215bb4dfc91251195f86834ac25dc00ac193",
   "activities_math_formula_now": "89e26cce9dc903c68d3140993a50a06131aedd72e3fc05e89596963f36d4f392",
   "activities_math_formula_readout": "90a523797caaf99255e29517986e43fbfdb6e2da869d0b1c0babef3cde40fe0c",
@@ -55,7 +53,7 @@
   "activities_math_number_line_description": "e10cb87ffac02d86d20974ada864cd3ea2056af7b1aff699826ffd8953f16fcd",
   "activities_math_number_line_explore_description": "90bc7bb36a8cab8235b9e92b5223495330f0127b9db35132acc27b9f204f9ab2",
   "activities_math_number_line_jumps": "14e41e7734ce0ac87b505e0a01af11ad3b2ad5c10169ef035cae19051eb6b8a1",
-  "activities_math_number_line_label": "daf2dde7b0aabf7f979fe94c8ae582192b9a58abb88ee130809bf77a5694844a",
+  "activities_math_number_line_label": "cb457eb09e965adbcbc4a58e3425bfab0f92692356bf374cd6f8c82bf69b6b13",
   "activities_math_run_again": "d88cc8bd25ada14bdd56c6f07928fda5b095040e4f66181210399d8d3164d23f",
   "activities_math_sampling_done": "726a3744862d1a4ee918e587c825fd4c21ae3ffae4b44a6d45e69aa404722f7b",
   "activities_math_sampling_margin": "6acc41ed146bd92c142657db866595520d55e3dbe869d5174aa7a7ab9e85cb3c",
@@ -80,17 +78,15 @@
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_predict_first">まず予想する</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
     <string name="activities_math_number_line_label">%1$s（%2$s）</string>
     <string name="activities_math_number_line_answer">数直線上の答え</string>
     <string name="activities_math_number_line_description">%1$sを表す数直線で、範囲は%2$sから%3$sです。開始位置は%4$sで、置いた点は%5$sにあります。</string>
     <string name="activities_math_number_line_explore_description">%1$sを表す数直線で、範囲は%2$sから%3$sです。開始位置は%4$sです。</string>
     <string name="activities_math_number_line_jumps">%1$sの順に移動し、%2$sに着きます。</string>
-    <string name="activities_math_formula_compared">%1$s（%2$sのとき）：%3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s。%2$s：%3$s</string>
     <string name="activities_math_formula_before">変更前は%1$s</string>
-    <string name="activities_math_formula_from_start">開始時から%1$s</string>
     <string name="activities_math_formula_description">%1$sが%2$sに応じてどう変わるかを示すグラフとスライダーです。</string>
     <string name="activities_math_formula_no_what_ifs">仮定条件はすべてオフです。</string>
     <string name="activities_math_formula_what_ifs_on">次の条件を加えています：%1$s。</string>

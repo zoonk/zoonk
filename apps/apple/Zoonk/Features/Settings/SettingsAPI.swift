@@ -1,7 +1,13 @@
 import Foundation
 import OpenAPIRuntime
 
+typealias LearnerSaying = Components.Schemas.LearnerSaying
+
 protocol SettingsAPIClient: Sendable {
+  func getSayings(token: String) async throws -> [LearnerSaying]
+  func addSaying(_ text: String, token: String) async throws -> LearnerSaying
+  func editSaying(id: String, text: String, token: String) async throws -> LearnerSaying
+  func removeSaying(id: String, token: String) async throws
   func getPreferences(token: String) async throws -> LearningPreferences
   func updatePreferences(token: String, _ update: PreferencesUpdate) async throws
     -> LearningPreferences
@@ -229,4 +235,54 @@ private func exportFile(_ value: some Encodable) throws -> Data {
   encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
   encoder.dateEncodingStrategy = .iso8601
   return try encoder.encode(value)
+}
+
+extension SettingsAPI {
+  func getSayings(token: String) async throws -> [LearnerSaying] {
+    switch try await clients.perform(token: token, operation: { try await $0.getHowYouLearn() }) {
+    case .ok(let response):
+      return try response.body.json.sayings
+    case .unauthorized: throw APIError.unauthorized
+    case .internalServerError, .undocumented: throw APIError.network
+    }
+  }
+
+  func addSaying(_ text: String, token: String) async throws -> LearnerSaying {
+    let output = try await clients.perform(token: token) {
+      try await $0.createSaying(body: .json(.init(text: text)))
+    }
+
+    switch output {
+    case .created(let response):
+      return try response.body.json.saying
+    case .unauthorized: throw APIError.unauthorized
+    case .badRequest, .notFound: throw APIError.notFound
+    case .internalServerError, .undocumented: throw APIError.network
+    }
+  }
+
+  func editSaying(id: String, text: String, token: String) async throws -> LearnerSaying {
+    let output = try await clients.perform(token: token) {
+      try await $0.updateSaying(path: .init(sayingId: id), body: .json(.init(text: text)))
+    }
+
+    switch output {
+    case .ok(let response): return try response.body.json.saying
+    case .unauthorized: throw APIError.unauthorized
+    case .badRequest, .notFound: throw APIError.notFound
+    case .internalServerError, .undocumented: throw APIError.network
+    }
+  }
+
+  func removeSaying(id: String, token: String) async throws {
+    let output = try await clients.perform(token: token) {
+      try await $0.deleteSaying(path: .init(sayingId: id))
+    }
+
+    switch output {
+    case .noContent, .notFound: return
+    case .unauthorized: throw APIError.unauthorized
+    case .badRequest, .internalServerError, .undocumented: throw APIError.network
+    }
+  }
 }

@@ -13,15 +13,17 @@ import { getLatePictureStepIds } from "./screen-pictures";
 
 /** Completion skips must commit atomically without inventing graded attempts or reviews. */
 export async function recordSkippedWritingSteps({
+  deferredStepIds,
   run,
   skippedWritingStepIds,
   tx,
 }: {
+  deferredStepIds: string[];
   run: LearningEvent;
   skippedWritingStepIds: string[];
   tx: TransactionClient;
 }) {
-  if (skippedWritingStepIds.length === 0) {
+  if (skippedWritingStepIds.length === 0 && deferredStepIds.length === 0) {
     return;
   }
 
@@ -29,7 +31,8 @@ export async function recordSkippedWritingSteps({
     data: {
       contentIds: {
         ...(isJsonObject(run.contentIds) ? run.contentIds : {}),
-        skippedWritingStepIds,
+        ...(deferredStepIds.length > 0 && { deferredStepIds }),
+        ...(skippedWritingStepIds.length > 0 && { skippedWritingStepIds }),
       },
     },
     where: { id: run.id },

@@ -13,7 +13,7 @@ import {
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
-import typedQuestionRules from "../items/item-rules/typed-question.prompt.md";
+import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
@@ -33,7 +33,6 @@ import {
 } from "./written-lesson-schema";
 
 const systemPrompt = rulesTemplate
-  .replace("{{TYPED_QUESTION}}", () => typedQuestionRules.trim().replaceAll(/^/gmu, "  "))
   .replace("{{VOICE}}", () => voiceRules.trimEnd())
   .replace("{{ACTIVITY}}", () => activityRules.trimEnd())
   .replace("{{FORMATTING}}", () => formattingRules.trimEnd());
@@ -109,7 +108,12 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       noData: !params.data?.length,
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
+      shortWriting: params.spec.screens.some(
+        (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
+      ),
+      sketch: params.spec.screens.some((screen) => screen.activityTemplate === "sketch"),
       sources: Boolean(params.sources),
+      speak: params.spec.screens.some((screen) => screen.activityTemplate === "speak"),
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
@@ -174,7 +178,7 @@ export async function writeLessonDraft(params: WriteLessonDraftParams) {
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-writer",
   });

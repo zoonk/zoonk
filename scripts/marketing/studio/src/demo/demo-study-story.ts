@@ -10,8 +10,7 @@ export type DemoNotebookStory = Extract<CurrentUserMistakes, { status: "ready" }
 
 export const DEMO_NOTEBOOK_CLOCK = { now: Date.parse("2026-11-18T18:30:00.000Z"), timeZone: "UTC" };
 
-/** Reminders by email at seven in the evening, the time a learner sets on this screen. */
-export async function getReminderStory(): Promise<StudyReminderView> {
+export async function getReminderStory(time: string): Promise<StudyReminderView> {
   const t = await getExtracted("marketing");
 
   return {
@@ -25,7 +24,7 @@ export async function getReminderStory(): Promise<StudyReminderView> {
     },
     push: { on: false, phone: null },
     quiet: false,
-    time: "19:00",
+    time,
     timeZone: "UTC",
   };
 }

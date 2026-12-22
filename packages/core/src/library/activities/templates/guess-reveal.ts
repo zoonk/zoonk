@@ -65,7 +65,7 @@ export const guessRevealTemplate = defineActivityTemplate({
   drawsData: {
     count: (fields) => (fields.truth.kind === "cited" ? 1 : 0),
     fill: (fields, { cells: [cell], unit }) =>
-      cell
+      cell && cell.value !== null
         ? {
             ...fields,
             truth: { kind: "cited" as const, value: cell.value },
@@ -89,6 +89,10 @@ export const guessRevealTemplate = defineActivityTemplate({
   /** Log-scale slider positions can be about 11% apart, so a tighter tolerance may reject every reachable value. */
   minTolerance: { kind: "relative", value: 0.1 },
   needsData: (fields) => fields.truth.kind === "cited",
+  presentation: {
+    exercise: "Scale, bounds and unit for an estimate.",
+    result: "Truth, workings, comparison and takeaway.",
+  },
   value: (fields) => trueValue(fields),
   verify: (fields) => {
     const value = trueValue(fields);

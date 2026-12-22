@@ -36,10 +36,15 @@ import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.activityCanvasColor
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.measureLine
 import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.steps.allowed
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.format.currentLocale
@@ -57,9 +62,13 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplor
 
 val distributionExplorerRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(numeric = { content, inputs, _ ->
+                val fields = (content as DistributionExplorerContent).value.fields
+                percentBetween(fields.distribution, Interval(inputs["from"] ?: fields.handles.from, inputs["to"] ?: fields.handles.to))
+            }),
         badge = { null },
         canvas = { DistributionExplorerActivity(it) },
-        showsData = { true },
     )
 
 /** The handles' place is the learner's; a numeric check's answer is the percent between them. */
@@ -71,24 +80,30 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
     val locale = currentLocale()
     // A right answer was read with the handles on the right range, so a reopened curve puts them back there.
     val starting = if (props.isCorrect == true) fields.target else fields.handles
-    var handles by rememberSaveable { mutableStateOf(starting.from to starting.to) }
+    val saved = restoredWork("localHandles") { starting }
+    var handles by rememberSaveable {
+        mutableStateOf((props.answer.controls?.get("from") ?: saved.from) to (props.answer.controls?.get("to") ?: saved.to))
+    }
     val (low, high) = handles
+    ReportWork("localHandles", Interval(low, high))
     val domain = distributionDomain(fields).let { snapDomain(it, handleStep(fields, it)) }
     val step = handleStep(fields, distributionDomain(fields))
     val ends = farEnds(distribution)
     val between = percentBetween(distribution, Interval(low, high))
     val below = percentBetween(distribution, Interval(ends.from, low))
     val above = percentBetween(distribution, Interval(high, ends.to))
-    // Every share reads to the answer's rounding, as the hint and the right answer do, so the three add up to 100%.
     val shareDigits =
         props.roundedAnswer?.places?.toInt()
             ?: (content.check as? NumericCheckValue)?.value?.let { exactFractionDigitsFor(it.answer, it.allowed, it.answer) }
     val percent = { value: Double -> formatAmount(value, locale, "%", maximumFractionDigits = shareDigits ?: PERCENT_DIGITS) }
+    val tail = { value: Double -> formatAmount(value, locale, "%", maximumFractionDigits = TAIL_DIGITS) }
     val format = { value: Double -> formatAmount(value, locale) }
     val withUnit = { value: Double -> formatAmount(value, locale, fields.unit) }
     val change = { next: Pair<Double, Double> ->
         handles = next
-        if (content.check is NumericCheckValue) {
+        if (content.practice != null && content.check is NumericCheckValue) {
+            props.onAnswerChange(controlAnswer(mapOf("from" to next.first, "to" to next.second)))
+        } else if (content.check is NumericCheckValue) {
             props.onAnswerChange(
                 numericAnswer(percentBetween(distribution, Interval(next.first, next.second))),
             )
@@ -124,8 +139,8 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
             percent(between),
             withUnit(low),
             withUnit(high),
-            percent(below),
-            percent(above),
+            tail(below),
+            tail(above),
         )
     val handleTexts =
         listOf(low, high).map {
@@ -154,12 +169,12 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
         }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                "< " + format(low) + ": " + percent(below),
+                "< " + format(low) + ": " + tail(below),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "> " + format(high) + ": " + percent(above),
+                "> " + format(high) + ": " + tail(above),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -404,6 +419,7 @@ private fun DistributionHandle(
 }
 
 private const val PERCENT_DIGITS = 1
+private const val TAIL_DIGITS = 2
 private const val HEADROOM = 1.08
 private const val HALF = 0.5f
 private val SIDE = 12.dp

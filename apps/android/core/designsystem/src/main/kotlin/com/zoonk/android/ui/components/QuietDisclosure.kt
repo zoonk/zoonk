@@ -36,6 +36,7 @@ import com.zoonk.android.R
 fun QuietDisclosure(
     label: String,
     modifier: Modifier = Modifier,
+    leadingChevron: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -66,13 +67,23 @@ fun QuietDisclosure(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            if (leadingChevron) {
+                Icon(
+                    painter = painterResource(if (open) R.drawable.ic_expand_more else R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp * glyphScale()),
+                    tint = muted,
+                )
+            }
             Text(label, style = MaterialTheme.typography.bodyMedium, color = muted)
-            Icon(
-                painter = painterResource(R.drawable.ic_expand_more),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp * glyphScale()).rotate(if (open) 180f else 0f),
-                tint = muted,
-            )
+            if (!leadingChevron) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_expand_more),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp * glyphScale()).rotate(if (open) 180f else 0f),
+                    tint = muted,
+                )
+            }
         }
         if (open) content()
     }

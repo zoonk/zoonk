@@ -35,7 +35,8 @@ const NO_NOTES: readonly MarginNote[] = [];
 
 /**
  * The page's product at work under its box: eight columns in the middle (four when `solo`), with
- * the margin notes in the side columns on a laptop and as a list under it on smaller screens.
+ * the margin notes in the side columns on a laptop and as a list under it on smaller screens, in
+ * the order the page gives them: a pair's first picture, then its second.
  */
 export function Stage({
   children,
@@ -46,8 +47,6 @@ export function Stage({
   notes?: readonly MarginNote[];
   solo?: boolean;
 }) {
-  const listed = notes.toSorted((first, second) => first.at - second.at);
-
   return (
     <div className="st-grid st-stage-row">
       <div className="st-stage" data-solo={solo || undefined}>
@@ -59,9 +58,9 @@ export function Stage({
           </p>
         ))}
 
-        {listed.length > 0 && (
+        {notes.length > 0 && (
           <ul className="st-mnotes-list">
-            {listed.map((note) => (
+            {notes.map((note) => (
               <li key={note.text}>{note.text}</li>
             ))}
           </ul>

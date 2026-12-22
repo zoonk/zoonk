@@ -20,6 +20,7 @@ import {
   trackFinishedMissions,
 } from "../../onboarding-missions/settle-onboarding-missions";
 import { getSession } from "../../users/get-session";
+import { hasSayingRoom } from "../sayings/_utils/saying-writes";
 import { toProfileQuestionSavedEvent } from "./_utils/profile-question-event";
 import { getProfileQuestionOptions } from "./_utils/profile-question-options";
 import {
@@ -41,20 +42,8 @@ export type ProfileAnswerResult =
     }
   | { status: "unauthorized" | "invalid" | "memoryOff" | "consentRequired" };
 
-function comparable(input: ProfileAnswerInput, soundsEnabled: boolean, memoryEnabled: boolean) {
-  if (input.question === "conditions") {
-    return { ...input.answer, consented: undefined };
-  }
-
-  if (input.question === "learningSupport") {
-    return {
-      ...input.answer,
-      soundEffects: input.answer.soundEffects ?? soundsEnabled,
-      ...(memoryEnabled ? {} : { note: null }),
-    };
-  }
-
-  return input.answer;
+function comparable(input: ProfileAnswerInput) {
+  return input.question === "conditions" ? { ...input.answer, consented: undefined } : input.answer;
 }
 
 export async function answerProfileQuestion({
@@ -97,25 +86,16 @@ export async function answerProfileQuestion({
       const state = await loadProfileQuestionState({ client: tx, userId });
       const memoryEnabled = state.profile?.memoryEnabled ?? true;
 
-      const permitted =
-        !memoryEnabled && submitted.question === "learningSupport"
-          ? parseProfileAnswer({ ...submitted, answer: { ...submitted.answer, note: null } })
-          : submitted;
-
-      if (!permitted) {
-        return unchanged({ status: "invalid" as const });
-      }
-
-      if (!memoryEnabled && isBiographyQuestion(permitted.question)) {
+      if (!memoryEnabled && isBiographyQuestion(submitted.question)) {
         return unchanged({ status: "memoryOff" as const });
       }
 
-      const existing = savedProfileAnswer({ question: permitted.question, state });
+      const existing = savedProfileAnswer({ question: submitted.question, state });
 
       const input =
-        permitted.question === "tools" && existing.question === "tools"
+        submitted.question === "tools" && existing.question === "tools"
           ? reconcileToolAnswer({
-              input: permitted,
+              input: submitted,
               locale,
               options: getProfileQuestionOptions({
                 locale,
@@ -124,17 +104,13 @@ export async function answerProfileQuestion({
                 suggestedTools: state.profile?.suggestedTools,
               }),
             })
-          : permitted;
+          : submitted;
 
       const row = state.answers.find((answer) => answer.question === input.question);
-      const sounds = state.profile?.soundsEnabled ?? true;
 
       if (
         row?.version === PROFILE_QUESTION_VERSIONS[input.question] &&
-        isDeepStrictEqual(
-          comparable(existing, sounds, memoryEnabled),
-          comparable(input, sounds, memoryEnabled),
-        )
+        isDeepStrictEqual(comparable(existing), comparable(input))
       ) {
         return unchanged({
           changed: false,
@@ -142,6 +118,15 @@ export async function answerProfileQuestion({
           question: toProfileQuestionView({ locale, question: input.question, state }),
           status: "saved" as const,
         });
+      }
+
+      if (
+        input.question === "learningSupport" &&
+        input.answer.text &&
+        !state.supportSaying &&
+        !(await hasSayingRoom(tx, userId))
+      ) {
+        return unchanged({ status: "invalid" as const });
       }
 
       const checked = await writeProfileAnswer({

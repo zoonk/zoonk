@@ -69,6 +69,8 @@ val openApiGenerate =
                 "TestOutQuestion",
                 "__schema0",
                 "__schema1",
+                // TutorActivity accepts unknown templates, including the table and worked steps alongside it. Read the tag first.
+                "TutorFigureContent",
                 // The app reads a visual itself, so a kind it doesn't know yet draws nothing instead of failing the response.
                 "LessonVisual",
                 *inlineVisuals.values.toTypedArray(),
@@ -106,15 +108,19 @@ val openApiGenerate =
     }
 
 // `pnpm openapi:generate` writes the code language catalog next to the contract; the app ships it so code colors offline.
-val bundleCodeLanguages =
-    tasks.register<Sync>("bundleCodeLanguages") {
+val bundleCatalogs =
+    tasks.register<Sync>("bundleCatalogs") {
         from(layout.projectDirectory.file("code-languages.json")) { into("com/zoonk/api") }
-        into(layout.buildDirectory.dir("generated/codeLanguages"))
+        from(isolated.rootProject.projectDirectory.file("../../packages/core/src/library/activities/base-maps/generated/selectable.json")) {
+            into("com/zoonk/api")
+            rename { "map-regions.json" }
+        }
+        into(layout.buildDirectory.dir("generated/catalogs"))
     }
 
 sourceSets.main {
     kotlin.srcDir(openApiGenerate.map { it.outputDir.dir("src/main/kotlin") })
-    resources.srcDir(bundleCodeLanguages)
+    resources.srcDir(bundleCatalogs)
 }
 
 val rootDir = isolated.rootProject.projectDirectory

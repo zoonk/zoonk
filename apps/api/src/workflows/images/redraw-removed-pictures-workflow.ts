@@ -3,8 +3,8 @@ import { waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import {
   type ImageAnalytics,
+  createOptionPictures,
   createStepImage,
-  createStepOptionPicture,
   listLessonImageStepsStep,
   listLessonOptionPicturesStep,
 } from "./steps/lesson-image-steps";
@@ -51,9 +51,10 @@ export async function redrawRemovedPicturesWorkflow({
       ...screens
         .filter((stepId) => claimed.has(stepId))
         .map((stepId) => createStepImage({ analytics: context, stepId })),
-      ...options
-        .filter((option) => claimed.has(option.stepId))
-        .map((option) => createStepOptionPicture({ analytics: context, ...option })),
+      ...createOptionPictures(
+        options.filter((option) => claimed.has(option.stepId)),
+        context,
+      ),
     ]);
   } finally {
     await markUnfinishedRedrawsStep([...claimed]);

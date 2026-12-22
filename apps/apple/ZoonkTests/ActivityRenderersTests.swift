@@ -5,6 +5,118 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
+  func testPredictionNeedsEveryFrameAndOnlyTheServerCanRevealIt() throws {
+    let json = """
+      {"template":"scene","prompt":"Predict","fields":{"timing":"predict","things":[{"item":"sun","name":"Sun"},{"item":"moon","name":"Moon"}],
+      "switches":[{"kind":"barrier","label":"Screen","options":["Between","Beyond"]}],
+      "rounds":[{"start":"0","variants":[]},{"start":"1","variants":[]}]},"check":{"kind":"interaction","explanation":" "}}
+      """
+    let content = try JSONDecoder().decode(ActivityStepContent.self, from: Data(json.utf8))
+    let step = LessonStep(id: "light", position: 0, content: .activity(content))
+    func answer(none: Bool) throws -> ActivityAnswer {
+      let submission = """
+        {"kind":"scene","frames":[{"round":0,"positions":"0","marked":[0],"rejected":[],"none":false},
+        {"round":1,"positions":"1","marked":[],"rejected":[],"none":\(none)}]}
+        """
+      return try JSONDecoder().decode(ActivityAnswer.self, from: Data(submission.utf8))
+    }
+    XCTAssertFalse(try sceneComplete(content, answer(none: false)))
+    let complete = try answer(none: true)
+    XCTAssertTrue(sceneComplete(content, complete))
+    XCTAssertNil(LessonGrading.grade(.activity(complete), step: step))
+  }
+
+  func testTypedLengthDoesNotRequireMovingTheGuide() throws {
+    let json = """
+      {"id":"cell","position":0,"kind":"activity","content":{"template":"formulaModel","prompt":"Measure the cell",
+      "practice":{"bridge":{"title":"Length","text":"Measure"},"hints":[{"text":"Look"}]},
+      "fields":{"outputs":[{"formula":"length * guide","id":"reading","label":"Length"}],
+      "events":[{"name":"guide","label":"Guide"}],
+      "variables":[{"control":"answer","initial":0,"label":"Length","max":30,"min":0,"name":"length","step":1}]},
+      "check":{"answer":20,"kind":"numeric","explanation":"20 microns",
+      "inputs":[{"name":"length","value":20},{"name":"guide","value":1}],"output":"reading","question":"Length?",
+      "tolerance":{"kind":"absolute","value":0}}}}
+      """
+    let step = try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
+    let answer = LessonAnswer.activity(.controls(["length": 20, "guide": 0]))
+    XCTAssertEqual(LessonGrading.grade(answer, step: step)?.isCorrect, true)
+  }
+
+  func testBudgetChoicesHaveNoNumericGrade() {
+    XCTAssertNil(ActivityRenderer.sheet.reading)
+  }
+
+  func testTargetGradesTheLearnersControlsAndKeepsTheGradedRetrySeparate() throws {
+    let step = try lampPractice()
+    let miss = LessonAnswer.activity(.controls(["R": 20]))
+    let hit = LessonAnswer.activity(.controls(["R": 12]))
+    let grade = try XCTUnwrap(LessonGrading.grade(miss, step: step))
+    XCTAssertFalse(grade.isCorrect)
+    XCTAssertEqual(LessonGrading.grade(hit, step: step)?.isCorrect, true)
+    let reveal = try XCTUnwrap(LessonGrading.grade(.activity(.solution), step: step))
+    XCTAssertFalse(LessonStepResult(reveal).checked)
+    let first = LessonRunAnswer(
+      stepId: step.id, answeredAt: .now, answer: miss, result: LessonStepResult(grade))
+    var lesson = LessonPlayerState(lessonId: "lesson", steps: [step])
+    lesson.resume(from: [first])
+    XCTAssertEqual(lesson.practiceView, .debrief)
+    lesson.continueLesson()
+    XCTAssertEqual(lesson.practiceView, .exercise)
+    lesson.select(hit, for: step.id)
+    let place = try XCTUnwrap(lesson.place())
+    XCTAssertEqual(place.round, 1)
+    var returned = LessonPlayerState(lessonId: "lesson", steps: [step])
+    returned.resume(from: [first], place: place)
+    XCTAssertEqual(returned.currentAnswer, hit)
+    XCTAssertEqual(returned.practiceView, .exercise)
+    returned.goBack()
+    XCTAssertEqual(returned.showingAttemptInView().currentAnswer, miss)
+    returned.repeatPractice(round: -1)
+    XCTAssertNil(returned.place())
+    XCTAssertNil(returned.showingAttemptInView().currentAnswer)
+  }
+
+  func testUnfinishedVoluntaryRetryReopensWithoutChangingTheFirstResult() throws {
+    let step = try lampPractice()
+    let miss = LessonAnswer.activity(.controls(["R": 20]))
+    let hit = LessonAnswer.activity(.controls(["R": 12]))
+    let first = LessonRunAnswer(
+      stepId: step.id, answeredAt: .now, answer: miss,
+      result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(miss, step: step))))
+    var lesson = LessonPlayerState(lessonId: "lesson", steps: [step])
+    lesson.resume(from: [first])
+    let prior = lesson.place()
+    lesson.repeatPractice(round: -1)
+    lesson.select(hit, for: step.id)
+    lesson.editPractice(work: ["state": "changed"])
+    var reopened = LessonPlayerState(lessonId: "lesson", steps: [step])
+    reopened.resume(from: [first], place: lesson.place(after: prior))
+    XCTAssertEqual(reopened.currentAnswer, miss)
+    reopened.repeatPractice(round: -1)
+    XCTAssertEqual(reopened.currentAnswer, hit)
+    XCTAssertEqual(reopened.drafts[step.id]?.work["state"], "changed")
+  }
+
+  @MainActor
+  func testPartialSortSurvivesReopeningOnAnotherClientWithUndoAndNoAnswer() throws {
+    let state = ActivityWork(
+      template: "categorize", fields: ["state": #"{"placements":{"tea":"hot"},"history":["tea"]}"#])
+    var sorting: CategorizeSorting = try XCTUnwrap(state.value("sorting"))
+    sorting.sort("ice", into: "cold")
+    state.set(sorting, for: "sorting")
+    let draft = try XCTUnwrap(PracticeDraft(answer: nil, revision: 2, shown: 1, work: state.fields))
+    let bytes = try JSONEncoder().encode(draft)
+    XCTAssertTrue(String(decoding: bytes, as: UTF8.self).contains(#""answer":null"#))
+    let restored = try JSONDecoder().decode(PracticeDraft.self, from: bytes)
+    let other = ActivityWork(template: "categorize", fields: restored.work)
+    var resumed: CategorizeSorting = try XCTUnwrap(other.value("sorting"))
+    XCTAssertEqual(resumed.undo(), "ice")
+    XCTAssertEqual(resumed.placements, ["tea": "hot"])
+    XCTAssertNil(
+      PracticeDraft(
+        answer: nil, revision: 3, shown: 0, work: ["query": String(repeating: "é", count: 25000)]))
+  }
+
   func testReadsWrittenMathWithoutChangingCodeStyleExpressions() throws {
     let cases: [(String, [String: Double], Double)] = [
       ("5(p + 2)", ["p": 3], 25),
@@ -138,13 +250,14 @@ final class ActivityRenderersTests: XCTestCase {
                         {"groupId":"chemical","id":"i3","text":"Rusting iron","why":"Iron oxide forms."}]}}
     """#
 
-  func testCategorizeEveryItemInItsGroupIsRight() throws {
+  func testCategorizeLeavesTheKeyOnTheServer() throws {
     let content = try content(categorizeJSON)
     let fields = try content.fields(as: CategorizeFields.self)
     let placements = ["i1": "chemical", "i2": "physical", "i3": "chemical"]
 
     let answer = try XCTUnwrap(CategorizePlacements.answer(fields.shuffledItems, placements))
-    XCTAssertTrue(grade(.categorize, content, answer))
+    XCTAssertNil(ActivityRenderer.categorize.grade)
+    XCTAssertEqual(answer.pairs, placements)
     XCTAssertEqual(
       fields.shuffledItems.map(\.id), ["i2", "i3", "i1"], "items show in main's order")
   }
@@ -155,15 +268,15 @@ final class ActivityRenderersTests: XCTestCase {
     let items = fields.items
     let placements = ["i1": "physical", "i2": "physical", "i3": "chemical"]
 
-    XCTAssertFalse(
-      grade(.categorize, content, try XCTUnwrap(CategorizePlacements.answer(items, placements))))
+    let expected = ["i1": "chemical", "i2": "physical", "i3": "chemical"]
     XCTAssertEqual(
       CategorizePlacements.misplaced(
         items, expected: ["i1": "chemical", "i2": "physical", "i3": "chemical"],
         placements: placements
       ).map(\.id), ["i1"])
-    XCTAssertEqual(fields.correction(for: items[0], placedIn: "physical"), "New substance")
-    XCTAssertNil(fields.correction(for: items[1], placedIn: "physical"))
+    XCTAssertEqual(
+      fields.correction(for: items[0], placedIn: "physical", expected: expected), "New substance")
+    XCTAssertNil(fields.correction(for: items[1], placedIn: "physical", expected: expected))
   }
 
   func testCategorizeHasNoAnswerUntilEveryItemIsSorted() throws {
@@ -374,6 +487,32 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertFalse(grade(.sourceComparison, sources, .selection(["p1"])))
   }
 
+  func testRepeatedPassagesUseTheRequestedOccurrenceAndRequireDistinctMarks() throws {
+    let parts = ExcerptSegment.split(
+      "Here the birds whisper.\nThere the birds sing.",
+      passages: [
+        .init(id: "second", isTarget: true, text: "birds", occurrence: 2)
+      ])
+    XCTAssertEqual(parts.first?.text, "Here the birds whisper.\nThere the ")
+    XCTAssertEqual(parts.last?.text, " sing.")
+    let poem = try content(
+      #"""
+      {"template":"markText","prompt":"Find the two places.",
+       "practice":{"bridge":{"title":"Two places","text":"Read."},"hints":[]},
+       "check":{"kind":"interaction","explanation":"They point to different places."},
+       "fields":{"excerpt":"Here the birds whisper.\nThere the birds sing.",
+         "passages":[{"id":"a","text":"Here","target":{"reason":"Near"}},
+           {"id":"b","text":"whisper"},{"id":"c","text":"There","target":{"reason":"Far"}},
+           {"id":"d","text":"sing"}]}}
+      """#)
+    let tool = try XCTUnwrap(poem.tool)
+    XCTAssertFalse(tool.complete(.selection(["a", "a"])))
+    XCTAssertFalse(tool.complete(.selection(["a", "b", "c"])))
+    XCTAssertTrue(tool.complete(.selection(["a", "d"])))
+    XCTAssertFalse(grade(.markText, poem, .selection(["a", "d"])))
+    XCTAssertTrue(grade(.markText, poem, .selection(["c", "a"])))
+  }
+
   func testSplitsAnExcerptIntoTextAndPassagesLikeCore() {
     let passages = [
       SourceComparisonFields.Passage(id: "p2", isTarget: false, text: "behind a wall"),
@@ -484,6 +623,9 @@ final class ActivityRenderersTests: XCTestCase {
       picks, ["discount": ["a"], "tax": ["a", "b"]], "a wrong first pick, then the fix")
     XCTAssertEqual(StepSolver.firstPicks(steps, picks: picks), ["discount": "a", "tax": "a"])
     XCTAssertEqual(StepSolver.picks(steps, answer: .numeric(3.6)), [:])
+    let typed = StepSolver.numeric(3.6, picks: ["discount": ["a"], "tax": ["a"]])
+    XCTAssertEqual(typed.number, 3.6)
+    XCTAssertEqual(StepSolver.currentIndex(steps, picks: StepSolver.picks(steps, answer: typed)), 1)
   }
 
   private func stepSolver() throws -> ActivityStepContent {
@@ -538,4 +680,18 @@ final class ActivityRenderersTests: XCTestCase {
 
     return grade(content, answer)
   }
+}
+
+func lampPractice() throws -> LessonStep {
+  let json = """
+    {"id":"lamp","position":0,"kind":"activity","content":{
+      "practice":{"bridge":{"title":"Lamp","text":"Adjust it"},"hints":[{"text":"Look"}]},
+      "template":"formulaModel","prompt":"Get 0.5 A",
+      "fields":{"outputs":[{"formula":"6 / R","id":"current","label":"Current","unit":"A"}],
+        "variables":[{"initial":30,"label":"Resistance","max":30,"min":6,"name":"R","step":2}]},
+      "check":{"answer":0.5,"kind":"numeric","explanation":"Divide 6 by 12",
+        "inputs":[{"name":"R","value":12}],"output":"current","question":"Current?",
+        "tolerance":{"kind":"absolute","value":0}}}}
+    """
+  return try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
 }

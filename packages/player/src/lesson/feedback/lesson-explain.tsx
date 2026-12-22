@@ -2,7 +2,6 @@
 
 import { DiffLines } from "@zoonk/learn/_components/diff-lines";
 import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
-import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
@@ -20,6 +19,7 @@ import {
   type BarAnswer,
   BarAnswerText,
   getBarAnswer,
+  getBarReason,
   getPickedText,
   getRightReason,
   getUnplacedCorrections,
@@ -54,6 +54,7 @@ function checkedBoard({ answer, result, step }: ShownVerdict) {
   return {
     answer: answer?.kind === "activity" ? answer.answer : null,
     content: step.content,
+    expected: result.expected,
     isCorrect: result.isCorrect,
   };
 }
@@ -121,7 +122,7 @@ export function useExplains({
   const { result, step } = shown;
   const answer = getBarAnswer(shown);
   const board = checkedBoard(shown);
-  const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
+  const { more } = getBarReason(shown, lesson.language);
   const inlineSample = step.kind === "typedAnswer" && getVerdict(shown) === "sampleAnswer";
   const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text" && !inlineSample;
 

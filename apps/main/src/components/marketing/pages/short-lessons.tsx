@@ -68,7 +68,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
       message: "understand how the stock market works",
     }),
     description: t(
-      "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed.",
+      "Ask a question or send a photo of a page. Get a short lesson that explains it step by step, then try it yourself. No account needed.",
     ),
     headline: t.rich({
       description:
@@ -81,9 +81,9 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.42, side: "left", text: t("Worked out one step at a time") },
-            { at: 0.83, side: "left", text: t("Ending on the answer") },
-            { at: 0.52, side: "right", text: t("Done in a few minutes") },
+            { at: 0.7, side: "left", text: t("Worked out one step at a time") },
+            { at: 0.93, side: "left", text: t("Ending on the answer") },
+            { at: 0.61, side: "right", text: t("Your progress") },
           ]}
         >
           <div className="st-asked">
@@ -119,14 +119,18 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
     ),
     ideas: [
       {
-        headline: t("Something to do on every screen."),
-        lead: t("Questions to answer, examples worked out step by step, and charts to read."),
-        link: { name: names["short-lessons"].name, slug: "short-lessons" },
+        headline: t({
+          description:
+            "A short heading above a bike discount exercise. Invite the learner to try it themselves after an example. Aim for two short words, under 15 characters, to fit on a phone.",
+          message: "Practice by doing.",
+        }),
+        lead: t(
+          "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears.",
+        ),
+        link: { name: names["hands-on-practice"].name, slug: "hands-on-practice" },
         scene: (
           <IdeaPlate
-            alt={t(
-              "A short lesson’s question on percent change, with three answers to choose from.",
-            )}
+            alt={t("A slider changes the discount and shows the bike’s new price.")}
             name="askTry"
           />
         ),

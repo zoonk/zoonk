@@ -50,6 +50,7 @@ export const CRAFT_LINES = {
  * contract: reports name the same rules.
  */
 const RULES = {
+  D2: "D2 lines have a job and run full length",
   E1: "E1 one start edge per column",
   E2: "E2 a bare glyph sits on the edge by its ink",
   E3: "E3 one end edge",

@@ -787,7 +787,7 @@ private fun HeadersAndEmptyStates() {
         PageHeader("Profile", "Your name and username, your data, and your account.")
         SectionHeader("This week")
         EmptyState(
-            icon = R.drawable.ic_edit_square,
+            icon = LearnKind.Mistakes.icon,
             title = "No mistakes to practice",
             description = "Questions you get wrong land here, ready to try again.",
             action = { OutlinedButton(onClick = {}) { Text("Start a lesson") } },

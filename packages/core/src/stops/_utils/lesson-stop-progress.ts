@@ -3,6 +3,7 @@ import { filterSkippedSteps } from "../../language/activities/language-activitie
 import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
@@ -56,36 +57,52 @@ export async function lessonStopProgress({
     return { answered: 0, screens: null };
   }
 
+  const completions = practiceAnswers(runs);
   const places = readPlaces(runs);
-  const version = await findSittingVersion({ client, lessonId, places, since, userId });
 
-  const rows = await client.step.findMany({
-    orderBy: { position: "asc" },
-    select: { id: true, kind: true },
-    where: { lessonId, ...stepsOfVersion(version) },
+  const version = await findSittingVersion({
+    client,
+    completions,
+    lessonId,
+    places,
+    since,
+    userId,
   });
+
+  const progress = { lessonId, since, userId, version };
+
+  const [rows, answers] = await Promise.all([
+    client.step.findMany({
+      orderBy: { position: "asc" },
+      select: { id: true, kind: true },
+      where: { lessonId, ...stepsOfVersion(version) },
+    }),
+    loadProgressAnswers(progress),
+  ]);
 
   const steps = filterSkippedSteps({ activities: facts.settings.skippedActivities, steps: rows });
   const { place } = savedPlace({ places, steps });
-  const progress = { lessonId, since, userId, version };
 
-  const [answers, takes] = await Promise.all([
-    loadProgressAnswers(progress),
-    steps.some((step) => step.kind === "spokenAnswer") ? loadLessonTakes(progress) : [],
-  ]);
+  const takes = steps.some((step) => step.kind === "spokenAnswer")
+    ? await loadLessonTakes(progress)
+    : [];
 
   const ids = new Set(steps.filter((step) => isAnswerableStep(step)).map((step) => step.id));
 
+  const completed = new Set(completions.map((item) => item.stepId));
+
   const answered = new Set(
-    [...answers.map((answer) => answer.stepId), ...takes.map((take) => take.questionId)].filter(
-      (id) => ids.has(id),
-    ),
+    [
+      ...completed,
+      ...answers.map((answer) => answer.stepId),
+      ...takes.map((take) => take.questionId),
+    ].filter((id) => ids.has(id)),
   );
 
   const passed = passedScreens({ answered, place, steps });
 
   const retries = steps.filter((step) => {
-    if (!isRetryStep(step)) {
+    if (completed.has(step.id) || !isRetryStep(step)) {
       return false;
     }
 

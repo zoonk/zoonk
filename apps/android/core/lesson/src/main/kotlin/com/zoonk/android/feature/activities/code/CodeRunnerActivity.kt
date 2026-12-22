@@ -73,13 +73,19 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.jsonSaver
+import com.zoonk.android.feature.activities.rememberWorkText
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
+import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.code.ProgramOutput
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
@@ -110,13 +116,14 @@ import com.zoonk.api.models.ActivityHintRequestWork
 import com.zoonk.api.models.ActivityHintRequestWorkCode
 import com.zoonk.api.models.ActivityHintRequestWorkCodeEditsInner
 import com.zoonk.api.models.ActivityHintRequestWorkCodeRun
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFields
+import com.zoonk.api.models.TutorActivityCodeRunnerFields
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeRunnerValue as CodeRunnerContent
 
 val codeRunnerRenderer =
     ActivityRenderer(
+        practice = PracticeTool(sandbox = true),
         badge = { null },
         canvas = { CodeRunnerActivity(it) },
     )
@@ -128,7 +135,7 @@ private val SourceSaver = jsonSaver(sandboxJson, RunSource.serializer())
 /**
  * Main's `CodeRunnerActivity`. A finished run on the activity's own input that prints the expected output is the answer, and
  * it checks itself at once, so the screen has no Check: the bar waits as Continue. Any other run is only seen. Stuck, the
- * learner asks for a hint in the run row's seat, then for the Solution, a neutral reveal of the working code.
+ * learner asks for a hint under the output, then for the Solution, a neutral reveal of the working code.
  */
 @Composable
 private fun CodeRunnerActivity(props: ActivityProps) {
@@ -136,6 +143,10 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val catalog = currentCodeLanguages()
     val language =
         remember(fields.language, props.codeLanguage, catalog) { ProgramLanguage.of(fields.language, props.codeLanguage, catalog) }
+    if (props.preview) {
+        CodeListing(fields.starterCode, language.id, fields.fileName ?: language.name)
+        return
+    }
     val interpreter = language.interpreter
     val server = if (interpreter == null) codeRunModel(props.stepId) else null
     val sandbox = LocalCodeSandbox.current
@@ -150,25 +161,30 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val isExploring = props.isExploring
     val expected = fields.expectedOutput.takeUnless { isExploring }
     val matches = props.answer.output?.let { sameOutput(it, fields.expectedOutput) } == true
-    // A right answer opened again keeps only its output, so the program that prints it is the solution, as main's
-    // is; one checked in this visit keeps the learner's own lines.
     val reopenedRight = rememberSaveable { props.isChecked && matches }
     var toggled by rememberSaveable { mutableStateOf(false) }
     val showsSolution = props.isChecked && props.answer.isRevealed != toggled
-    val original = if (isExploring || reopenedRight) fields.solution else fields.starterCode
+    val original =
+        when {
+            isExploring -> fields.solution
+            reopenedRight -> props.answer.source ?: fields.solution
+            else -> fields.starterCode
+        }
     val lines = original.lines()
+    val edits = restoredWork("edits") { emptyMap<Int, String>() }
     val editors =
         fields.editableLines.map(Long::toInt).filter { it in 1..lines.size }.associateWith { number ->
-            rememberTextFieldState(lines[number - 1])
+            rememberTextFieldState(edits[number] ?: lines[number - 1])
         }
     // The working code's lines in the learner's fields' place, read-only, so they keep the fields' room.
+    ReportWork("edits", editors.mapValues { it.value.text.toString() }.filter { (number, text) -> text != lines[number - 1] })
     val solutionLines = fields.solution.lines()
     val solutionEditors =
         fields.editableLines.map(Long::toInt).filter { it in 1..solutionLines.size }.associateWith { number ->
             rememberTextFieldState(solutionLines[number - 1])
         }
     val activityInput = fields.input.orEmpty()
-    val inputField = rememberTextFieldState(activityInput.joinToString("\n"))
+    val inputField = rememberWorkText("text", activityInput.joinToString("\n"))
     val solutionInput = rememberTextFieldState(activityInput.joinToString("\n"))
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf(props.answer.output?.let(ProgramRun::printed)) }
     // What the shown run ran; null for an answer opened again, which ran the activity's own input.
@@ -193,6 +209,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val isRunning = server?.isRunning ?: editorRun.isRunning
     val hints =
         rememberSandboxHints(props.stepId, ExerciseTemplate.CodeRunner, isExploring, props.isChecked, props.isCorrect, isRunning)
+    val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val currentHints by rememberUpdatedState(hints)
     val shownRun = run.takeUnless { editorRun.isStale || showsSolution }
 
@@ -208,9 +225,10 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         val comparable = done && source.input == activityInput
         if (comparable && sameOutput(result.output, expected)) {
             lessonId?.let { tracker.track(AnalyticsEvent.ActivitySelfChecked(it, ExerciseTemplate.CodeRunner.id)) }
-            onComplete(outputAnswer(result.output, result.runId))
+            onComplete(outputAnswer(result.output, result.runId, source.code))
             return
         }
+        if (!done || comparable) practice?.progress?.invoke(0, true)
         currentHints?.finish(error = !done, matches = if (comparable) matchingLines(expected, result.output) else emptySet())
     }
 
@@ -392,18 +410,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                             else -> null
                         },
                     primary = !isExploring,
-                    hint =
-                        hints?.let { model ->
-                            {
-                                HintButton(
-                                    model,
-                                    isChecked = props.isChecked,
-                                    isRunning = isRunning,
-                                    onHint = { model.ask(work()) },
-                                    onSolution = { onComplete(revealedAnswer()) },
-                                )
-                            }
-                        },
                     // A refusal that offers a way on takes Run's place, and stays once checked.
                     notice = limit?.takeIf { it.hasWayOn }?.let { shown -> { notice(shown) } },
                     solution = SolutionSwap(available = props.isChecked && !matches, showsSolution) { toggled = !toggled },
@@ -427,7 +433,15 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             status = status,
             problem = problem,
         )
-        HintNote(hints, note, props.isChecked, props.navigator)
+        SandboxHints(
+            hints,
+            note,
+            props.isChecked,
+            props.navigator,
+            isRunning,
+            work = ::work,
+            onSolution = { onComplete(revealedAnswer()) },
+        )
     }
 }
 
@@ -546,7 +560,7 @@ private val FOCUS_BAR = 3.dp
 
 @Composable
 private fun CodePanel(
-    fields: PlayableLibraryStepActivityContentCodeRunnerFields,
+    fields: TutorActivityCodeRunnerFields,
     language: ProgramLanguage,
     program: String,
     ownProgram: String,

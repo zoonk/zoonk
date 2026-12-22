@@ -31,11 +31,11 @@ class ProfileDraftTest {
             val view = ApiJson.decodeFromJsonElement<ProfileQuestionView>(fixture.jsonObject.getValue("view"))
             val expected = fixture.jsonObject.getValue("answer")
             val draft = ProfileDraft.from(view)
-            assertEquals(view.id.value, ApiJson.decodeFromJsonElement<ProfileAnswerInput>(expected), draft.input(view.id, true))
+            assertEquals(view.id.value, ApiJson.decodeFromJsonElement<ProfileAnswerInput>(expected), draft.input(view.id))
             assertEquals(
                 view.id.value,
                 ApiJson.decodeFromJsonElement<PathOnboardingAnswerInput>(expected),
-                draft.onboardingInput(view.id, true),
+                draft.onboardingInput(view.id),
             )
         }
     }
@@ -70,36 +70,22 @@ class ProfileDraftTest {
                 """{"question":"conditions","answer":{"declined":false,"consented":true,""" +
                     """"conditions":[{"condition":"adhd"},{"condition":"other","note":"Private note"}]}}""",
             )
-        assertEquals(expected, draft.body(ProfileQuestion.CONDITIONS, true))
-        assertEquals(ApiJson.decodeFromJsonElement<ProfileAnswerInput>(expected), draft.input(ProfileQuestion.CONDITIONS, true))
+        assertEquals(expected, draft.body(ProfileQuestion.CONDITIONS))
+        assertEquals(ApiJson.decodeFromJsonElement<ProfileAnswerInput>(expected), draft.input(ProfileQuestion.CONDITIONS))
         assertEquals(
             ApiJson.decodeFromJsonElement<PathOnboardingAnswerInput>(expected),
-            draft.onboardingInput(ProfileQuestion.CONDITIONS, true),
+            draft.onboardingInput(ProfileQuestion.CONDITIONS),
         )
         assertEquals(
             ApiJson.parseToJsonElement("""{"question":"conditions","answer":{"declined":true}}"""),
-            draft.copy(picks = emptyList()).body(ProfileQuestion.CONDITIONS, true),
+            draft.copy(picks = emptyList()).body(ProfileQuestion.CONDITIONS),
         )
     }
 
     @Test
-    fun aDeclinedSupportAnswerKeepsSoundEffectsOn() {
-        val draft = ProfileDraft(declined = true)
-        assertEquals(
-            ApiJson.parseToJsonElement("""{"question":"learningSupport","answer":{"declined":true,"soundEffects":true}}"""),
-            draft.body(ProfileQuestion.LEARNING_SUPPORT, true),
-        )
-        assertFalse(draft.toggle("shortAnswers").declined)
-    }
-
-    @Test
-    fun memoryOffOmitsSupportNotesAndOtherFieldsNeedTheirText() {
-        val support = ProfileDraft(text = "Private note")
-        assertFalse(support.valid(ProfileQuestion.LEARNING_SUPPORT, false))
-        assertFalse(support.body(ProfileQuestion.LEARNING_SUPPORT, false).toString().contains("Private note"))
+    fun otherFieldsNeedTheirText() {
         assertFalse(ProfileDraft(picks = listOf("other")).valid(ProfileQuestion.STUDIES))
         assertFalse(ProfileDraft(picks = listOf("other")).valid(ProfileQuestion.CONDITIONS))
-        assertTrue(ProfileDraft(picks = listOf("noSoundEffects")).valid(ProfileQuestion.LEARNING_SUPPORT))
     }
 
     private val tools =
@@ -113,7 +99,7 @@ class ProfileDraftTest {
 
     private fun favorites(draft: ProfileDraft) =
         draft
-            .body(ProfileQuestion.TOOLS, true)
+            .body(ProfileQuestion.TOOLS)
             .getValue("answer")
             .jsonObject
             .getValue("favorites")

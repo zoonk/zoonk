@@ -1,7 +1,6 @@
 "use client";
-
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import { gradeStepAnswer, needsPrivateCheck } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
 import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
@@ -17,6 +16,7 @@ import {
   type LessonPlayerLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
+import { practiceActions } from "./practice-actions";
 import { useLessonRun } from "./use-lesson-run";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { type CheckContext, useStepGrading } from "./use-step-grading";
@@ -133,19 +133,12 @@ function useCompletionSave({
   });
 }
 
-export function useLessonPlayerActions({
-  adapters,
-  dispatch,
-  lesson,
-  learnerId,
-  state,
-  track,
-  writeExampleLines,
-}: ActionsInput) {
+export function useLessonPlayerActions(options: ActionsInput) {
+  const { adapters, dispatch, lesson, learnerId, state, track, writeExampleLines } = options;
   const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
-  const { gradeOnServer, recordInBackground, submitSpokenAnswer } = useStepGrading({
+  const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
     adapters,
     dispatch,
@@ -177,9 +170,14 @@ export function useLessonPlayerActions({
       return;
     }
 
-    const graded = gradeStepAnswer({ answer, language: lesson.language, step });
+    const serverOnly = needsPrivateCheck(step);
+    const graded = serverOnly ? null : gradeStepAnswer({ answer, language: lesson.language, step });
 
-    if (isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
+    if (step.kind === "activity" && step.content.practice && !graded && !serverOnly) {
+      return;
+    }
+
+    if (serverOnly || isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
       void gradeOnServer({ answer, answerText: graded?.answerText, step });
       return;
     }
@@ -197,7 +195,7 @@ export function useLessonPlayerActions({
     const attemptId = crypto.randomUUID();
 
     dispatch({
-      counts: true,
+      counts: graded.checked ?? true,
       result: { ...fromLocalGrade(graded), attemptId, savePending: true },
       stepId: step.id,
       type: "checkResolved",
@@ -217,6 +215,7 @@ export function useLessonPlayerActions({
 
   const actions = useMemo(
     (): LessonPlayerActions => ({
+      acceptRecording: recordingHandler(state, dispatch),
       check,
       continue: () => {
         void ensureRun();
@@ -245,14 +244,13 @@ export function useLessonPlayerActions({
       dontKnow: (stepId) => {
         writeExampleLines();
 
-        if (revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
-          void ensureRun();
-          return;
-        }
-
         void ensureRun();
-        dispatch({ stepId, type: "skipWriting" });
+
+        if (!revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
+          dispatch({ stepId, type: "skipWriting" });
+        }
       },
+      ...practiceActions(adapters, dispatch, ensureRun),
       engage: () => {
         dispatch({ type: "engaged" });
 
@@ -265,7 +263,6 @@ export function useLessonPlayerActions({
         writeExampleLines();
         dispatch({ direction: "prev", type: "navigate" });
       },
-      hintShown: (stepId) => dispatch({ stepId, type: "hintShown" }),
       knowThis: () => dispatch({ type: "knowThis" }),
       restoreSkipped: () => {
         const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
@@ -284,25 +281,49 @@ export function useLessonPlayerActions({
         setChosenToday(CANT_WRITE_TODAY, true);
         dispatch({ type: "skipWriting" });
       },
+      startPractice: () => {
+        void ensureRun();
+        dispatch({ type: "practiceStarted" });
+      },
       startRecording: () => dispatch({ type: "recordingStarted" }),
       submitSpokenAnswer: (input) => void submitSpokenAnswer(input),
       tryAgain: () => dispatch({ type: "tryAgain" }),
     }),
     [
-      adapters.spokenTakes,
+      adapters,
       check,
       dispatch,
       ensureRun,
       keepDispute,
       resendUnsaved,
-      state.results,
-      state.run.status,
-      state.notice,
-      state.steps,
+      state,
       submitSpokenAnswer,
       writeExampleLines,
     ],
   );
 
-  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces };
+  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
+}
+
+function recordingHandler(
+  state: LessonPlayerState,
+  dispatch: Dispatch<LessonPlayerAction>,
+): NonNullable<LessonPlayerActions["acceptRecording"]> {
+  return (stepId, result, retry) => {
+    if (result.readings?.kind !== "speak" || getCurrentStep(state)?.id !== stepId) {
+      return;
+    }
+
+    const answer = {
+      answer: { kind: "assignment" as const, pairs: { transcript: result.readings.transcript } },
+      kind: "activity" as const,
+    };
+
+    if (retry) {
+      dispatch({ answer, position: state.position, result, stepId, type: "practiceRetried" });
+    } else {
+      dispatch({ answer, stepId, type: "selectAnswer" });
+      dispatch({ counts: false, result, stepId, type: "checkResolved" });
+    }
+  };
 }

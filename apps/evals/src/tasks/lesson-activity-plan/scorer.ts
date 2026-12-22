@@ -7,7 +7,7 @@ import { type LessonActivityPlanExpected } from "./test-cases";
 export const LESSON_ACTIVITY_PLAN_CRITERIA: Criterion[] = [
   {
     expectations:
-      "Check which screens the plan changes. It changes the screens where the learner can do the skill in a template that grades what they produce, and only those: the practice right after a worked example, a check after the skill is explained when it has none, and the application when the skill's real use is producing something. It leaves lessons about ideas as they are, and never picks a template that can't run the lesson's language or a sort into fits or doesn't fit. A screen left as reading where the learner could have practiced costs them the practice; a change to a lesson about ideas, or a template that can't run its content, breaks a lesson that worked.",
+      "Only the application may change. Check that the tool accepts the work the application calls for, runs the language and grades the skill itself. Preserve retrieval checks and leave the application alone if the tool cannot judge the work.",
     id: "choice",
     label: "Right screens and templates",
   },
@@ -30,23 +30,26 @@ function parse(output: string): PlanOutput | null {
 }
 
 function findProblems({
-  changes,
+  plan,
   expected,
 }: {
-  changes: readonly PlannedActivityChange[];
+  plan: PlanOutput;
   expected: LessonActivityPlanExpected;
 }): string[] {
-  const changed = new Set(changes.map(({ index }) => index + 1));
+  const { changes } = plan;
+  const changed = changes.map(({ index }) => index + 1);
 
   return [
-    ...(expected.mustChange ?? []).flatMap((screen) =>
-      changed.has(screen) ? [] : [`Screen ${screen} should become an activity.`],
+    ...changes.flatMap(({ index }) =>
+      plan.spec.screens[index]?.kind === "application"
+        ? []
+        : [`Screen ${index + 1} is not the application.`],
     ),
     ...(expected.changes === true && changes.length === 0
       ? ["At least one screen should become an activity."]
       : []),
     ...(expected.changes === false && changes.length > 0
-      ? [`No screen should change; screens ${[...changed].join(", ")} did.`]
+      ? [`No screen should change; screens ${changed.join(", ")} did.`]
       : []),
     ...changes.flatMap(({ activityTemplate, index }) => {
       const allowed = !expected.templates || expected.templates.includes(activityTemplate);
@@ -70,7 +73,7 @@ export const checkLessonActivityPlan: TaskCodeChecks<LessonActivityPlanExpected>
     return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
   }
 
-  const problems = findProblems({ changes: plan.changes, expected: testCase.expected ?? {} });
+  const problems = findProblems({ expected: testCase.expected ?? {}, plan });
   const total = Math.max(1, problems.length);
 
   return {

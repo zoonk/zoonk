@@ -8,15 +8,31 @@ const LESSON_STAGE = "[data-slot=lesson-stage]";
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 const CHALLENGE_QUESTION = "[data-slot=checkpoint-question]";
 const CERTIFICATE = "[data-slot=certificate-drawing]";
+const CONVERSATION_HEIGHT = 1280;
+export const PRACTICE = "[data-slot=activity-step] > *";
+export const WORD_BANK = "[data-slot=word-bank]";
+/** A test's result: its title, what it found and the next lesson, without the button at the screen's foot. */
+export const TEST_RESULT = "[data-slot=onboarding-column]";
 
 /** Each half of a hero pair (384px), a hero's lone piece and a See also cell: four columns. */
 const PAIR = 368;
 /** An idea's scene: five columns (486px). */
 const SCENE = 470;
-/** Every plate on a phone (350px). */
-const PHONE = 334;
+/** Every plate on a 393px phone (353px). */
+export const PHONE = 337;
 /** A plate on a tablet: the whole 640px column. */
 const TABLET = 624;
+/**
+ * The buddy's card on its own: the product draws it at most 520px wide, so on a tablet its plate
+ * is the card's width with the screen's margin, never the column's, and leaves no band beside it.
+ */
+const TUTOR_CARD = 552;
+
+/**
+ * The language certificate's whole page, with what the learner can do: the Solutions page shows
+ * the same screen's drawing alone at these sizes.
+ */
+const PAGE = "page";
 
 /** A row's height on a laptop, so the two pieces of a pair and the cells of a row match (408px). */
 const ROW = 392;
@@ -35,7 +51,11 @@ const TALL = 600;
  * `cut` ends the laptop's capture, `narrow` the tablet's and the phone's, and `end` every size's,
  * such as a result above its button.
  */
-type Crop = Pick<PlateSpec, "part" | "through"> & { cut?: number; end?: number; narrow?: number };
+type Crop = Pick<PlateSpec, "part" | "pinned" | "through"> & {
+  cut?: number;
+  end?: number;
+  narrow?: number;
+};
 
 /** A plate captured at `width` on a laptop and across the column on a tablet and a phone. */
 function plate(screen: string, width: number, { cut, end, narrow, ...crop }: Crop = {}): PlateSpec {
@@ -66,20 +86,24 @@ export const FEATURE_PLATES = {
   askAlsoTutor: rowPlate("tutor-why"),
   askDone: rowPlate("lesson-done", { part: RESULT }),
   askPlan: plate("plan-learn-anything-1", SCENE),
-  askTry: plate("lesson-try", SCENE, { through: LESSON_STAGE }),
+  askTry: plate("lesson-try", SCENE, { part: PRACTICE }),
   askWorked: rowPlate("lesson-worked", { through: LESSON_STAGE }),
   callHeroCall: rowPlate("call", { narrow: CALL_CUT }),
   callHeroFeedback: rowPlate("call-feedback", { narrow: TALL }),
   callPlan: plate("plan-call", SCENE),
   callSpeakingTask: plate("call-speaking-task", SCENE, { end: CRITERIA_CUT }),
   certificateCourse: plate("certificate-course", PAIR, { part: CERTIFICATE }),
-  certificateLanguage: plate("certificate-language", SCENE),
+  certificateLanguage: {
+    ...plate("certificate-language", SCENE),
+    phone: { as: PAGE, width: PHONE },
+    tablet: { as: PAGE, width: TABLET },
+  },
   challengesPlan: plate("plan-trickster", SCENE),
-  duelHeroQuestion: rowPlate("duel", { through: CHALLENGE_QUESTION }),
+  duelHeroQuestion: plate("duel", PAIR, { through: CHALLENGE_QUESTION }),
   duelHeroWon: rowPlate("duel-won", { part: RESULT }),
   mapsAlsoChart: plate("lesson-chart", PAIR, { through: LESSON_STAGE }),
   mapsAlsoPlan: rowPlate("plan-material"),
-  mapsAlsoReview: rowPlate("review-question", { through: LESSON_STAGE }),
+  mapsAlsoReview: rowPlate("review-maps", { through: LESSON_STAGE }),
   mapsLibrary: plate("mind-maps-page", SCENE, { end: LIBRARY_CUT }),
   materialNotes: plate("understood-notes", SCENE),
   materialPlan: rowPlate("plan-material"),
@@ -100,20 +124,27 @@ export const FEATURE_PLATES = {
   planTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
   remindersHero: plate("reminders", PAIR),
   remindersToday: plate("plan-learn-anything-2", SCENE),
-  reviewDialogue: plate("lesson-dialogue", SCENE, { through: LESSON_STAGE }),
+  reviewDialogue: plate("lesson-dialogue", SCENE, { pinned: WORD_BANK, through: LESSON_STAGE }),
   reviewHeroPlan: rowPlate("plan-exam-0"),
   reviewHeroQuestion: rowPlate("review-question", { through: LESSON_STAGE }),
   reviewPlan: plate("plan-school-and-college-2", SCENE),
-  skipLevel: plate("level-result", PAIR),
+  skipLevel: plate("level-result", PAIR, { through: TEST_RESULT }),
   skipPlan: plate("plan-language-learning-1", SCENE),
   skipTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
   tutorAnother: plate("tutor-another", SCENE),
-  tutorHeroCustomers: rowPlate("tutor-customers"),
+  tutorHeroCustomers: plate("tutor-customers", PAIR),
   tutorHeroLesson: plate("lesson-customers", PAIR, { through: LESSON_STAGE }),
   tutorHeroQuestion: rowPlate("mistake", { through: LESSON_STAGE }),
-  tutorHeroWhy: rowPlate("tutor-why"),
+  tutorHeroWhy: plate("tutor-why", PAIR),
   tutorMemory: plate("tutor-memory", SCENE),
   tutorPractice: plate("tutor-practice", SCENE),
+  tutorWay: {
+    laptop: { height: CONVERSATION_HEIGHT, width: SCENE },
+    part: "section[data-status]",
+    phone: { height: CONVERSATION_HEIGHT, width: PHONE },
+    screen: "tutor-way",
+    tablet: { height: CONVERSATION_HEIGHT, width: TUTOR_CARD },
+  },
   writingArguments: plate("writing-arguments", SCENE),
   writingHeroResult: plate("writing-result", PAIR, {
     through: "[data-slot=writing-result] > [data-slot=step-card]",

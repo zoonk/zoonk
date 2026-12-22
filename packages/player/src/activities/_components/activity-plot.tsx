@@ -1,12 +1,12 @@
 "use client";
 
+import { type PlotPoint } from "@zoonk/core/library/activities/expression/sample-formula";
 import { LABEL_FONT_SIZE, useChartSize } from "@zoonk/learn/visuals/_utils/use-chart-size";
 import { cn } from "@zoonk/ui/lib/utils";
 import { clamp } from "@zoonk/utils/clamp";
 import { type LinearScale, type NumericDomain, createLinearScale } from "@zoonk/utils/plot-scale";
 import { createContext, use } from "react";
 import { PLOT_DOT_RADIUS, PLOT_DOT_STROKE, PLOT_TICK_ROOM, TICK_GAP } from "../_utils/plot-ticks";
-import { type PlotPoint, linePath } from "../_utils/sample-formula";
 import { ActivityCanvasLabel } from "./activity-canvas";
 
 type PlotPadding = { bottom: number; left: number; right: number; top: number };
@@ -141,6 +141,12 @@ export function ActivityPlotGridY({
       ))}
     </g>
   );
+}
+
+function linePath(points: readonly PlotPoint[]): string {
+  return points
+    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
+    .join(" ");
 }
 
 function toPixels(points: readonly PlotPoint[], scales: PlotScales): PlotPoint[] {

@@ -3,6 +3,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
+import { getDrawingIdea } from "../pages/hands-on-practice";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Plate, Scene, Stem, ToolDoor } from "../site-pieces";
 import { type SolutionContent, ink } from "../solution-page";
@@ -14,7 +15,7 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   return [
     {
       answer: t(
-        "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more.",
+        "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another.",
       ),
       id: "what",
       question: t("What can I learn?"),
@@ -30,37 +31,42 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   ];
 }
 
-/** Where do I start, will I finish it, can I go further, and will it stay fun. */
+async function getRelatedFeatures(): Promise<SolutionContent["also"]> {
+  const t = await getExtracted("marketing");
+
+  return {
+    cells: [
+      {
+        alt: t("A certificate for a quantum physics course, with the learner’s name."),
+        feature: "certificates",
+        plate: "anythingCertificate",
+        what: t("One for each course or level you finish"),
+      },
+      {
+        alt: t("An email reminder set for the time you picked."),
+        feature: "study-reminders",
+        plate: "anythingReminders",
+        what: t("An email at the time you pick"),
+      },
+    ],
+    span: "half",
+  };
+}
+
 export async function getAnySubjectSolution(): Promise<SolutionContent> {
-  const [t, goals, more, questions] = await Promise.all([
+  const [t, also, goals, more, questions, drawing] = await Promise.all([
     getExtracted("marketing"),
+    getRelatedFeatures(),
     getExampleGoals(),
     getMorePlans("learn-anything"),
     getAnySubjectQuestions(),
+    getDrawingIdea(),
   ]);
 
   const goal = goals["learn-anything"];
 
   return {
-    also: {
-      cells: [
-        {
-          alt: t("A certificate for a quantum physics course, with the learner’s name."),
-          center: true,
-          feature: "certificates",
-          plate: "anythingCertificate",
-          what: t("One for each course or level you finish"),
-        },
-        {
-          alt: t("An email reminder set for the time you picked."),
-          center: true,
-          feature: "study-reminders",
-          plate: "remindersWide",
-          what: t("An email at the time you pick"),
-        },
-      ],
-      span: "half",
-    },
+    also,
     description: t(
       "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
     ),
@@ -126,6 +132,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           </Scene>
         ),
       },
+      { ...drawing, feature: "hands-on-practice" },
       {
         feature: "personal-tutor",
         headline: t("Ask whatever comes next."),

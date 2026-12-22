@@ -2,6 +2,27 @@ import { t } from "../../_utils/localize";
 import { skill } from "../content";
 
 export const stockMarketSkills = [
+  skill("write-request", "overview", {
+    description: t(
+      "Request a report with a clear subject and opening.",
+      "Pedir um relatório com assunto e abertura claros.",
+    ),
+    name: t("Write a request", "Escrever um pedido"),
+  }),
+  skill("write-notice", "overview", {
+    description: t(
+      "Write a notice saying what changed and what to do.",
+      "Escrever um aviso com a mudança e o que fazer.",
+    ),
+    name: t("Write a notice", "Escrever um aviso"),
+  }),
+  skill("monthly-budget", "overview", {
+    description: t(
+      "Split monthly income between expenses and savings.",
+      "Dividir a renda mensal entre despesas e reserva.",
+    ),
+    name: t("Plan a monthly budget", "Montar um orçamento mensal"),
+  }),
   skill("share-ownership", "overview", {
     description: t(
       "A share is a small slice of a company: you own a piece of its profits and its future, in proportion to how many shares exist.",

@@ -2,7 +2,7 @@ import { MAX_PICTURE_OPTIONS } from "@zoonk/ai/tasks/images/image-request-schema
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
-import { exploreActivitySchema } from "../../activities/activity-templates";
+import { exploreActivitySchema } from "../../activities/explore-activity-schema";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,

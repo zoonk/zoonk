@@ -31,8 +31,12 @@ export function GroupTitle({ group }: { group: GroupId }) {
         description: "A group of questions about the learner's hobbies and interests.",
         message: "For fun",
       });
-    case "learn":
-      return t("How you learn");
+    case "needs":
+      return t({
+        description:
+          "A group of questions about how lessons address the learner and the conditions they adapt to.",
+        message: "Your needs",
+      });
     default:
       return group satisfies never;
   }

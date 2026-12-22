@@ -125,7 +125,7 @@ struct RichTextBlocks: View {
 /// share the width the way an HTML table's do, their cells wrapping, and the table scrolls sideways
 /// inside the panel only when a column would get narrower than a short word. Numbers in trailing or
 /// centered columns, their headers included, line up on their digits.
-private struct RichTable: View {
+struct RichTable: View {
   let header: [String]
   let alignments: [RichTextBlock.ColumnAlignment]
   let rows: [[String]]
@@ -141,10 +141,13 @@ private struct RichTable: View {
   var body: some View {
     Group {
       if let visibleWidth, visibleWidth < narrowestWidth {
-        HorizontalScroll(keyboardScroll: true) {
+        ViewThatFits(in: .horizontal) {
           cells
-            .frame(width: narrowestWidth, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
+          HorizontalScroll(keyboardScroll: true) {
+            cells
+              .frame(width: narrowestWidth, alignment: .leading)
+              .fixedSize(horizontal: false, vertical: true)
+          }
         }
       } else {
         cells

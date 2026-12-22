@@ -6,7 +6,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { hashSeed } from "@zoonk/utils/seeded-random";
 import { Play } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -15,11 +16,14 @@ import {
 } from "../_components/activity-canvas";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { useReducedMotion } from "../_utils/use-reduced-motion";
 import { useRevealCount } from "../_utils/use-reveal-count";
 import { isHit, runSimulation } from "./chance";
 import { OutcomeHistogram, RunningShareChart } from "./chance-charts";
 import { type RandomSimulationMode } from "./random-simulation-mode";
+
+const runIndexSchema = z.int().nonnegative();
 
 type ChanceProps = RandomSimulationMode<"chance">;
 
@@ -56,7 +60,7 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
   const percent = usePercent();
   const reducedMotion = useReducedMotion();
   const { fields } = content;
-  const [runIndex, setRunIndex] = useState(0);
+  const [runIndex, setRunIndex] = usePracticeState("runIndex", runIndexSchema, 0);
   const isChecked = phase !== "answering";
   const seed = hashSeed(JSON.stringify(fields)) + runIndex;
 

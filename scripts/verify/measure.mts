@@ -21,6 +21,8 @@ import { measureFrames } from "./content-frames.mts";
 import { readCraft } from "./craft-probe.mts";
 import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
+import { readLines } from "./lines-probe.mts";
+import { lineFindings } from "./lines.mts";
 import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
 import {
@@ -146,6 +148,7 @@ async function readLoadedPage(page: Page, traffic: Traffic) {
     discovery: await page.evaluate(readDiscovery, DECLARED_GROUPS),
     fcpMs,
     lcpMs: probe?.lcp ?? null,
+    lines: await page.evaluate(readLines),
     overflow: await page.evaluate(findOverflow),
     production: !(await page.evaluate(isNextDev)),
     readable: await page.evaluate(readReadable),
@@ -236,6 +239,7 @@ export async function measureLoad(
       bytes,
       craft,
       discovery,
+      lines,
       readable,
       roles,
       timeOrigin: _,
@@ -282,6 +286,7 @@ export async function measureLoad(
         ...placeFindings(words, { app: target.app, path }),
         ...titleTopFindings(words),
         ...craftFindings(craft, target.typeScale),
+        ...lineFindings(lines),
         ...roleFindings(roles),
       ],
       frames: paints,

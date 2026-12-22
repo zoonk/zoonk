@@ -50,13 +50,16 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ReportWork
+import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentNotationPlayerFields
+import com.zoonk.api.models.TutorActivityNotationPlayerFields
 import kotlin.math.roundToInt
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentNotationPlayerValue as NotationPlayerContent
 
@@ -76,8 +79,10 @@ private fun NotationPlayerActivity(props: ActivityProps) {
     val audio = rememberMusicAudio()
     val playback = rememberNotationPlayback(audio)
     val labels = rememberMusicLabels()
-    var showsTab by rememberSaveable { mutableStateOf(fields.view == PlayableLibraryStepActivityContentNotationPlayerFields.View.TAB) }
-    var tempo by rememberSaveable { mutableIntStateOf(fields.tempo.toInt()) }
+    val view = restoredWork("view") { fields.view.value }
+    var showsTab by rememberSaveable { mutableStateOf(view == "tab") }
+    ReportWork("view", if (showsTab) "tab" else "staff")
+    var tempo by rememberWork("tempo", valid = { it > 0 }) { mutableIntStateOf(fields.tempo.toInt()) }
     val bars = tune.outline
     val outline =
         bars

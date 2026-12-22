@@ -3,7 +3,7 @@
 import { MAX_ANSWER_ITEMS } from "@zoonk/core/library/activities/answer-limits";
 import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { type NoteMarkKind } from "../_components/note-mark";
@@ -11,6 +11,7 @@ import { PianoKeyboard } from "../_components/piano-keyboard";
 import { together } from "../_utils/sound-events";
 import { useInstrument } from "../_utils/use-instrument";
 import { useNoteNames } from "../_utils/use-music-labels";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ByEarChoice } from "./by-ear-choice";
 import { GuitarMirror } from "./guitar-mirror";
@@ -34,6 +35,8 @@ import {
 } from "./keyboard-fretboard-notes";
 import { useKeyboardListening } from "./use-keyboard-listening";
 
+const pressedSchema = z.array(z.number());
+
 type KeyboardFretboardProps = ActivityRendererProps<"keyboardFretboard">;
 
 const OCTAVE = 12;
@@ -42,11 +45,15 @@ const CHORD_GAP = 0.03;
 function PianoBoard(props: KeyboardFretboardProps) {
   const t = useExtracted();
   const { display, spoken } = useNoteNames();
-  const { content, expected, labelId, onAnswerChange, phase } = props;
+  const { content, expected, labelId, onAnswerChange, phase, preview } = props;
   const { check, fields } = content;
   const piano = useInstrument("piano");
   const isMelody = isKeyboardMelody(fields);
-  const [pressed, setPressed] = useState(() => initialPitches(props));
+
+  const [pressed, setPressed] = usePracticeState("pressed", pressedSchema, () =>
+    preview ? targetPitches(fields.start) : initialPitches(props),
+  );
+
   const isChecked = phase === "checked";
   const start = targetPitches(fields.start);
   const target = targetPitches(fields.target);
@@ -107,7 +114,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
   }
 
   const listening = useKeyboardListening({
-    byEar: fields.byEar,
+    byEar: preview ? undefined : fields.byEar,
     onPlay: playTarget,
     phase,
     target: fields.target,
@@ -116,18 +123,20 @@ function PianoBoard(props: KeyboardFretboardProps) {
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <KeyboardFretboardHeader
-        byEar={listening.earControls}
-        checked={isChecked}
-        interaction={check.kind === "interaction"}
-        isMelody={isMelody}
-        heading={keyboardHeading({ content, phase, shown })}
-        notes={shown.map((pitch) => spell(pitch))}
-        onHear={hearNotes}
-        onUndo={() => update(pressed.slice(0, -1))}
-        start={fields.start}
-        target={fields.target}
-      />
+      {!preview && (
+        <KeyboardFretboardHeader
+          byEar={listening.earControls}
+          checked={isChecked}
+          interaction={check.kind === "interaction"}
+          isMelody={isMelody}
+          heading={keyboardHeading({ content, phase, shown })}
+          notes={shown.map((pitch) => spell(pitch))}
+          onHear={hearNotes}
+          onUndo={() => update(pressed.slice(0, -1))}
+          start={fields.start}
+          target={fields.target}
+        />
+      )}
 
       <PianoKeyboard
         disabled={isChecked}
@@ -152,7 +161,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
         />
       )}
 
-      <KeyboardHalfStepHint start={start} target={target} />
+      {!preview && !fields.byEar && <KeyboardHalfStepHint start={start} target={target} />}
       <ActivitySoundNote status={piano.status} />
 
       <ActivityTextAlternative>
@@ -167,7 +176,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
 export function KeyboardFretboardActivity(props: KeyboardFretboardProps) {
   const { check, fields } = props.content;
 
-  if (fields.byEar && check.kind === "choice" && props.phase !== "explore") {
+  if (!props.preview && fields.byEar && check.kind === "choice" && props.phase !== "explore") {
     return <ByEarChoice {...props} />;
   }
 

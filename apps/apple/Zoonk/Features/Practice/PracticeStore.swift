@@ -66,6 +66,31 @@ final class PracticeStore {
     cache.invalidate(change.domains)
   }
 
+  private struct Place {
+    let owner: AuthenticatedSession
+    let draft: PracticeDraft?
+  }
+  @ObservationIgnored private var pendingPlaces: [String: Place] = [:]
+  @ObservationIgnored private var sendingPlaces: Set<String> = []
+
+  func savePlace(_ draft: PracticeDraft?, mistakeId: String, run: MistakeRun) {
+    guard let owner = cache.session.authenticatedSession else { return }
+    let key = run.roundId + "/" + mistakeId
+    pendingPlaces[key] = Place(owner: owner, draft: draft)
+    guard sendingPlaces.insert(key).inserted else { return }
+    Task {
+      defer { sendingPlaces.remove(key) }
+      while let place = pendingPlaces.removeValue(forKey: key) {
+        guard cache.session.authenticatedSession == place.owner else { continue }
+        _ = await write(.notebookChanged, onPurpose: true) { identity in
+          guard place.owner == identity else { throw CancellationError() }
+          try await self.api.updateMistakePlace(
+            token: identity.bearerToken, mistakeId: mistakeId, run: run, draft: place.draft)
+        }
+      }
+    }
+  }
+
   func waitForMistakeAnswer(after disputes: [SpokenTakeDispute]) async -> Bool {
     guard let identity = cache.session.authenticatedSession else { return false }
     await disputes.settlePendingDisputes()

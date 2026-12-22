@@ -2,9 +2,8 @@
 /**
  * Captures the public pages' pictures of real product screens from the studio, in every
  * language and theme: each plate's capture at the plate's own size (`PLATES`) on a laptop, a
- * tablet and a phone, content only (the page draws the frame, the ring and the stage). Run it
- * against `pnpm --filter studio studio`; the demo routes
- * call no model.
+ * tablet and two phones, content only (the page draws the frame, the ring and the stage). Run it
+ * against `pnpm --filter studio studio`; the demo routes call no model.
  *
  * pnpm --filter studio marketing:stills --base <studio URL> [--screen <id>] [--locale <code>]
  */

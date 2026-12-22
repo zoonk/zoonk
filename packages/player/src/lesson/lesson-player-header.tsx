@@ -22,11 +22,10 @@ import {
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../questions/tutor-buddy";
-import { showAttemptAt } from "./_utils/lesson-attempts";
-import { isSolution } from "./_utils/lesson-steps";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
+import { getHeaderSegments } from "./lesson-player-screen";
 import { LessonScreenMenu } from "./lesson-screen-menu";
 
 function LessonClose() {
@@ -126,14 +125,7 @@ function LessonProgress() {
   const { played, screen } = useLessonPlayer();
   const label = t("Lesson progress");
 
-  const segments = screen.segments.map((segment, index) => {
-    const id = played.queue[index];
-
-    return segment === "wrong" && id && isSolution(showAttemptAt(played, index).answers[id])
-      ? "done"
-      : segment;
-  });
-
+  const segments = getHeaderSegments(played, screen.segments);
   const current = screen.progress.current;
 
   return (

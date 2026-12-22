@@ -6,12 +6,20 @@ import {
 } from "@/lib/public/examples/mind-maps/example-mind-maps";
 import { type StillFile, getStill } from "@/lib/public/examples/stills";
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
-import { PLATES, type PlateName, getPlateCrop } from "@/lib/public/plate-stills";
+import {
+  PHONE_WIDTH,
+  PLATES,
+  type PlateName,
+  getPlateCrop,
+  getPlateSizes,
+} from "@/lib/public/plate-stills";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import Image, { getImageProps } from "next/image";
 import { type ReactNode } from "react";
 
-const PHONE = "(width < 36rem)";
+const PHONE = `(width <= ${PHONE_WIDTH}px)`;
+const LARGE_PHONE = "(width < 36rem)";
 const TABLET = "(width < 64rem)";
 const DARK = "(prefers-color-scheme: dark)";
 
@@ -32,26 +40,29 @@ function stillProps(alt: string, still: StillFile) {
 }
 
 /**
- * A real screen of the product: the capture made at its plate's own width on a laptop, a tablet
- * and a phone, in the visitor's language, dark on a dark device. No product code ships with it. `alt`
- * says in one sentence what the screen shows.
+ * A real screen of the product: the capture made at its plate's own width on a laptop, a tablet,
+ * a phone and a larger phone, in the visitor's language, dark on a dark device. No product code
+ * ships with it. `alt` says in one sentence what the screen shows.
  */
 async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
-  const plate = PLATES[name];
+  const { screen } = PLATES[name];
+  const sizes = getPlateSizes(PLATES[name]);
   const locale = await getAppLocale();
-  const screen = plate.screen;
 
-  const laptop = getStill({ crop: getPlateCrop(plate.laptop), locale, screen });
-  const tablet = getStill({ crop: getPlateCrop(plate.tablet), locale, screen });
-  const phone = getStill({ crop: getPlateCrop(plate.phone), locale, screen });
+  const laptop = getStill({ crop: getPlateCrop(sizes.laptop), locale, screen });
+  const tablet = getStill({ crop: getPlateCrop(sizes.tablet), locale, screen });
+  const phone = getStill({ crop: getPlateCrop(sizes.phone), locale, screen });
+  const largePhone = getStill({ crop: getPlateCrop(sizes.largePhone), locale, screen });
 
-  if (!laptop || !tablet || !phone) {
+  if (!laptop || !tablet || !phone || !largePhone) {
     return null;
   }
 
   const sources = [
     { media: `${PHONE} and ${DARK}`, props: stillProps(alt, phone.dark) },
     { media: PHONE, props: stillProps(alt, phone.light) },
+    { media: `${LARGE_PHONE} and ${DARK}`, props: stillProps(alt, largePhone.dark) },
+    { media: LARGE_PHONE, props: stillProps(alt, largePhone.light) },
     { media: `${TABLET} and ${DARK}`, props: stillProps(alt, tablet.dark) },
     { media: TABLET, props: stillProps(alt, tablet.light) },
     { media: DARK, props: stillProps(alt, laptop.dark) },
@@ -73,20 +84,34 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
   );
 }
 
-/** A real screen in the plate's ring and shadow; `center` holds a card-like screen in a taller row's middle. */
+/** The room a plate adds on each side of its capture. */
+const PLATE_RING = 8;
+
+/**
+ * The widest a plate gets under the laptop's grid: its capture and the ring, so a column wider
+ * than the capture, such as a window between a large phone and a tablet, never stretches it.
+ */
+function plateLimits(name: PlateName): CSSPropertiesWithVariables {
+  const { largePhone, tablet } = getPlateSizes(PLATES[name]);
+
+  return {
+    "--st-plate-phone": `${largePhone.width + 2 * PLATE_RING}px`,
+    "--st-plate-tablet": `${tablet.width + 2 * PLATE_RING}px`,
+  };
+}
+
+/** A real screen in the plate's ring and shadow. */
 export function Plate({
   alt,
-  center = false,
   className,
   name,
 }: {
   alt: string;
-  center?: boolean;
   className?: string;
   name: PlateName;
 }) {
   return (
-    <div className={cn("st-plate", className)} data-center={center || undefined}>
+    <div className={cn("st-plate", className)} style={plateLimits(name)}>
       <StillPicture alt={alt} name={name} />
     </div>
   );
@@ -101,7 +126,7 @@ export function SplitPlate({
   second: { alt: string; name: PlateName };
 }) {
   return (
-    <div className="st-plate">
+    <div className="st-plate" style={plateLimits(first.name)}>
       <div className="st-split">
         <StillPicture alt={first.alt} name={first.name} />
         <i aria-hidden="true" />

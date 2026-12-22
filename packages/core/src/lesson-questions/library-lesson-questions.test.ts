@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -12,10 +16,13 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
 import { claimUsage } from "../entitlements/claim-usage";
+import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import {
   setupPlayableLesson,
   stepOfKind,
 } from "../lesson-player/_test-utils/playable-lesson-setup";
+import { checkLessonStep } from "../lesson-player/check-lesson-step";
+import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { toMemoryFactView } from "../memory/_utils/memory-fact-view";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
@@ -97,6 +104,156 @@ describe("questions about a Library lesson", () => {
   beforeEach(() => {
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
   });
+
+  it("keeps the table key private until this learner checks, then explains the marked cells", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson({
+      steps: [{ content: activityContentFixtures.fillTable, kind: "activity" }],
+    });
+
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const stepId = stepOfKind(steps, "activity").id;
+    const screen = { stepId, stepNumber: 1 };
+
+    const answer = {
+      answer: { kind: "assignment", pairs: { r1c0: "p5", r1c1: "p2", r2c0: "p1", r2c1: "p0" } },
+      kind: "activity",
+    } as const;
+
+    const context = { ...screen, answer, kind: "answer" } as const;
+
+    const before = await askAnswered({
+      answer: "Read across the row.",
+      context: { ...screen, kind: "step" },
+      lessonId: lesson.id,
+    });
+
+    await expect(storedSnapshot(before.id)).resolves.toMatchObject({
+      step: { content: { fields: { grid: expect.any(Array) } } },
+    });
+
+    await expect(
+      createLessonQuestion({
+        input: { context, question: "Why?", requestId: randomUUID() },
+        target: { kind: "lesson", lessonId: lesson.id },
+      }),
+    ).resolves.toMatchObject({ status: "invalidContext" });
+
+    await expect(
+      checkLessonStep({
+        input: {
+          answer,
+          attemptId: randomUUID(),
+          durationMs: 8000,
+          runId: run.id,
+          timeZone: "UTC",
+        },
+        stepId,
+      }),
+    ).resolves.toMatchObject({ status: "checked" });
+
+    const checked = await askAnswered({
+      answer: "Check the second column.",
+      context: { ...screen, kind: "step" },
+      lessonId: lesson.id,
+    });
+
+    await expect(storedSnapshot(checked.id)).resolves.toMatchObject({
+      step: { content: { fields: activityContentFixtures.fillTable.fields } },
+    });
+
+    const after = await ask({ context, lessonId: lesson.id });
+
+    await expect(storedSnapshot(after.id)).resolves.toMatchObject({
+      answer: { feedback: expect.stringContaining("11 → R$ 23"), isCorrect: false },
+      step: { content: { fields: activityContentFixtures.fillTable.fields } },
+    });
+
+    const other = await userFixture();
+    mockSession(other.id);
+
+    await lessonRunFixture({ lessonId: lesson.id, startedAt: run.startedAt, userId: other.id });
+
+    const unchecked = await ask({ context: { ...screen, kind: "step" }, lessonId: lesson.id });
+
+    await expect(storedSnapshot(unchecked.id)).resolves.toMatchObject({
+      step: { content: { fields: { grid: expect.any(Array) } } },
+    });
+  });
+
+  it.each([
+    {
+      content: engineModeFixtures.formulaModel.repotting,
+      key: { check: { inputs: expect.any(Array) } },
+      submitted: {
+        inputs: [
+          { name: "base", value: 2 },
+          { name: "cover", value: 2 },
+        ],
+        kind: "inputs",
+      },
+    },
+    {
+      content: activityContentFixtures.categorize,
+      key: { fields: activityContentFixtures.categorize.fields },
+      submitted: { kind: "assignment", pairs: { i1: "physical", i2: "physical", i3: "chemical" } },
+    },
+    {
+      content: activityContentFixtures.scene,
+      key: {
+        fields: {
+          rounds: expect.arrayContaining([
+            expect.objectContaining({
+              variants: [expect.objectContaining({ rows: expect.any(Array) })],
+            }),
+          ]),
+        },
+      },
+      submitted: {
+        frames: ["0", "1"].map((positions, round) => ({
+          marked: [1],
+          none: false,
+          positions,
+          rejected: [],
+          round,
+        })),
+        kind: "scene",
+      },
+    },
+  ] as const)(
+    "shows the tutor a checked $content.template with its private key",
+    async ({ content, submitted, key }) => {
+      const { lesson, steps, user } = await setupPlayableLesson({
+        steps: [{ content, kind: "activity" }],
+      });
+
+      const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+      const stepId = stepOfKind(steps, "activity").id;
+      const answer = lessonStepAnswerSchema.parse({ answer: submitted, kind: "activity" });
+
+      await expect(
+        checkLessonStep({
+          input: {
+            answer,
+            attemptId: randomUUID(),
+            durationMs: 8000,
+            runId: run.id,
+            timeZone: "UTC",
+          },
+          stepId,
+        }),
+      ).resolves.toMatchObject({ status: "checked" });
+
+      const question = await ask({
+        context: { answer, kind: "answer", stepId, stepNumber: 1 },
+        lessonId: lesson.id,
+      });
+
+      await expect(storedSnapshot(question.id)).resolves.toMatchObject({
+        answer: { correctAnswer: expect.any(String), isCorrect: false },
+        step: { content: key },
+      });
+    },
+  );
 
   it("shows the tutor a check's options in the order the learner's sitting shows them", async () => {
     const { lesson, steps } = await setupPlayableLesson();

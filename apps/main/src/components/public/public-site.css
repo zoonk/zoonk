@@ -1652,8 +1652,22 @@
   margin-left: 48px;
   background: var(--st-line2);
 
-  &[data-center] {
-    margin-left: calc(50% - 0.5px);
+  /* Only the laptop's centered pieces hang a centered stem: one column starts every piece on its edge. */
+  @media (width >= 64rem) {
+    &[data-center] {
+      margin-left: calc(50% - 0.5px);
+    }
+  }
+
+  /*
+   * A map has no edge, and each language's drawing starts somewhere else on its page, so a stem
+   * from the column's start would end in the air over it. Only the laptop's centered stem reaches
+   * the map, at the title every map opens with; one column keeps the stem's room and draws none.
+   */
+  @media (width < 64rem) {
+    &:has(+ .st-map) {
+      visibility: hidden;
+    }
   }
 }
 
@@ -1690,6 +1704,18 @@
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  /*
+   * A plate is never wider than its capture: a screen narrower than the column, such as the
+   * buddy's card, or a window between a large phone and a tablet, keeps the capture's width.
+   */
+  @media (width < 36rem) {
+    max-width: var(--st-plate-phone, none);
+  }
+
+  @media (36rem <= width < 64rem) {
+    max-width: var(--st-plate-tablet, none);
   }
 }
 
@@ -1830,26 +1856,41 @@
   text-wrap: pretty;
 }
 
+/*
+ * A plate ends with its picture. In a row, a shorter cell leaves the room under it to the page,
+ * never a blank band inside its ring.
+ */
 .st-cell .st-plate {
   margin-top: 24px;
+
+  @media (width >= 64rem) {
+    align-self: start;
+  }
 }
 
-/* A screen that is a card of its own (a certificate) sits in the middle of a taller row's plate. */
-.st-plate[data-center] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* Two 266px captures need their full six columns. The neighboring illustration can shrink. */
+@media (width >= 64rem) {
+  .st-split-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 588px minmax(0, 1fr);
+    column-gap: 24px;
+
+    & > .st-cell[data-span="half"] {
+      grid-column: auto;
+    }
+  }
 }
 
-/* A split cell: two screens side by side, a rule between; stacked on a phone. */
 .st-split {
   display: grid;
-  grid-template-columns: 1fr 1px 1fr;
+  grid-template-columns: 1fr 0 1fr;
   column-gap: 20px;
   align-items: center;
 
   & > i {
     align-self: stretch;
+    min-width: 1px;
     background: var(--st-line);
   }
 
@@ -2545,12 +2586,11 @@
   }
 }
 
-/* A tool's box over the map it made; a map alone, in the middle of its row. */
+/* A tool's box over the map it made; a map alone. */
 .st-plate-tool,
 .st-plate-map {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 12px;
   padding: 12px;
 }

@@ -10,6 +10,7 @@ import { recordRoundStep } from "./practice-round";
 export function recordPracticeAnswer({
   answer,
   claimHeld,
+  debrief,
   mistakeId,
   platform,
   run,
@@ -19,6 +20,7 @@ export function recordPracticeAnswer({
   answer: Omit<LearnerAnswer, "practicedMistakeId" | "purpose">;
   /** Refuses first, under the learner's lock, such as a held take another write already took. */
   claimHeld?: (transaction: TransactionClient) => Promise<string | null>;
+  debrief?: boolean;
   mistakeId: string;
   platform?: AnalyticsPlatform | null;
   run?: MistakePracticeAnswerInput["run"];
@@ -48,6 +50,7 @@ export function recordPracticeAnswer({
 
       const savedStep = await recordRoundStep(transaction, {
         answerId: answer.attemptId ?? null,
+        debrief,
         mistakeId,
         run,
         userId: answer.userId,

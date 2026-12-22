@@ -13,7 +13,11 @@ import { VISUAL_KINDS, type VisualKind, getVisualPatterns } from "./visual-refer
 /** Only the words a learner reads point at something: code shows what a program does. */
 function normalizeForPhrases(text: string): string {
   const prose = removeCode(text).replaceAll("’", "'");
-  return ` ${normalizeString(prose).replaceAll(/[^\p{L}\p{N}]+/gu, " ")} `;
+
+  return prose
+    .split("\n")
+    .map((line) => ` ${normalizeString(line).replaceAll(/[^\p{L}\p{N}]+/gu, " ")} `)
+    .join("\n");
 }
 
 function findVisualReferences({

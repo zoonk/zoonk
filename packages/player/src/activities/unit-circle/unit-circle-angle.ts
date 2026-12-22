@@ -4,10 +4,7 @@ export type AngleUnit = "degrees" | "radians";
 
 export const FULL_TURN = 360;
 const HALF_TURN = 180;
-/* oxlint-disable-next-line no-magic-numbers -- Steps a learner can land on, largest first. */
-const ANGLE_STEPS = [5, 1] as const;
-const FINE_STEP = 0.5;
-const MULTIPLE_SLACK = 1e-3;
+export { angleStep } from "@zoonk/core/library/activities/angle-step";
 const PAGE_TURN = 45;
 /* oxlint-disable-next-line no-magic-numbers -- Denominators of the angles people write with π. */
 const PI_DENOMINATORS = [1, 2, 3, 4, 6, 12] as const;
@@ -19,18 +16,6 @@ export function toDegrees(angle: number, unit: AngleUnit): number {
 
 export function fromDegrees(degrees: number, unit: AngleUnit): number {
   return unit === "degrees" ? degrees : (degrees * Math.PI) / HALF_TURN;
-}
-
-function isMultiple(value: number, step: number): boolean {
-  const ratio = value / step;
-  return Math.abs(ratio - Math.round(ratio)) < MULTIPLE_SLACK;
-}
-
-export function angleStep(anglesInDegrees: readonly number[]): number {
-  return (
-    ANGLE_STEPS.find((step) => anglesInDegrees.every((angle) => isMultiple(angle, step))) ??
-    FINE_STEP
-  );
 }
 
 export function snapAngle(degrees: number, step: number): number {

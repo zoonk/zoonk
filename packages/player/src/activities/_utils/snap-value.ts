@@ -2,7 +2,7 @@ import { clamp } from "@zoonk/utils/clamp";
 
 export type SnapRange = { max: number; min: number; step: number };
 
-const MULTIPLE_SLACK = 1e-9;
+export { isMultiple } from "@zoonk/core/library/activities/control-grid";
 
 const KEY_STEPS: Readonly<Record<string, number>> = {
   ArrowDown: -1,
@@ -12,11 +12,6 @@ const KEY_STEPS: Readonly<Record<string, number>> = {
   PageDown: -10,
   PageUp: 10,
 };
-
-export function isMultiple(value: number, step: number): boolean {
-  const ratio = value / step;
-  return Math.abs(ratio - Math.round(ratio)) < MULTIPLE_SLACK * Math.max(1, Math.abs(ratio));
-}
 
 export function snapToStep(value: number, { max, min, step }: SnapRange): number {
   const steps = Math.round((clamp(value, min, max) - min) / step);

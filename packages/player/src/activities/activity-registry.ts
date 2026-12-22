@@ -44,6 +44,15 @@ export const activityRenderers: {
       import("./before-after/before-after-activity").then((module) => module.BeforeAfterActivity),
     template: "beforeAfter",
   }),
+  board: defineActivityRenderer({
+    explain: {
+      load: () => import("./board/board-activity").then((module) => module.PlacementCorrections),
+      when: ({ content, isCorrect }) => !isCorrect && "mode" in content.fields,
+    },
+    load: () => import("./board/board-activity").then((module) => module.BoardActivity),
+    practice: () => import("./board/board-result").then((module) => module.practice),
+    template: "board",
+  }),
   categorize: defineActivityRenderer({
     explain: {
       load: () =>
@@ -52,6 +61,7 @@ export const activityRenderers: {
     },
     load: () =>
       import("./categorize/categorize-activity").then((module) => module.CategorizeActivity),
+    restoreOnServer: true,
     template: "categorize",
   }),
   chartReader: defineActivityRenderer({
@@ -62,6 +72,7 @@ export const activityRenderers: {
   codeRunner: defineActivityRenderer({
     load: () =>
       import("./code-runner/code-runner-activity").then((module) => module.CodeRunnerActivity),
+    sandbox: true,
     template: "codeRunner",
   }),
   codeTracer: defineActivityRenderer({
@@ -82,6 +93,13 @@ export const activityRenderers: {
       ),
     template: "distributionExplorer",
   }),
+  fillTable: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () =>
+      import("./fill-table/fill-table-activity").then((module) => module.FillTableActivity),
+    restoreOnServer: true,
+    template: "fillTable",
+  }),
   findError: defineActivityRenderer({
     explain: {
       load: () =>
@@ -93,10 +111,14 @@ export const activityRenderers: {
     template: "findError",
   }),
   formulaModel: defineActivityRenderer({
+    canvasAnswer: (_, __, shown) => shown,
     load: () =>
       import("./formula-model/formula-model-activity").then(
         (module) => module.FormulaModelActivity,
       ),
+    numericQuestionAsTitle: ({ fields }) =>
+      fields.variables.some(({ control }) => control === "answer"),
+    restoreOnServer: true,
     template: "formulaModel",
   }),
   geometryBoard: defineActivityRenderer({
@@ -126,6 +148,15 @@ export const activityRenderers: {
       import("./guess-reveal/guess-reveal-activity").then((module) => module.GuessRevealActivity),
     template: "guessReveal",
   }),
+  markText: defineActivityRenderer({
+    explain: {
+      load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextResults),
+      when: () => true,
+    },
+    load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
+    practice: () => import("./mark-text/mark-text-practice").then((module) => module.practice),
+    template: "markText",
+  }),
   matchPairs: defineActivityRenderer({
     explain: {
       load: () =>
@@ -142,6 +173,10 @@ export const activityRenderers: {
     template: "numberLine",
   }),
   patternTester: defineActivityRenderer({
+    canvasAnswer: ({ fields, practice }, answer) =>
+      practice && answer?.kind === "revealed"
+        ? { kind: "pattern", pattern: fields.solution }
+        : undefined,
     explain: {
       load: () =>
         import("./pattern-tester/pattern-tester-explain").then(
@@ -170,6 +205,38 @@ export const activityRenderers: {
       ),
     template: "randomSimulation",
   }),
+  scene: defineActivityRenderer({
+    load: () => import("./scene/scene-activity").then((module) => module.SceneActivity),
+    restoreOnServer: true,
+    template: "scene",
+  }),
+  sheet: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
+    practice: () => import("./sheet/sheet-result").then((module) => module.practice),
+    restoreOnServer: true,
+    template: "sheet",
+  }),
+  shortWriting: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () =>
+      import("./short-writing/short-writing-activity").then(
+        (module) => module.ShortWritingActivity,
+      ),
+    practice: () => import("./short-writing/writing-result").then((module) => module.practice),
+    template: "shortWriting",
+  }),
+  sketch: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () => import("./sketch/sketch-activity").then((module) => module.SketchCanvas),
+    practice: () => import("./sketch/sketch-activity").then((module) => module.practice),
+    template: "sketch",
+  }),
+  speak: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () => import("./speak/speak-panes").then((module) => module.SpeakPreview),
+    template: "speak",
+  }),
   sqlPlayground: defineActivityRenderer({
     explain: {
       load: () =>
@@ -182,6 +249,7 @@ export const activityRenderers: {
       import("./sql-playground/sql-playground-activity").then(
         (module) => module.SqlPlaygroundActivity,
       ),
+    sandbox: true,
     template: "sqlPlayground",
   }),
   stepSolver: defineActivityRenderer({

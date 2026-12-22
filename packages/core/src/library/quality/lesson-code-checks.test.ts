@@ -15,7 +15,7 @@ import {
 import { checkScreenText, checkWrittenLesson } from "./lesson-code-checks";
 
 type CheckOptions = {
-  allowActivityFallback?: boolean;
+  fallbackScreens?: readonly number[];
   data?: ReturnType<typeof censoLiteracyTable>[];
   language?: string;
   level?: CourseLevel;
@@ -344,7 +344,7 @@ describe(checkWrittenLesson, () => {
     };
 
     expect(codesOf(withScreen(5, fallback))).toContainEqual([5, "screenKind"]);
-    expect(codesOf(withScreen(5, fallback), { allowActivityFallback: true })).toStrictEqual([]);
+    expect(codesOf(withScreen(5, fallback), { fallbackScreens: [5] })).toStrictEqual([]);
   });
 
   it("requires a templated application to use its activity and permits a check after fixing", () => {
@@ -367,7 +367,7 @@ describe(checkWrittenLesson, () => {
     }
 
     expect(codesOf(lesson, { spec })).toContainEqual([7, "screenKind"]);
-    expect(codesOf(lesson, { allowActivityFallback: true, spec })).toStrictEqual([]);
+    expect(codesOf(lesson, { fallbackScreens: [7], spec })).toStrictEqual([]);
     expect(codesOf(withScreen(7, activity), { spec })).toStrictEqual([]);
     expect(codesOf(withScreen(7, activity))).toContainEqual([7, "screenKind"]);
 
@@ -454,7 +454,7 @@ describe(checkWrittenLesson, () => {
       codesOf(withScreen(1, explanation("It's important to note that a rise goes up."))),
     ).toContainEqual([1, "filler"]);
 
-    expect(codesOf(withScreen(1, explanation(longSentence)))).toContainEqual([1, "readingLevel"]);
+    expect(codesOf(withScreen(1, explanation(longSentence)))).toContainEqual([1, "longSentence"]);
 
     expect(
       codesOf(withScreen(1, explanation("From −3 °C: 3 + 5 = 9, so it's warmer."))),
@@ -495,6 +495,16 @@ describe(checkWrittenLesson, () => {
     );
 
     expect(codesOf(typed, { shortAnswers: true })).toStrictEqual([]);
+  });
+
+  it("keeps exam answers closed even when the exam permits short answers", () => {
+    const open = {
+      ...writtenTypedAnswer(),
+      acceptedAnswers: [],
+      question: "Explain the temperature change.",
+    };
+
+    expect(codesOf(withScreen(6, open), { shortAnswers: true })).toStrictEqual([[6, "answerKey"]]);
   });
 
   it("rejects a typed answer whose sample gives none of the accepted answers", () => {
@@ -552,10 +562,13 @@ describe(checkWrittenLesson, () => {
 
     const flaws = ["markdown", "placeholder", "filler"].map((code) => [5, code]);
 
-    expect(inActivity({ prompt: flawed })).toStrictEqual(flaws);
+    expect(inActivity({ prompt: flawed })).toStrictEqual([[5, "invalidContent"], ...flaws]);
     expect(inActivity({ check: { ...content.check, question: flawed } })).toStrictEqual(flaws);
     expect(inActivity({ check: { ...content.check, explanation: flawed } })).toStrictEqual(flaws);
-    expect(inActivity({ prompt: long })).toStrictEqual([[5, "readingLevel"]]);
+
+    expect(inActivity({ check: { ...content.check, explanation: long } })).toStrictEqual([
+      [5, "longSentence"],
+    ]);
 
     const [mistake, ...others] = mathCheck.math.commonMistakes;
 
@@ -571,7 +584,7 @@ describe(checkWrittenLesson, () => {
       expect.arrayContaining(["markdown", "placeholder", "filler"].map((code) => [3, code])),
     );
 
-    expect(reasoned(long)).toStrictEqual([[3, "readingLevel"]]);
+    expect(reasoned(long)).toStrictEqual([[3, "longSentence"]]);
   });
 
   it("reads each summary label as the plain text every player draws it as", () => {

@@ -87,8 +87,8 @@ export const mathSkills = [
     "beginner",
     {
       description: t(
-        "Write a number as a number from 1 to 10 times a power of ten: 150,000,000,000 = 1.5 × 10¹¹.",
-        "Escreva o número como um número de 1 a 10 vezes uma potência de dez: 150.000.000.000 = 1,5 × 10¹¹.",
+        "Write a number as a number from 1 up to but not including 10, times a power of ten: 150,000,000,000 = 1.5 × 10¹¹.",
+        "Escreva o número como um número de 1 até menos de 10, vezes uma potência de dez: 150.000.000.000 = 1,5 × 10¹¹.",
       ),
       example: t(
         "The hydrogen atom's radius, 0.000000000053 m, is 5.3 × 10⁻¹¹ m.",

@@ -26,7 +26,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,7 +49,7 @@ class ProfileAnswerRecoveryTest {
                     ProfileQuestionView(ProfileQuestion.WATCH, emptyList(), ProfileQuestionViewSaved(emptyList(), emptyList(), ""), null, 1)
                 vm.changeProfile(ProfileQuestion.WATCH, ProfileDraft(picks = listOf("sciFi"), text = "Star Trek"))
                 api.refusal = ApiException(ApiError.Network)
-                assertTrue(vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true)))
+                assertTrue(vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH), skipProfileQuestion = true))
                 assertEquals(PathOnboardingStep.PLAN, vm.flow.current)
                 assertEquals(ProfileDraft(), vm.profileDraft(question, null))
                 runCurrent()
@@ -71,7 +70,7 @@ class ProfileAnswerRecoveryTest {
         }
 
     @Test
-    fun skippingConditionsTakesBackTheSupportsTheirPicksPrechecked() =
+    fun conditionsNeverChooseHowTheLearnerWantsToLearn() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             val models = ViewModelStore()
@@ -97,11 +96,7 @@ class ProfileAnswerRecoveryTest {
                 store.onboardings[GOAL_ID].refresh()
                 vm.begin(view(listOf("conditions", "learningSupport", "plan")))
                 val picks = ProfileDraft(picks = listOf("adhd"))
-                vm.answer(picks.onboardingInput(ProfileQuestion.CONDITIONS, true), profileAnswer = picks)
-                assertTrue(vm.supportsSuggested)
-                vm.back()
-                vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.CONDITIONS, true))
-                assertFalse(vm.supportsSuggested)
+                vm.answer(picks.onboardingInput(ProfileQuestion.CONDITIONS))
                 assertEquals(ProfileDraft.from(support), vm.profileDraft(support, null))
             } finally {
                 models.clear()

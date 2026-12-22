@@ -397,6 +397,26 @@ extension MistakePracticeStateTests {
     XCTAssertNil(state.step?.question)
   }
 
+  func testReopenedNotebookWaitsOnFeedbackWithoutCountingItTwice() throws {
+    var entry = makeEntry("lesson", questions: [])
+    entry.lesson = try mistakeReplayFixture()
+    var grade = makeGrade(isCorrect: true)
+    grade.answerId = "lamp"
+    grade.lessonResult = LessonStepResult(
+      isCorrect: true, answerText: "0.5", correctAnswer: "0.5", feedback: "Divide")
+    entry.submitted = .init(answer: .controls(["R": 12]), grade: grade)
+    var state = MistakePracticeState(
+      entries: [entry, makeEntry("next", questions: ["another"])],
+      progress: [.init(answerId: "lamp", disputed: false, fixed: 1, verdict: .right)])
+    XCTAssertEqual(state.phase, .lessonFeedback)
+    XCTAssertEqual(state.segments, [.right, .ahead])
+    XCTAssertEqual(state.step?.entry.submitted?.answer.positions, ["R": 12])
+    state.next()
+    XCTAssertEqual(state.step?.question?.itemId, "another")
+    XCTAssertEqual(state.countedAnswers, 1)
+    XCTAssertEqual(state.fixed, 1)
+  }
+
   func testUncheckedReplayDoesNotCountAMissOrAddAnAnswerId() throws {
     var entry = makeEntry("lesson", questions: [])
     entry.lesson = try mistakeReplayFixture()

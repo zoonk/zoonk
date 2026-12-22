@@ -25,6 +25,7 @@
   "activities_music_frets": "3a8a425db78ae2e4aee25b93110b175d85da0f9baebc4e2781d31da86f08ce7d",
   "activities_music_get_ready": "42050f053fd42e58a8fd171d329f6d7e64d43759d0fba404c90324460aa878d9",
   "activities_music_guitar_strings": "d26d764b33f5846791f043d0b9b6a436035b2259c7b39bed521346ccd5fedd6b",
+  "activities_music_half_step": "1c1f29e8e253f9468ce1b008c382288e4c4bbb24b0af126931e69cb5cceea15f",
   "activities_music_hear_your_notes": "3e84206428921a1f5422c99ce6fd8e6525b8af027b8f98f993bd97e77273e280",
   "activities_music_higher_frets": "5ed3f0866754a912dfe5b19e127c5cddf9f4d5c9cadeb1d8cf6556dca6e5304a",
   "activities_music_legend_muted": "2fdea0ab3069c51ee60a1b01959ed56ccec6bc60af10eab54fa6980bf39ec820",
@@ -112,6 +113,7 @@
     <string name="activities_music_can_listen_now">Ora posso ascoltare</string>
     <string name="activities_music_sound_notes">Il suono contiene queste note: %1$s</string>
     <string name="activities_music_sound_unavailable">Non siamo riusciti a caricare il suono. Puoi comunque vedere tutte le note.</string>
+    <string name="activities_music_half_step">Un semitono è la distanza tra un tasto e il successivo, contando anche i tasti neri.</string>
     <string name="activities_music_piano_keys">Tasti del pianoforte</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Tastiera del pianoforte da %1$s a %2$s. Tasti premuti: %3$s.</string>

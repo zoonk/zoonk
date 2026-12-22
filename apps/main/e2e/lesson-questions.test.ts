@@ -110,10 +110,12 @@ async function mockQuestionApi({ lessonId, page }: { lessonId: string; page: Pag
       answer: null,
       context: getContextSummary(input.context),
       createdAt: now,
+      figure: null,
       id: randomUUID(),
       planChange: null,
       question: input.question,
       status: "pending",
+      teachingChange: null,
       toolOffer: null,
       updatedAt: now,
     };

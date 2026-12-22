@@ -733,7 +733,9 @@ enum MaterialPhoto {
   }
 
   /// A JPEG at most `longSide` on its long side, and its chip's small picture.
-  nonisolated static func prepare(_ image: UIImage, named name: String) throws -> (
+  nonisolated static func prepare(
+    _ image: UIImage, named name: String, longSide: CGFloat = MaterialPhoto.longSide
+  ) throws -> (
     file: URL, thumbnail: Data?
   ) {
     let size = image.size
@@ -876,7 +878,7 @@ private enum MaterialDrop {
 }
 
 /// The system camera, for a photo of notes or a page.
-private struct CameraPicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
   let onTaken: (UIImage) -> Void
 
   @Environment(\.dismiss) private var dismiss

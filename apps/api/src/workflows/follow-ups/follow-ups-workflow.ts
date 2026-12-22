@@ -219,6 +219,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":
     case "classifyMistakeCause":
+    case "drawTutorFigure":
     case "endWebPlusBesideStore":
     case "voiceContentFix":
     case "voiceWord":

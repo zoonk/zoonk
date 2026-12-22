@@ -786,6 +786,87 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.turns.map(\.id), ["screen", "answered", "failed", "asking"])
   }
 
+  func testChoosingAFormOnACheckFollowsUpcomingDrawingsWithoutChangingTheCheck() {
+    let lesson = LessonLoad.ready(
+      .init(
+        id: "l", title: "Functions", language: "en", targetLanguage: nil, chapterTitle: nil,
+        steps: [], summary: nil, tutorSuggestions: []))
+    let decision = Components.Schemas.TeachingChangeDecision(
+      change: .init(canApply: true, form: .table, id: "choice", status: .applied),
+      figure: nil)
+    guard case .ready(let applied) = lesson.applying(decision, to: "check") else {
+      return XCTFail("Expected the lesson")
+    }
+    XCTAssertTrue(applied.appliedFigures.isEmpty)
+    XCTAssertEqual(applied.pendingChangeId, "choice")
+  }
+
+  func testDrawingIsOnlyKeptAfterApplyAndUndoRevealsThePreviousDrawing() async throws {
+    let cache = AppCache(session: .preview(account: .tutorTestAccount))
+    let api = TutorAPIStub()
+    var turn = TutorTurn.fixture(id: "question", about: .step)
+    turn.step = .id("s")
+    turn.teachingChange = .init(
+      canApply: false, form: .table, id: "change", status: .proposed)
+    turn.figure = .init(content: nil, form: .table, id: "figure", status: .drawing)
+    api.thread.turns = [turn]
+    let table = try JSONDecoder().decode(
+      ActivityExploreContent.self,
+      from: Data(
+        #"{"template":"table","fields":{"headings":["x","y"],"rows":[["2","7"]]}}"#.utf8))
+    let lesson: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      .ready(
+        .init(
+          id: "l", title: "Functions", language: "en", targetLanguage: nil, chapterTitle: nil,
+          steps: [], summary: nil, tutorSuggestions: [],
+          appliedFigures: [.init(changeId: "old", content: table, stepId: "s")]))
+    }
+    let conversation = TutorConversation(
+      scope: .step(lessonId: "l", stepId: "s", stepNumber: 1, answer: nil, suggestions: []),
+      api: api, cache: cache
+    ) { answer, lessonId, stepId in
+      XCTAssertEqual(lessonId, "l")
+      XCTAssertEqual(stepId, "s")
+      lesson.update { $0.applying(answer, to: stepId) }
+    }
+    await lesson.load()
+    await conversation.thread.load()
+    XCTAssertEqual(conversation.drawingIDs, ["question"])
+    turn.figure = .init(content: .init(value1: table), form: .table, id: "figure", status: .ready)
+    turn.teachingChange?.canApply = true
+    api.refreshed = turn
+    let session = try XCTUnwrap(cache.session.authenticatedSession)
+    await conversation.refreshDrawing("question", session: session)
+    XCTAssertTrue(conversation.drawingIDs.isEmpty)
+    XCTAssertEqual(conversation.turns.first?.teachingChange?.canApply, true)
+
+    func changes() -> [String] {
+      guard case .ready(let lesson) = lesson.value else { return [] }
+      return lesson.appliedFigures.map(\.changeId)
+    }
+
+    api.decideFailure = APIError.network
+    let refused = await conversation.decideTeachingChange(
+      "change", in: "question", status: .applied)
+    XCTAssertFalse(refused)
+    XCTAssertEqual(conversation.turns.first?.teachingChange?.status, .proposed)
+    XCTAssertEqual(changes(), ["old"])
+
+    api.decideFailure = nil
+    let saved = await conversation.decideTeachingChange("change", in: "question", status: .applied)
+    XCTAssertTrue(saved)
+    XCTAssertEqual(conversation.turns.first?.teachingChange?.status, .applied)
+    XCTAssertEqual(changes(), ["change", "old"])
+    if case .ready(let applied) = lesson.value {
+      XCTAssertEqual(applied.pendingChangeId, "change")
+    }
+
+    let undone = await conversation.decideTeachingChange("change", in: "question", status: .undone)
+    XCTAssertTrue(undone)
+    XCTAssertEqual(conversation.turns.first?.teachingChange?.status, .undone)
+    XCTAssertEqual(changes(), ["old"])
+  }
+
   func testChunksDecodeToAnswerEvents() throws {
     func event(_ json: String) throws -> TutorAnswerEvent? {
       try JSONDecoder().decode(TutorAnswerChunk.self, from: Data(json.utf8)).event()
@@ -793,6 +874,14 @@ final class TutorConversationTests: XCTestCase {
 
     XCTAssertEqual(try event(#"{"type":"text-delta","id":"answer","delta":"Hi"}"#), .text("Hi"))
     XCTAssertEqual(try event(#"{"type":"finish"}"#), .finish)
+    XCTAssertEqual(
+      try event(
+        #"{"type":"data-figure","data":{"id":"f","status":"drawing","content":null,"form":"table"}}"#
+      ), .figure(.init(content: nil, form: .table, id: "f", status: .drawing)))
+    XCTAssertEqual(
+      try event(
+        #"{"type":"data-teaching-change","data":{"id":"c","status":"proposed","canApply":false,"form":"table"}}"#
+      ), .teachingChange(.init(canApply: false, form: .table, id: "c", status: .proposed)))
     XCTAssertEqual(
       try event(#"{"type":"data-saved-answer","data":{"answer":"Saved."}}"#), .savedAnswer("Saved.")
     )
@@ -1039,7 +1128,20 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
       throw questionFailure
     }
 
-    return .fixture(id: id, status: questionStatus)
+    return refreshed ?? .fixture(id: id, status: questionStatus)
+  }
+
+  var refreshed: TutorTurn?
+
+  func decideTeachingChange(id: String, status: TeachingDecision, token: String) async throws
+    -> Components.Schemas.TeachingChangeDecision
+  {
+    if let decideFailure { throw decideFailure }
+    guard let figure = refreshed?.figure else { throw APIError.unavailable }
+    return .init(
+      change: .init(
+        canApply: status == .undone, form: .table, id: id,
+        status: status == .applied ? .applied : .undone), figure: .init(value1: figure))
   }
 
   func decidePlanChange(

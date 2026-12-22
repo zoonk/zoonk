@@ -259,19 +259,10 @@ private struct ListeningMessage: View {
     let clip = question.audio?.durationMs.map { Double($0) / 1000 } ?? length ?? playback?.length
     let playing = playback?.length ?? clip
 
-    return HStack(spacing: 12) {
-      Meter(
-        value: playing.map { $0 > 0 ? (playback?.elapsed ?? 0) / $0 : 0 } ?? 0,
-        fill: Color(.foreground), height: 4)
-
-      // The length's room is kept while it isn't known, so the line doesn't move when it is.
-      Text(verbatim: PlanDate.clock(seconds: clip.map { heardSeconds(clip: $0) } ?? 0))
-        .typeStyle(.data)
-        .monospacedDigit()
-        .foregroundStyle(.mutedForeground)
-        .opacity(clip == nil ? 0 : 1)
-    }
-    .accessibilityHidden(true)
+    return RecordingTimeline(
+      seconds: clip.map { heardSeconds(clip: $0) },
+      share: playing.map { $0 > 0 ? (playback?.elapsed ?? 0) / $0 : 0 } ?? 0
+    )
     .onChange(of: playback?.length) { _, known in
       if length == nil, let known {
         length = known
@@ -292,7 +283,9 @@ private struct ListeningMessage: View {
   private func playButton(_ state: SpeechPlayer.State, isWaiting: Bool, retries: Bool)
     -> some View
   {
-    Button {
+    RecordingButton(
+      loading: isWaiting || state == .loading, playing: state == .playing, retries: retries
+    ) {
       if question.audio == nil {
         onRetry()
       } else if state == .loading || state == .playing {
@@ -301,42 +294,28 @@ private struct ListeningMessage: View {
         play()
       }
     } label: {
-      Label {
-        if isWaiting {
-          Text(
-            "The voice message is on its way…", tableName: "Onboarding",
-            comment: "While a level test listening question's recording is still being made")
-        } else if retries {
-          Text(
-            "Try again", tableName: "Onboarding",
-            comment: "Plays a level test listening question's message again after it failed")
-        } else if state == .loading || state == .playing {
-          Text(
-            "Stop the message", tableName: "Onboarding",
-            comment: "Stops a listening question's message while it loads or plays")
-        } else if played {
-          Text(
-            "Play the message again", tableName: "Onboarding",
-            comment: "Plays a listening question's message again")
-        } else {
-          Text(
-            "Play the message", tableName: "Onboarding",
-            comment: "Plays a listening question's message")
-        }
-      } icon: {
-        if isWaiting || state == .loading {
-          ProgressView()
-            .controlSize(.small)
-        } else if retries {
-          Image(systemName: "arrow.counterclockwise")
-        } else {
-          Image(systemName: state == .playing ? "stop.fill" : "play.fill")
-        }
+      if isWaiting {
+        Text(
+          "The voice message is on its way…", tableName: "Onboarding",
+          comment: "While a level test listening question's recording is still being made")
+      } else if retries {
+        Text(
+          "Try again", tableName: "Onboarding",
+          comment: "Plays a level test listening question's message again after it failed")
+      } else if state == .loading || state == .playing {
+        Text(
+          "Stop the message", tableName: "Onboarding",
+          comment: "Stops a listening question's message while it loads or plays")
+      } else if played {
+        Text(
+          "Play the message again", tableName: "Onboarding",
+          comment: "Plays a listening question's message again")
+      } else {
+        Text(
+          "Play the message", tableName: "Onboarding",
+          comment: "Plays a listening question's message")
       }
-      .labelStyle(.iconOnly)
     }
-    .buttonStyle(.mainAction.icon)
-    .controlSize(.large)
     .disabled(isWaiting)
   }
 

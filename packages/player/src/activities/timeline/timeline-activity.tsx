@@ -11,7 +11,9 @@ import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { type TrackEvent, hasShownGuess } from "./timeline-event-card";
 import { TimelineGaps } from "./timeline-gaps";
@@ -20,6 +22,9 @@ import { TimelineTrack } from "./timeline-track";
 import { TimelineTray } from "./timeline-tray";
 import { useFormatYear } from "./use-format-year";
 import { useTimelineAxis } from "./use-timeline-axis";
+
+const draftSchema = z.array(z.object({ id: z.string(), year: z.int() }));
+const isRevealedSchema = z.boolean();
 
 type TimelineProps = ActivityRendererProps<"timeline">;
 type Placement = { id: string; year: number };
@@ -155,11 +160,11 @@ function TimelineQuestion({
   const t = useExtracted();
   const { check, fields } = content;
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
-  const [draft, setDraft] = useState<Placement[]>([]);
+  const [draft, setDraft] = usePracticeState<Placement[]>("draft", draftSchema, []);
   const placements = answer?.kind === "timeline" ? answer.placements : draft;
   const marks = markedEvents({ answer, expected });
   const [dragId, setDragId] = useState<string | null>(null);
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [isRevealed, setIsRevealed] = usePracticeState("isRevealed", isRevealedSchema, false);
   const [focusId, setFocusId] = useState<string | null>(null);
   const cards = useRef(new Map<string, HTMLDivElement>());
   const isChecked = phase === "checked";

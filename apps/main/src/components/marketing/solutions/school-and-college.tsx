@@ -2,39 +2,47 @@ import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
+import { getExperimentIdea } from "../pages/hands-on-practice";
 import { getFreeQuestion } from "../pages/shared-questions";
 import { Plate, Scene } from "../site-pieces";
 import { type SolutionContent, ink } from "../solution-page";
 
-/** Will it follow my class, will it fit around it, will I be ready for the test, and my essays. */
+async function getRelatedFeatures(): Promise<SolutionContent["also"]> {
+  const t = await getExtracted("marketing");
+
+  return {
+    cells: [
+      {
+        alt: t("The personal tutor explaining why swapping two rows of a matrix is allowed."),
+        feature: "personal-tutor",
+        plate: "schoolTutor",
+        what: t("Ask about the question you’re on"),
+      },
+      {
+        alt: t("A review question from an earlier lesson on writing equations as a matrix."),
+        feature: "spaced-review",
+        plate: "schoolReview",
+        what: t("What you learned returns before you forget it"),
+      },
+    ],
+    span: "half",
+  };
+}
+
 export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
-  const [t, goals, more, freeQuestion] = await Promise.all([
+  const [t, also, goals, more, freeQuestion, experiment] = await Promise.all([
     getExtracted("marketing"),
+    getRelatedFeatures(),
     getExampleGoals(),
     getMorePlans("school-and-college"),
     getFreeQuestion(),
+    getExperimentIdea(),
   ]);
 
   const goal = goals["school-and-college"];
 
   return {
-    also: {
-      cells: [
-        {
-          alt: t("The personal tutor explaining why swapping two rows of a matrix is allowed."),
-          feature: "personal-tutor",
-          plate: "schoolTutor",
-          what: t("Ask about the question you’re on"),
-        },
-        {
-          alt: t("A review question from an earlier lesson on writing equations as a matrix."),
-          feature: "spaced-review",
-          plate: "schoolReview",
-          what: t("What you learned returns before you forget it"),
-        },
-      ],
-      span: "half",
-    },
+    also,
     description: t(
       "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free.",
     ),
@@ -83,6 +91,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
           </Scene>
         ),
       },
+      { ...experiment, feature: "hands-on-practice" },
       {
         feature: "mock-exams",
         headline: t("Know what to go over before the test."),

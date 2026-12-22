@@ -3,6 +3,10 @@ import {
   LESSON_QUESTION_REPLACED_CHANGES_PART,
   LESSON_QUESTION_TOOL_OFFER_PART,
 } from "@zoonk/core/lesson-questions/contract";
+import {
+  LESSON_QUESTION_FIGURE_PART,
+  LESSON_QUESTION_TEACHING_CHANGE_PART,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type TutorAnswerRun } from "@zoonk/core/lesson-questions/tutor-answer";
 import { createReadingScriptReplacer } from "@zoonk/utils/reading-script";
 import { createEmDashReplacer } from "@zoonk/utils/string";
@@ -23,6 +27,19 @@ function toToolParts({
   sent: SentParts;
   toolName: string | undefined;
 }): UIMessageChunk[] {
+  if (toolName === "proposeTeachingChange") {
+    const card = run.teaching?.shift();
+
+    return card
+      ? [
+          { data: card.change, type: LESSON_QUESTION_TEACHING_CHANGE_PART },
+          ...(card.figure
+            ? [{ data: card.figure, type: LESSON_QUESTION_FIGURE_PART } satisfies UIMessageChunk]
+            : []),
+        ]
+      : [];
+  }
+
   if (toolName === PROPOSE_PLAN_CHANGE_TOOL) {
     const proposal = run.proposals[sent.proposals];
 

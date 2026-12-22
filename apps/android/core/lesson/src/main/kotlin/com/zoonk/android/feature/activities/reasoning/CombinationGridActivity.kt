@@ -2,7 +2,6 @@ package com.zoonk.android.feature.activities.reasoning
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,11 +47,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -64,20 +62,25 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
+import com.zoonk.android.feature.activities.CanvasQuestion
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.gridAnswer
 import com.zoonk.android.feature.activities.gridCells
 import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.ui.components.OptionKey
+import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.optionKeysShown
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityCheck
@@ -92,6 +95,11 @@ val combinationGridRenderer =
         canvas = { CombinationGridActivity(it) },
     )
 
+internal fun fillsGridFirst(content: ActivityStepContent): Boolean {
+    val grid = (content as? CombinationGridContent)?.value ?: return false
+    return grid.check !is InteractionCheckValue && CombinationGrid.of(grid.fields)?.isFillable == true
+}
+
 @Composable
 private fun CombinationGridActivity(props: ActivityProps) {
     val content = (props.content as CombinationGridContent).value
@@ -99,14 +107,36 @@ private fun CombinationGridActivity(props: ActivityProps) {
     val check = content.check
     val output = checkOutput(check, grid)
     val isReadOnly = props.isExploring || !grid.isFillable
-    var fill by rememberSaveable(stateSaver = FillSaver) {
+    var fill by rememberWork("fill", valid = { it.size == grid.cells.size }, stateSaver = FillSaver) {
         mutableStateOf(if (isReadOnly) grid.cells else initialFill(props.answer, grid.cells.size))
     }
-    var activeCell by rememberSaveable { mutableStateOf(nextEmptyCell(fill, null)) }
+    var activeCell by rememberWork("activeCell", valid = { it == null || it in fill.indices }) { mutableStateOf(nextEmptyCell(fill, null)) }
     val editable = !props.isLocked && !isReadOnly
     val right = props.expected.gridCells ?: grid.cells
     val counts = countedCells(check, output, right)
     val counted = counts.takeIf { props.isChecked }
+    val question = LocalCanvasQuestion.current
+    if (question != null && !isReadOnly && check !is InteractionCheckValue) {
+        val stage =
+            when {
+                props.isChecked || activeCell == null -> CanvasQuestion.Ready
+                props.answer == null && fill.any { it == null } -> CanvasQuestion.Waiting
+                else -> CanvasQuestion.Editing
+            }
+        SideEffect { question.value = stage }
+    }
+    val caption =
+        if (showsCaption(grid, props.isExploring, props.isChecked, counts.size)) {
+            gridCaption(
+                grid = grid,
+                fill = fill,
+                counted = counted?.size?.takeIf { check !is InteractionCheckValue },
+                expected = if (props.isChecked && !isReadOnly) right else emptyList(),
+                outputName = outputName(grid, output),
+            )
+        } else {
+            null
+        }
 
     fun pick(value: String) {
         val cell = activeCell ?: return
@@ -117,13 +147,9 @@ private fun CombinationGridActivity(props: ActivityProps) {
     }
 
     val pickByKey by rememberUpdatedState { index: Int ->
-        val option = grid.options.getOrNull(index)
-        if (editable && !props.isChecked && activeCell != null && option != null) {
-            pick(option)
-            true
-        } else {
-            false
-        }
+        val picking = editable && !props.isChecked && activeCell != null
+        if (picking) grid.options.getOrNull(index)?.let { pick(it) }
+        picking
     }
     if (!isReadOnly) {
         DisposableEffect(props.takeNumberKeys) {
@@ -135,6 +161,7 @@ private fun CombinationGridActivity(props: ActivityProps) {
     ActivityCanvas(gap = 16.dp) {
         GridBoard(
             grid = grid,
+            caption = caption,
             fill = if (props.isChecked && isReadOnly) grid.cells.map { null } else fill,
             activeCell = activeCell.takeIf { editable && !props.isChecked },
             checked = counted?.let { GridChecked(it, right) },
@@ -142,22 +169,6 @@ private fun CombinationGridActivity(props: ActivityProps) {
             holdsMiss = !isReadOnly,
         )
 
-        @Composable
-        fun captionAt(isChecked: Boolean): String? =
-            if (showsCaption(grid, props.isExploring, isChecked, counts.size)) {
-                gridCaption(
-                    grid = grid,
-                    fill = fill,
-                    counted = counts.size.takeIf { isChecked && check !is InteractionCheckValue },
-                    expected = if (isChecked && !isReadOnly) right else emptyList(),
-                    outputName = outputName(grid, output),
-                )
-            } else {
-                null
-            }
-        // The caption holds the room of what it says before and after the check, so the check moves nothing under it.
-        val room = (if (props.isExploring) listOf(false) else listOf(false, true)).mapNotNull { captionAt(it) }
-        if (room.isNotEmpty()) GridCaption(captionAt(props.isChecked), room)
         if (!isReadOnly) {
             activeCell?.let { GridPalette(grid, it, enabled = editable && !props.isChecked, isChecked = props.isChecked, onPick = ::pick) }
         }
@@ -239,6 +250,7 @@ private class GridChecked(
 @Composable
 private fun GridBoard(
     grid: CombinationGrid,
+    caption: String?,
     fill: GridFill,
     activeCell: Int?,
     checked: GridChecked?,
@@ -250,16 +262,23 @@ private fun GridBoard(
     val label = MaterialTheme.typography.labelMedium
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val description = gridDescription(grid)
-    val word = longestWordWidth(grid.rows.label, label)
+    val word = widestText(grid.rows.label.split(" "), label)
+    val square =
+        if (compact && !grid.isFillable) {
+            maxOf(32.dp, widestText(grid.cells, cellStyle(compact)) + 8.dp)
+        } else {
+            MIN_SQUARE
+        }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val base = if (compact) 48.dp else 72.dp
-        val side = maxOf(base, minOf(word, maxWidth * MAX_SIDE_SHARE))
-        val needed = side + (MIN_SQUARE + GAP) * grid.columns.values.size
+        val columns = grid.columns.values.size
+        val share = (maxWidth - GAP * columns) / (columns + 1)
+        val side = maxOf(MIN_SQUARE, share, minOf(word, maxWidth * MAX_SIDE_SHARE))
+        val needed = side + (square + GAP) * columns
         val scrolls = needed > maxWidth
         Column(
             Modifier
-                .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()).width(needed) else Modifier.fillMaxWidth())
+                .then(if (scrolls) Modifier.fadingHorizontalScroll(rememberScrollState()).width(needed) else Modifier.fillMaxWidth())
                 .semantics { contentDescription = description },
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
@@ -310,19 +329,19 @@ private fun GridBoard(
                 }
             }
         }
+        if (caption != null) ActivityAnnouncement(caption)
     }
 }
 
-/** The row label wraps between words, never inside one, at any font size. */
 @Composable
-private fun longestWordWidth(
-    text: String,
+private fun widestText(
+    values: List<String>,
     style: TextStyle,
 ): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    return remember(text, style, density) {
-        with(density) { text.split(" ").maxOf { measurer.measure(it, style).size.width }.toDp() }
+    return remember(values, style, density) {
+        with(density) { values.maxOf { measurer.measure(it, style).size.width }.toDp() }
     }
 }
 
@@ -639,29 +658,6 @@ private fun gridCaption(
                 grid.traits.recessive,
                 counts.recessive,
                 total,
-            )
-        }
-    }
-}
-
-/** [text] in the room of the tallest of [room]. */
-@Composable
-private fun GridCaption(
-    text: String?,
-    room: List<String>,
-) {
-    val style =
-        MaterialTheme.typography.bodyMedium
-            .withTabularFigures()
-            .balanced()
-    Box(Modifier.fillMaxWidth()) {
-        room.forEach { Text(it, Modifier.fillMaxWidth().reservesRoom(), style = style) }
-        text?.let {
-            Text(
-                it,
-                Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = style,
             )
         }
     }

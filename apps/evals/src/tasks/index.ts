@@ -14,6 +14,7 @@ import { checkClipReadingTask } from "./check-clip-reading/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
+import { checkScreenFigureTask } from "./check-screen-figure/task";
 import { checkSentenceOrdersTask } from "./check-sentence-orders/task";
 import { checkWordPronunciationTask } from "./check-word-pronunciation/task";
 import { citeMaterialTask } from "./cite-material/task";
@@ -26,6 +27,7 @@ import { courseIconTask } from "./course-icon/task";
 import { courseIntentTask } from "./course-intent/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
+import { drawFigureTask } from "./draw-figure/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
 import { examSpeakingCardTask } from "./exam-speaking-card/task";
 import { exampleLinesTask } from "./example-lines/task";
@@ -59,6 +61,7 @@ import { gradeReplyTask } from "./grade-reply/task";
 import { gradeTypedAnswerTask } from "./grade-typed-answer/task";
 import { iconMatchTask } from "./icon-match/task";
 import { imageCheckTask } from "./image-check/task";
+import { imageChoiceTask } from "./image-choice/task";
 import { imageInputSafetyRewriteTask } from "./image-input-safety-rewrite/task";
 import { imageSceneTask } from "./image-scene/task";
 import { languageAudioTask } from "./language-audio/task";
@@ -111,6 +114,7 @@ import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
+import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLevelsTask } from "./skill-levels/task";
 import { solveItemsTask } from "./solve-items/task";
@@ -132,6 +136,7 @@ import { workFieldTask } from "./work-field/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
+import { writingFeedbackTask } from "./writing-feedback/task";
 
 export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTask[] }[] = [
   {
@@ -218,6 +223,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonDiagramTask,
       lessonImageTask,
       imageCheckTask,
+      imageChoiceTask,
       lessonPictureTask,
       iconMatchTask,
       mindMapRequestTask,
@@ -242,6 +248,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeWritingPromptTask,
       pastQuestionsTask,
       gradeTypedAnswerTask,
+      sketchFeedbackTask,
+      writingFeedbackTask,
       gradeReplyTask,
       gradeEssayTask,
       explainWrongAnswerTask,
@@ -253,6 +261,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     name: "Tutor and explanations",
     tasks: [
       lessonQuestionTask,
+      drawFigureTask,
+      checkScreenFigureTask,
       quickExplanationTask,
       questionGeneralityTask,
       goalTutorTask,

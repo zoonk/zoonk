@@ -328,6 +328,7 @@ sealed interface Answer {
 }
 
 /** A left entry and a right entry tried together, by their shown places. */
+@Serializable
 data class MatchTry(
     val left: Int,
     val right: Int,

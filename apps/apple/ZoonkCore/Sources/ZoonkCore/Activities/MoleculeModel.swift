@@ -267,7 +267,7 @@ public enum MoleculeModel {
       })
   }
 
-  public struct Point: Hashable, Sendable {
+  public struct Point: Codable, Hashable, Sendable {
     public var x: Double
     public var y: Double
   }

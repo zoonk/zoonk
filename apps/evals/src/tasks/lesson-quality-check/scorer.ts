@@ -35,7 +35,7 @@ function scorePlanted({
   expected,
 }: {
   blocking: readonly LessonQualityIssue[];
-  expected: Extract<LessonQualityCheckExpected, { verdict: "fail" }>;
+  expected: { screen: number | null };
 }): number {
   const plantedScreen = expected.screen === null ? null : expected.screen - 1;
   const onScreen = blocking.filter((issue) => issue.screen === plantedScreen);
@@ -66,7 +66,12 @@ export const scoreLessonQualityCheck: TaskScorer<LessonQualityCheckExpected> = (
     };
   }
 
-  const blocking = issues;
+  const blocking =
+    "practice" in expected
+      ? issues.filter(
+          (issue) => issue.screen === expected.screen - 1 && issue.practice === expected.practice,
+        )
+      : issues;
 
   const verdict = blocking.length > 0 ? "fail" : "pass";
   const predicted = issues === null ? null : verdict;

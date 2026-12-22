@@ -1,6 +1,7 @@
 "use client";
 
-import { type Dispatch, useCallback, useRef } from "react";
+import { type Dispatch, use, useCallback, useRef } from "react";
+import { UpdateFigure } from "../lesson/steps/applied-figures-context";
 import { streamLessonQuestionAnswerRequest } from "./lesson-question-answer-stream";
 import { type LessonQuestionConnection, getLessonQuestionRequest } from "./lesson-question-api";
 import { type LessonQuestionContext } from "./lesson-question-context";
@@ -26,6 +27,7 @@ export function useLessonQuestionAnswers({
   getState: (context: LessonQuestionContext) => LessonQuestionState;
   state: LessonQuestionState;
 }) {
+  const updateFigure = use(UpdateFigure);
   const answerChecksInFlight = useRef(new Set<string>());
 
   const reconcileAnswerFailure = useCallback(
@@ -83,12 +85,24 @@ export function useLessonQuestionAnswers({
       const result = await streamLessonQuestionAnswerRequest({
         connection,
         onChunk: (chunk) => dispatchToSession({ chunk, questionId, type: "answerChunkReceived" }),
+        onFigure: (figure) =>
+          dispatchToSession({ card: { figure }, questionId, type: "cardChanged" }),
         onPlanChange: (change) =>
           dispatchToSession({ change, questionId, type: "planChangeProposed" }),
         onPlanChangesReplaced: (changeIds) =>
           dispatchToSession({ changeIds, type: "planChangesReplaced" }),
         onSaved: () => dispatchToSession({ questionId, type: "answerCompleted" }),
         onSavedAnswer: (answer) => dispatchToSession({ answer, questionId, type: "answerSaved" }),
+        onTeachingChange: (teachingChange) => {
+          dispatchToSession({ card: { teachingChange }, questionId, type: "cardChanged" });
+
+          if (
+            teachingChange.status === "applied" &&
+            (context.kind === "step" || context.kind === "answer")
+          ) {
+            updateFigure?.(context.step.id, { change: teachingChange, figure: null });
+          }
+        },
         onToolOffer: (offer) => dispatchToSession({ offer, questionId, type: "toolOffered" }),
         questionId,
       });
@@ -114,7 +128,7 @@ export function useLessonQuestionAnswers({
         });
       }
     },
-    [connection, dispatchToContext, getState, reconcileAnswerFailure],
+    [connection, dispatchToContext, getState, reconcileAnswerFailure, updateFigure],
   );
 
   const busy = state.activeQuestionId !== null || state.creating !== null;

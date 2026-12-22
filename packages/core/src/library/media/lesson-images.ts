@@ -211,7 +211,7 @@ export async function finishStepImage({
   return error || state === "unchecked" ? { status: "failed" } : toOutcome(picture);
 }
 
-export type OptionPictureTarget = { optionId: string; stepId: string };
+export type OptionPictureTarget = { choice?: boolean; optionId: string; stepId: string };
 
 export async function listLessonOptionPictures({
   lessonId,
@@ -225,17 +225,26 @@ export async function listLessonOptionPictures({
       id: true,
       kind: true,
       optionPictures: { select: { optionId: true } },
+      pictureRemovedAt: true,
       staged: true,
     },
     where: { lessonId, retiredAt: null },
   });
 
   return toPreparedSteps(steps).flatMap((step) => {
+    if (step.pictureRemovedAt) {
+      return [];
+    }
+
     const drawn = new Set(step.optionPictures.map((picture) => picture.optionId));
 
     return getOptionPictureRequests(step)
       .filter((request) => !drawn.has(request.optionId))
-      .map((request) => ({ optionId: request.optionId, stepId: step.id }));
+      .map((request) => ({
+        choice: step.kind === "check",
+        optionId: request.optionId,
+        stepId: step.id,
+      }));
   });
 }
 
@@ -257,18 +266,21 @@ export async function planStepOptionPicture({
     ? getOptionPictureRequests(step).find((item) => item.optionId === optionId)
     : null;
 
-  if (!step || !request || existing) {
+  if (!step || step.pictureRemovedAt || !request || existing) {
     return null;
   }
 
   const { lesson } = step;
 
   return {
+    choice: step.kind === "check",
     input: {
       ...getLessonPictureScope(lesson),
       alt: request.alt,
       analytics,
       canvas: "square" as const,
+      ...(step.kind === "check" &&
+        step.pictureRedraws > 0 && { redraw: `${step.id}:${step.pictureRedraws}` }),
       request: request.prompt,
       screenText: request.screenText,
       textAllowed: false,
@@ -280,12 +292,16 @@ export async function planStepOptionPicture({
 }
 
 export async function finishStepOptionPicture({
-  plan: { optionId, stepId, lessonId },
+  plan: { choice, optionId, stepId, lessonId },
   picture,
 }: {
   plan: NonNullable<Awaited<ReturnType<typeof planStepOptionPicture>>>;
   picture: LibraryPicture | null;
 }): Promise<StepImageOutcome> {
+  if (choice) {
+    return picture ? toOutcome(picture) : { status: "failed" };
+  }
+
   if (!picture) {
     await prisma.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
     return { status: "failed" };

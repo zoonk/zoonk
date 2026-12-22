@@ -137,6 +137,7 @@ import com.zoonk.android.feature.practice.block.LiveQuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.profile.LiveProfileQuestionsApi
 import com.zoonk.android.feature.profile.ProfileQuestionsStore
+import com.zoonk.android.feature.profile.SayingsStore
 import com.zoonk.android.feature.pronunciation.LivePronunciationApi
 import com.zoonk.android.feature.pronunciation.PronunciationStore
 import com.zoonk.android.feature.questions.ListeningPlays
@@ -297,6 +298,7 @@ class AppContainer private constructor(
     val account = AccountStore(LiveAccountApi(api), sessions, cache)
     val memory = MemoryStore(LiveMemoryApi(api), cache)
     val profileQuestions = ProfileQuestionsStore(LiveProfileQuestionsApi(api), cache)
+    val sayings = SayingsStore(api, cache)
     val feedback = FeedbackSender(LiveFeedbackApi(api), sessions)
     val subscriptions =
         SubscriptionStore(
@@ -309,6 +311,7 @@ class AppContainer private constructor(
             isForeground = isForeground,
         )
 
+    val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api, baseMaps), cache)
     val tutor =
         TutorStore(
             LiveTutorApi(api, missionMoments),
@@ -318,6 +321,7 @@ class AppContainer private constructor(
             plans::setRegion,
             plans::setContentCountry,
             learningProfile::setHomeCountry,
+            lessonPlayer,
             plans::decideChange,
         )
 
@@ -337,7 +341,6 @@ class AppContainer private constructor(
     val sounds = Sounds(context, speech)
 
     // Lesson player (L4).
-    val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api, baseMaps), cache)
     val todayChoices = TodayChoices(drafts)
     val explain = ExplainStore(LiveExplainApi(api, baseMaps), cache)
 

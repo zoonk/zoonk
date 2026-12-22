@@ -28,7 +28,7 @@ export function firstPicks(
   return Object.fromEntries(steps.map((step) => [step.id, picks[step.id]?.[0] ?? ""]));
 }
 
-export function addPick(picks: SolverPicks, stepId: string, choiceId: string): SolverPicks {
+export function addPick(picks: Record<string, string[]>, stepId: string, choiceId: string) {
   const current = picks[stepId] ?? [];
   return current.includes(choiceId) ? picks : { ...picks, [stepId]: [...current, choiceId] };
 }
@@ -37,7 +37,7 @@ export function addPick(picks: SolverPicks, stepId: string, choiceId: string): S
 export function picksFromFirst(
   steps: readonly SolverStep[],
   firsts: Readonly<Record<string, string>>,
-): SolverPicks {
+) {
   return Object.fromEntries(
     steps.flatMap((step) => {
       const first = firsts[step.id];

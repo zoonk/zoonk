@@ -2,26 +2,29 @@
 
 import { createContext, use, useLayoutEffect, useState } from "react";
 
-type Placed = { action: React.ReactNode; note: React.ReactNode };
-
-type Place = (placed: Placed | null) => void;
-
-type PlaceSound = (sound: React.ReactNode) => void;
+type Place = (value: React.ReactNode) => void;
 
 const PlaceContext = createContext<Place | null>(null);
-const PlacedContext = createContext<Placed | null>(null);
-const PlaceSoundContext = createContext<PlaceSound | null>(null);
+const PlacedContext = createContext<React.ReactNode>(null);
+const PlaceNoteContext = createContext<Place | null>(null);
+const PlacedNoteContext = createContext<React.ReactNode>(null);
+const PlaceSoundContext = createContext<Place | null>(null);
 const PlacedSoundContext = createContext<React.ReactNode>(null);
 
 export function MainActionSlotProvider({ children }: { children: React.ReactNode }) {
-  const [placed, setPlaced] = useState<Placed | null>(null);
+  const [placed, setPlaced] = useState<React.ReactNode>(null);
+  const [note, setNote] = useState<React.ReactNode>(null);
   const [sound, setSound] = useState<React.ReactNode>(null);
 
   return (
     <PlaceContext value={setPlaced}>
       <PlaceSoundContext value={setSound}>
         <PlacedContext value={placed}>
-          <PlacedSoundContext value={sound}>{children}</PlacedSoundContext>
+          <PlaceNoteContext value={setNote}>
+            <PlacedNoteContext value={note}>
+              <PlacedSoundContext value={sound}>{children}</PlacedSoundContext>
+            </PlacedNoteContext>
+          </PlaceNoteContext>
         </PlacedContext>
       </PlaceSoundContext>
     </PlaceContext>
@@ -30,7 +33,7 @@ export function MainActionSlotProvider({ children }: { children: React.ReactNode
 
 /** Around the bar's own main action: a question's action takes its place while it has one. */
 export function MainActionSlot({ children }: { children: React.ReactNode }) {
-  return use(PlacedContext)?.action ?? children;
+  return use(PlacedContext) ?? children;
 }
 
 /** Whether a question placed its action in the bar; the caller renders again whenever that action changes. */
@@ -39,7 +42,7 @@ export function useHasPlacedMainAction(): boolean {
 }
 
 export function usePlacedMainActionNote(): React.ReactNode {
-  return use(PlacedContext)?.note ?? null;
+  return use(PlacedNoteContext);
 }
 
 /**
@@ -55,12 +58,21 @@ export function MainActionInBar({
   note?: React.ReactNode;
 }) {
   const place = use(PlaceContext);
+  const placeNote = use(PlaceNoteContext);
 
   useLayoutEffect(() => {
-    place?.({ action: children, note });
-  }, [children, note, place]);
+    if (children !== null && place) {
+      place(children);
+      return () => place(null);
+    }
+  }, [children, place]);
 
-  useLayoutEffect(() => () => place?.(null), [place]);
+  useLayoutEffect(() => {
+    if (note !== null && placeNote) {
+      placeNote(note);
+      return () => placeNote(null);
+    }
+  }, [note, placeNote]);
 
   if (place) {
     return null;

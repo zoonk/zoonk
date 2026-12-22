@@ -14,8 +14,6 @@ import { type OfferedSuggestion } from "./lesson-question-state";
 import { isSameDraftContext } from "./lesson-question-state-helpers";
 import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 
-type TutorPresentation = "dock" | "drawer";
-
 export type TutorBuddy = {
   ask: (question: OfferedSuggestion) => void;
   /** False for guests, who can't talk with the buddy. */
@@ -64,13 +62,10 @@ export function TutorBuddyProvider({
   const controller = useLessonQuestionController();
   const asideShown = useTaskAsideShown();
 
-  const [shown, setShown] = useState<{ presentation: TutorPresentation | null; visit: string }>({
-    presentation: null,
-    visit,
-  });
+  const [shown, setShown] = useState({ opened: false, visit });
 
   if (shown.visit !== visit) {
-    setShown({ presentation: null, visit });
+    setShown({ opened: false, visit });
   }
 
   const { canAskQuestions, chooseSuggestion, close, open, state, suggestions, unresolvedQuestion } =
@@ -80,9 +75,9 @@ export function TutorBuddyProvider({
   const limited = useQuestionLimit(state) !== null;
   const hasConversation = state.questions.length > 0 || state.creating !== null || state.hasMore;
   // A question the limit refuses saves nothing, so the aside keeps its empty state rather than a conversation to go back from.
-  const docked = state.isOpen && shown.presentation === "dock" && hasConversation;
-  const drawerOpen = state.isOpen && shown.presentation === "drawer";
-  const consulted = shown.presentation !== null || state.questions.length > 0;
+  const docked = state.isOpen && shown.opened && asideShown && hasConversation;
+  const drawerOpen = state.isOpen && shown.opened && !asideShown;
+  const consulted = shown.opened || state.questions.length > 0;
 
   const buddy = useMemo<TutorBuddy | null>(() => {
     if (!context) {
@@ -90,7 +85,7 @@ export function TutorBuddyProvider({
     }
 
     const show = (suggestion?: LessonScreenSuggestion) => {
-      setShown({ presentation: asideShown ? "dock" : "drawer", visit });
+      setShown({ opened: true, visit });
       open(context, { keepDraft: asideShown });
       return suggestions.find(({ id }) => id === suggestion);
     };
@@ -98,7 +93,7 @@ export function TutorBuddyProvider({
     return {
       ask: ({ question, suggestion }) => {
         if (!docked || !isSameDraftContext({ current: state.context, next: context })) {
-          setShown({ presentation: "dock", visit });
+          setShown({ opened: true, visit });
           open(context, { keepDraft: true });
         }
 
@@ -140,7 +135,7 @@ export function TutorBuddyProvider({
 
         void askAbout({ context, question: offered.label, suggestion: offered.id });
       },
-      opened: shown.presentation !== null,
+      opened: shown.opened,
       popup: asideShown ? undefined : "dialog",
       screenSuggestion,
       suggests: suggests && state.questions.length === 0,
@@ -160,7 +155,7 @@ export function TutorBuddyProvider({
     navigation,
     open,
     screenSuggestion,
-    shown.presentation,
+    shown.opened,
     state.context,
     state.creating,
     state.questions,

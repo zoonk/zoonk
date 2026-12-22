@@ -8,6 +8,7 @@ import java.util.Locale
 data class VerdictReasonText(
     val more: Boolean,
     val reason: String?,
+    val quote: String? = null,
 )
 
 private const val REASON_LENGTH = 160

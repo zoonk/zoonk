@@ -13,6 +13,20 @@ import org.junit.Test
 
 class LessonLoadTest {
     @Test
+    fun anExplorationOrANewerCheckLeavesTheRestOfTheLessonPlayable() {
+        val sheet =
+            """
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":false,
+             "content":{"template":"sheet","prompt":"Split","check":{"kind":"explore","explanation":"Total"},
+             "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]},
+             "fields":{"rows":[{"id":"rent","label":"Rent","initial":20},
+             {"id":"food","label":"Food","initial":0,"edit":{"min":0,"max":20,"step":1}}],"total":30,"unit":"BRL"}}}
+            """.trimIndent()
+        assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(sheet).toLessonStep().kind)
+        assertOpensWithPlaceholder(sheet.replace("explore", "future"))
+    }
+
+    @Test
     fun aLessonWithAnUnknownStepKindOpensWithAPlaceholder() {
         val placeholder = assertOpensWithPlaceholder("""{"kind":"futureQuestion","id":"$UNSUPPORTED_ID","position":1}""")
         assertEquals(StepKind.Unsupported, placeholder.kind)
@@ -23,7 +37,7 @@ class LessonLoadTest {
         val placeholder =
             assertOpensWithPlaceholder(
                 """
-                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
                  "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
                  "fields":{"cells":[1,2,3]}}}
                 """.trimIndent(),
@@ -53,7 +67,7 @@ class LessonLoadTest {
             ApiJson
                 .decodeFromString<PlayableLibraryStep>(
                     """
-                    {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
+                    {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
                      "codeLanguage":{"fileName":"main.nl","name":"New Lang","runsOnDevice":false},
                      "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
                      "fields":{"language":"new-lang","editableLines":[1],"expectedOutput":"1","mistakes":[],
@@ -71,7 +85,7 @@ class LessonLoadTest {
     fun aKnownKindWhoseContentHasAShapeTheAppCantReadOpensWithAPlaceholderNamingItsScreen() {
         val step =
             """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
              "content":{"template":"keyboardFretboard","prompt":"Play it","data":{"isExample":true},
              "check":{"kind":"interaction","explanation":"Play the chord"},
              "fields":{"instruments":["piano"],"target":{"kind":"chord","root":"C","quality":"major"}}}}
@@ -87,7 +101,7 @@ class LessonLoadTest {
     fun anInteractionWithAnUnknownChordQualityOpensAsAPlaceholder() {
         val step =
             """
-            {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
+            {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
              "content":{"template":"keyboardFretboard","prompt":"unknown_default_open_api",
              "check":{"kind":"interaction","explanation":"Play the chord"},
              "fields":{"instruments":["piano"],"target":{"kind":"chord","root":"C","quality":"major"}}}}
@@ -107,6 +121,24 @@ class LessonLoadTest {
             )
         val activity = ApiJson.decodeFromString<PlayableLibraryStep>(choice).toLessonStep().content as StepContent.Activity
         assertFalse(activity.frame.hasSupportedCanvas)
+    }
+
+    @Test
+    fun aReopenedLessonKeepsTheDrawingOnItsOwnScreen() {
+        val lesson =
+            """
+            {"id":"00000000-0000-4000-8000-000000000001","description":"",
+             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"steps":[],
+             "appliedFigures":[{"changeId":"00000000-0000-4000-8000-000000000002","stepId":"$UNSUPPORTED_ID",
+             "content":{"template":"workedSteps","fields":{"steps":["Multiply by 3","Add 1"]}}}]}
+            """.trimIndent()
+        val response =
+            ApiJson.decodeFromString<PlayableLibraryLessonResponse>(
+                """{"status":"ready","lesson":$lesson,"tutorSuggestions":[]}""",
+            )
+        val figure = (response.toLessonLoad() as LessonLoad.Ready).lesson.appliedFigures.single()
+        assertEquals(UNSUPPORTED_ID, figure.stepId.toString())
+        assertEquals(listOf("Multiply by 3", "Add 1"), (lessonDrawing(figure.content) as LessonDrawing.Worked).fields.steps)
     }
 
     @Test

@@ -1,9 +1,14 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
-import { getString } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { loadProgressSince } from "./lesson-runs";
+import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
+import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
+import { readDeferredStepIds } from "./unchecked-answers";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
 const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
@@ -26,7 +31,14 @@ export async function findClosingAnswer({
   until: Date;
   userId: string;
 }): Promise<string | null> {
-  const since = await loadProgressSince({ client, lessonId, until, userId });
+  const runs = await loadProgressRuns({ client, lessonId, until, userId });
+  const completion = practiceAnswers(runs).find((item) => !item.retryOf && item.stepId === stepId);
+
+  if (completion) {
+    return completion.id;
+  }
+
+  const since = runs[0]?.startedAt ?? until;
 
   const answers = await client.attempt.findMany({
     orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
@@ -54,22 +66,183 @@ export async function findClosingAnswer({
 }
 
 /** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */
-export async function findRunAttempt({
-  key,
-  run,
-  stepId,
-  userId,
-}: {
+type RunAttempt = {
   key?: string;
   run: Pick<LearningEvent, "contentIds">;
   stepId: string;
   userId: string;
-}) {
-  const attemptId = getAnswerAttemptId({
+};
+
+export function runAttemptId({ key, run, stepId, userId }: RunAttempt) {
+  return getAnswerAttemptId({
     key: key ?? crypto.randomUUID(),
     questionId: stepId,
     userId: getString(run.contentIds, "guestId") ?? userId,
   });
+}
 
+export async function findRunAttempt(input: RunAttempt) {
+  const { key, userId } = input;
+  const attemptId = runAttemptId(input);
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
+}
+
+export async function finishPractice(
+  client: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+  }: { lessonId: string; run: Pick<LearningEvent, "startedAt">; stepId: string; userId: string },
+) {
+  const runs = await loadProgressRuns({ client, lessonId, until: run.startedAt, userId });
+
+  const ids = runs.map(({ id }) => id);
+
+  await client.$executeRaw`
+    UPDATE learning_events
+       SET place = (place - 'draft') || '{"view":"debrief"}'::jsonb
+     WHERE id = ANY(${ids}::uuid[])
+       AND place->>'stepId' = ${stepId}
+       AND place->>'view' = 'exercise'
+  `;
+}
+
+async function retryTarget(
+  tx: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+    round,
+  }: {
+    lessonId: string;
+    run: Pick<LearningEvent, "startedAt">;
+    stepId: string;
+    userId: string;
+    round: number;
+  },
+) {
+  const runs = await loadProgressRuns({ client: tx, lessonId, until: run.startedAt, userId });
+  const since = runs[0]?.startedAt;
+
+  if (!since) {
+    return null;
+  }
+
+  const answers = practiceAnswers(runs).filter((item) => item.stepId === stepId);
+
+  const attempts = await tx.attempt.findMany({
+    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+    take: 2,
+    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+  });
+
+  return findOriginal(answers, attempts, round);
+}
+
+function findOriginal(answers: PracticeAnswer[], attempts: { id: string }[], round: number) {
+  const original = [...attempts, ...answers.filter((item) => !item.retryOf)][round];
+
+  if (!original) {
+    return null;
+  }
+
+  return { id: original.id, previous: answers.findLast((item) => item.retryOf === original.id) };
+}
+
+export async function savePracticeAnswer({
+  reopened = false,
+  lessonId,
+  run,
+  submission,
+  retryRound,
+  userId,
+}: {
+  reopened?: boolean;
+  retryRound?: number;
+  lessonId: string;
+  run: Pick<LearningEvent, "id" | "startedAt">;
+  submission: PracticeAnswer;
+  userId: string;
+}) {
+  const status = await writeLearnerChange({ userId }, async (tx) => {
+    if (!reopened && !(await lockOpenRun(tx, run.id))) {
+      return unchanged("runEnded");
+    }
+
+    const scope = { lessonId, stepId: submission.stepId, userId };
+    let retryOf: string | undefined;
+
+    const current = await tx.learningEvent.findUniqueOrThrow({
+      select: { contentIds: true },
+      where: { id: run.id },
+    });
+
+    const answers = practiceAnswers([current]);
+    const previous = answers.filter((item) => item.stepId === scope.stepId);
+
+    if (reopened && !readDeferredStepIds([current]).includes(scope.stepId)) {
+      return unchanged("invalid");
+    }
+
+    // An edit after a lost response can arrive before the learner knows the original was saved.
+    const round = reopened && submission.sketchDetails && previous.length > 0 ? 0 : retryRound;
+
+    if (round !== undefined) {
+      const target = reopened
+        ? findOriginal(previous, [], round)
+        : await retryTarget(tx, { ...scope, round, run });
+
+      if (!target || target.id === submission.id) {
+        return unchanged("invalid");
+      }
+
+      if (
+        target.previous &&
+        (target.previous.id === submission.id || target.previous.answeredAt > submission.answeredAt)
+      ) {
+        return unchanged("closed");
+      }
+
+      retryOf = target.id;
+    } else if (reopened) {
+      if (previous.length > 0) {
+        return unchanged("invalid");
+      }
+    } else {
+      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
+
+      if (closing) {
+        return unchanged("closed");
+      }
+
+      await finishPractice(tx, { ...scope, run });
+    }
+
+    const ids = isJsonObject(current.contentIds) ? current.contentIds : {};
+
+    const kept = answers.filter((item) => !retryOf || item.retryOf !== retryOf);
+
+    await tx.learningEvent.update({
+      data: {
+        contentIds: {
+          ...ids,
+          practiceAnswers: [...kept, retryOf ? { ...submission, retryOf } : submission],
+        },
+      },
+      where: { id: run.id },
+    });
+
+    return "saved" as const;
+  });
+
+  if (status === "saved") {
+    revalidateCacheTags([getUserProgressCacheTag(userId)]);
+  }
+
+  return status;
 }

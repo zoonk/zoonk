@@ -3,6 +3,8 @@ package com.zoonk.android.feature.activities.reasoning
 internal data class ExcerptPassage(
     val id: String,
     val text: String,
+    val occurrence: Long = 1,
+    val isTarget: Boolean = false,
 )
 
 /** A run of an excerpt: a passage's own text, or the plain text between passages (no [passageId]). */
@@ -17,7 +19,7 @@ private data class PassageRange(
     val end: Int,
 )
 
-/** Core's `splitExcerpt`: each passage at its first exact occurrence; a later passage that overlaps an earlier one stays plain. */
+/** Core's `splitExcerpt`: each passage at its requested exact occurrence; a later passage that overlaps an earlier one stays plain. */
 internal fun splitExcerpt(
     excerpt: String,
     passages: List<ExcerptPassage>,
@@ -26,7 +28,13 @@ internal fun splitExcerpt(
         passages
             .filter { it.text.isNotEmpty() }
             .mapNotNull { passage ->
-                excerpt.indexOf(passage.text).takeIf { it != -1 }?.let {
+                var start = excerpt.indexOf(passage.text)
+                var occurrence = 1L
+                while (start != -1 && occurrence < passage.occurrence) {
+                    start = excerpt.indexOf(passage.text, start + passage.text.length)
+                    occurrence++
+                }
+                start.takeIf { it != -1 }?.let {
                     PassageRange(
                         passage.id,
                         it,

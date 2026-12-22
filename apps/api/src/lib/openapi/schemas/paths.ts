@@ -19,6 +19,9 @@ export const lessonQuestionPathParamsSchema = z
   .object({ questionId: uuidSchema().meta({ description: "Lesson question ID" }) })
   .meta({ id: "LessonQuestionPathParams" });
 
+export const teachingChangePathParamsSchema = z
+  .object({ changeId: uuidSchema().meta({ description: "Teaching change ID" }) })
+  .meta({ id: "TeachingChangePathParams" });
 export const generationPathParamsSchema = z
   .object({ generationId: z.string().trim().min(1).meta({ description: "Generation ID" }) })
   .meta({ id: "GenerationPathParams" });
@@ -96,6 +99,10 @@ export const mistakePathParamsSchema = z
 export const instrumentWaitlistEntryPathParamsSchema = z
   .object({ entryId: uuidSchema().meta({ description: "Instrument waitlist entry ID" }) })
   .meta({ id: "InstrumentWaitlistEntryPathParams" });
+
+export const sayingPathParamsSchema = z
+  .object({ sayingId: uuidSchema().meta({ description: "Saying ID" }) })
+  .meta({ id: "SayingPathParams" });
 
 export const memoryFactPathParamsSchema = z
   .object({ factId: uuidSchema().meta({ description: "Memory fact ID" }) })

@@ -24,8 +24,8 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.fractionDigitsFor
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields.Statistic
+import com.zoonk.api.models.TutorActivityChartReaderFields
+import com.zoonk.api.models.TutorActivityChartReaderFields.Statistic
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -35,13 +35,12 @@ import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceChec
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentChartReaderValue as ChartReaderContent
 
-private typealias ChartFields = PlayableLibraryStepActivityContentChartReaderFields
+private typealias ChartFields = TutorActivityChartReaderFields
 
 val chartReaderRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { ChartReaderActivity(it) },
-        showsData = { true },
     )
 
 /**
@@ -54,7 +53,7 @@ private fun ChartReaderActivity(props: ActivityProps) {
     val content = (props.content as ChartReaderContent).value
     val fields = content.fields
     val locale = currentLocale()
-    var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var selected by rememberWork("selected") { mutableStateOf(emptyList<String>()) }
     val numeric = content.check as? NumericCheckValue
     val targetId =
         when (val check = content.check) {

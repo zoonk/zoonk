@@ -68,7 +68,8 @@ internal fun formatVisualValue(
 fun roundForDisplay(
     value: Double,
     unit: String? = null,
-): Double = JvmDecimal.valueOf(value).setScale(displayDigits(value, unit), RoundingMode.HALF_UP).toDouble()
+    digits: Int = displayDigits(value, unit),
+): Double = JvmDecimal.valueOf(value).setScale(digits, RoundingMode.HALF_UP).toDouble()
 
 /** Cents show only when there are some and the amount is small ($3.50, $200, $103,449). */
 fun moneyFractionDigits(value: Double): Int =

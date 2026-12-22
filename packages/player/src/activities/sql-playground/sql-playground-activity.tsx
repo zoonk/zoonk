@@ -9,6 +9,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -23,10 +24,13 @@ import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ExpectedSqlResult, SqlResult } from "./sql-result";
 import { sqlSnippets } from "./sql-snippets";
 import { SqlTableViewer } from "./sql-table";
+
+const querySchema = z.string();
 
 type SqlPlaygroundProps = ActivityRendererProps<"sqlPlayground">;
 
@@ -147,6 +151,16 @@ function QueryOutput({
 }
 
 export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
+  if (props.preview) {
+    return props.content.fields.tables.map((table) => (
+      <SqlTableViewer key={table.name} table={table} />
+    ));
+  }
+
+  return <Exercise {...props} />;
+}
+
+function Exercise(props: SqlPlaygroundProps) {
   const { answer, content, expected, labelId, onAnswerChange, phase } = props;
   const t = useExtracted();
   const editorId = useId();
@@ -154,7 +168,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
   const isChecked = phase === "checked";
   const opensToAnswer = useFirstValue(!isChecked);
   const runtime = useSandboxRuntime("sql");
-  const [query, setQuery] = useState(() => initialQuery(props));
+  const [query, setQuery] = usePracticeState("query", querySchema, () => initialQuery(props));
   const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
   const editorRun = useEditorRun({ isChecked, onAnswerChange });
   const { isRunning, isStale } = editorRun;
@@ -199,7 +213,13 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
       return;
     }
 
-    hints.finish({ error: run.status !== "done", matches: [] });
+    if (
+      !content.practice ||
+      run.status !== "done" ||
+      !checkActivityAnswer(content, { ...run.result, kind: "rows" })
+    ) {
+      hints.finish({ error: run.status !== "done", matches: [] });
+    }
 
     if (run.status === "done") {
       setState(run);
@@ -251,9 +271,8 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
           />
 
           <SandboxRunBar
-            hint={hints.button}
             solution={
-              hints.button || revealed
+              hints.available || revealed
                 ? {
                     available: Boolean(canCompare),
                     onToggle: () => setToggled(!toggled),
@@ -283,7 +302,6 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
         </div>
       )}
 
-      {hints.note}
       <QueryOutput
         showsSolution={showsSolution}
         expected={expected}
@@ -293,6 +311,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
         runtime={runtime}
         state={state}
       />
+      {hints.note}
       <ActivityTextAlternative>
         {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
           tables: fields.tables

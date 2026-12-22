@@ -2,6 +2,7 @@ import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson";
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
+import { appliedFigureSchema } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
 import { baseMapViewSchema } from "@zoonk/core/library/activities/base-maps/base-map-view";
@@ -142,15 +143,19 @@ const codeLanguageSchema = codeLanguageDescriptorSchema
   .optional()
   .meta({ description: "The code runner or tracer's language and default file name, if present" });
 
+const activityMedia = { baseMap: baseMapSchema, codeLanguage: codeLanguageSchema };
+
 const activityStepSchema = teachingStepSchema("activity").extend({
-  baseMap: baseMapSchema,
-  codeLanguage: codeLanguageSchema,
+  ...activityMedia,
   minTolerance: toleranceSchema
     .nullable()
     .meta({
       description:
         "How far a `numeric` answer may always be from the right one on this template, when the check's own tolerance is tighter (a guess on a slider can't land closer than its steps): right within either. Null when the template has none",
     }),
+  offersSolution: z
+    .boolean()
+    .meta({ description: "Whether the learner can reveal a worked solution after the last hint" }),
   roundedAnswer: z
     .object({
       places: z
@@ -173,8 +178,7 @@ const activityStepSchema = teachingStepSchema("activity").extend({
 
 // A ref to the named union needs an allOf wrapper to be optional, which strict clients can't decode; its options stay refs.
 const explanationStepSchema = teachingStepSchema("explanation").extend({
-  baseMap: baseMapSchema,
-  codeLanguage: codeLanguageSchema,
+  ...activityMedia,
   exploreExpected: z.discriminatedUnion("kind", activityExpectedSchema.options).optional(),
 });
 
@@ -215,9 +219,15 @@ const lessonOutlineShape = {
 /** A lesson's screens, as the lesson player and an explanation play them. */
 export const playableLessonSchema = z.object({
   ...lessonOutlineShape,
+  appliedFigures: z.array(appliedFigureSchema).optional(),
   canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
   chapter: lessonChapterSchema,
+  deferredPractice: z
+    .object({ runId: z.string(), stepId: z.string() })
+    .optional()
+    .describe("A practice left open on a completed lesson. Its run accepts only that practice."),
   level: z.enum(CourseLevel),
+  pendingChangeId: uuidSchema().optional(),
   skills: z.array(lessonSkillSchema),
   steps: z.array(playableStepSchema),
   summary: lessonMapSchema

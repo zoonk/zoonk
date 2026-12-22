@@ -29,7 +29,7 @@ extension ChartsAxis {
         let text = label(tick)
 
         bottomLabel(value: tick, spacing: labelSpacing) {
-          Text(verbatim: text).typeStyle(.meta.monospacedDigit())
+          Text(verbatim: text).typeStyle(.meta.monospacedDigit()).foregroundStyle(.mutedForeground)
         }
       }
     }
@@ -47,20 +47,49 @@ extension ChartsAxis {
     }
   }
 
-  /// The value axis along a chart's start, as main draws it: a grid line on each tick and its label
-  /// ending just before the plot, so the numbers line up on their last digit.
-  @MainActor static func values(ticks: [Double], label: @escaping (Double) -> String)
+  /// Main's gap between a value label and the plot: a dot at the plot's start stays clear of it.
+  static let labelGap: CGFloat = 10.25
+  /// Main's least room before a plot for its value labels, so short labels don't crowd the edge.
+  static let labelRoom: CGFloat = 44
+
+  /// The value axis along a chart's start, as main's `ActivityPlotGridY` draws it: a grid line on
+  /// each tick, dashed except the lowest, and its label ending just before the plot, so the numbers
+  /// line up on their last digit.
+  @MainActor static func values(
+    ticks: [Double], room: CGFloat? = nil, label: @escaping (Double) -> String
+  )
     -> some AxisContent
   {
-    AxisMarks(position: .leading, values: ticks) { value in
-      AxisGridLine().foregroundStyle(.vizGrid)
+    let baseline = ticks.min()
 
-      if let tick = value.as(Double.self) {
-        AxisValueLabel(anchor: .trailing, horizontalSpacing: 8) {
-          Text(verbatim: label(tick)).typeStyle(.meta.monospacedDigit())
+    return AxisMarks(position: .leading, values: ticks) { value in
+      let tick = value.as(Double.self)
+
+      AxisGridLine(
+        stroke: StrokeStyle(lineWidth: 1, dash: tick == baseline ? [] : [3, 4])
+      )
+      .foregroundStyle(.vizGrid)
+
+      if let tick {
+        AxisValueLabel(anchor: .trailing, horizontalSpacing: labelGap) {
+          Text(verbatim: label(tick)).typeStyle(.meta.monospacedDigit()).foregroundStyle(
+            .mutedForeground
+          )
+          .fixedSize()
+          .frame(minWidth: labelRoom - labelGap, alignment: .trailing)
+          .frame(width: room.map { $0 - labelGap }, alignment: .trailing)
         }
       }
     }
+  }
+
+  @MainActor static func valueRoom(
+    _ labels: [String], textSize: DynamicTypeSize, legibility: LegibilityWeight?
+  ) -> CGFloat {
+    let font = TypeStyle.meta.monospacedDigit().uiFont(
+      min(textSize, ChartsPlot.maxTextSize), legibility: legibility)
+    let widest = labels.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max()
+    return max(labelRoom, (widest ?? 0) + labelGap)
   }
 }
 
@@ -81,19 +110,21 @@ extension View {
   func chartsAxisTitles(x: String, y: String, values: [String]) -> some View {
     modifier(ChartsAxisTitles(x: x, y: y, values: values))
   }
+
+  func chartsAxisTitles(x: String, y: String, room: CGFloat) -> some View {
+    modifier(ChartsAxisTitles(x: x, y: y, values: [], room: room))
+  }
 }
 
 private struct ChartsAxisTitles: ViewModifier {
   let x: String
   let y: String
   let values: [String]
+  var room: CGFloat?
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.legibilityWeight) private var legibility
   func body(content: Content) -> some View {
-    let font = TypeStyle.meta.monospacedDigit().uiFont(
-      min(textSize, ChartsPlot.maxTextSize), legibility: legibility)
-    let left =
-      (values.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 8
+    let left = room ?? ChartsAxis.valueRoom(values, textSize: textSize, legibility: legibility)
     VStack(alignment: .leading, spacing: 4) {
       ChartsAxis.title(y, alignment: .leading).padding(.leading, left)
       content

@@ -1,5 +1,6 @@
 import "server-only";
 import { type StepWhereInput, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
@@ -20,7 +21,7 @@ export function stepsOfVersion(version: number | null): StepWhereInput {
   return version === null ? CURRENT_STEPS : { staged: false, version };
 }
 
-const RETIRED_STEPS_KEPT_MS = 86_400_000;
+export const LESSON_PROGRESS_WINDOW_MS = MS_PER_WEEK;
 
 /** A staged version replaces only an earlier staged one: the current version stays until it's published. */
 export async function startLessonVersion(
@@ -134,7 +135,7 @@ export async function retireUnaskedQuestions(
 export async function deleteRetiredSteps({
   now = new Date(),
 }: { now?: Date } = {}): Promise<number> {
-  const retired = { retiredAt: { lt: new Date(now.getTime() - RETIRED_STEPS_KEPT_MS) } };
+  const retired = { retiredAt: { lt: new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS) } };
 
   await writePlanInputs((tx) => retireUnaskedQuestions(tx, retired));
   const { count } = await prisma.step.deleteMany({ where: retired });

@@ -1,5 +1,5 @@
-import "server-only";
 import { type LearningEvent, prisma } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type UsageDecision } from "../entitlements/contract";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
@@ -27,6 +27,7 @@ import {
 import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
+import { practiceAnswers } from "./_utils/practice-answers";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
@@ -51,8 +52,9 @@ async function loadRunProgress({
 }) {
   const runs = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
   const since = runs[0]?.startedAt ?? run.startedAt;
+  const completions = practiceAnswers(runs);
   const places = readPlaces(runs, run);
-  const version = await findSittingVersion({ lessonId, places, since, userId });
+  const version = await findSittingVersion({ completions, lessonId, places, since, userId });
 
   const [attempts, lesson, takes, scripts] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
@@ -65,7 +67,10 @@ async function loadRunProgress({
     return null;
   }
 
-  const answeredIds = new Set(attempts.map((attempt) => attempt.stepId));
+  const answeredIds = new Set([
+    ...completions.map((item) => item.stepId),
+    ...attempts.map((attempt) => attempt.stepId),
+  ]);
 
   const steps = await loadPlayableSteps({
     lesson,
@@ -80,6 +85,7 @@ async function loadRunProgress({
   const [answers, hyperdrive] = await Promise.all([
     restoreRunAnswers({
       attempts,
+      completions,
       lesson: {
         ...lesson,
         readingScript,

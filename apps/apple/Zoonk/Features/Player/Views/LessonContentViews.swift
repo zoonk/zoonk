@@ -398,7 +398,7 @@ private struct PictureFrameLayout: Layout {
   }
 }
 
-private struct LessonPrivatePicture: View {
+struct LessonPrivatePicture: View {
   let loader: ImageLoader
   let token: String?
   let url: URL

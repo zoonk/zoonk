@@ -4,10 +4,11 @@ Activities are templates the writer picks and fills, never code per lesson. An `
 
 ```ts
 {
-  template: "formulaModel",          // one of the 35 templates
+  template: "formulaModel",
   prompt: "Move the rate...",        // the instruction at the top
   fields: { ... },                   // what the writer fills, per template
-  check: { kind: "choice" | "numeric" | "interaction", ... },
+  check: { kind: "choice" | "numeric" | "interaction" | "explore", ... },
+  practice?: { bridge: { title, text }, hints: [{ text }, { text }] },
   data?: { source: { title, publisher?, url?, year? } } | { isExample: true },
 }
 ```
@@ -16,6 +17,7 @@ Activities are templates the writer picks and fills, never code per lesson. An `
 
 Every activity has a check tied to what the learner does ("useful, never decorative"):
 
+- `explore` records completed work and its readings without a score.
 - `interaction`: the end state of the interaction is the answer. Code computes it from the fields (`computeExpected`): timelines sort by date, Punnett squares combine alleles, traces give the value at each pause.
 - `numeric`: a number the learner produces by moving or placing something. Code recomputes it (`computeValue`) and the validator rejects an `answer` that doesn't match. `inputs` put the sliders where the question asks and `output` names what to read.
 - `choice`: a question about what the learner saw. When options carry a `value`, the option closest to the computed number must be the correct one.
@@ -27,6 +29,8 @@ Every activity has a check tied to what the learner does ("useful, never decorat
 Formulas use the safe expression language in `expression/`: numbers, variables, `+ - * / ^`, parentheses, unary minus, `pi`, `e`, and the functions `abs acos asin atan cbrt ceil cos deg exp floor ln log log10 log2 max min rad round sign sin sqrt tan`. `log` is the natural logarithm and trig uses radians (`rad(45)` converts degrees). It parses to an AST and never runs code. Evaluation returns `{ ok: false, error }` instead of throwing, and `sampleExpression` evaluates a formula across every slider range before publishing.
 
 ## Validation
+
+`data` is owed only where a tool shows figures a learner could take home as facts about the world (a chart, a map, a table, a distribution, market lines). A template's `needsData` decides it, and its content schema drops `data` where it's `false`, so every read of stored content and every write gets the same content and every client draws its note from `data` alone. A formula's model never carries it: its numbers follow from the formula the lesson teaches, so "not real data" would be untrue.
 
 `validateActivity(content)` runs before publishing and returns `{ ok: true, content }` or `{ ok: false, issues }`. Issue codes: `invalidSchema`, `unknownTemplate`, `missingCheck`, `checkNotAllowed`, `missingInteraction` (nothing to move, order or find), `formulaFails`, `answerMismatch`, `missingDataSource`, `inconsistentFields` and `unknownAsset` (a base map that isn't in core's checked library, `base-maps.ts`). Messages say what to fix, for the writer's repair step.
 
@@ -44,13 +48,14 @@ JavaScript, Python and SQL never run in the server's own process. Each batch goe
 
 A template is a generic engine, never one topic: the formula model covers calculators, physics simulations and what-if scenarios; lines and their crossing covers supply and demand, break-even and two equations; the combination grid covers Punnett squares, dice and times tables. When an engine's modes differ, its rules can depend on a screen's fields: `checksFor` narrows the check kinds, and `needsData` and `choicesNeedValues` take a function of the fields.
 
-## Adding a template
+## Adding a practice tool
 
-1. Define it with `defineActivityTemplate` in the area file under `templates/`: `id`, a `description` for the writer's prompt ("Fills: ..."), the `fields` zod schema, the allowed `checks` and `needsData`.
-2. Add the hooks its checks need: `expected` for `interaction`, `value` for `numeric` (and choices with values), `formulas` for anything the validator must sample, and `verify` for consistency rules, including a `missingInteraction` issue when there is nothing to do.
-3. Add it to `activityTemplates` and `activityContentSchema` in `activity-templates.ts`.
-4. Add a valid fixture to `activityContentFixtures` in `@zoonk/testing/fixtures/activity-contents` (the validator test won't compile without one for every template, and proves each one publishes) and a rejection case for its own rules in `validate-activity.unit.test.ts`. E2E lessons, the dev seed and evals reuse the same fixtures.
-5. Build its renderer in `@zoonk/player` (see `packages/player/src/activities/README.md`). The player's registry is typed over every template id, so a template doesn't compile without a renderer and the writer can offer the whole catalog. Keep fields to what the AI writes: code draws what must be exact and computes the answers.
+1. In `templates/<tool>.ts`, call `defineActivityTemplate` with the fields, writer description, checks and validation. Use `expected` for an interaction or `value` and `controls` for a numeric setup. For work with readings, add their schema to the union in `activity-readings.ts` and return them with `valid` and `complete` from `read` (numeric controls) or `readAnswer` (other answers). Describe the actual controls, starting values and live information in `presentation.exercise` and what stays hidden until submission in `presentation.result`. The writer, reviewer and fixer use this timeline to distinguish clues from feedback. Set `preview` to show the canvas on the bridge and `retry` only when another try starts with some of the last answer.
+2. Register the definition once in `activity-templates.ts`. The content union comes from that list. The answer contract reads the separate readings union so it can validate results without loading every simulation. Only add it to `explore-activity-schema.ts` if an explanation can also show it.
+3. Put the web canvas in `packages/player/src/activities/<tool>/` and its `defineActivityRenderer` entry in `activity-registry.ts` or its area file. Load the canvas through `load` and any custom practice logic through `practice`, both with dynamic imports. The practice module can supply `distance` for progress toward the goal (smaller is closer) and `result` for a custom title or feedback. The shared practice views handle the bridge, hints, submission and replay. Register each native canvas in Apple’s `ActivityRenderers.swift` and Android’s `ActivityFrame.kt` when that client can play it.
+4. Add a fixture under `packages/testing/src/fixtures/activity-contents/` and test the rule that could misgrade or block a learner. Regenerate the contracts with `pnpm openapi:generate` and `pnpm --filter android fixtures:activities`, then run `pnpm openapi:check`.
+
+## Server-run languages
 
 Server-run languages in `program-languages.ts` run in network-denied Vercel Sandbox forks. Each language has its own toolchain snapshot named `code-{language}-{hash}` from its install recipe, runner wrapper and smoke programs. Lesson publication uses the same commands and output limits to check the solution and starter code. A learner's run returns a run ID, and lesson checks and mistake practice grade the stdout Core measured for that learner and language.
 

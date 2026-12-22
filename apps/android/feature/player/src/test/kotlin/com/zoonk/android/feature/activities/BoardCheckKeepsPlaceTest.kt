@@ -26,6 +26,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -170,6 +171,8 @@ class BoardCheckKeepsPlaceTest(
 
     private val template = fixture.substringBefore('.')
 
+    private val readings = ActivityFixtures.missedReadings(fixture)
+
     private val missed: ActivityAnswer =
         moreMisses[case]?.let { ApiJson.decodeFromString(ActivityAnswer.serializer(), it.second) }
             ?: checkNotNull(ActivityFixtures.missed(fixture))
@@ -189,6 +192,8 @@ class BoardCheckKeepsPlaceTest(
     val folder = TemporaryFolder()
 
     private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
+
+    private val hasHint get() = readings != null || template == "fillTable"
 
     private val size get() = sizes.first { it.name == sizeName }
 
@@ -213,7 +218,13 @@ class BoardCheckKeepsPlaceTest(
     fun aMissedCheckKeepsWhatWasOnTheScreenInPlace() {
         assumeTrue("$fixture has no board", template in activityRenderers)
         harness.play(listOf(ActivityFixtures.step(fixture, id = fixture)), heldAnswer = LessonAnswer.Activity(missed)) {
-            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(fixture)) }
+            grade = { _, _ ->
+                checkResult(
+                    false,
+                    expected = ActivityFixtures.expected(fixture),
+                    feedback = ActivityFixtures.missedCheck(fixture)?.second.takeIf { readings != null },
+                ).copy(readings = readings)
+            }
         }
         val before = settledPages()
 
@@ -251,6 +262,28 @@ class BoardCheckKeepsPlaceTest(
                     "“${place.text.take(48)}” moved ${shift.roundToInt()}dp from ${place.top.roundToInt()}"
                 }
             }
+        if (fixture == "board.place") {
+            val cards = ActivityFixtures.fields(fixture).getValue("cards") as JsonArray
+            val labels = texts(cards, "label")
+            val lastCard = after.places.filter { it.text in labels }.maxOf { it.top }
+            for (reason in texts(cards, "reason")) {
+                assertTrue(reason, after.places.any { reason in it.text && it.top > lastCard })
+            }
+            assertEquals("$case, a miss, $sizeName", emptyList<String>(), moved)
+            return
+        }
+        if (template == "markText") {
+            val fields = ActivityFixtures.fields(fixture)
+            val excerpt = (fields.getValue("excerpt") as JsonPrimitive).content
+            val top = before.places.single { it.text == excerpt }.top
+            assertEquals(top, after.places.single { it.text == excerpt }.top, 1f)
+            val targets = (fields.getValue("passages") as JsonArray).mapNotNull { (it as JsonObject)["target"] as? JsonObject }
+            for (reason in texts(JsonArray(targets), "reason")) {
+                assertTrue(reason, after.places.any { reason in it.text && it.top > top })
+            }
+            assertEquals("$case, a miss, $sizeName", emptyList<String>(), moved)
+            return
+        }
         val appendedLog =
             if (template == "codeTracer") {
                 val label = rule.activity.getString(R.string.activities_code_your_predictions)
@@ -258,6 +291,10 @@ class BoardCheckKeepsPlaceTest(
             } else {
                 null
             }
+        if (hasHint) {
+            assertTrue(before.ends.isNotEmpty())
+            assertTrue(after.ends.keys.containsAll(before.ends.keys))
+        }
         val grown =
             before.ends.mapNotNull { (page, end) ->
                 val now = after.ends[page] ?: return@mapNotNull null
@@ -357,7 +394,11 @@ class BoardCheckKeepsPlaceTest(
         fun visit(node: SemanticsNode) {
             val page = node.page()
             val words = node.words()
-            if (page != null && node.size.height > 0) {
+            // The Hint button below the board disappears on check. Measure through the last answer label in both states.
+            val board =
+                !hasHint ||
+                    (node.config.contains(SemanticsProperties.Text) && words != rule.activity.getString(R.string.activities_code_hint))
+            if (board && page != null && node.size.height > 0) {
                 val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
                 val bottom = (node.positionInRoot.y - page.positionInRoot.y + scrolled + node.size.height) / density
                 ends[page.id] = maxOf(ends[page.id] ?: 0f, bottom)

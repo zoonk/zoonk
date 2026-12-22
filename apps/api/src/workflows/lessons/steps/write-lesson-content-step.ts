@@ -63,6 +63,7 @@ export type LessonWriteStage =
   | Extract<WriteResult, { status: "drafted" | "languageDrafted" }>;
 
 export type WriteInput = {
+  planGoalId?: string;
   analytics?: ContentAnalytics;
   forExam?: boolean;
   lessonId: string;

@@ -8,18 +8,16 @@
     <string name="activities_math_badge_predict_first">Predict first</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
 
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
-    <string name="activities_math_number_line_label">%1$s in %2$s</string>
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
+    <string name="activities_math_number_line_label">%1$s (%2$s)</string>
     <string name="activities_math_number_line_answer">Your answer on the number line</string>
     <string name="activities_math_number_line_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s, and your dot is at %5$s.</string>
     <string name="activities_math_number_line_explore_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s.</string>
     <string name="activities_math_number_line_jumps">The jumps go %1$s and land at %2$s.</string>
 
-    <string name="activities_math_formula_compared">%1$s at %2$s: %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s before</string>
-    <string name="activities_math_formula_from_start">%1$s from the start</string>
     <string name="activities_math_formula_description">Sliders and a chart of %1$s across %2$s.</string>
     <string name="activities_math_formula_no_what_ifs">No what ifs switched on.</string>
     <string name="activities_math_formula_what_ifs_on">What ifs switched on: %1$s.</string>

@@ -44,7 +44,7 @@ class ProfileQuestionViewModelTest {
     fun anUnansweredProfileQuestionDoesNotSaveAnEmptyDraft() =
         editing(question(emptyList())) { editor, api ->
             editor.change(ProfileDraft(text = "  "))
-            editor.save(ProfileQuestion.TOOLS, true)
+            editor.save(ProfileQuestion.TOOLS)
             advanceUntilIdle()
 
             assertNull(api.saved)
@@ -54,10 +54,10 @@ class ProfileQuestionViewModelTest {
     fun anAnsweredProfileQuestionCanBeCleared() =
         editing(question(listOf("figma"), ProfileQuestionView.Status.ANSWERED)) { editor, api ->
             editor.change(ProfileDraft())
-            editor.save(ProfileQuestion.TOOLS, true)
+            editor.save(ProfileQuestion.TOOLS)
             advanceUntilIdle()
 
-            assertEquals(ProfileDraft(declined = true).input(ProfileQuestion.TOOLS, true), api.saved)
+            assertEquals(ProfileDraft(declined = true).input(ProfileQuestion.TOOLS), api.saved)
         }
 
     @Test
@@ -73,9 +73,9 @@ class ProfileQuestionViewModelTest {
                     val editor = ProfileQuestionViewModel(store, question(old), SavedStateHandle())
                     models.put("editor", editor)
                     editor.read(question(fresh))
-                    editor.save(ProfileQuestion.TOOLS, true)
+                    editor.save(ProfileQuestion.TOOLS)
                     advanceUntilIdle()
-                    assertEquals(ProfileDraft(picks = fresh).input(ProfileQuestion.TOOLS, true), api.saved)
+                    assertEquals(ProfileDraft(picks = fresh).input(ProfileQuestion.TOOLS), api.saved)
                 }
             } finally {
                 models.clear()
@@ -113,7 +113,7 @@ class ProfileQuestionViewModelTest {
     @Test
     fun anAnswerSavedAfterThePageLeftLeadsNowhereOnReturn() =
         editing { editor, api ->
-            editor.save(ProfileQuestion.TOOLS, true)
+            editor.save(ProfileQuestion.TOOLS)
             editor.visit.end()
             advanceUntilIdle()
 
@@ -126,7 +126,7 @@ class ProfileQuestionViewModelTest {
         editing { editor, api ->
             api.failure = ApiException(ApiError.Network)
 
-            editor.save(ProfileQuestion.TOOLS, true)
+            editor.save(ProfileQuestion.TOOLS)
             editor.visit.end()
             advanceUntilIdle()
 

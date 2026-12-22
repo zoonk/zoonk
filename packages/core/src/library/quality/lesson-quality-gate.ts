@@ -6,6 +6,7 @@ import {
   type CheckLessonQualityParams,
   checkLessonQuality,
 } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { getOptionPictureRequests } from "../media/_utils/step-image-request";
 import { type ConvertedScreen } from "../steps/written-screens";
 import {
   type LessonCheckProblem,
@@ -25,6 +26,7 @@ export type LessonWritingContext = Pick<
   | "data"
   | "exams"
   | "language"
+  | "lens"
   | "level"
   | "material"
   | "practitioner"
@@ -44,7 +46,6 @@ const ADVISORY_CODES = new Set<LessonCheckProblem["code"]>([
   "moneyFormat",
   "newTerms",
   "plannedVisual",
-  "readingLevel",
   "repeatedExample",
   "repeatedQuestion",
   "repeatedVisual",
@@ -92,7 +93,7 @@ async function reviewLesson({
 }
 
 export async function runLessonQualityGate({
-  allowActivityFallback = false,
+  fallbackScreens,
   analytics,
   context,
   lesson,
@@ -100,19 +101,19 @@ export async function runLessonQualityGate({
   serviceTier,
   writerModel,
 }: {
-  allowActivityFallback?: boolean;
+  fallbackScreens?: readonly number[];
   analytics?: AiAnalytics;
   context: LessonWritingContext;
   lesson: WrittenLesson;
-  review: boolean;
+  review: boolean | "practice";
   serviceTier?: ServiceTier;
   writerModel: string;
 }): Promise<LessonGateResult> {
   const checked = checkWrittenLesson({
-    allowActivityFallback,
     chapterLessons: context.chapterLessons,
     country: context.country,
     data: context.data,
+    fallbackScreens,
     language: context.language,
     lesson,
     level: context.level,
@@ -123,8 +124,35 @@ export async function runLessonQualityGate({
   });
 
   const programProblems = await checkLessonPrograms(checked.screens);
+  const firstDraft = fallbackScreens === undefined;
 
-  const reviewer = review
+  const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
+    isMinor: ADVISORY_CODES.has(problem.code) || (!firstDraft && problem.code === "longSentence"),
+    problem: {
+      code: problem.code,
+      problem: problem.problem,
+      screen: problem.screen,
+      source: "code" as const,
+    },
+  }));
+
+  const needsReview =
+    review === true ||
+    (review === "practice" &&
+      (context.spec.screens.some(
+        (screen, index, screens) =>
+          screen.activityTemplate ||
+          (screen.kind === "explanation" && screens[index - 1]?.kind === "application"),
+      ) ||
+        checked.screens.some(
+          (screen) =>
+            screen.ok &&
+            (screen.kind === "activity" ||
+              (screen.kind === "check" && getOptionPictureRequests(screen).length > 0)),
+        )) &&
+      (firstDraft || codeProblems.every((entry) => entry.isMinor)));
+
+  const reviewer = needsReview
     ? await reviewLesson({
         analytics,
         context,
@@ -134,16 +162,6 @@ export async function runLessonQualityGate({
         writerModel,
       })
     : null;
-
-  const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
-    isMinor: ADVISORY_CODES.has(problem.code),
-    problem: {
-      code: problem.code,
-      problem: problem.problem,
-      screen: problem.screen,
-      source: "code" as const,
-    },
-  }));
 
   return {
     blocking: [

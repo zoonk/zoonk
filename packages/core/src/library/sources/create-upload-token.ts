@@ -1,14 +1,21 @@
 import "server-only";
 import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
+import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { releaseUpload, reserveUpload } from "../../entitlements/upload-usage";
+import { reserveSketchPhoto } from "../../lesson-player/_utils/sketch-upload";
 import { getSession } from "../../users/get-session";
+import { type SketchUpload, sketchPhotoSchema } from "../activities/sketch-contract";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
-import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-limits";
+import {
+  MAX_SKETCH_PHOTO_BYTES,
+  MAX_SOURCE_UPLOAD_BYTES,
+  SOURCE_UPLOAD_CONTENT_TYPES,
+} from "./source-limits";
 
 const TOKEN_LIFETIME_MINUTES = 15;
 const TOKEN_LIFETIME_MS = TOKEN_LIFETIME_MINUTES * 60 * 1000;
@@ -49,12 +56,14 @@ export function getUploadClaimId(key: string): string {
 }
 
 /**
- * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing holds an
- * upload until the token expires or registration takes it. A guest's token takes a smaller file, which Blob enforces.
+ * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing holds a
+ * material slot until registration or token expiry. Sketch photos expire without registration.
  */
 export async function createSourceUploadToken({
   pathname,
+  sketch,
 }: {
+  sketch?: SketchUpload;
   pathname: string;
 }): Promise<SourceUploadToken> {
   const session = await getSession();
@@ -67,30 +76,47 @@ export async function createSourceUploadToken({
     return { status: "invalidPathname" };
   }
 
-  const decision = await reserveUpload({
-    expiresAt: new Date(Date.now() + TOKEN_LIFETIME_MS),
-    targetId: getUploadClaimId(pathname),
-  });
-
-  if (decision.status !== "allowed") {
-    return decision;
+  if (Boolean(sketch) !== sketchPhotoSchema.shape.pathname.safeParse(pathname).success) {
+    return { status: "invalidPathname" };
   }
+
+  const expiresAt = new Date(Date.now() + TOKEN_LIFETIME_MS);
+
+  const reservation = sketch
+    ? await reserveSketchPhoto({
+        pathname,
+        sketch,
+        ttlMs: TOKEN_LIFETIME_MS,
+        userId: session.user.id,
+      })
+    : await reserveUpload({ expiresAt, targetId: getUploadClaimId(pathname) });
+
+  if (reservation.status !== "allowed") {
+    return reservation;
+  }
+
+  const materialBytes = session.user.isAnonymous ? GUEST_MAX_UPLOAD_BYTES : MAX_SOURCE_UPLOAD_BYTES;
 
   const { data: token, error } = await safeAsync(() =>
     issueSignedToken({
-      allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
-      maximumSizeInBytes: session.user.isAnonymous
-        ? GUEST_MAX_UPLOAD_BYTES
-        : MAX_SOURCE_UPLOAD_BYTES,
+      allowedContentTypes: sketch ? ["image/jpeg"] : [...SOURCE_UPLOAD_CONTENT_TYPES],
+      maximumSizeInBytes: sketch ? MAX_SKETCH_PHOTO_BYTES : materialBytes,
       operations: ["put"],
       pathname,
-      validUntil: decision.expiresAt.getTime(),
+      validUntil: reservation.expiresAt.getTime(),
       ...getPrivateBlobStore(),
     }),
   );
 
   if (error) {
-    await releaseUpload(decision.recordId, { signing: true });
+    if (sketch) {
+      await prisma.workClaim.deleteMany({
+        where: { key: reservation.recordId, userId: session.user.id },
+      });
+    } else {
+      await releaseUpload(reservation.recordId, { signing: true });
+    }
+
     throw error;
   }
 

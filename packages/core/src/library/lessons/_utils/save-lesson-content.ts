@@ -1,9 +1,11 @@
 import "server-only";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { DbNull, type StepKind, type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
+import { owePublishedLessonFigures } from "../../../lesson-questions/figures/claim-figures";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
 import {
@@ -129,15 +131,21 @@ async function publishVersion(
  * ready (`completeLessonContent`). Returns null when the claim was lost; otherwise the version.
  */
 export async function saveLessonContent({
+  directGoalId,
   language,
   lessonId,
+  planGoalId,
   screens,
+  spec,
   summary,
   workflowRunId,
 }: {
   language: string;
   lessonId: string;
+  directGoalId?: string;
+  planGoalId?: string;
   screens: LessonScreenToSave[];
+  spec?: LessonSpec;
   summary: LessonMap;
   workflowRunId: string;
 }): Promise<number | null> {
@@ -154,7 +162,7 @@ export async function saveLessonContent({
     const prepared = await lockPreparedScreens(tx, { lessonId, screens });
 
     const claimed = await tx.lesson.updateMany({
-      data: { heldBackDrafts: [], summary },
+      data: { heldBackDrafts: [], spec, summary },
       where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
     });
 
@@ -163,6 +171,10 @@ export async function saveLessonContent({
     }
 
     const version = await writeScreens(tx, { language, lessonId, screens: prepared });
+
+    if (screens.some((screen) => screen.kind === "explanation")) {
+      await owePublishedLessonFigures({ directGoalId, lessonId, planGoalId, tx });
+    }
 
     if (version === 1) {
       await Promise.all(

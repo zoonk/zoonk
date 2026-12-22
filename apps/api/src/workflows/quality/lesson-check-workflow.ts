@@ -67,6 +67,10 @@ async function finishDraft(outcome: PublishedDraftOutcome): Promise<PublishedLes
     state: fixed.state,
   });
 
+  if (rechecked.status === "needsFix") {
+    return finishDraft(rechecked);
+  }
+
   return rechecked.status === "checked" ? stagePublishedDraftStep(rechecked) : rechecked;
 }
 

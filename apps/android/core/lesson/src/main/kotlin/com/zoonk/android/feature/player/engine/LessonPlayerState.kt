@@ -33,7 +33,10 @@ data class RunAnswer(
     val answeredAt: Instant,
     val answer: LessonAnswer?,
     val result: StepResult,
-)
+    private val originalChecked: Boolean? = null,
+) {
+    val counted: Boolean get() = originalChecked ?: result.checked
+}
 
 /** One attempt at a screen, as it showed: its answer, result, revealed steps and canvas [round]. */
 @Immutable
@@ -160,6 +163,10 @@ data class LessonPlayerState(
     val skillRestore: SkillRestore? = null,
     val resumedPlace: LessonPlace? = null,
     val localPlace: LessonPlace? = null,
+    val startedPractices: Set<String> = emptySet(),
+    val practiceWork: Map<String, String> = emptyMap(),
+    val notebook: Boolean = false,
+    val original: LessonPlayerState? = null,
 ) {
     val currentStep: LessonStep? get() = queue.getOrNull(position)?.let(steps::get)
 

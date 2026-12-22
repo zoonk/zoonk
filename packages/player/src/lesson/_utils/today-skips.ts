@@ -1,18 +1,11 @@
 import { type LessonPlayerState, isSkipNotice } from "../lesson-player-state";
-import { type PlayableLibraryStep } from "../lesson-player-types";
 import { enterPosition, leaveOutAhead, skipSteps } from "./lesson-flow";
-import { isNumberAnswer } from "./number-answer";
+import { isWritingStep } from "./lesson-steps";
 import { showSampleAnswer } from "./sample-answer";
 
 type SkipNotice = Extract<LessonPlayerState["notice"], "speakingSkipped" | "writingSkipped">;
 
 type SkippedLists = Pick<LessonPlayerState, "skippedWritingStepIds" | "unavailableStepIds">;
-
-export function isWritingStep(
-  step: PlayableLibraryStep | undefined,
-): step is Extract<PlayableLibraryStep, { kind: "typedAnswer" }> {
-  return step?.kind === "typedAnswer" && !isNumberAnswer(step.content.acceptedAnswers);
-}
 
 /** A second skip of the same kind on the same screen keeps the first one's restore, so one undo puts back both. */
 function noteSkip(

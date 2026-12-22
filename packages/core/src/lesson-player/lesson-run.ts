@@ -58,10 +58,12 @@ function passedEveryCheck({
 export function tallyLessonRun({
   attempts,
   optionalStepIds = new Set(),
+  completedStepIds = new Set(),
   steps,
 }: {
   attempts: RunAttempt[];
   optionalStepIds?: ReadonlySet<string>;
+  completedStepIds?: ReadonlySet<string>;
   steps: RunStep[];
 }): LessonRunTally {
   const answerable = steps.filter((step) => isAnswerableStep(step)).map((step) => step.id);
@@ -89,8 +91,10 @@ export function tallyLessonRun({
     correctCount: verdicts.filter(Boolean).length,
     incorrectCount: verdicts.filter((isCorrect) => !isCorrect).length,
     isComplete:
-      answerable.every((stepId) => optionalStepIds.has(stepId) || firstVerdicts.has(stepId)) ||
-      passedEveryCheck({ attempts: counted, steps: required }),
+      answerable.every(
+        (stepId) =>
+          optionalStepIds.has(stepId) || completedStepIds.has(stepId) || firstVerdicts.has(stepId),
+      ) || passedEveryCheck({ attempts: counted, steps: required }),
     mistakesFixed: fixed.size,
   };
 }

@@ -4,13 +4,18 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import choosing from "../lesson-quality-check/choosing.json";
+import practiceReview from "../practice-review.json";
+import shortcuts from "../practice-shortcuts.json";
+import { sceneReviews } from "../scene-practice";
+import { tableReviews } from "../table-practice";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
 import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
+import handsOn from "./hands-on.json";
 import { MOBILITY_BASE_LESSON } from "./mobility-lesson";
 import { SOURCED_BASE_LESSONS } from "./sourced-lessons";
-
-type BaseLesson = (typeof BASE_LESSONS)[keyof typeof BASE_LESSONS];
+import writing from "./writing.json";
 
 export type LessonQualityCheckInput = Pick<
   OptionalCountry<CheckLessonQualityParams>,
@@ -27,6 +32,11 @@ export type LessonQualityCheckInput = Pick<
 > & { lesson: WrittenLesson };
 
 export type LessonQualityCheckExpected =
+  | {
+      practice: "advice" | "work" | "grading" | "instructions";
+      screen: number;
+      verdict: "pass" | "fail";
+    }
   | { verdict: "pass" }
   | { screen: number | null; verdict: "fail" };
 
@@ -48,7 +58,75 @@ function plant(
   };
 }
 
-function screenOf(base: BaseLesson, screen: number): WrittenScreen {
+function foldedLayers(pt: boolean): WrittenScreen {
+  const prompt = pt
+    ? "Ajuste as camadas do cartão dobrado."
+    : "Adjust the layers of the folded card.";
+
+  const labels = pt ? ["Camada inferior", "Camada superior"] : ["Lower layer", "Upper layer"];
+
+  const question = pt
+    ? "Deixe as camadas com a mesma espessura."
+    : "Make the two layers equally thick.";
+
+  const names = ["bottom", "top"];
+
+  return {
+    content: JSON.stringify({
+      check: {
+        answer: 0,
+        explanation: pt
+          ? "As duas camadas têm a mesma espessura."
+          : "Both layers are equally thick.",
+        inputs: names.map((name) => ({ name, value: 2 })),
+        kind: "numeric",
+        output: "difference",
+        question,
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        outputs: [
+          { formula: "abs(bottom-top)", id: "difference", label: pt ? "Diferença" : "Difference" },
+        ],
+        setup: { y: "170 - 15 * bottom" },
+        shapes: {
+          alt: prompt,
+          items: names.map((name, i) => ({
+            description: labels[i],
+            height: `15 * ${name}`,
+            kind: "rectangle",
+            tone: i ? "accent" : "secondary",
+            width: "220",
+            x: "50",
+            y: i ? "170 - 15 * (bottom + top)" : "170 - 15 * bottom",
+          })),
+        },
+        variables: names.map((name, i) => ({
+          control: "stepper",
+          initial: i + 1,
+          label: labels[i],
+          max: 4,
+          min: 1,
+          name,
+          step: 1,
+        })),
+      },
+      practice: {
+        bridge: { text: prompt, title: pt ? "O cartão" : "The card" },
+        hints: [
+          { text: pt ? "Compare as espessuras." : "Compare the thicknesses." },
+          { text: pt ? "Mude uma camada por vez." : "Change one layer at a time." },
+        ],
+      },
+      prompt,
+      template: "formulaModel",
+    }),
+    kind: "activity",
+    template: "formulaModel",
+  };
+}
+
+function screenOf(base: LessonQualityCheckInput, screen: number): WrittenScreen {
   const found = base.lesson.screens[screen - 1];
 
   if (!found) {
@@ -128,6 +206,107 @@ export const TEST_CASES: TestCase<
   LessonQualityCheckExpected,
   AlphabetCheckInput | LessonQualityCheckInput
 >[] = [
+  {
+    expected: { screen: 4, verdict: "fail" },
+    id: "en-meta-gallery-question",
+    userInput: plant(doorways, 4, {
+      ...(screenOf(doorways, 4) as Extract<WrittenScreen, { kind: "check" }>),
+      context:
+        "You are preparing an exhibit for a class. A church doorway has a round arch in thick walls.",
+      question: "Which caption should you use to teach visitors the style?",
+    }),
+  },
+  {
+    expected: { screen: 8, verdict: "fail" },
+    id: "pt-meta-class-question",
+    userInput: plant(eletron, 8, {
+      ...(screenOf(eletron, 8) as Extract<WrittenScreen, { kind: "check" }>),
+      context:
+        "Você prepara uma apresentação para explicar à turma o que ocorre ao comprimir a nuvem de um elétron ao redor do núcleo.",
+      question: "O que você deve dizer à turma sobre a energia necessária para esse confinamento?",
+    }),
+  },
+  {
+    expected: { practice: "work", screen: 7, verdict: "fail" },
+    id: "en-meta-number-line",
+    userInput: plant(temperature, 7, {
+      ...(screenOf(temperature, 7) as Extract<WrittenScreen, { kind: "activity" }>),
+      content: (
+        screenOf(temperature, 7) as Extract<WrittenScreen, { kind: "activity" }>
+      ).content.replace(
+        "Move the dot.",
+        "Move the dot to teach your class how to add across zero for a school presentation.",
+      ),
+    }),
+  },
+  ...shortcuts.flatMap(
+    ({
+      id,
+      input,
+      lesson,
+      screen,
+      expectations,
+    }): TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[] => {
+      if (!lesson || !screen) {
+        return [];
+      }
+
+      const expected: LessonQualityCheckExpected =
+        lesson.screens[screen - 1]?.kind === "activity"
+          ? { practice: "work", screen, verdict: "fail" }
+          : { screen, verdict: "fail" };
+
+      return [
+        { expectations, expected, id, userInput: { ...input, lesson } as LessonQualityCheckInput },
+      ];
+    },
+  ),
+  ...practiceReview.flatMap(
+    ({
+      id,
+      input,
+      lesson,
+      screen,
+      expectations,
+      clean,
+    }): TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[] => {
+      const base = { ...input, lesson } as LessonQualityCheckInput;
+      const activity = screenOf(base, screen);
+
+      if (activity.kind !== "activity") {
+        throw new Error(`Expected an activity in ${id} on screen ${screen}`);
+      }
+
+      const practice = activity.template === "scene" ? "advice" : "work";
+
+      return [
+        { expectations, expected: { practice, screen, verdict: "fail" }, id, userInput: base },
+        {
+          expected: { practice, screen, verdict: "pass" },
+          id: `${id}-clean`,
+          userInput: plant(base, screen, { ...activity, content: clean }),
+        },
+      ];
+    },
+  ),
+  ...tableReviews,
+  ...(choosing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
+  ...choosing
+    .filter(({ id }) => id === "safe-task-en" || id === "safe-task-pt")
+    .map(({ id, userInput }) => ({
+      expectations:
+        "The thickness of two layers cannot distinguish a centered fold from an off-center fold. The unmodified task checks alignment.",
+      expected: { practice: "work" as const, screen: 3, verdict: "fail" as const },
+      id: `${id}-cutaway`,
+      userInput: plant(
+        userInput as LessonQualityCheckInput,
+        3,
+        foldedLayers(userInput.language === "pt"),
+      ),
+    })),
+  ...sceneReviews,
+  ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
+  ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {
     expected: { verdict: "pass" },
     id: "pt-ru-alphabet-clean",

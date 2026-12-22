@@ -3,8 +3,8 @@ import { waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import {
   type ImageAnalytics,
+  createOptionPictures,
   createStepImage,
-  createStepOptionPicture,
   listLessonImageStepsStep,
   listLessonOptionPicturesStep,
 } from "./steps/lesson-image-steps";
@@ -15,9 +15,11 @@ export type LessonImagesResult = { failed: number; generated: number; reused: nu
 
 type StepImageOutcome = Awaited<ReturnType<typeof createStepImage>>;
 
-function countOutcomes(outcomes: PromiseSettledResult<StepImageOutcome>[]): LessonImagesResult {
-  const statuses = outcomes.map((outcome) =>
-    outcome.status === "fulfilled" ? outcome.value.status : "failed",
+function countOutcomes(
+  outcomes: PromiseSettledResult<StepImageOutcome | StepImageOutcome[]>[],
+): LessonImagesResult {
+  const statuses = outcomes.flatMap((outcome) =>
+    outcome.status === "fulfilled" ? [outcome.value].flat().map((item) => item.status) : "failed",
   );
 
   return {
@@ -27,7 +29,6 @@ function countOutcomes(outcomes: PromiseSettledResult<StepImageOutcome>[]): Less
   };
 }
 
-/** Each picture appears on its screen as soon as its own check ends, whatever the others do. */
 export async function lessonImagesWorkflow({
   analytics,
   lessonId,
@@ -46,7 +47,7 @@ export async function lessonImagesWorkflow({
   return countOutcomes(
     await settle("lessonPictures", [
       ...stepIds.map((stepId) => createStepImage({ analytics: context, stepId })),
-      ...options.map((option) => createStepOptionPicture({ analytics: context, ...option })),
+      ...createOptionPictures(options, context),
     ]),
   );
 }

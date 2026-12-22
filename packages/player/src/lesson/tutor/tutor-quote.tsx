@@ -4,7 +4,7 @@ import { LessonRichLine } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { TUTOR_QUOTE_CLASS } from "../../questions/lesson-question-thread-viewport";
 import { getTutorQuoteText } from "../_utils/lesson-aside";
-import { useLessonPlayer } from "../lesson-player-context";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerAnswer } from "../lesson-player-types";
 
 function isWritten(answer: LessonPlayerAnswer | undefined): boolean {
@@ -22,7 +22,8 @@ function strong(chunks: React.ReactNode) {
 export function TutorQuote() {
   const t = useExtracted();
   const { screen, state } = useLessonPlayer();
-  const { step } = screen;
+  const { deferred } = useLessonPlayerConfig();
+  const step = deferred?.step ?? screen.step;
   const quoted = step ? getTutorQuoteText(step) : null;
 
   if (!step || !quoted) {
@@ -31,7 +32,10 @@ export function TutorQuote() {
 
   const answer = state.answers[step.id];
   const result = state.results[step.id];
-  const answerText = state.phase === "feedback" && step.kind !== "hook" ? result?.answerText : null;
+
+  const answerText =
+    !deferred && state.phase === "feedback" && step.kind !== "hook" ? result?.answerText : null;
+
   const question = () => <LessonRichLine text={quoted} />;
   const written = isWritten(answer);
 

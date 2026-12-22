@@ -54,11 +54,11 @@ const BAND_FRAME_CLASS = cn(
 const WORDS_FLOOR_REM = 4;
 
 /**
- * The bar's rise: the band's room opens from nothing in the time of a press's answer, so the screen
- * above gets shorter instead of jumping. With reduced motion it's there at once.
+ * Start with room for the verdict's first line and its padding. Opening from zero briefly
+ * shows only the tint, with the verdict clipped behind the buttons.
  */
 const BAND_RISE_CLASS =
-  "transition-[grid-template-rows] duration-base ease-out motion-reduce:transition-none starting:grid-rows-[0fr]";
+  "grid-rows-[minmax(2.5rem,1fr)] transition-[grid-template-rows] duration-base ease-out motion-reduce:transition-none starting:grid-rows-[minmax(2.5rem,0fr)]";
 
 type Placed = { arrives: boolean; tone: BottomBarTone };
 

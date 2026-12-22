@@ -3,8 +3,10 @@
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { fillBlankSentence } from "@zoonk/core/player/contracts/check-answer";
 import { type AnswerDiffPart, AnswerDiffParts } from "@zoonk/learn/_components/answer-diff-parts";
+import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useEffect, useState } from "react";
+import { diagramMixUps } from "../../activities/labeled-diagram/labeled-diagram-model";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
@@ -44,8 +46,65 @@ export function getRightReason({ answer, result, step }: ShownVerdict): string |
     : null;
 }
 
-export function getBarFeedback(shown: ShownVerdict) {
+function getActivityReason(shown: ShownVerdict) {
   const { answer, result, step } = shown;
+
+  if (shown.fixing || !result.checked || step.kind !== "activity") {
+    return null;
+  }
+
+  if (step.content.template === "formulaModel" && step.content.practice) {
+    return { more: false, reason: result.feedback };
+  }
+
+  if (result.isCorrect || answer?.kind !== "activity") {
+    return null;
+  }
+
+  if (step.content.template === "labeledDiagram") {
+    const [miss] = diagramMixUps({ answer: answer.answer, fields: step.content.fields });
+    // With no note for this pair, the first sentence may explain a different spot.
+    return { more: false, reason: miss?.feedback ?? result.feedback };
+  }
+
+  if (
+    step.content.template === "categorize" &&
+    answer.answer.kind === "assignment" &&
+    result.expected?.kind === "interaction" &&
+    result.expected.answer.kind === "assignment"
+  ) {
+    const actual = answer.answer.pairs;
+    const expected = result.expected.answer.pairs;
+
+    const miss = step.content.fields.items.find((item) => actual[item.id] !== expected[item.id]);
+
+    if (miss) {
+      return {
+        card: miss.text,
+        more: false,
+        reason: result.expected.reasons?.[miss.id] ?? miss.why,
+      };
+    }
+  }
+
+  return null;
+}
+
+export function getBarReason(
+  shown: ShownVerdict,
+  language: string,
+): { card?: string; more: boolean; reason: string | null } {
+  const reason = getActivityReason(shown);
+
+  if (reason) {
+    return reason;
+  }
+
+  return getVerdictReason({ feedback: getBarFeedback(shown), language });
+}
+
+function getBarFeedback(shown: ShownVerdict) {
+  const { result, step } = shown;
 
   if (shown.fixing) {
     return null;
@@ -58,24 +117,6 @@ export function getBarFeedback(shown: ShownVerdict) {
   // The lesson's reason explains its own reply; beside another right one it reads in Explain.
   if (step.kind === "reply" && result.isCorrect && result.correctAnswer) {
     return null;
-  }
-
-  if (
-    !result.isCorrect &&
-    step.kind === "activity" &&
-    step.content.template === "categorize" &&
-    answer?.kind === "activity" &&
-    answer.answer.kind === "assignment" &&
-    result.expected?.kind === "interaction" &&
-    result.expected.answer.kind === "assignment"
-  ) {
-    const actual = answer.answer.pairs;
-    const expected = result.expected.answer.pairs;
-
-    return (
-      step.content.fields.items.find((item) => actual[item.id] !== expected[item.id])?.why ??
-      result.feedback
-    );
   }
 
   return getRightReason(shown) ?? result.feedback;

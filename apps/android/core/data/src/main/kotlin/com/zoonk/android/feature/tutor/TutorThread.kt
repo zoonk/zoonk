@@ -3,6 +3,8 @@ package com.zoonk.android.feature.tutor
 import androidx.compose.runtime.Immutable
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.StudyMissionMoment
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TutorFigure
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
@@ -20,6 +22,9 @@ data class TutorTurn(
     /** What [about] names, told apart from the turn before: another part of the lesson, or its answer once checked. */
     val topic: String = about.name,
     val planChange: PlanChange? = null,
+    val stepId: String? = null,
+    val teachingChange: TeachingChange? = null,
+    val figure: TutorFigure? = null,
     val toolOffer: TutorToolOffer? = null,
 ) {
     enum class Status { Pending, Running, Completed, Failed }
@@ -86,6 +91,14 @@ sealed interface TutorAnswerEvent {
     /** Its links are checked; it replaces the streamed text. */
     data class SavedAnswer(
         val answer: String,
+    ) : TutorAnswerEvent
+
+    data class Teaching(
+        val change: TeachingChange,
+    ) : TutorAnswerEvent
+
+    data class Drawing(
+        val figure: TutorFigure,
     ) : TutorAnswerEvent
 
     data class Proposed(

@@ -3,13 +3,14 @@ import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { currentFactsWhere } from "../../../memory/_utils/memory-fact-view";
 import { memorySourceSchema } from "../../../memory/memory-contract";
+import { readLessonPreferences } from "../../../profile/sayings/_utils/lesson-lens";
 
 export type ExampleLineContext = {
   learnerHomeCountry: string | null;
   facts: { id: string; statement: string }[];
   goal: string | null;
   key: string;
-  plainWords: boolean;
+  preferences: string[];
 };
 
 async function findEligibleFacts({
@@ -43,14 +44,22 @@ function hashContext({
   facts,
   goal,
   learnerHomeCountry,
-  plainWords,
+  preferences,
 }: Omit<ExampleLineContext, "key">): string {
   const statements = facts.map((fact) => fact.statement).toSorted();
   // Lines saved before learners could say where they live keep their key while they still haven't.
   const home = learnerHomeCountry ? { learnerHomeCountry } : {};
 
   return createHash("sha256")
-    .update(JSON.stringify({ goal, ...home, plainWords, statements }))
+    .update(
+      JSON.stringify({
+        goal,
+        ...home,
+        plainWords: false,
+        statements,
+        ...(preferences.length > 0 && { preferences }),
+      }),
+    )
     .digest("hex");
 }
 
@@ -66,21 +75,22 @@ export async function loadExampleLineContext({
     where: { userId },
   });
 
-  const facts = await findEligibleFacts({
-    client,
-    memoryEnabled: profile?.memoryEnabled ?? true,
-    userId,
-  });
+  const active = profile?.activeGoal?.status === "active";
 
-  if (facts.length === 0) {
+  const [facts, lens] = await Promise.all([
+    findEligibleFacts({ client, memoryEnabled: profile?.memoryEnabled ?? true, userId }),
+    readLessonPreferences({ client, goalId: active ? profile.activeGoalId : null, userId }),
+  ]);
+
+  if (facts.length === 0 && lens.length === 0) {
     return null;
   }
 
   const context = {
     facts,
-    goal: profile?.activeGoal?.status === "active" ? profile.activeGoal.title : null,
+    goal: active ? (profile.activeGoal?.title ?? null) : null,
     learnerHomeCountry: profile?.homeCountry ?? null,
-    plainWords: profile?.learningNeeds.includes("plainWords") ?? false,
+    preferences: lens.map((item) => item.text),
   };
 
   return { ...context, key: hashContext(context) };

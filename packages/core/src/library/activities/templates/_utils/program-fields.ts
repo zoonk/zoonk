@@ -31,3 +31,41 @@ export function inputIssues(input: readonly string[] = []) {
 
 export const INPUT_RULES =
   "When the program reads what someone types, `input` holds the lines typed, in order, one item per line; leave it out when it reads nothing. Past the last line, input ends: Python's input() raises EOFError and JavaScript's prompt() returns null. Python's input() prints its prompt and then the line it read, as a terminal shows typing, so input(\"Name: \") reading Ana prints Name: Ana. JavaScript reads a line with prompt(), which prints nothing.";
+
+function sameLine(first: string | undefined, second: string | undefined): boolean {
+  return first?.trimEnd() === second?.trimEnd();
+}
+
+export function solutionIssues(fields: {
+  starterCode: string;
+  solution: string;
+  editableLines: number[];
+}) {
+  const starter = fields.starterCode.split("\n");
+  const solution = fields.solution.split("\n");
+  const editable = new Set(fields.editableLines);
+
+  const changesOtherLines =
+    solution.length !== starter.length ||
+    starter.some((line, index) => !editable.has(index + 1) && !sameLine(line, solution[index]));
+
+  if (changesOtherLines) {
+    return [
+      issue(
+        "inconsistentFields",
+        "fields.solution",
+        "The solution must be the starter code with only the editable lines changed",
+      ),
+    ];
+  }
+
+  return fields.editableLines.some((line) => !sameLine(starter[line - 1], solution[line - 1]))
+    ? []
+    : [
+        issue(
+          "missingInteraction",
+          "fields.solution",
+          "The starter code is already the solution; leave the learner a line to fix",
+        ),
+      ];
+}

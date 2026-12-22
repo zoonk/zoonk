@@ -1,6 +1,8 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
@@ -13,7 +15,12 @@ export type DemoQuestion = {
 
 /** A lesson screen of the real player, written as the lesson's content: a question or a page. */
 export type DemoStep =
-  | { kind: "activity"; content: { [field: string]: unknown; template: string } }
+  | {
+      kind: "activity";
+      content: { [field: string]: unknown; template: string };
+      optionPictures?: Record<string, PlayableStepImage>;
+      readings?: Extract<ActivityReadings, { kind: "sketch" | "speak" }>;
+    }
   | { kind: "check"; question: DemoQuestion }
   | { kind: "explanation"; content: object }
   | { kind: "reply"; conversation: ReplyConversation; turn: number }
@@ -92,7 +99,7 @@ export async function getPercentTutor(): Promise<DemoTutorAnswers> {
 }
 
 /** The questions an exam prep page lets a visitor try: percent change, which every country's exams ask. */
-export async function getExamLesson(): Promise<DemoLessonStory> {
+export async function getExamLesson(review?: "price" | "growth"): Promise<DemoLessonStory> {
   const [t, locale, tutor] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
@@ -110,8 +117,8 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
   const from = number.format(TOWN.before);
   const to = number.format(TOWN.after);
 
-  const questions: DemoQuestion[] = [
-    {
+  const questions = {
+    growth: {
       feedback: [
         t({
           description:
@@ -143,7 +150,7 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
         values: { from, to },
       }),
     },
-    {
+    loss: {
       feedback: [
         t({
           description:
@@ -176,7 +183,7 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
         values: { from, to },
       }),
     },
-    {
+    price: {
       feedback: [
         t({
           description:
@@ -220,17 +227,26 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
         description:
           "An example exam question on a public page, in a short lesson a visitor can try.",
         message: "A price goes up {up}, then down {down}. Where does it end?",
-        values: { down: signed.format(-SHARES.step), up: signed.format(SHARES.step) },
+        values: { down: percent.format(SHARES.step), up: percent.format(SHARES.step) },
       }),
     },
-  ];
+  } satisfies Record<string, DemoQuestion>;
 
   return {
-    steps: toCheckSteps(questions),
-    title: t({
-      description: "An example lesson's title on a public page.",
-      message: "Percent change",
-    }),
+    steps: toCheckSteps(
+      review ? [questions[review]] : [questions.growth, questions.loss, questions.price],
+    ),
+    title: review
+      ? t({
+          description:
+            "[noun] The title of a review session in an example study plan on a public page.",
+          id: "exampleReviewTitle",
+          message: "Review",
+        })
+      : t({
+          description: "An example lesson's title on a public page.",
+          message: "Percent change",
+        }),
     tutor,
   };
 }

@@ -204,12 +204,15 @@
   }
 }
 
-/* Two pieces joined by a hairline that the stem from the bar comes down to meet. */
+/*
+ * Two pieces joined by a hairline that the stem from the bar comes down to meet. Each plate ends
+ * with its picture, and a shorter one sits in the row's middle, on the hairline.
+ */
 .st-pair {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
-  align-items: stretch;
+  align-items: center;
 
   &::before {
     content: "";
@@ -227,15 +230,12 @@
     background: var(--st-line2);
   }
 
-  & > .st-plate {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
   @media (width < 64rem) {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    width: fit-content;
+    max-width: 100%;
 
     &::before {
       display: none;
@@ -244,7 +244,6 @@
     & > i {
       width: 1px;
       height: 32px;
-      margin-left: calc(50% - 0.5px);
     }
   }
 }

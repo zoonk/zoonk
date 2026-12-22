@@ -1,7 +1,7 @@
 import {
+  type CreateLessonQuestionInput,
   type LessonQuestionMemoryChange,
   type LessonQuestionResource,
-  type LessonScreenSuggestion,
 } from "@zoonk/core/lesson-questions/contract";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
@@ -33,7 +33,7 @@ export type LessonQuestionState = {
   answerError: { questionId: string; reason: LessonQuestionApiError } | null;
   context: LessonQuestionContext;
   /** The question on its way to the server, shown as sent; `draft` is what it took from the composer. */
-  creating: { draft: string; question: string; suggestion?: LessonScreenSuggestion } | null;
+  creating: (OfferedSuggestion & { draft: string }) | null;
   draft: string;
   earlierLoadFailed: boolean;
   error: LessonQuestionError;
@@ -50,7 +50,7 @@ export type LessonQuestionState = {
   suggestion: OfferedSuggestion | null;
 };
 
-export type OfferedSuggestion = { question: string; suggestion?: LessonScreenSuggestion };
+export type OfferedSuggestion = Pick<CreateLessonQuestionInput, "question" | "suggestion">;
 
 export type LessonQuestionAction =
   | { context: LessonQuestionContext; keepDraft?: boolean; type: "open" }
@@ -75,7 +75,7 @@ export type LessonQuestionAction =
   | { type: "earlierThreadLoadFailed" }
   | { draft: string; type: "draftChanged" }
   | { suggestion: OfferedSuggestion; type: "suggestionChosen" }
-  | { question: string; suggestion?: LessonScreenSuggestion; type: "questionCreateStarted" }
+  | (OfferedSuggestion & { type: "questionCreateStarted" })
   | { question: LessonQuestionResource; type: "questionCreated" }
   | { reason: LessonQuestionApiError; type: "questionCreateFailed" }
   | { type: "questionCreateConflicted" }
@@ -88,6 +88,17 @@ export type LessonQuestionAction =
   | { change: PlanChangeView; type: "planChangeAnswered" }
   | { changeIds: string[]; type: "planChangesReplaced" }
   | { offer: TutorToolOffer; questionId: string; type: "toolOffered" }
+  | {
+      card: Partial<Pick<LessonQuestionResource, "figure" | "teachingChange">>;
+      questionId: string;
+      type: "cardChanged";
+    }
+  | {
+      questionId: string;
+      figure: NonNullable<LessonQuestionResource["figure"]>;
+      canApply: boolean;
+      type: "figureRefreshed";
+    }
   | { questionId: string; reason: LessonQuestionApiError; type: "answerFailed" };
 
 export const INITIAL_LESSON_QUESTION_STATE: LessonQuestionState = {
@@ -118,7 +129,7 @@ function reduceQuestionCreateStarted({
 }: {
   question: string;
   state: LessonQuestionState;
-  suggestion?: LessonScreenSuggestion;
+  suggestion?: OfferedSuggestion["suggestion"];
 }): LessonQuestionState {
   const draft = state.draft.trim() === question ? state.draft : "";
 
@@ -238,6 +249,33 @@ export function lessonQuestionReducer(
       return {
         ...state,
         questions: replacePlanChanges({ changeIds: action.changeIds, questions: state.questions }),
+      };
+    case "figureRefreshed":
+      return {
+        ...state,
+        questions: updateQuestionById({
+          questionId: action.questionId,
+          questions: state.questions,
+          update: (question) =>
+            question.figure?.id === action.figure.id &&
+            question.figure.status === "drawing" &&
+            question.teachingChange
+              ? {
+                  ...question,
+                  figure: action.figure,
+                  teachingChange: { ...question.teachingChange, canApply: action.canApply },
+                }
+              : question,
+        }),
+      };
+    case "cardChanged":
+      return {
+        ...state,
+        questions: updateQuestionById({
+          questionId: action.questionId,
+          questions: state.questions,
+          update: (question) => ({ ...question, ...action.card }),
+        }),
       };
     case "toolOffered":
       return {

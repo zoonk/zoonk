@@ -31,9 +31,9 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.58, side: "left", text: t("A review among your lessons") },
+            { at: 0.81, side: "left", text: t("A review among your lessons") },
             { at: 0.3, side: "right", text: t("On something you learned before") },
-            { at: 0.6, side: "right", text: t("Answer it from memory") },
+            { at: 0.68, side: "right", text: t("Answer it from memory") },
           ]}
         >
           <Pair>

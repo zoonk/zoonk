@@ -12,7 +12,6 @@ import {
 } from "../../provider-options";
 import { formatLocalContext, formatMoneyForms, getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./example-lines.prompt.md";
 
 /**
@@ -42,12 +41,12 @@ export type GenerateExampleLinesParams = {
   country: string | null;
   /** Where the learner said they live, only as they told us. */
   learnerHomeCountry: string | null;
-  plainWords?: boolean;
   /** In lesson order. */
   screens: readonly ExampleLineScreen[];
   /** Already limited to the categories this task may read. */
   facts: string[];
   goal: string | null;
+  preferences?: string[];
   /** This lesson's first, then the learner's latest from other lessons. */
   earlierLines?: readonly string[];
   /** "learner" when they're in the lesson now, "later" when written ahead in the background. */
@@ -90,6 +89,7 @@ ${formatUntrustedInput({
   EARLIER_LINES: params.earlierLines?.map((line) => `- ${line}`).join("\n") || "none",
   FACTS: params.facts.map((fact) => `- ${fact}`).join("\n") || "none",
   GOAL: params.goal ?? "none",
+  PREFERENCES: JSON.stringify(params.preferences ?? []),
 })}
   `;
 }
@@ -113,10 +113,7 @@ export async function generateExampleLines(params: GenerateExampleLinesParams) {
   const { analytics, model = defaultModel, reasoning, useFallback = true, wait } = params;
   const userPrompt = buildUserPrompt(params);
 
-  const systemPrompt = selectPromptVariants({
-    template: promptTemplate,
-    variants: { plainWords: params.plainWords ?? false },
-  });
+  const systemPrompt = promptTemplate;
 
   const providerOptions = buildProviderOptions({
     fallbackModels,

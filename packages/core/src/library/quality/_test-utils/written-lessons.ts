@@ -5,6 +5,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type DrawnScreen, drawScreen } from "../drawn-screens";
+import { numberLineActivity } from "./number-line-activity";
 
 export function drawnScreen(screen: WrittenScreen): DrawnScreen {
   return drawScreen({ screen, tables: [] }).screen;
@@ -95,27 +96,6 @@ export function temperatureSpec(): LessonSpec {
     title: "Temperature changes across zero",
   };
 }
-
-const numberLineActivity = {
-  check: {
-    answer: 5,
-    explanation: "−3 + 8 = 5, so it's 5 °C at noon.",
-    kind: "numeric",
-    question: "What's the temperature at noon?",
-    tolerance: { kind: "absolute", value: 0.01 },
-    unit: "°C",
-  },
-  fields: {
-    label: "Temperature",
-    max: 7,
-    min: -5,
-    moves: [{ by: 3 }, { by: 5 }],
-    start: -3,
-    step: 1,
-    unit: "°C",
-  },
-  prompt: "At 7 am it's −3 °C. By noon it's 8 degrees warmer.",
-};
 
 /** A hub map, each idea labeled by its first words. */
 export function hubMap(ideas: readonly string[]): LessonMap {
@@ -293,13 +273,13 @@ export function writtenTemperatureLesson(): WrittenLesson {
 
 export function writtenTypedAnswer(): Extract<WrittenScreen, { kind: "typedAnswer" }> {
   return {
-    acceptedAnswers: [],
+    acceptedAnswers: ["2", "2 °C"],
     basis: { quote: "Count the degrees to zero, then the degrees after it.", screen: 5 },
     context: null,
-    keyPoints: ["Going up 3 degrees reaches zero", "The last 2 degrees go above zero"],
+    keyPoints: ["The final temperature is 2 °C"],
     kind: "typedAnswer",
-    question: "Explain in your own words why −3 °C plus 5 degrees is 2 °C.",
-    sampleAnswer: "Three degrees get you to zero, and the other two take you to 2 °C.",
+    question: "It warms up 5 degrees from −3 °C. What is the final temperature in °C?",
+    sampleAnswer: "2 °C",
     visual: null,
   };
 }

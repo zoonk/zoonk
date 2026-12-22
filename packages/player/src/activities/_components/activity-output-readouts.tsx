@@ -3,6 +3,7 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 import { ActivityCanvasLabel, ActivityReadout } from "./activity-canvas";
 
 type Readout = {
@@ -10,14 +11,26 @@ type Readout = {
   isPrimary: boolean;
   label: string;
   note: string | null;
+  tone?: "right" | "wrong" | null;
   value: string;
 };
 
-export function ActivityOutputReadouts({ items }: { items: readonly Readout[] }) {
+export function ActivityOutputReadouts({
+  items,
+  plotted,
+}: {
+  items: readonly Readout[];
+  plotted: boolean;
+}) {
   return (
     <dl
       aria-hidden="true"
-      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-4 gap-y-3"
+      className={cn(
+        "grid gap-x-4 gap-y-3",
+        plotted
+          ? "grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]"
+          : "grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]",
+      )}
       data-slot="activity-output-readouts"
     >
       {items.map((item) => (
@@ -31,7 +44,12 @@ export function ActivityOutputReadouts({ items }: { items: readonly Readout[] })
             </ActivityCanvasLabel>
           </dt>
           <dd className="flex flex-col gap-0.5">
-            <ActivityReadout className={cn("wrap-break-word", item.isPrimary && "text-viz-accent")}>
+            <ActivityReadout
+              className={cn(
+                "wrap-break-word",
+                item.isPrimary && (item.tone ? ACTIVITY_COLOR[item.tone].text : "text-viz-accent"),
+              )}
+            >
               {item.value}
             </ActivityReadout>
 

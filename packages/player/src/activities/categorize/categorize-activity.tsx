@@ -6,11 +6,14 @@ import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { z } from "zod";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityDragDrop } from "../_components/activity-drag-drop";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { CategorizeCard } from "./categorize-card";
 import { handDragId, rowDragItem } from "./categorize-drag-ids";
 import {
   type SortState,
@@ -22,6 +25,11 @@ import {
 import { CategorizeSorted } from "./categorize-sorted";
 import { CategorizeSorting } from "./categorize-sorting";
 import { useSortAnnouncements } from "./use-sort-announcements";
+
+const stateSchema = z.object({
+  history: z.array(z.string()),
+  placements: z.record(z.string(), z.string()),
+});
 
 type CategorizeProps = ActivityRendererProps<"categorize">;
 
@@ -52,20 +60,22 @@ export function CategorizeActivity({
   labelId,
   onAnswerChange,
   phase,
+  preview,
+  showsDebrief,
 }: CategorizeProps) {
   const announce = useSortAnnouncements();
   const domPrefix = useId();
   const interactionState = usePlayerInteractionState();
   const { groups } = content.fields;
   const isChecked = phase === "checked";
-  const isInteractive = !isChecked && interactionState !== "paused";
+  const isInteractive = !preview && !isChecked && interactionState !== "paused";
 
   const items = seededShuffle(
     content.fields.items,
     content.fields.items.map((item) => item.id).join(" "),
   );
 
-  const [state, setState] = useState<SortState>(() => ({
+  const [state, setState] = usePracticeState<SortState>("state", stateSchema, () => ({
     history: [],
     placements: answer?.kind === "assignment" ? answer.pairs : {},
   }));
@@ -73,7 +83,7 @@ export function CategorizeActivity({
   const [announcement, setAnnouncement] = useState("");
   const groupsRef = useRef<HTMLDivElement>(null);
   const undoRef = useRef<HTMLButtonElement>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
+  const sortedRef = useRef<HTMLDivElement>(null);
   const card = isChecked ? null : (unplacedItems(items, state.placements)[0] ?? null);
   const rowId = (itemId: string) => `${domPrefix}-${itemId}`;
 
@@ -106,7 +116,7 @@ export function CategorizeActivity({
     flushSync(() => commit(next, announce.placed(card, group)));
 
     if (hadFocus) {
-      statusRef.current?.focus();
+      sortedRef.current?.focus();
     }
   }
 
@@ -166,6 +176,14 @@ export function CategorizeActivity({
     },
   });
 
+  if (preview && card) {
+    return (
+      <ActivityCanvas labelId={labelId}>
+        <CategorizeCard cardId={card.id} items={items} />
+      </ActivityCanvas>
+    );
+  }
+
   return (
     <ActivityCanvas labelId={labelId}>
       <ActivityDragDrop disabled={!isInteractive} onDrop={drop} underPointerOnly>
@@ -182,6 +200,7 @@ export function CategorizeActivity({
           />
         ) : (
           <CategorizeSorted
+            compact={showsDebrief}
             checkedPairs={
               isChecked ? (expectedInteraction(expected, "assignment")?.pairs ?? null) : null
             }
@@ -190,7 +209,7 @@ export function CategorizeActivity({
             onMove={move}
             placements={state.placements}
             rowId={rowId}
-            statusRef={statusRef}
+            sortedRef={sortedRef}
           />
         )}
       </ActivityDragDrop>
@@ -199,7 +218,7 @@ export function CategorizeActivity({
         {announcement}
       </p>
 
-      <CategorizeTextAlternative groups={groups} total={items.length} />
+      {!preview && <CategorizeTextAlternative groups={groups} total={items.length} />}
     </ActivityCanvas>
   );
 }

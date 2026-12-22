@@ -17,7 +17,6 @@ export const SECOND_TAKE_SCREENS = { max: 10, min: 6 } as const;
 const MIN_COPIED_WORDS = 6;
 
 const TEACHING_KINDS: ReadonlySet<LessonScreenKind> = new Set(["explanation", "workedExample"]);
-const CHECK_KINDS: ReadonlySet<LessonScreenKind> = new Set(["activity", "check"]);
 
 type SecondTakeIssueCode =
   | "copiedSentence"
@@ -68,7 +67,10 @@ function hasUncheckedTeaching(spec: LessonSpec): boolean {
   const kinds = spec.screens.map((screen) => screen.kind);
   const lastTeaching = kinds.findLastIndex((kind) => TEACHING_KINDS.has(kind));
 
-  return lastTeaching > kinds.findLastIndex((kind) => CHECK_KINDS.has(kind));
+  const application = kinds.indexOf("application");
+  const beforeApplication = application === -1 ? kinds : kinds.slice(0, application);
+
+  return lastTeaching > beforeApplication.lastIndexOf("check");
 }
 
 /**

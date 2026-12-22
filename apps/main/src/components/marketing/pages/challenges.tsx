@@ -7,7 +7,8 @@ import { em } from "../index-hero";
 import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
-const RIVAL_TOP = 57;
+/** The row with the rival and the questions' marks, from the question picture's top. */
+const RIVAL_TOP = 74;
 
 export async function getChallengesPage(): Promise<FeaturePageContent> {
   const [t, freeQuestion, locale] = await Promise.all([

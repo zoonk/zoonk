@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlin.time.Duration.Companion.days
@@ -33,6 +34,8 @@ interface BaseMaps {
     /** [baseMapId]'s drawing once a load brought it; null while it hasn't, or couldn't. */
     fun drawn(baseMapId: String): BaseMap?
 
+    fun drawing(baseMapId: String): StateFlow<LoadState<BaseMap>>
+
     /** Loads each drawing in [baseMapIds] that isn't here or is a day old, and returns once every one has loaded or failed. */
     suspend fun prepare(baseMapIds: Collection<String>)
 }
@@ -52,7 +55,9 @@ class BaseMapStore(
             withContext(Dispatchers.Default) { BaseMap(api.drawing(baseMapId)) }
         }
 
-    override fun drawn(baseMapId: String): BaseMap? = (drawings[baseMapId].state.value as? LoadState.Loaded)?.value
+    override fun drawing(baseMapId: String) = drawings[baseMapId].state
+
+    override fun drawn(baseMapId: String): BaseMap? = (drawing(baseMapId).value as? LoadState.Loaded)?.value
 
     override suspend fun prepare(baseMapIds: Collection<String>) =
         coroutineScope {

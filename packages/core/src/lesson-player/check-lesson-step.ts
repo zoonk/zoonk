@@ -1,40 +1,30 @@
-import "server-only";
-import { type StepKind, type TransactionClient } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import {
-  loadLanguageStepEvidence,
-  writeLanguageStepEvidence,
-} from "../language/levels/record-language-evidence";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
-import { recordAnswerOnce } from "../learner/_utils/answer-once";
+import "server-only";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
-import { recordLessonWindowAnswer } from "../sessions/_utils/record-lesson-window";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
+import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
-import { type LessonAnswerVerdict } from "./_utils/grade-lesson-answer";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
-import { getAnsweredKind, lessonMistakeSnapshot } from "./_utils/lesson-mistake-snapshot";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
-import {
-  findLessonRun,
-  getRunStudySessionId,
-  hasAnswerSince,
-  lockOpenRun,
-} from "./_utils/lesson-runs";
+import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
+import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
+import { needsPrivateCheck } from "./_utils/private-check";
+import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
+import { assignScene, lessonSeed } from "./_utils/shown-step-options";
 import { getStepQuestion } from "./_utils/step-question";
 import { toStoredAnswer } from "./_utils/stored-answer";
-import { type LessonStepCheckInput, type LessonStepCheckResult } from "./contract";
+import { isDeferrablePractice, readDeferredStepIds } from "./_utils/unchecked-answers";
+import {
+  type LessonStepAnswer,
+  type LessonStepCheckInput,
+  type LessonStepCheckResult,
+} from "./contract";
 import { type PlayableLibraryStep } from "./playable-lesson";
-
-const EXPECTED_ANSWER_MS: Partial<Record<StepKind, number>> = {
-  activity: 45_000,
-  spokenAnswer: 30_000,
-  typedAnswer: 60_000,
-};
 
 export type LessonStepCheckOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
@@ -45,129 +35,6 @@ export type LessonStepCheckOutcome =
   | { status: "unauthorized" };
 
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
-
-async function recordCheck({
-  attemptId,
-  input,
-  receivedAt,
-  row,
-  run,
-  skillId,
-  step,
-  timeZone,
-  userId,
-  verdict,
-}: {
-  attemptId: string;
-  input: LessonStepCheckInput;
-  receivedAt: Date;
-  row: PlayableStepRow;
-  run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
-  skillId: string | null;
-  step: PlayableLibraryStep;
-  timeZone: string;
-  userId: string;
-  verdict: LessonAnswerVerdict;
-}): Promise<LessonStepCheckOutcome> {
-  const answeredKind = getAnsweredKind({ answer: input.answer, kind: row.kind });
-  const snapshot = lessonMistakeSnapshot({ answeredKind, lesson: row.lesson, step, verdict });
-
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: verdict.isCorrect,
-    lesson: row.lesson,
-    step: { ...row, kind: answeredKind },
-    userId,
-  });
-
-  const outcome = await recordAnswerOnce({
-    answer: {
-      answer: input.answer,
-      // Preserve arrival order even when grades finish out of order.
-      answeredAt: receivedAt,
-      attemptId,
-      graded: {
-        durationMs: input.durationMs,
-        expectedDurationMs: EXPECTED_ANSWER_MS[answeredKind],
-        isCorrect: verdict.isCorrect,
-        score: verdict.score,
-        usedHint: input.usedHelp ?? false,
-      },
-      itemId: row.itemId,
-      language: row.lesson.language,
-      lessonRun: { lessonId: row.lessonId, startedAt: run.startedAt },
-      mistake: snapshot ? { questionText: snapshot.question, snapshot } : null,
-      purpose: "learning",
-      skillId,
-      stepId: row.id,
-      studySessionId: getRunStudySessionId(run),
-      targetLanguage: row.lesson.targetLanguage,
-      timeZone,
-      userId,
-    },
-    refuse: async (transaction: TransactionClient) => {
-      if (!(await lockOpenRun(transaction, run.id))) {
-        return "runEnded";
-      }
-
-      const closingAnswer = await findClosingAnswer({
-        attemptId,
-        client: transaction,
-        isCorrect: verdict.isCorrect,
-        lessonId: row.lessonId,
-        stepId: row.id,
-        until: run.startedAt,
-        userId,
-      });
-
-      if (closingAnswer) {
-        return closingAnswer;
-      }
-
-      const overtaken = await hasAnswerSince(transaction, {
-        attemptId,
-        since: receivedAt,
-        stepId: row.id,
-        userId,
-      });
-
-      return overtaken ? "overtaken" : null;
-    },
-    withAnswer: async (transaction, attempt) => {
-      if (evidence) {
-        await writeLanguageStepEvidence(transaction, evidence);
-      }
-
-      await recordLessonWindowAnswer(transaction, {
-        attempt,
-        kind: answeredKind,
-        lessonId: row.lessonId,
-        run,
-      });
-    },
-  });
-
-  if (outcome.status === "refused") {
-    return outcome.refusal === "runEnded"
-      ? { status: "runEnded" }
-      : { result: toCheckResult({ savedMistake: false, verdict }), status: "checked" };
-  }
-
-  if (outcome.status === "saved") {
-    const result = checkSaved({
-      fromCode: row.kind !== "typedAnswer",
-      hasQuestion: snapshot !== null,
-      saved: outcome.saved,
-      verdict,
-    });
-
-    return { result, status: "checked" };
-  }
-
-  return {
-    result: toCheckResult({ savedMistake: outcome.recorded.mistake !== null, verdict }),
-    status: "checked",
-  };
-}
 
 /** Requires an open lesson run; reuse attemptId to replay its saved verdict. Over-cap or unrecognized code-only answers are not recorded. */
 export async function checkLessonStep({
@@ -193,7 +60,7 @@ export async function checkLessonStep({
     return { status: "notFound" };
   }
 
-  const outcome = await checkRunStep({ input, receivedAt, row, run, stepId, userId });
+  const outcome = await checkRunStep({ input, receivedAt, row, run, userId });
 
   // A typed answer's corrections quote the learner's words as they wrote them.
   return outcome.status === "checked"
@@ -209,68 +76,85 @@ export async function checkLessonStep({
     : outcome;
 }
 
-async function checkRunStep({
-  input,
-  receivedAt,
-  row,
-  run,
-  stepId,
-  userId,
-}: {
+type Submission = {
   input: LessonStepCheckInput;
   receivedAt: Date;
   row: PlayableStepRow;
   run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
-  stepId: string;
   userId: string;
-}): Promise<LessonStepCheckOutcome> {
-  const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
+};
 
-  // Saved answers remain replayable after their run ends. A refused answer moved past nothing, so
-  // it leaves the lesson's held takes to the run still open.
-  if (run.endedAt && !saved) {
-    return { status: "runEnded" };
+function needsPerformanceCheck(
+  input: LessonStepCheckInput,
+  { completed, step }: { completed: unknown; step: PlayableLibraryStep },
+) {
+  return (
+    !completed &&
+    Boolean(
+      input.practiceAction ||
+      input.recording ||
+      (step.kind === "activity" &&
+        (step.content.template === "speak" || step.content.template === "sketch")),
+    )
+  );
+}
+
+function isDrawing(answer: LessonStepAnswer) {
+  return (
+    answer.kind === "activity" &&
+    (answer.answer.kind === "sketch" || answer.answer.kind === "sketchPhoto")
+  );
+}
+
+function canReopen({ run, input, row }: Submission) {
+  if (!run.endedAt || !readDeferredStepIds([run]).includes(row.id)) {
+    return false;
   }
 
-  await countLessonTakesMovedPast({
-    lessonId: row.lessonId,
-    receivedAt,
-    replayed: saved !== null,
-    userId,
-  });
+  const prior = practiceAnswers([run]).find((item) => item.stepId === row.id && !item.retryOf);
 
-  const loaded = await loadStepToCheck({ row, saved });
-
-  if ("outcome" in loaded) {
-    return loaded.outcome;
+  if (!prior) {
+    return input.retryRound === undefined;
   }
 
-  const { step } = loaded;
+  return (
+    isDrawing(prior.answer) &&
+    (input.retryRound === 0 || (input.retryRound === undefined && isDrawing(input.answer)))
+  );
+}
 
-  const answer = await resolveMeasuredOutput({
-    answer: toStoredAnswer({ answer: input.answer, language: row.lesson.targetLanguage, step }),
-    savedAnswer: saved?.answer,
-    step,
-    userId,
-  });
+function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, saved: unknown) {
+  return (
+    input.retryRound !== undefined &&
+    (step.kind !== "activity" || !step.content.practice || Boolean(saved))
+  );
+}
 
-  if (!answer) {
-    return { status: "invalid" };
+function isUnscoredActivity(step: PlayableLibraryStep, isRecorded: boolean, checked: boolean) {
+  return isRecorded && !checked && step.kind === "activity";
+}
+
+async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutcome> {
+  const { input, receivedAt, row, run, userId } = submission;
+  const loaded = await loadSubmission(submission);
+
+  if ("status" in loaded) {
+    return loaded;
   }
 
-  const isRecorded =
-    !saved &&
-    (await findClosingAnswer({
-      attemptId,
-      lessonId: row.lessonId,
-      stepId: row.id,
-      until: run.startedAt,
-      userId,
-    })) === null;
+  const { answer, step, attemptId, isRecorded, saved } = loaded;
+
+  if (needsPerformanceCheck(input, loaded)) {
+    return checkPerformance({ ...submission, attemptId, isRecorded, step });
+  }
+
+  const { retryRound } = input;
+  const retry = retryRound !== undefined;
 
   const graded = await gradeRunAnswer({
     answer,
     attemptId,
+    completed: loaded.completed,
     durationMs: input.durationMs,
     isRecorded,
     row,
@@ -286,9 +170,10 @@ async function checkRunStep({
 
   const ready = graded.status === "ready" ? graded.grade : null;
 
-  const excused = saved
-    ? null
-    : await excuseFixedAnswer({ run, screen: row, verdict: ready?.verdict ?? null });
+  const excused =
+    saved || retry
+      ? null
+      : await excuseFixedAnswer({ run, screen: row, verdict: ready?.verdict ?? null });
 
   if (excused || !ready) {
     return excused
@@ -310,6 +195,20 @@ async function checkRunStep({
     };
   }
 
+  if (!loaded.completed && (retry || isUnscoredActivity(step, isRecorded, verdict.checked))) {
+    return recordCompletion({
+      answer: ready.answer,
+      attemptId,
+      receivedAt,
+      retryRound,
+      row,
+      run,
+      step,
+      userId,
+      verdict,
+    });
+  }
+
   if (!isRecorded || !verdict.checked) {
     return { result: toCheckResult({ savedMistake: false, verdict }), status: "checked" };
   }
@@ -329,4 +228,129 @@ async function checkRunStep({
     userId,
     verdict,
   });
+}
+
+async function assignedStep(
+  step: PlayableLibraryStep,
+  row: PlayableStepRow,
+  userId: string,
+  before: Date,
+) {
+  if (step.kind !== "activity" || step.content.template !== "scene") {
+    return step;
+  }
+
+  const finishedAt = await findLastLessonFinish({ before, lessonId: row.lessonId, userId });
+
+  return assignScene({
+    language: row.lesson.language,
+    seed: `${lessonSeed(userId, row.lessonId, finishedAt)}:${step.id}`,
+    step,
+  });
+}
+
+function unrecordedPrivateCheck(
+  step: PlayableLibraryStep,
+  recorded: boolean,
+  replayed: boolean,
+  retryRound?: number,
+) {
+  return needsPrivateCheck(step) && !recorded && !replayed && retryRound === undefined;
+}
+
+function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, reopened: boolean) {
+  const edited = reopened && completed.retryOf && isDrawing(completed.answer);
+  const retry = input.retryRound !== undefined || Boolean(edited);
+
+  return completed.stepId !== row.id || Boolean(completed.retryOf) !== retry;
+}
+
+async function loadSubmission(submission: Submission) {
+  const { input, receivedAt, row, run, userId } = submission;
+  const stepId = row.id;
+  const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
+
+  // Saved answers remain replayable after their run ends. A refused answer moved past nothing, so
+  // it leaves the lesson's held takes to the run still open.
+  const completed = practiceAnswers([run]).find((item) => item.id === attemptId);
+
+  const reopened = canReopen(submission);
+
+  if (completed && invalidReplay(completed, submission, reopened)) {
+    return { status: "invalid" as const };
+  }
+
+  const replayed = Boolean(saved || completed);
+
+  if (run.endedAt && !replayed && !reopened) {
+    return { status: "runEnded" as const };
+  }
+
+  if (!reopened && !input.practiceAction && input.retryRound === undefined) {
+    await countLessonTakesMovedPast({ lessonId: row.lessonId, receivedAt, replayed, userId });
+  }
+
+  const loaded = await loadStepToCheck({ row, saved });
+
+  if ("outcome" in loaded) {
+    return loaded.outcome;
+  }
+
+  const step = await assignedStep(loaded.step, row, userId, run.startedAt);
+
+  if (reopened && !isDeferrablePractice(step)) {
+    return { status: "runEnded" as const };
+  }
+
+  if (isInvalidRetry(input, step, saved)) {
+    return { status: "invalid" as const };
+  }
+
+  const answer = await resolveMeasuredOutput({
+    answer:
+      completed?.answer ??
+      toStoredAnswer({ answer: input.answer, language: row.lesson.targetLanguage, step }),
+    savedAnswer: saved?.answer,
+    step,
+    userId,
+  });
+
+  if (!answer) {
+    return { status: "invalid" as const };
+  }
+
+  const isRecorded = await shouldRecord(submission, attemptId, saved, reopened);
+
+  if (unrecordedPrivateCheck(step, isRecorded, replayed, input.retryRound)) {
+    return { status: "invalid" as const };
+  }
+
+  return { answer, attemptId, completed, isRecorded, saved, step };
+}
+
+async function shouldRecord(
+  { input, row, run, userId }: Submission,
+  attemptId: string,
+  saved: unknown,
+  reopened: boolean,
+) {
+  if (reopened) {
+    return true;
+  }
+
+  if (input.practiceAction === "prepare" || input.practiceAction === "defer") {
+    return false;
+  }
+
+  return (
+    input.retryRound === undefined &&
+    !saved &&
+    (await findClosingAnswer({
+      attemptId,
+      lessonId: row.lessonId,
+      stepId: row.id,
+      until: run.startedAt,
+      userId,
+    })) === null
+  );
 }

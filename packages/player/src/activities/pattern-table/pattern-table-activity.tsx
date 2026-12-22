@@ -3,14 +3,18 @@
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { blankForms, commonStem, nextOpenBlank } from "./pattern-cells";
 import { PatternRow } from "./pattern-row";
+
+const filledSchema = z.record(z.string(), z.string());
+const activeSchema = z.int().nonnegative().nullable();
 
 type PatternTableProps = ActivityRendererProps<"patternTable">;
 
@@ -71,11 +75,11 @@ export function PatternTableActivity(props: PatternTableProps) {
   const isChecked = phase === "checked";
   const blanks = fields.rows.flatMap((row, index) => (row.blank ? [index] : []));
 
-  const [filled, setFilled] = useState<Record<string, string>>(() =>
+  const [filled, setFilled] = usePracticeState<Record<string, string>>("filled", filledSchema, () =>
     answer?.kind === "assignment" ? answer.pairs : {},
   );
 
-  const [active, setActive] = useState<number | null>(() =>
+  const [active, setActive] = usePracticeState<number | null>("active", activeSchema, () =>
     nextOpenBlank({ blanks, current: null, filled }),
   );
 

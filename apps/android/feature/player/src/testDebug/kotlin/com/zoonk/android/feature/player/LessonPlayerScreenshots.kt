@@ -67,6 +67,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AppliedFigure
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonMapIdeasInner
 import com.zoonk.api.models.LibraryLessonCompletion
@@ -86,6 +87,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.UUID
 import kotlin.time.Instant
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 
@@ -382,11 +384,34 @@ class LessonPlayerScreenshots {
 
     private fun toQuiz() = arrayOf(*toWorked(), LessonAction.Continue, LessonAction.Continue, LessonAction.Continue)
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun appliedDrawing() {
+        val explanation =
+            StepContent.Explanation(
+                ExplanationStepContent(title = "How a function works", text = "Multiply the input by 3, then add 1."),
+            )
+        val step = LessonStep(DRAWING_STEP, null, explanation)
+        val screens = listOf(step, summaryStep("summary").copy(position = 1))
+        capture(
+            "phone",
+            states =
+                listOf(
+                    "original" to { played(screens) },
+                    "applied-diagram" to { played(screens) },
+                    "applied-table" to { played(screens) },
+                ),
+            drawingSteps = screens,
+        )
+    }
+
     private fun capture(
         name: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
         fold: Boolean = false,
+        states: List<Pair<String, () -> LessonPlayerState>> = this.states,
+        drawingSteps: List<LessonStep>? = null,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -428,7 +453,16 @@ class LessonPlayerScreenshots {
                     key(index) {
                         val (scene, state) = states[index]
                         val shownLesson =
-                            if (scene == "explanation" || scene == "explanation-sourced-chart") {
+                            if (drawingSteps != null) {
+                                val content =
+                                    when (scene) {
+                                        "applied-table" -> tableDrawing
+                                        "applied-diagram" -> functionDrawing
+                                        else -> null
+                                    }
+                                val figure = content?.let { AppliedFigure(UUID.fromString(RUN_ID), it, UUID.fromString(DRAWING_STEP)) }
+                                lesson.copy(title = "Functions", steps = drawingSteps, appliedFigures = listOfNotNull(figure))
+                            } else if (scene == "explanation" || scene == "explanation-sourced-chart") {
                                 lesson.copy(title = "Reading charts", steps = chartLessonSteps)
                             } else {
                                 lesson
@@ -441,7 +475,7 @@ class LessonPlayerScreenshots {
                             exits,
                             rememberAppNavigator(),
                             tutor = testTutor,
-                            bookmark = { LessonBookmark(saved = index % 2 == 1) {} },
+                            bookmark = { LessonBookmark(saved = drawingSteps == null && index % 2 == 1) {} },
                         )
                     }
                 }
