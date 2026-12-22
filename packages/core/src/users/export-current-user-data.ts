@@ -118,7 +118,11 @@ export async function exportCurrentUserData() {
     prisma.profileAnswer.findMany({ orderBy: { question: "asc" }, where: { userId } }),
     prisma.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
     readLearningProfile(userId),
-    prisma.brandPerson.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
+    prisma.brandPerson.findMany({
+      include: { organization: { select: { name: true, slug: true } } },
+      orderBy: { createdAt: "asc" },
+      where: { userId },
+    }),
     prisma.learnerSaying.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
