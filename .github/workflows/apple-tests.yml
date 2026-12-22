@@ -43,6 +43,10 @@ jobs:
         if: always()
         shell: bash
         run: |
+          if [ ! -f "$RUNNER_TEMP/apple-unit-tests.xcresult/Info.plist" ]; then
+            echo "No test results: the build failed, or the run stopped at the last test its log names." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
