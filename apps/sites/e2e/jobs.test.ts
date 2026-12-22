@@ -87,6 +87,9 @@ test("a job's finished plan can be started from the Plan tab, not only from Toda
     where: { brandOpening: { slug: "mechanic" }, organizationId },
   });
 
+  // The written plan stands in for the one its run would fill.
+  await prisma.plan.delete({ where: { goalId: goal.id } });
+
   await planFixture({
     generatedAt: new Date(),
     goalId: goal.id,
