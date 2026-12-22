@@ -454,9 +454,9 @@ private struct CallEndedStatus: View {
           announcePolitely([title, detail].compactMap(\.self).joinedSentences())
         }
       }
-      .announcesAlert(state == .closing || state == .failed ? title : nil)
+      .announcesAlert(state == .failed ? title : nil)
 
-      if state == .closing || state == .failed {
+      if state == .failed {
         Button(action: onRetry) {
           Text("Try again", tableName: "Voice", comment: "Retries saving a call")
             .frame(maxWidth: .infinity)
@@ -485,9 +485,6 @@ private struct CallEndedStatus: View {
 
   private var title: String {
     switch state {
-    case .closing:
-      String(
-        localized: "The call is still closing. Try again in a moment.", table: "Voice")
     case .failed:
       String(
         localized: "We couldn’t save the call.", table: "Voice")

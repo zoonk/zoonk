@@ -107,7 +107,7 @@ final class CallStartTests: XCTestCase {
     let client = LiveCallClient.live(
       conversationId: HeldCallTransport.conversationID,
       voice: voice, api: voice.liveCalls)
-    let task = Task { await client.connect(false) }
+    let task = Task { await client.connect() }
     await transport.waitForHeldRequest()
     let session = voice.cache.session
     await session.expire(try XCTUnwrap(session.authenticatedSession))
@@ -187,10 +187,7 @@ private actor HeldCallTransport: ClientTransport {
     }
     if operationID == "endLanguageConversationConnection" {
       ended = true
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(#"{"endReason":"deadline"}"#)
-      )
+      return (HTTPResponse(status: .noContent), nil)
     }
     await withTestVoidContinuation { held = $0 }
     if operationID == "connectLanguageConversation" {
