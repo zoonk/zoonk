@@ -60,7 +60,8 @@ data class LiveCallState(
     val phase: LiveCallPhase = LiveCallPhase.Idle,
     val failure: LiveCallFailure? = null,
     val limit: Limit.Reached? = null,
-    val turns: List<TranscriptTurn> = emptyList(),
+    /** Words as they came, which only [transcript] joins into what was said. */
+    internal val turns: List<TranscriptTurn> = emptyList(),
     val metLabels: List<String> = emptyList(),
     val muted: Boolean = false,
     val micBlocked: Boolean = false,
@@ -79,6 +80,9 @@ data class LiveCallState(
     val quietHint: Boolean = false,
 ) {
     val isOpen get() = phase == LiveCallPhase.Connecting || phase == LiveCallPhase.Live
+
+    /** What each side said, the same on screen, in the checks and in the save. */
+    val transcript: List<LanguageConversationTurn> by lazy { turns.conversationTurns }
 }
 
 /** What a finished call saves. */
@@ -237,7 +241,7 @@ class LiveCall(
         release()
         val call = soFar
         val id = call.connectionId ?: return null
-        return LiveCallSummary(id, (call.spokenMs / 1000.0).roundToLong(), call.turns.conversationTurns)
+        return LiveCallSummary(id, (call.spokenMs / 1000.0).roundToLong(), call.transcript)
     }
 
     /** Hangs up, and tells the server once: a completion settles a call it didn't hear about. */
@@ -509,7 +513,7 @@ class LiveCall(
         checkWaiting = false
         val id = connectionId ?: return
         val snapshotAt = now() ?: return
-        val check = client.checkObjectives(id, mutableState.value.turns.conversationTurns) ?: return
+        val check = client.checkObjectives(id, mutableState.value.transcript) ?: return
         val found = check.objectivesMet.orEmpty()
         if (found.size > mutableState.value.metLabels.size) mutableState.update { it.copy(metLabels = found) }
         val allMet = task.objectives.isNotEmpty() && mutableState.value.metLabels.containsAll(task.objectives)

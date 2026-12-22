@@ -105,7 +105,8 @@ class WebRtcLiveCallTransport(
         wire = liveCallWire(answer.protocol)
         main.postDelayed(tick, TICK_MS)
         peer.describe { setRemoteDescription(it, SessionDescription(SessionDescription.Type.ANSWER, answer.sdp)) }
-        if (microphone) main.post(listen)
+        // The call may have closed while the answer was applied, which would leave this running for good.
+        if (microphone && !closed) main.post(listen)
     }
 
     override fun say(text: String) = send(wire?.say(text))

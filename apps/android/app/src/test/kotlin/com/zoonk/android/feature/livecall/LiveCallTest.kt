@@ -321,6 +321,19 @@ class LiveCallTest {
         }
 
     @Test
+    fun whatACharacterSaysInPiecesShowsAsOneTurn() =
+        runTest(dispatcher) {
+            val call = live()
+            transport.onEvent(LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Sí, ", startMs = null))
+            transport.onEvent(LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "todavía está libre.", startMs = null))
+
+            assertEquals(
+                listOf(LanguageConversationTurn(Speaker.CHARACTER, "Sí, todavía está libre.")),
+                call.state.value.transcript,
+            )
+        }
+
+    @Test
     fun aReplyTypedWhileConnectingGoesOutOnceTheCallIsLive() =
         runTest(dispatcher) {
             val call = call()
@@ -329,7 +342,7 @@ class LiveCallTest {
 
             call.sendText("  Un café, por favor  ")
             assertTrue(transport.sent.isEmpty())
-            assertEquals(listOf(TranscriptTurn(Speaker.LEARNER, "Un café, por favor")), call.state.value.turns)
+            assertEquals(listOf(LanguageConversationTurn(Speaker.LEARNER, "Un café, por favor")), call.state.value.transcript)
 
             transport.onEvent(LiveCallEvent.Connected)
             runCurrent()
@@ -588,7 +601,7 @@ class LiveCallTest {
             val call = call(soFar = soFar)
             assertEquals(
                 listOf("¿Qué desea?", "Un café"),
-                call.state.value.turns
+                call.state.value.transcript
                     .map { it.text },
             )
             live(call, setup(talkSeconds = 240, continuesCall = true))
@@ -757,7 +770,7 @@ class LiveCallTest {
 
             assertEquals(
                 listOf("Hola"),
-                call.state.value.turns
+                call.state.value.transcript
                     .map { it.text },
             )
             assertEquals(emptyList<LanguageConversationTurn>(), client.offeredTurns.last())

@@ -41,8 +41,10 @@ struct GptLiveWire: LiveCallWire {
   private var turnAt: Int?
   private var opening: Opening?
   private var asked = false
-  /// The call waits for the greeting's turn, so one that won't come still ends.
+  /// The greeting was dropped, and the call waits for the character's answer instead, from
+  /// `skippedAt`.
   private var skipped = false
+  private var skippedAt: Int?
 
   mutating func say(_ text: String) -> Data {
     guard !asked else {
@@ -92,8 +94,7 @@ struct GptLiveWire: LiveCallWire {
 
   mutating func tick(at now: Int) -> LiveCallWireStep {
     if skipped {
-      skipped = false
-      return .init(events: turnAt == nil ? [.turnEnded] : [])
+      return releaseGreeting(at: now)
     }
 
     if let turnAt, now - turnAt >= Self.turnSettledMs {
@@ -135,6 +136,7 @@ struct GptLiveWire: LiveCallWire {
     let starts = turnAt == nil
     turnAt = now
     opening = nil
+    skipped = false
     return starts ? [.turnStarted, words] : [words]
   }
 
@@ -142,6 +144,19 @@ struct GptLiveWire: LiveCallWire {
   private mutating func dropOpening() {
     skipped = skipped || opening != nil
     opening = nil
+  }
+
+  /// The call waits for the greeting's turn, so one that no answer replaces still ends.
+  private mutating func releaseGreeting(at now: Int) -> LiveCallWireStep {
+    let since = skippedAt ?? now
+    skippedAt = since
+
+    guard now - since >= Self.openingRetryMs else {
+      return .init()
+    }
+
+    skipped = false
+    return .init(events: [.turnEnded])
   }
 
   private mutating func retryOpening(at now: Int) -> LiveCallWireStep {

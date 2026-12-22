@@ -158,7 +158,7 @@ internal fun ConversationLive(
             null
         }
 
-    val said = call.turns.size to call.turns.lastOrNull()?.text
+    val said = call.transcript.size to call.transcript.lastOrNull()?.text
     // The learner starts and stops following the newest words by scrolling, drags and flings alike;
     // the app's own scrolling never passes through nested scrolling, and words arriving never change
     // it, however far a growing turn reaches past the view.
@@ -241,7 +241,7 @@ internal fun ConversationLive(
                 CharacterAvatar(character.name, talking = call.characterTalking)
             }
         }
-        call.turns.forEachIndexed { index, turn ->
+        call.transcript.forEachIndexed { index, turn ->
             item(key = "turn-$index", contentType = turn.speaker) {
                 Turn(turn.speaker, turn.text, conversation, Modifier.callItem())
             }
@@ -463,7 +463,7 @@ private fun CallTurn(
             else -> TurnState.Yours
         }
     val wrapUp = wrapUpLine(call, name)
-    val firstTurn = call.turns.none { it.speaker == Speaker.LEARNER }
+    val firstTurn = call.transcript.none { it.speaker == Speaker.LEARNER }
     val title =
         when (state) {
             TurnState.Calling -> stringResource(R.string.conversation_calling, name)

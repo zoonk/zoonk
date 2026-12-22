@@ -126,11 +126,21 @@ struct LiveCallWireTests {
     let spoke = try runGptLive(opening + [.learner(5000, from: 3500, "Hello?")], until: 12_000)
     let wrote = try runGptLive(opening + [.says(200, "They typed: hello")], until: 12_000)
 
-    #expect(spoke.dropFirst() == ["5000 learner-0: Hello?", "5000 turnEnded"])
+    #expect(spoke.dropFirst() == ["5000 learner-0: Hello?", "10000 turnEnded"])
     #expect(
       wrote.dropFirst() == [
-        "200 sent session.commentary.append | They typed: hello", "200 turnEnded",
+        "200 sent session.commentary.append | They typed: hello", "5200 turnEnded",
       ])
+  }
+
+  @Test func gptLivesAnswerToALearnerWhoWentFirstIsOneTurn() throws {
+    let log = try runGptLive(
+      [
+        .says(0, "Greet the caller."), .says(200, "They typed: hello"),
+        .character(1500, from: 1300, "Hi!"),
+      ], until: 12_000)
+
+    #expect(log.dropFirst(2) == ["1500 turnStarted", "1500 character-0: Hi!", "3500 turnEnded"])
   }
 
   @Test func gptLiveIsNeverAskedAgainOnceTheCharacterSpoke() throws {

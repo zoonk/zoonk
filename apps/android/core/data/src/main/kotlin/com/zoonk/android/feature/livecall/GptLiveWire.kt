@@ -33,8 +33,9 @@ class GptLiveWire : LiveCallWire {
     private var opening: Opening? = null
     private var asked = false
 
-    /** The call waits for the greeting's turn, so one that won't come still ends. */
+    /** The greeting was dropped, and the call waits for the character's answer instead, from [skippedAt]. */
     private var skipped = false
+    private var skippedAt: Long? = null
 
     override fun say(text: String): String {
         if (asked) {
@@ -86,10 +87,7 @@ class GptLiveWire : LiveCallWire {
     }
 
     override fun tick(at: Long): WireStep {
-        if (skipped) {
-            skipped = false
-            return WireStep(if (turnAt == null) listOf(LiveCallEvent.TurnEnded) else emptyList())
-        }
+        if (skipped) return releaseGreeting(at)
         if (turnAt?.let { at - it >= TURN_SETTLED_MS } == true) {
             turnAt = null
             return WireStep(listOf(LiveCallEvent.TurnEnded))
@@ -101,6 +99,14 @@ class GptLiveWire : LiveCallWire {
     private fun dropOpening() {
         if (opening != null) skipped = true
         opening = null
+    }
+
+    /** The call waits for the greeting's turn, so one that no answer replaces still ends. */
+    private fun releaseGreeting(at: Long): WireStep {
+        val since = skippedAt ?: at.also { skippedAt = it }
+        if (at - since < OPENING_RETRY_MS) return WireStep()
+        skipped = false
+        return WireStep(listOf(LiveCallEvent.TurnEnded))
     }
 
     private fun readWords(
@@ -128,6 +134,7 @@ class GptLiveWire : LiveCallWire {
         val starts = turnAt == null
         turnAt = at
         opening = null
+        skipped = false
         return if (starts) listOf(LiveCallEvent.TurnStarted, words) else listOf(words)
     }
 

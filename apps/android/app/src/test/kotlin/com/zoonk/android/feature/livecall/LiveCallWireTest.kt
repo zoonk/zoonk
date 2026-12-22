@@ -237,12 +237,25 @@ class LiveCallWireTest {
         val opening = arrayOf(Step(0, say = "Greet the caller."), acknowledged(100, "opening-1"))
 
         assertEquals(
-            listOf("5000 learner-0: Hello?", "5000 TurnEnded"),
+            listOf("5000 learner-0: Hello?", "10000 TurnEnded"),
             runGptLive(*opening, learner(5000, 3500, "Hello?"), until = 12_000).drop(1),
         )
         assertEquals(
-            listOf("200 sent session.commentary.append | They typed: hello", "200 TurnEnded"),
+            listOf("200 sent session.commentary.append | They typed: hello", "5200 TurnEnded"),
             runGptLive(*opening, Step(200, say = "They typed: hello"), until = 12_000).drop(1),
+        )
+    }
+
+    @Test
+    fun anAnswerToALearnerWhoWentFirstIsOneTurn() {
+        assertEquals(
+            listOf("1500 TurnStarted", "1500 character-0: Hi!", "3500 TurnEnded"),
+            runGptLive(
+                Step(0, say = "Greet the caller."),
+                Step(200, say = "They typed: hello"),
+                character(1500, 1300, "Hi!"),
+                until = 12_000,
+            ).drop(2),
         )
     }
 
