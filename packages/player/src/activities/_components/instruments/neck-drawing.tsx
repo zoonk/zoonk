@@ -188,15 +188,17 @@ function NeckHint({
         );
       })}
 
-      {barres.filter((barre) => isBarreHinted(barre)).map(({ finger, fret, high, low }) => (
-        <HintBar
-          height={layout.yOf(low) - layout.yOf(high) + BARRE_WIDTH}
-          key={finger}
-          width={BARRE_WIDTH}
-          x={layout.xOf(fret) - BARRE_WIDTH / 2}
-          y={layout.yOf(high) - BARRE_WIDTH / 2}
-        />
-      ))}
+      {barres
+        .filter((barre) => isBarreHinted(barre))
+        .map(({ finger, fret, high, low }) => (
+          <HintBar
+            height={layout.yOf(low) - layout.yOf(high) + BARRE_WIDTH}
+            key={finger}
+            width={BARRE_WIDTH}
+            x={layout.xOf(fret) - BARRE_WIDTH / 2}
+            y={layout.yOf(high) - BARRE_WIDTH / 2}
+          />
+        ))}
     </>
   );
 }
