@@ -1743,6 +1743,11 @@ extension LessonStep {
     if case .activity(let content) = content { content.practice } else { nil }
   }
 
+  /// A set played on an instrument, which no AI wrote.
+  public var isPlaySet: Bool {
+    if case .activity(let content) = content { content.score != nil } else { false }
+  }
+
   public func isRequiredPictureDrawing(openedAt: Date, now: Date = .now) -> Bool {
     picture?.required == true && isWaitingForPicture(openedAt: openedAt, now: now)
   }

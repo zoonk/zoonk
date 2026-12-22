@@ -599,8 +599,7 @@ private struct LessonPlayerContent: View {
 
   @ViewBuilder
   private func screenMenuItems(_ state: LessonPlayerState) -> some View {
-    // No AI wrote a set.
-    if playing == nil {
+    if state.currentStep?.isPlaySet != true {
       Section {
         Label {
           Text(
