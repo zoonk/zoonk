@@ -23,6 +23,12 @@ const localizeExplicit = createMiddleware({
   localePrefix: "always",
 });
 
+/** Each company has its own, so the files Next.js would write for the whole app don't fit. */
+const CRAWLER_ROUTES = new Map([
+  ["/robots.txt", "/api/robots"],
+  ["/sitemap.xml", "/api/sitemap"],
+]);
+
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
 
 const PERMANENT = 308;
@@ -167,9 +173,16 @@ function routeSite({
     return NextResponse.next({ request: { headers } });
   }
 
+  const crawlerRoute = CRAWLER_ROUTES.get(pathname);
+
+  if (crawlerRoute) {
+    return NextResponse.rewrite(new URL(crawlerRoute, request.url), { request: { headers } });
+  }
+
   headers.set(PATH_HEADER, pathname + request.nextUrl.search);
 
   const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
+
   const localized = (explicit ? localizeExplicit : localize)(
     new NextRequest(request.url, { headers }),
   );

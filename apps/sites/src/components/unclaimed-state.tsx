@@ -1,12 +1,92 @@
 import { toCompany } from "@/lib/site";
+import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
+import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { DescribePage } from "./describe-page";
 import { PageArriving } from "./page-arriving";
+
+/**
+ * A website we couldn't read. Whoever shows it's theirs tells us about the company in its place;
+ * anyone else's words would speak in the company's name.
+ */
+async function Unreadable({
+  mark,
+  site,
+  website,
+}: {
+  mark: React.ReactNode;
+  site: LiveSite;
+  website: string;
+}) {
+  const t = await getExtracted();
+
+  if (site.claimed) {
+    return (await getDashboardHref(site.slug)) ? (
+      <StepScreen
+        mark={mark}
+        title={t({
+          description:
+            "Title over the box where a company says what it does, because we couldn't read its website.",
+          message: "What does {company} do?",
+          values: { company: site.name },
+        })}
+      >
+        <DescribePage />
+      </StepScreen>
+    ) : (
+      <StepScreen
+        mark={mark}
+        title={t({
+          description:
+            "Title of a company's page that has nothing on it yet. {company} is its name.",
+          message: "{company} is getting its page ready",
+          values: { company: site.name },
+        })}
+      />
+    );
+  }
+
+  return (
+    <StepScreen
+      actions={
+        <>
+          <DocumentLink
+            className={cn(buttonVariants({ size: "lg", variant: "outline" }), "grow lg:grow-0")}
+            href={BRANDS_URL}
+          >
+            {t("Try another website")}
+          </DocumentLink>
+          <EnterLink className="grow lg:grow-0" href="/claim" size="lg">
+            {t("Show it’s yours")}
+          </EnterLink>
+        </>
+      }
+      mark={mark}
+      title={t({
+        description:
+          "Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.",
+        message: "We couldn’t read {website}",
+        values: { website },
+      })}
+    >
+      <p className="text-muted-foreground text-base text-pretty">
+        {t({
+          description:
+            "Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.",
+          message: "Once it’s yours, one sentence or a file is enough to make the page.",
+        })}
+      </p>
+    </StepScreen>
+  );
+}
 
 /** A page on its way, or one that needs something from the company before it can be made. */
 export async function UnclaimedState({ site }: { site: LiveSite }) {
@@ -25,19 +105,7 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
         />
       );
     case "unreadable":
-      return (
-        <StepScreen
-          mark={mark}
-          title={t({
-            description:
-              "Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.",
-            message: "We couldn’t read {website}",
-            values: { website },
-          })}
-        >
-          <DescribePage />
-        </StepScreen>
-      );
+      return <Unreadable mark={mark} site={site} website={website} />;
     case "needsProof":
       return (
         <StepScreen

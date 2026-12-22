@@ -1,5 +1,6 @@
 import { readSitePage } from "@/lib/site";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
+import { type SiteProduct } from "@zoonk/core/brands/sites/site-content";
 import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ProductMark } from "@zoonk/learn/company/company-mark";
@@ -30,6 +31,34 @@ function Piece({ activity, title }: { activity: ExploreActivityContent; title: s
   );
 }
 
+function ProductLink({ product }: { product: SiteProduct }) {
+  return (
+    <Link
+      className="focus-visible:ring-ring/50 press flex flex-col items-center gap-2.5 rounded-xl text-center text-sm font-medium outline-none focus-visible:ring-[3px]"
+      href={`/products/${product.slug}`}
+    >
+      <ProductMark className="size-12" image={product.imageUrl} name={product.name} />
+      <span className="max-w-full text-balance wrap-anywhere">{product.name}</span>
+    </Link>
+  );
+}
+
+async function ProductLinks({ products }: { products: readonly SiteProduct[] }) {
+  const t = await getExtracted();
+
+  return (
+    <nav aria-label={t("Products")}>
+      <ul className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-6">
+        {products.map((product) => (
+          <li key={product.id}>
+            <ProductLink product={product} />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /**
  * Every company's page opens on its own question, and nothing else asks for attention: the box, one
  * thing to play with, then what the company makes and what people learn to do with it.
@@ -39,7 +68,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
   return (
     <SitePageFrame site={site}>
-      <main className="mx-auto flex w-full max-w-[45rem] flex-1 flex-col gap-10 px-(--page-gutter) pt-12 pb-10 sm:gap-14 sm:pt-20">
+      <main className="max-w-form mx-auto flex w-full flex-1 flex-col gap-10 px-(--page-gutter) pt-12 pb-10 sm:gap-14 sm:pt-20">
         <div className="flex flex-col gap-8 sm:gap-10">
           <h1 className="text-headline text-center text-balance wrap-anywhere">
             {page?.question ?? site.name}
@@ -50,21 +79,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
         {page?.piece && <Piece {...page.piece} />}
 
         {products.length > 0 && site.claimed && (
-          <nav aria-label={t("Products")}>
-            <ul className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-6">
-              {products.slice(0, HOME_PRODUCTS).map((product) => (
-                <li key={product.id}>
-                  <Link
-                    className="focus-visible:ring-ring/50 press flex flex-col items-center gap-2.5 rounded-xl text-center text-sm font-medium outline-none focus-visible:ring-[3px]"
-                    href={`/products/${product.slug}`}
-                  >
-                    <ProductMark className="size-12" image={product.imageUrl} name={product.name} />
-                    <span className="max-w-full text-balance wrap-anywhere">{product.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <ProductLinks products={products.slice(0, HOME_PRODUCTS)} />
         )}
 
         {page && page.starters.length > 0 && (

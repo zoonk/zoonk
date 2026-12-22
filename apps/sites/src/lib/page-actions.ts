@@ -9,6 +9,7 @@ import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 const MAX_WORDS = 2000;
@@ -16,7 +17,7 @@ const MAX_FILES = 5;
 const MAX_FIELD = 320;
 
 const descriptionSchema = z.object({
-  sourceIds: z.array(z.uuid()).max(MAX_FILES),
+  sourceIds: z.array(uuidSchema()).max(MAX_FILES),
   words: z.string().max(MAX_WORDS),
 });
 
@@ -62,7 +63,7 @@ export async function beginClaimAction(input: unknown) {
   return beginBrandClaim({ ...parsed.data, organizationId: site.organizationId });
 }
 
-const proofSchema = claimSchema.extend({ id: z.uuid(), token: z.string().max(MAX_FIELD) });
+const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
 
 export async function finishClaimAction(input: unknown) {
   const parsed = proofSchema.safeParse(input);
@@ -83,12 +84,11 @@ export async function finishClaimAction(input: unknown) {
     await startPages([result.job]);
   }
 
-  return {
-    status: "claimed" as const,
-    url: siteUrl({ path: DASHBOARD_PATHS.home, slug: result.slug }),
-  };
+  // A page with nothing on it yet goes on being made where its owner already is.
+  const path = site.state === "ready" ? DASHBOARD_PATHS.home : "/";
+  return { status: "claimed" as const, url: siteUrl({ path, slug: result.slug }) };
 }
 
 export async function followCompanyAction(follows: boolean) {
-  return setSiteFollowing(follows === true);
+  return setSiteFollowing(follows);
 }

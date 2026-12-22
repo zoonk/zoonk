@@ -2,11 +2,10 @@ import "server-only";
 import { type LiveSite, getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { headers } from "next/headers";
-// oxlint-disable-next-line eslint/no-restricted-imports -- No company answers at this address, so there's no page to draw it in.
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { PATH_HEADER } from "./path-header";
 
 /** The languages a company's site is read in, its main one first. */
@@ -34,10 +33,11 @@ export async function keepToSiteLanguages(site: LiveSite): Promise<void> {
     return;
   }
 
-  const path = (await headers()).get(PATH_HEADER) ?? "/";
+  const request = await headers();
+  const path = request.get(PATH_HEADER) ?? "/";
   const [, first = "", ...rest] = path.split("/");
   const unprefixed = isValidLocale(first.split("?")[0] ?? "") ? `/${rest.join("/")}` : path;
-  redirect(getPathname({ forcePrefix: true, href: unprefixed, locale: main }));
+  redirect({ forcePrefix: true, href: unprefixed, locale: main });
 }
 
 /** Nothing yet while a page is being made or when it couldn't be. */

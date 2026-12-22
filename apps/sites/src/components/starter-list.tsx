@@ -11,6 +11,7 @@ import {
 import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
 import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { safeAsync } from "@zoonk/utils/error";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -50,7 +51,14 @@ export function StarterList({
             key={id}
             onClick={() => {
               setPressed(id);
-              startTransition(() => send({ problemId: id }).catch(fail));
+
+              startTransition(async () => {
+                const { error: broke } = await safeAsync(() => send({ problemId: id }));
+
+                if (broke) {
+                  fail();
+                }
+              });
             }}
           >
             <ListRowIcon>

@@ -47,7 +47,14 @@ export async function getPublicPageMetadata({
     description,
     openGraph: {
       description,
-      images: [{ alt: site.name, height: 630, url: "/share-card", width: 1200 }],
+      images: [
+        {
+          alt: site.name,
+          height: 630,
+          url: getPathname({ forcePrefix: true, href: "/share-card", locale }),
+          width: 1200,
+        },
+      ],
       siteName: site.name,
       title,
       type: "website",

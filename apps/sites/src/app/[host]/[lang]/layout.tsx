@@ -50,6 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
+    icons: site.logo ? { icon: site.logo } : undefined,
     metadataBase: new URL(`https://${site.canonicalHost}`),
     openGraph: { siteName: site.name, type: "website" },
     title: { default: site.name, template: `%s | ${site.name}` },

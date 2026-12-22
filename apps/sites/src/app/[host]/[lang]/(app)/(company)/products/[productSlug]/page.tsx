@@ -78,6 +78,15 @@ async function Releases({ releases }: Pick<SiteProductPage, "releases">) {
   );
 }
 
+function ProductTitle({ product }: { product: SiteProductPage }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <ProductMark className="size-9" image={product.imageUrl} name={product.name} />
+      <PageTitle>{product.name}</PageTitle>
+    </div>
+  );
+}
+
 async function Product({ params }: Pick<Props, "params">) {
   const [t, { product, site }] = await Promise.all([getExtracted(), readProduct(params)]);
   const bar = <LearnPageBar back={{ href: "/products", label: t("Products") }} />;
@@ -97,12 +106,7 @@ async function Product({ params }: Pick<Props, "params">) {
       <Page>
         <PageHeader>
           <PageHeaderContent>
-            <PageTitle>
-              <span className="flex items-center gap-3">
-                <ProductMark className="size-9" image={product.imageUrl} name={product.name} />
-                {product.name}
-              </span>
-            </PageTitle>
+            <ProductTitle product={product} />
           </PageHeaderContent>
         </PageHeader>
         {product.uses.length > 0 && (

@@ -32,7 +32,7 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
     searchParams,
   ]);
 
-  const canClaim = !site.claimed && (site.state === "ready" || site.state === "needsProof");
+  const canClaim = !site.claimed && ["needsProof", "ready", "unreadable"].includes(site.state);
 
   if (!canClaim || !site.website) {
     return redirect({ href: "/", locale: await getAppLocale() });

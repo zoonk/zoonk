@@ -15,12 +15,14 @@ const ACCOUNT_SITE = "https://www.zoonk.com";
 function toLearnerSite(company: SiteCompany): LearnerSite {
   const { color, logo, name } = company;
 
+  function CompanyLogo({ className }: { className?: string }) {
+    return <CompanyMark className={className} color={color} logo={logo} name={name} />;
+  }
+
   return {
     company,
     homeHref: "/",
-    logo: function CompanyLogo({ className }) {
-      return <CompanyMark className={className} color={color} logo={logo} name={name} />;
-    },
+    logo: CompanyLogo,
     name,
     // The account covers every site, so its own pages stay on zoonk.com.
     places: {

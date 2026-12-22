@@ -49,6 +49,24 @@ describe("tenant routing", () => {
     expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/today");
   });
 
+  it("keeps a language written in the address, whatever the browser asks for", async () => {
+    const english = new NextRequest("https://cedar.zoonk.app/en/today", {
+      headers: { "accept-language": "pt-BR", host: "cedar.zoonk.app" },
+    });
+
+    const response = await proxy(english);
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toContain("/site/en/today");
+  });
+
+  it("answers crawlers with the requesting company's own files", async () => {
+    const response = await proxy(request("/robots.txt"));
+
+    expect(response.headers.get("x-middleware-rewrite")).toMatch(/\/api\/robots$/u);
+    expect(response.headers.get("x-middleware-request-x-zoonk-site")).toBe("cedar.zoonk.app");
+  });
+
   it("sends the reserved sign-in address to the membership chooser", async () => {
     const response = await proxy(request("/login?next=//other.example", "www.zoonk.app"));
 
@@ -74,7 +92,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays generations goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );
@@ -89,6 +107,7 @@ function siteRoute(path: string) {
       !path.includes("certificates")) ||
     path.startsWith("library/lessons/") ||
     [
+      "brands/[brandSlug]/requests",
       "me/completed-lessons",
       "me/summary",
       "me/learning-profile",
