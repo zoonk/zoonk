@@ -7,7 +7,6 @@ import {
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import {
-  type Submission,
   type SubmitRefusal,
   prepareChanges,
   readChanges,
@@ -26,7 +25,7 @@ type CheckedFix = Pick<ContentFixView, "changes" | "effects" | "reason" | "unit"
 
 async function propose(
   { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },
-  read: (actor: BrandActor) => Promise<SubmitRefusal | Submission> | SubmitRefusal | Submission,
+  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<ProposeResult> {
   const actor = await getBrandEditor({
     organizationId,

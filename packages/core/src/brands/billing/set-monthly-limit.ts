@@ -1,4 +1,5 @@
 import "server-only";
+import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
@@ -22,7 +23,11 @@ export const setMonthlyLimit = defineBrandAction({
     const current = await prisma.$transaction((tx) => readLimit(tx, organizationId));
 
     return {
-      details: { fromCents: current === null ? null : toCents(current), toCents: limitCents },
+      details: {
+        fromCents: current === null ? null : toCents(current),
+        prices: getBrandAmounts(),
+        toCents: limitCents,
+      },
       status: "ready",
     };
   },

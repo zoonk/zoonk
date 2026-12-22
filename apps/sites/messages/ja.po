@@ -68,6 +68,14 @@ msgctxt "rEOGdz"
 msgid "You can approve it once its pictures are ready."
 msgstr ""
 
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 msgctxt "xktYmj"
 msgid "Nothing has changed yet."
@@ -2184,6 +2192,11 @@ msgstr ""
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "tEYDk2"
 msgid "This changed since you opened the page. Reload it and try again."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "aE6NgL"
+msgid "Your page is already in this language."
 msgstr ""
 
 #: src/components/dashboard/use-protected-action.ts

@@ -137,7 +137,7 @@ export const brandSiteSet = sharedRowHandler({
     const missing = languages.find((code) => !written.some((page) => page.language === code));
 
     return missing
-      ? `The page isn't written in ${missing} yet. Add the language in the dashboard first.`
+      ? `The page isn't written in ${missing} yet. Ask for it with prepare_page_language, or add it in the dashboard.`
       : null;
   },
   write: (tx, id, values) =>

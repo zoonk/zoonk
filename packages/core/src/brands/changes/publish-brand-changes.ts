@@ -15,7 +15,6 @@ import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
 import {
-  type Submission,
   type SubmitRefusal,
   companyScope,
   needsAdmin,
@@ -82,7 +81,7 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
 
 async function publish(
   { action, organizationId }: { action: "publish" | "undo"; organizationId?: string },
-  read: (actor: BrandActor) => Promise<SubmitRefusal | Submission> | SubmitRefusal | Submission,
+  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
   const actor = await getPublisher(organizationId);
 

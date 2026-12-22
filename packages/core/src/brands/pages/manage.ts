@@ -8,7 +8,7 @@ import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { getBrandActor } from "../_utils/brand-actor";
+import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { endPlanOfLostPage } from "../billing/handle-company-event";
 import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
@@ -126,6 +126,52 @@ export async function getStaffPageLink(organizationId: string) {
   return url.toString();
 }
 
+/** Which languages the page is offered in; one it isn't written in yet starts being written. */
+async function saveLanguages(
+  { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
+  choose: (current: readonly string[]) => readonly string[],
+) {
+  const result = await withTeamLocked(organizationId, async (tx) => {
+    const row = await tx.brandSite.findUnique({
+      where: {
+        organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
+        organizationId,
+        removedAt: null,
+        state: "ready",
+      },
+    });
+
+    const primary = row?.languages[0];
+
+    if (!primary) {
+      return { status: "notFound" as const };
+    }
+
+    const enabled = [...new Set([primary, ...choose(row.languages)])];
+
+    const pages = await tx.brandPage.findMany({
+      select: { language: true },
+      where: { organizationId },
+    });
+
+    await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId } });
+
+    const jobs = enabled
+      .filter((language) => !pages.some((page) => page.language === language))
+      .map((language) => ({ language, organizationId }));
+
+    return { jobs, status: "saved" as const };
+  });
+
+  revalidateCourseContent(sitePageTags(organizationId));
+
+  if (result.status === "saved") {
+    await startPages(result.jobs);
+  }
+
+  return result;
+}
+
 export async function setBrandLanguages({
   organizationId,
   languages,
@@ -139,53 +185,14 @@ export async function setBrandLanguages({
     return actor;
   }
 
-  if (!languages.every((language) => isValidLocale(language))) {
-    return { status: "invalid" as const };
-  }
+  return languages.every((language) => isValidLocale(language))
+    ? saveLanguages(actor, () => languages)
+    : { status: "invalid" as const };
+}
 
-  const id = actor.organizationId;
-
-  const result = await withTeamLocked(id, async (tx) => {
-    const row = await tx.brandSite.findUnique({
-      where: {
-        organization: {
-          members: { some: { role: { in: ["admin", "owner"] }, userId: actor.userId } },
-        },
-        organizationId: id,
-        removedAt: null,
-        state: "ready",
-      },
-    });
-
-    const primary = row?.languages[0];
-
-    if (!primary) {
-      return { status: "notFound" as const };
-    }
-
-    const enabled = [...new Set([primary, ...languages])];
-
-    const pages = await tx.brandPage.findMany({
-      select: { language: true },
-      where: { organizationId: id },
-    });
-
-    await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId: id } });
-
-    const jobs = enabled
-      .filter((language) => !pages.some((page) => page.language === language))
-      .map((language) => ({ language, organizationId: id }));
-
-    return { jobs, status: "saved" as const };
-  });
-
-  revalidateCourseContent(sitePageTags(id));
-
-  if (result.status === "saved") {
-    await startPages(result.jobs);
-  }
-
-  return result;
+/** Internal: an approved action checked the person and the language. */
+export function addBrandLanguage(actor: BrandActor, language: string) {
+  return saveLanguages(actor, (current) => [...current, language]);
 }
 
 export async function removeBrandPage({

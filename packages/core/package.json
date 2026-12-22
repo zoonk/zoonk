@@ -66,6 +66,7 @@
     "./brands/changes/decide-brand-changes": "./src/brands/changes/decide-brand-changes.ts",
     "./brands/changes/get-brand-change-review": "./src/brands/changes/get-brand-change-review.ts",
     "./brands/changes/list-brand-changes": "./src/brands/changes/list-brand-changes.ts",
+    "./brands/changes/make-proposed-media": "./src/brands/changes/make-proposed-media.ts",
     "./brands/changes/propose-lesson-rewrites": "./src/brands/changes/propose-lesson-rewrites.ts",
     "./brands/changes/publish-answer": "./src/brands/changes/publish-answer.ts",
     "./brands/changes/publish-brand-changes": "./src/brands/changes/publish-brand-changes.ts",

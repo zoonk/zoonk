@@ -21,7 +21,7 @@ const links = z.object({
 export const getCompany = defineCapability({
   command: "show",
   description:
-    "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, paying, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_company",
@@ -42,7 +42,7 @@ export const getCompany = defineCapability({
       .boolean()
       .meta({
         description:
-          "true: anyone with an account can prepare for the company's jobs, on the company's bill. false: preparing takes the person's own subscription. An owner turns it on in the dashboard, under Jobs",
+          "true: anyone with an account can prepare for the company's jobs, on the company's bill. false: preparing takes the person's own subscription. prepare_pay_for_applicants asks an owner to turn it on",
       }),
     seesTeamOnly: z
       .boolean()

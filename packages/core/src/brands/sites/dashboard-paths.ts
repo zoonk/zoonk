@@ -6,6 +6,7 @@ export const DASHBOARD_PATHS = {
   domain: "/dashboard/settings/domain",
   home: "/dashboard",
   jobs: "/dashboard/jobs",
+  languages: "/dashboard/settings/languages",
   people: "/dashboard/people",
   team: "/dashboard/settings/team",
 } as const;

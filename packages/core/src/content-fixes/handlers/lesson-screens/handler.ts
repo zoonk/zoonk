@@ -93,6 +93,13 @@ async function resolve(
       );
     }
 
+    if (
+      scope.kind === "company" &&
+      list.screens.some((screen) => "remark" in screen && screen.remark)
+    ) {
+      problems.push("remark: a company's screens keep the example box that still fits.");
+    }
+
     const vocabulary = await resolveVocabulary(db, { allocated, lesson, list, problems });
 
     const { effects, screens, summary, newItems } = buildScreens({

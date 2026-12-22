@@ -22,6 +22,8 @@ export type SubmitRefusal =
 
 export type Submission = { proposals: ProposedFix[]; requestKey?: string };
 
+type Stored = { batchId: string; status: "stored" };
+
 export function companyScope({ organizationId, seesTeam }: BrandActor): FixScope {
   return { kind: "company", organizationId, seesTeam };
 }
@@ -51,10 +53,11 @@ export function readChanges(actor: BrandActor, input: unknown): SubmitRefusal | 
   };
 }
 
+/** The same request sent again finds the undo it made, which leaves nothing to build a second from. */
 export async function readUndo(
   actor: BrandActor,
   input: unknown,
-): Promise<SubmitRefusal | Submission> {
+): Promise<Stored | SubmitRefusal | Submission> {
   const parsed = brandUndoSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -62,6 +65,12 @@ export async function readUndo(
   }
 
   const { requestKey, ...target } = parsed.data;
+  const earlier = await findSameRequest(prisma, { actor, requestKey });
+
+  if (earlier) {
+    return { batchId: earlier, status: "stored" };
+  }
+
   const built: BuiltProposal = await buildRevert(target, companyScope(actor));
   return "proposals" in built ? { proposals: built.proposals, requestKey } : built;
 }
@@ -115,7 +124,7 @@ export async function prepareChanges(actor: BrandActor, { proposals }: Submissio
 export async function submitChanges(
   actor: BrandActor,
   submission: Submission,
-): Promise<SubmitRefusal | { batchId: string; status: "stored" }> {
+): Promise<Stored | SubmitRefusal> {
   const { requestKey } = submission;
   const earlier = await findSameRequest(prisma, { actor, requestKey });
 
@@ -143,10 +152,10 @@ export async function submitChanges(
       return !byHand && (await hasTooManyWaiting(tx, actor)) ? { status: "tooManyWaiting" } : null;
     },
     batch: prepared.fixes,
+    needsYes: !byHand,
     proposer: actor,
     requestKey,
     scope: companyScope(actor),
-    skipsMarks: byHand,
   });
 
   return "batchId" in stored ? { batchId: stored.batchId, status: "stored" } : stored;

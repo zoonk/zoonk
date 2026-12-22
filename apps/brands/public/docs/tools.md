@@ -27,12 +27,15 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 
 ## Suggest
 
-Nothing here changes your page. An admin [approves it first](/docs/approving).
+Nothing here changes your page or your bill. A person [approves it first](/docs/approving), with a passkey.
 
 | | Tool | Command | API |
 | --- | --- | --- | --- |
 | Suggest changes for an admin to approve | `propose_changes` | `brand changes propose` | `POST /changes` |
 | Suggest putting back what changes replaced | `undo_changes` | `brand changes undo` | `POST /changes/{batchId}/undo` |
 | Take back suggestions nobody approved yet | `withdraw_changes` | `brand changes withdraw` | `POST /changes/{batchId}/withdraw` |
+| Prepare a monthly limit for your bill, for an owner to approve | `prepare_monthly_limit` | `brand limit` | `POST /monthly-limit` |
+| Prepare paying for people who prepare for your jobs, for an owner to approve | `prepare_pay_for_applicants` | `brand openings pay` | `POST /openings/pay` |
+| Prepare your page in one more language, for an admin to approve | `prepare_page_language` | `brand page language` | `POST /page/languages` |
 
 What can change: your page's words, products, courses, chapters, lessons and their screens, practice questions, documents, job openings, and your company's name, color and languages. `describe_changes` says how.

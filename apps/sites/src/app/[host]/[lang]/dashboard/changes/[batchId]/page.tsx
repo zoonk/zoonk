@@ -13,7 +13,9 @@ import {
   ReviewReason,
   ReviewedChanges,
   getReviewTitle,
+  isMakingMedia,
 } from "@zoonk/learner-web/brands/reviewed-changes";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -39,9 +41,8 @@ async function BackToChanges({
 /** Why it can't be approved yet, though it can already be turned down. */
 async function getHold({ changes, limitReached, waitingIds }: BrandChangeReview) {
   const t = await getExtracted();
-  const drawing = changes.some((change) => change.media === "waiting");
 
-  if (waitingIds.length > 0 || !drawing) {
+  if (waitingIds.length > 0 || !isMakingMedia({ changes })) {
     return null;
   }
 
@@ -55,7 +56,12 @@ async function Review({ params }: Props) {
   const review = readyOrMissing(await getBrandChangeReview({ batchId }));
   const { canApprove, changes, finishing, isYours } = review;
   const isOpen = finishing || changes.some((change) => change.status === "proposed");
-  const [title, hold] = await Promise.all([getReviewTitle(review), getHold(review)]);
+
+  const [t, title, hold] = await Promise.all([
+    getExtracted(),
+    getReviewTitle(review),
+    getHold(review),
+  ]);
 
   return (
     <BackToChanges
@@ -76,6 +82,9 @@ async function Review({ params }: Props) {
       <ProposedBy {...review} />
       <ReviewReason {...review} />
       <ReviewedChanges {...review} />
+      {isMakingMedia(review) && !review.limitReached && (
+        <RefreshUntilReady again={t("Check again")} />
+      )}
     </BackToChanges>
   );
 }

@@ -3,6 +3,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { ImageIcon } from "lucide-react";
 import { ChangeItem } from "./change-item";
 import { Note } from "./labeled";
+import { NewMediaList } from "./new-media";
 import { type ReviewWords } from "./review-words";
 
 const CARD_CLASS = "rounded-2xl border p-5 leading-7 sm:p-8";
@@ -76,7 +77,7 @@ export function ChangesReview({
 
 /** One change as the people who read it will see it, with what goes struck out and what's new marked. */
 function ChangeReview({
-  change: { items, media, title, unit },
+  change: { items, media, newMedia, title, unit },
   words,
 }: {
   change: ReviewedChange;
@@ -101,7 +102,8 @@ function ChangeReview({
         // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
         <ChangeItem item={item} key={index} words={words} />
       ))}
-      {media !== "ready" && (
+      <NewMediaList change={{ media, newMedia }} words={words} />
+      {(media === "failed" || media === "waiting") && (
         <Note icon={ImageIcon}>{media === "failed" ? words.drawingFailed : words.drawing}</Note>
       )}
     </article>
