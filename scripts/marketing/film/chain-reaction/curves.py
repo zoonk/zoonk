@@ -4,7 +4,6 @@ import numpy as np
 
 
 def pchip(x, y, at):
-    """A smooth curve through points that never overshoots them."""
     h, d = np.diff(x), np.diff(y) / np.diff(x)
     m = np.zeros(len(x))
     flat = d[:-1] * d[1:] <= 0

@@ -10,7 +10,6 @@ const GROUNDS: readonly (readonly [Color, Color])[] = [
   ["cream", "cobalt"],
 ];
 
-/** The beats the fast goals land on: eighth notes, then sixteenths into the stop. */
 const FAST = [0, 0.5, 1, 1.5, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75] as const;
 
 export const fast = shot("fast", 4, (now) => {

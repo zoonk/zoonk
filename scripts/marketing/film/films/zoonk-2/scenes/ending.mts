@@ -35,7 +35,6 @@ const PILE: readonly Piled[] = [
   { color: "yellow", name: "astrolabe", tall: [140, 670, 800], turn: 9, wide: [1040, 20, 740] },
 ];
 
-/** Where each one lands in the pile: x, y, width and turn. */
 const HEAP: Record<Cut, readonly (readonly number[])[]> = {
   tall: [
     [30, 1000, 440, -14],
@@ -146,7 +145,6 @@ export const go = shot("go", 8, (now) => {
   );
 
   const tip = pick({ x: 1250, y: 610 }, { x: 900, y: 690 });
-  // The finger drums on the button while it waits for you.
   const drumming = beat >= 2 && beat < 4;
   const tap = drumming ? pose(beat % 1, 0, [0, 0.6, 1, 0.7, 0, 0, 0, 0.5, 0.9, 0.3, 0]) : 0;
   const size = pick(92, 100);

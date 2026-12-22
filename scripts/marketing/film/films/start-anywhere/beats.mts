@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A score, counted in beats. */
-/** When things happen, in beats from the film's start. */
 export const BEATS = {
   build: 20,
   end: 68,
@@ -23,11 +22,9 @@ export const BEATS = {
     close: 56.6,
     land: 48.5,
     leave: 46.9,
-    /** When the next star lights up in the sky, before the camera leaves for it. */
     lit: 45.8,
     open: 47.7,
     right: 55.3,
-    /** Each word is tapped as the learner's voice says it. */
     taps: { en: [51.6, 51.9, 52.5, 52.8, 54.3, 54.6], pt: [51.6, 51.9, 52.4, 53.1, 53.7, 54.3] },
   },
   total: 74,

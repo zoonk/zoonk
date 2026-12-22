@@ -31,7 +31,6 @@ SCREENS = []
 
 
 def screens_off():
-    """For the picture without its screens: each is a sheet of black glass that mirrors the room a little."""
     for look in SCREENS:
         look.node_tree.nodes.clear()
         out = look.node_tree.nodes.new("ShaderNodeOutputMaterial")
@@ -44,7 +43,6 @@ def screens_off():
 
 
 def screens_only():
-    """For the screens by themselves: everything else is black, and still covers what it stands in front of."""
     for look in bpy.data.materials:
         if look in SCREENS or not look.node_tree:
             continue
@@ -58,7 +56,6 @@ def screens_only():
 
 
 def screen(name, picture):
-    """A lit screen showing one picture. The final draws them in a pass of their own, one per language."""
     look = bpy.data.materials.new(name)
     look.diffuse_color = (1, 1, 1, 1)
     tree = look.node_tree
@@ -77,8 +74,6 @@ def screen(name, picture):
 
 
 class Paint:
-    """Shorthand for one material's nodes."""
-
     def __init__(self, name, folder):
         self.tree = get(name).node_tree
         self.tree.nodes.clear()
@@ -117,7 +112,6 @@ class Paint:
         return node.outputs[0]
 
     def spot(self, size, turn=(0, 0, 0), stretch=(1, 1, 1), loose=True):
-        """Where on a part a texture lands: its own space, moved for each part so no two are the same."""
         place = self.add("Mapping")
         place.inputs["Rotation"].default_value = turn
         place.inputs["Scale"].default_value = tuple(s / size for s in stretch)
@@ -175,13 +169,11 @@ def wood(name, folder, size, turn, value, strength, hue, low, high, edge=False):
     p = Paint(name, folder)
     where = p.spot(size, turn)
     grain = p.grade(p.picture("oak_veneer_03_Diffuse.jpg", where, False), hue, strength, value)
-    # Birch is more golden than the sheet that was photographed.
     warm = p.add("Mix", data_type="RGBA", blend_type="MULTIPLY")
     warm.inputs[0].default_value = 1
     p.link(grain, warm.inputs[6])
     warm.inputs[7].default_value = (0.89, 0.88, 0.78, 1)
     grain = warm.outputs[2]
-    # Slow changes in tone, as sheets of birch have.
     drift = p.scale(p.noise(p.spot(60, stretch=(0.4, 1, 1)), 1.0, 2.0), 0.88, 1.1, 0.3, 0.7)
     tone = p.add("Mix", data_type="RGBA", blend_type="MULTIPLY")
     tone.inputs[0].default_value = 1
@@ -192,7 +184,6 @@ def wood(name, folder, size, turn, value, strength, hue, low, high, edge=False):
     p.link(shade.outputs[0], tone.inputs[7])
     out = tone.outputs[2]
     if edge:
-        # A sheet's cut sides show its layers. Only its top and bottom show the face.
         split = p.add("SeparateXYZ")
         p.link(p.add("TexCoord").outputs["Object"], split.inputs[0])
         layers = p.add("Math", operation="PINGPONG")
@@ -222,25 +213,21 @@ def metal(name, folder, color, low, high, brush=0.0, marks=0.5):
     scuffs = p.picture(SCUFFS, p.spot(14, (0.4, 0.2, 0.9)))
     worn = p.math("ADD", p.math("MULTIPLY", prints, marks), p.math("MULTIPLY", scuffs, 1 - marks))
     p.rough(p.scale(worn, low, high, 0.15, 0.75))
-    # Handled metal darkens a little where it's touched.
     tone = p.add("Mix", data_type="RGBA")
     p.link(p.scale(p.noise(p.spot(5), 1.0, 5.0), 0.0, 1.0, 0.35, 0.7), tone.inputs[0])
     tone.inputs[6].default_value = (*color, 1)
     tone.inputs[7].default_value = (*(c * f for c, f in zip(color, (0.82, 0.76, 0.68))), 1)
     p.color(tone.outputs[2])
     if brush:
-        # Fine lines along the part, from the wheel that finished it.
         p.bump(p.noise(p.spot(0.05, stretch=(0.02, 1, 1)), 1.0, 3.0), brush, 0.004)
     return p
 
 
 def glass(folder):
-    """Thin glass: what's behind it shows through, darker where it's seen edge on, under a clear reflection."""
     p = Paint("glass", folder)
     clear, shine, mix = p.add("BsdfTransparent"), p.add("BsdfGlossy"), p.add("MixShader")
     facing = p.add("LayerWeight")
     facing.inputs[0].default_value = 0.5
-    # The longer the way through the glass, the more green stays behind.
     tint = p.add("Mix", data_type="RGBA")
     p.link(p.math("POWER", facing.outputs["Facing"], 4.0), tint.inputs[0])
     tint.inputs[6].default_value, tint.inputs[7].default_value = (0.99, 0.995, 0.992, 1), (0.66, 0.76, 0.71, 1)
@@ -252,7 +239,6 @@ def glass(folder):
     ray = p.add("LightPath")
     # Fingers leave a little more shine than the glass itself. A shadow ray only meets the tint.
     much = p.math("MULTIPLY", p.math("ADD", fresnel.outputs[0], p.scale(prints, 0.0, 0.012, 0.4, 0.95)), p.math("SUBTRACT", 1, ray.outputs["Is Shadow Ray"]))
-    # Only the side a ray comes in by shines.
     much = p.math("MULTIPLY", much, p.math("SUBTRACT", 1, p.add("NewGeometry").outputs["Backfacing"]))
     p.link(much, mix.inputs[0])
     p.link(clear.outputs[0], mix.inputs[1])
@@ -263,7 +249,6 @@ def glass(folder):
 
 
 def real(folder):
-    """Gives every material its real surface."""
     wood("birch", folder, 62, (0, 0, QUARTER), 1.0, 1.0, 0.5, 0.32, 0.6, True)
     wood("panel", folder, 62, (0, 0, QUARTER), 0.98, 1.0, 0.5, 0.36, 0.62)
     wood("stile", folder, 70, (0, QUARTER, 0), 0.92, 1.05, 0.5, 0.34, 0.6)
@@ -289,7 +274,6 @@ def real(folder):
     cork.color(cork.grade(cork.picture("Cork004/Cork004_2K-JPG_Color.jpg", where, False), 0.525, 0.8, 0.8))
     cork.bump(cork.picture("Cork004/Cork004_2K-JPG_Displacement.jpg", where), 0.8, 0.05)
     felt = Paint("felt", folder).set(Base_Color=(0.80, 0.76, 0.68, 1), Roughness=0.95, Sheen_Weight=0.5, Sheen_Roughness=0.4)
-    # Pressed wool: a soft lumpy surface under short fibers.
     fibers = felt.math("ADD", felt.picture("Fabric034/Fabric034_2K-JPG_Displacement.jpg", felt.spot(2.2)), felt.math("MULTIPLY", felt.noise(felt.spot(0.05), 1.0, 6.0), 0.6))
     felt.bump(fibers, 1.0, 0.05)
     tape = Paint("tape", folder).set(Base_Color=(0.035, 0.016, 0.009, 1))

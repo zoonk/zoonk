@@ -30,7 +30,6 @@ const cut = await sharp(resolve(source))
 const { height, width } = await sharp(cut).metadata();
 const alpha = await sharp(cut).extractChannel("alpha").toBuffer();
 
-/** The photo's outline, `grow` pixels wider and cut smoothly, as scissors would. */
 const outline = (grow: number) =>
   sharp(alpha)
     .blur(Math.max(1.5, grow))

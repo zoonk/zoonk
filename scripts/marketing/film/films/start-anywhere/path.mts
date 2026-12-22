@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** The red path from the first question to the goal: where it goes, how far it has got and how it's drawn. */
 import { type Moment } from "../../stage.mts";
 import { type View, clamp, mix, project, ramp } from "../../start-anywhere/camera.mts";
 import { CREAM, RED, fix, label } from "../../start-anywhere/sky.mts";
@@ -7,7 +6,6 @@ import { BEATS } from "./beats.mts";
 import { type Place, at } from "./map.mts";
 import { PATH } from "./words.mts";
 
-/** The zoom where the fifth stop's name changes sides. */
 const SWAP = 0.0085;
 
 const STOPS = {
@@ -17,7 +15,6 @@ const STOPS = {
 
 export const stops = ({ pick }: Moment) => pick(STOPS.wide, STOPS.tall);
 
-/** How far along the path the red line has drawn itself, as stops passed. It rests a little on each. */
 function reached(beat: number) {
   const gone = clamp(beat - BEATS.path, 0, 6);
   const [whole, part] = [Math.floor(gone), gone % 1];
@@ -32,7 +29,6 @@ export function along(places: readonly Place[], gone: number): Place {
   return from && to ? { x: mix(from.x, to.x, part), y: mix(from.y, to.y, part) } : { x: 0, y: 0 };
 }
 
-/** The learner's path: a red line, a ring at each stop as it's reached, and its name. */
 export function path(now: Moment, view: View, { named }: { named: number }) {
   const { beat, lang, pick } = now;
   const gone = reached(beat);
@@ -62,7 +58,6 @@ export function path(now: Moment, view: View, { named }: { named: number }) {
     const big = 1 + 0.9 * Math.exp(-hit * 3.2);
     const wave = clamp(hit / 1.1);
 
-    // Up close there's room below the fifth stop. From afar the goal's own name is there.
     const close = view.zoom > SWAP;
     const swap = index === 5 ? pick(clamp(Math.abs(view.zoom / SWAP - 1) * 8), 1) : 1;
     const fifth = close ? "start" : "end";

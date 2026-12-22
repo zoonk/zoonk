@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** The thumbnail: the end of the path, under the film's title, which ends in the learner's dot. */
 import { type Moment, type Picture, type Shot } from "../../stage.mts";
 import { type View } from "../../start-anywhere/camera.mts";
 import { drawing } from "../../start-anywhere/lens.mts";

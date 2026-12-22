@@ -7,29 +7,24 @@ import { type Layer, type Moment } from "../stage.mts";
 
 export const RADIUS = 410;
 
-/** Where the circle sits. The vertical one leaves room for the words above it. */
 export const center = ({ pick }: Moment) => pick({ x: 960, y: 540 }, { x: 540, y: 1120 });
 
 export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 
-/** How far a move has gone, from 0 to 1, leaving fast and arriving softly. */
 export const ease = (beat: number, from: number, to: number) =>
   1 - (1 - clamp((beat - from) / (to - from))) ** 4;
 
-/** The same, slow at both ends. */
 export const glide = (beat: number, from: number, to: number) => {
   const share = clamp((beat - from) / (to - from));
   return share * share * (3 - 2 * share);
 };
 
-/** A prepared picture, which has one file per shape of the film. */
 const picture = (now: Moment, name: string, type = "webp") =>
   now.asset(`../photos/${name}-${now.pick("wide", "tall")}.${type}`);
 
 const image = (source: string) =>
   `<img src="${source}" style="display:block;width:100%;height:100%">`;
 
-/** A prepared photo, whose circle is already on the film's circle. */
 export const photo = (now: Moment, name: string, id = name): Layer => ({
   height: now.height,
   html: image(picture(now, name)),
@@ -39,7 +34,6 @@ export const photo = (now: Moment, name: string, id = name): Layer => ({
   y: 0,
 });
 
-/** A square piece of a photo, placed by its distance from the circle's center, in radii. */
 export function piece(
   now: Moment,
   name: string,
@@ -57,17 +51,14 @@ export function piece(
 }
 
 type Disc = {
-  /** Keeps two discs of one photo apart. */
   id?: string;
   /** In parts of the circle's radius. */
   reach: number;
   scale?: number;
-  /** Where its center goes, away from the film's circle. */
   shift?: { x: number; y: number };
   turn?: number;
 };
 
-/** A round part of a photo that moves on its own, such as a record's label. */
 export function disc(now: Moment, name: string, { id, reach, scale, shift, turn }: Disc): Layer {
   const { x, y } = center(now);
 

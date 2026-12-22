@@ -22,7 +22,6 @@ letters = {names[ord(char)]: char for char in CHARACTERS}
 
 
 def outlines(name):
-    """A letter's sides as points, down from the baseline, with overlaps merged and curves cut into short lines."""
     path = pathops.Path()
     shapes[name].draw(path.getPen(glyphSet=shapes))
     path.simplify(fix_winding=True)
@@ -50,7 +49,6 @@ def outlines(name):
 
 
 def kerning():
-    """How much closer each pair of letters stands."""
     table, pairs = font["GPOS"].table, {}
     lookups = {i for f in table.FeatureList.FeatureRecord if f.FeatureTag == "kern" for i in f.Feature.LookupListIndex}
     for index in sorted(lookups):

@@ -38,7 +38,6 @@ def empty(name, at=(0, 0, 0), turn=(0, 0, 0), parent=None):
 
 
 def box(name, size, look, bevel=0.08, shift=(0, 0, 0), **place):
-    """A block. `shift` moves it off its own origin, so it can turn around an edge."""
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1)
     bmesh.ops.transform(bm, matrix=Matrix.Translation(shift) @ Matrix.Diagonal((*size, 1)), verts=bm.verts)
@@ -48,7 +47,6 @@ def box(name, size, look, bevel=0.08, shift=(0, 0, 0), **place):
 
 
 def rounded(profile, radius):
-    """Rounds a profile's corners, so nothing turned on the lathe has a razor edge."""
     p = [np.array(q, float) for q in profile]
     out = [p[0]]
     for a, b, c in zip(p, p[1:], p[2:]):
@@ -62,7 +60,6 @@ def rounded(profile, radius):
 
 
 def lathe(name, profile, look, sides=96, soft=0.06, closed=False, axis="z", **place):
-    """Turns a (radius, height) profile around an axis."""
     p = np.array(rounded(profile, soft) if soft else profile, float)
     angles = np.linspace(0, 2 * np.pi, sides, endpoint=False)
     rows = np.stack([np.outer(p[:, 0], np.cos(angles)), np.outer(p[:, 0], np.sin(angles)), np.repeat(p[:, 1:2], sides, 1)], -1)
@@ -89,7 +86,6 @@ def lathe(name, profile, look, sides=96, soft=0.06, closed=False, axis="z", **pl
 
 
 def rod(name, a, b, radius, look, soft=0.05, sides=32, **place):
-    """A turned bar from one point to another."""
     a, b = Vector(a), Vector(b)
     length = (b - a).length
     thing = lathe(name, [(0, 0), (radius, 0), (radius, length), (0, length)], look, sides, soft, **place)
@@ -98,7 +94,6 @@ def rod(name, a, b, radius, look, soft=0.05, sides=32, **place):
 
 
 def sweep(name, path, radius, look, sides=20, inner=0, **place):
-    """A bar bent along a path, or a tube with `inner`."""
     path = np.array(path, float)
     way = np.gradient(path, axis=0)
     way /= np.linalg.norm(way, axis=1)[:, None]
@@ -106,7 +101,6 @@ def sweep(name, path, radius, look, sides=20, inner=0, **place):
     flat = np.linalg.norm(side, axis=1) < 1e-3
     side[flat] = (0, 1.0, 0)
     side /= np.linalg.norm(side, axis=1)[:, None]
-    # Keeps the tube from flipping where it runs straight down.
     for i in range(1, len(side)):
         if side[i] @ side[i - 1] < 0:
             side[i] = -side[i]
@@ -133,7 +127,6 @@ def sweep(name, path, radius, look, sides=20, inner=0, **place):
 
 
 def plate(name, outline, depth, look, bevel=0.06, holes=(), axis="y", **place):
-    """A flat shape cut from sheet: an outline in its own plane, given some thickness and soft edges."""
     curve = bpy.data.curves.new(name, "CURVE")
     curve.dimensions, curve.fill_mode = "2D", "BOTH"
     curve.extrude, curve.bevel_depth, curve.bevel_resolution = max(depth / 2 - bevel, 0.001), bevel, 2
@@ -146,7 +139,6 @@ def plate(name, outline, depth, look, bevel=0.06, holes=(), axis="y", **place):
     thing = bpy.data.objects.new(name, curve)
     mesh = bpy.data.meshes.new_from_object(thing)
     bpy.data.objects.remove(thing)
-    # Drawn flat, then stood up to face the camera.
     if axis == "y":
         mesh.transform(Matrix.Rotation(np.pi / 2, 4, "X"))
     if axis == "x":
@@ -161,7 +153,6 @@ def circle(radius, at=(0, 0), sides=64, start=0.0, end=2 * np.pi):
 
 
 def slab(width, height, radius, at=(0, 0)):
-    """A rounded rectangle."""
     w, h = width / 2 - radius, height / 2 - radius
     out = []
     for x, y, a in ((w, h, 0), (-w, h, 90), (-w, -h, 180), (w, -h, 270)):
@@ -170,7 +161,6 @@ def slab(width, height, radius, at=(0, 0)):
 
 
 def words(name, text, size, look, depth=0.02, font=None, bold=0.0, **place):
-    """Letters printed or engraved on a part, facing the camera. `bold` thickens them, in centimeters."""
     curve = bpy.data.curves.new(name, "FONT")
     curve.body, curve.size, curve.extrude, curve.offset = text, size, depth, bold
     curve.align_x, curve.align_y = "CENTER", "CENTER"
@@ -185,7 +175,6 @@ def words(name, text, size, look, depth=0.02, font=None, bold=0.0, **place):
 
 
 def key(thing, path, values, index=-1):
-    """Keys a move at every half frame. A part that never moves gets no keys."""
     values = np.asarray(values, float)
     if values.ndim == 2:
         for i in range(values.shape[1]):
@@ -200,7 +189,6 @@ def key(thing, path, values, index=-1):
             *owner, name = path.split(".")
             setattr(thing.path_resolve(owner[0]) if owner else thing, name, values[0])
         return
-    # Holds before and after the move need one key each.
     a, b = moving[0], moving[-1] + 2
     if not thing.animation_data:
         thing.animation_data_create()
@@ -218,7 +206,6 @@ def follow(thing, path):
 
 
 def rolling(thing, path):
-    """Turns a ball as it rolls, from the ground it covers."""
     grip = physics.SEAT / (physics.BALL + physics.RAIL)
     turn = Matrix.Identity(3).to_quaternion()
     out = [tuple(turn)]
@@ -230,7 +217,6 @@ def rolling(thing, path):
             turn = Matrix.Rotation(ground.length / grip, 3, axis.normalized()).to_quaternion() @ turn
         out.append(tuple(turn))
     out = np.array(out)
-    # Neighboring turns stay on the same side, so nothing spins the long way round between two keys.
     for i in range(1, len(out)):
         if out[i] @ out[i - 1] < 0:
             out[i] = -out[i]

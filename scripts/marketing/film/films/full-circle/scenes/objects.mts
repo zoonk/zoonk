@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
-/** The objects, each on the film's circle, and what each one does on its own while it's there. */
 import {
   RADIUS,
   center,
@@ -16,7 +15,6 @@ import { say, seconds, shade } from "./scene.mts";
 
 type Subject = { layers: (now: Moment) => Layer[]; lit: number };
 
-/** One of a set of pictures drawn a frame apart. */
 const step = (beat: number, frames: number) => Math.floor(clamp(beat * 12, 0, frames - 1) + 1e-6);
 
 function clockHand(now: Moment): Layer {
@@ -36,7 +34,6 @@ function clockHand(now: Moment): Layer {
   };
 }
 
-/** Light sliding once across metal or glass. */
 function glint(now: Moment, reach: number, beats = 1): Layer {
   const { x, y } = center(now);
   const at = -40 + (180 * now.beat) / beats;
@@ -52,12 +49,10 @@ function glint(now: Moment, reach: number, beats = 1): Layer {
   };
 }
 
-/** Most of them just turn, by so many degrees a beat. The rest of the photo stays where it is. */
 const turning =
   (name: string, turn: number, reach = 0.985) =>
   (now: Moment) => [photo(now, name), disc(now, name, { reach, turn: turn * now.beat })];
 
-/** The ones whose photo is already full of sun, or of space, take no more light from the window. */
 const SUBJECTS = {
   astrolabe: { layers: turning("astrolabe", 7, 0.62), lit: 0.5 },
   athena: { layers: (now) => [photo(now, "athena"), glint(now, 0.97, 2)], lit: 0.6 },
@@ -120,7 +115,6 @@ const see = (now: Moment, name: SubjectName) => {
   return [...layers(now), ...(lit ? windowLight(now, seconds(now.beat), { strength: lit }) : [])];
 };
 
-/** What a quarter of a pizza is, written beside it, or under the words on the vertical cut. */
 export const quarter: Shot = {
   beats: 2,
   draw: (now) => {
@@ -149,7 +143,6 @@ export const quarter: Shot = {
   name: "pizza",
 };
 
-/** Pictures with detail under the words, which need a little shade to be read. */
 const BUSY = new Set<SubjectName>(["clock", "eye", "window", "wheelbook"]);
 
 const caption = (now: Moment, name: SubjectName, word: Word) => [
@@ -157,7 +150,6 @@ const caption = (now: Moment, name: SubjectName, word: Word) => [
   ...say(now, word),
 ];
 
-/** An object for a few beats, with its part of the sentence. */
 export const object = (
   name: SubjectName,
   beats: number,
@@ -169,7 +161,6 @@ export const object = (
   name: shot,
 });
 
-/** Each one's first beat in the fastest run of the film: four a second, then six. */
 const RUN = [
   "venus",
   "cells",
@@ -190,7 +181,6 @@ const SLOWER = 4;
 
 const startOf = (index: number) => (index < SLOWER ? index / 2 : SLOWER / 2 + (index - SLOWER) / 3);
 
-/** Everything there is to know, faster and faster, and then a stop on the eye, opening. */
 export const run: Shot = {
   beats: 6,
   draw: (now) => {
@@ -203,7 +193,6 @@ export const run: Shot = {
   name: "run",
 };
 
-/** The picture people see before they press play. */
 export const cover: Shot = {
   beats: 1,
   draw: (now) => {

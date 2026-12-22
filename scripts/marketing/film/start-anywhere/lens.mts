@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** A star opened into a round window on the app, and what sits over the map: cards, words, a touch. */
 import { type Layer, type Moment } from "../stage.mts";
 import { clamp, mix, ramp, smooth } from "./camera.mts";
 import { INK, RED } from "./sky.mts";
@@ -8,29 +7,23 @@ export type Spot = { x: number; y: number };
 
 /** Placed by what it shows. The circle around that can sit lower or to a side, and run out of the frame. */
 export type Lens = Spot & {
-  /** How far the circle's center ends up from the content's. */
   eye: Spot;
   /** Where on the rim the red sweep starts, in degrees: the side the frame shows. */
   from: number;
-  /** How open it is, from 0 to 1. */
   open: number;
   radius: number;
-  /** Grows with the camera, so the window belongs to the map. */
   scale: number;
 };
 
-/** A picture inside a window, placed from the window's center. */
 type Piece = { height: number; id: string; src: string; width: number; x: number; y: number };
 
 const FULL = Math.PI * 2;
 
-/** The circle's center in the frame. It moves out as the window opens. */
 export const eyeOf = ({ eye, open, scale, x, y }: Lens): Spot => ({
   x: x + eye.x * open * scale,
   y: y + eye.y * open * scale,
 });
 
-/** The window's own layers move and grow as one around its center. */
 function within(lens: Lens, { height, id, width, x, y }: Omit<Piece, "src">, html: string): Layer {
   return {
     clip: `circle(${(lens.radius * lens.open).toFixed(1)}px at ${(lens.eye.x * lens.open - x).toFixed(1)}px ${(lens.eye.y * lens.open - y).toFixed(1)}px)`,
@@ -58,7 +51,6 @@ export const panel = (
 export const piece = (lens: Lens, { src, ...box }: Piece) =>
   within(lens, box, `<img src="${src}">`);
 
-/** The window's rim: a dial that turns with the music, and a red sweep once the answer is right. */
 export function rim(now: Moment, lens: Lens, done: number) {
   if (lens.open <= 0) {
     return "";
@@ -82,7 +74,6 @@ export function rim(now: Moment, lens: Lens, done: number) {
 
 type Touch = Spot & { at: number };
 
-/** Where a fingertip is that has to be at each spot on its beat. It travels late and arrives on time. */
 export function travel(beat: number, touches: readonly Touch[], quick = 0.8): Spot {
   const next = touches.findIndex(({ at }) => at > beat);
   const from = touches[next - 1] ?? touches.at(next === 0 ? 0 : -1);
@@ -96,7 +87,6 @@ export function travel(beat: number, touches: readonly Touch[], quick = 0.8): Sp
   return { x: mix(from.x, to.x, part), y: mix(from.y, to.y, part) };
 }
 
-/** The learner: one red dot, and a ring that spreads from the spot it last pressed. */
 export function dot(spot: Spot, size: number, press?: { since: number; spot: Spot }) {
   const since = press?.since ?? Number.POSITIVE_INFINITY;
   const down = Math.exp(-(((since - 0.04) / 0.14) ** 2));
@@ -128,7 +118,6 @@ type Words = Spot & {
   size: number;
 };
 
-/** Words that come up one at a time and leave together. `x` is their left, middle or right edge. */
 export function words(
   { beat }: Moment,
   text: string,

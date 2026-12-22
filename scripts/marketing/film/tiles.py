@@ -27,7 +27,6 @@ def frames(path):
 
 
 def difference(big, small):
-    """The biggest difference any one tile has."""
     gap = np.abs(big - small).mean(2)
     return gap.reshape(HEIGHT // TILE, TILE, WIDTH // TILE, TILE).mean((1, 3)).max()
 

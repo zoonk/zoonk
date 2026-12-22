@@ -16,10 +16,8 @@ const VERDICT_MS = 1200;
 const QUICK_MS = 60;
 const TALL = 960;
 
-/** Two bags off each side happens before the film's lesson starts, at 2x + 1 = 7. */
 const BEFORE = [0, 2, 0, 2];
 
-/** One weight off the left, which tips the scale, then one off the right, which levels it. */
 const TAPS = [
   ["tip", 1],
   ["level", 3],
@@ -27,7 +25,6 @@ const TAPS = [
 
 const SPLIT = 4;
 
-/** How long the app's own scale takes to swing. */
 const SWING_MS = 500;
 
 type Shoot = (
@@ -63,7 +60,6 @@ function hold(moment: number | null) {
   }
 }
 
-/** Takes a picture at each step of the app's own swing, then lets it finish. */
 async function swing(page: Page, take: (step: number) => Promise<void>) {
   for (let step = 0; step <= SWING.steps; step += 1) {
     await page.evaluate(hold, (step / SWING.steps) * SWING_MS);
@@ -74,7 +70,6 @@ async function swing(page: Page, take: (step: number) => Promise<void>) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-/** Puts this film's own sample words where a screen's sample words are. */
 async function rewrite(page: Page, from: string, to: string) {
   const words = page.getByText(from, { exact: true }).filter({ visible: true }).last();
 

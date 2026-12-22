@@ -1,7 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Places measured on the captures. */
 import { type Lang } from "../../stage.mts";
 
-/** The goal typed on the map, and the plan the app shows for it. */
 export const STORY = {
   en: {
     goal: "understand black holes",
@@ -27,13 +26,11 @@ export const CARETS = {
   ],
 } as const satisfies Record<Lang, readonly number[]>;
 
-/** What the learner tells the taxi driver, one tap a word. */
 export const REPLY = {
   en: ["al", "Museo", "de", "Antropología", "por", "favor"],
   pt: ["to", "the", "Natural", "History", "Museum", "please"],
 } as const satisfies Record<Lang, readonly string[]>;
 
-/** The exam lesson's sample words, by the ones the app's own sample has. */
 export const EXAM = {
   en: {
     "Move the rate and watch $1,000 grow over 20 years.":
@@ -73,7 +70,6 @@ export const LINES = {
   },
 } as const satisfies Record<Lang, Record<string, string | { tall: string; wide: string }>>;
 
-/** What sits next to a variable, on the first page of the map. */
 export const NEAR = {
   en: [
     "Equations",
@@ -97,7 +93,6 @@ export const NEAR = {
   ],
 } as const;
 
-/** The rest of that page, a little farther out. */
 export const PAGE = {
   en: [
     "Geometry",
@@ -125,7 +120,6 @@ export const PAGE = {
   ],
 } as const;
 
-/** The pages around it, one subject each. */
 export const SUBJECTS = {
   en: [
     "Physics",
@@ -157,7 +151,6 @@ export const SUBJECTS = {
   ],
 } as const;
 
-/** What each constellation is, in the order the map lists them. */
 export const SKY = {
   en: {
     atom: "Quantum physics",
@@ -183,19 +176,16 @@ export const SKY = {
   },
 } as const;
 
-/** The names of the other two stars, as they light up. */
 export const BEACONS = {
   en: { exam: "SAT", talk: "Spanish" },
   pt: { exam: "Enem", talk: "Inglês" },
 } as const;
 
-/** From a variable to a black hole, each stop needing the one before it. */
 export const PATH = {
   en: ["Variables", "Speed", "Forces", "Gravity", "Light", "Curved space", "Black holes"],
   pt: ["Variáveis", "Velocidade", "Forças", "Gravidade", "Luz", "Espaço-tempo", "Buracos negros"],
 } as const;
 
-/** What sits around the lessons at the other two stars. */
 export const AROUND = {
   en: {
     exam: ["Ratios", "Averages", "Reading charts", "Linear equations", "Probability", "Area"],

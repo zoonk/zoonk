@@ -12,14 +12,12 @@ export const shot = (name: string, beats: number, draw: Shot["draw"]): Shot => (
   name,
 });
 
-/** Where the sentence every goal finishes stays: its left end, its baseline and its size. */
 export const corner = ({ lang, pick }: Moment) =>
   pick(
     { size: lang === "en" ? 150 : 180, x: 100, y: lang === "en" ? 190 : 205 },
     { size: lang === "en" ? 150 : 190, x: 90, y: lang === "en" ? 390 : 400 },
   );
 
-/** "I want to", in its corner. */
 export const want = (now: Moment, color: Color = "ink") =>
   words(say(now).want, { color, ...corner(now) });
 
@@ -46,7 +44,6 @@ export function block(
   });
 }
 
-/** The first words, as large as the frame takes them: on two lines when it's narrow. */
 export function opening(now: Moment) {
   const text = say(now).want;
   const rows = now.lang === "en" ? now.pick([text], ["I want", "to"]) : [text];
@@ -55,10 +52,8 @@ export function opening(now: Moment) {
   return { rows, size, x: now.pick(100, 64), y };
 }
 
-/** The hole's place in the frame, which the bubbles fall into. */
 export const holeAt = (now: Moment) => now.pick({ x: 1060, y: 590 }, { x: 560, y: 900 });
 
-/** The film's cursor: a bar beside the letters, a little taller than them. */
 export const cursor = (text: string, size: number, x: number, y: number) => ({
   height: size * 0.98,
   width: size * 0.085,

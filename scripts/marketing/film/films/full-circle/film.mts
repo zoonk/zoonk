@@ -11,7 +11,6 @@ import { BPM } from "./scenes/scene.mts";
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
 const HALF = 0.5;
 
-/** "Everything you've ever wanted to learn is right in front of you." */
 const sentence: Shot[] = [
   object("latte", 2, "everything"),
   object("astrolabe", 2, "ever"),
@@ -39,7 +38,6 @@ const sentence: Shot[] = [
   }),
 ];
 
-/** The goal box after each key, about a letter a frame. */
 const typed = Array.from({ length: 15 }, (_, key) => [key * 0.1, `goal-${key}`] as const);
 
 const how: Shot[] = [
@@ -63,7 +61,6 @@ const how: Shot[] = [
   }),
 ];
 
-/** Each object becomes its lesson. */
 const pairs: Shot[] = [
   object("record", 2, "record"),
   app({
@@ -71,7 +68,6 @@ const pairs: Shot[] = [
     name: "chord",
     pull: [0.8, 2],
     rest: { tall: { scale: 2.85, x: 27, y: 950 }, wide: { scale: 3.05, x: 816, y: 66 } },
-    // The other two notes, from the one the shot opens on.
     rings: [
       { at: 0 },
       { at: 2 },
@@ -104,7 +100,6 @@ const pairs: Shot[] = [
   }),
   object("athena", 2, "coin", "coin"),
   app({
-    // What each one says shows up as it's said.
     arrive: [
       [134, 183, 2],
       [184, 218, 3.8],

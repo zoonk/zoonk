@@ -111,7 +111,6 @@ def main():
     if chosen.cover:
         frames = [round(shots.COVER[chosen.cut][0] * physics.BEAT * physics.FPS)]
     for frame in frames:
-        # A long render picks up where it stopped.
         name = f"cover-{chosen.cut}" if chosen.cover else f"{frame:05d}"
         done = out / f"{name}.png"
         if chosen.resume and done.exists() and done.stat().st_size > 0:

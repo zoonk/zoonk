@@ -4,15 +4,13 @@ import { type Color } from "../../../i-want-to/type.mts";
 import { type Moment } from "../../../stage.mts";
 import { block, say, shot, want } from "./shot.mts";
 
-/** Where the board folds on the vertical cut. */
 const HINGE = 860;
 
 type Panel = { ground: Color; ink: Color; text: string };
 
-/** One side of a split-flap board: its words across the hinge. */
 function panel(now: Moment, { ground, ink: color, text }: Panel) {
   const { height, pick, width } = now;
-  // On the vertical cut the first word stands on the hinge and the second hangs under it.
+
   const [first, second] = text
     ? block(now, text, { most: pick(400, 460), top: 0, width: pick(1720, 900) })
     : [];
@@ -31,7 +29,6 @@ function panel(now: Moment, { ground, ink: color, text }: Panel) {
   );
 }
 
-/** The board mid-flip: the old top falls, and the new bottom lands. */
 function flap(now: Moment, from: Panel, to: Panel, part: number) {
   const { height, width } = now;
   const hinge = now.pick(height / 2, HINGE);
@@ -51,7 +48,6 @@ function flap(now: Moment, from: Panel, to: Panel, part: number) {
     <rect y="${hinge - 2}" width="${width}" height="4" fill="#000" opacity="${mix(0.5, 0.12, part)}"/>`;
 }
 
-/** Falls like a flap: slow to start, then slapping down. */
 const drop = (part: number) =>
   part < 0.5 ? 0.5 * (2 * part) ** 2 : 0.5 + 0.5 * (2 * part - 1) ** 0.7;
 

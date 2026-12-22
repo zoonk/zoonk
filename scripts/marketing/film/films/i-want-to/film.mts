@@ -1,4 +1,3 @@
-/** "I want to": only type, where every goal behaves like its subject, until the app answers one. */
 import { type Film } from "../../stage.mts";
 import { career, invest } from "./scenes/career.mts";
 import { close, slower } from "./scenes/ending.mts";

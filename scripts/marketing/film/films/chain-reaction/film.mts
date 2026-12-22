@@ -17,7 +17,6 @@ const icon = readFileSync(
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const ease = (value: number) => 1 - (1 - clamp(value)) ** 3;
 
-/** The frame Blender drew for this beat of the film. */
 function frame({ asset, height, pick, width }: Moment, beat: number): Layer {
   const number = String(Math.round(beat * FRAMES_PER_BEAT)).padStart(FRAME_DIGITS, "0");
 
@@ -31,7 +30,6 @@ function frame({ asset, height, pick, width }: Moment, beat: number): Layer {
   };
 }
 
-/** A soft shade behind the words, so they read over pale wood: from the corner, or from the top. */
 const shade = ({ height, pick, width }: Moment, opacity: number): Layer => ({
   height,
   html: `<div style="width:100%;height:${height}px;background:${pick(
@@ -53,7 +51,6 @@ type Word = {
   word: keyof (typeof WORDS)["en"];
 };
 
-/** One word per machine, there while the ball is. */
 const NAMES: readonly Word[] = [
   { from: 8.25, to: 12.5, word: "history" },
   { from: 13.5, low: true, to: 19.25, word: "gravity" },
@@ -95,11 +92,9 @@ const TITLE = 56.5;
 const PLAIN = 58.75;
 const ADDRESS = 60.25;
 
-/** White words on the wall, line by line. */
 const text = (size: number, weight: number, body: string) =>
   `<div style="font-size:${size}px;font-weight:${weight};letter-spacing:-.045em;line-height:1.02;color:#fff;width:max-content;white-space:nowrap;text-shadow:0 2px 14px rgb(30 18 6 / .45),0 0 70px rgb(30 18 6 / .55)">${body.replaceAll("\n", "<br>")}</div>`;
 
-/** The close: the title on the shaded wall over the table, what the app does, and where. */
 function close(now: Moment, beat: number): Layer[] {
   const { lang, pick } = now;
   const words = WORDS[lang];
@@ -109,7 +104,6 @@ function close(now: Moment, beat: number): Layer[] {
     return [];
   }
 
-  // Wide, each line runs along the wall. Tall, they stack under the app's own tabs.
   const x = pick(650, 120);
   const fit = pick(1200, 840);
   const lay = (line: string) => pick(line.replace("\n", " "), line);
@@ -134,7 +128,6 @@ function close(now: Moment, beat: number): Layer[] {
   ];
 }
 
-/** Where words and sounds start from. The picture runs through them without a cut. */
 const SHOTS = [
   ["press", 8],
   ["history", 5],

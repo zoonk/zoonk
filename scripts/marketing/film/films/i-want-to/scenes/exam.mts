@@ -8,7 +8,6 @@ type Bubble = { at: number; full: boolean; x: number; y: number };
 
 const sheets = new Map<string, Bubble[]>();
 
-/** The answer sheet: which bubbles spell the exam, and when the pencil gets to each. */
 function sheet(now: Moment, cell: number, top: number) {
   const { height, lang, pick, width } = now;
   const key = `${lang}${width}`;
@@ -51,7 +50,6 @@ export const exam = shot("exam", 3, (now) => {
     const filled = bubble.full ? out(along(beat, bubble.at, bubble.at + 0.16)) : 0;
     const [dx, dy] = [bubble.x - center.x, bubble.y - center.y];
     const far = Math.hypot(dx, dy);
-    // Whatever is nearest falls first, turning as it goes.
     const pull = into(clamp(fall * 1.9 - far / 1500));
     const turn = pull * 2.4 + Math.atan2(dy, dx);
     const px = center.x + Math.cos(turn) * far * (1 - pull);

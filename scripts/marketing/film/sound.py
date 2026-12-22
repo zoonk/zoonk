@@ -36,7 +36,6 @@ def starts():
 
 
 def load(path, semitones=0.0):
-    """Stereo samples at 48 kHz, optionally pitched by speed."""
     rate = round(RATE * 2 ** (-semitones / 12))
     command = ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(rate), "-f", "f32le", "-"]
     raw = subprocess.run(command, capture_output=True, check=True).stdout
@@ -48,13 +47,11 @@ def gain(db):
 
 
 def loudness(clip):
-    """A clip's level: the average of its loudest tenth."""
     power = np.sort((clip**2).mean(1))
     return np.sqrt(power[-max(1, len(power) // 10) :].mean()) + 1e-9
 
 
 def tight(clip):
-    """Starts on the sound itself, so a hit lands on its beat."""
     level = np.abs(clip).max(1)
     first = np.argmax(level > level.max() * 0.08)
     clip = clip[max(0, first - int(0.004 * RATE)) :].copy()
@@ -64,7 +61,6 @@ def tight(clip):
 
 
 def room(dry):
-    """A short, bright room, so every voice sounds like it stands in the same place."""
     size = int(0.32 * RATE)
     noise = np.random.default_rng(7).normal(size=(size, 2)) * np.exp(-np.arange(size) / (0.07 * RATE))[:, None]
     noise /= np.sqrt((noise**2).sum(0))
@@ -77,7 +73,6 @@ STEPS = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#"
 
 
 def note(name):
-    """An electric piano note, such as `D#4`."""
     pitch = 261.63 * 2 ** ((STEPS[name[:-1]] + 12 * (int(name[-1]) - 4)) / 12)
     t = np.arange(int(2.2 * RATE)) / RATE
     bell = np.sin(2 * np.pi * pitch * 14 * t) * np.exp(-t * 26) * 0.35
@@ -87,7 +82,6 @@ def note(name):
 
 
 def tail(beat, length=1.6):
-    """What's left ringing in the room after the last beat of a section, so the next one never cuts in dry."""
     size = int(length * RATE)
     noise = np.random.default_rng(11).normal(size=(size, 2)) * np.exp(-np.arange(size) / (0.38 * RATE))[:, None]
     noise /= np.sqrt((noise**2).sum(0))
@@ -97,14 +91,12 @@ def tail(beat, length=1.6):
 
 
 def phone(clip):
-    """A voice on the other end of a call."""
     spectrum, pitches = np.fft.rfft(clip, axis=0), np.fft.rfftfreq(len(clip), 1 / RATE)
     band = 1 / (1 + (380 / np.maximum(pitches, 1)) ** 6) / (1 + (pitches / 3400) ** 8)
     return np.tanh(np.fft.irfft(spectrum * band[:, None], len(clip), axis=0) * 2.5)
 
 
 def drums(clip):
-    """Only the beat: what's sharp in time stays, what holds a pitch goes. Nothing left to clash with."""
     out = np.zeros_like(clip)
     for side in (0, 1):
         _, _, wave = stft(clip[:, side], RATE, nperseg=2048, noverlap=1536)
@@ -159,7 +151,6 @@ def main(lang, folder, out):
         shot, beat, name, level, *more = cue
         if isinstance(name, dict):
             name = name.get(lang)
-        # A line only one language says.
         if name is None:
             continue
         kind, _, clip_name = name.partition("/")
@@ -172,14 +163,12 @@ def main(lang, folder, out):
             clip = phone(clip)
         clip *= gain(level) / loudness(clip)
         time = (begins[shot] + beat) * BEAT
-        # "end" cues finish on their beat, such as a riser into a drop.
         if "end" in more:
             time -= len(clip) / RATE
         spot = max(0, int(time * RATE))
         clip = clip[: max(0, length - spot)]
         (voice if kind == "vo" else effects)[spot : spot + len(clip)] += clip
     voice += room(voice) * gain(-13)
-    # The music steps back while someone speaks.
     block = int(0.02 * RATE)
     speaking = np.array([np.abs(voice[i : i + block]).max() for i in range(0, length, block)]) > 0.05
     duck = np.where(speaking, gain(SPEC["duck"]), 1.0)

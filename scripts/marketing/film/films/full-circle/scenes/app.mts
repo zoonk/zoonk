@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
-/** The app, on a phone lying in the same sun, opening on whichever of its circles matches the last. */
 import { type Mark, phone } from "../../../full-circle/phone.mts";
 import { photo, windowLight } from "../../../full-circle/table.mts";
 import { type Cut, type Moment, type Shot } from "../../../stage.mts";
@@ -9,35 +8,27 @@ import { say, seconds, shade } from "./scene.mts";
 
 const marks: Record<string, Mark> = circles;
 
-/** The goal box is one capture for both cuts, since it fills the phone the same way in each. */
 const fileOf = (screen: string, cut: Cut) =>
   screen.startsWith("goal-") ? screen : `${screen}-${cut}`;
 
-/** Where the phone's screen comes to rest, and how large. */
 type Rest = { scale: number; x?: number; y?: number };
 
-/** A circle that rings on the screen, by its distance from the one the shot opened on. */
 type Ring = { at: number; radius?: number; x?: number; y?: number };
 
 type Scene = {
-  /** Parts of the screen that arrive later: from one height to another, until a beat. */
   arrive?: readonly (readonly [number, number, number])[];
   beats: number;
   name: string;
   pull?: readonly [number, number];
   rest?: Partial<Record<Cut, Rest>>;
   rings?: readonly Ring[];
-  /** The screens it goes through, each from its beat. The first is the one it opens on. */
   screens: readonly (readonly [number, string])[];
   table: "gingham" | "green" | "navy" | "rust" | "walnut";
   word: Word;
-  /** Lower on the vertical cut, when the phone lies lower. */
   wordFoot?: number;
-  /** The beat the words land on. */
   wordAt?: number;
 };
 
-/** How many beats a ring takes to spread and fade. */
 const RING = 1.1;
 
 const REST: Record<Cut, Rest> = {

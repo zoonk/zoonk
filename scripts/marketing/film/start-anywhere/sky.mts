@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** The map as an old star atlas: seeded stars, ivory discs, constellations and a black hole, in SVG. */
 import { type View, clamp, mix, project, smooth } from "./camera.mts";
 import { FIGURES, type FigureName } from "./figures.mts";
 
@@ -14,7 +13,6 @@ type Star = { hue: number; rise: number; size: number; x: number; y: number };
 const LEAP = 48_271;
 const TURN = 2_147_483_647;
 
-/** The same sky every time: Lehmer's old recipe for numbers that look like luck. */
 export function dice(seed: number) {
   let state = (seed * 7919) % TURN;
 
@@ -44,7 +42,6 @@ export function cloud(
   return Array.from({ length: count }, () => {
     const away = near * (far / near) ** (roll() ** 0.46);
     const angle = roll() * Math.PI * 2;
-    // A band across the sky, thicker than the rest.
     const band = roll() < 0.42 ? (roll() + roll() - 1) * 0.34 - 0.42 : null;
     const heading = band === null ? angle : band + (roll() < 0.5 ? Math.PI : 0);
 
@@ -61,11 +58,9 @@ export function cloud(
 const SIZES = [1.1, 1.3, 1.6, 2.1, 3, 4.2, 6, 8.5];
 const LIGHTS = [0.38, 0.66, 1];
 
-/** From this size a streak has a head and a point, or it would look like a dash. */
 const LARGE = 2;
 const LONGEST = 130;
 
-/** Every star as a dot. While the camera moves it leaves a tail, which thins out to nothing. */
 export function stars(
   points: readonly Star[],
   {
@@ -94,7 +89,6 @@ export function stars(
       const old = project(before, x, y, rise);
       const moved = old.away > 0 ? Math.hypot(old.x - spot.x, old.y - spot.y) : 0;
       const still = clamp(size * spot.scale * unit, 1.1, 7);
-      // A fast star's light is spread along its way, so it's smaller and dimmer than a still one.
       const wide = still / (1 + (moved / 90) * (still / 3));
 
       const place = Math.max(
@@ -154,7 +148,6 @@ export function stars(
   return `<g fill="${color}">${trails}</g><g fill="none" stroke="${color}" stroke-linecap="round"><g filter="url(#soft)">${lines(large, 3.2, 0.7)}</g>${lines(drawn, 1, 1)}</g>`;
 }
 
-/** Thin rings and rays around a point. Rings double in size, so some are always in the frame. */
 export function rings(
   view: View,
   { color, light, x, y }: { color: string; light: number; x: number; y: number },
@@ -186,7 +179,6 @@ export function rings(
   return `<g fill="none" stroke="${color}" stroke-width="1.2" opacity="${light}">${drawn.join("")}</g>`;
 }
 
-/** The night, as a disc of its own that ends far out, with a glow along the star band. */
 export function night(view: View, { edge, red }: { edge: number; red: number }) {
   const { x, y } = project(view, 0, 0);
   const size = edge * view.zoom;
@@ -213,7 +205,6 @@ export function night(view: View, { edge, red }: { edge: number; red: number }) 
   return `<radialGradient id="night" gradientUnits="userSpaceOnUse" cx="${fix(view.width / 2)}" cy="${fix(view.height / 2)}" r="${fix(Math.max(view.width, view.height) * 0.72)}">${stops}</radialGradient><circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(size)}" fill="url(#night)"/><g style="mix-blend-mode:screen">${mist}</g>${red > 0 ? `<circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(size)}" fill="${RED}" opacity="${red.toFixed(3)}"/>` : ""}`;
 }
 
-/** A shooting star: a head that crosses the frame in half a second, and the tail it leaves. */
 export function comet(
   beat: number,
   { at, from, to }: { at: number; from: readonly [number, number]; to: readonly [number, number] },
@@ -237,7 +228,6 @@ export function comet(
   return `<g stroke="${CREAM}" stroke-linecap="round" opacity="${clamp((1.5 - part) * 2).toFixed(2)}">${tail.join("")}</g>`;
 }
 
-/** A constellation that draws itself, star by star. */
 export function figure(
   view: View,
   {
@@ -281,7 +271,6 @@ export function figure(
         left -= 1;
       }
 
-      // Real constellations have a few bright stars and many faint ones.
       const heap = (index * 7 + line.length) % 4 === 0 ? "bright" : "faint";
       dots[heap] += `M${fix(spot.x)} ${fix(spot.y)}h0`;
     }
@@ -315,7 +304,6 @@ export function label(
     : `<text x="${fix(x)}" y="${fix(y)}" font-size="${fix(size)}" font-weight="${weight}" letter-spacing="${fix(size * -0.025)}" fill="${color}" ${color === CREAM ? `stroke="${NIGHT[1]}" stroke-width="${fix(size * 0.12)}" stroke-opacity=".4" stroke-linejoin="round" paint-order="stroke"` : ""} text-anchor="${anchor}" opacity="${light.toFixed(3)}">${text}</text>`;
 }
 
-/** A black hole with its disc of light, which the hole bends up over its own back. */
 export function hole(
   view: View,
   { beat, light, size, x, y }: { beat: number; light: number; size: number; x: number; y: number },
@@ -332,7 +320,6 @@ export function hole(
   const front = ["", "", ""];
   const lean = -0.2;
 
-  /** The hole bends the far side's light up over itself, the more the closer it passes. */
   const at = (away: number, turned: number) => {
     const [across, down] = [Math.cos(turned) * away, Math.sin(turned) * away];
 
@@ -347,7 +334,6 @@ export function hole(
   for (let index = 0; index < 5200; index += 1) {
     const away = 1.5 + 2.7 * roll() ** 1.9;
     const angle = roll() * Math.PI * 2 + (beat * 2.4) / away ** 1.5;
-    // The side that turns toward us shines brighter.
     const bright = roll() * 1.9 + 0.75 - Math.cos(angle) * 0.75 - (away - 1.5) * 0.35;
     const row = Math.sin(angle) < 0 ? back : front;
 

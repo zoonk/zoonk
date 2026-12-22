@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** The map this film flies over: what is where, and how each place is drawn. */
 import { type Moment } from "../../stage.mts";
 import { type View, clamp, mix, project, ramp } from "../../start-anywhere/camera.mts";
 import { type FigureName } from "../../start-anywhere/figures.mts";
@@ -11,14 +10,12 @@ export type Place = { x: number; y: number };
 
 const UNIT = 1000;
 
-/** Where the night ends. Beyond it is paper again. */
 export const EDGE = 720 * UNIT;
 const PAGE_SIZE = 2600;
 export const HOLE_SIZE = 11.5 * UNIT;
 
 export const at = (x: number, y: number): Place => ({ x: x * UNIT, y: y * UNIT });
 
-/** The stars that open: the first question, a language and an exam. */
 export const STARS = { exam: at(56, 150), first: at(0, 0), talk: at(-66, 58) } as const;
 
 export const FAR = [
@@ -30,7 +27,6 @@ export const FAR = [
 type Page = Place & { count: number; seed: number; size: number };
 type Dot = Place & { size: number };
 
-/** A page's own dots, and lines between those that are close. */
 function web({ count, seed, size }: Page) {
   const roll = dice(seed);
 
@@ -60,13 +56,10 @@ function webOf(page: Page) {
   return known;
 }
 
-/** Pages smaller than this are stars. */
 const STAR = 26;
 
-/** One page of the atlas: an ivory disc with a dial for a rim. From far away it is a star. */
 function disc(view: View, { shown = 1, ...place }: Page & { shown?: number }) {
   const { x, y } = project(view, place.x, place.y);
-  // Far away it shrinks faster than the map, from a page into a star.
   const near = place.size * view.zoom;
   const size = Math.max(near * clamp(near / 40, 0.45), 3.2);
   const reach = Math.hypot(view.width, view.height);
@@ -131,7 +124,6 @@ function disc(view: View, { shown = 1, ...place }: Page & { shown?: number }) {
   return `${paper}<g fill="none" stroke="${INK}" stroke-linecap="round" opacity="${light.toFixed(3)}"><circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(size * 0.985)}" stroke-width="1.6"/><circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(size * 0.94)}" stroke-width="1" opacity=".6"/><path d="${dial}" stroke-width="1" opacity=".7"/>${[...byLight].map(([level, drawn]) => `<path d="${drawn}" stroke-width="1.3" opacity="${level * 0.34}"/>`).join("")}${[...spots].map(([key, drawn]) => `<path d="${drawn}" stroke-width="${key.split("/")[0]}" opacity="${key.split("/")[1]}"/>`).join("")}</g>`;
 }
 
-/** Subjects spiral out from the first page, far enough apart that no two touch. */
 const pages: Page[] = Array.from({ length: 12 }, (_, index) => {
   const angle = index * 2.4 + 0.5;
   const away = 7200 + index * 1750;
@@ -158,7 +150,6 @@ export const discs = (view: View, shown: number) =>
     .map((place) => disc(view, { ...place, shown: place === TALK || place === EXAM ? shown : 1 }))
     .join("")}${disc(view, { ...HOME, shown })}`;
 
-/** Bright between two zooms, fading over half as much again on both sides. */
 const within = (zoom: number, low: number, high: number) =>
   clamp(Math.log(zoom / low) / 0.5 + 1) * clamp(Math.log(high / zoom) / 0.35 + 1);
 
@@ -184,7 +175,6 @@ const NEAR_TALL = [
   [250, -620],
 ] as const;
 
-/** Names on the pages, each at the zoom where there's room to read it. */
 export function names(now: Moment, view: View, { quiet, shown }: { quiet: number; shown: number }) {
   const { beat, lang, pick } = now;
   const size = pick(32, 38);
@@ -276,7 +266,6 @@ const FIGURES_AT: Record<"tall" | "wide", readonly Drawn[]> = {
   ],
 };
 
-/** The constellations of the whole sky, drawn one after another as it comes into view. */
 export function constellations(now: Moment, view: View) {
   const { beat, lang, pick } = now;
   const far = clamp(Math.log(0.014 / view.zoom) / 0.8) * clamp(Math.log(view.zoom / 0.0012) / 0.6);
@@ -285,7 +274,6 @@ export function constellations(now: Moment, view: View) {
     return "";
   }
 
-  // Behind the path they step back, so the red is what's read.
   const calm =
     1 - 0.7 * ramp(beat, BEATS.goal, BEATS.goal + 1) - 0.3 * ramp(beat, BEATS.path, BEATS.path + 1);
 

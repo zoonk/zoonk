@@ -16,7 +16,6 @@ def load(path):
 
 
 def save(folder, name, left, right):
-    """Saves a clip without the quiet before its first sound, and says how long that was."""
     both = np.stack([left, right], 1)
     both /= np.abs(both).max() * 1.05
     level = np.abs(both).max(1)
@@ -28,13 +27,11 @@ def save(folder, name, left, right):
 
 
 def side(where, center, width=24.0):
-    """Left and right, by where the ball is in the frame."""
     a = np.clip((where - center) / width, -1, 1) * 0.7
     return np.cos((a + 1) * np.pi / 4), np.sin((a + 1) * np.pi / 4)
 
 
 def steady(source, begin=3.0, end=6.2):
-    """The middle of a recording at one level: a ball filmed on its own passes the microphone and fades."""
     middle = source[int(begin * RATE) : int(end * RATE)]
     size = int(0.12 * RATE)
     level = np.sqrt(np.convolve(np.pad(middle**2, size, "reflect"), np.ones(2 * size + 1) / (2 * size + 1), "valid"))
@@ -46,7 +43,6 @@ def steady(source, begin=3.0, end=6.2):
 
 
 def soften(sound, top):
-    """Takes the tinny edge off a recording made very close to the metal."""
     pitches = np.fft.rfftfreq(len(sound), 1 / RATE)
     # And eases 3 to 6 kHz, where steel on steel turns shrill.
     dip = 1 - 0.68 * np.exp(-((np.log2(np.maximum(pitches, 1) / 4200) / 0.75) ** 2))
@@ -54,14 +50,12 @@ def soften(sound, top):
 
 
 def ease(sound, pitch, level, width=1.0):
-    """Turns one part of a sound's range up or down: by `level` dB around `pitch`, `width` octaves to each side."""
     pitches = np.fft.rfftfreq(len(sound), 1 / RATE)
     bell = np.exp(-((np.log2(np.maximum(pitches, 1) / pitch) / width) ** 2))
     return np.fft.irfft(np.fft.rfft(sound) * 10 ** (level * bell / 20), len(sound))
 
 
 def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
-    """The sound of a ball between two times: louder and higher as it speeds up."""
     t = np.arange(int((end - start) * RATE)) / RATE + start
     slow = np.arange(start - 0.01, end + 0.01, 0.004)
     path = ball(slow)
@@ -70,7 +64,6 @@ def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
     pace = 0.72 + bend * np.clip(speed, 0, 110) / 200
     where = np.cumsum(pace) % (len(source) - 2)
     sound = np.interp(where, np.arange(len(source)), source) * (np.clip(speed, 9, 110) / 40) ** 0.5
-    # It steps back while someone speaks.
     if quiet:
         sound *= 1 - 0.72 * physics.smooth((t - quiet[0]) / 0.25) * (1 - physics.smooth((t - quiet[1]) / 0.4))
     edge = int(0.02 * RATE)
@@ -85,12 +78,10 @@ KEYS = (("piano-c4", 258.2), ("piano-c5", 523.2))
 
 
 def string(folder, pitch):
-    """A felt hammer on its strings: the nearer recorded note, played faster or slower to its pitch."""
     name, was = min(KEYS, key=lambda note: abs(np.log(note[1] / pitch)))
     note = load(folder / f"{name}.mp3")
     note = note[max(0, int(np.argmax(np.abs(note) > np.abs(note).max() * 0.05)) - 200) :]
     out = np.interp(np.arange(0, len(note) - 1, pitch / was), np.arange(len(note)), note)
-    # The room the notes ring in, since a single key was recorded dry.
     size = int(1.6 * RATE)
     tail = np.random.default_rng(4).normal(size=size) * np.exp(-np.arange(size) / (0.42 * RATE))
     width = len(out) + size

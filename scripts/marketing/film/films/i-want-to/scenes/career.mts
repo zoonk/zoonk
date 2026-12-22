@@ -13,7 +13,6 @@ import {
 import { type Color, bend, fit, set } from "../../../i-want-to/type.mts";
 import { say, shot, want } from "./shot.mts";
 
-/** How tall each letter of "invest" stands, in the letter's own heights, at the beats it moves on. */
 const MARKET = [
   { at: -1, heights: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] },
   { at: -0.05, heights: [0.7, 0.9, 1, 1.2, 1.35, 1.5, 1.6, 1.7] },
@@ -75,11 +74,9 @@ export const invest = shot("invest", 2, (now) => {
   };
 });
 
-/** A switch the size of the frame. */
 export const career = shot("career", 2, (now) => {
   const { beat, height, pick, width } = now;
   const rows = say(now).career.split("\n");
-  // A switch hits its end and stops there.
   const on = Math.min(1, spring(beat - 0.7, 8));
   const done = beat >= 0.85;
 
@@ -91,7 +88,6 @@ export const career = shot("career", 2, (now) => {
   const inset = 34;
   const radius = pick(pill.height, pill.width) / 2;
   const knob = radius - inset;
-  // Off to on is left to right, or top to bottom on the vertical cut, which leaves the words up high.
   const away = pick(pill.width, pill.height) - radius * 2;
   const slid = pick({ x: away * on, y: 0 }, { x: 0, y: away * on });
   const pop = 1 + 0.05 * (1 - spring(beat, 10));

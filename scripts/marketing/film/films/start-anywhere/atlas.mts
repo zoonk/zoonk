@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** Everything behind the cards: paper, night, stars, pages, the red path and the black hole, back to front. */
 import { type Moment } from "../../stage.mts";
 import { type View, clamp, project, ramp, smooth } from "../../start-anywhere/camera.mts";
 import { type Lens, eyeOf } from "../../start-anywhere/lens.mts";
@@ -22,7 +21,6 @@ import { EDGE, FAR, HOLE_SIZE, STARS, constellations, discs, names } from "./map
 import { path, stops } from "./path.mts";
 import { BEACONS, PATH } from "./words.mts";
 
-/** The black hole the path ends at, and its name. */
 function goalStar(now: Moment, view: View, named: number) {
   const { beat, lang, pick } = now;
   const last = stops(now).at(-1) ?? STARS.first;
@@ -43,12 +41,10 @@ function goalStar(now: Moment, view: View, named: number) {
     size: pick(76, 92) * clamp(view.zoom / 0.0135, 0.55, 1),
     weight: 700,
     x: spot.x,
-    // On the vertical cut the path comes up from below, so the name goes above.
     y: spot.y + pick(size * 2.1 + 70, size * -2.1 - 30),
   })}`;
 }
 
-/** The other places to start: a star that lights up red with its name, before the camera goes to it. */
 const beacons = (now: Moment, view: View) =>
   (["talk", "exam"] as const).map((name) => {
     const { beat, height, lang, pick, width } = now;
@@ -88,7 +84,6 @@ const beacons = (now: Moment, view: View) =>
     )}`;
   });
 
-/** While the sky is read, something crosses it. */
 const comets = ({ beat, height, width }: Moment) =>
   [
     { at: 12.9, from: [0.98, 0.08], to: [0.6, 0.42] },

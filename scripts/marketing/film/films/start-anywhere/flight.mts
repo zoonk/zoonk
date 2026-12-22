@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** The one camera move, from the first dot to the last. */
 import { type Moment } from "../../stage.mts";
 import { type Key, clamp, lean, mix, ramp } from "../../start-anywhere/camera.mts";
 import { BEATS } from "./beats.mts";
@@ -9,7 +8,6 @@ import { along, stops } from "./path.mts";
 
 const linear = (part: number) => part;
 
-/** The camera follows the red line's head, a little ahead of it and never jerking. */
 function follow(now: Moment): Key[] {
   const places = stops(now);
   const [from, to] = [BEATS.path - 0.5, BEATS.path + 7];
@@ -32,7 +30,6 @@ function follow(now: Moment): Key[] {
   });
 }
 
-/** Out of one lesson, a look at the sky with both stars in it, and into the next. */
 function hop(now: Moment, from: "scale" | "talk", to: "exam" | "talk"): Key[] {
   const { lit, land, close, leave } = BEATS[to];
   const [start, end] = [HOMES[from], HOMES[to]];
@@ -71,7 +68,6 @@ export function camera(now: Moment): Key[] {
     { ...first, at: 0, zoom: 1.24 },
     { ...first, at: BEATS.out, ease: linear, zoom: 1.12 },
     { ...STARS.first, at: BEATS.sky, ease: lean(1.9, 1.5), spot: heart, zoom: sky },
-    // It drifts while the line is read, so near stars slide over far ones.
     {
       at: BEATS.goal,
       ease: linear,

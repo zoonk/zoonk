@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- Texture settings, set by eye. */
-/** The browser page every frame is drawn on. */
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Browser, type Page } from "@playwright/test";
@@ -17,7 +16,6 @@ body { overflow: hidden; background: #000; font-family: Geist; -webkit-font-smoo
 #paper { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none }
 `;
 
-/** Paper fibre, drawn once and laid over every frame, so everything looks printed on one stock. */
 async function paper(browser: Browser, { height, width }: { height: number; width: number }) {
   const page = await browser.newPage({ viewport: { height, width } });
 
@@ -58,7 +56,6 @@ function paint({
     }
   }
 
-  /** Sets words that are too long for their place smaller. */
   const fit = (words: Element | null, width?: number) => {
     if (width && words instanceof HTMLElement && words.offsetWidth > width) {
       const size = words.computedStyleMap().get("font-size");

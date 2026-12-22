@@ -5,7 +5,6 @@ import { type Moment } from "../../../stage.mts";
 import { ada } from "./lessons.mts";
 import { after, say, shot, split } from "./scene.mts";
 
-/** The lights go down for the answer, and up again when it's right. */
 function room(now: Moment) {
   if (now.beat >= 8.5) {
     return ground(now, "yellow");

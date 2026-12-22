@@ -15,7 +15,6 @@ import { COLORS, type Letter, type Point, bend, set } from "../../../i-want-to/t
 import { type Moment } from "../../../stage.mts";
 import { corner, cursor, holeAt, say, shot } from "./shot.mts";
 
-/** Rows of the goal, running past and bent into the hole. */
 function pulled(now: Moment, hole: { radius: number; x: number; y: number }, eaten: number) {
   const { beat, height, pick, width } = now;
   const size = pick(146, 150);
@@ -90,7 +89,6 @@ export const hole = shot("hole", 4, (now) => {
   };
 });
 
-/** The still a feed shows: the hole at its widest, with the sentence waiting inside it. */
 export const cover = shot("cover", 1, (now) => {
   const { height, pick, width } = now;
   const at = { radius: pick(455, 440), x: width / 2, y: height / 2 };

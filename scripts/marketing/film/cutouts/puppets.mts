@@ -1,9 +1,7 @@
 import { type Moment } from "../stage.mts";
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
 import { COLORS, type Color, type Move, image, photo, pose, put, torn } from "./paper.mts";
-/** Cutouts that move in parts, the way old cut-paper animation made statues talk. */
 
-/** A jaw that opens on every beat listed, wider the bigger the number. */
 export const talk = (beat: number, on: readonly number[]) =>
   Math.max(
     0,
@@ -18,7 +16,6 @@ const JAW =
 const THROAT =
   "32.2% 36.4%, 33.6% 34.2%, 36% 33.3%, 40.5% 33.5%, 44.5% 34.8%, 47.4% 37%, 47.4% 40%, 45% 43%, 34% 43%, 31.8% 40%";
 
-/** Socrates, whose jaw is a separate piece of paper. */
 export function socrates(
   now: Moment,
   place: { width: number; x: number; y: number },
@@ -65,7 +62,6 @@ const GAP =
 const CHIN =
   "0% 29%, 2.5% 29%, 17.5% 50.5%, 25.6% 53.5%, 39.5% 56.5%, 51% 56.5%, 63% 53.5%, 74% 49%, 81% 44%, 97% 22%, 100% 21%, 100% 100%, 0% 100%";
 
-/** A grin cut in two along the teeth, so it can speak. */
 export function mouth(
   now: Moment,
   place: { rotate?: number; width: number; x: number; y: number },
@@ -81,7 +77,6 @@ export function mouth(
     return [];
   }
 
-  // Dark from the upper teeth down to wherever the lower ones have gone.
   const teeth = [
     [2.6, 28],
     [17.5, 49],
@@ -116,7 +111,6 @@ const HANDSET =
 const CRADLE =
   "0% 15%, 9.5% 17%, 10.5% 40%, 22% 50%, 28% 47%, 34.5% 44%, 34.5% 16%, 74.5% 16%, 75.5% 44%, 80% 50%, 88% 100%, 0% 100%";
 
-/** A telephone whose handset jumps on the ring and lifts when someone answers. */
 export function phone(
   now: Moment,
   place: { rotate?: number; width: number; x: number; y: number },
@@ -158,7 +152,6 @@ export function phone(
 /** Michelangelo's hand. Its fingertip is at the left end of the picture. */
 const TIP = "4% 71%";
 
-/** A question mark on a torn scrap. */
 export function question(
   now: Moment,
   place: { color: Color; id: string; rotate: number; width: number; x: number; y: number },
@@ -191,7 +184,6 @@ export const button = (
     { loose: 0.5, ...move },
   ).map((layer) => ({ ...layer, shadow: 0 }));
 
-/** Where the hand hovers and presses, by its fingertip. */
 export function hand(
   now: Moment,
   tip: { x: number; y: number },
@@ -209,7 +201,6 @@ export function hand(
   );
 }
 
-/** Someone talking on the other end, as strips of paper that jump with the voice. */
 export function voice(
   now: Moment,
   { height, width, x, y }: { height: number; width: number; x: number; y: number },

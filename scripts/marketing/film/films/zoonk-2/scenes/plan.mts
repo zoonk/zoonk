@@ -40,7 +40,6 @@ export const press = shot("press", 4, (now) => {
   };
 });
 
-/** From the fourth beat, the camera jumps in on one spot of the scene. */
 function closer(
   { beat, height, width }: Moment,
   camera: Camera & { rotate: number; scale: number; x: number; y: number },

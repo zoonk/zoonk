@@ -105,12 +105,10 @@ FOCUS = [
 
 
 def anchors(run):
-    """The machine's parts a stop can be placed from. Only `x` moves with them."""
     return {"phone": 0.0, "scale": run.pivot[0], "keys": run.keys[0], "play": run.play, "gate": run.gate}
 
 
 def focus(run, look, spot, phones):
-    """How far the lens is focused and its f-number, easing from one thing to the next."""
     way = (look - spot) / np.linalg.norm(look - spot, axis=1)[:, None]
     line = run.dominoes
     fall = np.stack([np.interp(TIMES, line.hits, line.spots[:, i]) for i in (0, 1)] + [np.full(len(TIMES), physics.PLINTH + 2)], 1)
@@ -121,7 +119,6 @@ def focus(run, look, spot, phones):
     for beat, what, number in FOCUS:
         at = things[what] if isinstance(what, str) else np.array(what[1], float) + (parts[what[0]], 0, 0)
         depth = ((at - spot) * way).sum(1)
-        # The front of the ball, not its middle.
         depth = depth - physics.BALL * 0.8 if what in ("one", "two", "three") else depth
         blend = physics.smooth((beats - beat) / 1.1)
         far = depth if far is None else far * (1 - blend) + depth * blend
@@ -130,7 +127,6 @@ def focus(run, look, spot, phones):
 
 
 def ease(beats, knots, values):
-    """A curve through the stops with no jump in speed or pull, softened so no stop can be felt."""
     dense = np.arange(-4, physics.BEATS + 4, 0.02)
     line = pchip(knots, values, np.clip(dense, knots[0], knots[-1]))
     size = 45
@@ -154,14 +150,12 @@ def move(run, cut):
     marks = np.array(marks)
     look = np.stack([ease(beats, knots, marks[:, i]) for i in range(3)], 1)
     turn, height = (np.radians(ease(beats, knots, np.array([s[i] for s in stops], float))) for i in (2, 3))
-    # Distance eases in its own scale, so a pull back feels as steady as a push in.
     far = np.exp(ease(beats, knots, np.log([s[4] for s in stops])))
     way = np.stack([np.sin(turn) * np.cos(height), -np.cos(turn) * np.cos(height), np.sin(height)], 1)
     return look, look + way * far[:, None]
 
 
 def cover(run, cut):
-    """The cover's camera, the same at every moment, focused on the ball."""
     beat, look, turn, height, far = COVER[cut]
     turn, height = np.radians(turn), np.radians(height)
     way = np.array([np.sin(turn) * np.cos(height), -np.cos(turn) * np.cos(height), np.sin(height)])

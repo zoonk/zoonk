@@ -11,7 +11,6 @@ from kit import (FRAMES, TIMES, box, circle, empty, follow, key, lathe, plate, r
 
 P = physics.PLINTH
 FONT = Path(__file__).resolve().parents[4] / "packages/player/src/_test-utils/fonts/geist-latin.woff2"
-# Years people know anywhere. The fall lays them bare one after another.
 YEARS = """476 622 800 1066 1088 1215 1271 1347 1440 1453 1492 1500 1503 1517 1543 1564 1609 1620 1666 1687 1712 1752
 1776 1789 1804 1808 1810 1822 1833 1837 1859 1865 1869 1876 1879 1888 1889 1893 1895 1903 1905 1908 1914 1917 1918 1922
 1927 1928 1929 1939 1945 1947 1953 1957 1960 1961 1963 1967 1968 1969 1971 1973 1977 1984 1989 1990 1991 1994 1998 2001""".split()
@@ -30,7 +29,6 @@ def balls(run):
 
 
 def rail(name, roll, first=0.0, last=None, every=15.0, hung=False):
-    """Two steel bars a ball rolls on, held up by brass posts. A `hung` one rests its far end on what comes next."""
     path = roll.path()
     size = roll.s
     keep = (size >= first) & (size <= (size[-1] if last is None else last))
@@ -59,12 +57,10 @@ def table():
         box("brace", (4, 58, 5), "panel", 0.2, at=(x, -2, -30))
     box("wall", (1800, 3, 700), "wall", 0, at=(0, 48, 240))
     box("floor", (1800, 900, 2), "floor", 0, at=(0, -380, -78.6))
-    # The first machines stand on a birch case.
     box("case top", (97, 41, 2.4), "birch", 0.1, at=(33.5, 0, P - 1.2))
     box("case", (94, 38, P - 2.4), "panel", 0.1, at=(33.5, 0, (P - 2.4) / 2))
 
 
-# How tall a screen is for its width.
 SCREEN = 591 / 280
 
 
@@ -77,7 +73,6 @@ def phone(name, folder, shows, **place):
     body = empty(name, **place)
     plate(f"{name} body", slab(7.7, 15.9, 1.15), 0.82, "steel", 0.16, parent=body)
     plate(f"{name} glass", slab(7.45, 15.65, 1.05), 0.1, "black", 0.03, parent=body, at=(0, -0.4, 0))
-    # Side keys.
     box(f"{name} button", (0.08, 0.22, 1.6), "steel", 0.03, parent=body, at=(3.87, 0, 2.6))
     width, height = 7.1, 7.1 * SCREEN
     outline = slab(width, height, 0.8)
@@ -94,7 +89,6 @@ def phone(name, folder, shows, **place):
         bpy.context.scene.collection.objects.link(pane)
         pane.parent, pane.location = body, (0, -0.47 - i * 0.004, 0)
         pane["screen"] = True
-        # A phone sleeps until the ball gets to it, and each picture goes as the next one comes, so none shows through.
         come = round(beat * physics.BEAT * physics.FPS)
         gone = [round(later * physics.BEAT * physics.FPS) for later, _ in shows[i + 1 : i + 2]]
         for hidden, frame in ((come > 0, 0), (False, come), *((True, frame) for frame in gone)):
@@ -104,14 +98,12 @@ def phone(name, folder, shows, **place):
 
 
 def stand(name, x, y, z, floor=0.0):
-    """What holds a phone up beside the track."""
     lathe(f"{name} base", [(0, 0), (3.4, 0), (3.4, 0.7), (0.5, 0.85), (0.45, z - floor), (0, z - floor)], "brass", 64, at=(x, y + 1.6, floor))
     box(f"{name} clamp", (3.2, 1.5, 3.0), "cobalt", 0.18, at=(x, y + 1.35, z))
 
 
 def opening(run, folder):
     lean = np.radians(18)
-    # The cradle and the phone nod back together when the finger lands.
     seat = empty("cradle", at=(0, 1.0, P + 1.6))
     key(seat, "rotation_euler", -lean - run.nod(TIMES), 0)
     phone("start phone", folder, [(0, "start"), (physics.PRESS + 0.12, "ready")], parent=seat, at=(0, -0.7, 8.6))
@@ -122,11 +114,8 @@ def opening(run, folder):
         box("cradle ear", (0.6, 2.4, 2.4), "brass", 0.12, at=(x, 1.0, P + 1.8))
     rod("cradle axle", (-4.2, 1.0, P + 1.6), (4.2, 1.0, P + 1.6), 0.28, "steel")
 
-    # A steel weight slides down its rods onto the finger's tail.
-    # It lands on the end of the button, clear of its words.
     axle = np.array([2.55, -5.2, P + 2.6])
     finger = empty("finger", at=axle)
-    # The button's middle, on the glass, seen from the axle.
     up = 8.6 + (0.5 - 0.735 - 29 / 591) * 7.1 * SCREEN
     reach = np.array([1.0 + up * np.sin(lean) - 1.15 * np.cos(lean), P + 1.6 + up * np.cos(lean) + 1.15 * np.sin(lean)])
     arm = reach - axle[1:]
@@ -180,7 +169,6 @@ def dominoes(run):
             bpy.context.scene.collection.objects.link(one)
         one.location, one.rotation_euler = (spot[0], spot[1], P), (0, 0, yaw)
         key(one, "rotation_euler", angles[:, i], 1)
-        # The year sits high on the back face, where the next one to lean leaves it showing.
         words("year", YEARS[i], 0.92, "ink", 0.004, font, 0.022, parent=one, at=(-physics.THICK - 0.004, 0, physics.TALL - 0.62), turn=(0, 0, -np.pi / 2))
     last = line.spots[-1]
     face = 1.8 * np.tan(line.rest())
@@ -212,7 +200,6 @@ def funnel(run):
     sweep("elbow", bend, 1.75, "glass", 48, 1.5)
     lathe("collar", [(1.55, 0), (2.15, 0), (2.15, 1.3), (1.55, 1.3)], "cobalt", 96, 0.08, True, at=(x, y, low - 0.75))
     lathe("mouth", [(1.55, 0), (2.05, 0), (2.05, 0.8), (1.55, 0.8)], "brass", 96, 0.08, True, axis="x", at=(x + size - 0.5, y, low - size))
-    # Two brackets off the case hold it, by the neck and by the rim, so nothing stands behind the glass.
     hold, wall = low + 2.2, 81.0
     lathe("neck clamp", [(1.78, 0), (2.5, 0), (2.5, 1.5), (1.78, 1.5)], "brass", 96, 0.1, True, at=(x, y, hold))
     rod("neck arm", (wall, y, hold + 0.75), (x - 2.3, y, hold + 0.75), 0.42, "brass")
@@ -260,7 +247,6 @@ def balance(run, folder, cut):
         else:
             cube = box("x cube", (2.0, 2.0, 2.0), "cobalt", 0.16, parent=pan, at=(-1.4, 2.0, 1.3), turn=(0, 0, 0.12))
             words("x", "x", 1.7, "ivory", 0.02, parent=cube, at=(0, -1.0, 0.12))
-    # The far end of the beam lifts one end of this lever, and the other lets the next ball go.
     first = run.four.path()[0]
     hinge = np.array([x + a + 3.0, y + 2.6, height + 1.7])
     trip = empty("trip", at=hinge)
@@ -275,7 +261,6 @@ def balance(run, folder, cut):
     box("trip stem", (0.3, 0.5, hinge[2] - first[2] + 0.4), "cobalt", 0.1, shift=(length, 0, (first[2] - hinge[2]) / 2), parent=trip)
     lathe("trip pin", [(0, -0.6), (0.3, -0.6), (0.3, 1.2), (0, 1.2)], "steel", 32, axis="y", at=hinge)
     lathe("trip post", [(0, 0), (1.3, 0), (1.3, 0.4), (0.36, 0.5), (0.36, hinge[2] + 0.4), (0, hinge[2] + 0.4)], "brass", 48, at=(hinge[0], hinge[1] + 1.0, 0))
-    # Wide, the phone stands beside the scale. Tall, it stands over it.
     px, pz, face = (x - 19.0, height + 2.2, 4) if cut == "wide" else (x + 0.5, height + 11.2, -12)
     phone("algebra phone", folder, [(physics.PAN - 1.7, "balance-0"), (physics.PAN + 1.6, "balance-1")], at=(px, 8.5, pz), turn=(np.radians(-7), 0, np.radians(face)))
     stand("algebra phone", px, 8.5, pz)
@@ -297,7 +282,6 @@ def piano(run):
         z = float(run.four.at(run.strike(i))[2])
         press = run.lever(TIMES, x, run.four.at)
         paddle = empty("paddle", at=(x, stop, z - physics.BALL))
-        # It rides just over the ball's underside, so the ball has to push it down.
         key(paddle, "rotation_euler", np.radians(-3.6) + np.radians(3.9) * press, 0)
         box("paddle bar", (0.7, 6.6, 0.3), "brass", 0.08, shift=(0, -1.1, -0.18), parent=paddle)
         rod("paddle pin", (x - 0.7, stop, z - 1.2), (x + 0.7, stop, z - 1.2), 0.16, "steel")
@@ -309,10 +293,7 @@ def piano(run):
         rod("shank", (0, 0, 0), (0, 0, 10.8), 0.27, "maple", 0.03, parent=hammer)
         box("butt", (0.9, 1.5, 1.6), "maple", 0.15, parent=hammer, at=(0, 0, 0.3))
         lathe("butt pin", [(0, -0.62), (0.2, -0.62), (0.2, 0.62), (0, 0.62)], "brass", 24, axis="x", parent=hammer)
-        # A slim maple core with a long tail, a line of cobalt under-felt, and pale felt wrapped round it to a
-        # soft point that meets the strings: the teardrop of a concert grand.
         def drop(back, wide, waist, tip, half, bend):
-            """One side of a head: from its open back, out to its widest and in to its tip."""
             y = np.r_[np.linspace(back, waist, 10, endpoint=False), waist + (tip - waist) * np.sin(np.linspace(0, np.pi / 2, 26))]
             u = np.clip((y - back) / (waist - back), 0, 1)
             grow = wide + (half - wide) * (0.45 * np.sin(u * np.pi / 2) + 0.55 * physics.smooth(u))
@@ -334,12 +315,10 @@ def piano(run):
 
 
 def paddles(run):
-    """Between the piano and the tape: a wheel the ball turns as it goes under."""
     x, reach = run.keys[-1] + 17.0, 5.4
     y, z = 0.6, float(np.interp(x, *run.four.path()[:, [0, 2]].T))
     axle = z + reach - 0.35
     wheel = empty("wheel", at=(x, y, axle))
-    # The blade that hangs down starts just ahead of the ball.
     key(wheel, "rotation_euler", -run.paddles(TIMES, x, reach), 1)
     for i in range(5):
         blade = empty("blade", turn=(0, i * 2 * np.pi / 5, 0), parent=wheel)
@@ -367,7 +346,6 @@ def tape(run, folder, cut):
         lathe("reel hub", [(0, -1.3), (0.7, -1.3), (0.95, -0.95), (1.7, -0.9), (1.7, 0.4), (0, 0.4)], "brass", 64, axis="y", parent=reel)
         for q in np.radians((30, 150, 270)):
             box("reel key", (0.3, 0.5, 0.9), "cobalt", 0.06, parent=reel, at=(1.15 * np.cos(q), -1.1, 1.15 * np.sin(q)), turn=(0, np.pi / 2 - q, 0))
-    # The heads, with the tape running over them.
     heads = z - 6.6
     box("heads", (6.6, 1.9, 2.8), "brass", 0.3, at=(x, y - 1.1, heads))
     for side in (-1, 1):
@@ -375,7 +353,6 @@ def tape(run, folder, cut):
         out = side * (7.1 + (5.1 if side == -1 else 3.6))
         strip = np.array([(x + side * 0.4, y - 1.15, heads + 1.62), (x + side * 4.6, y - 1.15, heads + 1.17), (x + out, y - 1.15, z + 4.3)])
         sweep("tape strip", strip, 0.07, "tape", 8)
-    # The meter's needle jumps with the voice.
     meter = (x - 9.8, y - 0.45, heads - 0.2)
     plate("meter", slab(7.0, 4.6, 0.5), 0.5, "rubber", 0.08, at=meter)
     plate("meter face", slab(6.3, 3.9, 0.3), 0.1, "ivory", 0.02, at=(meter[0], meter[1] - 0.27, meter[2]))
@@ -394,7 +371,6 @@ def tape(run, folder, cut):
         if i == 2:
             key(button, "location", y - 0.9 + 0.55 * press, 1)
             plate("play mark", [(-0.26, -0.32), (0.34, 0), (-0.26, 0.32)], 0.03, "ivory", 0.005, parent=button, at=(0, -0.81, 0))
-    # The lever the ball runs over to press it.
     spot = run.four.at(physics.TALK * physics.BEAT)
     lever = empty("play lever", at=(run.play, 5.0, spot[2] - physics.BALL))
     key(lever, "rotation_euler", np.radians(-3.6) + np.radians(4.2) * press, 0)
@@ -402,7 +378,6 @@ def tape(run, folder, cut):
     rod("play pin", (run.play - 1.2, 5.0, spot[2] - 1.25), (run.play + 1.2, 5.0, spot[2] - 1.25), 0.2, "steel")
     box("play post", (0.6, 0.8, spot[2] - 1.5), "brass", 0.1, at=(run.play + 1.2, 5.0, (spot[2] - 1.5) / 2))
     beats = physics.TALK
-    # In front of the second reel, so the reels turn while the call is read.
     px = run.play + (27.5 if cut == "wide" else 23.0)
     phone("call phone", folder, [(beats + 0.2, "call-1"), (beats + 3.2, "call-2")], at=(px, 6.4, spot[2] + 6.2), turn=(np.radians(-7), 0, np.radians(3)))
     stand("call phone", px, 6.4, spot[2] + 6.2)
@@ -411,7 +386,6 @@ def tape(run, folder, cut):
 def lock(run, folder, cut):
     x = run.gate + physics.BALL + 0.25
     _, y, z = run.four.at(run.four.end)
-    # The gate slides up between two posts.
     for side in (-1, 1):
         box("gate post", (0.9, 0.8, z + 6.6), "brass", 0.14, at=(x, y + side * 2.5, (z + 6.6) / 2))
     box("gate foot", (3.4, 7.4, 1.0), "brass", 0.2, at=(x, y, 0.5))
@@ -420,7 +394,6 @@ def lock(run, folder, cut):
     key(blade, "location", run.lift(TIMES) * 2.9, 2)
     box("exam gate blade", (0.45, 4.2, 3.2), "cobalt", 0.12, parent=blade, at=(0, 0, z + 0.85))
     rod("gate rod", (0, 0, z + 2.4), (0, 0, z + 8.2), 0.2, "steel", parent=blade)
-    # Beside it, a number wheel in its case: a question mark, then 10, 20 and the answer.
     size, turn = 4.4, np.radians(42)
     across, middle = x + 5.4, z + 8.4
     for side in (-1, 1):
@@ -436,7 +409,6 @@ def lock(run, folder, cut):
     for i, text in enumerate(("?", "10%", "20%", "25%", "30%", "50%")):
         holder = empty("dial number", turn=(i * turn, 0, 0), parent=drum)
         words("number", text, 2.5, "ink", 0.01, font, parent=holder, at=(0, -size - 0.005, 0))
-    # The waiting ball's weight sets it going: a plate under it pulls a rod, and the rod trips the wheel's catch.
     press = run.flip(TIMES, physics.GATE, 22, 0.1)
     plate_arm = empty("exam lever", at=(x - 1.2, y + 4.4, z - physics.BALL))
     key(plate_arm, "rotation_euler", np.radians(-3.6) + np.radians(4.2) * press, 0)
@@ -474,7 +446,6 @@ def bell(run):
 
 
 def coil(x, y, size, low, high, turns, floor=0.0):
-    """A track that winds down round a post."""
     a = np.linspace(0, turns * 2 * np.pi, int(turns * 40))
     z = floor + high + (low - high) * np.linspace(0, 1, len(a))
     for wide in (size - 0.65, size + 0.65):
@@ -486,14 +457,12 @@ def coil(x, y, size, low, high, turns, floor=0.0):
 
 
 def tube(x, y, tall, size=1.9, floor=0.0):
-    """A glass column in brass caps."""
     lathe("column glass", [(size, 1.2), (size, tall), (size - 0.2, tall), (size - 0.2, 1.2)], "glass", 64, 0, True, at=(x, y, floor))
     for z in (0, tall - 0.3):
         lathe("column cap", [(0, 0), (size + 0.5, 0), (size + 0.5, 1.5), (0, 1.5)], "brass", 64, 0.12, at=(x, y, floor + z))
 
 
 def wheels(x, y, big, small, apart, look="rubber"):
-    """Two wheels joined by a belt."""
     low = big + 4
     spots = ((x, low, big, look), (x + apart, low + 3, small, "cork"))
     for px, pz, size, kind in spots:
@@ -510,7 +479,6 @@ def wheels(x, y, big, small, apart, look="rubber"):
 
 
 def flask(x, y, size, high):
-    """A round flask on a ring stand."""
     a = np.linspace(-np.pi / 2, np.radians(68), 40)
     out = [(max(size * np.cos(q), 0), high + size * np.sin(q)) for q in a]
     out.append((out[-1][0], high + size * 2.1))
@@ -523,29 +491,20 @@ def flask(x, y, size, high):
 
 
 def beyond(run):
-    """The rest of the workshop: parts behind the machines and a few in front, always out of focus.
-
-    They stand clear of what each frame is about, so they read as depth and never as another step.
-    """
     keys, play, gate, scale = run.keys[0], run.play, run.gate, run.pivot[0]
-    # On the case, behind the phone and the dominoes.
     tube(-9.5, 15, 25, 1.7, P)
     coil(16, 15.5, 3.6, 3, 21, 3.5, P)
     tube(27, 17.5, 17, 1.4, P)
     box("case block", (6, 3.4, 9), "cobalt", 0.2, at=(41, 18, P + 4.5), turn=(0, 0, 0.3))
-    # Behind the scale. Behind the funnel there is only lit wall, so the glass and the ball are all there is to see.
     flask(scale - 5, 33, 5.2, 21)
     coil(scale + 7, 34, 5.0, 4, 34, 4)
-    # Between the piano and the tape.
     wheels(keys + 38, 27, 6.6, 3.6, 12)
     tube(keys + 57, 33, 38)
-    # Behind the call, the lock and the bell.
     coil(play + 40, 32, 5.4, 5, 33, 4)
     tube(gate - 1, 33, 36)
     flask(gate + 32, 33, 5.6, 22)
     wheels(gate + 48, 26, 7.0, 3.4, 12, "brass")
     coil(gate + 22, 35, 4.6, 4, 38, 5)
-    # In front: posts the camera passes.
     for x, y, tall in ((keys + 39, -15, 15), (gate + 22.5, -18, 12)):
         lathe("front post", [(0, 0), (1.8, 0), (1.8, 0.6), (0.5, 0.8), (0.5, tall), (0, tall)], "brass", 48, 0.1, at=(x, y, 0))
         lathe("front cap", [(0, tall - 0.4), (1.25, tall - 0.4), (1.25, tall + 1.6), (0, tall + 1.6)], "cobalt", 64, 0.3, at=(x, y, 0))

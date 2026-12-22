@@ -13,7 +13,6 @@ const WORKERS = 4;
 const SETTLE_MS = 500;
 const VERDICT_MS = 1200;
 
-/** The goals typed in the opening. The last one is the goal whose plan opens. */
 const GOALS = {
   en: ["ace the SAT", "switch careers", "understand black holes", "speak Spanish"],
   pt: ["falar inglês", "mudar de carreira", "entender buracos negros", "passar no Enem"],

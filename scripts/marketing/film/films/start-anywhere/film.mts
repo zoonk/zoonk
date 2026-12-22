@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** "Start anywhere": one camera move from a question to a sky of everything you could learn, and back into a lesson. */
 import { type Film, type Lang, type Moment, type Picture, type Shot } from "../../stage.mts";
 import { look, ramp } from "../../start-anywhere/camera.mts";
 import { dot, drawing, rim } from "../../start-anywhere/lens.mts";
@@ -12,7 +11,6 @@ import { camera } from "./flight.mts";
 import { STOP, cutOf } from "./frame.mts";
 import { lensAt, you } from "./learner.mts";
 
-/** How long the shutter stays open, in beats. */
 const SHUTTER = 0.055;
 
 const presses = (lang: Lang) => [
@@ -27,7 +25,6 @@ const presses = (lang: Lang) => [
   BEATS.end + 4,
 ];
 
-/** The last note's rings, crossing the paper from the full stop. */
 function echoes(now: Moment) {
   const { beat, height, lang, width } = now;
   const { x, y } = STOP[cutOf(now)][lang];
@@ -42,7 +39,6 @@ function echoes(now: Moment) {
     .join("");
 }
 
-/** The dot, and the ring its last press left where it pressed. */
 function touch(now: Moment, size: number) {
   const at = (beat: number) => {
     const then = { ...now, beat };
@@ -68,7 +64,6 @@ function draw(now: Moment): Picture {
   const view = look(now, keys, beat);
   const { lens, lesson } = lensAt(now, view);
   const finished = beat >= BEATS.end - 0.6;
-  // While the whole sky falls into it, the sky is the dot.
   const hidden = beat > BEATS.exam.close + 0.9 && !finished;
   const pulse = 1 + 0.1 * Math.sin((beat / 2) * Math.PI) * Number(beat < BEATS.out);
   const size = (lesson ? pick(30, 30) : pick(17, 19)) * pulse;
@@ -94,7 +89,6 @@ function draw(now: Moment): Picture {
   };
 }
 
-/** Named stretches of the one move, so a cue or a draft can start from any of them. */
 const stretches = [
   ["question", 0],
   ["out", 3],

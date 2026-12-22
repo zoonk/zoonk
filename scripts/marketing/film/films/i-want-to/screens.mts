@@ -17,10 +17,8 @@ const SETTLE_MS = 500;
 const TIMEOUT_MS = 45_000;
 const VERDICT_MS = 1200;
 const PHONE = { height: 726, scale: 8, width: 360 };
-/** For the box's words alone, which fill the frame while they're typed. */
 const CLOSE_SCALE = 26;
 
-/** The studio's sample plan and question, and the black hole ones this film puts in their place. */
 const SAMPLE: Record<Lang, readonly (readonly [string, string])[]> = {
   en: [
     ["Getting around in Spanish", "Black holes"],
@@ -101,7 +99,6 @@ async function blur(page: Page) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-/** The app's own main button, as a page with one draws it. */
 async function buttonClass(browser: Browser, lang: Lang) {
   const { page } = await open(browser, lang, "store#ready.languagePlan");
   const name = await page.locator("button:visible").last().getAttribute("class");
@@ -192,7 +189,6 @@ async function plan(browser: Browser, lang: Lang) {
   await page.close();
 }
 
-/** The question before an answer, with one picked, and once it's right. */
 async function answer(browser: Browser, lang: Lang) {
   const { page, screenshot } = await open(browser, lang, "lesson-light");
 

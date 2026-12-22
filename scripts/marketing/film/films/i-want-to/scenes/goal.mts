@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels and beats. */
-/** One goal lands in the app's own box. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -27,7 +26,6 @@ function boxOf(now: Moment) {
   return known;
 }
 
-/** Typed at the speed of someone who knows what they want. */
 const TYPED = { from: 0.35, to: 2.6 };
 
 export const goal = shot("goal", 6, (now) => {
@@ -37,7 +35,6 @@ export const goal = shot("goal", 6, (now) => {
   const typed = Math.floor(along(beat, TYPED.from, TYPED.to) * count);
   const end = piece.letters[typed] ?? 0;
 
-  // Close enough to read a letter at a time, then far enough to see it was the app all along.
   const back = both(along(beat, 2.9, 3.7));
   const wide = pick(1440, 960);
   const near = pick(3, 3.5);
@@ -51,7 +48,6 @@ export const goal = shot("goal", 6, (now) => {
   const flight = both(along(beat, 4.2, 5));
   const letter = piece.line.height * scale;
 
-  // It leaves the words by going under them, and lands on the button's corner, clear of its name.
   const from = { x: drift + (end + 1) * scale, y: y + middle * scale };
 
   const to = {

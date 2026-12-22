@@ -14,9 +14,7 @@ export type Lesson = {
   close: number;
   layers: (now: Moment, lens: Lens) => Layer[];
   open: number;
-  /** When the answer is right, and the red sweep starts. */
   right: number;
-  /** Where the learner's dot waits, clear of the words. */
   rest: Spot;
   /** Pixels of the frame for each of the app's own. */
   size: readonly [number, number];
@@ -28,7 +26,6 @@ const CARD = "#f8f8f6";
 const RIGHT = "#e2eef8";
 const LINE = "#4591ea";
 
-/** How many of these beats have come. */
 const passed = (beat: number, beats: readonly number[]) => beats.filter((at) => beat >= at).length;
 
 function set(now: Moment, lens: Lens, size: number) {
@@ -55,10 +52,8 @@ function set(now: Moment, lens: Lens, size: number) {
   };
 }
 
-/** Only the bar's verdict fits the time there is to read it, so it's shown larger. */
 const GROWN = 1.35;
 
-/** The app's own bar with its verdict, coming up from the bottom of the window. */
 function verdict(
   now: Moment,
   lens: Lens,
@@ -78,7 +73,6 @@ function verdict(
   ];
 }
 
-/** Which picture of the scale shows: still, or part of the way through its swing. */
 function swing(beat: number) {
   const [tip, level] = BEATS.scale.taps;
   const step = (from: number) => Math.min(SWING.steps, Math.floor((beat - from) * SWING.steps));
@@ -94,7 +88,6 @@ function swing(beat: number) {
   return beat >= tip ? `scale-tip-${step(tip)}` : "scale-start";
 }
 
-/** The app's window is a little wider than its pictures. */
 const SIZE = [2.85, 2.6] as const;
 
 const scale: Lesson = {
@@ -165,7 +158,6 @@ const BANK = {
   ],
 } as const;
 
-/** Heights of the driver's line and of the answer, with the words it has so far. */
 const TALK = {
   en: { answer: [73, 73, 73, 73, 73, 118, 118], bank: 74, say: -66, who: 101 },
   pt: { answer: [72, 72, 72, 72, 72, 117, 117], bank: 82, say: -50, who: 123 },
@@ -211,12 +203,10 @@ const talk: Lesson = {
       x: x - 168 + 13,
       y: TALK[lang].bank + y + 14,
     })),
-    // Out of the way of what the app says next.
     { at: BEATS.talk.right + 0.2, x: 146, y: -70 },
   ],
 };
 
-/** How each exam lesson is laid out, and where its slider's track runs, in the app's own pixels. */
 const CURVE = {
   en: {
     bar: 122,
@@ -236,7 +226,6 @@ const CURVE = {
   },
 } as const;
 
-/** What the slider reads under the finger: past the answer, then back to it. */
 function valueAt(lang: Lang, beat: number) {
   const { best, from, past, step } = SLIDE[lang];
   const [start, end] = BEATS.exam.slide;
@@ -248,7 +237,6 @@ function valueAt(lang: Lang, beat: number) {
   return Math.round(value / step) * step;
 }
 
-/** The slider's thumb, from the window's center. */
 function thumb(lang: Lang, value: number) {
   const { top, track, y } = CURVE[lang];
   const [from, long, most] = track;
@@ -296,7 +284,6 @@ const exam: Lesson = {
 
 export const LESSONS = { exam, scale, talk } as const;
 
-/** How open a lesson's window is. */
 export function opened({ close, open }: Lesson, beat: number) {
   const part = clamp((beat - open) / 1.5);
   return (1 - (1 - part) ** 4) * (1 - ramp(beat, close, close + 0.9));

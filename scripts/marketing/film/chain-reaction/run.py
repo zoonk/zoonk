@@ -40,7 +40,6 @@ def smooth(u):
 
 
 def spline(points, step=0.1):
-    """A Catmull-Rom curve through the points, resampled evenly along its length."""
     p = np.array(points, float)
     if len(p) == 2:
         dense = np.linspace(p[0], p[1], 400)
@@ -82,7 +81,6 @@ class Roll:
             raise ValueError(f"This rail asks the ball to roll back: {speeds}")
         self.speeds = speeds
         self.marks = marks
-        # Constant pull between two marks, so the rail between them is straight in height.
         fall = np.interp(self.s, [m[0] for m in marks], np.r_[0, np.cumsum([k * (b[0] - a[0]) for k, a, b in zip(slopes, marks, marks[1:])])])
         width = 25
         kernel = np.hanning(2 * width + 1)
@@ -122,12 +120,10 @@ OPEN = 49.0
 BELL = 52.0
 
 
-# --- Dominoes -----------------------------------------------------------------------------------------------
 TALL, THICK, WIDE, APART = 4.0, 0.62, 2.1, 1.95
 
 
 def domino_line():
-    """Three passes across the plinth, joined by two turns."""
     turn = 6.5
     line = [np.column_stack([np.linspace(27, 60, 200), np.full(200, -13.0)])]
     a = np.linspace(-np.pi / 2, np.pi / 2, 200)
@@ -147,14 +143,11 @@ def domino_line():
 
 
 class Dominoes:
-    """The front one falls; every one behind leans on the next, touching it and never passing through."""
-
     def __init__(self):
         self.spots, self.yaw, self.gap = domino_line()
         count = len(self.spots)
         bend = np.abs(np.angle(np.exp(1j * np.diff(self.yaw))))
         self.room = np.r_[THICK + WIDE / 2 * np.sin(bend), THICK]
-        # The wave starts gently and settles to the speed dominoes this tall really run at.
         speed = 1 - 0.55 * np.exp(-np.arange(count - 1) / 5)
         wait = 1 / speed
         self.hits = TOPPLE * BEAT + np.r_[0, np.cumsum(wait)] / wait.sum() * (TOPPLED - TOPPLE) * BEAT
@@ -171,7 +164,6 @@ class Dominoes:
             return out
         front = min(np.searchsorted(self.hits, t, "right") - 1, count - 1)
         if front == count - 1:
-            # The last one falls against the ball's stop and rests there.
             u = (t - self.hits[-1]) / 0.12
             out[-1] = self.rest() * min(u, 1) ** 1.6
         else:
@@ -186,10 +178,7 @@ class Dominoes:
         return 0.62
 
 
-# --- The glass funnel ---------------------------------------------------------------------------------------
 class Funnel:
-    """A gravity well: the ball orbits faster and tighter until it drops down the middle."""
-
     center = np.array([98.0, 0.6])
     pull = 25.0
     cone = 0.24
@@ -215,7 +204,6 @@ class Funnel:
     def solve(self, keep=False):
         k, dt = self.pull, STEP / 2
         r, f = self.rim, np.arccos(-self.side())
-        # Enters along the rail, straight along the table.
         vr, vf = self.speed * np.cos(f), -self.speed * np.sin(f) / r
         track, t = [], 0.0
         while r > self.throat and t < 12:
@@ -237,7 +225,6 @@ class Funnel:
         return t
 
     def side(self):
-        """How far before the funnel's middle the ball comes over the rim, as a share of the radius."""
         return 0.46
 
     def at(self, t):
@@ -246,23 +233,19 @@ class Funnel:
         return np.stack([self.center[0] + r * np.cos(f), self.center[1] + r * np.sin(f), self.height(r)], -1)
 
     def turns(self):
-        """The times the ball passes the front of the funnel."""
         f = self.track[:, 2]
         laps = np.floor((f + np.pi / 2) / (2 * np.pi))
         return self.enter + self.track[1:, 0][np.diff(laps) != 0]
 
 
-# --- Everything, in order -----------------------------------------------------------------------------------
 class Run:
     def __init__(self):
         t = BEAT
         self.dominoes = Dominoes()
 
-        # Ball one: from the phone to the first domino.
         first = self.dominoes.spots[0]
         self.one = Roll([(9.0, 0.5), (15, -1.5), (19.5, -8.5), (first[0] - THICK - BALL, first[1])], PLINTH + 3.5, 0.0, [(0, LOOSE * t), (None, TOPPLE * t)])
 
-        # Ball two: the last domino pushes it into the funnel.
         last = self.dominoes.spots[-1]
         well = Funnel.center
         over = (well[0] - Funnel.rim * 0.46, well[1] + Funnel.rim * np.sqrt(1 - 0.46**2))
@@ -275,7 +258,6 @@ class Run:
         into = self.two.at(self.two.end)
         self.pan_x, self.pan_y = 131.0, well[1]
         drop = 0.07
-        # The chute under the funnel, then a short rail to the balance.
         self.fall, self.elbow = 0.09, 0.17
         ride = 0.8
         leave = PAN * t - drop - ride - self.elbow - self.fall
@@ -285,15 +267,12 @@ class Run:
         out = (well[0] + self.chute[1], well[1], self.chute[0] - self.chute[1])
         self.three = Roll([out[:2], (self.pan_x - 3.0, self.pan_y)], out[2], 38.0, [(0, leave + self.fall + self.elbow), (None, PAN * t - drop)])
 
-        # The balance starts tipped, since one side weighs more, and the ball makes both sides equal.
         self.arm = 9.0
         self.hang = 10.0
         self.pivot = np.array([self.pan_x + self.arm, self.pan_y])
         self.tilt0 = np.radians(16)
-        # What a pan's floor is under the beam's end, so the ball drops two centimeters onto it.
         self.level = self.three.z[-1] - BALL - G * drop**2 / 2 - self.arm * np.sin(self.tilt0)
 
-        # Ball four: let go by the balance, over the piano's levers, past the tape and up to the exam's gate.
         start = self.pan_x + 2 * self.arm + 6.5
         speed = 16.8
         self.space = speed * t / 2
@@ -307,14 +286,11 @@ class Run:
             0.0,
             [(0, TRIP * t), (self.keys[0] - start, NOTES * t), (self.keys[-1] - start, (NOTES + 3.5) * t), (self.play - start, TALK * t), (None, GATE * t)],
         )
-        # Ball four again, once the gate is up: down the last rail to the bell.
         rest = self.four.at(self.four.end)
         self.five = Roll([(self.gate, y), (self.gate + 13, y - 0.5), (self.gate + 31, y - 3.5)], rest[2], 0.0, [(0, (OPEN + 0.12) * t), (None, BELL * t)])
 
-    # Balls ---------------------------------------------------------------------------------------------------
     def ball_one(self, t):
         p = self.one.at(t)
-        # It gives its push to the domino and settles back on the rail.
         u = np.maximum(t - self.one.end, 0)
         p[..., 0] -= 0.9 * (1 - np.exp(-u * 5))
         return p
@@ -338,7 +314,6 @@ class Run:
         f = self.funnel
         orbit = (t >= f.enter) & (t < f.leave)
         out[orbit] = f.at(t[orbit])
-        # Down the stem, still turning, then round the elbow.
         _, r0, f0, _, w0 = f.track[-1]
         stem = (t >= f.leave) & (t < f.leave + self.fall)
         u = (t[stem] - f.leave) / self.fall
@@ -363,14 +338,12 @@ class Run:
         side += v / 8.5 * np.exp(-1.8 * u) * np.sin(8.5 * u) * 0.5
         floor = self.pan(t[rest], -1)
         hop = 0.22 * np.abs(np.sin(np.minimum(u, 0.16) / 0.08 * np.pi)) * np.exp(-u * 8)
-        # The pan is a shallow bowl, so the ball rises a little as it rolls to its side.
         out[rest] = floor + np.stack([side, np.zeros_like(u), BALL + side**2 / 26 + hop], -1)
         return out
 
     def ball_three(self, t):
         t = np.asarray(t, float)
         out = self.four.at(t)
-        # A short knock back from the gate.
         u = t - self.four.end
         held = (u >= 0) & (t < self.five.start)
         out[held, 0] -= 0.5 * np.abs(np.sin(np.minimum(u[held], 0.44) / 0.22 * np.pi)) * np.exp(-u[held] * 6)
@@ -383,7 +356,6 @@ class Run:
         out[after] -= way * (2.4 * (1 - np.exp(-u * 3)))[:, None]
         return out
 
-    # Parts ---------------------------------------------------------------------------------------------------
     def finger(self, t):
         """How far the finger is from the glass: 1 away, 0 touching, a little under 0 while it pushes the phone."""
         u = np.asarray(t) - PRESS * BEAT
@@ -394,19 +366,16 @@ class Run:
 
     @staticmethod
     def weight(t):
-        """How far the steel weight still has to slide before it lands on the finger's tail."""
         touch = PRESS * BEAT - 0.42
         t = np.asarray(t, float)
         return np.where(t < touch, 10.0 * (1 - np.clip((t + 0.1) / (touch + 0.1), 0, 1) ** 1.25), 0)
 
     def nod(self, t):
-        """The phone tips back in its cradle when it's pressed, which lets the ball go."""
         u = np.asarray(t) - PRESS * BEAT
         return np.where(u < 0, 0, np.radians(4) * (1 - np.exp(-u * 11) * np.cos(17 * u)))
 
     @staticmethod
     def flip(t, beat, quick=16.0, bounce=0.15):
-        """A small part that snaps from one stop to the other."""
         u = np.asarray(t) - beat * BEAT
         done = 1 - np.exp(-quick * np.maximum(u, 0)) * (1 + quick * np.maximum(u, 0) * 0.6)
         return np.where(u < 0, 0, done + bounce * np.exp(-9 * np.maximum(u, 0)) * np.sin(np.minimum(np.maximum(u, 0) * 22, np.pi)))
@@ -423,12 +392,10 @@ class Run:
         return np.where(u < 0, rise, fall * back)
 
     def lever(self, t, x, roll):
-        """How far a lever between the rails is pushed down, from the ball over it."""
         p = roll(np.asarray(t))
         return np.exp(-(((p[..., 0] - x) / 0.95) ** 4))
 
     def paddles(self, t, x, reach):
-        """A wheel over the rail: the ball pushes one blade along, then the wheel runs on by itself."""
         t = np.asarray(t, float)
         push = np.arcsin(np.clip((self.four.at(t)[:, 0] + BALL - x) / reach, 0, np.sin(0.72)))
         free = int(np.argmax(push >= 0.72 - 1e-3))
@@ -437,12 +404,10 @@ class Run:
         return np.where(t < t[free], push, 0.72 + speed * 1.4 * (1 - np.exp(-u / 1.4)))
 
     def reels(self, t):
-        """The reels' turn, in radians: they spin up when the key goes down and keep going."""
         u = np.maximum(np.asarray(t) - TALK * BEAT, 0)
         return -3.4 * (u - 0.25 * (1 - np.exp(-u / 0.25)))
 
     def dial(self, t):
-        """The lock's number wheel, in numbers: it starts on a blank and clicks round to the answer."""
         out = np.zeros_like(np.asarray(t, float))
         for beat in TICKS:
             out = out + self.flip(t, beat - 0.12, 38, 0.12)
@@ -452,7 +417,6 @@ class Run:
         return self.flip(t, OPEN, 22, 0.12)
 
     def swing(self, t):
-        """The bell on its hanger, in radians."""
         u = np.maximum(np.asarray(t) - BELL * BEAT, 0)
         return np.radians(13) * np.exp(-0.7 * u) * np.sin(6.8 * u)
 

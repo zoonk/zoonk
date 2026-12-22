@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** The learner on the map: one red dot, and the window it opens. */
 import { type Moment } from "../../stage.mts";
 import { type View, clamp, mix, project, ramp } from "../../start-anywhere/camera.mts";
 import { type Lens, type Spot, travel } from "../../start-anywhere/lens.mts";
@@ -20,7 +19,6 @@ export const GOAL = { tall: { width: 840, y: 640 }, wide: { width: 1080, y: 430 
 export const typed = ({ beat, lang }: Moment) =>
   Math.round(clamp((beat - BEATS.goal - 0.6) / 2.4) * STORY[lang].goal.length);
 
-/** Just after the last letter typed: the learner's dot is the cursor. */
 function caretOf(now: Moment): Spot {
   const { width, y } = GOAL[cutOf(now)];
   const size = width / 328;
@@ -28,7 +26,6 @@ function caretOf(now: Moment): Spot {
   return { x: (now.width - width) / 2 + (at + 11) * size, y: y + 34.5 * size };
 }
 
-/** Between two lessons the dot leaps from the star it leaves to the one that lights up. */
 function hop({ beat }: Moment, view: View): Spot {
   const [from, to] =
     beat < BEATS.talk.close ? (["scale", "talk"] as const) : (["talk", "exam"] as const);
@@ -43,7 +40,6 @@ function hop({ beat }: Moment, view: View): Spot {
   };
 }
 
-/** The learner's dot: at home on the map, out to press what the app shows, and inside each lesson. */
 export function you(now: Moment, view: View, lens: Lens, open: Lesson | undefined): Spot {
   const { beat, lang, pick } = now;
   const home = project(view, 0, 0);

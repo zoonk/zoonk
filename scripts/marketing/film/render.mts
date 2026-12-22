@@ -22,7 +22,6 @@ import { type Film, type Lang, type Moment, SIZES, type Shot } from "./stage.mts
 const FRAME_DIGITS = 5;
 const SECONDS_PER_MINUTE = 60;
 const JPEG_QUALITY = 97;
-/** Device pixels for each of the stage's own: 4K wide, 1080 × 1920 tall. */
 const SCALES = { tall: 1, wide: 2 } as const;
 const DRAFT_SCALE = 0.5;
 /** FFmpeg's own encoder pushes hard drum hits 3 dB over the mix, into clipping. Apple's doesn't. */
@@ -140,7 +139,6 @@ async function saveStills(wanted: string[]) {
 
 const beatsOf = (shots: Shot[]) => shots.reduce((sum, { beats }) => sum + beats, 0);
 
-/** The chosen shots, and where they start and how long they last, in seconds. */
 function chosen() {
   const first = values.from ? named(film.shots, values.from) : 0;
   const last = values.to ? named(film.shots, values.to) : film.shots.length - 1;
@@ -154,7 +152,6 @@ function chosen() {
   };
 }
 
-/** Every frame of the chosen shots, as the shot it belongs to and the beat it falls on. */
 const timeline = () =>
   chosen().shots.flatMap((shot) =>
     Array.from({ length: shot.beats * perBeat }, (_, index) => ({ beat: index / perBeat, shot })),

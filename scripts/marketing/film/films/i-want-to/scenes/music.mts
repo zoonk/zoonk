@@ -14,16 +14,13 @@ import { COLORS, type Point, bend, fit, set } from "../../../i-want-to/type.mts"
 import { type Moment } from "../../../stage.mts";
 import { block, corner, cursor, opening, say, shot, want } from "./shot.mts";
 
-/** Half the height of a small letter, in its own size: where a note's middle is. */
 const X_MIDDLE = 0.27;
 
-/** The staves: how far apart their lines are, and where each middle one sits. The first ones hold the words. */
 const STAFF = {
   tall: { gap: 80, middles: [650, 1050, 1450, 1850] },
   wide: { gap: 138, middles: [650] },
 };
 
-/** The cursor lies down and becomes the staff's middle line while the words go to their corner. */
 export const start = shot("start", 3, (now) => {
   const { beat, width } = now;
   const { rows, size, x, y } = opening(now);
@@ -90,12 +87,10 @@ const PLAYED = {
   pt: [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75],
 } as const;
 
-/** The wave that runs down the staff at the end and throws the letters off. */
 const THROW = { at: 2.9, force: 150, x: 0.12 } as const;
 
 const SPEED = 1.35;
 
-/** How far the wave has pushed a point across the frame. */
 function push({ beat, width }: Moment, x: number) {
   const age = beat - THROW.at;
 
@@ -110,7 +105,6 @@ function push({ beat, width }: Moment, x: number) {
   );
 }
 
-/** The letters are the notes: each sits at its pitch, and hops in cobalt when it's played. */
 export const music = shot("music", 4, (now) => {
   const { beat, lang, pick, width } = now;
   const { gap, middles } = pick(STAFF.wide, STAFF.tall);
@@ -147,7 +141,6 @@ export const music = shot("music", 4, (now) => {
         const hop = note > 0 && note < 0.36 ? Math.sin((note / 0.36) * Math.PI) * gap * 0.55 : 0;
         const center = (middles[row] ?? 0) - ((TUNE[played] ?? 0) * gap) / 2 - hop;
         const middle = left + letter.x + letter.width / 2;
-        // The wave throws each letter as it passes.
         const passed = (middle / width - THROW.x) / SPEED / 1.35 + 0.08;
         const age = Math.max(0, beat - THROW.at - passed);
         const side = played % 2 ? 1 : -1;

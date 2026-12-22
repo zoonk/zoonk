@@ -1,7 +1,3 @@
-/**
- * The Zoonk 2.0 launch film, in the cutouts style: a joke per subject, each one a real piece of the
- * app cut out of paper.
- */
 import { type Film } from "../../stage.mts";
 import { call } from "./scenes/call.mts";
 import { any, cover, go } from "./scenes/ending.mts";

@@ -1,7 +1,5 @@
 import { BOLT, BRAIN } from "../../logo.mts";
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** What stands over the map: the goal, the plan and every line. */
-/** The box where a goal is typed, with the app's button under it, both over the map. */
 import { type Layer, type Moment } from "../../stage.mts";
 import { type View, project, ramp } from "../../start-anywhere/camera.mts";
 import { words } from "../../start-anywhere/lens.mts";
@@ -62,7 +60,6 @@ export function goal(now: Moment): Layer[] {
   ];
 }
 
-/** The plan as the app shows it, next to the path it stands for. */
 export function plan(now: Moment): Layer[] {
   const { asset, beat, lang, pick } = now;
 
@@ -118,7 +115,6 @@ export function plan(now: Moment): Layer[] {
   ];
 }
 
-/** What each lesson is for, beside its window. */
 export function captions(now: Moment): Layer[] {
   const { lang, pick } = now;
   const cut = cutOf(now);
@@ -140,7 +136,6 @@ export function captions(now: Moment): Layer[] {
   });
 }
 
-/** The last line, with the whole sky for its full stop. */
 export function ending(now: Moment): Layer[] {
   const { lang, pick } = now;
   const cut = cutOf(now);
@@ -157,7 +152,6 @@ export function ending(now: Moment): Layer[] {
       on: BEATS.end - 0.3,
       size,
       x: stop.x - size * 0.13,
-      // The dot sits on the last line's baseline.
       y: stop.y + size * 0.1 - size * (rows * 1.02 - 0.18),
     }),
     ...words(now, "zoonk.com", {
@@ -172,7 +166,6 @@ export function ending(now: Moment): Layer[] {
   ];
 }
 
-/** The logo, next to the address. */
 export function mark(now: Moment) {
   const { beat, lang, pick } = now;
   const stop = STOP[cutOf(now)][lang];

@@ -27,7 +27,6 @@ const scraps = [
   wide: readonly number[];
 }[];
 
-/** The beats his jaw opens on: his words, then a gasp at the answer. */
 const SPOKEN = {
   en: [0.25, 0.65, 1.35, 1.75, 2.35, 2.75, 3.15, 4],
   pt: [0.5, 1, 1.45, 1.9, 2.35, 2.75, 4],

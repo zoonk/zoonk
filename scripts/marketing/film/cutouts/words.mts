@@ -4,9 +4,7 @@ import { COLORS, type Color, pose } from "./paper.mts";
 
 type Words = {
   color?: Color;
-  /** The most the words may take across. */
   fit: number;
-  /** The beat they're gone. */
   gone?: number;
   id: string;
   /** The beat each word lands on, or the first one's, with the rest a quarter beat apart. */
@@ -19,7 +17,6 @@ type Words = {
 
 const PRINT = [1.16, 1.05, 0.98, 1];
 
-/** Words printed straight onto the scene, one at a time. `\n` starts a line. */
 export function print(
   { beat }: Moment,
   text: string,

@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
-/** One camera over the map: where it looks, from how far, and how it flies between two places. */
 
 /** A place on the map, held at a spot of the frame. `zoom` is pixels per unit of the map. */
 export type Key = {
@@ -23,11 +22,9 @@ export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.m
 export const mix = (from: number, to: number, part: number) => from + (to - from) * part;
 export const smooth = (part: number) => part * part * (3 - 2 * part);
 
-/** From 0 to 1 between two beats, eased at both ends. */
 export const ramp = (beat: number, from: number, to: number) =>
   smooth(clamp((beat - from) / (to - from)));
 
-/** Leaves slowly and arrives fast, or the other way around, by how steep each end is. */
 export const lean = (leave: number, arrive: number) => (part: number) => {
   const gone = part ** leave;
   return gone / (gone + (1 - part) ** arrive);
@@ -45,7 +42,6 @@ function center({ height, width }: Frame, { spot: [left, top], x, y, zoom }: Key
 
 const angle = (value: number) => Math.log(Math.sqrt(value ** 2 + 1) - value);
 
-/** The smoothest flight between two views: up while it travels, down as it lands. */
 function fly(from: View, to: View, part: number): View {
   const [start, end] = [from.width / from.zoom, to.width / to.zoom];
   const [across, down] = [to.x - from.x, to.y - from.y];

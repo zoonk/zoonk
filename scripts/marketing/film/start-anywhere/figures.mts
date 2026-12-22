@@ -1,9 +1,7 @@
 /* oxlint-disable no-magic-numbers -- Drawings, point by point. */
-/** Constellations that turn out to be things people learn, drawn in a box from -1 to 1. */
 
 type Point = readonly [number, number];
 
-/** Lines of points. Each point is a star. */
 export type Figure = readonly (readonly Point[])[];
 
 const turn = (count: number, draw: (part: number) => Point) =>

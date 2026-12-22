@@ -16,7 +16,6 @@ const WORKERS = 4;
 const SETTLE_MS = 700;
 const VERDICT_MS = 1200;
 const TIMEOUT_MS = 10_000;
-/** A phone's whole screen, on the narrow side so its words are large. */
 const PHONE = { height: 591, width: 280 };
 /** For a question whose answer needs more room, or the screen scrolls its first line away. */
 const ROOMY = { height: 663, width: 314 };
@@ -24,13 +23,11 @@ const ROOMY = { height: 663, width: 314 };
 const PLAN = { en: "languagePlan", pt: "pt-BR" } as const;
 const CALL = { en: "store#call.en-US", pt: "store#call" } as const;
 
-/** What the first phone asks, the goal in it and its button. */
 const START = {
   en: { ask: "What do you want to learn?", build: "Build my plan", goal: "speak Spanish" },
   pt: { ask: "O que você quer aprender?", build: "Montar meu plano", goal: "falar inglês" },
 } as const;
 
-/** The studio's sample call and plan, and what this film puts in their place. */
 const SAMPLE: Record<Lang, readonly (readonly [string, string])[]> = {
   en: [
     ["Renting an apartment", "Ordering coffee"],
@@ -62,7 +59,6 @@ async function answer(page: Page) {
   await page.waitForTimeout(VERDICT_MS);
 }
 
-/** The app's start screen: its title, the goal box with the goal typed and its main button. */
 async function start(page: Page, lang: Lang) {
   const { ask, build, goal } = START[lang];
   await page.locator("[data-slot=goal-field] textarea").first().fill(goal);
@@ -77,7 +73,6 @@ async function start(page: Page, lang: Lang) {
       const button = document.createElement("button");
       button.className = "bg-primary text-primary-foreground rounded-xl font-medium";
 
-      // Where the machine's finger lands.
       button.style.cssText =
         "position: fixed; top: 73.5%; left: 16px; right: 16px; height: 58px; font-size: 21px";
 
@@ -93,7 +88,6 @@ async function start(page: Page, lang: Lang) {
   );
 }
 
-/** The call up to one of its lines. */
 const upTo = (lines: number) => async (page: Page) => {
   await page.locator("[role=log]").evaluate((log, shown) => {
     for (const line of [...log.querySelectorAll<HTMLElement>(":scope > [lang]")].slice(shown)) {
@@ -102,7 +96,6 @@ const upTo = (lines: number) => async (page: Page) => {
   }, lines);
 };
 
-/** Takes one weight off a side of the app's own balance, which tips it. */
 const take = (sides: readonly number[]) => async (page: Page) => {
   for (const side of sides) {
     await page.getByRole("button", { name: /1/u }).nth(side).click();

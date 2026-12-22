@@ -45,7 +45,6 @@ const sized = (outlines: number[][], scale: number) =>
     ]),
   );
 
-/** A line of type set at a size, letter by letter. */
 export function set(text: string, size: number): Word {
   const scale = size / EM;
   let x = 0;
@@ -63,14 +62,12 @@ export function set(text: string, size: number): Word {
   return { letters, size, width: x * scale };
 }
 
-/** The size at which every line fits the width, and no more than the most. */
 export function fit(lines: readonly string[], width: number, most = Number.POSITIVE_INFINITY) {
   return Math.min(most, ...lines.map((row) => (width * 100) / set(row, 100).width));
 }
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
-/** Cuts a long straight side into short ones, so it can bend. */
 function bendable(outline: Point[], longest: number) {
   return outline.flatMap((point, index) => {
     const [x, y] = point;
@@ -84,7 +81,6 @@ function bendable(outline: Point[], longest: number) {
   });
 }
 
-/** A letter's outline with every point put where `place` says. */
 export function bend(letter: Letter, place: Place, longest = 14) {
   return letter.outlines
     .map((outline) => {
@@ -98,7 +94,6 @@ export function bend(letter: Letter, place: Place, longest = 14) {
     .join("");
 }
 
-/** A whole line as one path, from its left end on its baseline. */
 export function line(text: string, size: number, x = 0, y = 0) {
   return set(text, size)
     .letters.map((letter) =>
@@ -112,7 +107,6 @@ export function line(text: string, size: number, x = 0, y = 0) {
     .join("");
 }
 
-/** Whether a point is inside a set word's ink. */
 export function inked(word: Word, x: number, y: number) {
   return word.letters.some((letter) => {
     let inside = false;

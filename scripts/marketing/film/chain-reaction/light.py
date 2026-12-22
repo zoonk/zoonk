@@ -13,16 +13,11 @@ import shots
 SUN = (-50, 34)
 # A shutter of 108 degrees: the ball streaks and the machines stay sharp.
 SHUTTER = 0.3
-# The window whose sun lands behind the funnel.
 BOWL = 2
 BACK, RIM = 5.0, 3.2
 
 
 def pane(name, center, turn, size, gap, clear=False):
-    """A window's frame and bars between the sun and the table, only there to throw a shadow.
-
-    A `clear` one has a single sheet of glass in its upper half, so a plain patch of sun lands on the wall.
-    """
     across, up = size
     holder = kit.empty(name, at=center, turn=turn)
     for x in np.arange(-across / 2, across / 2 + 1, gap[0]):
@@ -39,7 +34,6 @@ def pane(name, center, turn, size, gap, clear=False):
 
 
 def leaves(center, turn, count=260):
-    """A tree outside, a little of it across the light."""
     rng = np.random.default_rng(8)
     holder = kit.empty("tree", at=center, turn=turn)
     for _ in range(count):
@@ -49,7 +43,6 @@ def leaves(center, turn, count=260):
 
 
 def engine(scene, samples):
-    """Cycles on the graphics card."""
     scene.render.engine = "CYCLES"
     cycles = scene.cycles
     settings = bpy.context.preferences.addons["cycles"].preferences
@@ -67,7 +60,6 @@ def engine(scene, samples):
 
 
 def screens(scene, chosen):
-    """Only the phones' screens, on black, in the same lens: white stays white and the app keeps its contrast."""
     looks.screens_only()
     scene.world = bpy.data.worlds.new("dark")
     scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
@@ -89,7 +81,6 @@ def up(scene, chosen):
     turn.inputs["Rotation"].default_value = (0, 0, np.radians(chosen.room))
     tree.links.new(tree.nodes.new("ShaderNodeTexCoord").outputs["Generated"], turn.inputs[0])
     tree.links.new(turn.outputs[0], sky.inputs[0])
-    # Blue sky fills the shade the warm sun leaves.
     cool = tree.nodes.new("ShaderNodeMix")
     cool.data_type, cool.blend_type = "RGBA", "MULTIPLY"
     cool.inputs[0].default_value, cool.inputs[7].default_value = 1, (0.66, 0.94, 1.45, 1)
@@ -104,18 +95,15 @@ def up(scene, chosen):
     sun = bpy.data.objects.new("sun", data)
     scene.collection.objects.link(sun)
     sun.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
-    # Windows all along the room, so light and shade cross every machine.
     face = (0, 0, around)
     for i in range(-3, 9):
         spot = Vector((-90 + i * 74, 0, 34)) + way * 330
         pane("window", spot, face, (52, 128), (17.4, 32, 3.4), i == BOWL)
         side = Vector((np.cos(around), np.sin(around), 0))
-        # The wall between two windows, and the one over them, which keeps the sun off the top of the back wall.
         pier = ((15, 6, 144), side * 32 - Vector((0, 0, 60))) if i == BOWL - 1 else ((15, 6, 260), side * 32)
         for size, at in (pier, ((64, 6, 400), Vector((0, 0, 263)))):
             wall = kit.box("window wall", size, "floor", 0, at=spot + at, turn=face)
             wall.visible_camera = wall.visible_glossy = wall.visible_diffuse = False
-    # Tall panes of plain light that only reflections see, so glass and brass get the long highlights a window gives.
     for x, y, z, wide in ((250, -90, 90, 18),):
         glow = bpy.data.lights.new("glow", "AREA")
         glow.shape, glow.size, glow.size_y = "RECTANGLE", wide, 60
@@ -125,8 +113,6 @@ def up(scene, chosen):
         thing.location = (x, y, z)
         thing.rotation_euler = (Vector((x, y, z)) - Vector((x + 14, 2, 20))).to_track_quat("Z", "Y").to_euler()
         thing.visible_diffuse = thing.visible_camera = thing.visible_transmission = False
-    # Sun from behind and over the funnel, off a high window we never see. One light warms the table under the glass.
-    # The other is a thin strip that only reflections see: it draws the bowl's rim and curve, and tops the ball.
     for name, deep, bright in (("back", 11, BACK), ("rim", 1.8, RIM)):
         back = bpy.data.lights.new(name, "AREA")
         back.shape, back.size, back.size_y = "ELLIPSE", 74, deep

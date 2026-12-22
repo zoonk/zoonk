@@ -1,4 +1,3 @@
-/** Adds the "Build my plan" button to the studio's goal box, which shows without it. */
 import { type Page } from "@playwright/test";
 
 /** `look` is the classes of the app's own main button, which the box's button wears at its own size. */

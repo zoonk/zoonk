@@ -3,10 +3,8 @@ import { along, mix, words } from "../../../i-want-to/poster.mts";
 import { COLORS } from "../../../i-want-to/type.mts";
 import { type Layer } from "../../../stage.mts";
 
-/** A fingertip's width. */
 const TIP = 74;
 
-/** Rows of a line of type, one under another. */
 export const stack = (
   text: string,
   { by = 0.95, color = "ink", size, x, y }: Parameters<typeof words>[1] & { by?: number },
@@ -16,7 +14,6 @@ export const stack = (
     .map((row, index) => words(row, { color, size, x, y: y + index * size * by }))
     .join("");
 
-/** A captured piece of the app as a card. */
 export function card(
   id: string,
   {
@@ -35,10 +32,6 @@ export function card(
   };
 }
 
-/**
- * The film's cursor when it leaves the letters: a bar that rounds into the dot of a fingertip, as
- * `press` goes from 0 to 1. `x` and `y` are its middle.
- */
 export function pointer({
   height,
   press,
@@ -58,6 +51,5 @@ export function pointer({
   };
 }
 
-/** A fingertip's tap: down on the beat, and up again. */
 export const tap = (beat: number, at: number) =>
   1 - 0.35 * Math.sin(along(beat, at - 0.15, at + 0.25) * Math.PI);

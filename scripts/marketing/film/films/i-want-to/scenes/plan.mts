@@ -4,10 +4,8 @@ import { fit, set } from "../../../i-want-to/type.mts";
 import { card, pointer, tap } from "./piece.mts";
 import { say, shot } from "./shot.mts";
 
-/** Where each lesson's row starts in the captured plan, as a part of its height. */
 const ROWS = [0.455, 0.65, 0.755, 0.86, 1] as const;
 
-/** The verdict's height in the capture, as a part of its width. */
 const VERDICT = 0.3;
 const VERDICT_COLOR = "#e4effb";
 
@@ -18,7 +16,6 @@ export const plan = shot("plan", 8, (now) => {
   const size = fit(rows, pick(740, 900), pick(230, 300));
   const one = fit([rows.join(" ")], 920);
   const wide = pick(980, 960);
-  // The top of the capture is only its picture of a path, and the lessons matter more.
   const crop = 0.212;
   const tall = (wide * 1724) / 1440;
   // The vertical cut has room for one thing at a time: the words, then the plan, whose rows land on the same beats.
@@ -91,7 +88,6 @@ export const plan = shot("plan", 8, (now) => {
   };
 });
 
-/** The question, as large as the frame takes it: this is what learning here looks like. */
 export const answer = shot("answer", 12, (now) => {
   const { beat, height, lang, pick, width } = now;
   const rows = say(now).start.split("\n");
@@ -105,7 +101,6 @@ export const answer = shot("answer", 12, (now) => {
   const row = at.y + wide * (lang === "en" ? 0.238 : 0.313);
   const hop = both(along(beat, 5.5, 6.25));
   const done = spring(beat - 7.25, 8);
-  // The verdict comes up over the other answers on the wide cut, as it does in the app, and hides them.
   const under = wide * VERDICT;
   const below = pick(row + wide * 0.09, at.y + tall + 22);
   const deep = pick(height - 40 - below, under);

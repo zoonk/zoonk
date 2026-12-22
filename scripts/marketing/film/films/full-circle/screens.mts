@@ -18,7 +18,6 @@ import { addGoalButton } from "../../goal-button.mts";
 const WORKERS = 4;
 const WIDTH = 360;
 
-/** How much of each screen the film shows, from its top, on the wide and the vertical cut. */
 const SHOWN = { tall: 520, wide: 404 } as const;
 const EARTH_SHOWN = { tall: 360, wide: 360 } as const;
 const CALL_SHOWN = { tall: 520, wide: 520 } as const;
@@ -34,9 +33,7 @@ const RADIUS_PIXELS = 820;
 
 const GOAL = { en: "speak Spanish", pt: "passar no Enem" } as const;
 const BUILD = { en: "Build my plan", pt: "Montar meu plano" } as const;
-/** The goal box alone on a small phone, sharp enough to fill a 4K frame, with room for its corners. */
 const GOAL_PHONE = { height: 260, scale: 9, top: 30, width: 280 };
-/** Pictures of the goal being typed, a letter or so apart. */
 const KEYSTROKES = 14;
 const PLAN = { en: "languagePlan", pt: "pt-BR" } as const;
 const CALL = { en: "store#call.en-US", pt: "store#call" } as const;
@@ -48,11 +45,9 @@ type Circle = { radius: number; x: number; y: number };
 
 type Screen = {
   act?: (page: Page, lang: Lang) => Promise<void>;
-  /** The app's own circle, by its `data-slot`. */
   circle?: string;
   name: string;
   shown?: Record<Cut, number>;
-  /** How much of the slot the circle fills, when it's drawn inside a picture. */
   share?: number;
   view: (lang: Lang) => string;
 };
@@ -65,7 +60,6 @@ const percent = (name: string, act?: Screen["act"]): Screen => ({
   view: () => "exam-question",
 });
 
-/** Scrolls the keys up under the lesson's bar, with room added below so they can go that far. */
 async function showKeys(page: Page) {
   await page
     .locator("[data-slot=piano-keyboard]")
@@ -137,7 +131,6 @@ const studio: string = base;
 const out = resolve(folder);
 const circles: Record<string, Circle & { close: { width: number; x: number; y: number } }> = {};
 
-/** The roundest thing in the slot: the slot itself, or a mark inside it. */
 async function measure(page: Page, selector: string, share = 1): Promise<Circle> {
   const box = await page
     .locator(selector)
@@ -218,7 +211,6 @@ async function capture(browser: Browser, { cut, lang, screen }: Job) {
   }
 }
 
-/** The classes of a page's main button, so the box's own can be drawn like it. */
 async function buttonClasses(browser: Browser, lang: Lang) {
   const { page } = await openPhone({
     base: studio,
@@ -232,7 +224,6 @@ async function buttonClasses(browser: Browser, lang: Lang) {
   return classes ?? "";
 }
 
-/** The app's goal box as the goal is typed, with its button in it, as the Plan page draws it. */
 async function captureGoal(browser: Browser, lang: Lang) {
   const classes = await buttonClasses(browser, lang);
 
@@ -249,7 +240,6 @@ async function captureGoal(browser: Browser, lang: Lang) {
     const screenshot = await loadCapture(page, `${studio}/${lang}/demo/store#goal.${PLAN[lang]}`);
     await settle(page);
 
-    // The cursor stays on, where it would blink.
     await page.addStyleTag({
       content: `body { padding-top: ${GOAL_PHONE.top}px } textarea { caret-animation: manual }`,
     });

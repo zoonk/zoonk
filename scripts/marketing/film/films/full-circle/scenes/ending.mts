@@ -1,5 +1,4 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
-/** The first cup and an orange slide apart into the two o's of the name, back in the sun. */
 import {
   RADIUS,
   center,
@@ -18,7 +17,6 @@ const TIGHT = -0.045;
 const RING = { center: 0.3165, radius: 0.282, up: 0.269 };
 const BASELINE = 0.855;
 
-/** Where each letter of the name starts, after the ones before it. */
 const FIRST = 0.5978 + TIGHT;
 const SECOND = FIRST + 0.633 + TIGHT;
 
@@ -72,7 +70,6 @@ function ring(now: Moment, name: "latte" | "orange", start: number): Layer[] {
       x: middle.x + shift.x - radius + drop,
       y: middle.y + shift.y - radius + drop * 0.8,
     },
-    // The slice isn't quite round, so it is drawn a touch smaller than the cup's rim.
     disc(now, name, {
       reach: name === "latte" ? 0.99 : 0.985,
       scale,
@@ -84,7 +81,6 @@ function ring(now: Moment, name: "latte" | "orange", start: number): Layer[] {
 
 type Line = { at: number; id: string; size: number; text: string; y: number };
 
-/** A line under the name, in the middle. */
 const under = (now: Moment, { at, id, size, text, y }: Line): Layer[] =>
   now.beat < at
     ? []

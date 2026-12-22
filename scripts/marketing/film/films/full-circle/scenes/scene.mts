@@ -8,7 +8,6 @@ export const seconds = (beat: number) => (beat * 60) / BPM;
 
 type Place = { at?: number; foot?: number };
 
-/** The shade a cloth takes in its own red, and the one everything else takes. */
 const SHADES = { cloth: "60 0 10", plain: "14 10 14" };
 
 const SIZE = 132;
@@ -18,7 +17,6 @@ const linesOf = (now: Moment, word: Word) => {
   return text.replaceAll("/", now.pick("\n", " ")).split("\n");
 };
 
-/** Where a line's words go: bottom left on the wide cut, and above the circle on the vertical one. */
 const spot = (now: Moment, count: number, foot: number) => ({
   x: now.pick(96, 120),
   y: now.pick(990, foot) - count * SIZE,
@@ -26,7 +24,6 @@ const spot = (now: Moment, count: number, foot: number) => ({
 
 const waits = (now: Moment, at: number) => now.beat < at - 1e-6;
 
-/** A little shade on a busy table, so the words over it stay easy to read. Goes under the phone. */
 export function shade(
   now: Moment,
   word: Word,
@@ -49,7 +46,6 @@ export function shade(
       ];
 }
 
-/** White words lying on the picture. */
 export function say(now: Moment, word: Word, { at = 0, foot = 650 }: Place = {}): Layer[] {
   if (waits(now, at)) {
     return [];

@@ -12,12 +12,10 @@ export const light = shot("light", 8, (now) => {
   const yes = beat >= 4;
   const step = Math.floor(beat * 6);
 
-  /** Each ray is a row of dots, and the row is a wave. */
   const rays = Array.from({ length: 14 }, (_, ray) => {
     const angle = (ray / 14) * Math.PI * 2 + 0.2;
     const [from, to] = pick([2.9, 4.1], [3.6, 5.9]);
 
-    // None crosses the words.
     if (angle > from && angle < to) {
       return "";
     }

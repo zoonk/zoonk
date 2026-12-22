@@ -6,19 +6,16 @@ type Words = {
   build: string;
   career: string;
   exam: { ask: string; name: string };
-  /** The goals that flash past, one every sixteenth note. */
   fast: readonly string[];
   flip: { from: string; to: string };
   goal: string;
   hole: string;
   invest: string;
   music: string;
-  /** The last line: it's the viewer's turn. */
   nudge: string;
   plan: string;
   slower: string;
   start: string;
-  /** Two goals the cursor tries out at the end, short enough to type in a breath. */
   tries: readonly [string, string];
   want: string;
 };

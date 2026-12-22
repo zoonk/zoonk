@@ -60,7 +60,6 @@ function elevenlabs(kind: Kind, seconds = 1): Record<string, Record<string, bool
 }
 
 async function make(kind: Kind, { id, seconds, ...said }: z.infer<typeof clip>) {
-  // A gasp or a laugh is an effect. Only words need a voice.
   const speaks = Boolean(said.voice);
 
   const { audio } = await generateSpeech({

@@ -1,4 +1,3 @@
-/** What the captures and the film both count: the scale's swing, and the ball's angle in degrees. */
 export const SWING = { steps: 14 } as const;
 
 /**
