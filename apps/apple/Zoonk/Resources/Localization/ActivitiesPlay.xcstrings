@@ -1077,7 +1077,7 @@
       }
     },
     "playAgain" : {
-      "comment" : "Button after playing a set of tunes: plays the whole set once more.",
+      "comment" : "[replay] Button after playing a set of tunes: plays the whole set once more.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -1119,7 +1119,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시"
+            "value" : "다시 하기"
           }
         },
         "pl" : {
@@ -1137,7 +1137,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekrar"
+            "value" : "Tekrarla"
           }
         }
       }

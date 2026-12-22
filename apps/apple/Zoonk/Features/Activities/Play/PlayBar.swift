@@ -127,7 +127,7 @@ private struct PlayLevels: View {
 struct PlayWords {
   static let again = LocalizedStringResource(
     "playAgain", defaultValue: "Again", table: "ActivitiesPlay",
-    comment: "Button after playing a set of tunes: plays the whole set once more.")
+    comment: "[replay] Button after playing a set of tunes: plays the whole set once more.")
 
   private let isSung: Bool
 
