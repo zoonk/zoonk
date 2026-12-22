@@ -37,7 +37,7 @@ def save(folder, name, left, right):
     both = np.stack([left, right], 1)
     both /= np.abs(both).max() * 1.05
     level = np.abs(both).max(1)
-    first = int(np.argmax(level > 0.09))
+    first = int(np.argmax(level > 0.05))
     with wave.open(str(folder / f"{name}.wav"), "wb") as out:
         out.setnchannels(2), out.setsampwidth(2), out.setframerate(RATE)
         out.writeframes((both[first:] * 32767).astype("<i2").tobytes())
@@ -77,7 +77,7 @@ def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
     speed = np.interp(t, slow, np.convolve(np.pad(speed, 6, "edge"), np.ones(13) / 13, "valid"))
     pace = 0.72 + bend * np.clip(speed, 0, 110) / 200
     where = np.cumsum(pace) % (len(source) - 2)
-    sound = np.interp(where, np.arange(len(source)), source) * (np.clip(speed, 3, 110) / 40) ** 0.5
+    sound = np.interp(where, np.arange(len(source)), source) * (np.clip(speed, 9, 110) / 40) ** 0.5
     # It steps back while someone speaks.
     if quiet:
         sound *= 1 - 0.72 * physics.smooth((t - quiet[0]) / 0.25) * (1 - physics.smooth((t - quiet[1]) / 0.4))
@@ -133,7 +133,7 @@ def main(audio):
     # The cradle settles back, a breath before it lets the ball go.
     add(physics.PRESS + 1.2, "fx/stop", -15, -6)
     add(physics.LOOSE - 0.1, "fx/latch", -9)
-    made(physics.LOOSE, "run-first", -10, rolling(rail, run.ball_one, run.one.start, run.one.end))
+    made(physics.LOOSE, "run-first", -12, rolling(rail, run.ball_one, run.one.start, run.one.end))
 
     # Seventy hits in two seconds blur into a buzz, so a real line of dominoes plays under a few clear ones.
     line = run.dominoes
