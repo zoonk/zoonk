@@ -77,7 +77,7 @@ fun MicrophoneNote() {
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(painterResource(R.drawable.ic_mic), contentDescription = null, Modifier.size(20.dp), tint = quiet)
-        Text(stringResource(R.string.activities_play_listens_here), color = quiet)
+        Text(stringResource(R.string.activities_play_listens_here), color = quiet, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

@@ -39,8 +39,7 @@ internal class PlayWords(
             else -> name(step)
         }
 
-    fun spoken(step: PlayStep.Sounded): String =
-        listOf(spokenName(step), position(step)).filter { it.isNotEmpty() }.joinToString(". ")
+    fun spoken(step: PlayStep.Sounded): String = listOf(spokenName(step), position(step)).filter { it.isNotEmpty() }.joinToString(". ")
 
     /** Where the hands go, in words: what a learner who can't see the drawing hears. */
     private fun position(step: PlayStep.Sounded): String =

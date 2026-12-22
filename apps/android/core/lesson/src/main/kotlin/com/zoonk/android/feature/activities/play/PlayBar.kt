@@ -99,21 +99,26 @@ fun PlayBar(
     }
 
     TaskActionBar {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SoundState(model, snapshot)
-            if (snapshot.stage == PlayStage.Tuning) {
-                OutlinedButton(onClick = model::skipTuning) { Text(stringResource(R.string.activities_play_skip)) }
-            }
-            OutlinedIconButton(onClick = model::pause) {
-                Icon(painterResource(R.drawable.ic_pause), contentDescription = stringResource(R.string.activities_play_pause))
+        TaskActions { main ->
+            Row(
+                main.widthIn(min = WHOLE_BAR),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SoundState(model, snapshot)
+                if (snapshot.stage == PlayStage.Tuning) {
+                    OutlinedButton(onClick = model::skipTuning) { Text(stringResource(R.string.activities_play_skip)) }
+                }
+                OutlinedIconButton(onClick = model::pause) {
+                    Icon(painterResource(R.drawable.ic_pause), contentDescription = stringResource(R.string.activities_play_pause))
+                }
             }
         }
     }
 }
+
+/** Wider than any bar, which caps it: the sound holds the bar's start and Pause its end. */
+private val WHOLE_BAR = 4000.dp
 
 @Composable
 private fun RowScope.SoundState(
