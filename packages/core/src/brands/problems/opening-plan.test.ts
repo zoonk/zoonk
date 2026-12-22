@@ -7,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answerInSteps, mockJobPath, mockVisitor } from "./_test-utils/company-requests";
 import { findGoalAnswer } from "./answer-course";
+import { findAnsweringCompany } from "./company-pages";
 import { startOpeningPlan } from "./start-opening-plan";
 import { findCultureTarget } from "./write-answer";
 
@@ -202,6 +203,26 @@ describe(startOpeningPlan, () => {
       "Answer an upset rider",
       "Practice interview",
     ]);
+  });
+
+  it("lets only the company's own course read its pages, whatever goal uses it", async () => {
+    const [company, other] = await Promise.all([hiringCompany(), hiringCompany()]);
+    mockVisitor({ user: await applicant(company.organizationId) });
+    const goalId = goalIdOf(await prepare(company));
+    const mechanic = await nameLessons(goalId);
+
+    const theirs = await prisma.course.findFirstOrThrow({
+      where: { organizationId: other.organizationId },
+    });
+
+    await expect(findAnsweringCompany(mechanic.courseId)).resolves.toMatchObject({
+      organizationId: company.organizationId,
+    });
+
+    const before = await findAnsweringCompany(theirs.id);
+    await prisma.goal.update({ data: { primaryCourseId: theirs.id }, where: { id: goalId } });
+
+    await expect(findAnsweringCompany(theirs.id)).resolves.toStrictEqual(before);
   });
 
   it("quotes the posting only to the job's own writer, and a team's documents to nobody", async () => {

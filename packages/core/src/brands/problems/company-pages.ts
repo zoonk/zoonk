@@ -9,6 +9,7 @@ import {
 } from "../../library/sources/material-pages";
 import { type SourceTopic, toSourceTitle } from "../../library/sources/source-contract";
 import { CULTURE_DOCUMENT } from "./_utils/asked";
+import { getAnswerChapterKey } from "./answer-chapter";
 
 const MAX_COMPANY_SOURCES = 60;
 const MAX_ANSWER_CHARACTERS = 20_000;
@@ -118,6 +119,9 @@ export async function loadAnswerPages(input: {
 const MAX_CULTURE_CHARACTERS = 20_000;
 const MAX_POSTING_CHARACTERS = 12_000;
 
+/** Answers with no problem behind them: a job, and how the company works. */
+const COMPANY_ANSWERS = ["culture", "opening"] as const;
+
 /** What the company published about how it works, and nothing about its products. */
 export async function loadCulturePages(organizationId: string): Promise<string> {
   const sources = await prisma.source.findMany({
@@ -185,13 +189,20 @@ export async function findAnsweringCompany(
     };
   }
 
-  const opening = await prisma.brandOpening.findFirst({
-    select: { organizationId: true },
-    where: { goals: { some: { primaryCourseId: courseId } } },
+  // Only a course the company owns, written as one of its own answers, reads its pages.
+  const answer = await prisma.chapter.findFirst({
+    select: { homeCourse: { select: { organizationId: true } } },
+    where: {
+      OR: COMPANY_ANSWERS.map((kind) => ({
+        identityKey: { startsWith: getAnswerChapterKey({ id: "", kind, language: "" }) },
+      })),
+      homeCourseId: courseId,
+      organizationId: { not: null },
+    },
   });
 
-  if (opening) {
-    return { organizationId: opening.organizationId, productIds: [] };
+  if (answer?.homeCourse?.organizationId) {
+    return { organizationId: answer.homeCourse.organizationId, productIds: [] };
   }
 
   // A plan that's one person's alone has no problem; its goal still names the company.
