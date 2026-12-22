@@ -266,10 +266,32 @@ model BrandPeriod {
   updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at")
   charges             BrandCharge[]
   holds               BrandHold[]
+  notices             BrandBillNotice[]
 
   @@unique([organizationId, startsAt], name: "organizationStart")
   @@index([closedAt, endsAt])
   @@map("brand_periods")
+}
+
+enum BrandBillNoticeKind {
+  limitNear
+  limitReached
+  usageJump
+  paymentFailed
+}
+
+/// What the owners are told about a bill, once per period.
+model BrandBillNotice {
+  periodId  String              @map("period_id") @db.Uuid
+  period    BrandPeriod         @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  kind      BrandBillNoticeKind
+  /// Null while the email is owed.
+  sentAt    DateTime?           @map("sent_at")
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  @@id([periodId, kind])
+  @@index([sentAt])
+  @@map("brand_bill_notices")
 }
 
 /// Admitted work a company pays for, made before the work starts. The person, goal and lesson are
@@ -285,8 +307,9 @@ model BrandHold {
   goalId         String?     @map("goal_id") @db.Uuid
   lessonId       String?     @map("lesson_id") @db.Uuid
   heldMicros     Int         @map("held_micros")
-  /// Null while the work runs.
+  /// What its calls and finish cost so far; null until the first.
   settledMicros  Int?        @map("settled_micros")
+  /// When the work ended and gave back what it didn't use. A late call still adds to the bill.
   settledAt      DateTime?   @map("settled_at")
   createdAt      DateTime    @default(now()) @map("created_at")
 

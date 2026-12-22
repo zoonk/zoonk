@@ -38,6 +38,15 @@
     "./auth/purge-expired-verifications": "./src/auth/purge-expired-verifications.ts",
     "./auth/revoke-cli-logins": "./src/auth/revoke-cli-logins.ts",
     "./auth/subscription": "./src/auth/subscription.ts",
+    "./brands/billing/bill-contract": "./src/brands/billing/bill-contract.ts",
+    "./brands/billing/bill-notices": "./src/brands/billing/bill-notices.ts",
+    "./brands/billing/get-company-bill": "./src/brands/billing/get-company-bill.ts",
+    "./brands/billing/handle-company-event": "./src/brands/billing/handle-company-event.ts",
+    "./brands/billing/open-billing-portal": "./src/brands/billing/open-billing-portal.ts",
+    "./brands/billing/hold-company-work": "./src/brands/billing/hold-company-work.ts",
+    "./brands/billing/hold-lesson-writing": "./src/brands/billing/hold-lesson-writing.ts",
+    "./brands/billing/hold-request-work": "./src/brands/billing/hold-request-work.ts",
+    "./brands/billing/holds": "./src/brands/billing/holds.ts",
     "./brands/approvals/brand-action-approval": "./src/brands/approvals/brand-action-approval.ts",
     "./brands/approvals/brand-actions": "./src/brands/approvals/brand-actions.ts",
     "./brands/approvals/define-brand-action": "./src/brands/approvals/define-brand-action.ts",
@@ -1033,6 +1042,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit",
+    "stripe:company-price": "tsx scripts/stripe-company-price.ts",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts"
   },
   "dependencies": {

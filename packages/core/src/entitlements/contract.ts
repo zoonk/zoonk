@@ -25,7 +25,11 @@ export type AllowanceLimit = {
 
 /** slowDown retries after retryAfterSeconds; limitReached waits for a cap reset. signUpRequired moves guest work into an account. */
 export type UsageDecision =
-  | { status: "allowed" }
+  | {
+      /** What a company set aside for this use, which its calls carry so the company pays them. */
+      holdId?: string;
+      status: "allowed";
+    }
   | { limit: AllowanceLimit; status: "limitReached" }
   | { retryAfterSeconds: number; status: "slowDown" }
   | { status: "signUpRequired" }

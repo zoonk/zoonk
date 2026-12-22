@@ -23,6 +23,7 @@
     "./provenance/ai-generation-sink": "./src/provenance/ai-generation-sink.ts",
     "./provenance/billed-calls": "./src/provenance/billed-calls.ts",
     "./provenance/combine-task-provenance": "./src/provenance/combine-task-provenance.ts",
+    "./provenance/hold": "./src/provenance/hold.ts",
     "./provenance/task-provenance": "./src/provenance/task-provenance.ts",
     "./provider-options": "./src/provider-options.ts",
     "./task-waits": "./src/task-waits.ts",

@@ -1,4 +1,6 @@
 import "server-only";
+import { setMonthlyLimit } from "../billing/set-monthly-limit";
+import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-company";
 import { connectDomain, disconnectDomain } from "../domains/actions";
 import { changeMemberRole } from "../team/change-member-role";
 import { inviteMember } from "../team/invite-member";
@@ -9,11 +11,14 @@ import { removeMember } from "../team/remove-member";
  * it has words for it.
  */
 export const BRAND_ACTIONS = {
+  cancelCompanyPlan,
   changeMemberRole,
   connectDomain,
   disconnectDomain,
   inviteMember,
   removeMember,
+  setMonthlyLimit,
+  subscribeCompany,
 } as const;
 
 export type BrandActionKind = keyof typeof BRAND_ACTIONS;

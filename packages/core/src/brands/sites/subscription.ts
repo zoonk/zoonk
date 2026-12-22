@@ -14,7 +14,7 @@ export function findBrandSubscription({
 }) {
   return db.subscription.findFirst({
     orderBy: { id: "desc" },
-    select: { id: true },
+    select: { id: true, periodEnd: true, periodStart: true, status: true },
     where: {
       OR: [
         { status: { in: ["active", "trialing"] } },

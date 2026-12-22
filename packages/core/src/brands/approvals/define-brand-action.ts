@@ -3,7 +3,12 @@ import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandRole } from "../team/roles";
 
 /** Why an action can't run now, for a screen to put in words. */
-export type BrandActionProblem = "alreadyMember" | "gone" | "lastOwner";
+export type BrandActionProblem =
+  | "alreadyMember"
+  | "alreadySubscribed"
+  | "gone"
+  | "lastOwner"
+  | "unavailable";
 
 export type BrandActionRefusal = { problem: BrandActionProblem; status: "refused" };
 

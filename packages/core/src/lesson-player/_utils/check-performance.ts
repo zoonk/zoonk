@@ -218,7 +218,13 @@ async function prepare(submission: Submission) {
 
   const viewer = await getEntitlementViewer();
 
-  return viewer && (await canStartUsage({ kind: "assist", now: new Date(), viewer }))
+  return viewer &&
+    (await canStartUsage({
+      kind: "assist",
+      now: new Date(),
+      subject: { lessonId: submission.row.lessonId },
+      viewer,
+    }))
     ? pending("ready")
     : defer(submission);
 }
@@ -245,6 +251,7 @@ async function gradeRecording(
           kind: "assist",
           requestId: getHashedUuid(`speak:${attemptId}`),
           run: () => transcribe(audio, content, submission),
+          subject: { lessonId: submission.row.lessonId },
         }),
       );
 
