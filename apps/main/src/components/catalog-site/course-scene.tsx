@@ -33,6 +33,27 @@ export function CourseScene({
     );
   }
 
+  if (lesson.picture.play) {
+    return (
+      <Scene height={860} phone={510}>
+        <CourseArtPiece
+          at={[20, 40, 410, -5]}
+          course={course}
+          layer={1}
+          phone={[20, 6, 236, -5]}
+          subject={subject}
+        />
+        <LessonCardLink
+          at={[250, 80, 330, 4]}
+          layer={3}
+          lesson={lesson}
+          phone={[142, 44, 226, 4]}
+        />
+        <Cast at={[-10, 570, 230, -6]} layer={4} name={cast} phone={[-2, 342, 120, -6]} />
+      </Scene>
+    );
+  }
+
   return (
     <Scene height={860} phone={510}>
       <CourseArtPiece

@@ -1,5 +1,3 @@
-"use client";
-
 import { type ChordQuality } from "@zoonk/core/library/activities/templates/_utils/music";
 import {
   displayChordRoot,

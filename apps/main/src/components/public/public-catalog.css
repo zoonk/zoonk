@@ -406,6 +406,12 @@
   }
 }
 
+/* The app's screen is drawn on its own page color; here it lies on the card's. */
+.st-lesson [data-slot="play-picture"] {
+  --background: var(--st-surface);
+  --muted: var(--st-fill2);
+}
+
 /* ================= lessons side by side ================= */
 .st-lessons .st-poster {
   @media (width < 64rem) {

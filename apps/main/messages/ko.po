@@ -2790,9 +2790,14 @@ msgid "The lessons <em>hear you.</em>"
 msgstr "레슨이 <em>듣고 있어요.</em>"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.OClHD3"
-msgid "Play or sing the note on the screen, and the next one comes up."
-msgstr "화면에 나온 음을 연주하거나 노래하면 다음 음이 나와요."
+msgctxt "marketing.t-5RaP"
+msgid "Sing the note on the screen, and the next one comes up."
+msgstr "화면에 나온 음을 노래하면 다음 음이 나와요."
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.CdpHKV"
+msgid "Play the note on your own instrument, and the next one comes up."
+msgstr "화면에 나온 음을 내 악기로 연주하면 다음 음이 나와요."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"

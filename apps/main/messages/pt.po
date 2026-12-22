@@ -2790,9 +2790,14 @@ msgid "The lessons <em>hear you.</em>"
 msgstr "As aulas <em>escutam você.</em>"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.OClHD3"
-msgid "Play or sing the note on the screen, and the next one comes up."
-msgstr "Toque ou cante a nota que está na tela e a próxima aparece."
+msgctxt "marketing.t-5RaP"
+msgid "Sing the note on the screen, and the next one comes up."
+msgstr "Cante a nota que está na tela e a próxima aparece."
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.CdpHKV"
+msgid "Play the note on your own instrument, and the next one comes up."
+msgstr "Toque a nota no seu próprio instrumento e a próxima aparece."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"

@@ -1,5 +1,3 @@
-"use client";
-
 import { semitones } from "@zoonk/core/library/activities/templates/_utils/music";
 import { type PositionOf } from "@zoonk/core/library/instruments/play-position-contract";
 import { useExtracted } from "next-intl";

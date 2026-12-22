@@ -2,9 +2,14 @@ import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { Cast, Prop, Scene } from "@/components/marketing/poster";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
+import { findFirstTunePlay } from "@zoonk/core/library/instruments/lesson-play";
+import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 import { type CourseTone } from "./course-tone";
+import { PlayingCard } from "./lesson-card";
+
+const NOTES_HEARD = 3;
 
 /** What an exam's course has beyond its lessons: the timed mock. */
 async function ExamMock() {
@@ -67,8 +72,10 @@ async function LanguageTalk() {
 }
 
 /** What an instrument's course has beyond its lessons' words: it hears what's played. */
-async function InstrumentListening() {
+async function InstrumentListening({ instrument }: { instrument: string | null }) {
   const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
+  const { data: id } = instrumentIdSchema.safeParse(instrument);
+  const play = id && findFirstTunePlay(id);
 
   return (
     <IdeaSection
@@ -81,12 +88,22 @@ async function InstrumentListening() {
           values: { em },
         }),
         id: "listening",
-        lead: t("Play or sing the note on the screen, and the next one comes up."),
+        lead:
+          id === "voice"
+            ? t("Sing the note on the screen, and the next one comes up.")
+            : t("Play the note on your own instrument, and the next one comes up."),
         link: { name: names["hands-on-practice"].name, slug: "hands-on-practice" },
         scene: (
           <Scene height={680} phone={340}>
-            <Prop at={[270, 60, 320, 8]} name="music" phone={[200, 0, 170, 8]} />
-            <Cast at={[20, 270, 320, -6]} layer={3} name="zu-cheer" phone={[25, 105, 175, -6]} />
+            {play && (
+              <PlayingCard
+                at={[10, 80, 400, -3]}
+                heard={NOTES_HEARD}
+                phone={[20, 0, 240, -3]}
+                play={play}
+              />
+            )}
+            <Cast at={[418, 430, 220, 7]} layer={3} name="zu-cheer" phone={[262, 212, 118, 7]} />
           </Scene>
         ),
         tone: "sky",
@@ -136,11 +153,17 @@ async function NewCourseSteps() {
 }
 
 /** The one thing this kind of course has that others don't, on a field of its own. */
-export function CourseKindSection({ kind }: { kind: CourseKind }) {
+export function CourseKindSection({
+  instrument,
+  kind,
+}: {
+  instrument: string | null;
+  kind: CourseKind;
+}) {
   const sections = {
     course: null,
     exam: <ExamMock />,
-    instrument: <InstrumentListening />,
+    instrument: <InstrumentListening instrument={instrument} />,
     language: <LanguageTalk />,
     new: <NewCourseSteps />,
   } satisfies Record<CourseKind, React.ReactNode>;

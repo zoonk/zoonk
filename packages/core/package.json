@@ -503,6 +503,7 @@
     "./library/identity/write-search-terms": "./src/library/identity/write-search-terms.ts",
     "./library/instruments/instrument-course-content": "./src/library/instruments/instrument-course-content.ts",
     "./library/instruments/instrument-pictures": "./src/library/instruments/instrument-pictures.ts",
+    "./library/instruments/lesson-play": "./src/library/instruments/lesson-play.ts",
     "./library/instruments/play-contract": "./src/library/instruments/play-contract.ts",
     "./library/instruments/play-position-contract": "./src/library/instruments/play-position-contract.ts",
     "./library/instruments/play-score-contract": "./src/library/instruments/play-score-contract.ts",
