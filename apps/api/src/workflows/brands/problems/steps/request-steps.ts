@@ -1,0 +1,61 @@
+import { findRequestAnswer } from "@zoonk/core/brands/problems/get-brand-request";
+import {
+  completeRequest,
+  failRequest,
+  openSolvedProblem,
+  readLatestProblem,
+  readRequest,
+  recordRequestRun,
+  saveProblem,
+} from "@zoonk/core/brands/problems/understand-request";
+import { type GoalUnderstandingStepName } from "@zoonk/core/library/generation/generation-steps";
+import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
+import { createStepStream, progressStep } from "../../../_shared/stream-status";
+
+type RequestStreamStep = GoalUnderstandingStepName | typeof WORKFLOW_ERROR_STEP;
+
+export const requestProgressStep = progressStep<RequestStreamStep>;
+
+export async function recordRequestRunStep(input: Parameters<typeof recordRequestRun>[0]) {
+  "use step";
+
+  await using stream = createStepStream<RequestStreamStep>();
+  await stream.status({ entityId: input.draftId, status: "started", step: "readGoal" });
+
+  return await recordRequestRun(input);
+}
+
+export async function readRequestStep(draftId: string) {
+  "use step";
+  return readRequest(draftId);
+}
+
+export async function readLatestProblemStep(input: Parameters<typeof readLatestProblem>[0]) {
+  "use step";
+  return readLatestProblem(input);
+}
+
+export async function saveProblemStep(input: Parameters<typeof saveProblem>[0]) {
+  "use step";
+  return saveProblem(input);
+}
+
+export async function openSolvedProblemStep(input: Parameters<typeof openSolvedProblem>[0]) {
+  "use step";
+  await openSolvedProblem(input);
+}
+
+export async function completeRequestStep(input: Parameters<typeof completeRequest>[0]) {
+  "use step";
+  return completeRequest(input);
+}
+
+export async function failRequestStep(input: Parameters<typeof failRequest>[0]) {
+  "use step";
+  await failRequest(input);
+}
+
+export async function findRequestAnswerStep(requestId: string) {
+  "use step";
+  return findRequestAnswer(requestId);
+}
