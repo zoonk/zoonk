@@ -1,7 +1,7 @@
 import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
-import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
-import { stepMarksKey } from "@zoonk/core/staff/content-fixes/media-schema";
+import { type StoredChange } from "@zoonk/core/content-fixes/contract";
+import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import { connection } from "next/server";
 import { CollectionChange } from "./content-fix-collection";
 import { FixMarks } from "./content-fix-marks";

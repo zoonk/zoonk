@@ -2,7 +2,7 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { contentFixPathParamsSchema } from "@/lib/openapi/schemas/content-fixes";
 import { readPathParams } from "@/lib/request-input";
-import { retryContentFixMedia } from "@zoonk/core/staff/content-fixes/retry-content-fix-media";
+import { retryContentFixMedia } from "@zoonk/core/content-fixes/retry-content-fix-media";
 import { NextResponse } from "next/server";
 
 async function createMediaRetry(

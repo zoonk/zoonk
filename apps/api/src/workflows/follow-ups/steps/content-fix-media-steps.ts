@@ -10,7 +10,7 @@ import {
   recordFixMedia,
   saveFixClip,
   storeFixPicture,
-} from "@zoonk/core/staff/content-fixes/prepare-content-fix-media";
+} from "@zoonk/core/content-fixes/prepare-content-fix-media";
 
 export async function listPendingFixMediaStep(fixId: string) {
   "use step";

@@ -6,12 +6,12 @@ import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import {
   type ContentFixMediaNeed,
   clipMediaKey,
   readContentFixMedia,
-} from "@zoonk/core/staff/content-fixes/media-schema";
+} from "@zoonk/core/content-fixes/media-schema";
+import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";

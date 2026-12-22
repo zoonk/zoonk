@@ -1,11 +1,11 @@
 import { AdminJson } from "@/components/admin-json";
 import { StateMark } from "@/components/state-mark";
 import { toWords } from "@/lib/format";
-import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
+import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import {
   type ContentValueChange,
   listContentValueChanges,
-} from "@zoonk/core/staff/content-fixes/screen-content-rules";
+} from "@zoonk/core/content-fixes/screen-content-rules";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isJsonObject } from "@zoonk/utils/json";
 import { diffWordsWithSpace } from "diff";
