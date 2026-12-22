@@ -100,7 +100,7 @@ export function ChoicePicker<Value extends string>({
   return (
     <Popover onOpenChange={changeOpen} open={open}>
       <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
-      <PopoverContent align="end" className="w-96 gap-3">
+      <PopoverContent align="end" className="max-h-(--available-height) w-96 gap-3 overflow-y-auto">
         <PopoverHeader>
           <PopoverTitle>{title}</PopoverTitle>
         </PopoverHeader>
