@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { collectJsonStrings } from "@zoonk/utils/json";
+import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { COMPANY_CHANGES, companyChange } from "../../_test-utils/company-change-cases";
 import { companyWorld, readCompanyView } from "../../_test-utils/company-world";
-import { FIX_HANDLERS } from "../../content-fixes/handlers/registry";
+import { COMPANY_MODELS, FIX_HANDLERS } from "../../content-fixes/handlers/registry";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
 import { publishBrandChanges, undoBrandChanges } from "./publish-brand-changes";
@@ -21,6 +21,9 @@ function swapId(change: object, from: string, to: string): object {
 
 /** The level a chapter sits at, which a company's course never shows. */
 const NOT_READ = ["beginner"];
+
+/** An operation says so in its fields or rules when it takes an address. */
+const ADDRESS = /\b(?:applyUrl|url|website)\b/u;
 
 const operations = FIX_HANDLERS.filter(
   (handler) => handler.audience !== "staff" && handler.proposal,
@@ -78,6 +81,96 @@ describe.each(operations)("a company's %s", (operation) => {
   });
 });
 
+const UNSAFE_ADDRESSES = ["javascript", "JaVaScRiPt", "java\tscript", "data", "vbscript"].map(
+  (scheme) => `${scheme}:alert(1)`,
+);
+
+/** Every copy of `value` with one of its texts replaced by what `rewrite` makes of it. */
+function withEachText(value: unknown, rewrite: (text: string) => string | null): unknown[] {
+  if (typeof value === "string") {
+    const rewritten = rewrite(value);
+    return rewritten === null ? [] : [rewritten];
+  }
+
+  if (Array.isArray(value)) {
+    const entries: unknown[] = value;
+
+    return entries.flatMap((entry, index) =>
+      withEachText(entry, rewrite).map((changed) => entries.with(index, changed)),
+    );
+  }
+
+  return isJsonObject(value)
+    ? Object.entries(value).flatMap(([key, entry]) =>
+        withEachText(entry, rewrite).map((changed) => ({ ...value, [key]: changed })),
+      )
+    : [];
+}
+
+describe("addresses people click", () => {
+  it.each(operations)("never takes one that runs code in a company's %s", async (operation) => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+    const { model, ...change } = companyChange(operation, world) as { model: string };
+
+    const unsafe = [
+      ...UNSAFE_ADDRESSES.flatMap((address) =>
+        withEachText(change, (text) => (text.startsWith("http") ? address : null)),
+      ),
+      ...withEachText(change, (text) =>
+        text.startsWith("http") || idsIn(text).length > 0
+          ? null
+          : `${text} [Read](javascript:alert(1))`,
+      ),
+    ];
+
+    const answers = await Promise.all(
+      unsafe.map(async (changed) => {
+        const input = toInput({ ...(changed as object), model });
+        const result = await checkBrandChanges({ input, organizationId: world.organizationId });
+        return result.status;
+      }),
+    );
+
+    expect(answers).toStrictEqual(answers.map(() => "invalid"));
+  });
+
+  it("has an address to break in every operation that takes one", async () => {
+    const world = await companyWorld();
+
+    const taking = operations.filter(
+      (operation) =>
+        withEachText(companyChange(operation, world), (text) =>
+          text.startsWith("http") ? "" : null,
+        ).length > 0,
+    );
+
+    const fields = [...COMPANY_MODELS].flatMap(([model, listed]) =>
+      listed
+        .filter(({ fields: names, rules }) => ADDRESS.test([...names, rules].join(" ")))
+        .map(({ operation }) => `${model} ${operation}`),
+    );
+
+    expect(taking.toSorted()).toStrictEqual(fields.toSorted());
+  });
+
+  it("keeps the company's own website on the domain it proved", async () => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+
+    await expect(
+      publishBrandChanges({
+        input: toInput({
+          id: world.organizationId,
+          model: "Organization",
+          set: { website: "https://someone-else.example/" },
+        }),
+        organizationId: world.organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+  });
+});
+
 describe("what the approver reads", () => {
   it.each(operations)("names everything a company's %s adds or changes", async (operation) => {
     const world = await companyWorld();
@@ -99,7 +192,8 @@ describe("what the approver reads", () => {
 
     const [shown] = review.changes;
 
-    expect(shown?.items).not.toStrictEqual([]);
+    // Something archived or removed is named by its title or shown by its words.
+    expect(shown?.title ?? shown?.items.find((item) => item.kind !== "presence")).toBeTruthy();
 
     const read = collectJsonStrings(shown).join("\n");
     const known = new Set([...collectJsonStrings(world), ...NOT_READ]);

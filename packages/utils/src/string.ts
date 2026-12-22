@@ -15,6 +15,12 @@ export function removeAccents(str: string): string {
     .normalize("NFC");
 }
 
+/** What someone typed as the end of a sentence ("stop my chain slipping"), standing on its own. */
+export function capitalizeFirst(str: string): string {
+  const [first = "", ...rest] = str;
+  return first.toUpperCase() + rest.join("");
+}
+
 export function normalizeString(str: string): string {
   return removeAccents(str).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }

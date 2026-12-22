@@ -1,0 +1,314 @@
+import { randomUUID } from "node:crypto";
+import { type Goal, prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { describe, expect, it } from "vitest";
+import {
+  brandMemberFixture,
+  openBrandAction,
+  signBrandAction,
+  signInAs,
+  signInWithPasskey,
+} from "../../_test-utils/brand-member";
+import { approveBrandAction } from "../approvals/brand-action-approval";
+import { getBrandHome } from "../numbers/get-brand-home";
+import { getBrandLanguages } from "../pages/get-brand-languages";
+import { getBrandProblem } from "../problems/get-brand-problem";
+import { listBrandProblems } from "../problems/list-brand-problems";
+import { getBrandDashboard } from "../sites/get-dashboard";
+import { openPeopleFile } from "./export-people";
+import { getBrandPerson } from "./get-brand-person";
+import { listBrandPeople } from "./list-brand-people";
+
+type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
+
+async function subscribe(organizationId: string) {
+  await prisma.subscription.create({
+    data: { periodStart: new Date(), plan: "brand", referenceId: organizationId, status: "active" },
+  });
+}
+
+async function companyFixture({ subscribed = true }: { subscribed?: boolean } = {}) {
+  const company = await brandSiteFixture();
+
+  if (subscribed) {
+    await subscribe(company.organization.id);
+  }
+
+  return company;
+}
+
+/** Someone who brought a problem to the company in their own words. */
+async function askerFixture({
+  agreed = true,
+  company,
+  problemId,
+  words,
+}: {
+  agreed?: boolean;
+  company: Company;
+  problemId?: string;
+  words: string;
+}) {
+  const user = await userFixture();
+  const organizationId = company.organization.id;
+  const brandProblemId = problemId ?? company.problem.id;
+
+  const [goal] = await Promise.all([
+    goalFixture({ brandProblemId, organizationId, title: "Get paid", userId: user.id }),
+    prisma.onboardingDraft.create({
+      data: {
+        brandProblemId,
+        language: "en",
+        organizationId,
+        prompt: words,
+        status: "understood",
+        timeZone: "UTC",
+        userId: user.id,
+      },
+    }),
+    prisma.brandPerson.create({
+      data: { consentedAt: agreed ? new Date() : null, organizationId, userId: user.id },
+    }),
+  ]);
+
+  return { goal, user };
+}
+
+function finish({
+  goal,
+  lessonId = randomUUID(),
+  at,
+}: {
+  at?: Date;
+  goal: Goal;
+  lessonId?: string;
+}) {
+  return learningEventFixture({
+    contentIds: { lessonId },
+    endedAt: at,
+    goalId: goal.id,
+    userId: goal.userId,
+  });
+}
+
+function unansweredProblem(organizationId: string, title: string) {
+  return prisma.brandProblem.create({
+    data: {
+      answerable: false,
+      identityKey: randomUUID(),
+      language: "en",
+      organizationId,
+      summary: title,
+      ticketCount: 1,
+      title,
+    },
+  });
+}
+
+function readById(company: { organizationId: string }, ids: { person: string; problem: string }) {
+  return Promise.all([
+    getBrandProblem({ ...company, problemId: ids.problem }),
+    getBrandPerson({ ...company, personId: ids.person }),
+  ]);
+}
+
+describe("what a company reads about its learners", () => {
+  it("leads with the problem most people have that no lesson answers", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const waiting = await unansweredProblem(organizationId, "Export my invoices");
+
+    const [first] = await Promise.all([
+      askerFixture({ company, problemId: waiting.id, words: "How do I export?" }),
+      askerFixture({ company, words: "Nobody pays me" }),
+      askerFixture({ agreed: false, company, words: "Late again" }),
+      askerFixture({ company, words: "Three weeks late" }),
+    ]);
+
+    // Studied on zoonk.com and in another company: neither is this company's business.
+    const elsewhere = await goalFixture({ userId: first.user.id });
+
+    await Promise.all([
+      finish({ goal: first.goal }),
+      finish({ goal: first.goal }),
+      finish({ at: new Date(Date.now() - MS_PER_WEEK), goal: first.goal }),
+      finish({ at: new Date(Date.now() - 2 * MS_PER_WEEK), goal: elsewhere }),
+    ]);
+
+    await signInAs(company.owner);
+
+    const home = await getBrandHome(organizationId);
+
+    expect(home).toMatchObject({
+      status: "ready",
+      topProblem: { id: waiting.id, people: 1, tickets: 1 },
+    });
+
+    expect("weeks" in home && home.weeks.map((week) => week.people)).toStrictEqual([
+      0, 0, 0, 0, 0, 0, 1, 1,
+    ]);
+
+    await expect(listBrandProblems({ organizationId })).resolves.toMatchObject({
+      answered: { problems: [{ id: company.problem.id, people: 3, tickets: 0 }] },
+      waiting: { problems: [{ id: waiting.id }] },
+    });
+  });
+
+  it("names only people who agreed, and only to a company that pays", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+
+    const [ana, ben] = await Promise.all([
+      askerFixture({ company, words: "Nobody pays me" }),
+      askerFixture({ agreed: false, company, words: "Do not show this" }),
+      askerFixture({ company, words: company.problem.title }),
+    ]);
+
+    await signInAs(company.owner);
+
+    const read = () =>
+      Promise.all([
+        listBrandPeople({ organizationId }),
+        getBrandProblem({ organizationId, problemId: company.problem.id }),
+        getBrandPerson({ organizationId, personId: ana.user.id }),
+        getBrandPerson({ organizationId, personId: ben.user.id }),
+      ]);
+
+    const [people, problem, agreed, silent] = await read();
+
+    expect(people).toMatchObject({
+      counts: { everyone: 2 },
+      people: expect.arrayContaining([expect.objectContaining({ email: ana.user.email })]),
+      unnamed: 1,
+    });
+
+    expect(problem).toMatchObject({
+      problem: { people: 3 },
+      words: [{ person: { id: ana.user.id }, words: "Nobody pays me" }],
+    });
+
+    expect(JSON.stringify(people)).not.toContain(ben.user.email);
+    expect(agreed).toMatchObject({ person: { wants: "Nobody pays me" }, status: "ready" });
+    expect(silent).toStrictEqual({ status: "notFound" });
+
+    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+
+    const unpaid = JSON.stringify(await read());
+
+    expect(unpaid).toContain('"status":"counted"');
+    expect(unpaid).not.toContain(ana.user.email);
+    expect(unpaid).not.toContain("Nobody pays me");
+  });
+
+  it("counts a lesson finished twice once, and shows how far a plan is", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const { goal, user } = await askerFixture({ company, words: "Nobody pays me" });
+    const lessonId = company.answer.lessons[0]?.lesson.id;
+
+    await Promise.all([
+      finish({ goal, lessonId }),
+      finish({ goal, lessonId }),
+      planFixture({
+        goalId: goal.id,
+        items: [
+          { kind: "lesson", lessonId, status: "done" },
+          { kind: "lesson" },
+          { kind: "lesson", status: "skipped" },
+        ],
+      }),
+    ]);
+
+    await signInAs(company.owner);
+
+    await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toMatchObject({
+      person: { learning: [{ done: 1, total: 2 }], lessons: 1 },
+    });
+  });
+
+  it("answers another company's ids like ids that don't exist", async () => {
+    const [mine, theirs] = await Promise.all([companyFixture(), companyFixture()]);
+    const stranger = await askerFixture({ company: theirs, words: "Secret of another company" });
+    await signInAs(mine.owner);
+
+    const inMine = { organizationId: mine.organization.id };
+    const inTheirs = { organizationId: theirs.organization.id };
+
+    const ids = { person: stranger.user.id, problem: theirs.problem.id };
+
+    await expect(readById(inMine, ids)).resolves.toStrictEqual(
+      await readById(inMine, { person: randomUUID(), problem: randomUUID() }),
+    );
+
+    const lists = JSON.stringify(
+      await Promise.all([
+        getBrandDashboard(inMine.organizationId),
+        getBrandHome(inMine.organizationId),
+        listBrandProblems(inMine),
+        getBrandLanguages(inMine.organizationId),
+        listBrandPeople({ ...inMine, page: 2, view: "following" }),
+        listBrandPeople(inMine),
+      ]),
+    );
+
+    expect(lists).not.toContain(theirs.organization.id);
+    expect(lists).not.toContain(theirs.problem.id);
+    expect(lists).not.toContain(stranger.user.id);
+
+    const refused = await Promise.all([
+      getBrandDashboard(inTheirs.organizationId),
+      getBrandHome(inTheirs.organizationId),
+      listBrandProblems(inTheirs),
+      getBrandLanguages(inTheirs.organizationId),
+      listBrandPeople(inTheirs),
+      openPeopleFile({ ...inTheirs, file: randomUUID() }),
+      readById(inTheirs, ids),
+    ]);
+
+    expect(new Set(refused.flat().map((answer) => answer.status))).toStrictEqual(
+      new Set(["notFound"]),
+    );
+  });
+
+  it("downloads everyone who agreed only for the admin whose passkey approved it", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+
+    const [ana, ben, { user: admin }, { user: other }] = await Promise.all([
+      askerFixture({ company, words: "Nobody pays me" }),
+      askerFixture({ agreed: false, company, words: "Not me" }),
+      brandMemberFixture({ organizationId, role: "admin" }),
+      brandMemberFixture({ organizationId, role: "admin" }),
+    ]);
+
+    const key = await signInWithPasskey(admin);
+
+    const requestId = await openBrandAction({
+      action: { input: {}, kind: "exportPeople" },
+      organizationId,
+    });
+
+    await expect(openPeopleFile({ file: requestId, organizationId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    const approved = await approveBrandAction(await signBrandAction({ key, requestId }));
+    const url = new URL("returnTo" in approved ? approved.returnTo : "");
+    const file = url.searchParams.get("file") ?? "";
+    const opened = await openPeopleFile({ file, organizationId });
+    const people = "people" in opened ? await Array.fromAsync(opened.people) : [];
+
+    expect(people.map((person) => person.email)).toStrictEqual([ana.user.email]);
+    expect(people.map((person) => person.email)).not.toContain(ben.user.email);
+
+    await signInAs(other);
+
+    await expect(openPeopleFile({ file, organizationId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+  });
+});

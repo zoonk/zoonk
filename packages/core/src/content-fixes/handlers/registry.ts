@@ -11,12 +11,14 @@ import { brandPageSet, brandSiteSet } from "./company-page";
 import { productArchive, productCreate } from "./company-products";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
+import { courseRelease } from "./course-release";
 import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
 import { examWordsSet } from "./exam-words";
 import { type FixHandler } from "./fix-handler";
 import { itemReplace, itemRestore, itemSet } from "./item-content";
 import { itemSetReplace, itemSetRestore } from "./item-set";
 import { lessonPlanSet } from "./lesson-plan";
+import { lessonRewrite } from "./lesson-rewrite";
 import { lessonSetScreens } from "./lesson-screens/handler";
 import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
 import { levelTestSet } from "./level-test";
@@ -115,6 +117,8 @@ export const FIX_HANDLERS = [
   productCreate,
   productArchive.archive,
   productArchive.restore,
+  courseRelease,
+  lessonRewrite,
   courseCreate,
   courseArchive.archive,
   courseArchive.restore,

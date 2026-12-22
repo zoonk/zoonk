@@ -1,0 +1,163 @@
+import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { ChangesReview } from "@zoonk/review/changes-review";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { formatPrice } from "@zoonk/utils/currency";
+import { getExtracted } from "next-intl/server";
+import { getAppLocale } from "../i18n/locale";
+import { getReviewWords } from "./review-words";
+
+/** While some wait, one a newer change took the place of has nothing left to decide. */
+function listShown({
+  changes,
+  finishing,
+  waitingIds,
+}: Pick<BrandChangeReview, "changes" | "finishing" | "waitingIds">) {
+  return waitingIds.length > 0 || finishing
+    ? changes.filter((change) => change.status !== "withdrawn")
+    : changes;
+}
+
+async function getQuestion(changes: BrandChangeReview["changes"]) {
+  const t = await getExtracted();
+  const items = changes.flatMap((change) => change.items);
+  const release = items.find((item) => item.kind === "release");
+  const count = changes.length;
+
+  if (release) {
+    return t("Update your course to {release}?", { release: release.name });
+  }
+
+  return items.every((item) => item.kind === "rewrite")
+    ? t("{count, plural, one {Write this lesson again?} other {Write # lessons again?}}", { count })
+    : t("{count, plural, one {Publish this change?} other {Publish these # changes?}}", { count });
+}
+
+/** What the review is about now: the decision it waits for, or what came of it. */
+export async function getReviewTitle({
+  canApprove,
+  costCents,
+  finishing,
+  undone,
+  waitingIds,
+  ...review
+}: Pick<
+  BrandChangeReview,
+  "canApprove" | "changes" | "costCents" | "finishing" | "undone" | "waitingIds"
+>) {
+  const t = await getExtracted();
+  const changes = listShown({ ...review, finishing, waitingIds });
+  const statuses = new Set(changes.map((change) => change.status));
+  const count = changes.length;
+
+  if (undone) {
+    return t("{count, plural, one {This change was undone} other {These changes were undone}}", {
+      count,
+    });
+  }
+
+  if (waitingIds.length > 0 || finishing) {
+    return canApprove
+      ? getQuestion(changes)
+      : t("{count, plural, one {Waiting for approval} other {# changes waiting for approval}}", {
+          count,
+        });
+  }
+
+  if (changes.some((change) => change.status === "proposed" && change.media === "waiting")) {
+    return t("Drawing the pictures");
+  }
+
+  if (statuses.size === 1) {
+    if (statuses.has("applied") && costCents > 0) {
+      return t("Approved. The new lessons are on their way");
+    }
+
+    if (statuses.has("applied")) {
+      return t("{count, plural, one {Change published} other {# changes published}}", { count });
+    }
+
+    if (statuses.has("withdrawn")) {
+      return t(
+        "{count, plural, one {This change was taken back} other {These changes were taken back}}",
+        { count },
+      );
+    }
+
+    if (statuses.has("rejected")) {
+      return t(
+        "{count, plural, one {This change was turned down} other {These changes were turned down}}",
+        { count },
+      );
+    }
+  }
+
+  return t("Not everything was published");
+}
+
+export async function ProposedBy({ proposer, via }: Pick<BrandChangeReview, "proposer" | "via">) {
+  const t = await getExtracted();
+
+  if (!proposer) {
+    return null;
+  }
+
+  const { name } = proposer;
+
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      <PersonAvatar person={proposer} size="default" />
+      <span className="min-w-0 wrap-anywhere">
+        {via
+          ? t("Proposed by {name} via {tool}", { name, tool: via })
+          : t("Proposed by {name}", { name })}
+      </span>
+    </div>
+  );
+}
+
+/** One outcome for all is the title's to say. */
+async function getOutcomes(changes: BrandChangeReview["changes"]) {
+  const t = await getExtracted();
+
+  const stale = t(
+    "Someone changed this in the meantime, so it wasn’t published. Ask for it again.",
+  );
+
+  return new Set(changes.map((change) => change.status)).size > 1
+    ? { applied: t("Published"), rejected: t("Turned down"), stale, withdrawn: t("Taken back") }
+    : { stale };
+}
+
+/** What writing the lessons again adds to the bill, while someone can still say no. */
+async function RewriteCost({
+  costCents,
+  limitReached,
+}: Pick<BrandChangeReview, "costCents" | "limitReached">) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  return (
+    <p>
+      {t("About {price} of AI usage, on your company’s bill.", {
+        price: formatPrice(costCents, "usd", locale),
+      })}
+      {limitReached && (
+        <span className="block">
+          {t("Your monthly limit is full, so they wait until there’s room.")}
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** Each change as people will see it, and what came of it when they didn't all end the same way. */
+export async function ReviewedChanges(review: BrandChangeReview) {
+  const changes = listShown(review);
+  const [words, notes] = await Promise.all([getReviewWords(), getOutcomes(changes)]);
+
+  return (
+    <>
+      <ChangesReview changes={changes} notes={notes} words={words} />
+      {review.costCents > 0 && review.waitingIds.length > 0 && <RewriteCost {...review} />}
+    </>
+  );
+}

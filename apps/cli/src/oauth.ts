@@ -82,6 +82,13 @@ function tokenError(result: HttpResult): TokenResult {
   return { error: oauthError(result) ?? `HTTP ${result.status}`, ok: false };
 }
 
+/** The approval page says what a login gets, and describes a company's unless it's told otherwise. */
+function staffPage(address: unknown): URL | null {
+  const url = secureUrl(address);
+  url?.searchParams.set("access", "staff");
+  return url;
+}
+
 export async function requestDeviceCode(origin: string): Promise<DeviceCode> {
   const result = await postForm(new URL(ENDPOINTS.deviceCode, origin), {
     client_id: CLIENT_ID,
@@ -89,8 +96,8 @@ export async function requestDeviceCode(origin: string): Promise<DeviceCode> {
   });
 
   const body = isJsonObject(result.body) ? result.body : {};
-  const verificationUri = secureUrl(body.verification_uri);
-  const verificationUriComplete = secureUrl(body.verification_uri_complete);
+  const verificationUri = staffPage(body.verification_uri);
+  const verificationUriComplete = staffPage(body.verification_uri_complete);
 
   const hasUnsafeCompleteUri =
     body.verification_uri_complete !== undefined && !verificationUriComplete;

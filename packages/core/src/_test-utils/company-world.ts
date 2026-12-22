@@ -10,7 +10,7 @@ import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixt
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 
-export function subscribe(organizationId: string) {
+function subscribe(organizationId: string) {
   return prisma.subscription.create({
     data: { plan: "brand", referenceId: organizationId, status: "active" },
   });
@@ -65,9 +65,11 @@ export async function companyWorld() {
     }),
   ]);
 
+  const otherChapterLessonId = extra.lessons[0]?.lesson.id ?? "";
+
   await chapterLessonFixture({
     chapterId: chapter.id,
-    lessonId: extra.lessons[0]?.lesson.id ?? "",
+    lessonId: otherChapterLessonId,
     position: 0,
   });
 
@@ -97,6 +99,7 @@ export async function companyWorld() {
     opening,
     organizationId,
     otherChapterId: chapter.id,
+    otherChapterLessonId,
     otherLessonId: second.lesson.id,
     screens: { check, explanation, hook, worked },
     stepIds: steps.map((step) => step.id),

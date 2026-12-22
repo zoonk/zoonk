@@ -82,6 +82,7 @@ export async function siteAccount() {
     },
     otherHost: `${other.organization.slug}.zoonk.app`,
     outside: [elsewhere.id, personal.id],
+    planTitle: chapter.title,
     site: {
       domainId: domain.id,
       hostname,

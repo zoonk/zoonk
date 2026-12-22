@@ -1,12 +1,12 @@
 "use client";
 
-import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { GUEST_ATTACH_ACTIONS } from "@zoonk/learner-web/lib/goals/guest-attach-actions";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import {
@@ -138,7 +138,7 @@ export function MapMaker({
   const { answer, refusal, setRefusal, unansweredRef } = useMapAnswer<Ask>();
 
   const box = useToolBox({
-    attach: TOOL_ATTACH_ACTIONS,
+    attach: GUEST_ATTACH_ACTIONS,
     defaultValue: defaultWords ?? "",
     language: locale,
     onFailed: () => setRefusal({ status: "failed" }),

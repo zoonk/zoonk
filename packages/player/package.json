@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./activities/activity-explore": "./src/activities/activity-explore.tsx",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
@@ -15,6 +16,7 @@
     "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",
     "./mind-maps/mind-map-deck": "./src/mind-maps/mind-map-deck.ts",
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
+    "./activities/activity-explore": "./src/activities/activity-explore.tsx",
     "./preview/activity-answers": "./src/preview/activity-answers.ts",
     "./preview/player-preview": "./src/preview/player-preview.tsx",
     "./preview/preview-action": "./src/preview/preview-action.tsx",

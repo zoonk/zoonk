@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
 } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
+import { CompanyDashboardItem } from "../../frame/company-links";
 import { Link } from "../../i18n/navigation";
 import { type LearnerSummaryState } from "../../lib/learner/learner-snapshot";
 import { useLearnerSummary } from "../../lib/learner/use-learner-summary";
@@ -112,6 +113,7 @@ export function UserDropdownMenu({
     <DropdownMenuContent align={align} className="w-64" keepMounted side={side}>
       {isAccount && <AccountIdentity account={summary.account} />}
       {publicBar && <SearchDropdownItem />}
+      <CompanyDashboardItem />
       {status !== "visitor" && <MenuPageItem page="stats">{t("Statistics")}</MenuPageItem>}
       {status !== "visitor" && <MenuPageItem page="certificates">{t("Certificates")}</MenuPageItem>}
       <DropdownMenuItem render={<Link href={settings.url} />}>

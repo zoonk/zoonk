@@ -17,12 +17,15 @@ function findFreshPatternRow({
   language,
   mistakeIds,
   now = new Date(),
+  organizationId,
   userId,
 }: {
   goalId?: string;
   language: string;
   mistakeIds?: readonly string[];
   now?: Date;
+  /** The company whose goal it is: its goals alone offer what they noticed. */
+  organizationId?: string | null;
   userId: string;
 }) {
   return prisma.mistakePattern.findFirst({
@@ -32,6 +35,7 @@ function findFreshPatternRow({
       createdAt: { gte: new Date(now.getTime() - FRESH_DAYS * MS_PER_DAY) },
       dismissedAt: null,
       ...(goalId ? offeredToGoal(goalId) : {}),
+      ...(organizationId && { goal: { organizationId } }),
       language,
       practicedAt: null,
       userId,

@@ -4,6 +4,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { getBrandActor } from "../_utils/brand-actor";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { customHostname } from "../pages/address";
@@ -100,6 +101,8 @@ export const disconnectDomain = defineBrandAction({
   },
 });
 
+export type DomainRecord = { name: string; type: string; value: string };
+
 export async function getBrandDomain(organizationId?: string) {
   const actor = await getBrandActor({ organizationId, role: "owner" });
 
@@ -125,12 +128,14 @@ export async function getBrandDomain(organizationId?: string) {
     ? await safeAsync(() => inspectDomain(hostname, "show"))
     : { data: null };
 
-  const records = [domainProof(row), ...(provider?.records ?? [])];
+  const records: DomainRecord[] = [domainProof(row), ...(provider?.records ?? [])];
 
   return {
     failingSince: row.failingSince,
     hostname,
     id,
+    /** Where its records are added: the domain the address is part of. */
+    managedAt: toRegistrableDomain(hostname) ?? hostname,
     records,
     recordsMissing: row.provedAt !== null && !provider,
     status: "ready" as const,

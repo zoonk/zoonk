@@ -1,6 +1,7 @@
 import "server-only";
 import { type Mistake, prisma } from "@zoonk/db";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../lesson-player/_utils/check-results";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
@@ -23,14 +24,13 @@ import {
   holdSpokenTake,
   namesGradedRecording,
 } from "../spoken-takes/_utils/held-takes";
-import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
 import { recordRoundStep } from "./_utils/practice-round";
 import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
 import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
 import { startPracticeRound } from "./_utils/start-practice-round";
-import { visibleMistakeWhere } from "./_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
 import { getDrillKind } from "./mistake-drills";
 import { type MistakeLessonReplay, loadMistakeReplay } from "./mistake-replay";
@@ -45,9 +45,9 @@ export async function gradeSpokenMistake({
   fields: SpokenAnswerFields;
   stepId: string;
 }): Promise<GradeSpokenAnswerResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -55,10 +55,10 @@ export async function gradeSpokenMistake({
     return { status: "notFound" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   const mistake = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, id: fields.mistakeId, userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: fields.mistakeId },
   });
 
   if (!mistake) {
@@ -73,7 +73,7 @@ export async function gradeSpokenMistake({
 
   const [saved, scope] = await Promise.all([
     findSavedAttempt({ attemptId, userId }),
-    getPracticeAnswerScope({ ...fields, mistakeId: mistake.id, userId }),
+    getPracticeAnswerScope({ ...fields, learner, mistakeId: mistake.id }),
   ]);
 
   if (!scope) {

@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../users/get-session";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { findAnsweringGoal } from "./_utils/answering-question";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { lookUpLearnerData } from "./_utils/lookups/learner-lookups";
@@ -76,14 +76,14 @@ export async function lookUpTutorData({
 }: GoalTutorLookUpRequest & { questionId: string; revision: number }): Promise<
   GoalTutorLookUpResult | { status: "unauthorized" }
 > {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
   const goal = isUuid(questionId)
-    ? await findAnsweringGoal({ questionId, revision, userId: session.user.id })
+    ? await findAnsweringGoal({ learner, questionId, revision })
     : null;
 
   if (!goal) {

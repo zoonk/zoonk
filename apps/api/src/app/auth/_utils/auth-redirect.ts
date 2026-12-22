@@ -31,6 +31,11 @@ export function getLoginHref({ locale, redirectTo }: AuthPageTarget) {
   return withRedirectTo(`/auth/${locale}/login`, redirectTo);
 }
 
+/** Without a page's language in its path, a browser that's already signed in goes on without the form. */
+export function getResumedLoginHref({ locale, redirectTo }: AuthPageTarget) {
+  return `/auth/login?${new URLSearchParams({ locale, ...(redirectTo && { redirectTo }) }).toString()}` as const;
+}
+
 export function getOtpHref({ email, locale, redirectTo }: AuthPageTarget & { email: string }) {
   const params = new URLSearchParams({ email });
 

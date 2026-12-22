@@ -42,7 +42,8 @@ vi.mock("@zoonk/ai/tasks/brands/write-brand-page", async (original) => ({
   writeBrandPage: vi.fn(),
 }));
 
-const START_TIMEOUT_MS = 15_000;
+/** A file's first run also loads the workflow bundle, up to 15 s on a busy machine. */
+const START_TIMEOUT_MS = 25_000;
 
 const SITE_TEXT = `Fernwood Kilns makes the Ember kiln for home potters. ${"Fire clay evenly at home. ".repeat(20)}`;
 
@@ -177,7 +178,7 @@ describe("Making a company's page from its website", () => {
     expect(writeBrandPage).toHaveBeenCalledOnce();
 
     await expect(getSitePage({ language: "en", organizationId })).resolves.toMatchObject({
-      activity: null,
+      piece: null,
       question: WORDS.question,
       starters: [{ title: WORDS.problems[0] }],
     });

@@ -4,7 +4,7 @@ import { isValidLocale } from "@zoonk/utils/locale";
 import { type NextRequest } from "next/server";
 import { getCallbackHref, readRedirectToParam } from "../../_utils/auth-redirect";
 
-const AUTH_PAGES = new Set(["login", "otp", "setup", "untrusted-origin"]);
+const AUTH_PAGES = new Set(["connect", "login", "otp", "setup", "untrusted-origin"]);
 
 function redirectTo(location: string): Response {
   return new Response(null, {

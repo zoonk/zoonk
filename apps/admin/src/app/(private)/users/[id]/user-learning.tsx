@@ -1,8 +1,8 @@
 import { AdminSection } from "@/components/admin-section";
-import { BarList } from "@/components/bar-list";
 import { listUserActivityKinds } from "@/data/users/get-user-learning-stats";
 import { formatDuration } from "@/lib/format-duration";
 import { getAdminLessonKindLabel } from "@/lib/lesson-label";
+import { BarList } from "@zoonk/ui/components/bar-list";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 
 /** Which activities they finish, most first, with the time each takes them. */

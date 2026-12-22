@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type ReviewItem, type ReviewPart } from "./review-items";
+import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 
 /** Ids the server chose, which no one reads. */

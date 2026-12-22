@@ -1,4 +1,5 @@
 import { DbNull, sql } from "@zoonk/db";
+import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { refreshBlueprintWritingSkills } from "../../learner/writing-skills";
 import {
@@ -160,7 +161,7 @@ const cutoffFields = {
   quota: text.nullable(),
   score: z.number().nonnegative().nullable(),
   sourceTitle: text.nullable(),
-  sourceUrl: z.url().nullable(),
+  sourceUrl: webUrlSchema.nullable(),
   status: z.enum(["found", "unknown"]),
 };
 
@@ -217,7 +218,7 @@ export const cutoffSet = sharedRowHandler({
 const weightsFields = {
   edition: text.nullable(),
   sourceTitle: text.nullable(),
-  sourceUrl: z.url().nullable(),
+  sourceUrl: webUrlSchema.nullable(),
   status: z.enum(["found", "unknown"]),
   subjects: courseWeightSubjectsSchema,
 };
