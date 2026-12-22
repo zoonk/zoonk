@@ -8,8 +8,10 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { checkName, lockNames } from "./address";
-import { giveBrandPage, openClaimDispute, tellAboutClaim } from "./claim-disputes";
+import { openClaimDispute } from "./claim-disputes";
+import { finishHandover, tellAboutClaim } from "./claim-news";
 import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
+import { HANDOVER_TIMEOUT, giveBrandPage } from "./give-page";
 import { proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
 
@@ -93,15 +95,16 @@ async function settleClaimed({
   tx: TransactionClient;
 }) {
   const { row, slug, userId } = context;
+  const people = [{ role: "owner", userId }];
 
   if (row.organization.members.length > 0) {
     await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
-    return { before: [], job: null, slug, status: "claimed" as const };
+    return { former: null, job: null, slug, status: "claimed" as const };
   }
 
   if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
-    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
-    return { before, job: null, slug, status: "claimed" as const };
+    const former = await giveBrandPage(tx, { organizationId, people, proof: method });
+    return { former, job: null, slug, status: "claimed" as const };
   }
 
   await openClaimDispute({ organizationId, proof: method, tx, userId });
@@ -110,6 +113,7 @@ async function settleClaimed({
 
 async function takePage(context: Context, { id, method, organizationId }: Claim & { id: string }) {
   const { domain, identifier, row, slug, userId } = context;
+  const people = [{ role: "owner", userId }];
 
   return prisma.$transaction(async (tx) => {
     await lockNames(tx);
@@ -150,7 +154,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
 
     const needsPage = fresh.state === "needsProof";
     await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
+    const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
     await tx.brandSite.update({
       data: { state: needsPage ? "reading" : fresh.state },
@@ -158,12 +162,12 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
     });
 
     return {
-      before,
+      former,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
       slug,
       status: "claimed" as const,
     };
-  });
+  }, HANDOVER_TIMEOUT);
 }
 
 /**
@@ -200,7 +204,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     return result;
   }
 
-  const { before, job, slug } = result;
+  const { former, job, slug } = result;
 
   revalidateCourseContent([
     ...sitePageTags(organizationId),
@@ -219,7 +223,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   await Promise.all([
     method === "email" &&
       tellAboutClaim({ ...news, news: "claimed", to: [`postmaster@${domain}`] }),
-    tellAboutClaim({ ...news, news: "lost", to: before }),
+    former && finishHandover({ former, news }),
     // The page is theirs now. The screen that waits for its words starts a lost run again.
     job &&
       startPages([job]).catch((error: unknown) => {

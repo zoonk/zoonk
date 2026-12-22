@@ -430,3 +430,39 @@ model BrandGuestSpendDay {
   @@id([organizationId, day], name: "organizationDay")
   @@map("brand_guest_spend_days")
 }
+
+/// A page that went to someone else. What the last team kept to itself, with their plan and bills,
+/// moved to a company nobody can open, so staff can bring it back for 30 days.
+model BrandHandover {
+  hiddenId       String                @id @map("hidden_id") @db.Uuid
+  hidden         Organization          @relation("hiddenCompany", fields: [hiddenId], references: [id], onDelete: Restrict)
+  organizationId String                @map("organization_id") @db.Uuid
+  organization   Organization          @relation("handovers", fields: [organizationId], references: [id], onDelete: Cascade)
+  /// The dispute staff settled with it, a plain id so it can be undone after whoever got the page
+  /// deletes their account. Null when the page was free to take, or was given back.
+  disputeId      String?               @unique @map("dispute_id") @db.Uuid
+  /// How the last team had proved the page was theirs.
+  claimProof     BrandClaimProof?      @map("claim_proof")
+  undoneAt       DateTime?             @map("undone_at")
+  /// When what was left there was deleted. The bills stay.
+  sweptAt        DateTime?             @map("swept_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  people         BrandHandoverPerson[]
+
+  @@index([organizationId, createdAt])
+  @@index([sweptAt, createdAt])
+  @@map("brand_handovers")
+}
+
+/// Who was on the last team, to put back.
+model BrandHandoverPerson {
+  hiddenId String        @map("hidden_id") @db.Uuid
+  handover BrandHandover @relation(fields: [hiddenId], references: [hiddenId], onDelete: Cascade)
+  userId   String        @map("user_id") @db.Uuid
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     String
+
+  @@id([hiddenId, userId])
+  @@index([userId])
+  @@map("brand_handover_people")
+}

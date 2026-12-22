@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { listClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
+import { listUndoableDisputes } from "@zoonk/core/brands/pages/handovers";
 import { listBrandPages } from "@zoonk/core/brands/pages/manage";
 
 const cachedListCompanies = cacheAdminData(
@@ -16,5 +17,10 @@ export function listCompanies(params: { limit: number; offset: number; search?: 
 
 export const listPageDisputes = cacheAdminData(async () => {
   const result = await listClaimDisputes();
+  return result.status === "ready" ? result.disputes : [];
+});
+
+export const listUndoablePageDisputes = cacheAdminData(async () => {
+  const result = await listUndoableDisputes();
   return result.status === "ready" ? result.disputes : [];
 });

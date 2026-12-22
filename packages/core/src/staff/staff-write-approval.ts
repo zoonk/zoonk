@@ -28,6 +28,7 @@ export type StaffWrite = {
     | "setMissingAudio"
     | "settleBrandClaim"
     | "unbanUser"
+    | "undoBrandHandover"
     | "unsubscribeNewsletter";
 } & Record<string, boolean | number | string | null | undefined>;
 

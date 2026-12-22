@@ -120,6 +120,7 @@
     "./brands/pages/generation": "./src/brands/pages/generation.ts",
     "./brands/pages/get-brand-languages": "./src/brands/pages/get-brand-languages.ts",
     "./brands/pages/get-brand-page": "./src/brands/pages/get-brand-page.ts",
+    "./brands/pages/handovers": "./src/brands/pages/handovers.ts",
     "./brands/pages/manage": "./src/brands/pages/manage.ts",
     "./brands/pages/page-limits": "./src/brands/pages/page-limits.ts",
     "./brands/pages/preview": "./src/brands/pages/preview.ts",
