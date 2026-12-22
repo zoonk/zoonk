@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
@@ -88,7 +89,11 @@ export async function getBrandChangeReview({
     return findRefusal();
   }
 
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getBrandActor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_READ_SCOPE,
+  });
 
   if (actor.status !== "ready") {
     return actor;
