@@ -1,0 +1,103 @@
+{
+  "models": {
+    "music": "elevenlabs/music-v2.5",
+    "vo": "google/gemini-3.8-flash-tts",
+    "fx": "elevenlabs/sound-effects-v2"
+  },
+  "music": [
+    {
+      "id": "punch",
+      "seconds": 40,
+      "text": "Instrumental, exactly 150 BPM, 4/4, E minor. Percussion only with one deep bass note: punchy electronic and acoustic drums layered, syncopated breakbeat, rimshots, cowbell accents, stick clicks, huge low toms. Fast, bold, modern sports-ad energy, lots of space between hits. Full energy from the first beat. No melody, no vocals, no risers, never cute, no fade."
+    },
+    {
+      "id": "funk",
+      "seconds": 40,
+      "text": "Instrumental, exactly 150 BPM, 4/4, E minor. Raw drum break played by a virtuoso drummer, crisp ghost notes, open hi-hat barks, with a slapped electric bass answering in short phrases on E and G. Dry, close, cool and restless, like a kinetic typography film. Full energy from the first bar. No melody, no horns, no vocals, no scratches, never cute, no fade."
+    }
+  ],
+  "vo": [],
+  "fx": [
+    {
+      "id": "pencil",
+      "seconds": 1.0,
+      "text": "Pencil scribbling fast to fill in answer bubbles on an exam sheet, close microphone, dry, urgent"
+    },
+    {
+      "id": "rumble",
+      "seconds": 3.0,
+      "text": "Massive deep space sub bass rumble slowly rising in power, a black hole pulling everything in, low, dark, no melody"
+    },
+    {
+      "id": "gulp",
+      "seconds": 1.2,
+      "text": "Huge reverse suction whoosh that ends abruptly in a deep sub thump, everything swallowed at once"
+    },
+    {
+      "id": "flap",
+      "seconds": 0.8,
+      "text": "Old train station split-flap departure board flipping over fast, mechanical plastic flaps clattering, dry, close"
+    },
+    {
+      "id": "flap1",
+      "seconds": 0.5,
+      "text": "One single large split-flap board panel snapping down, crisp plastic clack, dry, close"
+    },
+    {
+      "id": "switch",
+      "seconds": 0.6,
+      "text": "Huge industrial power switch thrown, heavy metal lever clunk, deep and satisfying, dry"
+    },
+    {
+      "id": "whip",
+      "seconds": 0.5,
+      "text": "Very fast airy whoosh passing the microphone, clean, short, no tail"
+    },
+    {
+      "id": "keys",
+      "seconds": 1.2,
+      "text": "Someone typing very fast on a mechanical keyboard, crisp clicky keys, close, dry"
+    },
+    {
+      "id": "press",
+      "seconds": 1.2,
+      "text": "Big deep button press, tight mechanical click with a strong sub bass kick under it, clean"
+    },
+    { "id": "tick", "seconds": 0.5, "text": "One single dry wooden metronome tick, close, clean" },
+    {
+      "id": "coin",
+      "seconds": 0.5,
+      "text": "One heavy coin set down on a stack of coins, short bright metallic click, dry"
+    },
+    {
+      "id": "card",
+      "seconds": 0.5,
+      "text": "Thick card dropped flat on a desk, short dry punchy slap"
+    },
+    {
+      "id": "pluck",
+      "seconds": 1.5,
+      "text": "One single guitar string plucked hard, low open E string, steel string acoustic, close, twangy, ringing"
+    },
+    {
+      "id": "twang",
+      "seconds": 1.0,
+      "text": "Guitar string pulled far back and released like a slingshot, rubbery snap and wobbling twang"
+    },
+    {
+      "id": "boom",
+      "seconds": 1.2,
+      "text": "One huge deep cinematic drum hit, tight low tom and kick together, dry, short tail"
+    },
+    {
+      "id": "fall",
+      "seconds": 0.7,
+      "text": "Quick falling electronic tone sliding down fast, like a stock price dropping, short, dry, not cartoonish"
+    },
+    {
+      "id": "strum",
+      "seconds": 2.0,
+      "text": "One hard confident strum of an open E minor chord on a steel string acoustic guitar, close, ringing out"
+    }
+  ]
+}
