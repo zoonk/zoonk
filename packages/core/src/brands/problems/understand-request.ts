@@ -7,6 +7,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type ProblemIdentityRequest } from "../../library/identity/_utils/identity-requests";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { loadCompanyProducts } from "./_utils/company-products";
 import { toCheckedFileLine } from "./_utils/file-numbers";
 import { hasPersonalDetails } from "./_utils/personal-details";
@@ -224,7 +225,11 @@ async function toUnderstanding({
     problemId === null
       ? null
       : await prisma.brandProblem.findUniqueOrThrow({
-          include: { products: { orderBy: { position: "asc" } } },
+          include: {
+            _count: { select: { products: true } },
+            course: { select: { archivedAt: true } },
+            products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT },
+          },
           where: { id: problemId },
         });
 
@@ -235,7 +240,10 @@ async function toUnderstanding({
   const { summary, title } = reading.need;
   const shown = { fileLine: reading.fileLine, need: { summary, title } };
 
-  return problem.answerable
+  const isOffered = problem._count.products === 0 || problem.products.length > 0;
+  const isAnswered = problem.answerable && isOffered && !problem.course?.archivedAt;
+
+  return isAnswered
     ? {
         ...shown,
         isPersonal: false,

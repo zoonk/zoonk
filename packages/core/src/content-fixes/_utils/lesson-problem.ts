@@ -2,6 +2,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { writesFromPlan } from "../../library/curriculum/lesson-needs-plan";
 import { readStagedLessonVersion } from "../../library/lessons/lesson-versions";
 import { type StoredChange } from "../contract";
+import { type FixScope, isPrivateTo } from "./fix-scope";
 import { PRIVATE_CONTENT } from "./resolved-change";
 
 /** What a lesson's writer reads when it starts, so an unwritten lesson can still fix it. */
@@ -28,7 +29,8 @@ export async function lessonProblem(
     lessonId,
     outline = false,
     plan = false,
-  }: { lessonId: string; outline?: boolean; plan?: boolean },
+    scope,
+  }: { lessonId: string; outline?: boolean; plan?: boolean; scope: FixScope },
 ): Promise<string | null> {
   const lesson = await db.lesson.findUnique({
     select: {
@@ -47,7 +49,7 @@ export async function lessonProblem(
     return `No Lesson with id ${lessonId}.`;
   }
 
-  if (lesson.visibility === "private" || lesson.ownerId) {
+  if (isPrivateTo(scope, lesson)) {
     return PRIVATE_CONTENT;
   }
 

@@ -8,21 +8,12 @@ import {
   type PasskeyAssertion,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
-import {
-  collectCourseContentTags,
-  notifyCourseContent,
-  revalidateCourseContent,
-} from "../cache/revalidate-course-content";
 import { getStaffSessionUser } from "../staff/_utils/staff-session";
-import { applyApprovedFix } from "./_utils/apply-approved-fix";
-import { getFixCacheTags } from "./_utils/apply-content-fix";
+import { applyApprovedBatch } from "./_utils/apply-approved-batch";
 import { logContentFix } from "./_utils/content-fix-view";
-import { type Decided, type Refused, decideAs, readOutcomes } from "./_utils/decision";
-import { cacheUnits } from "./_utils/fix-cache-units";
-import { type FixUnit } from "./_utils/resolved-change";
+import { type Decided, type Refused, decideAs } from "./_utils/decision";
+import { STAFF_SCOPE, ofScope } from "./_utils/fix-scope";
 import { MAX_BATCH_FIXES } from "./batches";
 
 export type ContentFixDecision =
@@ -89,7 +80,7 @@ export async function getContentFixApprovalOptions({
 
   const challenged = await prisma.$transaction(async (tx) => {
     const cleared = { approvalChallenge: null, approvalExpiresAt: null };
-    const proposed = { batchId, status: "proposed" as const };
+    const proposed = { ...ofScope(STAFF_SCOPE), batchId, status: "proposed" as const };
 
     await tx.contentFix.updateMany({ data: cleared, where: proposed });
 
@@ -111,100 +102,6 @@ export async function getContentFixApprovalOptions({
   return challenged ? { options, status: "ready" } : { status: "changed" };
 }
 
-async function notifyApps(units: readonly FixUnit[]): Promise<boolean> {
-  const { error } = await safeAsync(async () => {
-    const tags = await Promise.all(units.map((unit) => getFixCacheTags(unit)));
-
-    // Staff are told whether Main heard, so this notice is awaited instead of sent after the response.
-    const notice = await collectCourseContentTags(async () => {
-      revalidateCourseContent([...new Set(tags.flat())]);
-    });
-
-    if (notice.tags.length > 0) {
-      await notifyCourseContent(notice.tags);
-    }
-  });
-
-  if (error) {
-    reportFailure("Applied content fixes couldn't refresh the apps' caches", { error });
-  }
-
-  return !error;
-}
-
-async function applyOne({
-  batchId,
-  deciderId,
-  fixId,
-}: {
-  batchId: string;
-  deciderId: string;
-  fixId: string;
-}): Promise<FixUnit[]> {
-  const started = performance.now();
-  const { data, error } = await safeAsync(() => applyApprovedFix({ deciderId, fixId }));
-
-  if (error) {
-    logWarning("An approved content fix couldn't apply; resuming the batch tries it again", error);
-  }
-
-  const outcome = error ? "error" : (data?.status ?? "skipped");
-  logContentFix({ action: "apply", actorUserId: deciderId, batchId, fixId, outcome, started });
-
-  if (data?.status !== "applied") {
-    return [];
-  }
-
-  return cacheUnits(data);
-}
-
-async function applyInOrder({
-  batchId,
-  deciderId,
-  fixIds,
-}: {
-  batchId: string;
-  deciderId: string;
-  fixIds: readonly string[];
-}): Promise<FixUnit[]> {
-  const [fixId, ...rest] = fixIds;
-
-  if (!fixId) {
-    return [];
-  }
-
-  const unit = await applyOne({ batchId, deciderId, fixId });
-  const later = await applyInOrder({ batchId, deciderId, fixIds: rest });
-
-  return [...unit, ...later];
-}
-
-/**
- * Applies the batch's fixes this approver approved, one transaction each and in proposal order,
- * so a later fix sees what an earlier one wrote. One that fails stays approved for a resume.
- */
-async function applyApproved({
-  batchId,
-  deciderId,
-}: {
-  batchId: string;
-  deciderId: string;
-}): Promise<Decided> {
-  const approved = await prisma.contentFix.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: { batchId, deciderId, status: "approved" },
-  });
-
-  const units = await applyInOrder({ batchId, deciderId, fixIds: approved.map((fix) => fix.id) });
-
-  return {
-    cacheNotified: units.length > 0 ? await notifyApps(units) : null,
-    fixes: await readOutcomes({ batchId }),
-    status: "decided",
-  };
-}
-
 async function approve({
   assertion,
   batchId,
@@ -217,11 +114,16 @@ async function approve({
   const [pending] = await prisma.contentFix.findMany({
     select: { approvalChallenge: true, approvalExpiresAt: true },
     take: 1,
-    where: { approvalChallenge: { not: null }, batchId, status: "proposed" },
+    where: {
+      ...ofScope(STAFF_SCOPE),
+      approvalChallenge: { not: null },
+      batchId,
+      status: "proposed",
+    },
   });
 
   if (!pending?.approvalChallenge) {
-    return applyApproved({ batchId, deciderId });
+    return applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE });
   }
 
   const now = new Date();
@@ -243,6 +145,7 @@ async function approve({
   await prisma.contentFix.updateMany({
     data: { approvalChallenge: null, approvalExpiresAt: null, deciderId, status: "approved" },
     where: {
+      ...ofScope(STAFF_SCOPE),
       approvalChallenge: pending.approvalChallenge,
       approvalExpiresAt: { gt: now },
       batchId,
@@ -251,7 +154,7 @@ async function approve({
     },
   });
 
-  return applyApproved({ batchId, deciderId });
+  return applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE });
 }
 
 function outcomeOf(result: ContentFixDecision): string {
@@ -315,6 +218,6 @@ export function resumeContentFixes(batchId: string): Promise<ContentFixDecision>
   return decide({
     action: "resume",
     batchId,
-    run: (deciderId) => applyApproved({ batchId, deciderId }),
+    run: (deciderId) => applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE }),
   });
 }

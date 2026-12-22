@@ -1,0 +1,142 @@
+import "server-only";
+import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
+import { contentFixChangesSchema } from "../../content-fixes/contract";
+import { readContentFixMedia } from "../../content-fixes/media-schema";
+import { getMemberSession, getSession } from "../../users/get-session";
+import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
+import { siteUrl } from "../sites/site-url";
+import { holdsRole } from "../team/roles";
+import { createdTitle } from "./_utils/created-title";
+import { type ReviewItem, toReviewItems } from "./_utils/review-items";
+import { loadReviewNames } from "./_utils/review-names";
+import { digestReview } from "./decide-brand-changes";
+
+export type { ReviewItem, ReviewPart } from "./_utils/review-items";
+export type { ReviewPicture } from "./_utils/review-names";
+export type { ReviewLine } from "./_utils/screen-lines";
+
+export type ReviewedChange = {
+  id: string;
+  items: ReviewItem[];
+  /** `failed`: a picture couldn't be drawn, so it can't be approved as it is. */
+  media: "failed" | "ready" | "waiting";
+  status: ContentFixStatus;
+  /** Null for the page itself and the company's own details. */
+  title: string | null;
+  unit: ContentFixUnit;
+};
+
+export type BrandChangeReview = {
+  /** Someone who can approve reads this. */
+  canApprove: boolean;
+  changes: ReviewedChange[];
+  company: { color: string | null; logo: string | null; name: string };
+  /** This person approved some that a crash left unapplied. */
+  finishing: boolean;
+  hasPasskey: boolean;
+  organizationId: string;
+  proposer: { image: string | null; name: string } | null;
+  reason: string;
+  returnTo: string;
+  /** Names what this review shows, so a passkey approves that and nothing newer. */
+  reviewed: string;
+  status: "ready";
+  /** The tool that proposed them, such as Claude; null for a person's own edit. */
+  via: string | null;
+  /** The changes that can be approved now. */
+  waitingIds: string[];
+};
+
+function mediaState(media: unknown): ReviewedChange["media"] {
+  const results = new Set(readContentFixMedia(media).map(({ result }) => result));
+
+  if (results.has("failed")) {
+    return "failed";
+  }
+
+  return results.has(null) ? "waiting" : "ready";
+}
+
+async function findRefusal(): Promise<BrandRefusal> {
+  const [account, member] = await Promise.all([getSession(), getMemberSession()]);
+  return { status: account || member ? "notFound" : "unauthorized" };
+}
+
+/** A batch of a company's changes for one of its members to read, wherever they open it. */
+export async function getBrandChangeReview({
+  batchId,
+}: {
+  batchId: string;
+}): Promise<BrandRefusal | BrandChangeReview> {
+  const fixes = isUuid(batchId)
+    ? await prisma.contentFix.findMany({
+        include: { proposer: { select: { image: true, name: true } } },
+        orderBy: { id: "asc" },
+        where: { batchId, organizationId: { not: null } },
+      })
+    : [];
+
+  const [first] = fixes;
+  const organizationId = first?.organizationId;
+
+  if (!first || !organizationId) {
+    return findRefusal();
+  }
+
+  const actor = await getBrandActor({ organizationId, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const parsed = fixes.map((fix) => ({
+    ...fix,
+    changes: contentFixChangesSchema.parse(fix.changes),
+  }));
+
+  const [names, company, passkeys, client] = await Promise.all([
+    loadReviewNames({
+      changes: parsed.flatMap((fix) => fix.changes),
+      organizationId,
+      units: fixes,
+    }),
+    prisma.organization.findUniqueOrThrow({
+      select: { brandSite: { select: { color: true } }, logo: true, name: true },
+      where: { id: organizationId },
+    }),
+    prisma.passkey.count({ where: { userId: actor.userId } }),
+    first.proposerClientId === DASHBOARD_CLIENT
+      ? null
+      : prisma.oauthClient.findUnique({
+          select: { name: true },
+          where: { clientId: first.proposerClientId },
+        }),
+  ]);
+
+  const waiting = fixes.filter((fix) => fix.status === "proposed" && fix.mediaOwedAt === null);
+
+  return {
+    canApprove: holdsRole(actor.role, "admin"),
+    changes: parsed.map((fix) => ({
+      id: fix.id,
+      items: fix.changes.flatMap((change) => toReviewItems(change, names)),
+      media: mediaState(fix.media),
+      status: fix.status,
+      title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
+      unit: fix.unit,
+    })),
+    company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
+    finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
+    hasPasskey: passkeys > 0,
+    organizationId,
+    proposer: first.proposer,
+    reason: first.reason,
+    returnTo: siteUrl({ path: DASHBOARD_PATHS.changes, slug: actor.slug }),
+    reviewed: digestReview(actor, waiting),
+    status: "ready",
+    via: client?.name ?? null,
+    waitingIds: waiting.map((fix) => fix.id),
+  };
+}

@@ -26,10 +26,14 @@ enum ContentFixUnit {
   product
   organization
   mindMap            @map("mind_map")
+  brandPage          @map("brand_page")
+  brandDocument      @map("brand_document")
+  brandOpening       @map("brand_opening")
 }
 
-/// A reviewed change to shared Library content. Staff propose it from the CLI, and a staff person
-/// approves it in Admin with a passkey; approving applies `changes` only while every field still
+/// A reviewed change to content. Staff propose changes to shared Library content from the CLI, and a
+/// staff person approves them in Admin with a passkey. A company's team changes its own content by
+/// hand, or approves with a passkey what its AI proposed. Approving applies `changes` only while every field still
 /// holds its `before`. Content ids are plain columns, so the record outlives what it changed. A
 /// passkey approves the selected fixes of one batch together; each then applies on its own.
 model ContentFix {
