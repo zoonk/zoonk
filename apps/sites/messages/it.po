@@ -6,6 +6,74 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[host]/[lang]/dashboard/layout.tsx
+#: src/components/dashboard/dashboard-navigation.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
+#: src/components/dashboard/person-facts.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/people/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/people-views.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/people/page.tsx
+msgctxt "2DxVM1"
+msgid "{count, plural, one {# more person hasn’t shared their name} other {# more people haven’t shared their names}}"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "3Ret8M"
+msgid "Problems"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+msgctxt "vzZDNU"
+msgid "Needs a lesson"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+msgctxt "jBT2Gq"
+msgid "Has a lesson"
+msgstr ""
+
+#. Where a company's page lives, such as acme.zoonk.app.
+#: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "GsBRWL"
+msgid "Languages"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/settings/settings-page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr ""
+
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
@@ -19,4 +87,486 @@ msgstr "Riprova"
 #: src/app/[host]/[lang]/page.tsx
 msgctxt "_aBLH2"
 msgid "Get started"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+#: src/components/dashboard/problem-readout.tsx
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+#: src/components/dashboard/problem-readout.tsx
+msgctxt "R4XjFT"
+msgid "{tickets, plural, one {# ticket} other {# tickets}}"
+msgstr ""
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "fsRH-J"
+msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr ""
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr ""
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr ""
+
+#: src/components/dashboard/counted-people.tsx
+msgctxt "DZjxti"
+msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
+msgstr ""
+
+#: src/components/dashboard/counted-people.tsx
+msgctxt "xAI1X7"
+msgid "What they need help with"
+msgstr ""
+
+#: src/components/dashboard/dashboard-account.tsx
+msgctxt "xLEKAC"
+msgid "Your companies"
+msgstr ""
+
+#: src/components/dashboard/dashboard-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr ""
+
+#: src/components/dashboard/dashboard-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr ""
+
+#: src/components/dashboard/dashboard-back.tsx
+msgctxt "KeiV4d"
+msgid "Back to {page}"
+msgstr ""
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr ""
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr ""
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr ""
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr ""
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr ""
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "J8gVzc"
+msgid "Only {company}’s team can open this page"
+msgstr ""
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "xS9XSv"
+msgid "Ask an owner to invite you, or use the account they invited."
+msgstr ""
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr ""
+
+#. Opens the company's own public page.
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
+
+#: src/components/dashboard/export-people.tsx
+msgctxt "5q3qC0"
+msgid "Download"
+msgstr ""
+
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr ""
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "Oa_XSP"
+msgid "address"
+msgstr ""
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "HNr65B"
+msgid "Make it better"
+msgstr ""
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "Xm26Lc"
+msgid "Add your support tickets"
+msgstr ""
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "J2vjEC"
+msgid "Choose your languages"
+msgstr ""
+
+#: src/components/dashboard/fresh-home.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "490lok"
+msgid "Use your own address"
+msgstr ""
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "shDN4n"
+msgid "More pages"
+msgstr ""
+
+#. Goes to a list's next page.
+#: src/components/dashboard/list-pages.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr ""
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "rBj9Ib"
+msgid "Next page"
+msgstr ""
+
+#. Goes to a list's previous page.
+#: src/components/dashboard/list-pages.tsx
+msgctxt "JJNc3c"
+msgid "Previous"
+msgstr ""
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "k9hDFZ"
+msgid "Previous page"
+msgstr ""
+
+#: src/components/dashboard/more-tab.tsx
+msgctxt "I5NMJ8"
+msgid "More"
+msgstr ""
+
+#: src/components/dashboard/more-tab.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr ""
+
+#: src/components/dashboard/no-people.tsx
+msgctxt "oFY_5s"
+msgid "People show here once they sign up on your page"
+msgstr ""
+
+#: src/components/dashboard/no-people.tsx
+msgctxt "ShVVYC"
+msgid "{count, plural, one {# person is trying it without sharing their name} other {# people are trying it without sharing their names}}"
+msgstr ""
+
+#: src/components/dashboard/nothing-asked.tsx
+msgctxt "4O9-DE"
+msgid "What people ask on your page shows here"
+msgstr ""
+
+#: src/components/dashboard/nothing-asked.tsx
+msgctxt "iDRRtD"
+msgid "Start with the questions your support team already gets."
+msgstr ""
+
+#: src/components/dashboard/nothing-asked.tsx
+#: src/components/dashboard/tickets-link.tsx
+msgctxt "Ky0en1"
+msgid "Add tickets"
+msgstr ""
+
+#: src/components/dashboard/page-preview.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr ""
+
+#: src/components/dashboard/page-preview.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr ""
+
+#: src/components/dashboard/page-preview.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr ""
+
+#: src/components/dashboard/people-list.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr ""
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr ""
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr ""
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr ""
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "uNejtk"
+msgid "Preparing for a job"
+msgstr ""
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr ""
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "z1WHWb"
+msgid "Wants to"
+msgstr ""
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "4E_YOa"
+msgid "Lessons done"
+msgstr ""
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "-eH89J"
+msgid "Since"
+msgstr ""
+
+#: src/components/dashboard/person-learning.tsx
+msgctxt "BkpBqH"
+msgid "Learning"
+msgstr ""
+
+#: src/components/dashboard/person-learning.tsx
+msgctxt "w8njG9"
+msgid "{done} of {total} lessons"
+msgstr ""
+
+#: src/components/dashboard/problem-group.tsx
+msgctxt "oce4E5"
+msgid "Pages of “{title}”"
+msgstr ""
+
+#: src/components/dashboard/problem-words.tsx
+msgctxt "JzQxyB"
+msgid "In their words"
+msgstr ""
+
+#: src/components/dashboard/settings/address-list.tsx
+msgctxt "QU5Of-"
+msgid "We can’t find its records anymore"
+msgstr ""
+
+#: src/components/dashboard/settings/address-list.tsx
+msgctxt "y46LUG"
+msgid "Being disconnected"
+msgstr ""
+
+#: src/components/dashboard/settings/address-list.tsx
+msgctxt "gGl4E5"
+msgid "Waiting for your records"
+msgstr ""
+
+#. The language a company's page was made in.
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "EFTSMc"
+msgid "Main"
+msgstr ""
+
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr ""
+
+#. Connects a company's own web address.
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr ""
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr ""
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "-oF-cm"
+msgid "We can’t see the records yet. They can take an hour to show."
+msgstr ""
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "_ia19C"
+msgid "Add this where you manage {domain}"
+msgstr ""
+
+#. Looks for the DNS records a company added.
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr ""
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "SzUdRd"
+msgid "Disconnect {hostname}"
+msgstr ""
+
+#. Stops using a company's own web address.
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr ""
+
+#. A DNS record's type, such as CNAME.
+#: src/components/dashboard/settings/record-card.tsx
+msgctxt "-U6ozc"
+msgid "Type"
+msgstr ""
+
+#. A DNS record's name.
+#: src/components/dashboard/settings/record-card.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#. A DNS record's value.
+#: src/components/dashboard/settings/record-card.tsx
+msgctxt "GufXy5"
+msgid "Value"
+msgstr ""
+
+#. The people who manage a company's page.
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr ""
+
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "D8dVD8"
+msgid "Your AI tools"
+msgstr ""
+
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tbo377"
+msgid "Billing"
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "bDXVWK"
+msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "-tJ7MI"
+msgid "Once an owner subscribes, you can change this."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "2RYSNF"
+msgid "Subscribe to use an address of your own."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "ihuepD"
+msgid "Subscribe to change your page and its courses."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "93YB2C"
+msgid "Subscribe to see names and emails as new learners join."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr ""
+
+#: src/components/dashboard/top-problem.tsx
+msgctxt "tkOdfW"
+msgid "View problem"
+msgstr ""
+
+#: src/components/dashboard/use-another-account.tsx
+msgctxt "b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr ""
+
+#: src/components/dashboard/use-another-account.tsx
+msgctxt "xULGyE"
+msgid "Use another account"
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "Xo33TH"
+msgid "Only an owner or an admin can do this."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "1bAcQc"
+msgid "They’re already on the team."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "8NTsDL"
+msgid "You’re already subscribed."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "tEYDk2"
+msgid "This changed since you opened the page. Reload it and try again."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "Poq8aW"
+msgid "Make someone else an owner first."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "e5Lw9y"
+msgid "Subscribing isn’t open yet. Try again soon."
+msgstr ""
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "irFBKn"
+msgid "Last 7 days"
+msgstr ""
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "aSJ85-"
+msgid "Week of {day}"
+msgstr ""
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2cXbbP"
+msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
+msgstr ""
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "smm-K1"
+msgid "People who finished a lesson, by week"
 msgstr ""

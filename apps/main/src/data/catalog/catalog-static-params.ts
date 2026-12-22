@@ -1,4 +1,5 @@
 import "server-only";
+import { listBrands } from "@zoonk/core/brands/directory/list-brands";
 import { listCourses } from "@zoonk/core/courses/list-courses";
 import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import UNLISTED_ROUTE from "./catalog-placeholder.json";
@@ -43,6 +44,15 @@ export async function getCourseStaticParams(lang: string) {
   return orUnlisted(
     courses.map(({ brandSlug, courseSlug }) => ({ brandSlug, courseSlug })),
     { brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug },
+  );
+}
+
+export async function getBrandStaticParams(lang: string) {
+  const brands = await listBrands({ language: lang });
+
+  return orUnlisted(
+    brands.slice(0, PRERENDERED_COURSES).map(({ slug }) => ({ brandSlug: slug })),
+    { brandSlug: UNLISTED_ROUTE.brandSlug },
   );
 }
 
