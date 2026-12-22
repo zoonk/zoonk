@@ -11,19 +11,19 @@ Both allow deployments from tags matching `v*` only.
 | `app-testing` | No reviewer, since every stable release builds.                                                                                                                                         |
 | `app-stores`  | The owner is the required reviewer. "Prevent self-review" stays off, since agents dispatch with the owner's login. "Allow administrators to bypass configured protection rules" is off. |
 
-| Secret                              | Environment           | Value                                                                                               |
-| ----------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
-| `APP_STORE_CONNECT_KEY`             | both, a different key | The key's `.p8` file as downloaded.                                                                 |
-| `APP_STORE_CONNECT_KEY_ID`          | both                  | That key's ID.                                                                                      |
-| `APP_STORE_CONNECT_ISSUER_ID`       | both                  | The team's issuer ID.                                                                               |
-| `GOOGLE_WORKLOAD_IDENTITY_PROVIDER` | both                  | `projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.             |
-| `GOOGLE_SERVICE_ACCOUNT`            | both, a different one | The service account's email.                                                                        |
-| `APPLE_CERTIFICATE_P12`             | `app-testing`         | The Apple Distribution certificate with its private key, exported as `.p12`, in base64.             |
-| `APPLE_CERTIFICATE_PASSWORD`        | `app-testing`         | The export's password.                                                                              |
-| `APPLE_PROVISIONING_PROFILE`        | `app-testing`         | The App Store Connect profile (`.mobileprovision`), in base64.                                      |
-| `ANDROID_UPLOAD_KEYSTORE`           | `app-testing`         | Play's upload keystore, in base64. Its key is named `zoonk-upload` and has the keystore's password. |
-| `ANDROID_UPLOAD_KEYSTORE_PASSWORD`  | `app-testing`         | The keystore's password.                                                                            |
-| `SENTRY_AUTH_TOKEN`                 | `app-testing`         | An organization token, which can only upload build files (scope `org:ci`).                          |
+| Secret                              | Environment                 | Value                                                                                               |
+| ----------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------- |
+| `APP_STORE_CONNECT_KEY`             | both, a different key       | The key's `.p8` file as downloaded.                                                                 |
+| `APP_STORE_CONNECT_KEY_ID`          | both                        | That key's ID.                                                                                      |
+| `APP_STORE_CONNECT_ISSUER_ID`       | both                        | The team's issuer ID.                                                                               |
+| `GOOGLE_WORKLOAD_IDENTITY_PROVIDER` | both                        | `projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.             |
+| `GOOGLE_SERVICE_ACCOUNT`            | both, a different one       | The service account's email.                                                                        |
+| `APPLE_CERTIFICATE_P12`             | `app-testing`               | The Apple Distribution certificate with its private key, exported as `.p12`, in base64.             |
+| `APPLE_CERTIFICATE_PASSWORD`        | `app-testing`               | The export's password.                                                                              |
+| `APPLE_PROVISIONING_PROFILE`        | `app-testing`               | The App Store Connect profile (`.mobileprovision`), in base64.                                      |
+| `ANDROID_UPLOAD_KEYSTORE`           | `app-testing`               | Play's upload keystore, in base64. Its key is named `zoonk-upload` and has the keystore's password. |
+| `ANDROID_UPLOAD_KEYSTORE_PASSWORD`  | `app-testing`               | The keystore's password.                                                                            |
+| `SENTRY_AUTH_TOKEN`                 | none, it's the repository's | An organization token, which can only upload build files (scope `org:ci`).                          |
 
 ## Apple
 
@@ -34,7 +34,7 @@ Both allow deployments from tags matching `v*` only.
 ## Google
 
 - In the app's Google Cloud project, enable the Google Play Android Developer API and the IAM Service Account Credentials API.
-- **Federated login:** a workload identity pool with an OIDC provider for `https://token.actions.githubusercontent.com`, mapping `google.subject` to `assertion.sub`, with the condition `assertion.repository == 'zoonk/zoonk'`.
+- **Federated login:** a workload identity pool with an OIDC provider for `https://token.actions.githubusercontent.com`, mapping `google.subject` to `assertion.sub`, with the condition `assertion.repository_id == '924786497'`, this repository's ID, which a renamed or recreated repository can't take over.
 - **Two service accounts, neither with a key.** Each grants Workload Identity User to one subject of the pool, so a job outside that environment can't use it: `repo:zoonk/zoonk:environment:app-testing` for the testing one, `repo:zoonk/zoonk:environment:app-stores` for the production one.
 - **Play Console, Users and permissions,** for `com.zoonk` only: the testing account gets "View app information" and "Release apps to testing tracks"; the production one gets "View app information" and "Release to production, exclude devices, and use Play App Signing".
 - **Publishing overview:** managed publishing is off, or an approved release waits for another click.
