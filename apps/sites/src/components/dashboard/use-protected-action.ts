@@ -2,9 +2,10 @@
 
 import { type requestBrandAction } from "@zoonk/core/brands/approvals/request-brand-action";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useTransition } from "react";
 
 type Answer = Awaited<ReturnType<typeof requestBrandAction>>;
 
@@ -40,14 +41,7 @@ export function useProtectedAction() {
   const t = useExtracted();
   const toWords = useProblemWords();
   const [asking, startTransition] = useTransition();
-  const [leaving, setLeaving] = useState(false);
-
-  // A browser that comes back with its own back button shows the page as it was left.
-  useEffect(() => {
-    const show = () => setLeaving(false);
-    globalThis.addEventListener("pageshow", show);
-    return () => globalThis.removeEventListener("pageshow", show);
-  }, []);
+  const { leave, leaving } = useLeavePage();
 
   function ask(request: () => Promise<Answer>) {
     startTransition(async () => {
@@ -58,8 +52,7 @@ export function useProtectedAction() {
         return;
       }
 
-      setLeaving(true);
-      globalThis.location.assign(answer.url);
+      leave(answer.url);
     });
   }
 

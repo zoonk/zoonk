@@ -51,6 +51,32 @@ test("a website that can't be read is explained, and what was typed stays", asyn
   await expect(page).toHaveURL(`${FAKE_API_URL}/made/acme.example`);
 });
 
+test("someone who comes back from their page can try another website", async ({ page }) => {
+  // An empty answer opens nothing, so this page is still here when the browser shows it again.
+  await page.route(`${FAKE_API_URL}/made/first.example`, (route) => route.fulfill({ status: 204 }));
+  await page.goto("/");
+  const { make, website } = getBox(page);
+
+  await website.fill("first.example");
+  const opening = page.waitForRequest(`${FAKE_API_URL}/made/first.example`);
+  await make.click();
+  await opening;
+
+  await expect(make).toHaveAttribute("aria-busy", "true");
+
+  // What a browser says when Back restores a page as it was left. Tests run without that cache.
+  await page.evaluate(() => {
+    globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+
+  await expect(make).not.toHaveAttribute("aria-busy");
+
+  await website.fill("second.example");
+  await make.click();
+
+  await expect(page).toHaveURL(`${FAKE_API_URL}/made/second.example`);
+});
+
 test("a website sent before the page's code arrives still gets its page", async ({ page }) => {
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "commit" });

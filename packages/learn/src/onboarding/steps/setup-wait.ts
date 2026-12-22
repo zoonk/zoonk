@@ -63,7 +63,7 @@ export function getSetupWait({
 const LESSON_ONE_SECONDS: Readonly<Record<GoalPathView["kind"], number>> = {
   exam: 240,
   explain: 120,
-  language: 60,
+  language: 120,
   learn: 120,
 };
 

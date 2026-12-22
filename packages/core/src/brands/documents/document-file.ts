@@ -10,32 +10,33 @@ import { hasWords } from "../../library/sources/source-read-status";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
 import { type CompanyWork, holdCompanyWork } from "../billing/hold-company-work";
 import { getMainLanguage } from "./_utils/main-language";
+import { type DocumentToRead, NO_REPLACEMENT } from "./document-reading";
 import { saveChangedPage } from "./save-document-pages";
 
 export type DocumentFile = {
   contentHash: string;
   organizationId: string;
+  /** Its place in our private storage. */
+  pathname: string;
   /** What a scan's pages are read from. */
   scan: UploadReading;
   structure: SourceStructure;
   text: string | null;
+  title: string;
 };
 
 /** Internal workflow bridge: a file as it arrived, with the pages only an eye can read still blank. */
-export async function openDocumentFile(
-  documentId: string,
-): Promise<
+export async function openDocumentFile({
+  organizationId,
+  title,
+  url,
+}: Pick<DocumentToRead, "organizationId" | "title" | "url">): Promise<
   | { file: DocumentFile; status: "opened" }
   | { problem: Extract<BrandDocumentProblem, "notFound" | "unsupported">; status: "failed" }
 > {
-  const { organizationId, url } = await prisma.brandDocument.findUniqueOrThrow({
-    select: { organizationId: true, url: true },
-    where: { id: documentId },
-  });
-
   const read = url ? await readUploadedFile(url) : ({ status: "notFound" } as const);
 
-  if (read.status !== "ready" || !read.content.blobUrl) {
+  if (!url || read.status !== "ready" || !read.content.blobUrl) {
     return { problem: read.status === "notFound" ? "notFound" : "unsupported", status: "failed" };
   }
 
@@ -45,6 +46,7 @@ export async function openDocumentFile(
     file: {
       contentHash: hash,
       organizationId,
+      pathname: url,
       scan: {
         blobUrl,
         indices: parsed.visualPages ?? [],
@@ -55,6 +57,7 @@ export async function openDocumentFile(
       },
       structure: { images: parsed.images.length, pages: parsed.pages, topic: "product" },
       text: parsed.text,
+      title,
     },
     status: "opened",
   };
@@ -76,22 +79,49 @@ export function holdScan({
   });
 }
 
+/** The document is this file now. A newer one sent meanwhile keeps waiting to replace it. */
+async function takeFile({
+  documentId,
+  pathname,
+  title,
+}: { documentId: string } & Pick<DocumentFile, "pathname" | "title">): Promise<void> {
+  const { url: previous } = await prisma.brandDocument.findUniqueOrThrow({
+    select: { url: true },
+    where: { id: documentId },
+  });
+
+  if (previous === pathname) {
+    return;
+  }
+
+  await prisma.$transaction([
+    prisma.brandDocument.update({ data: { title, url: pathname }, where: { id: documentId } }),
+    prisma.brandDocument.updateMany({
+      data: NO_REPLACEMENT,
+      where: { id: documentId, replacementUrl: pathname },
+    }),
+  ]);
+
+  if (previous) {
+    await deleteUploadedBlob(previous);
+  }
+}
+
 /**
- * Internal workflow bridge. A document keeps one row for its file, so a newer file is a change to it
- * and its lessons are checked like any page's. False when there are no words to teach from.
+ * Internal workflow bridge, for a file read whole. A document keeps one row for its file, so a newer
+ * file is a change to it and its lessons are checked like any page's. False when there are no words
+ * to teach from.
  */
 export async function saveDocumentFile({
   documentId,
-  file: { contentHash, organizationId, scan, structure, text },
+  file: { contentHash, organizationId, pathname, scan, structure, text, title },
   readings,
 }: {
   documentId: string;
   file: DocumentFile;
   readings: UploadPage[];
 }): Promise<boolean> {
-  const { audience, title } = await prisma.brandDocument.findUniqueOrThrow({
-    where: { id: documentId },
-  });
+  const { audience } = await prisma.brandDocument.findUniqueOrThrow({ where: { id: documentId } });
 
   const extractedText = withPageReadings({ pages: readings, text });
 
@@ -115,17 +145,13 @@ export async function saveDocumentFile({
   };
 
   const stored = await prisma.source.findFirst({
-    select: { blobUrl: true, contentHash: true, id: true },
+    select: { id: true },
     where: { identityKey, organizationId },
   });
 
   if (stored) {
     await saveChangedPage({ content, sourceId: stored.id });
-
-    if (stored.blobUrl && stored.blobUrl !== scan.blobUrl) {
-      await deleteUploadedBlob(stored.blobUrl);
-    }
-
+    await takeFile({ documentId, pathname, title });
     return true;
   }
 
@@ -141,5 +167,23 @@ export async function saveDocumentFile({
     },
   });
 
+  await takeFile({ documentId, pathname, title });
   return true;
+}
+
+/** Internal workflow bridge: a file that couldn't be read is deleted unless its document is still it. */
+export async function discardUnreadFile({
+  documentId,
+  pathname,
+}: {
+  documentId: string;
+  pathname: string;
+}): Promise<void> {
+  const kept = await prisma.brandDocument.count({
+    where: { OR: [{ replacementUrl: pathname }, { url: pathname }], id: documentId },
+  });
+
+  if (kept === 0) {
+    await deleteUploadedBlob(pathname);
+  }
 }

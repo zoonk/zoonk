@@ -152,6 +152,7 @@
     "./brands/problems/start-opening-plan": "./src/brands/problems/start-opening-plan.ts",
     "./brands/problems/understand-request": "./src/brands/problems/understand-request.ts",
     "./brands/problems/write-answer": "./src/brands/problems/write-answer.ts",
+    "./brands/products/pick-products": "./src/brands/products/pick-products.ts",
     "./brands/sites/companies": "./src/brands/sites/companies.ts",
     "./brands/sites/consent": "./src/brands/sites/consent.ts",
     "./brands/sites/dashboard-link": "./src/brands/sites/dashboard-link.ts",

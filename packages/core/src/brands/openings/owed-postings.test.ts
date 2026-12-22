@@ -3,7 +3,9 @@ import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read
 import { prisma } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { toRun } from "../problems/_test-utils/company-requests";
 import { getBrandOpening } from "./get-openings";
 import { closeMissingOpenings } from "./jobs-page";
@@ -109,26 +111,51 @@ describe("Postings a model still has to read", () => {
     await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "closed" }]);
   });
 
-  it("keeps what the company says applicants know when its posting changes", async () => {
+  it.each([
+    ["a page", (work: string) => `<body>Workshop Mechanic. Copperhill. ${work}</body>`],
+    ["a page that declares its job", declared],
+  ])("keeps a person's own words and closing made while %s is read", async (_page, toPage) => {
     const { organizationId, url } = await hiringCompany();
-    serve("<body>Workshop Mechanic. Copperhill. You repair brakes.</body>");
+    serve(toPage("You repair brakes."));
     answer(JOB);
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
 
-    await prisma.brandOpening.updateMany({
-      data: { applicantsKnow: null, editedAt: new Date() },
-      where: { organizationId },
+    const [opening] = await listOpenings(organizationId);
+    const edited = { applicantsKnow: null, status: "closed", title: "My title" };
+
+    const owner = await prisma.member.findFirstOrThrow({
+      include: { user: true },
+      where: { organizationId, role: "owner" },
     });
 
-    serve("<body>Workshop Mechanic. Copperhill. You repair brakes and gears.</body>");
-    answer({ ...JOB, asks: { en: ["Repair gears"] } });
+    await signInAs(owner.user);
+    serve(toPage("You repair gears."));
     await readPosting({ organizationId, url });
+
+    vi.mocked(readJobPosting).mockImplementationOnce(async () => {
+      const change = { id: opening?.id, model: "BrandOpening", set: edited };
+
+      await expect(
+        publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId }),
+      ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+      return toRun({ ...JOB, asks: { en: ["Repair gears"] } }) as unknown as Awaited<
+        ReturnType<typeof readJobPosting>
+      >;
+    });
+
     await readOwed(organizationId);
 
     await expect(listOpenings(organizationId)).resolves.toMatchObject([
-      { applicantsKnow: null, asks: { en: ["Repair gears"] } },
+      { ...edited, asks: { en: ["Repair gears"] } },
     ]);
+
+    serve(toPage("You repair wheels."));
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([edited]);
   });
 
   it("never makes a second job of the feed a jobs page links to", async () => {

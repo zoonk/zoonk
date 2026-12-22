@@ -31,7 +31,9 @@ async function Document({ params, searchParams }: Props) {
         </span>
       }
     >
-      {document.problem && !document.reading && <DocumentProblem problem={document.problem} />}
+      {document.problem && !document.reading && (
+        <DocumentProblem document={document} problem={document.problem} />
+      )}
       <DocumentFacts document={document} lessons={lessons} />
       {document.origin !== "upload" && rows.length > 0 && <DocumentPages rows={rows} />}
       <ListPages
