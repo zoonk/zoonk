@@ -2409,6 +2409,21 @@ msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr "Make something? <em>Teach people to use it.</em>"
 
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "I want to"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Build my plan"
+
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
 #: src/lib/metadata/page-opengraph-image.tsx
@@ -3957,13 +3972,6 @@ msgstr "Tools"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "See prices"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "I want to"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6730,11 +6738,6 @@ msgstr "Unable to start checkout. Contact us at hello@zoonk.com"
 msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "Language"
-
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Build my plan"
 
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"

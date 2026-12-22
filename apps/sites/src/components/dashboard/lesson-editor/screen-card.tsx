@@ -105,6 +105,11 @@ function EditableLine({
   );
 }
 
+/** What a learner reads after picking that answer. */
+function isAboutAnswer({ path, role }: EditableText): boolean {
+  return role === "text" && path.includes("options");
+}
+
 /** One screen of a lesson: its words where a learner reads them, each one open to change. */
 export function ScreenCard({
   canEdit,
@@ -141,7 +146,11 @@ export function ScreenCard({
 
         return (
           <div
-            className={cn("min-w-0 wrap-anywhere", ROLE_CLASS[line.role])}
+            className={cn(
+              "min-w-0 wrap-anywhere",
+              ROLE_CLASS[line.role],
+              isAboutAnswer(line) && "text-muted-foreground -mt-3 ps-6.5 text-sm leading-6",
+            )}
             id={index === 0 ? id : undefined}
             key={key}
           >

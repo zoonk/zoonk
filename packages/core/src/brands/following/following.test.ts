@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import {
   brandFixture,
   productFixture,
@@ -11,6 +16,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { whatsNewKey } from "../../library/products/whats-new-key";
 import { getLearnerSession } from "../../users/get-session";
 import { followBrand, getBrandFollow, markBrandNewsSeen, unfollowBrand } from "./follow-brand";
 import { getTodayBrandNews, listFollowedBrands } from "./list-followed-brands";
@@ -188,7 +194,7 @@ describe(listFollowedBrands, () => {
 
   it("shows a release already out over an older course, and never an announced one", async () => {
     const [user, { brand }] = await Promise.all([signIn(), zoonkBrand()]);
-    const product = await productFixture({ organizationId: brand.id });
+    const product = await productFixture({ name: "Alder", organizationId: brand.id });
 
     await Promise.all([
       followedSince({ brandId: brand.id, days: 5, userId: user.id }),
@@ -199,6 +205,35 @@ describe(listFollowedBrands, () => {
     await expect(readFollowed(brand.id)).resolves.toMatchObject({
       isNew: true,
       news: { courseId: null, title: "Alder 4" },
+    });
+  });
+
+  it("names a release by what a course teaches about it once its lesson is there", async () => {
+    const [user, { brand, course }] = await Promise.all([signIn(), zoonkBrand()]);
+    const product = await productFixture({ name: "Trail rack", organizationId: brand.id });
+
+    const [release, lesson] = await Promise.all([
+      productReleaseFixture({ name: "2.1", productId: product.id, releasedAt: daysAgo(3) }),
+      libraryLessonFixture({ language }),
+      followedSince({ brandId: brand.id, days: 5, userId: user.id }),
+    ]);
+
+    await expect(readFollowed(brand.id)).resolves.toMatchObject({
+      news: { title: "Trail rack 2.1" },
+    });
+
+    const chapter = await libraryChapterFixture({
+      homeCourseId: course.id,
+      identityKey: whatsNewKey({ audience: null, releaseId: release.id }),
+      language,
+      outlineStatus: "completed",
+      title: "Fit the new rack",
+    });
+
+    await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
+
+    await expect(readFollowed(brand.id)).resolves.toMatchObject({
+      news: { courseId: course.id, title: "Fit the new rack" },
     });
   });
 });

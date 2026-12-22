@@ -24,7 +24,7 @@ export function PersonLearningList({ learning }: { learning: PersonLearning[] })
         {learning.map(({ done, id, title, total }) => (
           <ListRow key={id}>
             <ListRowContent>
-              <ListRowTitle>{title}</ListRowTitle>
+              <ListRowTitle>{title ?? t("A personal plan")}</ListRowTitle>
             </ListRowContent>
             {total > 0 && (
               <span className="w-32 shrink-0 self-center">

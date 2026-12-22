@@ -24,6 +24,7 @@ async function findOwedUploadStep(sourceId: string) {
 }
 
 async function readUploadPageStep(input: {
+  holdId?: string;
   index: number;
   upload: UploadReading | PublicReading;
 }): Promise<UploadPage> {
@@ -46,12 +47,12 @@ async function saveUploadReadingStep(
   return saveUploadReading(input);
 }
 
-function readPages(upload: UploadReading | PublicReading) {
+export function readPages(upload: UploadReading | PublicReading, holdId?: string) {
   const limit = pLimit(CONCURRENT_PAGES);
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A page that can't be read marks the upload failed, which the workflow reports once it saves.
   return Promise.allSettled(
-    upload.indices.map((index) => limit(readUploadPageStep, { index, upload })),
+    upload.indices.map((index) => limit(readUploadPageStep, { holdId, index, upload })),
   );
 }
 

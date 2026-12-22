@@ -15,6 +15,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
 import { OrderDrawer } from "./order-drawer";
+import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
 import { type CoursePart, useCourseEdits } from "./use-course-edits";
 
@@ -127,42 +128,43 @@ export function CourseScreen({
       {course.teamOnly && (
         <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>
       )}
-      {course.isOutlining && <p className="text-sm">{t("Its chapters are being written.")}</p>}
-      {chapters.map((chapter) => (
-        <PageSection key={chapter.id}>
-          <div className="flex items-center justify-between gap-3">
-            <PageSectionTitle>{chapter.title}</PageSectionTitle>
-            {canEdit && (
-              <PartMenu
-                label={t("Change “{title}”", { title: chapter.title })}
-                onArchive={() => archive({ id: chapter.id, model: "Chapter" })}
-                onOrder={
-                  chapter.lessons.length > 1
-                    ? () => setEditing({ chapterId: chapter.id, kind: "order" })
-                    : undefined
-                }
-                onRename={() =>
-                  setEditing({
-                    id: chapter.id,
-                    kind: "rename",
-                    model: "Chapter",
-                    title: chapter.title,
-                  })
-                }
-              />
-            )}
-          </div>
-          <LessonRows
-            canEdit={canEdit}
-            chapter={chapter}
-            courseId={id}
-            onArchive={(lessonId) => archive({ id: lessonId, model: "Lesson" })}
-            onRename={(lesson) =>
-              setEditing({ id: lesson.id, kind: "rename", model: "Lesson", title: lesson.title })
-            }
-          />
-        </PageSection>
-      ))}
+      <OutlineState outline={course.outline} problemId={course.problemId} />
+      {course.outline === "ready" &&
+        chapters.map((chapter) => (
+          <PageSection key={chapter.id}>
+            <div className="flex items-center justify-between gap-3">
+              <PageSectionTitle>{chapter.title}</PageSectionTitle>
+              {canEdit && (
+                <PartMenu
+                  label={t("Change “{title}”", { title: chapter.title })}
+                  onArchive={() => archive({ id: chapter.id, model: "Chapter" })}
+                  onOrder={
+                    chapter.lessons.length > 1
+                      ? () => setEditing({ chapterId: chapter.id, kind: "order" })
+                      : undefined
+                  }
+                  onRename={() =>
+                    setEditing({
+                      id: chapter.id,
+                      kind: "rename",
+                      model: "Chapter",
+                      title: chapter.title,
+                    })
+                  }
+                />
+              )}
+            </div>
+            <LessonRows
+              canEdit={canEdit}
+              chapter={chapter}
+              courseId={id}
+              onArchive={(lessonId) => archive({ id: lessonId, model: "Lesson" })}
+              onRename={(lesson) =>
+                setEditing({ id: lesson.id, kind: "rename", model: "Lesson", title: lesson.title })
+              }
+            />
+          </PageSection>
+        ))}
       {editing?.kind === "rename" && (
         <EditTextDialog
           label={t("Title")}

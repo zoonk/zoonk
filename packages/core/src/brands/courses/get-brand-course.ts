@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -23,11 +23,21 @@ export type OutlineChapter = {
 export type BrandCourseDetail = {
   chapters: OutlineChapter[];
   id: string;
-  /** Its chapters are still being named. */
-  isOutlining: boolean;
+  /** Whether its lessons are named; `failed` can be asked for again when a problem asked for it. */
+  outline: "failed" | "ready" | "writing";
+  /** The problem it answers. */
+  problemId: string | null;
   teamOnly: boolean;
   title: string;
 };
+
+function toOutline(status: GenerationStatus | null): BrandCourseDetail["outline"] {
+  if (status === null || status === "completed") {
+    return "ready";
+  }
+
+  return status === "failed" ? "failed" : "writing";
+}
 
 /** One of the company's courses, whole, for its team to put in order. */
 export async function getBrandCourse({
@@ -48,6 +58,7 @@ export async function getBrandCourse({
   const course = isUuid(courseId)
     ? await prisma.course.findFirst({
         include: {
+          brandProblems: { select: { id: true }, take: 1 },
           courseChapters: {
             include: {
               chapter: {
@@ -89,7 +100,8 @@ export async function getBrandCourse({
         title: chapter.title,
       })),
       id: course.id,
-      isOutlining: course.outlineStatus === "pending" || course.outlineStatus === "running",
+      outline: toOutline(course.outlineStatus),
+      problemId: course.brandProblems[0]?.id ?? null,
       teamOnly: course.visibility === "private",
       title: course.title,
     },

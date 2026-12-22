@@ -22,7 +22,7 @@ function personLine(person: ExportedPerson): string {
     person.name,
     person.email,
     person.username ?? "",
-    person.learning ?? "",
+    person.learning ? (person.learning.title ?? "A personal plan") : "",
     String(person.lessons),
     person.follows ? "yes" : "no",
     person.joinedAt.toISOString().slice(0, "2000-01-01".length),
