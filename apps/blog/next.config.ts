@@ -1,7 +1,10 @@
 import createMDX from "@next/mdx";
+import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
+
+writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
 
 const nextConfig: NextConfig = {
   experimental: {
