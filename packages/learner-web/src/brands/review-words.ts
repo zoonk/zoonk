@@ -29,6 +29,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
       chapter: t("Chapter"),
       color: t("Color"),
       course: t("Course"),
+      customersKnow: t("What customers already know"),
       description: t("Description"),
       example: t("Example answer"),
       explorer: t("Activity on your page"),

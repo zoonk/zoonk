@@ -29,7 +29,13 @@ const schema = z.object({
   problems: z.array(z.string()),
   example: z.string(),
   products: z.array(
-    z.object({ line: z.string(), name: z.string(), quote: z.string(), uses: z.array(z.string()) }),
+    z.object({
+      name: z.string(),
+      line: z.string(),
+      uses: z.array(z.string()),
+      quote: z.string(),
+      customersKnow: z.string(),
+    }),
   ),
   lessons: z.array(z.string()),
 });
@@ -63,6 +69,7 @@ function repair(words: BrandPageWords): BrandPageWords {
     name: toPlainLine(words.name),
     problems: toLines(words.problems),
     products: words.products.map((product) => ({
+      customersKnow: toPlainLine(product.customersKnow),
       line: toPlainLine(product.line),
       name: toPlainLine(product.name),
       quote: product.quote,

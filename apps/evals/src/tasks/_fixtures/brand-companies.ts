@@ -87,6 +87,27 @@ Atendemos convênios. Avaliação a partir de R$ 160.`,
       },
     ],
   },
+  /** Its buyers build circuits; nothing on the page says what a part or a pin is. */
+  probes: {
+    company: "Saltmarsh Probes",
+    language: "en",
+    pages: `# https://saltmarshprobes.example/
+Saltmarsh Probes | Logic capture for small boards
+SM8
+Eight channels at 3.3 V. Clip the leads to SDA, SCL and GND and it decodes I2C, SPI and UART.
+smcap
+The command line tool that comes with every SM8.
+smcap record --channels 0,1 --rate 4M --out bus.cap
+smcap decode bus.cap --as i2c
+NACKs are marked in the output. A rate at least four times the clock is safe.
+Clip leads
+Fit 0.5 mm pitch without shorting the neighbor.`,
+    products: [
+      { key: "P1", line: "Records eight signals and decodes them", name: "SM8" },
+      { key: "P2", line: "Records and decodes from the command line", name: "smcap" },
+      { key: "P3", line: "Grips tiny legs without shorting them", name: "Clip leads" },
+    ],
+  },
   roaster: {
     company: "Hollow Pine Coffee",
     language: "en",

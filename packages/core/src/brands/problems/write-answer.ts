@@ -17,6 +17,7 @@ import { type Asked, readAsked } from "./_utils/asked";
 import { readAnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
 import { loadAnswerPages, loadCulturePages, loadOpeningMaterial } from "./company-pages";
+import { loadCustomersKnow } from "./customers-know";
 
 /**
  * The lessons on how the company works that a job's own come after, once they're named. A lesson or a
@@ -62,7 +63,7 @@ async function loadAnswerPrompt(
   target: AnswerTarget,
 ): Promise<Pick<
   AnswerBrandProblemParams,
-  "company" | "language" | "pages" | "problem" | "products"
+  "company" | "customersKnow" | "language" | "pages" | "problem" | "products"
 > | null> {
   const asked = await readAsked(target);
 
@@ -72,11 +73,12 @@ async function loadAnswerPrompt(
 
   const productIds = asked.products.map((product) => product.productId);
 
-  const [organization, products] = await Promise.all([
+  const [organization, customersKnow, products] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
       select: { name: true },
       where: { id: asked.organizationId },
     }),
+    loadCustomersKnow(productIds),
     prisma.product.findMany({
       select: { id: true, name: true },
       where: { archivedAt: null, id: { in: productIds } },
@@ -92,6 +94,7 @@ async function loadAnswerPrompt(
 
   return {
     company: organization.name,
+    customersKnow,
     language: asked.language,
     pages: await loadAnswerPages({
       organizationId: asked.organizationId,

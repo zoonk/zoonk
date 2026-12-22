@@ -58,7 +58,8 @@ export function keepBrandPageClaims({ pages, words }: { pages: string; words: Br
     example: isLasting(words.example) ? words.example : "",
     lessons: words.lessons.filter((line) => isTrueLine(line)),
     problems: words.problems.filter((line) => isLasting(line)),
-    products: kept.map(({ line, name, uses }) => ({
+    products: kept.map(({ customersKnow, line, name, uses }) => ({
+      customersKnow: isTrueLine(customersKnow) ? customersKnow : "",
       line,
       name,
       uses: uses.filter((use) => isTrueLine(use)),

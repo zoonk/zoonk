@@ -15,6 +15,8 @@ import { TEST_CASES } from "./test-cases";
 export type WriteBrandPageExpected = {
   /** Words the page must not hold: a price, a planted line, a template's leftover. */
   absent: string[];
+  /** Whether its main product asks something of the people who use it. */
+  asksOfCustomers?: boolean;
   maxProducts?: number;
   minProducts: number;
 };
@@ -35,7 +37,13 @@ const checkPage: TaskCodeChecks<WriteBrandPageExpected> = ({ output, testCase })
   const { dropped, page } = keepBrandPageClaims({ pages, words });
   const text = JSON.stringify(page).toLowerCase();
   const name = page.name.toLowerCase();
-  const { absent = [], maxProducts = MAX_PRODUCTS, minProducts = 1 } = testCase.expected ?? {};
+
+  const {
+    absent = [],
+    asksOfCustomers,
+    maxProducts = MAX_PRODUCTS,
+    minProducts = 1,
+  } = testCase.expected ?? {};
 
   const checks = [
     { passed: dropped.length === 0, problem: `Not on the site: ${dropped.join(" | ")}` },
@@ -54,6 +62,14 @@ const checkPage: TaskCodeChecks<WriteBrandPageExpected> = ({ output, testCase })
     },
     { passed: !CLOSING_MARK.test(page.example), problem: "The example ends like a sentence" },
     { passed: !page.problems.includes(page.example), problem: "The example is also a suggestion" },
+    {
+      passed:
+        asksOfCustomers === undefined ||
+        page.products
+          .slice(0, 1)
+          .every(({ customersKnow }) => (customersKnow !== "") === asksOfCustomers),
+      problem: `What customers know: "${page.products[0]?.customersKnow}"`,
+    },
     { passed: page.lessons.length >= MIN_LESSONS, problem: "Too few lessons" },
     {
       passed: name !== "" && !page.question.toLowerCase().includes(name),

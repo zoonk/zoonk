@@ -9,6 +9,18 @@ import { createHandler } from "./company-create";
 
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 600;
+const MAX_CUSTOMERS_KNOW = 400;
+
+export const customersKnowSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_CUSTOMERS_KNOW)
+  .nullable()
+  .meta({
+    description:
+      "In English: what someone who uses it already has and can do, which new lessons start from. null when it asks nothing of them. Lessons already written stay as they are",
+  });
 
 /** A company's products answer to different names, so research and people always mean one of them. */
 export async function productNameProblem(
@@ -73,6 +85,7 @@ export const productArchive = archiveHandlers({
 });
 
 const productFields = z.strictObject({
+  customersKnow: customersKnowSchema.default(null),
   description: z.string().trim().min(1).max(MAX_DESCRIPTION),
   name: z.string().trim().min(1).max(MAX_NAME),
   website: webUrlSchema.meta({ description: "The product's own page" }),
@@ -94,7 +107,7 @@ export const productCreate = createHandler({
     return problem ? { problem } : { row: fields };
   },
   row: productFields,
-  rules: "create: { name, description, website } adds a product.",
+  rules: "create: { name, description, website, customersKnow? } adds a product.",
   table: sql`products`,
   toFields: (row) => row,
   undo: productArchive.undoCreate,

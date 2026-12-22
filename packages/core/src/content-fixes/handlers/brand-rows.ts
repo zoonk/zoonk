@@ -4,7 +4,7 @@ import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Json } from "../_utils/resolved-change";
-import { companyWebsiteProblem, productNameProblem } from "./company-products";
+import { companyWebsiteProblem, customersKnowSchema, productNameProblem } from "./company-products";
 import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
@@ -76,7 +76,12 @@ async function renamed(tx: TransactionClient, { id, name }: { id: string; name?:
       };
 }
 
-const productFields = { description: text, name: text, website: webUrlSchema };
+const productFields = {
+  customersKnow: customersKnowSchema,
+  description: text,
+  name: text,
+  website: webUrlSchema,
+};
 
 export const productSet = sharedRowHandler({
   audience: "everyone",
@@ -86,6 +91,7 @@ export const productSet = sharedRowHandler({
       db.product.findUnique({
         select: {
           archivedAt: true,
+          customersKnow: true,
           description: true,
           name: true,
           normalizedName: true,
@@ -102,6 +108,7 @@ export const productSet = sharedRowHandler({
         problem: row.archivedAt ? "This product is archived. Restore it first." : undefined,
         roots: { courseIds },
         row: {
+          customersKnow: row.customersKnow,
           description: row.description,
           name: row.name,
           normalizedName: row.normalizedName,

@@ -17,6 +17,9 @@ model Product {
   docsSource             Source?               @relation("ProductDocsSource", fields: [docsSourceId], references: [id], onDelete: SetNull)
   /// English, one or two neutral sentences.
   description            String
+  /// English. What someone who uses it already has and can do, which its company's lessons start from.
+  /// Null when it asks nothing of them, so those lessons start from zero.
+  customersKnow          String?               @map("customers_know")
   imageUrl               String?               @map("image_url")
   /// The official page that lists its releases; the daily sweep reads it again while learners use the product.
   releasesSourceId       String?               @map("releases_source_id") @db.Uuid

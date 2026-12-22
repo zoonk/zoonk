@@ -54,6 +54,7 @@ const WORDS = {
   problems: ["My pots crack in the kiln"],
   products: [
     {
+      customersKnow: "",
       line: "Fires clay evenly at home.",
       name: "Ember",
       quote: "Ember kiln for home potters",

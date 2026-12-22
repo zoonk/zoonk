@@ -192,6 +192,11 @@ msgid "Course"
 msgstr "Course"
 
 #: src/brands/review-words.ts
+msgctxt "CxkobO"
+msgid "What customers already know"
+msgstr "What customers already know"
+
+#: src/brands/review-words.ts
 msgctxt "Q8Qw5B"
 msgid "Description"
 msgstr "Description"
@@ -498,6 +503,12 @@ msgstr "Conversation"
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Challenge"
+
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/company/lessons-back.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr "Lessons from {company} are back on {date}"
 
 #: src/company/problem-start.tsx
 msgctxt "ojy0Aw"

@@ -9,6 +9,7 @@ import {
 } from "../../library/sources/material-pages";
 import { type SourceTopic, toSourceTitle } from "../../library/sources/source-contract";
 import { CULTURE_DOCUMENT } from "./_utils/asked";
+import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { getAnswerChapterKey } from "./answer-chapter";
 
 const MAX_COMPANY_SOURCES = 60;
@@ -207,7 +208,7 @@ export async function findAnsweringCompany(
 
   // A plan that's one person's alone has no problem; its goal still names the company.
   const goal = await prisma.goal.findFirst({
-    select: { organizationId: true },
+    select: { onboardingDraft: { select: { understanding: true } }, organizationId: true },
     where: {
       organizationId: { not: null },
       primaryCourse: { visibility: "private" },
@@ -215,5 +216,13 @@ export async function findAnsweringCompany(
     },
   });
 
-  return goal?.organizationId ? { organizationId: goal.organizationId, productIds: [] } : null;
+  const understood = readBrandUnderstanding(goal?.onboardingDraft?.understanding);
+  const products = understood?.status === "helps" ? understood.products : [];
+
+  return goal?.organizationId
+    ? {
+        organizationId: goal.organizationId,
+        productIds: products.map((product) => product.productId),
+      }
+    : null;
 }

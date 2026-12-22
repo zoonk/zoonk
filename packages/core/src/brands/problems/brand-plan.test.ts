@@ -23,6 +23,7 @@ import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { planLessonSplits } from "../../library/curriculum/save-lesson-specs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
@@ -689,6 +690,38 @@ describe("the plan it leads to", () => {
     // One stage, with its challenge once, at the end.
     expect(new Set(items.map((item) => item.stage)).size).toBe(1);
     expect(items.findIndex((item) => item.kind === "boss")).toBe(items.length - 1);
+  });
+
+  it("starts from what the product's customers already know, shared or one person's alone", async () => {
+    const customersKnow = "They send invoices every week.";
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    await prisma.product.update({ data: { customersKnow }, where: { id: brand.product.id } });
+    mockAnswer(4);
+
+    for (const isPersonal of [false, true]) {
+      mockNeed({ isPersonal });
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      const requestId = await ask({ ...brand, user });
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      const problemId = await readRequestInSteps(requestId);
+
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      const answer = await answerInSteps(
+        problemId ? { id: problemId, kind: "problem" } : { id: requestId, kind: "request" },
+      );
+
+      expect(problemId === null).toBe(isPersonal);
+
+      expect(vi.mocked(answerBrandProblem).mock.lastCall?.[0]).toMatchObject({ customersKnow });
+
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      await startBrandPlan({ requestId });
+
+      // oxlint-disable-next-line no-await-in-loop -- Both read one mocked session.
+      await expect(loadLessonSpecInputs(answer.lessonIds[0] ?? "")).resolves.toMatchObject({
+        prompt: { readersKnow: customersKnow },
+      });
+    }
   });
 
   it("is one stage with one fight, even when its opening comes after lesson 1 was studied", async () => {
