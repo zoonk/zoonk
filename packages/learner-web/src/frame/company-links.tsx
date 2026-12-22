@@ -76,7 +76,6 @@ function TeamMenuItem({ href: promised }: { href: Promise<string | null> }) {
 
   return (
     href && (
-      // oxlint-disable-next-line jsx-a11y/anchor-has-content -- The menu item fills it.
       <DropdownMenuItem render={<a href={href} />}>
         {icon}
         {label}

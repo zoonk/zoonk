@@ -1,7 +1,7 @@
 "use client";
 
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { RequestFacts, RequestProducts } from "@zoonk/learn/company/request-facts";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
@@ -9,7 +9,8 @@ import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait
 import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
 import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
 import { Button } from "@zoonk/ui/components/button";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
+import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
@@ -85,7 +86,9 @@ function FollowReading({
       onReady={onRead}
       restart={retry}
     >
-      {(run) => (run.failure ? <GenerationFailureNotice kind="understanding" run={run} /> : null)}
+      {({ failure, retry: again }) =>
+        failure && <GenerationFailureNotice failure={failure} retry={again} />
+      }
     </FollowedRun>
   );
 }
@@ -118,7 +121,7 @@ export function RequestClient({
 
   const read = () =>
     startTransition(async () => {
-      const latest = await readCompanyRequest(request.id);
+      const { data: latest } = await safeAsync(() => readCompanyRequest(request.id));
 
       if (latest) {
         setRequest(latest);
@@ -144,7 +147,8 @@ export function RequestClient({
   const startPlan = () =>
     startTransition(async () => {
       setError(null);
-      const outcome = await noteAppWrite(startCompanyPlan(request.id));
+      const { data } = await safeAsync(() => noteAppWrite(startCompanyPlan(request.id)));
+      const outcome = data ?? ({ status: "failed" } as const);
 
       if (outcome.status === "started") {
         router.push("/today");
@@ -190,13 +194,14 @@ export function RequestClient({
     beyond: (
       <>
         {change(t("Change it"))}
-        <PendingLink
+        <EnterLink
           className="grow lg:grow-0"
           href={`${zoonkUrl}${getGoalStartHref(request.words || (request.need ?? ""))}`}
-          look="action"
+          link={DocumentLink}
+          size="lg"
         >
           {t("Learn it on Zoonk")}
-        </PendingLink>
+        </EnterLink>
       </>
     ),
     failed: (
@@ -205,7 +210,11 @@ export function RequestClient({
         <EnterButton
           busy={busy}
           className="grow lg:grow-0"
-          onClick={() => startTransition(async () => void (await readAgain()))}
+          onClick={() =>
+            startTransition(async () => {
+              await safeAsync(readAgain);
+            })
+          }
           size="lg"
         >
           {t("Try again")}

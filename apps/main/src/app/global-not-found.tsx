@@ -10,7 +10,7 @@ import { getExtracted } from "next-intl/server";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
+import { LearnerSummarySync } from "@zoonk/learner-web/components/app-shell/learner-summary-sync";
 import { UsageNoticeScript } from "./[lang]/usage-notice-script";
 import "./base.css";
 import "@/components/public/public-site.css";
