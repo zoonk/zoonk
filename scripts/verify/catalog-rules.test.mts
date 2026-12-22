@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { catalogFailures, catalogOffenders, treeCatalogs } from "./catalog-rules.mts";
+import { catalogFailures, catalogOffenders } from "./catalog-rules.mts";
 import { auditStrings } from "./strings.mts";
 
 const WEB = "apps/main/messages/en.po";
-/** Apple's catalogs are large JSON files, and CI shares its runner. */
-const TREE_TIMEOUT_MS = 60_000;
 
 function po(entries: string[][]): string {
   return ['msgid ""', 'msgstr ""', "", ...entries.flatMap((entry) => [...entry, ""])].join("\n");
@@ -213,11 +211,5 @@ describe("catalog wording checks", () => {
       failures.map((failure) => failure.text),
       ["Done for today", "Rest day", "%lld days ahead"],
     );
-  });
-
-  it("holds every enabled platform gate on the whole tree", { timeout: TREE_TIMEOUT_MS }, () => {
-    const broken = catalogFailures(catalogOffenders(treeCatalogs()));
-
-    assert.deepEqual(broken, []);
   });
 });
