@@ -5,7 +5,7 @@ description: Use when work is finished, before calling it done, committing, or o
 
 # Verify
 
-Tests, types and lint prove what they exercise; using the change the way people will and measuring it proves it does what was meant. Run this loop when you finish work, before each commit and before handing off: pick the steps the change needs, run them, fix what fails, and report the evidence. In Claude Code this skill replaces the built-in `/verify`.
+Tests, types and lint prove what they exercise; using the change the way people will and measuring it proves it does what was meant. Run this loop once when you finish work, before handing off: pick the steps the change needs, run them, fix what fails, and report the evidence. A commit along the way needs only the checks of steps 1 and 2. In Claude Code this skill replaces the built-in `/verify`.
 
 A check is a lead, and a guard against a fault coming back. A pass says what was measured holds, not that the work is good: look at what you made either way ([designer's eye](../../../AGENTS.md#principles)).
 
