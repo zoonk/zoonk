@@ -93,6 +93,35 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ).resolves.toStrictEqual([{ userId: other.id }]);
   });
 
+  it("takes back a company's invitations to a proved address, and only that one's", async () => {
+    const [user, unproved, inviter, company] = await Promise.all([
+      createTestUser(),
+      createTestUser(),
+      createTestUser(),
+      prisma.organization.create({ data: { name: "Harbor", slug: `test-${randomUUID()}` } }),
+    ]);
+
+    await prisma.invitation.createMany({
+      data: [user, unproved].map(({ email }) => ({
+        email,
+        expiresAt: new Date(),
+        inviterId: inviter.id,
+        organizationId: company.id,
+        status: "accepted",
+      })),
+    });
+
+    await deleteUserDependenciesBeforeAuthDelete({ ...user, emailVerified: true });
+    await deleteUserDependenciesBeforeAuthDelete({ ...unproved, emailVerified: false });
+
+    await expect(
+      prisma.invitation.findMany({
+        select: { email: true },
+        where: { organizationId: company.id },
+      }),
+    ).resolves.toStrictEqual([{ email: unproved.email }]);
+  });
+
   it("clears the email on feedback the learner sent signed out, and only theirs", async () => {
     const id = randomUUID();
 

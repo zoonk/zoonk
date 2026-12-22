@@ -8,6 +8,7 @@ import { documentArchive, documentCreate, documentSet } from "./company-document
 import { openingCreate, openingSet } from "./company-openings";
 import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
 import { brandPageSet, brandSiteSet } from "./company-page";
+import { problemSet } from "./company-problems";
 import { productArchive, productCreate } from "./company-products";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
@@ -134,6 +135,7 @@ export const FIX_HANDLERS = [
   documentArchive.restore,
   openingCreate,
   openingSet,
+  problemSet,
 ] as const;
 
 type FixableModels = ReadonlyMap<

@@ -4,20 +4,16 @@ import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer
 import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
-import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
+import { BRAND_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
-import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
+import { LISTED_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
 
 export function siteHostTag(hostname: string) {
   return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
-}
-
-export function siteTag(organizationId: string) {
-  return `site:${organizationId}`;
 }
 
 /** What a write to a company's page expires: its own reads and the list of brands that shows it. */
@@ -195,7 +191,7 @@ export async function getSitePage({
   const starters = await prisma.brandProblem.findMany({
     orderBy: { starterPosition: "asc" },
     select: { id: true, title: true },
-    where: { ...ANSWERED_PROBLEM, language, organizationId, starterPosition: { not: null } },
+    where: { ...LISTED_PROBLEM, language, organizationId, starterPosition: { not: null } },
   });
 
   return {

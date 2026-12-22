@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
-import { siteTag } from "../sites/get-site";
+import { siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
 import { asksSchema } from "./_utils/asks";
 import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";

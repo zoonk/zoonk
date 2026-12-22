@@ -128,7 +128,7 @@ export const getProblem = defineCapability({
           name: product.name,
         })),
         summary: problem.summary,
-        tickets: problem.ticketCount,
+        tickets: asked?.tickets ?? 0,
         title: problem.title,
         wrote: words.map(({ askedAt, person, words: wrote }) => ({
           [CUSTOMER_TEXT_KEY]: { name: person.name, words: wrote },

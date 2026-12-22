@@ -576,17 +576,29 @@ msgid "Add a tag to your home page"
 msgstr "Add a tag to your home page"
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2T2jTI"
-msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
+msgstr "about {count, plural, one {# person} other {# people}}"
 
 #: src/components/dashboard/asked-count.tsx
-#: src/components/dashboard/problem-readout.tsx
-msgctxt "R4XjFT"
-msgid "{tickets, plural, one {# ticket} other {# tickets}}"
-msgstr "{tickets, plural, one {# ticket} other {# tickets}}"
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{count, plural, =0 {# people} one {# person} other {# people}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Cifwbm"
+msgid "about {count, plural, one {# ticket} other {# tickets}}"
+msgstr "about {count, plural, one {# ticket} other {# tickets}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Zl8CGj"
+msgid "{count, plural, one {# ticket} other {# tickets}}"
+msgstr "{count, plural, one {# ticket} other {# tickets}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "about {count, plural, one {# person or ticket} other {# people and tickets}}"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "fsRH-J"
@@ -764,6 +776,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Added"
 
+#. Two problems count as one now.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "9O0Gdr"
+msgid "Merged"
+msgstr "Merged"
+
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "0OqCZG"
 msgid "New order"
@@ -792,6 +810,13 @@ msgstr "Brought back"
 msgctxt "AxgRz5"
 msgid "New version"
 msgstr "New version"
+
+#. Two problems no longer count as one.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "-cif1G"
+msgid "Separated"
+msgstr "Separated"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jJ5Eva"
@@ -927,6 +952,13 @@ msgstr "Title"
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Rename"
+
+#. Downloads a course's lessons as a file.
+#: src/components/dashboard/courses/export-lessons.tsx
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr "Export"
 
 #: src/components/dashboard/courses/order-drawer.tsx
 msgctxt "jvo0vs"
@@ -1246,11 +1278,6 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Download"
 
-#: src/components/dashboard/export-people.tsx
-msgctxt "SVwJTM"
-msgid "Export"
-msgstr "Export"
-
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
 msgid "address"
@@ -1336,6 +1363,48 @@ msgstr "Previous"
 msgctxt "k9hDFZ"
 msgid "Previous page"
 msgstr "Previous page"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "tkoDC3"
+msgid "Which one is it the same as?"
+msgstr "Which one is it the same as?"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "aDVpgV"
+msgid "Search problems"
+msgstr "Search problems"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "VcxM-8"
+msgid "Search…"
+msgstr "Search…"
+
+#. Counts two problems that are the same as one.
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "NLSvjh"
+msgid "Merge"
+msgstr "Merge"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "XBTGMM"
+msgid "Merged into “{title}”"
+msgstr "Merged into “{title}”"
+
+#. Stops counting two problems as one.
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "hRpt8V"
+msgid "Separate"
+msgstr "Separate"
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "Counted together with"
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ZfsCPb"
+msgid "Also counts"
+msgstr "Also counts"
 
 #: src/components/dashboard/more-tab.tsx
 msgctxt "I5NMJ8"
@@ -1845,6 +1914,11 @@ msgstr "Last 7 days"
 msgctxt "aSJ85-"
 msgid "Week of {day}"
 msgstr "Week of {day}"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{people, plural, =0 {# people} one {# person} other {# people}}"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "2cXbbP"

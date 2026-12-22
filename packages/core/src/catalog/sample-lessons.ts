@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalKind, getPublishedCourseWhere, prisma } from "@zoonk/db";
+import { type GoalKind, getOpenCourseWhere, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -38,7 +38,7 @@ async function listFollowedCourses({
     where: {
       createdAt: { gte: since },
       kind,
-      primaryCourse: getPublishedCourseWhere({
+      primaryCourse: getOpenCourseWhere({
         audience: null,
         country: null,
         language,

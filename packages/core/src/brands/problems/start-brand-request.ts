@@ -15,6 +15,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { findOwnSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
+import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { type OpenBrandSite, findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
 import { pickReaderLanguage } from "./_utils/reader-language";
 import { toBrandRequestView } from "./_utils/request-view";
@@ -255,7 +256,9 @@ export async function startBrandRequest({
   const data = toRequestData({ browserLanguage, input, session, site });
   const { problemId, replacing } = input;
 
-  const problem = problemId ? await findSuggestedProblem({ data, problemId }) : null;
+  const problem = problemId
+    ? await findSuggestedProblem({ data, problemId: await findAnsweringProblemId(problemId) })
+    : null;
 
   if (problemId && !problem) {
     return { status: "notFound" };

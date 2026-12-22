@@ -14,6 +14,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { countAsks, useAskedLabel } from "./asked-count";
 import { ListPages } from "./list-pages";
+import { useRoughNumber } from "./rough-count";
 
 function ProblemRow({
   most,
@@ -25,6 +26,7 @@ function ProblemRow({
   waiting: boolean;
 }) {
   const asked = useAskedLabel(problem);
+  const toNumber = useRoughNumber();
 
   return (
     <ListRowLink href={`/dashboard/problems/${problem.id}`}>
@@ -38,8 +40,8 @@ function ProblemRow({
           share={countAsks(problem) / most}
         />
       </Meter>
-      <ListRowTrailing className="min-w-6 justify-end">
-        <span aria-hidden="true">{countAsks(problem)}</span>
+      <ListRowTrailing className="min-w-8 justify-end">
+        <span aria-hidden="true">{toNumber(countAsks(problem))}</span>
         <span className="sr-only">{asked}</span>
       </ListRowTrailing>
     </ListRowLink>

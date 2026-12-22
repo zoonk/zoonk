@@ -16,7 +16,7 @@ export function TakeDownButton({
     <AdminConfirmDialog
       action={takeDownPageAction}
       confirmLabel="Take down"
-      description="Nobody can open it anymore, its team included, and typing the website never makes it again."
+      description="Nobody can open it anymore, its team included, and typing the website never makes it again. A paid plan ends now, with a last bill for what it used."
       destructive
       title={`Take down ${website}'s page?`}
       trigger={
