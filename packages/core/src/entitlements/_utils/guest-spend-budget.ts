@@ -1,5 +1,6 @@
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../limits";
+import { claimSiteGuestSpend, readSiteGuestLeft, refundSiteGuestSpend } from "./site-guest-spend";
 import { getUsagePeriodStarts } from "./usage-periods";
 
 const ALERT_SHARE = 0.8;
@@ -30,8 +31,19 @@ export function fitsGuestSpend({
   return spentMicros + costMicros <= GUEST_DAILY_SPEND_BUDGET_MICROS;
 }
 
-/** GET-only: what all guests spent today. Takes nothing from it. */
-export async function readGuestSpentMicros(now: Date): Promise<number> {
+/**
+ * GET-only: what all guests spent today, or on a company's site what they spent of its day as a part
+ * of zoonk.com's. Takes nothing from it.
+ */
+export async function readGuestSpentMicros(
+  now: Date,
+  organizationId?: string | null,
+): Promise<number> {
+  if (organizationId) {
+    const left = await readSiteGuestLeft({ now, organizationId });
+    return GUEST_DAILY_SPEND_BUDGET_MICROS - left;
+  }
+
   const today = await prisma.guestSpendDay.findUnique({
     select: { spentMicros: true },
     where: { day: getUsagePeriodStarts(now).day },
@@ -40,15 +52,22 @@ export async function readGuestSpentMicros(now: Date): Promise<number> {
   return today?.spentMicros ?? 0;
 }
 
+/** On a company's site, guests share that company's day instead of zoonk.com's. */
 export async function claimGuestSpend({
   costMicros,
   now,
+  organizationId,
   transaction,
 }: {
   costMicros: number;
   now: Date;
+  organizationId?: string | null;
   transaction: TransactionClient;
 }): Promise<boolean> {
+  if (organizationId) {
+    return claimSiteGuestSpend({ costMicros, now, organizationId, transaction });
+  }
+
   if (!fitsGuestSpend({ costMicros, spentMicros: 0 })) {
     return false;
   }
@@ -84,12 +103,18 @@ export async function claimGuestSpend({
 export async function refundGuestSpend({
   costMicros,
   now,
+  organizationId,
   transaction,
 }: {
   costMicros: number;
   now: Date;
+  organizationId?: string | null;
   transaction: TransactionClient;
 }): Promise<void> {
+  if (organizationId) {
+    return refundSiteGuestSpend({ costMicros, now, organizationId, transaction });
+  }
+
   const day = getUsagePeriodStarts(now).day;
 
   await transaction.$executeRaw(sql`
@@ -105,10 +130,12 @@ export async function refundGuestSpend({
  */
 export async function claimGuestShare({
   costMicros,
+  organizationId,
   transaction,
   userId,
 }: {
   costMicros: number;
+  organizationId?: string | null;
   transaction: TransactionClient;
   userId: string;
 }): Promise<boolean> {
@@ -117,5 +144,8 @@ export async function claimGuestShare({
     where: { id: userId },
   });
 
-  return !user?.isAnonymous || claimGuestSpend({ costMicros, now: new Date(), transaction });
+  return (
+    !user?.isAnonymous ||
+    claimGuestSpend({ costMicros, now: new Date(), organizationId, transaction })
+  );
 }

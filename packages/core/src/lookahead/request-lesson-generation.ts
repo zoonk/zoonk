@@ -12,6 +12,7 @@ import {
 import { lockLessonWriters } from "../entitlements/_utils/lesson-writers";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../entitlements/contract";
+import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { isVisibleTo, loadRowsViewer } from "../library/_utils/library-visibility";
 import {
@@ -19,6 +20,7 @@ import {
   getLessonGenerationState,
 } from "../library/generation/lesson-generation-state";
 import { isSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
+import { getLearnerSession } from "../users/get-session";
 import { findViewerLesson } from "./_utils/viewer-lesson";
 
 /** generating follows the existing stream; start requires a caller-started run. setAside must never restart generation. */
@@ -40,13 +42,44 @@ export type LessonGenerationRequest =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function getActiveGoal(userId: string) {
-  const profile = await prisma.userLearningProfile.findUnique({
-    select: { activeGoal: { select: { id: true, kind: true } } },
-    where: { userId },
-  });
+type AskedLesson = {
+  goalId?: string;
+  lessonId: string;
+  /** The company's site the learner is on, where only that company's goals exist. */
+  organizationId?: string | null;
+  userId: string;
+};
 
-  return profile?.activeGoal ?? null;
+/**
+ * The goal the lesson is written for: the one the learner opened it from, else their current one,
+ * unless only another of their goals holds it.
+ */
+async function findLessonGoal({ goalId, lessonId, organizationId, userId }: AskedLesson) {
+  const [activeId, holders] = await Promise.all([
+    findActiveGoalId(userId, undefined, prisma, organizationId),
+    prisma.goal.findMany({
+      orderBy: { updatedAt: "desc" },
+      select: { id: true, kind: true },
+      where: {
+        organizationId: organizationId ?? undefined,
+        plan: { items: { some: { lessonId } } },
+        userId,
+      },
+    }),
+  ]);
+
+  const holder =
+    holders.find(({ id }) => id === goalId) ??
+    holders.find(({ id }) => id === activeId) ??
+    holders[0];
+
+  if (holder) {
+    return holder;
+  }
+
+  return activeId
+    ? prisma.goal.findUnique({ select: { id: true, kind: true }, where: { id: activeId } })
+    : null;
 }
 
 type Stop = Exclude<LessonGenerationRequest, { status: "start" }>;
@@ -99,10 +132,12 @@ async function releaseUnstartedGuestLesson({
 }
 
 async function admitWriting({
+  goalId,
   lessonId,
   preparing,
   userId,
 }: {
+  goalId: string | null;
   lessonId: string;
   preparing: boolean;
   userId: string;
@@ -135,6 +170,7 @@ async function admitWriting({
       kind: "lessonStart",
       now: new Date(),
       preparing,
+      subject: { goalId },
       targetId: lessonId,
       transaction,
       viewer,
@@ -162,17 +198,15 @@ async function requestFor({
   allowSecondTake = false,
   preparing,
   identityKey,
-  lessonId,
   platform,
-  userId,
-}: {
+  ...asked
+}: AskedLesson & {
   allowSecondTake?: boolean;
   preparing: boolean;
   identityKey: string;
-  lessonId: string;
   platform: AnalyticsPlatform | null;
-  userId: string;
 }): Promise<LessonGenerationRequest> {
+  const { lessonId, userId } = asked;
   const state = await getLessonGenerationState(lessonId);
 
   const existing = existingGeneration(state);
@@ -185,13 +219,13 @@ async function requestFor({
     return { status: "notFound" };
   }
 
-  const stopped = await admitWriting({ lessonId, preparing, userId });
+  const goal = await findLessonGoal(asked);
+
+  const stopped = await admitWriting({ goalId: goal?.id ?? null, lessonId, preparing, userId });
 
   if (stopped) {
     return stopped;
   }
-
-  const goal = await getActiveGoal(userId);
 
   return {
     analytics: { distinctId: userId, goalId: goal?.id, platform },
@@ -203,19 +237,24 @@ async function requestFor({
 
 /** A learner-requested lesson is counted before its work; replaying its admitted target is free. */
 export async function requestLessonGeneration({
+  goalId,
   lessonId,
 }: {
+  /** The goal the learner opened the lesson from, checked against their own. */
+  goalId?: string;
   lessonId: string;
 }): Promise<LessonGenerationRequest> {
-  const viewer = await findViewerLesson(lessonId);
+  const [viewer, session] = await Promise.all([findViewerLesson(lessonId), getLearnerSession()]);
 
   if (viewer.status !== "ready") {
     return viewer;
   }
 
   return requestFor({
+    goalId,
     identityKey: viewer.lesson.identityKey,
     lessonId,
+    organizationId: session?.site?.organizationId,
     platform: await getRequestPlatform(),
     preparing: false,
     userId: viewer.userId,

@@ -12,7 +12,7 @@ function siteHostTag(hostname: string) {
   return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
 }
 
-function siteTag(organizationId: string) {
+export function siteTag(organizationId: string) {
   return `site:${organizationId}`;
 }
 

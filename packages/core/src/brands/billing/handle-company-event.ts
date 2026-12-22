@@ -1,0 +1,191 @@
+import "server-only";
+import { stripeClient } from "@zoonk/auth/stripe/client";
+import { prisma } from "@zoonk/db";
+import { reportFailure } from "@zoonk/utils/logger";
+import { COMPANY_PLAN } from "./_utils/company-plan";
+import { billPeriod, listPeriodsToBill } from "./bill-period";
+import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
+import { tidyBill } from "./tidy-bill";
+import type Stripe from "stripe";
+
+function getId(object: string | { id: string } | null | undefined): string | null {
+  return typeof object === "string" ? object : (object?.id ?? null);
+}
+
+/** The renewal's invoice, while Stripe still waits for what the ended period used. */
+async function findRenewalDraft(subscription: Stripe.Subscription): Promise<Stripe.Invoice | null> {
+  const id = getId(subscription.latest_invoice);
+  const invoice = id ? await stripeClient.invoices.retrieve(id) : null;
+
+  return invoice?.status === "draft" && invoice.billing_reason === "subscription_cycle"
+    ? invoice
+    : null;
+}
+
+/**
+ * Brings one company subscription up to date from what Stripe says now: our copy of it, the bill of
+ * its period, and every ended period that isn't on an invoice yet. Every event and the hourly run
+ * call this, so a repeated, late or missed event ends in the same place.
+ */
+export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
+  const saved = await saveCompanySubscription(subscriptionId);
+
+  if (!saved) {
+    return;
+  }
+
+  const { organizationId, subscription } = saved;
+  const customerId = getId(subscription.customer);
+
+  if (await endSecondSubscription(saved)) {
+    await saveCompanySubscription(subscriptionId);
+    return;
+  }
+
+  const [period, ...later] = await listPeriodsToBill(organizationId);
+
+  if (!period || !customerId) {
+    return;
+  }
+
+  const draft = subscription.ended_at === null ? await findRenewalDraft(subscription) : null;
+
+  await billPeriod({ customerId, draft, period });
+  await Promise.all(later.map((next) => billPeriod({ customerId, draft, period: next })));
+}
+
+const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
+  "active",
+  "past_due",
+  "trialing",
+  "unpaid",
+]);
+
+/**
+ * Two checkouts paid at once would charge the company every month twice, so the first stays and the
+ * newer ends at once with its money back.
+ */
+async function endSecondSubscription({
+  organizationId,
+  subscription,
+}: {
+  organizationId: string;
+  subscription: Stripe.Subscription;
+}): Promise<boolean> {
+  const others = await prisma.subscription.count({
+    where: {
+      endedAt: null,
+      plan: COMPANY_PLAN.name,
+      referenceId: organizationId,
+      stripeSubscriptionId: { not: subscription.id },
+    },
+  });
+
+  if (others === 0 || !LIVE_STATUSES.has(subscription.status)) {
+    return false;
+  }
+
+  const { data } = await stripeClient.subscriptions.list({
+    customer: getId(subscription.customer) ?? undefined,
+    status: "all",
+  });
+
+  const [first] = data
+    .filter((entry) => LIVE_STATUSES.has(entry.status) && readCompanyId(entry) === organizationId)
+    .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+
+  if (!first || first.id === subscription.id) {
+    return false;
+  }
+
+  await refundSubscription(subscription);
+  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
+
+  reportFailure("A company paid for its plan twice, so the second was refunded", {
+    tags: { "stripe.subscription": subscription.id },
+  });
+
+  return true;
+}
+
+async function refundSubscription(subscription: Stripe.Subscription): Promise<void> {
+  const invoiceId = getId(subscription.latest_invoice);
+
+  const invoice = invoiceId
+    ? await stripeClient.invoices.retrieve(invoiceId, { expand: ["payments"] })
+    : null;
+
+  const paid = invoice?.payments?.data.find(({ status }) => status === "paid")?.payment;
+  const paymentIntentId = getId(paid?.payment_intent);
+
+  if (paymentIntentId) {
+    await stripeClient.refunds.create(
+      { payment_intent: paymentIntentId, reason: "duplicate" },
+      { idempotencyKey: `company-refund-${subscription.id}` },
+    );
+  }
+}
+
+function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
+  if (object.object === "subscription") {
+    return object.id;
+  }
+
+  if (object.object === "checkout.session") {
+    return getId(object.subscription);
+  }
+
+  return object.object === "invoice"
+    ? getId(object.parent?.subscription_details?.subscription)
+    : null;
+}
+
+/** What an event says is read fresh from Stripe, so its order and repeats never matter. */
+export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
+  const id = getSubscriptionId(event);
+
+  if (id) {
+    await syncCompanySubscription(id);
+  }
+}
+
+/** Every company that ever went to Stripe, one whose checkout we never heard of included. */
+export async function listBilledCompanies(): Promise<string[]> {
+  const companies = await prisma.organization.findMany({
+    select: { id: true },
+    where: { brandSite: { isNot: null }, stripeCustomerId: { not: null } },
+  });
+
+  return companies.map(({ id }) => id);
+}
+
+/** Repairs what a missed event or a run that died left behind for one company. */
+export async function reconcileCompanyBill(organizationId: string): Promise<void> {
+  const company = await prisma.organization.findUnique({
+    select: { stripeCustomerId: true },
+    where: { id: organizationId },
+  });
+
+  if (!company?.stripeCustomerId) {
+    return;
+  }
+
+  const { data } = await stripeClient.subscriptions.list({
+    customer: company.stripeCustomerId,
+    status: "all",
+  });
+
+  const own = data
+    .filter((subscription) => readCompanyId(subscription) === organizationId)
+    .toSorted((a, b) => b.created - a.created);
+
+  const current = own.filter((subscription, index) => index === 0 || !subscription.ended_at);
+
+  // One at a time: each closes periods the next one reads.
+  for (const { id } of current) {
+    // oxlint-disable-next-line no-await-in-loop -- Two subscriptions of one company share its bills.
+    await syncCompanySubscription(id);
+  }
+
+  await tidyBill(organizationId);
+}

@@ -3,12 +3,13 @@ import { type AllowanceLimit, type UsageDecision } from "../contract";
 import { FREE_LESSON_LIMIT, getEstimatedCostMicros } from "../limits";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
+import { type Sponsor } from "./find-sponsor";
 import { getUsageOpening } from "./rolling-usage";
 import { type UsageTotals, addUsage, getUsageCounts, promotePreparedUsage } from "./usage-counts";
 
 export type BundleClaim = { generated: boolean; kind: UsageKind; targetId: string };
 
-type PricedClaim = BundleClaim & { costMicros: number; existing: boolean };
+export type PricedClaim = BundleClaim & { costMicros: number; existing: boolean };
 
 /**
  * Running usage for claims decided one after another in one request: the totals so far and the
@@ -18,9 +19,13 @@ export type UsageLedger = {
   claimed: ReadonlySet<string>;
   prepared: ReadonlyMap<string, Date>;
   now: Date;
+  /** The company that would pay for these claims, with what it already paid for this learner. */
+  sponsored?: SponsoredUsage;
   totals: UsageTotals;
   viewer: EntitlementViewer;
 };
+
+export type SponsoredUsage = { sponsor: Sponsor; totals: UsageTotals };
 
 function toClaimKey({ kind, targetId }: Pick<UsageRecord, "kind" | "targetId">): string {
   return `${kind}:${targetId}`;

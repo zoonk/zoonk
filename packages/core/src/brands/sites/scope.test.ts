@@ -216,7 +216,7 @@ describe("Company boundaries", () => {
 
     await expect(
       findBrandSubscription({ now: new Date(cutoff - 1), organizationId }),
-    ).resolves.toStrictEqual({ id: subscription.id });
+    ).resolves.toMatchObject({ id: subscription.id });
 
     await expect(
       findBrandSubscription({ now: new Date(cutoff), organizationId }),

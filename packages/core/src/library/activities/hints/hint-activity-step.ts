@@ -239,6 +239,7 @@ export async function hintActivityStep({
         taught,
         work: inputs.work,
       }),
+    subject: { lessonId: step.lessonId },
   });
 
   if (result.status !== "ready") {

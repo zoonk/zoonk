@@ -1,0 +1,277 @@
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
+import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { chargeHold } from "./charges";
+import {
+  handleCompanyEvent,
+  listBilledCompanies,
+  reconcileCompanyBill,
+} from "./handle-company-event";
+import { placeHolds } from "./holds";
+import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
+
+const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
+
+// Stripe is an external service; the ledger it's checked against is real.
+vi.mock("@zoonk/auth/stripe/client", () => ({
+  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+const LIVE_DAYS = 29;
+
+let fake: ReturnType<typeof createFakeStripe>;
+
+async function subscribedCompany() {
+  const { organization, owner } = await brandSiteFixture();
+  const customer = `cus_${organization.id}`;
+  const organizationId = organization.id;
+
+  await prisma.organization.update({
+    data: { stripeCustomerId: customer },
+    where: { id: organizationId },
+  });
+
+  const subscription = fake.addSubscription({
+    customer,
+    organizationId,
+    startsAt: new Date(Date.now() - LIVE_DAYS * MS_PER_DAY),
+  });
+
+  await handleCompanyEvent(companyEvent("checkout.session", subscription.id));
+
+  const actor = {
+    organizationId,
+    role: "owner",
+    slug: organization.slug,
+    userId: owner.id,
+  } as const;
+
+  return { actor, customer, organizationId, subscriptionId: subscription.id };
+}
+
+async function use({
+  key,
+  micros,
+  organizationId,
+}: {
+  key: string;
+  micros: number;
+  organizationId: string;
+}) {
+  await prisma.$transaction(async (tx) => {
+    const held = await placeHolds(tx, {
+      asks: [
+        { id: `${organizationId}:${key}`, micros: 500_000, work: "lesson" },
+        { id: `${organizationId}:${key}`, micros: 100_000, work: "finish" },
+      ],
+      now: new Date(),
+      organizationId,
+    });
+
+    const [writing = "", finish = ""] = held?.ids ?? [];
+
+    await chargeHold(tx, {
+      holdId: writing,
+      kind: "ai",
+      micros,
+      occurredAt: new Date(),
+      sourceKey: key,
+    });
+
+    await chargeHold(tx, {
+      holdId: finish,
+      kind: "lesson",
+      micros: 100_000,
+      occurredAt: new Date(),
+      sourceKey: `${key}:lesson`,
+    });
+  });
+}
+
+function linesOf(invoiceId: string) {
+  return fake.rows.items
+    .filter((item) => item.invoice === invoiceId)
+    .map(({ amount, description }) => [description, amount])
+    .toSorted((a, b) => String(a[0]).localeCompare(String(b[0])));
+}
+
+const BOTH_LINES = [
+  ["AI usage", 38],
+  ["Finished lessons (1)", 10],
+];
+
+describe("a company's invoices", () => {
+  beforeEach(() => {
+    setAiPrice();
+    fake = createFakeStripe();
+    stripe.client = fake.client;
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("adds a month's usage to the renewal once, however often and in whatever order we hear", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+
+    const renewal = fake.renew(subscriptionId);
+    const created = companyEvent("invoice", subscriptionId);
+    const updated = companyEvent("subscription", subscriptionId);
+
+    await Promise.all([handleCompanyEvent(created), handleCompanyEvent(updated)]);
+    fake.forgetKeys();
+    await handleCompanyEvent(updated);
+    await handleCompanyEvent(created);
+
+    expect(linesOf(renewal.id)).toStrictEqual(BOTH_LINES);
+    expect(fake.rows.items).toHaveLength(2);
+  });
+
+  it("moves running work to the next month, and never bills the closed one again", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "running", micros: 389_999, organizationId });
+    fake.renew(subscriptionId);
+    await handleCompanyEvent(companyEvent("invoice", subscriptionId));
+
+    const hold = await prisma.brandHold.findFirstOrThrow({
+      where: { organizationId, settledAt: null },
+    });
+
+    await prisma.$transaction((tx) =>
+      chargeHold(tx, {
+        holdId: hold.id,
+        kind: "ai",
+        micros: 10_000,
+        occurredAt: new Date(),
+        sourceKey: "late",
+      }),
+    );
+
+    const next = await getBillPeriod(organizationId);
+
+    expect(hold.periodId).toBe(next.id);
+    expect(next).toMatchObject({ closedAt: null, settledMicros: 10_000n });
+  });
+
+  it("finishes a renewal that stopped after Stripe took one line", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+    const renewal = fake.renew(subscriptionId);
+
+    const { create } = fake.client.invoiceItems;
+
+    // The AI line is accepted and its answer lost; the other never arrives.
+    fake.client.invoiceItems.create = async (input, options) => {
+      if ((input.metadata as Record<string, string>).charge === "ai") {
+        await create(input, options);
+      }
+
+      throw new Error("socket hang up");
+    };
+
+    await expect(handleCompanyEvent(companyEvent("invoice", subscriptionId))).rejects.toThrow(
+      "socket hang up",
+    );
+
+    fake.client.invoiceItems.create = create;
+    fake.forgetKeys();
+    fake.setInvoice(renewal.id, { status: "open" });
+    await reconcileCompanyBill(organizationId);
+    await reconcileCompanyBill(organizationId);
+
+    const own = fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
+
+    expect(linesOf(renewal.id)).toStrictEqual([BOTH_LINES[0]]);
+    expect(own).toMatchObject([{ status: "open" }]);
+    expect(linesOf(own[0]!.id)).toStrictEqual([BOTH_LINES[1]]);
+  });
+
+  it("sends one last invoice when the plan ends", async () => {
+    const { actor, organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+
+    const bound = cancelCompanyPlan.bind({});
+
+    await expect(bound?.run(actor)).resolves.toStrictEqual({ status: "done" });
+    expect(fake.rows.items).toHaveLength(0);
+
+    await fake.client.subscriptions.cancel(subscriptionId);
+    const ended = companyEvent("subscription", subscriptionId);
+    await Promise.all([handleCompanyEvent(ended), handleCompanyEvent(ended)]);
+    fake.forgetKeys();
+    await handleCompanyEvent(ended);
+
+    const own = fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
+
+    expect(own).toMatchObject([{ status: "open" }]);
+    expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
+  });
+
+  it("finds a subscription whose events never came", async () => {
+    const { organization } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const customer = `cus_${organizationId}`;
+
+    await prisma.organization.update({
+      data: { stripeCustomerId: customer },
+      where: { id: organizationId },
+    });
+
+    fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+
+    await expect(listBilledCompanies()).resolves.toContain(organizationId);
+
+    await reconcileCompanyBill(organizationId);
+
+    await expect(
+      prisma.subscription.findFirst({ where: { referenceId: organizationId } }),
+    ).resolves.toMatchObject({ plan: "company", status: "active" });
+  });
+
+  it("opens one checkout for two tabs, and refunds a second subscription", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const organizationId = organization.id;
+
+    const actor = {
+      organizationId,
+      role: "owner",
+      slug: organization.slug,
+      userId: owner.id,
+    } as const;
+
+    const subscribe = subscribeCompany.bind({});
+    const [first, second] = await Promise.all([subscribe?.run(actor), subscribe?.run(actor)]);
+
+    expect(first).toMatchObject({ returnTo: expect.stringContaining("checkout.stripe") });
+    expect(second).toStrictEqual(first);
+    expect(fake.rows.customers).toHaveLength(1);
+
+    const customer = fake.rows.customers[0]!.id;
+    const kept = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    await handleCompanyEvent(companyEvent("checkout.session", kept.id));
+
+    await expect(subscribe?.run(actor)).resolves.toStrictEqual({
+      problem: "alreadySubscribed",
+      status: "refused",
+    });
+
+    const extra = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    extra.created = Number(kept.created) + 1;
+    const completed = companyEvent("checkout.session", extra.id);
+    await handleCompanyEvent(completed);
+    await handleCompanyEvent(completed);
+
+    expect(fake.rows.refunds).toHaveLength(1);
+
+    await expect(
+      prisma.subscription.findMany({
+        select: { stripeSubscriptionId: true },
+        where: { endedAt: null, referenceId: organizationId },
+      }),
+    ).resolves.toStrictEqual([{ stripeSubscriptionId: kept.id }]);
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ closedAt: null });
+  });
+});

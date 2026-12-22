@@ -19,7 +19,10 @@ export async function getAllowance(): Promise<Allowance | null> {
 
   cacheTag(getUserSubscriptionCacheTag(viewer.userId));
 
-  const [now, totals] = await Promise.all([getRequestInstant(), readUsageTotals(viewer.userId)]);
+  const [now, totals] = await Promise.all([
+    getRequestInstant(),
+    readUsageTotals(viewer.userId, viewer.sponsorId),
+  ]);
 
   return toAllowance({ now, tier: viewer.tier, totals });
 }

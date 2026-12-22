@@ -1,0 +1,44 @@
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_WEEK } from "@zoonk/utils/date";
+
+export const MICROS_PER_CENT = 10_000;
+export const MICROS_PER_DOLLAR = 1_000_000;
+
+export const SUBSCRIPTION_CENTS = 4900;
+export const SUBSCRIPTION_MICROS = BigInt(SUBSCRIPTION_CENTS * MICROS_PER_CENT);
+
+export const FINISHED_LESSON_MICROS = 100_000;
+
+/** What writing one lesson with its pictures and audio is expected to add to the bill. */
+export const LESSON_HOLD_MICROS = 500_000;
+
+/** Room for one more person to start one new lesson. */
+export const NEW_LESSON_MICROS = BigInt(LESSON_HOLD_MICROS + FINISHED_LESSON_MICROS);
+
+/**
+ * What a hold is for, which starts its work key. A `call` ends with its first recorded call; a
+ * `finish` waits for a person to finish a lesson; any other ends with its workflow.
+ */
+export type HoldWork = "call" | "finish" | "goal" | "lesson" | "map" | "outline" | "system";
+
+/** Work that never said it ended gives its hold back after this long. */
+export const HOLD_LIFE_MS: Record<HoldWork, number> = {
+  call: MS_PER_HOUR,
+  finish: MS_PER_WEEK,
+  goal: MS_PER_DAY,
+  lesson: MS_PER_DAY,
+  map: MS_PER_DAY,
+  outline: MS_PER_DAY,
+  system: MS_PER_DAY,
+};
+
+export function toWorkKey(work: HoldWork, id: string): string {
+  return `${work}:${id}`;
+}
+
+export function toFinishKey({ lessonId, userId }: { lessonId: string; userId: string }): string {
+  return `${userId}:${lessonId}`;
+}
+
+export function toCents(micros: bigint): number {
+  return Number(micros / BigInt(MICROS_PER_CENT));
+}
