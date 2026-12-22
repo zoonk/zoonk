@@ -145,7 +145,11 @@ async function saveReading({ provenance, reading, ...read }: Read) {
     }
 
     await tx.brandOpening.update({
-      data: { asks, ...toProvenanceData(provenance) },
+      data: {
+        asks,
+        ...(!read.opening?.editedAt && { applicantsKnow: reading.applicantsKnow }),
+        ...toProvenanceData(provenance),
+      },
       where: { id },
     });
 

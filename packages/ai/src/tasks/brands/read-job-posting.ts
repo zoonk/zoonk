@@ -26,10 +26,13 @@ const schema = z.object({
   title: z.string(),
   place: z.string(),
   asks: z.array(z.object({ language: z.string(), lines: z.array(z.string()) })),
+  applicantsKnow: z.string(),
 });
 /* oxlint-enable sort-keys */
 
 export type ReadJobPosting = {
+  /** In English, what the job expects of whoever applies, or null when anyone could start. */
+  applicantsKnow: string | null;
   /** For each language asked for, what matters most for the work first. */
   asks: Record<string, string[]>;
   /** One job people can still apply to. */
@@ -74,7 +77,7 @@ function toReading({
   const title = raw.isOpen ? copyFrom(page, raw.title) : null;
 
   if (!title) {
-    return { asks: {}, isOpen: false, place: null, title: null };
+    return { applicantsKnow: null, asks: {}, isOpen: false, place: null, title: null };
   }
 
   const asks = Object.fromEntries(
@@ -86,10 +89,18 @@ function toReading({
     }),
   );
 
-  return { asks, isOpen: true, place: copyFrom(page, raw.place), title };
+  const known = toPlainLine(raw.applicantsKnow);
+
+  return {
+    applicantsKnow: known && !ADDRESS.test(known) ? known : null,
+    asks,
+    isOpen: true,
+    place: copyFrom(page, raw.place),
+    title,
+  };
 }
 
-/** What a job posting asks for, in every language its company's page is in, from one reading. */
+/** What a job posting asks for and expects, in every language its company's page is in, from one reading. */
 export async function readJobPosting({
   analytics,
   languages,

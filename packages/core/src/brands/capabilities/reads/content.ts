@@ -34,6 +34,13 @@ export const listProducts = defineCapability({
     nextPage: nextPageSchema,
     products: z.array(
       z.object({
+        customersKnow: z
+          .string()
+          .nullable()
+          .meta({
+            description:
+              "What its customers already have and can do, which new lessons start from. null when they start from zero",
+          }),
         description: z.string(),
         id: uuidSchema(),
         name: z.string(),
@@ -123,6 +130,13 @@ export const listOpenings = defineCapability({
     nextPage: nextPageSchema,
     openings: z.array(
       z.object({
+        applicantsKnow: z
+          .string()
+          .nullable()
+          .meta({
+            description:
+              "What the job expects applicants to have already, which new lessons start from. null when they start from zero",
+          }),
         applyUrl: z.string(),
         id: uuidSchema(),
         place: z.string().nullable(),

@@ -8,6 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
+import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { answerInSteps, mockJobPath, mockVisitor } from "./_test-utils/company-requests";
 import { findGoalAnswer } from "./answer-course";
 import { findAnsweringCompany } from "./company-pages";
@@ -131,6 +132,35 @@ function goalIdOf(result: Awaited<ReturnType<typeof startOpeningPlan>>): string 
   return result.goal.id;
 }
 
+/** What the job's path and each of its lessons are told people already have, once it's planned. */
+async function readWhereItStarts(company: Awaited<ReturnType<typeof hiringCompany>>) {
+  mockVisitor({ user: await applicant(company.organizationId) });
+  const { chapterId } = await nameLessons(goalIdOf(await prepare(company)));
+  const path = vi.mocked(writeOpeningPath).mock.lastCall?.[0].applicantsKnow;
+
+  const placed = await prisma.chapterLesson.findMany({
+    include: { lesson: true },
+    where: { chapterId },
+  });
+
+  const lessons = await Promise.all(
+    placed.map(async ({ lesson }) => {
+      const inputs = await loadLessonSpecInputs(lesson.id);
+
+      return {
+        isTheJobs: lesson.homeChapterId === chapterId,
+        readersKnow: inputs?.prompt.readersKnow,
+      };
+    }),
+  );
+
+  return {
+    culture: lessons.filter((lesson) => !lesson.isTheJobs).map((lesson) => lesson.readersKnow),
+    job: lessons.filter((lesson) => lesson.isTheJobs).map((lesson) => lesson.readersKnow),
+    path,
+  };
+}
+
 describe(startOpeningPlan, () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -245,6 +275,28 @@ describe(startOpeningPlan, () => {
     await expect(
       prisma.brandSite.findUnique({ where: { organizationId: company.organizationId } }),
     ).resolves.toMatchObject({ paysJobPrep: true });
+  });
+
+  it("starts a job's own lessons from what its posting expects, and no other job's", async () => {
+    const applicantsKnow = "They repair bikes every day.";
+    const [senior, junior] = await Promise.all([hiringCompany(), hiringCompany()]);
+
+    await prisma.brandOpening.update({
+      data: { applicantsKnow },
+      where: { id: senior.opening.id },
+    });
+
+    await expect(readWhereItStarts(senior)).resolves.toStrictEqual({
+      culture: [undefined, undefined],
+      job: [applicantsKnow, applicantsKnow, applicantsKnow],
+      path: applicantsKnow,
+    });
+
+    await expect(readWhereItStarts(junior)).resolves.toStrictEqual({
+      culture: [undefined, undefined],
+      job: [undefined, undefined, undefined],
+      path: null,
+    });
   });
 
   it("asks for the person's own Plus unless the company pays, and for the notice before either plan", async () => {

@@ -3,6 +3,7 @@ import { type ReviewLine } from "./screen-lines";
 
 /** What a changed text is, for a screen to name in the reader's language. */
 export type ReviewPart =
+  | "applicantsKnow"
   | "applyUrl"
   | "audience"
   | "canDo"

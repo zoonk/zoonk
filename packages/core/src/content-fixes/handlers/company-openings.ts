@@ -5,6 +5,7 @@ import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { createHandler } from "./company-create";
+import { alreadyKnowSchema } from "./company-products";
 import { sharedRowHandler } from "./shared-row";
 
 const MAX_TITLE = 160;
@@ -14,7 +15,13 @@ const applyUrl = webUrlSchema.meta({ description: "Where people apply" });
 const place = z.string().trim().min(1).max(MAX_PLACE);
 const title = z.string().trim().min(1).max(MAX_TITLE);
 
+const applicantsKnow = alreadyKnowSchema.meta({
+  description:
+    "In English: what someone who applies already has and can do, which new lessons start from. null when the job asks nothing of them. Lessons already written stay as they are",
+});
+
 const openingFields = {
+  applicantsKnow,
   applyUrl,
   place: place.nullable(),
   status: z
@@ -33,6 +40,7 @@ export const openingSet = sharedRowHandler({
     return (
       row && {
         row: {
+          applicantsKnow: row.applicantsKnow,
           applyUrl: row.applyUrl,
           place: row.place,
           status: row.status,
@@ -59,6 +67,7 @@ async function closeOpening(db: TransactionClient, id: string, scope: FixScope) 
 }
 
 const newOpeningFields = z.strictObject({
+  applicantsKnow: applicantsKnow.optional(),
   applyUrl,
   place: place.optional(),
   team: place.optional(),
@@ -70,7 +79,7 @@ export const openingCreate = createHandler({
   model: "BrandOpening",
   prepare: async (_db, { fields }) => ({ row: fields }),
   row: newOpeningFields,
-  rules: "create: { title, applyUrl, place?, team? } adds a job opening.",
+  rules: "create: { title, applyUrl, place?, team?, applicantsKnow? } adds a job opening.",
   table: sql`brand_openings`,
   toFields: (row) => row,
   undo: closeOpening,

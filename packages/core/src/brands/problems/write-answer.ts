@@ -18,7 +18,7 @@ import { type Asked, readAsked } from "./_utils/asked";
 import { readAnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
 import { loadAnswerPages, loadCulturePages, loadOpeningMaterial } from "./company-pages";
-import { loadCustomersKnow } from "./customers-know";
+import { loadCustomersKnow } from "./readers-know";
 
 /**
  * The lessons on how the company works that a job's own come after, once they're named. A lesson or a

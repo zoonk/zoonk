@@ -9,6 +9,7 @@ import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { changesLine, readScreen } from "./screen-lines";
 
 const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
+  "applicantsKnow",
   "applyUrl",
   "audience",
   "canDo",

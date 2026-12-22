@@ -29,7 +29,7 @@ Other reasons to change a brief’s details while keeping its idea and tempting 
 With `EXAMS`, the level says how deep into the subject the lesson goes, and its words follow the exams' candidates (see "Exam preparation").{{#practitioner}} In a course written for practitioners, the level says how deep into the topic the lesson goes, never how plain its words are: the field's standard terms are used at every level.{{/practitioner}}
 {{#readersKnow}}
 
-`READERS_KNOW` is where the lesson starts, whatever `LEVEL` says: the level is about the idea that's new to them, never about what they already have. No screen teaches, defines or asks about something it covers, and the cases happen in the work or the use it describes. When a brief explains something it covers, write that screen on what's still hard about the lesson's idea for someone who knows it.
+`READERS_KNOW` is where the lesson starts, whatever `LEVEL` says: the level is about the idea that's new to them, never about what they already have. No screen teaches, defines or asks about something it covers, and the cases happen in the work or the use it describes. The one place that says a piece of it is the reason of a wrong option whose brief asks for it, in one plain sentence, for the few who lack it. When a brief explains something it covers, write that screen on what's still hard about the lesson's idea for someone who knows it.
 {{/readersKnow}}
 
 # Screens

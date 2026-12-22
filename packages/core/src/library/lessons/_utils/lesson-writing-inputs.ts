@@ -5,7 +5,7 @@ import {
 import "server-only";
 import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { loadCourseReadersKnow } from "../../../brands/problems/customers-know";
+import { loadCourseReadersKnow } from "../../../brands/problems/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
 import { getContentOwner } from "../../_utils/content-organization";
 import {

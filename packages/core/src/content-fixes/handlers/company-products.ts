@@ -9,18 +9,15 @@ import { createHandler } from "./company-create";
 
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 600;
-const MAX_CUSTOMERS_KNOW = 600;
+const MAX_ALREADY_KNOW = 600;
 
-export const customersKnowSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(MAX_CUSTOMERS_KNOW)
-  .nullable()
-  .meta({
-    description:
-      "In English: what someone who uses it already has and can do, which new lessons start from. null when it asks nothing of them. Lessons already written stay as they are",
-  });
+/** What the people a company's lessons are for already have. */
+export const alreadyKnowSchema = z.string().trim().min(1).max(MAX_ALREADY_KNOW).nullable();
+
+export const customersKnowSchema = alreadyKnowSchema.meta({
+  description:
+    "In English: what someone who uses it already has and can do, which new lessons start from. null when it asks nothing of them. Lessons already written stay as they are",
+});
 
 /** A company's products answer to different names, so research and people always mean one of them. */
 export async function productNameProblem(

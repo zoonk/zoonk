@@ -229,6 +229,9 @@ model BrandOpening {
   postingUrl     String?            @map("posting_url")
   /// What the posting asks for, read from the text `sourceHash` names.
   asks           Json               @default("[]")
+  /// English. What the posting expects applicants to have already, which the job's lessons start from.
+  /// Null when anyone could apply, so those lessons start from zero.
+  applicantsKnow String?            @map("applicants_know")
   /// The posting's own text.
   sourceId       String?            @map("source_id") @db.Uuid
   source         Source?            @relation(fields: [sourceId], references: [id], onDelete: SetNull)

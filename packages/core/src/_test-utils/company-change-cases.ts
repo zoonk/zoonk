@@ -42,13 +42,21 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     set: { title: "Help and guides" },
   }),
   "BrandOpening create": () => ({
-    create: { applyUrl: "https://jobs.example/sales", title: "Sales lead" },
+    create: {
+      applicantsKnow: "They have sold to small companies.",
+      applyUrl: "https://jobs.example/sales",
+      title: "Sales lead",
+    },
     model: "BrandOpening",
   }),
   "BrandOpening set": ({ opening }) => ({
     id: opening.id,
     model: "BrandOpening",
-    set: { applyUrl: "https://jobs.example/apply", status: "closed" },
+    set: {
+      applicantsKnow: "They write to customers every day.",
+      applyUrl: "https://jobs.example/apply",
+      status: "closed",
+    },
   }),
   "BrandPage set": ({ page, product }) => ({
     id: page.id,

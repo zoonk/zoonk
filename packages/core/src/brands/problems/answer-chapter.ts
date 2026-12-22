@@ -1,7 +1,7 @@
 import { MAX_ANSWER_LESSONS } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 import { type AnswerTarget } from "./brand-request-contract";
 
-/** Its lessons start from what a customer already does, so there's no level to pick. */
+/** Its lessons start from what a customer or an applicant already does, so there's no level to pick. */
 export const ANSWER_LEVEL = "beginner" as const;
 
 const KEY_PREFIX = "brand-answer:";

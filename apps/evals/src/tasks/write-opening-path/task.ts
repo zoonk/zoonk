@@ -34,7 +34,7 @@ const checkOpening: TaskCodeChecks<OpeningPathExpected> = (run) => {
 const CRITERIA = [
   {
     expectations:
-      "Read the lessons in order as someone who applies for this job. Notice a main part of the work the posting names and no lesson practices, a lesson about the job or the industry instead of the work, one that repeats a culture lesson, one about what no lesson can give (years, papers, languages, who they are), and an interview that asks about something never practiced.",
+      "Read the lessons in order as someone who applies for this job. Notice a main part of the work the posting names and no lesson practices, a lesson about the job or the industry instead of the work, one that repeats a culture lesson, one that teaches what `applicantsKnow` says they already have, one too hard for someone who starts from zero when it's null, one about what no lesson can give (years, papers, languages, who they are), and an interview that asks about something never practiced.",
     id: "readyForTheJob",
     label: "Gets them ready for the job",
   },

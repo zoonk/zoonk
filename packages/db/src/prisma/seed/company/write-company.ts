@@ -222,6 +222,7 @@ async function writeOpening(prisma: PrismaClient, organizationId: string): Promi
   const slug = "customer-support-specialist";
 
   const data = {
+    applicantsKnow: "They have answered customers in writing before.",
     applyUrl: `${WEBSITE}/jobs/${slug}`,
     asks: {
       [LANGUAGE]: [
