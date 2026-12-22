@@ -35,11 +35,9 @@ jobs:
             -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        # The newest runtime the image installs, which can trail Xcode's SDK while a new image rolls out
-        # (xcodebuild's default OS is the SDK's).
-        run: |
-          udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == "iPhone 17")] | last | .udid')
-          make -C apps/apple test TEST_DESTINATION="platform=iOS Simulator,id=$udid"
+          # The app's own log lines would bury the test names.
+          TEST_RUNNER_OS_ACTIVITY_MODE: disable
+        run: make -C apps/apple test
 
       - name: Report unit test results
         if: always()
