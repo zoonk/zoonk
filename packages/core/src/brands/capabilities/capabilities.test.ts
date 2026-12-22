@@ -530,7 +530,7 @@ describe("what only the company's team sees", () => {
             {
               changes: [
                 {
-                  create: { audience, origin: "site", title: "Help", url: document.url },
+                  create: { audience, title: "Help", url: document.url },
                   model: "BrandDocument",
                 },
               ],
@@ -542,6 +542,26 @@ describe("what only the company's team sees", () => {
 
     await expect(add("team")).resolves.toMatchObject({ status: "invalid" });
     await expect(add("public")).resolves.toMatchObject({ status: "ok" });
+  });
+
+  it("never includes where a file of theirs is stored", async () => {
+    const own = await scene();
+    const stored = `private/${randomUUID()}/handbook.pdf`;
+
+    await prisma.brandDocument.create({
+      data: {
+        organizationId: own.organizationId,
+        origin: "upload",
+        title: "handbook.pdf",
+        url: stored,
+      },
+    });
+
+    await asMember(own);
+    const answer = await readData("list_documents");
+
+    expect(collectJsonStrings(answer)).toContain("handbook.pdf");
+    expect(pathsTo(answer, stored)).toStrictEqual([]);
   });
 
   it("is an owner's to allow, and to stop at once", async () => {

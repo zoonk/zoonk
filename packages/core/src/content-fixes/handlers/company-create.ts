@@ -38,7 +38,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   /** What the change writes, or why it can't. Given what it allocated before, it allocates the same. */
   prepare: (
     db: TransactionClient,
-    change: { allocated?: Row; fields: Fields; organizationId: string; seesTeam: boolean },
+    change: { allocated?: Row; fields: Fields; organizationId: string },
   ) => Promise<{ problem: string } | { row: Row }>;
   planRoots?: (row: Row) => PlanRoots;
   row: z.ZodType<Row>;
@@ -68,12 +68,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       return refuse(TEAM_IS_OFF);
     }
 
-    const prepared = await spec.prepare(db, {
-      allocated: allocated?.row,
-      fields,
-      organizationId,
-      seesTeam,
-    });
+    const prepared = await spec.prepare(db, { allocated: allocated?.row, fields, organizationId });
 
     if ("problem" in prepared) {
       return refuse(prepared.problem);

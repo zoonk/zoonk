@@ -162,6 +162,7 @@ function toPick({
     ownerId: row.ownerId,
     tapsNeeded,
     targetLanguage: row.targetLanguage,
+    visibility: row.visibility,
   };
 }
 

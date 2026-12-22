@@ -1,7 +1,9 @@
-import { sql } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "@zoonk/db/enums";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
+import { toDocumentAddress } from "../../brands/documents/_utils/document-address";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
 import { sharedRowHandler } from "./shared-row";
@@ -41,6 +43,26 @@ export const documentSet = sharedRowHandler({
     }),
 });
 
+function oweReading({
+  deciderId,
+  documentId,
+  tx,
+}: {
+  deciderId?: string;
+  documentId: string;
+  tx: TransactionClient;
+}): Promise<void> {
+  if (!deciderId) {
+    throw new Error("Nobody approved this document.");
+  }
+
+  return oweFollowUps({
+    db: tx,
+    followUps: [{ input: { documentId }, kind: "readBrandDocument" }],
+    userId: deciderId,
+  });
+}
+
 export const documentArchive = archiveHandlers({
   load: async (db, id) => {
     const row = await db.brandDocument.findUnique({ where: { id } });
@@ -51,8 +73,17 @@ export const documentArchive = archiveHandlers({
   state: z.object({}),
   table: sql`brand_documents`,
   unit: (id) => ({ id, kind: "brandDocument" }),
-  write: (tx, { archived, id }, { now }) =>
-    tx.brandDocument.update({ data: { archivedAt: archived ? now : null }, where: { id } }),
+  write: async (tx, { archived, id }, { deciderId, now }) => {
+    const { url } = await tx.brandDocument.update({
+      data: { archivedAt: archived ? now : null },
+      where: { id },
+    });
+
+    // An address may have changed while nobody read it. A file is as it was.
+    if (!archived && url) {
+      await oweReading({ deciderId, documentId: id, tx });
+    }
+  },
 });
 
 const newDocumentFields = z.strictObject({
@@ -60,34 +91,50 @@ const newDocumentFields = z.strictObject({
     .enum(BrandDocumentAudience)
     .default("public")
     .meta({ description: "team: only the company's own members, in its private courses" }),
-  origin: z.enum(BrandDocumentOrigin).exclude(["upload"]),
-  title,
+  title: title.optional().meta({ description: "Its address when left out" }),
   topic: topic.default("product"),
   url: webUrlSchema.meta({ description: "The site's or folder's address" }),
+});
+
+const newDocumentRow = newDocumentFields.extend({
+  origin: z.enum(BrandDocumentOrigin).exclude(["upload"]),
+  title,
 });
 
 export const documentCreate = createHandler({
   fields: newDocumentFields,
   model: "BrandDocument",
-  prepare: async (db, { fields, organizationId, seesTeam }) => {
+  prepare: async (db, { fields, organizationId }) => {
+    const address = toDocumentAddress(fields.url);
+
+    if (!address || address.origin === "upload") {
+      return { problem: "Nobody outside your network can open that address." };
+    }
+
     const same = await db.brandDocument.findFirst({
-      where: {
-        archivedAt: null,
-        organizationId,
-        url: fields.url,
-        ...(!seesTeam && { audience: "public" }),
-      },
+      where: { archivedAt: null, audience: fields.audience, organizationId, url: address.url },
     });
 
-    return same ? { problem: `${same.title} already reads that address.` } : { row: fields };
+    return same
+      ? { problem: `${same.title} already reads that address.` }
+      : {
+          row: {
+            ...fields,
+            ...address,
+            origin: address.origin,
+            title: fields.title ?? address.title,
+          },
+        };
   },
-  row: newDocumentFields,
+  row: newDocumentRow,
   rules:
-    "create: { origin: site or github, url, title, topic?, audience? } adds an address to read. A file is uploaded in the dashboard.",
+    "create: { url, title?, topic?, audience? } adds a website, a section of one or a GitHub folder to read. A file is uploaded in the dashboard.",
   table: sql`brand_documents`,
-  toFields: (row) => row,
+  toFields: ({ origin: _origin, ...fields }) => fields,
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),
-  write: (tx, { id, organizationId, row }) =>
-    tx.brandDocument.create({ data: { ...row, id, organizationId } }),
+  write: async (tx, { id, organizationId, row }, { deciderId }) => {
+    await tx.brandDocument.create({ data: { ...row, id, organizationId } });
+    await oweReading({ deciderId, documentId: id, tx });
+  },
 });

@@ -259,7 +259,23 @@ enum BrandDocumentTopic {
   culture
 }
 
-/// One row of a company's Docs: a file, or an address or folder with many pages.
+enum BrandDocumentState {
+  owed
+  reading
+  ready
+  failed
+}
+
+enum BrandDocumentProblem {
+  blocked
+  notFound
+  empty
+  unsupported
+  tooBig
+}
+
+/// One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails
+/// keeps the pages an earlier one brought.
 model BrandDocument {
   id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId String                @map("organization_id") @db.Uuid
@@ -268,9 +284,17 @@ model BrandDocument {
   audience       BrandDocumentAudience @default(public)
   topic          BrandDocumentTopic    @default(product)
   title          String
-  /// Where its pages are read from; null for an upload.
+  /// Where its pages are read from: an address, or a file's place in our private storage.
   url            String?
+  state          BrandDocumentState    @default(owed)
+  /// Why the last reading brought nothing.
+  problem        BrandDocumentProblem?
+  runId          String?               @map("run_id")
+  /// How many pages it has, when that's more than we read.
+  pagesFound     Int?                  @map("pages_found")
   readAt         DateTime?             @map("read_at")
+  /// Null for a file, which only changes when someone sends it again.
+  nextReadAt     DateTime?             @map("next_read_at")
   /// The company took it out: nothing lists it, reads it or writes from it.
   archivedAt     DateTime?             @map("archived_at")
   createdAt      DateTime              @default(now()) @map("created_at")
@@ -278,6 +302,7 @@ model BrandDocument {
   sources        BrandDocumentSource[]
 
   @@index([organizationId])
+  @@index([nextReadAt])
   @@map("brand_documents")
 }
 
@@ -296,19 +321,19 @@ model BrandDocumentSource {
 /// `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
 /// cost. A company with a bill can't be deleted.
 model BrandPeriod {
-  id                  String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId      String        @map("organization_id") @db.Uuid
-  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  startsAt            DateTime      @map("starts_at")
-  endsAt              DateTime      @map("ends_at")
-  reservedMicros      BigInt        @default(0) @map("reserved_micros")
-  settledMicros       BigInt        @default(0) @map("settled_micros")
-  stripeInvoiceId     String?       @map("stripe_invoice_id")
-  aiInvoiceItemId     String?       @map("ai_invoice_item_id")
-  lessonInvoiceItemId String?       @map("lesson_invoice_item_id")
-  closedAt            DateTime?     @map("closed_at")
-  createdAt           DateTime      @default(now()) @map("created_at")
-  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at")
+  id                  String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId      String            @map("organization_id") @db.Uuid
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  startsAt            DateTime          @map("starts_at")
+  endsAt              DateTime          @map("ends_at")
+  reservedMicros      BigInt            @default(0) @map("reserved_micros")
+  settledMicros       BigInt            @default(0) @map("settled_micros")
+  stripeInvoiceId     String?           @map("stripe_invoice_id")
+  aiInvoiceItemId     String?           @map("ai_invoice_item_id")
+  lessonInvoiceItemId String?           @map("lesson_invoice_item_id")
+  closedAt            DateTime?         @map("closed_at")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @default(now()) @updatedAt @map("updated_at")
   charges             BrandCharge[]
   holds               BrandHold[]
   notices             BrandBillNotice[]

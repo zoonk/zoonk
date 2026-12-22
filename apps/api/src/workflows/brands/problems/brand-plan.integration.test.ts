@@ -12,6 +12,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { taskResult } from "../../_test-utils/recorded-outputs";
+import { followUpsWorkflow } from "../../follow-ups/follow-ups-workflow";
 import { goalContentWorkflow } from "../../goals/goal-content-workflow";
 import { startBrandRequestRun } from "./start-brand-request-run";
 
@@ -192,5 +193,50 @@ describe("a company's plan", () => {
 
     expect(problems).toHaveLength(1);
     expect(answerBrandProblem).toHaveBeenCalledOnce();
+  });
+
+  it("names the lessons of a problem its company asked to have answered", async () => {
+    const { organization, owner } = await brandSiteFixture();
+
+    const problem = await prisma.brandProblem.create({
+      data: {
+        answerable: true,
+        identityKey: crypto.randomUUID(),
+        language: "en",
+        organizationId: organization.id,
+        summary: "Export my invoices",
+        ticketCount: 4,
+        title: "Export my invoices",
+      },
+    });
+
+    await prisma.followUp.create({
+      data: {
+        input: { problemId: problem.id },
+        key: problem.id,
+        kind: "answerBrandProblem",
+        userId: owner.id,
+      },
+    });
+
+    await start(followUpsWorkflow, [{ userId: owner.id }]);
+
+    await vi.waitFor(
+      async () => {
+        await expect(
+          prisma.course.findFirst({
+            select: { outlineStatus: true },
+            where: { brandProblems: { some: { id: problem.id } } },
+          }),
+        ).resolves.toStrictEqual({ outlineStatus: "completed" });
+      },
+      { interval: 250, timeout: 20_000 },
+    );
+
+    await expect(
+      prisma.chapterLesson.count({
+        where: { chapter: { homeCourse: { brandProblems: { some: { id: problem.id } } } } },
+      }),
+    ).resolves.toBe(4);
   });
 });

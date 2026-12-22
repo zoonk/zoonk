@@ -20,7 +20,8 @@ model Source {
   visibility         LibraryVisibility     @default(public)
   ownerId            String?               @map("owner_id") @db.Uuid
   owner              User?                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  /// Only for a company's private material, for its members only.
+  /// The company whose own document it's a page of: only that company's content reads it, and only
+  /// its members when it's private.
   organizationId     String?               @map("organization_id") @db.Uuid
   organization       Organization?         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   url                String?

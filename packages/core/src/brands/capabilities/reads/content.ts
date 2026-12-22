@@ -73,7 +73,7 @@ export const listDocuments = defineCapability({
         readAt: z.iso.datetime().nullable().meta({ description: "null until it's read" }),
         title: z.string(),
         topic: z.enum(BrandDocumentTopic),
-        url: z.string().nullable(),
+        url: z.string().nullable().meta({ description: "null for a file" }),
       }),
     ),
     nextPage: nextPageSchema,
@@ -100,6 +100,8 @@ export const listDocuments = defineCapability({
           ...row,
           pages: _count.sources,
           readAt: readAt?.toISOString() ?? null,
+          // A file's address is its place in our private storage.
+          url: row.origin === "upload" ? null : row.url,
         })),
         nextPage,
       },

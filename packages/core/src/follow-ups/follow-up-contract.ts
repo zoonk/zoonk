@@ -50,6 +50,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("prepareContentFixMedia") }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("voiceContentFix") }),
+  z.object({ input: z.object({ problemId: uuidSchema() }), kind: z.literal("answerBrandProblem") }),
   z.object({ input: z.object({ batchId: uuidSchema() }), kind: z.literal("rewriteLessons") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),
   z.object({
@@ -213,6 +214,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ input: z.object({ sourceId: uuidSchema() }), kind: z.literal("readUpload") }),
   z.object({ input: researchUploadAnswerSchema, kind: z.literal("answerResearchUpload") }),
+  z.object({ input: z.object({ documentId: uuidSchema() }), kind: z.literal("readBrandDocument") }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({
     input: z.object({

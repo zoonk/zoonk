@@ -35,6 +35,7 @@ export type {
   BrandBillNoticeKind,
   BrandChargeKind,
   BrandClaimProof,
+  BrandDocument,
   BrandDomain,
   BrandHold,
   BrandPage,

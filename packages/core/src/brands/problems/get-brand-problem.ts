@@ -10,8 +10,8 @@ import { type ProblemWords, listWords } from "./_utils/problem-words";
 export type { ProblemWords } from "./_utils/problem-words";
 
 export type BrandProblemDetail = ProblemSummary & {
-  /** The course that answers it, once it has a lesson. */
-  course: { id: string; title: string } | null;
+  /** The course that answers it. `isReady` once it has its lessons; null until someone asks for one. */
+  course: { id: string; isReady: boolean; title: string } | null;
 };
 
 /**
@@ -56,7 +56,9 @@ export async function getBrandProblem({
       SELECT * FROM (${askedProblems(reader.organizationId)}) asked WHERE id = ${problemId}::uuid
     `,
     prisma.brandProblem.findFirst({
-      include: { course: { select: { id: true, title: true } } },
+      include: {
+        course: { select: { archivedAt: true, id: true, outlineStatus: true, title: true } },
+      },
       where: own,
     }),
   ]);
@@ -66,6 +68,7 @@ export async function getBrandProblem({
   }
 
   const page = toListPage(askedPage);
+  const course = row.course?.archivedAt ? null : row.course;
 
   const { pages, words } = reader.subscribed
     ? await listWords({ organizationId: reader.organizationId, page, problemId })
@@ -75,7 +78,10 @@ export async function getBrandProblem({
     page,
     pages,
     problem: {
-      course: asked?.hasLesson ? row.course : null,
+      course:
+        course && course.outlineStatus !== "failed"
+          ? { id: course.id, isReady: course.outlineStatus === "completed", title: course.title }
+          : null,
       id: row.id,
       language: row.language,
       people: asked?.people ?? 0,

@@ -1780,6 +1780,7 @@
                             ]
                           },
                           "url": {
+                            "description": "null for a file",
                             "type": [
                               "string",
                               "null"

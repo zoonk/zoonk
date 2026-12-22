@@ -75,11 +75,18 @@ msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "R85gsW"
 msgid "Courses"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "m826WB"
+msgid "New course"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
@@ -90,6 +97,32 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "CYxjGC"
 msgid "Pages of courses"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "_6_sPX"
+msgid "Docs"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/components/site-palette.tsx
+msgctxt "CxfKLC"
+msgid "Pages"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
+#: src/components/dashboard/docs/no-documents.tsx
+msgctxt "mmqGl4"
+msgid "Add a document"
+msgstr ""
+
+#. Adds a document to a company's docs.
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+msgctxt "2_2yg-"
+msgid "Add"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/layout.tsx
@@ -286,6 +319,7 @@ msgid "This page didn’t load"
 msgstr "Esta página não carregou"
 
 #: src/app/[host]/[lang]/error.tsx
+#: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
@@ -559,6 +593,7 @@ msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
@@ -808,6 +843,28 @@ msgctxt "xAI1X7"
 msgid "What they need help with"
 msgstr ""
 
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "eX75I9"
+msgid "Say it in one short line."
+msgstr ""
+
+#. The empty box's example on a company's New course page, after “People will be able to”. It fits any product.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "wFUsNK"
+msgid "set it up in five minutes…"
+msgstr ""
+
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "rWYmbM"
+msgid "People will be able to"
+msgstr ""
+
+#. Starts writing a new course.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "p1ih7d"
+msgid "Write it"
+msgstr ""
+
 #: src/components/dashboard/courses/course-list.tsx
 msgctxt "wrUVr5"
 msgid "A change is waiting"
@@ -844,11 +901,6 @@ msgctxt "RBCObb"
 msgid "Order of the lessons"
 msgstr ""
 
-#: src/components/dashboard/courses/course-screen.tsx
-msgctxt "Rq4UCM"
-msgid "Its chapters are being written."
-msgstr ""
-
 #. The heading of a small interactive piece.
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
@@ -867,6 +919,16 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr ""
 
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "xCoWC6"
+msgid "Planning the lessons…"
+msgstr ""
+
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "a6aZVO"
+msgid "We couldn’t plan these lessons."
+msgstr ""
+
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
@@ -878,6 +940,11 @@ msgctxt "hrgo-E"
 msgid "Archive"
 msgstr ""
 
+#: src/components/dashboard/courses/people-ask-for.tsx
+msgctxt "H5wdcr"
+msgid "People keep asking about"
+msgstr ""
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
 msgid "Renamed"
@@ -886,6 +953,16 @@ msgstr ""
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "3hIC51"
 msgid "New order saved"
+msgstr ""
+
+#: src/components/dashboard/courses/use-write-course.ts
+msgctxt "W9ZMyB"
+msgid "Your monthly limit is full. Raise it to write a new course."
+msgstr ""
+
+#: src/components/dashboard/courses/write-course-button.tsx
+msgctxt "r-HwFl"
+msgid "Write a course"
 msgstr ""
 
 #: src/components/dashboard/dashboard-account.tsx
@@ -947,6 +1024,207 @@ msgstr ""
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
+msgstr ""
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "83zjfE"
+msgid "Choose something else"
+msgstr ""
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "WAonRs"
+msgid "{title} is already in your docs."
+msgstr ""
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr ""
+
+#: src/components/dashboard/docs/add-document.tsx
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr ""
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "BcPekr"
+msgid "Who is it for?"
+msgstr ""
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "fr30KR"
+msgid "Add document"
+msgstr ""
+
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr ""
+
+#. Puts a newer file in the place of this one.
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "Hvp-_6"
+msgid "Replace"
+msgstr ""
+
+#. Reads a website's pages again now.
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "2zjNsa"
+msgid "Read again"
+msgstr ""
+
+#. Takes a document out of a company's docs.
+#. Takes a company's logo off its page.
+#. Takes a small piece off a company's page.
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "G_yZLu"
+msgid "Remove"
+msgstr ""
+
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr ""
+
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "2teyvl"
+msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
+msgstr ""
+
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "G4LRW_"
+msgid "This site doesn’t let us read it. Add its pages as a file."
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "go9ZgU"
+msgid "There’s no text here we can read."
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "Td4K4O"
+msgid "We can’t open this. Check that it’s still there and public."
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "FAg7WP"
+msgid "This is too big to read whole. Add one of its folders."
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "3Z6yBf"
+msgid "We can’t read this kind of file. Send it as a PDF."
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "olByc0"
+msgid "For"
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "BACCkG"
+msgid "Length"
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+#: src/components/dashboard/docs/document-rows.tsx
+msgctxt "MOK_yK"
+msgid "Reading"
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "ntekTH"
+msgid "Last read"
+msgstr ""
+
+#: src/components/dashboard/docs/document-facts.tsx
+#: src/components/site-palette.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr ""
+
+#: src/components/dashboard/docs/document-rows.tsx
+msgctxt "D0j8O-"
+msgid "Couldn’t be read"
+msgstr ""
+
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "mwA0rH"
+msgid "Team only"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "N7tWt9"
+msgid "Product help"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "K_L0CH"
+msgid "For customers"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "sH7hmi"
+msgid "How we work"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "PWfntE"
+msgid "For applicants across all jobs"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "GSrg4n"
+msgid "Private courses"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "z6PWx3"
+msgid "{pages, number} of {found, number} pages"
+msgstr ""
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr ""
+
+#: src/components/dashboard/docs/no-documents.tsx
+msgctxt "XK8Qas"
+msgid "Lessons teach what your docs say"
+msgstr ""
+
+#: src/components/dashboard/docs/no-documents.tsx
+msgctxt "AUrFhc"
+msgid "Add your help center, a file or a GitHub folder."
+msgstr ""
+
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "2x2eFq"
+msgid "Website, help center or GitHub folder"
+msgstr ""
+
+#. Goes to a list's next page.
+#: src/components/dashboard/docs/pick-material.tsx
+#: src/components/dashboard/list-pages.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr ""
+
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
 msgstr ""
 
 #: src/components/dashboard/export-people.tsx
@@ -1027,12 +1305,6 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
 msgid "More pages"
-msgstr ""
-
-#. Goes to a list's next page.
-#: src/components/dashboard/list-pages.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
 msgstr ""
 
 #: src/components/dashboard/list-pages.tsx
@@ -1155,6 +1427,12 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr ""
 
+#: src/components/dashboard/problem-course.tsx
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr ""
+
 #: src/components/dashboard/problem-group.tsx
 msgctxt "oce4E5"
 msgid "Pages of “{title}”"
@@ -1228,11 +1506,6 @@ msgstr ""
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "EFTSMc"
 msgid "Main"
-msgstr ""
-
-#: src/components/dashboard/settings/language-switches.tsx
-msgctxt "4essyn"
-msgid "Being written"
 msgstr ""
 
 #: src/components/dashboard/settings/language-switches.tsx
@@ -1350,12 +1623,6 @@ msgid "Cancel the invitation to {email}"
 msgstr ""
 
 #: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr ""
-
-#: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
 msgid "Invited"
 msgstr ""
@@ -1383,6 +1650,11 @@ msgstr ""
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "-tJ7MI"
 msgid "Once an owner subscribes, you can change this."
+msgstr ""
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "yEO1RQ"
+msgid "Subscribe to teach from your own docs."
 msgstr ""
 
 #: src/components/dashboard/subscribe-invite.tsx
@@ -1612,14 +1884,6 @@ msgctxt "pkHKHk"
 msgid "Add logo"
 msgstr ""
 
-#. Takes a company's logo off its page.
-#. Takes a small piece off a company's page.
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "G_yZLu"
-msgid "Remove"
-msgstr ""
-
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "133esS"
@@ -1793,16 +2057,6 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr ""
-
-#: src/components/site-palette.tsx
-msgctxt "CxfKLC"
-msgid "Pages"
-msgstr ""
-
-#: src/components/site-palette.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
 msgstr ""
 
 #: src/components/site-palette.tsx

@@ -173,7 +173,7 @@ export function applyApprovedFix({
 
     await applyFixChanges(tx, {
       changes: prepared.changes,
-      context: { fixId, media: prepared.produced, now },
+      context: { deciderId, fixId, media: prepared.produced, now },
       unit,
     });
 

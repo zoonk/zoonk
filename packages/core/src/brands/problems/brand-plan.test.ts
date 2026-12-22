@@ -158,28 +158,24 @@ const EXPLANATION = {
 };
 
 function mockFirstStop() {
-  vi.mocked(generateQuickExplanation).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core never reads the token usage.
-    {
-      ...toRun(EXPLANATION),
-      chart: {
-        categoryLabel: "Hour",
-        chart: "bar",
-        points: [
-          { label: "8 am", value: "900" },
-          { label: "9 am", value: "48213" },
-          { label: "10 am", value: "8200" },
-        ],
-        screen: 1,
-        title: "Visitors by hour",
-        unit: null,
-        valueLabel: "Visitors",
-      },
-    } as unknown as Awaited<ReturnType<typeof generateQuickExplanation>>,
-  );
+  vi.mocked(generateQuickExplanation).mockResolvedValue({
+    ...toRun(EXPLANATION),
+    chart: {
+      categoryLabel: "Hour",
+      chart: "bar",
+      points: [
+        { label: "8 am", value: "900" },
+        { label: "9 am", value: "48213" },
+        { label: "10 am", value: "8200" },
+      ],
+      screen: 1,
+      title: "Visitors by hour",
+      unit: null,
+      valueLabel: "Visitors",
+    },
+  } as unknown as Awaited<ReturnType<typeof generateQuickExplanation>>);
 
   vi.mocked(writeFirstStopPractice).mockResolvedValue(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core never reads the token usage.
     toRun({ questions: [EXPLANATION.check], title: "Spot the crowd" }) as unknown as Awaited<
       ReturnType<typeof writeFirstStopPractice>
     >,
@@ -612,7 +608,6 @@ describe("the plan it leads to", () => {
       lessonId: answer.lessonIds[0] ?? "",
       provenance: PROVENANCE,
       scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Placing a split reads only what it teaches.
       specs: [spec, spec, spec, spec] as unknown as Parameters<typeof planLessonSplits>[0]["specs"],
       workflowRunId: "splitting",
     });

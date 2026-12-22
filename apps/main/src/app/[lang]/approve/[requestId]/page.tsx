@@ -69,6 +69,7 @@ async function Request({ params }: Props) {
     <AccountFrame person={session.user}>
       <ActionDecision
         cancelHref={returnTo}
+        cancelLabel={words.stay}
         hasPasskey={hasPasskey}
         person={session.user}
         target={{ requestId, reviewed }}
