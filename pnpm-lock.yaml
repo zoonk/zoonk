@@ -1470,6 +1470,9 @@ importers:
       d3-geo:
         specifier: 3.1.2
         version: 3.1.2
+      email-providers:
+        specifier: 2.29.0
+        version: 2.29.0
       fflate:
         specifier: 0.8.4
         version: 0.8.4
@@ -7150,6 +7153,10 @@ packages:
 
   elkjs@0.11.1:
     resolution: {integrity: sha512-zxxR9k+rx5ktMwT/FwyLdPCrq7xN6e4VGGHH8hA01vVYKjTFik7nHOxBnAYtrgYUB1RpAiLvA1/U2YraWxyKKg==}
+
+  email-providers@2.29.0:
+    resolution: {integrity: sha512-MNiDHC0/xMVIDRRFrCUyJ62lZLhLEbiO7SshWh8P13sKD0Zpxcdek9mTtDwex47wVgHqqw4rlwOQGQnHhvOp2g==}
+    engines: {node: '>=16'}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -14354,6 +14361,8 @@ snapshots:
   electron-to-chromium@1.5.513: {}
 
   elkjs@0.11.1: {}
+
+  email-providers@2.29.0: {}
 
   emoji-regex@10.6.0: {}
 

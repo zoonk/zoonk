@@ -10,7 +10,8 @@ import { countOnceToday } from "../_utils/daily-count";
 import { requestSiteHost } from "../sites/request";
 import { siteIdentity } from "../sites/site-auth";
 import { lockNames } from "./address";
-import { checkWebProof, eligibleAddress } from "./proofs";
+import { eligibleAddress } from "./company-email";
+import { checkWebProof } from "./proofs";
 
 export type Claim = {
   /** For the `email` method, an address at the website's own domain. */

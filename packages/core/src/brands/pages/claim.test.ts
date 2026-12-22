@@ -10,12 +10,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { getSession } from "../../users/get-session";
+import { companyAddress, listPageNames } from "./address";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
 import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
+import { eligibleAddress } from "./company-email";
 import { undoHandover } from "./handovers";
 import { nameBrandPage } from "./name-page";
-import { checkBrandPreview } from "./preview";
-import { checkWebProof, eligibleAddress } from "./proofs";
+import { checkBrandPreview, findPrivatePage } from "./preview";
+import { checkWebProof } from "./proofs";
 import { requestBrandPage } from "./request-page";
 
 vi.mock("node:dns/promises", () => ({ resolveTxt: vi.fn() }));
@@ -142,7 +144,9 @@ describe("Page claims", () => {
     const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
     const { organizationId, slug } = page;
 
-    await expect(checkBrandPreview(page)).resolves.toBe(true);
+    const link = { previewKey: page.previewKey, slug: `${slug}-com` };
+
+    await expect(checkBrandPreview(link)).resolves.toBe(true);
 
     const a = await startEmail(page, owner);
     const b = await startEmail(page, other);
@@ -152,7 +156,7 @@ describe("Page claims", () => {
     const results = await Promise.all([finishBrandClaim(a), finishBrandClaim(b)]);
 
     expect(results.filter((result) => result.status === "claimed")).toHaveLength(1);
-    await expect(checkBrandPreview(page)).resolves.toBe(false);
+    await expect(checkBrandPreview(link)).resolves.toBe(false);
     await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(1);
 
     const challenger = results[0].status === "claimed" ? other : owner;
@@ -230,28 +234,60 @@ describe("Page claims", () => {
     ).resolves.toMatchObject({ slug: famous });
   });
 
-  it("gives a released name no access to the page that had it", async () => {
+  it("gives a short name to whoever proves it first, never to a page someone only typed", async () => {
     const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
-    const moved = await startEmail({ ...page, slug: `${page.slug}-com` }, owner);
+    const typed = await requestBrandPage({ locale: "en", website: `${page.slug}.org` });
 
-    await expect(finishBrandClaim(moved)).resolves.toMatchObject({ status: "claimed" });
+    expect(typed).toMatchObject({ slug: `${page.slug}-org`, status: "accepted" });
 
-    const next = await requestBrandPage({ locale: "en", website: `${page.slug}.org` });
-
-    expect(next).toMatchObject({ slug: page.slug, status: "accepted" });
-
-    if (next.status !== "accepted" || !next.job) {
+    if (typed.status !== "accepted" || !typed.job) {
       throw new Error("Missing page");
     }
 
-    const { organizationId } = next.job;
+    const { organizationId } = typed.job;
     await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
 
-    await expect(proveWebsite({ organizationId, slug: page.slug }, other)).resolves.toMatchObject({
+    await expect(proveWebsite(page, owner)).resolves.toStrictEqual({
+      slug: page.slug,
       status: "claimed",
     });
 
-    await expect(ownersOf(page.organizationId)).resolves.toMatchObject([{ userId: owner.id }]);
+    // The link we sent opens the page at the address it has now.
+    await expect(findPrivatePage(page.previewKey)).resolves.toBe(`https://${page.slug}.zoonk.app/`);
+
+    const late = { organizationId, slug: page.slug };
+
+    await expect(proveWebsite(late, other)).rejects.toThrow("taken");
+
+    await expect(
+      listPageNames({ domain: `${page.slug}.org`, name: "Elm", organizationId, slug: typed.slug }),
+    ).resolves.toStrictEqual([`${page.slug}-org`]);
+  });
+
+  it("keeps a company's name from a free address under a hosting service", async () => {
+    const [page, stranger] = await Promise.all([setup(), userFixture()]);
+    const domain = `${page.slug}.pages.dev`;
+    const typed = await requestBrandPage({ locale: "en", website: domain });
+
+    expect(typed).toMatchObject({ slug: `${page.slug}-pages-dev`, status: "accepted" });
+
+    if (typed.status !== "accepted" || !typed.job) {
+      throw new Error("Missing page");
+    }
+
+    const { organizationId } = typed.job;
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+    await expect(proveWebsite({ organizationId, slug: page.slug }, stranger)).rejects.toThrow(
+      "unrelated",
+    );
+
+    await expect(
+      listPageNames({ domain, name: page.slug, organizationId, slug: typed.slug }),
+    ).resolves.toStrictEqual([typed.slug]);
+
+    // A host the public list doesn't know is read as the host's own site, which no customer proves.
+    expect(companyAddress(`${page.slug}.wordpress.com`)?.domain).toBe("wordpress.com");
   });
 
   it("leaves a page two people proved to staff, and gives it whole to the one they pick", async () => {
@@ -425,7 +461,16 @@ describe("Page claims", () => {
       expect(eligibleAddress({ domain: "elmpond.com", email: `${email}@elmpond.com` })).toBe(false);
     }
 
-    for (const domain of ["gmail.com", "campus.edu", "school.ac.uk"]) {
+    for (const domain of [
+      "gmail.com",
+      "globo.com",
+      "oi.com.br",
+      "r7.com",
+      "hey.com",
+      "mailbox.org",
+      "campus.edu",
+      "school.ac.uk",
+    ]) {
       expect(eligibleAddress({ domain, email: `ana@${domain}` })).toBe(false);
     }
 
