@@ -49,7 +49,6 @@ const limitsSchema = z
     anyOctave: z
       .boolean()
       .meta({ description: "A single note counts in any octave: the listener's `octave` match" }),
-    cents: z.number().meta({ description: "How far off a note still counts" }),
     earlyMs: z
       .int()
       .meta({
@@ -75,7 +74,6 @@ const limitsSchema = z
           .meta({ description: "Steps passed in a row before the set switches to Play along" }),
       })
       .meta({ id: "PlayHelpLimits" }),
-    holdMs: z.int().meta({ description: "How long a note is held to count" }),
     inTuneCents: z.number().meta({ description: "How close an open string is to be in tune" }),
   })
   .meta({ id: "PlayLimits" });

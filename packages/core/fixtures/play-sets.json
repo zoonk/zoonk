@@ -154,7 +154,6 @@
       },
       "limits": {
         "anyOctave": true,
-        "cents": 50,
         "earlyMs": 200,
         "help": {
           "hintAfterTries": 3,
@@ -163,7 +162,6 @@
           "playAfterMs": 8000,
           "switchAfterPassed": 2
         },
-        "holdMs": 140,
         "inTuneCents": 8
       },
       "parts": [
@@ -609,7 +607,6 @@
       },
       "limits": {
         "anyOctave": true,
-        "cents": 50,
         "earlyMs": 200,
         "help": {
           "hintAfterTries": 3,
@@ -618,7 +615,6 @@
           "playAfterMs": 8000,
           "switchAfterPassed": 2
         },
-        "holdMs": 140,
         "inTuneCents": 8
       },
       "parts": [
@@ -898,7 +894,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -907,7 +902,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -1367,7 +1361,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -1376,7 +1369,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -1694,7 +1686,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -1703,7 +1694,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -2143,7 +2133,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -2152,7 +2141,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -2390,7 +2378,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -2399,7 +2386,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -2528,7 +2514,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -2537,7 +2522,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -2732,7 +2716,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -2741,7 +2724,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [
@@ -2946,7 +2928,6 @@
         },
         "limits": {
           "anyOctave": true,
-          "cents": 50,
           "earlyMs": 200,
           "help": {
             "hintAfterTries": 3,
@@ -2955,7 +2936,6 @@
             "playAfterMs": 8000,
             "switchAfterPassed": 2
           },
-          "holdMs": 140,
           "inTuneCents": 8
         },
         "parts": [

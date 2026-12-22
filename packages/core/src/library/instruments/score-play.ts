@@ -25,10 +25,8 @@ const OCTAVE = 12;
 const MIDDLE_OCTAVE = 4;
 const VALVES = 3;
 
-/** `cents`, `holdMs` and `inTuneCents` are the listener's own, measured on recordings. */
 const LIMITS: PlayLimits = {
   anyOctave: true,
-  cents: 50,
   earlyMs: 200,
   help: {
     hintAfterTries: 3,
@@ -37,7 +35,6 @@ const LIMITS: PlayLimits = {
     playAfterMs: 8000,
     switchAfterPassed: 2,
   },
-  holdMs: 140,
   inTuneCents: 8,
 };
 

@@ -48925,10 +48925,6 @@
             "type": "boolean",
             "description": "A single note counts in any octave: the listener's `octave` match"
           },
-          "cents": {
-            "type": "number",
-            "description": "How far off a note still counts"
-          },
           "earlyMs": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -48938,12 +48934,6 @@
           "help": {
             "$ref": "#/components/schemas/PlayHelpLimits"
           },
-          "holdMs": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "How long a note is held to count"
-          },
           "inTuneCents": {
             "type": "number",
             "description": "How close an open string is to be in tune"
@@ -48951,10 +48941,8 @@
         },
         "required": [
           "anyOctave",
-          "cents",
           "earlyMs",
           "help",
-          "holdMs",
           "inTuneCents"
         ],
         "additionalProperties": false
