@@ -108,6 +108,22 @@ function waitForDocument(documentId: string): Promise<boolean> {
 }
 
 /**
+ * Checks what an earlier reading saved and never had checked, from the saved text: the file or address
+ * isn't read, or paid for, again.
+ */
+export async function brandDocumentCheckWorkflow({
+  documentId,
+}: DocumentReadingInput): Promise<void> {
+  "use workflow";
+
+  const { workflowRunId } = getWorkflowMetadata();
+
+  if (await waitForDocument(documentId)) {
+    await checkChangedPages({ documentId, workflowRunId });
+  }
+}
+
+/**
  * Reads one of a company's documents: every page of its address, or its file. Only what
  * changed is written, and reading costs no model call unless a file has pages only an eye can read.
  * One reading at a time, so a file sent again while the first is read ends up as the one kept.

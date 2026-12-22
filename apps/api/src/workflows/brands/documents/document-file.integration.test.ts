@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
+import { listDocumentsOwingChecks } from "@zoonk/core/brands/documents/changed-pages";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
-import { getRun } from "workflow/api";
+import { getRun, start } from "workflow/api";
 import { taskResult } from "../../_test-utils/recorded-outputs";
+import { brandDocumentCheckWorkflow } from "./document-workflow";
 import { startDocumentReading } from "./start-document-reading";
 
 const { files } = vi.hoisted(() => ({
@@ -49,6 +52,11 @@ vi.mock("@zoonk/ai/tasks/material/transcribe-material", async (importOriginal) =
   transcribeMaterial: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/brands/find-changed-lessons", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  findChangedLessons: vi.fn(),
+}));
+
 const PDF = "application/pdf";
 const POLICY = "Approve refunds over 500 with a manager.";
 
@@ -84,7 +92,7 @@ async function read(documentId: string) {
 }
 
 async function sendFile(url: string) {
-  const { organization } = await brandSiteFixture();
+  const { answer, organization } = await brandSiteFixture();
 
   await prisma.subscription.create({
     data: { plan: "brand", referenceId: organization.id, status: "active" },
@@ -94,7 +102,7 @@ async function sendFile(url: string) {
     data: { organizationId: organization.id, origin: "upload", title: "handbook.txt", url },
   });
 
-  return { id };
+  return { id, lessonId: answer.lessons[0]?.lesson.id ?? "" };
 }
 
 async function replaceFile({ documentId, url }: { documentId: string; url: string }) {
@@ -194,5 +202,41 @@ describe("what a company's file teaches", () => {
       document: { problem: "pagesUnread", state: "failed", url },
       text: null,
     });
+  });
+
+  it("is checked again from the saved text after a check failed, without reading the file again", async () => {
+    const { id: documentId, lessonId } = await sendFile(await textFile(POLICY));
+    await read(documentId);
+
+    const [source, step] = await Promise.all([
+      prisma.source.findFirstOrThrow({ where: { brandDocuments: { some: { documentId } } } }),
+      prisma.step.findFirstOrThrow({ where: { lessonId, retiredAt: null, staged: false } }),
+    ]);
+
+    await prisma.stepSource.create({
+      data: { contentHash: source.contentHash, sourceId: source.id, stepId: step.id },
+    });
+
+    const newer = await textFile("Approve refunds over 900 with a manager.");
+    await replaceFile({ documentId, url: newer });
+    vi.mocked(findChangedLessons).mockRejectedValue(new FatalError("The model is down"));
+
+    await expect(read(documentId)).rejects.toThrow("The model is down");
+    await expect(listDocumentsOwingChecks()).resolves.toContain(documentId);
+
+    files.delete(newer);
+
+    vi.mocked(findChangedLessons).mockResolvedValue(
+      taskResult({ changed: [{ lesson: 1, reason: "The limit is 900 now." }] }),
+    );
+
+    const run = await start(brandDocumentCheckWorkflow, [{ documentId }]);
+    await run.returnValue;
+
+    await expect(
+      prisma.contentFix.findMany({ where: { status: "proposed", unitId: lessonId } }),
+    ).resolves.toHaveLength(1);
+
+    await expect(listDocumentsOwingChecks()).resolves.not.toContain(documentId);
   });
 });

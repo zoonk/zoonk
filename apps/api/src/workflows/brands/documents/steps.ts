@@ -1,6 +1,7 @@
 import {
   type ChangedPage,
   listChangedPages,
+  listDocumentsOwingChecks,
   loadChangedPage,
   recordFailedPageCheck,
 } from "@zoonk/core/brands/documents/changed-pages";
@@ -59,6 +60,11 @@ export async function finishDocumentReadingStep(
 export async function listChangedPagesStep(documentId: string) {
   "use step";
   return listChangedPages(documentId);
+}
+
+export async function listDocumentsOwingChecksStep(): Promise<string[]> {
+  "use step";
+  return listDocumentsOwingChecks();
 }
 
 export async function loadChangedPageStep(sourceId: string): Promise<ChangedPage | null> {

@@ -5,10 +5,10 @@ import { proposeLessonRewrites } from "../changes/propose-lesson-rewrites";
 import { type ChangedPage, settleChangedPage } from "./changed-pages";
 import { type LessonRewrite } from "./find-lessons-to-rewrite";
 
-export type CheckedPage = Pick<ChangedPage, "contentHash" | "revision" | "sourceId"> & {
-  lessonIds: string[];
-  rewrites: LessonRewrite[];
-};
+export type CheckedPage = Pick<
+  ChangedPage,
+  "contentHash" | "lessonIds" | "revision" | "sourceId"
+> & { rewrites: LessonRewrite[] };
 
 function toVersion(pages: readonly CheckedPage[]): string {
   const changed = pages.map(({ contentHash, revision, sourceId }) => [
