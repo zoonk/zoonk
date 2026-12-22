@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/brands/understand-brand-need";
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
+import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { vi } from "vitest";
@@ -139,6 +140,7 @@ export function mockAnswer(lessons: number): void {
   }) as unknown as Awaited<ReturnType<typeof answerBrandProblem>>;
 
   vi.mocked(answerBrandProblem).mockResolvedValue(answer);
+  vi.mocked(writeTeamPath).mockResolvedValue(answer);
   mockNewLessons();
 }
 

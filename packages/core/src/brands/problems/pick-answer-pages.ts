@@ -7,13 +7,11 @@ import {
 } from "../../library/generation/content-analytics";
 import { decodeRouteParam } from "../../navigation/decode-route-param";
 import { readAsked } from "./_utils/asked";
-import { listCompanyPageNames } from "./_utils/company-sources";
+import { MAX_PICKED_PAGES, listCompanyPageNames } from "./_utils/company-sources";
 import { type AnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
 import { findAnsweringCompany } from "./company-pages";
 
-/** About what the writers of ten short lessons read. */
-const MAX_PICKED = 12;
 /** A posting says what the job needs near its top. */
 const MAX_POSTING_CHARACTERS = 4000;
 
@@ -37,7 +35,7 @@ function toAddress(url: string | null): string | null {
  * Internal workflow bridge: picks what an answer is written from, once, before anything of it is
  * written. A help center has more pages than its writers can read, and only their names say which
  * matter. The names it reads are of the pages the course may read, so a team's never reach a
- * customer's answer. A company with few pages needs no picking.
+ * customer's answer. A company with few pages needs no picking, and its files are always read.
  */
 export async function pickAnswerPages({
   analytics,
@@ -58,7 +56,7 @@ export async function pickAnswerPages({
 
   const pages = asked && reading && picked === 0 ? await listCompanyPageNames(reading) : [];
 
-  if (!asked || pages.length <= MAX_PICKED) {
+  if (!asked || pages.length <= MAX_PICKED_PAGES) {
     return;
   }
 
@@ -67,7 +65,7 @@ export async function pickAnswerPages({
 
   const { data } = await pickCompanyPages({
     analytics: toContentAnalytics({ analytics, scope: asked, workflowRunId }),
-    limit: MAX_PICKED,
+    limit: MAX_PICKED_PAGES,
     need: [...new Set(about)].filter(Boolean).join("\n"),
     pages: pages.map(({ title, url }) => ({ address: toAddress(url), title })),
   });

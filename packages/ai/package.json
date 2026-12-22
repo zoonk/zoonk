@@ -61,6 +61,7 @@
     "./tasks/brands/write-brand-page": "./src/tasks/brands/write-brand-page.ts",
     "./tasks/brands/write-first-stop-practice": "./src/tasks/brands/write-first-stop-practice.ts",
     "./tasks/brands/write-opening-path": "./src/tasks/brands/write-opening-path.ts",
+    "./tasks/brands/write-team-path": "./src/tasks/brands/write-team-path.ts",
     "./tasks/courses/course-details": "./src/tasks/courses/course-details.ts",
     "./tasks/courses/course-icon": "./src/tasks/courses/course-icon.ts",
     "./tasks/courses/course-intent": "./src/tasks/courses/course-intent.ts",
