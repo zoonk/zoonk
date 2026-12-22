@@ -12,6 +12,7 @@ type Readout = {
   label: string;
   note: string | null;
   tone?: "right" | "wrong" | null;
+  states?: readonly string[];
   value: string;
 };
 
@@ -46,11 +47,26 @@ export function ActivityOutputReadouts({
           <dd className="flex flex-col gap-0.5">
             <ActivityReadout
               className={cn(
-                "wrap-break-word",
+                "wrap-anywhere",
+                item.states && "grid",
                 item.isPrimary && (item.tone ? ACTIVITY_COLOR[item.tone].text : "text-viz-accent"),
               )}
             >
-              {item.value}
+              {item.states ? (
+                <>
+                  {item.states.map((label) => (
+                    <span
+                      key={label}
+                      aria-hidden="true"
+                      className="invisible col-start-1 row-start-1 before:content-[attr(data-label)]"
+                      data-label={label}
+                    />
+                  ))}
+                  <span className="col-start-1 row-start-1">{item.value}</span>
+                </>
+              ) : (
+                item.value
+              )}
             </ActivityReadout>
 
             {item.note && (
