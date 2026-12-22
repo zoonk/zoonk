@@ -1,5 +1,6 @@
 "use client";
 
+import { type ClaimMethod } from "@/lib/claim-methods";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
@@ -15,8 +16,6 @@ import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type WebMethod, useMethodNames } from "./claim-words";
-
-export type ClaimMethod = WebMethod | "email";
 
 const WEB_METHODS: WebMethod[] = ["dns", "tag", "file"];
 

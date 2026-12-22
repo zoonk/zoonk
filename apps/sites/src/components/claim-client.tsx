@@ -1,5 +1,6 @@
 "use client";
 
+import { type ClaimMethod } from "@/lib/claim-methods";
 import { beginClaimAction, finishClaimAction } from "@/lib/page-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
@@ -11,7 +12,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@zoonk/ui/components/inpu
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { ClaimForm, type ClaimMethod } from "./claim-form";
+import { ClaimForm } from "./claim-form";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
 
@@ -82,6 +83,21 @@ function CodeForm({
   );
 }
 
+/** The way they had picked, when this page still takes it. */
+function getFirstMethod({
+  chosen,
+  emailAllowed,
+}: {
+  chosen: ClaimMethod | null;
+  emailAllowed: boolean;
+}): ClaimMethod {
+  if (chosen && (emailAllowed || chosen !== "email")) {
+    return chosen;
+  }
+
+  return emailAllowed ? "email" : "dns";
+}
+
 /** The claim as it goes: what's being proved, what stopped it, and the two requests it makes. */
 function useClaim({
   hasAccount,
@@ -100,7 +116,7 @@ function useClaim({
   const [step, setStep] = useState<Step>({ kind: "form" });
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [busy, startTransition] = useTransition();
-  const login = useSignUpHref({ pathname: "/claim", query: { name, slug } });
+  const login = useSignUpHref({ pathname: "/claim", query: { method, name, slug } });
 
   const email = `${name.trim()}@${website}`;
   const claim = { email: method === "email" ? email : undefined, method, slug };
@@ -198,7 +214,8 @@ export function ClaimClient({
   hasAccount: boolean;
   /** Whoever takes over a page someone already runs keeps its address. */
   hasOwner: boolean;
-  initial: { name: string; slug: string };
+  /** What they had filled in before signing in, or the address we kept for them. */
+  initial: { method: ClaimMethod | null; name: string; slug: string };
   website: string;
 }) {
   const t = useExtracted();
@@ -208,7 +225,7 @@ export function ClaimClient({
   const claim = useClaim({
     hasAccount,
     initial,
-    initialMethod: emailAllowed ? "email" : "dns",
+    initialMethod: getFirstMethod({ chosen: initial.method, emailAllowed }),
     website,
   });
 
