@@ -23,25 +23,40 @@ export const corner = ({ lang, pick }: Moment) =>
 export const want = (now: Moment, color: Color = "ink") =>
   words(say(now).want, { color, ...corner(now) });
 
-/** A goal's lines: broken on the vertical cut, on one line on the wide one. */
-export const lines = (now: Moment, text: string) =>
-  now.pick([text.replaceAll("\n", " ")], text.split("\n"));
+/** Letters that hang under the line, so the next one starts lower. */
+const HANGS = /[gjpqyçQ]/u;
+
+/**
+ * A goal's lines, down from `top`: on one line on the wide cut, and on the vertical one each as wide
+ * as the frame takes it. A short word comes out huge that way, and no letter is ever squeezed.
+ */
+export function block(
+  now: Moment,
+  text: string,
+  { most, top, width }: { most: number; top: number; width: number },
+) {
+  const rows = now.pick([text.replaceAll("\n", " ")], text.split("\n"));
+  let head = top;
+
+  return rows.map((row) => {
+    const size = fit([row], width, most);
+    const y = head + size * 0.74;
+    head = y + size * (HANGS.test(row) ? 0.24 : 0.1);
+    return { size, text: row, y };
+  });
+}
 
 /** The first words, as large as the frame takes them: on two lines when it's narrow. */
 export function opening(now: Moment) {
   const text = say(now).want;
   const rows = now.lang === "en" ? now.pick([text], ["I want", "to"]) : [text];
-  const size = fit(rows, now.pick(1500, 830), now.pick(620, 340));
+  const size = fit(rows, now.pick(1500, 900), now.pick(620, 400));
   const y = now.pick(now.height / 2 + size * 0.27, now.lang === "en" ? 745 : 860);
-  return { rows, size, x: now.pick(100, 90), y };
+  return { rows, size, x: now.pick(100, 64), y };
 }
 
 /** The hole's place in the frame, which the bubbles fall into. */
 export const holeAt = (now: Moment) => now.pick({ x: 1060, y: 590 }, { x: 560, y: 900 });
-
-/** A tall frame gets tall letters: a line stretched up from its baseline. */
-export const stretched = (shapes: string, y: number, by: number) =>
-  `<g transform="translate(0 ${y}) scale(1 ${by}) translate(0 ${-y})">${shapes}</g>`;
 
 /** The film's cursor: a bar beside the letters, a little taller than them. */
 export const cursor = (text: string, size: number, x: number, y: number) => ({

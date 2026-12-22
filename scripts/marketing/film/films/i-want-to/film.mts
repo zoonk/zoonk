@@ -7,7 +7,7 @@ import { fast } from "./scenes/fast.mts";
 import { flip } from "./scenes/flip.mts";
 import { goal } from "./scenes/goal.mts";
 import { guitar, start } from "./scenes/guitar.mts";
-import { hole } from "./scenes/hole.mts";
+import { cover, hole } from "./scenes/hole.mts";
 import { answer, plan } from "./scenes/plan.mts";
 
 /** @lintignore The renderer imports the film it's asked for. */
@@ -16,4 +16,5 @@ export const film: Film = {
   fps: 60,
   paper: false,
   shots: [start, guitar, exam, hole, flip, invest, career, fast, goal, plan, answer, slower, close],
+  stills: [cover],
 };

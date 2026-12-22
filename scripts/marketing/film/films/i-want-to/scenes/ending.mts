@@ -3,39 +3,32 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { along, box, ink, out, page, spring, words } from "../../../i-want-to/poster.mts";
 import { COLORS, bend, fit, set } from "../../../i-want-to/type.mts";
-import { cursor, opening, say, shot } from "./shot.mts";
+import { cursor, say, shot } from "./shot.mts";
 
 /** The answer does what it says: each letter takes longer to arrive than the last. */
-const SLOW = {
-  en: [0, 0.25, 0.6, 1.1, 1.8, 2.8],
-  pt: [0, 0.2, 0.45, 0.85, 1.4, 2.15, 3.1],
-} as const;
+const SLOW = { en: [0, 0.25, 0.75, 1.5, 2.5, 3.5], pt: [0, 0.25, 0.5, 1, 1.75, 2.5, 3.5] } as const;
 
 export const slower = shot("slower", 5, (now) => {
   const { beat, height, pick, width } = now;
   const text = say(now).slower;
-  const size = fit([text], pick(1700, 900));
+  const size = fit([text], pick(1700, 940));
   const word = set(text, size);
-  const by = pick(1, 2.4);
-  const base = pick(height * 0.5 + size * 0.27, 1080);
-  const left = pick((width - word.width) / 2, 90);
+  const base = pick(height * 0.5 + size * 0.27, 880);
+  const left = pick((width - word.width) / 2, 70);
 
   const letters = word.letters.map((letter, index) => {
     const at = SLOW[now.lang][index] ?? 0;
-    // Later ones fall slower, and none quite stops.
-    const pace = 0.35 + index * 0.17;
-    const part = out(along(beat, at - 0.05, at + pace));
+    // Later ones fall slower, each lands on its hit, and none quite stops.
+    const pace = 0.3 + index * 0.12;
+    const start = at - pace * 0.6;
+    const part = out(along(beat, start, at + pace * 0.5));
     const lift = (1 - part) * -height * 0.8;
     const sink = Math.max(0, beat - at) * 5;
 
-    return beat < at - 0.05
+    return beat < start
       ? ""
       : ink(
-          bend(
-            letter,
-            (x, y) => [left + x, base + y * by * (1 + 0.5 * (1 - part)) + lift + sink],
-            60,
-          ),
+          bend(letter, (x, y) => [left + x, base + y + lift + sink], 60),
           index === word.letters.length - 1 ? "cobalt" : "cream",
         );
   });
@@ -55,39 +48,52 @@ const [brain = "", bolt = ""] = [
 const mark = (x: number, y: number, size: number) =>
   `<g transform="translate(${x} ${y}) scale(${size / 1024})"><path d="${brain}" fill="${COLORS.ink}"/><path d="${bolt}" fill="${COLORS.cream}"/></g>`;
 
-/** The first frame again, with nothing after it but the cursor, keeping the beat. */
-export const close = shot("close", 9, (now) => {
+/** When the cursor starts typing each try, and when it changes its mind. */
+const TRIES = [
+  { at: 1.5, gone: 3.75 },
+  { at: 4.75, gone: 7.25 },
+] as const;
+
+/** How many letters of a try are on screen: typed one by one, and deleted twice as fast. */
+function typed(beat: number, { at, gone }: (typeof TRIES)[number], length: number) {
+  const left = Math.max(0, length - 1 - Math.floor((beat - gone) * 8 + 1e-6));
+  const written = Math.min(length, Math.floor((beat - at) * 4 + 1e-6) + 1);
+  return beat < gone ? Math.max(0, written) : left;
+}
+
+/** The sentence again. The cursor tries a goal, then another, and leaves the last one to you. */
+export const close = shot("close", 11, (now) => {
   const { beat, pick } = now;
-  const { rows, size, x, y } = opening(now);
-  const last = cursor(rows.at(-1) ?? "", size, x, y + (rows.length - 1) * size * 0.95);
-  // It waits on the beat, then twice as fast: your turn.
-  const pace = beat >= 6 && beat < 8 ? 2 : 1;
-  const blink = (beat * pace) % 1;
-  const lit = blink < 0.55;
-  const kick = lit ? 1 + 0.06 * (1 - out(along(blink, 0, 0.4))) : 1;
+  const { tries, want, nudge } = say(now);
+  const x = pick(100, 70);
+  const size = fit([want], pick(1500, 900), pick(360, 400));
+  const y = pick(450, 690);
+  const under = pick(size, fit(tries, 860, 400));
+  const below = y + pick(size * 0.93, 50 + under * 0.74);
+
+  const written = tries.reduce((shown, goal, index) => {
+    const moment = TRIES[index] ?? TRIES[0];
+    return beat >= moment.at ? goal.slice(0, typed(beat, moment, goal.length)) : shown;
+  }, "");
+
+  const caret = written ? cursor(written, under, x, below) : cursor(want, size, x, y);
+  const lit = written !== "" || beat % 1 < 0.55;
   const name = pick(96, 104);
-  const up = spring(beat - 1, 7);
-  const address = { x: x + name * 1.35, y: pick(945, 1235) };
-  const nudge = say(now).nudge;
-  const hint = pick(96, 98);
-  const down = spring(beat - 3, 7);
+  const address = { x: x + name * 1.35, y: pick(985, 1150) };
+  const down = spring(beat + 0.1, 7);
 
   return {
     layers: [
       page(
         now,
         "cream",
-        rows.map((row, index) => words(row, { size, x, y: y + index * size * 0.95 })).join("") +
-          (lit ? box({ ...last, height: last.height * kick }, "cobalt") : "") +
-          (beat >= 1
-            ? `<g transform="translate(0 ${(1 - up) * 260})">${mark(x - name * 0.08, address.y - name * 0.93, name * 1.2)}${words(
-                "zoonk.com",
-                { size: name, ...address },
-              )}</g>`
-            : "") +
-          (beat >= 3
-            ? `<g transform="translate(0 ${(1 - down) * -300})">${words(nudge, { color: "cobalt", size: hint, x, y: pick(190, 370) })}</g>`
-            : ""),
+        `${
+          words(want, { size, x, y }) +
+          (written ? words(written, { size: under, x, y: below }) : "") +
+          (lit ? box(caret, "cobalt") : "") +
+          mark(x - name * 0.08, address.y - name * 0.93, name * 1.2) +
+          words("zoonk.com", { size: name, ...address })
+        }<g transform="translate(0 ${(1 - down) * -300})">${words(nudge, { color: "cobalt", size: pick(96, 98), x, y: pick(135, 350) })}</g>`,
       ),
     ],
   };

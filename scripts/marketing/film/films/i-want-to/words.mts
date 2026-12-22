@@ -20,6 +20,8 @@ type Words = {
   plan: string;
   slower: string;
   start: string;
+  /** Two goals the cursor tries out at the end, short enough to type in a breath. */
+  tries: readonly [string, string];
   want: string;
 };
 
@@ -54,6 +56,7 @@ export const WORDS: Record<Lang, Words> = {
     plan: "Here’s\nyour plan.",
     slower: "Slower",
     start: "Now\nlearn it.",
+    tries: ["code", "debate"],
     want: "I want to",
   },
   pt: {
@@ -85,6 +88,7 @@ export const WORDS: Record<Lang, Words> = {
     plan: "Seu plano\ntá na mão.",
     slower: "Devagar",
     start: "Bora\naprender.",
+    tries: ["cantar", "debater"],
     want: "Quero",
   },
 };

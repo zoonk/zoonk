@@ -98,6 +98,11 @@
       "id": "strum",
       "seconds": 2.0,
       "text": "One hard confident strum of an open E minor chord on a steel string acoustic guitar, close, ringing out"
+    },
+    {
+      "id": "key",
+      "seconds": 0.5,
+      "text": "One single key pressed on a mechanical keyboard, crisp click, close, dry"
     }
   ]
 }

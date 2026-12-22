@@ -1,26 +1,32 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels and beats. */
 import { along, box, mix, page, words } from "../../../i-want-to/poster.mts";
-import { type Color, fit } from "../../../i-want-to/type.mts";
+import { type Color } from "../../../i-want-to/type.mts";
 import { type Moment } from "../../../stage.mts";
-import { lines, say, shot, stretched, want } from "./shot.mts";
+import { block, say, shot, want } from "./shot.mts";
+
+/** Where the board folds on the vertical cut. */
+const HINGE = 860;
 
 type Panel = { ground: Color; ink: Color; text: string };
 
 /** One side of a split-flap board: its words across the hinge. */
 function panel(now: Moment, { ground, ink: color, text }: Panel) {
   const { height, pick, width } = now;
-  const rows = text ? lines(now, text) : [];
-  const size = rows.length > 0 ? fit(rows, pick(1720, 900), pick(400, 330)) : 0;
-  const base = pick(height * 0.5 + size * 0.26, 812);
+  // On the vertical cut the first word stands on the hinge and the second hangs under it.
+  const [first, second] = text
+    ? block(now, text, { most: pick(400, 460), top: 0, width: pick(1720, 900) })
+    : [];
+
+  const rows = [
+    ...(first ? [{ ...first, y: pick(height * 0.5 + first.size * 0.26, HINGE - 42) }] : []),
+    ...(second ? [{ ...second, y: HINGE + 84 + second.size * 0.74 }] : []),
+  ];
 
   return (
     box({ height, width, x: 0, y: 0 }, ground) +
     want(now, color) +
     rows
-      .map((row, index) => {
-        const y = base + index * size * 1.52;
-        return stretched(words(row, { color, size, x: pick(95, 90), y }), y, pick(1, 1.6));
-      })
+      .map((row) => words(row.text, { color, size: row.size, x: pick(95, 90), y: row.y }))
       .join("")
   );
 }
@@ -28,7 +34,7 @@ function panel(now: Moment, { ground, ink: color, text }: Panel) {
 /** The board mid-flip: the old top falls, and the new bottom lands. */
 function flap(now: Moment, from: Panel, to: Panel, part: number) {
   const { height, width } = now;
-  const hinge = height * now.pick(0.5, 0.44);
+  const hinge = now.pick(height / 2, HINGE);
   const folded = part < 0.5;
   const turn = folded ? Math.cos(part * Math.PI) : Math.sin((part - 0.5) * Math.PI);
   const id = folded ? "top" : "bottom";

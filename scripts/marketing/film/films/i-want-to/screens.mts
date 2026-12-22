@@ -13,7 +13,7 @@ import { type Lang } from "../../stage.mts";
 import { WORDS } from "./words.mts";
 
 const SETTLE_MS = 500;
-const TIMEOUT_MS = 10_000;
+const TIMEOUT_MS = 45_000;
 const VERDICT_MS = 1200;
 const PHONE = { height: 726, scale: 8, width: 360 };
 /** For the box's words alone, which fill the frame while they're typed. */
@@ -46,7 +46,7 @@ const SAMPLE: Record<Lang, readonly (readonly [string, string])[]> = {
     ["Só uma partícula", "No mesmo ritmo da Terra"],
     [
       "Certo: a luz se propaga como onda e chega em pacotes, como uma partícula.",
-      "Quanto mais forte a gravidade, mais devagar o relógio anda.",
+      "Quanto mais forte a gravidade, mais devagar o tempo passa.",
     ],
   ],
 };

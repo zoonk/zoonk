@@ -16,12 +16,12 @@ import { say, shot, want } from "./shot.mts";
 /** How tall each letter of "invest" stands, in the letter's own heights, at the beats it moves on. */
 const MARKET = [
   { at: -1, heights: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] },
-  { at: 0.05, heights: [0.7, 0.9, 1, 1.2, 1.35, 1.5, 1.6, 1.7] },
-  { at: 0.8, heights: [0.55, 0.4, 0.3, 0.34, 0.25, 0.22, 0.24, 0.2] },
-  { at: 1.4, heights: [0.7, 0.8, 0.7, 1.05, 1.2, 1.5, 1.7, 1.85] },
+  { at: -0.05, heights: [0.7, 0.9, 1, 1.2, 1.35, 1.5, 1.6, 1.7] },
+  { at: 0.5, heights: [0.55, 0.4, 0.3, 0.34, 0.25, 0.22, 0.24, 0.2] },
+  { at: 0.9, heights: [0.7, 0.8, 0.7, 1.05, 1.2, 1.5, 1.7, 1.85] },
 ] as const;
 
-export const invest = shot("invest", 3, (now) => {
+export const invest = shot("invest", 2, (now) => {
   const { beat, height, pick, width } = now;
   const text = say(now).invest;
   const size = fit([text], pick(1720, 900));
@@ -30,14 +30,14 @@ export const invest = shot("invest", 3, (now) => {
   const base = pick(height - 90, 1380);
   const left = pick((width - word.width) / 2, 90);
   const last = word.letters.length - 1;
-  const boom = into(along(beat, 1.9, 2.75));
-  const flood = into(along(beat, 2.35, 2.98));
+  const boom = into(along(beat, 1.2, 1.85));
+  const flood = into(along(beat, 1.5, 1.98));
 
   const stand = (index: number) =>
     MARKET.reduce((now_, { at, heights }, move) => {
       const place = Math.round((index / last) * (heights.length - 1));
       const to = heights[place] ?? 1;
-      return move === 0 ? to : mix(now_, to, spring(beat - at - index * 0.045, 7));
+      return move === 0 ? to : mix(now_, to, spring(beat - at - index * 0.03, 8));
     }, 0);
 
   const letters = word.letters.map((letter, index) => {
@@ -79,7 +79,8 @@ export const invest = shot("invest", 3, (now) => {
 export const career = shot("career", 3, (now) => {
   const { beat, height, pick, width } = now;
   const rows = say(now).career.split("\n");
-  const on = spring(beat - 1.15, 8);
+  // A switch hits its end and stops there.
+  const on = Math.min(1, spring(beat - 1.15, 8));
   const done = beat >= 1.3;
 
   const pill = pick(

@@ -22,32 +22,30 @@ function sheet(now: Moment, cell: number, top: number) {
   const size = fit([text], pick(1640, 960));
   const word: Word = set(text, size);
   const left = (width - word.width) / 2;
-  // A tall frame gets tall letters, and so does a word with few capitals.
-  const stretch = pick(lang === "en" ? 1 : 1.4, 2.6);
-  const base = pick(height - 105, top + 900);
+  const base = pick(height - 125, 1090);
   const columns = Math.floor(width / cell);
   const rows = Math.floor((height - top) / cell);
 
   const made = Array.from({ length: columns * rows }, (_, index) => {
     const x = ((index % columns) + 0.5) * cell + (width - columns * cell) / 2;
     const y = top + (Math.floor(index / columns) + 0.5) * cell;
-    const full = inked(word, x - left, (y - base) / stretch);
+    const full = inked(word, x - left, y - base);
     const across = (x - left) / word.width;
     const scrawl = (Math.sin(x * 12.9 + y * 78.2) * 43_758.5) % 1;
-    return { at: -0.22 + across * 1.5 + Math.abs(scrawl) * 0.12, full, x, y };
+    return { at: -0.22 + across * 1.3 + Math.abs(scrawl) * 0.12, full, x, y };
   });
 
   sheets.set(key, made);
   return made;
 }
 
-export const exam = shot("exam", 4, (now) => {
+export const exam = shot("exam", 3, (now) => {
   const { beat, pick } = now;
   const { x, y, size } = corner(now);
-  const cell = pick(40, 27);
+  const cell = pick(40, 24);
   const rows = pick([`${say(now).want} ${say(now).exam.ask}`], [say(now).want, say(now).exam.ask]);
   const center = holeAt(now);
-  const fall = along(beat, 2.9, 4);
+  const fall = along(beat, 1.95, 3);
 
   const bubbles = sheet(now, cell, pick(270, 640)).map((bubble) => {
     const filled = bubble.full ? out(along(beat, bubble.at, bubble.at + 0.16)) : 0;

@@ -1,7 +1,7 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels and beats. */
 import { along, ink, out, page } from "../../../i-want-to/poster.mts";
 import { type Color, fit, line } from "../../../i-want-to/type.mts";
-import { say, shot, stretched, want } from "./shot.mts";
+import { block, say, shot, want } from "./shot.mts";
 
 const GROUNDS: readonly (readonly [Color, Color])[] = [
   ["ink", "cream"],
@@ -23,12 +23,17 @@ export const fast = shot("fast", 4, (now) => {
     throw new Error("No goal to flash");
   }
 
-  const rows = goal.lines.split("\n");
-  const size = fit(rows, pick(1640, 860), pick(400, 380));
-  const by = pick(1, 1.7);
+  const lines = goal.lines.split("\n");
+  const wide = fit(lines, 1640, 400);
+
+  const rows = pick(
+    lines.map((text, at) => ({ size: wide, text, y: 600 + at * wide * 0.93 })),
+    block(now, goal.lines, { most: 520, top: 490, width: 880 }),
+  );
+
   const age = beat - (FAST[index] ?? 0);
   const push = 1 + 0.09 * (1 - out(along(age, 0, 0.3)));
-  const y = pick(600, 500 + size * by * 0.74);
+  const y = pick(600, 800);
 
   return {
     layers: [
@@ -39,10 +44,7 @@ export const fast = shot("fast", 4, (now) => {
           now,
           color,
         )}<g transform="translate(${width * 0.05} ${y}) scale(${push}) translate(${-width * 0.05} ${-y})">${rows
-          .map((row, at) => {
-            const base = y + at * size * 0.93 * by;
-            return stretched(ink(line(row, size, pick(95, 90), base), color), base, by);
-          })
+          .map((row) => ink(line(row.text, row.size, pick(95, 90), row.y), color))
           .join("")}</g>`,
       ),
     ],

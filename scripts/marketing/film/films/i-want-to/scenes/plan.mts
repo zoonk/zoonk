@@ -1,30 +1,35 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels and beats. */
 import { along, both, into, mix, page, spring, words } from "../../../i-want-to/poster.mts";
-import { fit } from "../../../i-want-to/type.mts";
+import { fit, set } from "../../../i-want-to/type.mts";
 import { card, pointer, tap } from "./piece.mts";
 import { say, shot } from "./shot.mts";
 
 /** Where each lesson's row starts in the captured plan, as a part of its height. */
 const ROWS = [0.455, 0.65, 0.755, 0.86, 1] as const;
 
+/** The verdict's height in the capture, as a part of its width. */
+const VERDICT = 0.3;
+const VERDICT_COLOR = "#e4effb";
+
 export const plan = shot("plan", 8, (now) => {
   const { beat, height, pick, width } = now;
   const text = say(now).plan;
   const rows = text.split("\n");
-  const size = fit(rows, pick(740, 900), pick(230, 190));
-  const wide = pick(980, 860);
+  const size = fit(rows, pick(740, 900), pick(230, 300));
+  const one = fit([rows.join(" ")], 920);
+  const wide = pick(980, 960);
   // The top of the capture is only its picture of a path, and the lessons matter more.
   const crop = 0.212;
   const tall = (wide * 1724) / 1440;
-  const land = spring(beat, 8);
+  // The vertical cut has room for one thing at a time: the words, then the plan.
+  const wait = pick(0, 1);
+  const land = spring(beat - wait, 8);
+  const shrink = pick(0, both(along(beat, 0.95, 1.5)));
   const open = into(along(beat, 7.35, 8));
 
-  const at = pick(
-    { x: 880, y: (height - tall * (1 + crop)) / 2 },
-    { x: 110, y: 605 - tall * crop },
-  );
+  const at = pick({ x: 880, y: (height - tall * (1 + crop)) / 2 }, { x: 60, y: 405 - tall * crop });
 
-  const seen = beat < 1 ? 0 : Math.min(4, Math.floor((beat - 1) * 2) + 1);
+  const seen = beat < 1 + wait ? 0 : Math.min(4, Math.floor((beat - 1 - wait) * 2) + 1);
   const from = ROWS[seen] ?? 1;
   const hop = both(along(beat, 5.6, 6.4));
   const row = at.y + tall * 0.568;
@@ -44,13 +49,14 @@ export const plan = shot("plan", 8, (now) => {
         rows
           .map((line, index) => {
             const up = spring(beat - 0.12 - index * 0.25, 7);
-            const y = pick(height / 2 - (rows.length / 2 - 0.85) * size, 325) + index * size * 0.98;
+            const y = pick(height / 2 - (rows.length / 2 - 0.85) * size, 800) + index * size * 0.98;
+            const before = index === 0 ? 0 : set(`${rows[0] ?? ""} `, one).width - one * 0.045;
 
             return `<g transform="translate(${(1 - up) * -500} 0)">${words(line, {
               color: "cream",
-              size,
-              x: pick(95, 90),
-              y,
+              size: mix(size, one, shrink),
+              x: mix(pick(95, 90), 80 + before, shrink),
+              y: mix(y, 350, shrink),
             })}</g>`;
           })
           .join(""),
@@ -85,41 +91,42 @@ export const plan = shot("plan", 8, (now) => {
   };
 });
 
-export const answer = shot("answer", 11, (now) => {
-  const { beat, height, pick, width } = now;
-  const text = say(now).start;
-  const rows = text.split("\n");
-  const size = fit(rows, pick(740, 900), pick(220, 220));
-  const wide = 880;
-  const land = spring(beat + 0.12, 8);
-  const at = pick({ x: 940, y: now.lang === "en" ? 95 : 65 }, { x: 100, y: 610 });
-  const picked = beat >= 5;
-  const right = beat >= 5.75;
-  const waiting = picked ? "question-1" : "question-0";
-  const image = now.asset(right ? "question-2" : waiting);
-  const row = at.y + wide * (now.lang === "en" ? 0.238 : 0.313);
-  const hop = both(along(beat, 4.1, 4.85));
-  const done = spring(beat - 5.9, 8);
-  // The question's own height in the capture, which the app's verdict goes under.
-  const below = at.y + wide * (now.lang === "en" ? 0.68 : 0.755) + 22;
-  const pop = right ? 1 + 0.045 * (1 - spring(beat - 5.75, 11)) : 1;
-  const fall = into(along(beat, 10.35, 11));
+/** The question, as large as the frame takes it: this is what learning here looks like. */
+export const answer = shot("answer", 12, (now) => {
+  const { beat, height, lang, pick, width } = now;
+  const rows = say(now).start.split("\n");
+  const size = fit(rows, pick(1500, 900), pick(400, 400));
+  const wide = pick(1320, 960);
+  const land = spring(beat - 1.4, 8);
+  const tall = wide * (lang === "en" ? 0.68 : 0.755);
+  const at = { x: (width - wide) / 2, y: pick((height - tall) / 2, 270) };
+  const waiting = beat >= 6.4 ? "question-1" : "question-0";
+  const right = beat >= 7.1;
+  const row = at.y + wide * (lang === "en" ? 0.238 : 0.313);
+  const hop = both(along(beat, 5.5, 6.25));
+  const done = spring(beat - 7.25, 8);
+  // The verdict comes up over the other answers on the wide cut, as it does in the app, and hides them.
+  const under = wide * VERDICT;
+  const below = pick(row + wide * 0.09, at.y + tall + 22);
+  const deep = pick(height - 40 - below, under);
+  const pop = right ? 1 + 0.03 * (1 - spring(beat - 7.1, 11)) : 1;
+  const fall = into(along(beat, 11.35, 12)) * width;
 
   return {
-    camera: { scale: 1 + beat * 0.005 },
+    camera: { scale: 1 + Math.max(0, beat - 1.4) * 0.003 },
     layers: [
       page(
         now,
         "ink",
         rows
           .map((line, index) => {
-            const up = spring(beat - 0.1 - index * 0.25, 7);
-            const y = pick(height / 2 - (rows.length / 2 - 0.85) * size, 330) + index * size * 0.98;
+            const up = spring(beat - 0.05 - index * 0.25, 7);
+            const y = pick(470, 820) + index * size * 0.98 - land * height;
 
-            return `<g transform="translate(${(1 - up) * -500 - fall * 1100} 0)">${words(line, {
+            return `<g transform="translate(${(1 - up) * -700} 0)">${words(line, {
               color: "cream",
               size,
-              x: pick(95, 90),
+              x: pick(100, 90),
               y,
             })}</g>`;
           })
@@ -127,37 +134,36 @@ export const answer = shot("answer", 11, (now) => {
       ),
       {
         ...card("question", {
-          image,
-          radius: 40,
+          image: now.asset(right ? "question-2" : waiting),
+          radius: 48,
           width: wide,
-          x: at.x + fall * width,
-          y: at.y + (1 - land) * 300,
+          x: at.x + fall,
+          y: at.y + (1 - land) * height,
         }),
-        scale: pop * mix(1.25, 1, Math.min(1, land)),
+        scale: pop,
       },
-      ...(beat >= 5.9
+      ...(beat >= 7.25
         ? [
-            card("verdict", {
-              image: now.asset("verdict"),
-              opacity: Math.min(1, done * 2),
-              radius: 40,
+            {
+              html: `<div style="display:flex;align-items:center;height:${deep}px;border-radius:48px;overflow:hidden;background:${VERDICT_COLOR}"><img src="${now.asset("verdict")}"></div>`,
+              id: "verdict",
               width: wide,
-              x: at.x + fall * width,
-              y: below + (1 - done) * 90,
-            }),
+              x: at.x + fall,
+              y: below + (1 - done) * (height - below),
+            },
           ]
         : []),
-      ...(beat >= 4.1 && beat < 6.1
+      ...(beat >= 5.5 && beat < 7.6
         ? [
             {
               ...pointer({
                 height: 104,
                 press: 1,
                 width: 14,
-                x: mix(-60, at.x + wide * 0.76, hop) + fall * width,
+                x: mix(-60, at.x + wide * 0.76, hop),
                 y: mix(row + 500, row, hop),
               }),
-              scale: tap(beat, 5),
+              scale: tap(beat, 6.4),
             },
           ]
         : []),
