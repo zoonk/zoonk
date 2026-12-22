@@ -1,7 +1,7 @@
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
 import { describe, expect, it } from "vitest";
-import { FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
+import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
 const PROPOSABLE = new Set(
   FIX_HANDLERS.flatMap((handler) => (handler.proposal ? [`${handler.model} ${handler.op}`] : [])),
@@ -39,26 +39,22 @@ const NOT_FIXED: Record<string, string> = {
   AnonymousMockAnswer: ONE_LEARNERS,
   Attempt: ONE_LEARNERS,
   BrandCharge: SIGN_IN,
-  BrandDocument: COMPANY_OWN,
   BrandDocumentSource: COMPANY_OWN,
   BrandDomain: COMPANY_OWN,
   BrandGuestSpendDay: SIGN_IN,
   BrandHold: SIGN_IN,
-  BrandOpening: COMPANY_OWN,
-  BrandPage: COMPANY_OWN,
   BrandPeriod: SIGN_IN,
   BrandPerson: ONE_LEARNERS,
   BrandProblem: COMPANY_OWN,
   BrandProblemProduct: COMPANY_OWN,
-  BrandSite: COMPANY_OWN,
   Certificate: ONE_LEARNERS,
-  "Chapter: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
+  "Chapter: merging": "Structure fixes rearrange existing rows only.",
   ClipAudit: BOOKKEEPING,
   CodeLanguageDemand: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
-  "Course: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
+  "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
   DataTable:
@@ -86,7 +82,7 @@ const NOT_FIXED: Record<string, string> = {
   LearnerSource: ONE_LEARNERS,
   LearnerWord: ONE_LEARNERS,
   LearningEvent: ONE_LEARNERS,
-  "Lesson: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
+  "Lesson: merging": "Structure fixes rearrange existing rows only.",
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
@@ -201,7 +197,7 @@ const QUESTION_PATHS: Record<ItemFormat, readonly string[]> = {
 };
 
 describe("content fix coverage", () => {
-  const fixable = [...FIXABLE_MODELS.keys()];
+  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.keys()])];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
   it("gives every Prisma model one fix path or written exclusion", () => {

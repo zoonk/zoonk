@@ -70,6 +70,8 @@ export type GoalCurriculumInputs = {
   >;
   graphPrompt: GraphPrompt;
   sharedContext: string | undefined;
+  /** The goal is a company's answer to what the learner brought: its course may still be named. */
+  fromCompany?: boolean;
   examIdentity: string | null;
   exams: CandidateExam[];
   blueprintReference: { text: string; title: string } | null;
@@ -285,6 +287,7 @@ export async function loadGoalCurriculumInputs(
     clarifications,
     examIdentity: goal.kind === "exam" ? toExamIdentity({ details, exams }) : null,
     exams,
+    fromCompany: goal.organizationId !== null,
     goal: {
       audience: goal.audience,
       contentCountry: country,

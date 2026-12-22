@@ -227,7 +227,7 @@ async function loadVocabulary(units: readonly Unit[]): Promise<[string, ContentF
 }
 
 async function loadBrands(units: readonly Unit[]): Promise<[string, ContentFixLocation][]> {
-  const [products, brands] = await Promise.all([
+  const [products, brands, pages] = await Promise.all([
     prisma.product.findMany({
       select: { id: true, name: true, organization: { select: { name: true } } },
       where: { id: { in: idsOf(units, "product") } },
@@ -236,11 +236,19 @@ async function loadBrands(units: readonly Unit[]): Promise<[string, ContentFixLo
       select: { id: true, name: true },
       where: { id: { in: idsOf(units, "organization") } },
     }),
+    prisma.brandPage.findMany({
+      select: { id: true, language: true, organization: { select: { name: true } } },
+      where: { id: { in: idsOf(units, "brandPage") } },
+    }),
   ]);
 
   return [
     ...products.map((row) => ({ id: row.id, trail: [row.organization.name, row.name] })),
     ...brands.map((row) => ({ id: row.id, trail: [row.name] })),
+    ...pages.map((row) => ({
+      id: row.id,
+      trail: [row.organization.name, `Page · ${row.language}`],
+    })),
   ].map((row) => [row.id, { adminHref: null, language: null, mainUrl: null, trail: row.trail }]);
 }
 

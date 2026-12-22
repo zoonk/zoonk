@@ -4,7 +4,7 @@ import { type LanguageUnitView } from "@zoonk/core/view-models/language/language
 import { LanguageUnitScreen } from "@zoonk/learn/language/unit/language-unit-screen";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useMemo } from "react";
-import { MainAskTutor, type TutorViewer } from "../components/learn/main-ask-tutor";
+import { LearnerAskTutor, type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { callHref } from "../lib/language/call-href";
 import { changeChapterLessonsAction } from "../lib/learn/change-chapter-lessons-action";
 import { useAreaPractice } from "../lib/practice/use-area-practice";
@@ -36,7 +36,7 @@ export function UnitScreenClient({
         startTestOut: async () =>
           goalId ? startTestOut({ goalId, scope: { chapterId } }) : { status: "failed" },
       }}
-      ask={<MainAskTutor {...tutor} size="task" target={target} />}
+      ask={<LearnerAskTutor {...tutor} size="task" target={target} />}
       hrefs={{
         back: "/plan",
         call: callHref({ from: "unit", source: { chapterId, goalId, kind: "practice" } }),

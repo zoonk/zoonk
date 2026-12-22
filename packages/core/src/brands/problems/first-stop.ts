@@ -1,0 +1,171 @@
+import "server-only";
+import {
+  type QuickExplanation,
+  generateQuickExplanation,
+} from "@zoonk/ai/tasks/explain/quick-explanation";
+import { DbNull, prisma } from "@zoonk/db";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getGoalsCacheTag } from "../../cache/tags";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type LibraryProvenance } from "../../library/_utils/library-rows";
+import {
+  type ExplanationStep,
+  toExplanationSteps,
+} from "../../library/explanations/explanation-steps";
+import {
+  type SavedExplanation,
+  saveExplanationLesson,
+} from "../../library/explanations/save-explanation";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "../../library/generation/content-analytics";
+import { type PlanItemFacts } from "../../plans/_utils/plan-item-facts";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
+import { toCheckedChart } from "./_utils/file-numbers";
+import { createOwnSkill } from "./_utils/own-skill";
+import { readBrandUnderstanding } from "./_utils/read-understanding";
+import { loadRequestFiles } from "./_utils/request-files";
+import { type FirstStopTarget } from "./first-stop-target";
+
+const FIRST_STOP: PlanItemFacts = { firstStop: true };
+
+export type WrittenFirstStop = {
+  explanation: QuickExplanation;
+  problems: string[];
+  provenance: LibraryProvenance;
+  steps: ExplanationStep[];
+};
+
+async function loadHelpingProducts(draft: { understanding: unknown }) {
+  const understood = readBrandUnderstanding(draft.understanding);
+
+  if (understood?.status !== "helps") {
+    return null;
+  }
+
+  const products = await prisma.product.findMany({
+    select: { id: true, name: true },
+    where: {
+      archivedAt: null,
+      id: { in: understood.products.map((product) => product.productId) },
+    },
+  });
+
+  const names = new Map(products.map(({ id, name }) => [id, name]));
+
+  return {
+    need: understood.need.title,
+    products: understood.products.flatMap(({ line, productId }) => {
+      const name = names.get(productId);
+      return name ? [{ line, name }] : [];
+    }),
+  };
+}
+
+export async function writeFirstStop({
+  analytics,
+  target,
+  workflowRunId,
+}: {
+  analytics?: ContentAnalytics;
+  target: FirstStopTarget;
+  workflowRunId: string;
+}): Promise<WrittenFirstStop> {
+  const draft = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: target.draftId } });
+  const [company, files] = await Promise.all([loadHelpingProducts(draft), loadRequestFiles(draft)]);
+
+  if (!company) {
+    throw new Error("A first stop needs a request the company can help with.");
+  }
+
+  const { chart, data, provenance } = await generateQuickExplanation({
+    analytics: toContentAnalytics({ analytics, scope: { ownerId: target.userId }, workflowRunId }),
+    company,
+    country: null,
+    language: target.language,
+    material: files?.text ?? null,
+    question: draft.prompt || company.need,
+  });
+
+  const visual =
+    chart && files ? toCheckedChart({ chart, file: files.whole, fileName: files.name }) : null;
+
+  const { problems, steps } = toExplanationSteps(
+    data,
+    chart && visual ? { screen: chart.screen, visual } : null,
+  );
+
+  return { explanation: data, problems, provenance, steps };
+}
+
+export async function saveFirstStop({
+  target,
+  workflowRunId,
+  written: { explanation, provenance, steps },
+}: {
+  target: FirstStopTarget;
+  workflowRunId: string;
+  written: WrittenFirstStop;
+}): Promise<SavedExplanation> {
+  const skillId = await createOwnSkill({ explanation, key: target.key, provenance, target });
+
+  return saveExplanationLesson({
+    explanation,
+    key: target.key,
+    provenance,
+    scope: { language: target.language, ownerId: target.userId },
+    skillId,
+    steps,
+    workflowRunId,
+  });
+}
+
+/**
+ * Puts the lesson written for this one person at the front of their plan. The plan may not exist
+ * yet: its first save keeps the lesson where it is, and until then it's what the goal opens with.
+ */
+export async function placeFirstStop({
+  lessonId,
+  target: { goalId, userId },
+}: {
+  lessonId: string;
+  target: FirstStopTarget;
+}): Promise<void> {
+  await writeLearnerChange({ goalIds: [goalId], planInputs: true, userId }, async (tx) => {
+    const plan = await tx.plan.findUnique({
+      select: {
+        id: true,
+        items: { orderBy: { position: "desc" }, select: { lessonId: true, position: true } },
+      },
+      where: { goalId },
+    });
+
+    const lesson = await tx.lesson.findUnique({ select: { title: true }, where: { id: lessonId } });
+
+    if (!plan || !lesson || plan.items.some((item) => item.lessonId === lessonId)) {
+      return unchanged(null);
+    }
+
+    await tx.planItem.create({
+      data: {
+        facts: FIRST_STOP,
+        kind: "lesson",
+        lessonId,
+        planId: plan.id,
+        position: (plan.items[0]?.position ?? -1) + 1,
+        titleSnapshot: lesson.title,
+      },
+    });
+
+    await tx.goal.updateMany({
+      data: { openingLessonId: lessonId, openingSkill: DbNull },
+      where: { id: goalId, openingStartedAt: null, planRevealedAt: null },
+    });
+
+    return null;
+  });
+
+  await refreshGoalPath({ goalId });
+  revalidateCacheTags([getGoalsCacheTag(userId)]);
+}

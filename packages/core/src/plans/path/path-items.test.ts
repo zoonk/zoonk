@@ -4,6 +4,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
 import { loadPathItems, readPathItems } from "./path-items";
 
 async function earlierPlanFixture() {
@@ -50,6 +51,8 @@ describe(loadPathItems, () => {
       { key: `lesson:${taught.id}`, status: "todo" },
       { key: "boss:1", status: "todo" },
     ]);
+
+    mockSession(goal.userId);
 
     await expect(readPathItems(goal.userId, goal.id)).resolves.toStrictEqual(items);
   });

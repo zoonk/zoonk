@@ -2,7 +2,7 @@
 
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { CallTutorDrawer } from "@zoonk/player/questions/call-tutor-drawer";
-import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useTutorConfig } from "../lib/learn/tutor-config";
 import { useTutorCards } from "../lib/learn/use-tutor-cards";
 

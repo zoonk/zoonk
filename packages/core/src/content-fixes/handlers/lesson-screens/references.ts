@@ -1,20 +1,46 @@
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
+import { type FixScope } from "../../_utils/fix-scope";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
+
+/** What a lesson may show: public material, and a company's private material in its team's lessons. */
+async function readableByItsLearners(
+  db: TransactionClient,
+  { lessonId, scope }: { lessonId: string; scope: FixScope },
+) {
+  if (scope.kind === "staff") {
+    return { visibility: "public" as const };
+  }
+
+  const { visibility } = await db.lesson.findUniqueOrThrow({
+    select: { visibility: true },
+    where: { id: lessonId },
+  });
+
+  return visibility === "private"
+    ? { OR: [{ visibility: "public" as const }, { organizationId: scope.organizationId }] }
+    : { visibility: "public" as const };
+}
 
 export async function checkScreenReferences(
   db: TransactionClient,
   {
     before,
     after,
+    lessonId,
     mediaLinks = [],
     newItems,
     problems,
+    scope,
   }: Pick<StoredScreens, "before" | "after" | "newItems"> & {
+    lessonId: string;
     mediaLinks?: StoredScreens["mediaLinks"];
     problems: string[];
+    scope: FixScope;
   },
 ) {
+  const readable = await readableByItsLearners(db, { lessonId, scope });
+
   const mediaIds = after.screens.flatMap((screen) => [
     ...(screen.mediaAssetId ? [screen.mediaAssetId] : []),
     ...screen.optionPictures.map(({ mediaAssetId }) => mediaAssetId),
@@ -33,13 +59,13 @@ export async function checkScreenReferences(
     mediaIds.length > 0
       ? db.mediaAsset.findMany({
           select: { checkOwedAt: true, id: true },
-          where: { id: { in: mediaIds }, kind: "image", ownerId: null, visibility: "public" },
+          where: { id: { in: mediaIds }, kind: "image", ownerId: null, ...readable },
         })
       : [],
     sourceIds.length > 0
       ? db.source.findMany({
           select: { id: true },
-          where: { id: { in: sourceIds }, ownerId: null, visibility: "public" },
+          where: { id: { in: sourceIds }, ownerId: null, ...readable },
         })
       : [],
     itemIds.length > 0

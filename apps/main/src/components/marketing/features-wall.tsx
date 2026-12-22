@@ -1,3 +1,5 @@
+import { PosterWall } from "@zoonk/ui/components/poster";
+import { Headline } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {
@@ -6,8 +8,7 @@ import {
   getToolGroupName,
   getToolNames,
 } from "./marketing-names";
-import { Cast, Piece, PosterWall } from "./poster";
-import { Headline } from "./poster-field";
+import { Cast, Piece } from "./poster-art";
 import { MapPiece } from "./poster-map";
 import { WallPoster } from "./wall-poster";
 

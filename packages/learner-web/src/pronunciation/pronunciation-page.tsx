@@ -8,7 +8,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { type RouteProps } from "../i18n/route-props";
@@ -26,7 +26,7 @@ async function PronunciationSkeleton() {
   const t = await getExtracted();
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <TaskFrame
         exitHref="/today"
         exitToApp
@@ -43,7 +43,7 @@ async function PronunciationSkeleton() {
           </div>
         </div>
       </TaskFrame>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 
@@ -66,7 +66,7 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
   }
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <StoryHostView>
         {result.status === "ready" ? (
           <PronunciationClient buddy={buddy} reviews={result.reviews} />
@@ -74,7 +74,7 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
           <PronunciationRoundEnd buddy={buddy} exitHref="/today" nextDay={null} result={null} />
         )}
       </StoryHostView>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

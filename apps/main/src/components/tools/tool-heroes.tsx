@@ -1,4 +1,3 @@
-import { type Placed, placeStyle } from "@/components/marketing/poster";
 import { NoSessionNote } from "@/components/public/no-account-note";
 import {
   type ExampleMindMapId,
@@ -7,6 +6,7 @@ import {
 import { findFinishedPublicMindMapSlug } from "@zoonk/core/mind-maps/public-mind-maps";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { type Placed, placeStyle } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
 import Image from "next/image";
 import { AskBox, MapMaker } from "./lazy-tool-boxes";

@@ -5,10 +5,15 @@ import {
   type StaffSessionRefusal,
   type getStaffSessionUser,
 } from "../../staff/_utils/staff-session";
+import { type FixScope, ofScope } from "./fix-scope";
 
 export type Refused = StaffSessionRefusal | { status: "notFound" };
 
-type ContentFixOutcome = { id: string; staleReason: string | null; status: ContentFixStatus };
+export type ContentFixOutcome = {
+  id: string;
+  staleReason: string | null;
+  status: ContentFixStatus;
+};
 
 export type Decided = {
   /** Whether Main heard about the changes: false means it shows the old content until its cache expires. */
@@ -17,11 +22,14 @@ export type Decided = {
   status: "decided";
 };
 
-export function readOutcomes(where: ContentFixWhereInput): Promise<ContentFixOutcome[]> {
+export function readOutcomes(
+  where: ContentFixWhereInput,
+  scope: FixScope,
+): Promise<ContentFixOutcome[]> {
   return prisma.contentFix.findMany({
     orderBy: { id: "asc" },
     select: { id: true, staleReason: true, status: true },
-    where,
+    where: { AND: [where, ofScope(scope)] },
   });
 }
 

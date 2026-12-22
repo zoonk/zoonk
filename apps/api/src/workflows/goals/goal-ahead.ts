@@ -166,18 +166,21 @@ const NO_LESSONS: LikelyLessons = { firstLesson: Promise.resolve(), started: [] 
 export function prepareAhead({
   context,
   inputs,
+  opened,
   rebuild,
   reportedLessonId,
 }: {
   context: GoalRunContext;
   inputs: GoalCurriculumInputs;
+  /** The plan's first lesson is told about only once this settles; at once without it. */
+  opened?: Promise<unknown>;
   rebuild: boolean;
   reportedLessonId: string | null;
 }) {
   const goalId = inputs.goal.id;
 
   return Promise.all([
-    rebuild ? NO_LESSONS : startLikelyLessons({ context, inputs, reportedLessonId }),
+    rebuild ? NO_LESSONS : startLikelyLessons({ context, inputs, opened, reportedLessonId }),
     rebuild ? null : prepareFieldItems({ context, inputs }),
     prepareExamFormatItems({ context, inputs }),
     prepareItemSets({ context, inputs }),
