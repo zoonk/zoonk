@@ -8,13 +8,14 @@ import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity
 import { InstrumentPosition } from "../_components/instruments/instrument-position";
 import { usePositionWords } from "../_components/instruments/use-position-words";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { isSameStep, isSounded, stepMidis } from "./play-sequence";
+import { type SoundedStep, isSameStep, isSounded, stepMidis } from "./play-sequence";
 import { StepChip } from "./step-chip";
 import { useInstrumentSound } from "./use-instrument-sound";
 import { useLeftHanded } from "./use-left-handed";
 import { useSpokenStepName, useStepName } from "./use-step-name";
 
 const HEAR_MS = 1600;
+const RISE_REM = 0.75;
 
 type Score = NonNullable<ActivityRendererProps<"play">["score"]>;
 
@@ -35,6 +36,14 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
   const spokenNameOf = useSpokenStepName({ steps });
   const positionOf = usePositionWords(drawing);
   const step = steps[picked];
+
+  const lowest = Math.min(
+    ...steps.map((item) => (item.position.kind === "height" ? item.position.semitones : 0)),
+  );
+
+  /** A singer's notes climb as the voice does. */
+  const riseOf = (item: SoundedStep) =>
+    item.position.kind === "height" ? item.position.semitones - lowest : 0;
 
   if (!step) {
     return null;
@@ -79,7 +88,7 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
       )}
 
       {steps.length > 1 && (
-        <div className="flex flex-wrap gap-2" dir="ltr">
+        <div className="flex flex-wrap items-end gap-2" dir="ltr">
           {steps.map((item, index) => (
             <button
               aria-label={spokenNameOf(item)}
@@ -88,6 +97,7 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
               // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
               key={index}
               onClick={() => void hear(index)}
+              style={{ marginBottom: `${riseOf(item) * RISE_REM}rem` }}
               type="button"
             >
               <StepChip

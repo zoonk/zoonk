@@ -65,10 +65,7 @@ export function PlayBar({ set }: { set: PlaySet }) {
       <TaskActions className="gap-3">
         <SoundState set={set} />
         {stage === "tuning" && (
-          <QuestionSecondAction
-            className="ms-auto max-lg:grow-0"
-            onClick={() => session.skipTuning()}
-          >
+          <QuestionSecondAction className="shrink-0 grow-0!" onClick={() => session.skipTuning()}>
             {t("Skip")}
           </QuestionSecondAction>
         )}

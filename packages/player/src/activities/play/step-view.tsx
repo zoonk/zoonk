@@ -35,9 +35,8 @@ export function StepView({
 
   const sounded = steps.filter((item) => isSounded(item));
 
-  // A rest keeps the note before it on the screen, for the hands to stay where they are.
-  const played = steps.slice(0, snapshot.step + 1).filter((item) => isSounded(item));
-  const step = played.at(-1) ?? sounded.at(0);
+  // A rest shows the note after it, for the hands to get there in time.
+  const step = steps.slice(snapshot.step).find((item) => isSounded(item)) ?? sounded.at(-1);
 
   if (!step) {
     return null;

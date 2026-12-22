@@ -195,7 +195,8 @@ export function HolesDrawing({
   holes: readonly InstrumentHole[];
   position: PositionOf<"holes">;
 }) {
-  const xs = holes.flatMap((hole) => (hole.id === HALF_HOLE ? [] : [hole.x]));
+  const ownHoles = holes.filter((hole) => hole.id !== HALF_HOLE);
+  const xs = ownHoles.map((hole) => hole.x);
   const ys = holes.map((hole) => hole.y);
   const side = Math.max(...xs.map((x) => Math.abs(x)), HOLE.tube) + HOLE.room;
   const top = Math.min(...ys) - HOLE.room;
@@ -214,13 +215,7 @@ export function HolesDrawing({
         y={0}
       />
 
-      {holes.map((hole) => {
-        if (hole.id === HALF_HOLE) {
-          return position.closed.includes(hole.id) ? (
-            <HalfHole key={hole.id} radius={HOLE.inset * HOLE.unit} x={toX(0)} y={toY(0)} />
-          ) : null;
-        }
-
+      {ownHoles.map((hole) => {
         const isClosed = position.closed.includes(hole.id);
 
         const style = isClosed
@@ -249,6 +244,10 @@ export function HolesDrawing({
           />
         );
       })}
+
+      {position.closed.includes(HALF_HOLE) && (
+        <HalfHole radius={HOLE.inset * HOLE.unit} x={toX(0)} y={toY(0)} />
+      )}
     </InstrumentDrawing>
   );
 }
