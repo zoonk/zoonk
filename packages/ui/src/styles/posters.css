@@ -169,9 +169,12 @@
 }
 
 /* ================= fields ================= */
+/*
+ * What hangs over a field's edge shows, so the page's root clips sideways, never the field: Safari
+ * clips a rounded box on every side, even with `overflow-x` alone.
+ */
 .st-field {
   position: relative;
-  overflow-x: clip;
   background: var(--st-field);
   color: var(--st-ink);
 
@@ -459,6 +462,8 @@
 }
 
 .st-piece {
+  /* Safari otherwise grows a cropped piece to its whole picture, past its `aspect-ratio`. */
+  min-height: 0;
   overflow: hidden;
   border-radius: calc(26 * var(--u));
   background: var(--st-surface);
