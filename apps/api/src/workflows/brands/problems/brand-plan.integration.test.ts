@@ -98,6 +98,7 @@ describe("a company's plan", () => {
           isPersonal: false,
           outcome: "helps",
           products: [{ key: "P1", line: "Reminds customers for you" }],
+          sameAs: "",
           searchTerms: [],
           summary: "Customers pay late because nobody reminds them.",
           title: "Get every invoice paid",

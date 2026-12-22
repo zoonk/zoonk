@@ -108,7 +108,7 @@ describe("Asking for company pages", () => {
 
     await prisma.brandPage.createMany({
       data: [claimed, old].map((organizationId) => ({
-        example: "My moss dries out",
+        example: "keep my moss green",
         language: "en",
         organizationId,
         question: "What do you grow?",

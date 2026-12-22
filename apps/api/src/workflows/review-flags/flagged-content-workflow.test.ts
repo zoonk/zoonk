@@ -7,10 +7,19 @@ import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, itemSetFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { sourceFixture, unnoticedSourceChangeFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  sourceChangeNoticeFixture,
+  sourceFixture,
+  unnoticedSourceChangeFixture,
+} from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { start } from "workflow/api";
+import {
+  companyLesson,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -166,6 +175,51 @@ describe(flaggedContentWorkflow, () => {
     expect(pulled.contentStatus).toBe("failed");
     expect(rewritten).toMatchObject({ content: { acceptedAnswers: ["quinze"] }, format: "typed" });
     expect(drillFlag.status).toBe("rewritten");
+  });
+
+  it("puts a company's outdated lesson on its bill, and leaves it up while the limit is full", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const [paying, full] = await Promise.all([payingCompany(), payingCompany({ limit: 49 })]);
+
+    const flagged = await Promise.all(
+      [paying, full].map(async ({ organizationId }) => {
+        const [lesson, source] = await Promise.all([
+          companyLesson({ organizationId }),
+          sourceFixture(),
+        ]);
+
+        const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
+
+        const flag = await prisma.contentReviewFlag.create({
+          data: { lessonId: lesson.id, noticeId: notice.id },
+        });
+
+        return { flagId: flag.id, lessonId: lesson.id };
+      }),
+    );
+
+    const [rewritten, waiting] = flagged.map(({ lessonId }) => lessonId);
+
+    await expect(
+      flaggedContentWorkflow({ flagIds: flagged.map(({ flagId }) => flagId) }),
+    ).resolves.toMatchObject({ lessonsPulled: [rewritten] });
+
+    const hold = await prisma.brandHold.findFirstOrThrow({ where: { lessonId: rewritten } });
+
+    expect(start).toHaveBeenCalledExactlyOnceWith(
+      lessonContentWorkflow,
+      [{ lessonId: rewritten, upkeepHoldId: hold.id }],
+      expect.anything(),
+    );
+
+    await expect(prisma.lesson.findUnique({ where: { id: waiting } })).resolves.toMatchObject({
+      contentStatus: "completed",
+    });
   });
 
   it("keeps a drill flagged when its rewrite fails, and still rewrites the other article's drills", async () => {

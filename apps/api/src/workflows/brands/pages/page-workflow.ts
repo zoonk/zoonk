@@ -2,7 +2,7 @@ import { type PageJob } from "@zoonk/core/brands/pages/request-page";
 import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { settleEach } from "../../_shared/workflow-report";
-import { holdCompanyWorkStep, settleHoldStep } from "../steps/hold-steps";
+import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import {
   assessPageStep,
   beginPageStep,
@@ -95,7 +95,7 @@ export async function brandPageWorkflow(job: PageJob) {
   "use workflow";
   const { workflowRunId: runId } = getWorkflowMetadata();
 
-  const holdId = await holdCompanyWorkStep({
+  const holdId = await holdPageWorkStep({
     costMicros: PAGE_MICROS,
     id: `page:${runId}`,
     organizationId: job.organizationId,
