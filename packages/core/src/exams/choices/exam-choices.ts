@@ -8,6 +8,7 @@ import { getWritingScope } from "../essays/_utils/writing-scope";
 import { findChosenOptions, isTakenWith, listChoiceGroups, listFirstPick } from "./choice-groups";
 import { examChoicePickSchema } from "./exam-choice-contract";
 import { scopeExamStructure, scopeSections } from "./exam-scope";
+import { scopeFormats } from "./scope-formats";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -241,11 +242,7 @@ export function toChosenStructure({
         ? group
         : { ...group, ...(fewest !== undefined && { fewest }) },
     ),
-    formats:
-      structure.mock?.sections.some(({ kind }) => kind === "written") &&
-      !mock?.sections.some(({ kind }) => kind === "written")
-        ? structure.formats.filter(({ kind }) => kind !== "essay")
-        : structure.formats,
+    formats: scopeFormats({ mock, whole: structure }),
     mock,
     subjects: kept.map((subject) => {
       const parts = countChosenParts({ chosen, structure, subject });

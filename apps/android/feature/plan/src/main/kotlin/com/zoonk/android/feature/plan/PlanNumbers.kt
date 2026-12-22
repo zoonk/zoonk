@@ -164,11 +164,12 @@ private fun EstimatedScoreBlock(
     val score = preparation.estimatedScore
     val mocks = preparation.components.mocks
     preparation.writtenProjection?.let { projection ->
-        WrittenProjectionScore(projection, score?.mocks?.toInt(), score?.let { estimateSource(it, mocks) }, writeNow)
+        WrittenProjectionScore(projection, preparation.estimatesScore != false, score?.mocks?.toInt(), score?.let { estimateSource(it, mocks) }, writeNow)
         return
     }
     if (score == null) {
-        if (mocks.kind == PreparationComponentsMocks.Kind.MOCK_EXAMS && mocks.taken > 0) {
+        val waits = preparation.estimatesScore != false && mocks.kind == PreparationComponentsMocks.Kind.MOCK_EXAMS
+        if (waits && mocks.taken > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 KindMark(LearnKind.Mock)
                 MetaLine(stringResource(R.string.plan_estimate_waits))

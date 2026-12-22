@@ -13,6 +13,7 @@ import { isObjectiveSection, isQuestionSubject, isWrittenOnly } from "../mocks/w
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
 import { keepNamedPicks } from "./named-picks";
+import { scopeFormats } from "./scope-formats";
 
 type Subject = ExamStructure["subjects"][number];
 type Mock = NonNullable<ExamStructure["mock"]>;
@@ -346,15 +347,17 @@ export function scopeExamStructure({
   const scoped = parts.length > 0 && scopeToParts({ kept, parts, structure });
 
   if (scoped) {
-    return scoped;
+    return { ...scoped, formats: scopeFormats({ mock: scoped.mock, whole: structure }) };
   }
 
   const { pastQuestions } = structure;
+  const mock = scopeMock({ kept, structure });
 
   return {
     ...structure,
     ...(structure.choiceGroups && { choiceGroups: keepNamedPicks({ kept, structure }) }),
-    mock: scopeMock({ kept, structure }),
+    formats: scopeFormats({ mock, whole: structure }),
+    mock,
     ...(pastQuestions && {
       pastQuestions: {
         ...pastQuestions,

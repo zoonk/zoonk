@@ -72,6 +72,7 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
 struct WrittenProjectionSections: View {
   let projection: WrittenProjection
   let goalId: String
+  var estimatesScore = true
   var mocks: Int? = nil
   var recentSource: Text? = nil
 
@@ -85,13 +86,15 @@ struct WrittenProjectionSections: View {
         .padding(.vertical, 4)
       }
 
-      ScoreRow(
-        name: Text("Objective test", tableName: "Plan"),
-        range: projection.objective, max: projection.objectiveMax, scale: projection.objectiveScale,
-        primary: projection.combined == nil
-      ) {
-        if projection.objective != nil {
-          source.typeStyle(.note).foregroundStyle(.mutedForeground)
+      if estimatesScore || projection.objective != nil {
+        ScoreRow(
+          name: Text("Objective test", tableName: "Plan"),
+          range: projection.objective, max: projection.objectiveMax, scale: projection.objectiveScale,
+          primary: projection.combined == nil
+        ) {
+          if projection.objective != nil {
+            source.typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
         }
       }
 
