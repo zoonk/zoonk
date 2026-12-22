@@ -6,7 +6,10 @@ import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
+import { NEW_FOCUS_TEST_RECORD } from "./focus-test-state";
 import { getGoalPlacement } from "./get-goal-placement";
+
+const STARTED = { focusTest: { ...NEW_FOCUS_TEST_RECORD, startedAt: "2020-01-01T00:00:00.000Z" } };
 
 const CASES = [
   {
@@ -63,7 +66,7 @@ describe("the Focus test ranking acceptance examples", () => {
     { expected: "Other", source: "learner" },
   ])("uses the incumbent margin only for a $source focus", async ({ expected, source }) => {
     const { goal, items, plan, subjectOf, user } = await examTestGoalFixture({
-      goal: { ...PLAN_SHOWN, timezone: "UTC" },
+      goal: { ...PLAN_SHOWN, details: { ...PLAN_SHOWN.details, ...STARTED }, timezone: "UTC" },
       subjects: [
         { name: "Target", questions: 100 },
         { name: "Other", questions: 109 },
@@ -102,15 +105,13 @@ describe("the Focus test ranking acceptance examples", () => {
 
   it.each(CASES)("ranks $name from saved answers and exam importance", async (sample) => {
     const { blueprint, goal, items, subjectOf, user } = await examTestGoalFixture({
-      goal: sample.ticked
-        ? {
-            details: {
-              answered: ["target", "level", "targetDate", "buddy"],
-              knownSubjects: [sample.target],
-              level: "advanced",
-            },
-          }
-        : {},
+      goal: {
+        details: {
+          answered: ["target", "level", "targetDate", "buddy"],
+          ...STARTED,
+          ...(sample.ticked && { knownSubjects: [sample.target], level: "advanced" }),
+        },
+      },
       subjects: [
         { name: sample.target, questions: 10 },
         { name: "Other", questions: 9 },

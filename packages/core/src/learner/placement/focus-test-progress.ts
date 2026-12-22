@@ -26,6 +26,7 @@ type SittingProgress = {
 };
 
 export type TestProgress = {
+  /** Answers since this goal's test started; its subjects also count ones from other goals. */
   answers: number;
   sitting: SittingProgress | null;
   subjects: SubjectProgress[];
@@ -66,24 +67,25 @@ function toSubjectProgress({
  * since saving an answer counts those too.
  */
 export function getTestProgress({
+  answers,
   sittingOutcomes,
   placeOf,
   record,
   subjects,
   testSkills,
 }: {
+  answers: number;
   placeOf: (skillId: string) => AnswerPlace;
   record: FocusTestRecord | null;
   subjects: readonly TestSubject[];
   testSkills: readonly TestSkillAnswers[];
   sittingOutcomes: readonly ("correct" | "dontKnow" | "wrong")[];
 }): TestProgress {
-  const answered = testSkills.reduce((sum, skill) => sum + skill.answered, 0);
   const sittingAnswers = sittingOutcomes.length;
   const sitting = record?.sitting ?? null;
 
   return {
-    answers: answered,
+    answers,
     sitting: sitting && {
       answered: sitting.end ? sitting.answered : sittingAnswers,
       id: sitting.id,

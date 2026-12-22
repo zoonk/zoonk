@@ -24,6 +24,7 @@ const suggestedSubjectSchema = z.object({
 });
 
 const summarySchema = z.object({
+  /** Subjects with a test answer; 0 until this goal's test has a result. */
   asked: z.int().min(0),
   complete: z.boolean(),
   /** `summaryInputsKey` of what it was counted from; another key means it's out of date. */

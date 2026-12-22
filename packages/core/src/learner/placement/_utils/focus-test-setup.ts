@@ -19,6 +19,7 @@ import { type TestSubject, listTestSubjects, mapSkillAreas } from "../focus-test
 import { getKnownSubjects, getOwnLevel } from "../placement-contract";
 import { isOwnMaterialTest } from "../placement-material";
 import { getPlacementQuickFormat } from "../placement-quick-format";
+import { type PlacementAnswerRow, countPlacementAnswers } from "./placement-answers";
 import { type TestSkillAnswers } from "./placement-evidence";
 
 type TestGoal = Goal & { examBlueprint: LearnerExamBlueprint | null };
@@ -131,11 +132,13 @@ export type TestTurn = {
 };
 
 export function startTestTurn({
+  attempts,
   setup,
   skills,
   testSkills,
   sittingOutcomes,
 }: {
+  attempts: PlacementAnswerRow[];
   setup: TestSetup;
   skills: readonly GoalSkillNode[];
   testSkills: readonly TestSkillAnswers[];
@@ -151,6 +154,7 @@ export function startTestTurn({
   );
 
   const progress = getTestProgress({
+    answers: countPlacementAnswers({ attempts, since: getTestStart(setup) }),
     placeOf: (skillId) => places.get(skillId) ?? { area: null, subject: null },
     record: setup.record,
     sittingOutcomes,

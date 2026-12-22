@@ -62,6 +62,9 @@ async function loadTurnFocusTest({
   const { progress, setup, subjectOf } = turn;
   const { goal, record } = setup;
   const settled = found.openSubjects === 0;
+  // Answers from other goals are a result only once they leave this goal's test nothing to ask.
+  const hasResult =
+    progress.answers > 0 || (settled && progress.subjects.some((subject) => subject.asked > 0));
 
   const ownership = await loadFocusOwnership({
     focusAreas: setup.plan.focusAreas,
@@ -79,7 +82,7 @@ async function loadTurnFocusTest({
   });
 
   const facts = await loadFocusProposalFacts({
-    asks: progress.answers > 0 && rows.length > 0,
+    asks: hasResult && rows.length > 0,
     goal,
     ownership,
     plan: setup.plan,
@@ -116,10 +119,18 @@ async function loadTurnFocusTest({
     sittingId: progress.sitting?.id ?? null,
     sittingOver: isSittingOver({ asking, progress }),
     subjects: progress.subjects,
-    summary: toFocusTestSummary({ inputsKey: setup.inputsKey, offer, progress, rows, settled }),
+    summary: toFocusTestSummary({
+      hasResult,
+      inputsKey: setup.inputsKey,
+      offer,
+      progress,
+      rows,
+      settled,
+    }),
     view: toFocusTestView({
       asking,
       colorFor: setup.colorFor,
+      hasResult,
       lessonsSkipped: plan.items.filter((item) => item.status === "testedOut").length,
       offer,
       plan: focusPlan,

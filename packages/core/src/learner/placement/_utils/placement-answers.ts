@@ -25,7 +25,7 @@ const STANDALONE_ANSWER_SQL = sql`item_id IS NOT NULL AND NOT from_lesson AND st
 export const COVERAGE_ANSWER_SQL = sql`mock_exam_id IS NULL AND NOT (answer ? 'practiceMistakeId') AND (is_placement OR (${STANDALONE_ANSWER_SQL}))`;
 export const SITTING_ANSWER_SQL = sql`mock_exam_id IS NULL AND is_placement AND ${STANDALONE_ANSWER_SQL}`;
 
-type PlacementAnswerRow = {
+export type PlacementAnswerRow = {
   answer: unknown;
   answeredAt: Date;
   fromLesson: boolean;
@@ -44,7 +44,7 @@ export function isPlacementAnswer(attempt: PlacementAnswerRow): boolean {
   );
 }
 
-/** Counts only answers since this goal began; older answers still contribute placement evidence. */
+/** Counts only answers since this goal or its test began; older ones still contribute placement evidence. */
 export function countPlacementAnswers({
   attempts,
   since,
