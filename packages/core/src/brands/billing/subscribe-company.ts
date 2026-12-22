@@ -7,6 +7,7 @@ import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
+import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
 import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
@@ -52,18 +53,29 @@ async function resume(subscription: Subscription): Promise<BrandActionResult> {
  * One checkout at a time: an open one is used again, and two requests at once ask Stripe with the
  * same key, so a company can't pay twice from two tabs.
  */
-async function getCheckoutUrl({ organizationId, slug, userId }: BrandActor): Promise<string> {
+async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
+  const { organizationId, slug, userId } = actor;
+
   const [user, price] = await Promise.all([
     prisma.user.findUniqueOrThrow({ select: { email: true }, where: { id: userId } }),
     getCompanyPriceId(),
   ]);
 
-  const customer = await ensureCompanyCustomer({ email: user.email, organizationId });
+  const owned = await changeTeam(actor, async (tx) => ({
+    customer: await ensureCompanyCustomer(tx, { email: user.email, organizationId }),
+    status: "ready" as const,
+  }));
+
+  if (owned.status === "refused") {
+    return owned;
+  }
+
+  const { customer } = owned;
   const { data } = await stripeClient.checkout.sessions.list({ customer, limit: 1 });
   const [latest] = data;
 
   if (latest?.status === "open" && latest.url) {
-    return latest.url;
+    return { returnTo: latest.url, status: "done" };
   }
 
   const metadata = { kind: COMPANY_KIND, organizationId };
@@ -88,7 +100,7 @@ async function getCheckoutUrl({ organizationId, slug, userId }: BrandActor): Pro
     throw new Error(`Checkout ${session.id} has no page to open`);
   }
 
-  return session.url;
+  return { returnTo: session.url, status: "done" };
 }
 
 export const subscribeCompany = defineBrandAction({
@@ -120,7 +132,7 @@ export const subscribeCompany = defineBrandAction({
     // Paid in another tab, before Stripe's event reached us: a second checkout would charge twice.
     return (await settleUnsavedCheckout(actor.organizationId))
       ? { problem: "alreadySubscribed", status: "refused" }
-      : { returnTo: await getCheckoutUrl(actor), status: "done" };
+      : openCheckout(actor);
   },
 });
 

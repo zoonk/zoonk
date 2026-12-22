@@ -389,6 +389,77 @@ describe("what a company pays for", () => {
     ).resolves.toMatchObject([{ kind: "limitReached" }]);
   });
 
+  it("writes ten new lessons a day for one person at most, however fast they ask", async () => {
+    const { organizationId } = await payingCompany();
+
+    const [written, ...lessons] = await Promise.all([
+      companyLesson({ organizationId }),
+      ...Array.from({ length: 12 }, () => companyLesson({ organizationId, written: false })),
+    ]);
+
+    const lessonIds = [written, ...lessons].map(({ id }) => id);
+
+    const [person, other] = await Promise.all([
+      companyLearner({ lessonIds, organizationId }),
+      companyLearner({ lessonIds, organizationId }),
+    ]);
+
+    const ask = ({ goal, user }: typeof person, lessonId: string, generated = true) =>
+      claimUsageFor({
+        generated,
+        kind: "lessonStart",
+        subject: { goalId: goal.id },
+        targetId: lessonId,
+        userId: user.id,
+      });
+
+    const decisions = await Promise.all(lessons.map(({ id }) => ask(person, id)));
+    const paidFor = { sponsorOrganizationId: organizationId, userId: person.user.id };
+
+    // Past ten they go on as if the company weren't paying, on their own plan.
+    expect(decisions.map(({ status }) => status)).toStrictEqual(lessons.map(() => "allowed"));
+    await expect(prisma.usageRecord.count({ where: paidFor })).resolves.toBe(10);
+
+    await start({ goalId: person.goal.id, lessonId: written.id, userId: person.user.id });
+
+    await expect(prisma.usageRecord.count({ where: paidFor })).resolves.toBe(11);
+
+    const own = await prisma.usageRecord.findFirstOrThrow({
+      where: { sponsorOrganizationId: null, userId: person.user.id },
+    });
+
+    await ask(other, own.targetId);
+
+    await expect(
+      findStart({ lessonId: own.targetId, userId: other.user.id }),
+    ).resolves.toMatchObject({ sponsorOrganizationId: organizationId });
+  });
+
+  it("starts three plans a day for one person at most", async () => {
+    const { organizationId } = await payingCompany();
+    const { user } = await companyLearner({ lessonIds: [], organizationId });
+
+    const plans = await prisma.$transaction(async (tx) => {
+      const placed = [];
+
+      for (let plan = 0; plan < 4; plan += 1) {
+        placed.push(
+          // oxlint-disable-next-line no-await-in-loop -- Each counts the one before.
+          await placeHolds(tx, {
+            asks: [{ id: randomUUID(), micros: 10_000, work: "goal" }],
+            now: new Date(),
+            organizationId,
+            userId: user.id,
+          }),
+        );
+      }
+
+      return placed.map(({ status }) => status);
+    });
+
+    expect(plans).toStrictEqual(["held", "held", "held", "personFull"]);
+  });
+
   it("absorbs what a started lesson costs past the limit", async () => {
     const { organizationId } = await payingCompany({ limit: 49.8 });
     const lesson = await companyLesson({ organizationId, written: false });
