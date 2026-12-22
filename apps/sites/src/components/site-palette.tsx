@@ -6,7 +6,9 @@ import { useHasPlan } from "@/lib/use-has-plan";
 import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useWantLabel } from "@zoonk/learn/company/want-label";
+import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
 import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
@@ -25,7 +27,7 @@ import {
   CommandList,
 } from "@zoonk/ui/components/command";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
-import { showErrorToast } from "@zoonk/ui/components/toast";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
@@ -33,7 +35,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { BookOpenIcon, type LucideIcon, PackageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 
 type Ask = { problemId: string } | { words: string };
 
@@ -41,6 +43,8 @@ type Item = { icon: LucideIcon | typeof SendIcon; id: string; label: string } & 
   | { ask: Ask }
   | { href: string }
 );
+
+type AskItem = Extract<Item, { ask: Ask }>;
 
 type Group = { items: Item[]; label: string };
 
@@ -127,39 +131,34 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
   return groups.filter((group) => group.items.length > 0);
 }
 
-function ItemContent({ icon: Icon, label }: Item) {
+function ItemContent({ busy, item: { icon: Icon, label } }: { busy?: boolean; item: Item }) {
   return (
     <>
-      <Icon aria-hidden="true" />
+      {busy ? <Spinner aria-hidden="true" /> : <Icon aria-hidden="true" />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
     </>
   );
 }
 
-function PaletteRow({
-  item,
-  onAsk,
-  onOpen,
-}: {
-  item: Item;
-  onAsk: (ask: Ask) => void;
-  onOpen: () => void;
-}) {
+type RowActions = { asking: Item | null; onAsk: (item: AskItem) => void; onOpen: () => void };
+
+function PaletteRow({ asking, item, onAsk, onOpen }: RowActions & { item: Item }) {
   return "href" in item ? (
     <CommandItem onClick={onOpen} render={<Link href={item.href} />} value={item}>
-      <ItemContent {...item} />
+      <ItemContent item={item} />
     </CommandItem>
   ) : (
-    <CommandItem onClick={() => onAsk(item.ask)} value={item}>
-      <ItemContent {...item} />
+    <CommandItem
+      aria-busy={asking?.id === item.id || undefined}
+      onClick={() => onAsk(item)}
+      value={item}
+    >
+      <ItemContent busy={asking?.id === item.id} item={item} />
     </CommandItem>
   );
 }
 
-function PaletteGroup({
-  group,
-  ...actions
-}: Pick<React.ComponentProps<typeof PaletteRow>, "onAsk" | "onOpen"> & { group: Group }) {
+function PaletteGroup({ group, ...actions }: RowActions & { group: Group }) {
   return (
     <CommandGroup items={group.items}>
       <CommandGroupLabel>{group.label}</CommandGroupLabel>
@@ -170,6 +169,59 @@ function PaletteGroup({
   );
 }
 
+/** Mounted while the palette is open, so what stopped one question is gone by the next. */
+function PaletteResults({
+  companySlug,
+  groups,
+  onOpen,
+}: {
+  companySlug: string;
+  groups: Group[];
+  onOpen: () => void;
+}) {
+  const signUpHref = useSignUpHref();
+  const { error, fail, send } = useSendProblem({ companySlug });
+  const [asked, setAsked] = useState<Item | null>(null);
+  const [busy, startTransition] = useTransition();
+
+  const ask = (item: AskItem) => {
+    if (busy) {
+      return;
+    }
+
+    setAsked(item);
+
+    startTransition(async () => {
+      const { error: broke } = await safeAsync(() => send(item.ask));
+
+      if (broke) {
+        fail();
+      }
+    });
+  };
+
+  return (
+    <>
+      {error && (
+        <div className="px-4 py-3">
+          <GoalErrorAlert error={error} signUpHref={signUpHref} />
+        </div>
+      )}
+      <CommandList>
+        {groups.map((group) => (
+          <PaletteGroup
+            asking={busy ? asked : null}
+            group={group}
+            key={group.label}
+            onAsk={ask}
+            onOpen={onOpen}
+          />
+        ))}
+      </CommandList>
+    </>
+  );
+}
+
 /**
  * A company's search: its products, what people learn to do with them, its lessons, and whatever was
  * typed as a new question for it.
@@ -177,7 +229,6 @@ function PaletteGroup({
 function Palette({ companySlug }: { companySlug: string }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { send } = useSendProblem({ companySlug });
 
   const search = useCallback(
     async (query: string) => (await searchSiteAction({ language, query })) ?? NO_RESULTS,
@@ -200,15 +251,6 @@ function Palette({ companySlug }: { companySlug: string }) {
       }),
     [open, setQuery],
   );
-
-  const ask = async (asked: Ask) => {
-    closePalette();
-    const { data: sent } = await safeAsync(() => send(asked));
-
-    if (!sent) {
-      showErrorToast(t("We couldn’t send that. Try again."));
-    }
-  };
 
   return (
     <CommandDialog
@@ -235,16 +277,7 @@ function Palette({ companySlug }: { companySlug: string }) {
           cancelLabel={t("Cancel")}
           placeholder={t("Search or ask…")}
         />
-        <CommandList>
-          {groups.map((group) => (
-            <PaletteGroup
-              group={group}
-              key={group.label}
-              onAsk={(asked) => void ask(asked)}
-              onOpen={closePalette}
-            />
-          ))}
-        </CommandList>
+        <PaletteResults companySlug={companySlug} groups={groups} onOpen={closePalette} />
       </Command>
       <CommandKeyHints close={t("close")} move={t("move")} open={t("open")} />
     </CommandDialog>
