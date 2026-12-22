@@ -66,6 +66,10 @@ export const pl: LanguageWords = {
             text: "Prowadź smyczek powoli i poziomo. Jego ciężar sam robi dźwięk.",
             title: "Jedna prosta linia",
           },
+          newThing: {
+            text: "Liczby to twoje palce, licząc od wskazującego.",
+            title: "Drugi dźwięk",
+          },
         },
         "third-note": {
           body: {
@@ -162,7 +166,7 @@ export const pl: LanguageWords = {
             title: "Oprzyj go na nodze",
           },
           newThing: {
-            text: "Najgrubsza linia to twoja najgrubsza struna. Puste kółko oznacza brak palca.",
+            text: "Najgrubsza linia to twoja najgrubsza struna, puste kółko oznacza brak palca. Liczby to twoje palce, licząc od wskazującego.",
             title: "Trzy dźwięki",
           },
         },

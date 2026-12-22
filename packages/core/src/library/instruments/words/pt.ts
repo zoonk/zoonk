@@ -63,6 +63,10 @@ export const pt: LanguageWords = {
             text: "Passe o arco devagar e nivelado. O peso dele já faz o som.",
             title: "Uma linha reta",
           },
+          newThing: {
+            text: "Os números são seus dedos, contados a partir do indicador.",
+            title: "Uma segunda nota",
+          },
         },
         "third-note": {
           body: {
@@ -159,7 +163,7 @@ export const pt: LanguageWords = {
             title: "Apoie na perna",
           },
           newThing: {
-            text: "A linha mais grossa é a sua corda mais grossa. Um círculo vazio quer dizer nenhum dedo.",
+            text: "A linha mais grossa é a sua corda mais grossa, e um círculo vazio quer dizer nenhum dedo. Os números são seus dedos, contados a partir do indicador.",
             title: "Três notas",
           },
         },
