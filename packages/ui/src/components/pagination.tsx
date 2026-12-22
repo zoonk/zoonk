@@ -49,7 +49,10 @@ function PaginationLink({
     props: mergeProps<"a">(
       {
         "aria-current": isActive ? "page" : undefined,
-        className: cn(buttonVariants({ className, size, variant: isActive ? "outline" : "ghost" })),
+        className: cn(
+          buttonVariants({ className, size, variant: isActive ? "outline" : "ghost" }),
+          "picked:forced-fill",
+        ),
       },
       props,
     ),

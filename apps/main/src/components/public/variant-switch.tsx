@@ -90,7 +90,10 @@ export function VariantSwitchOption({
   value: string;
 }) {
   return (
-    <label className={cn("relative cursor-pointer", className)} data-slot="variant-switch-option">
+    <label
+      className={cn("picked:forced-fill! relative cursor-pointer", className)}
+      data-slot="variant-switch-option"
+    >
       <input
         className="sr-only"
         defaultChecked={value === defaultValue}

@@ -149,7 +149,7 @@ function getTrackFill({ from, to }: { from: LineStop; to: LineStop }): string | 
 
 function Track({ arrives, fill }: { arrives: boolean; fill: string | null }) {
   return (
-    <span className={cn("bg-surface-3 absolute inset-s-[-50%] h-0.5 w-full overflow-hidden")}>
+    <span className="bg-surface-3 absolute inset-s-[-50%] h-0.5 w-full overflow-hidden forced-color-adjust-none">
       {fill && (
         <span
           className={cn(

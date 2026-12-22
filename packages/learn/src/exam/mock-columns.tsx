@@ -128,7 +128,7 @@ function TakenColumn({
       >
         {labeled && percent}
       </ColumnLabel>
-      <span className={cn(BAR_CLASS, "bg-muted")}>
+      <span className={cn(BAR_CLASS, "bg-muted forced-color-adjust-none")}>
         <span
           className="bg-success w-full rounded-lg"
           style={{ height: `${Math.max(share * PERCENT, LEAST_FILL)}%` }}

@@ -92,7 +92,7 @@ function OpenBlank({
           className={cn(
             "ml-0.5 inline-block h-5 w-9 border-b-2",
             isActive
-              ? "border-viz-accent bg-viz-accent-soft rounded-t"
+              ? "border-viz-accent bg-viz-accent-soft rounded-t forced-colors:border-current"
               : "border-muted-foreground/50",
           )}
         />

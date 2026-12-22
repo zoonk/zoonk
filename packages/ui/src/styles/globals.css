@@ -367,6 +367,13 @@
   }
 }
 
+/* Forced colors keep a fill only in one of the theme's own colors, so a pick's mark takes its selected one. */
+@media (forced-colors: active) {
+  :root {
+    --selected: Highlight;
+  }
+}
+
 /*
  * Every subject reads at one strength: its chroma is about 55% of the most the screen can show at
  * its hue, and at most 0.11 for the pinks, whose room is widest.
@@ -564,6 +571,16 @@
 
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /*
+   * An element with nothing in it is a drawing made of its fill (a meter's part, a chart's bar, a
+   * dot), which forced colors would paint as the page. It keeps its own colors there, as an SVG does.
+   */
+  @media (forced-colors: active) {
+    :is(div, span):empty {
+      forced-color-adjust: none;
+    }
   }
 
   /*
