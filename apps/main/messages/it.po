@@ -108,7 +108,6 @@ msgid "Mock exam {number}"
 msgstr "Simulazione {number}"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Simulazioni d’esame"
@@ -150,7 +149,6 @@ msgid "New goal"
 msgstr "Nuovo obiettivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Le tue lezioni"
@@ -162,7 +160,6 @@ msgid "whole exam or one part"
 msgstr "esame intero o una sola parte"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "g5EneG"
 msgid "Take a mock exam"
 msgstr "Fai una simulazione"
@@ -190,12 +187,6 @@ msgid "Today"
 msgstr "Oggi"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/not-found.tsx
-#: src/app/[lang]/(app)/(learn)/plan/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
-#: src/app/[lang]/(app)/(learn)/plan/subject-data.tsx
-#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "Piano"
@@ -223,7 +214,6 @@ msgid "Collection"
 msgstr "Collezione"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Quaderno degli errori"
@@ -236,14 +226,11 @@ msgid "Certificates"
 msgstr "Certificati"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/exam/page.tsx
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Il tuo esame"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Parlato"
@@ -251,7 +238,6 @@ msgstr "Parlato"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-#: src/app/[lang]/mind-maps/study/page.tsx
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mappe mentali"
@@ -408,51 +394,10 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "apri"
 
-#: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
-msgctxt "FRwDt3"
-msgid "Your buddy"
-msgstr "Il tuo socio"
-
-#: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
-msgctxt "6YPtag"
-msgid "Your buddy answers your questions and adjusts your plan."
-msgstr "Il tuo socio risponde alle tue domande e adatta il tuo piano."
-
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
 msgstr "Occhiali per il tuo socio e una medaglia per ogni sfida che vinci."
-
-#: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
-msgctxt "dOgCSN"
-msgid "Chapter"
-msgstr "Capitolo"
-
-#: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
-msgctxt "LzFnTo"
-msgid "A chapter of your plan, with its lessons and how far you are."
-msgstr "Un capitolo del tuo piano, con le lezioni e i tuoi progressi."
-
-#: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
-msgctxt "xkB-8Z"
-msgid "Unit"
-msgstr "Unità"
-
-#: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
-msgctxt "9dC4eV"
-msgid "A unit of your language plan, with its lessons and how far you are."
-msgstr "Un’unità del tuo piano per imparare la lingua, con le lezioni e i tuoi progressi."
-
-#: src/app/[lang]/(app)/(learn)/exam/page.tsx
-msgctxt "tBAsQc"
-msgid "Your exam’s areas, how ready you are for each, and its mock exams."
-msgstr "Le aree del tuo esame, il tuo livello di preparazione in ciascuna e le simulazioni."
-
-#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
-msgctxt "6i9xFK"
-msgid "The lessons you finish and save, ready to do again anytime."
-msgstr "Le lezioni che completi e salvi, pronte da rifare quando vuoi."
 
 #. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
@@ -480,49 +425,6 @@ msgstr "Non abbiamo trovato questa mappa"
 msgctxt "VrVzoC"
 msgid "Each chapter’s ideas on one map, to review how they connect."
 msgstr "I concetti di ogni capitolo in una mappa, per ripassare come si collegano."
-
-#: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
-msgctxt "iY3_pj"
-msgid "The questions you got wrong, why, and practice until you get them right."
-msgstr "Le domande che hai sbagliato, il perché e gli esercizi per imparare a rispondere bene."
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "OsH_hN"
-msgid "Mock exam, timed like the real one"
-msgstr "Simulazione, con gli stessi tempi dell’esame reale"
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/share-card/route.tsx
-#: src/components/pricing/free-plan.tsx
-#: src/components/pricing/studio-plans.tsx
-#: src/components/public/public-header.tsx
-#: src/components/public/public-start-bar.tsx
-#: src/components/public/public-visitor-actions.tsx
-#: src/components/public/visitor-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Crea il mio piano"
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
-msgctxt "u5_tO9"
-msgid "What you’ll study until your goal, and what it covers."
-msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "gvxNIt"
-msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
-msgstr "Dicci cosa vuoi imparare e prepareremo le tue lezioni fino a farti raggiungere il tuo obiettivo."
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "Il tuo piano in breve"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "M-d2lK"
-msgid "Calls in the language you’re learning, at your level."
-msgstr "Conversazioni nella lingua che stai imparando, al tuo livello."
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
@@ -783,6 +685,11 @@ msgstr "Le tue risposte ci aiutano a scegliere gli esempi e il tuo socio."
 msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Le tue risposte servono a personalizzare gli esempi e il tuo socio. È tutto facoltativo."
+
+#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "Il tuo socio"
 
 #: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
 msgctxt "LCU3Qs"
@@ -1705,11 +1612,6 @@ msgctxt "marketing.qBLsIO"
 msgid "Start at your level."
 msgstr "Inizia dal tuo livello."
 
-#: src/app/[lang]/challenge/[planItemId]/page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "Sfida"
-
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
 msgid "Check that it matches the code in your terminal."
@@ -1875,16 +1777,6 @@ msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "Vai alla pagina iniziale"
 
-#: src/app/[lang]/essay/[blockId]/page.tsx
-msgctxt "Jo0iJd"
-msgid "Writing practice"
-msgstr "Esercitazione di scrittura"
-
-#: src/app/[lang]/essay/answers/[attemptId]/page.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "La tua risposta"
-
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -1900,21 +1792,6 @@ msgstr "Questa mappa non è più condivisa"
 msgctxt "mindMapMaker.ZNXpkZ"
 msgid "{title}: a mind map"
 msgstr "{title}: una mappa mentale"
-
-#: src/app/[lang]/mistakes/practice/page.tsx
-msgctxt "HGnX5e"
-msgid "Practice mistakes"
-msgstr "Esercitati sugli errori"
-
-#: src/app/[lang]/mock/[blockId]/page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Simulazione d’esame"
-
-#: src/app/[lang]/pattern/[patternId]/page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "Errore ricorrente"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "2p3fev"
@@ -1987,17 +1864,23 @@ msgctxt "vx0nkZ"
 msgid "Privacy Policy"
 msgstr "Informativa sulla privacy"
 
-#: src/app/[lang]/pronunciation/page.tsx
-msgctxt "mSmk6Q"
-msgid "Say it again"
-msgstr "Dillo di nuovo"
-
 #. A public page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/public/site-closing.tsx
 msgctxt "marketing._nWqjH"
 msgid "What’s <em>your goal?</em>"
 msgstr "Qual è <em>il tuo obiettivo?</em>"
+
+#: src/app/[lang]/share-card/route.tsx
+#: src/components/pricing/free-plan.tsx
+#: src/components/pricing/studio-plans.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-start-bar.tsx
+#: src/components/public/public-visitor-actions.tsx
+#: src/components/public/visitor-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "Crea il mio piano"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/share-card/route.tsx
@@ -2064,24 +1947,6 @@ msgstr "Leggi i termini d’uso di Zoonk per conoscere le regole e le condizioni
 msgctxt "UhkSyx"
 msgid "Terms of Use"
 msgstr "Termini di servizio"
-
-#. [step-kind] A test-out page's title in the browser.
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "stepKinds.xu6eM8"
-msgid "Test"
-msgstr "Test"
-
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-#: src/components/catalog-site/course-place.tsx
-msgctxt "KGN7UU"
-msgid "This chapter"
-msgstr "Questo capitolo"
-
-#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "ZP9lOu"
-msgid "{language} {level}"
-msgstr "{language} {level}"
 
 #: src/app/auth/apple/route.ts
 msgctxt "5JUHBB"
@@ -2275,6 +2140,11 @@ msgstr "I capitoli saranno pronti quando raggiungerai questo livello."
 msgctxt "marketing.Ehu9WH"
 msgid "Part of <em>{course}</em>"
 msgstr "Parte di <em>{course}</em>"
+
+#: src/components/catalog-site/course-place.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "Questo capitolo"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"

@@ -6,12 +6,23 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/buddy/buddy-layout.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "Arkadaşın"
+
+#: src/buddy/buddy-layout.tsx
+msgctxt "6YPtag"
+msgid "Your buddy answers your questions and adjusts your plan."
+msgstr "Arkadaşın sorularını cevaplar ve planını düzenler."
+
 #: src/call/call-view.tsx
 #: src/conversation/conversation-view.tsx
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "Sohbet"
 
+#: src/challenge/challenge-page.tsx
 #: src/checkpoint/checkpoint-view.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
@@ -119,6 +130,7 @@ msgstr "Devam etmek için giriş yap"
 
 #: src/components/auth-gate.tsx
 #: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Planımı oluştur"
@@ -172,6 +184,12 @@ msgid "Loading"
 msgstr "Yüklüyoruz"
 
 #: src/components/learn/journey-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "Plan"
@@ -234,6 +252,28 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Kabul et"
 
+#: src/essay/answer-page.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Cevabın"
+
+#: src/essay/essay-page.tsx
+msgctxt "Jo0iJd"
+msgid "Writing practice"
+msgstr "Yazma alıştırması"
+
+#: src/exam/exam-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Sınavın"
+
+#: src/exam/exam-page.tsx
+msgctxt "tBAsQc"
+msgid "Your exam’s areas, how ready you are for each, and its mock exams."
+msgstr "Sınavındaki alanlar, her birine ne kadar hazır olduğun ve deneme sınavları."
+
 #: src/explain/explain-client.tsx
 msgctxt "UOYMne"
 msgid "Build a plan for {course}"
@@ -255,6 +295,7 @@ msgid "Skip to content"
 msgstr "İçeriğe geç"
 
 #: src/frame/learn-no-goal.tsx
+#: src/plan/plan-no-goal.tsx
 msgctxt "gvxNIt"
 msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
 msgstr "Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım."
@@ -273,31 +314,31 @@ msgid "New goal"
 msgstr "Yeni hedef"
 
 #: src/frame/learn-sidebar-learner.tsx
+#: src/mistakes/mistakes-page.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Yanlış defteri"
 
 #: src/frame/learn-sidebar-learner.tsx
+#: src/mind-maps/mind-map-study-page.tsx
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Zihin haritaları"
 
 #: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-page.tsx
 msgctxt "6ppMud"
 msgid "Mock exam"
 msgstr "Deneme sınavı"
 
 #: src/frame/learn-sidebar-learner.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Sınavın"
-
-#: src/frame/learn-sidebar-learner.tsx
+#: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Konuşma"
 
 #: src/frame/learn-sidebar-learner.tsx
+#: src/your-lessons/lessons-page.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Derslerin"
@@ -499,6 +540,31 @@ msgctxt "EptiEN"
 msgid "Nothing to skip: your plan already skips these lessons."
 msgstr "Atlanacak ders yok: planın bu dersleri zaten atlıyor."
 
+#: src/mistakes/mistake-practice-page.tsx
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "Yanlışlarına çalış"
+
+#: src/mistakes/mistakes-page.tsx
+msgctxt "iY3_pj"
+msgid "The questions you got wrong, why, and practice until you get them right."
+msgstr "Yanlış cevapladığın sorular, hatalarının nedenleri ve doğru cevaplayana kadar yapabileceğin alıştırmalar."
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "zP4GPk"
+msgid "Mock exams"
+msgstr "Deneme sınavları"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "OsH_hN"
+msgid "Mock exam, timed like the real one"
+msgstr "Süresi gerçek sınavla aynı olan deneme sınavı"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "Deneme sınavına gir"
+
 #. [course-heading] Page title for starting the named course as a learning goal.
 #: src/onboarding/course-start-page.tsx
 msgctxt "6e3fLf"
@@ -596,6 +662,69 @@ msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "Hedefinle başla"
 
+#: src/pattern/pattern-page.tsx
+msgctxt "KS_o38"
+msgid "Mistake pattern"
+msgstr "Tekrarlayan hata"
+
+#: src/plan/chapter-page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "Ünite"
+
+#: src/plan/chapter-page.tsx
+msgctxt "LzFnTo"
+msgid "A chapter of your plan, with its lessons and how far you are."
+msgstr "Planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
+
+#: src/plan/language-unit-page.tsx
+msgctxt "xkB-8Z"
+msgid "Unit"
+msgstr "Ünite"
+
+#: src/plan/language-unit-page.tsx
+msgctxt "9dC4eV"
+msgid "A unit of your language plan, with its lessons and how far you are."
+msgstr "Dil planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
+
+#: src/plan/plan-no-goal.tsx
+#: src/plan/subject-page.tsx
+msgctxt "u5_tO9"
+msgid "What you’ll study until your goal, and what it covers."
+msgstr "Hedefine ulaşana kadar neler çalışacağın ve hedefinin neleri kapsadığı."
+
+#: src/plan/plan-skeleton.tsx
+msgctxt "wRaHK-"
+msgid "Your plan at a glance"
+msgstr "Bir bakışta planın"
+
+#: src/pronunciation/pronunciation-page.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "Tekrar söyle"
+
+#: src/speaking/speaking-page.tsx
+msgctxt "M-d2lK"
+msgid "Calls in the language you’re learning, at your level."
+msgstr "Öğrendiğin dilde, seviyene uygun sohbetler."
+
+#. [step-kind] A test-out page's title in the browser.
+#: src/test-out/test-out-page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "Test"
+
+#: src/test-out/test-out-page.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "Bu ünite"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/test-out/test-out-page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
+
 #: src/today/reminder-goal-notice.tsx
 msgctxt "GdIZ3t"
 msgid "Your study reminder was for {goal}."
@@ -656,3 +785,8 @@ msgstr "Başladığın bir hedef"
 msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "Bu hedefi oluşturmayı tamamlamadın."
+
+#: src/your-lessons/lessons-page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "Tamamlayıp kaydettiğin dersleri istediğin zaman yeniden çalışabilirsin."
