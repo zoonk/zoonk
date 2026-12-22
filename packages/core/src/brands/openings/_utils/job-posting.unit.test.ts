@@ -101,4 +101,25 @@ describe(findPostingLinks, () => {
       "https://boards.greenhouse.io/halden/jobs/123",
     ]);
   });
+
+  it("keeps to one company's part of a job board", () => {
+    const links = [
+      "https://jobs.lever.co/halden/1",
+      "https://jobs.lever.co/rival/2",
+      "https://rival.recruitee.com/o/3",
+    ];
+
+    const jobsUrl = "https://jobs.lever.co/halden";
+
+    expect(findPostingLinks({ jobsUrl, limit: 10, links })).toStrictEqual([links[0]]);
+  });
+
+  it("reads a page of endless links in one pass", () => {
+    const links = Array.from({ length: 200_000 }, (_, id) => `https://halden.test/careers/${id}`);
+    const started = performance.now();
+    const found = findPostingLinks({ jobsUrl: "https://halden.test/careers", limit: 60, links });
+
+    expect(found).toHaveLength(60);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
 });

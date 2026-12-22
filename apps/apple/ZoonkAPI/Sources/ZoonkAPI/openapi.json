@@ -25158,6 +25158,162 @@
         }
       }
     },
+    "/brands/{brandSlug}/openings": {
+      "get": {
+        "description": "The jobs a company takes applications for now, by title.",
+        "operationId": "listBrandOpenings",
+        "security": [],
+        "summary": "List a company's jobs",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The company's open jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOpeningList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings/{openingSlug}": {
+      "get": {
+        "description": "One of a company's jobs. A closed one is still found, since people may be preparing for it.",
+        "operationId": "getBrandOpening",
+        "security": [],
+        "summary": "Get a company's job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOpening"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/brands": {
       "get": {
         "description": "The brands the person follows, newest news first, and the others they could.",
@@ -66898,6 +67054,104 @@
           "products",
           "question",
           "url"
+        ]
+      },
+      "BrandOpeningList": {
+        "type": "object",
+        "properties": {
+          "openings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningSummary"
+            }
+          }
+        },
+        "required": [
+          "openings"
+        ]
+      },
+      "BrandOpeningSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "team": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The job's title, as the company writes it"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "slug",
+          "team",
+          "title"
+        ]
+      },
+      "BrandOpening": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "team": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The job's title, as the company writes it"
+          },
+          "applyUrl": {
+            "type": "string",
+            "description": "The company's own page to apply on"
+          },
+          "asks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the posting asks for, in the language asked for, or empty until it's been read in it"
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "False once the company closed it. Plans people started from it stay"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "slug",
+          "team",
+          "title",
+          "applyUrl",
+          "asks",
+          "isOpen"
         ]
       },
       "FollowedBrandList": {

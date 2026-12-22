@@ -1,0 +1,82 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { cacheTag } from "next/cache";
+import { z } from "zod";
+import { siteTag } from "../sites/get-site";
+import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";
+
+const asksSchema = z.record(z.string(), z.array(z.string()));
+
+/** What the posting asks for, by the language it was read in. */
+function readAsks({ asks, language }: { asks: unknown; language: string }): string[] {
+  return asksSchema.safeParse(asks).data?.[language] ?? [];
+}
+
+function toSummary({ id, place, slug, team, title }: BrandOpeningSummary): BrandOpeningSummary {
+  return { id, place, slug, team, title };
+}
+
+/** A company whose page anyone can open. A page nobody claimed is private, its jobs included. */
+function findPublicCompany(brandSlug: string) {
+  return prisma.organization.findFirst({
+    select: { id: true },
+    where: {
+      brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
+      slug: brandSlug,
+    },
+  });
+}
+
+/** The jobs a company takes applications for now, by title. Null when it has no public page. */
+export async function listBrandOpenings(brandSlug: string): Promise<BrandOpeningSummary[] | null> {
+  "use cache";
+
+  const company = await findPublicCompany(brandSlug);
+
+  if (!company) {
+    return null;
+  }
+
+  cacheTag(siteTag(company.id));
+
+  const openings = await prisma.brandOpening.findMany({
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+    where: { organizationId: company.id, status: "open" },
+  });
+
+  return openings.map((opening) => toSummary(opening));
+}
+
+/** One job, closed ones included, since someone may still be preparing for it. */
+export async function getBrandOpening({
+  brandSlug,
+  language,
+  openingSlug,
+}: {
+  brandSlug: string;
+  language: string;
+  openingSlug: string;
+}): Promise<BrandOpeningView | null> {
+  "use cache";
+
+  const company = await findPublicCompany(brandSlug);
+
+  if (!company) {
+    return null;
+  }
+
+  cacheTag(siteTag(company.id));
+
+  const opening = await prisma.brandOpening.findUnique({
+    where: { organizationSlug: { organizationId: company.id, slug: openingSlug } },
+  });
+
+  return (
+    opening && {
+      ...toSummary(opening),
+      applyUrl: opening.applyUrl,
+      asks: readAsks({ asks: opening.asks, language }),
+      isOpen: opening.status === "open",
+    }
+  );
+}

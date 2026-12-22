@@ -1,4 +1,5 @@
 import { brandProfileSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
+import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
 import {
   brandFollowSchema,
   brandFollowStateSchema,
@@ -7,6 +8,8 @@ import {
   brandListQuerySchema,
   brandListSchema,
   brandNewsItemSchema,
+  brandOpeningListSchema,
+  brandOpeningPathParamsSchema,
   followedBrandListSchema,
 } from "../schemas/brands";
 import { brandPathParamsSchema } from "../schemas/paths";
@@ -49,6 +52,35 @@ export const brandPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Get a brand",
+    },
+  },
+  "/brands/{brandSlug}/openings": {
+    get: {
+      description: "The jobs a company takes applications for now, by title.",
+      operationId: "listBrandOpenings",
+      requestParams: { path: brandPathParamsSchema },
+      responses: {
+        "200": jsonResponse(brandOpeningListSchema, "The company's open jobs"),
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "List a company's jobs",
+    },
+  },
+  "/brands/{brandSlug}/openings/{openingSlug}": {
+    get: {
+      description:
+        "One of a company's jobs. A closed one is still found, since people may be preparing for it.",
+      operationId: "getBrandOpening",
+      requestParams: { path: brandOpeningPathParamsSchema, query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(brandOpeningSchema, "The job"),
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Get a company's job",
     },
   },
   "/me/brands": {

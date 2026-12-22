@@ -8,7 +8,7 @@ import { decodePage } from "../../library/sources/decode-page";
 import { PermanentDocumentError, fetchDocument } from "../../library/sources/fetch-document";
 import { sitePageTags } from "../sites/get-site";
 import { type JobPosting, readJobPosting } from "./_utils/job-posting";
-import { MAX_JOBS_PAGE_BYTES } from "./_utils/posting-links";
+import { MAX_JOBS_PAGE_BYTES, isCompanyJobsAddress } from "./_utils/posting-links";
 
 function hash(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -120,23 +120,26 @@ export async function readPosting({
   url: string;
 }): Promise<PostingReading> {
   const site = await prisma.brandSite.findFirst({
-    select: { languages: true },
+    include: { organization: { select: { domain: true } } },
     where: { claimedAt: { not: null }, organizationId, removedAt: null },
   });
 
-  if (!site) {
+  const domain = site?.organization.domain;
+
+  if (!site || !domain) {
     return { status: "notAJob" };
   }
 
-  const document = await fetchDocument(url, { maxBytes: MAX_JOBS_PAGE_BYTES }).catch(
-    (error: unknown) => {
-      if (error instanceof PermanentDocumentError) {
-        return null;
-      }
+  const document = await fetchDocument(url, {
+    allowRedirect: (target) => isCompanyJobsAddress({ domain, url: target.toString() }),
+    maxBytes: MAX_JOBS_PAGE_BYTES,
+  }).catch((error: unknown) => {
+    if (error instanceof PermanentDocumentError) {
+      return null;
+    }
 
-      throw error;
-    },
-  );
+    throw error;
+  });
 
   if (!document) {
     const { count } = await prisma.brandOpening.updateMany({

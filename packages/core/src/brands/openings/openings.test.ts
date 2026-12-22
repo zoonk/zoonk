@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
+import { getBrandOpening, listBrandOpenings } from "./get-openings";
 import { closeMissingOpenings, listDueJobsPages, readJobsPage } from "./jobs-page";
 import { readPosting } from "./read-posting";
 
@@ -33,8 +34,10 @@ function list(...urls: string[]) {
 }
 
 async function hiringCompany() {
-  const jobsUrl = `https://halden-${randomUUID()}.com/careers`;
+  const domain = `halden-${randomUUID()}.com`;
+  const jobsUrl = `https://${domain}/careers`;
   const { organization } = await brandSiteFixture({ site: { jobsUrl } });
+  await prisma.organization.update({ data: { domain }, where: { id: organization.id } });
 
   return { jobsUrl, mechanic: `${jobsUrl}/mechanic`, organizationId: organization.id };
 }
@@ -79,6 +82,21 @@ describe("Openings from a company's jobs page", () => {
     await expect(readPosting({ organizationId, url: mechanic })).resolves.toStrictEqual({
       status: "closed",
     });
+  });
+
+  it("reads the job board its own page links to, and never follows one elsewhere", async () => {
+    const { jobsUrl, organizationId } = await hiringCompany();
+    const board = "https://jobs.lever.co/halden";
+
+    serve({ [board]: list(`${board}/1`, "https://jobs.lever.co/rival/2"), [jobsUrl]: list(board) });
+
+    await expect(readJobsPage(organizationId)).resolves.toMatchObject({ listed: [`${board}/1`] });
+
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse(null, { headers: { location: "https://rival.com/careers" }, status: 302 }),
+    );
+
+    await expect(readJobsPage(organizationId)).rejects.toThrow("Refused a redirect");
   });
 
   it("closes nothing when the page shows no jobs, and never one added by hand", async () => {
@@ -157,5 +175,37 @@ describe("Openings from a company's jobs page", () => {
 
     expect(due).toContain(paying.organizationId);
     expect(due).not.toContain(free.organizationId);
+  });
+
+  it("shows open jobs on a public page, still finds a closed one, and nothing of a private page", async () => {
+    const [open, hidden] = await Promise.all([
+      brandSiteFixture(),
+      brandSiteFixture({ site: { claimedAt: null } }),
+    ]);
+
+    await prisma.brandOpening.createMany({
+      data: [
+        { asks: { en: ["Clear writing"] }, organizationId: open.organization.id, slug: "a" },
+        { organizationId: open.organization.id, slug: "b", status: "closed" as const },
+        { organizationId: hidden.organization.id, slug: "c" },
+      ].map((opening) => ({ ...opening, applyUrl: "https://apply.com", title: "Mechanic" })),
+    });
+
+    const brandSlug = open.organization.slug;
+
+    await expect(listBrandOpenings(brandSlug)).resolves.toMatchObject([{ slug: "a" }]);
+    await expect(listBrandOpenings(hidden.organization.slug)).resolves.toBeNull();
+
+    await expect(
+      getBrandOpening({ brandSlug, language: "en", openingSlug: "a" }),
+    ).resolves.toMatchObject({ asks: ["Clear writing"], isOpen: true });
+
+    await expect(
+      getBrandOpening({ brandSlug, language: "pt", openingSlug: "a" }),
+    ).resolves.toMatchObject({ asks: [] });
+
+    await expect(
+      getBrandOpening({ brandSlug, language: "en", openingSlug: "b" }),
+    ).resolves.toMatchObject({ isOpen: false });
   });
 });
