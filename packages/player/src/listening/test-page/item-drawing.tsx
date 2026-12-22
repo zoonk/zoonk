@@ -1,6 +1,9 @@
 "use client";
 
-import { chordPitchClasses } from "@zoonk/core/library/activities/templates/_utils/music";
+import {
+  chordPitchClasses,
+  noteToMidi,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { FRETBOARD_SPAN, GuitarFretboard } from "../../activities/_components/guitar-fretboard";
 import { PianoKeyboard } from "../../activities/_components/piano-keyboard";
 import {
@@ -8,7 +11,7 @@ import {
   type GuitarVoicing,
   findGuitarVoicing,
 } from "../../activities/_utils/guitar-voicing";
-import { chordMidis, noteToMidi } from "../../activities/_utils/music-notes";
+import { chordMidis } from "../../activities/_utils/music-notes";
 import { useFretboardLabels } from "../../activities/_utils/use-fretboard-labels";
 import { type TestInstrument, type TestItem } from "./test-instruments";
 import { useNames } from "./use-names";

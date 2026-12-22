@@ -28,7 +28,7 @@ export function describeActivityTemplates(ids: readonly string[]): WriterActivit
   return [...new Set(ids)].flatMap((id) => {
     const template = getActivityTemplate(id);
 
-    if (!template) {
+    if (!template || template.writtenByCode) {
       return [];
     }
 
@@ -93,9 +93,11 @@ function plannerDescription(template: ActivityTemplate): string {
 }
 
 export function listPlannerTemplates(): { description: string; explore: boolean; id: string }[] {
-  return activityTemplates.map((template) => ({
-    description: plannerDescription(template),
-    explore: isExploreTemplate(template.id),
-    id: template.id,
-  }));
+  return activityTemplates
+    .filter((template) => !template.writtenByCode)
+    .map((template) => ({
+      description: plannerDescription(template),
+      explore: isExploreTemplate(template.id),
+      id: template.id,
+    }));
 }

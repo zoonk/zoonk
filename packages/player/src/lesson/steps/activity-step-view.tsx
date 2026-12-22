@@ -22,7 +22,12 @@ export const practiceView = createOnDemand(() => import("./practice-view"));
 
 type Props = React.ComponentProps<typeof PracticeView>;
 
-function PracticeBridge({ content, picture, recap }: Pick<Props, "content" | "picture" | "recap">) {
+function PracticeBridge({
+  content,
+  picture,
+  recap,
+  score,
+}: Pick<Props, "content" | "picture" | "recap" | "score">) {
   const t = useExtracted();
   const labelId = useId();
   const bridge = content.practice?.bridge;
@@ -58,6 +63,7 @@ function PracticeBridge({ content, picture, recap }: Pick<Props, "content" | "pi
                   content={content}
                   phase="answering"
                   onAnswerChange={() => null}
+                  score={score}
                 />
               </CanvasBoundary>
             </div>
@@ -79,7 +85,14 @@ function Practice(props: Props) {
   }, [view]);
 
   if (view === "bridge") {
-    return <PracticeBridge content={props.content} picture={props.picture} recap={props.recap} />;
+    return (
+      <PracticeBridge
+        content={props.content}
+        picture={props.picture}
+        recap={props.recap}
+        score={props.score}
+      />
+    );
   }
 
   return <PracticeBody {...props} key={screen.practicingAgain ? props.phase : "original"} />;
@@ -120,6 +133,7 @@ export function ActivityStepView({
           }
         }}
         phase={result ? "checked" : "answering"}
+        score={step.score}
         picture={
           <>
             <LessonStepPicture asks step={step} />

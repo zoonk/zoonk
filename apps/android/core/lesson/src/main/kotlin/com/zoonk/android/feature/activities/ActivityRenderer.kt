@@ -17,6 +17,7 @@ import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.ActivityRoundedAnswer
+import com.zoonk.api.models.PlayScore
 
 /** [Explore] draws the canvas on an explanation screen: nothing to answer, and [ActivityProps.expected] is the solved end state when the template checks only that. */
 enum class ActivityPhase { Answering, Checked, Explore }
@@ -38,6 +39,7 @@ fun hidesAskedTotal(
  * [onComplete] gives an answer and checks it at once, for a canvas whose last move finishes it, as a match board's last pair.
  * [stepId] is the step it's drawn on, for work a canvas holds past a rotation, and [navigator] takes a limit's way on.
  * [codeLanguage] is a code runner's language as the server describes it.
+ * [score] is what a `play` set draws, sounds and listens for, worked out by core.
  */
 data class ActivityProps(
     val content: ActivityStepContent,
@@ -60,6 +62,7 @@ data class ActivityProps(
     val navigator: AppNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
     val readings: ActivityReadings? = null,
+    val score: PlayScore? = null,
 ) {
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore

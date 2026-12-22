@@ -1,6 +1,9 @@
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
-import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
+import {
+  studyBlockCompletionInputSchema,
+  studySessionTimeZoneInputSchema,
+} from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { studyBlockPathParamsSchema } from "../schemas/paths";
 import {
@@ -24,7 +27,7 @@ export const studyBlockCompletionOperations = {
     description:
       "Finishes the block and returns its result and story. Replaying a completion preserves the saved result without paying again.",
     operationId: "createStudyBlockCompletion",
-    requestBody: jsonBody(studySessionTimeZoneInputSchema),
+    requestBody: jsonBody(studyBlockCompletionInputSchema),
     requestParams: { path: studyBlockPathParamsSchema },
     responses: {
       "200": jsonResponse(studyBlockCompletionSchema, "The block's completion moment"),

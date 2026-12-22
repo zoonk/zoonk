@@ -6,6 +6,7 @@ import {
   type ActivityStepContent,
   type ActivityTemplateId,
 } from "@zoonk/core/library/activities/activity-templates";
+import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { type ComponentType } from "react";
 
 export type ActivityPhase = "answering" | "checked" | "explore";
@@ -20,6 +21,8 @@ type ActivityRendererSharedProps = {
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
   preview?: boolean;
+  /** Set only for `play`: core draws and times it, so a renderer holds no music theory. */
+  score?: PlayScore;
   showsDebrief?: boolean;
 };
 
@@ -63,6 +66,7 @@ export type ActivityStepProps = {
   recap?: React.ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;
+  score?: PlayScore;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: Exclude<ActivityPhase, "explore">;
 };

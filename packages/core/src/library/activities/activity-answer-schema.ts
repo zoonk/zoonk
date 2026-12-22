@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { playedSetSchema } from "../instruments/play-contract";
 import { namedValueSchema } from "./activity-schemas";
 import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
 import { MAX_CODE_BYTES } from "./programs/program-languages";
@@ -79,6 +80,12 @@ export const activityAnswerSchema = z
         source: z.string().max(MAX_CODE_BYTES).optional(),
       })
       .strict(),
+    z
+      .strictObject({ kind: z.literal("played"), ...playedSetSchema.shape })
+      .meta({
+        description:
+          "A `play` set as the device heard it, worth practice credit only. No sound is ever sent",
+      }),
     z.object({ kind: z.literal("pattern"), pattern: answerTextSchema }).strict(),
     z
       .object({ kind: z.literal("revealed") })

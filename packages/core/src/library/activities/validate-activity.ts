@@ -1,5 +1,6 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
+import { verifyPlay } from "../instruments/verify-play";
 import {
   type ActivityStepContent,
   type ActivityTemplate,
@@ -79,6 +80,8 @@ function fieldIssues(
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
     ...template.verifyCheck(content),
+    // Here instead of its template, which every lesson screen loads: the instruments stay on the server.
+    ...(content.template === "play" ? verifyPlay(content.fields) : []),
   ];
 }
 

@@ -22,6 +22,15 @@ export const MIN_DEVICE_DELAY_MS = -100;
 export const MAX_DEVICE_DELAY_MS = 500;
 
 const CHROMATIC_LETTERS = "C_D_EF_G_A_B";
+const LETTERS = "CDEFGAB";
+const LETTERS_PER_THIRD = 2;
+const MAX_ACCIDENTAL = 2;
+const DEFAULT_OCTAVE = 4;
+
+/** MIDI counts octaves from -1. */
+const MIDI_OCTAVE_OFFSET = 1;
+
+const ACCIDENTALS: Record<number, string> = { [-2]: "bb", [-1]: "b", 0: "", 1: "#", 2: "##" };
 
 export const CHORD_QUALITIES = [
   "augmented",
@@ -70,6 +79,65 @@ export const NOTE_PATTERN = /^[A-G](?:#|b)?[0-8]?$/u;
 
 export function chordIntervals(quality: ChordQuality): readonly IntervalName[] {
   return CHORD_INTERVALS[quality];
+}
+
+/** Notes without an octave use `octave`. */
+export function noteToMidi(note: string, octave = DEFAULT_OCTAVE): number | null {
+  const pitch = pitchClass(note);
+  const written = /\d$/u.exec(note)?.[0];
+
+  if (pitch === null) {
+    return null;
+  }
+
+  const noteOctave = written === undefined ? octave : Number(written);
+  const letterPitch = pitchClass(note.charAt(0)) ?? 0;
+  const accidental = { "#": 1, b: -1 }[note.charAt(1)] ?? 0;
+
+  return (noteOctave + MIDI_OCTAVE_OFFSET) * PITCH_CLASSES + letterPitch + accidental;
+}
+
+function wrap(value: number, by: number): number {
+  return ((value % by) + by) % by;
+}
+
+function spellAbove({
+  distance,
+  letterSteps,
+  root,
+}: {
+  distance: number;
+  letterSteps: number;
+  root: string;
+}): string {
+  const rootPitch = pitchClass(root) ?? 0;
+  const letterIndex = wrap(LETTERS.indexOf(root.charAt(0)) + letterSteps, LETTERS.length);
+  const letter = LETTERS.charAt(letterIndex);
+  const natural = pitchClass(letter) ?? 0;
+
+  const offset =
+    wrap(rootPitch + distance - natural + MAX_ACCIDENTAL, PITCH_CLASSES) - MAX_ACCIDENTAL;
+
+  return `${letter}${ACCIDENTALS[offset] ?? ""}`;
+}
+
+function rootName(note: string): string {
+  return note.replace(/\d$/u, "");
+}
+
+export function spellChord(root: string, quality: ChordQuality): string[] {
+  const name = rootName(root);
+
+  return [
+    name,
+    ...chordIntervals(quality).map((interval, index) =>
+      spellAbove({
+        distance: semitones(interval),
+        letterSteps: (index + 1) * LETTERS_PER_THIRD,
+        root: name,
+      }),
+    ),
+  ];
 }
 
 export function pitchClass(note: string): number | null {

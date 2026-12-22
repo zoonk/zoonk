@@ -6,7 +6,7 @@ import {
 import { notationEngine } from "./notation-player/notation-engine";
 
 export const musicRenderers: ActivityRendererMap<
-  "keyboardFretboard" | "notationPlayer" | "rhythmTapper"
+  "keyboardFretboard" | "notationPlayer" | "play" | "rhythmTapper"
 > = {
   keyboardFretboard: defineActivityRenderer({
     badge: ({ fields }) => (fields.byEar ? "earTraining" : null),
@@ -37,6 +37,10 @@ export const musicRenderers: ActivityRendererMap<
       return module.NotationPlayerActivity;
     },
     template: "notationPlayer",
+  }),
+  play: defineActivityRenderer({
+    load: () => import("./play/play-activity").then((module) => module.PlayActivity),
+    template: "play",
   }),
   rhythmTapper: defineActivityRenderer({
     badge: "tapAlong",

@@ -6,6 +6,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
 import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson";
+import { playFieldsSchema, playedSetSchema } from "../library/instruments/play-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
@@ -164,6 +165,8 @@ const blockPayloadSchema = z.object({
   planItemKey: z.string().nullable().default(null),
   /** Retain the subject when re-planning removes the original plan item. */
   planSkillId: z.string().nullable().default(null),
+  /** An instrument course's practice, Review or stage end: one set in place of questions, and what was heard once it's played. */
+  play: z.object({ fields: playFieldsSchema, played: playedSetSchema.nullable() }).optional(),
   /** Content's "Review" of the goal's fading and due skills, so a second tap finds it. */
   refresh: z.boolean().default(false),
   /** A short lesson before a boss rematch, on the skills the lost duel missed. */
