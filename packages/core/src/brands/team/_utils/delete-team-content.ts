@@ -5,12 +5,10 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { deleteUploadedBlob } from "../../../library/sources/upload-blob";
 import { TEAM_COURSE, endTeamStudy } from "./end-team-study";
 
-const onlyId = { select: { id: true } } as const;
-
 /**
  * For a company's page that changes hands. Whoever proved its address may be a stranger, and being
  * its owner opens everything its team could, archived or not, so what the last team kept to itself
- * is deleted with the history of its changes. Call it once the last members are gone, and delete
+ * is deleted, and the company's changes with it. Call it once the last members are gone, and delete
  * the files it returns after the transaction.
  */
 export async function deleteTeamContent(
@@ -22,26 +20,20 @@ export async function deleteTeamContent(
   const own = { organizationId, ownerId: null, visibility: "private" } as const;
   const ofTeam = { ...TEAM_COURSE, organizationId };
 
-  const ofItems = {
-    OR: [{ teamOnly: true }, { skill: own }, { steps: { some: { lesson: own } } }],
-    organizationId,
-  };
+  const documents = await tx.brandDocument.findMany({
+    where: { audience: "team", organizationId, origin: "upload" },
+  });
 
-  const [documents, ...content] = await Promise.all([
-    tx.brandDocument.findMany({ where: { audience: "team", organizationId } }),
-    tx.course.findMany({ ...onlyId, where: ofTeam }),
-    tx.chapter.findMany({ ...onlyId, where: own }),
-    tx.lesson.findMany({ ...onlyId, where: own }),
-    tx.item.findMany({ ...onlyId, where: ofItems }),
-    tx.skill.findMany({ ...onlyId, where: own }),
-    tx.mediaAsset.findMany({ ...onlyId, where: own }),
-  ]);
+  // Every change, not only the team's: one never approved names content that has no row to match.
+  await tx.contentFix.deleteMany({ where: { organizationId } });
 
-  const units = [...documents, ...content.flat()].map((row) => row.id);
+  await tx.item.deleteMany({
+    where: {
+      OR: [{ teamOnly: true }, { skill: own }, { steps: { some: { lesson: own } } }],
+      organizationId,
+    },
+  });
 
-  await tx.contentFix.deleteMany({ where: { organizationId, unitId: { in: units } } });
-
-  await tx.item.deleteMany({ where: ofItems });
   await tx.lesson.deleteMany({ where: own });
   await tx.chapter.deleteMany({ where: own });
   await tx.course.deleteMany({ where: ofTeam });
@@ -50,7 +42,7 @@ export async function deleteTeamContent(
   await tx.brandDocument.deleteMany({ where: { audience: "team", organizationId } });
   await tx.source.deleteMany({ where: own });
 
-  return documents.flatMap(({ origin, url }) => (origin === "upload" && url ? [url] : []));
+  return documents.flatMap(({ url }) => url ?? []);
 }
 
 /** Nothing opens these files anymore, so one that stays is reported, never undone. */
