@@ -2,7 +2,7 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readLessonProgressAnswers } from "../learner/facts/lesson-progress-runs";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { savedPlace } from "./_utils/saved-place";
 import { readExcusedStepIds } from "./_utils/unchecked-answers";
@@ -22,7 +22,7 @@ export async function getLessonVisit({
 }> {
   "use cache: private";
 
-  const session = isUuid(lessonId) ? await getSession() : null;
+  const session = isUuid(lessonId) ? await getLearnerSession() : null;
 
   if (!session) {
     return { resume: [], saved: false };
@@ -57,7 +57,7 @@ export async function hasStartedLesson({ lessonId }: { lessonId: string }): Prom
     return false;
   }
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return false;

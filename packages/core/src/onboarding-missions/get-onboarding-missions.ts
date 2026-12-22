@@ -2,7 +2,7 @@ import "server-only";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readGoalStops } from "../learner/facts/goal-next";
-import { readOwnedGoal } from "../learner/facts/owned-goal";
+import { readAdmittedGoal } from "../learner/facts/owned-goal";
 import { getSession } from "../users/get-session";
 import { type OnboardingMissionsView } from "./onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "./onboarding-missions-view";
@@ -16,7 +16,7 @@ export async function readOnboardingMissions(
   userId: string,
 ): Promise<OnboardingMissionsView | null> {
   const goalId = await findActiveGoalId(userId);
-  const current = goalId ? await readOwnedGoal(userId, goalId) : null;
+  const current = goalId ? await readAdmittedGoal(userId, goalId) : null;
   const active = current?.status === "active" ? current : null;
 
   const stops = active

@@ -10,7 +10,7 @@ import {
 } from "../../cache/tags";
 import { readCurrentGoal } from "../../learner/facts/learning-profile";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 
 export function tagViewGoalReads(userId: string) {
   cacheTag(
@@ -28,7 +28,7 @@ export type ViewGoalResult =
 
 /** Call inside use cache: private; resolves an owned goal or active default and tags its dependent reads. */
 export async function resolveViewGoal(goalId?: string): Promise<ViewGoalResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -38,7 +38,7 @@ export async function resolveViewGoal(goalId?: string): Promise<ViewGoalResult> 
   tagViewGoalReads(userId);
 
   if (goalId === undefined) {
-    return readCurrentGoal(userId);
+    return readCurrentGoal(session);
   }
 
   if (!goalId) {

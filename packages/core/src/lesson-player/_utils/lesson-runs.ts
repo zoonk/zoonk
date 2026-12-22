@@ -30,12 +30,14 @@ export function getRunStudySessionId(run: Pick<LearningEvent, "contentIds">): st
 /** Returns null for another learner's run or a run of another lesson. */
 export async function findLessonRun({
   client = prisma,
+  organizationId,
   lessonId,
   runId,
   userId,
 }: {
   lessonId: string;
   runId: string;
+  organizationId?: string;
   userId: string;
   client?: TransactionClient;
 }): Promise<LearningEvent | null> {
@@ -43,7 +45,22 @@ export async function findLessonRun({
     where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
   });
 
-  return run && getRunLessonId(run) === lessonId ? run : null;
+  if (!run || getRunLessonId(run) !== lessonId) {
+    return null;
+  }
+
+  if (!organizationId) {
+    return run;
+  }
+
+  const goal =
+    run.goalId &&
+    (await client.goal.findFirst({
+      select: { id: true },
+      where: { id: run.goalId, organizationId, userId },
+    }));
+
+  return goal ? run : null;
 }
 
 /** Locks against completion; returns false once finished so late grades cannot record an answer. */
