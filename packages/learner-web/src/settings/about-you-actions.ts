@@ -3,8 +3,8 @@
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
 import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/profile-question-contract";
-import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { logRefusedInput } from "../lib/refused-input";
 
 /** Null when it wasn't saved. */
 export async function answerProfileQuestionAction(

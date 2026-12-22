@@ -13,10 +13,6 @@ import {
 import { useFormatTimeOfDay } from "@zoonk/learn/_utils/time-format";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { SectionNav, type SectionNavItem } from "@zoonk/learner-web/components/learn/section-nav";
-import { usePathname } from "@zoonk/learner-web/i18n/navigation";
-import { logout } from "@zoonk/learner-web/lib/logout";
-import { getMenu } from "@zoonk/learner-web/lib/menu";
 import {
   BellIcon,
   BrainIcon,
@@ -29,17 +25,20 @@ import {
   UserRoundIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type SitePlace, useLearnerSite } from "../components/learn/learner-site";
+import { SectionNav, type SectionNavItem } from "../components/learn/section-nav";
+import { usePathname } from "../i18n/navigation";
+import { logout } from "../lib/logout";
+import { getMenu } from "../lib/menu";
 
 export type SettingsPagesShown = { plus: boolean; showLogout: boolean; showProfile: boolean };
 
-type SettingsPage = SectionNavItem<string>;
+type MenuKey = Parameters<typeof getMenu>[0];
 
-function toPage(
-  key: Parameters<typeof getMenu>[0],
-  label: string,
-  trail?: React.ReactNode,
-): SettingsPage {
-  return { label, trail, url: getMenu(key).url };
+type SettingsPage = SectionNavItem<string> & { menu: MenuKey };
+
+function toPage(menu: MenuKey, label: string, url: string = getMenu(menu).url): SettingsPage {
+  return { label, menu, url };
 }
 
 function useSettingsPages({
@@ -47,9 +46,16 @@ function useSettingsPages({
   withProfile,
 }: Pick<SettingsPagesShown, "showProfile"> & { withProfile: boolean }) {
   const t = useExtracted();
+  const { places } = useLearnerSite();
+
+  /** A page this site has nowhere to send someone for isn't listed. */
+  const toPlace = (menu: SitePlace, label: string) => {
+    const url = places[menu];
+    return url !== undefined && toPage(menu, label, url);
+  };
 
   const yours = [
-    showProfile && withProfile && toPage("profile", t("Profile")),
+    showProfile && withProfile && toPlace("profile", t("Profile")),
     toPage(
       "appearance",
       t({
@@ -59,8 +65,8 @@ function useSettingsPages({
       }),
     ),
     toPage("reminders", t("Reminders")),
-    toPage("aboutYou", t("About you")),
-    toPage(
+    toPlace("aboutYou", t("About you")),
+    toPlace(
       "howYouLearn",
       t({
         description:
@@ -68,7 +74,7 @@ function useSettingsPages({
         message: "How you learn",
       }),
     ),
-    toPage("memory", t("Memory")),
+    toPlace("memory", t("Memory")),
     toPage(
       "privacy",
       t({
@@ -81,12 +87,12 @@ function useSettingsPages({
   ].filter((item) => item !== false);
 
   const plan = [
-    toPage("subscription", t("Subscription")),
-    toPage(
+    toPlace("subscription", t("Subscription")),
+    toPlace(
       "support",
       t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
     ),
-  ];
+  ].filter((item) => item !== false);
 
   return { label: t("Settings"), plan, yours };
 }
@@ -96,7 +102,8 @@ export function SettingsNavLinks(shown: SettingsPagesShown) {
   const onProfile = usePathname() === getMenu("profile").url;
   const showProfile = shown.showProfile || onProfile;
   const { label, plan, yours } = useSettingsPages({ ...shown, showProfile, withProfile: true });
-  const first = getMenu(showProfile ? "profile" : "appearance").url;
+  const ownProfile = yours.some((item) => item.url === getMenu("profile").url);
+  const first = getMenu(ownProfile ? "profile" : "appearance").url;
 
   return (
     <SectionNav
@@ -107,15 +114,15 @@ export function SettingsNavLinks(shown: SettingsPagesShown) {
   );
 }
 
-const ICONS: Partial<Record<string, React.ReactNode>> = {
-  [getMenu("aboutYou").url]: <UserRoundIcon />,
-  [getMenu("appearance").url]: <SlidersHorizontalIcon />,
-  [getMenu("howYouLearn").url]: <LightbulbIcon />,
-  [getMenu("memory").url]: <BrainIcon />,
-  [getMenu("privacy").url]: <ShieldIcon />,
-  [getMenu("reminders").url]: <BellIcon />,
-  [getMenu("subscription").url]: <SparklesIcon />,
-  [getMenu("support").url]: <LifeBuoyIcon />,
+const ICONS: Partial<Record<MenuKey, React.ReactNode>> = {
+  aboutYou: <UserRoundIcon />,
+  appearance: <SlidersHorizontalIcon />,
+  howYouLearn: <LightbulbIcon />,
+  memory: <BrainIcon />,
+  privacy: <ShieldIcon />,
+  reminders: <BellIcon />,
+  subscription: <SparklesIcon />,
+  support: <LifeBuoyIcon />,
 };
 
 const LEADING_CLASS = "text-muted-foreground [&_svg]:size-4";
@@ -126,7 +133,7 @@ function SettingsGroup({ items }: { items: SettingsPage[] }) {
       {items.map((item) => (
         <ListRowLink href={item.url} key={item.url}>
           <ListRowLeading aria-hidden="true" className={LEADING_CLASS}>
-            {ICONS[item.url]}
+            {ICONS[item.menu]}
           </ListRowLeading>
           <ListRowBody>
             <ListRowContent>
@@ -197,13 +204,13 @@ function useHubTrails({
   buddy,
   memory,
   reminders,
-}: SettingsHubValues): Partial<Record<string, React.ReactNode>> {
+}: SettingsHubValues): Partial<Record<MenuKey, React.ReactNode>> {
   const t = useExtracted();
 
   return {
-    [getMenu("aboutYou").url]: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
-    [getMenu("appearance").url]: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
-    [getMenu("memory").url]: memory ? (
+    aboutYou: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
+    appearance: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
+    memory: memory ? (
       <>
         <span aria-hidden="true">{memory}</span>
         <span className="sr-only">
@@ -211,7 +218,7 @@ function useHubTrails({
         </span>
       </>
     ) : null,
-    [getMenu("reminders").url]: reminders && <RemindersValue reminders={reminders} />,
+    reminders: reminders && <RemindersValue reminders={reminders} />,
   };
 }
 
@@ -223,12 +230,11 @@ export function SettingsHubLists({
   const t = useExtracted();
   const { label, plan, yours } = useSettingsPages({ ...shown, withProfile: false });
   const trails = useHubTrails(values);
-  const subscriptionUrl = getMenu("subscription").url;
 
-  const valued = yours.map((item) => ({ ...item, trail: trails[item.url] || undefined }));
+  const valued = yours.map((item) => ({ ...item, trail: trails[item.menu] || undefined }));
 
   const plans = plan.map((item) =>
-    item.url === subscriptionUrl && shown.plus
+    item.menu === "subscription" && shown.plus
       ? {
           ...item,
           trail: t({
@@ -244,7 +250,7 @@ export function SettingsHubLists({
   return (
     <nav aria-label={label} className="flex flex-col gap-6">
       <SettingsGroup items={valued} />
-      <SettingsGroup items={plans} />
+      {plans.length > 0 && <SettingsGroup items={plans} />}
       {shown.showLogout && <LogoutGroup />}
     </nav>
   );

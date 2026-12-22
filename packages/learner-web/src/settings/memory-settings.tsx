@@ -7,7 +7,7 @@ import {
   setMemoryEnabledAction,
   undoMemoryChangesAction,
   updateMemoryFactAction,
-} from "@zoonk/learner-web/settings/memory-actions";
+} from "./memory-actions";
 
 export function MemorySettings({ memory }: { memory: MemoryView }) {
   const actions: MemoryActions = {

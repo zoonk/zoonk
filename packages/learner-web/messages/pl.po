@@ -7,6 +7,7 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #: src/buddy/buddy-layout.tsx
+#: src/settings/appearance-page.tsx
 msgctxt "FRwDt3"
 msgid "Your buddy"
 msgstr "Twój kumpel"
@@ -33,6 +34,7 @@ msgstr "Wyzwanie"
 #: src/components/login-bar-link.tsx
 #: src/frame/learn-sidebar.tsx
 #: src/lesson/lesson-guest-gate.tsx
+#: src/settings/settings-account-button.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Zaloguj się"
@@ -40,11 +42,13 @@ msgstr "Zaloguj się"
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
 #: src/components/course-start/course-start-failure.tsx
+#: src/settings/settings-account-button.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Załóż bezpłatne konto"
 
 #: src/components/account/account-dropdown-item.tsx
+#: src/settings/settings-links.tsx
 msgctxt "PlBReU"
 msgid "Log out"
 msgstr "Wyloguj się"
@@ -68,12 +72,14 @@ msgid "Pricing"
 msgstr "Cennik"
 
 #: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
 msgctxt "R_6nsx"
 msgid "Subscription"
 msgstr "Subskrypcja"
 
 #. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
 #: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
 msgctxt "subscriberPlanName"
 msgid "Plus"
 msgstr "Plus"
@@ -90,12 +96,16 @@ msgid "Certificates"
 msgstr "Certyfikaty"
 
 #: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+#: src/settings/settings-page.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Ustawienia"
 
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
 msgctxt "SENRqu"
 msgid "Help"
 msgstr "Pomoc"
@@ -702,6 +712,102 @@ msgstr "Twój plan w skrócie"
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "Powiedz to jeszcze raz"
+
+#: src/settings/about-you-list.tsx
+msgctxt "T4HBHi"
+msgid "Your answers shape your examples and your buddy."
+msgstr "Twoje odpowiedzi pomagają dopasować przykłady i twojego kumpla."
+
+#: src/settings/about-you-list.tsx
+#: src/settings/about-you-page.tsx
+#: src/settings/about-you-question-page.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "O tobie"
+
+#: src/settings/about-you-page.tsx
+msgctxt "40quiV"
+msgid "Your answers shape your examples and your buddy. Everything is optional."
+msgstr "Twoje odpowiedzi pomagają dopasować przykłady i kumpla do ciebie. Wszystko jest opcjonalne."
+
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#: src/settings/appearance-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PCSt5T"
+msgid "Preferences"
+msgstr "Preferencje"
+
+#. A page inside Settings with the learner's own sentences about how they learn.
+#: src/settings/how-you-learn-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Sposób nauki"
+
+#: src/settings/memory-page.tsx
+msgctxt "LCU3Qs"
+msgid "See, correct or delete what Zoonk remembers about you."
+msgstr "Zobacz, popraw lub usuń to, co Zoonk o tobie pamięta."
+
+#: src/settings/memory-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "dVx3yz"
+msgid "Memory"
+msgstr "Pamięć"
+
+#: src/settings/privacy-page.tsx
+msgctxt "s8-igB"
+msgid "Your usage data, a copy of your data, and deleting your account."
+msgstr "Dane o korzystaniu z aplikacji, kopia twoich danych i usuwanie konta."
+
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#: src/settings/privacy-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "settingsPrivacy"
+msgid "Privacy"
+msgstr "Prywatność"
+
+#: src/settings/reminders-page.tsx
+msgctxt "cwph5l"
+msgid "Choose when Zoonk reminds you to study, by email or push notification."
+msgstr "Wybierz, kiedy Zoonk ma przypominać ci o nauce e-mailem lub powiadomieniem push."
+
+#: src/settings/reminders-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "-vBFap"
+msgid "Reminders"
+msgstr "Przypomnienia"
+
+#: src/settings/settings-aside.tsx
+#: src/settings/settings-layout.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "Twoje konto"
+
+#: src/settings/settings-links.tsx
+msgctxt "itPgxd"
+msgid "Profile"
+msgstr "Profil"
+
+#. [setting] Study reminders are off: the value beside the Reminders row in Settings
+#: src/settings/settings-links.tsx
+msgctxt "remindersOff"
+msgid "Off"
+msgstr "Wył."
+
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#: src/settings/settings-links.tsx
+msgctxt "v9voib"
+msgid "{answered} of {total}"
+msgstr "{answered} z {total}"
+
+#: src/settings/settings-links.tsx
+msgctxt "hH9Oht"
+msgid "{count, plural, one {# saved} other {# saved}}"
+msgstr "{count, plural, other {Zapisano #}}"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

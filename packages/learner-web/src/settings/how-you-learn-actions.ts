@@ -3,7 +3,7 @@
 import { addSaying } from "@zoonk/core/profile/sayings/add-saying";
 import { editSaying, removeSaying } from "@zoonk/core/profile/sayings/change-saying";
 import { sayingEditSchema, sayingInputSchema } from "@zoonk/core/profile/sayings/saying-contract";
-import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { logRefusedInput } from "../lib/refused-input";
 
 export async function addSayingAction(text: string): Promise<boolean> {
   const parsed = sayingInputSchema.safeParse({ text });

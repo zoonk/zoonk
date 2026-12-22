@@ -1,17 +1,20 @@
 "use client";
 
-import { setNewsletterAction } from "@/lib/newsletter-actions";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RemindersScreen } from "@zoonk/learn/reminders/reminders-screen";
-import { getRemindersSignUpHref } from "@zoonk/learner-web/lib/reminders/reminders-sign-up-href";
-import { updateStudyReminderAction } from "@zoonk/learner-web/lib/reminders/study-reminder-actions";
+import { getRemindersSignUpHref } from "../lib/reminders/reminders-sign-up-href";
+import { updateStudyReminderAction } from "../lib/reminders/study-reminder-actions";
+
+export type SetNewsletter = (input: { locale: string; subscribed: boolean }) => Promise<boolean>;
 
 export function RemindersSettings({
   reminder,
+  setNewsletter,
   subscribed,
 }: {
   reminder: StudyReminderView;
+  setNewsletter?: SetNewsletter;
   subscribed: boolean | null;
 }) {
   const locale = useAppLocale();
@@ -19,9 +22,9 @@ export function RemindersSettings({
   return (
     <RemindersScreen
       newsletter={
-        subscribed === null
-          ? undefined
-          : { onChange: (next) => setNewsletterAction({ locale, subscribed: next }), subscribed }
+        setNewsletter && subscribed !== null
+          ? { onChange: (next) => setNewsletter({ locale, subscribed: next }), subscribed }
+          : undefined
       }
       reminder={reminder}
       save={(change) => updateStudyReminderAction({ ...change, locale })}

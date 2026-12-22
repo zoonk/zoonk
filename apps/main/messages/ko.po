@@ -38,7 +38,6 @@ msgid "Pricing"
 msgstr "요금제"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
 #: src/app/[lang]/device/page.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-visitor-actions.tsx
@@ -84,7 +83,6 @@ msgstr "블로그"
 
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 #: src/components/public/public-footer.tsx
@@ -277,39 +275,27 @@ msgid "Quick explanations"
 msgstr "간단한 설명"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/page.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "설정"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "itPgxd"
 msgid "Profile"
 msgstr "프로필"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/[question]/page.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
 msgctxt "c2z6MR"
 msgid "About you"
 msgstr "내 정보"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
 msgctxt "dVx3yz"
 msgid "Memory"
 msgstr "메모리"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
@@ -323,17 +309,12 @@ msgid "Appearance"
 msgstr "화면 설정"
 
 #. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
-#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
 msgctxt "PCSt5T"
 msgid "Preferences"
 msgstr "환경설정"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
 msgctxt "-vBFap"
 msgid "Reminders"
 msgstr "알림"
@@ -442,61 +423,6 @@ msgstr "Zoonk 팔로우하기"
 msgctxt "f2NTZG"
 msgid "{count, plural, one {# place} other {# places}}"
 msgstr "{count, plural, other {#곳}}"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/components/pricing/free-plan.tsx
-msgctxt "d82w2J"
-msgid "Create a free account"
-msgstr "무료 계정 만들기"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-aside.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "95pnlV"
-msgid "Your account"
-msgstr "내 계정"
-
-#. A page inside Settings with the learner's own sentences about how they learn.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "학습 방식"
-
-#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "settingsPrivacy"
-msgid "Privacy"
-msgstr "개인정보 보호"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "로그아웃"
-
-#. [setting] Study reminders are off: the value beside the Reminders row in Settings
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "remindersOff"
-msgid "Off"
-msgstr "꺼짐"
-
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "v9voib"
-msgid "{answered} of {total}"
-msgstr "{answered}/{total}"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "hH9Oht"
-msgid "{count, plural, one {# saved} other {# saved}}"
-msgstr "{count, plural, other {#개 저장됨}}"
-
-#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "subscriberPlanName"
-msgid "Plus"
-msgstr "Plus"
 
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 msgctxt "IPuXf7"
@@ -676,25 +602,15 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "저장"
 
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "답변을 바탕으로 예시와 짝꿍이 달라져요."
+#: src/app/[lang]/(app)/(settings)/settings/privacy/account-data.tsx
+msgctxt "ZTyMjO"
+msgid "Your data"
+msgstr "내 데이터"
 
-#: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
-msgctxt "40quiV"
-msgid "Your answers shape your examples and your buddy. Everything is optional."
-msgstr "답변에 맞춰 예시와 짝꿍이 달라져요. 모든 항목은 선택 사항이에요."
-
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
-msgctxt "FRwDt3"
-msgid "Your buddy"
-msgstr "내 짝꿍"
-
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "Zoonk가 기억하는 내 정보를 확인하고 수정하거나 삭제하세요."
+#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "내 계정"
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
 msgctxt "wyxJrL"
@@ -753,21 +669,6 @@ msgstr "계정을 삭제해도 Google Play에서 구독한 Plus는 해지되지 
 msgctxt "y8jK2R"
 msgid "A copy of your data"
 msgstr "내 데이터 사본"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "s8-igB"
-msgid "Your usage data, a copy of your data, and deleting your account."
-msgstr "이용 데이터, 내 데이터 사본, 계정 삭제."
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "ZTyMjO"
-msgid "Your data"
-msgstr "내 데이터"
-
-#: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
-msgctxt "cwph5l"
-msgid "Choose when Zoonk reminds you to study, by email or push notification."
-msgstr "Zoonk에서 이메일이나 푸시 알림으로 학습 알림을 받을 시간을 선택하세요."
 
 #: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
 msgctxt "GI_Yxa"
@@ -5920,6 +5821,11 @@ msgstr "대학교에서도 사용할 수 있나요?"
 msgctxt "marketing.6ynLKW"
 msgid "School and college: a study plan from your class material | Zoonk"
 msgstr "중고등학교와 대학: 내 수업 자료로 세우는 학습 계획 | Zoonk"
+
+#: src/components/pricing/free-plan.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "무료 계정 만들기"
 
 #. On the Free card, in the button's place, for a learner who has Plus: everything listed on this card is part of what they already have.
 #: src/components/pricing/free-plan.tsx

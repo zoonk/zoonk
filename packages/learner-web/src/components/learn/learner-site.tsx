@@ -7,13 +7,18 @@ import { type ComponentType, createContext, use } from "react";
  * each one is. A page left out is never linked to.
  */
 export type SitePlace =
+  | "aboutYou"
   | "activity"
   | "certificates"
   | "courses"
   | "energy"
+  | "howYouLearn"
   | "level"
+  | "memory"
+  | "mindMaps"
   | "patterns"
   | "pricing"
+  | "profile"
   | "score"
   | "stats"
   | "subscription"

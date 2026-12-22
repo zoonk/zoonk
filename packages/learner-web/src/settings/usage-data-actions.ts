@@ -1,7 +1,7 @@
 "use server";
 
 import { updateLearningProfile } from "@zoonk/core/profile/update-learning-profile";
-import { getSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import {
   USAGE_DATA_COOKIE,
   USAGE_DATA_COOKIE_MAX_AGE,
@@ -15,7 +15,7 @@ export async function setShareUsageDataAction(shareUsageData: unknown): Promise<
     return false;
   }
 
-  const [cookieStore, session] = await Promise.all([cookies(), getSession()]);
+  const [cookieStore, session] = await Promise.all([cookies(), getLearnerSession()]);
 
   cookieStore.set(USAGE_DATA_COOKIE, formatUsageDataCookie(shareUsageData), {
     maxAge: USAGE_DATA_COOKIE_MAX_AGE,

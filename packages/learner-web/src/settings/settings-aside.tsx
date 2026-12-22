@@ -1,4 +1,4 @@
-import { getSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 
@@ -19,7 +19,7 @@ async function Account({ email }: { email: string }) {
 }
 
 export async function SettingsAside() {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   return session && !session.user.isAnonymous && <Account email={session.user.email} />;
 }

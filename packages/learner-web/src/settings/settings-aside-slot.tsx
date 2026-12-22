@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { usePathname } from "../i18n/navigation";
 
 /**
  * What the section's aside holds, page by page: what one page adds, which is the same for

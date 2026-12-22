@@ -60,7 +60,7 @@ export function LearnSidebarFeedback() {
   );
 }
 
-type StudyMenu = "exam" | "lessons" | "mindMaps" | "mistakes" | "mock" | "speaking";
+type StudyMenu = "exam" | "lessons" | "mistakes" | "mock" | "speaking";
 
 function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

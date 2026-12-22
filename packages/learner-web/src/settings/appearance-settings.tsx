@@ -5,13 +5,13 @@ import {
   AppearanceScreen,
   type AppearanceView,
 } from "@zoonk/learn/appearance/appearance-screen";
-import { usePathname } from "@zoonk/learner-web/i18n/navigation";
-import { switchLanguage } from "@zoonk/learner-web/i18n/switch-language";
+import { usePathname } from "../i18n/navigation";
+import { switchLanguage } from "../i18n/switch-language";
 import {
   saveBuddyAction,
   setHomeCountryAction,
   setSoundsEnabledAction,
-} from "@zoonk/learner-web/settings/appearance-actions";
+} from "./appearance-actions";
 
 const APPEARANCE_ACTIONS: AppearanceActions = {
   saveBuddy: saveBuddyAction,
