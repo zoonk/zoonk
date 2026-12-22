@@ -1,5 +1,5 @@
 // Imported by scripts/worktree/sweep.mts before node_modules exist, so nothing here may come from node_modules.
-import { type Dirent, lstatSync, readdirSync } from "node:fs";
+import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, renameSync } from "node:fs";
 import path from "node:path";
 import { MS_PER_HOUR } from "../../packages/utils/src/date.ts";
 
@@ -37,6 +37,9 @@ const XCODE_OUTPUTS = new Set([
   "SourcePackages",
 ]);
 
+/** Local workflow runs and test results sit inside build folders, and no build brings them back. */
+const KEPT_IN_OUTPUTS = ["reports", "test-results", "workflow-data"];
+
 function isXcodeBuildFolder(names: Set<string>): boolean {
   return names.has("info.plist") && [...XCODE_OUTPUTS].some((name) => names.has(name));
 }
@@ -71,6 +74,12 @@ export function readEntries(directory: string): Dirent[] {
   } catch {
     return [];
   }
+}
+
+/** Only what an earlier sweep put back is left in it. */
+function isSwept(output: string): boolean {
+  const entries = readEntries(output);
+  return entries.length > 0 && entries.every(({ name }) => KEPT_IN_OUTPUTS.includes(name));
 }
 
 export function findBuildOutputs({
@@ -108,14 +117,16 @@ export function findBuildOutputs({
 
     const targets =
       inWorktree && depth === 0 && names.has("apps")
-        ? folders.filter(({ name }) => name === "apps")
+        ? folders.filter(({ name }) => name === "apps" || name === "scripts")
         : folders;
 
     for (const { name } of targets) {
       const child = path.join(directory, name);
 
       if (isBuildOutput({ inWorktree, name, siblings: names })) {
-        found.push(child);
+        if (!isSwept(child)) {
+          found.push(child);
+        }
       } else if (depth < MAX_DEPTH && !(inWorktree && name === "node_modules")) {
         visit(child, depth + 1);
       }
@@ -127,12 +138,22 @@ export function findBuildOutputs({
 }
 
 /**
- * The app a worktree's build belongs to. Its servers, builds and tests run inside that folder, while
- * an agent's session sits at the worktree's root for as long as its thread is open.
+ * The app, or the tool in `scripts`, a worktree's build belongs to. Its servers, builds and tests
+ * run inside that folder, while an agent's session sits at the worktree's root for as long as its thread is open.
  */
 export function outputOwner({ output, worktree }: { output: string; worktree: string }): string {
-  const [group = "", app = ""] = path.relative(worktree, output).split(path.sep);
-  return path.join(worktree, group, app);
+  const [group = "", name = ""] = path.relative(worktree, output).split(path.sep);
+  return path.join(worktree, group, name);
+}
+
+/** Moves a build out at once, so another one never finds it half gone, and puts back what no build remakes. */
+export function moveBuildOutput({ output, to }: { output: string; to: string }): void {
+  renameSync(output, to);
+
+  for (const name of KEPT_IN_OUTPUTS.filter((kept) => existsSync(path.join(to, kept)))) {
+    mkdirSync(output, { recursive: true });
+    renameSync(path.join(to, name), path.join(output, name));
+  }
 }
 
 /** Stops at the first recent change, so a build in use, which can hold thousands of files, reads fast. */

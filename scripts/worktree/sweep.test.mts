@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, realpathSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,6 +15,7 @@ import {
   LOW_DISK_FREE_BYTES,
   changedSince,
   findBuildOutputs,
+  moveBuildOutput,
   shouldSkipAutomaticSweep,
 } from "./sweep.mts";
 
@@ -44,6 +53,8 @@ describe(findBuildOutputs, () => {
       "apps/android/core/ui/build.gradle.kts",
       "apps/android/core/ui/build/",
       "apps/main/node_modules/.bin/",
+      "apps/api/.next/workflow-data/world.db",
+      "scripts/marketing/studio/.next/server/",
       "packages/ui/src/build/index.ts",
       "tmp/review/build/REPORT.md",
     ]);
@@ -57,6 +68,7 @@ describe(findBuildOutputs, () => {
         "apps/apple/ZoonkCore/.build",
         "apps/main/.next",
         "apps/main/.next-e2e",
+        "scripts/marketing/studio/.next",
       ].map((path) => join(root, path)),
     );
   });
@@ -111,6 +123,26 @@ describe(findBuildOutputs, () => {
     const root = makeTree(["apps/main/node_modules/zod/"]);
 
     expect(findBuildOutputs({ inWorktree: false, root, skip: new Set([root]) })).toStrictEqual([]);
+  });
+});
+
+describe(moveBuildOutput, () => {
+  it("leaves local workflow runs and test results where they were", () => {
+    const root = makeTree([
+      ".next/server/page.js",
+      ".next/workflow-data/world.db",
+      "build/intermediates/classes.dex",
+      "build/reports/lint.html",
+      "build/test-results/run.xml",
+      "trash/",
+    ]);
+
+    moveBuildOutput({ output: join(root, ".next"), to: join(root, "trash/next") });
+    moveBuildOutput({ output: join(root, "build"), to: join(root, "trash/build") });
+
+    expect(readdirSync(join(root, ".next"))).toStrictEqual(["workflow-data"]);
+    expect(existsSync(join(root, ".next/workflow-data/world.db"))).toBe(true);
+    expect(readdirSync(join(root, "build")).toSorted()).toStrictEqual(["reports", "test-results"]);
   });
 });
 

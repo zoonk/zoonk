@@ -9,7 +9,6 @@ import {
   lstatSync,
   mkdirSync,
   realpathSync,
-  renameSync,
   rmSync,
   statfsSync,
 } from "node:fs";
@@ -39,6 +38,7 @@ import {
   IDLE_MS,
   changedSince,
   findBuildOutputs,
+  moveBuildOutput,
   outputOwner,
   readEntries,
   shouldSkipAutomaticSweep,
@@ -50,6 +50,7 @@ export {
   LOW_DISK_FREE_BYTES,
   changedSince,
   findBuildOutputs,
+  moveBuildOutput,
   shouldSkipAutomaticSweep,
 } from "./sweep-outputs.mts";
 
@@ -114,13 +115,10 @@ function report(line: string): void {
   appendFileSync(logPath, stamped);
 }
 
-/**
- * Moves the folder into the trash, which the sweep empties once everything is moved, so a build that
- * starts meanwhile finds it either whole or gone, never half deleted.
- */
+/** The sweep empties the trash once everything is moved. */
 function moveToTrash(target: string): void {
   try {
-    renameSync(target, path.join(trashDirectory, randomUUID()));
+    moveBuildOutput({ output: target, to: path.join(trashDirectory, randomUUID()) });
     report(`Removed ${target}`);
   } catch (error) {
     report(`Kept ${target}: ${error instanceof Error ? error.message : String(error)}`);
