@@ -202,9 +202,9 @@ describe("a page given to someone else", () => {
 
     await expect(findBrandSubscription({ organizationId })).resolves.toBeNull();
 
-    await expect(openBillingPortal({ organizationId })).resolves.toStrictEqual({
-      status: "noPlan",
-    });
+    await expect(
+      openBillingPortal.bind({})?.read(actorOf(organization, winner)),
+    ).resolves.toStrictEqual({ problem: "gone", status: "refused" });
 
     await expect(listCompanyInvoices({ organizationId })).resolves.toMatchObject({ invoices: [] });
 
