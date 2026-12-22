@@ -13,7 +13,6 @@
   "session_block_questions": "cc4a08a3b4ea318fd88af2095e1b260c6aec625ab9943331a2249d300af470f2",
   "session_block_rematch": "29e8b3c621080bcee3437e417f7ba48da8427c3c9792f3ca37712aa2de41c6cf",
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
-  "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
   "session_day_done_caption": "09d26039d5b9f95265d634343794ecd7b633daa5ea33f1c518ab12ee3d1b5844",
   "session_defer_dated_mock": "1c1933f41b669eced33477cfd134d29c8fcd63e2c9cfc67c39c06aeb192efed8",
   "session_defer_mock": "36b9099c65f38febda4f7472c274f7442517bf7d24ba7137d42951e0e17ed5d2",
@@ -52,7 +51,6 @@
     <!-- The name of a study step: the week's live voice call in the language being learned. -->
     <string name="session_block_conversation">会話</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
-    <string name="session_block_what_you_know">すでに知っていること</string>
     <string name="session_block_new_lesson">新しいレッスン</string>
     <string name="session_block_practice_mistakes">間違えたところの練習</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
