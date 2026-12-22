@@ -3,8 +3,11 @@ import { type Dirent, lstatSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { MS_PER_HOUR } from "../../packages/utils/src/date.ts";
 
-/** Build output nobody touched for this long belongs to a task that stopped; one that resumes rebuilds. */
-export const IDLE_MS = 12 * MS_PER_HOUR;
+/**
+ * Build output nobody touched for this long belongs to a task that moved on; one that resumes
+ * rebuilds. Parallel agents write hundreds of gigabytes a day, so a longer wait fills the disk.
+ */
+export const IDLE_MS = 2 * MS_PER_HOUR;
 export const AUTO_SWEEP_COOLDOWN_MS = MS_PER_HOUR;
 const LOW_DISK_FREE_GB = 50;
 const GIGABYTE = 1024 ** 3;
@@ -12,7 +15,7 @@ export const LOW_DISK_FREE_BYTES = LOW_DISK_FREE_GB * GIGABYTE;
 
 // Deep enough for a scratch or review folder's copied checkout, such as task/build/lane/apple/DerivedData.
 const MAX_DEPTH = 6;
-/** Xcode logs a build two folders below its build folder, which is where `lastChange` looks. */
+/** Xcode logs a build two folders below its build folder, which is where `changedSince` looks. */
 const CHANGE_DEPTH = 3;
 const SKIPPED_DIRECTORIES = new Set([".git", "Logs", "src"]);
 
@@ -53,6 +56,10 @@ function isBuildOutput({
 
   if (name === "build" || name === ".gradle" || name === ".kotlin") {
     return GRADLE_SCRIPTS.some((script) => siblings.has(script));
+  }
+
+  if (name === ".build") {
+    return siblings.has("Package.swift");
   }
 
   return name === "node_modules" && !inWorktree;
@@ -119,20 +126,37 @@ export function findBuildOutputs({
   return found;
 }
 
-export function lastChange(target: string, depth = CHANGE_DEPTH): number {
+/**
+ * The app a worktree's build belongs to. Its servers, builds and tests run inside that folder, while
+ * an agent's session sits at the worktree's root for as long as its thread is open.
+ */
+export function outputOwner({ output, worktree }: { output: string; worktree: string }): string {
+  const [group = "", app = ""] = path.relative(worktree, output).split(path.sep);
+  return path.join(worktree, group, app);
+}
+
+/** Stops at the first recent change, so a build in use, which can hold thousands of files, reads fast. */
+export function changedSince({
+  depth = CHANGE_DEPTH,
+  since,
+  target,
+}: {
+  depth?: number;
+  since: number;
+  target: string;
+}): boolean {
   const stats = lstatSync(target, { throwIfNoEntry: false });
 
-  if (!stats) {
-    return 0;
+  if (!stats || stats.mtimeMs > since) {
+    return Boolean(stats);
   }
 
-  if (!stats.isDirectory() || depth === 0) {
-    return stats.mtimeMs;
-  }
-
-  return readEntries(target).reduce(
-    (newest, entry) => Math.max(newest, lastChange(path.join(target, entry.name), depth - 1)),
-    stats.mtimeMs,
+  return (
+    stats.isDirectory() &&
+    depth > 0 &&
+    readEntries(target).some((entry) =>
+      changedSince({ depth: depth - 1, since, target: path.join(target, entry.name) }),
+    )
   );
 }
 

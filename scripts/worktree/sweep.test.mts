@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import {
   AUTO_SWEEP_COOLDOWN_MS,
   LOW_DISK_FREE_BYTES,
+  changedSince,
   findBuildOutputs,
-  lastChange,
+  outputOwner,
   shouldSkipAutomaticSweep,
 } from "./sweep.mts";
 
@@ -36,6 +37,8 @@ describe(findBuildOutputs, () => {
       "apps/apple/DerivedData/Make/info.plist",
       "apps/apple/DerivedData/Make/Build/",
       "apps/apple/DerivedData/Make/Logs/Test/run.xcresult/",
+      "apps/apple/ZoonkCore/Package.swift",
+      "apps/apple/ZoonkCore/.build/debug/",
       "apps/android/settings.gradle.kts",
       "apps/android/build/",
       "apps/android/.gradle/",
@@ -52,6 +55,7 @@ describe(findBuildOutputs, () => {
         "apps/android/build",
         "apps/android/core/ui/build",
         "apps/apple/DerivedData/Make/Build",
+        "apps/apple/ZoonkCore/.build",
         "apps/main/.next",
         "apps/main/.next-e2e",
       ].map((path) => join(root, path)),
@@ -111,7 +115,15 @@ describe(findBuildOutputs, () => {
   });
 });
 
-describe(lastChange, () => {
+describe(outputOwner, () => {
+  it("names the app a nested build belongs to, not the worktree an agent's session sits in", () => {
+    expect(outputOwner({ output: "/wt/apps/apple/ZoonkCore/.build", worktree: "/wt" })).toBe(
+      "/wt/apps/apple",
+    );
+  });
+});
+
+describe(changedSince, () => {
   it("sees a build log written a few folders down", () => {
     const root = makeTree(["DerivedData/Make/Logs/Build/run.xcactivitylog"]);
     const old = new Date("2026-01-01T00:00:00Z");
@@ -120,7 +132,10 @@ describe(lastChange, () => {
       utimesSync(join(root, path), old, old);
     }
 
-    expect(lastChange(join(root, "DerivedData"))).toBeGreaterThan(old.getTime());
+    const target = join(root, "DerivedData");
+
+    expect(changedSince({ since: old.getTime(), target })).toBe(true);
+    expect(changedSince({ since: Date.now() + 1000, target })).toBe(false);
   });
 });
 
