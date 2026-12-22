@@ -1,7 +1,7 @@
 import { ThemeImage } from "./theme-image";
 import { ThemeVideo } from "./theme-video";
 
-/** One under the other on a phone, where two side by side would cut the second; a row from `sm`. */
+/** One to three screens: under each other on a phone, sharing one row from `sm`. */
 export function Screens({ children }: { children: React.ReactNode }) {
   return (
     <div
@@ -9,8 +9,6 @@ export function Screens({ children }: { children: React.ReactNode }) {
       className="blog-wide blog-screens not-prose"
       data-tone="sky"
       role="group"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A row that scrolls must take keyboard focus to scroll with the arrow keys.
-      tabIndex={0}
     >
       {children}
     </div>

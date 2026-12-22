@@ -62,13 +62,14 @@ export function PostOpening({ post }: { post: Post }) {
         <div className="st-words">
           <Headline as="h1" post={post} size="hero" />
           <div className="blog-byline">
-            <p className="st-note">{getPostNote({ author: author?.name, post, year: "always" })}</p>
+            <p className="st-note">{getPostNote({ post, year: "always" })}</p>
             {author && (
-              <span className="-mx-3.5 flex">
+              <div className="flex items-center">
+                <p className="st-note">{author.name}</p>
                 {author.social.map((link) => (
                   <SocialLink key={link.label} link={link} />
                 ))}
-              </span>
+              </div>
             )}
           </div>
         </div>
