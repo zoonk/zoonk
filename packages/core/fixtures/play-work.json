@@ -1,0 +1,36 @@
+{
+  "guitar": {
+    "step": 1,
+    "work": {
+      "isAlong": false,
+      "listened": true,
+      "marks": [["heard", "heard", "helped", "heard", "heard", "heard"], ["heard"], []],
+      "part": 1,
+      "transpose": null
+    }
+  },
+  "onTheBeat": {
+    "step": 0,
+    "work": {
+      "isAlong": false,
+      "listened": true,
+      "marks": [["heard", "missed"]],
+      "part": 0,
+      "transpose": null
+    }
+  },
+  "violin": {
+    "step": 6,
+    "work": {
+      "isAlong": false,
+      "listened": true,
+      "marks": [["heard", "heard", "heard", "heard", "rest", "heard"]],
+      "part": 0,
+      "transpose": null
+    }
+  },
+  "voice": {
+    "step": 1,
+    "work": { "isAlong": true, "listened": true, "marks": [["along"]], "part": 0, "transpose": -7 }
+  }
+}

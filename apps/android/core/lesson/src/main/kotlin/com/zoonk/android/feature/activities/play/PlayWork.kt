@@ -2,15 +2,31 @@ package com.zoonk.android.feature.activities.play
 
 import com.zoonk.api.models.PlayedPart
 import com.zoonk.api.models.PlayedSet
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /** How a step went. [Helped]: only help got through it. [Missed]: the beat went on without it. */
 @Serializable
-enum class PlayMark { Along, Heard, Helped, Missed, Rest }
+enum class PlayMark {
+    @SerialName("along")
+    Along,
 
-/** What an unfinished set keeps, to open again where it was. */
+    @SerialName("heard")
+    Heard,
+
+    @SerialName("helped")
+    Helped,
+
+    @SerialName("missed")
+    Missed,
+
+    @SerialName("rest")
+    Rest,
+}
+
+/** What an unfinished set keeps, to open again where it was, here or in the learner's web and iPhone lessons. */
 @Serializable
 data class PlayWork(
     val isAlong: Boolean = false,
@@ -24,11 +40,14 @@ data class PlayWork(
 ) {
     val isStarted: Boolean get() = listened || isAlong
 
-    fun encode(): String = Json.encodeToString(serializer(), this)
+    fun encode(): String = format.encodeToString(serializer(), this)
 
     companion object {
         /** Where a practice's draft keeps the set. */
         const val KEY = "set"
+
+        /** The web and the iPhone refuse work without every field. */
+        private val format = Json { encodeDefaults = true }
 
         fun start(set: PlaySet) = PlayWork(marks = set.parts.map { emptyList() })
 
@@ -38,7 +57,7 @@ data class PlayWork(
             set: PlaySet,
         ): PlayWork? =
             try {
-                saved?.let { Json.decodeFromString(serializer(), it) }?.takeIf { it.fits(set) }
+                saved?.let { format.decodeFromString(serializer(), it) }?.takeIf { it.fits(set) }
             } catch (_: SerializationException) {
                 null
             }
