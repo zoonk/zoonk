@@ -123,7 +123,6 @@ final class PlaySet {
   /// The screen is gone.
   func leave() {
     pause()
-    sound.audio.close()
   }
 
   private func letGo() {
@@ -191,6 +190,8 @@ final class PlaySet {
     if !isRunning {
       clock?.cancel()
       clock = nil
+      // Another app's music comes back while the learner reads the result or takes a break.
+      sound.audio.close()
     }
 
     if stage == .done, !isReported {
