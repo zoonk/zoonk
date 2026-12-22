@@ -1,4 +1,3 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { getChapterStaticParams } from "@/data/catalog/catalog-static-params";
 import {
@@ -7,6 +6,10 @@ import {
 } from "@/data/catalog/resolve-catalog-route";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getChapterUrls } from "@/lib/public/public-canonical";
+import {
+  NotFoundPage,
+  getNotFoundMetadata,
+} from "@zoonk/learner-web/components/errors/not-found-page";
 import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";

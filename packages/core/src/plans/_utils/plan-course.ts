@@ -1,5 +1,6 @@
 import "server-only";
 import { CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { endsInCourse } from "../../goals/course-start-details";
 import { isWiderField } from "../../goals/goal-breadth";
 import { type PlanCourseLevel, type PlanCourseView } from "../plan-course-contract";
 
@@ -87,7 +88,7 @@ export async function loadPlanCourse({
     courseId: course.id,
     courseSlug: course.slug,
     levels,
-    nextLevel: getNextLevel(levels),
+    nextLevel: endsInCourse(goal) ? null : getNextLevel(levels),
     planChapterCount: placements.filter((placement) => chapterIds.has(placement.chapterId)).length,
     title: course.title,
   };

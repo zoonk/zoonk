@@ -1,5 +1,5 @@
 import "server-only";
-import { getSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { ZodError } from "zod";
 
@@ -21,7 +21,7 @@ function readIssueCodes(error?: Error): Record<string, string> | undefined {
  * A caller without a session didn't come from our screens, and anyone can send that in a loop.
  */
 export async function logRefusedInput(action: string, error?: Error): Promise<void> {
-  if (!(await getSession())) {
+  if (!(await getLearnerSession())) {
     logWarning(`Refused what a signed-out caller sent: ${action}`, error);
     return;
   }

@@ -1,12 +1,12 @@
 "use client";
 
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import {
   CourseStartBlockedAction,
   CourseStartFailureNote,
-} from "@/components/public/course-start-failure";
-import { isStartBlocked } from "@/components/public/course-start-remedy";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
+} from "@zoonk/learner-web/components/course-start/course-start-failure";
+import { isStartBlocked } from "@zoonk/learner-web/components/course-start/course-start-remedy";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { safeAsync } from "@zoonk/utils/error";

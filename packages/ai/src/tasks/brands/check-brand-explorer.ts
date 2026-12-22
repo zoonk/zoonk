@@ -16,7 +16,7 @@ const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 const DECISION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_DECISION_MODEL = "typesafe-ai/jev-1.16.0";
 
-const EXPLORER_VERDICTS = ["fits", "unrelated", "advice"] as const;
+const EXPLORER_VERDICTS = ["fits", "unrelated", "advice", "inconsistent"] as const;
 
 export type BrandExplorerVerdict = (typeof EXPLORER_VERDICTS)[number];
 
@@ -38,8 +38,13 @@ function describePiece({ bars, control, says, title }: BrandExplorer): string {
   return [
     title,
     `Control: ${control.label}`,
-    `Bars: ${bars.map((bar) => bar.label).join(", ")}`,
-    ...control.stops.map((stop, index) => `${stop}: ${says[index]}`),
+    ...control.stops.map((stop, index) =>
+      [
+        stop,
+        says[index],
+        ...bars.map(({ label, levels }) => `${label} = ${levels[index]}/100`),
+      ].join(" | "),
+    ),
   ].join("\n");
 }
 
@@ -53,6 +58,8 @@ export const brandExplorerClassifier = {
     advice:
       "Tells people something they could follow about their body, health, food, sleep, medicine, investments, loans, legal case or safety.",
     fits: "About a job or a moment this company's customers have because of what it offers.",
+    inconsistent:
+      "A bar conflicts with the words or the real effect, the control is a sequence of steps, or the effect is uncertain.",
     unrelated:
       "Belongs to another field, or is so general that it would suit almost any company as well.",
   } satisfies Record<BrandExplorerVerdict, string>,

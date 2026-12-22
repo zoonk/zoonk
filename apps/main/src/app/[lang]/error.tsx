@@ -1,8 +1,8 @@
 "use client";
 
-import { PageErrorMessage } from "@/components/errors/page-error-message";
-import { getPageRetry } from "@/components/errors/page-retry";
 import { reportError } from "@zoonk/core/analytics/sentry-browser";
+import { PageErrorMessage } from "@zoonk/learner-web/components/errors/page-error-message";
+import { getPageRetry } from "@zoonk/learner-web/components/errors/page-retry";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";

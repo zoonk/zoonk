@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { io } from "next/cache";
+import { findReadyPractice } from "../brands/problems/first-stop-practice";
 import {
   type LessonGenerationState,
   getLessonGenerationState,
@@ -42,7 +43,15 @@ async function findNextReadyLesson({ lessonId, userId }: { lessonId: string; use
     select: { lesson: { select: { id: true, title: true } } },
     where: {
       lesson: { contentStatus: "completed", id: { not: lessonId } },
-      plan: { goal: { activeProfile: { userId } } },
+      plan: {
+        goal: {
+          OR: [
+            { activeProfile: { userId } },
+            // The plan that holds the lesson, on a company's site: it's never the active goal.
+            { organizationId: { not: null }, plan: { items: { some: { lessonId } } }, userId },
+          ],
+        },
+      },
       status: "todo",
     },
   });
@@ -59,13 +68,18 @@ async function findReadyAlternative({
   lessonId: string;
   userId: string;
 }): Promise<ReadyAlternative | null> {
-  const [lesson, dueSkills] = await Promise.all([
+  const [lesson, practice, dueSkills] = await Promise.all([
     findNextReadyLesson({ lessonId, userId }),
+    findReadyPractice({ lessonId, userId }),
     prisma.learnerSkill.count({ where: { due: { lte: new Date() }, userId } }),
   ]);
 
   if (lesson) {
     return lesson;
+  }
+
+  if (practice) {
+    return { kind: "lesson", ...practice };
   }
 
   return dueSkills > 0 ? { dueSkills, kind: "review" } : null;

@@ -46,6 +46,8 @@
     "./styles/globals.css": "./src/styles/globals.css",
     "./styles/posters.css": "./src/styles/posters.css",
     "./styles/site-frame.css": "./src/styles/site-frame.css",
+    "./styles/site-pages.css": "./src/styles/site-pages.css",
+    "./styles/site-plans.css": "./src/styles/site-plans.css",
     "./styles/theme.css": "./src/styles/theme.css",
     "./styles/typography.css": "./src/styles/typography.css",
     "./turbopack": "./src/turbopack.ts"

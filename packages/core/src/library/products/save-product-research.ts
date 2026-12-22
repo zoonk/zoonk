@@ -5,7 +5,6 @@ import {
   type ProductRelease,
   type TransactionClient,
   prisma,
-  sql,
 } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import {
@@ -13,6 +12,7 @@ import {
   createOrFindByIdentity,
   toProvenanceData,
 } from "../_utils/library-rows";
+import { currentProduct, isManaged, lockBrandProducts } from "./brand-lock";
 import { toNameKey } from "./product-keys";
 import {
   type ReleaseRow,
@@ -22,7 +22,9 @@ import {
   toStatedFields,
 } from "./release-rows";
 
-const BRAND_LOCK_NAMESPACE = 51_884;
+export class ClaimedBrandError extends Error {
+  override name = "ClaimedBrandError";
+}
 
 type ResearchedBrand = { description: string; domain: string; name: string; website: string };
 
@@ -54,12 +56,6 @@ type SavedReleases = {
   product: Product;
   releases: ProductRelease[];
 };
-
-async function lockBrandProducts(tx: TransactionClient, organizationId: string): Promise<void> {
-  await tx.$queryRaw(
-    sql`SELECT pg_advisory_xact_lock(${BRAND_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`,
-  );
-}
 
 async function pickOrganizationSlug(brand: ResearchedBrand): Promise<string> {
   const base = toSlug(brand.name) || toSlug(brand.domain);
@@ -313,6 +309,24 @@ export async function saveProductResearch(
 
   const saved = await prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organization.id);
+
+    if (await isManaged(tx, organization.id)) {
+      const product = await tx.product.findUnique({
+        where: {
+          organizationName: {
+            normalizedName: toNameKey(research.product.name),
+            organizationId: organization.id,
+          },
+        },
+      });
+
+      if (!product) {
+        throw new ClaimedBrandError("This company manages its own products");
+      }
+
+      return currentProduct(tx, product.id);
+    }
+
     const product = await saveProduct({ organizationId: organization.id, research, tx });
     return finishReleases({ productId: product.id, reading: research, tx });
   });
@@ -335,6 +349,11 @@ export async function saveProductReleases({
 
   return prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
+
+    if (await isManaged(tx, organizationId)) {
+      return currentProduct(tx, productId);
+    }
+
     return finishReleases({ productId, reading, tx });
   });
 }

@@ -20,7 +20,6 @@ import {
   getLessonGenerationState,
 } from "../library/generation/lesson-generation-state";
 import { isSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
-import { getLearnerSession } from "../users/get-session";
 import { findViewerLesson } from "./_utils/viewer-lesson";
 
 /** generating follows the existing stream; start requires a caller-started run. setAside must never restart generation. */
@@ -244,7 +243,7 @@ export async function requestLessonGeneration({
   goalId?: string;
   lessonId: string;
 }): Promise<LessonGenerationRequest> {
-  const [viewer, session] = await Promise.all([findViewerLesson(lessonId), getLearnerSession()]);
+  const viewer = await findViewerLesson(lessonId);
 
   if (viewer.status !== "ready") {
     return viewer;
@@ -254,7 +253,7 @@ export async function requestLessonGeneration({
     goalId,
     identityKey: viewer.lesson.identityKey,
     lessonId,
-    organizationId: session?.site?.organizationId,
+    organizationId: viewer.organizationId,
     platform: await getRequestPlatform(),
     preparing: false,
     userId: viewer.userId,

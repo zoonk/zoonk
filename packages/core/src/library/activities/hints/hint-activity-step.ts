@@ -9,7 +9,7 @@ import { prisma } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
-import { getSession } from "../../../users/get-session";
+import { getLearnerSession } from "../../../users/get-session";
 import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type ActivityStepContent } from "../activity-templates";
@@ -176,7 +176,7 @@ export async function hintActivityStep({
   input: ActivityHintInput;
   stepId: string;
 }): Promise<HintActivityStepResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

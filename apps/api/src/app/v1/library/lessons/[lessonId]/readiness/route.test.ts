@@ -11,7 +11,7 @@ import { mockLastRunEvent } from "../../../../../../../mocks/workflow-runtime";
 import { POST as writeLesson } from "../generations/route";
 import { GET as readLesson } from "./route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 const OWNER = "wrun_lesson_owner";
 

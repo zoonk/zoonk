@@ -3,12 +3,35 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type Subscription, prisma } from "@zoonk/db";
+import { reportFailure } from "@zoonk/utils/logger";
+import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { siteTag } from "../sites/get-site";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
 import type Stripe from "stripe";
+
+/**
+ * Metadata is only a claim: Better Auth lets a learner add their own to a Plus checkout. A company's
+ * subscription is on the customer we made for that company, which no learner's checkout can use.
+ */
+async function isOnCompanyCustomer({
+  customerId,
+  organizationId,
+}: {
+  customerId: string;
+  organizationId: string;
+}): Promise<boolean> {
+  const company = isUuid(organizationId)
+    ? await prisma.organization.findUnique({
+        select: { stripeCustomerId: true },
+        where: { id: organizationId },
+      })
+    : null;
+
+  return company?.stripeCustomerId === customerId;
+}
 
 export function readCompanyId(object: { metadata: Stripe.Metadata | null }): string | null {
   return object.metadata?.kind === COMPANY_KIND ? (object.metadata.organizationId ?? null) : null;
@@ -56,6 +79,14 @@ export async function saveCompanySubscription(
   }
 
   const row = toRow(subscription);
+
+  if (!(await isOnCompanyCustomer({ customerId: row.stripeCustomerId, organizationId }))) {
+    reportFailure("A subscription named a company it doesn't belong to", {
+      tags: { "stripe.subscription": subscription.id },
+    });
+
+    return null;
+  }
 
   await prisma.$transaction(async (tx) => {
     await lockBill(tx, organizationId);

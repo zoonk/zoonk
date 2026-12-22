@@ -1,15 +1,17 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getGoalStartHref } from "@/lib/public/public-hrefs";
-import { type PropName, type Tone } from "@/lib/public/tones";
+import { type PropName } from "@/lib/public/tones";
+import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { HeroGoal } from "../hero-goal";
 import { getSpeechIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Poster, Prop, Scene } from "../poster";
-import { Field, Headline, em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { Cast, Piece, Poster, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
 async function getProjectManagerGoal(): Promise<string> {

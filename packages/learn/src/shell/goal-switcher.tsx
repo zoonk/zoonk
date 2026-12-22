@@ -166,6 +166,19 @@ function ActiveGoalsMenu({
   );
 }
 
+function ExploreItem({ href }: { href?: string }) {
+  const t = useExtracted("goalSwitcher");
+
+  return (
+    href && (
+      <DropdownMenuItem render={<LearnLink href={href} />}>
+        <LayoutGridIcon aria-hidden="true" className="text-muted-foreground" />
+        {t("Explore courses")}
+      </DropdownMenuItem>
+    )
+  );
+}
+
 export function GoalSwitcher({
   activeGoalId,
   activeOnly,
@@ -183,7 +196,8 @@ export function GoalSwitcher({
   activeGoalId: string | null;
   activeOnly?: boolean;
   explanationHref: string;
-  exploreHref: string;
+  /** The courses to look through; without one, the menu offers none. */
+  exploreHref?: string;
   /** Null when the plan has no limit of goals at once. */
   goalRoom: GoalRoom | null;
   goals: SwitcherGoal[];
@@ -316,10 +330,7 @@ export function GoalSwitcher({
             {t("New goal")}
           </DropdownMenuItem>
 
-          <DropdownMenuItem render={<LearnLink href={exploreHref} />}>
-            <LayoutGridIcon aria-hidden="true" className="text-muted-foreground" />
-            {t("Explore courses")}
-          </DropdownMenuItem>
+          <ExploreItem href={exploreHref} />
         </DropdownMenuContent>
       </DropdownMenu>
 

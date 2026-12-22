@@ -7,7 +7,7 @@ import { serbianLessonFixture } from "../../../../../../../../packages/core/src/
 import { GET as readLesson } from "../../../library/lessons/[lessonId]/route";
 import { PUT as putReadingScript } from "./route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 // The tutor's suggestion labels come from next-intl's extracted messages, which Vitest's runtime
 // can't load; the lesson's own text is what this file checks.

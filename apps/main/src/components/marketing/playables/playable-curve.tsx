@@ -62,7 +62,7 @@ export function PlayableCurve() {
           message: "Angle of the throw",
         })}
         aria-valuetext={`${angle}°, ${distance}`}
-        className="st-play-range"
+        className="st-range st-play-range"
         max={RIGHT_ANGLE}
         min={0}
         onChange={(event) => setAngle(event.target.valueAsNumber)}

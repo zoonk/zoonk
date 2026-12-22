@@ -1,5 +1,6 @@
 import { START } from "@/lib/site-links";
 import { Buddy } from "@zoonk/ui/components/buddy";
+import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
 
 const GOAL_ID = "goal";
 const NOTE_ID = "goal-note";
@@ -14,29 +15,17 @@ const CLOSING = {
 
 function GoalForm() {
   return (
-    <div className="st-bar">
-      <form action={START.href} className="st-bar-form">
-        <div className="st-bar-say">
-          <label className="st-bar-label" htmlFor={GOAL_ID}>
-            {CLOSING.want}
-          </label>
-          <div className="st-bar-words">
-            <input
-              aria-describedby={NOTE_ID}
-              autoComplete="off"
-              className="blog-goal"
-              id={GOAL_ID}
-              name="goal"
-              placeholder={CLOSING.example}
-              required
-            />
-          </div>
-        </div>
-        <button className="st-button st-bar-go" type="submit">
-          {START.label}
-        </button>
-      </form>
-    </div>
+    <SiteBar action={START.href}>
+      <SiteBarField
+        aria-describedby={NOTE_ID}
+        id={GOAL_ID}
+        label={CLOSING.want}
+        name="goal"
+        placeholder={CLOSING.example}
+        required
+      />
+      <SiteBarSubmit>{START.label}</SiteBarSubmit>
+    </SiteBar>
   );
 }
 

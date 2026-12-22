@@ -16,7 +16,7 @@ import { researchWorkflow } from "../research/research-workflow";
 import { goalContentWorkflow } from "./goal-content-workflow";
 import { prepareGoal } from "./prepare-goal";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 /** A goal as the request that made it leaves it when it ends right after the write. */
 async function owedGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}): Promise<Goal> {

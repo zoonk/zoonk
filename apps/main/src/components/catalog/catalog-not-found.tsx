@@ -1,6 +1,6 @@
 import { CatalogPageBar } from "@/components/catalog/catalog-page-bar";
-import { PageNotFound } from "@/components/public/not-found-message";
 import { CatalogNotFoundSearch } from "@/components/public/not-found-search";
+import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { getExtracted } from "next-intl/server";
 
 export async function CatalogNotFound() {

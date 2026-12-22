@@ -230,6 +230,26 @@ describe("a company's invoices", () => {
     ).resolves.toMatchObject({ plan: "company", status: "active" });
   });
 
+  it("ignores a learner's subscription that names the company", async () => {
+    const { organizationId } = await subscribedCompany();
+    const { organization: target } = await brandSiteFixture();
+
+    for (const id of [target.id, organizationId]) {
+      const forged = fake.addSubscription({
+        customer: "cus_learner",
+        organizationId: id,
+        startsAt: new Date(),
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- Each forged subscription is delivered on its own.
+      await handleCompanyEvent(companyEvent("checkout.session", forged.id));
+    }
+
+    await expect(
+      prisma.subscription.count({ where: { referenceId: { in: [target.id, organizationId] } } }),
+    ).resolves.toBe(1);
+  });
+
   it("opens one checkout for two tabs, and refunds a second subscription", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;

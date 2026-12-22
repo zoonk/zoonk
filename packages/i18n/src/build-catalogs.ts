@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 const catalogWorkspaces = {
   api: [".", "../../packages/player"],
   main: [".", "../../packages/player", "../../packages/learn", "../../packages/learner-web"],
+  sites: [".", "../../packages/player", "../../packages/learn", "../../packages/learner-web"],
 };
 
 const SCRATCH_DIRECTORY = "./.e2e-catalogs";

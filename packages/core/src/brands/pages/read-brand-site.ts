@@ -9,6 +9,7 @@ import { readPageLinks } from "../../library/sources/read-page";
 import { type ResearchAnalytics } from "../../library/sources/research-analytics";
 import { pickSiteLinks } from "./pick-site-links";
 
+const PAGE_BYTES = 2_000_000;
 const HOME_DEADLINE_MS = 6000;
 /** Someone is waiting, so a slow page is left out rather than waited for. */
 const LINKED_DEADLINE_MS = 4000;
@@ -92,7 +93,7 @@ async function readLinked({
 }): Promise<SitePage | null> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- The home page is enough for a page; a linked one that fails only leaves it out.
   const { data: document } = await safeAsync(() =>
-    fetchDocument(url, { deadlineMs: LINKED_DEADLINE_MS }),
+    fetchDocument(url, { deadlineMs: LINKED_DEADLINE_MS, maxBytes: PAGE_BYTES }),
   );
 
   return document && toRegistrableDomain(document.url) === domain ? toSitePage(document) : null;
@@ -115,7 +116,7 @@ function toSiteUrl(address: string): string {
  */
 export async function readBrandSite(address: string): Promise<BrandSiteReading> {
   const { data: document, error } = await safeAsync(() =>
-    fetchDocument(toSiteUrl(address), { deadlineMs: HOME_DEADLINE_MS }),
+    fetchDocument(toSiteUrl(address), { deadlineMs: HOME_DEADLINE_MS, maxBytes: PAGE_BYTES }),
   );
 
   if (error) {

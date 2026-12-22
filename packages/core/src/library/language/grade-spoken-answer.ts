@@ -17,7 +17,7 @@ import {
   holdSpokenTake,
   namesGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import {
@@ -108,7 +108,7 @@ export async function gradeSpokenAnswer({
   }
 
   const receivedAt = new Date();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

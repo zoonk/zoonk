@@ -1,12 +1,12 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Page } from "@zoonk/learn/_components/page";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
+import { ProtectedSection } from "@zoonk/learner-web/settings/protected-section";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { ProtectedSection } from "../_components/protected-section";
 import { PREVIEW_FRAME_CLASS, PROFILE_FORM_CLASS } from "./certificate-name-preview";
 import { PasskeysSection } from "./passkeys-section";
 import { ProfileForm } from "./profile-form";

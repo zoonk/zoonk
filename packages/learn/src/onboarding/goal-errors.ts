@@ -9,6 +9,7 @@ import {
   useLiveWords,
 } from "../_components/comes-back-words";
 import { type LimitWords, received } from "../_components/help-limit-notice";
+import { useOffersSubscription } from "../learn-context";
 import {
   type GoalLimit,
   type StartUnderstandingOutcome,
@@ -37,6 +38,7 @@ function useNewGoalTitles() {
 export function useGoalLimitWords() {
   const t = useExtracted("goalErrors");
   const newGoals = useNewGoalTitles();
+  const offered = useOffersSubscription();
 
   return ({ availableAt = null, reason, receivedAt }: GoalLimit): CapWords => {
     const rolling = { availableAt, period: "rolling30Days", receivedAt, tier: "free" } as const;
@@ -44,7 +46,9 @@ export function useGoalLimitWords() {
     switch (reason) {
       case "activeGoals":
         return {
-          line: t("Pause one in your Plan, or subscribe to study more at once."),
+          line: offered
+            ? t("Pause one in your Plan, or subscribe to study more at once.")
+            : t("Pause one in your Plan to start another."),
           title: t("That’s all the goals you can study at once"),
         };
       case "dailyExplanations":

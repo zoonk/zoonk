@@ -1,1 +1,4 @@
-export { default } from "@/lib/not-here-yet";
+export {
+  MockPage as default,
+  getMockMetadata as generateMetadata,
+} from "@zoonk/learner-web/mock/mock-page";
