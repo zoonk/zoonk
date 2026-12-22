@@ -86,16 +86,8 @@ export function getPostByTitle(title: string): Post {
   return post;
 }
 
-/** A post's release, its day and its author: "Zoonk 2.12 · Dec 19". The title never repeats them. */
-export function getPostNote({
-  author,
-  post,
-  year,
-}: {
-  author?: string;
-  post: Post;
-  year?: "always";
-}) {
+/** A post's release and its day: "Zoonk 2.12 · Dec 19". The title never repeats them. */
+export function getPostNote({ post, year }: { post: Post; year?: "always" }) {
   const newest = POSTS[0] ?? post;
 
   return [
@@ -107,7 +99,6 @@ export function getPostNote({
       today: newest.date,
       year,
     }),
-    author,
   ]
     .filter(Boolean)
     .join(FACT_SEPARATOR);
