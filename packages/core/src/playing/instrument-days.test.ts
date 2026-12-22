@@ -267,6 +267,76 @@ describe("what no written question or picture can do for an instrument", () => {
   });
 });
 
+describe("a build that can't play a set", () => {
+  it("goes on past a practice it finishes with nothing heard, and leaves it to play later", async () => {
+    const { goalId, userId } = await startLearner();
+    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    const { nextKey: practiceKey } = await readNext(goalId);
+    const practice = await startNextSet({ goalId, kind: "practice" });
+    const before = await readProgress(userId);
+
+    const both = await Promise.all([finishSet(practice), finishSet(practice)]);
+    const again = await finishSet(practice);
+
+    for (const finished of [...both, again]) {
+      expect(finished).toMatchObject({
+        completion: { brainPower: 0, story: { beats: [{ kind: "block", lessonsDone: 4 }] } },
+        status: "ready",
+      });
+    }
+
+    await expect(readProgress(userId)).resolves.toStrictEqual(before);
+
+    const items = await listPathLessons(goalId);
+    const passed = items.find((item) => item.kind !== "lesson");
+    const next = items.filter((item) => item.kind === "lesson")[4];
+
+    expect(passed?.status).toBe("skipped");
+    await expect(readNext(goalId)).resolves.toMatchObject({ nextKey: `lesson:${next?.lessonId}` });
+
+    await startedStop({ goalId, stopKey: practiceKey ?? "" });
+
+    const later = await prisma.studySessionBlock.findFirstOrThrow({
+      where: { kind: "practice", session: { goalId }, status: "active" },
+    });
+
+    const fields = await findPlaySet(later.id);
+    const set = { blockId: later.id, sessionId: later.sessionId };
+
+    await expect(finishSet({ ...set, played: playedAll(fields) })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const after = await readProgress(userId);
+
+    expect(after.attempts).toBeGreaterThan(before.attempts);
+  });
+
+  it("puts a Review off to another day, with every part still due", async () => {
+    const { goalId, userId } = await startLearner();
+    await playLessons({ goalId, heard: [1, 0.2] });
+    tomorrow();
+    await playLessons({ goalId, heard: [1] });
+    const review = await startNextSet({ goalId, kind: "review" });
+    const before = await readProgress(userId);
+
+    await expect(finishSet(review)).resolves.toMatchObject({
+      completion: { story: { beats: [] } },
+      status: "ready",
+    });
+
+    await expect(readProgress(userId)).resolves.toStrictEqual(before);
+    await expect(readNext(goalId)).resolves.toMatchObject({ review: null });
+
+    vi.setSystemTime(new Date(NOW.getTime() + 2 * MS_PER_DAY));
+    await playLessons({ goalId, heard: [1] });
+
+    const due = await startNextSet({ goalId, kind: "review" });
+
+    expect(due.fields.parts.length).toBeGreaterThan(0);
+  });
+});
+
 describe("what a device says it heard", () => {
   it("credits a block's set once, sent twice at once and again later", async () => {
     const { goalId, userId } = await startLearner();
@@ -322,7 +392,6 @@ describe("what a device says it heard", () => {
       ).resolves.toStrictEqual({ status: "unanswered" });
     }
 
-    await expect(finishSet(practice)).resolves.toStrictEqual({ status: "unanswered" });
     await expect(readProgress(userId)).resolves.toStrictEqual(before);
   });
 
