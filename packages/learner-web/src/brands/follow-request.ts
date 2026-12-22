@@ -52,6 +52,16 @@ export async function sendUnfollow(brandId: string): Promise<boolean> {
   return Boolean(response?.ok);
 }
 
+/** The company stops seeing the person at once, whatever they had agreed to. */
+export async function sendStopSharing(brandId: string): Promise<boolean> {
+  const response = await sendFromBrowser({
+    method: "DELETE",
+    path: `/v1/me/brands/${brandId}/sharing`,
+  });
+
+  return Boolean(response?.ok);
+}
+
 /** Sent as the brand's page opens, so it outlives this one and never holds up the tap. */
 export function sendNewsSeen(brandId: string): void {
   void sendFromBrowser({

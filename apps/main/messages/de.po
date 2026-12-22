@@ -1878,9 +1878,10 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
 #: src/app/[lang]/continue/page.tsx
-msgctxt "HdN0nR"
-msgid "Your questions here"
+msgctxt "t84KFp"
+msgid "What you ask {brand} for"
 msgstr ""
 
 #: src/app/[lang]/continue/page.tsx
@@ -1902,6 +1903,13 @@ msgstr ""
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
 msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/app/[lang]/continue/page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "Datenschutz"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "acrOoz"
@@ -6817,12 +6825,6 @@ msgstr "© {year} Zoonk"
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Fußzeile"
-
-#. [policy-link] A public footer link to Zoonk’s privacy policy.
-#: src/components/public/public-footer.tsx
-msgctxt "cXBJ7U"
-msgid "Privacy"
-msgstr "Datenschutz"
 
 #: src/components/public/public-footer.tsx
 msgctxt "xkr-zo"
