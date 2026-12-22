@@ -4874,11 +4874,6 @@ msgid "Your path"
 msgstr "Il tuo percorso"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "Le tue lezioni compariranno qui quando il piano sarà pronto."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "Continua la configurazione"

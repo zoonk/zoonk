@@ -75,6 +75,7 @@
     "./_components/status-region": "./src/_components/status-region.tsx",
     "./_components/step-card": "./src/_components/step-card.tsx",
     "./_components/step-dots": "./src/_components/step-dots.tsx",
+    "./_components/step-open-failed": "./src/_components/step-open-failed.tsx",
     "./_components/step-results": "./src/_components/step-results.ts",
     "./_components/stop-copy": "./src/_components/stop-copy.ts",
     "./_components/stop-row": "./src/_components/stop-row.tsx",

@@ -59,8 +59,8 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.setup.RevealFrame
 import com.zoonk.android.feature.onboarding.setup.RevealViewModel
-import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
-import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
+import com.zoonk.android.feature.onboarding.setup.TabPlanReveal
+import com.zoonk.android.feature.onboarding.setup.rememberTabReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
@@ -150,7 +150,7 @@ fun TodayScreen(
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val welcomeWords = rememberTextFieldState()
     // A ready plan's Start: Today drops its reveal as soon as the plan is marked seen, so Start leads on from here.
-    val reveal = rememberTodayReveal(app, navigator)
+    val reveal = rememberTabReveal(app, navigator)
     SentGoalOpens(welcome, welcomeWords, navigator)
     val shownAccess = if (welcome.isSending || welcome.error != null) LearnerAccess.Visitor else access
     val language = currentLocale().language
@@ -630,7 +630,7 @@ private fun Preparing(
     val preparing: @Composable () -> Unit = { onboarding?.let { TodayPreparing(app, navigator, it, padding) } }
     if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
-            TodayPlanReveal(
+            TabPlanReveal(
                 app,
                 navigator,
                 reveal,
