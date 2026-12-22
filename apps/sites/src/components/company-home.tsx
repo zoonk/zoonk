@@ -27,7 +27,7 @@ function Piece({ activity, title }: { activity: ExploreActivityContent; title: s
       <h2 className="text-lg font-semibold tracking-tight text-balance" id={PIECE_TITLE_ID}>
         {title}
       </h2>
-      <ActivityExplore content={activity} labelId={PIECE_TITLE_ID} />
+      <ActivityExplore content={activity} labelId={PIECE_TITLE_ID} onServer />
     </section>
   );
 }

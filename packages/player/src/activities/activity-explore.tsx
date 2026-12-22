@@ -27,16 +27,19 @@ export function ActivityExplore({
   content,
   fallback,
   labelId,
+  onServer = false,
 }: {
   content: ExploreActivityContent;
   fallback?: React.ReactNode;
   labelId: string;
+  /** For a page that shows the activity among other things: it comes drawn with the page, at its height. */
+  onServer?: boolean;
 }) {
   return (
     <div className="flex w-full flex-col gap-2" data-slot="activity-explore">
       {/* The panel's tint is see-through, so on a reading screen's dotted paper it gets a plain ground. */}
       <div className="bg-background rounded-xl">
-        <CanvasBoundary fallback={fallback}>
+        <CanvasBoundary fallback={fallback} restored={onServer}>
           <BrowserCanvas
             answer={null}
             content={toCanvasContent(content)}
