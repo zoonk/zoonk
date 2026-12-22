@@ -70,7 +70,7 @@ struct PlayBlock: View {
   }
 
   private var segments: [TaskSegment] {
-    score.parts.indices.map { $0 == current ? .current : $0 < current ? .done : .ahead }
+    .parts(score.parts.count, current: current)
   }
 
   private func start(along: Bool = false, again: Bool = false) {

@@ -54,6 +54,24 @@ final class PlaySetsTests: XCTestCase {
       try JSONValue(encoding: explanation.explore?.score), sent["explanation"]?["score"])
   }
 
+  func testALessonsHeaderCountsEachPartOfASet() throws {
+    let step = try XCTUnwrap(fixtures().steps["guitar"])
+    guard case .activity(let content) = step.content, let score = content.score else {
+      return XCTFail("The guitar set isn't playable")
+    }
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    XCTAssertEqual(state.segments, [.current, .ahead, .ahead, .ahead, .ahead])
+
+    state.continueLesson()
+    XCTAssertEqual(state.segments, [.done, .current, .ahead, .ahead, .ahead])
+
+    var work = PlayWork(score)
+    work.part = 1
+    let draft = String(decoding: try JSONEncoder().encode(work), as: UTF8.self)
+    state.editPractice(work: [PlayWork.draftKey: draft])
+    XCTAssertEqual(state.segments, [.done, .done, .current, .ahead, .ahead])
+  }
+
   func testASetIsFinishedByEarOrInPlayAlongButNotHalfway() throws {
     let fixtures = try fixtures()
     guard case .activity(let content) = try XCTUnwrap(fixtures.steps["guitar"]).content else {
