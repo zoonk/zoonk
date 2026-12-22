@@ -5,6 +5,7 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { decodeRouteParam } from "../../navigation/decode-route-param";
 import { readAsked } from "./_utils/asked";
 import { listCompanyPageNames } from "./_utils/company-sources";
 import { type AnswerCourse } from "./answer-course";
@@ -29,7 +30,7 @@ async function readPosting(target: AnswerTarget): Promise<string | null> {
 }
 
 function toAddress(url: string | null): string | null {
-  return url && URL.canParse(url) ? decodeURI(new URL(url).pathname) : null;
+  return url && URL.canParse(url) ? decodeRouteParam(new URL(url).pathname) : null;
 }
 
 /**

@@ -30,6 +30,7 @@ async function document({
     extractedText: text,
     organizationId,
     title: text,
+    url: `https://halden.example/caf%E9/${crypto.randomUUID()}`,
     visibility: isTeam ? "private" : "public",
   });
 
