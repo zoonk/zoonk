@@ -2,12 +2,16 @@ import { type ExportedPerson, openPeopleFile } from "@zoonk/core/brands/people/e
 
 const HEADER = ["name", "email", "username", "learning", "lessons_finished", "follows", "since"];
 
-/** A spreadsheet runs a cell that starts like a formula, and people write their own names. */
-const FORMULA = /^[=+\-@\t\r]/u;
+/**
+ * A spreadsheet runs a cell that starts like a formula, and people write their own names. Some
+ * countries' spreadsheets split on `;` even inside quotes, so what follows any separator counts as a
+ * cell's start too.
+ */
+const FORMULA_START = /(?<before>^|[;,\t\r\n])(?<space>\s*)(?<sign>[=+\-@])/gu;
 
 function csvField(value: string): string {
-  const safe = FORMULA.test(value) ? `'${value}` : value;
-  return /[",\r\n]/u.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  const safe = value.replaceAll(FORMULA_START, "$<before>$<space>'$<sign>");
+  return `"${safe.replaceAll('"', '""')}"`;
 }
 
 function csvLine(fields: string[]): string {
