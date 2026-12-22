@@ -6,11 +6,15 @@ import { findBrandSubscription } from "../sites/subscription";
 
 const MAX_DUE = 200;
 
+export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
+
 export type DocumentToRead = {
   /** The addresses its last reading kept. */
   known: string[];
   organizationId: string;
   origin: BrandDocumentOrigin;
+  /** The newest file's, when one waits to take the document's place. */
+  title: string;
   url: string | null;
 };
 
@@ -34,16 +38,18 @@ export async function startDocumentReading({
     return null;
   }
 
-  await prisma.brandDocument.update({
-    data: { runId, state: "reading" },
-    where: { id: documentId },
-  });
+  const { origin, replacementTitle, replacementUrl, title, url } =
+    await prisma.brandDocument.update({
+      data: { runId, state: "reading" },
+      where: { id: documentId },
+    });
 
   return {
     known: document.sources.flatMap(({ source }) => source.url ?? []),
     organizationId: document.organizationId,
-    origin: document.origin,
-    url: document.url,
+    origin,
+    title: replacementTitle ?? title,
+    url: replacementUrl ?? url,
   };
 }
 
@@ -59,7 +65,7 @@ function toState(outcome: ReadingOutcome, now: Date) {
     case "read":
       return { problem: null, readAt: now, state: "ready" as const };
     case "failed":
-      return { problem: outcome.problem, state: "failed" as const };
+      return { problem: outcome.problem, state: "failed" as const, ...NO_REPLACEMENT };
     case "waiting":
       return { state: "owed" as const };
     default:
@@ -67,7 +73,10 @@ function toState(outcome: ReadingOutcome, now: Date) {
   }
 }
 
-/** Internal workflow bridge. A reading that failed keeps every page, and the next one tries again. */
+/**
+ * Internal workflow bridge. A reading that failed keeps every page, and the next one tries again. One
+ * whose file was replaced while it read no longer holds the document, so it settles nothing.
+ */
 export async function finishDocumentReading({
   documentId,
   outcome,
@@ -93,6 +102,10 @@ export async function finishDocumentReading({
       await tx.brandDocumentSource.deleteMany({
         where: { documentId, source: { url: { in: outcome.gone } } },
       });
+    }
+
+    if (outcome.status === "waiting") {
+      return;
     }
 
     const document = await tx.brandDocument.findUniqueOrThrow({

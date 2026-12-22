@@ -100,8 +100,9 @@ export async function createDocumentUpload({
 }
 
 /**
- * Adds a file, or puts a newer one in the place of `documentId`'s. It's read in the background, and
- * who it's for can't change afterwards, since its lessons were written for those people.
+ * Adds a file, or a newer one that takes the place of `documentId`'s once it's read whole. It's read
+ * in the background, and who it's for can't change afterwards, since its lessons were written for
+ * those people.
  */
 export async function addDocumentFile({
   input,
@@ -133,11 +134,16 @@ export async function addDocumentFile({
   }
 
   const documentId = await prisma.$transaction(async (tx) => {
-    const row = { problem: null, state: "owed" as const, title: fileName, url: pathname };
-
     if (replaced) {
       const { count } = await tx.brandDocument.updateMany({
-        data: row,
+        // A reading still going on is of an older file, so it no longer holds the document.
+        data: {
+          problem: null,
+          replacementTitle: fileName,
+          replacementUrl: pathname,
+          runId: null,
+          state: "owed",
+        },
         where: { archivedAt: null, id: replaced, organizationId, origin: "upload" },
       });
 
@@ -149,7 +155,13 @@ export async function addDocumentFile({
     const created = replaced
       ? { id: replaced }
       : await tx.brandDocument.create({
-          data: { ...row, ...DOCUMENT_USES[use], organizationId, origin: "upload" },
+          data: {
+            ...DOCUMENT_USES[use],
+            organizationId,
+            origin: "upload",
+            title: fileName,
+            url: pathname,
+          },
         });
 
     await oweFollowUps({

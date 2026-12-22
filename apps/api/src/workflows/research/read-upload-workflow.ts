@@ -56,20 +56,39 @@ export function readPages(upload: UploadReading | PublicReading, holdId?: string
   );
 }
 
-function uploadFailure({
-  pages,
-  rejected,
-  timedOut,
-}: {
-  pages: number;
-  rejected: unknown[];
-  timedOut: number;
-}): "noPages" | "pageUnreadable" | "renderTimedOut" {
-  if (pages === 0) {
-    return "noPages";
+type FailedPages = {
+  details: { failedPages: number; pages: number; timedOutPages: number };
+  tags: { "upload.failure": "noPages" | "pageUnreadable" | "renderTimedOut" };
+};
+
+/**
+ * A file is read whole or its reading failed: a missing page would read as words the file never had.
+ * A page's error can quote the file, so `failure` reports only its kind and the counts.
+ */
+export function sortPages(results: readonly PromiseSettledResult<UploadPage>[]): {
+  failure: FailedPages | null;
+  pages: UploadPage[];
+} {
+  const pages = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+  const rejected = results.filter((result) => result.status === "rejected");
+
+  if (pages.length > 0 && rejected.length === 0) {
+    return { failure: null, pages };
   }
 
-  return timedOut === rejected.length ? "renderTimedOut" : "pageUnreadable";
+  const timedOutPages = rejected.filter(
+    ({ reason }) => reason instanceof Error && reason.message === RENDER_TIMED_OUT,
+  ).length;
+
+  const unreadable = timedOutPages === rejected.length ? "renderTimedOut" : "pageUnreadable";
+
+  return {
+    failure: {
+      details: { failedPages: rejected.length, pages: results.length, timedOutPages },
+      tags: { "upload.failure": results.length === 0 ? "noPages" : unreadable },
+    },
+    pages,
+  };
 }
 
 async function readUploadWorkflow(sourceId: string): Promise<void> {
@@ -84,28 +103,18 @@ async function readUploadWorkflow(sourceId: string): Promise<void> {
     return;
   }
 
-  const results = await readPages(upload);
-  const rejected = results.filter((result) => result.status === "rejected");
-  const failed = results.length === 0 || rejected.length > 0;
-
-  const timedOut = rejected.filter(
-    ({ reason }) => reason instanceof Error && reason.message === RENDER_TIMED_OUT,
-  ).length;
+  const { failure, pages } = sortPages(await readPages(upload));
 
   const saved = await saveUploadReadingStep({
-    failed,
-    pages: results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])),
+    failed: failure !== null,
+    pages,
     sourceId,
     updatedAt: upload.updatedAt,
   });
 
-  // A save that lost to a newer upload, or to the learner removing it, failed nobody. A page's
-  // error can quote the learner's file, so only its kind and the counts are reported.
-  if (failed && saved) {
-    await reportFromWorkflow("Reading an upload failed", {
-      details: { failedPages: rejected.length, pages: results.length, timedOutPages: timedOut },
-      tags: { "upload.failure": uploadFailure({ pages: results.length, rejected, timedOut }) },
-    });
+  // A save that lost to a newer upload, or to the learner removing it, failed nobody.
+  if (failure && saved) {
+    await reportFromWorkflow("Reading an upload failed", failure);
   }
 }
 
