@@ -114,7 +114,7 @@ async function findGoalSponsor(
 }
 
 /** The company pays people it knows: an account that accepted its notice, on a page that's up. */
-async function canPay(
+export async function canPay(
   db: TransactionClient,
   {
     now,

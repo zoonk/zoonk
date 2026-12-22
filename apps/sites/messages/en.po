@@ -657,17 +657,6 @@ msgid "Monthly limit reached"
 msgstr "Monthly limit reached"
 
 #: src/components/dashboard/billing/billing-actions.tsx
-#: src/components/dashboard/changes/change-decision.tsx
-#: src/components/dashboard/courses/study-course-bar.tsx
-#: src/components/dashboard/courses/use-write-course.ts
-#: src/components/dashboard/lesson-editor/ask-for-change.tsx
-#: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr "That didn’t work. Try again."
-
-#: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -775,6 +764,16 @@ msgstr "From {date}, new lessons use each learner’s own plan."
 msgctxt "Vqc1Ov"
 msgid "Still open. Learners use their own plans."
 msgstr "Still open. Learners use their own plans."
+
+#: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
+#: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "That didn’t work. Try again."
 
 #. Agrees to publish a proposed change.
 #: src/components/dashboard/changes/change-decision.tsx

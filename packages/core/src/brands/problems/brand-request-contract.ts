@@ -108,6 +108,13 @@ export const brandRequestViewSchema = z
     company: z
       .object({
         color: z.string().nullable(),
+        domain: z
+          .string()
+          .nullable()
+          .meta({
+            description:
+              "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null while nobody has claimed its page.",
+          }),
         logo: z.string().nullable(),
         name: z.string(),
         slug: z.string(),

@@ -1,8 +1,6 @@
 import "server-only";
-import { sendBrandClaimNews } from "@zoonk/auth/brand-claim-emails";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
-import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -10,53 +8,8 @@ import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
-import { lockTeam } from "../team/lock-team";
-
-type News = Omit<Parameters<typeof sendBrandClaimNews>[0], "to">;
-
-/** The page has already changed hands or not, so mail that doesn't leave is reported, never undone. */
-export async function tellAboutClaim(news: News & { to: readonly string[] }): Promise<void> {
-  const { to, ...message } = news;
-
-  await Promise.all(
-    to.map((address) =>
-      sendBrandClaimNews({ ...message, to: address }).catch((error: unknown) => {
-        reportFailure("Company claim email failed", { error, key: news.news });
-      }),
-    ),
-  );
-}
-
-/** Gives the page to one person alone. Returns the addresses of whoever ran it before. */
-export async function giveBrandPage({
-  organizationId,
-  proof,
-  tx,
-  userId,
-}: {
-  organizationId: string;
-  proof: BrandClaimProof;
-  tx: TransactionClient;
-  userId: string;
-}): Promise<string[]> {
-  await lockTeam(tx, organizationId);
-
-  const before = await tx.member.findMany({
-    select: { user: { select: { email: true } } },
-    where: { organizationId, userId: { not: userId } },
-  });
-
-  await tx.invitation.deleteMany({ where: { organizationId } });
-  await tx.member.deleteMany({ where: { organizationId } });
-  await tx.member.create({ data: { organizationId, role: "owner", userId } });
-
-  await tx.brandSite.update({
-    data: { claimProof: proof, claimedAt: new Date() },
-    where: { organizationId },
-  });
-
-  return before.map((member) => member.user.email);
-}
+import { finishHandover, tellAboutClaim } from "./claim-news";
+import { HANDOVER_TIMEOUT, giveBrandPage } from "./give-page";
 
 export async function openClaimDispute({
   organizationId,
@@ -194,17 +147,24 @@ export async function settleClaimDispute({
       return null;
     }
 
-    const before =
-      outcome === "granted" ? await giveBrandPage({ organizationId, proof, tx, userId }) : [];
+    const former =
+      outcome === "granted"
+        ? await giveBrandPage(tx, {
+            disputeId,
+            organizationId,
+            people: [{ role: "owner", userId }],
+            proof,
+          })
+        : null;
 
-    return { before, dispute };
-  });
+    return { dispute, former };
+  }, HANDOVER_TIMEOUT);
 
   if (!settled) {
     return { status: "notFound" as const };
   }
 
-  const { before, dispute } = settled;
+  const { dispute, former } = settled;
   const { domain, id, name, slug, brandSite } = dispute.organization;
 
   const message = {
@@ -218,7 +178,7 @@ export async function settleClaimDispute({
 
   await Promise.all([
     tellAboutClaim({ ...message, news: outcome, to: [dispute.user.email] }),
-    tellAboutClaim({ ...message, news: "lost", to: before }),
+    former && finishHandover({ former, news: message }),
   ]);
 
   return { status: "settled" as const };

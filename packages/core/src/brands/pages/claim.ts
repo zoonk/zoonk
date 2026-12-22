@@ -7,18 +7,43 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
-import { checkName, lockNames } from "./address";
-import { giveBrandPage, openClaimDispute, tellAboutClaim } from "./claim-disputes";
+import { checkName, isNameOfDomain, lockNames } from "./address";
+import { openClaimDispute } from "./claim-disputes";
+import { finishHandover, tellAboutClaim } from "./claim-news";
 import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
+import { HANDOVER_TIMEOUT, giveBrandPage } from "./give-page";
 import { proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
 
 const REPLY_BYTES = 16;
 
 /**
+ * What's wrong with the address they picked for a page nobody runs yet: `unrelated` doesn't come
+ * from their website. The one we kept for the page, or staff gave it, is always theirs to take.
+ */
+async function findNameProblem({ context, tx }: { context: Context; tx: TransactionClient }) {
+  const { domain, row, slug } = context;
+
+  if (row.claimedAt) {
+    return null;
+  }
+
+  if (
+    slug !== row.organization.slug &&
+    !isNameOfDomain({ domain, name: row.organization.name, slug })
+  ) {
+    return "unrelated" as const;
+  }
+
+  const name = await checkName({ organizationId: row.organizationId, slug, tx });
+  return name === "available" ? null : name;
+}
+
+/**
  * Starts proving that this person may run a company's page. `sent` mailed a code; `proof` is a
  * record, file or tag for the website, checked by `finishBrandClaim` as often as they ask.
- * `hasOwner` means only a proof on the website counts now, and `yours` that they already run it.
+ * `hasOwner` means only a proof on the website counts now, as `mailLimited` does for a day once the
+ * company's domain got too many codes, and `yours` that they already run it.
  */
 export async function beginBrandClaim(input: Claim) {
   const context = await claimContext(input);
@@ -27,18 +52,18 @@ export async function beginBrandClaim(input: Claim) {
     return context;
   }
 
-  const { domain, email, slug } = context;
-  const { method, organizationId } = input;
-  const availability = await checkName({ organizationId, slug, tx: prisma });
+  const { domain, email } = context;
+  const { method } = input;
+  const nameProblem = await findNameProblem({ context, tx: prisma });
 
-  if (!context.row.claimedAt && availability !== "available") {
-    return { status: availability };
+  if (nameProblem) {
+    return { status: nameProblem };
   }
 
   const proof = await saveProof({ context, method });
 
-  if (!proof) {
-    return { status: "limited" as const };
+  if (proof.status !== "saved") {
+    return proof;
   }
 
   const { expiresAt, id, token } = proof;
@@ -65,8 +90,8 @@ export async function beginBrandClaim(input: Claim) {
 
 /**
  * Someone alone on a page they claimed with an address loses it to whoever runs the website. A page
- * with a team, a plan or learners holds other people's data, and a domain can change hands, so
- * staff look at those.
+ * with a team, a plan or learners holds other people's data, a domain can change hands, and one that
+ * already went to someone else may just have been given back, so staff look at those.
  */
 async function isFreeToTake(tx: TransactionClient, organizationId: string) {
   const [members, ...held] = await Promise.all([
@@ -76,6 +101,7 @@ async function isFreeToTake(tx: TransactionClient, organizationId: string) {
     tx.brandDocument.count({ where: { organizationId } }),
     tx.invitation.count({ where: { organizationId } }),
     tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
+    tx.brandHandover.count({ where: { organizationId } }),
   ]);
 
   return members <= 1 && held.every((count) => count === 0);
@@ -93,15 +119,16 @@ async function settleClaimed({
   tx: TransactionClient;
 }) {
   const { row, slug, userId } = context;
+  const people = [{ role: "owner", userId }];
 
   if (row.organization.members.length > 0) {
     await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
-    return { before: [], job: null, slug, status: "claimed" as const };
+    return { former: null, job: null, slug, status: "claimed" as const };
   }
 
   if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
-    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
-    return { before, job: null, slug, status: "claimed" as const };
+    const former = await giveBrandPage(tx, { organizationId, people, proof: method });
+    return { former, job: null, slug, status: "claimed" as const };
   }
 
   await openClaimDispute({ organizationId, proof: method, tx, userId });
@@ -110,6 +137,7 @@ async function settleClaimed({
 
 async function takePage(context: Context, { id, method, organizationId }: Claim & { id: string }) {
   const { domain, identifier, row, slug, userId } = context;
+  const people = [{ role: "owner", userId }];
 
   return prisma.$transaction(async (tx) => {
     await lockNames(tx);
@@ -130,10 +158,10 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
       return { status: "changed" as const };
     }
 
-    const availability = await checkName({ organizationId, slug, tx });
+    const nameProblem = await findNameProblem({ context, tx });
 
-    if (!fresh.claimedAt && availability !== "available") {
-      return { status: availability };
+    if (nameProblem) {
+      return { status: nameProblem };
     }
 
     const used = await tx.verification.deleteMany({
@@ -150,7 +178,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
 
     const needsPage = fresh.state === "needsProof";
     await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
+    const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
     await tx.brandSite.update({
       data: { state: needsPage ? "reading" : fresh.state },
@@ -158,12 +186,12 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
     });
 
     return {
-      before,
+      former,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
       slug,
       status: "claimed" as const,
     };
-  });
+  }, HANDOVER_TIMEOUT);
 }
 
 /**
@@ -182,10 +210,10 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   const { method, organizationId } = input;
 
   // Before the code is spent, so a name someone just took doesn't cost them another email.
-  const availability = await checkName({ organizationId, slug: context.slug, tx: prisma });
+  const nameProblem = await findNameProblem({ context, tx: prisma });
 
-  if (!row.claimedAt && availability !== "available") {
-    return { status: availability };
+  if (nameProblem) {
+    return { status: nameProblem };
   }
 
   const proof = await checkProof({ ...input, context });
@@ -200,7 +228,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     return result;
   }
 
-  const { before, job, slug } = result;
+  const { former, job, slug } = result;
 
   revalidateCourseContent([
     ...sitePageTags(organizationId),
@@ -219,7 +247,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   await Promise.all([
     method === "email" &&
       tellAboutClaim({ ...news, news: "claimed", to: [`postmaster@${domain}`] }),
-    tellAboutClaim({ ...news, news: "lost", to: before }),
+    former && finishHandover({ former, news }),
     // The page is theirs now. The screen that waits for its words starts a lost run again.
     job &&
       startPages([job]).catch((error: unknown) => {

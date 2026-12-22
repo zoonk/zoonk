@@ -9,8 +9,8 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { getBrandActor } from "../_utils/brand-actor";
-import { endPlanOfRemovedPage } from "../billing/handle-company-event";
-import { expireDomain, tryRemoval } from "../domains/lifecycle";
+import { endPlanOfLostPage } from "../billing/handle-company-event";
+import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
@@ -210,7 +210,7 @@ export async function removeBrandPage({
     await lockBrandProducts(tx, organizationId);
 
     const row = await tx.brandSite.findUnique({
-      include: { organization: { select: { brandDomain: true, slug: true } } },
+      include: { organization: { select: { slug: true } } },
       where: { organizationId },
     });
 
@@ -218,20 +218,11 @@ export async function removeBrandPage({
       return null;
     }
 
-    const { brandDomain } = row.organization;
-
     if (!row.removedAt) {
       await tx.brandSite.update({ data: { removedAt }, where: { organizationId } });
     }
 
-    if (brandDomain) {
-      await tx.brandDomain.update({
-        data: { removeOwedAt: removedAt, verifiedAt: null },
-        where: { id: brandDomain.id },
-      });
-    }
-
-    return row.organization;
+    return { domain: await oweDomain(tx, organizationId), slug: row.organization.slug };
   });
 
   if (!result) {
@@ -244,11 +235,10 @@ export async function removeBrandPage({
     COURSE_LIST_CACHE_TAG,
   ]);
 
-  await endPlanOfRemovedPage(organizationId);
+  await endPlanOfLostPage(organizationId);
 
-  if (result.brandDomain) {
-    expireDomain(result.brandDomain);
-    await tryRemoval(result.brandDomain.id);
+  if (result.domain) {
+    await finishDomain(result.domain);
   }
 
   return { status: "removed" as const };

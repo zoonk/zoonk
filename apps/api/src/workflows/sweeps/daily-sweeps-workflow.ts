@@ -60,6 +60,7 @@ import {
   purgeExpiredVerificationsStep,
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
+  sweepHandoversStep,
 } from "./steps/sweep-steps";
 
 type SweepCounts = {
@@ -267,6 +268,7 @@ async function sweep(): Promise<SweepCounts> {
     access: purgeExpiredAuthRecordsStep(),
     brandDocuments: readDueDocuments(),
     brandDomains: checkBrandDomains(),
+    brandHandovers: sweepHandoversStep(),
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
     checks: checkFreshness(),

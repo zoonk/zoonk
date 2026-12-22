@@ -4,7 +4,6 @@ import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type Subscription, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
-import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { sitePageTags } from "../sites/get-site";
 import { COMPANY_PLAN } from "./_utils/company-plan";
@@ -13,24 +12,17 @@ import { openPeriod } from "./_utils/period";
 import type Stripe from "stripe";
 
 /**
- * Metadata is only a claim: Better Auth lets a learner add their own to a Plus checkout. A company's
- * subscription is on the customer we made for that company, which no learner's checkout can use.
+ * Whose plan it is. Metadata is only a claim: Better Auth lets a learner add their own to a Plus
+ * checkout. A company's subscription is on the customer we made for it, which no learner's checkout
+ * can use, and which stays with whoever paid when their page goes to someone else.
  */
-async function isOnCompanyCustomer({
-  customerId,
-  organizationId,
-}: {
-  customerId: string;
-  organizationId: string;
-}): Promise<boolean> {
-  const company = isUuid(organizationId)
-    ? await prisma.organization.findUnique({
-        select: { stripeCustomerId: true },
-        where: { id: organizationId },
-      })
-    : null;
+async function findPayer(stripeCustomerId: string): Promise<string | null> {
+  const company = await prisma.organization.findFirst({
+    select: { id: true },
+    where: { stripeCustomerId },
+  });
 
-  return company?.stripeCustomerId === customerId;
+  return company?.id ?? null;
 }
 
 export function readCompanyId(object: { metadata: Stripe.Metadata | null }): string | null {
@@ -72,15 +64,15 @@ export async function saveCompanySubscription(
   subscriptionId: string,
 ): Promise<{ organizationId: string; subscription: Stripe.Subscription } | null> {
   const subscription = await stripeClient.subscriptions.retrieve(subscriptionId);
-  const organizationId = readCompanyId(subscription);
 
-  if (!organizationId) {
+  if (!readCompanyId(subscription)) {
     return null;
   }
 
   const row = toRow(subscription);
+  const organizationId = await findPayer(row.stripeCustomerId);
 
-  if (!(await isOnCompanyCustomer({ customerId: row.stripeCustomerId, organizationId }))) {
+  if (!organizationId) {
     reportFailure("A subscription named a company it doesn't belong to", {
       tags: { "stripe.subscription": subscription.id },
     });
