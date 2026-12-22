@@ -40,6 +40,7 @@
     "./profile-update": "./src/profile-update.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
     "./session-hint": "./src/session-hint.ts",
+    "./site-login": "./src/site-login.ts",
     "./stripe/client": "./src/stripe/client.ts",
     "./stripe/duplicate-plus-emails": "./src/stripe/duplicate-plus-emails.ts",
     "./stripe/prices": "./src/stripe/prices.ts",
