@@ -4,6 +4,7 @@ import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer
 import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
+import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
 import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
@@ -17,6 +18,11 @@ export function siteHostTag(hostname: string) {
 
 export function siteTag(organizationId: string) {
   return `site:${organizationId}`;
+}
+
+/** What a write to a company's page expires: its own reads and the list of brands that shows it. */
+export function sitePageTags(organizationId: string) {
+  return [siteTag(organizationId), BRAND_LIST_CACHE_TAG];
 }
 
 async function lookup(hostname: string) {

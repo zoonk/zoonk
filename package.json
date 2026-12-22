@@ -68,6 +68,7 @@
     "sounds": "node scripts/sounds/render.mts",
     "staging": "gh workflow run staging.yml --ref main",
     "start": "node scripts/dev/start.mts --production",
+    "stripe:company-price": "pnpm --filter @zoonk/core stripe:company-price",
     "stripe:listen": "node scripts/dev/stripe-listen.mts",
     "test": "node scripts/dev/queue.mts --github vitest.yml turbo test",
     "test:deploy": "vitest run",

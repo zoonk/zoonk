@@ -88,6 +88,7 @@ export async function gradeRunAnswer({
           durationMs,
           grade: withFeedback,
           stepId: step.id,
+          subject: { lessonId: row.lessonId },
           userId,
         });
       }
@@ -119,6 +120,7 @@ export async function gradeRunAnswer({
         userId,
       }),
     stepId: step.id,
+    subject: { lessonId: row.lessonId },
     userId,
   });
 

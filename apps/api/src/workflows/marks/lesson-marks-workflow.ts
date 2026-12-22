@@ -66,7 +66,13 @@ export async function lessonMarksWorkflow({
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  const learner = { distinctId: analytics?.distinctId, goalId: analytics?.goalId };
+
+  const learner = {
+    distinctId: analytics?.distinctId,
+    goalId: analytics?.goalId,
+    holdId: analytics?.holdId,
+  };
+
   await waitForRunToken(`lesson-marks:${lessonId}`);
 
   const tagged = await tagLessonMarksStep({

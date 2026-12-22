@@ -11,6 +11,7 @@ const LOCALIZED_PATHS = [
   "/",
   "/pricing",
   ...MARKETING_PATHS,
+  "/brands",
   "/courses",
   ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
 ];

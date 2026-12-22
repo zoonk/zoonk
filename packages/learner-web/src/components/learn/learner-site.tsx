@@ -10,6 +10,7 @@ import { type ComponentType, createContext, use } from "react";
 export type SitePlace =
   | "aboutYou"
   | "activity"
+  | "brands"
   | "certificates"
   | "courses"
   | "energy"

@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { revalidateTag } from "next/cache";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
+import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { getSitePage } from "../sites/get-site";
 import { type Save, assessPage, beginPage, publishWords } from "./generation";
 import { removeBrandPage, setBrandLanguages } from "./manage";
@@ -119,6 +121,8 @@ describe("Making a company page", () => {
     await assessPage({ ...person, site: { ...person.site, pages: "person" } });
     await assessPage({ ...scam, site: { ...scam.site, pages: "deceptive" } });
     await removeBrandPage(removed);
+
+    expect(revalidateTag).toHaveBeenCalledWith(BRAND_LIST_CACHE_TAG, { expire: 0 });
 
     await expect(
       prisma.brandSite.findUnique({ where: { organizationId: person.organizationId } }),

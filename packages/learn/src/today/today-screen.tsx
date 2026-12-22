@@ -120,10 +120,12 @@ function TodayPage({
   aside,
   asideRef,
   banner,
+  news,
 }: {
   aside: React.ReactNode;
   asideRef: React.RefObject<HTMLElement | null>;
   banner: React.ReactNode;
+  news: React.ReactNode;
 }) {
   const t = useExtracted();
   const action = useTodayAction();
@@ -140,6 +142,7 @@ function TodayPage({
         <Page data-slot="today">
           {banner}
           <TodayMain />
+          {news}
         </Page>
       </PageWithAside>
     </PageHasMainAction>
@@ -153,6 +156,7 @@ export function TodayScreen({
   examOver = false,
   lessons = false,
   mockEntry = null,
+  news = null,
   notices = NO_TODAY_HOST_NOTICES,
   readAt,
   speakingEntry = null,
@@ -166,6 +170,8 @@ export function TodayScreen({
   examOver?: boolean;
   lessons?: boolean;
   mockEntry?: React.ReactNode;
+  /** Under the block: something new from outside the plan, which is never next. */
+  news?: React.ReactNode;
   notices?: TodayHostNotices;
   readAt: number;
   speakingEntry?: React.ReactNode;
@@ -209,6 +215,7 @@ export function TodayScreen({
         }
         asideRef={aside}
         banner={banner}
+        news={news}
       />
     </TodayScreenProvider>
   );

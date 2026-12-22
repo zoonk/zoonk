@@ -120,6 +120,7 @@ const operations = new Map<string, string>([
   ["library/lessons/regenerations", "POST"],
   ["material-questions", "POST"],
   ["me/allowance", "GET"],
+  ["me/brands/:brandSlug/follow", "DELETE,GET,PUT"],
   ["me/completed-lessons", "GET"],
   ["me/learning-profile", "GET,PATCH"],
   ["me/onboarding-resume", "GET"],

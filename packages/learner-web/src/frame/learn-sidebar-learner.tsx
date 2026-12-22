@@ -36,6 +36,7 @@ function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) 
       {places?.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}
       {places?.speaking && <LearnSidebarLink label={t("Speaking")} menu="speaking" />}
       {places?.lessons && <LearnSidebarLink label={t("Your lessons")} menu="lessons" />}
+      <LearnSidebarPlace label={t("Brands")} menu="brands" />
     </>
   );
 }

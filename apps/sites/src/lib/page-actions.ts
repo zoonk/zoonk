@@ -1,6 +1,5 @@
 "use server";
 
-import { setSiteFollowing } from "@zoonk/core/brands/following/follow-company";
 import { beginBrandClaim, finishBrandClaim } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
@@ -89,10 +88,6 @@ export async function finishClaimAction(input: unknown) {
   // A page with nothing on it yet goes on being made where its owner already is.
   const path = site.state === "ready" ? DASHBOARD_PATHS.home : "/";
   return { status: "claimed" as const, url: siteUrl({ path, slug: result.slug }) };
-}
-
-export async function followCompanyAction(follows: boolean) {
-  return setSiteFollowing(follows);
 }
 
 const searchSchema = z.object({

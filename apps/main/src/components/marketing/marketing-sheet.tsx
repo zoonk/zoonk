@@ -93,7 +93,7 @@ async function SheetFeatures({ current }: { current?: MarketingSlug }) {
 }
 
 /**
- * The phone's sheet: Solutions, Features, Courses and Pricing as big rows, one list open at a time, and
+ * The phone's sheet: Solutions, Features, Courses, Brands and Pricing as big rows, one list open at a time, and
  * the two ways in pinned at the foot for a visitor.
  */
 export async function MarketingSheet({
@@ -126,6 +126,12 @@ export async function MarketingSheet({
         <div className="st-acc">
           <Link className="st-acc-link" href="/courses">
             {t("Courses")}
+          </Link>
+        </div>
+
+        <div className="st-acc">
+          <Link className="st-acc-link" href="/brands">
+            {t("Brands")}
           </Link>
         </div>
 

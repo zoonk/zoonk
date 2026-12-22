@@ -6,8 +6,12 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
+import { holdCompanyWork } from "../billing/hold-company-work";
+import { settleHold } from "../billing/holds";
 import { withTeamLocked } from "../team/lock-team";
 import { ticketSubjects } from "./ticket-subjects";
+
+const IMPORT_MICROS = 20_000;
 
 const MATCH_LIMIT = 100;
 
@@ -88,12 +92,18 @@ export async function importBrandTickets({
   const { language, problems } = admission;
   const { organizationId } = actor;
 
+  const holdId = await holdCompanyWork({
+    costMicros: IMPORT_MICROS,
+    id: `tickets:${randomUUID()}`,
+    organizationId,
+  });
+
   const { data, provenance } = await groupBrandTickets({
-    analytics: { contentScope: "personal", distinctId: actor.userId },
+    analytics: { contentScope: "personal", distinctId: actor.userId, ...(holdId && { holdId }) },
     existing: problems.map((problem) => problem.title),
     language,
     tickets: sample.tickets,
-  });
+  }).finally(() => holdId && settleHold(holdId));
 
   const counts = new Map<string, { title: string; count: number }>();
 

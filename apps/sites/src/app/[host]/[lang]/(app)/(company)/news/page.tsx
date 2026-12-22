@@ -1,10 +1,10 @@
-import { FollowButton } from "@/components/follow-button";
 import { NewsList } from "@/components/news-list";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
-import { getCompanySite, readSitePage } from "@/lib/site";
-import { getSiteFollowing } from "@zoonk/core/brands/following/follow-company";
+import { getCompanySite, readSitePage, toCompany } from "@/lib/site";
+import { getBrandFollow } from "@zoonk/core/brands/following/follow-brand";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
+import { FollowButton } from "@zoonk/learner-web/brands/follow-button";
 import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
@@ -17,13 +17,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function News() {
-  const [t, site, following] = await Promise.all([
-    getExtracted(),
-    getCompanySite(),
-    getSiteFollowing(),
+  const [t, site] = await Promise.all([getExtracted(), getCompanySite()]);
+
+  const [{ news }, follow] = await Promise.all([
+    readSitePage(site),
+    getBrandFollow({ brandId: site.organizationId }),
   ]);
 
-  const { news } = await readSitePage(site);
+  const tie = follow.status === "ready" ? follow : null;
   const [newest] = news;
 
   if (!newest) {
@@ -36,7 +37,11 @@ async function News() {
         <PageHeaderContent>
           <PageTitle>{t("What’s new")}</PageTitle>
         </PageHeaderContent>
-        <FollowButton following={following} />
+        <FollowButton
+          brand={{ ...toCompany(site), id: site.organizationId }}
+          isFollowing={tie?.following}
+          needsAgreement={tie?.needsAgreement}
+        />
       </PageHeader>
       <NewsList highlight news={news} />
       <BottomBar>

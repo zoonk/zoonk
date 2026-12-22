@@ -5,7 +5,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
-import { getRequestSite, siteTag } from "../sites/get-site";
+import { getRequestSite, sitePageTags } from "../sites/get-site";
 import { sourceKey } from "./generation";
 import { PAGE_MICROS, type PageJob } from "./request-page";
 
@@ -117,7 +117,7 @@ export async function describeBrandPage(description: Description): Promise<Descr
   });
 
   if (result.status === "accepted") {
-    revalidateCourseContent([siteTag(organizationId)]);
+    revalidateCourseContent(sitePageTags(organizationId));
   }
 
   return result;

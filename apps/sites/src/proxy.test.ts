@@ -108,6 +108,7 @@ function siteRoute(path: string) {
     path.startsWith("library/lessons/") ||
     [
       "brands/[brandSlug]/requests",
+      "me/brands/[brandId]/follow",
       "me/completed-lessons",
       "me/summary",
       "me/learning-profile",
