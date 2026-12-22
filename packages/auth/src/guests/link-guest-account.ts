@@ -23,7 +23,7 @@ import { moveFollowUps } from "./_utils/move-follow-ups";
 import { movePrivateCourses } from "./_utils/move-private-courses";
 import { movePrivateKeys } from "./_utils/move-private-keys";
 import { moveTutorThreads } from "./_utils/move-tutor-threads";
-import { handleGuestLink } from "./guest-link-sink";
+import { loadGuestLinkSink } from "./guest-link-sink";
 
 const TRANSFER_ATTEMPTS = 3;
 
@@ -135,6 +135,8 @@ async function moveGuestData({
   sessionId?: string;
   userId: string;
 }): Promise<{ owesWork: boolean }> {
+  const finishLink = await loadGuestLinkSink();
+
   const result = await safeAsync(() =>
     prisma.$transaction(async (transaction) => {
       const context = { guestUserId, transaction, userId };
@@ -178,7 +180,7 @@ async function moveGuestData({
       await mergeStudyReminder({ ...context, guestSessionId, sessionId });
       const movedWork = await moveFollowUps(context);
 
-      const linkWork = await handleGuestLink(transaction, {
+      const linkWork = await finishLink(transaction, {
         goalIds: guestGoals.map((goal) => goal.id),
         userId,
       });
