@@ -46,6 +46,8 @@ function getFollowUpKey(followUp: FollowUp): string {
 
       return "lessonId" in input ? input.lessonId : `quick:${input.quickSkillId}`;
     }
+    case "rewriteLessons":
+      return followUp.input.batchId;
     case "writeSentenceOrders":
       return followUp.input.lessonId;
     case "prepareContentFixMedia":

@@ -185,3 +185,37 @@ export function readScreen({ after, before }: { after: unknown; before: unknown 
 export function changesLine({ after, before, correct }: ReviewLine): boolean {
   return after !== before || (correct !== null && correct.after !== correct.before);
 }
+
+/** One text of a screen, where its content keeps it. */
+export type ScreenText = {
+  correct: boolean | null;
+  /** The keys that lead to it, a list's places included. */
+  path: string[];
+  role: ReviewLine["role"];
+  text: string;
+};
+
+/** Everything someone reads on a screen, in reading order. */
+export function readScreenTexts(content: unknown): ScreenText[] {
+  const leaves = toLeaves({
+    after: content,
+    before: content,
+    parents: { after: content, before: content },
+    path: [],
+  });
+
+  return leaves.flatMap((leaf) => {
+    const line = toLine(leaf);
+
+    return line && typeof leaf.after === "string" && leaf.after.trim() !== ""
+      ? [
+          {
+            correct: line.correct?.after ?? null,
+            path: [...leaf.path],
+            role: line.role,
+            text: leaf.after,
+          },
+        ]
+      : [];
+  });
+}

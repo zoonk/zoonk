@@ -54,12 +54,15 @@ export function DashboardRootPage({
 export function DashboardChildPage({
   actions,
   back,
+  bar,
   children,
   title,
   ...page
 }: PageProps & {
   actions?: React.ReactNode;
   back: { href: string; label: string };
+  /** The page's main action, in a `BottomBar`. */
+  bar?: React.ReactNode;
   title: React.ReactNode;
 }) {
   return (
@@ -72,6 +75,7 @@ export function DashboardChildPage({
           </PageHeaderContent>
         </PageHeader>
         {children}
+        {bar}
       </Page>
     </>
   );

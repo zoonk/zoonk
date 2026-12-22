@@ -1,0 +1,157 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { countPages } from "../../_utils/list-page";
+import { countFinishedLessons } from "../../people/_utils/finished-lessons";
+import { PEOPLE_VIEWS, namedPeople } from "../../people/_utils/named-people";
+import { countNamedPeople, listPeople as listNamedPeople } from "../../people/_utils/people-page";
+import { listLearning } from "../../people/_utils/person-learning";
+import {
+  CUSTOMER_TEXT_KEY,
+  CUSTOMER_TEXT_NOTICE,
+  customerNoticeSchema,
+} from "../_utils/customer-text";
+import { nextPageSchema, pageSchema, toNextPage } from "../_utils/pages";
+import { defineCapability } from "../define-capability";
+
+const MAX_SEARCH = 100;
+const MAX_WROTE = 50;
+
+const listedCustomer = z.object({
+  email: z.string(),
+  learning: z.string().nullable(),
+  name: z.string(),
+});
+
+const customer = z.object({ email: z.string(), name: z.string(), username: z.string().nullable() });
+
+const learningTitle = z.object({ title: z.string() });
+const ownWords = z.object({ words: z.string() });
+
+export const listPeople = defineCapability({
+  command: "people",
+  description:
+    "The people learning with the company who agreed it sees them, newest first: name, email, what they're learning and how many lessons they finished. get_numbers counts the rest. Someone exports the whole list in the dashboard.",
+  effect: "read",
+  input: z.strictObject({
+    page: pageSchema,
+    search: z
+      .string()
+      .trim()
+      .min(1)
+      .max(MAX_SEARCH)
+      .optional()
+      .meta({ description: "Part of a name or email" }),
+    view: z
+      .enum(PEOPLE_VIEWS)
+      .default("everyone")
+      .meta({ description: "team: its own members. jobs: people preparing for an opening" }),
+  }),
+  name: "list_people",
+  output: z.object({
+    nextPage: nextPageSchema,
+    notice: customerNoticeSchema,
+    people: z.array(
+      z.object({ [CUSTOMER_TEXT_KEY]: listedCustomer, finishedLessons: z.int(), id: uuidSchema() }),
+    ),
+  }),
+  path: "/people",
+  role: "member",
+  run: async ({ organizationId }, { page, search, view }) => {
+    const [people, total] = await Promise.all([
+      listNamedPeople({ organizationId, page, search, view }),
+      countNamedPeople({ organizationId, search, view }),
+    ]);
+
+    return {
+      data: {
+        nextPage: toNextPage({ page, pages: countPages(total) }),
+        notice: CUSTOMER_TEXT_NOTICE,
+        people: people.map(({ email, id, learning, lessons, name }) => ({
+          [CUSTOMER_TEXT_KEY]: { email, learning, name },
+          finishedLessons: lessons,
+          id,
+        })),
+      },
+      status: "ok",
+    };
+  },
+  title: "People",
+});
+
+export const getPerson = defineCapability({
+  command: "person",
+  description:
+    "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning.",
+  effect: "read",
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "get_person",
+  output: z.object({
+    [CUSTOMER_TEXT_KEY]: customer,
+    finishedLessons: z.int(),
+    following: z.boolean(),
+    id: uuidSchema(),
+    learning: z.array(
+      z.object({
+        [CUSTOMER_TEXT_KEY]: learningTitle,
+        done: z.int().meta({ description: "Lessons done, of `total`" }),
+        total: z.int(),
+      }),
+    ),
+    notice: customerNoticeSchema,
+    wrote: z.array(
+      z.object({
+        [CUSTOMER_TEXT_KEY]: ownWords,
+        at: z.iso.datetime(),
+        problemId: uuidSchema().nullable(),
+      }),
+    ),
+  }),
+  path: "/people/{personId}",
+  role: "member",
+  run: async ({ organizationId }, { personId }) => {
+    const person = await prisma.brandPerson.findFirst({
+      include: { user: { select: { email: true, name: true, username: true } } },
+      where: { ...namedPeople({ organizationId, view: "everyone" }), userId: personId },
+    });
+
+    if (!person) {
+      return { message: "No one who agreed to be seen has that id.", status: "notFound" };
+    }
+
+    const own = { organizationId, userId: personId };
+
+    const [lessons, learning, drafts] = await Promise.all([
+      countFinishedLessons({ organizationId, userIds: [personId] }),
+      listLearning(own),
+      prisma.onboardingDraft.findMany({
+        orderBy: { id: "desc" },
+        take: MAX_WROTE,
+        where: { ...own, prompt: { not: "" } },
+      }),
+    ]);
+
+    return {
+      data: {
+        [CUSTOMER_TEXT_KEY]: person.user,
+        finishedLessons: lessons.get(personId) ?? 0,
+        following: person.followedAt !== null,
+        id: personId,
+        learning: learning.map(({ done, title, total }) => ({
+          [CUSTOMER_TEXT_KEY]: { title },
+          done,
+          total,
+        })),
+        notice: CUSTOMER_TEXT_NOTICE,
+        wrote: drafts.map((draft) => ({
+          [CUSTOMER_TEXT_KEY]: { words: draft.prompt },
+          at: draft.createdAt.toISOString(),
+          problemId: draft.brandProblemId,
+        })),
+      },
+      status: "ok",
+    };
+  },
+  title: "Person",
+});

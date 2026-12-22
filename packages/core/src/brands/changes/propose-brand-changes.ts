@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import {
   type ContentFixView,
   describePreparedFix,
@@ -27,7 +28,11 @@ async function propose(
   { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },
   read: (actor: BrandActor) => Promise<SubmitRefusal | Submission> | SubmitRefusal | Submission,
 ): Promise<ProposeResult> {
-  const actor = await getBrandEditor({ organizationId, role: "member" });
+  const actor = await getBrandEditor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_PROPOSE_SCOPE,
+  });
 
   if (actor.status !== "ready") {
     return actor;
@@ -78,7 +83,11 @@ export async function checkBrandChanges({
   input: unknown;
   organizationId?: string;
 }): Promise<CheckResult> {
-  const actor = await getBrandEditor({ organizationId, role: "member" });
+  const actor = await getBrandEditor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_READ_SCOPE,
+  });
 
   if (actor.status !== "ready") {
     return actor;

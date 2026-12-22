@@ -40,12 +40,13 @@ export const brandChangesSchema = z
 
 export type BrandChanges = z.input<typeof brandChangesSchema>;
 
+export const brandUndoFields = { reason: reason.default(""), requestKey };
+
 export const brandUndoSchema = z
   .strictObject({
     batchId: idSchema.optional().meta({ description: "Undo everything this batch applied" }),
     fixId: idSchema.optional(),
-    reason: reason.default(""),
-    requestKey,
+    ...brandUndoFields,
   })
   .refine((target) => (target.batchId === undefined) !== (target.fixId === undefined), {
     error: "Name one fixId or one batchId.",

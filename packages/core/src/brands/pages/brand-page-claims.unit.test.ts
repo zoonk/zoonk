@@ -17,7 +17,15 @@ const WREN = {
 function keep(words: Partial<Parameters<typeof keepBrandPageClaims>[0]["words"]>) {
   return keepBrandPageClaims({
     pages: PAGES,
-    words: { lessons: [], name: "Ember", problems: [], products: [], question: "?", ...words },
+    words: {
+      example: "",
+      lessons: [],
+      name: "Ember",
+      problems: [],
+      products: [],
+      question: "?",
+      ...words,
+    },
   });
 }
 
@@ -46,6 +54,11 @@ describe(keepBrandPageClaims, () => {
 
     expect(page.products[0]?.uses).toStrictEqual(["Fire to cone 6"]);
     expect(page.lessons).toStrictEqual(["Load a shelf"]);
+  });
+
+  it("leaves the box without an example rather than showing a price", () => {
+    expect(keep({ example: "buy a kiln under $900" }).page.example).toBe("");
+    expect(keep({ example: "glaze a bowl evenly" }).page.example).toBe("glaze a bowl evenly");
   });
 
   it("lists a product once", () => {

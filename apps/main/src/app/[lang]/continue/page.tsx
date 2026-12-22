@@ -2,8 +2,9 @@ import "@/app/utilities.css";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
+import { Avatar, AvatarFallback } from "@zoonk/ui/components/avatar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon, UserRoundIcon } from "lucide-react";
@@ -61,15 +62,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         </Avatar>
       </header>
       <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
-        <Avatar className="size-14 rounded-xl after:rounded-xl">
-          <AvatarImage alt="" className="rounded-xl" src={site.logo ?? undefined} />
-          <AvatarFallback
-            className="rounded-xl text-xl"
-            style={{ backgroundColor: site.color ?? undefined }}
-          >
-            {brand[0]}
-          </AvatarFallback>
-        </Avatar>
+        <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
         <h1 className="text-title text-balance wrap-anywhere">
           {t("Continue to {brand} as {name}", { brand, name })}
         </h1>

@@ -118,12 +118,13 @@ export async function beginPage(run: PageRun) {
   return { domain, language, site: read.status === "read" ? read.site : null, translation: false };
 }
 
+/** Only a judged site keeps its kind: without one, the next ask reads the site again. */
 export async function closePage({
   organizationId,
   runId,
   state,
-  siteKind,
-}: PageRun & { state: SiteRow["state"]; siteKind?: string }) {
+  siteKind = null,
+}: PageRun & { state: SiteRow["state"]; siteKind?: string | null }) {
   await prisma.brandSite.updateMany({
     data: { siteKind, state },
     where: { organizationId, removedAt: null, runId, state: "reading" },
@@ -249,13 +250,7 @@ export async function publishWords(input: Save) {
     const productLines = await saveProducts(tx, input, source.id);
 
     const stored = await tx.brandPage.create({
-      data: {
-        ...key,
-        ...provenance,
-        example: page.problems[0] ?? "",
-        productLines,
-        question: page.question,
-      },
+      data: { ...key, ...provenance, example: page.example, productLines, question: page.question },
     });
 
     await tx.brandProblem.createMany({

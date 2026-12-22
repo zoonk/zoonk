@@ -1,0 +1,59 @@
+import { type ReviewPicture } from "./review-names";
+import { type ReviewLine } from "./screen-lines";
+
+/** What a changed text is, for a screen to name in the reader's language. */
+export type ReviewPart =
+  | "applyUrl"
+  | "audience"
+  | "canDo"
+  | "chapter"
+  | "color"
+  | "course"
+  | "description"
+  | "example"
+  | "explorer"
+  | "language"
+  | "name"
+  | "origin"
+  | "place"
+  | "product"
+  | "question"
+  | "status"
+  | "team"
+  | "title"
+  | "topic"
+  | "website";
+
+export type ReviewItem =
+  | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
+  | {
+      after: string[];
+      before: string[];
+      kind: "list";
+      of: "chapters" | "languages" | "lessons" | "products";
+    }
+  | {
+      change: "added" | "changed" | "removed";
+      /** Something changes that no line or picture shows, such as how an activity works. */
+      hasUnseen: boolean;
+      kind: "screen";
+      lines: ReviewLine[];
+      picture: { after: ReviewPicture | null; before: ReviewPicture | null };
+      /** From 1, in the lesson as it will be, or as it was for a removed one. */
+      position: number;
+      /** Where it was, when it moves among the screens that stay. */
+      was: number | null;
+    }
+  /** The lesson's map of ideas, or the words and sentences it teaches. */
+  | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "ideas" | "words" }
+  | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
+  /** The course starts teaching a release, with the chapter it adds about what's new. */
+  | { chapter: { title: string; topics: string[] } | null; kind: "release"; name: string }
+  /** The whole lesson is written again; `why` is what changes for it. */
+  | { editedByCompany: boolean; kind: "rewrite"; why: string | null }
+  | {
+      description: string | null;
+      kind: "outline";
+      lessons: { canDo: string | null; description: string; title: string }[];
+      title: string | null;
+    };

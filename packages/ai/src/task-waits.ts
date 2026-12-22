@@ -9,6 +9,8 @@ export const TASK_WAITS = {
   "answer-from-material": "learner",
   "assess-pronunciation": "learner",
   "background-placement": "learner",
+  /** `quick-explanation` as it opens a company's plan. */
+  "brand-first-stop": "learner",
   "brand-page-kind": "learner",
   "brand-site-kind": "learner",
   "call-goodbye": "learner",
@@ -98,6 +100,8 @@ export const TASK_WAITS = {
   "library-identity-decision": "learner",
   "library-search-terms": "learner",
   "live-conversation": "learner",
+  /** `understand-brand-need` and the library judge, matching one request after another. */
+  "match-brand-problems": "learner",
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",

@@ -22,10 +22,11 @@ import {
 } from "../../library/generation/content-analytics";
 import { type PlanItemFacts } from "../../plans/_utils/plan-item-facts";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { toCheckedChart } from "./_utils/file-numbers";
 import { createOwnSkill } from "./_utils/own-skill";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { loadRequestFiles } from "./_utils/request-files";
+import { findGoalAnswer } from "./answer-course";
+import { toCheckedChart } from "./file-numbers";
 import { type FirstStopTarget } from "./first-stop-target";
 
 const FIRST_STOP: PlanItemFacts = { firstStop: true };
@@ -132,11 +133,13 @@ export async function placeFirstStop({
   lessonId: string;
   target: FirstStopTarget;
 }): Promise<void> {
+  const answer = await findGoalAnswer(goalId);
+
   await writeLearnerChange({ goalIds: [goalId], planInputs: true, userId }, async (tx) => {
     const plan = await tx.plan.findUnique({
       select: {
         id: true,
-        items: { orderBy: { position: "desc" }, select: { lessonId: true, position: true } },
+        items: { orderBy: { position: "asc" }, select: { lessonId: true, position: true } },
       },
       where: { goalId },
     });
@@ -149,11 +152,13 @@ export async function placeFirstStop({
 
     await tx.planItem.create({
       data: {
+        // In the answer's chapter, so it opens that chapter's first block instead of making its own.
+        chapterId: answer?.course.chapterId,
         facts: FIRST_STOP,
         kind: "lesson",
         lessonId,
         planId: plan.id,
-        position: (plan.items[0]?.position ?? -1) + 1,
+        position: (plan.items[0]?.position ?? 1) - 1,
         titleSnapshot: lesson.title,
       },
     });

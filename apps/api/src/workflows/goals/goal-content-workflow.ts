@@ -127,17 +127,20 @@ function openWithFirstStop({
   };
 }
 
+type FirstStop = ReturnType<typeof openWithFirstStop>;
+
 async function prepareExistingPlan({
   context,
+  firstStop,
   inputs,
   researchId,
 }: {
   context: GoalRunContext;
+  firstStop: FirstStop;
   inputs: GoalCurriculumInputs;
   researchId?: string | null;
 }): Promise<GoalContentResult> {
   const goalId = inputs.goal.id;
-  const firstStop = openWithFirstStop({ context, inputs });
 
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
 
@@ -287,9 +290,11 @@ async function loadInitialCurriculum({
   };
 
   const context = { analytics, workflowRunId };
+  // Written while the plan's own lessons are still being named, since it waits for none of them.
+  const firstStop = openWithFirstStop({ context, inputs: initial });
 
   if (input.rebuild || !initial.startedCourse || initial.hasPlanGraph) {
-    return { context, initial };
+    return { context, firstStop, initial };
   }
 
   try {
@@ -300,7 +305,7 @@ async function loadInitialCurriculum({
     await prepareCourseGoalPlanStep({ goalId: input.goalId, platform: input.platform ?? null });
     await updateCoursesBehind([initial.startedCourse.id]);
     const prepared = await loadGoalCurriculumStep(goalId);
-    return prepared ? { context, initial: prepared } : null;
+    return prepared ? { context, firstStop, initial: prepared } : null;
   } catch (error) {
     await reportBuildFailure({ context, goalId });
     throw error;
@@ -331,10 +336,15 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
     return reportMissingGoal(goalId);
   }
 
-  const { context, initial } = loaded;
+  const { context, firstStop, initial } = loaded;
 
   if (initial.hasPlanGraph && !input.rebuild) {
-    return prepareExistingPlan({ context, inputs: initial, researchId: input.researchId });
+    return prepareExistingPlan({
+      context,
+      firstStop,
+      inputs: initial,
+      researchId: input.researchId,
+    });
   }
 
   // The first build is still running, and reads the new source when it gets to the graph.

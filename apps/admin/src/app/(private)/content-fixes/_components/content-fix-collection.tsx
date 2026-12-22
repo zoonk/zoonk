@@ -1,8 +1,7 @@
-import { cn } from "@zoonk/ui/lib/utils";
+import { ChangedList } from "@zoonk/review/changed-list";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { isJsonObject } from "@zoonk/utils/json";
-import { diffArrays } from "diff";
-import { type FieldChange, type Names, SIDES, type Side } from "./content-fix-values";
+import { type FieldChange, type Names, SIDES } from "./content-fix-values";
 
 type Entry = { detail: string | null; id: string; key: string };
 
@@ -27,88 +26,6 @@ function toEntries(value: unknown): Entry[] {
   });
 }
 
-type EntryChange = "added" | "kept" | "moved" | "removed";
-
-const ONE_SIDE_ONLY: Record<Side, EntryChange> = { after: "added", before: "removed" };
-
-/**
- * Which entries each side adds, removes or moves: an entry both sides have that falls outside
- * their longest common order moved.
- */
-function markEntries({ after, before }: { after: Entry[]; before: Entry[] }) {
-  const beforeKeys = new Set(before.map((entry) => entry.key));
-  const afterKeys = new Set(after.map((entry) => entry.key));
-
-  const parts = diffArrays(
-    before.map((entry) => entry.key),
-    after.map((entry) => entry.key),
-  );
-
-  const changesOf = (side: Side): EntryChange[] =>
-    parts
-      .filter((part) => !(side === "before" ? part.added : part.removed))
-      .flatMap((part) =>
-        part.value.map((key): EntryChange => {
-          if (!part.added && !part.removed) {
-            return "kept";
-          }
-
-          return beforeKeys.has(key) && afterKeys.has(key) ? "moved" : ONE_SIDE_ONLY[side];
-        }),
-      );
-
-  return { after: changesOf("after"), before: changesOf("before") };
-}
-
-const ENTRY_MARKS: Record<EntryChange, string> = {
-  added: SIDES.after.mark,
-  kept: "",
-  moved: "",
-  removed: SIDES.before.mark,
-};
-
-function EntryList({
-  changes,
-  entries,
-  isOrdered,
-  names,
-  side,
-}: {
-  changes: EntryChange[];
-  entries: Entry[];
-  isOrdered: boolean;
-  names: Names;
-  side: Side;
-}) {
-  const List = isOrdered ? "ol" : "ul";
-
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-muted-foreground text-xs">{SIDES[side].label}</span>
-      <List
-        className={cn(
-          "min-h-10 flex-1 rounded-lg border py-2 pr-3 text-sm leading-6 wrap-break-word",
-          isOrdered ? "list-decimal pl-8" : "list-disc pl-7",
-        )}
-      >
-        {entries.map((entry, index) => {
-          const change = changes[index] ?? "kept";
-
-          return (
-            <li key={entry.key}>
-              <mark className={cn("text-foreground bg-transparent", ENTRY_MARKS[change])}>
-                {names.get(entry.id) ?? "Deleted or unknown"}
-              </mark>
-              {entry.detail && <span className="text-muted-foreground"> · {entry.detail}</span>}
-              {change === "moved" && <span className="text-muted-foreground"> · moved</span>}
-            </li>
-          );
-        })}
-      </List>
-    </div>
-  );
-}
-
 /** Chapters and lessons keep their order, which a fix can change; skills are a set. */
 export function CollectionChange({
   field,
@@ -126,26 +43,19 @@ export function CollectionChange({
           (names.get(left.id) ?? left.id).localeCompare(names.get(right.id) ?? right.id),
         );
 
-  const before = byName(toEntries(field.before));
-  const after = byName(toEntries(field.after));
-  const changes = markEntries({ after, before });
+  const toList = (value: unknown) =>
+    byName(toEntries(value)).map((entry) => ({
+      detail: entry.detail,
+      key: entry.key,
+      label: names.get(entry.id) ?? "Deleted or unknown",
+    }));
 
   return (
-    <div className="grid gap-3 py-3 md:grid-cols-2">
-      <EntryList
-        changes={changes.before}
-        entries={before}
-        isOrdered={isOrdered}
-        names={names}
-        side="before"
-      />
-      <EntryList
-        changes={changes.after}
-        entries={after}
-        isOrdered={isOrdered}
-        names={names}
-        side="after"
-      />
-    </div>
+    <ChangedList
+      after={toList(field.after)}
+      before={toList(field.before)}
+      isOrdered={isOrdered}
+      words={{ after: SIDES.after.label, before: SIDES.before.label, moved: "moved" }}
+    />
   );
 }

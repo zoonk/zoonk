@@ -3,9 +3,6 @@ import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons"
 import { getMainLanguage } from "./_utils/main-language";
 import { type ChangedPage } from "./changed-pages";
 
-/** What one call weighs well; a page more lessons read takes several. */
-export const LESSONS_PER_CHECK = 15;
-
 export type LessonRewrite = { lessonId: string; reason: string };
 
 /**

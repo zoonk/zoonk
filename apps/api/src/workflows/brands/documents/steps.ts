@@ -3,7 +3,6 @@ import {
   listChangedPages,
   loadChangedPage,
   recordFailedPageCheck,
-  settleChangedPage,
 } from "@zoonk/core/brands/documents/changed-pages";
 import {
   holdScan,
@@ -16,6 +15,7 @@ import {
   startDocumentReading,
 } from "@zoonk/core/brands/documents/document-reading";
 import { findLessonsToRewrite } from "@zoonk/core/brands/documents/find-lessons-to-rewrite";
+import { proposeDocumentRewrites } from "@zoonk/core/brands/documents/propose-rewrites";
 import { readDocumentAddress } from "@zoonk/core/brands/documents/read-document-address";
 
 export async function startDocumentReadingStep(input: Parameters<typeof startDocumentReading>[0]) {
@@ -65,9 +65,11 @@ export async function findLessonsToRewriteStep(input: Parameters<typeof findLess
   return findLessonsToRewrite(input);
 }
 
-export async function settleChangedPageStep(input: Parameters<typeof settleChangedPage>[0]) {
+export async function proposeDocumentRewritesStep(
+  input: Parameters<typeof proposeDocumentRewrites>[0],
+) {
   "use step";
-  return settleChangedPage(input);
+  return proposeDocumentRewrites(input);
 }
 
 export async function recordFailedPageCheckStep(

@@ -1,3 +1,5 @@
+import { BillAlert } from "@/components/dashboard/billing/bill-alert";
+import { WaitingRow } from "@/components/dashboard/changes/waiting-row";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { FreshHome } from "@/components/dashboard/fresh-home";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -40,7 +42,9 @@ async function HomeContent() {
 
   return (
     <div className="max-w-column flex flex-col gap-10">
+      <BillAlert />
       {topProblem && <TopProblem problem={topProblem} />}
+      <WaitingRow />
       <WeeklyFinishers weeks={weeks} />
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
     </div>

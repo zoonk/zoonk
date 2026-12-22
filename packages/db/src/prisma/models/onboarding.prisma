@@ -53,6 +53,9 @@ model OnboardingDraft {
   user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   prompt         String
   language       String                @db.VarChar(10)
+  /// The app language someone read a company's page in, which `language` replaces when the company
+  /// doesn't offer it.
+  readerLanguage String?               @map("reader_language") @db.VarChar(10)
   timeZone       String                @map("time_zone")
   status         OnboardingDraftStatus @default(understanding)
   understanding  Json?

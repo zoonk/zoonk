@@ -7,6 +7,7 @@ import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../../_shared/run-token";
 import { readPages } from "../../research/read-upload-workflow";
 import { settleHoldStep } from "../steps/hold-steps";
+import { checkChangedPages } from "./check-changed-pages";
 import {
   finishDocumentReadingStep,
   holdScanStep,
@@ -96,6 +97,11 @@ export async function brandDocumentWorkflow({
   try {
     const outcome = await read({ document, documentId });
     await finishDocumentReadingStep({ documentId, outcome, runId });
+
+    if (outcome.status === "read") {
+      await checkChangedPages({ documentId, workflowRunId: runId });
+    }
+
     return { status: outcome.status };
   } catch (error) {
     await finishDocumentReadingStep({

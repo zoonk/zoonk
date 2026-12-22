@@ -27,14 +27,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Products"
 
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
-#: src/components/dashboard/page-preview.tsx
-#: src/components/site-palette.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "I want to"
-
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -42,20 +34,73 @@ msgctxt "GGuGR8"
 msgid "Make this page yours"
 msgstr "Make this page yours"
 
-#: src/app/[host]/[lang]/dashboard/layout.tsx
-#: src/components/dashboard/dashboard-navigation.tsx
-msgctxt "hzSNj4"
-msgid "Dashboard"
-msgstr "Dashboard"
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "dgqhUM"
+msgid "Changes"
+msgstr "Changes"
 
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Your monthly limit is full. The pictures wait until it’s raised."
+
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+msgctxt "rEOGdz"
+msgid "You can approve it once its pictures are ready."
+msgstr "You can approve it once its pictures are ready."
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+msgctxt "xktYmj"
+msgid "Nothing has changed yet."
+msgstr "Nothing has changed yet."
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+msgctxt "k7yKzP"
+msgid "Older changes"
+msgstr "Older changes"
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Home"
 
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Try it"
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Courses"
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "-oex-3"
+msgid "Courses people take show up here."
+msgstr "Courses people take show up here."
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "CYxjGC"
+msgid "Pages of courses"
+msgstr "Pages of courses"
+
+#: src/app/[host]/[lang]/dashboard/layout.tsx
+#: src/components/dashboard/dashboard-navigation.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr "Dashboard"
+
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
+#: src/components/dashboard/settings/invite-form.tsx
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "Email"
@@ -75,6 +120,7 @@ msgstr "{count, plural, one {# more person hasn’t shared their name} other {# 
 
 #: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
+#: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "3Ret8M"
 msgid "Problems"
@@ -89,6 +135,37 @@ msgstr "Needs a lesson"
 msgctxt "jBT2Gq"
 msgid "Has a lesson"
 msgstr "Has a lesson"
+
+#: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
+msgctxt "EqVBHq"
+msgid "What do customers ask you?"
+msgstr "What do customers ask you?"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "SQKc76"
+msgid "Make every lesson free"
+msgstr "Make every lesson free"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "AoIa2C"
+msgid "Subscription canceled"
+msgstr "Subscription canceled"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "PBJjrp"
+msgid "If you subscribe again"
+msgstr "If you subscribe again"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tbo377"
+msgid "Billing"
+msgstr "Billing"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "wI229C"
+msgid "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
+msgstr "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
 
 #. Where a company's page lives, such as acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
@@ -111,6 +188,28 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Settings"
 
+#. Opens the company's own public page.
+#: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "Your page"
+
+#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr "Something to play with"
+
+#. The people who manage a company's page.
+#: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "Team"
+
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
@@ -126,6 +225,34 @@ msgstr "Try again"
 msgctxt "eh54Fj"
 msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
 msgstr "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr "Lessons from {company} are back on {date}"
+
+#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "HTjojy"
+msgid "Until then"
+msgstr "Until then"
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "s79EOG"
+msgid "Your own Zoonk plan"
+msgstr "Your own Zoonk plan"
+
+#. Over how many lessons someone's own plan still has this month.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr "This month"
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "USKsNT"
+msgid "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
+msgstr "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -310,6 +437,7 @@ msgid "That code didn’t work. Send a new one."
 msgstr "That code didn’t work. Send a new one."
 
 #: src/components/claim-words.ts
+#: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
 msgstr "Something went wrong. Try again in a moment."
@@ -347,6 +475,253 @@ msgctxt "fsRH-J"
 msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
 msgstr "{count, plural, one {# person or ticket} other {# people and tickets}}"
 
+#: src/components/dashboard/billing/bill-alert.tsx
+#: src/components/dashboard/billing/payment-failed.tsx
+msgctxt "qV-TFm"
+msgid "Payment failed"
+msgstr "Payment failed"
+
+#: src/components/dashboard/billing/bill-alert.tsx
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "-Loj2j"
+msgid "Monthly limit reached"
+msgstr "Monthly limit reached"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+#: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "That didn’t work. Try again."
+
+#: src/components/dashboard/billing/billing-actions.tsx
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "Subscribe"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "xsjIBY"
+msgid "Update payment"
+msgstr "Update payment"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "ghZCBZ"
+msgid "Card and invoices"
+msgstr "Card and invoices"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "UWVETE"
+msgid "Cancel subscription"
+msgstr "Cancel subscription"
+
+#. An invoice that isn't paid yet.
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "g9pEhE"
+msgid "Due"
+msgstr "Due"
+
+#. An invoice that was paid.
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "u_vOPu"
+msgid "Paid"
+msgstr "Paid"
+
+#. An invoice that was taken back.
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "jHfCjd"
+msgid "Void"
+msgstr "Void"
+
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "6dqYnF"
+msgid "Invoices"
+msgstr "Invoices"
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "-lyJvI"
+msgid "Changes waiting for new pictures or audio"
+msgstr "Changes waiting for new pictures or audio"
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "JJj93y"
+msgid "Lessons waiting to be rewritten"
+msgstr "Lessons waiting to be rewritten"
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "AONaFt"
+msgid "New lessons use each learner’s own plan until you raise it or a new month starts."
+msgstr "New lessons use each learner’s own plan until you raise it or a new month starts."
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "1wzpjw"
+msgid "Monthly limit"
+msgstr "Monthly limit"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "cqctCW"
+msgid "Monthly limit in US dollars"
+msgstr "Monthly limit in US dollars"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "96H0Q6"
+msgid "Raise limit"
+msgstr "Raise limit"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "TTlPGF"
+msgid "Save limit"
+msgstr "Save limit"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "qDAcaf"
+msgid "{count} × {price}"
+msgstr "{count} × {price}"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "t_sirM"
+msgid "{count, plural, =0 {# new lessons} one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, =0 {# new lessons} one {# new lesson} other {# new lessons}}"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "gVzoS7"
+msgid "since {date}"
+msgstr "since {date}"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "pkoD_j"
+msgid "of {limit} since {date}"
+msgstr "of {limit} since {date}"
+
+#: src/components/dashboard/billing/payment-failed.tsx
+msgctxt "-W-aid"
+msgid "From {date}, new lessons use each learner’s own plan."
+msgstr "From {date}, new lessons use each learner’s own plan."
+
+#: src/components/dashboard/billing/public-address.tsx
+msgctxt "Vqc1Ov"
+msgid "Still open. Learners use their own plans."
+msgstr "Still open. Learners use their own plans."
+
+#. Agrees to publish a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "Approve"
+
+#. Turns down a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "VzIOKf"
+msgid "Reject"
+msgstr "Reject"
+
+#. Withdraws a change this person proposed.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "C-KnTM"
+msgid "Take back"
+msgstr "Take back"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "Company details"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0e1Fjj"
+msgid "{name} via {tool}"
+msgstr "{name} via {tool}"
+
+#. Taken away from learners.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "0HT-Ib"
+msgid "Archived"
+msgstr "Archived"
+
+#. Something new was made.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Added"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0OqCZG"
+msgid "New order"
+msgstr "New order"
+
+#. A new version of a company's product.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "New release"
+
+#. Taken out of something.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Removed"
+
+#. Brought back after it was archived.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "1PgX-Y"
+msgid "Brought back"
+msgstr "Brought back"
+
+#. A lesson that is written again.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "AxgRz5"
+msgid "New version"
+msgstr "New version"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jJ5Eva"
+msgid "{thing} and {count, plural, one {# more} other {# more}}"
+msgstr "{thing} and {count, plural, one {# more} other {# more}}"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "kjUNOW"
+msgid "Waiting for approval"
+msgstr "Waiting for approval"
+
+#. A change someone took back later.
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/lesson-editor/lesson-history.tsx
+msgctxt "Egy6OC"
+msgid "Undone"
+msgstr "Undone"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "Taken back"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "Turned down"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "PGJpP6"
+msgid "Not published"
+msgstr "Not published"
+
+#: src/components/dashboard/changes/change-list.tsx
+#: src/components/dashboard/lesson-editor/lesson-history.tsx
+msgctxt "djJp6c"
+msgid "History"
+msgstr "History"
+
+#: src/components/dashboard/changes/undo-change.tsx
+#: src/components/dashboard/use-publish.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Undo"
+
+#: src/components/dashboard/changes/waiting-row.tsx
+msgctxt "k4m7GM"
+msgid "Changes waiting"
+msgstr "Changes waiting"
+
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
@@ -361,6 +736,86 @@ msgstr "{people, plural, =0 {learners in the last 7 days} one {learner in the la
 msgctxt "xAI1X7"
 msgid "What they need help with"
 msgstr "What they need help with"
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
+msgstr "A change is waiting"
+
+#: src/components/dashboard/courses/course-list.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr "Your team only"
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, one {# person} other {# people}}"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "Change “{title}”"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Not written yet"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "jrJnO0"
+msgid "Order of the chapters"
+msgstr "Order of the chapters"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "RBCObb"
+msgid "Order of the lessons"
+msgstr "Order of the lessons"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "Rq4UCM"
+msgid "Its chapters are being written."
+msgstr "Its chapters are being written."
+
+#. The heading of a small interactive piece.
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Title"
+
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Rename"
+
+#: src/components/dashboard/courses/order-drawer.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Save"
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EWFB2Q"
+msgid "Change the order"
+msgstr "Change the order"
+
+#. Takes a course or lesson away from learners.
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "hrgo-E"
+msgid "Archive"
+msgstr "Archive"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "Yg0L8-"
+msgid "Renamed"
+msgstr "Renamed"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "3hIC51"
+msgid "New order saved"
+msgstr "New order saved"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -408,9 +863,9 @@ msgid "Log in to manage {company}"
 msgstr "Log in to manage {company}"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "J8gVzc"
-msgid "Only {company}’s team can open this page"
-msgstr "Only {company}’s team can open this page"
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "Only the team of {company} can open this page"
 
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "xS9XSv"
@@ -422,13 +877,6 @@ msgstr "Ask an owner to invite you, or use the account they invited."
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Log in"
-
-#. Opens the company's own public page.
-#: src/components/dashboard/dashboard-pages.ts
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "Tgo-3c"
-msgid "Your page"
-msgstr "Your page"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -465,6 +913,45 @@ msgstr "Choose your languages"
 msgctxt "490lok"
 msgid "Use your own address"
 msgstr "Use your own address"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr "Screens"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "hO0-pA"
+msgid "Making the new pictures and audio. It takes a minute."
+msgstr "Making the new pictures and audio. It takes a minute."
+
+#. Throws away edits that aren't live yet.
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr "Discard"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "The lesson is updated"
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Publish"
+
+#: src/components/dashboard/lesson-editor/screen-card.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Right answer"
+
+#: src/components/dashboard/lesson-editor/screen-card.tsx
+msgctxt "b5rrDz"
+msgid "New text"
+msgstr "New text"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -571,10 +1058,11 @@ msgctxt "JCIgkj"
 msgid "Username"
 msgstr "Username"
 
+#. What a person asked a company for, in their own words.
 #: src/components/dashboard/person-facts.tsx
-msgctxt "z1WHWb"
-msgid "Wants to"
-msgstr "Wants to"
+msgctxt "zXv5ss"
+msgid "Asked"
+msgstr "Asked"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "4E_YOa"
@@ -621,6 +1109,21 @@ msgctxt "gGl4E5"
 msgid "Waiting for your records"
 msgstr "Waiting for your records"
 
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "SMZ_xh"
+msgid "Invite someone"
+msgstr "Invite someone"
+
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "1ZgrhW"
+msgid "Role"
+msgstr "Role"
+
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "hYOE-U"
+msgid "Invite"
+msgstr "Invite"
+
 #. The language a company's page was made in.
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "EFTSMc"
@@ -631,6 +1134,11 @@ msgstr "Main"
 msgctxt "4essyn"
 msgid "Being written"
 msgstr "Being written"
+
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "gtLGul"
+msgid "{people, plural, one {# person asked in it} other {# people asked in it}}"
+msgstr "{people, plural, one {# person asked in it} other {# people asked in it}}"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -654,6 +1162,11 @@ msgid "Add this where you manage {domain}"
 msgstr "Add this where you manage {domain}"
 
 #: src/components/dashboard/settings/own-domain.tsx
+msgctxt "09S4d7"
+msgid "We couldn’t load the other records. Come back in a few minutes."
+msgstr "We couldn’t load the other records. Come back in a few minutes."
+
+#: src/components/dashboard/settings/own-domain.tsx
 msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "Disconnect {hostname}"
@@ -671,7 +1184,9 @@ msgid "Type"
 msgstr "Type"
 
 #. A DNS record's name.
+#. A company's name.
 #: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/your-page/page-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"
 msgstr "Name"
@@ -682,21 +1197,79 @@ msgctxt "GufXy5"
 msgid "Value"
 msgstr "Value"
 
-#. The people who manage a company's page.
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "wsUmh9"
-msgid "Team"
-msgstr "Team"
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "RGaFUy"
+msgid "Also approves changes and exports people"
+msgstr "Also approves changes and exports people"
+
+#. A role on a company's team.
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "iHN12u"
+msgid "Admin"
+msgstr "Admin"
+
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "j8PsWw"
+msgid "Reads everything and edits courses"
+msgstr "Reads everything and edits courses"
+
+#. A role on a company's team.
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "7L86Z5"
+msgid "Member"
+msgstr "Member"
+
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "qZo_Ah"
+msgid "Also handles billing, the address and the team"
+msgstr "Also handles billing, the address and the team"
+
+#. A role on a company's team.
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "zINlao"
+msgid "Owner"
+msgstr "Owner"
 
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "D8dVD8"
 msgid "Your AI tools"
 msgstr "Your AI tools"
 
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "Tbo377"
-msgid "Billing"
-msgstr "Billing"
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "36I5wj"
+msgid "Change {name}"
+msgstr "Change {name}"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "JLO-zI"
+msgid "Make {role}"
+msgstr "Make {role}"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "Ly4uhK"
+msgid "Remove from team"
+msgstr "Remove from team"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "x-ICEY"
+msgid "Cancel the invitation to {email}"
+msgstr "Cancel the invitation to {email}"
+
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "qJje_s"
+msgid "Invited"
+msgstr "Invited"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "OKhxcB"
+msgid "{name} (you)"
+msgstr "{name} (you)"
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
@@ -714,6 +1287,7 @@ msgid "Subscribe to use an address of your own."
 msgstr "Subscribe to use an address of your own."
 
 #: src/components/dashboard/subscribe-invite.tsx
+#: src/components/dashboard/use-publish.ts
 msgctxt "ihuepD"
 msgid "Subscribe to change your page and its courses."
 msgstr "Subscribe to change your page and its courses."
@@ -723,10 +1297,60 @@ msgctxt "93YB2C"
 msgid "Subscribe to see names and emails as new learners join."
 msgstr "Subscribe to see names and emails as new learners join."
 
-#: src/components/dashboard/subscribe-invite.tsx
-msgctxt "gczcC5"
-msgid "Subscribe"
-msgstr "Subscribe"
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "T4loxC"
+msgid "We couldn’t find the ticket subjects. Export them as a CSV with a “Subject” column."
+msgstr "We couldn’t find the ticket subjects. Export them as a CSV with a “Subject” column."
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "N4ZvTN"
+msgid "You already added tickets today. Add more tomorrow."
+msgstr "You already added tickets today. Add more tomorrow."
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "TRqlAs"
+msgid "We couldn’t read that file. Try again."
+msgstr "We couldn’t read that file. Try again."
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "Nh7o2g"
+msgid "Reading your tickets…"
+msgstr "Reading your tickets…"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "XHl-4E"
+msgid "Drop last month’s support tickets"
+msgstr "Drop last month’s support tickets"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "glhplV"
+msgid "Choose a CSV file"
+msgstr "Choose a CSV file"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "R1TOoP"
+msgid "We read only the subjects, and take out names."
+msgstr "We read only the subjects, and take out names."
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "NDcluY"
+msgid "Your customers keep asking this"
+msgstr "Your customers keep asking this"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "mU7o3N"
+msgid "From {read} of your {total} tickets, picked evenly."
+msgstr "From {read} of your {total} tickets, picked evenly."
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "tewLvj"
+msgid "That file is over 4 MB. Export one month at a time."
+msgstr "That file is over 4 MB. Export one month at a time."
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "8kTMGp"
+msgid "We didn’t find a question customers repeat in these tickets."
+msgstr "We didn’t find a question customers repeat in these tickets."
 
 #: src/components/dashboard/top-problem.tsx
 msgctxt "tkOdfW"
@@ -744,14 +1368,10 @@ msgid "Use another account"
 msgstr "Use another account"
 
 #: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-publish.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "Only an owner or an admin can do this."
-
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr "That didn’t work. Try again."
 
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "1bAcQc"
@@ -778,6 +1398,26 @@ msgctxt "e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "Subscribing isn’t open yet. Try again soon."
 
+#: src/components/dashboard/use-publish.ts
+msgctxt "bzi5vL"
+msgid "Someone changed this since you opened it. Reload the page to see it."
+msgstr "Someone changed this since you opened it. Reload the page to see it."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "TChwDH"
+msgid "Your monthly limit is full. This goes live once it’s raised."
+msgstr "Your monthly limit is full. This goes live once it’s raised."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "V-QUKb"
+msgid "This needs new pictures or audio. It goes live when they’re ready."
+msgstr "This needs new pictures or audio. It goes live when they’re ready."
+
+#: src/components/dashboard/use-publish.ts
+msgctxt "wdDqLU"
+msgid "Someone changed it since, so it stays."
+msgstr "Someone changed it since, so it stays."
+
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"
@@ -797,6 +1437,153 @@ msgstr "{people, plural, =0 {people finished a lesson in the last 7 days} one {p
 msgctxt "smm-K1"
 msgid "People who finished a lesson, by week"
 msgstr "People who finished a lesson, by week"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "XjGbuY"
+msgid "Black"
+msgstr "Black"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "k2tJ9k"
+msgid "Blue"
+msgstr "Blue"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "1W4okO"
+msgid "Green"
+msgstr "Green"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "n3m1xt"
+msgid "Orange"
+msgstr "Orange"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "KIm2E5"
+msgid "Pink"
+msgstr "Pink"
+
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr "Color"
+
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "iMM4hm"
+msgid "Another color"
+msgstr "Another color"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "That picture is over 4 MB. Choose a smaller one."
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "That picture is too small to look sharp. Choose a larger one."
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "We couldn’t open that picture. Try a PNG or JPEG."
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Change logo"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Add logo"
+
+#. Takes a company's logo off its page.
+#. Takes a small piece off a company's page.
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "G_yZLu"
+msgid "Remove"
+msgstr "Remove"
+
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "133esS"
+msgid "Your page is updated"
+msgstr "Your page is updated"
+
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/page-arriving.tsx
+msgctxt "LIVM_k"
+msgid "Your question"
+msgstr "Your question"
+
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr "Example answer"
+
+#: src/components/dashboard/your-page/page-languages.tsx
+#: src/components/site-language.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Language"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "Uso--K"
+msgid "Leave out prices, percentages and other numbers. They read as a promise."
+msgstr "Leave out prices, percentages and other numbers. They read as a promise."
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "RrvNmU"
+msgid "Fill in every line."
+msgstr "Fill in every line."
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "3-5uYj"
+msgid "Two lines say the same. Make each one different."
+msgstr "Two lines say the same. Make each one different."
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "6XbqSw"
+msgid "Make a bar grow or shrink more, so people see it change."
+msgstr "Make a bar grow or shrink more, so people see it change."
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "7NYahF"
+msgid "Choice {number}"
+msgstr "Choice {number}"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "prHElG"
+msgid "What it says then"
+msgstr "What it says then"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "Sf6p8M"
+msgid "What people change"
+msgstr "What people change"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "8y67LY"
+msgid "Small heading"
+msgstr "Small heading"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "GUqHWA"
+msgid "Bar {number}"
+msgstr "Bar {number}"
+
+#. The one bar of a small drawing.
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "SHryPO"
+msgid "Bar"
+msgstr "Bar"
 
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx
@@ -825,10 +1612,16 @@ msgctxt "VgIr19"
 msgid "We couldn’t make your page. Try again."
 msgstr "We couldn’t make your page. Try again."
 
-#: src/components/page-arriving.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
-msgstr "Your question"
+#: src/components/keep-going-button.tsx
+msgctxt "JiaScE"
+msgid "Keep going"
+msgstr "Keep going"
+
+#. On an address where no company has a page: opens the site where a company makes its own.
+#: src/components/no-company.tsx
+msgctxt "Luivr0"
+msgid "Make a page for your company"
+msgstr "Make a page for your company"
 
 #: src/components/page-arriving.tsx
 msgctxt "exNObQ"
@@ -866,11 +1659,6 @@ msgstr "Privacy"
 msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Terms"
-
-#: src/components/site-language.tsx
-msgctxt "y1Z3or"
-msgid "Language"
-msgstr "Language"
 
 #: src/components/site-menu.tsx
 #: src/components/site-palette.tsx
@@ -922,11 +1710,6 @@ msgstr "Search or ask"
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Go to a page, run an action or ask a question."
-
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancel"
 
 #: src/components/site-palette.tsx
 msgctxt "qpMObd"

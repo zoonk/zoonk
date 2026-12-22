@@ -59,6 +59,7 @@ export const boundaries = {
     voiceListeningPart: vi.fn(),
   },
   "@zoonk/ai/tasks/brands/answer-brand-problem": { answerBrandProblem: vi.fn() },
+  "@zoonk/ai/tasks/brands/find-changed-lessons": { findChangedLessons: vi.fn() },
   "@zoonk/ai/tasks/brands/understand-brand-need": { understandBrandNeed: vi.fn() },
   "@zoonk/ai/tasks/brands/write-first-stop-practice": { writeFirstStopPractice: vi.fn() },
   "@zoonk/ai/tasks/courses/course-details": { generateCourseDetails: vi.fn() },
