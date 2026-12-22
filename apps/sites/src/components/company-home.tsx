@@ -1,12 +1,12 @@
 import { readSitePage } from "@/lib/site";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteProduct } from "@zoonk/core/brands/sites/site-content";
-import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
+import { type FormulaModelContent } from "@zoonk/core/library/activities/activity-templates";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { WantLabel } from "@zoonk/learn/company/want-label";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { ActivityExplore } from "@zoonk/player/activities/activity-explore";
+import { FormulaModelExplore } from "@zoonk/player/activities/formula-model-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getExtracted } from "next-intl/server";
 import { JobList } from "./job-list";
@@ -21,13 +21,13 @@ const HOME_NEWS = 3;
 const HOME_PRODUCTS = 6;
 
 /** One real piece to play with before anyone signs up. A page without one goes on to what follows. */
-function Piece({ activity, title }: { activity: ExploreActivityContent; title: string }) {
+function Piece({ activity, title }: { activity: FormulaModelContent; title: string }) {
   return (
     <section aria-labelledby={PIECE_TITLE_ID} className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold tracking-tight text-balance" id={PIECE_TITLE_ID}>
         {title}
       </h2>
-      <ActivityExplore content={activity} labelId={PIECE_TITLE_ID} onServer />
+      <FormulaModelExplore content={activity} labelId={PIECE_TITLE_ID} />
     </section>
   );
 }

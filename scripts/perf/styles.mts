@@ -13,6 +13,11 @@ const MAIN_APP_CSS_BYTES = 77_500;
 // against 83,763 with the app's whole sheet. It grows with the code public pages import and no
 // longer with every screen of the app, so 8% of room is for the site's own growth.
 const PUBLIC_PAGE_CSS_BYTES = 60_000;
+// A company's page, its jobs and its requests block on the sites' base and on `site.css`, whose
+// utilities come only from what those pages can draw: 36,611 bytes when this was set. A page's
+// interactive piece is always a formula model; importing the whole activity registry for it costs
+// about 9,000 bytes more than this.
+const COMPANY_PAGE_CSS_BYTES = 40_000;
 // The blog and the sign-in pages scan only the kit files they import (20,804 and 16,926 bytes when
 // this was set). Scanning the whole kit again costs either one more than this.
 const DEFAULT_CSS_BYTES = 30_000;
@@ -69,8 +74,8 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
   }
 
   // A company site's learner screens are Main's, so they get Main's room; the company's own page doesn't.
-  if (app === "sites" && where.endsWith(`${sep}learner.css`)) {
-    return MAIN_APP_CSS_BYTES;
+  if (app === "sites") {
+    return where.endsWith(`${sep}site.css`) ? COMPANY_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 
   return ["admin", "mailbox", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
