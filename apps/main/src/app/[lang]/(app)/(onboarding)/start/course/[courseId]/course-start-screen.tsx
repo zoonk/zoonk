@@ -4,10 +4,13 @@ import { startCourseFormAction } from "@/app/[lang]/(app)/(onboarding)/start/cou
 import {
   CourseStartBlockedAction,
   CourseStartFailureNote,
-} from "@/components/public/course-start-failure";
-import { isStartBlocked } from "@/components/public/course-start-remedy";
-import { hasAccount } from "@/components/public/no-account-note";
-import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
+} from "@/components/course-start/course-start-failure";
+import { isStartBlocked } from "@/components/course-start/course-start-remedy";
+import {
+  type CourseStartFailure,
+  useCourseStart,
+} from "@/components/course-start/use-course-start";
+import { hasAccount } from "@/lib/auth/has-account";
 import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/goals/goal-start-hrefs";
 import { readHeldGoals } from "@/lib/goals/held-goals";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";

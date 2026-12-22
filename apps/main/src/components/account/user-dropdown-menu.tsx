@@ -2,6 +2,7 @@
 
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
+import { type SitePlace, useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
@@ -33,19 +34,18 @@ function AccountIdentity({ account }: { account: LearnerSummary["account"] }) {
   );
 }
 
-function MenuPageItem({
-  children,
-  className,
-  page,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  page: Parameters<typeof getMenu>[0];
-}) {
-  const { icon: Icon, url } = getMenu(page);
+/** A page this site has nowhere to send someone for isn't in the menu. */
+function MenuPageItem({ children, page }: { children: React.ReactNode; page: SitePlace }) {
+  const { places } = useLearnerSite();
+  const { icon: Icon } = getMenu(page);
+  const href = places[page];
+
+  if (!href) {
+    return null;
+  }
 
   return (
-    <DropdownMenuItem className={className} render={<Link href={url} />}>
+    <DropdownMenuItem render={<Link href={href} />}>
       <Icon aria-hidden="true" />
       {children}
     </DropdownMenuItem>
@@ -105,6 +105,7 @@ export function UserDropdownMenu({
   const learner = useLearnerSummary();
   const summary = learner.status === "ready" ? learner.summary : null;
   const status = getAccountStatus(learner);
+  const settings = getMenu("settings");
   const isAccount = summary !== null && status === "account";
 
   return (
@@ -113,7 +114,10 @@ export function UserDropdownMenu({
       {publicBar && <SearchDropdownItem />}
       {status !== "visitor" && <MenuPageItem page="stats">{t("Statistics")}</MenuPageItem>}
       {status !== "visitor" && <MenuPageItem page="certificates">{t("Certificates")}</MenuPageItem>}
-      <MenuPageItem page="settings">{t("Settings")}</MenuPageItem>
+      <DropdownMenuItem render={<Link href={settings.url} />}>
+        <settings.icon aria-hidden="true" />
+        {t("Settings")}
+      </DropdownMenuItem>
       {(isAccount || !publicBar) && (
         <PlanItem isAccount={isAccount} plus={summary?.tier === "plus"} />
       )}

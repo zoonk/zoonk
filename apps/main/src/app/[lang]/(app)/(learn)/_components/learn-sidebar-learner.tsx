@@ -1,11 +1,8 @@
 "use client";
 
-import {
-  LearnerAvatar,
-  PendingAccountAvatar,
-} from "@/app/[lang]/(app)/(catalog)/_components/user-avatar";
-import { UserDropdownMenu } from "@/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu";
 import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
+import { LearnerAvatar, PendingAccountAvatar } from "@/components/account/user-avatar";
+import { UserDropdownMenu } from "@/components/account/user-dropdown-menu";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { VisitorLook } from "@/components/learner/visitor-look";
 import { useBeltLabel } from "@/lib/belt-label";
@@ -15,6 +12,7 @@ import {
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
+import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { Belt } from "@zoonk/ui/components/belt";
@@ -24,7 +22,7 @@ import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
-import { LearnSidebarLink } from "./learn-sidebar-links";
+import { LearnSidebarLink, LearnSidebarPlace } from "./learn-sidebar-links";
 
 function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) {
   const t = useExtracted();
@@ -81,12 +79,17 @@ function getLevelIcon(level?: LearnerSummary["level"]): React.ReactNode {
 /** Every number on these pages covers all of the learner's goals, so the group never changes with the goal. */
 function StatsLinks({ level }: { level?: LearnerSummary["level"] }) {
   const t = useExtracted();
-  const pages = useStatsPages();
+  const { places } = useLearnerSite();
+  const pages = useStatsPages().filter((page) => places[page.menu]);
+
+  if (pages.length === 0) {
+    return null;
+  }
 
   return (
     <SidebarSection className="mt-auto" aria-label={t("Statistics")} label={t("Statistics")}>
       {pages.map((page) => (
-        <LearnSidebarLink
+        <LearnSidebarPlace
           icon={page.menu === "level" ? getLevelIcon(level) : undefined}
           key={page.menu}
           label={page.label}
@@ -146,11 +149,16 @@ export function LearnerSections() {
 /** What someone without a session can use: the catalog and the prices. */
 export function VisitorSideLinks() {
   const t = useExtracted();
+  const { places } = useLearnerSite();
+
+  if (!places.courses && !places.pricing) {
+    return null;
+  }
 
   return (
     <SidebarSection aria-label={t("Menu")}>
-      <LearnSidebarLink label={t("Courses")} menu="courses" />
-      <LearnSidebarLink label={t("Pricing")} menu="pricing" />
+      <LearnSidebarPlace label={t("Courses")} menu="courses" />
+      <LearnSidebarPlace label={t("Pricing")} menu="pricing" />
     </SidebarSection>
   );
 }

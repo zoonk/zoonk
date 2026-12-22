@@ -1,5 +1,5 @@
 import { CatalogPageBar } from "@/components/catalog/catalog-page-bar";
-import { PageNotFound } from "@/components/public/not-found-message";
+import { PageNotFound } from "@/components/learn/page-not-found";
 import { CatalogNotFoundSearch } from "@/components/public/not-found-search";
 import { getExtracted } from "next-intl/server";
 

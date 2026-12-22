@@ -1,8 +1,6 @@
-import { CommandPaletteScope } from "@/app/[lang]/app-command-palette";
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { MainMissionDone } from "@/components/learn/main-mission-done";
 import { LearnerSeedChannel } from "@/components/learner/learner-seed-provider";
-import { VisitorBarLinks } from "@/components/login-bar-link";
 import { TabMissionsProvider } from "@/lib/learn/tab-missions-provider";
 import {
   FRAME_COLUMN_CLASS,
@@ -31,11 +29,19 @@ async function SkipToContent() {
   return <LearnSkipLink>{t("Skip to content")}</LearnSkipLink>;
 }
 
-function LearnTopBar() {
+/** What the app gives someone without a session, who has no goal, tabs or account of their own. */
+export type FrameVisitor = {
+  /** Ends the bar. */
+  bar: React.ReactNode;
+  /** Starts the sidebar's footer. */
+  start?: React.ReactNode;
+};
+
+function LearnTopBar({ visitor }: { visitor: React.ReactNode }) {
   return (
     <TabRootOnly>
       <LearnTabRootBar
-        end={<LearnBarEnd visitor={<VisitorBarLinks />} />}
+        end={<LearnBarEnd visitor={visitor} />}
         start={<LearnGoalMenu visitor={<LearnBarSearch edge="start" />} />}
       />
     </TabRootOnly>
@@ -68,22 +74,27 @@ function LearnFrameProviders({ children }: { children: React.ReactNode }) {
  * The learner comes from the learner summary: a private section reads it with the page, so a hard
  * load paints it with the page. The static shell and every prefetch draw the neutral look until then.
  */
-export function LearnFrame({ children }: { children: React.ReactNode }) {
+export function LearnFrame({
+  children,
+  visitor,
+}: {
+  children: React.ReactNode;
+  visitor: FrameVisitor;
+}) {
   return (
     <LearnFrameProviders>
       <LearnShell className="overflow-x-clip">
         <SkipToContent />
-        <LearnAppSidebar tabs={<LearnSideTabs />} />
+        <LearnAppSidebar tabs={<LearnSideTabs />} visitorStart={visitor.start} />
 
         <LearnShellContent className={FRAME_BAR_VAR_CLASS}>
           <UsageDataNotice className={FRAME_COLUMN_CLASS} />
-          <LearnTopBar />
+          <LearnTopBar visitor={visitor.bar} />
           <LearnFrameMain>{children}</LearnFrameMain>
           <LearnBottomTabs />
         </LearnShellContent>
 
         <AppPageHistory />
-        <CommandPaletteScope />
       </LearnShell>
     </LearnFrameProviders>
   );

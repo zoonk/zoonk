@@ -1,7 +1,7 @@
 "use client";
 
+import { LearnerHomeLink } from "@/components/learn/learner-home-link";
 import { VisitorLook } from "@/components/learner/visitor-look";
-import { PublicHomeLink } from "@/components/public/public-top-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 
 type Placement = "bar" | "sidebar";
@@ -10,7 +10,7 @@ type Placement = "bar" | "sidebar";
 function SidebarHomeLink() {
   return (
     <span className="flex px-2">
-      <PublicHomeLink />
+      <LearnerHomeLink />
     </span>
   );
 }
@@ -26,7 +26,7 @@ export function getVisitorStart({ placement, visitor }: GoalMenuProps): React.Re
     return visitor;
   }
 
-  return placement === "sidebar" ? <SidebarHomeLink /> : <PublicHomeLink />;
+  return placement === "sidebar" ? <SidebarHomeLink /> : <LearnerHomeLink />;
 }
 
 /** Holds the menu's room while the learner loads; a browser with no session shows `visitor` there. */

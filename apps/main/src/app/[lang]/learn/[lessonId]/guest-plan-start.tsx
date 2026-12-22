@@ -1,7 +1,7 @@
 "use client";
 
-import { CourseStartFailureNote } from "@/components/public/course-start-failure";
-import { useCourseStart } from "@/components/public/use-course-start";
+import { CourseStartFailureNote } from "@/components/course-start/course-start-failure";
+import { useCourseStart } from "@/components/course-start/use-course-start";
 import { getGoalStartHref } from "@/lib/goals/goal-start-hrefs";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";

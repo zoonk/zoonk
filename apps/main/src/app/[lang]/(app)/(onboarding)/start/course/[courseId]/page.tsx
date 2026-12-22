@@ -1,6 +1,6 @@
+import { isStartBlocked } from "@/components/course-start/course-start-remedy";
+import { type CourseStartFailure } from "@/components/course-start/use-course-start";
 import { LoginBarLink } from "@/components/login-bar-link";
-import { isStartBlocked } from "@/components/public/course-start-remedy";
-import { type CourseStartFailure } from "@/components/public/use-course-start";
 import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,

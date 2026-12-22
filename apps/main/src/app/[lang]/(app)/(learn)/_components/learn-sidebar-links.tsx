@@ -1,6 +1,7 @@
 "use client";
 
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
+import { type SitePlace, useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { Link, usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { BusyIcon } from "@zoonk/ui/components/button";
@@ -59,29 +60,27 @@ export function LearnSidebarFeedback() {
   );
 }
 
-type SidebarMenu =
-  | "activity"
-  | "courses"
-  | "energy"
-  | "exam"
-  | "lessons"
-  | "level"
-  | "mindMaps"
-  | "mistakes"
-  | "mock"
-  | "patterns"
-  | "pricing"
-  | "score"
-  | "speaking";
+type StudyMenu = "exam" | "lessons" | "mindMaps" | "mistakes" | "mock" | "speaking";
 
 function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type SidebarLinkProps = { icon?: React.ReactNode; label: string; menu: SidebarMenu };
+type SidebarLinkProps = {
+  href: string;
+  icon?: React.ReactNode;
+  label: string;
+  menu: SitePlace | StudyMenu;
+};
 
-function SidebarLinkView({ current, icon, label, menu }: SidebarLinkProps & { current: boolean }) {
-  const { icon: Icon, url: href } = getMenu(menu);
+function SidebarLinkView({
+  current,
+  href,
+  icon,
+  label,
+  menu,
+}: SidebarLinkProps & { current: boolean }) {
+  const { icon: Icon } = getMenu(menu);
 
   return (
     <SidebarTooltip label={label}>
@@ -100,17 +99,28 @@ function SidebarLinkView({ current, icon, label, menu }: SidebarLinkProps & { cu
 
 function CurrentSidebarLink(props: SidebarLinkProps) {
   const pathname = usePathname();
-  const { url: href } = getMenu(props.menu);
-  const current = isUnder(pathname, href);
+  const current = isUnder(pathname, props.href);
 
   return <SidebarLinkView {...props} current={current} />;
 }
 
 /** A page whose path is only known once it's open shows the link unmarked until then. */
-export function LearnSidebarLink(props: SidebarLinkProps) {
+function SidebarLink(props: SidebarLinkProps) {
   return (
     <Suspense fallback={<SidebarLinkView {...props} current={false} />}>
       <CurrentSidebarLink {...props} />
     </Suspense>
   );
+}
+
+export function LearnSidebarLink({ menu, ...props }: { label: string; menu: StudyMenu }) {
+  return <SidebarLink {...props} href={getMenu(menu).url} menu={menu} />;
+}
+
+/** A page this site has nowhere to send someone for gets no row. */
+export function LearnSidebarPlace(
+  props: Omit<SidebarLinkProps, "href" | "menu"> & { menu: SitePlace },
+) {
+  const href = useLearnerSite().places[props.menu];
+  return href ? <SidebarLink {...props} href={href} /> : null;
 }

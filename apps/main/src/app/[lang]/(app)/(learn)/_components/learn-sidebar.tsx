@@ -1,5 +1,4 @@
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { VisitorStartButton } from "@/components/public/visitor-start";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Sidebar,
@@ -35,7 +34,13 @@ async function VisitorAccount() {
 }
 
 /** Everything about the learner comes from the learner summary, so the sidebar itself is the same for everyone. */
-export async function LearnAppSidebar({ tabs }: { tabs: React.ReactNode }) {
+export async function LearnAppSidebar({
+  tabs,
+  visitorStart,
+}: {
+  tabs: React.ReactNode;
+  visitorStart?: React.ReactNode;
+}) {
   const t = await getExtracted();
 
   return (
@@ -55,7 +60,7 @@ export async function LearnAppSidebar({ tabs }: { tabs: React.ReactNode }) {
       </SidebarBody>
 
       <SidebarFooter>
-        <VisitorStartButton />
+        {visitorStart}
         <LearnSidebarFeedback />
         <SidebarAccount visitor={<VisitorAccount />} />
       </SidebarFooter>

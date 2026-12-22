@@ -3,8 +3,8 @@
 import {
   CourseStartBlockedAction,
   CourseStartFailureNote,
-} from "@/components/public/course-start-failure";
-import { isStartBlocked } from "@/components/public/course-start-remedy";
+} from "@/components/course-start/course-start-failure";
+import { isStartBlocked } from "@/components/course-start/course-start-remedy";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";

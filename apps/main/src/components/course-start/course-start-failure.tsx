@@ -4,6 +4,7 @@ import { SignUpMainLink, SubscribeMainLink } from "@zoonk/learn/_components/subs
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
+import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { Link, getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { BusyContent, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -11,7 +12,7 @@ import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getCourseStartRemedy } from "./course-start-remedy";
-import { START_FAILURE_SLOT } from "./public-start";
+import { START_FAILURE_SLOT } from "./start-failure-slot";
 import { type CourseStartFailure } from "./use-course-start";
 
 function FailureAction({
@@ -27,6 +28,7 @@ function FailureAction({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const { upgradeHref } = useLearnerSite();
   const remedy = getCourseStartRemedy(failure);
 
   if (remedy === "signUp") {
@@ -49,7 +51,7 @@ function FailureAction({
             {t("See plan")}
           </Link>
         )}
-        <Link className={className} href="/subscription">
+        <Link className={className} href={upgradeHref}>
           {t("Subscribe")}
         </Link>
       </>

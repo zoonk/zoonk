@@ -1,4 +1,4 @@
-import { UserAvatar } from "@/app/[lang]/(app)/(catalog)/_components/user-avatar";
+import { UserAvatar } from "@/components/account/user-avatar";
 import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";

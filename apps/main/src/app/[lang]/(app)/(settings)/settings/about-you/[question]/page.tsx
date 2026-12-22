@@ -1,5 +1,5 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
-import { PageNotFound } from "@/components/public/not-found-message";
+import { PageNotFound } from "@/components/learn/page-not-found";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import {
   PROFILE_QUESTIONS,

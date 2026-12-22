@@ -1,5 +1,8 @@
 import { LinkIntentPreloads } from "@/components/learn/link-intent-preloads";
+import { VisitorBarLinks } from "@/components/public/visitor-bar-links";
+import { VisitorStartButton } from "@/components/public/visitor-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+import { CommandPaletteScope } from "../app-command-palette";
 import { LearnFrame } from "./(learn)/_components/learn-frame";
 import "@/app/utilities.css";
 
@@ -8,7 +11,10 @@ export default function AppLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <ClientMessagesProvider scope="learn">
       <LinkIntentPreloads />
-      <LearnFrame>{children}</LearnFrame>
+      <LearnFrame visitor={{ bar: <VisitorBarLinks />, start: <VisitorStartButton /> }}>
+        {children}
+      </LearnFrame>
+      <CommandPaletteScope />
     </ClientMessagesProvider>
   );
 }

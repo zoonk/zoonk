@@ -5,6 +5,7 @@ import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
+import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
@@ -45,6 +46,7 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const navigation = useOnboardingNavigation();
   const playMissionDone = usePlayMissionDone();
   const pathname = usePathname();
+  const { places } = useLearnerSite();
   const startsGoal = useMenuStartsGoal();
 
   if (placement !== "sidebar" && startsGoal && GOAL_BOX_PATHS.has(pathname)) {
@@ -114,7 +116,7 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       activeGoalId={learner.summary.activeGoalId}
       activeOnly={activeOnly}
       explanationHref="/explain"
-      exploreHref="/courses"
+      exploreHref={places.courses}
       goalRoom={goalRoom}
       goals={toSwitcherGoals(goals)}
       hasAccount={!learner.summary.identity.isAnonymous}
