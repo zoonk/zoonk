@@ -5,9 +5,10 @@ ALTER TABLE "mistake_patterns" DROP CONSTRAINT "mistake_patterns_goal_id_fkey";
 DROP INDEX "mistake_patterns_goal_id_idx";
 
 -- Each question on a rule gets an id to be answered by; a drill already practiced or put away asks nothing again.
+-- `examples` stays: the release still running reads it.
 UPDATE "mistake_patterns"
 SET "content" = jsonb_set(
-  "content" - 'examples',
+  "content",
   '{drill}',
   (
     SELECT COALESCE(

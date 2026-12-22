@@ -3,6 +3,7 @@ import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { type MistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import {
+  MAX_RULE_QUESTIONS,
   type MistakePatternContent,
   type MistakeRule,
   type RuleQuestion,
@@ -13,6 +14,7 @@ type StoredRule = MistakeRule & {
   isTypos: boolean;
   /** Every mistake it was found in, those fixed since included. */
   sourceIds: string[];
+  /** What one run asks; an older rule can hold more. */
   unasked: RuleQuestion[];
 };
 
@@ -56,7 +58,9 @@ export async function loadMistakeRules({
             rule: content.rule,
             sourceIds: row.mistakeIds,
             title: row.title,
-            unasked: content.drill.filter((question) => !question.asked),
+            unasked: content.drill
+              .filter((question) => !question.asked)
+              .slice(0, MAX_RULE_QUESTIONS),
           },
         ]
       : [];

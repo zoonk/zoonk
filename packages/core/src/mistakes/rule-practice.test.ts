@@ -232,6 +232,67 @@ describe("practicing mistakes that share a rule", () => {
     expect(notebook.rules).toMatchObject([{ mistakeIds: [first.id, second.id, missed?.id] }]);
   });
 
+  it("leaves a rule out of practice on another skill, so no miss lands on the wrong one", async () => {
+    const { first, goal, second } = await setUp();
+
+    const items = await prisma.planItem.findMany({
+      distinct: ["skillId"],
+      select: { skillId: true },
+      where: { plan: { goalId: goal.id }, skillId: { not: null } },
+    });
+
+    const [ruleSkill, otherSkill] = items.map(({ skillId }) => skillId ?? "");
+    const [source, shared] = [first, second].toSorted((a, b) => a.id.localeCompare(b.id));
+
+    await Promise.all([
+      prisma.mistake.update({ data: { skillId: ruleSkill }, where: { id: source?.id } }),
+      prisma.mistake.update({ data: { skillId: otherSkill }, where: { id: shared?.id } }),
+    ]);
+
+    const input = { goalId: goal.id, includeAllFormats: true, timeZone: "UTC" };
+
+    await expect(getMistakePractice({ ...input, skillId: otherSkill })).resolves.toMatchObject({
+      practice: [{ mistakeId: shared?.id }],
+    });
+
+    await expect(getMistakePractice({ ...input, skillId: ruleSkill })).resolves.toMatchObject({
+      practice: [
+        { lesson: { step: { content: { question: SENTENCES[0] } } } },
+        { lesson: { step: { content: { question: SENTENCES[1] } } } },
+        { mistakeId: source?.id },
+      ],
+    });
+  });
+
+  it("leaves room for the mistakes when an older rule holds ten questions", async () => {
+    const { pattern } = await setUp();
+
+    await prisma.mistakePattern.update({
+      data: {
+        content: {
+          ...RULE,
+          drill: Array.from({ length: 10 }, (_, index) => ({
+            answer: "since",
+            feedback: "Marca o começo.",
+            id: randomUUID(),
+            options: ["since", "for"],
+            sentence: `I've lived here ___ ${2010 + index}.`,
+          })),
+        },
+      },
+      where: { id: pattern.id },
+    });
+
+    await expect(readNotebook()).resolves.toMatchObject({ availability: { ready: 3 } });
+
+    const opened = await read();
+    await answer(opened, { right: true });
+    const resumed = await read();
+
+    expect(opened.practice).toHaveLength(8);
+    expect(resumed.practice).toHaveLength(7);
+  });
+
   it("asks a question once when two answers arrive together, and never for another learner", async () => {
     const { user } = await setUp();
     const batch = await read();

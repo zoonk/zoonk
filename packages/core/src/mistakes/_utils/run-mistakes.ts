@@ -100,15 +100,20 @@ export async function loadRunMistakes({
     ? rules.find((rule) => rule.unasked.some(({ id }) => pending.includes(id)))
     : findNextRule(rules);
 
-  const questions =
+  const ruleQuestions =
     next && !mockId && input.includeAllFormats
       ? await loadRuleMistakes({ rule: next, userId })
       : [];
 
   if (pending) {
-    const byId = new Map([...questions, ...entries].map((entry) => [entry.id, entry]));
+    const byId = new Map([...ruleQuestions, ...entries].map((entry) => [entry.id, entry]));
     return { mistakes: pending.flatMap((id) => byId.get(id) ?? []), rules };
   }
+
+  // A miss counts for the skill of the mistake behind the rule, so a run on other skills leaves it out.
+  const questions = skillIds
+    ? ruleQuestions.filter((question) => question.skillId && skillIds.includes(question.skillId))
+    : ruleQuestions;
 
   const shared = new Set(questions.length > 0 ? next?.mistakeIds : []);
 
