@@ -42,6 +42,14 @@ async function nameTwoLayers(page: Page) {
   }
 }
 
+/** Writes the query and runs it, so its result shows too. */
+async function runQuery(page: Page) {
+  const editor = page.locator("[data-slot=activity-code-editor] textarea");
+  await editor.fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
+  await editor.press("Control+Enter");
+  await page.locator("[data-slot=activity-canvas] table").nth(1).waitFor();
+}
+
 /** Past the call's result, to what to say differently. */
 async function openReview(page: Page) {
   await page.keyboard.press("Enter");
@@ -92,9 +100,21 @@ const PIECES = {
   mockQuestion: { pad: 16, show: "[data-slot=mock-question] h2", view: store("mock") },
   notebook: { pad: 16, show: slots("detail-hero"), view: "notebook" },
   options: { height: 961, pad: 8, show: slots("player-choice-scene-options"), view: exam },
+  query: {
+    act: runQuery,
+    height: 1020,
+    pad: 6,
+    show: slots("activity-code-editor"),
+    view: store("work.en-US"),
+  },
   ready: {
     pad: 16,
     show: slots("stops-line", "first-set"),
+    view: { en: store("ready.plan"), pt: store(`ready.${MARKET.pt}`) },
+  },
+  start: {
+    pad: 14,
+    show: slots("first-set"),
     view: { en: store("ready.plan"), pt: store(`ready.${MARKET.pt}`) },
   },
   today: { pad: 16, show: slots("today-path-stage", "today-set"), view: "plan-learn-anything" },

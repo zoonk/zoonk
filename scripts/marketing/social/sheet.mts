@@ -12,12 +12,15 @@ import {
 } from "../store/composition.mts";
 import { type Lang, PIECE_SCALE, type PieceId } from "./pieces.mts";
 
-/** Design units and the pixels each becomes. A post is drawn at a phone's scale, as the store's are. */
+/** A picture's room in design units, and the pixels each becomes. */
+export type Canvas = { height: number; scale: number; width: number };
+
+/** A post is drawn at a phone's scale, as the store's are. */
 export const FORMATS = {
   "16x9": { height: 360, scale: 2.5, width: 640 },
   "4x5": { height: 500, scale: 2.7, width: 400 },
   "9x16": { height: 711.12, scale: 2.7, width: 400 },
-} as const;
+} as const satisfies Record<string, Canvas>;
 
 export type Format = keyof typeof FORMATS;
 
@@ -28,13 +31,16 @@ type Art =
   | "formulaModel-simulation"
   | "geometryBoard"
   | "moleculeBuilder"
+  | "notationPlayer"
   | "numberLine"
   | "triangle"
   | "world";
 
 type Mood = "cheer" | "happy" | "kind" | "sleepy" | "think" | "wow";
 
-type Place = { id?: string; turn?: number; width: number; x: number; y: number };
+type Buddy = "beep" | "noodle" | "otto";
+
+export type Place = { id?: string; turn?: number; width: number; x: number; y: number };
 
 /** `cut` keeps only a piece's top, in the app's own pixels. */
 type Cut = { cut?: number; tint?: string };
@@ -52,9 +58,10 @@ function picture(file: string, place: Place & Cut) {
 
 export type Kit = ReturnType<typeof kit>;
 
-export function kit(source: string, lang: Lang) {
-  const world = join(import.meta.dirname, "../studio/public/marketing/store/earth.svg");
+const drawings = join(import.meta.dirname, "../studio/public/marketing");
+const world = join(drawings, "store/earth.svg");
 
+export function kit(source: string, lang: Lang) {
   function character(name: string, { id = "", turn = 0, width, x, y }: Place) {
     const drawing = data(join(source, "art", `${name}.svg`));
     return `<img class="art" id="${id}" style="${at(x, y, width, turn)}" src="${drawing}">`;
@@ -63,6 +70,9 @@ export function kit(source: string, lang: Lang) {
   return {
     art: (name: Art, place: Place) =>
       picture(name === "world" ? world : join(source, "art", `${name}.png`), place),
+    /** The buddies other than Zu, who has a mood for every picture. */
+    buddy: (name: Buddy, place: Place) => character(`${name}-happy`, place),
+    paper: (place: Place) => picture(join(drawings, "social/first-website.svg"), place),
     piece: (name: PieceId, place: Place & Cut) => picture(join(source, lang, `${name}.png`), place),
     shot: (name: string, place: Place & Cut) => picture(join(source, lang, `${name}.png`), place),
     trickster: (mood: "defeated" | "sly", place: Place) => character(`trickster-${mood}`, place),
@@ -83,16 +93,16 @@ export function title(
 
 export function sheet({
   body,
-  format,
+  canvas,
   ground,
   lang,
 }: {
   body: string;
-  format: Format;
+  canvas: Canvas;
   ground: Ground;
   lang: Lang;
 }) {
-  const { height, scale, width } = FORMATS[format];
+  const { height, scale, width } = canvas;
   const { bg, dark } = GROUNDS[ground];
 
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${storeStyle}</style></head><body><main style="transform:scale(${scale});width:${width}px;height:${height}px;background:${bg}">${dark ? grid : ""}${body}</main></body></html>`;

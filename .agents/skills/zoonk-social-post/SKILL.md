@@ -1,6 +1,6 @@
 ---
 name: zoonk-social-post
-description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagram), a launch thread, a carousel, post copy or post images, or to review or update one.
+description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagram), a launch thread, a carousel, post copy or post images, a profile's cover or bio, or to review or update one.
 ---
 
 # Social posts
@@ -8,6 +8,8 @@ description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagra
 A Zoonk post sounds like a person showing a friend something cool: what it is, what problem it solves, one concrete example. It's short, it's positive, and its picture or clip is the real app. Every post ships in English and Brazilian Portuguese.
 
 Read [voice](references/voice.md) before drafting and [platforms](references/platforms.md) before choosing lengths, sizes and link placement. Follow [copywriting](../copywriting/SKILL.md) for copy craft and run its [AI tells](../copywriting/references/ai-tells.md) self-check on every draft; this skill only adds what is Zoonk's own.
+
+A profile's cover, bio and other fields follow [profiles](references/profiles.md) instead of the workflow below.
 
 ## Workflow
 
@@ -30,6 +32,7 @@ Finished assets live in the private `zoonk/marketing` repository, one folder per
   README.md                        what it announces, what to check before posting, the Zoonk commit the media was rendered from
   posts-en.md  posts-pt.md         every post per account and platform, its media under it; then what was posted, when, and how it did
   en/  pt/                         final images and clips: <post>-<16x9|4x5>.png, carousel-<n>-4x5.png, <name>-<16x9|4x5|9x16>.mp4
+profiles/                          what every profile says today: its fields and covers, for Zoonk's accounts and the owner's
 ```
 
 The media is drawn again from the Zoonk commit its README names, so a post the studio can't draw yet is added there first.
