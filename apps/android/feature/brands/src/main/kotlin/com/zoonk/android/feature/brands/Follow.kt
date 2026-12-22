@@ -16,8 +16,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.MutationResult
@@ -39,11 +40,12 @@ data class Follow(
 )
 
 /** The follows one screen asks for: a tap follows a brand or stops, and a company that sees its followers asks them first. */
+@OptIn(SavedStateHandleSaveableApi::class)
 class FollowViewModel(
     private val brands: BrandsStore,
     handle: SavedStateHandle,
 ) : ViewModel() {
-    private var asked by handle.saved<String?>(key = "asksAgreement") { null }
+    private var asked by handle.saveable(key = "asksAgreement") { mutableStateOf<String?>(null) }
 
     val visit = Visit(onEnd = { asked = null })
 
