@@ -82,6 +82,9 @@ sealed interface PlayStep {
     sealed interface Sounded : PlayStep {
         val position: Position
         val midis: List<Int>
+
+        /** The name of each of [midis], spelled for the key or the chord. */
+        val names: List<String>
     }
 
     data class Note(
@@ -91,11 +94,13 @@ sealed interface PlayStep {
         override val position: Position,
     ) : Sounded {
         override val midis: List<Int> get() = listOf(midi)
+        override val names: List<String> get() = listOf(written)
     }
 
     data class Chord(
         override val beats: Double,
         override val midis: List<Int>,
+        override val names: List<String>,
         val pitchClasses: List<Int>,
         val root: String,
         val quality: ChordQuality,
@@ -233,6 +238,7 @@ private fun PlayScoreChord.toChord(strings: Int): PlayStep.Chord? {
     return PlayStep.Chord(
         beats = beats,
         midis = midis.map(Long::toInt),
+        names = written,
         pitchClasses = pitchClasses.map(Long::toInt),
         root = root,
         quality =

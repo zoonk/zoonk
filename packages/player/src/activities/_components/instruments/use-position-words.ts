@@ -3,12 +3,12 @@
 import {
   type InstrumentHole,
   type PlayDrawing,
-  type PlayPosition,
 } from "@zoonk/core/library/instruments/play-position-contract";
+import { type PlayScoreStep } from "@zoonk/core/library/instruments/play-score-contract";
 import { useExtracted, useFormatter } from "next-intl";
-import { midiToNote } from "../../_utils/music-notes";
 import { useNoteNames } from "../../_utils/use-music-labels";
 
+type SoundedStep = Exclude<PlayScoreStep, { kind: "rest" }>;
 type Press = { finger: number | null; fret: number };
 
 function useStringWords() {
@@ -53,7 +53,7 @@ function useHoleWords() {
 }
 
 /** Where the hands go, in words: what a learner who can't see the drawing hears. */
-export function usePositionWords(drawing: PlayDrawing): (position: PlayPosition) => string {
+export function usePositionWords(drawing: PlayDrawing): (step: SoundedStep) => string {
   const t = useExtracted();
   const format = useFormatter();
   const { spoken } = useNoteNames();
@@ -61,7 +61,7 @@ export function usePositionWords(drawing: PlayDrawing): (position: PlayPosition)
   const holeWords = useHoleWords();
   const strings = "strings" in drawing ? drawing.strings.length : 0;
 
-  return (position) => {
+  return ({ position, written }) => {
     switch (position.kind) {
       case "frets":
         return position.strings
@@ -73,8 +73,12 @@ export function usePositionWords(drawing: PlayDrawing): (position: PlayPosition)
         return stringWords({ hasFrets: false, press: position, string: strings - position.string });
       case "keys":
         return position.keys
-          .map(({ finger, hand, midi }) => {
-            const words = { finger: String(finger ?? ""), note: spoken(midiToNote(midi)) };
+          .map(({ finger, hand }, index) => {
+            if (finger === null) {
+              return hand === "left" ? t("Left hand") : t("Right hand");
+            }
+
+            const words = { finger: String(finger), note: spoken([written].flat()[index] ?? "") };
 
             return hand === "left"
               ? t("{note}, left hand, finger {finger}", words)

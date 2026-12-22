@@ -63,7 +63,7 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
   return (
     <ActivityCanvas labelId={labelId}>
       <ActivityTextAlternative>
-        {[spokenNameOf(step), positionOf(step.position)].filter(Boolean).join(". ")}
+        {[spokenNameOf(step), positionOf(step)].filter(Boolean).join(". ")}
       </ActivityTextAlternative>
 
       <div className="flex items-center justify-between gap-3">

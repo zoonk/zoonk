@@ -35,7 +35,7 @@ function useStepWords({ score, snapshot }: { score: PlayScore; snapshot: PlaySna
   // The microphone hears a screen reader, so a shape is described only the first time.
   return before.some((item) => isSameStep(item, step))
     ? nameOf(step)
-    : [nameOf(step), positionOf(step.position)].filter(Boolean).join(". ");
+    : [nameOf(step), positionOf(step)].filter(Boolean).join(". ");
 }
 
 /** Says each step to a learner who can't look at the screen. */

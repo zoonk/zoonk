@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalResources
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.music.MusicLabels
-import com.zoonk.android.feature.activities.music.MusicNotes
 import com.zoonk.android.feature.activities.music.rememberMusicLabels
 import com.zoonk.api.models.PlayDrawingHolesHolesInner
 import com.zoonk.api.models.PlayDrawingHolesHolesInner.Finger
@@ -41,11 +40,11 @@ internal class PlayWords(
         }
 
     fun spoken(step: PlayStep.Sounded): String =
-        listOf(spokenName(step), position(step.position)).filter { it.isNotEmpty() }.joinToString(". ")
+        listOf(spokenName(step), position(step)).filter { it.isNotEmpty() }.joinToString(". ")
 
     /** Where the hands go, in words: what a learner who can't see the drawing hears. */
-    private fun position(position: Position): String =
-        when (position) {
+    private fun position(step: PlayStep.Sounded): String =
+        when (val position = step.position) {
             is Position.Neck -> {
                 position.strings
                     .mapIndexedNotNull { string, press -> press?.let { onString(position.strings.size - string, it) } }
@@ -53,10 +52,7 @@ internal class PlayWords(
             }
 
             is Position.Keys -> {
-                position.keys.joinToString(". ") { key ->
-                    val words = if (key.isLeftHand) R.string.activities_play_key_left else R.string.activities_play_key_right
-                    resources.getString(words, labels.spoken(MusicNotes.midiToNote(key.midi)), key.finger?.toString().orEmpty())
-                }
+                position.keys.zip(step.names).joinToString(". ") { (key, name) -> onKey(key, labels.spoken(name)) }
             }
 
             is Position.Valves -> {
@@ -87,6 +83,17 @@ internal class PlayWords(
             is Position.Height -> {
                 ""
             }
+        }
+
+    private fun onKey(
+        key: Position.Key,
+        name: String,
+    ): String =
+        if (key.finger == null) {
+            resources.getString(if (key.isLeftHand) R.string.activities_play_left_hand else R.string.activities_play_right_hand)
+        } else {
+            val words = if (key.isLeftHand) R.string.activities_play_key_left else R.string.activities_play_key_right
+            resources.getString(words, name, key.finger.toString())
         }
 
     /** Players number the strings from the thinnest. */
