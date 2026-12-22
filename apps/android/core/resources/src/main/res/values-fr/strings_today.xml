@@ -18,7 +18,7 @@
   "today_exam_choice_made": "dd657f7e0dc06f56a3b5b6c0fef6d9fc7a3378a4678b2dbdf6eea4dbe0e9688c",
   "today_exam_in_days": "2b5bec9746c7aebe8bd67950017c4109501e9b29390b9485f48aa33544d69eb5",
   "today_exam_in_days_estimate": "5db63de32b8bfec95683f6315a8659bf09f6b0c9cecee6ccaa0b237f6f823b33",
-  "today_exam_over": "944660b02bb0f7d3aaf153bfb58d8afc37fe65a980c40a9d53a0c1a3a439c3e4",
+  "today_exam_over": "59d49a894b1a254e8a2ea3af606cd83f10e70d55a5ca2d32208d7094ee558e07",
   "today_finished_goal": "5c6fb32d13eb4d00c0a0a747715ec1b4f2b63c6360cf2bd573534b45b19ee6a0",
   "today_get_lessons": "42d711efe633838a96be601bdf5b1742b0cd7d97da962c4257105fa3e520b6bd",
   "today_insight_got_it": "98c9816c5fa06040d65dda9c7bf8c765e033e38fd8014d70779c2092e3137146",
@@ -67,7 +67,7 @@
 <resources>
     <string name="today_title">Aujourd’hui</string>
     <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
-    <string name="today_exam_over">Ton examen est terminé. Continuer à étudier ou archiver cet objectif ?</string>
+    <string name="today_exam_over">Ton examen est terminé.</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s dans %2$d jour</item>
         <item quantity="many">%1$s dans %2$d jours</item>

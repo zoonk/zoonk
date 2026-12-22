@@ -18,7 +18,7 @@
   "today_exam_choice_made": "cbf93949a874d4e2e29b495434e75a4821788ea521d31ef464ed3e0cff100421",
   "today_exam_in_days": "1fe301aca628e30f406da649868c0aaae80fbd4d9895c15dff4fcf39da567df9",
   "today_exam_in_days_estimate": "07edf5d68ddcad610c989309d5f2a816eb5db1504d980145fbc74bce617d4f8b",
-  "today_exam_over": "e3dd09f39dca9be45b147e1a8ab559fc0f26d3fdc63e3cd410ab81e7edce5785",
+  "today_exam_over": "495435fc2414de56c9026285eca4bbe518595dac579bf45ecd88c7f0110f5668",
   "today_finished_goal": "41298a94ec8b4493addb1d7752e6d77505ddbec6b62a3a8ab3a82ea05459cc65",
   "today_get_lessons": "df59bf8d2a5b71ea318789166fc2565ad94920d50e99e89f7181cf37aaf386d6",
   "today_insight_got_it": "64cf662ce7eae98cddfd248dab7a2dab433c284452cbe9015d313184852c56dd",
@@ -67,7 +67,7 @@
 <resources>
     <string name="today_title">Hoje</string>
     <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
-    <string name="today_exam_over">Sua prova acabou. Quer continuar estudando ou arquivar este objetivo?</string>
+    <string name="today_exam_over">Sua prova acabou.</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s em %2$d dia</item>
         <item quantity="many">%1$s em %2$d dias</item>

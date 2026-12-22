@@ -13272,9 +13272,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} tra {days, plural, one {# giorno} other {# giorni}}"
 
 #: src/today/today-heading.tsx
-msgctxt "o0jPow"
-msgid "Your exam is over. Keep studying, or archive this goal?"
-msgstr "Il tuo esame è finito. Continui a studiare o archivi questo obiettivo?"
+msgctxt "J-LOc5"
+msgid "Your exam is over."
+msgstr "Il tuo esame è finito."
 
 #: src/today/today-insight.tsx
 msgctxt "HEEfpS"

@@ -252,10 +252,10 @@ struct TodayGoalView: View {
     }
   }
 
-  /// After the exam, why the bar asks to keep studying or archive the goal.
+  /// After the exam, why the bar offers to keep studying or archive the goal.
   private var examOverLine: Text {
     Text(
-      "Your exam is over. Keep studying, or archive this goal?", tableName: "Today",
+      "Your exam is over.", tableName: "Today",
       comment: "Under Today's title once the exam's day passed, over the bar's two answers")
   }
 

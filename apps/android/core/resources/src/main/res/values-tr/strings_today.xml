@@ -18,7 +18,7 @@
   "today_exam_choice_made": "dfb1a9e3abcd4fff88f898321a9700aa23afc247f34d4eee634bb7da4e5784ea",
   "today_exam_in_days": "908cff2d5866f2b76e19c5bb503cace086df347b08a68e1168e6c63419cf2a2a",
   "today_exam_in_days_estimate": "f7a503c168deddd42e925f0e42ca7cc9c3d722968552698af2d9575a69164339",
-  "today_exam_over": "2e90340c1a5335f9502092f962fcf4a81b462b0dd116f4ca2527d06d33866904",
+  "today_exam_over": "93d63b0302d587a8530f24101121f1ece1942692a38c58e2a5b3e18aa65773ff",
   "today_finished_goal": "e6f730d2cb179059c05a34be8d856a7c0e0ffcc18606be18dffaec4724efa385",
   "today_get_lessons": "00e44abf3860f90de2b44777bb56997cf57ee1219a5d7ef9f4dd5ab47cac1b6c",
   "today_insight_got_it": "4434999aa9d8ec6025e1948d66a96338b8367dc86381559029b9974088e8f620",
@@ -67,7 +67,7 @@
 <resources>
     <string name="today_title">Bugün</string>
     <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
-    <string name="today_exam_over">Sınavın bitti. Çalışmaya devam mı edeyim, yoksa bu hedefi arşivleyeyim mi?</string>
+    <string name="today_exam_over">Sınavın bitti.</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s için %2$d gün kaldı</item>
         <item quantity="other">%1$s için %2$d gün kaldı</item>

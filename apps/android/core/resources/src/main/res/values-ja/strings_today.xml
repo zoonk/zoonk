@@ -18,7 +18,7 @@
   "today_exam_choice_made": "3e64f0d31b0f44160fe61f36c7088e2b716e27cd94d8dbaeb790ecfd0332048a",
   "today_exam_in_days": "c0cbcb8fc4f339acca0f2d5e8dd8ee43fdb15cd1026ae99d24730f0ef028a51b",
   "today_exam_in_days_estimate": "804bfdacbdfd670820a48660025021293ebbe073d83ba2e62abb315d2cfa6e8f",
-  "today_exam_over": "ad4dafc4586844dcbcb930a7b376373db3e74b1912b78b8ee6eb131f06666ce9",
+  "today_exam_over": "9c422ef9e590d9bcc31312bd344e6e4fa8d84d69bd3d13c712eb183a4964a250",
   "today_finished_goal": "44b37ccd0984c6b38671bff3300c85010c2933320686fa7003748fd07e525d12",
   "today_get_lessons": "3dcc7b804b8c0e679547ef1a1fea583b499cdb633f988eee333cb978f19ac3b1",
   "today_insight_got_it": "d4ee0c5c3ae78f299fec30b41a90f4890a489cddd7c597c420c2b600f9468ca1",
@@ -67,7 +67,7 @@
 <resources>
     <string name="today_title">今日</string>
     <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
-    <string name="today_exam_over">試験は終わりました。学習を続けますか、それともこの目標をアーカイブしますか？</string>
+    <string name="today_exam_over">試験は終わりました。</string>
     <plurals name="today_exam_in_days">
         <item quantity="other">%1$sまであと%2$d日</item>
     </plurals>

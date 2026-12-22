@@ -13272,9 +13272,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam}まであと{days, plural, other {#日}}"
 
 #: src/today/today-heading.tsx
-msgctxt "o0jPow"
-msgid "Your exam is over. Keep studying, or archive this goal?"
-msgstr "試験は終わりました。学習を続けますか、それともこの目標をアーカイブしますか？"
+msgctxt "J-LOc5"
+msgid "Your exam is over."
+msgstr "試験は終わりました。"
 
 #: src/today/today-insight.tsx
 msgctxt "HEEfpS"
