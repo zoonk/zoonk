@@ -144,7 +144,6 @@ export const whyColorsExistLesson: SeedLesson = {
           tolerance: { kind: "absolute", value: 1 },
           unit: "nm",
         },
-        data: { isExample: true },
         fields: {
           compareAt: 1.89,
           outputs: [

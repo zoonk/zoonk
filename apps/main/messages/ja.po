@@ -847,6 +847,13 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "アカウント"
 
+#. A page inside Settings with the learner's own sentences about how they learn.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "学び方"
+
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
@@ -3429,6 +3436,7 @@ msgid "Lessons you’ll actually finish."
 msgstr "最後まで終えられるレッスン。"
 
 #: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.3gPL0I"
 msgid "A lesson on the layers of Earth, with names to place on a diagram."
@@ -3461,6 +3469,24 @@ msgid "See if you’re ready before it counts."
 msgstr "本番前に、準備ができているか確かめられます。"
 
 #: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.PU33TV"
+msgid "Brazil selected on a map of the Americas."
+msgstr "南北アメリカの地図でブラジルが選択されています。"
+
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.nBuX8A"
+msgid "A music lesson: change one note on the piano to turn C major into C minor."
+msgstr "ピアノの音を1つ変えて、ハ長調をハ短調にする音楽レッスン。"
+
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.gnog4v"
+msgid "A recorded request with the last question underlined and its effect explained."
+msgstr "最後の質問に線が引かれ、その効果が説明された録音済みの依頼。"
+
+#: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.vdLuVP"
@@ -3469,6 +3495,7 @@ msgstr "時間制限付きの模試の問題。画面上部に時計が表示さ
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/conversation-practice.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing.D55qtO"
 msgid "A practice call in progress: both sides of the conversation so far."
 msgstr "練習中の会話：ここまでのやり取りが両方表示されています。"
@@ -3532,7 +3559,9 @@ msgid "Play a chord. Drag a corner. Lessons give you things to move, and so does
 msgstr "和音を鳴らしてみましょう。角をドラッグしてみましょう。レッスンでは動かせるものが出てきます。このページも同じです。さあ、やってみましょう。"
 
 #. Over piano keys the visitor can press on the home page.
+#. Over piano keys the visitor can press.
 #: src/components/marketing/home-play.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.CKswDk"
 msgid "Turn C major into C minor."
 msgstr "ハ長調をハ短調に変える。"
@@ -3663,6 +3692,11 @@ msgstr "試験対策、何から始めればいい？"
 msgctxt "marketing.0AO6c0"
 msgid "Grow your business: what should I learn first?"
 msgstr "事業を成長させるには：まず何を学べばいい？"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.64bWRx"
+msgid "Hands-on practice in your lessons."
+msgstr "レッスンで実践練習。"
 
 #. The Language learning page's headline, as a visitor learning a language would ask it.
 #: src/components/marketing/marketing-heroes.ts
@@ -3884,6 +3918,21 @@ msgid "Conversation practice"
 msgstr "会話練習"
 
 #: src/components/marketing/marketing-names.ts
+msgctxt "marketing.xl_2J1"
+msgid "Try it in the lesson and see how you did"
+msgstr "レッスンで試して、結果を見てみよう"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.tfYhLX"
+msgid "Hands-on practice"
+msgstr "実践練習"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.EENSUP"
+msgid "Try it in the lesson"
+msgstr "レッスンで試す"
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.HS5GWM"
 msgid "A whole lesson or chapter on one page"
 msgstr "レッスンや章を1ページにまとめて表示"
@@ -3922,20 +3971,20 @@ msgid "Personal tutor"
 msgstr "専属チューター"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.re1yrk"
-msgid "A few minutes, with something to do on every screen"
-msgstr "数分ででき、どの画面にも取り組むことがある"
+msgctxt "marketing.wKew_m"
+msgid "A short explanation, then you try it yourself"
+msgstr "短く説明したら、自分でやってみる"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KML7BU"
 msgid "Short lessons"
 msgstr "短いレッスン"
 
-#. Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.
+#. Short lessons' one line in the Features menu, where it must fit one line: the learner tries the skill just explained.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.Sn7tku"
-msgid "Something to do on every screen"
-msgstr "どの画面にも取り組むことがある"
+msgctxt "marketing.eZ2wp5"
+msgid "Practice by doing"
+msgstr "実践しながら練習"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.VfZo1_"
@@ -4337,6 +4386,284 @@ msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "本番前に、声に出して会話練習 | Zoonk"
 
+#. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing._rbT-7"
+msgid "Give your speech <em>out loud.</em>"
+msgstr "スピーチを<em>声に出して話す。</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.gj1HXR"
+msgid "Record what you’d say to your team. See which words made it clear how someone could help."
+msgstr "チームにどう伝えるか録音してみましょう。どの言葉で、相手がどう助ければよいか伝わったかを見てみましょう。"
+
+#. Over a physics experiment in a lesson: two rods, one of them charged, near strips of paper. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.OXCiFA"
+msgid "Which rod <em>attracts the paper?</em>"
+msgstr "どちらの棒が<em>紙を引き寄せる？</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.iGxfKC"
+msgid "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips."
+msgstr "扇風機でも紙が動きます。扇風機を止め、棒を近づけて、2枚の紙を比べてみましょう。"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.DUuLRu"
+msgid "An experiment with the fan off and two rods held close to strips of paper."
+msgstr "扇風機を止め、2本の棒を紙に近づけた実験。"
+
+#. Over a drawing lesson: a mug drawn from a rectangle, an oval and a handle. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.0E2NYW"
+msgid "Draw a mug <em>in three shapes.</em>"
+msgstr "マグカップを<em>3つの形で描く。</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.AuHc4Z"
+msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
+msgstr "画面にスケッチするか、描いた絵を撮影します。見本と比べて、取っ手がマグカップのどこに付いているか見てみましょう。"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.P-S6dQ"
+msgid "A hand-drawn mug beside the lesson’s rectangle, oval and curved handle."
+msgstr "レッスンの長方形、楕円形、曲線の取っ手の横に描かれたマグカップ"
+
+#. Over a lesson where a small business splits a budget between a stall at a fair and ads. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing._cnggi"
+msgid "Plan what to spend <em>at a fair.</em>"
+msgstr "お祭りで使うお金を<em>計画する。</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.tcSHiH"
+msgid "How much would you spend on a stall at a local fair? Try a few amounts and see what’s left for ads."
+msgstr "地元のお祭りの屋台にいくら使いますか？いくつか金額を試して、広告にいくら残るか見てみましょう。"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.-D-UU-"
+msgid "A budget with amounts you can change for a market stall and ads."
+msgstr "金額を変えられる、屋台と広告の予算です。"
+
+#. On the Hands-on practice page, over a creative writing lesson that marks the learner's best line. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.B8h6Q3"
+msgid "Write a story. <em>See what works.</em>"
+msgstr "物語を書く。<em>効果を確かめる。</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.satcVs"
+msgid "Write a few lines of your own. We mark one and tell you what it does to a reader."
+msgstr "自分で短い文章をいくつか書いてみましょう。ひとつに印を付けて、読者にどんな印象を与えるかを伝えます。"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.CWyML3"
+msgid "The first lines of a story, with the last one underlined and explained."
+msgstr "物語の冒頭部分。最後の一文に下線が引かれ、解説が付いています。"
+
+#. On the Hands-on practice page, over a practice call with a character. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.tHuylI"
+msgid "Rehearse <em>the real conversation.</em>"
+msgstr "会話を練習する。<em>本番さながらに。</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.ixOuJa"
+msgid "Rent an apartment, order dinner or see a doctor. A character answers you out loud, and after the call you see what to say better."
+msgstr "アパートを借りたり、夕食を注文したり、医師の診察を受けたり。キャラクターが声で返事をします。会話のあとには、もっと自然な言い方がわかります。"
+
+#. Example goal after “I want to”.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.OPIRQA"
+msgid "practice public speaking"
+msgstr "人前で話す練習"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.WbYviH"
+msgid "Play the piano, practice public speaking, write a story, run an experiment or have a conversation. Every tool is part of your Zoonk lessons. Start free."
+msgstr "ピアノを弾く、人前で話す練習をする、物語を書く、実験する、会話する。どのツールもZoonkのレッスンで使えます。無料で始めましょう。"
+
+#. Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.dCY-Dn"
+msgid "Play a chord, run an experiment or give a speech, right in the lesson."
+msgstr "レッスンの中で、コードを弾いたり、実験したり、スピーチをしたりできます。"
+
+#. Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.L1qmJA"
+msgid "Try it <em>yourself.</em>"
+msgstr "やってみよう、<em>自分の力で。</em>"
+
+#. Example goal after “I want to”.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.f3PWfc"
+msgid "learn to play the piano"
+msgstr "ピアノの弾き方を学ぶ"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.u_vUlq"
+msgid "A hint shows you where to start. Ask for another if you need it, then try again."
+msgstr "ヒントを読むと、どこから始めればよいかわかります。必要ならもう1つヒントをもらって、もう一度試してみましょう。"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.4WU9I8"
+msgid "What if I get stuck?"
+msgstr "行き詰まったらどうすればいい？"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.2sFVjl"
+msgid "The lesson picks the tool that fits what you’re learning: a piano for chords, a map for geography, a code editor for programming."
+msgstr "レッスンでは学習内容に合ったツールを使います。コードにはピアノ、地理には地図、プログラミングにはコードエディターを使います。"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.NjHH3o"
+msgid "Which tools will I use?"
+msgstr "どんなツールを使いますか？"
+
+#. The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.nvlNe5"
+msgid "<back>You don’t learn the piano by reading about it.</back> So your lesson hands you one."
+msgstr "<back>ピアノは、説明を読むだけでは弾けるようになりません。</back>だからレッスンで実際に弾いてみます。"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.T4DJCn"
+msgid "Hands-on practice in your lessons | Zoonk"
+msgstr "レッスンで実践練習 | Zoonk"
+
+#. On the Hands-on practice page, over simulations: the learner changes one value and sees the result. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.UIm1nv"
+msgid "Change one thing. <em>See what happens.</em>"
+msgstr "ひとつ変えてみる。<em>どうなるか見てみる。</em>"
+
+#. On the Hands-on practice page, over a curve with a slider: the angle of a throw decides how far it goes. The visitor can move it.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.lAHHZB"
+msgid "Which angle throws a ball the farthest? Move the slider and find out."
+msgstr "どの角度で投げるとボールが最も遠くまで飛ぶ？スライダーを動かして確かめてみましょう。"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.WNQ21J"
+msgid "A slider changes the discount and shows the bike’s new price."
+msgstr "スライダーを動かすと割引率が変わり、自転車の新しい価格が表示されます。"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.1gqHHQ"
+msgid "Find a country by its coast"
+msgstr "海岸線から国を探す"
+
+#. A lesson tool: maps to explore.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.EFWGgA"
+msgid "Maps"
+msgstr "マップ"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.2OUEbB"
+msgid "A lesson’s screen on SQL: a query and the table it answers with."
+msgstr "SQLのレッスン画面：クエリと、その結果の表。"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.GRjP2b"
+msgid "Write it, run it, fix it"
+msgstr "書いて、実行して、直す"
+
+#. A lesson tool: writing and running code.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.h2vipu"
+msgid "Code"
+msgstr "コード"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.EsbW2l"
+msgid "Draw on the screen or on paper"
+msgstr "画面や紙に描く"
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "手描き"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.mgeizN"
+msgid "Build a molecule, atom by atom"
+msgstr "原子をひとつずつ組み立てて分子を作る"
+
+#. A lesson tool: building molecules.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.y-PaiN"
+msgid "Chemistry"
+msgstr "化学"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.bxwJct"
+msgid "Drag a corner and its angles follow"
+msgstr "角を動かすと角度も変わる"
+
+#. A lesson tool: shapes to move.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.LVl0kv"
+msgid "Geometry"
+msgstr "幾何学"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.v7uipz"
+msgid "Keep both sides level"
+msgstr "両側を水平に保つ"
+
+#. A lesson tool: a scale that balances an equation.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.QSGqAa"
+msgid "Algebra"
+msgstr "代数"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.FZSPne"
+msgid "See the notes as you hear them"
+msgstr "音を聴きながら楽譜を見る"
+
+#. A lesson tool: sheet music that plays.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.JG-BXO"
+msgid "Sheet music"
+msgstr "楽譜"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.-qygnO"
+msgid "Put each name in its place"
+msgstr "名前を正しい場所に入れる"
+
+#. A lesson tool: pictures with parts to name.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.7-XI7z"
+msgid "Diagrams"
+msgstr "図"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.NwNGe9"
+msgid "Split your money and see what’s left"
+msgstr "お金を分けて残りを確かめる"
+
+#. A lesson tool: a budget to split.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.mJeXSX"
+msgid "Budgets"
+msgstr "予算"
+
+#. On the Hands-on practice page, over cards of other tools lessons use, such as maps and code. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.sD1SYB"
+msgid "A tool for <em>every subject.</em>"
+msgstr "<em>どんな科目にも使えるツール。</em>"
+
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.hhTaLU"
@@ -4660,9 +4987,9 @@ msgid "get better at math"
 msgstr "数学をもっと得意になる"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.4_Lx57"
-msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free."
-msgstr "今取り組んでいる問題について、いつでもZoonkの専属チューターに質問できます。レッスンや学習計画をもとに答え、役立つことを覚えています。無料で始める。"
+msgctxt "marketing.MgPGZs"
+msgid "Zoonk’s personal tutor can explain your exercise with a diagram or a table. Keep that change for your next lessons. Start free."
+msgstr "Zoonkの専属チューターは、図や表を使って練習問題を説明できます。その変更を次のレッスンにも反映できます。無料で始める。"
 
 #. On the Personal tutor page. “The question you're on” is the exercise on the learner's screen.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4691,6 +5018,22 @@ msgstr "覚えていることを確認したり、変更したり、メモリを
 msgctxt "marketing.zYAqmw"
 msgid "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on."
 msgstr "メモリをオンにすると、チューターは学習者の目標や、学びやすい方法、好きなことを覚えています。"
+
+#. On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.9hE1R7"
+msgid "It explains <em>your way.</em>"
+msgstr "<em>自分に合った方法で。</em>"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.Rhc0OI"
+msgid "Ask for a diagram or a table. If it helps, keep it here and in your next lessons. You can undo the change."
+msgstr "図や表を頼めます。役に立ったら、ここでの表示や次のレッスンにも反映できます。変更は元に戻せます。"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.09PbFV"
+msgid "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons."
+msgstr "チューターは町の人口増加を2本の棒で図にし、次のレッスンでも図を使えると案内します。"
 
 #. On the Personal tutor page: the tutor can change the study plan when asked. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4727,6 +5070,21 @@ msgstr "はい。メモリに保存された内容を確認したり、取り消
 msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "覚えていることを取り消せますか？"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.Ofjsk1"
+msgid "Yes. Ask during a lesson, or open “{setting}” in settings and write what helps you, like “Use examples from astronomy.” You can edit or remove it."
+msgstr "はい。レッスン中に頼むか、設定で「{setting}」を開いて、役立つことを書いてください。たとえば「天文学の例を使う」などです。内容は編集したり削除したりできます。"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.MtgfzO"
+msgid "How you learn"
+msgstr "学び方"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.DPuGQm"
+msgid "Can I tell it how I like to learn?"
+msgstr "学び方の好みを伝えられますか？"
 
 #. The Personal tutor page's problem, then what we do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4770,16 +5128,6 @@ msgid "Is it free?"
 msgstr "無料で使えますか？"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.2OUEbB"
-msgid "A lesson’s screen on SQL: a query and the table it answers with."
-msgstr "SQLのレッスン画面：クエリと、その結果の表。"
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.nBuX8A"
-msgid "A music lesson: change one note on the piano to turn C major into C minor."
-msgstr "ピアノの音を1つ変えて、ハ長調をハ短調にする音楽レッスン。"
-
-#: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.lh3zun"
 msgid "A lesson screen with a bar chart of sales by month."
 msgstr "月ごとの売上を示す棒グラフがあるレッスン画面。"
@@ -4789,21 +5137,16 @@ msgctxt "marketing.pkd3gW"
 msgid "A lesson’s screen on where a business’s first customers come from."
 msgstr "ビジネスで最初のお客さんをどう見つけるかを扱うレッスン画面。"
 
-#. On the Ask a question page, over lesson tools that respond to the learner. <em> marks the part on its own line.
+#. On the Ask a question page, over lesson tools that respond to the learner: after the example, the learner tries it. <em> marks the part on its own line.
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.aS5JLr"
-msgid "Something to do <em>on every screen.</em>"
-msgstr "どの画面でも<em>できること。</em>"
+msgctxt "marketing.meWquW"
+msgid "Then it’s <em>your turn.</em>"
+msgstr "次は<em>あなたの番です。</em>"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.RbY1tz"
-msgid "Questions to answer, examples worked out step by step, and charts to read."
-msgstr "答える問題、順を追って解く例題、読み取るグラフ。"
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.b1xGlj"
-msgid "A short lesson’s question on percent change, with three answers to choose from."
-msgstr "割合の変化を扱う短いレッスンの問題と、選べる3つの答え。"
+msgctxt "marketing.dzszI2"
+msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears."
+msgstr "例を見たら、次は自分でやってみましょう。割引率を変えて、自転車の価格がどう変わるか見てみます。行き詰まったらヒントが表示されます。"
 
 #. The closing goal box's example on the Ask a question page, after “I want to”.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -4812,9 +5155,9 @@ msgid "understand how the stock market works"
 msgstr "株式市場の仕組みを理解する"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.g-4kKT"
-msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed."
-msgstr "どんな質問でも、ページの写真を送っても大丈夫です。画面ごとに取り組めることがある短いレッスンで解説します。アカウントは必要ありません。"
+msgctxt "marketing.NxTf4p"
+msgid "Ask a question or send a photo of a page. Get a short lesson that explains it step by step, then try it yourself. No account needed."
+msgstr "質問したり、ページの写真を送ったりできます。短いレッスンで順を追って説明したあと、自分でやってみましょう。アカウントは必要ありません。"
 
 #. The Ask a question page's headline: a question becomes a short lesson. <em> marks the part on its own line.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5450,7 +5793,6 @@ msgid "One step at a time, with examples from businesses like yours."
 msgstr "一歩ずつ、同じようなビジネスの例を使って。"
 
 #: src/components/marketing/solutions-index.tsx
-#: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.8epieL"
 msgid "A lesson step with a chart of where a business’s first customers came from."
 msgstr "事業の最初の顧客がどこから来たかを示すグラフのあるレッスンのステップ。"
@@ -5496,9 +5838,9 @@ msgid "So, what’s <em>yours?</em>"
 msgstr "では、<em>どんな目標？</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.13hsS4"
-msgid "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more."
-msgstr "読んで練習すれば学べることなら何でも。科学、歴史、芸術、音楽理論、お金の仕組みなど、さまざまなことを学べます。"
+msgctxt "marketing.nOWBrh"
+msgid "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another."
+msgstr "音楽、物理、歴史、人前で話すことなど、好きな科目を試してみましょう。あるレッスンでは和音を弾き、別のレッスンでは実験ができます。"
 
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -5807,9 +6149,9 @@ msgid "Questions like <em>the ones you’ll get.</em>"
 msgstr "<em>本番に出るような問題。</em>"
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.2CS6MJ"
-msgid "Each lesson works through an example, then asks you one the way your exam would."
-msgstr "各レッスンでは例題を解いたあと、試験と同じ形式の問題に取り組みます。"
+msgctxt "marketing.f65V8g"
+msgid "Work through an example, then try a question like one on your exam."
+msgstr "例題に取り組んでから、試験に出る問題に似た問題を解いてみましょう。"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L74rlu"
@@ -5911,17 +6253,6 @@ msgstr "最初のお客さんを迎えるなど、今どの段階かを教えて
 msgctxt "marketing.ohk9Tm"
 msgid "Today’s lessons in a plan to find a business’s first customers."
 msgstr "事業で最初のお客さんを見つけるための学習計画にある、今日のレッスン。"
-
-#. On the Grow your business page, over a lesson on where a business's first customers come from. <em> marks the part on its own line.
-#: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.cQA8Eb"
-msgid "Situations your business <em>will meet.</em>"
-msgstr "ビジネスで<em>これから直面する場面。</em>"
-
-#: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ivDVml"
-msgid "Lessons work through what a business like yours runs into, like where its first customers come from."
-msgstr "レッスンでは、事業で直面することを取り上げます。たとえば、最初のお客さんがどこから来るかを学びます。"
 
 #. On the Grow your business page, over a chat with the personal tutor. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx

@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let causeEffectChain = ActivityRenderer(
     template: "causeEffectChain",
-    grade: ActivityExpectedAnswer.grader(CauseEffectFields.self) { .links($0.expected) },
+    expected: { .links($0.expected) },
     explain: { (checked: ActivityChecked, fields: CauseEffectFields) in
       guard case .interaction = checked.content.check else { return nil }
       return AnyView(CauseEffectExplain(fields: fields, learnerLinks: checked.answer?.links ?? []))
@@ -15,7 +15,7 @@ extension ActivityRenderer {
 }
 
 struct CauseEffectFields: Decodable, Hashable, Sendable {
-  struct Link: Decodable, Hashable, Sendable {
+  struct Link: Codable, Hashable, Sendable {
     let from: String
     let to: String
     let why: String
@@ -136,15 +136,6 @@ private struct CauseEffectCanvas: View {
       learnerLinks: learnerLinks, isChecked: isChecked, isGuided: isGuided)
 
     VStack(alignment: .leading, spacing: 12) {
-      if learnerLinks != nil, case .interaction = context.check {
-        ActivityCaption(
-          Text(
-            "\(links.count) of \(fields.links.count) links", tableName: "Activities",
-            comment: "How many cause-effect links the learner made, of how many there are")
-        )
-        .frame(maxWidth: .infinity, alignment: .trailing)
-      }
-
       VStack(spacing: 8) {
         ForEach(fields.orderedNodes) { node in
           nodeCard(node)
@@ -155,7 +146,8 @@ private struct CauseEffectCanvas: View {
       .overlayPreferenceValue(CauseEffectCardBounds.self) { cards in
         GeometryReader { geometry in
           CauseEffectArcs(
-            shown: shown, centers: cards.mapValues { geometry[$0].midY },
+            shown: shown.filter { $0.state != .incorrect },
+            centers: cards.mapValues { geometry[$0].midY },
             order: fields.orderedNodes.map(\.id))
         }
       }
@@ -479,7 +471,7 @@ private struct CauseEffectArcs: View {
 
         let span = abs(
           (order.firstIndex(of: item.link.to) ?? 0) - (order.firstIndex(of: item.link.from) ?? 0))
-        let isDashed = item.state == .incorrect || item.state == .missed
+        let isDashed = item.state == .missed
         let ink = GraphicsContext.Shading.color(color(item.state))
 
         context.stroke(

@@ -2,7 +2,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { updateMemorySettings } from "../../memory/update-memory-settings";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
 import { profileAnswerInputSchema } from "./profile-question-contract";
@@ -65,18 +64,10 @@ const ANSWERS = [
   },
   { answer: { conditions: [], consented: false, declined: true }, question: "conditions" },
   {
-    answer: {
-      declined: false,
-      needs: ["stepByStep"],
-      note: "I understand diagrams better than text",
-      soundEffects: false,
-    },
+    answer: { declined: false, text: "I understand diagrams better than text" },
     question: "learningSupport",
   },
-  {
-    answer: { declined: true, needs: [], note: null, soundEffects: true },
-    question: "learningSupport",
-  },
+  { answer: { declined: true, text: null }, question: "learningSupport" },
   { answer: { declined: false, form: "feminine" }, question: "addressForm" },
   { answer: { declined: false, form: "neutral" }, locale: "pt", question: "addressForm" },
   { answer: { declined: true, form: null }, question: "addressForm" },
@@ -123,36 +114,6 @@ describe("profile answers as native clients read them back", () => {
         view: view?.questions.find((question) => question.id === input.question),
       });
     }
-
-    const user = await userFixture();
-    mockSession(user.id);
-
-    const support = profileAnswerInputSchema.parse({
-      answer: { note: "Use diagrams for me", soundEffects: false },
-      question: "learningSupport",
-    });
-
-    await answerProfileQuestion({ input: support, locale: "en" });
-    await updateMemorySettings({ enabled: false });
-
-    await answerProfileQuestion({
-      input: profileAnswerInputSchema.parse({
-        answer: { declined: true, soundEffects: false },
-        question: "learningSupport",
-      }),
-      locale: "en",
-    });
-
-    await updateMemorySettings({ enabled: true });
-    const profile = await getProfileQuestions({ locale: "en" });
-    const view = profile?.questions.find((question) => question.id === "learningSupport");
-
-    expect(view).toMatchObject({
-      saved: { picks: ["noSoundEffects"], studies: [], text: "Use diagrams for me" },
-      status: "declined",
-    });
-
-    fixtures.push({ answer: support, view });
 
     await expect(`${JSON.stringify({ fixtures }, null, 2)}\n`).toMatchFileSnapshot(
       "profile-native-fixtures.json",

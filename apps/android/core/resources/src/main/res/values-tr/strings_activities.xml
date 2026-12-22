@@ -32,6 +32,15 @@
   "activities_guess_too_big": "d765e97775ff8f4fcb9cbb907ffe221b35aacdb16db4e769c8e3450020b106db",
   "activities_guess_too_small": "1cb76c5dd6969ecd1614f9ca5003ee25478fe6c0433d3d3a0ec720d9925f87d0",
   "activities_guess_yours": "79763d1df6b49a1ba7cf6b0fc61eabd291fc66823dd21527ff3b3dc55eeb8114",
+  "activities_map_bottom_center": "3c7081a5a036e13adf409963697da68c5115576aab263c0aa0e93a8e277e2c9a",
+  "activities_map_bottom_left": "2373e5c0eb4193e579049181d308f2d0482ce9eea5d2a29f488551fab52aa6ab",
+  "activities_map_bottom_right": "17628b8f010fcf40f1883f24bd0e99f6a9660b93cf19b9846d9b156c1b8b76fd",
+  "activities_map_center": "008ecc9fecfa0bf2d197290f5ba8eb131d771aef530ac7f55027b7efcb18881a",
+  "activities_map_middle_left": "a8eba10910a0e8698ff09cbf28347ccf83f6b8f12a83eefcaade6d595db53d49",
+  "activities_map_middle_right": "841cd79c43c4752e6612cca9b183c9678fcf16db6db431b89bd90163c9b1176a",
+  "activities_map_top_center": "71b9ba51a77f052733825a89660c46d87972e9d77a8e07709339cdee8edae643",
+  "activities_map_top_left": "b8b787e2d176b786944dba120a10f0ba4b9cfada03400ff191f4c4ff2acbf3b8",
+  "activities_map_top_right": "68ca1f7a2ee1a025303b7dfc8748b0c27f8a09d7e6b03a748042f11e47c18301",
   "activities_pattern_blank": "8e0158bfe34ca28b13e9d32a6cfe0aa72183ff1752cdc8a4221c5a90e2d09d1e",
   "activities_pattern_endings": "6e62903d279de5272bd15b8fa8628f429b9ba130acfb48d78fbed8941e936c02",
   "activities_pattern_which_ending": "f61d7cff3fded8f234df7d076d035bb1319b87e279ff8a1fb95680a3f40cf129",
@@ -106,4 +115,13 @@
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Yukarı taşı</string>
     <string name="activities_sortable_move_down">Aşağı taşı</string>
+    <string name="activities_map_top_left">Sol üstte</string>
+    <string name="activities_map_top_center">Üst ortada</string>
+    <string name="activities_map_top_right">Sağ üstte</string>
+    <string name="activities_map_middle_left">Sol ortada</string>
+    <string name="activities_map_center">Ortada</string>
+    <string name="activities_map_middle_right">Sağ ortada</string>
+    <string name="activities_map_bottom_left">Sol altta</string>
+    <string name="activities_map_bottom_center">Alt ortada</string>
+    <string name="activities_map_bottom_right">Sağ altta</string>
 </resources>

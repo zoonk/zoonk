@@ -32,7 +32,10 @@ const CATEGORY_TONES: readonly MapTone[] = [
 
 const MUTED: MapTone = { fill: "fill-muted", swatch: "bg-muted" };
 
-export function mapClassTones(visual: Pick<MapVisual, "classes" | "scale">): MapTone[] {
+export function mapClassTones(visual: {
+  classes: readonly unknown[];
+  scale: MapVisual["scale"];
+}): MapTone[] {
   if (visual.scale === "categories") {
     return visual.classes.map((_, index) => CATEGORY_TONES[index % CATEGORY_TONES.length] ?? MUTED);
   }

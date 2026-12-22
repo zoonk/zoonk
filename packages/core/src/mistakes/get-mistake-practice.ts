@@ -4,6 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { io } from "next/cache";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { showStepOptions } from "../lesson-player/_utils/shown-step-options";
+import { type ActivityAnswer } from "../library/activities/activity-answer-schema";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { type ItemSetView } from "../library/items/item-set-view";
 import { type SessionQuestion } from "../sessions/_utils/session-items";
@@ -15,18 +16,31 @@ import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script"
 import { findPracticeMock } from "./_utils/mock-practice";
 import { findPracticeBlock, loadPendingBlockMistakes } from "./_utils/practice-block";
 import { loadPracticeEntries } from "./_utils/practice-entries";
-import { openPracticeRound, readRoundProgress, roundSteps } from "./_utils/practice-round";
+import { practiceReturn } from "./_utils/practice-return";
+import {
+  openPracticeRound,
+  readRoundProgress,
+  roundPlace,
+  roundSteps,
+} from "./_utils/practice-round";
 import { resolvePracticeScope } from "./_utils/practice-scope";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
-import { type MistakePracticeInput, type MistakePracticeProgress } from "./contract";
+import {
+  type MistakePlaceInput,
+  type MistakePracticeInput,
+  type MistakePracticeProgress,
+} from "./contract";
 import { findTeachingLessonIds, loadDrillLessons, toDrillView } from "./drill-lessons";
 import { getPracticeTimeZone, listReadyMistakes } from "./mistake-availability";
 import { type DrillView, getDrillKind, selectMistakesToPractice } from "./mistake-drills";
 import { getMistakeShowing, toMistakeQuestion } from "./mistake-item";
 import { type MistakeLessonReplay } from "./mistake-replay";
 import { type MistakeSnapshot, toMistakeSnapshotView } from "./mistake-snapshot";
+import { type MistakePracticeFeedback } from "./practice-feedback";
 
 type MistakePracticeEntry = {
+  draft?: NonNullable<MistakePlaceInput["draft"]>;
+  submitted?: { answer: ActivityAnswer; feedback: MistakePracticeFeedback };
   cause: Mistake["cause"];
   drill: DrillView;
   ideasFirst: boolean;
@@ -82,19 +96,22 @@ export async function getMistakePractice(
 
   const options = { input, now, scope, timeZone, userId };
 
-  const [pending, progress, answered, structure] = await Promise.all([
+  const [pending, progress, answered, structure, returning] = await Promise.all([
     loadRunMistakes({ ...options, round }),
     readRoundProgress(round),
     answeredDrills(round),
     readMistakeStructure(scope.goal),
+    input.resumePractice ? practiceReturn(round) : null,
   ]);
 
-  let selected = pending;
+  let selected = returning ? [returning.entry, ...pending] : pending;
 
   if (round && progress.length === 0 && pending.length === 0 && input.includeAllFormats) {
     round = null;
     selected = await loadRunMistakes({ ...options, round });
   }
+
+  const place = round && roundPlace(round);
 
   const lessons = await findTeachingLessonIds({
     skillIds: [...selected, ...(answered ?? [])].flatMap(({ skillId }) => skillId ?? []),
@@ -167,7 +184,22 @@ export async function getMistakePractice(
   );
 
   return {
-    practice,
+    practice: practice.map((entry) => {
+      if (returning?.entry.id === entry.mistakeId) {
+        return { ...entry, ideasFirst: false, submitted: returning.submitted };
+      }
+
+      if (
+        place?.mistakeId === entry.mistakeId &&
+        "draft" in place &&
+        entry.lesson?.step.kind === "activity" &&
+        entry.lesson.step.content.practice
+      ) {
+        return { ...entry, draft: place.draft, ideasFirst: false };
+      }
+
+      return entry;
+    }),
     progress,
     roundId: round?.id ?? crypto.randomUUID(),
     status: "ready",

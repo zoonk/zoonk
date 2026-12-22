@@ -7,7 +7,7 @@ extension View {
   func bottomBar<Actions: View>(
     note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(BottomBarPlacement(note: note, band: band, actions: actions()))
+    modifier(BottomBarPlacement(shownNote: note, band: band, actions: actions()))
   }
 }
 
@@ -45,13 +45,8 @@ struct BarBandView: View {
   /// keep their first lines, the verdict's own line and a little more.
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      BandWordsHeight(cap: windowHeight > 0 ? windowHeight / 2 : nil, floor: 4 * em) {
-        ViewThatFits(in: .vertical) {
-          content
-          BandScroll {
-            content
-          }
-        }
+      ScrollsPast(cap: windowHeight > 0 ? windowHeight / 2 : nil, floor: 4 * em) {
+        content
       }
 
       band.foot
@@ -66,10 +61,26 @@ struct BarBandView: View {
   }
 }
 
+/// One copy of the words, never one measured and another drawn: what they decide about themselves,
+/// such as a verdict leaving its reason to Explain, must decide their height.
+private struct ScrollsPast<Content: View>: View {
+  var cap: CGFloat?
+  var floor: CGFloat = 0
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    WordsHeight(cap: cap, floor: floor) {
+      BandScroll {
+        content
+      }
+    }
+  }
+}
+
 private struct BandScroll<Content: View>: View {
   @ViewBuilder let content: Content
 
-  @State private var hasMore = true
+  @State private var hasMore = false
 
   var body: some View {
     ScrollView {
@@ -93,18 +104,19 @@ private struct BandScroll<Content: View>: View {
   }
 }
 
-/// The band's words: offered no more than `cap`, and never squeezed under `floor` or their own
-/// height, whichever is less, so short words keep their height and long ones their first lines.
-private struct BandWordsHeight: Layout {
+/// Offers its scroll no more than the words' own height, `cap` or the room it's given, so the scroll
+/// never takes room its words leave empty, and never less than `floor` or their own height.
+private struct WordsHeight: Layout {
   let cap: CGFloat?
   let floor: CGFloat
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let words = subviews.first else { return .zero }
     let whole = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).height
-    let offered = min(proposal.height ?? cap ?? whole, cap ?? .infinity)
-    let size = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: offered))
-    return CGSize(width: size.width, height: max(size.height, min(floor, whole)))
+    let offered = min(whole, proposal.height ?? .infinity, cap ?? .infinity)
+    let height = max(offered, min(floor, whole))
+    let size = words.sizeThatFits(ProposedViewSize(width: proposal.width, height: height))
+    return CGSize(width: size.width, height: height)
   }
 
   func placeSubviews(
@@ -156,18 +168,26 @@ private struct BandArrival: ViewModifier {
 
 /// Reads the screen's readable columns for the bar.
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
-  let note: BarNote?
+  let shownNote: BarNote?
   let band: BarBand?
   let actions: Actions
 
   @Environment(\.isInSheet) private var isInSheet
   @Environment(\.isWideBar) private var isWide
   @Environment(\.isTaskScreen) private var isTask
+  @Environment(\.isKeyboardShown) private var isKeyboardShown
+  @Environment(\.stacksContent) private var isStacked
   @State private var columns: [ColumnMargins] = []
   @State private var hasMoreBelow = false
   @State private var paneHasMoreBelow = false
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
+
+  /// Over the keyboard at an accessibility text size, the bar's stacked lines and its note would
+  /// leave the field being typed in no room: the bar keeps only its main action until the keyboard
+  /// goes, which a scroll does.
+  private var isTyping: Bool { isKeyboardShown && isStacked && !isInSheet && band == nil }
+  private var note: BarNote? { isTyping ? nil : shownNote }
 
   /// A sheet can be exactly as tall as its words, so a note drawn over them would have no free
   /// room to sit in: it takes its own in the bar, and the sheet grows by it.
@@ -192,7 +212,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
               if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)
                   .barColumn(column, isTask: isTask, spansWideBar: isWide)
-                  .barNoteInBar()
+                  .cappedBarNote()
                   .barNoteBackdrop(overVerdict: band != nil, hairline: hasHairline)
                   .background {
                     GeometryReader { room in
@@ -229,6 +249,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .controlSize(.large)
       .layoutAnchor("bar")
       .environment(\.mainActionFillsRow, !isWide)
+      .environment(\.barShowsOnlyMain, isTyping)
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
       .barColumn(column, isTask: isTask, spansWideBar: isWide)
@@ -293,25 +314,20 @@ struct BarNoteRoomKey: PreferenceKey {
 }
 
 extension View {
-  /// A note the bar draws itself, over a verdict's band or in a sheet, takes at most a quarter of the
-  /// window and scrolls under a fade past it, so at the largest text a band under it keeps room for
-  /// its verdict's line and the action the note may name.
-  func barNoteInBar() -> some View {
-    modifier(BarNoteInBar())
+  /// A bar's note takes at most a quarter of the window and scrolls under a fade past it, so at the
+  /// largest text the page over the bar keeps room for its work, and a band under it for its
+  /// verdict's line and the action the note may name.
+  func cappedBarNote() -> some View {
+    modifier(CappedBarNote())
   }
 }
 
-private struct BarNoteInBar: ViewModifier {
+private struct CappedBarNote: ViewModifier {
   @Environment(\.windowHeight) private var windowHeight
 
   func body(content: Content) -> some View {
-    HeightCap(cap: windowHeight > 0 ? windowHeight / 4 : nil) {
-      ViewThatFits(in: .vertical) {
-        content
-        BandScroll {
-          content
-        }
-      }
+    ScrollsPast(cap: windowHeight > 0 ? windowHeight / 4 : nil) {
+      content
     }
     // Under that cap it keeps its height: a bar short of room shrinks its band, never its note.
     .fixedSize(horizontal: false, vertical: true)
@@ -380,6 +396,7 @@ extension View {
     safeAreaInset(edge: .bottom, spacing: 0) {
       if let note, !inBar {
         column(note)
+          .cappedBarNote()
           .barNoteBackdrop(hairline: hairline)
       }
     }

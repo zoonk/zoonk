@@ -47,11 +47,6 @@
     <string name="activities_sorting_cards_to_match">Cards to match</string>
 
     <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d of %2$d link</item>
-        <item quantity="other">%1$d of %2$d links</item>
-    </plurals>
     <string name="activities_sorting_cause">Cause</string>
     <string name="activities_sorting_not_straight">%1$s didn’t lead straight to %2$s here. Try another link.</string>
     <string name="activities_sorting_removed">Removed: %1$s led to %2$s.</string>
@@ -97,16 +92,8 @@
 
     <string name="activities_sorting_name_on_spot">%1$s on spot %2$s.</string>
     <string name="activities_sorting_name_taken_off">%1$s taken off.</string>
-    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">Pick a name for spot %1$d, or hold and drag it onto any spot.</string>
-    <string name="activities_sorting_every_spot_named">Every spot has a name. Pick a spot to change it.</string>
     <string name="activities_sorting_names">Names</string>
     <string name="activities_sorting_names_left_over">Names left over</string>
-    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
-    <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d name doesn’t belong on the diagram.</item>
-        <item quantity="other">%1$d names don’t belong on the diagram.</item>
-    </plurals>
     <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
     <string name="activities_sorting_spots_to_label">Spots to label</string>
     <string name="activities_sorting_what_each_number_shows">What each number shows</string>

@@ -18,7 +18,7 @@ enum class PlaceIcon(
     Buddy(R.drawable.ic_mood, R.drawable.ic_mood_filled),
 
     /** lucide NotebookPen, SF square.and.pencil. */
-    Mistakes(R.drawable.ic_edit_square, R.drawable.ic_edit_square_filled),
+    Mistakes(R.drawable.ic_note_alt, R.drawable.ic_note_alt_filled),
 
     /** lucide History, SF clock.arrow.circlepath; Material's filled history is the same drawing. */
     Lessons(R.drawable.ic_history, R.drawable.ic_history),

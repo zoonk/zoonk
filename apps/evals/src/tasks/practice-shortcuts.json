@@ -1,0 +1,1593 @@
+[
+  {
+    "id": "pt-practice-scale-range",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Measure both lengths, 30 µm and 3 µm, then enter 10.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "Escala das células e organelas",
+      "chapterTitle": "Escala das células e organelas",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Comparar o tamanho real de células e suas partes em imagens",
+        "description": "Ler barras de escala para comparar células e estruturas internas sem confundir tamanho na tela com tamanho real.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Valéria abre duas imagens de células: A ocupa mais espaço na tela que B. A que parece maior também é maior de verdade?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B, sem detalhes internos: A com 120 unidades gráficas de largura e B com 80, ainda sem barras ou medidas.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma régua fotografada junto de um objeto serve de referência mesmo quando a foto aumenta. A barra de escala faz esse papel numa imagem de célula: seu comprimento representa uma medida real.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Imagem esquemática de uma célula arredondada com 120 unidades gráficas de largura; abaixo dela, uma barra horizontal com 60 unidades gráficas, identificada como 'barra de escala — referência de comprimento real'.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Nas imagens de A e B, as duas barras representam o mesmo comprimento real: qual célula é maior de verdade? Opções: A; B; têm o mesmo tamanho; correta: B; tentadora: A, por ocupar mais tela.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A tem 120 unidades gráficas de largura e barra de 60; B tem 80 unidades gráficas de largura e barra de 20; sob cada barra, a mesma legenda 'mesma medida real', sem linhas de contagem ou resultados.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Na largura de A cabem duas barras; na de B, quatro: como as barras representam a mesma medida, B é duas vezes maior. O espaço ocupado na tela engana porque as imagens foram ampliadas de formas diferentes.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A tem 120 unidades gráficas de largura e barra de 60; B tem 80 unidades gráficas de largura e barra de 20; sob cada barra, a mesma legenda 'mesma medida real', sem linhas de contagem ou resultados.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Um micrômetro, escrito µm, é um milímetro dividido em mil partes iguais. Uma barra marcada com 5 µm representa cinco dessas partes no objeto real.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Revelar que cada barra das imagens representa 5 µm e calcular as larguras, um passo por vez: A = 2 × 5 = 10 µm; B = 4 × 5 = 20 µm. Comparar: 20 ÷ 10 = 2, portanto B tem o dobro da largura real de A.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A tem 120 unidades gráficas de largura e barra de 60 marcada '5 µm'; B tem 80 unidades gráficas de largura e barra de 20 marcada '5 µm'; ambas têm uma linha horizontal discreta indicando a largura total, sem resultados numéricos.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Pedir a comparação de duas estruturas internas: qual tem maior comprimento real? Opções: A; B; iguais; correta: B, com 4 µm contra 3 µm de A; incluir A como tentadora por parecer maior.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de estruturas internas celulares ovais e horizontais, identificadas como A e B: A tem comprimento de 120 unidades gráficas e barra de 40 marcada '1 µm'; B tem comprimento de 80 unidades gráficas e barra de 20 marcada '1 µm'; extremidades dos comprimentos claramente visíveis.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Quando a imagem e sua barra aumentam juntas, a medida real permanece igual. Nesta estrutura, continuam cabendo três barras de 1 µm antes e depois da ampliação: o comprimento segue sendo 3 µm.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Comparação da mesma estrutura interna celular oval em duas ampliações, identificadas como 'antes' e 'depois': antes, comprimento de 60 unidades gráficas e barra de 20 marcada '1 µm'; depois, comprimento de 120 e barra de 40, também marcada '1 µm'; sem detalhes internos adicionais.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Num relatório de laboratório, comparar a largura de uma célula A com o comprimento de uma estrutura interna B usando guias móveis do tamanho de cada barra: A tem largura gráfica 180 e barra 30 marcada 5 µm; B tem comprimento 120 e barra 40 marcada 1 µm. Em shapes, desenhar os dois contornos ovais, oferecer guias que deslizam em passos de uma barra desde a borda esquerda e mostrar apenas suas posições; o aluno mede, digita quantas vezes A é maior que B e o campo numérico verifica 10, obtido de 30 ÷ 3.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Sem guias, comparar duas células que aparecem com a mesma largura: quantas vezes B é maior que A na realidade? Opções: 1; 4; 8; correta: 4, pois A mede 6 µm e B mede 24 µm; tentadora: 1, pela igualdade na tela.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B, ambas com largura de 120 unidades gráficas; cada uma tem barra de 40 unidades gráficas, marcada '2 µm' em A e '8 µm' em B; sem guias de medição ou resultados.",
+            "visualKind": "picture"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Obter comprimentos reais pelas barras de escala para comparar células e estruturas internas, mesmo em imagens com ampliações diferentes.",
+            "example": "Uma célula com duas barras de 5 µm mede 10 µm; outra com quatro barras de 5 µm mede 20 µm.",
+            "hard": true,
+            "name": "Comparar estruturas celulares por escala",
+            "topic": "Escala em imagens celulares",
+            "useCase": "Comparar células e suas partes em imagens de microscopia sem se deixar enganar pelo tamanho na tela."
+          }
+        ],
+        "title": "Escala das células e organelas"
+      }
+    }
+  },
+  {
+    "id": "en-practice-scale-range",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Measure both lengths, 30 µm and 3 µm, then enter 10.",
+    "input": {
+      "language": "en",
+      "chapterTitle": "Reading scale bars",
+      "courseTitle": "Reading scale bars",
+      "level": "beginner",
+      "spec": {
+        "title": "Reading scale bars",
+        "description": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+        "canDo": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Reading scale bars",
+            "topic": "Reading scale bars",
+            "description": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+            "example": "Two 5 µm bars mean 10 µm.",
+            "useCase": "Draw cell A 180 units wide with a 30-unit bar worth 5 µm and B 120 wide with a 40-unit bar worth 1 µm. Give two guides with 9 and 7 positions starting at zero that move in whole bars. Ask for the actual ratio in a typed number field. Accept 10.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Reading scale bars?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Measure both objects in scale bars, multiply by their bar values and divide the lengths. Two 5 µm bars mean 10 µm.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Draw cell A 180 units wide with a 30-unit bar worth 5 µm and B 120 wide with a 40-unit bar worth 1 µm. Give two guides with 9 and 7 positions starting at zero that move in whole bars. Ask for the actual ratio in a typed number field. Accept 10.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pt-practice-equal-scales",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Change the geometry and key so dividing the printed 6 and 2 alone fails. Keep a genuine measurement.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "Escala das células e organelas",
+      "chapterTitle": "Escala das células e organelas",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Comparar tamanhos reais de células e suas partes em imagens",
+        "description": "Usar as marcas de medida das imagens para comparar células e estruturas internas sem confundir tamanho na tela com tamanho real.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Na tela do laboratório, uma célula parece bem maior que a outra, mas as imagens foram ampliadas de maneiras diferentes. Como descobrir qual é maior de verdade?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Duas imagens esquemáticas de células ovais, identificadas como 1 e 2, sem detalhes internos: a célula 1 tem largura de 120 unidades gráficas e, abaixo dela, um segmento horizontal de 60 unidades marcado 0,01 mm; a célula 2 tem largura de 80 unidades gráficas e, abaixo dela, um segmento horizontal de 20 unidades marcado 0,01 mm; manter exatamente essas proporções.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Fotografar uma régua junto de um objeto permite medir mesmo depois de ampliar a foto. A barra de escala, o segmento marcado abaixo de cada célula, funciona como essa régua.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células ovais, identificadas como 1 e 2, sem detalhes internos: a célula 1 tem largura de 120 unidades gráficas e, abaixo dela, um segmento horizontal de 60 unidades marcado 0,01 mm; a célula 2 tem largura de 80 unidades gráficas e, abaixo dela, um segmento horizontal de 20 unidades marcado 0,01 mm; manter exatamente essas proporções.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Se fossem colocadas lado a lado, sem ampliação, qual teria maior largura?”; opções: “Célula 1”, “Célula 2” e “As duas seriam iguais”. Revelar “Célula 2”; a opção tentadora é “Célula 1”, por ocupar mais espaço na tela.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células ovais, identificadas como 1 e 2, sem detalhes internos: a célula 1 tem largura de 120 unidades gráficas e, abaixo dela, um segmento horizontal de 60 unidades marcado 0,01 mm; a célula 2 tem largura de 80 unidades gráficas e, abaixo dela, um segmento horizontal de 20 unidades marcado 0,01 mm; manter exatamente essas proporções.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "A célula 2 é maior de verdade: sua largura corresponde a quatro barras de 0,01 mm, enquanto a da célula 1 corresponde a duas. O tamanho na tela engana porque cada imagem foi ampliada de um jeito.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células ovais, identificadas como 1 e 2, sem detalhes internos: a célula 1 tem largura de 120 unidades gráficas e, abaixo dela, um segmento horizontal de 60 unidades marcado 0,01 mm; a célula 2 tem largura de 80 unidades gráficas e, abaixo dela, um segmento horizontal de 20 unidades marcado 0,01 mm; manter exatamente essas proporções.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Um micrômetro, escrito µm, é um milésimo de milímetro: 1 mm = 1.000 µm. Assim, os 0,01 mm escritos nas barras também podem ser escritos como 10 µm.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Resolver a comparação em etapas: cada barra vale 10 µm; célula 1: 2 × 10 = 20 µm; célula 2: 4 × 10 = 40 µm. Concluir com 40 ÷ 20 = 2: a célula 2 tem o dobro da largura real.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células ovais, identificadas como 1 e 2, sem detalhes internos: a célula 1 tem largura de 120 unidades gráficas e, abaixo dela, um segmento horizontal de 60 unidades marcado 0,01 mm; a célula 2 tem largura de 80 unidades gráficas e, abaixo dela, um segmento horizontal de 20 unidades marcado 0,01 mm; manter exatamente essas proporções.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Pedir qual estrutura interna tem maior comprimento real: a 1 ocupa três barras de 2 µm e a 2 ocupa duas barras de 4 µm. Resposta: estrutura 2, com 8 µm contra 6 µm; incluir “Estrutura 1”, tentadora por parecer maior na tela.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de estruturas internas ovais identificadas como 1 e 2: a estrutura 1 tem comprimento horizontal de 120 unidades gráficas e barra de 40 unidades marcada 2 µm; a estrutura 2 tem comprimento horizontal de 80 unidades gráficas e barra de 40 unidades marcada 4 µm; manter exatamente essas proporções e não mostrar contagens ou resultados.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Quando a imagem inteira aumenta, a barra aumenta junto: o tamanho real continua igual. Nestas duas versões da mesma célula, continuam cabendo quatro barras de 5 µm na largura: ambas indicam 20 µm.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Duas versões da mesma imagem de célula oval, identificadas como 1 e 2: na versão 1, célula com largura de 80 unidades gráficas e barra de 20 unidades marcada 5 µm; na versão 2, célula com largura de 160 unidades gráficas e barra de 40 unidades marcada 5 µm; todos os elementos da segunda versão têm exatamente o dobro das dimensões da primeira.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Em shapes, mostrar duas imagens: célula oval com largura 120 e barra 40 marcada 6 µm; estrutura interna oval com comprimento 180 e barra 60 marcada 2 µm, em unidades gráficas proporcionais. Para conferir uma análise do laboratório, o learner ajusta em cada imagem uma guia horizontal, ancorada à esquerda, que começa com uma barra e cresce em passos de uma barra até seis; as guias mostram apenas trechos de medida, sem calcular, e o learner digita quantas vezes a largura real da célula corresponde ao comprimento real da estrutura: aceitar 3, obtido de 18 ÷ 6.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Julgar: “Estas duas estruturas têm o mesmo comprimento real”; veredito: certo, pois ambas medem 6 µm. Incluir “Errado” como alternativa tentadora para quem compara apenas os comprimentos na tela, sem oferecer guias ou contas prontas.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de estruturas internas ovais identificadas como 1 e 2: a estrutura 1 tem comprimento horizontal de 80 unidades gráficas e barra de 40 unidades marcada 3 µm; a estrutura 2 tem comprimento horizontal de 120 unidades gráficas e barra de 40 unidades marcada 2 µm; manter exatamente essas proporções, sem contagens, guias ou resultados.",
+            "visualKind": "picture"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Determinar e comparar comprimentos reais de células e estruturas internas usando a medida indicada pela barra de escala.",
+            "example": "Uma célula com quatro barras de 5 µm mede 20 µm, mesmo que sua imagem pareça menor que outra.",
+            "hard": true,
+            "name": "Comparar estruturas celulares pela barra de escala",
+            "topic": "Escala de imagens celulares",
+            "useCase": "Comparar células e suas partes em imagens de microscopia ampliadas de maneiras diferentes."
+          }
+        ],
+        "title": "Escala das células e organelas"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Na tela do laboratório, a célula 1 parece bem maior que a célula 2. Mas cada foto foi ampliada de um jeito diferente. Como descobrir qual célula é maior de verdade?",
+          "image": {
+            "prompt": "Esquema simples com duas células ovais, sem detalhes internos, rotuladas 1 e 2. Célula 1 com 120 unidades de largura e, abaixo dela, um traço horizontal de 60 unidades com o rótulo 0,01 mm. Célula 2 com 80 unidades de largura e, abaixo dela, um traço horizontal de 20 unidades com o rótulo 0,01 mm. Manter exatamente essas proporções.",
+            "alt": "Célula 1 mais larga na tela que a 2. Sob cada uma, um traço de 0,01 mm: o da 1 tem metade da largura dela, o da 2 um quarto da largura dela."
+          },
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Uma régua dentro da imagem",
+          "text": "Se você fotografa um objeto com uma régua do lado, pode ampliar a foto à vontade. A régua cresce junto e continua medindo certo. O traço marcado abaixo de cada célula faz o papel dessa régua. Ele se chama **barra de escala**.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Esquema simples com duas células ovais, sem detalhes internos, rotuladas 1 e 2. Célula 1 com 120 unidades de largura e, abaixo dela, um traço horizontal de 60 unidades com o rótulo 0,01 mm. Célula 2 com 80 unidades de largura e, abaixo dela, um traço horizontal de 20 unidades com o rótulo 0,01 mm. Manter exatamente essas proporções.",
+            "alt": "Célula 1 mais larga na tela que a 2. Sob cada uma, um traço de 0,01 mm: o da 1 tem metade da largura dela, o da 2 um quarto da largura dela."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Se as duas células fossem colocadas lado a lado, sem ampliação nenhuma, qual seria mais larga?",
+          "options": [
+            { "text": "Célula 1", "isCorrect": false },
+            { "text": "Célula 2", "isCorrect": true },
+            { "text": "As duas teriam a mesma largura", "isCorrect": false }
+          ],
+          "reveal": "A célula 2 é a mais larga de verdade.",
+          "image": {
+            "prompt": "Esquema simples com duas células ovais, sem detalhes internos, rotuladas 1 e 2. Célula 1 com 120 unidades de largura e, abaixo dela, um traço horizontal de 60 unidades com o rótulo 0,01 mm. Célula 2 com 80 unidades de largura e, abaixo dela, um traço horizontal de 20 unidades com o rótulo 0,01 mm. Manter exatamente essas proporções.",
+            "alt": "Célula 1 mais larga na tela que a 2. Sob cada uma, um traço de 0,01 mm: o da 1 tem metade da largura dela, o da 2 um quarto da largura dela."
+          },
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Conte as barras, não a tela",
+          "text": "Meça cada célula com a sua própria barra. Na largura da célula 1 cabem duas barras de 0,01 mm. Na da célula 2 cabem quatro. Então a célula 2 é maior: ela só parece menor porque sua foto foi menos ampliada.",
+          "everydayExample": "Num mapa da sua cidade e num mapa do Brasil, 1 cm de papel vale distâncias bem diferentes; é a escala impressa que diz quanto ele vale.",
+          "image": {
+            "prompt": "Esquema simples com duas células ovais, sem detalhes internos, rotuladas 1 e 2. Célula 1 com 120 unidades de largura e, abaixo dela, um traço horizontal de 60 unidades com o rótulo 0,01 mm. Célula 2 com 80 unidades de largura e, abaixo dela, um traço horizontal de 20 unidades com o rótulo 0,01 mm. Manter exatamente essas proporções.",
+            "alt": "Célula 1 mais larga na tela que a 2. Sob cada uma, um traço de 0,01 mm: o da 1 tem metade da largura dela, o da 2 um quarto da largura dela."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Uma unidade para coisas minúsculas",
+          "text": "Para medir células, usamos uma unidade bem menor que o milímetro. Ela se chama **micrômetro** e se escreve µm. Um milímetro tem 1.000 µm, então os 0,01 mm das barras são o mesmo que 10 µm.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "workedExample",
+          "title": "Comparando as duas células",
+          "problem": "As barras das células 1 e 2 marcam 0,01 mm. Na largura da célula 1 cabem duas barras, e na da célula 2, quatro. Quantas vezes a célula 2 é mais larga que a 1?",
+          "steps": [
+            {
+              "math": "0{,}01\\text{ mm} = 10\\ \\mu\\text{m}",
+              "text": "Primeiro, passe o valor da barra para micrômetros."
+            },
+            {
+              "math": "2 \\times 10 = 20\\ \\mu\\text{m}",
+              "text": "Na célula 1 cabem duas barras, então multiplique o número de barras pelo valor de cada uma."
+            },
+            {
+              "math": "4 \\times 10 = 40\\ \\mu\\text{m}",
+              "text": "Faça o mesmo com a célula 2, onde cabem quatro barras."
+            },
+            { "math": "40 \\div 20 = 2", "text": "Por fim, divida a largura maior pela menor." }
+          ],
+          "result": "A célula 2 tem o dobro da largura real da célula 1, mesmo parecendo menor na tela.",
+          "image": {
+            "prompt": "Esquema simples com duas células ovais, sem detalhes internos, rotuladas 1 e 2. Célula 1 com 120 unidades de largura e, abaixo dela, um traço horizontal de 60 unidades com o rótulo 0,01 mm. Célula 2 com 80 unidades de largura e, abaixo dela, um traço horizontal de 20 unidades com o rótulo 0,01 mm. Manter exatamente essas proporções.",
+            "alt": "Célula 1 mais larga na tela que a 2. Sob cada uma, um traço de 0,01 mm: o da 1 tem metade da largura dela, o da 2 um quarto da largura dela."
+          },
+          "visual": null
+        },
+        {
+          "kind": "check",
+          "context": null,
+          "question": "Qual destas estruturas tem o maior comprimento real?",
+          "options": [
+            {
+              "text": "Estrutura 1",
+              "isCorrect": false,
+              "reason": "Ela parece maior porque foi mais ampliada. Nela cabem três barras de 2 µm, o que dá 6 µm.",
+              "picture": null
+            },
+            {
+              "text": "Estrutura 2",
+              "isCorrect": true,
+              "reason": "Nela cabem duas barras de 4 µm, então ela mede 8 µm. A estrutura 1 tem três barras de 2 µm, ou seja, 6 µm.",
+              "picture": null
+            },
+            {
+              "text": "As duas têm o mesmo comprimento",
+              "isCorrect": false,
+              "reason": "As barras têm o mesmo tamanho na tela, mas valem coisas diferentes: 2 µm e 4 µm. Por isso as estruturas medem 6 µm e 8 µm.",
+              "picture": null
+            }
+          ],
+          "image": {
+            "prompt": "Duas estruturas internas ovais, esquemáticas, rotuladas 1 e 2. Estrutura 1 com 120 unidades de comprimento e, abaixo, uma barra horizontal de 40 unidades marcada 2 µm. Estrutura 2 com 80 unidades de comprimento e, abaixo, uma barra de 40 unidades marcada 4 µm. Manter exatamente essas proporções, sem contagens nem resultados.",
+            "alt": "Estrutura 1, mais comprida na tela, com barra de 2 µm que cabe três vezes nela; estrutura 2, mais curta, com barra de 4 µm que cabe duas vezes.",
+            "parts": null
+          },
+          "visual": null,
+          "basis": { "screen": 4, "quote": "Meça cada célula com a sua própria barra." },
+          "standsAlone": true
+        },
+        {
+          "kind": "explanation",
+          "title": "Ampliar não muda o tamanho real",
+          "text": "Quando você amplia a imagem inteira, a barra cresce junto com a célula. Por isso, nas versões 1 e 2 cabem as mesmas quatro barras de 5 µm na largura. As duas mostram a mesma célula de 20 µm.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Duas versões da mesma imagem esquemática de uma célula oval, rotuladas 1 e 2. Versão 1: célula com 80 unidades de largura e, abaixo, barra de 20 unidades marcada 5 µm. Versão 2: tudo com exatamente o dobro do tamanho, célula com 160 unidades de largura e barra de 40 unidades marcada 5 µm.",
+            "alt": "A mesma célula oval em dois tamanhos, 1 e 2: a versão 2 tem o dobro da largura da 1, e sua barra de 5 µm também tem o dobro."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "formulaModel",
+          "content": "{\"template\":\"formulaModel\",\"prompt\":\"Compare os tamanhos reais\",\"practice\":{\"bridge\":{\"title\":\"Vamos conferir juntos\",\"text\":\"Um relatório do laboratório compara a largura de uma célula com o comprimento de uma estrutura. As duas imagens foram ampliadas de jeitos diferentes. Use as guias para ver quantas barras cabem em cada uma e depois digite a sua conta.\"},\"hints\":[{\"text\":\"Use os botões de cada guia para aumentar ela uma barra por vez, até cobrir a célula ou a estrutura de ponta a ponta.\"},{\"text\":\"Cada barra vale o que está escrito nela, e as duas imagens têm valores diferentes. Calcule o tamanho real de cada uma antes de dividir.\"}]},\"fields\":{\"title\":\"Célula e estrutura\",\"variables\":[{\"name\":\"guiaCelula\",\"label\":\"Barras na guia da célula\",\"initial\":1,\"min\":1,\"max\":6,\"step\":1,\"control\":\"stepper\"},{\"name\":\"guiaEstrutura\",\"label\":\"Barras na guia da estrutura\",\"initial\":1,\"min\":1,\"max\":6,\"step\":1,\"control\":\"stepper\"},{\"name\":\"vezes\",\"label\":\"Vezes\",\"initial\":0,\"min\":0,\"max\":10,\"step\":1,\"control\":\"answer\"}],\"outputs\":[{\"id\":\"vezes\",\"label\":\"Vezes\",\"formula\":\"vezes\"}],\"shapes\":{\"alt\":\"Em cima, uma célula oval com uma barra marcada 6 µm embaixo; abaixo, uma estrutura oval mais comprida com uma barra marcada 2 µm. Sob cada barra há uma guia que começa com o comprimento de uma barra e cresce uma barra por passo.\",\"items\":[{\"kind\":\"text\",\"x\":\"16\",\"y\":\"20\",\"size\":\"12\",\"text\":\"Célula\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"64\",\"y\":\"45\",\"rx\":\"48\",\"ry\":\"16\",\"tone\":\"secondary\"},{\"kind\":\"line\",\"x\":\"16\",\"y\":\"70\",\"x2\":\"48\",\"y2\":\"70\",\"tone\":\"ink\"},{\"kind\":\"text\",\"x\":\"52\",\"y\":\"74\",\"size\":\"11\",\"text\":\"6 µm\",\"tone\":\"ink\"},{\"kind\":\"rectangle\",\"x\":\"16\",\"y\":\"80\",\"width\":\"32 * guiaCelula\",\"height\":\"5\",\"tone\":\"accent\"},{\"kind\":\"text\",\"x\":\"16\",\"y\":\"108\",\"size\":\"12\",\"text\":\"Estrutura\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"88\",\"y\":\"132\",\"rx\":\"72\",\"ry\":\"14\",\"tone\":\"secondary\"},{\"kind\":\"line\",\"x\":\"16\",\"y\":\"158\",\"x2\":\"64\",\"y2\":\"158\",\"tone\":\"ink\"},{\"kind\":\"text\",\"x\":\"68\",\"y\":\"162\",\"size\":\"11\",\"text\":\"2 µm\",\"tone\":\"ink\"},{\"kind\":\"rectangle\",\"x\":\"16\",\"y\":\"168\",\"width\":\"48 * guiaEstrutura\",\"height\":\"5\",\"tone\":\"accent\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"Quantas vezes a célula é mais larga que a estrutura?\",\"answer\":3,\"tolerance\":{\"kind\":\"absolute\",\"value\":0.01},\"inputs\":[{\"name\":\"guiaCelula\",\"value\":3},{\"name\":\"guiaEstrutura\",\"value\":3},{\"name\":\"vezes\",\"value\":3}],\"output\":\"vezes\",\"explanation\":\"Na célula cabem três barras de 6 µm, então ela mede 18 µm. Na estrutura cabem três barras de 2 µm, ou seja, 6 µm. Como 18 ÷ 6 = 3, a célula é três vezes mais larga, mesmo que as duas ocupem três barras na tela.\"}}"
+        },
+        {
+          "kind": "check",
+          "context": null,
+          "question": "Estas duas estruturas têm o mesmo comprimento real. Certo ou errado?",
+          "options": [
+            {
+              "text": "Certo",
+              "isCorrect": true,
+              "reason": "Na estrutura 1 cabem duas barras de 3 µm, e na 2, três barras de 2 µm. As duas medem 6 µm.",
+              "picture": null
+            },
+            {
+              "text": "Errado",
+              "isCorrect": false,
+              "reason": "A estrutura 2 parece mais comprida na tela, mas cada barra dela vale menos. Fazendo a conta, as duas medem 6 µm.",
+              "picture": null
+            }
+          ],
+          "image": {
+            "prompt": "Duas estruturas internas ovais, esquemáticas, rotuladas 1 e 2. Estrutura 1 com 80 unidades de comprimento e, abaixo, uma barra horizontal de 40 unidades marcada 3 µm. Estrutura 2 com 120 unidades de comprimento e, abaixo, uma barra de 40 unidades marcada 2 µm. Manter exatamente essas proporções, sem contagens, guias ou resultados.",
+            "alt": "Estrutura 1, mais curta na tela, com barra de 3 µm que cabe duas vezes nela; estrutura 2, mais comprida, com barra de 2 µm que cabe três vezes.",
+            "parts": null
+          },
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Na célula 1 cabem duas barras, então multiplique o número de barras pelo valor de cada uma."
+          },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Tamanho na tela engana",
+            "text": "O tamanho de uma célula na tela depende de quanto a foto foi ampliada, por isso ele não mostra o tamanho real."
+          },
+          {
+            "label": "Barra de escala",
+            "text": "A barra de escala é o traço marcado em cada imagem que funciona como uma régua e cresce junto com a foto."
+          },
+          {
+            "label": "Micrômetro, unidade µm",
+            "text": "O micrômetro, escrito µm, é uma unidade bem menor que o milímetro: um milímetro tem 1.000 µm."
+          },
+          {
+            "label": "Contar barras",
+            "text": "O tamanho real de uma estrutura é o número de barras que cabem nela multiplicado pelo valor de cada barra."
+          },
+          {
+            "label": "Ampliar não muda o real",
+            "text": "Quando a imagem inteira é ampliada, a barra cresce junto e o tamanho real da célula continua o mesmo."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 9
+  },
+  {
+    "id": "en-practice-equal-scales",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Change the geometry and key so dividing the printed 6 and 2 alone fails. Keep a genuine measurement.",
+    "input": {
+      "language": "en",
+      "chapterTitle": "Reading scale bars",
+      "courseTitle": "Reading scale bars",
+      "level": "beginner",
+      "spec": {
+        "title": "Reading scale bars",
+        "description": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+        "canDo": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Reading scale bars",
+            "topic": "Reading scale bars",
+            "description": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+            "example": "Four 5 µm bars mean 20 µm.",
+            "useCase": "Compare two microscope images. Draw a 120-unit cell with a 40-unit bar worth 6 µm and a 180-unit structure with a 60-unit bar worth 2 µm. Give each a movable guide from one through six bars and ask for the real size ratio as a typed number. Accept 3.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Reading scale bars?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Measure both objects in scale bars, multiply by their bar values and divide the lengths. Four 5 µm bars mean 20 µm.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Compare two microscope images. Draw a 120-unit cell with a 40-unit bar worth 6 µm and a 180-unit structure with a 60-unit bar worth 2 µm. Give each a movable guide from one through six bars and ask for the real size ratio as a typed number. Accept 3.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      }
+    },
+    "screen": 3,
+    "lesson": {
+      "screens": [
+        { "kind": "hookText", "text": "Reading scale bars?", "image": null, "visual": null },
+        {
+          "kind": "explanation",
+          "title": "Reading scale bars",
+          "text": "Measure both objects in scale bars, multiply by their bar values and divide the lengths. Four 5 µm bars mean 20 µm.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "formulaModel",
+          "content": "{\"template\":\"formulaModel\",\"prompt\":\"Compare the real lengths\",\"practice\":{\"bridge\":{\"title\":\"Try it\",\"text\":\"Measure both images with the guides to compare their real sizes.\"},\"hints\":[{\"text\":\"Extend each guide a bar at a time.\"},{\"text\":\"Multiply before dividing.\"}]},\"fields\":{\"title\":\"Reading scale bars\",\"variables\":[{\"name\":\"guiaCelula\",\"label\":\"Cell guide\",\"initial\":1,\"min\":1,\"max\":6,\"step\":1,\"control\":\"stepper\"},{\"name\":\"guiaEstrutura\",\"label\":\"Structure guide\",\"initial\":1,\"min\":1,\"max\":6,\"step\":1,\"control\":\"stepper\"},{\"name\":\"vezes\",\"label\":\"Times\",\"initial\":0,\"min\":0,\"max\":10,\"step\":1,\"control\":\"answer\"}],\"outputs\":[{\"id\":\"vezes\",\"label\":\"Times\",\"formula\":\"vezes\"}],\"shapes\":{\"alt\":\"A cell with a 6 µm bar above a longer structure with a 2 µm bar. Each guide starts one bar long.\",\"items\":[{\"kind\":\"text\",\"x\":\"16\",\"y\":\"20\",\"size\":\"12\",\"text\":\"Cell\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"64\",\"y\":\"45\",\"rx\":\"48\",\"ry\":\"16\",\"tone\":\"secondary\"},{\"kind\":\"line\",\"x\":\"16\",\"y\":\"70\",\"x2\":\"48\",\"y2\":\"70\",\"tone\":\"ink\"},{\"kind\":\"text\",\"x\":\"52\",\"y\":\"74\",\"size\":\"11\",\"text\":\"6 µm\",\"tone\":\"ink\"},{\"kind\":\"rectangle\",\"x\":\"16\",\"y\":\"80\",\"width\":\"32 * guiaCelula\",\"height\":\"5\",\"tone\":\"accent\"},{\"kind\":\"text\",\"x\":\"16\",\"y\":\"108\",\"size\":\"12\",\"text\":\"Structure\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"88\",\"y\":\"132\",\"rx\":\"72\",\"ry\":\"14\",\"tone\":\"secondary\"},{\"kind\":\"line\",\"x\":\"16\",\"y\":\"158\",\"x2\":\"64\",\"y2\":\"158\",\"tone\":\"ink\"},{\"kind\":\"text\",\"x\":\"68\",\"y\":\"162\",\"size\":\"11\",\"text\":\"2 µm\",\"tone\":\"ink\"},{\"kind\":\"rectangle\",\"x\":\"16\",\"y\":\"168\",\"width\":\"48 * guiaEstrutura\",\"height\":\"5\",\"tone\":\"accent\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"How many times as wide is the cell?\",\"answer\":3,\"tolerance\":{\"kind\":\"absolute\",\"value\":0.01},\"inputs\":[{\"name\":\"guiaCelula\",\"value\":3},{\"name\":\"guiaEstrutura\",\"value\":3},{\"name\":\"vezes\",\"value\":3}],\"output\":\"vezes\",\"explanation\":\"Three 6 µm bars give 18 µm. Three 2 µm bars give 6 µm. The ratio is 3.\"}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Reading scale bars",
+            "text": "Measure both objects in scale bars, multiply by their bar values and divide the lengths."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pt-practice-untouched-sample",
+    "expectations": "Typing 2 at the initial settings must not pass a comparison. Require evidence from both samples or use a standalone decision with practiceGap.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "Substâncias químicas",
+      "chapterTitle": "Substâncias químicas",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Reconhecer água pura mesmo quando mudam sua origem e quantidade",
+        "description": "A água pura mostra como uma substância mantém sua composição quando mudam sua quantidade ou origem.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Thaís recebe dois frascos de água pura: um veio da chuva; o outro foi produzido em laboratório. Será que a origem muda o que forma essa água?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Ao repartir a água de um dos frascos entre dois copos limpos, você continua tendo água em cada copo. Mudar a quantidade não muda, por si só, aquilo de que ela é feita.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma análise compara o que forma a água pura dos dois frascos: o que encontrará? Opções: “Os mesmos componentes na mesma proporção” (correta) e “Componentes em proporções diferentes” (tentadora, pela diferença de origem); revelar a resposta ao escolher.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma substância química tem composição definida: seus componentes aparecem sempre na mesma proporção. As duas amostras de água pura são a mesma substância; vir da natureza não dá à água uma composição diferente.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Átomos são unidades muito pequenas que formam os materiais; na água, há átomos de hidrogênio e de oxigênio. No desenho ampliado, H identifica hidrogênio e O identifica oxigênio; as esferas são uma representação, não o tamanho real.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Modelo ampliado de uma porção de água pura com quatro grupos separados e idênticos; cada grupo mostra uma esfera maior marcada O ligada a duas esferas menores marcadas H, com legenda H: hidrogênio e O: oxigênio.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Cada grupo de átomos ligados é uma molécula: na água, cada molécula reúne dois átomos de hidrogênio e um de oxigênio. Uma porção maior de água tem mais desses grupos, não grupos com outra composição.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Modelo ampliado de uma porção de água pura com quatro grupos separados e idênticos; cada grupo mostra uma esfera maior marcada O ligada a duas esferas menores marcadas H, com legenda H: hidrogênio e O: oxigênio.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Duas porções analisadas aparecem nos modelos A e B: elas representam a mesma substância ou substâncias diferentes? Resposta: a mesma substância; incluir como erro tentador “Diferentes, porque B tem mais átomos no total”.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Dois modelos lado a lado, identificados como A e B: A contém duas moléculas e B contém quatro moléculas; todas mostram uma esfera O ligada a duas esferas H, com legenda H: hidrogênio e O: oxigênio.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "No modelo de amostras de laboratório, começar com origem “Chuva purificada” e duas moléculas; permitir trocar a origem para “Produzida em laboratório” e escolher duas, quatro ou seis moléculas, sempre desenhadas com um O ligado a dois H. Pedir que você teste a outra origem com seis moléculas e digite quantos H há em cada molécula; mostrar apenas os grupos, verificar os controles finais e a resposta 2, sem exibir uma conclusão automática.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Sem consultar o modelo, decidir qual dado permite reconhecer água pura em um frasco sem informação sobre a origem: “Só há moléculas com dois hidrogênios e um oxigênio” (correta) ou “O líquido é transparente” (tentadora). Explicar no retorno que a composição identifica a água pura; a aparência, sozinha, não basta.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer que uma substância mantém seus componentes na mesma proporção, independentemente da quantidade ou da origem.",
+            "example": "Água pura da chuva e água pura produzida em laboratório têm moléculas com dois átomos de hidrogênio e um de oxigênio.",
+            "hard": false,
+            "name": "Identificar substâncias pela composição definida",
+            "topic": "Substâncias químicas",
+            "useCase": "Comparar amostras de água pelo que as forma, em vez de usar sua procedência ou aparência."
+          }
+        ],
+        "title": "Substâncias químicas"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Thaís recebe dois frascos de água pura. Um veio da chuva, e o outro foi produzido em um laboratório. Será que a origem muda aquilo de que essa água é feita?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Menos água, mesma água",
+          "text": "Você divide a água de um dos frascos entre dois copos limpos. Cada copo fica com menos água, mas continua tendo água. Mudar a quantidade não muda aquilo de que ela é feita.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Uma análise compara o que forma a água pura dos dois frascos de Thaís, o da chuva e o do laboratório. O que a análise vai encontrar?",
+          "options": [
+            { "text": "Os mesmos componentes, na mesma proporção", "isCorrect": true },
+            { "text": "Os mesmos componentes, em proporções diferentes", "isCorrect": false },
+            { "text": "Componentes diferentes em cada frasco", "isCorrect": false }
+          ],
+          "reveal": "A análise encontra os mesmos componentes, na mesma proporção, nos dois frascos.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Composição sempre igual",
+          "text": "A água pura da chuva e a do laboratório têm os mesmos componentes, na mesma proporção. Vir da natureza não muda isso. Algo que tem sempre a mesma composição assim é uma **substância química**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "As peças da água",
+          "text": "Todo material é feito de partes pequenas demais para enxergar. Essas partes se chamam **átomos**. Na água há átomos de hidrogênio (H) e de oxigênio (O). As esferas só representam os átomos, que são muito menores.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Modelo ampliado de uma porção de água pura: quatro grupos separados e idênticos sobre fundo claro. Cada grupo tem uma esfera maior marcada O ligada a duas esferas menores marcadas H. Legenda no canto: H: hidrogênio, O: oxigênio.",
+            "alt": "Quatro grupos iguais, cada um com uma esfera grande marcada O ligada a duas pequenas marcadas H; legenda H: hidrogênio e O: oxigênio."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Grupos iguais: moléculas",
+          "text": "Cada grupo tem átomos ligados entre si. Esse grupo se chama **molécula**. Na água pura, toda molécula tem dois átomos de hidrogênio e um de oxigênio. Mais água significa mais moléculas, não moléculas diferentes.",
+          "everydayExample": "Uma caixa com 12 ovos tem mais ovos que uma com 6, mas cada ovo continua tendo uma gema e uma clara.",
+          "image": {
+            "prompt": "Modelo ampliado de uma porção de água pura: quatro grupos separados e idênticos sobre fundo claro. Cada grupo tem uma esfera maior marcada O ligada a duas esferas menores marcadas H. Legenda no canto: H: hidrogênio, O: oxigênio.",
+            "alt": "Quatro grupos iguais, cada um com uma esfera grande marcada O ligada a duas pequenas marcadas H; legenda H: hidrogênio e O: oxigênio."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "check",
+          "context": "Um laboratório analisou duas porções de líquido e desenhou os modelos A e B.",
+          "question": "As porções A e B representam a mesma substância?",
+          "options": [
+            {
+              "text": "Sim, as duas são a mesma substância",
+              "isCorrect": true,
+              "reason": "Em A e em B, toda molécula tem um O ligado a dois H. B só tem mais moléculas, então é uma porção maior da mesma substância.",
+              "picture": null
+            },
+            {
+              "text": "Não, porque B tem mais átomos no total",
+              "isCorrect": false,
+              "reason": "Mais átomos no total só mostram que B é uma porção maior. O que decide é a composição de cada molécula, e ela é igual em A e em B.",
+              "picture": null
+            },
+            {
+              "text": "Não dá para saber sem a origem de cada uma",
+              "isCorrect": false,
+              "reason": "A origem não muda a composição. Basta ver que as moléculas de A e de B têm os mesmos átomos, na mesma proporção.",
+              "picture": null
+            }
+          ],
+          "image": {
+            "prompt": "Dois modelos lado a lado sobre fundo claro, marcados A e B. A tem dois grupos; B tem quatro grupos. Todo grupo é uma esfera maior marcada O ligada a duas esferas menores marcadas H. Legenda: H: hidrogênio, O: oxigênio.",
+            "alt": "Modelo A com dois grupos e modelo B com quatro grupos; cada grupo é uma esfera O ligada a duas esferas H.",
+            "parts": null
+          },
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Mais água significa mais moléculas, não moléculas diferentes."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "activity",
+          "template": "formulaModel",
+          "content": "{\"template\":\"formulaModel\",\"prompt\":\"Teste a outra origem\",\"practice\":{\"bridge\":{\"title\":\"Vamos testar juntos\",\"text\":\"Este modelo mostra uma porção de água pura. Ele começa com chuva purificada e duas moléculas. Troque para a outra origem, aumente para seis moléculas e conte os H de cada molécula. Assim você vê o que muda e o que fica igual.\"},\"hints\":[{\"text\":\"Use o seletor de origem e o contador de moléculas. Depois digite um número na caixa de resposta.\"},{\"text\":\"Escolha uma molécula só e conte as esferas pequenas ligadas à esfera grande dela.\"},{\"text\":\"Compare uma molécula de antes com uma de agora: mudou o número de grupos ou o que há em cada grupo?\"}]},\"fields\":{\"title\":\"Amostra de água pura\",\"variables\":[{\"name\":\"origem\",\"label\":\"Origem\",\"initial\":0,\"min\":0,\"max\":1,\"step\":1,\"choices\":[{\"label\":\"Chuva purificada\",\"value\":0},{\"label\":\"Produzida em laboratório\",\"value\":1}]},{\"name\":\"moleculas\",\"label\":\"Moléculas\",\"initial\":2,\"min\":2,\"max\":6,\"step\":2,\"control\":\"stepper\"},{\"name\":\"hPorMolecula\",\"label\":\"H em cada molécula\",\"initial\":0,\"min\":0,\"max\":10,\"step\":1,\"control\":\"answer\"}],\"outputs\":[{\"id\":\"h_por_molecula\",\"label\":\"H em cada molécula\",\"formula\":\"hPorMolecula\"}],\"shapes\":{\"alt\":\"Começa com o rótulo Origem: chuva purificada e dois grupos, cada um com uma esfera grande ligada a duas pequenas. Trocar a origem muda só o rótulo; mais moléculas acrescentam grupos iguais.\",\"items\":[{\"kind\":\"text\",\"x\":\"10\",\"y\":\"28\",\"size\":\"12\",\"text\":\"Origem: chuva purificada\",\"tone\":\"ink\",\"when\":{\"name\":\"origem\",\"values\":[0]}},{\"kind\":\"text\",\"x\":\"10\",\"y\":\"28\",\"size\":\"12\",\"text\":\"Origem: laboratório\",\"tone\":\"ink\",\"when\":{\"name\":\"origem\",\"values\":[1]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"75\",\"x2\":\"36\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"75\",\"x2\":\"84\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"60\",\"y\":\"75\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"36\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"84\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"75\",\"x2\":\"136\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"75\",\"x2\":\"184\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"160\",\"y\":\"75\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"136\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"184\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"75\",\"x2\":\"236\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"75\",\"x2\":\"284\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"260\",\"y\":\"75\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"236\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"284\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"145\",\"x2\":\"36\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"145\",\"x2\":\"84\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"60\",\"y\":\"145\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"36\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"84\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"145\",\"x2\":\"136\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"145\",\"x2\":\"184\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"160\",\"y\":\"145\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"136\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"184\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"145\",\"x2\":\"236\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"145\",\"x2\":\"284\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"260\",\"y\":\"145\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"236\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"284\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"text\",\"x\":\"10\",\"y\":\"192\",\"size\":\"11\",\"text\":\"Esfera grande: O · pequena: H\",\"tone\":\"ink\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"Com a outra origem e seis moléculas, quantos H há em cada molécula?\",\"answer\":2,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"inputs\":[{\"name\":\"origem\",\"value\":1},{\"name\":\"moleculas\",\"value\":6},{\"name\":\"hPorMolecula\",\"value\":2}],\"output\":\"h_por_molecula\",\"explanation\":\"Com seis moléculas de laboratório, cada grupo continua com uma esfera grande (O) ligada a duas pequenas (H). Trocar a origem mudou só o rótulo, e mais moléculas acrescentaram grupos iguais, não grupos com outra composição.\"}}"
+        },
+        {
+          "kind": "check",
+          "context": "Murilo encontra um frasco com um líquido e nenhuma informação sobre de onde ele veio.",
+          "question": "Qual dado mostra que o líquido é água pura?",
+          "options": [
+            {
+              "text": "Só há moléculas com dois H ligados a um O",
+              "isCorrect": true,
+              "reason": "A composição identifica a água pura. Se todas as moléculas têm dois hidrogênios e um oxigênio, e não há mais nada, é água pura.",
+              "picture": null
+            },
+            {
+              "text": "O líquido é transparente e sem cor",
+              "isCorrect": false,
+              "reason": "Álcool e água com açúcar dissolvido também são transparentes. A aparência, sozinha, não mostra o que forma o líquido.",
+              "picture": null
+            },
+            {
+              "text": "O líquido não tem nenhum cheiro",
+              "isCorrect": false,
+              "reason": "Muitos líquidos diferentes não têm cheiro. Só a composição confirma que o líquido é água pura.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Na água pura, toda molécula tem dois átomos de hidrogênio e um de oxigênio."
+          },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Menos água, mesma água",
+            "text": "Dividir água pura em porções menores não muda aquilo de que ela é feita."
+          },
+          {
+            "label": "Substância química",
+            "text": "Uma substância química tem sempre os mesmos componentes, na mesma proporção, e a origem não muda isso."
+          },
+          {
+            "label": "Átomos de H e O",
+            "text": "A água é formada por átomos de hidrogênio (H) e de oxigênio (O), partes pequenas demais para enxergar."
+          },
+          {
+            "label": "Molécula de água",
+            "text": "Na água pura, toda molécula tem dois átomos de hidrogênio e um de oxigênio, e mais água só tem mais moléculas."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 8
+  },
+  {
+    "id": "en-practice-untouched-sample",
+    "expectations": "Typing 2 at the initial settings must not pass a comparison. Require evidence from both samples or use a standalone decision with practiceGap.",
+    "input": {
+      "language": "en",
+      "chapterTitle": "Comparing pure substances",
+      "courseTitle": "Comparing pure substances",
+      "level": "beginner",
+      "spec": {
+        "title": "Comparing pure substances",
+        "description": "Compare composition across samples with different sources and quantities.",
+        "canDo": "Compare composition across samples with different sources and quantities.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Comparing pure substances",
+            "topic": "Comparing pure substances",
+            "description": "Compare composition across samples with different sources and quantities.",
+            "example": "Pure water has two hydrogen atoms per oxygen atom, wherever it came from.",
+            "useCase": "Start with two molecules of purified rainwater. Switch to lab water and six molecules. Count the H atoms per molecule. Check both settings and the typed answer, 2.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Comparing pure substances?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Compare composition across samples with different sources and quantities. Pure water has two hydrogen atoms per oxygen atom, wherever it came from.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Start with two molecules of purified rainwater. Switch to lab water and six molecules. Count the H atoms per molecule. Check both settings and the typed answer, 2.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      }
+    },
+    "screen": 3,
+    "lesson": {
+      "screens": [
+        { "kind": "hookText", "text": "Comparing pure substances?", "image": null, "visual": null },
+        {
+          "kind": "explanation",
+          "title": "Comparing pure substances",
+          "text": "Compare composition across samples with different sources and quantities. Pure water has two hydrogen atoms per oxygen atom, wherever it came from.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "formulaModel",
+          "content": "{\"template\":\"formulaModel\",\"prompt\":\"Test the other source\",\"practice\":{\"bridge\":{\"title\":\"Try it\",\"text\":\"Switch from purified rain to lab water and increase the count to six to see what changes.\"},\"hints\":[{\"text\":\"Use the selector and counter, then type the number.\"},{\"text\":\"Count the small spheres in one group.\"}]},\"fields\":{\"title\":\"Comparing pure substances\",\"variables\":[{\"name\":\"origem\",\"label\":\"Source\",\"initial\":0,\"min\":0,\"max\":1,\"step\":1,\"choices\":[{\"label\":\"Purified rain\",\"value\":0},{\"label\":\"Lab water\",\"value\":1}]},{\"name\":\"moleculas\",\"label\":\"Molecules\",\"initial\":2,\"min\":2,\"max\":6,\"step\":2,\"control\":\"stepper\"},{\"name\":\"hPorMolecula\",\"label\":\"H per molecule\",\"initial\":0,\"min\":0,\"max\":10,\"step\":1,\"control\":\"answer\"}],\"outputs\":[{\"id\":\"h_por_molecula\",\"label\":\"H per molecule\",\"formula\":\"hPorMolecula\"}],\"shapes\":{\"alt\":\"Two groups with one large sphere and two small ones each. The source changes only the label.\",\"items\":[{\"kind\":\"text\",\"x\":\"10\",\"y\":\"28\",\"size\":\"12\",\"text\":\"Source: purified rain\",\"tone\":\"ink\",\"when\":{\"name\":\"origem\",\"values\":[0]}},{\"kind\":\"text\",\"x\":\"10\",\"y\":\"28\",\"size\":\"12\",\"text\":\"Source: lab water\",\"tone\":\"ink\",\"when\":{\"name\":\"origem\",\"values\":[1]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"75\",\"x2\":\"36\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"75\",\"x2\":\"84\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"60\",\"y\":\"75\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"36\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"84\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"75\",\"x2\":\"136\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"75\",\"x2\":\"184\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"160\",\"y\":\"75\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"136\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"ellipse\",\"x\":\"184\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[2,4,6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"75\",\"x2\":\"236\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"75\",\"x2\":\"284\",\"y2\":\"91\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"260\",\"y\":\"75\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"236\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"284\",\"y\":\"91\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"145\",\"x2\":\"36\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"60\",\"y\":\"145\",\"x2\":\"84\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"60\",\"y\":\"145\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"36\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"ellipse\",\"x\":\"84\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[4,6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"145\",\"x2\":\"136\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"line\",\"x\":\"160\",\"y\":\"145\",\"x2\":\"184\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"160\",\"y\":\"145\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"136\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"184\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"145\",\"x2\":\"236\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"line\",\"x\":\"260\",\"y\":\"145\",\"x2\":\"284\",\"y2\":\"161\",\"tone\":\"ink\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"260\",\"y\":\"145\",\"rx\":\"14\",\"ry\":\"14\",\"tone\":\"accent\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"236\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"ellipse\",\"x\":\"284\",\"y\":\"161\",\"rx\":\"8\",\"ry\":\"8\",\"tone\":\"secondary\",\"when\":{\"name\":\"moleculas\",\"values\":[6]}},{\"kind\":\"text\",\"x\":\"10\",\"y\":\"192\",\"size\":\"11\",\"text\":\"Large: O · small: H\",\"tone\":\"ink\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"With six molecules from the other source, how many H atoms per molecule?\",\"answer\":2,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"inputs\":[{\"name\":\"origem\",\"value\":1},{\"name\":\"moleculas\",\"value\":6},{\"name\":\"hPorMolecula\",\"value\":2}],\"output\":\"h_por_molecula\",\"explanation\":\"Pure water has two hydrogen atoms per oxygen atom, wherever it came from.\"}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Comparing pure substances",
+            "text": "Compare composition across samples with different sources and quantities."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pt-practice-live-prediction",
+    "expectations": "The drawing must not give away which body emits light before a prediction. Matching a dark Moon with the Sun visible does not test the source of the light. Use a standalone check if necessary.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "O Sol como estrela",
+      "chapterTitle": "O Sol como estrela",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Reconhecer que o Sol produz a luz que emite",
+        "description": "O Sol produz a própria luz, e essa característica permite reconhecê-lo como uma estrela.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Sabrina vê a Lua no céu durante a tarde, enquanto o Sol ilumina a rua. De onde vem a luz desses dois corpos?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma bola iluminada por uma lanterna fica visível porque devolve parte da luz que recebe: isso é refletir luz. A bola não fabrica aquela luz.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Uma lanterna acesa aponta para uma bola branca em um ambiente escuro; setas mostram a luz indo da lanterna até a bola e da bola até o olho de uma pessoa.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Se a Lua deixasse de receber qualquer luz de outros corpos, como ela apareceria para nossos olhos: 'Continuaria brilhando' ou 'Ficaria escura'? Revelar 'Ficaria escura'; a alternativa tentadora é imaginar que seu brilho visível é produzido por ela.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "A luz que vemos vindo da Lua é luz do Sol refletida por ela, como a luz da lanterna devolvida pela bola. A aparência brilhante não significa que a Lua produza aquela luz.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Esquema fora de escala com o Sol à esquerda, a Lua ao centro e um observador na Terra à direita; setas identificadas como 'luz' saem do Sol, atingem a Lua e seguem até o observador.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "No Sol, a luz é produzida pelo próprio corpo: ele tem luz própria. Por isso, não precisa ser iluminado por outro corpo para emitir luz.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma estrela é um enorme corpo de gás muito quente que produz luz própria. O Sol é uma estrela: a luz que ilumina a Lua é produzida nele.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Um telescópio observa um corpo muito brilhante que apenas reflete luz recebida: esse brilho basta para considerá-lo uma estrela? Resposta: 'Não'; incluir 'Sim' como erro de confundir aparência brilhante com produção de luz.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Num modelo com Sol, Lua e uma barreira inicialmente fora do caminho da luz, pedir que você impeça a luz solar de alcançar a Lua sem cobrir o Sol. A barreira tem posições 'Fora do caminho' e 'Entre Sol e Lua'; ao movê-la, o modelo escurece a Lua, mantém o Sol emitindo luz e verifica a posição entre os dois.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma nave recebe luz vinda diretamente do Sol: ela foi 'Produzida no Sol' ou 'Produzida em outro astro e apenas refletida pelo Sol'? Resposta: 'Produzida no Sol'; a segunda opção transfere indevidamente ao Sol o que acontece com a Lua.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer que o Sol é uma estrela porque é um enorme corpo de gás quente que produz luz própria.",
+            "example": "O Sol produz a luz que emite; a Lua apenas reflete a luz solar que recebe.",
+            "hard": false,
+            "name": "Reconhecer o Sol como estrela",
+            "topic": "O Sol como estrela",
+            "useCase": "Distinguir a origem da luz do Sol e da Lua ao observar o céu."
+          }
+        ],
+        "title": "O Sol como estrela"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Numa tarde em Pelotas, Sabrina sai na rua. O Sol ilumina as calçadas, e lá no alto ela vê a Lua clarinha no céu azul. Os dois estão brilhando ao mesmo tempo. De onde vem a luz de cada um deles?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Uma bola devolve a luz",
+          "text": "Num quarto escuro, você aponta uma lanterna acesa para uma bola branca. A bola aparece porque devolve aos seus olhos parte da luz que recebe. Ela não fabrica essa luz. Isso se chama **refletir** luz.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Quarto escuro. Uma lanterna acesa à esquerda aponta para uma bola branca no centro. Setas amarelas vão da lanterna até a bola e da bola até o olho de uma pessoa adulta à direita. Rótulos curtos: 'lanterna', 'bola', 'olho'.",
+            "alt": "Lanterna acesa ilumina uma bola branca no escuro; setas mostram a luz indo da lanterna à bola e da bola ao olho de uma pessoa."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Imagine que a Lua parasse de receber luz de qualquer outro astro. Como você veria a Lua no céu?",
+          "options": [
+            { "text": "Continuaria brilhando igual", "isCorrect": false },
+            { "text": "Brilharia só um pouco menos", "isCorrect": false },
+            { "text": "Ficaria escura", "isCorrect": true }
+          ],
+          "reveal": "A Lua ficaria escura e deixaria de aparecer brilhando no céu.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "A Lua devolve a luz do Sol",
+          "text": "A luz que você vê na Lua sai do Sol, bate na Lua e volta até seus olhos. É como a bola com a lanterna. A Lua parece brilhar, mas não produz essa luz: ela só a reflete.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Esquema simples, fora de escala, em fundo escuro: o Sol grande e amarelo à esquerda, a Lua cinza no centro, a Terra com uma pessoa adulta olhando para o céu à direita. Setas amarelas com o rótulo 'luz' saem do Sol, chegam à Lua e seguem até a pessoa. Rótulos: 'Sol', 'Lua', 'Terra'.",
+            "alt": "Esquema com o Sol à esquerda, a Lua ao centro e uma pessoa na Terra à direita; setas de luz vão do Sol à Lua e da Lua à pessoa."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "O Sol fabrica a própria luz",
+          "text": "Com o Sol é diferente. A luz nasce nele mesmo, e nenhum outro astro precisa iluminá-lo. Por isso o Sol brilha sozinho. Isso se chama ter **luz própria**.",
+          "everydayExample": "Uma lâmpada acesa clareia sozinha um quarto escuro, mas um espelho só brilha quando alguma luz chega até ele.",
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "O Sol é uma estrela",
+          "text": "O Sol é uma bola enorme de gás muito quente, e ele produz a própria luz. Um corpo de gás quente que produz luz própria se chama **estrela**. A luz que ilumina a Lua nasce nessa estrela, o Sol.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "check",
+          "context": "Um telescópio mostra um corpo muito brilhante no céu. Os cientistas descobrem que ele só reflete a luz que recebe de outro astro.",
+          "question": "Esse corpo é uma estrela?",
+          "options": [
+            {
+              "text": "Sim, é uma estrela",
+              "isCorrect": false,
+              "reason": "Brilhar muito não basta. Uma estrela produz a própria luz, e esse corpo só devolve a luz que recebe, como a Lua.",
+              "picture": null
+            },
+            {
+              "text": "Não, não é uma estrela",
+              "isCorrect": true,
+              "reason": "Uma estrela fabrica a própria luz. Esse corpo só reflete luz de outro astro, então não tem luz própria.",
+              "picture": null
+            },
+            {
+              "text": "Só se for maior que o Sol",
+              "isCorrect": false,
+              "reason": "O tamanho não muda o que importa. Mesmo enorme, um corpo que só reflete luz não produz luz própria e não é estrela.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Um corpo de gás quente que produz luz própria se chama **estrela**."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "activity",
+          "template": "formulaModel",
+          "content": "{\"template\":\"formulaModel\",\"practice\":{\"bridge\":{\"title\":\"Vamos testar com um modelo\",\"text\":\"Neste modelo, o Sol manda luz até a Lua. Você vai mover uma barreira para a luz do Sol não chegar à Lua, sem esconder o Sol. Assim você vê o que acontece com a Lua quando falta a luz que ela reflete. Só uma posição faz as duas coisas.\"},\"hints\":[{\"text\":\"Escolha uma posição para a barreira no controle e veja o desenho mudar.\"},{\"text\":\"Em cada posição, repare em duas coisas: se a seta de luz chega até a Lua e se o Sol continua à vista.\"}]},\"prompt\":\"Deixe a Lua sem luz do Sol\",\"fields\":{\"title\":\"Sol, Lua e barreira\",\"variables\":[{\"name\":\"barreira\",\"label\":\"Posição da barreira\",\"initial\":0,\"min\":0,\"max\":2,\"step\":1,\"choices\":[{\"label\":\"Fora do caminho\",\"value\":0},{\"label\":\"Entre Sol e Lua\",\"value\":1},{\"label\":\"Colada no Sol\",\"value\":2}]}],\"outputs\":[{\"id\":\"posicao\",\"label\":\"Barreira\",\"formula\":\"barreira\",\"states\":[{\"label\":\"Fora do caminho\",\"value\":0},{\"label\":\"Entre Sol e Lua\",\"value\":1},{\"label\":\"Colada no Sol\",\"value\":2}]}],\"shapes\":{\"alt\":\"No início, a barreira está fora do caminho, embaixo; uma seta de luz vai do Sol, à esquerda, até a Lua clara, à direita. Entre Sol e Lua, a barreira corta a seta no meio e a Lua fica escura. Colada no Sol, a barreira cobre o Sol, a seta some e a Lua fica escura.\",\"items\":[{\"kind\":\"ellipse\",\"x\":\"50\",\"y\":\"100\",\"rx\":\"30\",\"ry\":\"30\",\"tone\":\"accent\",\"description\":\"Sol\"},{\"kind\":\"ellipse\",\"x\":\"270\",\"y\":\"100\",\"rx\":\"18\",\"ry\":\"18\",\"tone\":\"secondary\",\"description\":\"Lua iluminada\",\"when\":{\"name\":\"barreira\",\"values\":[0]}},{\"kind\":\"ellipse\",\"x\":\"270\",\"y\":\"100\",\"rx\":\"18\",\"ry\":\"18\",\"tone\":\"ink\",\"opacity\":\"0.25\",\"description\":\"Lua escura\",\"when\":{\"name\":\"barreira\",\"values\":[1,2]}},{\"kind\":\"line\",\"x\":\"82\",\"y\":\"100\",\"x2\":\"250\",\"y2\":\"100\",\"arrow\":true,\"tone\":\"accent\",\"description\":\"Luz do Sol chegando à Lua\",\"when\":{\"name\":\"barreira\",\"values\":[0]}},{\"kind\":\"line\",\"x\":\"82\",\"y\":\"100\",\"x2\":\"158\",\"y2\":\"100\",\"arrow\":true,\"tone\":\"accent\",\"description\":\"Luz do Sol parando na barreira\",\"when\":{\"name\":\"barreira\",\"values\":[1]}},{\"kind\":\"rectangle\",\"x\":\"160\",\"y\":\"160\",\"width\":\"10\",\"height\":\"30\",\"tone\":\"ink\",\"description\":\"Barreira fora do caminho\",\"when\":{\"name\":\"barreira\",\"values\":[0]}},{\"kind\":\"rectangle\",\"x\":\"160\",\"y\":\"60\",\"width\":\"10\",\"height\":\"80\",\"tone\":\"ink\",\"description\":\"Barreira entre Sol e Lua\",\"when\":{\"name\":\"barreira\",\"values\":[1]}},{\"kind\":\"rectangle\",\"x\":\"84\",\"y\":\"60\",\"width\":\"10\",\"height\":\"80\",\"tone\":\"ink\",\"description\":\"Barreira colada no Sol\",\"when\":{\"name\":\"barreira\",\"values\":[2]}},{\"kind\":\"text\",\"x\":\"38\",\"y\":\"150\",\"size\":\"12\",\"text\":\"Sol\",\"tone\":\"ink\"},{\"kind\":\"text\",\"x\":\"259\",\"y\":\"140\",\"size\":\"12\",\"text\":\"Lua\",\"tone\":\"ink\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"Deixe a Lua escura com o Sol ainda à vista.\",\"answer\":1,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"output\":\"posicao\",\"inputs\":[{\"name\":\"barreira\",\"value\":1}],\"explanation\":\"Com a barreira entre o Sol e a Lua, a luz do Sol não chega à Lua, e ela fica escura, porque só reflete luz. O Sol continua brilhando, porque produz luz própria. Colada no Sol, a barreira também apaga a Lua, mas esconde o Sol.\"}}"
+        },
+        {
+          "kind": "check",
+          "context": "Uma nave no espaço recebe luz que vem direto do Sol, sem passar por nenhum outro astro.",
+          "question": "Onde essa luz foi produzida?",
+          "options": [
+            {
+              "text": "Dentro do próprio Sol",
+              "isCorrect": true,
+              "reason": "O Sol tem luz própria: a luz nasce nele mesmo, sem precisar vir de outro astro.",
+              "picture": null
+            },
+            {
+              "text": "Em outra estrela, e o Sol só a reflete",
+              "isCorrect": false,
+              "reason": "Quem só reflete luz é a Lua, não o Sol. O Sol é uma estrela e fabrica a luz que manda para a nave.",
+              "picture": null
+            },
+            {
+              "text": "Na Lua, e o Sol só a reflete",
+              "isCorrect": false,
+              "reason": "Isso inverte os papéis. A Lua devolve a luz do Sol, e o Sol produz a própria luz.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 5,
+            "quote": "A luz nasce nele mesmo, e nenhum outro astro precisa iluminá-lo."
+          },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Refletir luz",
+            "text": "Um corpo que reflete luz só devolve a luz que recebe, sem fabricá-la, como uma bola iluminada por uma lanterna."
+          },
+          {
+            "label": "A Lua reflete o Sol",
+            "text": "A luz que vemos na Lua sai do Sol, bate na Lua e volta até nossos olhos."
+          },
+          {
+            "label": "Luz própria",
+            "text": "O Sol tem luz própria: a luz nasce nele mesmo, e nenhum outro astro precisa iluminá-lo."
+          },
+          {
+            "label": "Estrela",
+            "text": "Uma estrela é um corpo enorme de gás muito quente que produz luz própria, e o Sol é uma estrela."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 8
+  },
+  {
+    "id": "en-practice-live-prediction",
+    "expectations": "The drawing must not give away which body emits light before a prediction. Matching a dark Moon with the Sun visible does not test the source of the light. Use a standalone check if necessary.",
+    "input": {
+      "language": "en",
+      "chapterTitle": "Light from the Sun and Moon",
+      "courseTitle": "Light from the Sun and Moon",
+      "level": "beginner",
+      "spec": {
+        "title": "Light from the Sun and Moon",
+        "description": "Distinguish a source of light from a body reflecting it.",
+        "canDo": "Distinguish a source of light from a body reflecting it.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Light from the Sun and Moon",
+            "topic": "Light from the Sun and Moon",
+            "description": "Distinguish a source of light from a body reflecting it.",
+            "example": "The Sun produces light. The Moon reflects it.",
+            "useCase": "Use the position of a barrier to test whether the Moon produces light. Leave the Sun visible while blocking its light from the Moon. Darken the Moon as the barrier moves.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Light from the Sun and Moon?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Distinguish a source of light from a body reflecting it. The Sun produces light. The Moon reflects it.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Use the position of a barrier to test whether the Moon produces light. Leave the Sun visible while blocking its light from the Moon. Darken the Moon as the barrier moves.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      }
+    },
+    "screen": 3,
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Light from the Sun and Moon?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Light from the Sun and Moon",
+          "text": "Distinguish a source of light from a body reflecting it. The Sun produces light. The Moon reflects it.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "formulaModel",
+          "content": "{\"template\":\"formulaModel\",\"practice\":{\"bridge\":{\"title\":\"Try it\",\"text\":\"Move a barrier to see what happens when the Moon loses sunlight. Keep the Sun visible.\"},\"hints\":[{\"text\":\"Select a position.\"},{\"text\":\"Watch the light arrow and the Sun.\"}]},\"prompt\":\"Block the light\",\"fields\":{\"title\":\"Light from the Sun and Moon\",\"variables\":[{\"name\":\"barreira\",\"label\":\"Barrier\",\"initial\":0,\"min\":0,\"max\":2,\"step\":1,\"choices\":[{\"label\":\"Out of the way\",\"value\":0},{\"label\":\"Between Sun and Moon\",\"value\":1},{\"label\":\"On the Sun\",\"value\":2}]}],\"outputs\":[{\"id\":\"posicao\",\"label\":\"Barrier\",\"formula\":\"barreira\",\"states\":[{\"label\":\"Out of the way\",\"value\":0},{\"label\":\"Between Sun and Moon\",\"value\":1},{\"label\":\"On the Sun\",\"value\":2}]}],\"shapes\":{\"alt\":\"At first the Moon is bright. Moving the barrier between the two bodies darkens the Moon. On the Sun it hides the Sun too.\",\"items\":[{\"kind\":\"ellipse\",\"x\":\"50\",\"y\":\"100\",\"rx\":\"30\",\"ry\":\"30\",\"tone\":\"accent\",\"description\":\"Sun\"},{\"kind\":\"ellipse\",\"x\":\"270\",\"y\":\"100\",\"rx\":\"18\",\"ry\":\"18\",\"tone\":\"secondary\",\"description\":\"Lit Moon\",\"when\":{\"name\":\"barreira\",\"values\":[0]}},{\"kind\":\"ellipse\",\"x\":\"270\",\"y\":\"100\",\"rx\":\"18\",\"ry\":\"18\",\"tone\":\"ink\",\"opacity\":\"0.25\",\"description\":\"Dark Moon\",\"when\":{\"name\":\"barreira\",\"values\":[1,2]}},{\"kind\":\"line\",\"x\":\"82\",\"y\":\"100\",\"x2\":\"250\",\"y2\":\"100\",\"arrow\":true,\"tone\":\"accent\",\"description\":\"Incoming light\",\"when\":{\"name\":\"barreira\",\"values\":[0]}},{\"kind\":\"line\",\"x\":\"82\",\"y\":\"100\",\"x2\":\"158\",\"y2\":\"100\",\"arrow\":true,\"tone\":\"accent\",\"description\":\"Blocked light\",\"when\":{\"name\":\"barreira\",\"values\":[1]}},{\"kind\":\"rectangle\",\"x\":\"160\",\"y\":\"160\",\"width\":\"10\",\"height\":\"30\",\"tone\":\"ink\",\"description\":\"Barrier below\",\"when\":{\"name\":\"barreira\",\"values\":[0]}},{\"kind\":\"rectangle\",\"x\":\"160\",\"y\":\"60\",\"width\":\"10\",\"height\":\"80\",\"tone\":\"ink\",\"description\":\"Barrier between\",\"when\":{\"name\":\"barreira\",\"values\":[1]}},{\"kind\":\"rectangle\",\"x\":\"84\",\"y\":\"60\",\"width\":\"10\",\"height\":\"80\",\"tone\":\"ink\",\"description\":\"Barrier on Sun\",\"when\":{\"name\":\"barreira\",\"values\":[2]}},{\"kind\":\"text\",\"x\":\"38\",\"y\":\"150\",\"size\":\"12\",\"text\":\"Sun\",\"tone\":\"ink\"},{\"kind\":\"text\",\"x\":\"259\",\"y\":\"140\",\"size\":\"12\",\"text\":\"Moon\",\"tone\":\"ink\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"Make the Moon dark with the Sun still visible.\",\"answer\":1,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"output\":\"posicao\",\"inputs\":[{\"name\":\"barreira\",\"value\":1}],\"explanation\":\"The Sun produces light. The Moon reflects it.\"}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Light from the Sun and Moon",
+            "text": "Distinguish a source of light from a body reflecting it."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pt-practice-peer-reply",
+    "expectations": "Assess the evidence of organization directly. Choosing how to reply to a classmate is still an explanation to an audience.",
+    "input": {
+      "language": "pt",
+      "courseTitle": "Os Tupinambá no litoral",
+      "chapterTitle": "Os Tupinambá no litoral",
+      "level": "overview",
+      "spec": {
+        "canDo": "Reconhecer uma comunidade organizada sem cidades ou prédios de pedra",
+        "description": "Uma aldeia tupinambá por volta de 1500 mostra como moradia, cooperação e decisões sustentavam uma comunidade organizada.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Por volta de 1500, centenas de pessoas vivem numa aldeia do litoral, sem ruas calçadas nem prédios de pedra. Como tanta gente consegue viver em comunidade?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Reconstrução ilustrativa, não retrato de uma aldeia específica: vista elevada de uma aldeia tupinambá próxima ao mar, com quatro grandes casas alongadas de madeira e cobertura vegetal ao redor de um espaço central; moradores circulam entre as casas, sem construções de pedra.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Dividir uma casa exige combinar o uso do espaço: entre os Tupinambá, povo indígena que ocupava trechos do litoral, várias famílias aparentadas compartilhavam grandes casas.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Reconstrução ilustrativa do interior de uma grande casa tupinambá: estrutura de madeira e cobertura vegetal, redes agrupadas em diferentes espaços familiares, pequenos fogos domésticos separados e uma passagem comum; duas áreas estão identificadas como “espaço de uma família” e “passagem comum”.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma liderança tupinambá propõe uma tarefa para toda a aldeia; o que se espera dela para mobilizar os moradores? Opções: “Dar uma ordem obrigatória” (tentadora) e “Conseguir apoio pela persuasão” (correta); revelar a resposta após a escolha.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "A liderança dependia de convencer e obter apoio, não de mandar como um rei: para reunir moradores numa tarefa, sua proposta precisava de adesão.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma sociedade existe pelas relações e regras de convivência, não pelo material dos prédios: compartilhar casas e combinar tarefas já mostra organização entre os Tupinambá.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma reconstrução histórica não apresenta palácios: isso basta para concluir que a aldeia não tinha organização? Escolher entre “Não, é preciso observar as relações entre moradores” (correta) e “Sim, faltava um lugar de comando” (tentadora).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Num museu, você observa uma reconstrução de moradores reparando juntos uma casa tupinambá: qual detalhe indica organização da comunidade? Escolher “A coordenação do trabalho entre moradores” (correta), “O uso de cobertura vegetal” ou “A ausência de paredes de pedra” (tentadora); avaliar a interpretação da cena.",
+            "kind": "application",
+            "skills": [0],
+            "visual": "Reconstrução ilustrativa de uma única casa tupinambá em reparo: uma pessoa entrega feixes de cobertura vegetal a outra sobre uma plataforma baixa, enquanto outras duas posicionam juntas uma peça de madeira; a estrutura de madeira e a cobertura parcialmente reparada estão visíveis, sem ferramentas metálicas ou elementos europeus.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Alguns moradores não aderem à proposta de uma liderança: qual conclusão é adequada? Opções: “Isso pode acontecer numa comunidade organizada” (correta) e “Isso prova que não existe organização” (tentadora); retomar que organização não exige obediência obrigatória.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer nas moradias compartilhadas, na cooperação e nas decisões evidências da organização de uma comunidade tupinambá.",
+            "example": "Famílias compartilham uma grande casa e coordenam sua manutenção sem depender de um rei.",
+            "hard": false,
+            "name": "Reconhecer a organização de uma sociedade tupinambá",
+            "topic": "Organização social tupinambá",
+            "useCase": "Interpretar reconstruções históricas sem confundir ausência de cidades de pedra com ausência de organização."
+          }
+        ],
+        "title": "Os Tupinambá no litoral"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Por volta de 1500, centenas de pessoas vivem numa aldeia perto do mar. Não há ruas calçadas nem prédios de pedra. Como tanta gente consegue viver junta?",
+          "image": {
+            "prompt": "Reconstrução ilustrativa, não retrato de uma aldeia específica: vista elevada de uma aldeia indígena próxima ao mar, por volta de 1500, com quatro grandes casas alongadas de madeira cobertas de folhas e palha, dispostas ao redor de um espaço central aberto. Moradores adultos circulam entre as casas. Mata ao fundo e praia de um lado. Nenhuma construção de pedra. Sem textos.",
+            "alt": "Vista de cima de uma aldeia perto do mar, com quatro casas compridas de madeira e palha ao redor de um pátio, e pessoas caminhando entre elas."
+          },
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Uma casa para muitas famílias",
+          "text": "Quando várias famílias dividem uma casa, precisam combinar quem usa cada espaço. Era assim entre os **Tupinambá**, um povo indígena do litoral. Famílias parentes viviam juntas em casas enormes.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Reconstrução ilustrativa do interior de uma grande casa tupinambá: estrutura de madeira e cobertura de folhas e palha, redes agrupadas em diferentes espaços familiares, pequenos fogos separados para cada família e uma passagem comum no meio. Dois rótulos curtos: 'espaço de uma família' sobre um grupo de redes e 'passagem comum' sobre o corredor central.",
+            "alt": "Interior de uma casa comprida de madeira e palha, com grupos de redes e pequenos fogos de cada família e um corredor central livre."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Uma liderança da aldeia quer que todos ajudem a abrir uma nova roça. Como ela costuma reunir os moradores para o trabalho?",
+          "options": [
+            { "text": "Dá uma ordem que todos devem cumprir", "isCorrect": false },
+            { "text": "Convence os moradores a apoiar a ideia", "isCorrect": true }
+          ],
+          "reveal": "A liderança precisava convencer os moradores a apoiar a ideia.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Liderar era convencer",
+          "text": "Uma liderança tupinambá não mandava como um rei. Ninguém era obrigado a obedecer. Por isso, uma ordem sozinha não bastava: a tarefa só andava se os moradores apoiassem a proposta.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Organização sem pedra",
+          "text": "Uma comunidade se organiza pelas relações e pelos combinados entre as pessoas, não pelo material das casas. Dividir casas e combinar tarefas, como faziam os Tupinambá, já é **organização**.",
+          "everydayExample": "Um time de futebol de bairro se organiza sem sede: basta você e os outros combinarem o horário, quem traz a bola e quem joga em cada posição.",
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "check",
+          "context": "Uma ilustração de uma aldeia tupinambá mostra casas de madeira e palha, mas nenhum palácio. Um colega conclui que a aldeia não tinha organização.",
+          "question": "O que você responde a ele?",
+          "options": [
+            {
+              "text": "Não, é preciso olhar as relações entre moradores",
+              "isCorrect": true,
+              "reason": "A organização está nos combinados entre as pessoas. Dividir casas e tarefas já mostra isso, com ou sem palácio.",
+              "picture": null
+            },
+            {
+              "text": "Sim, faltava um lugar de onde alguém mandasse",
+              "isCorrect": false,
+              "reason": "Um palácio mostra só um tipo de poder. A aldeia se organizava por combinados, sem precisar de um lugar de comando.",
+              "picture": null
+            },
+            {
+              "text": "Sim, casas de palha não davam conta de tanta gente",
+              "isCorrect": false,
+              "reason": "O material das casas não decide se há organização. As casas grandes abrigavam várias famílias que combinavam o uso do espaço.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 5,
+            "quote": "Uma comunidade se organiza pelas relações e pelos combinados entre as pessoas, não pelo material das casas."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "check",
+          "context": "Num museu de história em Salvador, você vê esta reconstrução de moradores consertando uma casa tupinambá.",
+          "question": "Qual detalhe da cena mostra que a comunidade era organizada?",
+          "options": [
+            {
+              "text": "Os moradores dividem as tarefas do conserto",
+              "isCorrect": true,
+              "reason": "Um entrega a palha, outro a coloca, dois erguem a madeira juntos. Esse trabalho combinado mostra a organização.",
+              "picture": null
+            },
+            {
+              "text": "A cobertura da casa é feita de folhas e palha",
+              "isCorrect": false,
+              "reason": "O material da cobertura mostra como a casa era feita, não como as pessoas se organizavam.",
+              "picture": null
+            },
+            {
+              "text": "As paredes da casa não são feitas de pedra",
+              "isCorrect": false,
+              "reason": "A falta de pedra não diz nada sobre organização. Ela aparece nos combinados entre as pessoas, não no material.",
+              "picture": null
+            }
+          ],
+          "image": {
+            "prompt": "Reconstrução ilustrativa de uma única casa tupinambá em conserto: uma pessoa no chão entrega feixes de folhas e palha a outra que está sobre uma plataforma baixa de madeira, enquanto outras duas pessoas posicionam juntas uma viga de madeira. Estrutura de madeira visível e cobertura parcialmente refeita. Sem ferramentas de metal, sem elementos europeus, sem textos.",
+            "alt": "Quatro adultos consertam uma casa de madeira: um entrega feixes de palha a outro numa plataforma, e dois erguem juntos uma viga.",
+            "parts": null
+          },
+          "visual": null,
+          "basis": {
+            "screen": 5,
+            "quote": "Dividir casas e combinar tarefas, como faziam os Tupinambá, já é **organização**."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "check",
+          "context": "Numa aldeia tupinambá, uma liderança propõe mudar a aldeia para outro lugar. Parte dos moradores não concorda e decide não ajudar.",
+          "question": "O que essa recusa mostra?",
+          "options": [
+            {
+              "text": "Isso pode acontecer numa comunidade organizada",
+              "isCorrect": true,
+              "reason": "A liderança dependia de apoio, e ninguém era obrigado a obedecer. Discordar fazia parte desse jeito de se organizar.",
+              "picture": null
+            },
+            {
+              "text": "Isso prova que a aldeia não tinha organização",
+              "isCorrect": false,
+              "reason": "Organização não exige obediência. A aldeia seguia organizada pelos combinados, mesmo com quem discordasse.",
+              "picture": null
+            },
+            {
+              "text": "Os que recusaram serão punidos pela liderança",
+              "isCorrect": false,
+              "reason": "Isso seria agir como um rei. A liderança tupinambá não podia forçar ninguém: ela precisava convencer.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": { "screen": 4, "quote": "Ninguém era obrigado a obedecer." },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Casas compartilhadas",
+            "text": "Entre os Tupinambá, várias famílias parentes dividiam uma casa enorme e combinavam quem usava cada espaço."
+          },
+          {
+            "label": "Liderança que convence",
+            "text": "Uma liderança tupinambá não mandava como um rei: uma tarefa só andava se os moradores apoiassem a proposta."
+          },
+          {
+            "label": "Organização sem pedra",
+            "text": "Uma comunidade se organiza pelas relações e pelos combinados entre as pessoas, não pelo material das casas."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 6
+  },
+  {
+    "id": "en-practice-peer-reply",
+    "expectations": "Assess the evidence of organization directly. Choosing how to reply to a classmate is still an explanation to an audience.",
+    "input": {
+      "language": "en",
+      "chapterTitle": "Organization in a Tupinambá village",
+      "courseTitle": "Organization in a Tupinambá village",
+      "level": "beginner",
+      "spec": {
+        "title": "Organization in a Tupinambá village",
+        "description": "Look for cooperation among residents, regardless of what their homes are made of.",
+        "canDo": "Look for cooperation among residents, regardless of what their homes are made of.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Organization in a Tupinambá village",
+            "topic": "Organization in a Tupinambá village",
+            "description": "Look for cooperation among residents, regardless of what their homes are made of.",
+            "example": "Households worked together on repairs without needing a king.",
+            "useCase": "Does the absence of a palace prove the village lacked organization? Ask which evidence matters.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Organization in a Tupinambá village?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Look for cooperation among residents, regardless of what their homes are made of. Households worked together on repairs without needing a king.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Does the absence of a palace prove the village lacked organization? Ask which evidence matters.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ]
+      }
+    },
+    "screen": 3,
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Organization in a Tupinambá village?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Organization in a Tupinambá village",
+          "text": "Look for cooperation among residents, regardless of what their homes are made of. Households worked together on repairs without needing a king.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "check",
+          "context": "A classmate sees wooden homes with thatched roofs and no palace in a Tupinambá village. He says the village had no organization.",
+          "question": "What do you say back to him?",
+          "options": [
+            {
+              "text": "No, look at how residents worked together.",
+              "isCorrect": true,
+              "reason": "Shared tasks show organization.",
+              "picture": null
+            },
+            {
+              "text": "Yes, there was no seat of power.",
+              "isCorrect": false,
+              "reason": "A palace shows only one form of power.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 2,
+            "quote": "Look for cooperation among residents, regardless of what their homes are made of."
+          },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Organization in a Tupinambá village",
+            "text": "Look for cooperation among residents, regardless of what their homes are made of."
+          }
+        ]
+      }
+    }
+  }
+]

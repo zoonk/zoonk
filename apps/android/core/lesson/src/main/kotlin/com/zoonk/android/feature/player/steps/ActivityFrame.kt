@@ -1,27 +1,48 @@
 package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.CanvasQuestion
 import com.zoonk.android.feature.activities.LocalActivityNote
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.LocalPracticeWork
+import com.zoonk.android.feature.activities.PracticeHints
+import com.zoonk.android.feature.activities.PracticeWork
 import com.zoonk.android.feature.activities.beforeAfterRenderer
+import com.zoonk.android.feature.activities.boardRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.activities.code.codeRunnerRenderer
 import com.zoonk.android.feature.activities.code.codeTracerRenderer
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.code.patternTesterRenderer
 import com.zoonk.android.feature.activities.code.sqlPlaygroundRenderer
+import com.zoonk.android.feature.activities.fillTableRenderer
 import com.zoonk.android.feature.activities.findErrorRenderer
 import com.zoonk.android.feature.activities.geometry.geometryBoardRenderer
 import com.zoonk.android.feature.activities.geometry.lineCrossingRenderer
@@ -43,8 +64,14 @@ import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
+import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
+import com.zoonk.android.feature.activities.reasoning.markTextRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
+import com.zoonk.android.feature.activities.rememberPracticeHelp
+import com.zoonk.android.feature.activities.sceneRenderer
+import com.zoonk.android.feature.activities.sheetRenderer
+import com.zoonk.android.feature.activities.shortWritingRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
 import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
 import com.zoonk.android.feature.activities.sorting.labeledDiagramRenderer
@@ -52,8 +79,12 @@ import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
 import com.zoonk.android.feature.activities.stepSolverRenderer
+import com.zoonk.android.feature.activities.usesControls
+import com.zoonk.android.feature.activities.workedAnswer
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.engine.bridge
+import com.zoonk.android.feature.player.engine.exploration
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityFrame
@@ -71,15 +102,21 @@ import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.exactFractionDigitsFor
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.richtext.RichBlock
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.parseRichBlocks
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
@@ -89,6 +126,7 @@ import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as Inter
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.ActivityData.ActivityDataIsExampleTrueValue as ExampleDataValue
 import com.zoonk.api.models.ActivityData.ActivityDataSourceValue as SourcedDataValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
 /** The one place a template gets its renderer. */
 val activityRenderers: Map<String, ActivityRenderer> =
@@ -97,6 +135,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "argumentBuilder" to argumentBuilderRenderer,
         "balance" to balanceRenderer,
         "beforeAfter" to beforeAfterRenderer,
+        "board" to boardRenderer,
         "categorize" to categorizeRenderer,
         "causeEffectChain" to causeEffectChainRenderer,
         "chartReader" to chartReaderRenderer,
@@ -112,6 +151,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "labeledDiagram" to labeledDiagramRenderer,
         "lineCrossing" to lineCrossingRenderer,
         "mapExplorer" to mapExplorerRenderer,
+        "markText" to markTextRenderer,
         "matchPairs" to matchPairsRenderer,
         "moleculeBuilder" to moleculeBuilderRenderer,
         "notationPlayer" to notationPlayerRenderer,
@@ -124,6 +164,20 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "sourceComparison" to sourceComparisonRenderer,
         "sqlPlayground" to sqlPlaygroundRenderer,
         "stepSolver" to stepSolverRenderer,
+        "fillTable" to fillTableRenderer,
+        "scene" to sceneRenderer,
+        "sketch" to com.zoonk.android.feature.activities.sketchRenderer,
+        "sheet" to sheetRenderer,
+        "shortWriting" to shortWritingRenderer,
+        "speak" to
+            ActivityRenderer(badge = {
+                null
+            }, canvas = {
+                androidx.compose.material3.Text(
+                    (it.content as com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue)
+                        .value.fields.situation,
+                )
+            }),
         "timeline" to timelineRenderer,
         "unitCircle" to unitCircleRenderer,
     )
@@ -131,9 +185,11 @@ val activityRenderers: Map<String, ActivityRenderer> =
 internal val ActivityFrame.renderer: ActivityRenderer?
     get() = if (hasSupportedCanvas) activityRenderers[template] else null
 
-/** Apple's rule: a choice or number check can be answered from the frame alone; an interaction needs its canvas. */
+/** Apple's rule: a choice or number check can be answered from the frame alone; interactions and explorations need their canvas. */
 val StepContent.Activity.isPlayable: Boolean
-    get() = frame.check !is InteractionCheckValue || frame.renderer != null
+    get() =
+        frame.check is ChoiceCheckValue || frame.check is NumericCheckValue ||
+            frame.renderer != null
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
@@ -150,15 +206,20 @@ internal fun ActivityView(
     val frame = content.frame
     val renderer = frame.renderer
     val phase = if (result == null) ActivityPhase.Answering else ActivityPhase.Checked
-    val activityAnswer = (answer as? LessonAnswer.Activity)?.answer
-    val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
+    val practice = frame.practice
+    val preview = state.bridge
+    val showsDebrief = result != null && (!state.notebook || !result.checked)
+    val given = if (preview) null else (answer as? LessonAnswer.Activity)?.answer
+    val solution = practice != null && given.isRevealed && result != null
+    val activityAnswer = if (solution) result.expected.workedAnswer(content) ?: given else given
+    val help = if (part.showsTurn) rememberPracticeHelp(state, actions) else null
+    val locked = preview || state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
-    val ownsAnswer = canvasOwnsAnswer(frame.template)
+    val ownsAnswer = canvasOwnsAnswer(frame.template) || frame.usesControls
     val rounded = content.roundedAnswer
     val numericQuestion =
         (frame.check as? NumericCheckValue)?.value?.question?.takeIf {
-            frame.template == "guessReveal" ||
-                frame.template == "beforeAfter"
+            renderer?.numericQuestionAsTitle?.invoke(content.content) == true
         }
     val check: @Composable () -> Unit = {
         if (!ownsAnswer) {
@@ -170,62 +231,161 @@ internal fun ActivityView(
                 onAnswerChange,
                 rounded,
                 content.minTolerance,
-                result?.isCorrect,
+                result?.isCorrect?.takeUnless { solution },
                 actions::runPrimary,
                 numericQuestion != null,
             )
         }
     }
+    val fillsFirst = renderer == combinationGridRenderer && remember(content.content) { fillsGridFirst(content.content) }
     val props =
         ActivityProps(
             content.content,
             activityAnswer,
             result?.expected,
-            result?.isCorrect,
+            result?.isCorrect?.takeUnless { solution },
             phase,
             locked,
             onAnswerChange,
             actions.cantListen,
-            actions::setCantListen,
+            { if (!preview) actions.setCantListen(it) },
             content.baseMap,
-            actions::takeNumberKeys,
+            { if (!preview) actions.takeNumberKeys(it) },
             rounded,
             onComplete = { done ->
                 onAnswerChange(done)
                 if (!locked) actions.runPrimary()
             },
+            preview = preview,
+            showsDebrief = showsDebrief,
             stepId = step.id,
+            step = step,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
+            readings = result?.readings,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
-    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
+    val canvasOnScreen = practice == null && part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
     val canvas: @Composable () -> Unit = {
         renderer?.let {
-            ActivityPanelNote(frame, it.showsData(content.content)) { it.canvas(props) }
+            ActivityPanelNote(frame) {
+                key(preview, solution) {
+                    val work =
+                        if (practice == null || preview || solution || result != null) {
+                            null
+                        } else {
+                            PracticeWork(state.practiceWork) { name, value ->
+                                if (!locked) actions.editPractice(step.id, name, value)
+                            }
+                        }
+                    CompositionLocalProvider(LocalPracticeHelp provides help, LocalPracticeWork provides work) { it.canvas(props) }
+                }
+            }
         }
     }
 
-    QuestionScene {
+    QuestionScene(spacing = if (practice != null && !preview) 6.dp else QUESTION_SPACING) {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val title = numericQuestion ?: frame.prompt
-                renderer?.badge?.invoke(content.content)?.let { badge ->
+                val title =
+                    when {
+                        preview && practice != null -> practice.bridge.title
+                        solution -> stringResource(R.string.activities_code_solution)
+                        step.exploration && result != null -> renderer?.practice?.title?.invoke(props) ?: frame.prompt
+                        else -> numericQuestion ?: frame.prompt
+                    }
+                if (preview) Eyebrow(stringResource(R.string.player_in_practice))
+                renderer?.badge?.invoke(content.content)?.takeIf { practice == null }?.let { badge ->
                     val label = stringResource(badge.label)
                     if (!opensTitle(label, title)) Eyebrow(label, icon = badge.icon)
                 }
                 QuestionText(title)
             }
+            if (practice != null && (preview || (state.notebook && !showsDebrief))) {
+                RichText(practice.bridge.text, style = MaterialTheme.typography.bodyLarge)
+            }
             StepPicture(step, PictureFrame.Question)
+            (content.content as? CategorizeContent)?.value?.fields?.excerpt?.let { excerpt ->
+                val tint = MaterialTheme.zoonk.vizAccent
+                RichText(
+                    excerpt,
+                    if (parseRichBlocks(excerpt).any { it is RichBlock.Table }) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .drawBehind {
+                                val width = 3.dp.toPx()
+                                val x = if (layoutDirection == LayoutDirection.Ltr) width / 2 else size.width - width / 2
+                                drawLine(tint, Offset(x, 0f), Offset(x, size.height), width)
+                            }.padding(start = 15.dp)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
             if (canvasOnScreen) canvas()
         }
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (!canvasOnScreen) canvas()
-            check()
+            if (preview && frame.template != "labeledDiagram") {
+                Box(Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }) {
+                    canvas()
+                    Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
+                }
+            } else if (!preview && !canvasOnScreen) {
+                canvas()
+            }
+            if (!preview) {
+                if (fillsFirst) QuestionAfterCanvas(check) else check()
+            }
+            if (!preview && practice != null) {
+                if (result == null) {
+                    if (help != null && !help.personal) PracticeHints(state, actions, help)
+                } else if (showsDebrief) {
+                    val why =
+                        when (val test = frame.check) {
+                            is ChoiceCheckValue -> {
+                                test.value.options
+                                    .firstOrNull { it.isCorrect }
+                                    ?.reason
+                            }
+
+                            is NumericCheckValue -> {
+                                test.value.explanation
+                            }
+
+                            is InteractionCheckValue -> {
+                                test.value.explanation
+                            }
+
+                            is ActivityCheck.ActivityCheckExploreValue -> {
+                                test.value.explanation
+                            }
+
+                            else -> {
+                                null
+                            }
+                        }
+                    if (!why.isNullOrBlank() && (!result.checked || result.feedback != why)) {
+                        val explanation: @Composable () -> Unit = { RichText(why, style = MaterialTheme.typography.bodyLarge) }
+                        renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuestionAfterCanvas(question: @Composable () -> Unit) {
+    val stage = LocalCanvasQuestion.current?.value ?: CanvasQuestion.Ready
+    val picking = stage != CanvasQuestion.Ready
+    val guard = rememberPressGuard(picking, arrives = true)
+    if (stage != CanvasQuestion.Waiting) {
+        CompositionLocalProvider(LocalOptionKeys provides (!picking && LocalOptionKeys.current)) {
+            Box(Modifier.pressGuard(guard.takeUnless { picking })) { question() }
         }
     }
 }
@@ -308,14 +468,17 @@ private fun NumericCheckField(
                 },
             mark = isCorrect?.let { if (it) AnswerMark.Correct else AnswerMark.Wrong },
             enabled = !locked,
-            onAnswer = { onAnswerChange((it as? Answer.Numeric)?.let { typed -> numericAnswer(typed.value) }) },
+            onAnswer = {
+                val typed = (it as? Answer.Numeric)?.value
+                if (typed != value) onAnswerChange(typed?.let { number -> numericAnswer(number, answer) })
+            },
             // An edit's observer runs a dispatch later, so the answer goes to the player again as Done is pressed.
             onSubmit = {
-                (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value)) }
+                (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value, answer)) }
                 onSubmit()
             },
             initialValue = value,
-            initialDigits = check.answerDigits(value, places),
+            initialDigits = maxOf(places ?: 0, exactFractionDigitsFor(check.answer, check.allowed, value ?: check.answer)),
             checkedText =
                 isCorrect?.let { right ->
                     value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance)) }
@@ -332,16 +495,6 @@ internal val NumericCheck.allowed: Double
             ActivityExpectedFormulaTolerance.Kind.RELATIVE -> tolerance.`value` * abs(answer)
         }
 
-internal fun NumericCheck.answerDigits(
-    value: Double?,
-    places: Int? = null,
-): Int =
-    maxOf(
-        places ?: 0,
-        exactFractionDigitsFor(answer, allowed, value ?: answer),
-        value?.toBigDecimal()?.stripTrailingZeros()?.scale() ?: 0,
-    )
-
 @Composable
 internal fun ExploredActivityCanvas(
     explore: ExploredActivity,
@@ -351,7 +504,7 @@ internal fun ExploredActivityCanvas(
 ) {
     val renderer = explore.frame.renderer ?: return
 
-    ActivityPanelNote(explore.frame, renderer.showsData(explore.content)) {
+    ActivityPanelNote(explore.frame) {
         renderer.canvas(
             ActivityProps(
                 explore.content,
@@ -374,10 +527,9 @@ internal fun ExploredActivityCanvas(
 @Composable
 private fun ActivityPanelNote(
     frame: ActivityFrame,
-    showsData: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val note: @Composable () -> Unit = { if (showsData) ActivityDataNote(frame) }
+    val note: @Composable () -> Unit = { ActivityDataNote(frame) }
     ScreenCanvas { CompositionLocalProvider(LocalActivityNote provides note, content = content) }
 }
 

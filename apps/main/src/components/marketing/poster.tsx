@@ -253,6 +253,33 @@ export function Poster({
   );
 }
 
+/** A wall's card that opens nothing: a tool or a step, in a list. */
+export function StillPoster({
+  children,
+  name,
+  note,
+  tone,
+}: {
+  children: ReactNode;
+  name: string;
+  note: string;
+  tone: Exclude<Tone, "paper">;
+}) {
+  return (
+    <li className="st-poster" data-tone={tone}>
+      <div className="st-poster-words">
+        <Headline as="p" size="goal">
+          {name}
+        </Headline>
+        <span className="st-poster-note">{note}</span>
+      </div>
+      <Scene height={460} phone={380} width={387}>
+        {children}
+      </Scene>
+    </li>
+  );
+}
+
 export function PosterWall({ children }: { children: ReactNode }) {
   return <div className="st-wall">{children}</div>;
 }

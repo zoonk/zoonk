@@ -32,6 +32,15 @@
   "activities_guess_too_big": "78092e2ac5a5cbaae71a93326ea616475fec4c48ac457ab32132bdb79ef625ce",
   "activities_guess_too_small": "c31520c23f938c706cb84e487de63f240dba76f772612d1b7003187c45b95c8e",
   "activities_guess_yours": "82f52589ab5348a24f87df9ea729bb4e132f825de99c7881994dcfbea074ede0",
+  "activities_map_bottom_center": "b3ab7bdb79c91f1131f5164ecafedd3ae2fc17cf93cee097bf6057b41ab513a5",
+  "activities_map_bottom_left": "439d9ac6f78ce7806ae1fe7e09a34e1e90d3fde7d09ee0ff2b6859ee2c639ad6",
+  "activities_map_bottom_right": "782883fa43a7e094e7d24ee60a886923c54525ac0a2e4fe59adc1011e81d0746",
+  "activities_map_center": "547fd5e1a4c2e725d743d3aebdea22a3729783ad1e4dd39a806cfb24b0251a5b",
+  "activities_map_middle_left": "f2de39ef1cd9ca3fa3cf283a7f3beedc5b4829163a5060229a8ea4bcf367add1",
+  "activities_map_middle_right": "a11c98ac18469bbaa770b37847bcc0acdd74c3518fed0e2e350cd844a66afd70",
+  "activities_map_top_center": "8887b376263b39e2e8de8eb5f23c9961d841ba8a87e6555ad6873ec3fc83508c",
+  "activities_map_top_left": "fd676b2eeec810d761676d777d0a9c9ecf60aadb08e0ec48630ae707c798379d",
+  "activities_map_top_right": "9201fd64cf16ac26d71488b9b0d7bc4580309c280cc505b43ebf2db96136503c",
   "activities_pattern_blank": "8c415a5105a15e9e34537ad328861cb49beb00f2873779d04b0f839e39fcdfdc",
   "activities_pattern_endings": "e884709a8be0b4ad1148634540aaa4022853afe8f08d90a8c8365a81688ff28e",
   "activities_pattern_which_ending": "7e5d95e7587b6dd771956f7fcadaa75685ddab2f20dccacfacde10ded3faa0c5",
@@ -106,4 +115,13 @@
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">위로 이동</string>
     <string name="activities_sortable_move_down">아래로 이동</string>
+    <string name="activities_map_top_left">왼쪽 위</string>
+    <string name="activities_map_top_center">가운데 위</string>
+    <string name="activities_map_top_right">오른쪽 위</string>
+    <string name="activities_map_middle_left">왼쪽 가운데</string>
+    <string name="activities_map_center">정중앙</string>
+    <string name="activities_map_middle_right">오른쪽 가운데</string>
+    <string name="activities_map_bottom_left">왼쪽 아래</string>
+    <string name="activities_map_bottom_center">가운데 아래</string>
+    <string name="activities_map_bottom_right">오른쪽 아래</string>
 </resources>

@@ -8,11 +8,13 @@ import { useReadoutSentences } from "../_components/activity-output-readouts";
 export function FormulaModelDescription({
   axis,
   compared,
+  drawing,
   events,
   output,
   readouts,
 }: {
   axis: string;
+  drawing?: string;
   compared: { x: string; y: string } | null;
   events: string | null;
   output: string;
@@ -34,7 +36,8 @@ export function FormulaModelDescription({
 
   return (
     <ActivityTextAlternative>
-      {t("Sliders and a chart of {output} across {variable}.", { output, variable: axis })}
+      {drawing ??
+        t("Sliders and a chart of {output} across {variable}.", { output, variable: axis })}
       {space}
       {eventsText()}
       {space}

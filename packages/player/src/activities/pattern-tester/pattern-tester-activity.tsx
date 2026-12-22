@@ -1,5 +1,4 @@
 "use client";
-
 import {
   isSpreadsheetFormula,
   readFormula,
@@ -9,6 +8,7 @@ import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_FIELD_CLASS,
   ActivityCanvas,
@@ -16,7 +16,9 @@ import {
 } from "../_components/activity-canvas";
 import { CODE_INPUT_TEXT } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaExamples } from "./formula-examples";
 import { formulaPlaceholder } from "./formula-notation";
@@ -26,6 +28,8 @@ import { formulaResults, inputNames, passingSummary, patternState } from "./patt
 import { PatternStatus } from "./pattern-status";
 import { PatternTask } from "./pattern-task";
 import { type RegexProblem, RegexSampleList } from "./regex-samples";
+
+const patternSchema = z.string();
 
 type PatternTesterProps = ActivityRendererProps<"patternTester">;
 type Fields = PatternTesterProps["content"]["fields"];
@@ -119,13 +123,19 @@ function useRegexResults(
   return results;
 }
 
-export function PatternTesterActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-}: PatternTesterProps) {
+export function PatternTesterActivity(props: PatternTesterProps) {
+  if (props.preview) {
+    return (
+      <ActivityCanvas labelId={props.labelId}>
+        <PatternExamples fields={props.content.fields} pattern="" regexResults={null} />
+      </ActivityCanvas>
+    );
+  }
+
+  return <PatternExercise {...props} />;
+}
+
+function PatternExercise({ answer, content, labelId, onAnswerChange, phase }: PatternTesterProps) {
   const t = useExtracted();
   const inputId = useId();
   const { fields } = content;
@@ -133,7 +143,7 @@ export function PatternTesterActivity({
   const isRegex = fields.mode === "regex";
   const isExploring = phase === "explore";
 
-  const [pattern, setPattern] = useState(() => {
+  const [pattern, setPattern] = usePracticeState("pattern", patternSchema, () => {
     if (isExploring) {
       return fields.solution;
     }
@@ -151,6 +161,12 @@ export function PatternTesterActivity({
   });
 
   const summary = passingSummary(fields, pattern, regexResults);
+
+  usePracticeProgress(
+    summary?.passing ?? 0,
+    Boolean(pattern.trim() && summary && summary.passing < summary.total),
+  );
+
   const status = patternState({ fields, pattern, summary });
   const names = inputNames(fields);
 
@@ -245,7 +261,7 @@ export function PatternTesterActivity({
         </p>
       )}
 
-      {!isExploring && (
+      {!isExploring && !content.practice && (
         <PatternHints hints={fields.hints} isChecked={isChecked} literalNumbers={isRegex} />
       )}
 

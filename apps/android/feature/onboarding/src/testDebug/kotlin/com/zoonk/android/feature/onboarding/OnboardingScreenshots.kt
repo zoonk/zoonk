@@ -209,6 +209,30 @@ class OnboardingScreenshots {
         write("reveal-buddy-ready-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun learningSupport() {
+        val question =
+            ProfileQuestionView(
+                ProfileQuestion.LEARNING_SUPPORT,
+                emptyList(),
+                ProfileQuestionViewSaved(emptyList(), emptyList(), ""),
+                null,
+                1,
+            )
+        val view =
+            setupView(listOf("learningSupport", "plan")).let {
+                it.copy(profile = it.profile.copy(questions = listOf(question), memoryEnabled = false))
+            }
+        val api = FakeOnboardingApi().apply { setup = { view } }
+        compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
+        compose.waitForIdle()
+        write("support", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText(appString(R.string.profile_questions_short)).tapForRender()
+        compose.waitForIdle()
+        write("support-filled", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
     fun profileQuestionMenu() {
         val questions =
             listOf(ProfileQuestion.WATCH, ProfileQuestion.READ).map {

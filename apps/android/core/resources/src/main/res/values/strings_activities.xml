@@ -64,4 +64,13 @@
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Move up</string>
     <string name="activities_sortable_move_down">Move down</string>
+    <string name="activities_map_top_left">Top left</string>
+    <string name="activities_map_top_center">Top center</string>
+    <string name="activities_map_top_right">Top right</string>
+    <string name="activities_map_middle_left">Middle left</string>
+    <string name="activities_map_center">Center</string>
+    <string name="activities_map_middle_right">Middle right</string>
+    <string name="activities_map_bottom_left">Bottom left</string>
+    <string name="activities_map_bottom_center">Bottom center</string>
+    <string name="activities_map_bottom_right">Bottom right</string>
 </resources>

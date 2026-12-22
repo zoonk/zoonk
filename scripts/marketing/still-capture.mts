@@ -8,6 +8,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
+import { DEMO_SETTLE_MS, pressThrough } from "./demo-step.mts";
 
 export const STILLS_ROOT =
   process.env.ZOONK_STILLS_ROOT ?? resolve(import.meta.dirname, "../../apps/main");
@@ -30,9 +31,6 @@ type StillFile = { height: number; src: string; width: number };
  * on that surface (`--st-surface` in `posters.css`).
  */
 export const DARK_PIECE_SURFACE = ":root { --background: #15171f; }";
-
-/** Time for a late font or picture after the network goes quiet. */
-const SETTLE_MS = 800;
 
 const CAPTURE_IDLE_MS = 30_000;
 
@@ -83,14 +81,18 @@ export async function save({ image, name }: { image: Buffer; name: string }): Pr
   const hash = createHash("sha256").update(webp).digest("hex").slice(0, HASH_LENGTH);
   const file = `${name}-${hash}.webp`;
   const folder = join(STILLS, dirname(name));
-  const prefix = `${basename(name)}-`;
+
+  const earlier = new RegExp(
+    `^${RegExp.escape(basename(name))}-[0-9a-f]{${HASH_LENGTH}}\\.webp$`,
+    "u",
+  );
 
   await mkdir(folder, { recursive: true });
-  const earlier = await readdir(folder);
+  const files = await readdir(folder);
 
   await Promise.all(
-    earlier
-      .filter((entry) => entry.startsWith(prefix) && entry !== basename(file))
+    files
+      .filter((entry) => earlier.test(entry) && entry !== basename(file))
       .map((entry) => rm(join(folder, entry))),
   );
 
@@ -98,24 +100,7 @@ export async function save({ image, name }: { image: Buffer; name: string }): Pr
   return { height, src: `/marketing/stills/${file}`, width };
 }
 
-/**
- * A screen that opens on a step before the one it shows, such as a result's stars before its
- * feedback, says how many times to press Enter, the product's own way to the next step.
- */
-async function pressThrough(page: Page) {
-  const marker = page.locator("[data-still-enter]").first();
-  const marked = (await marker.count()) > 0;
-  const presses = marked ? Number(await marker.evaluate((node) => node.dataset.stillEnter)) : 0;
-
-  for (let press = 0; press < presses; press += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- Each press waits for the step it opens.
-    await page.keyboard.press("Enter");
-    // oxlint-disable-next-line no-await-in-loop -- As above.
-    await page.waitForTimeout(SETTLE_MS);
-  }
-}
-
-export type Size = { cut?: number; width: number };
+export type Size = { cut?: number; height?: number; width: number };
 
 const HTTP_CLIENT_ERROR = 400;
 const CAPTURE_ASSETS = new Set(["stylesheet", "image", "font"]);
@@ -180,7 +165,7 @@ export async function openScreen({
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
-    viewport: { height: MAX_HEIGHT, width: size.width },
+    viewport: { height: size.height ?? MAX_HEIGHT, width: size.width },
   });
 
   const page = await context.newPage();
@@ -200,7 +185,7 @@ export async function openScreen({
   }
 
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(SETTLE_MS);
+  await page.waitForTimeout(DEMO_SETTLE_MS);
   await pressThrough(page);
 
   await page.evaluate(() => {

@@ -11,6 +11,7 @@ private enum AccountDestination: Hashable {
   case certificates
   case createAccount
   case deleteAccount(AccountDeletionDestination)
+  case howYouLearn
   case memory
   case preferences
   case plus(AccountSubscription)
@@ -23,6 +24,7 @@ private enum AccountDestination: Hashable {
 enum AccountPage: Hashable {
   case aboutYou
   case certificates
+  case howYouLearn
   case memory
   case preferences
   case profile
@@ -33,8 +35,8 @@ extension AccountDestination {
   /// A page with nothing to show until someone logs in.
   fileprivate var needsAccount: Bool {
     switch self {
-    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .memory, .plus, .privacy,
-      .profile, .reminders:
+    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .howYouLearn, .memory, .plus,
+      .privacy, .profile, .reminders:
       true
     case .createAccount, .deleteAccount, .preferences, .subscription:
       false
@@ -49,6 +51,7 @@ extension AccountDestination {
     switch page {
     case .aboutYou: self = .aboutYou
     case .certificates: self = .certificates
+    case .howYouLearn: self = .howYouLearn
     case .memory: self = .memory
     case .preferences: self = .preferences
     case .profile: self = .profile
@@ -249,6 +252,8 @@ struct AccountSheet: View {
       }
     case .createAccount:
       LoginView()
+    case .howYouLearn:
+      HowYouLearnView()
     case .deleteAccount(let deletion):
       AccountDeletionView(
         email: deletion.email,
@@ -391,7 +396,8 @@ struct AccountSheet: View {
       }
     case .signedOut, .unavailable:
       switch path.last {
-      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount, .memory,
+      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount, .howYouLearn,
+        .memory,
         .plus, .preferences, .privacy, .profile, .reminders, .subscription:
         path.removeAll()
       case .deleteAccount, nil:
@@ -556,6 +562,14 @@ private struct SettingsHubView: View {
             if let profile = settings.profileQuestions.value {
               AboutYouValue(profile: profile)
             }
+          }
+        }
+
+        AccountSectionLink(destination: .howYouLearn, sectionOpen: sectionOpen) {
+          ListRow(HowYouLearnView.title) {
+            RowSymbol("lightbulb")
+          } trailing: {
+            EmptyView()
           }
         }
 

@@ -8,13 +8,20 @@ struct LineCrossingCanvas: View {
 
   /// How far the one moved line is, by its id; right or up is positive.
   @ActivityState private var offsets: [String: Double]
-  @State private var dragOrigin: Double?
+  @State private var chartWidth: CGFloat = 0
+  @Environment(\.dynamicTypeSize) private var textSize
+  @Environment(\.legibilityWeight) private var legibility
 
   init(context: ActivityCanvasContext, fields: LineCrossingFields) {
     self.context = context
     self.fields = fields
+    let readsX =
+      if case .numeric(_, _, _, _, _, _, let output) = context.check { output == "x" } else {
+        false
+      }
     _offsets = ActivityState(
-      wrappedValue: LineCrossingModel.restoredOffsets(fields, answer: context.answer), "offsets")
+      wrappedValue: LineCrossingModel.restoredOffsets(
+        fields, answer: context.answer, readsX: readsX), "offsets")
   }
 
   private var axis: LineCrossingModel.Axis { fields.axis }
@@ -57,7 +64,8 @@ struct LineCrossingCanvas: View {
 
     ChartsCanvas {
       LessonRichText(fields.change)
-        .typeStyle(.body)
+        .typeStyle(.smallPassage)
+        .foregroundStyle(.mutedForeground)
 
       chart(after: after, changes: changeText(yChange: yChange, xChange: xChange))
 
@@ -74,15 +82,34 @@ struct LineCrossingCanvas: View {
   private func chart(after: LineCrossingModel.Point, changes: String) -> some View {
     let domain = LineCrossingModel.domain(fields)
     let shifted = fields.lines.first { $0.id == fields.shift.line }
+    let before = crossing([:])
+    let xs = guideTicks(
+      after.x, ticks: ChartsAxis.ticks(domain.min.x...domain.max.x), span: domain.size.x)
+    let yTicks = ChartsAxis.ticks(domain.min.y...domain.max.y)
+    let ys = guideTicks(after.y, ticks: yTicks, span: domain.size.y)
+    let units: (x: String?, y: String?) =
+      if case .numeric(_, _, _, let unit, _, _, let output) = context.check {
+        output == "x" ? (unit, nil) : (nil, unit)
+      } else {
+        (nil, nil)
+      }
+    let room = ChartsAxis.valueRoom(
+      yTicks.map { ActivityNumberFormat.format($0, unit: units.y) }, textSize: textSize,
+      legibility: legibility)
 
-    let xs = guideTicks(after.x, upper: domain.x)
-    let ys = guideTicks(after.y, upper: domain.y)
     return Chart {
+      RuleMark(x: .value(verbatim: "x", domain.min.x))
+        .foregroundStyle(Color(.foreground).opacity(0.4))
+        .lineStyle(StrokeStyle(lineWidth: 1.5))
+      RuleMark(y: .value(verbatim: "y", domain.min.y))
+        .foregroundStyle(Color(.foreground).opacity(0.4))
+        .lineStyle(StrokeStyle(lineWidth: 1.5))
+
       if isMoved {
         ForEach(fields.lines.filter { offsets[$0.id, default: 0] != 0 }) { field in
           segmentMarks(line(field, [:]), domain: domain, series: "before-\(field.id)")
-            .foregroundStyle(Color.mutedForeground.opacity(0.5))
-            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            .foregroundStyle(Color.mutedForeground)
+            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
         }
       }
 
@@ -91,40 +118,43 @@ struct LineCrossingCanvas: View {
           line(shifted, [shifted.id: realOffset]), domain: domain, series: "answer"
         )
         .foregroundStyle(Color.success)
-        .lineStyle(StrokeStyle(lineWidth: 4, dash: [8, 4]))
+        .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round, dash: [5, 5]))
       }
 
       ForEach(Array(fields.lines.enumerated()), id: \.element.id) { index, field in
         segmentMarks(line(field, offsets), domain: domain, series: field.id)
           .foregroundStyle(index == 0 ? Color.vizHighlight : Color.vizSecondary)
-          .lineStyle(StrokeStyle(lineWidth: 2.5))
-
+          .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
       }
 
       RuleMark(
-        x: .value(verbatim: "x", after.x), yStart: .value(verbatim: "y", 0),
+        x: .value(verbatim: "x", after.x), yStart: .value(verbatim: "y", domain.min.y),
         yEnd: .value(verbatim: "y", after.y)
       )
-      .foregroundStyle(.mutedForeground)
+      .foregroundStyle(Color(.foreground).opacity(0.6))
       .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
       RuleMark(
-        xStart: .value(verbatim: "x", 0), xEnd: .value(verbatim: "x", after.x),
+        xStart: .value(verbatim: "x", domain.min.x), xEnd: .value(verbatim: "x", after.x),
         y: .value(verbatim: "y", after.y)
       )
-      .foregroundStyle(.mutedForeground)
+      .foregroundStyle(Color(.foreground).opacity(0.6))
       .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-
-      // After its guide lines, so their dashes end under it instead of across it.
-      PointMark(x: .value(verbatim: "x", after.x), y: .value(verbatim: "y", after.y))
-        .foregroundStyle(.primary)
-        .symbolSize(70)
     }
-    .chartXScale(domain: 0...domain.x)
-    .chartYScale(domain: 0...domain.y)
-    .chartPlotStyle { plot in plot.frame(minHeight: 248).clipped() }
-    .chartsXAxis(domain: 0...domain.x, choices: [xs, [after.x]]) { ActivityNumberFormat.format($0) }
+    .chartXScale(domain: domain.min.x...domain.max.x)
+    .chartYScale(domain: domain.min.y...domain.max.y)
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      chartWidth = $0
+    }
+    .chartPlotStyle { plot in
+      plot.frame(height: min(280, max(240, (chartWidth * 280 / 448).rounded())) - 48).clipped()
+    }
+    .chartsXAxis(domain: domain.min.x...domain.max.x, choices: [xs, [after.x]]) {
+      ActivityNumberFormat.format($0, unit: units.x)
+    }
     .chartYAxis {
-      ChartsAxis.values(ticks: ys) { ActivityNumberFormat.format($0) }
+      ChartsAxis.values(ticks: ys, room: room) { ActivityNumberFormat.format($0, unit: units.y) }
     }
     .chartsMarksHidden()
     .chartOverlay { proxy in
@@ -162,50 +192,56 @@ struct LineCrossingCanvas: View {
                 segment: segment(line(field, [field.id: realOffset])), color: .successText,
                 isUpper: false)
             }.map { [$0] } ?? []
-          let positions = LineCrossingModel.handles(
-            fields, offsets: offsets, plot: .init(x: plot.width, y: plot.height),
-            radius: ChartsHandle.radius + 2)
-          let handles = positions.map { position in
-            let center = point(position)
-            let radius = ChartsHandle.radius + 3
+          let slides = LineCrossingModel.slides(
+            fields, plot: .init(x: plot.width, y: plot.height))
+          let positions = zip(fields.lines, slides).map { field, slide in
+            point(slide.at(offsets[field.id] ?? 0))
+          }
+          let handles = positions.map { center in
+            let radius = LineCrossingHandle.radius + LineCrossingHandle.stroke / 2
             return CGRect(
               x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
           }
           let cross = point(after)
+          let dot = LineCrossingDot.radius + 1
+          let dots = (isMoved ? [cross, point(before)] : [cross]).map { center in
+            CGRect(x: center.x - dot, y: center.y - dot, width: dot * 2, height: dot * 2)
+          }
           LineCrossingLabels(
             items: names + beforeNames + revealed, shownCount: names.count + beforeNames.count,
             plot: plot,
             guides: [
               .init(from: CGPoint(x: cross.x, y: plot.maxY), to: cross),
               .init(from: CGPoint(x: plot.minX, y: cross.y), to: cross),
-            ], obstacles: handles + [CGRect(x: cross.x - 7, y: cross.y - 7, width: 14, height: 14)]
+            ],
+            obstacles: handles + dots
           )
-          ForEach(Array(fields.lines.enumerated()), id: \.element.id) { index, field in
-            if positions.indices.contains(index) {
-              handle(
-                field, index: index, proxy: proxy, plot: plot, domain: domain, changes: changes,
-                position: positions[index])
-            }
+          ForEach(Array(zip(fields.lines, slides).enumerated()), id: \.element.0.id) {
+            index, pair in
+            handle(
+              pair.0, slide: pair.1, index: index, at: positions[index], point: point,
+              changes: changes)
           }
+          if isMoved {
+            LineCrossingDot(isBefore: true).position(point(before))
+          }
+          LineCrossingDot(isBefore: false).position(cross)
         }
       }
       .coordinateSpace(.named(ChartsPlot.space))
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: summary(changes: changes)))
-    .chartsAxisTitles(
-      x: fields.xLabel, y: fields.yLabel,
-      values: ys.map { ActivityNumberFormat.format($0) }
-    )
+    .chartsAxisTitles(x: fields.xLabel, y: fields.yLabel, room: room)
     .chartsPlotText()
   }
 
-  private func guideTicks(_ value: Double, upper: Double) -> [Double] {
-    (ChartsAxis.ticks(0...upper).filter { abs($0 - value) >= upper * 0.12 } + [value]).sorted()
+  private func guideTicks(_ value: Double, ticks: [Double], span: Double) -> [Double] {
+    (ticks.filter { abs($0 - value) >= span * 0.12 } + [value]).sorted()
   }
 
   private func segmentMarks(
-    _ line: LineCrossingModel.Line, domain: LineCrossingModel.Point, series: String
+    _ line: LineCrossingModel.Line, domain: LineCrossingModel.Domain, series: String
   )
     -> some ChartContent
   {
@@ -219,55 +255,32 @@ struct LineCrossingCanvas: View {
   }
 
   private func handle(
-    _ field: LineCrossingFields.Line, index: Int, proxy: ChartProxy, plot: CGRect,
-    domain: LineCrossingModel.Point, changes: String, position: LineCrossingModel.Point
+    _ field: LineCrossingFields.Line, slide: LineCrossingModel.Slide, index: Int,
+    at center: CGPoint,
+    point: @escaping (LineCrossingModel.Point) -> CGPoint, changes: String
   ) -> some View {
-    let point = CGPoint(
-      x: plot.minX + (proxy.position(forX: position.x) ?? 0),
-      y: plot.minY + (proxy.position(forY: position.y) ?? 0))
-    let range = LineCrossingModel.range(fields.shift.amount)
     let offset = offsets[field.id] ?? 0
 
-    return ChartsHandle(tint: index == 0 ? .vizHighlight : .vizSecondary, isEnabled: !isChecked)
-      .overlay {
-        Image(systemName: "chevron.up.chevron.down")
-          .font(.system(size: 11, weight: .bold))
-          .foregroundStyle(.background)
-          .rotationEffect(.degrees(axis == .horizontal ? 90 : 0))
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
+    return LineCrossingHandle(
+      tint: index == 0 ? .vizHighlight : .vizSecondary, axis: axis
+    )
+    .chartsAdjustable(
+      label: Text(
+        "Move the line \(field.label)", tableName: "ActivitiesCharts"),
+      value: [movedText(field, offset: offset), changes].joinedSentences(), isEnabled: !isChecked,
+      drag: { location in
+        let nearest = slide.nearest { stop in
+          let spot = point(stop)
+          return hypot(spot.x - location.x, spot.y - location.y)
+        }
+        if let nearest { move(field.id, to: nearest) }
       }
-      .chartsAdjustable(
-        label: Text(
-          "Move the line \(field.label)", tableName: "ActivitiesCharts"),
-        value: [movedText(field, offset: offset), changes].joinedSentences(), isEnabled: !isChecked
-      ) { steps in
-        move(field.id, to: offset + Double(steps) * range.step)
-      }
-      .gesture(
-        DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-          .onChanged { drag in
-            let origin = dragOrigin ?? offset
-            dragOrigin = origin
-            let delta: Double? =
-              switch axis {
-              case .horizontal:
-                proxy.value(atX: drag.location.x - plot.minX).flatMap { (now: Double) in
-                  proxy.value(atX: drag.startLocation.x - plot.minX).map { now - $0 }
-                }
-              case .vertical:
-                proxy.value(atY: drag.location.y - plot.minY).flatMap { (now: Double) in
-                  proxy.value(atY: drag.startLocation.y - plot.minY).map { now - $0 }
-                }
-              }
-            if let delta {
-              move(field.id, to: origin + delta)
-            }
-          }
-          .onEnded { _ in dragOrigin = nil },
-        isEnabled: !isChecked
-      )
-      .position(point)
+    ) { steps in
+      let at = slide.offsets.firstIndex { $0 >= offset } ?? 0
+      let next = min(max(at + steps, 0), slide.offsets.count - 1)
+      move(field.id, to: slide.offsets[next])
+    }
+    .position(center)
   }
 
   /// Only one line moves at a time, so the answer names one line and one direction.
@@ -380,6 +393,66 @@ struct LineCrossingCanvas: View {
   }
 }
 
+private struct LineCrossingHandle: View {
+  static let radius: CGFloat = 14
+  static let stroke: CGFloat = 2.5
+
+  let tint: Color
+  let axis: LineCrossingModel.Axis
+
+  var body: some View {
+    let size = Self.radius * 2
+
+    Circle()
+      .fill(Color(.background))
+      .overlay { Circle().stroke(tint, lineWidth: Self.stroke) }
+      .overlay {
+        Canvas { context, canvas in
+          let (cx, cy, arm) = (canvas.width / 2, canvas.height / 2, 4.0)
+          var path = Path()
+          if axis == .horizontal {
+            path.move(to: CGPoint(x: cx - 2, y: cy - arm))
+            path.addLine(to: CGPoint(x: cx - 2 - arm, y: cy))
+            path.addLine(to: CGPoint(x: cx - 2, y: cy + arm))
+            path.move(to: CGPoint(x: cx + 2, y: cy - arm))
+            path.addLine(to: CGPoint(x: cx + 2 + arm, y: cy))
+            path.addLine(to: CGPoint(x: cx + 2, y: cy + arm))
+          } else {
+            path.move(to: CGPoint(x: cx - arm, y: cy - 2))
+            path.addLine(to: CGPoint(x: cx, y: cy - 2 - arm))
+            path.addLine(to: CGPoint(x: cx + arm, y: cy - 2))
+            path.move(to: CGPoint(x: cx - arm, y: cy + 2))
+            path.addLine(to: CGPoint(x: cx, y: cy + 2 + arm))
+            path.addLine(to: CGPoint(x: cx + arm, y: cy + 2))
+          }
+          context.stroke(
+            path, with: .color(tint),
+            style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+        }
+      }
+      .frame(width: size, height: size)
+      .frame(width: 44, height: 44)
+      .contentShape(.circle)
+  }
+}
+
+private struct LineCrossingDot: View {
+  static let radius: CGFloat = 6
+
+  let isBefore: Bool
+
+  var body: some View {
+    Circle()
+      .fill(isBefore ? Color(.background) : Color(.foreground))
+      .overlay {
+        Circle().stroke(isBefore ? Color.mutedForeground : Color(.background), lineWidth: 2)
+      }
+      .frame(width: Self.radius * 2, height: Self.radius * 2)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+  }
+}
+
 private struct LineCrossingLabels: View {
   struct Item: Identifiable, Sendable {
     let id: String
@@ -427,7 +500,7 @@ private struct LineCrossingNamesLayout: Layout {
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    let area = plot.insetBy(dx: 3, dy: 3)
+    let area = plot
     let labels = zip(items, subviews).enumerated().map { index, pair in
       let (item, view) = pair
       // The revealed name can wrap into the space between the names already shown.

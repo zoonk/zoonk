@@ -43,6 +43,7 @@ import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -213,7 +214,8 @@ class ActivityScreenshots {
         )
 
     private fun states(shot: Shot): List<Pair<String, LessonPlayerState>> {
-        val started = started(ActivityFixtures.step(shot.fixture, id = "act"))
+        val initial = started(ActivityFixtures.step(shot.fixture, id = "act"))
+        val started = if (initial.bridge) reduce(initial, LessonAction.Continue, 0) else initial
         val answered = shot.answer?.let { reduce(started, LessonAction.SelectAnswer("act", LessonAnswer.Activity(it)), 0) } ?: started
         val checked =
             listOf(
@@ -222,10 +224,12 @@ class ActivityScreenshots {
                     "act",
                     checkResult(
                         shot.isCorrect,
-                        feedback = shot.graded?.second,
+                        feedback =
+                            shot.graded?.second
+                                ?: ActivityFixtures.missedCheck(shot.fixture)?.second?.takeIf { shot.fixture.startsWith("scene") },
                         expected = ActivityFixtures.expected(shot.fixture),
                         correctAnswer = shot.graded?.first,
-                    ).toStepResult(null),
+                    ).copy(readings = ActivityFixtures.readings(shot.fixture)).toStepResult(null),
                     counts = true,
                 ),
             ).fold(answered) { state, action -> reduce(state, action, 0) }

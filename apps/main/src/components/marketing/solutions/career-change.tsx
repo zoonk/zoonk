@@ -5,6 +5,7 @@ import { type PropName, type Tone } from "@/lib/public/tones";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { getSpeechIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Poster, Prop, Scene } from "../poster";
 import { Field, Headline, em } from "../poster-field";
@@ -189,10 +190,11 @@ async function Jobs() {
 
 /** What does the job ask for, how do I learn it, what can I skip, and how do I show it. */
 export async function getCareerChangeSolution(): Promise<SolutionContent> {
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, aiQuestion, handsOn] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
+    getSpeechIdea(),
   ]);
 
   return {
@@ -276,6 +278,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
         ),
         tone: "blue",
       },
+      { ...handsOn, feature: "hands-on-practice", tone: "mint" },
     ],
     mood: "happy",
     problem: <Jobs />,

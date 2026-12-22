@@ -99,6 +99,7 @@ sealed interface StepContent {
         val content: ActivityStepContent,
         val frame: ActivityFrame,
         val baseMap: ActivityBaseMap? = null,
+        val offersSolution: Boolean = false,
         val roundedAnswer: ActivityRoundedAnswer? = null,
         val minTolerance: ActivityTolerance? = null,
         val codeLanguage: CodeLanguageDescriptor? = null,
@@ -225,6 +226,7 @@ data class ActivityFrame(
     val prompt: String,
     val check: ActivityCheck,
     val data: ActivityData? = null,
+    val practice: com.zoonk.api.models.ActivityPractice? = null,
     @kotlinx.serialization.Transient val hasSupportedCanvas: Boolean = true,
 )
 

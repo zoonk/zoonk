@@ -1,6 +1,7 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { getExperimentIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
 import { em } from "../poster-field";
@@ -77,10 +78,11 @@ async function SchoolHero() {
 
 /** Will it follow my class, will it fit around it, will I be ready for the test, and my essays. */
 export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
-  const [t, goals, freeQuestion] = await Promise.all([
+  const [t, goals, freeQuestion, handsOn] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getFreeQuestion(),
+    getExperimentIdea(),
   ]);
 
   return {
@@ -188,6 +190,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
         ),
         tone: "mint",
       },
+      { ...handsOn, feature: "hands-on-practice", tone: "sky" },
     ],
     mood: "think",
     problem: (

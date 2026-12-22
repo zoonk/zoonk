@@ -77,8 +77,7 @@ function parseObject(content: string): JsonObject | null {
 }
 
 /**
- * Only an activity's prompt and check are prose every template shares. Its fields hold code,
- * expected output, trace values, data and labels other fields refer to, which code runs or
+ * An activity's fields hold code, expected output, trace values, data and labels other fields refer to, which code runs or
  * compares character for character, so they never change.
  */
 function mapActivityProse({
@@ -91,13 +90,30 @@ function mapActivityProse({
     return content;
   }
 
-  const { check } = parsed;
+  const { check, practice } = parsed;
 
   const hasQuestion = isJsonObject(check) && (check.kind === "choice" || check.kind === "numeric");
 
   const prose = {
     ...mapProse(parsed, "prompt", hasQuestion ? rewrites.ask : rewrites.prose),
     ...(isJsonObject(check) && { check: mapCheckProse(check, rewrites) }),
+    ...(isJsonObject(practice) && {
+      practice: {
+        ...practice,
+        ...(isJsonObject(practice.bridge) && {
+          bridge: mapProse(
+            mapProse(practice.bridge, "title", rewrites.label),
+            "text",
+            rewrites.prose,
+          ),
+        }),
+        ...(Array.isArray(practice.hints) && {
+          hints: practice.hints.map((hint) =>
+            isJsonObject(hint) ? mapProse(hint, "text", rewrites.prose) : hint,
+          ),
+        }),
+      },
+    }),
   };
 
   const written = JSON.stringify(prose);

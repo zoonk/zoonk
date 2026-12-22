@@ -10,7 +10,10 @@ import { type CompletionStory } from "@zoonk/core/sessions/completion-story-cont
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
-import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
+import {
+  type LessonRunAnswers,
+  type LessonTutorConfig,
+} from "@zoonk/player/lesson/lesson-player-types";
 import { PreviewAction } from "@zoonk/player/preview/preview-action";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -20,7 +23,12 @@ import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { getExampleTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useMemo } from "react";
-import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
+import {
+  type DemoLessonStory,
+  type DemoQuestion,
+  type DemoReadings,
+  type DemoStep,
+} from "./demo-exam-lesson";
 import { DEMO_BUDDY } from "./demo-tutor";
 import { type DemoLessonTutor } from "./demo-tutor-story";
 
@@ -67,7 +75,7 @@ function toCheck({
 function buildStep(step: DemoStep, id: string, position: number): PlayableLibraryStep {
   switch (step.kind) {
     case "activity":
-      return activityStep({ content: step.content, id });
+      return activityStep({ content: step.content, id, optionPictures: step.optionPictures });
     case "check":
       return toCheck({ id, position, question: step.question });
     case "explanation":
@@ -85,8 +93,59 @@ function toStep(step: DemoStep, position: number): PlayableLibraryStep {
   return { ...buildStep(step, demoStepId(position), position), position };
 }
 
+/** What the learner did on a practice that opens on its result. */
+function practiceAnswer(readings: DemoReadings): LessonRunAnswers[number]["answer"] {
+  switch (readings.kind) {
+    case "shortWriting":
+      return {
+        answer: {
+          kind: "assignment",
+          pairs: Object.fromEntries(readings.parts.map(({ id, text }) => [id, text])),
+        },
+        kind: "activity",
+      };
+    case "sketch":
+      return { answer: { kind: "sketch", strokes: readings.strokes }, kind: "activity" };
+    case "speak":
+      return null;
+    default:
+      throw new Error("Unknown practice");
+  }
+}
+
+function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined {
+  if (step?.kind !== "activity" || !step.readings) {
+    return;
+  }
+
+  const { readings } = step;
+
+  return [
+    {
+      answer: practiceAnswer(readings),
+      answeredAt: "2026-11-18T18:30:00.000Z",
+      isCorrect: false,
+      result: {
+        answerText: readings.kind === "speak" ? readings.transcript : null,
+        checked: false,
+        correctAnswer: null,
+        corrections: [],
+        expected: null,
+        feedback: null,
+        isCorrect: false,
+        keyPoints: null,
+        readings,
+        savedMistake: false,
+        score: null,
+        spelling: null,
+      },
+      stepId: demoStepId(0),
+    },
+  ];
+}
+
 type DemoLessonProps = {
-  answered: boolean;
+  answered: boolean | "selected";
   /** Opens on the lesson's end with this story: its one screen is read, so the lesson finishes. */
   finished: CompletionStory | null;
   back: string;
@@ -130,8 +189,10 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
     [language, lesson],
   );
 
+  const resume = useMemo(() => savedPractice(lesson.steps[0]), [lesson.steps]);
+
   const adapters = useMemo(() => {
-    const local = localAdapters(playable);
+    const local = localAdapters(playable, resume);
 
     if (!finished) {
       return local;
@@ -147,7 +208,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
           : outcome;
       },
     };
-  }, [finished, playable]);
+  }, [finished, playable, resume]);
 
   const [first] = playable.steps;
   const firstAnswer = answered && first ? rightAnswer(first) : null;
@@ -158,6 +219,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         adapters={adapters}
         firstAnswer={firstAnswer}
         lesson={playable}
+        resume={resume}
         linkComponent={Link}
         routes={{
           exit: back,
@@ -171,7 +233,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <PreviewAction action="check" enabled={firstAnswer !== null} />
+        <PreviewAction action="check" enabled={answered === true && firstAnswer !== null} />
         <PreviewAction action="continue" enabled={finished !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>

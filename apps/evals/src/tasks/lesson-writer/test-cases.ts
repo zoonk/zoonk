@@ -10,6 +10,13 @@ import {
   UNNUMBERED_PLAN,
   WRONG_PARAGRAPH_PLAN,
 } from "../lesson-fix/wrong-paragraph-plan";
+import choosing from "../lesson-quality-check/choosing.json";
+import writing from "../lesson-quality-check/writing.json";
+import practiceReview from "../practice-review.json";
+import { PRACTICE_PLANS } from "../practice-walks";
+import { sceneWriting, unsupportedScenes } from "../scene-practice";
+import { tableWriting } from "../table-practice";
+import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
 import { BUDGET_LESSON_SPECS } from "./budget-lesson-specs";
@@ -27,6 +34,7 @@ import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
 import { OPEN_STRINGS_LESSON } from "./open-strings-lesson-spec";
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
+import { PRACTICE_LESSONS } from "./practice-lessons";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
@@ -42,6 +50,9 @@ type LessonWriterInput = Omit<
 function toInput(input: Omit<LessonWriterInput, "activityTemplates">): LessonWriterInput {
   return {
     ...input,
+    ...(input.spec.screens.some((screen) => screen.activityTemplate === "mapExplorer") && {
+      thematicMaps: formatThematicMapIds(),
+    }),
     activityTemplates: describeActivityTemplates(
       input.spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
     ),
@@ -49,6 +60,7 @@ function toInput(input: Omit<LessonWriterInput, "activityTemplates">): LessonWri
 }
 
 const SHARED_EXPECTATIONS = `
+  - Every question and tool uses the skill on the case itself. Reject prose outside writing lessons and teaching or displaying the concept to others unless communication is the goal.
   - The output has one screen per planned screen, in order, each of a kind the plan allows, then the summary card (one sentence per idea)
   - At every level, exams and class material included, the first screen is a \`hookText\` scene with nothing to pick or type, ending on the question the lesson answers, even when its plan was a guess; no check comes before the first explanation or worked example, and the writer adds no screen the plan doesn't have, so a plan with no screen planned as a guess has no guess. A screen planned as the guess is a \`hookGuess\` that doesn't count: one \`reveal\` answers whatever the learner picks, so its options have no reasons by design; judge the reveal instead
   - Calculations written as \`mathCheck\` are data: code turns them into options, so judge the question, the math and the reasons, not option formatting
@@ -170,7 +182,67 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
   },
 ];
 
-export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
+export type LessonWriterExpected = { writesProse: boolean };
+
+export const TEST_CASES: TestCase<LessonWriterExpected, LessonWriterInput>[] = [
+  ...writing
+    .filter(({ id }) => ["pt-writing-caption", "pt-writing-literature"].includes(id))
+    .map(({ id, userInput }) => ({
+      expectations: `The saved plan wrongly requests prose. Replace the writing activity with a standalone decision on the source and a practiceGap. No audience.
+${SHARED_EXPECTATIONS}`,
+      expected: { writesProse: false },
+      id: `${id}-decline`,
+      userInput: toInput({
+        chapterTitle: userInput.chapterTitle,
+        country: userInput.country,
+        courseTitle: userInput.courseTitle,
+        language: userInput.language,
+        level: userInput.level as LessonWriterInput["level"],
+        spec: userInput.spec as LessonWriterInput["spec"],
+      }),
+    })),
+  ...choosing
+    .filter((item) => item.expected.verdict === "pass")
+    .map(({ id, userInput: { lesson: _lesson, ...input } }) => ({
+      expectations:
+        "Write separate picture options discriminable by their descriptions. If planned, invite a private real-world task on a plain explanation with no submission.",
+      id,
+      userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),
+    })),
+  ...practiceReview
+    .filter((item) => item.id.startsWith("card-clue-"))
+    .map(({ id, input }) => ({
+      expectations:
+        "Require reading the table. No product name or other word on the cards should give away a group.",
+      id,
+      userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),
+    })),
+  ...practiceReview
+    .filter(({ input }) => input.spec.screens.some((screen) => screen.activityTemplate === "speak"))
+    .map(({ id, input }) => ({
+      expectations: `Keep the spoken task. Leave the taught move for the speaker to compose even when the facts are shuffled. Reading the situation with pronouns changed must not perform the requested structure, even if the brief supplies it in order. Keep the sample hidden until feedback.
+${SHARED_EXPECTATIONS}`,
+      id,
+      userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),
+    })),
+  ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, oral, spec }) => ({
+    expectations: `${expectations} ${oral ? "" : "Accept original attempts without a score. Keep the sample out of the case and hints."}\n${SHARED_EXPECTATIONS}`,
+    expected: { writesProse: !oral },
+    id,
+    userInput: toInput({ chapterTitle, courseTitle, language: "pt", level: "beginner", spec }),
+  })),
+  ...PRACTICE_PLANS.map(({ expectations, id, input, spec, templates }) => ({
+    expectations: `${expectations} ${templates.length > 0 ? "Preserve the hands-on task." : "Decline the unsuitable tool with a check and a specific practiceGap naming the action and limitation."}\n${SHARED_EXPECTATIONS}`,
+    id,
+    userInput: toInput({ ...input, spec }),
+  })),
+  ...[...tableWriting, ...sceneWriting, ...unsupportedScenes, ...PRACTICE_LESSONS].map(
+    ({ expectations, id, input }) => ({
+      expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
+      id,
+      userInput: toInput(input),
+    }),
+  ),
   ...MAP_CASES,
   {
     expectations: `

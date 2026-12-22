@@ -1,9 +1,6 @@
 import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
-import {
-  displayDigits,
-  roundForDisplay,
-  useFormatNumber,
-} from "@zoonk/learn/_utils/use-format-number";
+import { type PlotPoint } from "@zoonk/core/library/activities/expression/sample-formula";
+import { displayDigits, roundForDisplay } from "@zoonk/learn/_utils/use-format-number";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import {
@@ -14,7 +11,6 @@ import {
   stableDomain,
   startingValues,
 } from "../_utils/formula-model";
-import { type PlotPoint } from "../_utils/sample-formula";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;
@@ -54,13 +50,19 @@ function eventsOff(fields: Fields): Record<string, number> {
  * sits on the drawn curve. Before Check it opens at its own starting values even with an answer,
  * since the check's inputs would read out the expected value.
  */
-export function startingModel({ content, phase }: Pick<FormulaModelProps, "content" | "phase">): {
+export function startingModel({
+  content,
+  phase,
+  positions,
+}: Pick<FormulaModelProps, "content" | "phase"> & { positions?: ModelValues }): {
   events: ModelValues;
   sliders: ModelValues;
 } {
   const { check, fields } = content;
   const inputs = phase === "checked" && check.kind === "numeric" ? (check.inputs ?? []) : [];
-  const given: ModelValues = Object.fromEntries(inputs.map((input) => [input.name, input.value]));
+
+  const given: ModelValues =
+    positions ?? Object.fromEntries(inputs.map((input) => [input.name, input.value]));
 
   return {
     events: Object.fromEntries(
@@ -94,12 +96,37 @@ function baselineValues({
     : null;
 }
 
-function shownChange(output: Output, value: number | null, before: number | null): Change | null {
+/**
+ * A reading shown at the answer's places changes by the difference of the two readings as shown,
+ * at those places, so 0.2 A to 0.3 A is +0.1 A and two equal readings show no change.
+ */
+function shownChange({
+  before,
+  output,
+  places,
+  value,
+}: {
+  before: number | null;
+  output: Output;
+  places?: number;
+  value: number | null;
+}): Change | null {
   if (value === null || before === null) {
     return null;
   }
 
   const { unit } = output;
+
+  if (places !== undefined) {
+    const amount = roundForDisplay(
+      roundForDisplay(value, unit, places) - roundForDisplay(before, unit, places),
+      unit,
+      places,
+    );
+
+    return amount === 0 ? null : { amount, digits: places };
+  }
+
   const amount = roundForDisplay(value, unit) - roundForDisplay(before, unit);
   const shared = Math.min(displayDigits(value, unit), displayDigits(before, unit));
 
@@ -163,6 +190,8 @@ export function modelView({
   sliders: ModelValues;
 }): ModelView {
   const { fields } = content;
+  const places = getActivityRoundedAnswer(content)?.places ?? undefined;
+  const placesOf = (output: Output) => (output.id === charted.id ? places : undefined);
   const now = { ...sliders, ...events };
   const x = sliders[axis.name] ?? axis.initial;
   const baseline = baselineValues({ axisName: axis.name, events, fields, sliders });
@@ -182,8 +211,9 @@ export function modelView({
 
   const readouts = fields.outputs.map((output) => {
     const value = outputAt(output, now);
-    const before = readoutBaseline ? outputAt(output, readoutBaseline.values) : null;
-    return { before, change: shownChange(output, value, before), output, value };
+    const before = baseline?.kind === "whatIf" ? outputAt(output, baseline.values) : null;
+    const change = shownChange({ before, output, places: placesOf(output), value });
+    return { before, change, output, value };
   });
 
   const comparedY =
@@ -204,7 +234,10 @@ export function modelView({
         ? null
         : { x: fields.compareAt, y: comparedY },
     current: curveAt(now),
-    delta: baseline?.kind === "whatIf" ? shownChange(charted, chartedNow, chartedBefore) : null,
+    delta:
+      baseline?.kind === "whatIf"
+        ? shownChange({ before: chartedBefore, output: charted, places, value: chartedNow })
+        : null,
     readoutBaseline,
     readouts,
     x,
@@ -222,18 +255,13 @@ export function useModelReadouts({
   view: ModelView;
 }) {
   const t = useExtracted();
-  const format = useFormatNumber();
 
   function changeNote({ before, change, output }: Readout) {
-    if (!change) {
+    if (!change || output.states) {
       return null;
     }
 
-    return view.readoutBaseline?.kind === "whatIf"
-      ? t("{value} before", { value: formatOutput(output, before) })
-      : t("{change} from the start", {
-          change: format(change.amount, changeFormat(change, output.unit)),
-        });
+    return t("{value} before", { value: formatOutput(output, before) });
   }
 
   return view.readouts.map((readout) => ({

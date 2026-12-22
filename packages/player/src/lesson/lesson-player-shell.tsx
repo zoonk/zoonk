@@ -8,6 +8,7 @@ import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
@@ -15,7 +16,7 @@ import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
-import { LessonAside } from "./lesson-aside";
+import { BuddyAside, LessonAside } from "./lesson-aside";
 import { LessonMapScreen } from "./lesson-map-screen";
 import {
   LessonPlayerRuntimeContext,
@@ -32,6 +33,10 @@ import { useLessonKeyboard } from "./use-lesson-keyboard";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
+
+const ReopenSketch = lazy(() =>
+  import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
+);
 
 const LessonCompletionMoment = lazy(() =>
   import("./completion/lesson-completion-moment").then((mod) => ({
@@ -90,6 +95,12 @@ function LessonContent() {
       <Suspense fallback={<PendingMoment action={t("Continue")} />}>
         <LessonCompletion />
       </Suspense>
+    );
+  }
+
+  if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
+    return (
+      <SpeakScreen key={screen.step.id} stepId={screen.step.id} content={screen.step.content} />
     );
   }
 
@@ -167,6 +178,50 @@ function LessonScreen({
 }
 
 export function LessonPlayerShell() {
+  const t = useExtracted();
+  const { deferred } = useLessonPlayerConfig();
+  const step = deferred?.step;
+
+  if (
+    deferred &&
+    step?.kind === "activity" &&
+    (step.content.template === "speak" || step.content.template === "sketch")
+  ) {
+    const aside = getTaskAsideRootProps();
+
+    return (
+      <QuestionOptionProvider>
+        <div
+          className={cn("bg-background flex h-dvh flex-col", aside.className)}
+          data-aside={aside["data-aside"]}
+          data-slot="lesson-player"
+        >
+          <LessonPlayerHeader saves={null} />
+          {step.content.template === "sketch" ? (
+            <Suspense fallback={<PendingMoment action={t("Open practice")} />}>
+              <ReopenSketch
+                step={step}
+                content={step.content}
+                runId={deferred.runId}
+                dismiss={deferred.dismiss}
+              />
+            </Suspense>
+          ) : (
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <SpeakScreen
+                content={step.content}
+                stepId={step.id}
+                reopened={deferred.runId}
+                dismiss={deferred.dismiss}
+              />
+            </main>
+          )}
+          <BuddyAside />
+        </div>
+      </QuestionOptionProvider>
+    );
+  }
+
   return (
     <QuestionOptionProvider>
       <LessonPlayerFrame />

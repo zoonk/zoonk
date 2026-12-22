@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let argumentBuilder = ActivityRenderer(
     template: "argumentBuilder",
-    grade: ActivityExpectedAnswer.grader(ArgumentFields.self) { .selection($0.strongIds) },
+    expected: { .selection($0.strongIds) },
     explain: { (checked: ActivityChecked, fields: ArgumentFields) in
       AnyView(ArgumentBuilderExplain(fields: fields, ids: checked.answer?.ids ?? []))
     },
@@ -82,7 +82,7 @@ private struct ArgumentBuilderCanvas: View {
         VStack(alignment: .leading, spacing: 2) {
           Text("Claim", tableName: "Activities")
             .typeStyle(.meta.weight(.semibold))
-            .foregroundStyle(.mutedForeground)
+            .foregroundStyle(.vizAccent)
           LessonRichText(fields.claim)
             .typeWeight(.medium)
         }
@@ -154,7 +154,7 @@ private struct ArgumentBuilderCanvas: View {
     let verdict: ActivityTileMark = isChecked ? (isStrong == true ? .right : .wrong) : .plain
 
     let verdictColor = isStrong == true ? Color.successText : Color.destructiveText
-    let labelColor = isOpen || filled != nil ? Color(.foreground) : .mutedForeground
+    let labelColor = isOpen || filled != nil ? Color.vizAccent : .mutedForeground
 
     let title =
       label
@@ -224,13 +224,15 @@ private struct ArgumentBuilderCanvas: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(12)
     .background(
-      slotFill(verdict: verdict, isFilled: filled != nil), in: .rect(cornerRadius: Radius.xl)
+      slotFill(
+        verdict: verdict, isFilled: filled != nil, isOpen: isOpen, isTargeted: targetedPart == part),
+      in: .rect(cornerRadius: Radius.xl)
     )
     .overlay {
       RoundedRectangle(cornerRadius: Radius.xl)
         .strokeBorder(
           slotStroke(verdict: verdict, isOpen: isOpen, isTargeted: targetedPart == part),
-          style: StrokeStyle(lineWidth: 2, dash: filled == nil ? [5, 4] : []))
+          style: StrokeStyle(lineWidth: 1, dash: filled == nil ? [3, 2] : []))
     }
     .accessibilityElement(children: .contain)
     .dropDestination(for: ActivityDragItem.self) { dropped, _ in
@@ -259,11 +261,20 @@ private struct ArgumentBuilderCanvas: View {
     .typeStyle(.meta.weight(.semibold))
   }
 
-  private func slotFill(verdict: ActivityTileMark, isFilled: Bool) -> Color {
+  private func slotFill(verdict: ActivityTileMark, isFilled: Bool, isOpen: Bool, isTargeted: Bool)
+    -> Color
+  {
     switch verdict {
     case .right: Color.success.opacity(0.1)
     case .wrong: Color.destructive.opacity(0.1)
-    default: isFilled ? .boxBackground : .clear
+    default:
+      if isFilled {
+        .boxBackground
+      } else if isOpen {
+        Color.vizAccentSoft.opacity(isTargeted ? 1 : 0.4)
+      } else {
+        .clear
+      }
     }
   }
 
@@ -271,22 +282,30 @@ private struct ArgumentBuilderCanvas: View {
     switch verdict {
     case .right: .success
     case .wrong: .destructive
-    default: isTargeted ? .primary : isOpen ? .primary.opacity(0.5) : Color.border
+    default: isOpen ? Color.vizAccent.opacity(isTargeted ? 1 : 0.6) : Color.border
     }
   }
 
   private func candidates(title: Text, items: [(String, AnyView, Text)], part: Part) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       title
-        .typeStyle(.body.weight(.medium))
+        .typeStyle(.meta.weight(.medium))
+        .foregroundStyle(.mutedForeground)
 
       ForEach(items, id: \.0) { id, content, label in
         Button {
           _ = pick(id, for: part)
         } label: {
-          content
+          HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "line.3.horizontal")
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+              .accessibilityHidden(true)
+            content
+          }
         }
         .buttonStyle(ActivityTileStyle(mark: .plain))
+        .background(Color(.background), in: .rect(cornerRadius: Radius.xl))
         .draggable(ActivityDragItem(id: id))
         .accessibilityLabel(label)
       }

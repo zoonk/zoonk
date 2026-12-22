@@ -2,6 +2,7 @@ import "server-only";
 import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type StepKind, prisma } from "@zoonk/db";
 import { describeActivityTemplates, listPlannerTemplates } from "../../activities/writer-templates";
+import { recordPracticeLosses } from "../../quality/lesson-quality-decision";
 import {
   type FinishedLessonActivitiesDraft,
   type LessonActivitiesDraft,
@@ -163,11 +164,19 @@ export async function planStage(
 
   const costUsd = addCost(state.costUsd, planned.provenance.costUsd);
 
-  const changes = planned.data.changes.filter(({ index }) =>
+  const { changes: proposed, spec } = planned.data;
+
+  const changes = proposed.filter(({ index }) =>
     QUESTION_KINDS.has(lesson.steps[index]?.kind ?? "summary"),
   );
 
   if (changes.length === 0) {
+    await recordPracticeLosses({
+      lessonId: state.lessonId,
+      losses: (spec.practiceLosses ?? []).map((loss) => ({ ...loss, stage: "retrofit" })),
+      runId: planned.provenance.runId,
+    });
+
     return done({
       ...state,
       costUsd,
@@ -182,7 +191,7 @@ export async function planStage(
     ...state,
     costUsd,
     firstTry: null,
-    plan: { changes, spec: planned.data.spec },
+    plan: { changes, runId: planned.provenance.runId, spec },
     stage: "write",
   };
 }
@@ -265,7 +274,24 @@ export async function reviewStage(
     problems.length > 0 ? [`Screen ${index + 1} was left out: ${problems.join("; ")}`] : [],
   );
 
+  function recordDropped(kept: ReadonlyMap<number, object>, dropped: string[] = []) {
+    const losses = state.plan.changes
+      .filter(({ index }) => !kept.has(index))
+      .map(({ activityTemplate, index }) => ({
+        action: state.plan.spec.screens[index]?.brief,
+        limitation: (valid.has(index) ? dropped : codeDropped).join(" "),
+        reason: valid.has(index) ? "review" : "invalidContent",
+        screen: index,
+        skill: inputs.spec.canDo,
+        stage: "retrofit" as const,
+        template: activityTemplate,
+      }));
+
+    return recordPracticeLosses({ lessonId, losses, runId: state.plan.runId });
+  }
+
   if (valid.size === 0) {
+    await recordDropped(valid);
     return done({ ...state, outcome: skipped(lessonId, codeDropped.join(" ")) });
   }
 
@@ -284,6 +310,8 @@ export async function reviewStage(
     valid,
     writerModel: activities.find(({ index }) => valid.has(index))?.model ?? "",
   });
+
+  await recordDropped(reviewed.kept, reviewed.dropped);
 
   const costUsd = addCost(state.costUsd, reviewed.costUsd);
   const dropped = [...codeDropped, ...reviewed.dropped];

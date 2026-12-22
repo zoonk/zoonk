@@ -1673,7 +1673,7 @@
       }
     },
     "Hint" : {
-      "comment" : "Ask for a hint on this program",
+      "comment" : "Ask for a hint on this program\nAsk for a hint on this task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3678,7 +3678,7 @@
       }
     },
     "Solution" : {
-      "comment" : "Reveal the working code",
+      "comment" : "Reveal the working code\nWorked solution to a practice",
       "localizations" : {
         "de" : {
           "stringUnit" : {

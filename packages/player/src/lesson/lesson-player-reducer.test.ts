@@ -1,4 +1,6 @@
+import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import {
   checkStep,
@@ -142,6 +144,165 @@ function disputeAnswered(dispute: SpokenDispute): LessonPlayerAction {
 }
 
 describe(lessonPlayerReducer, () => {
+  it("returns to a practice retry and keeps its submitted debrief at the end", () => {
+    const step = {
+      ...checkStep("rate"),
+      content: activityContentSchema.parse({
+        ...activityContentFixtures.formulaModel,
+        practice: activityContentFixtures.sheet.practice,
+      }),
+      kind: "activity" as const,
+      minTolerance: null,
+      offersSolution: true,
+      roundedAnswer: null,
+    };
+
+    const steps = [step, checkStep("next")];
+
+    const miss = {
+      ...runAnswer(step.id, false),
+      answer: {
+        answer: { inputs: [{ name: "rate", value: 6 }], kind: "inputs" as const },
+        kind: "activity" as const,
+      },
+    };
+
+    const hit = {
+      ...miss,
+      answer: {
+        ...miss.answer,
+        answer: { ...miss.answer.answer, inputs: [{ name: "rate", value: 8 }] },
+      },
+      result: stepResult(true),
+    };
+
+    const corrected = play(steps, [
+      runStarted({ answers: [miss], held: [] }),
+      {
+        answer: hit.answer,
+        position: 0,
+        result: hit.result,
+        stepId: step.id,
+        type: "practiceRetried",
+      },
+    ]);
+
+    const reopened = play(steps, [runStarted({ answers: [hit], held: [] })]);
+
+    for (const state of [corrected, reopened]) {
+      expect(state.queue).toStrictEqual(["rate", "next"]);
+      expect(state.firstVerdicts.rate).toBe(false);
+      expect(state.results.rate?.isCorrect).toBe(true);
+    }
+
+    const answers = [miss, runAnswer("next", true)];
+
+    const place = {
+      atMap: false,
+      examples: [],
+      guesses: [],
+      missing: [],
+      round: 1,
+      samples: [],
+      stepId: step.id,
+      view: "exercise" as const,
+    };
+
+    const retry = play(steps, [{ ...runStarted({ answers, held: [] }), place }]);
+
+    expect(getLessonScreen(retry).practice).toStrictEqual({ round: 1, view: "exercise" });
+    expect(retry.position).toBe(2);
+    expect(retry.phase).toBe("playing");
+
+    const reveal: LessonRunAnswers[number] = {
+      ...miss,
+      answer: { answer: { kind: "revealed" }, kind: "activity" },
+      result: { ...stepResult(false), checked: false },
+    };
+
+    const debrief = play(steps, [
+      { ...runStarted({ answers: [...answers, reveal], held: [] }), place },
+    ]);
+
+    expect(debrief.phase).toBe("feedback");
+    expect(getLessonScreen(debrief).practice).toStrictEqual({ round: 1, view: "debrief" });
+
+    expect(countLessonAnswers(getLessonScreen(debrief).segments)).toStrictEqual({
+      correctCount: 1,
+      incorrectCount: 1,
+    });
+
+    expect(debrief.position).toBe(2);
+
+    const beforePlace = play(steps, [runStarted({ answers: [...answers, reveal], held: [] })]);
+
+    expect(getLessonScreen(beforePlace).practice).toStrictEqual({ round: 1, view: "debrief" });
+
+    expect(debrief.firstVerdicts).toStrictEqual({ next: true, rate: false });
+    expect(lessonPlayerReducer(debrief, { type: "continue" }).phase).toBe("completed");
+
+    const mixed = [miss, runAnswer("next", false), reveal];
+
+    const moved = play(steps, [
+      { ...runStarted({ answers: mixed, held: [] }), place },
+      { type: "continue" },
+    ]);
+
+    const returned = play(steps, [
+      { ...runStarted({ answers: mixed, held: [] }), place: moved.localPlace },
+    ]);
+
+    expect(getCurrentStep(returned)?.id).toBe("next");
+    expect(returned.phase).toBe("playing");
+  });
+
+  it("resumes the exercise, then its unscored debrief until Continue without assigning a retry", () => {
+    const step = {
+      ...checkStep("budget"),
+      content: activityContentSchema.parse(activityContentFixtures.sheet),
+      kind: "activity" as const,
+      minTolerance: null,
+      offersSolution: false,
+      roundedAnswer: null,
+    };
+
+    const steps = [step, checkStep("next")];
+    const opened = play(steps, [{ type: "practiceStarted" }]);
+
+    expect(opened.localPlace).toMatchObject({ round: 0, view: "exercise" });
+
+    const resume = (answers: LessonRunAnswers, place = opened.localPlace) =>
+      play(steps, [{ ...runStarted({ answers, held: [] }), place }]);
+
+    expect(resume([]).resumedPlace?.view).toBe("exercise");
+
+    const saved: LessonRunAnswers[number] = {
+      ...runAnswer(step.id, false),
+      answer: {
+        answer: {
+          inputs: [
+            { name: "savings", value: 300 },
+            { name: "leisure", value: 0 },
+          ],
+          kind: "inputs",
+        },
+        kind: "activity",
+      },
+      result: { ...stepResult(false), checked: false },
+    };
+
+    const shown = resume([saved]);
+
+    expect(shown.phase).toBe("feedback");
+    expect(getLessonScreen(shown).practice?.view).toBe("debrief");
+    expect(shown.queue).toStrictEqual(["budget", "next"]);
+    expect(shown.firstVerdicts).toStrictEqual({});
+
+    const moved = lessonPlayerReducer(shown, { type: "continue" });
+
+    expect(getCurrentStep(resume([saved], moved.localPlace))?.id).toBe("next");
+  });
+
   it("un-counts a spoken take the learner disputed, keeping its recording only while its verdict shows", () => {
     const audio = new Blob(["take"]);
     const steps = [checkStep("quiz"), spokenAnswerStep("say"), explanationStep("tip")];

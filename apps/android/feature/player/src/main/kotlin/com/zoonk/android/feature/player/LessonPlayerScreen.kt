@@ -86,7 +86,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.rememberCanvasQuestion
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
@@ -102,11 +104,13 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.isReadStep
 import com.zoonk.android.feature.player.engine.lessonMap
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.engine.shownStep
@@ -122,6 +126,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.AskSimpler
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
+import com.zoonk.android.feature.player.steps.LocalAppliedFigures
 import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
@@ -168,6 +173,7 @@ import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.RevealPage
@@ -202,6 +208,8 @@ import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSketchValue as SketchContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
 interface LessonPlayerExits {
@@ -220,10 +228,11 @@ interface LessonPlayerExits {
 @Composable
 private fun StepColumn(
     modifier: Modifier,
+    spacing: Dp = COLUMN_SPACING,
     align: Alignment.Horizontal = Alignment.CenterHorizontally,
     content: @Composable () -> Unit,
 ) {
-    FillingColumn(modifier.wrapContentWidth(align).taskColumn(), COLUMN_SPACING, content)
+    FillingColumn(modifier.wrapContentWidth(align).taskColumn(), spacing, content)
 }
 
 @Composable
@@ -276,11 +285,33 @@ fun LessonPlayer(
         viewModel.retryFailedFinish()
         onStopOrDispose { if (activity?.isChangingConfigurations != true) viewModel.leave() }
     }
+    var reviewed by remember(lesson.id) { mutableStateOf(false) }
+    val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
+    val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
+    val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
+    val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
     val stepKeys = remember(viewModel) { StepKeys() }
     val actions =
         remember(viewModel) {
             object : StepActions {
                 override fun engage() = viewModel.act()
+
+                override fun hint(stepId: String) = viewModel.dispatch(LessonAction.PracticeHint(stepId))
+
+                override fun editPractice(
+                    stepId: String,
+                    key: String,
+                    value: String,
+                ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
+
+                override suspend fun uploadSketch(
+                    file: com.zoonk.android.feature.onboarding.PickedFile,
+                    stepId: String,
+                ) = viewModel.uploadSketch(file, stepId)
+
+                override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
+
+                override fun replay() = viewModel.dispatch(LessonAction.TryAgain)
 
                 override fun select(answer: LessonAnswer?) {
                     engage()
@@ -298,6 +329,7 @@ fun LessonPlayer(
                     val primary = screen.primary?.takeIf { it.enabled } ?: return
 
                     when {
+                        primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                         primary.reveals -> screen.step?.let { dontKnow(it.id) }
                         primary.isCheck -> viewModel.check()
                         primary.label == PrimaryLabel.TryAgain -> viewModel.dispatch(LessonAction.TryAgain)
@@ -336,10 +368,23 @@ fun LessonPlayer(
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
-    val stepId = screen?.step?.id
+    val stepId = exercise?.id
     val context =
-        remember(state, screen) {
-            if (state != null && screen != null && screen.step?.isUnsupported != true) state.tutorContext(screen) else null
+        remember(state, screen, deferred) {
+            when {
+                deferred != null && exercise != null -> {
+                    val number = lesson.steps.indexOfFirst { it.id == exercise.id } + 1
+                    exercise.practiceTutorContext(lesson.id, number)
+                }
+
+                state != null && screen != null && screen.step?.isUnsupported != true -> {
+                    state.tutorContext(screen)
+                }
+
+                else -> {
+                    null
+                }
+            }
         }
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
@@ -347,7 +392,7 @@ fun LessonPlayer(
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
     val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
-    val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
+    val nudge = simpler?.takeIf { deferred == null && screen?.struggleOffer != null && stepId !in closedOffers }
     val ask = { suggestion: TutorOffer? ->
         pending = suggestion.takeIf { tutor.canAsk }
         asking = true
@@ -360,7 +405,7 @@ fun LessonPlayer(
         } else {
             { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
         }
-    val beside = tutor.canAsk && shownStep?.teachesInText == true
+    val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     // Escape leaves as back does, so leaving with an unsent answer asks first.
@@ -434,11 +479,55 @@ fun LessonPlayer(
             } else {
                 null
             }
-        if (docked && asking) {
-            SideEffect { asking = false }
-        } else if (asking && context != null) {
+        if (asking && !docked && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
         }
+        if (state != null && state.run !is LessonRun.Refused && deferred != null && sketch != null) {
+            key(exercise.id, deferred.runId) {
+                ReopenSketch(
+                    lesson,
+                    state.steps[exercise.id] ?: exercise,
+                    sketch.value,
+                    {
+                        answer,
+                        attempt,
+                        helped,
+                        retry,
+                        ->
+                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
+                    },
+                    { viewModel.uploadSketch(it, exercise.id, deferred.runId) },
+                    exits::close,
+                    askButton,
+                ) { reviewed = true }
+            }
+            return@SpreadScreen
+        }
+        if (state != null && state.run !is LessonRun.Refused && spoken != null) {
+            key(exercise.id, deferred?.runId, state.original != null) {
+                SpeakPractice(
+                    lesson,
+                    state,
+                    exercise,
+                    spoken.value,
+                    viewModel.practiceTakes[exercise.id],
+                    viewModel::dispatch,
+                    { action, take, helped -> viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped) },
+                    exits::close,
+                    deferred?.runId,
+                    backEnabled = screen?.canGoBack == true,
+                    ask = askButton,
+                ) { reviewed = true }
+            }
+            return@SpreadScreen
+        }
+        val feedback =
+            if (sketch != null && state?.phase == LessonPhase.Feedback && shownStep != null) {
+                val reading = state.results[shownStep.id]?.readings as? com.zoonk.api.models.ActivityReadings.SketchReadingsValue
+                sketchFeedback(sketch.value, reading?.value?.assessment)
+            } else {
+                null
+            }
         TaskScaffold(
             onClose = exits::close,
             modifier =
@@ -521,7 +610,7 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                shown?.let { verdict ->
+                feedback?.band(askButton, actions::runPrimary) ?: shown?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -542,7 +631,7 @@ fun LessonPlayer(
                         )
                     }
                 },
-            barTone = shown?.tone,
+            barTone = feedback?.verdict?.tone ?: shown?.tone,
             barArrives = state?.reviewing == false,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {
@@ -551,7 +640,15 @@ fun LessonPlayer(
                 } else {
                     if (screen.showProgress) Segments(screen.segments, state)
                     // The player's number keys pick a screen's options (`handleKey`), so its options show their keys.
+                    val deferred =
+                        remember(screen.step?.id) {
+                            lesson.pendingChangeId?.takeUnless { lesson.appliedFigures.any { it.stepId.toString() == screen.step?.id } }
+                        }
+                    LaunchedEffect(lesson.pendingChangeId, screen.step?.id) {
+                        if (lesson.pendingChangeId != null) viewModel.followDrawings()
+                    }
                     CompositionLocalProvider(
+                        LocalAppliedFigures provides lesson.appliedFigures.filterNot { it.changeId == deferred },
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalAskSimpler provides
@@ -758,7 +855,7 @@ private fun Content(
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
-            val screenKey = "${step.id}:${state.position}"
+            val screenKey = "${step.id}:${state.position}:${state.bridge}:${step.practice != null && state.phase == LessonPhase.Feedback}"
             // A screen arrives when Continue moves the lesson on to one not answered yet; a reopened lesson, Back or a
             // recreation shows it still.
             var furthest by rememberSaveable { mutableIntStateOf(state.position) }
@@ -774,7 +871,14 @@ private fun Content(
                         if (it) openRecaps + round else openRecaps - round
                 }
             }
-            val work = rememberScreenWork(canvasWork, step.id, state.round(step.id), state.firstAttempts[step.id]?.round)
+            val work =
+                rememberScreenWork(
+                    canvasWork,
+                    step.id,
+                    state.round(step.id),
+                    state.original?.round(step.id) ?: state.firstAttempts[step.id]?.round,
+                )
+            val canvasQuestion = rememberCanvasQuestion(work)
 
             LaunchedEffect(screenKey) {
                 if (scrolledTo != screenKey) {
@@ -807,6 +911,7 @@ private fun Content(
             CompositionLocalProvider(
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
+                LocalCanvasQuestion provides canvasQuestion,
                 LocalScreenArrival provides arrived,
             ) {
                 BoxWithConstraints(
@@ -853,6 +958,14 @@ private fun Content(
                             .verticalScroll(turnPageScroll)
                             .focusOnShow(screenKey)
                             .padding(vertical = STEP_PADDING),
+                        spacing =
+                            if (step.practice != null && !state.bridge &&
+                                state.phase == LessonPhase.Playing
+                            ) {
+                                4.dp
+                            } else {
+                                COLUMN_SPACING
+                            },
                         align =
                             when {
                                 fold == null -> Alignment.CenterHorizontally
@@ -1038,6 +1151,23 @@ private suspend fun PointerInputScope.countTouches(touches: MutableIntState) {
 }
 
 @Composable
+internal fun LessonStepActions(
+    onBack: () -> Unit,
+    backEnabled: Boolean,
+    ask: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
+    val back: @Composable () -> Unit = {
+        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
+        }
+    }
+
+    TaskActions(back, ask = ask, content = content)
+}
+
+@Composable
 private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
@@ -1053,20 +1183,28 @@ private fun ActionBar(
 ) {
     val primary = screen.primary ?: return
 
-    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
-    val back: @Composable () -> Unit = {
-        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
-        }
-    }
-
     val step = screen.step
     val records = primary.label == PrimaryLabel.Check && !primary.busy && recordsInBar(step, state, actions)
 
     // The bar's sound and Record take P and Enter from the frame while they show.
     CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
-        TaskActions(back, ask = ask) { width ->
-            if (dontKnow) {
+        LessonStepActions(onBack, backEnabled, ask) { width ->
+            if (step?.practice != null && state.phase == LessonPhase.Feedback) {
+                OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
+            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+                val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
+                SketchPhotoButton(chosen, state.phase == LessonPhase.Playing, { actions.uploadSketch(it, step.id) }) { answer ->
+                    actions.select(
+                        answer?.let {
+                            com.zoonk.android.feature.player.model.LessonAnswer
+                                .Activity(it)
+                        },
+                    )
+                }
+                OutlinedButton(enabled = state.phase == LessonPhase.Playing, onClick = {
+                    actions.deferPractice(step.id)
+                }) { Text(stringResource(R.string.player_not_now_action)) }
+            } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             } else if (step?.isUnsupported == true) {
                 UpdateAppButton(Modifier)
@@ -1081,7 +1219,7 @@ private fun ActionBar(
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.label.actionLabel())) }
+                ) { Text(stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
             }
         }
     }

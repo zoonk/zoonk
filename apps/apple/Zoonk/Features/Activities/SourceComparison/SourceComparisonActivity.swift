@@ -3,10 +3,10 @@ import SwiftUI
 extension ActivityRenderer {
   static let sourceComparison = ActivityRenderer(
     template: "sourceComparison",
-    grade: ActivityExpectedAnswer.grader(SourceComparisonFields.self) { $0.expected }
-  ) { context, fields in
-    SourceComparisonCanvas(fields: fields, context: context)
-  }
+    expected: { $0.expected },
+    canvas: { context, fields in
+      SourceComparisonCanvas(fields: fields, context: context)
+    })
 }
 
 struct SourceComparisonFields: Decodable, Hashable, Sendable {
@@ -21,6 +21,7 @@ struct SourceComparisonFields: Decodable, Hashable, Sendable {
     let id: String
     let isTarget: Bool
     let text: String
+    var occurrence: Int? = nil
   }
 
   struct Source: Decodable, Hashable, Sendable, Identifiable {
@@ -76,7 +77,7 @@ struct ExcerptSegment: Hashable {
   let passageId: String?
   let text: String
 
-  /// Mirrors core's `splitExcerpt`: each passage at its first exact occurrence; a later overlapping
+  /// Mirrors core's `splitExcerpt`: each passage at its specified exact occurrence; a later overlapping
   /// one is skipped.
   static func split(_ excerpt: String, passages: [SourceComparisonFields.Passage])
     -> [ExcerptSegment]
@@ -84,8 +85,17 @@ struct ExcerptSegment: Hashable {
     let located =
       passages
       .compactMap { passage -> (id: String, range: Range<String.Index>)? in
-        guard !passage.text.isEmpty, let range = excerpt.range(of: passage.text) else { return nil }
-        return (passage.id, range)
+        guard !passage.text.isEmpty else { return nil }
+        var start = excerpt.startIndex
+        var occurrence = passage.occurrence ?? 1
+        while let range = excerpt.range(
+          of: passage.text, options: .literal, range: start..<excerpt.endIndex)
+        {
+          if occurrence == 1 { return (passage.id, range) }
+          occurrence -= 1
+          start = range.upperBound
+        }
+        return nil
       }
       .sorted { $0.range.lowerBound < $1.range.lowerBound }
 
@@ -118,12 +128,6 @@ struct ExcerptSegment: Hashable {
 }
 
 private struct SourceComparisonCanvas: View {
-  private enum PassageState {
-    case unmarked, marked, correct, incorrect, missed
-  }
-
-  private static let passageScheme = "zoonk-passage"
-
   let fields: SourceComparisonFields
   let context: ActivityCanvasContext
 
@@ -160,16 +164,6 @@ private struct SourceComparisonCanvas: View {
           .opacity(isChecked ? 1 : 0)
       }
     }
-    .environment(
-      \.openURL,
-      OpenURLAction { url in
-        guard url.scheme == Self.passageScheme else {
-          return LinkOpening.open(url)
-        }
-
-        toggle(url.lastPathComponent)
-        return .handled
-      })
   }
 
   private func legend(_ entries: [SourceComparisonFields.LegendEntry]) -> some View {
@@ -231,29 +225,11 @@ private struct SourceComparisonCanvas: View {
       }
       .accessibilityElement(children: .combine)
 
-      Text(excerpt(source))
-        .lineSpacing(6)
-        .accessibilityLabel(Text(verbatim: source.excerpt))
-        .accessibilityValue(markedValue(source))
-        .accessibilityActions {
-          if !isChecked {
-            ForEach(source.passages) { passage in
-              Button {
-                toggle(passage.id)
-              } label: {
-                if marked.contains(passage.id) {
-                  Text(
-                    "Unmark: \(passage.text)", tableName: "Activities",
-                    comment: "VoiceOver action that unmarks a passage of a source")
-                } else {
-                  Text(
-                    "Mark: \(passage.text)", tableName: "Activities",
-                    comment: "VoiceOver action that marks a passage of a source")
-                }
-              }
-            }
-          }
-        }
+      MarkedExcerpt(
+        excerpt: source.excerpt, passages: source.passages, marked: marked,
+        checked: isChecked, showUnmarked: true, toggle: toggle
+      )
+      .lineSpacing(6).accessibilityValue(markedValue(source))
 
       if let url = source.citation.url.flatMap(URL.init(string:)) {
         Link(citation, destination: url)
@@ -268,54 +244,6 @@ private struct SourceComparisonCanvas: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding()
     .activityBox()
-  }
-
-  private func excerpt(_ source: SourceComparisonFields.Source) -> AttributedString {
-    ExcerptSegment.split(source.excerpt, passages: source.passages).reduce(into: AttributedString())
-    {
-      text, segment in
-      var part = AttributedString(segment.text)
-
-      if let id = segment.passageId, let passage = source.passages.first(where: { $0.id == id }) {
-        if !isChecked {
-          var link = URLComponents()
-          link.scheme = Self.passageScheme
-          link.path = "/\(id)"
-          part.link = link.url
-        }
-
-        part.swiftUI.foregroundColor = Color(.foreground)
-
-        switch state(of: passage) {
-        case .unmarked:
-          part.swiftUI.underlineStyle = Text.LineStyle(pattern: .dot, color: .vizAccent)
-        case .marked:
-          part.swiftUI.backgroundColor = Color.vizHighlight.opacity(0.25)
-        case .correct:
-          part.swiftUI.backgroundColor = Color.success.opacity(0.2)
-        case .incorrect:
-          part.swiftUI.backgroundColor = Color.destructive.opacity(0.2)
-        case .missed:
-          part.swiftUI.underlineStyle = Text.LineStyle(pattern: .dash, color: .success)
-        }
-      }
-
-      text += part
-    }
-  }
-
-  private func state(of passage: SourceComparisonFields.Passage) -> PassageState {
-    let isMarked = marked.contains(passage.id)
-
-    guard isChecked else {
-      return isMarked ? .marked : .unmarked
-    }
-
-    if passage.isTarget {
-      return isMarked ? .correct : .missed
-    }
-
-    return isMarked ? .incorrect : .unmarked
   }
 
   private func markedValue(_ source: SourceComparisonFields.Source) -> Text {

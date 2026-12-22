@@ -18,6 +18,7 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
   ),
   challenges: <Cast at={[0, 190, 350, 3]} name="trickster-sly" phone={[10, 180, 330, 3]} />,
   "conversation-practice": <Piece at={[25, 205, 300]} name="call" phone={[25, 195, 300]} />,
+  "hands-on-practice": <Piece at={[25, 210, 300, 3]} name="piano" phone={[25, 200, 300, 3]} />,
   "mind-maps": <MapPiece at={[-40, 215, 420, -4]} id="percent" phone={[-30, 205, 400, -4]} />,
   "mistake-review": <Piece at={[25, 210, 300, 2]} name="notebook" phone={[25, 200, 300, 2]} />,
   "mock-exams": <Piece at={[30, 205, 290]} name="mock" phone={[30, 195, 290]} />,

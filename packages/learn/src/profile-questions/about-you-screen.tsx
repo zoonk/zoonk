@@ -209,7 +209,7 @@ export function AboutYouScreen({
                 question && (
                   <QuestionRow
                     current={current === id}
-                    editable={view.memoryEnabled || group.id === "learn"}
+                    editable={view.memoryEnabled || group.id === "needs"}
                     key={id}
                     question={question}
                   />

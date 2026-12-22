@@ -9,6 +9,7 @@ import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getScreenCharacterTarget } from "../_utils/screen-length";
 import { type PublishedLessonScreen } from "../lesson-spec/lesson-activity-plan";
+import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
@@ -54,6 +55,15 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
     variants: {
       ...getNoviceVariants(params),
       practitioner: Boolean(params.practitioner),
+      shortWriting: params.indexes.some(
+        (index) => params.spec.screens[index]?.activityTemplate === SHORT_WRITING_TEMPLATE,
+      ),
+      sketch: params.indexes.some(
+        (index) => params.spec.screens[index]?.activityTemplate === "sketch",
+      ),
+      speak: params.indexes.some(
+        (index) => params.spec.screens[index]?.activityTemplate === "speak",
+      ),
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
@@ -116,7 +126,7 @@ export async function writeLessonActivities(params: WriteLessonActivitiesParams)
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-activities",
   });

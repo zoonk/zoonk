@@ -140,7 +140,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
   return {
     closing: example,
     description: t(
-      "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
+      "Zoonk’s personal tutor can explain your exercise with a diagram or a table. Keep that change for your next lessons. Start free.",
     ),
     hero: (
       <SplitHero
@@ -191,6 +191,32 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
       {
         headline: t.rich({
           description:
+            "On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.",
+          message: "It explains <em>your way.</em>",
+          values: { em },
+        }),
+        id: "way",
+        lead: t(
+          "Ask for a diagram or a table. If it helps, keep it here and in your next lessons. You can undo the change.",
+        ),
+        scene: (
+          <Scene height={1060} phone={790}>
+            <Piece
+              alt={t(
+                "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons.",
+              )}
+              at={[150, 90, 420, 3]}
+              name="tutorWay"
+              phone={[40, 30, 320, 2]}
+            />
+            <Cast at={[-100, 640, 250, -6]} layer={4} name="zu-wow" phone={null} />
+          </Scene>
+        ),
+        tone: "violet",
+      },
+      {
+        headline: t.rich({
+          description:
             "On the Personal tutor page: the tutor can change the study plan when asked. <em> marks the part on its own line.",
           message: "Ask, and your <em>plan changes.</em>",
           values: { em },
@@ -226,6 +252,14 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
         answer: t("Yes. You see what it remembers, undo any of it, or turn memory off."),
         id: "memory",
         question: t("Can I take back what it remembers?"),
+      },
+      {
+        answer: t(
+          "Yes. Ask during a lesson, or open “{setting}” in settings and write what helps you, like “Use examples from astronomy.” You can edit or remove it.",
+          { setting: t("How you learn") },
+        ),
+        id: "way",
+        question: t("Can I tell it how I like to learn?"),
       },
       freeQuestion,
     ],

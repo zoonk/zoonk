@@ -421,6 +421,26 @@
   }
 }
 
+/* The Hands-on practice page's tools, three to a row. */
+.st-tools {
+  margin-top: calc(56 * var(--u));
+
+  & > .st-poster {
+    --poster-h: 460;
+    --poster-span: 4;
+    --room: 150;
+    --room-phone: 130;
+
+    @media (width < 64rem) {
+      height: calc(340 * var(--u));
+    }
+  }
+
+  @media (width < 64rem) {
+    margin-top: 28px;
+  }
+}
+
 .st-wall-foot {
   height: calc(170 * var(--u));
 

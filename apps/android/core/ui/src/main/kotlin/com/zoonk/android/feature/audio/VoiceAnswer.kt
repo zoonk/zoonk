@@ -191,6 +191,9 @@ fun VoiceAnswerButton(
         )
     val status by model.recorder.state.collectAsStateWithLifecycle()
 
+    model.failedTake.value?.let { take ->
+        OutlinedButton(onClick = { model.check(take) }) { Text(stringResource(R.string.audio_send_recording_again)) }
+    }
     RecordButton(
         status = status,
         onStart = {
@@ -211,11 +214,6 @@ fun VoiceAnswerLimit(
 ) {
     val status by model.recorder.state.collectAsStateWithLifecycle()
     val issue = model.issue.value.takeUnless { status is VoiceRecorder.Status.Recording }
-    if (issue == VoiceIssue.Failed) {
-        model.failedTake.value?.let { take ->
-            OutlinedButton(onClick = { model.check(take) }) { Text(stringResource(R.string.audio_send_recording_again)) }
-        }
-    }
     if (issue !is VoiceIssue.Limited) return
 
     LimitNotice(

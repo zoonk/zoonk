@@ -16,10 +16,10 @@ import { type ImageScene, describeImageScene } from "./image-scene-schema";
  * reasoning caught 72% and rejected 2%, for $0.56/1k; without reasoning, as it ran before, it can't
  * count and caught 18%. Gemini 3.8 Flash caught 62% at 7.6 s, so it stays last.
  */
-const defaultModel = "openai/gpt-6.1-terra";
-const defaultReasoning: Reasoning = "none";
+export const defaultModel = "openai/gpt-6.1-terra";
+export const defaultReasoning: Reasoning = "none";
 
-const fallbackModels = [
+export const fallbackModels = [
   { model: "anthropic/claude-haiku-5.5", reasoning: "high" },
   { model: "google/gemini-3.8-flash", reasoning: "low" },
 ] as const;

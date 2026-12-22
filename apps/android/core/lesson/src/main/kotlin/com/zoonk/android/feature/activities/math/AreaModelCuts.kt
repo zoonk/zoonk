@@ -4,7 +4,9 @@ import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.isMultiple
 import com.zoonk.android.feature.activities.snapToStep
 import com.zoonk.android.ui.components.cleanFloat
+import kotlinx.serialization.Serializable
 
+@Serializable
 internal data class SideCuts(
     val cuts: List<Double>,
     val step: Double,

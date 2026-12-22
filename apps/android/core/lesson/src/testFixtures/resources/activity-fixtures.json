@@ -54,6 +54,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -114,6 +115,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 3 },
     "missed": { "kind": "numeric", "value": 10 },
     "missedCheck": {
@@ -134,7 +136,6 @@
         "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "$"
       },
-      "data": { "isExample": true },
       "fields": {
         "compareAt": 5,
         "outputs": [
@@ -163,7 +164,6 @@
     "expected": { "kind": "numeric", "value": 3869.68 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "compareAt": 5,
           "outputs": [
@@ -193,6 +193,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 3870 },
     "missed": { "kind": "numeric", "value": 11610 },
     "missedCheck": {
@@ -234,6 +235,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": 1, "value": 11.6 },
     "missed": { "kind": "numeric", "value": 35.7 },
     "missedCheck": {
@@ -284,6 +286,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 5 },
     "missed": { "kind": "numeric", "value": 16 },
     "missedCheck": {
@@ -358,6 +361,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "discount": "b", "tax": "a" } },
     "missedCheck": {
@@ -444,6 +448,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": { "correctAnswer": "24 ppm", "feedback": "That's the rise from 1960 to 1970." },
@@ -489,6 +494,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 95 },
     "missed": { "kind": "numeric", "value": 287 },
     "missedCheck": {
@@ -539,6 +545,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 180 },
     "missed": { "kind": "numeric", "value": 541 },
     "missedCheck": {
@@ -621,6 +628,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -666,6 +674,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 1, "value": 0.5 },
     "missed": { "kind": "numeric", "value": 2.5 },
     "missedCheck": {
@@ -731,6 +740,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -829,6 +839,7 @@
       "required": true
     },
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "kind": "assignment",
@@ -901,6 +912,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "curve": "supply", "direction": "right", "kind": "curveShift" },
     "missedCheck": {
@@ -934,6 +946,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "atoms": [
@@ -1037,11 +1050,348 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["split", "store", "calvin", "starch", "absorb"], "kind": "order" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "Light comes first. It splits water and charges ATP and NADPH, which power the Calvin cycle that builds the sugar a plant stores."
+    },
+    "value": null
+  },
+  "fillTable": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "arrangement": "pairs",
+        "extras": [],
+        "facts": [
+          { "id": "p0", "label": "Hoje", "text": "R$ 47" },
+          { "id": "p1", "label": "", "text": "Mercado" },
+          { "id": "p2", "label": "Ontem", "text": "R$ 11" },
+          { "id": "p3", "label": "", "text": "Ônibus" },
+          { "id": "p4", "label": "Hoje", "text": "R$ 23" },
+          { "id": "p5", "label": "", "text": "Farmácia" }
+        ],
+        "grid": [
+          [{ "text": "Item" }, { "text": "Valor (R$)" }],
+          [
+            { "id": "r1c0", "text": "" },
+            { "id": "r1c1", "text": "" }
+          ],
+          [
+            { "id": "r2c0", "text": "" },
+            { "id": "r2c1", "text": "" }
+          ]
+        ],
+        "spreadsheet": true,
+        "title": ""
+      },
+      "practice": {
+        "bridge": {
+          "text": "Você guardou três notas. Vamos organizar as compras de hoje.",
+          "title": "Tabelas no Excel"
+        },
+        "hints": [
+          { "text": "Escolha uma célula e depois um valor." },
+          { "text": "Confira o dia de cada compra." }
+        ]
+      },
+      "prompt": "Anote os gastos de hoje na planilha.",
+      "template": "fillTable"
+    },
+    "expected": {
+      "answer": {
+        "kind": "assignment",
+        "pairs": { "r1c0": "p1", "r1c1": "p0", "r2c0": "p5", "r2c1": "p4" }
+      },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "kind": "assignment",
+      "pairs": { "r1c0": "p1", "r1c1": "p2", "r2c0": "p5", "r2c1": "p4" }
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "R$ 11 → R$ 47. Cada linha reúne um gasto de hoje e seu valor."
+    },
+    "value": null
+  },
+  "scene": {
+    "baseMap": null,
+    "readings": {
+      "kind": "scene",
+      "outcomes": [
+        {
+          "correct": [0],
+          "drawings": [
+            {
+              "alt": "Sol · Claro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#FFCD64",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#FFEFCA",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#FFDA7B",
+                  "path": "M109.0 60.0l10.0 0.0M106.0 74.9l9.2 3.8M97.6 87.6l7.1 7.1M84.9 96.0l3.8 9.2M70.0 99.0l0.0 10.0M55.1 96.0l-3.8 9.2M42.4 87.6l-7.1 7.1M34.0 74.9l-9.2 3.8M31.0 60.0l-10.0 0.0M34.0 45.1l-9.2 -3.8M42.4 32.4l-7.1 -7.1M55.1 24.0l-3.8 -9.2M70.0 21.0l-0.0 -10.0M84.9 24.0l3.8 -9.2M97.6 32.4l7.1 -7.1M106.0 45.1l9.2 -3.8",
+                  "stroke": 3
+                }
+              ]
+            },
+            {
+              "alt": "Lua · Escuro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#354759",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#889CAF",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#8193A3",
+                  "path": "M52 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM79 63a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM66 78a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                  "stroke": 1.5
+                }
+              ]
+            }
+          ],
+          "fair": true
+        },
+        {
+          "correct": [0, 1],
+          "drawings": [
+            {
+              "alt": "Sol · Claro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#FFCD64",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#FFEFCA",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#FFDA7B",
+                  "path": "M109.0 60.0l10.0 0.0M106.0 74.9l9.2 3.8M97.6 87.6l7.1 7.1M84.9 96.0l3.8 9.2M70.0 99.0l0.0 10.0M55.1 96.0l-3.8 9.2M42.4 87.6l-7.1 7.1M34.0 74.9l-9.2 3.8M31.0 60.0l-10.0 0.0M34.0 45.1l-9.2 -3.8M42.4 32.4l-7.1 -7.1M55.1 24.0l-3.8 -9.2M70.0 21.0l-0.0 -10.0M84.9 24.0l3.8 -9.2M97.6 32.4l7.1 -7.1M106.0 45.1l9.2 -3.8",
+                  "stroke": 3
+                }
+              ]
+            },
+            {
+              "alt": "Lua · Claro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#FFF6D9",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#FFEFCA",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#8193A3",
+                  "path": "M52 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM79 63a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM66 78a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                  "stroke": 1.5
+                },
+                {
+                  "color": "#B5AC92",
+                  "path": "M30 60a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z",
+                  "stroke": 3
+                }
+              ]
+            }
+          ],
+          "fair": true
+        }
+      ]
+    },
+    "right": {
+      "frames": [
+        { "marked": [0], "none": false, "positions": "0", "rejected": [], "round": 0 },
+        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+      ],
+      "kind": "scene"
+    },
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "rounds": [
+          {
+            "start": "0",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "Sol",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Lua",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#8193A3",
+                        "path": "M52 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM79 63a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM66 78a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                        "stroke": 1.5
+                      }
+                    ]
+                  }
+                ],
+                "positions": "0",
+                "references": []
+              }
+            ]
+          },
+          {
+            "start": "1",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "Sol",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Lua",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#8193A3",
+                        "path": "M52 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM79 63a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM66 78a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                        "stroke": 1.5
+                      }
+                    ]
+                  }
+                ],
+                "positions": "1",
+                "references": []
+              }
+            ]
+          }
+        ],
+        "switches": [
+          {
+            "kind": "barrier",
+            "label": "Barreira",
+            "options": ["Barreira entre o Sol e a Lua", "Barreira depois da Lua"]
+          }
+        ],
+        "things": [
+          { "item": "sun", "name": "Sol" },
+          { "item": "moon", "name": "Lua" }
+        ],
+        "timing": "predict",
+        "labels": [
+          "Nenhum",
+          "Respondeu",
+          "Sem resposta",
+          "Olhos abertos",
+          "Olhos fechados",
+          "Claro",
+          "Escuro"
+        ]
+      },
+      "practice": {
+        "bridge": {
+          "text": "Uma barreira bloqueia a luz. Imagine o que você verá em cada posição.",
+          "title": "O Sol como estrela"
+        },
+        "hints": [
+          { "text": "Marque os astros em cada desenho." },
+          { "text": "Siga o caminho da luz até a barreira." }
+        ]
+      },
+      "prompt": "Marque o que vai brilhar em cada caso.",
+      "template": "scene"
+    },
+    "expected": null,
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "frames": [
+        { "marked": [], "none": true, "positions": "0", "rejected": [], "round": 0 },
+        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+      ],
+      "kind": "scene"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "O Sol produz luz. A Lua só brilha quando recebe e reflete essa luz."
     },
     "value": null
   },
@@ -1081,6 +1431,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "revealed" },
     "missedCheck": {
@@ -1209,6 +1560,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "0": "a" } },
     "missedCheck": {
@@ -1285,6 +1637,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "4": "en", "5": "éis" } },
     "missedCheck": {
@@ -1343,6 +1696,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "pattern", "pattern": "1" },
     "missedCheck": {
@@ -1477,6 +1831,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "columns": ["name", "pop_millions"],
@@ -1539,6 +1894,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["e2", "r1"], "kind": "selection" },
     "missedCheck": {
@@ -1550,19 +1906,17 @@
   "categorize": {
     "baseMap": null,
     "content": {
-      "check": {
-        "explanation": "Burning and rusting make something new: ash and gas, iron oxide. Melted ice is still water.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
+        "excerpt": "Look at what remains after each change.",
         "groups": [
-          { "id": "chemical", "label": "New substance", "rule": "Something new forms." },
-          { "id": "physical", "label": "Same substance", "rule": "Only the form changes." }
+          { "id": "chemical", "label": "New substance", "rule": " " },
+          { "id": "physical", "label": "Same substance", "rule": " " }
         ],
         "items": [
-          { "groupId": "chemical", "id": "i1", "text": "Burning wood", "why": "Ash and gas form." },
-          { "groupId": "physical", "id": "i2", "text": "Melting ice", "why": "It is still water." },
-          { "groupId": "chemical", "id": "i3", "text": "Rusting iron", "why": "Iron oxide forms." }
+          { "groupId": " ", "id": "i1", "text": "Burning wood", "why": " " },
+          { "groupId": " ", "id": "i2", "text": "Melting ice", "why": " " },
+          { "groupId": " ", "id": "i3", "text": "Rusting iron", "why": " " }
         ]
       },
       "prompt": "Sort each change.",
@@ -1573,11 +1927,17 @@
         "kind": "assignment",
         "pairs": { "i1": "chemical", "i2": "physical", "i3": "chemical" }
       },
-      "kind": "interaction"
+      "kind": "interaction",
+      "reasons": {
+        "i1": "Ash and gas form.",
+        "i2": "It is still water.",
+        "i3": "Iron oxide forms."
+      }
     },
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "kind": "assignment",
@@ -1640,6 +2000,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "links", "links": [{ "from": "drought", "to": "dust" }] },
     "missedCheck": {
@@ -1683,6 +2044,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": [], "kind": "selection" },
     "missedCheck": {
@@ -1786,11 +2148,62 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o1" },
     "missedCheck": {
       "correctAnswer": "Their water didn't come from the Broad Street pump",
       "feedback": "Everyone on these streets breathed the same air. What differed was the water they drank."
+    },
+    "value": null
+  },
+  "markText": {
+    "baseMap": null,
+    "content": {
+      "check": {
+        "explanation": "The two places sound different even though the birds are the same.",
+        "kind": "interaction"
+      },
+      "fields": {
+        "excerpt": "Here the birds whisper.\nThere the birds sing.",
+        "passages": [
+          {
+            "id": "a",
+            "target": { "reason": "The birds are quiet nearby.", "side": "Nearby" },
+            "text": "Here"
+          },
+          { "id": "b", "text": "whisper" },
+          {
+            "id": "c",
+            "target": { "reason": "Far away their voices carry.", "side": "Far away" },
+            "text": "There"
+          },
+          { "id": "d", "text": "sing" }
+        ]
+      },
+      "practice": {
+        "bridge": {
+          "text": "The speaker compares two places. Find the words that tell you where each sound comes from.",
+          "title": "Listen to the birds."
+        },
+        "hints": [
+          { "text": "Tap a word to mark it. Tap again to undo." },
+          { "text": "Look for a word in each line that tells you where." }
+        ]
+      },
+      "prompt": "Mark the two words that point to places.",
+      "template": "markText"
+    },
+    "expected": { "answer": { "ids": ["a", "c"], "kind": "selection" }, "kind": "interaction" },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": true,
+    "roundedAnswer": null,
+    "missed": { "ids": ["b", "c"], "kind": "selection" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "The two places sound different even though the birds are the same."
     },
     "value": null
   },
@@ -1819,6 +2232,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "a": "b", "b": "c", "c": "a" } },
     "missedCheck": {
@@ -1868,6 +2282,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["p2"], "kind": "selection" },
     "missedCheck": {
@@ -1923,6 +2338,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "kind": "timeline",
@@ -1989,6 +2405,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 2, "value": 0.12 },
     "missed": { "kind": "numeric", "value": 1.36 },
     "missedCheck": { "correctAnswer": "0.12", "feedback": "1.5 hours ÷ 12.5 hours = 0.12." },
@@ -2027,6 +2444,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["D#", "G"] },
     "missedCheck": {
@@ -2079,6 +2497,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o1" },
     "missedCheck": {
@@ -2118,6 +2537,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "kind": "rhythm",
@@ -2129,6 +2549,66 @@
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "The son clave is three hits, then two: beat 1, just before beat 2, the and of 2, then the and of 3 and beat 4."
+    },
+    "value": null
+  },
+  "board.place": {
+    "baseMap": null,
+    "content": {
+      "check": {
+        "explanation": "Track printing from the first copy to the last.",
+        "kind": "interaction"
+      },
+      "fields": {
+        "cards": [
+          {
+            "accepts": ["active"],
+            "label": "Posters",
+            "reason": "The last copy is still to come.",
+            "state": "Half printed."
+          },
+          {
+            "accepts": ["done"],
+            "label": "Badges",
+            "reason": "Every copy reached the customer.",
+            "state": "All delivered."
+          },
+          {
+            "accepts": ["waiting"],
+            "label": "Invitations",
+            "reason": "No copies yet.",
+            "state": "The design is approved. Printing starts tomorrow."
+          }
+        ],
+        "columns": { "active": "Doing", "done": "Done", "waiting": "To do" },
+        "mode": "place"
+      },
+      "practice": {
+        "bridge": {
+          "text": "Show the next shift where printing stands.",
+          "title": "Your print shop"
+        },
+        "hints": [
+          { "text": "Pick a card, then a column." },
+          { "text": "Has the first copy started?" }
+        ]
+      },
+      "prompt": "Place each order.",
+      "template": "board"
+    },
+    "expected": {
+      "answer": { "kind": "assignment", "pairs": { "0": "active", "1": "done", "2": "waiting" } },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": true,
+    "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "0": "done", "1": "waiting", "2": "active" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Track printing from the first copy to the last."
     },
     "value": null
   },
@@ -2168,6 +2648,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 2, "value": 0.17 },
     "missed": { "kind": "numeric", "value": 1.5 },
     "missedCheck": {
@@ -2213,6 +2694,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "cells": ["pp", "Pp", "pp", "pp"], "kind": "grid" },
     "missedCheck": {
@@ -2256,11 +2738,129 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "cells": ["4", "4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "Each square is its row's number times its column's."
+    },
+    "value": null
+  },
+  "fillTable.budget": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "arrangement": "bills",
+        "extras": [],
+        "facts": [
+          { "label": "Salário deste mês", "text": "R$ 3.000" },
+          { "id": "p0", "label": "Comida", "text": "R$ 650" },
+          { "id": "p1", "label": "Ônibus", "text": "R$ 250" },
+          { "id": "p2", "label": "Aluguel", "text": "R$ 1.200" }
+        ],
+        "grid": [
+          [{ "text": "Moradia" }, { "text": "Transporte" }],
+          [
+            { "id": "r1c0", "text": "" },
+            { "id": "r1c1", "text": "" }
+          ],
+          [{ "text": "Alimentação" }, { "text": "Sobra" }],
+          [
+            { "id": "r3c0", "text": "" },
+            { "id": "r3c1", "text": "", "unit": "R$" }
+          ]
+        ],
+        "spreadsheet": false,
+        "title": ""
+      },
+      "practice": {
+        "bridge": {
+          "text": "Você recebeu o salário e já pagou as três contas do mês.",
+          "title": "Orçamento mensal simples"
+        },
+        "hints": [
+          { "text": "Escolha uma célula e depois um valor." },
+          { "text": "Some as contas antes de descontá-las do salário." }
+        ]
+      },
+      "prompt": "Calcule a sobra do salário.",
+      "template": "fillTable"
+    },
+    "expected": {
+      "answer": {
+        "kind": "assignment",
+        "pairs": { "r1c0": "p2", "r1c1": "p1", "r3c0": "p0", "r3c1": "90000" }
+      },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "kind": "assignment",
+      "pairs": { "r1c0": "p2", "r1c1": "p1", "r3c0": "p0", "r3c1": "95000" }
+    },
+    "missedCheck": { "correctAnswer": null, "feedback": "As contas somam R$ 2.100." },
+    "value": null
+  },
+  "fillTable.receipt": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "arrangement": "receipt",
+        "extras": [
+          { "id": "p5", "label": "", "text": "Farmácia" },
+          { "id": "p6", "label": "", "text": "Mercado" }
+        ],
+        "facts": [
+          { "id": "p0", "label": "Hoje", "text": "23/09/26" },
+          { "id": "p1", "label": "", "text": "22/09/26" },
+          { "id": "p2", "label": "Total", "text": "124,70" },
+          { "id": "p3", "label": "Dinheiro", "text": "150,00" },
+          { "id": "p4", "label": "Troco", "text": "25,30" }
+        ],
+        "grid": [
+          [{ "text": "Data" }, { "text": "Descrição" }, { "text": "Valor (R$)" }],
+          [
+            { "id": "r1c0", "text": "" },
+            { "id": "r1c1", "text": "" },
+            { "id": "r1c2", "text": "" }
+          ]
+        ],
+        "spreadsheet": false,
+        "title": "Supermercado"
+      },
+      "practice": {
+        "bridge": {
+          "text": "Você encontrou uma nota de supermercado. Vamos registrar o gasto.",
+          "title": "Registro de gastos"
+        },
+        "hints": [
+          { "text": "Escolha uma célula e depois um valor." },
+          { "text": "Confira a data da nota e o troco." }
+        ]
+      },
+      "prompt": "Registre a compra no caderno.",
+      "template": "fillTable"
+    },
+    "expected": {
+      "answer": { "kind": "assignment", "pairs": { "r1c0": "p1", "r1c1": "p6", "r1c2": "p2" } },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "r1c0": "p1", "r1c1": "p6", "r1c2": "p3" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "150,00 → 124,70. Parte do dinheiro voltou como troco. Registre só o que gastou."
     },
     "value": null
   },
@@ -2275,7 +2875,6 @@
         "question": "How many months does it take with $200 extra a month?",
         "tolerance": { "kind": "absolute", "value": 0.01 }
       },
-      "data": { "isExample": true },
       "fields": {
         "outputs": [
           {
@@ -2302,7 +2901,6 @@
     "expected": { "kind": "numeric", "value": 251.54 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
@@ -2330,6 +2928,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 252 },
     "missed": { "kind": "numeric", "value": 756 },
     "missedCheck": {
@@ -2337,6 +2936,404 @@
       "feedback": "With $200 extra a month the loan is paid off in 251.54 months, about 9 years sooner than with no extra."
     },
     "value": 360.08488878299187
+  },
+  "formulaModel.repotting": {
+    "baseMap": null,
+    "content": {
+      "check": {
+        "answer": 0,
+        "explanation": " ",
+        "kind": "numeric",
+        "question": "Ajuste a altura da muda no vaso.",
+        "tolerance": { "kind": "absolute", "value": 0 }
+      },
+      "fields": {
+        "outputs": [{ "formula": "0", "id": "position", "label": " " }],
+        "setup": { "y": "184-60-10*base" },
+        "variables": [
+          {
+            "initial": 2,
+            "label": "Por baixo do torrão",
+            "max": 6,
+            "min": 1,
+            "name": "base",
+            "step": 1,
+            "unit": "cm",
+            "control": "stepper"
+          },
+          {
+            "initial": 0,
+            "label": "Por cima do torrão",
+            "max": 2,
+            "min": 0,
+            "name": "cover",
+            "step": 1,
+            "unit": "cm",
+            "control": "stepper"
+          }
+        ],
+        "shapes": {
+          "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
+          "items": [
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-10h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O torrão está fundo.",
+              "when": { "name": "base", "values": [1] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-20h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está bem abaixo da borda.",
+              "when": { "name": "base", "values": [2] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-30h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está três centímetros abaixo da borda.",
+              "when": { "name": "base", "values": [3] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-40h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0M95 -33l2 0M117 -33l2 1M139 -33l2 -1M161 -33l2 0M183 -33l2 1M205 -33l2 -1M227 -33l2 0M80 -39l2 1M102 -39l2 -1M124 -39l2 0M146 -39l2 1M168 -39l2 -1M190 -39l2 0M212 -39l2 1M234 -39l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1M84 -33l2 1M106 -33l2 -1M128 -33l2 0M150 -33l2 1M172 -33l2 -1M194 -33l2 0M216 -33l2 1M238 -33l2 -1M91 -39l2 0M113 -39l2 1M135 -39l2 -1M157 -39l2 0M179 -39l2 1M201 -39l2 -1M223 -39l2 0",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está dois centímetros abaixo da borda.",
+              "when": { "name": "base", "values": [4] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-50h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0M95 -33l2 0M117 -33l2 1M139 -33l2 -1M161 -33l2 0M183 -33l2 1M205 -33l2 -1M227 -33l2 0M80 -39l2 1M102 -39l2 -1M124 -39l2 0M146 -39l2 1M168 -39l2 -1M190 -39l2 0M212 -39l2 1M234 -39l2 -1M95 -45l2 -1M117 -45l2 0M139 -45l2 1M161 -45l2 -1M183 -45l2 0M205 -45l2 1M227 -45l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1M84 -33l2 1M106 -33l2 -1M128 -33l2 0M150 -33l2 1M172 -33l2 -1M194 -33l2 0M216 -33l2 1M238 -33l2 -1M91 -39l2 0M113 -39l2 1M135 -39l2 -1M157 -39l2 0M179 -39l2 1M201 -39l2 -1M223 -39l2 0M84 -45l2 0M106 -45l2 1M128 -45l2 -1M150 -45l2 0M172 -45l2 1M194 -45l2 -1M216 -45l2 0M238 -45l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está um centímetro abaixo da borda.",
+              "when": { "name": "base", "values": [5] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-60h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0M95 -33l2 0M117 -33l2 1M139 -33l2 -1M161 -33l2 0M183 -33l2 1M205 -33l2 -1M227 -33l2 0M80 -39l2 1M102 -39l2 -1M124 -39l2 0M146 -39l2 1M168 -39l2 -1M190 -39l2 0M212 -39l2 1M234 -39l2 -1M95 -45l2 -1M117 -45l2 0M139 -45l2 1M161 -45l2 -1M183 -45l2 0M205 -45l2 1M227 -45l2 -1M80 -51l2 0M102 -51l2 1M124 -51l2 -1M146 -51l2 0M168 -51l2 1M190 -51l2 -1M212 -51l2 0M234 -51l2 1M95 -57l2 1M117 -57l2 -1M139 -57l2 0M161 -57l2 1M183 -57l2 -1M205 -57l2 0M227 -57l2 1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1M84 -33l2 1M106 -33l2 -1M128 -33l2 0M150 -33l2 1M172 -33l2 -1M194 -33l2 0M216 -33l2 1M238 -33l2 -1M91 -39l2 0M113 -39l2 1M135 -39l2 -1M157 -39l2 0M179 -39l2 1M201 -39l2 -1M223 -39l2 0M84 -45l2 0M106 -45l2 1M128 -45l2 -1M150 -45l2 0M172 -45l2 1M194 -45l2 -1M216 -45l2 0M238 -45l2 1M91 -51l2 -1M113 -51l2 0M135 -51l2 1M157 -51l2 -1M179 -51l2 0M201 -51l2 1M223 -51l2 -1M84 -57l2 -1M106 -57l2 0M128 -57l2 1M150 -57l2 -1M172 -57l2 0M194 -57l2 1M216 -57l2 -1M238 -57l2 0",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo chega à borda.",
+              "when": { "name": "base", "values": [6] }
+            },
+            {
+              "kind": "part",
+              "layers": [],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-10*base",
+              "description": "A base das folhas está livre.",
+              "when": { "name": "cover", "values": [0] }
+            },
+            {
+              "kind": "part",
+              "layers": [],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-10*base",
+              "description": "Um centímetro de substrato cobre a base das folhas.",
+              "when": { "name": "cover", "values": [1] }
+            },
+            {
+              "kind": "part",
+              "layers": [],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-10*base",
+              "description": "Dois centímetros de substrato cobrem a base das folhas.",
+              "when": { "name": "cover", "values": [2] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                {
+                  "color": "#745540",
+                  "path": "M118 0H202Q204 0 204 2V58Q204 60 202 60H118Q116 60 116 58V2Q116 0 118 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#593E2C",
+                  "path": "M118 0H202Q204 0 204 2V58Q204 60 202 60H118Q116 60 116 58V2Q116 0 118 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#EAD5B8",
+                  "path": "M160 1Q150 6 152 18Q154 30 145 42L148 52M152 18L143 23L139 31M160 1Q133 5 132 21L124 36L128 51M132 21L135 37L132 44M160 1Q163 15 174 19L182 36L178 49M174 19L172 32L166 41L167 53M160 1L187 12L194 30L192 49M187 12L185 21M158 3L163 26L160 34",
+                  "stroke": 1.6
+                }
+              ],
+              "part": "rootBall",
+              "x": "0",
+              "y": "184-60-10*base"
+            },
+            {
+              "kind": "part",
+              "layers": [
+                {
+                  "color": "#008C80",
+                  "path": "M160 0Q137 -58 101 -12Q135 -47 160 0M160 0Q146 -46 111 -46Q143 -43 160 0M160 0Q152 -73 128 -37Q148 -59 160 0M160 0Q154 -53 165 -57Q160 -41 160 0M160 0Q175 -78 193 -38Q175 -63 160 0M160 0Q185 -54 218 -13Q186 -41 160 0M160 0Q185 -38 209 -50Q174 -42 160 0",
+                  "stroke": 0
+                },
+                {
+                  "color": "#008C80",
+                  "path": "M160 0Q137 -58 101 -12Q135 -47 160 0M160 0Q146 -46 111 -46Q143 -43 160 0M160 0Q152 -73 128 -37Q148 -59 160 0M160 0Q154 -53 165 -57Q160 -41 160 0M160 0Q175 -78 193 -38Q175 -63 160 0M160 0Q185 -54 218 -13Q186 -41 160 0M160 0Q185 -38 209 -50Q174 -42 160 0",
+                  "stroke": 1.5
+                }
+              ],
+              "part": "crown",
+              "x": "0",
+              "y": "184-60-10*base"
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M116 0h88v-10h-88Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M120 -3l2 -1M142 -3l2 0M164 -3l2 1M186 -3l2 -1M135 -9l2 0M157 -9l2 1M179 -9l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M131 -3l2 1M153 -3l2 -1M175 -3l2 0M197 -3l2 1M124 -9l2 1M146 -9l2 -1M168 -9l2 0M190 -9l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-60-10*base",
+              "opacity": "0.8",
+              "when": { "name": "cover", "values": [1] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M116 0h88v-20h-88Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M120 -3l2 -1M142 -3l2 0M164 -3l2 1M186 -3l2 -1M135 -9l2 0M157 -9l2 1M179 -9l2 -1M120 -15l2 1M142 -15l2 -1M164 -15l2 0M186 -15l2 1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M131 -3l2 1M153 -3l2 -1M175 -3l2 0M197 -3l2 1M124 -9l2 1M146 -9l2 -1M168 -9l2 0M190 -9l2 1M131 -15l2 0M153 -15l2 1M175 -15l2 -1M197 -15l2 0",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-60-10*base",
+              "opacity": "0.8",
+              "when": { "name": "cover", "values": [2] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                {
+                  "color": "#DDDDDD",
+                  "path": "M69 64V190H99V184H76V64ZM109 184V190H155V184ZM165 184V190H211V184ZM221 184V190H251V64H244V184Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "ink",
+                  "path": "M69 64V190H99V184H76V64ZM109 184V190H155V184ZM165 184V190H211V184ZM221 184V190H251V64H244V184Z",
+                  "stroke": 2
+                },
+                { "color": "#C6C6C6", "path": "M62 64h14v9H62ZM244 64h14v9H244Z", "stroke": 0 },
+                { "color": "ink", "path": "M62 64h14v9H62ZM244 64h14v9H244Z", "stroke": 2 }
+              ],
+              "part": "pot",
+              "x": "0",
+              "y": "0"
+            }
+          ]
+        }
+      },
+      "practice": {
+        "bridge": {
+          "text": "A muda já está no vaso. Você pode colocar substrato por baixo ou por cima do torrão. Veja o que acontece com a base das folhas.",
+          "title": "Antes de preencher as laterais"
+        },
+        "hints": [
+          { "text": "Use os botões para mudar cada camada." },
+          { "text": "Compare a base das folhas com a borda do vaso." }
+        ]
+      },
+      "prompt": "Ajuste a altura da muda no vaso.",
+      "template": "formulaModel"
+    },
+    "expected": {
+      "inputs": [
+        { "name": "base", "value": 4 },
+        { "name": "cover", "value": 0 }
+      ],
+      "kind": "numeric",
+      "value": 0
+    },
+    "explore": {
+      "content": {
+        "fields": {
+          "outputs": [
+            { "formula": "max(0,abs(base-4)-1)+cover", "id": "placement", "label": "Posição" }
+          ],
+          "setup": {
+            "repotting": {
+              "above": [
+                "A base das folhas está livre.",
+                "Um centímetro de substrato cobre a base das folhas.",
+                "Dois centímetros de substrato cobrem a base das folhas."
+              ],
+              "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
+              "below": [
+                "O torrão está fundo.",
+                "O topo está bem abaixo da borda.",
+                "O topo está três centímetros abaixo da borda.",
+                "O topo está dois centímetros abaixo da borda.",
+                "O topo está um centímetro abaixo da borda.",
+                "O topo chega à borda."
+              ],
+              "fill": "over",
+              "potDepth": 12,
+              "rootHeight": 6
+            }
+          },
+          "variables": [
+            {
+              "initial": 2,
+              "label": "Por baixo do torrão",
+              "max": 6,
+              "min": 1,
+              "name": "base",
+              "step": 1,
+              "unit": "cm",
+              "control": "stepper"
+            },
+            {
+              "initial": 0,
+              "label": "Por cima do torrão",
+              "max": 2,
+              "min": 0,
+              "name": "cover",
+              "step": 1,
+              "unit": "cm",
+              "control": "stepper"
+            }
+          ]
+        },
+        "template": "formulaModel"
+      },
+      "expected": null,
+      "picture": null
+    },
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": true,
+    "roundedAnswer": { "places": null, "value": 0 },
+    "missed": {
+      "inputs": [
+        { "name": "base", "value": 2 },
+        { "name": "cover", "value": 0 }
+      ],
+      "kind": "inputs"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "O topo do torrão deve ficar um pouco abaixo da borda, com a base das folhas livre.",
+      "readings": {
+        "inputs": [
+          { "name": "base", "value": 2 },
+          { "name": "cover", "value": 0 }
+        ],
+        "kind": "setup",
+        "y": 104
+      }
+    },
+    "value": 1
   },
   "formulaModel.scenario": {
     "baseMap": null,
@@ -2353,7 +3350,6 @@
         "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "$"
       },
-      "data": { "isExample": true },
       "fields": {
         "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
         "outputs": [
@@ -2383,7 +3379,6 @@
     "expected": { "kind": "numeric", "value": 1000 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
           "outputs": [
@@ -2414,6 +3409,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 1000 },
     "missed": { "kind": "numeric", "value": 3001 },
     "missedCheck": {
@@ -2434,7 +3430,6 @@
         "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "m"
       },
-      "data": { "isExample": true },
       "fields": {
         "outputs": [
           {
@@ -2479,7 +3474,6 @@
     "expected": { "kind": "numeric", "value": 40.77 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
@@ -2525,6 +3519,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 41 },
     "missed": { "kind": "numeric", "value": 123 },
     "missedCheck": {
@@ -2559,6 +3554,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 14 },
     "missed": { "kind": "numeric", "value": 43 },
     "missedCheck": {
@@ -2597,6 +3593,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 1200 },
     "missed": { "kind": "numeric", "value": 3601 },
     "missedCheck": { "correctAnswer": "R$1,200", "feedback": "Cost" },
@@ -2632,6 +3629,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 1200000 },
     "missed": { "kind": "numeric", "value": 3600001 },
     "missedCheck": { "correctAnswer": "R$1,200,000", "feedback": "Cost" },
@@ -2667,6 +3665,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["G"] },
     "missedCheck": { "correctAnswer": "C, G", "feedback": "The sound is C followed by G." },
@@ -2716,6 +3715,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -2752,6 +3752,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["G", "B"] },
     "missedCheck": { "correctAnswer": null, "feedback": "G major is G, B and D." },
@@ -2811,6 +3812,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 250 },
     "missed": { "kind": "numeric", "value": 751 },
     "missedCheck": {
@@ -2889,6 +3891,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "pattern", "pattern": "1" },
     "missedCheck": {
@@ -2983,6 +3986,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "pattern", "pattern": "1" },
     "missedCheck": {
@@ -3052,6 +4056,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o1" },
     "missedCheck": {
@@ -3059,6 +4064,2023 @@
       "feedback": "The margin shrinks more slowly than the sample grows: 4 times the people only halves it."
     },
     "value": 0.5
+  },
+  "scene.indicators": {
+    "baseMap": null,
+    "readings": {
+      "kind": "scene",
+      "outcomes": [
+        {
+          "correct": [],
+          "drawings": [
+            {
+              "alt": "A · Escuro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#354759",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#889CAF",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                }
+              ]
+            },
+            {
+              "alt": "B · Escuro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#354759",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#889CAF",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                }
+              ]
+            }
+          ],
+          "fair": true
+        },
+        {
+          "correct": [0, 1],
+          "drawings": [
+            {
+              "alt": "A · Claro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#FFCD64",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#FFEFCA",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#FFDA7B",
+                  "path": "M109.0 60.0l10.0 0.0M106.0 74.9l9.2 3.8M97.6 87.6l7.1 7.1M84.9 96.0l3.8 9.2M70.0 99.0l0.0 10.0M55.1 96.0l-3.8 9.2M42.4 87.6l-7.1 7.1M34.0 74.9l-9.2 3.8M31.0 60.0l-10.0 0.0M34.0 45.1l-9.2 -3.8M42.4 32.4l-7.1 -7.1M55.1 24.0l-3.8 -9.2M70.0 21.0l-0.0 -10.0M84.9 24.0l3.8 -9.2M97.6 32.4l7.1 -7.1M106.0 45.1l9.2 -3.8",
+                  "stroke": 3
+                }
+              ]
+            },
+            {
+              "alt": "B · Claro",
+              "layers": [
+                { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                {
+                  "color": "#FFCD64",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#FFEFCA",
+                  "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#FFDA7B",
+                  "path": "M109.0 60.0l10.0 0.0M106.0 74.9l9.2 3.8M97.6 87.6l7.1 7.1M84.9 96.0l3.8 9.2M70.0 99.0l0.0 10.0M55.1 96.0l-3.8 9.2M42.4 87.6l-7.1 7.1M34.0 74.9l-9.2 3.8M31.0 60.0l-10.0 0.0M34.0 45.1l-9.2 -3.8M42.4 32.4l-7.1 -7.1M55.1 24.0l-3.8 -9.2M70.0 21.0l-0.0 -10.0M84.9 24.0l3.8 -9.2M97.6 32.4l7.1 -7.1M106.0 45.1l9.2 -3.8",
+                  "stroke": 3
+                }
+              ]
+            }
+          ],
+          "fair": true
+        }
+      ]
+    },
+    "right": {
+      "frames": [
+        { "marked": [], "none": true, "positions": "0", "rejected": [], "round": 0 },
+        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+      ],
+      "kind": "scene"
+    },
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "rounds": [
+          {
+            "start": "0",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "A",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "B",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ],
+                "positions": "0",
+                "references": []
+              }
+            ]
+          },
+          {
+            "start": "1",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "A",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "B",
+                    "layers": [
+                      { "color": "#182532", "path": "M0 0H140V120H0Z", "stroke": 0 },
+                      {
+                        "color": "#354759",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#889CAF",
+                        "path": "M38 60a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ],
+                "positions": "1",
+                "references": []
+              }
+            ]
+          }
+        ],
+        "switches": [{ "kind": "switch", "label": "Circuito", "options": ["Aberto", "Fechado"] }],
+        "things": [
+          { "item": "indicator", "name": "A" },
+          { "item": "indicator", "name": "B" }
+        ],
+        "timing": "predict",
+        "labels": [
+          "Nenhum",
+          "Respondeu",
+          "Sem resposta",
+          "Olhos abertos",
+          "Olhos fechados",
+          "Claro",
+          "Escuro"
+        ]
+      },
+      "practice": {
+        "bridge": {
+          "text": "As lâmpadas estão no mesmo circuito, com uma única chave.",
+          "title": "Duas lâmpadas em série"
+        },
+        "hints": [
+          { "text": "Compare as duas posições da chave." },
+          { "text": "Em qual delas a corrente pode passar?" }
+        ]
+      },
+      "prompt": "Marque as lâmpadas que vão acender.",
+      "template": "scene"
+    },
+    "expected": null,
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "frames": [
+        { "marked": [0], "none": false, "positions": "0", "rejected": [], "round": 0 },
+        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+      ],
+      "kind": "scene"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Só passa corrente pelas duas lâmpadas quando o circuito está fechado."
+    },
+    "value": null
+  },
+  "scene.response": {
+    "baseMap": null,
+    "readings": {
+      "kind": "scene",
+      "outcomes": [
+        {
+          "correct": [0],
+          "drawings": [
+            {
+              "alt": "A · Olhos abertos",
+              "layers": [
+                {
+                  "color": "#E4EBF0",
+                  "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#CEDBE3",
+                  "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                  "stroke": 2
+                },
+                {
+                  "color": "#288982",
+                  "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                  "stroke": 0
+                },
+                { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                { "color": "#CF9774", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                {
+                  "color": "#453732",
+                  "path": "M81 65Q68 23 94 16Q93 12 89 9Q104 13 123 9C154 3 171 24 158 65Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#E9B58E",
+                  "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#E9B58E",
+                  "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#453732",
+                  "path": "M83 44L85 20L140 11L156 31V44L141 25Q130 37 96 30Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#453732",
+                  "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                  "stroke": 2.8
+                },
+                {
+                  "color": "#FFFFFF",
+                  "path": "M93 60C93 51 113 51 113 60C113 69 93 69 93 60M127 60C127 51 147 51 147 60C147 69 127 69 127 60",
+                  "stroke": 0
+                },
+                {
+                  "color": "#453732",
+                  "path": "M98 60a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM132 60a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#FFFFFF",
+                  "path": "M102.9 58.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM136.9 58.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z",
+                  "stroke": 0
+                },
+                { "color": "#89614D", "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0", "stroke": 2 },
+                {
+                  "color": "#E9B58E",
+                  "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                  "stroke": 0
+                },
+                {
+                  "color": "#453732",
+                  "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                  "stroke": 1
+                }
+              ]
+            },
+            {
+              "alt": "B · Olhos fechados",
+              "layers": [
+                {
+                  "color": "#E4EBF0",
+                  "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#CEDBE3",
+                  "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                  "stroke": 2
+                },
+                {
+                  "color": "#6F809B",
+                  "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                  "stroke": 0
+                },
+                { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                { "color": "#925C43", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                {
+                  "color": "#342626",
+                  "path": "M81 65C54 46 77 14 90 17C92 4 116 6 122 9C136 -2 156 11 156 18C175 18 178 59 160 65Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#AD7151",
+                  "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#AD7151",
+                  "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#342626",
+                  "path": "M83 44Q69 23 109 12L154 21L156 43Q144 39 141 27Q131 38 112 28Q101 37 95 30Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#342626",
+                  "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                  "stroke": 2.8
+                },
+                {
+                  "color": "#342626",
+                  "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                  "stroke": 2.7
+                },
+                { "color": "#603E35", "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0", "stroke": 2 },
+                {
+                  "color": "#AD7151",
+                  "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                  "stroke": 0
+                },
+                {
+                  "color": "#342626",
+                  "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                  "stroke": 1
+                }
+              ]
+            }
+          ],
+          "fair": true
+        }
+      ]
+    },
+    "right": {
+      "frames": [{ "marked": [0], "none": false, "positions": "11", "rejected": [1], "round": 0 }],
+      "kind": "scene"
+    },
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "rounds": [
+          {
+            "start": "00",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "A · Olhos fechados",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#288982",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#CF9774", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#453732",
+                        "path": "M81 65Q68 23 94 16Q93 12 89 9Q104 13 123 9C154 3 171 24 158 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M83 44L85 20L140 11L156 31V44L141 25Q130 37 96 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                        "stroke": 2.7
+                      },
+                      {
+                        "color": "#89614D",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "B · Olhos fechados",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#6F809B",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#925C43", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#342626",
+                        "path": "M81 65C54 46 77 14 90 17C92 4 116 6 122 9C136 -2 156 11 156 18C175 18 178 59 160 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M83 44Q69 23 109 12L154 21L156 43Q144 39 141 27Q131 38 112 28Q101 37 95 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                        "stroke": 2.7
+                      },
+                      {
+                        "color": "#603E35",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  }
+                ],
+                "positions": "00",
+                "references": []
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "A · Olhos fechados",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#288982",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#CF9774", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#453732",
+                        "path": "M81 65Q68 23 94 16Q93 12 89 9Q104 13 123 9C154 3 171 24 158 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M83 44L85 20L140 11L156 31V44L141 25Q130 37 96 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                        "stroke": 2.7
+                      },
+                      {
+                        "color": "#89614D",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "B · Olhos fechados",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#6F809B",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#925C43", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#342626",
+                        "path": "M81 65C54 46 77 14 90 17C92 4 116 6 122 9C136 -2 156 11 156 18C175 18 178 59 160 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M83 44Q69 23 109 12L154 21L156 43Q144 39 141 27Q131 38 112 28Q101 37 95 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                        "stroke": 2.7
+                      },
+                      {
+                        "color": "#603E35",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  }
+                ],
+                "positions": "01",
+                "references": []
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "A · Olhos abertos",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#288982",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#CF9774", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#453732",
+                        "path": "M81 65Q68 23 94 16Q93 12 89 9Q104 13 123 9C154 3 171 24 158 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M83 44L85 20L140 11L156 31V44L141 25Q130 37 96 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M93 60C93 51 113 51 113 60C113 69 93 69 93 60M127 60C127 51 147 51 147 60C147 69 127 69 127 60",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M98 60a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM132 60a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M102.9 58.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM136.9 58.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#89614D",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "B · Olhos fechados",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#6F809B",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#925C43", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#342626",
+                        "path": "M81 65C54 46 77 14 90 17C92 4 116 6 122 9C136 -2 156 11 156 18C175 18 178 59 160 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M83 44Q69 23 109 12L154 21L156 43Q144 39 141 27Q131 38 112 28Q101 37 95 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                        "stroke": 2.7
+                      },
+                      {
+                        "color": "#603E35",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  }
+                ],
+                "positions": "10",
+                "references": []
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "A · Olhos abertos",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#288982",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#CF9774", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#453732",
+                        "path": "M81 65Q68 23 94 16Q93 12 89 9Q104 13 123 9C154 3 171 24 158 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M83 44L85 20L140 11L156 31V44L141 25Q130 37 96 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M93 60C93 51 113 51 113 60C113 69 93 69 93 60M127 60C127 51 147 51 147 60C147 69 127 69 127 60",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M98 60a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM132 60a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M102.9 58.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM136.9 58.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#89614D",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#E9B58E",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#453732",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "B · Olhos fechados",
+                    "layers": [
+                      {
+                        "color": "#E4EBF0",
+                        "path": "M12 17Q38 7 67 14Q120 22 173 14Q202 7 228 17Q220 63 228 110Q199 124 120 120Q41 124 12 110Q20 63 12 17Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#CEDBE3",
+                        "path": "M25 37Q49 55 69 54M215 37Q191 55 171 54M30 93Q55 76 73 76M210 93Q185 76 167 76",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#6F809B",
+                        "path": "M14 164Q16 117 45 112L101 101H139L194 112Q223 117 226 164Z",
+                        "stroke": 0
+                      },
+                      { "color": "#DCE5E8", "path": "M92 105Q120 148 148 105", "stroke": 3 },
+                      { "color": "#925C43", "path": "M102 89V109Q120 130 138 109V89", "stroke": 0 },
+                      {
+                        "color": "#342626",
+                        "path": "M81 65C54 46 77 14 90 17C92 4 116 6 122 9C136 -2 156 11 156 18C175 18 178 59 160 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M87 57C76 47 76 72 87 72ZM153 57C164 47 164 72 153 72Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M85 48Q85 16 120 17Q155 16 155 48V65C155 86 134 107 120 107C106 107 85 86 85 65Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M83 44Q69 23 109 12L154 21L156 43Q144 39 141 27Q131 38 112 28Q101 37 95 30Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M94 50Q100 47 111 49M128 50Q134 47 145 49",
+                        "stroke": 2.8
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M95 60Q103 66 111 60M129 60Q137 66 145 60",
+                        "stroke": 2.7
+                      },
+                      {
+                        "color": "#603E35",
+                        "path": "M120 63l-3 10 5 1m-9 12q7 -2 14 0",
+                        "stroke": 2
+                      },
+                      {
+                        "color": "#AD7151",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#342626",
+                        "path": "M216 164L218 153L190 141L179 131L160 122Q154 120 155 126L164 130L150 124Q144 123 146 129L161 136L145 129Q139 128 141 134L158 142L145 136Q139 137 144 142L164 151L157 153Q153 157 159 158L179 158L192 164",
+                        "stroke": 1
+                      }
+                    ]
+                  }
+                ],
+                "positions": "11",
+                "references": []
+              }
+            ]
+          }
+        ],
+        "switches": [
+          {
+            "kind": "action",
+            "label": "A",
+            "options": ["Em repouso", "Chamar e tocar de leve nos ombros"]
+          },
+          {
+            "kind": "action",
+            "label": "B",
+            "options": ["Em repouso", "Chamar e tocar de leve nos ombros"]
+          }
+        ],
+        "things": [
+          { "item": "personA", "name": "A" },
+          { "item": "personB", "name": "B" }
+        ],
+        "timing": "observe",
+        "labels": [
+          "Nenhum",
+          "Respondeu",
+          "Sem resposta",
+          "Olhos abertos",
+          "Olhos fechados",
+          "Claro",
+          "Escuro"
+        ]
+      },
+      "practice": {
+        "bridge": {
+          "text": "O local é seguro. Verifique se cada pessoa adulta reage ao chamado e ao toque.",
+          "title": "Verificação de resposta"
+        },
+        "hints": [
+          { "text": "Faça a verificação nas duas pessoas." },
+          { "text": "Procure uma mudança, mesmo sem ouvir uma palavra." }
+        ]
+      },
+      "prompt": "Confira se cada pessoa respondeu.",
+      "template": "scene"
+    },
+    "expected": null,
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "frames": [
+        { "marked": [], "none": false, "positions": "11", "rejected": [1, 0], "round": 0 }
+      ],
+      "kind": "scene"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Abrir os olhos já é uma resposta, mesmo sem falar."
+    },
+    "value": null
+  },
+  "scene.rods": {
+    "baseMap": null,
+    "readings": {
+      "kind": "scene",
+      "outcomes": [
+        {
+          "correct": [0],
+          "drawings": [
+            {
+              "alt": "Bastão A · 16°",
+              "layers": [
+                { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                {
+                  "color": "#FFFFFF",
+                  "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#34343B",
+                  "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                  "stroke": 1.6
+                },
+                { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+              ]
+            },
+            {
+              "alt": "Bastão B · 16°",
+              "layers": [
+                { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                {
+                  "color": "#FFFFFF",
+                  "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#34343B",
+                  "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                  "stroke": 1.6
+                },
+                { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+              ]
+            }
+          ],
+          "fair": true
+        }
+      ]
+    },
+    "right": {
+      "frames": [{ "marked": [0], "none": false, "positions": "01", "rejected": [], "round": 0 }],
+      "kind": "scene"
+    },
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "rounds": [
+          {
+            "start": "10",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  }
+                ],
+                "positions": "00",
+                "references": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  }
+                ]
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+                    ]
+                  }
+                ],
+                "positions": "01",
+                "references": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  }
+                ]
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ],
+                "positions": "10",
+                "references": [
+                  {
+                    "alt": "Bastão A · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 48°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L47.78 33.41", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 48°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L47.78 33.41", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ],
+                "positions": "11",
+                "references": [
+                  {
+                    "alt": "Bastão A · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "switches": [
+          { "kind": "fan", "label": "Ventilador", "options": ["Desligado", "Ligado"] },
+          { "kind": "distance", "label": "Bastões", "options": ["Longe", "Perto, sem tocar"] }
+        ],
+        "things": [
+          { "item": "strip", "name": "Bastão A" },
+          { "item": "strip", "name": "Bastão B" }
+        ],
+        "timing": "observe",
+        "labels": [
+          "Nenhum",
+          "Respondeu",
+          "Sem resposta",
+          "Olhos abertos",
+          "Olhos fechados",
+          "Claro",
+          "Escuro"
+        ]
+      },
+      "practice": {
+        "bridge": {
+          "text": "Um dos bastões está carregado. Compare as tiras de papel para descobrir qual.",
+          "title": "Carga elétrica"
+        },
+        "hints": [
+          { "text": "Mude a distância e compare cada tira com a de longe." },
+          { "text": "O vento também pode mover o papel." }
+        ]
+      },
+      "prompt": "Teste e marque o bastão carregado.",
+      "template": "scene"
+    },
+    "expected": null,
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "frames": [{ "marked": [], "none": true, "positions": "01", "rejected": [], "round": 0 }],
+      "kind": "scene"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "O vento também move o papel. Sem vento, só o bastão carregado atrai a tira ao se aproximar."
+    },
+    "value": null
+  },
+  "scene.rodsB": {
+    "baseMap": null,
+    "readings": {
+      "kind": "scene",
+      "outcomes": [
+        {
+          "correct": [1],
+          "drawings": [
+            {
+              "alt": "Bastão A · 0°",
+              "layers": [
+                { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                {
+                  "color": "#FFFFFF",
+                  "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#34343B",
+                  "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                  "stroke": 1.6
+                },
+                { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+              ]
+            },
+            {
+              "alt": "Bastão B · 32°",
+              "layers": [
+                { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                {
+                  "color": "#FFFFFF",
+                  "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#34343B",
+                  "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                  "stroke": 1.6
+                },
+                { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+              ]
+            }
+          ],
+          "fair": true
+        }
+      ]
+    },
+    "right": {
+      "frames": [{ "marked": [1], "none": false, "positions": "01", "rejected": [], "round": 0 }],
+      "kind": "scene"
+    },
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "rounds": [
+          {
+            "start": "10",
+            "variants": [],
+            "views": [
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  }
+                ],
+                "positions": "00",
+                "references": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  }
+                ]
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 }
+                    ]
+                  }
+                ],
+                "positions": "01",
+                "references": [
+                  {
+                    "alt": "Bastão A · 0°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L24.00 44.00", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M17.00 44.00L31.00 44.00L31.00 77.00L17.00 77.00Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 16°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L32.82 42.76", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M26.09 44.69L39.55 40.83L48.65 72.55L35.19 76.41Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 }
+                    ]
+                  }
+                ]
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ],
+                "positions": "10",
+                "references": [
+                  {
+                    "alt": "Bastão A · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "drawings": [
+                  {
+                    "alt": "Bastão A · 48°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L47.78 33.41", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 48°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L47.78 33.41", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M43.10 38.61L52.46 28.21L76.99 50.29L67.62 60.70Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M86 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M83 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ],
+                "positions": "11",
+                "references": [
+                  {
+                    "alt": "Bastão A · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  },
+                  {
+                    "alt": "Bastão B · 32°",
+                    "layers": [
+                      { "color": "ink", "path": "M6 12H42", "stroke": 3 },
+                      { "color": "ink", "path": "M24 12L40.96 39.14", "stroke": 1.4 },
+                      {
+                        "color": "#FFFFFF",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 0
+                      },
+                      {
+                        "color": "#34343B",
+                        "path": "M35.02 42.85L46.89 35.43L64.38 63.41L52.51 70.83Z",
+                        "stroke": 1.6
+                      },
+                      { "color": "#008B82", "path": "M109 32V88", "stroke": 13 },
+                      { "color": "#82D4C6", "path": "M106 33V79", "stroke": 2 },
+                      {
+                        "color": "#6195B1",
+                        "path": "M4 41H19Q24 41 22 36M6 48H26Q31 48 29 53",
+                        "stroke": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "switches": [
+          { "kind": "fan", "label": "Ventilador", "options": ["Desligado", "Ligado"] },
+          { "kind": "distance", "label": "Bastões", "options": ["Longe", "Perto, sem tocar"] }
+        ],
+        "things": [
+          { "item": "strip", "name": "Bastão A" },
+          { "item": "strip", "name": "Bastão B" }
+        ],
+        "timing": "observe",
+        "labels": [
+          "Nenhum",
+          "Respondeu",
+          "Sem resposta",
+          "Olhos abertos",
+          "Olhos fechados",
+          "Claro",
+          "Escuro"
+        ]
+      },
+      "practice": {
+        "bridge": {
+          "text": "Um dos bastões está carregado. Compare as tiras de papel para descobrir qual.",
+          "title": "Carga elétrica"
+        },
+        "hints": [
+          { "text": "Mude a distância e compare cada tira com a de longe." },
+          { "text": "O vento também pode mover o papel." }
+        ]
+      },
+      "prompt": "Teste e marque o bastão carregado.",
+      "template": "scene"
+    },
+    "expected": null,
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "offersSolution": false,
+    "roundedAnswer": null,
+    "missed": {
+      "frames": [
+        { "marked": [1, 0], "none": false, "positions": "01", "rejected": [], "round": 0 }
+      ],
+      "kind": "scene"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "O vento também move o papel. Sem vento, só o bastão carregado atrai a tira ao se aproximar."
+    },
+    "value": null
   },
   "codeRunner.input": {
     "baseMap": null,
@@ -3114,6 +6136,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "revealed" },
     "missedCheck": {
@@ -3192,6 +6215,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "0": "b" } },
     "missedCheck": {

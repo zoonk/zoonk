@@ -19,6 +19,7 @@ const STEPS_TARGET = 6;
 
 const categorizeFields = z
   .object({
+    excerpt: promptSchema.regex(/\S/u).optional(),
     groups: uniqueIdsSchema(
       z.object({ id: idSchema, label: labelSchema, rule: explanationSchema }).strict(),
       { min: 2 },
@@ -35,7 +36,7 @@ const categorizeFields = z
 export const categorizeTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Sort examples into groups to learn the rule that separates them, like chemical versus physical change. Fills: group names and rules, items with their right group and why each belongs.",
+    "Sort short text cards (no pictures or cutouts) into named groups, including two contrasting types or the different roles parts play in one example. For decisions, sort whole cases by the action each calls for. Give evidence without naming the group. A shared picture or optional read-only excerpt can supply the evidence for all decisions. Vary cases so each essential detail changes a placement. Test whether a single repeated fragment or counting tokens sorts every card without applying the rule. Require an actual shortcut that works on the whole set before rejecting it. Make each destination label sufficient on its own. Never put a necessary fact only in a group rule. Each item belongs unambiguously to one group. Fills: group names and rules, items with their right group and why each belongs.",
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(fields.items.map((item) => [item.id, item.groupId])),
@@ -43,6 +44,22 @@ export const categorizeTemplate = defineActivityTemplate({
   fields: categorizeFields,
   id: "categorize",
   needsData: false,
+  presentation: {
+    exercise:
+      "Shared picture or excerpt above one card at a time. The bridge previews a card. During sorting only destination labels and prior placements appear, never rules. Submit a group for every card.",
+    result: "Placements, corrections and reasons. Rules are for review only.",
+  },
+  readAnswer: (fields, answer) => {
+    if (
+      answer.kind !== "assignment" ||
+      Object.keys(answer.pairs).length !== fields.items.length ||
+      !fields.items.every((item) =>
+        fields.groups.some((group) => group.id === answer.pairs[item.id]),
+      )
+    ) {
+      return null;
+    }
+  },
   verify: (fields) => {
     const groupIds = new Set(fields.groups.map((group) => group.id));
     const used = new Set(fields.items.map((item) => item.groupId));
@@ -97,6 +114,10 @@ export const matchPairsTemplate = defineActivityTemplate({
   fields: matchPairsFields,
   id: "matchPairs",
   needsData: false,
+  presentation: {
+    exercise: "Two unpaired sets of texts, with the partners shuffled.",
+    result: "Pair matches and corrections.",
+  },
   verify: (fields) => [
     ...duplicateIssues(
       fields.pairs.map((pair) => pair.left),
@@ -139,6 +160,10 @@ export const argumentBuilderTemplate = defineActivityTemplate({
   fields: argumentFields,
   id: "argumentBuilder",
   needsData: false,
+  presentation: {
+    exercise: "Claim and unselected evidence and reasoning options with citations.",
+    result: "Strength and why for the selections.",
+  },
   verify: (fields) =>
     [
       fields.evidence.filter((item) => item.isStrong).length !== 1 &&
@@ -214,10 +239,14 @@ function findErrorIssues(fields: FindErrorFields) {
 export const findErrorTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    'Spot the wrong step in a worked answer, like a price change that looks symmetric but isn\'t. Steps with math give an expression and the result they claim; code finds the one whose result is wrong. Set author to "ai" for "Spot the AI\'s mistake": the steps are an AI assistant\'s answer to the problem, with one plausible mistake to catch. The wrong step is never the last one: later steps build on it, so the conclusion comes out wrong because of it. Fills: the worked steps, which one is wrong, why and the corrected step.',
+    'Mark the first faulty step in a chain of reasoning, like a price change that looks symmetric but isn\'t. Steps with math give an expression and the result they claim; code finds the one whose result is wrong. Set author to "ai" for "Spot the AI\'s mistake": the steps are an AI assistant\'s answer to the problem, with one plausible mistake to catch. The wrong step is never the last one: later steps build on it, so the conclusion comes out wrong because of it. Fills: the worked steps, which one is wrong, why and the corrected step.',
   expected: (fields) => ({ ids: [fields.errorStepId], kind: "selection" }),
   fields: findErrorFields,
   id: "findError",
   needsData: false,
+  presentation: {
+    exercise: "Problem and ordered steps with no selection.",
+    result: "Error location, why and correction.",
+  },
   verify: (fields) => findErrorIssues(fields),
 });

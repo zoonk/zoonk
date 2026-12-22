@@ -18,6 +18,7 @@ export type LibraryImageRequest = {
   request: string;
   alt?: string | null;
   canvas?: ImageCanvas;
+  redraw?: string;
   screenText?: string | null;
   context?: string | null;
   language: string;
@@ -39,6 +40,7 @@ export async function prepareLibraryImage({
   numberedParts,
   ownerId,
   request,
+  redraw,
   screenText,
   textAllowed,
 }: LibraryImageRequest) {
@@ -57,6 +59,10 @@ export async function prepareLibraryImage({
     textAllowed,
   });
 
+  if (scene.kind === "standardSymbol") {
+    return null;
+  }
+
   const prompt = describeImageScene(scene);
   const labelLanguage = !numberedParts?.length && scene.labels.length > 0 ? language : null;
 
@@ -68,7 +74,12 @@ export async function prepareLibraryImage({
     ownerId,
     prompt,
     reuseKey: scopeIdentityKey({
-      key: buildImageReuseKey({ alt: alt ?? null, canvas, language: labelLanguage, prompt }),
+      key: buildImageReuseKey({
+        alt: alt ?? null,
+        canvas,
+        language: labelLanguage,
+        prompt: redraw ? JSON.stringify([redraw, prompt]) : prompt,
+      }),
       ownerId,
     }),
     scene,

@@ -8,6 +8,16 @@ object MusicNotes {
     private const val CHROMATIC_LETTERS = "C_D_EF_G_A_B"
     private const val LETTERS = "CDEFGAB"
     private const val DEFAULT_OCTAVE = 4
+    private val solfege =
+        mapOf(
+            "pt" to listOf("Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"),
+            "fr" to listOf("Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"),
+            "es" to listOf("Do", "Re", "Mi", "Fa", "Sol", "La", "Si"),
+            "it" to listOf("Do", "Re", "Mi", "Fa", "Sol", "La", "Si"),
+            "tr" to listOf("Do", "Re", "Mi", "Fa", "Sol", "La", "Si"),
+            "ja" to listOf("ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"),
+            "ko" to listOf("도", "레", "미", "파", "솔", "라", "시"),
+        )
 
     /** How the keys are named in an answer: sharps, which core's pitch-class grading accepts. */
     private val sharpNames = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
@@ -113,14 +123,16 @@ object MusicNotes {
     ): String {
         val local =
             when {
-                !languageCode.startsWith("de") || !name.startsWith("B") -> name
+                (!languageCode.startsWith("de") && !languageCode.startsWith("pl")) || !name.startsWith("B") -> name
                 name.startsWith("Bb") -> "B${name.drop(2)}"
                 else -> "H${name.drop(1)}"
             }
         val accidental = writtenAccidental.find(local.drop(1))?.value.orEmpty()
         val signs = accidental.replace('#', '♯').replace('b', '♭')
 
-        return "${local.take(1)}$signs${local.drop(1 + accidental.length)}"
+        val letter = local.take(1)
+        val syllable = solfege[languageCode.take(2)]?.getOrNull(LETTERS.indexOf(letter))
+        return "${syllable ?: letter}$signs${local.drop(1 + accidental.length)}"
     }
 }
 

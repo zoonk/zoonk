@@ -67,7 +67,9 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
@@ -77,12 +79,12 @@ import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentBalanceFields
+import com.zoonk.api.models.TutorActivityBalanceFields
 import kotlin.math.PI
 import kotlin.math.sin
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentBalanceValue as BalanceContent
 
-private typealias BalanceFields = PlayableLibraryStepActivityContentBalanceFields
+private typealias BalanceFields = TutorActivityBalanceFields
 
 val balanceRenderer =
     ActivityRenderer(
@@ -125,14 +127,15 @@ private fun BlockBalance(
         fields.objects.find { it.symbol == fields.variable }?.let { BalanceObject(it.label, it.symbol) }
             ?: BalanceObject(fields.variable, fields.variable)
     val unit = fields.objects.find { it.symbol != fields.variable }?.let { BalanceObject(it.label, it.symbol) } ?: BalanceObject("1", "1")
-    var current by rememberSaveable(stateSaver = BalanceSaver) { mutableStateOf(start) }
-    var history by rememberSaveable(stateSaver = HistorySaver) { mutableStateOf(emptyList<BalanceState>()) }
-    var wrongMoves by rememberSaveable { mutableIntStateOf(0) }
+    var current by rememberWork("current", stateSaver = BalanceSaver) { mutableStateOf(start) }
+    var history by rememberWork("history", stateSaver = HistorySaver) { mutableStateOf(emptyList<BalanceState>()) }
+    var wrongMoves by rememberWork("wrongMoves") { mutableIntStateOf(0) }
     val tilt = tiltDegrees(current, solution)
     val text = { state: BalanceState -> panText(state.left, unknown.symbol, format) to panText(state.right, unknown.symbol, format) }
     val (left, right) = text(current)
     val steps = fields.steps.map { parseBalance(it.left, it.right, fields.variable) }
     val reached = reachedSteps(current, history, solution, steps)
+    PracticeProgress(reached, wrongMoves > 0)
     val hint = fields.hints.takeIf { it.isNotEmpty() }?.let { hints -> hints[(wrongMoves - 1 + hints.size).mod(hints.size)].hint }
     val update = { next: BalanceState, previous: List<BalanceState> ->
         current = next
@@ -221,8 +224,9 @@ private fun SymbolicBalance(
             .lastOrNull()
             ?.let { parseBalance(it.left, it.right, fields.variable) }
             ?.let(::isolatedValue)
-    var reached by rememberSaveable { mutableIntStateOf(0) }
-    var hint by rememberSaveable { mutableStateOf<String?>(null) }
+    var reached by rememberWork("reached") { mutableIntStateOf(0) }
+    var hint by rememberWork("hint") { mutableStateOf<String?>(null) }
+    PracticeProgress(reached, hint != null)
     val next = fields.steps.getOrNull(reached)
 
     Text(
@@ -525,7 +529,7 @@ private fun DrawScope.drawPan(
     val layout = panLayout(pan, ITEMS_WIDTH)
     layout.bags.forEach { bag ->
         val corner = view.at(itemsLeft + bag.x, itemsBottom - bag.y)
-        translate(corner.x, corner.y) { scale(view.unit, Offset.Zero) { drawPath(BAG, colors.bag) } }
+        translate(corner.x, corner.y) { scale(view.unit, Offset.Zero) { drawPath(bagPath, colors.bag) } }
         centeredText(symbol, itemsLeft + bag.x + BAG_SYMBOL_X, itemsBottom - bag.y + BAG_SYMBOL_Y)
     }
     layout.blocks.forEach { block ->
@@ -581,10 +585,11 @@ private val HistorySaver =
         restore = { values -> values.chunked(PAN_VALUES).map { BalanceState(Pan(it[0], it[1]), Pan(it[2], it[3])) } },
     )
 
-private val BAG =
+private val bagPath by lazy {
     PathParser()
         .parsePathString("M13 2 H21 L19.5 8 C26 10 33 16 33 26 C33 37 26 43 17 43 C8 43 1 37 1 26 C1 16 8 10 14.5 8 Z")
         .toPath()
+}
 
 private const val PAN_VALUES = 4
 private const val TILT_MS = 500

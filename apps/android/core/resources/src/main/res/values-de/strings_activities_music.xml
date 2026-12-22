@@ -25,6 +25,7 @@
   "activities_music_frets": "7b76f1d4b98599e7fd6db5f029f0abd50888911f8c2eedde57f9f32f35b476fd",
   "activities_music_get_ready": "c8c4a4ac5aa55571ee9f50ef4dea6d88e8a1378013a3aa9730338c9018f9728f",
   "activities_music_guitar_strings": "0c499161f8c2f35a644a539ce102caabba0717774f037073c42f986272d68310",
+  "activities_music_half_step": "ff54510ec97669fca21751f7bb9d1c7a67e9d8e77e9ef8c0ba7f5126bf20de19",
   "activities_music_hear_your_notes": "8071c45798be09216d08fe80cf678fcad1373aedafee31dd0fe152bc3038d6ee",
   "activities_music_higher_frets": "14424c5ee6dad81b9c862aa9b39a428029751b8e652f22987986308fb4224a6a",
   "activities_music_legend_muted": "817f5dccfa02aba051c77a3a188f7998a9b60b5be6f4a78a4ff4fade639b5724",
@@ -111,6 +112,7 @@
     <string name="activities_music_can_listen_now">Ich kann wieder zuhören</string>
     <string name="activities_music_sound_notes">Die Tonfolge lautet: %1$s</string>
     <string name="activities_music_sound_unavailable">Der Ton konnte nicht geladen werden. Du kannst weiterhin alle Noten sehen.</string>
+    <string name="activities_music_half_step">Ein Halbtonschritt ist der Abstand zur nächsten Taste, ob schwarz oder weiß.</string>
     <string name="activities_music_piano_keys">Klaviertasten</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Eine Klaviertastatur von %1$s bis %2$s. Gedrückt: %3$s.</string>

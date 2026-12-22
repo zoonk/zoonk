@@ -29,32 +29,38 @@ export type OnceGrade = {
  * replays that verdict for that answer. A second try is a new attempt, graded on its own.
  */
 export async function gradeAnswerOnce({
+  admission = "modelGrade",
   answer,
   attemptId,
   durationMs,
   grade,
-  mayUseModel = true,
   stepId,
   userId,
 }: {
+  admission?: "assist" | "modelGrade" | "none";
   answer: LessonStepAnswer;
   attemptId: string;
   durationMs: number;
   grade: (useModel: boolean) => Promise<LessonAnswerVerdict | null>;
-  mayUseModel?: boolean;
   stepId: string;
   userId: string;
 }): Promise<{ grade: OnceGrade; status: "ready" } | { status: "invalid" | "retryable" }> {
   const graded = await runAnswerGrade<{ status: "invalid" }>({
-    // A reply no model could check was a paid call too, so its replay doesn't buy another.
+    // A reply or writing assist can spend a call without a scored verdict.
     acceptsSaved: (result) => {
       const saved = onceGradeSchema.safeParse(result).data;
-      return saved?.verdict.checked === true || saved?.answer.kind === "reply";
+
+      return (
+        saved !== undefined &&
+        (admission === "assist" || saved.verdict.checked || saved.answer.kind === "reply")
+      );
     },
     attemptId,
+    cacheWithoutModelClaim: admission === "assist",
     grade: async () => {
       const useModel =
-        mayUseModel && (await claimModelGrade({ id: attemptId, question: { stepId }, userId }));
+        admission === "modelGrade" &&
+        (await claimModelGrade({ id: attemptId, question: { stepId }, userId }));
 
       const verdict = await grade(useModel);
 

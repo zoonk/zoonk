@@ -695,6 +695,7 @@ msgstr "W twoim planie"
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
+#: src/mistakes/practice-step.tsx
 #: src/mock/mock-frame.tsx
 #: src/onboarding/answers-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
@@ -1365,6 +1366,26 @@ msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "Przerwij i użyj moich odpowiedzi"
 
+#: src/_components/text-item-row.tsx
+msgctxt "2ho8uo"
+msgid "Options for “{fact}”"
+msgstr "Opcje dla „{fact}”"
+
+#. Title of the sheet where the learner rewrites one sentence about how they learn.
+#: src/_components/text-item-row.tsx
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/onboarding/start-bar.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Edytuj"
+
+#: src/_components/text-item-row.tsx
+#: src/buddies/delete-conversation.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Usuń"
+
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
 msgid "Unmatched {left} and {right}."
@@ -1465,7 +1486,7 @@ msgid "{count} right in a row"
 msgstr "{count} z rzędu bez błędu"
 
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-step.tsx
+#: src/mistakes/practice-notes.tsx
 #: src/session/story/story-done.tsx
 msgctxt "_GkpAM"
 msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
@@ -1479,7 +1500,7 @@ msgstr "Poprawiony"
 
 #. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-step.tsx
+#: src/mistakes/practice-notes.tsx
 msgctxt "rOJjcd"
 msgid "This question comes back another day to make sure."
 msgstr "Wrócimy do tego pytania innego dnia, żeby sprawdzić, czy nadal pamiętasz odpowiedź."
@@ -2014,13 +2035,6 @@ msgstr "Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co
 msgctxt "g-uSBA"
 msgid "Couldn’t delete the conversation. Try again."
 msgstr "Nie udało się usunąć czatu. Spróbuj ponownie."
-
-#: src/buddies/delete-conversation.tsx
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Usuń"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -4703,6 +4717,32 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "Przygotowujemy twoje pytanie"
 
+#. The field where the learner writes, in their own words, how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Sposób nauki"
+
+#. Opens a field where the learner writes, in their own words, how they learn best.
+#. Adds the tool typed in the field to the learner's list.
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Dodaj"
+
+#. An example the learner could write about how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "EEsMt0"
+msgid "Explain with football examples"
+msgstr "Wyjaśnij na przykładach z piłki nożnej"
+
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-question-copy.ts
+msgctxt "lHniDt"
+msgid "How do you learn best?"
+msgstr "Jak najlepiej się uczysz?"
+
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -6927,6 +6967,7 @@ msgid "Play it again"
 msgstr "Odtwórz ponownie"
 
 #: src/listening/listening-player.tsx
+#: src/speech/recording-player.tsx
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Odtwórz nagranie"
@@ -6972,17 +7013,6 @@ msgstr "Tekst nagrania"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {Pytania do tego nagrania (#)} one {Pytanie do tego nagrania (#)} many {Pytania do tego nagrania (#)} other {Pytania do tego nagrania (#)}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "Opcje dla „{fact}”"
-
-#: src/memory/memory-fact-row.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Edytuj"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -9262,11 +9292,11 @@ msgctxt "l_GlIi"
 msgid "We couldn’t save your material."
 msgstr "Nie udało się zapisać materiałów."
 
-#. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
+#. The empty goal box's example after “I want to”: an exam, then a language. Each language shows its own learners' example here, not a translation: the main exam its students take, and English as the language to speak. In Brazilian Portuguese “passar no Enem, falar inglês…”.
 #: src/onboarding/entry/goal-box.tsx
-msgctxt "MBg8CD"
-msgid "{exam, select, abitur {pass the Abitur, speak {language}…} bac {pass the bac, speak {language}…} enem {pass the ENEM, speak {language}…} exani {pass the EXANI-II, speak {language}…} kyotsu {do well on the Common Test, speak {language}…} matura {pass the matura, speak {language}…} maturita {pass the maturità, speak {language}…} suneung {do well on the CSAT, speak {language}…} yks {do well on the YKS, speak {language}…} other {pass the SAT, speak {language}…}}"
-msgstr "{exam, select, abitur {zdać Abitur, znać język {language}…} bac {zdać bac, znać język {language}…} enem {zdać ENEM, znać język {language}…} exani {zdać EXANI-II, znać język {language}…} kyotsu {uzyskać dobry wynik na Common Test, znać język {language}…} matura {zdać maturę, znać język {language}…} maturita {zdać maturità, znać język {language}…} suneung {uzyskać dobry wynik na CSAT, znać język {language}…} yks {uzyskać dobry wynik na YKS, znać język {language}…} other {zdać SAT, znać język {language}…}}"
+msgctxt "YCuHYq"
+msgid "get ready for the SAT, speak Spanish…"
+msgstr "przygotować się do matury, mówić po angielsku…"
 
 #: src/onboarding/entry/goal-box.tsx
 msgctxt "lnZvgd"
@@ -9283,17 +9313,17 @@ msgctxt "eMGSGz"
 msgid "Your plan starts from the plan someone shared with you."
 msgstr "Twój plan powstaje na podstawie planu udostępnionego ci przez inną osobę."
 
-#. An example goal on the start page: passing a well-known entrance exam of the learner's country (the SAT in the US, ENEM in Brazil).
+#. An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”.
 #: src/onboarding/entry/goal-examples.tsx
-msgctxt "P9mfHe"
-msgid "Pass the SAT"
-msgstr "Zdaj maturę"
+msgctxt "bEZOFS"
+msgid "Get ready for the SAT"
+msgstr "Przygotować się do matury"
 
-#. An example goal on the start page: a language for a reason. Use a language other than the app's own.
+#. An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "YUWuMv"
 msgid "Speak Spanish for a job interview"
-msgstr "Mówić po hiszpańsku na rozmowie kwalifikacyjnej"
+msgstr "Mówić po angielsku na rozmowie kwalifikacyjnej"
 
 #. An example goal on the start page: a subject.
 #: src/onboarding/entry/goal-examples.tsx
@@ -11372,10 +11402,11 @@ msgctxt "jw9Bdh"
 msgid "For fun"
 msgstr "Zainteresowania"
 
+#. A group of questions about how lessons address the learner and the conditions they adapt to.
 #: src/profile-questions/about-you-names.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "Sposób nauki"
+msgctxt "hpDyPp"
+msgid "Your needs"
+msgstr "Twoje potrzeby"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -11520,12 +11551,6 @@ msgctxt "DXGCS2"
 msgid "E.g., baking bread, cars, astronomy"
 msgstr "Np. pieczenie chleba, samochody, astronomia"
 
-#. Adds the tool typed in the field to the learner's list.
-#: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Dodaj"
-
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "3o2Lj7"
 msgid "From your earlier answer"
@@ -11613,11 +11638,6 @@ msgctxt "tbsHp9"
 msgid "Do any of these apply to you?"
 msgstr "Czy coś z tej listy cię dotyczy?"
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "W7cEaa"
-msgid "What helps you learn?"
-msgstr "Co pomaga ci w nauce?"
-
 #. Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question.
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "MgGE60"
@@ -11645,45 +11665,22 @@ msgctxt "zJoq3-"
 msgid "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings."
 msgstr "Opcjonalnie. Na podstawie twoich wyborów dostosowujemy treści do twoich potrzeb. Te informacje możesz w każdej chwili usunąć w Ustawieniach."
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "FfWAhT"
-msgid "Pick anything that helps."
-msgstr "Wybierz wszystko, co ci pomaga."
-
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
 msgid "What should we know?"
 msgstr "Co powinniśmy wiedzieć?"
 
+#. A suggestion the learner can add to their answer about how they learn best: short explanations and answers.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "9q8VFC"
-msgid "Something else that helps"
-msgstr "Coś innego, co pomaga"
+msgctxt "_-7axm"
+msgid "Keep explanations short"
+msgstr "Krótkie wyjaśnienia"
 
+#. Names, for screen readers, the sentences the learner can add with one tap.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "tYICNi"
-msgid "What helps you, in your words (optional)"
-msgstr "Napisz własnymi słowami, co ci pomaga (opcjonalnie)"
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "dcwrhI"
-msgid "E.g., I understand diagrams better than text"
-msgstr "Np. lepiej rozumiem schematy niż tekst"
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "DJ5LVk"
-msgid "We’ll remember this. You can delete it anytime."
-msgstr "Zapamiętamy to. Możesz to usunąć w każdej chwili."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "-UFtb0"
-msgid "We’ll remember this. You can delete it anytime in Settings."
-msgstr "Zapamiętamy to. Możesz to w każdej chwili usunąć w Ustawieniach."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "opT2q1"
-msgid "We checked what often helps with what you picked. Change anything you like."
-msgstr "Na podstawie twoich wyborów zaznaczyliśmy to, co często pomaga. Zmień, co chcesz."
+msgctxt "Hv0XJn"
+msgid "Suggestions"
+msgstr "Propozycje"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"

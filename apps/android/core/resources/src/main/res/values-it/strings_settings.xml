@@ -20,8 +20,10 @@
   "settings_download": "5ecdcf3013108cbab53a99662faf0f53cec015bfda42833e84960e27a3281d7a",
   "settings_download_data": "847240b9ec980b820ce38b5a93ce4a2cbe3c2f9136155f4994498ad22c0a7fe7",
   "settings_download_failed": "25f5ef1430eac9153ace31bf1c1588ebefe562e50b4054dc707895004be3b826",
+  "settings_edit_saying": "6a8515f0e64d7dca9fa692531e54a7efeeb634e7009ad641d545286b9beb9307",
   "settings_home_country": "63a05ca231d1b5a2e6018b536a8216976838998a475cdb3c72ea2e4cf473057a",
   "settings_home_country_none": "d8a33121c0f86d821f80a48745304eeade8e4bc2ce7d9445b6ff2c1b8da2baaa",
+  "settings_how_you_learn": "4a7576853dcb0ce3059357c443d55962398a3431fce384c2d8fc0ad391c1e0da",
   "settings_licenses": "cedd52248048326a844540e4cf722f482ab4273bd907b44c5dcde42507fb19f1",
   "settings_licenses_read": "abc1b7cd3e115eec6791918d6e3aa5704dc9a9ccbf9540fa980e42266fb208fb",
   "settings_licenses_website": "2b6c26de7f1e1c2f2bd470d16d0e713c7f87fdfaaac12616de2f838b0a1d3ed3",
@@ -43,6 +45,7 @@
   "settings_reminders_off": "11be30fe162e3f00d178a72f009cfdc8a906fde85982d9ade590b89336c41fbd",
   "settings_save": "ddc0ecf517ec166a0fa780faa442afebffa3f622574fe5baa604d17f8fd8f449",
   "settings_saved": "b279d24e3a09cc9f9ebb51d9cab86ed1a6a817d6827cfaade5a91582c3bd1df5",
+  "settings_saying_example": "f24ab3db2273dd778ce45677f82fb5b07efae50df66ed65b2121108307b97b21",
   "settings_your_account": "bb443a8d18405071bff35ec55f1b35ffe3aa670d3b51ea1103f53b34ec934c92",
   "settings_your_data": "33070dbac0efecf6290d27763f69332b0332e452683f452003a7e6a6bf60b01c"
 }
@@ -103,4 +106,7 @@
     <string name="settings_home_country_none">Non specificato</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s su %2$s</string>
+    <string name="settings_how_you_learn">Come impari</string>
+    <string name="settings_edit_saying">Modifica</string>
+    <string name="settings_saying_example">Spiegami con esempi di calcio</string>
 </resources>

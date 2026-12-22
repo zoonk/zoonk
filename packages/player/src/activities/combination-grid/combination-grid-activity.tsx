@@ -4,12 +4,13 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { cellMatches, isFillable } from "@zoonk/core/library/activities/templates/combination-grid";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { useCanvasQuestion } from "../_utils/canvas-question";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { GridBoard } from "./grid-board";
-import { GridCaption, type GridCaptionSays } from "./grid-caption";
+import { GridCounts, type GridCountsSay } from "./grid-counts";
 import {
   type GridFields,
   type GridFill,
@@ -21,12 +22,18 @@ import {
 } from "./grid-model";
 import { GridPalette } from "./grid-palette";
 
+const fillSchema = z.array(z.string().nullable());
+const activeCellSchema = z.int().nonnegative().nullable();
+
 type CombinationGridProps = ActivityRendererProps<"combinationGrid">;
 type Content = CombinationGridProps["content"];
 
 function checkOutput({ check, fields }: Content): string | null {
   const fallback = fields.rule === "alleles" ? "recessive" : null;
-  return check.kind === "interaction" ? fallback : (check.output ?? fallback);
+
+  return check.kind === "interaction" || check.kind === "explore"
+    ? fallback
+    : (check.output ?? fallback);
 }
 
 function expectedCells(content: Content): string[] {
@@ -66,7 +73,7 @@ function countedCells({
 }
 
 /** A grid being filled always says how far it's come; a grid read, not filled, says what its check counted once checked. */
-function showsCaption({
+function saysCounts({
   counts,
   fields,
   isChecked,
@@ -171,11 +178,14 @@ export function CombinationGridActivity({
   const traits = fields.rule === "alleles" ? fields.traits : null;
   const isReadOnly = phase === "explore" || !isFillable(fields);
 
-  const [fill, setFill] = useState<GridFill>(() =>
+  const [fill, setFill] = usePracticeState<GridFill>("fill", fillSchema, () =>
     isReadOnly ? right : initialFill(answer, cells.length),
   );
 
-  const [activeCell, setActiveCell] = useState(() => nextEmptyCell(fill, null));
+  const [activeCell, setActiveCell] = usePracticeState("activeCell", activeCellSchema, () =>
+    nextEmptyCell(fill, null),
+  );
+
   const isChecked = phase === "checked";
   const isLocked = isChecked || isReadOnly;
   const output = checkOutput(content);
@@ -197,21 +207,12 @@ export function CombinationGridActivity({
   const counts = countedCells({ content, output, right });
   const counted = isChecked ? counts : null;
 
-  function captionAt(checked: boolean): GridCaptionSays | null {
-    if (!showsCaption({ counts: counts.size, fields, isChecked: checked, phase })) {
-      return null;
-    }
-
-    return {
-      counted: checked && content.check.kind !== "interaction" ? counts.size : null,
-      expected: checked && !isReadOnly ? right : [],
-    };
-  }
-
-  // The caption holds the room of what it says before and after the check, so the check moves nothing under it.
-  const captionRoom = (phase === "explore" ? [false] : [false, true]).flatMap(
-    (checked) => captionAt(checked) ?? [],
-  );
+  const says: GridCountsSay | null = saysCounts({ counts: counts.size, fields, isChecked, phase })
+    ? {
+        counted: isChecked && content.check.kind !== "interaction" ? counts.size : null,
+        expected: isChecked && !isReadOnly ? right : [],
+      }
+    : null;
 
   useCanvasQuestion(fillsFirst({ answer, content, fill, isLocked }));
 
@@ -230,15 +231,7 @@ export function CombinationGridActivity({
         traits={traits}
       />
 
-      {captionRoom.length > 0 && (
-        <GridCaption
-          fill={fill}
-          outputName={outputName(fields, output)}
-          room={captionRoom}
-          says={captionAt(isChecked)}
-          traits={traits}
-        />
-      )}
+      <GridCounts fill={fill} outputName={outputName(fields, output)} says={says} traits={traits} />
 
       {!isReadOnly && (
         <GridPalette

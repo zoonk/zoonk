@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -53,6 +54,7 @@ import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.components.AnswerResult
@@ -62,9 +64,9 @@ import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFields
+import com.zoonk.api.models.TutorActivityCodeTracerFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeTracerValue as CodeTracerContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
+import com.zoonk.api.models.TutorActivityCodeTracerFieldsPausesInner as Pause
 
 val codeTracerRenderer =
     ActivityRenderer(
@@ -82,7 +84,7 @@ private fun optionColumns(pause: Pause): Int =
         else -> 2
     }
 
-private fun PlayableLibraryStepActivityContentCodeTracerFields.tracedText(pause: Pause): String =
+private fun TutorActivityCodeTracerFields.tracedText(pause: Pause): String =
     trace
         .getOrNull(pause.step.toInt())
         ?.propertyValues
@@ -111,9 +113,12 @@ private fun CodeTracerActivity(props: ActivityProps) {
     val start = firstStep(fields.pauses, input, readByStep)
     // A screen opened again already checked shows the trace as it ended.
     val opening = if (props.isChecked) fields.trace.size - 1 else start
-    var step by rememberSaveable { mutableIntStateOf(opening) }
-    var furthest by rememberSaveable { mutableIntStateOf(opening) }
-    var predictions by rememberSaveable(stateSaver = draftsSaver { it }) { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
+    var step by rememberWork("step", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
+    var furthest by rememberWork("furthest", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
+    var predictions by rememberWork(
+        "predictions",
+        stateSaver = draftsSaver { it },
+    ) { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
     val expectedPairs = props.expected.assignmentPairs
     val lastStep = fields.trace.size - 1
     val asksNothing = props.isChecked || props.isExploring
@@ -283,8 +288,8 @@ private fun TracerPanel(
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
-            StepButton(stringResource(R.string.activities_code_step_back), R.drawable.ic_skip_previous, canGoBack, onBack)
-            StepButton(stringResource(R.string.activities_code_step_forward), R.drawable.ic_skip_next, canGoForward, onForward)
+            StepButton(stringResource(R.string.activities_code_step_back), back = true, canGoBack, onBack)
+            StepButton(stringResource(R.string.activities_code_step_forward), back = false, canGoForward, onForward)
         }
         val current = stringResource(R.string.activities_code_current_line)
         CodeListing(
@@ -395,12 +400,12 @@ private fun Modifier.bleed(amount: Dp): Modifier =
 @Composable
 private fun StepButton(
     label: String,
-    icon: Int,
+    back: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     OutlinedIconButton(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = label }, enabled = enabled) {
-        Icon(painterResource(icon), contentDescription = null)
+        Icon(painterResource(R.drawable.ic_step), contentDescription = null, modifier = Modifier.scale(if (back) -1f else 1f, 1f))
     }
 }
 
@@ -435,7 +440,7 @@ private fun CodeTracerExplain(checked: ActivityChecked) {
     PredictionLog(predictionResults(fields, checked.answer.assignmentPairs.orEmpty(), checked.expected.assignmentPairs))
 }
 
-private fun PlayableLibraryStepActivityContentCodeTracerFields.isRightOption(
+private fun TutorActivityCodeTracerFields.isRightOption(
     asked: IndexedValue<Pause>,
     optionId: String,
     expectedPairs: Map<String, String>?,
@@ -451,7 +456,7 @@ private fun PlayableLibraryStepActivityContentCodeTracerFields.isRightOption(
 
 /** Each prediction made, with what the learner said and what the run gave. */
 private fun predictionResults(
-    fields: PlayableLibraryStepActivityContentCodeTracerFields,
+    fields: TutorActivityCodeTracerFields,
     predictions: Map<String, String>,
     expectedPairs: Map<String, String>?,
 ): List<PauseResult> =

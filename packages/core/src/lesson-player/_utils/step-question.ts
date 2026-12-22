@@ -59,9 +59,7 @@ export function getStepQuestion(step: PlayableLibraryStep): string | null {
     case "spokenAnswer":
       return `${step.content.prompt}\n\n${step.content.targetText}`;
     case "activity":
-      return step.content.check.kind === "interaction"
-        ? step.content.prompt
-        : step.content.check.question;
+      return "question" in step.content.check ? step.content.check.question : step.content.prompt;
     case "explanation":
     case "hook":
     case "summary":

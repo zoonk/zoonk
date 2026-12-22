@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities.math
 
 import com.zoonk.android.feature.activities.ActivityExpression
+import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -8,11 +9,13 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** One side of the scale: [x] bags of the unknown and [units] of known weight. */
+@Serializable
 internal data class Pan(
     val units: Double,
     val x: Double,
 )
 
+@Serializable
 internal data class BalanceState(
     val left: Pan,
     val right: Pan,

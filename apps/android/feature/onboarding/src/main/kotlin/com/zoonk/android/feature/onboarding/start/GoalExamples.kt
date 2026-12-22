@@ -17,7 +17,6 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.QUICK_EXPLANATION_MINUTES
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.spokenLanguage
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -40,7 +39,7 @@ internal fun GoalExamples(
     val examples =
         listOf(
             GoalExample(R.drawable.ic_school, stringResource(R.string.onboarding_example_exam)),
-            GoalExample(R.drawable.ic_translate, stringResource(R.string.onboarding_example_language, spokenLanguage(locale))),
+            GoalExample(R.drawable.ic_translate, stringResource(R.string.onboarding_example_language)),
             GoalExample(R.drawable.ic_menu_book, stringResource(R.string.onboarding_example_subject)),
             GoalExample(R.drawable.ic_bolt, stringResource(R.string.onboarding_example_question), quick = true),
         )

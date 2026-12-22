@@ -108,6 +108,8 @@ const OWNERS: Record<string, string> = {
     "The lesson's screen, above its stage's split.",
   "Features/Player/Views/LessonSpokenWordsView.swift: playback":
     "The comparison ends when the spoken verdict leaves the screen.",
+  "Features/Player/Views/SpeakPractice.swift: recorder":
+    "The lesson player presents the recording step above the stage split, keyed by step. Leaving that step ends capture.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":
@@ -127,6 +129,8 @@ const OWNERS: Record<string, string> = {
     "Up next owns its actions and a skip's Undo above the split NextStopWait draws.",
   "Features/Settings/AboutYouView.swift: saving":
     "An About you question, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
+  "Features/Settings/HowYouLearnView.swift: removal":
+    "The settings page owns deletions above the rows that disappear as each sentence is removed.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":

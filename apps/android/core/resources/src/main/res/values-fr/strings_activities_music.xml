@@ -25,6 +25,7 @@
   "activities_music_frets": "7323e7afd645688ed6bf689a840f8a996abc38036880abb56d2bdc9808b2d8e3",
   "activities_music_get_ready": "093ed448a39c0271bfb8682949a3dbe27811657624c1b4563827661cb79dca5f",
   "activities_music_guitar_strings": "897156c928c49e8bacc4ca3745869f3e15ee3010c3dd9f0867b918eda2245fe0",
+  "activities_music_half_step": "0a8c5c31be4d7dd2cdbf63f2a47d1dcd396d9bcfe4f0bf0bf92a5c0d6a6db4da",
   "activities_music_hear_your_notes": "d5d4104fcba7be0f50e0a2f13823040d06042a4f53682a39d890b2bb4caea629",
   "activities_music_higher_frets": "25c4b7894e5be6dc8afc999d421c72c282ef04c5c33b4b412454e0d4d7d5ea83",
   "activities_music_legend_muted": "376e208f5601f7f2842e2f353a98c921dda4bdfdd392adcc73162f3067ed9d72",
@@ -112,6 +113,7 @@
     <string name="activities_music_can_listen_now">Je peux écouter maintenant</string>
     <string name="activities_music_sound_notes">Notes jouées : %1$s</string>
     <string name="activities_music_sound_unavailable">Le son n’a pas pu se charger. Tu peux quand même voir toutes les notes.</string>
+    <string name="activities_music_half_step">Un demi-ton sépare deux touches voisines, touches noires comprises.</string>
     <string name="activities_music_piano_keys">Touches du piano</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Clavier de piano de %1$s à %2$s. Touches enfoncées : %3$s.</string>

@@ -1,17 +1,49 @@
-import {
-  exactFractionDigitsFor,
-  formatLocalizedNumber,
-  fractionDigitsFor,
-  parseLocalizedNumber,
-} from "@zoonk/utils/localized-number";
+import { exactFractionDigitsFor, fractionDigitsFor } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
-import { type ActivityAnswer } from "./activity-answer-schema";
+import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityTolerance } from "./activity-schemas";
-import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
+import {
+  type ActivityStepContent,
+  getActivityTemplate,
+  offersSolution,
+} from "./activity-templates";
+import { controlPlaces, controlReading, roundToPlaces } from "./control-reading";
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { isKeyboardMelody } from "./templates/_utils/music";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
+import { onGrid } from "./templates/_utils/template-helpers";
+import { sceneResult } from "./templates/scene";
+
+/** Control-driven practices submit positions, never a claimed output. */
+export function numericSubmission(
+  content: ActivityStepContent,
+  answer: ActivityAnswer,
+): number | null {
+  const { check, fields, template } = content;
+
+  if (check.kind !== "numeric") {
+    return null;
+  }
+
+  const controls = content.practice && getActivityTemplate(template)?.controls;
+
+  if (controls) {
+    const inputs = submittedControls(answer);
+    const value = inputs ? controls.submit(fields, inputs, check) : null;
+    return value === null ? null : controlReading(content, value);
+  }
+
+  if (answer.kind !== "numeric") {
+    return null;
+  }
+
+  if (content.practice && template === "numberLine" && !onGrid(fields, answer.value)) {
+    return null;
+  }
+
+  return answer.value;
+}
 
 /** Uses the same computed answer as publishing; numeric answers also accept rounding to the typed precision. */
 export function checkActivityAnswer(content: ActivityStepContent, answer: ActivityAnswer): boolean {
@@ -24,27 +56,40 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
     );
   }
 
+  if (content.template === "scene") {
+    return answer.kind === "scene" && Boolean(sceneResult(content.fields, answer)?.isCorrect);
+  }
+
   const template = getActivityTemplate(content.template);
 
   if (check.kind === "numeric") {
+    const value = numericSubmission(content, answer);
+
+    if (value === null) {
+      return false;
+    }
+
     const tolerances = [check.tolerance, template?.minTolerance].filter(
       (item) => item !== undefined,
     );
 
     return (
-      answer.kind === "numeric" &&
-      (tolerances.some((tolerance) =>
-        withinTolerance({ expected: check.answer, tolerance, value: answer.value }),
+      tolerances.some((tolerance) =>
+        withinTolerance({ expected: check.answer, tolerance, value }),
       ) ||
-        isRoundedAnswer({ expected: check.answer, value: answer.value }))
+      (answer.kind === "numeric" && isRoundedAnswer({ expected: check.answer, value }))
     );
+  }
+
+  if (check.kind === "explore") {
+    return false;
   }
 
   if (content.template === "matchPairs" && answer.kind === "links") {
     return matchActivityCredit(content, answer) !== null;
   }
 
-  const expected = template?.computeExpected(content.fields) ?? null;
+  const expected = template?.computeExpected(content.fields, answer) ?? null;
 
   const ordered = content.template === "keyboardFretboard" && isKeyboardMelody(content.fields);
 
@@ -53,20 +98,6 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
 
 /** A `numeric` answer as every app writes it; `places` is null for a whole-number answer, which needs no rounding. */
 export type ActivityRoundedAnswer = { places: number | null; value: number };
-
-/** Rounds half away from zero, as the apps' number formatting does. */
-function roundToPlaces(value: number, places: number): number {
-  const locale = "en";
-
-  const text = formatLocalizedNumber({
-    grouping: false,
-    locale,
-    maximumFractionDigits: places,
-    value,
-  });
-
-  return parseLocalizedNumber({ locale, text }) ?? value;
-}
 
 /**
  * The coarsest rounding the check accepts: the places its hint names, used by every number written
@@ -81,6 +112,10 @@ export function getActivityRoundedAnswer(
 
   if (check.kind !== "numeric") {
     return null;
+  }
+
+  if (content.practice && getActivityTemplate(content.template)?.controls) {
+    return { places: controlPlaces(content), value: check.answer };
   }
 
   if (Number.isInteger(check.answer)) {
@@ -108,10 +143,12 @@ export function getActivityRoundedAnswer(
 /** What an app needs to grade and write a numeric answer as core does. */
 export function getActivityAnswerRules(content: ActivityStepContent): {
   minTolerance: ActivityTolerance | null;
+  offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;
 } {
   return {
     minTolerance: getActivityTemplate(content.template)?.minTolerance ?? null,
+    offersSolution: offersSolution(content),
     roundedAnswer: getActivityRoundedAnswer(content),
   };
 }
@@ -131,6 +168,10 @@ export function getCheckedAnswerDigits({
 
   if (check.kind !== "numeric") {
     return ownDigits;
+  }
+
+  if (content.practice && getActivityTemplate(content.template)?.controls) {
+    return controlPlaces(content) ?? ownDigits;
   }
 
   const keepsGrade = (places: number) =>

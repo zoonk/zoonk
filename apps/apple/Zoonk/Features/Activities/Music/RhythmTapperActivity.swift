@@ -5,7 +5,11 @@ extension ActivityRenderer {
   static let rhythmTapper = ActivityRenderer(
     template: "rhythmTapper", badge: .always(.tapAlong), grade: Rhythm.grade
   ) { context, fields in
-    RhythmTapperCanvas(fields: fields, context: context)
+    if context.preview {
+      RhythmGrid(fields: fields, position: nil, results: nil)
+    } else {
+      RhythmTapperCanvas(fields: fields, context: context)
+    }
   }
 }
 

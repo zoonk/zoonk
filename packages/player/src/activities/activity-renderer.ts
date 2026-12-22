@@ -1,5 +1,6 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { type ActivityExpected } from "@zoonk/core/library/activities/activity-expected-answer";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import {
   type ActivityContentFor,
   type ActivityStepContent,
@@ -11,11 +12,15 @@ export type ActivityPhase = "answering" | "checked" | "explore";
 
 type ActivityRendererSharedProps = {
   /** Controlled by the player reducer; renderers must not own a second answer state. */
+  readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   expected: ActivityExpected | null;
+  isCorrect?: boolean | null;
   labelId: string;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
+  preview?: boolean;
+  showsDebrief?: boolean;
 };
 
 /** Render only the canvas; ActivityStep owns the prompt, check, data note and feedback. */
@@ -35,19 +40,26 @@ export type AnyActivityRendererProps = ActivityRendererSharedProps & {
 export type ActivityCheckedProps<TId extends ActivityTemplateId> = {
   answer: ActivityAnswer | null;
   content: ActivityContentFor<TId>;
+  expected?: ActivityExpected | null;
   isCorrect: boolean;
 };
 
 export type AnyActivityCheckedProps = {
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
+  expected?: ActivityExpected | null;
   isCorrect: boolean;
 };
 
 export type ActivityStepProps = {
+  expected?: ActivityExpected | null;
+  readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
   picture: React.ReactNode;
+  before?: React.ReactNode;
+  after?: React.ReactNode;
+  title?: string | ((id: string) => React.ReactNode);
   recap?: React.ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;

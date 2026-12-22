@@ -71,10 +71,10 @@
   "onboarding_exam_date_pick_note": "8b15501be0630e76345327d0f7c22bb4af731ff167f424f074d88005c0018a4a",
   "onboarding_exam_dates_confirm": "0e789c2e8786f3406949de53d19fd9bc7d47d12c21ea3e9d18c9cf63d6caa46e",
   "onboarding_exam_expected": "3cbb2e4ac6c21f6b4fba065b2fb796a7cfbcc6cc7e6ac2b53aa3f522d02264ff",
-  "onboarding_example_exam": "b91b97dd90f14c9515464d70d092e60ddb7e2e4978df2876e469af8f27386f25",
-  "onboarding_example_language": "b44bc1451a8d5d18ee36aaba839a7bd03a4b8f30dce96b618d964f77ce0d1539",
+  "onboarding_example_exam": "ca460289ac6484d6555ca4f042d3751bf975de5020300fa30aa429ccfcf08e18",
+  "onboarding_example_language": "7df4cba4c2bb4a85973a46673c58fd67936d652059eb748bdab05b7ec3599909",
   "onboarding_example_question": "acf6f88eedb35797137b5edc5e7ba0c181ed132abc96e0cf280753858e3821ff",
-  "onboarding_example_subject": "7b123126b78aa4cc3499fb850bdd31d2bbf0710f78f23556523e7d1bf4210e2b",
+  "onboarding_example_subject": "e5f4de229d2d2ea657998cbb2ceedff76f8f7e9e6e6145eb7ec1bb93bb21246f",
   "onboarding_examples": "0cc4750d2bdcb87f895ca5dcc7d1de9de45f38c0f5ddd5cd56e6d44a66b0c16f",
   "onboarding_explain_description": "4c0c3f3933c601b033d81cd8aec2ae9fcfe4939aeb9ead46f2aeae9dbffc7a5e",
   "onboarding_explain_it": "0920e3334fea11e7907fca14de34ad573cfc5ebc26addab4f5b7e929e2b33763",
@@ -793,11 +793,11 @@
     <string name="onboarding_about_you_now">Şimdi cevapla</string>
     <!-- The start page's examples, under "Try a lesson": a tap starts that goal. -->
     <string name="onboarding_examples">Örnekler</string>
-    <!-- Name the main national exam where the language is spoken, as goal_box_placeholder does: the SAT in English, the ENEM in Portuguese. -->
-    <string name="onboarding_example_exam">SAT’ı geç</string>
-    <!-- %1$s is a language other than the app's, as in goal_box_placeholder. -->
-    <string name="onboarding_example_language">İş görüşmesi için %1$s konuş</string>
-    <string name="onboarding_example_subject">Kuantum fiziğini anla</string>
+    <!-- An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”. -->
+    <string name="onboarding_example_exam">YKS’ye hazırlanmak</string>
+    <!-- An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”. -->
+    <string name="onboarding_example_language">İş görüşmesi için İngilizce konuşmak</string>
+    <string name="onboarding_example_subject">Kuantum fiziğini anlamak</string>
     <!-- A question answered by a quick explanation, read in a few minutes. -->
     <string name="onboarding_example_question">Enflasyon nasıl işler?</string>
     <!-- Lesson 1's end, its title, then the buddy's line: on to the plan, or Personalize offered once. -->

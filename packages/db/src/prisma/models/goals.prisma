@@ -151,6 +151,8 @@ model Goal {
   certificates               Certificate[]
   skillOutlineAsks           SkillOutlineAsk[]
   testOuts                   TestOut[]
+  sayings                    LearnerSaying[]
+  teachingChanges            TeachingChange[]
 
   @@index([userId, status])
   @@index([examBlueprintId])

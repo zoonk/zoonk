@@ -1,5 +1,9 @@
+import { Link } from "@/i18n/navigation";
+import { getFeatureHref } from "@/lib/public/marketing-pages";
+import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { HomeLessons } from "./home-lessons";
+import { getFeatureNames } from "./marketing-names";
 import { PlayableCurve } from "./playables/playable-curve";
 import { PlayablePiano } from "./playables/playable-piano";
 import { PlayableTriangle } from "./playables/playable-triangle";
@@ -8,7 +12,7 @@ import { Field, Headline, em } from "./poster-field";
 
 /** Lessons are something you do, so this section is too: three lesson tools that work. */
 export async function PlaySection() {
-  const t = await getExtracted("marketing");
+  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
 
   return (
     <Field tone="sky">
@@ -33,6 +37,10 @@ export async function PlaySection() {
               "Play a chord. Drag a corner. Lessons give you things to move, and so does this page. Go on.",
           })}
         </p>
+        <Link className="st-more st-idea-link" href={getFeatureHref("hands-on-practice")}>
+          {names["hands-on-practice"].name}
+          <ChevronRightIcon aria-hidden="true" />
+        </Link>
       </div>
       <Scene height={760} phone={860} width={1440}>
         <Play

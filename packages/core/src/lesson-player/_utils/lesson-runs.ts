@@ -7,9 +7,8 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
-import { stepsOfVersion } from "../../library/lessons/lesson-versions";
+import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
@@ -34,6 +33,7 @@ export function getRunStudySessionId(run: Pick<LearningEvent, "contentIds">): st
 
 /** Returns null for another learner's run or a run of another lesson. */
 export async function findLessonRun({
+  client = prisma,
   lessonId,
   runId,
   userId,
@@ -41,8 +41,9 @@ export async function findLessonRun({
   lessonId: string;
   runId: string;
   userId: string;
+  client?: TransactionClient;
 }): Promise<LearningEvent | null> {
-  const run = await prisma.learningEvent.findFirst({
+  const run = await client.learningEvent.findFirst({
     where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
   });
 
@@ -177,9 +178,6 @@ export function findResumableRun(
   });
 }
 
-/** Progress survives a weekend, but a lesson left longer than a week starts over. */
-const PROGRESS_WINDOW_MS = MS_PER_WEEK;
-
 type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
 export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
@@ -192,10 +190,12 @@ export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId
 
 /** When the learner last finished the lesson, or null if they never have. */
 export async function findLastLessonFinish({
+  before,
   client = prisma,
   lessonId,
   userId,
 }: {
+  before?: Date;
   client?: TransactionClient;
   lessonId: string;
   userId: string;
@@ -203,14 +203,18 @@ export async function findLastLessonFinish({
   const finished = await client.learningEvent.findFirst({
     orderBy: { endedAt: "desc" },
     select: { endedAt: true },
-    where: { ...lessonRunsWhere({ lessonId, userId }), ...NOT_A_CAPSULE, endedAt: { not: null } },
+    where: {
+      ...lessonRunsWhere({ lessonId, userId }),
+      ...NOT_A_CAPSULE,
+      endedAt: { not: null, ...(before && { lte: before }) },
+    },
   });
 
   return finished?.endedAt ?? null;
 }
 
 function progressStart(finished: Date | null, until: Date) {
-  const windowStart = new Date(until.getTime() - PROGRESS_WINDOW_MS);
+  const windowStart = new Date(until.getTime() - LESSON_PROGRESS_WINDOW_MS);
   return finished && finished > windowStart ? finished : windowStart;
 }
 
@@ -227,7 +231,7 @@ export async function loadVisitRuns({
 
   const runs = await prisma.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
-    select: { contentIds: true, id: true, place: true, startedAt: true },
+    select: { contentIds: true, goalId: true, id: true, place: true, startedAt: true },
     where: {
       ...lessonRunsWhere({ lessonId, userId }),
       AND: [NOT_A_CAPSULE],
@@ -279,17 +283,17 @@ export type ProgressAttempt = Pick<Attempt, "answer" | "answeredAt" | "isCorrect
   stepId: string;
 };
 
-/** Oldest first; rewritten screens exclude answers to their replaced versions. */
+/** Answers to the screens the learner opened, oldest first. */
 export async function loadProgressAnswers({
   lessonId,
   since,
   userId,
-  version = null,
+  version,
 }: {
   lessonId: string;
   since: Date;
   userId: string;
-  version?: number | null;
+  version: number | null;
 }): Promise<(ProgressAttempt & Pick<Attempt, "id">)[]> {
   const rows = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },

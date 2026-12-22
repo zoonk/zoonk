@@ -47,14 +47,16 @@ async function transcribeClip(input: SpeechClipRun) {
     await readFile(findSpeechClipPath({ spokenText: input.spokenText, testCases: TEST_CASES })),
   );
 
-  const { data } = await transcribeSpeech({
+  const { data, provenance } = await transcribeSpeech({
     audio,
     language: input.language,
     model: toTranscriptionModel(input.model),
+    practice: input.practice,
   });
 
   return {
     data,
+    provenance,
     systemPrompt: "",
     usage: { inputTokens: 0, outputTokens: 0 },
     userPrompt: `Clip of "${input.spokenText}" (expected "${input.targetText}")`,

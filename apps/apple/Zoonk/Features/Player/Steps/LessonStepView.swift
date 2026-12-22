@@ -42,7 +42,13 @@ struct LessonStepView: View {
         step: step, content: content, context: context, part: part,
         openingMap: store.lesson?.openingMap)
     case .explanation(let content):
-      ExplanationStepView(step: step, content: content, part: part)
+      if let applied = store.appliedFigure(for: step.id) {
+        ExplanationStepView(step: step, content: content, part: part, applied: applied)
+          .environment(store.work(for: applied.changeId, round: 0))
+          .id(applied.changeId)
+      } else {
+        ExplanationStepView(step: step, content: content, part: part)
+      }
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
@@ -65,6 +71,7 @@ struct LessonStepView: View {
 
   private var context: LessonStepContext {
     LessonStepContext(
+      practiceView: state.practiceView,
       lessonId: state.lessonId,
       answer: state.answers[step.id],
       result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
@@ -130,6 +137,7 @@ struct LessonQuestionStepView: View {
 }
 
 struct LessonStepContext {
+  var practiceView: LessonPlace.PracticeView? = nil
   let lessonId: String
   let answer: LessonAnswer?
   let result: LessonStepResult?
@@ -228,12 +236,12 @@ private struct HookStepView: View {
 /// It leads with its picture and follows its text with its chart or map, as main's read screens do;
 /// a spread has both on the facing page.
 struct ExplanationStepView: View {
-  @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
 
   let step: LessonStep
   let content: ExplanationContent
   let part: LessonStepPart
+  var applied: Components.Schemas.AppliedFigure?
 
   /// A labeled diagram's key means nothing without the picture it labels.
   private var isExploredPictureLost: Bool {
@@ -244,7 +252,11 @@ struct ExplanationStepView: View {
     switch part {
     case .screen:
       if !isPaneSplit {
-        StepMedia(step: step, visual: nil, hero: true)
+        if let applied {
+          LessonFigureView(content: applied.content)
+        } else {
+          StepMedia(step: step, visual: nil, hero: true)
+        }
       }
 
       if let tip = content.tip {
@@ -260,23 +272,17 @@ struct ExplanationStepView: View {
           .typeStyle(.lessonText)
       }
 
-      if !isPaneSplit, let visual = content.visual {
+      if !isPaneSplit, applied == nil, let visual = content.visual {
         LessonVisualView(visual: visual)
       }
     case .turn:
-      if isPaneSplit {
-        StepMedia(step: step, visual: content.visual, hero: true)
-      }
-
-      if let explore = content.explore, !isExploredPictureLost,
-        let renderer = activityRenderers.renderer(for: explore.template)
-      {
-        renderer.canvas(
-          ActivityCanvasContext(
-            template: explore.template, payload: explore.payload, check: nil, phase: .explore,
-            answer: nil, setAnswer: { _ in }, complete: { _ in }, data: explore.data,
-            baseMap: explore.baseMap,
-            codeLanguage: explore.codeLanguage))
+      if let applied {
+        if isPaneSplit { LessonFigureView(content: applied.content) }
+      } else {
+        if isPaneSplit { StepMedia(step: step, visual: content.visual, hero: true) }
+        if let explore = content.explore, !isExploredPictureLost {
+          LessonFigureView(content: explore)
+        }
       }
     }
   }

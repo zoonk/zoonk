@@ -10,6 +10,8 @@ import {
   toCheckSteps,
 } from "./demo-exam-lesson";
 
+export const BIKE_PRICE = { after: 150, before: 200 };
+
 /** The months a chart of a shop's sales runs over. */
 const SALES_MONTHS = ["2026-03-01", "2026-04-01", "2026-05-01"];
 
@@ -33,7 +35,7 @@ export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: De
   const month = (isoDate: string) =>
     formatIsoDate({ isoDate, locale, role: "rowMonth", today: isoDate, year: "never" });
 
-  const price = { after: 150, before: 200 };
+  const price = BIKE_PRICE;
   const change = price.after - price.before;
   const share = change / price.before;
   const sales = { april: 500, march: 400, may: 450 };

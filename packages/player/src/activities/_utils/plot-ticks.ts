@@ -25,15 +25,14 @@ export function tickLabels({
 }): { format: (value: number) => string; isShort: boolean; room: number } {
   const longest = Math.max(0, ...ticks.map((tick) => format(tick, false).length));
   const isShort = longest > LONGEST_FULL_LABEL;
+  const formatTick = (value: number) => format(value, isShort);
 
   return {
-    format: (value) => format(value, isShort),
+    format: formatTick,
     isShort,
-    room: isShort
-      ? PLOT_TICK_ROOM
-      : Math.max(
-          PLOT_TICK_ROOM,
-          ...ticks.map((tick) => estimatedLabelWidth(format(tick, false)) + TICK_GAP),
-        ),
+    room: Math.max(
+      PLOT_TICK_ROOM,
+      ...ticks.map((tick) => estimatedLabelWidth(formatTick(tick)) + TICK_GAP),
+    ),
   };
 }

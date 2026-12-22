@@ -5,7 +5,7 @@ import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_BOX_CLASS,
   ActivityCanvas,
@@ -14,6 +14,7 @@ import {
 import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import {
   TracerCode,
@@ -30,6 +31,10 @@ import {
   upcomingPause,
   watchedValues,
 } from "./tracer-steps";
+
+const stepSchema = z.int().nonnegative();
+const furthestSchema = z.int().nonnegative();
+const predictionsSchema = z.record(z.string(), z.string());
 
 type CodeTracerProps = ActivityRendererProps<"codeTracer">;
 type Fields = CodeTracerProps["content"]["fields"];
@@ -124,11 +129,19 @@ export function CodeTracerActivity({
   const asksNothing = isChecked || isExploring;
   const start = firstStep(fields);
   const lastStep = fields.trace.length - 1;
-  const [step, setStep] = useState(() => openingStep({ fields, isChecked }));
-  const [furthest, setFurthest] = useState(() => openingStep({ fields, isChecked }));
 
-  const [predictions, setPredictions] = useState<Record<string, string>>(() =>
-    answer?.kind === "assignment" ? answer.pairs : {},
+  const [step, setStep] = usePracticeState("step", stepSchema, () =>
+    openingStep({ fields, isChecked }),
+  );
+
+  const [furthest, setFurthest] = usePracticeState("furthest", furthestSchema, () =>
+    openingStep({ fields, isChecked }),
+  );
+
+  const [predictions, setPredictions] = usePracticeState<Record<string, string>>(
+    "predictions",
+    predictionsSchema,
+    () => (answer?.kind === "assignment" ? answer.pairs : {}),
   );
 
   const expectedPairs = expectedInteraction(expected, "assignment")?.pairs ?? null;

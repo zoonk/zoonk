@@ -1,3 +1,4 @@
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { type StepContentByKind, parseStepContent, safeParseStepContent } from "./step-contract";
@@ -100,6 +101,30 @@ describe("step contract", () => {
     const stored = structuredClone(contents[key]);
 
     expect(parseStepContent(key, stored)).toStrictEqual(contents[key]);
+  });
+
+  it("drops a data label wherever a template shows no data, keeping it where data shows", () => {
+    const exampleData = { isExample: true };
+    const { fields, template } = activityContentFixtures.formulaModel;
+
+    const model = parseStepContent("activity", {
+      ...activityContentFixtures.formulaModel,
+      data: exampleData,
+    });
+
+    const chart = parseStepContent("activity", {
+      ...activityContentFixtures.chartReader,
+      data: exampleData,
+    });
+
+    const explanation = parseStepContent("explanation", {
+      explore: { data: exampleData, fields, template },
+      text: "Current falls as resistance rises.",
+    });
+
+    expect(model.data).toBeUndefined();
+    expect(explanation.explore?.data).toBeUndefined();
+    expect(chart.data).toStrictEqual(exampleData);
   });
 
   it("repairs malformed LaTeX escapes and removes NULs", () => {

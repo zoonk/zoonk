@@ -102,11 +102,13 @@ async function main() {
       : []),
     ...screenJobs({ base, browser, locales })
       .filter(({ name }) => wanted(name))
-      .map(
-        ({ locale, name, run }) =>
-          async () =>
-            put({ locale, name, shots: await run() }),
-      ),
+      .map(({ locale, name, run }) => async () => {
+        const shots = await run().catch((error: unknown) => {
+          throw new Error(`Couldn't capture ${name} in ${locale}`, { cause: error });
+        });
+
+        put({ locale, name, shots });
+      }),
   ];
 
   await Promise.all(

@@ -1,10 +1,16 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+  regionPractice,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
+import { drawShapes } from "../library/activities/templates/shapes";
 import { parseStepContent } from "../library/steps/contract/step-contract";
 import { serializeExerciseSteps } from "../player/contracts/prepare-lesson-data";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
+import { showStepOptions } from "./_utils/shown-step-options";
 import { gradeStepAnswer } from "./grade-step-answer";
 import {
   type PlayableActivityStep,
@@ -51,6 +57,94 @@ function exerciseStep(kind: PlayableLanguageStep["kind"], content: object): Play
 
 describe(gradeStepAnswer, () => {
   const check = teachingStep("check", playableStepContent.check);
+
+  it("accepts every supported height with a free crown and reveals the range only on success", () => {
+    const step = activityStep(engineModeFixtures.formulaModel.repotting);
+
+    const shown = showStepOptions({
+      lesson: { language: "pt", targetLanguage: null },
+      seed: "practice",
+      step,
+    });
+
+    expect(JSON.stringify(shown)).not.toContain("abs(base");
+
+    if (
+      shown.kind !== "activity" ||
+      shown.content.template !== "formulaModel" ||
+      !shown.content.fields.shapes
+    ) {
+      throw new Error("The player needs the assembled cutaway");
+    }
+
+    const { shapes } = shown.content.fields;
+
+    function grade(base: number, cover?: number) {
+      const inputs = [
+        { name: "base", value: base },
+        ...(cover === undefined ? [] : [{ name: "cover", value: cover }]),
+      ];
+
+      return gradeStepAnswer({
+        answer: { answer: { inputs, kind: "inputs" }, kind: "activity" },
+        language: "pt",
+        step,
+      });
+    }
+
+    expect(grade(4)).toBeNull();
+    expect(grade(4, -1)).toBeNull();
+
+    for (const base of [1, 2, 3, 4, 5, 6]) {
+      for (const cover of [0, 1, 2]) {
+        const isCorrect = cover === 0 && [3, 4, 5].includes(base);
+        const result = grade(base, cover);
+
+        expect(result).toMatchObject({
+          answerText: null,
+          correctAnswer: null,
+          expected: null,
+          feedback: engineModeFixtures.formulaModel.repotting.check.explanation,
+          isCorrect,
+        });
+
+        const drawing = drawShapes(shapes, { base, cover });
+        const crown = drawing?.find((item) => item.kind === "part" && item.part === "crown");
+
+        expect(crown?.y).toBe(124 - 10 * base);
+
+        expect(result?.readings).toStrictEqual({
+          inputs: [
+            { name: "base", value: base },
+            { name: "cover", value: cover },
+          ],
+          kind: "setup",
+          y: 124 - 10 * base,
+          ...(isCorrect ? { maxY: 94, minY: 74 } : {}),
+        });
+      }
+    }
+  });
+
+  it("keeps incomplete or unknown regions out of scored attempts and replays the learner's actual pick", () => {
+    const step = activityStep(regionPractice);
+
+    const grade = (...ids: string[]) =>
+      gradeStepAnswer({
+        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
+        language: "en",
+        step,
+      });
+
+    expect(grade()).toBeNull();
+    expect(grade("BR-DF")).toBeNull();
+    expect(grade("BR", "AR")).toBeNull();
+
+    expect(grade("AR")).toMatchObject({
+      isCorrect: false,
+      readings: { correct: ["BR"], kind: "mapExplorer", picked: ["AR"] },
+    });
+  });
 
   it("grades replies in the target language, including reviewed orders and text without spaces", () => {
     const step = exerciseStep("reply", {
@@ -212,6 +306,74 @@ describe(gradeStepAnswer, () => {
         step: check,
       }),
     ).toBeNull();
+  });
+
+  it("grades a complete set of marks in any order and refuses partial or invented selections", () => {
+    const step = activityStep(activityContentFixtures.markText);
+
+    const grade = (ids: string[]) =>
+      gradeStepAnswer({
+        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
+        language: "en",
+        step,
+      });
+
+    expect(grade(["a"])).toBeNull();
+    expect(grade(["a", "a"])).toBeNull();
+    expect(grade(["a", "missing"])).toBeNull();
+    expect(grade(["a", "c", "d"])).toBeNull();
+    expect(grade(["c", "a"])).toMatchObject({ isCorrect: true });
+
+    expect(grade(["b", "c"])).toMatchObject({
+      isCorrect: false,
+      readings: { found: ["c"], kind: "markText", missed: ["a"], wrong: ["b"] },
+    });
+  });
+
+  it("gives the lamp states in words on a miss while keeping the numeric solution", () => {
+    const states = [
+      { label: "Off", value: 0 },
+      { label: "On", value: 1 },
+    ];
+
+    const step = activityStep({
+      check: {
+        answer: 1,
+        explanation: "Connect the wire.",
+        inputs: [{ name: "wire", value: 1 }],
+        kind: "numeric",
+        output: "lamp",
+        question: "Light the lamp",
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        outputs: [{ formula: "wire", id: "lamp", label: "Lamp", states }],
+        shapes: {
+          alt: "A lamp",
+          items: [{ kind: "ellipse", rx: "10+wire", ry: "10", x: "80", y: "80" }],
+        },
+        variables: [{ initial: 0, label: "Wire", max: 1, min: 0, name: "wire", step: 1 }],
+      },
+      practice: activityContentFixtures.sheet.practice,
+      prompt: "Light the lamp",
+      template: "formulaModel",
+    });
+
+    expect(
+      gradeStepAnswer({
+        answer: {
+          answer: { inputs: [{ name: "wire", value: 0 }], kind: "inputs" },
+          kind: "activity",
+        },
+        language: "en",
+        step,
+      }),
+    ).toMatchObject({
+      answerText: "Off",
+      correctAnswer: "On",
+      expected: { kind: "numeric", value: 1 },
+      isCorrect: false,
+    });
   });
 
   it("grades a numeric activity within its tolerance with the check's explanation", () => {

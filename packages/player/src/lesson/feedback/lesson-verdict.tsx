@@ -1,5 +1,6 @@
 "use client";
 
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import {
   VERDICT_TONE,
   type Verdict,
@@ -17,7 +18,6 @@ import {
 import { VerdictBarEnd } from "@zoonk/learn/_components/verdict-bar-end";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
-import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import {
   SpokenDisputeAction,
@@ -39,7 +39,7 @@ import { usePresentedStep } from "../lesson-prompt";
 import {
   BarAnswerText,
   getBarAnswer,
-  getBarFeedback,
+  getBarReason,
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
@@ -70,6 +70,10 @@ export function useShownVerdict(): ShownVerdict | null {
   }
 
   const result = state.results[step.id];
+
+  if (step.kind === "activity" && step.content.practice && !result?.checked) {
+    return null;
+  }
 
   return state.phase === "feedback" && result ? { answer, fixing: false, result, step } : null;
 }
@@ -157,9 +161,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   const firstTry = template === "matchPairs" || template === "stepSolver";
 
   const count =
-    shown.fixing || !shown.result.checked || template === "categorize"
-      ? null
-      : getVerdictCount(shown);
+    shown.fixing || !shown.result.checked ? null : getVerdictCount({ ...shown, firstTry });
 
   if (end || save || count) {
     return (
@@ -240,10 +242,8 @@ export function LessonVerdict({
   const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(shown);
 
-  const { reason } = getVerdictReason({
-    feedback: getBarFeedback(shown),
-    language: lesson.language,
-  });
+  const feedback = getBarReason(shown, lesson.language);
+  const { reason } = feedback;
 
   const visible = useVisibleCorrection(shown);
   const revealed = revealsGuess(shown, answer, reason);
@@ -295,12 +295,62 @@ export function LessonVerdict({
 
       {(unchecked ?? reason) && (
         <VerdictBarReason className={revealed ? "block!" : undefined}>
-          {unchecked ?? (reason && <LessonRichText text={reason} />)}
+          {unchecked ?? (reason && <FeedbackReason card={feedback.card} reason={reason} />)}
         </VerdictBarReason>
       )}
 
       <ComesBack shown={shown} />
       {explains && <VerdictExplainRow />}
+    </VerdictBar>
+  );
+}
+
+function FeedbackReason({ card, reason }: { card?: string; reason: string }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {card && <>{t("“{card}”", { card })} </>}
+      <LessonRichText text={reason} />
+    </>
+  );
+}
+
+export function usePracticeAssessment(readings?: ActivityReadings | null) {
+  const t = useExtracted();
+
+  if (readings?.kind !== "sketch" || !readings.assessment) {
+    return null;
+  }
+
+  const issues = {
+    blank: t("The page looks blank."),
+    unreadable: t("The drawing is hard to see. Try a clearer photo."),
+    unrelated: t("This doesn’t look like the drawing in the task."),
+  };
+
+  const { right, subject, points } = readings.assessment;
+  return { points: subject === "drawing" ? points : [issues[subject]], right };
+}
+
+export function PracticeVerdict({
+  verdict,
+  points,
+}: {
+  verdict: "correct" | "almost";
+  points: string[];
+}) {
+  const t = useExtracted();
+
+  return (
+    <VerdictBar aria-label={t("Answer feedback")} tone={VERDICT_TONE[verdict]}>
+      <VerdictBarHeader>
+        <VerdictBarVerdict verdict={verdict} />
+      </VerdictBarHeader>
+      {points.map((point) => (
+        <VerdictBarReason key={point}>{point}</VerdictBarReason>
+      ))}
+      <VerdictExplainRow />
     </VerdictBar>
   );
 }

@@ -651,13 +651,363 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "Un prix augmente de {up}, puis baisse de {down}. À quel prix arrive-t-il ?"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/demo/demo-exam-lesson.ts
+#: src/demo/demo-lesson-stories.ts
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Révision"
+
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
+#. An output's label in an example drawing on a public page.
 #: src/demo/demo-exam-lesson.ts
 #: src/demo/demo-study-story.ts
+#: src/demo/demo-tutor-way.ts
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Variation en pourcentage"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.1T84kB"
+msgid "South America"
+msgstr "Amérique du Sud"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.0HCOqn"
+msgid "Brazil covers much of eastern South America, along the Atlantic coast."
+msgstr "Le Brésil s’étend sur une grande partie de l’est de l’Amérique du Sud, le long de la côte atlantique."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.PtKVcn"
+msgid "Follow the east coast to the widest part of the continent."
+msgstr "Suis la côte est jusqu’à la partie la plus large du continent."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.CqICx6"
+msgid "Use the shape of the coastline to find a country."
+msgstr "Sers-toi de la forme de la côte pour trouver un pays."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.TJJm7W"
+msgid "Tap a country to mark it."
+msgstr "Appuie sur un pays pour le marquer."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.5XWJCO"
+msgid "Find Brazil."
+msgstr "Trouve le Brésil."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.WLa7o9"
+msgid "Chile is the long, narrow country on the west coast."
+msgstr "Le Chili est ce long pays étroit sur la côte ouest."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing._bzdJb"
+msgid "Major and minor chords"
+msgstr "Accords majeurs et mineurs"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eaGQHG"
+msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
+msgstr "En abaissant le mi en mi bémol, on transforme l’accord de do majeur en do mineur. Le do et le sol ne changent pas."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.awXWId"
+msgid "Which note is in the middle of the chord?"
+msgstr "Quelle note se trouve au milieu de l’accord ?"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.2Cwc-7"
+msgid "Listen to the chord, then change one note and hear the difference."
+msgstr "Écoute l’accord, puis change une note et entends la différence."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QDmmHa"
+msgid "Tap a marked key to lift that note."
+msgstr "Appuie sur une touche marquée pour hausser cette note."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.7foncv"
+msgid "Change one note to turn C major into C minor."
+msgstr "Change une note pour transformer l’accord de do majeur en do mineur."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.ugI4-c"
+msgid "In D major, lower F sharp to F to get D minor."
+msgstr "En ré majeur, abaisse le fa dièse en fa pour obtenir ré mineur."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.vMX_Si"
+msgid "Electric charge"
+msgstr "Charge électrique"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.7APm2a"
+msgid "With the fan off, only the charged rod pulls the paper closer."
+msgstr "Quand le ventilateur est éteint, seule la baguette chargée attire les bandes de papier."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.hTQTRj"
+msgid "Compare each strip with its position when the rods were far away."
+msgstr "Compare chaque bande à sa position quand les baguettes étaient éloignées."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.Hwl7IS"
+msgid "Fan"
+msgstr "Ventilateur"
+
+#. [fan] The fan is switched off in a physics experiment.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OvzONl"
+msgid "Off"
+msgstr "Éteint"
+
+#. [fan] The fan is blowing in a physics experiment.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.Zh-5A6"
+msgid "On"
+msgstr "Allumé"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.qLr9xL"
+msgid "Rods"
+msgstr "Baguettes"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.YCzPPB"
+msgid "Far"
+msgstr "Éloignées"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.cKZjDe"
+msgid "Close, no contact"
+msgstr "Proches, sans contact"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.UQCHJC"
+msgid "Rod A"
+msgstr "Baguette A"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.JDtRM7"
+msgid "Rod B"
+msgstr "Baguette B"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.mYjXbV"
+msgid "One rod is charged. Watch the paper strips to find out which one."
+msgstr "Une baguette est chargée. Observe les bandes de papier pour découvrir laquelle."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.KimIc4"
+msgid "The fan can move the paper too."
+msgstr "Le ventilateur peut aussi faire bouger le papier."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.rG9AFP"
+msgid "Test the rods and mark the charged one."
+msgstr "Teste les baguettes et marque celle qui est chargée."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.XkOXNF"
+msgid "A balloon rubbed on your hair can pick up tiny pieces of paper."
+msgstr "Un ballon frotté contre tes cheveux peut attirer de minuscules morceaux de papier."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.9iy0Dv"
+msgid "Can someone test it with me today?"
+msgstr "Quelqu’un peut tester ça avec moi aujourd’hui ?"
+
+#. A team member speaking in a meeting. The placeholder is their final question asking for help testing the form.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.hS7S73"
+msgid "Customers keep missing the last step. I’ve made a shorter form. {question}"
+msgstr "Les clients oublient souvent la dernière étape. J’ai créé un formulaire plus court. {question}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.l9VwdQ"
+msgid "You say what you need help with and when. Someone can volunteer right away."
+msgstr "Tu dis de quelle aide tu as besoin et pour quand. Quelqu’un peut se porter volontaire tout de suite."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.zZ-DDl"
+msgid "Try your request out loud."
+msgstr "Entraîne-toi à formuler ta demande à voix haute."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.LPucBt"
+msgid "Public speaking"
+msgstr "Prise de parole en public"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.gj1HXR"
+msgid "Record what you’d say to your team. See which words made it clear how someone could help."
+msgstr "Enregistre ce que tu dirais à ton équipe. Repère les mots qui expliquent clairement comment on peut t’aider."
+
+#. The subject of a lesson on drawing by hand.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "Dessin à main levée"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.0Iyaqd"
+msgid "Draw a mug in three shapes."
+msgstr "Dessine un mug avec trois formes."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OSvEdX"
+msgid "Compare the two mugs."
+msgstr "Compare les deux mugs."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.WR0DoY"
+msgid "An oval on top of a rectangle with a curved handle on the right."
+msgstr "Un ovale au-dessus d’un rectangle, avec une anse courbée à droite."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.YHVzrN"
+msgid "Both ends of the handle touch the mug."
+msgstr "Les deux extrémités de l’anse touchent le mug."
+
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "Écriture créative"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "Quelqu’un, là-bas, envoyait un signal avec mon nom."
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "J’étais descendu chercher de l’huile quand la fenêtre est devenue blanche. {ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "Un gardien de phare voit une lumière au large, là où aucun bateau ne devrait se trouver. Donne envie de lire la suite."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "Qui envoie le signal, et comment cette personne connaît-elle le nom ? Il faut lire la suite pour le savoir."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "Commence au cœur de l’action, pas par la météo."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "Écris les premières lignes de l’histoire."
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "Ton début"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "La lumière a clignoté deux fois. Je n’avais pas vu de bateau depuis onze ans."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.qHPEq3"
+msgid "Set the discount so the bike costs {price}."
+msgstr "Règle la réduction pour que le vélo coûte {price}."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.ZS6c9x"
+msgid "A 30% discount takes 60 off the original price of 200, leaving 140."
+msgstr "Une réduction de 30 % enlève 60 au prix initial de 200, qui passe ainsi à 140."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.HAyFhM"
+msgid "Sale price"
+msgstr "Prix soldé"
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.28C0Aj"
+msgid "Discount"
+msgstr "Réduction"
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.DetRyc"
+msgid "The bike normally costs 200. You have 140. Find the discount that brings the price down to your budget."
+msgstr "Le vélo coûte normalement 200. Tu as 140. Trouve la réduction qui fera baisser son prix jusqu’à ton budget."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.-aAMFG"
+msgid "Your turn at the bike shop"
+msgstr "À toi de jouer au magasin de vélos"
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.2fRQ76"
+msgid "Move the slider to change the discount."
+msgstr "Déplace le curseur pour changer la réduction."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.ds2A8V"
+msgid "If the bike still costs too much, try a bigger discount."
+msgstr "Si le vélo coûte encore trop cher, essaie une réduction plus importante."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.IX6GrX"
+msgid "A bigger stall gives you more room to show your cakes. Spending more on ads can bring more people to your stall."
+msgstr "Un stand plus grand te donne plus de place pour présenter tes gâteaux. Dépenser davantage en publicité peut attirer plus de monde sur ton stand."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.PJlBdl"
+msgid "Market stall"
+msgstr "Stand de marché"
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.Pl8TKp"
+msgid "Ads"
+msgstr "Publicité"
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.G5ZPRH"
+msgid "You’re selling cakes at a local fair. Decide how much to spend on a stall and how much to spend on ads. There’s no single right answer."
+msgstr "Tu vends des gâteaux à une fête de village. Décide combien dépenser pour un stand et combien pour la publicité. Il n’y a pas qu’une seule bonne réponse."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.2LGIbJ"
+msgid "Your first market stall"
+msgstr "Ton premier stand de marché"
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.NcH4lH"
+msgid "Use plus and minus to change either amount."
+msgstr "Utilise les boutons plus et moins pour modifier l’un ou l’autre montant."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.4UGVce"
+msgid "The gap in the bar shows how much you have left to spend."
+msgstr "L’espace vide dans la barre indique combien il te reste à dépenser."
+
+#: src/demo/demo-lesson-practice.ts
+msgctxt "marketing.j1HQ_m"
+msgid "Split {total} between a stall and ads."
+msgstr "Répartis {total} entre un stand et la publicité."
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-lesson-practice.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.rm8nic"
+msgid "Finding your first customers"
+msgstr "Trouver ses premiers clients"
 
 #. A short lesson's explanation on a public page, before an SQL query that joins two tables and its result. Keep `JOIN` as written.
 #: src/demo/demo-lesson-stories.ts
@@ -866,13 +1216,6 @@ msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 et 3x − y = 4. Quelle est la première ligne de leur matrice ?"
 
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/demo/demo-lesson-stories.ts
-#: src/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Révision"
-
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/demo/demo-lesson-stories.ts
 msgctxt "marketing.JM-vy1"
@@ -1035,12 +1378,6 @@ msgstr "Joindre une table à elle-même"
 msgctxt "marketing.bGqTr9"
 msgid "Your first offer"
 msgstr "Ta première offre"
-
-#. A lesson's title in an example study plan on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.rm8nic"
-msgid "Finding your first customers"
-msgstr "Trouver ses premiers clients"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
@@ -1307,6 +1644,61 @@ msgstr "Confond les variations en pourcentage et les points de pourcentage"
 msgctxt "marketing.5Psvu-"
 msgid "Likes examples about money and shopping"
 msgstr "Aime les exemples liés à l’argent et aux achats"
+
+#. A slider's label in an example drawing on a public page: how many people a town had before it grew.
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.VWGEKN"
+msgid "Before"
+msgstr "Avant"
+
+#. A slider's label in an example drawing on a public page: how many people the town has now.
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.tgvES0"
+msgid "Now"
+msgstr "Maintenant"
+
+#. The unit of a slider in an example drawing on a public page, as in 40,000 people.
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.JcjKNA"
+msgid "people"
+msgstr "personnes"
+
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.M71rWt"
+msgid "The town drawn as two bars: its people before and now. The part of the second bar above the first is the change."
+msgstr "La ville représentée par deux barres : sa population avant et maintenant. La partie de la deuxième barre qui dépasse la première montre l’évolution."
+
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.ENib_y"
+msgid "The town before: its height is the Before slider."
+msgstr "Avant : la hauteur de la barre correspond au curseur « Avant »."
+
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.14L_14"
+msgid "The town now: its height is the Now slider."
+msgstr "Maintenant : la hauteur de la barre correspond au curseur « Maintenant »."
+
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.nIuGJ5"
+msgid "Where the town started, carried over to the second bar."
+msgstr "Le point de départ de la ville, repris sur la deuxième barre."
+
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.dqypJA"
+msgid "The change: from where the town started to where it is now."
+msgstr "L’évolution : du point de départ de la ville à aujourd’hui."
+
+#. An example question a learner asks the study buddy on a public page: to see this example as a drawing.
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.4Vb3wH"
+msgid "Can you draw this?"
+msgstr "Tu peux me faire un dessin ?"
+
+#. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
+#: src/demo/demo-tutor-way.ts
+msgctxt "marketing.CGsP0l"
+msgid "The arrow shows how much the town grew."
+msgstr "La flèche montre de combien la population de la ville a augmenté."
 
 #. A criterion an example essay is graded on, on a public page.
 #: src/demo/demo-writing-story.ts

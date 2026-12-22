@@ -1,6 +1,7 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { getBudgetIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
 import { em } from "../poster-field";
@@ -101,10 +102,11 @@ async function getBusinessQuestions(): Promise<SolutionContent["questions"]> {
 
 /** Where do I start, does it fit a business like mine, can I ask about mine, and can I use what I have. */
 export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
-  const [t, goals, questions] = await Promise.all([
+  const [t, goals, questions, budget] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getBusinessQuestions(),
+    getBudgetIdea(),
   ]);
 
   return {
@@ -145,30 +147,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         ),
         tone: "blue",
       },
-      {
-        feature: "short-lessons",
-        headline: t.rich({
-          description:
-            "On the Grow your business page, over a lesson on where a business's first customers come from. <em> marks the part on its own line.",
-          message: "Situations your business <em>will meet.</em>",
-          values: { em },
-        }),
-        lead: t(
-          "Lessons work through what a business like yours runs into, like where its first customers come from.",
-        ),
-        scene: (
-          <Scene height={900} phone={680}>
-            <Piece
-              alt={t("A lesson step with a chart of where a business’s first customers came from.")}
-              at={[20, 50, 410, -3]}
-              name="lessonCustomers"
-              phone={[30, 30, 310, -2]}
-            />
-            <Prop at={[410, 560, 230, 8]} layer={4} name="photography" phone={[250, 460, 140, 8]} />
-          </Scene>
-        ),
-        tone: "sky",
-      },
+      { ...budget, feature: "hands-on-practice", tone: "sky" },
       {
         feature: "personal-tutor",
         headline: t.rich({

@@ -301,64 +301,13 @@ private struct MemoryFactRow: View {
   let delete: () -> Void
 
   var body: some View {
-    // The list's shared row: its mark and its menu sit on the note's line, as main's do.
-    RowLayout(valuePart: .declared) {
-      RowSymbol(fact.source == .noticed ? "eye" : "bubble.left")
-        .foregroundStyle(.mutedForeground)
-    } words: {
-      Text(fact.statement)
-        .typeStyle(.body)
-        .foregroundStyle(isUsed ? Color(.foreground) : Color(.mutedForeground))
-        .layoutPart(.label, text: Text(fact.statement))
-    } value: {
-      Menu {
-        Section {
-          sourceLine
-        }
-
-        Button(action: edit) {
-          Label {
-            Text("Edit", tableName: "Settings", comment: "Corrects a remembered fact")
-          } icon: {
-            Image(systemName: "pencil")
-          }
-        }
-
-        Button(role: .destructive, action: delete) {
-          Label {
-            Text("Delete", tableName: "Settings", comment: "Deletes a remembered fact")
-          } icon: {
-            Image(systemName: "trash")
-          }
-        }
-      } label: {
-        Label {
-          Text("Options for “\(fact.statement)”", tableName: "Settings")
-        } icon: {
-          Image(systemName: "ellipsis")
-            .foregroundStyle(.mutedForeground)
-        }
-        .labelStyle(.iconOnly)
-      }
-      .buttonStyle(.ghost.icon.endsRow)
-      .controlSize(.small)
-      .layoutPart(.end, words: false)
-    }
-    .swipeActions {
-      Button(role: .destructive, action: delete) {
-        Label {
-          Text("Delete", tableName: "Settings", comment: "Deletes a remembered fact")
-        } icon: {
-          Image(systemName: "trash")
-        }
-      }
-    }
+    TextItemRow(
+      text: fact.statement, symbol: fact.source == .noticed ? "eye" : "bubble.left",
+      isMuted: !isUsed, menuNote: sourceLine, edit: edit, delete: delete)
   }
-}
 
-extension MemoryFactRow {
   /// Where the fact came from and its day, as in “From a chat · Oct 11”.
-  fileprivate var sourceLine: Text {
+  private var sourceLine: Text {
     fact.source.map { source in
       Text(
         "\(source.name)\u{00A0}· \(PlanDate.momentDay(fact.createdAt))",

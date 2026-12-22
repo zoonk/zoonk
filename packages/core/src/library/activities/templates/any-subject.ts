@@ -42,6 +42,10 @@ export const beforeAfterTemplate = defineActivityTemplate({
   fields: z.object({ after: stateSchema, before: stateSchema, change: explanationSchema }).strict(),
   id: "beforeAfter",
   needsData: true,
+  presentation: {
+    exercise: "Before state, then after state on reveal with corresponding facts.",
+    result: "Change and explanation.",
+  },
   value: (fields, target) => changeRatio(fields, target.output ?? fields.before.facts[0]?.id),
   verify: (fields) => {
     const beforeIds = fields.before.facts.map((fact) => fact.id).join("|");

@@ -55,6 +55,10 @@ export function computeOutput(params: {
     Object.entries(params.target.inputs).filter(([name]) => Object.hasOwn(fixed, name)),
   );
 
+  if (Object.values(fixedInputs).some((value) => value !== 0 && value !== 1)) {
+    return null;
+  }
+
   return evaluateOrNull(output.formula, { ...fixed, ...fixedInputs, ...values });
 }
 

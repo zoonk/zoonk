@@ -129,8 +129,8 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
   });
 
   it.each([
-    { hasShared: false, profile: "needs" },
-    { hasShared: false, profile: "a support note" },
+    { hasShared: false, profile: "a condition" },
+    { hasShared: false, profile: "a saying" },
   ] as const)(
     "keeps a learner with $profile private when a shared row exists: $hasShared",
     async ({ hasShared, profile }) => {
@@ -140,18 +140,10 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
         userFixture(),
       ]);
 
-      await (profile === "needs"
-        ? learningProfileFixture({
-            learningNeeds: ["stepByStep"],
-            memoryEnabled: false,
-            userId: personal.id,
-          })
-        : memoryFactFixture({
-            category: "learning",
-            sensitive: true,
-            sourceRef: { id: "learningSupport", kind: "profile" },
-            statement: "Use diagrams for me",
-            userId: personal.id,
+      await (profile === "a condition"
+        ? prisma.learnerCondition.create({ data: { condition: "dyslexia", userId: personal.id } })
+        : prisma.learnerSaying.create({
+            data: { source: "settings", text: "Use diagrams for me", userId: personal.id },
           }));
 
       if (hasShared) {
@@ -182,7 +174,11 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       expect(counted.rows).toBe(0);
 
       expect(claim).toMatchObject({
-        learnerNeeds: { note: null, variants: profile === "needs" ? ["stepByStep"] : [] },
+        learnerNeeds: {
+          note: null,
+          sayings: profile === "a saying" ? ["Use diagrams for me"] : [],
+          variants: profile === "a condition" ? ["dyslexia"] : [],
+        },
         shareAnswer: false,
       });
 
@@ -467,10 +463,8 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
 
     expect(asked).toMatchObject({ answer: "A simpler take.", status: "completed" });
 
-    await learningProfileFixture({
-      learningNeeds: ["stepByStep"],
-      memoryEnabled: false,
-      userId: learner.id,
+    await prisma.learnerSaying.create({
+      data: { source: "settings", text: "Explain things step by step.", userId: learner.id },
     });
 
     await expect(claimLessonQuestionAnswer({ questionId: asked.id })).resolves.toStrictEqual({

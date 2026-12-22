@@ -105,7 +105,7 @@ export function AboutYouQuestionScreen({
 
   // As in onboarding, Skip is the answer that declines, so no option says the same.
   const from = canSkip ? "onboarding" : "settings";
-  const input = toProfileInput({ draft, from, memoryEnabled, question });
+  const input = toProfileInput({ draft, from, question });
 
   const send = (by: "save" | "skip", answer: ProfileAnswerInput) => {
     setSender(by);

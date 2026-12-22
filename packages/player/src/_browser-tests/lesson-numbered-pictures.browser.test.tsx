@@ -164,6 +164,33 @@ describe("numbered pictures", () => {
     await expect.element(labeled).toBeVisible();
   });
 
+  it.each([
+    ["Left atrium", "Right atrium", "The picture faces you"],
+    ["Right atrium", "Pulmonary valve", "The left atrium receives blood"],
+  ])("explains the missed atrium for %s followed by %s", async (first, second, reason) => {
+    const step = activityStep({
+      content: {
+        ...heart,
+        check: {
+          explanation:
+            "The right atrium is the upper chamber on your left as you look at the heart from the front. The left atrium receives blood from the lungs and sits above the left ventricle.",
+          kind: "interaction",
+        },
+        fields: { ...heart.fields, parts: heart.fields.parts.slice(0, 2) },
+      },
+    });
+
+    renderLessonPlayer({ lesson: buildLesson([step]) });
+
+    await page.getByRole("button", { name: `Put ${first} on spot 1` }).click();
+    await page.getByRole("button", { name: `Put ${second} on spot 2` }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    const verdict = page.getByRole("region", { name: "Answer feedback" });
+
+    await expect.element(verdict.getByText(reason)).toBeVisible();
+  });
+
   it("leaves out numbered questions whose picture never came, and goes on", async () => {
     const diagram = activityStep({ content: heart, image: null });
 

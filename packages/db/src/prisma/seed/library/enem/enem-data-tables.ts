@@ -168,8 +168,11 @@ const artifactText = JSON.stringify([COLUMN_NAMES, ...REGION_ROWS].map((row) => 
 const VALUE_COLUMN = COLUMNS.indexOf("V");
 const REGION_COLUMN = COLUMNS.indexOf("D1N");
 
+const sourceId = libraryIds.source("ibge-sidra-10091-regions");
 export const censoLiteracyTable = {
+  geography: "Grandes Regiões",
   id: libraryIds.dataTable("ibge-censo-2022-literacy-regions"),
+  language: "pt",
   measure: "Taxa de alfabetização",
   observations: REGION_ROWS.map((row, index) => ({
     column: null,
@@ -179,10 +182,16 @@ export const censoLiteracyTable = {
     status: "value" as const,
     value: Number(row[VALUE_COLUMN]),
   })),
+  period: "2022",
+  population: "Pessoas de 15 anos ou mais de idade",
+  publication: "Censo Demográfico 2022",
+  publisher: "IBGE",
   sourceHash: createHash("sha256").update(artifactText).digest("hex"),
+  sourceId,
+  title: TITLE,
+  unit: "%",
+  url: PAGE_URL,
 };
-
-const sourceId = libraryIds.source("ibge-sidra-10091-regions");
 
 export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: PrismaClient }) {
   const source = {
@@ -213,20 +222,8 @@ export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: 
       table: 0,
     },
     checkedAt: now,
-    geography: "Grandes Regiões",
-    language: "pt",
-    measure: censoLiteracyTable.measure,
-    observations: censoLiteracyTable.observations,
-    period: "2022",
-    population: "Pessoas de 15 anos ou mais de idade",
-    publication: "Censo Demográfico 2022",
-    publisher: "IBGE",
+    ...censoLiteracyTable,
     requestKey: "seed:ibge-censo-2022-literacy-regions",
-    sourceHash: censoLiteracyTable.sourceHash,
-    sourceId,
-    title: TITLE,
-    unit: "%",
-    url: PAGE_URL,
   };
 
   await prisma.source.upsert({
@@ -236,7 +233,7 @@ export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: 
   });
 
   await prisma.dataTable.upsert({
-    create: { id: censoLiteracyTable.id, ...table },
+    create: table,
     update: table,
     where: { id: censoLiteracyTable.id },
   });

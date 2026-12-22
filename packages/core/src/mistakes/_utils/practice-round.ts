@@ -3,6 +3,9 @@ import { type MistakePracticeRound, type TransactionClient, prisma } from "@zoon
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { lessonStepCheckResultSchema } from "../../lesson-player/contract";
+import { practiceDraftSchema } from "../../lesson-player/lesson-place-contract";
+import { activityAnswerSchema } from "../../library/activities/activity-answer-schema";
 import {
   type MistakePracticeFinishInput,
   type MistakePracticeInput,
@@ -10,10 +13,22 @@ import {
 } from "../contract";
 import { readFixedMistakeIds } from "./practice-runs";
 
-const stepsSchema = z.array(z.object({ answerId: z.string().nullable(), mistakeId: z.string() }));
+const stepSchema = z.object({
+  answerId: z.string().nullable(),
+  debrief: z.boolean().optional(),
+  mistakeId: z.string(),
+  retry: z.object({ answer: activityAnswerSchema, result: lessonStepCheckResultSchema }).optional(),
+});
+
+const stepsSchema = z.array(
+  z.union([stepSchema, z.object({ draft: practiceDraftSchema, mistakeId: z.string() })]),
+);
+export function roundPlace(round: MistakePracticeRound) {
+  return stepsSchema.parse(round.steps).at(-1);
+}
 
 export function roundSteps(round: MistakePracticeRound) {
-  return stepsSchema.parse(round.steps);
+  return stepsSchema.parse(round.steps).filter((step) => "answerId" in step);
 }
 
 export function practiceScopeKey({ blockId, goalId, mockId, skillId }: MistakePracticeInput) {
@@ -99,10 +114,17 @@ export async function recordRoundStep(
   tx: TransactionClient,
   {
     answerId,
+    debrief,
     mistakeId,
     run,
     userId,
-  }: { answerId: string | null; mistakeId: string; run?: RoundWrite; userId: string },
+  }: {
+    answerId: string | null;
+    debrief?: boolean;
+    mistakeId: string;
+    run?: RoundWrite;
+    userId: string;
+  },
 ) {
   if (!run?.roundId) {
     return true;
@@ -124,7 +146,7 @@ export async function recordRoundStep(
   }
 
   await tx.mistakePracticeRound.update({
-    data: { steps: [...steps, { answerId, mistakeId }] },
+    data: { steps: [...steps, { answerId, mistakeId, ...(debrief && { debrief: true }) }] },
     where: { userId_id: { id: round.id, userId } },
   });
 

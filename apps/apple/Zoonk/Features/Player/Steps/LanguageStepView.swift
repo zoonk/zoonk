@@ -678,7 +678,7 @@ struct ArrangeWordsView: View {
     let id: Int
   }
 
-  private static let row = "arrangedWords"
+  private nonisolated static let row = "arrangedWords"
 
   @Environment(\.lessonAudio) private var audio
   @Environment(\.accessibilityReduceMotion) private var reduceMotion

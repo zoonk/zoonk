@@ -6,11 +6,11 @@ public struct GeometryBoardFields: Decodable, Hashable, Sendable {
     case angleSum, area, perimeter, pythagoras
   }
 
-  public enum Track: String, Decodable, Hashable, Sendable {
+  public enum Track: String, Codable, Hashable, Sendable {
     case horizontal, vertical
   }
 
-  public struct Point: Decodable, Hashable, Sendable {
+  public struct Point: Codable, Hashable, Sendable {
     public let id: String
     public var label: String?
     public let movable: Bool

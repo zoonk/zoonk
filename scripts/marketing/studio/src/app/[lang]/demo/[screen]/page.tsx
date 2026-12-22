@@ -46,7 +46,7 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
         />
       );
     case "level":
-      return <DemoLevel level={story.level} />;
+      return <DemoLevel back="#" level={story.level} />;
     case "memory":
       return <DemoMemory memory={story.memory} />;
     case "mindMaps":
@@ -68,7 +68,7 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
     case "reminders":
       return <DemoReminders reminder={story.reminder} />;
     case "testOut":
-      return <DemoTestOut testOut={story.testOut} />;
+      return <DemoTestOut back="#" testOut={story.testOut} />;
     case "tutor":
       return <DemoTutor tutor={story.tutor} />;
     case "understood":
@@ -92,7 +92,14 @@ const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
 ]);
 
 /** Screens that bring their own bar and ✕, as the product draws them. */
-const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
+const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
+  "call",
+  "duel",
+  "lesson",
+  "level",
+  "notebook",
+  "testOut",
+]);
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;

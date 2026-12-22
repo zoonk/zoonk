@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let sqlPlayground = ActivityRenderer(
-    template: "sqlPlayground",
+    template: "sqlPlayground", personalHints: true,
     grade: SQLPlaygroundFields.grade,
     explain: { (checked: ActivityChecked, fields: SQLPlaygroundFields) in
       AnyView(
@@ -11,7 +11,11 @@ extension ActivityRenderer {
           isCorrect: checked.isCorrect))
     },
     canvas: { context, fields in
-      SQLPlaygroundCanvas(context: context, fields: fields)
+      if context.preview {
+        ForEach(fields.tables, id: \.name) { table in SQLTableViewer(table: table) }
+      } else {
+        SQLPlaygroundCanvas(context: context, fields: fields)
+      }
     }
   )
 }
@@ -106,6 +110,7 @@ private struct SQLPlaygroundCanvas: View {
   let context: ActivityCanvasContext
   let fields: SQLPlaygroundFields
 
+  @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
   @ActivityState("toggled") private var toggled = false
   @State private var runner = CodeSQLRunner()
@@ -169,8 +174,6 @@ private struct SQLPlaygroundCanvas: View {
 
       if opensToAnswer || !query.isEmpty || revealed { editor }
 
-      CodeHintNote(checked: isChecked)
-
       if showsSolution {
         if let result {
           ExpectedSQLResult(expected: fields.expected, result: revealed ? nil : result)
@@ -189,6 +192,9 @@ private struct SQLPlaygroundCanvas: View {
         if let result {
           resultView(result)
         }
+      }
+      SandboxHints(context: context, running: activeRun != nil) {
+        CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun)
       }
     }
     .announcesStatus(errorLine.map { String($0.characters) })
@@ -264,9 +270,7 @@ private struct SQLPlaygroundCanvas: View {
       run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked,
       reset: startOver, checked: isChecked,
       showsWorkingCode: hints != nil || revealed ? toggle : nil,
-      offersWorkingCode: offersSolution,
-      work: { CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun) },
-      complete: context.complete)
+      offersWorkingCode: offersSolution)
   }
 
   private static let runtimeName = "SQLite"
@@ -395,6 +399,9 @@ private struct SQLPlaygroundCanvas: View {
         queryRun = run
       }
       editorRun.show(ran: sql, current: query)
+      if !isStale, result.map(fields.expected.matches) != true, run != .unavailable {
+        work?.progress(0, failed: true)
+      }
       hints?.progress.finish(error: result == nil, matches: [])
       // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
       if run == .unavailable {

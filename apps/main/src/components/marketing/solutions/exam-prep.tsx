@@ -166,7 +166,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
           message: "Questions like <em>the ones you’ll get.</em>",
           values: { em },
         }),
-        lead: t("Each lesson works through an example, then asks you one the way your exam would."),
+        lead: t("Work through an example, then try a question like one on your exam."),
         scene: (
           <Scene height={860} phone={640}>
             <Piece

@@ -6,6 +6,7 @@ import {
   type LessonScreenKind,
   isPlannedActivity,
 } from "../lesson-spec/lesson-spec-rules";
+import { practiceGapSchema } from "../lesson-spec/practice-gap";
 import { writtenLessonVisualOf, writtenVisualSchema } from "../visuals/visual-schema";
 
 const MIN_OPTIONS = 2;
@@ -116,7 +117,12 @@ const activityScreen = z.object({
  */
 const basis = z.object({ screen: z.number().int(), quote: z.string() }).nullable();
 
-const checkScreenWithBasis = checkScreen.extend({ basis, standsAlone: z.boolean().nullable() });
+const checkScreenWithBasis = checkScreen.extend({
+  basis,
+  standsAlone: z.boolean().nullable(),
+  practiceGap: practiceGapSchema.optional(),
+});
+
 const mathCheckScreenWithBasis = mathCheckScreen.extend({ basis });
 const typedAnswerScreenWithBasis = typedAnswerScreen.extend({ basis });
 
@@ -198,9 +204,10 @@ export type LessonMap = {
 /** The writer's lesson, its map already through `normalizeLessonMap`. */
 export type WrittenLesson = { screens: WrittenScreen[]; summary: LessonMap };
 
-const WRITTEN_KINDS_BY_SCREEN: Readonly<Record<LessonScreenKind, readonly WrittenScreenKind[]>> = {
+const WRITTEN_KINDS_BY_SCREEN: Readonly<
+  Record<Exclude<LessonScreenKind, "application">, readonly WrittenScreenKind[]>
+> = {
   activity: ["activity"],
-  application: ["check", "mathCheck"],
   check: ["check", "mathCheck"],
   explanation: ["explanation"],
   guess: ["hookGuess"],
@@ -223,7 +230,7 @@ export function getWrittenKinds({
     return WRITTEN_KINDS_BY_SCREEN.activity;
   }
 
-  const kinds = WRITTEN_KINDS_BY_SCREEN[kind];
+  const kinds = WRITTEN_KINDS_BY_SCREEN[kind === "application" ? "check" : kind];
 
   return shortAnswers && (kind === "check" || kind === "application")
     ? [...kinds, "typedAnswer"]

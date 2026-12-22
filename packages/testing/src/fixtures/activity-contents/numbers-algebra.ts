@@ -1,5 +1,5 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
-import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
+import { explained, numericCheck, reasonedChoice } from "./activity-checks";
 
 export const numbersAlgebraActivities = {
   areaModel: {
@@ -63,7 +63,6 @@ export const numbersAlgebraActivities = {
       question: "What is $1,000 worth after 20 years at 7% a year?",
       unit: "$",
     }),
-    data: exampleData,
     fields: {
       compareAt: 5,
       outputs: [
@@ -125,6 +124,35 @@ export const numbersAlgebraActivities = {
     },
     prompt: "At 7 am it's −3 °C. By noon it's 8 degrees warmer.",
     template: "numberLine",
+  },
+  sheet: {
+    check: {
+      explanation: "Each real you put toward leisure leaves one less for savings.",
+      kind: "explore",
+    },
+    fields: {
+      derived: [{ label: "Savings after six months", periods: 6, row: "savings" }],
+      rows: [
+        { id: "essentials", initial: 1800, label: "Essentials" },
+        { id: "course", initial: 300, label: "Course" },
+        { edit: { max: 600, min: 0, step: 50 }, id: "leisure", initial: 0, label: "Leisure" },
+        { edit: { max: 600, min: 0, step: 50 }, id: "savings", initial: 0, label: "Savings" },
+      ],
+      total: 2400,
+      unit: "BRL",
+    },
+    practice: {
+      bridge: {
+        text: "You expect R$2,400 this month. Essentials and a course are covered. Try a split to see what you could save.",
+        title: "Plan June’s budget",
+      },
+      hints: [
+        { text: "Use plus and minus to adjust either amount." },
+        { text: "Check how much you still have left to allocate." },
+      ],
+    },
+    prompt: "Split the remaining R$300 between leisure and savings.",
+    template: "sheet",
   },
   stepSolver: {
     check: explained(

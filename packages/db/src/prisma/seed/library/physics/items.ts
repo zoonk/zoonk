@@ -278,12 +278,12 @@ export const physicsItems: SeedItem[] = [
         bankOption(
           t("384 × 10⁶ m", "384 × 10⁶ m"),
           t(
-            "It's the same distance, but in scientific notation the front number must be between 1 and 10.",
-            "É a mesma distância, mas na notação científica o número da frente precisa estar entre 1 e 10.",
+            "It's the same distance, but in scientific notation the front number must be at least 1 and less than 10.",
+            "É a mesma distância, mas na notação científica o número da frente precisa ser pelo menos 1 e menor que 10.",
           ),
           t(
-            "Left the front number outside the 1-to-10 range",
-            "Deixou o número da frente fora do intervalo de 1 a 10",
+            "Left the front number below 1 or at 10 or more",
+            "Deixou o número da frente abaixo de 1 ou em 10 ou mais",
           ),
         ),
         bankOption(

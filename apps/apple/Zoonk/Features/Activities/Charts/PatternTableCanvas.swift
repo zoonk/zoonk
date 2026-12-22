@@ -75,6 +75,7 @@ struct PatternTableAnswer: Codable, Hashable, Sendable {
 }
 
 struct PatternTableCanvas: View {
+  @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.legibilityWeight) private var legibility
 
   let context: ActivityCanvasContext
@@ -106,7 +107,9 @@ struct PatternTableCanvas: View {
     ChartsCanvas {
       Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 0) {
         GridRow {
-          Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+          if !textSize.isAccessibilitySize {
+            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+          }
           header(fields.modelWord, meaning: fields.modelMeaning)
           header(fields.newWord, meaning: fields.newMeaning)
         }
@@ -115,23 +118,18 @@ struct PatternTableCanvas: View {
         ForEach(Array(fields.rows.enumerated()), id: \.offset) { index, row in
           rowLine
 
+          if textSize.isAccessibilitySize {
+            rowLabel(row).gridCellColumns(2).padding(.top, 8)
+          }
           GridRow(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 0) {
-              Text(verbatim: row.label).typeStyle(.note.weight(.medium))
-              if let meaning = row.labelMeaning {
-                Text(verbatim: meaning).typeStyle(.meta).foregroundStyle(.mutedForeground)
-              }
-            }
-
+            if !textSize.isAccessibilitySize { rowLabel(row) }
             form(row.model, stem: modelStem)
 
             Group {
               if !row.blank {
                 form(row.answer, stem: newStem)
-              } else if isChecked {
-                checkedBlank(index, row: row)
               } else {
-                openBlank(index, row: row)
+                blank(index, row: row)
               }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,7 +147,7 @@ struct PatternTableCanvas: View {
         Text(
           "Which ending does \(row.label) take?", tableName: "ActivitiesCharts"
         )
-        .typeStyle(.body.weight(.medium))
+        .activityCheckQuestion()
         .opacity(isChecked ? 0.6 : 1)
         .accessibilityHidden(isChecked)
 
@@ -183,6 +181,15 @@ struct PatternTableCanvas: View {
   private var rowLine: some View {
     RowDivider()
       .padding(.horizontal, -12)
+  }
+
+  private func rowLabel(_ row: PatternTableFields.Row) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(verbatim: row.label).typeStyle(.note.weight(.medium))
+      if let meaning = row.labelMeaning {
+        Text(verbatim: meaning).typeStyle(.meta).foregroundStyle(.mutedForeground)
+      }
+    }
   }
 
   private func header(_ word: String, meaning: String?) -> some View {
@@ -247,7 +254,7 @@ struct PatternTableCanvas: View {
     .accessibilityAddTraits(isActive ? .isSelected : [])
   }
 
-  private func checkedBlank(_ index: Int, row: PatternTableFields.Row) -> some View {
+  private func blank(_ index: Int, row: PatternTableFields.Row) -> some View {
     let chosen = filled[String(index)]
     let expected = fields.expected[String(index)]
     let stem = fields.stem(row)
@@ -257,19 +264,26 @@ struct PatternTableCanvas: View {
     var line = Self.stemmed(stem, ending: chosen ?? "…")
     line.foregroundColor = isRight ? .successText : .destructiveText
     line.strikethroughStyle = !isRight && chosen != nil ? .single : nil
-    var label = picked
+    var right = AttributedString(" ") + Self.stemmed(stem, ending: expected ?? "")
+    right.foregroundColor = .successText
+    let label =
+      isRight
+      ? picked
+      : picked + ", "
+        + String(
+          localized: "Correct answer: \(row.answer)", table: "ActivitiesCharts")
 
-    // One line that wraps inside its column, as main's pair does, so Check moves no column.
-    if !isRight, let expected {
-      var right = AttributedString(" ") + Self.stemmed(stem, ending: expected)
-      right.foregroundColor = .successText
-      line += right
-      label +=
-        ", " + String(localized: "Correct answer: \(stem + expected)", table: "ActivitiesCharts")
+    // Hold room for both forms even on a right answer, so the row never gives the verdict away.
+    return ZStack(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
+      Text(line + right, strong: .semibold, legibility: legibility).hidden()
+      if isChecked {
+        Text(isRight ? line : line + right, strong: .semibold, legibility: legibility)
+          .accessibilityLabel(Text(verbatim: label))
+      } else {
+        openBlank(index, row: row)
+      }
     }
-
-    return Text(line, strong: .semibold, legibility: legibility)
-      .accessibilityLabel(Text(verbatim: label))
+    .typeStyle(.body)
   }
 
   /// A form with its ending strong, as main's `<b>` draws it.

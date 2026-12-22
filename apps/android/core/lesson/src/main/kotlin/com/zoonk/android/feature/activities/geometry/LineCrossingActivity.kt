@@ -52,12 +52,17 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.PLOT_TICK_ROOM
 import com.zoonk.android.feature.activities.PlaceOrientation
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
 import com.zoonk.android.feature.activities.fittedTicks
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.plotStart
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
@@ -68,9 +73,9 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerCurveShift
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
+import com.zoonk.api.models.TutorActivityLineCrossingFields
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsLinesInner
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsShift.Direction
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerCurveShiftValue as CurveShiftAnswerValue
@@ -80,12 +85,11 @@ val lineCrossingRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_geometry_badge_move_curve, R.drawable.ic_swap_horiz) },
         canvas = { LineCrossingActivity(it) },
-        showsData = { true },
         explain = ActivityExplain({ !it.isCorrect }) { LineCrossingExplain(it) },
     )
 
-private typealias LineCrossingFields = PlayableLibraryStepActivityContentLineCrossingFields
-private typealias FieldLine = PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
+private typealias LineCrossingFields = TutorActivityLineCrossingFields
+private typealias FieldLine = TutorActivityLineCrossingFieldsLinesInner
 
 private fun curveShiftAnswer(
     curve: String,
@@ -116,24 +120,38 @@ private fun LineCrossingActivity(props: ActivityProps) {
         remember(
             fields,
         ) { LineCrossingModel.slides(fields.shift.amount, axis, fields.lines.map { it.line() }, fields.lines.map(realOffsetOf)) }
-    val given = props.answer.curveShift
-    var movedId by rememberSaveable { mutableStateOf(given?.curve) }
-    var movedBy by rememberSaveable {
-        mutableDoubleStateOf(
-            given?.let { answer ->
-                chart.slides.getOrNull(fields.lines.indexOfFirst { it.id == answer.curve })?.let {
-                    LineCrossingModel.restoredOffset(fields.shift.amount, Direction.valueOf(answer.direction.name), it.range)
-                }
-            } ?: 0.0,
-        )
-    }
-    val offsetOf = { line: FieldLine -> if (line.id == movedId) movedBy else 0.0 }
     val crossingWith = { offset: (FieldLine) -> Double ->
         LineCrossingModel.crossing(
             LineCrossingModel.moved(first.line(), offset(first), axis),
             LineCrossingModel.moved(second.line(), offset(second), axis),
         )
     }
+    val numeric = content.check as? NumericCheckValue
+    val readsX = numeric?.value?.output == "x"
+    val given = props.answer.curveShift
+    val offsets =
+        restoredWork("offsets") {
+            val reading = props.answer.numericValue
+            if (numeric == null || reading == null) {
+                emptyMap()
+            } else {
+                val point = crossingWith(realOffsetOf)
+                val value = if (readsX) point.x else point.y
+                if (kotlin.math.abs(value - reading) < 1e-9) mapOf(fields.shift.line to realOffset) else emptyMap()
+            }
+        }
+    var movedId by rememberSaveable { mutableStateOf(offsets.keys.firstOrNull() ?: given?.curve) }
+    var movedBy by rememberSaveable {
+        mutableDoubleStateOf(
+            offsets.values.firstOrNull() ?: given?.let { answer ->
+                chart.slides.getOrNull(fields.lines.indexOfFirst { it.id == answer.curve })?.let {
+                    LineCrossingModel.restoredOffset(fields.shift.amount, Direction.valueOf(answer.direction.name), it.range)
+                }
+            } ?: 0.0,
+        )
+    }
+    ReportWork("offsets", movedId?.let { mapOf(it to movedBy) }.orEmpty())
+    val offsetOf = { line: FieldLine -> if (line.id == movedId) movedBy else 0.0 }
     val before = crossingWith { 0.0 }
     val after = crossingWith(offsetOf)
     val moved = movedBy != 0.0
@@ -141,8 +159,6 @@ private fun LineCrossingActivity(props: ActivityProps) {
     val xChange = LineCrossingModel.change(before.x, after.x)
     val shifted = fields.lines.firstOrNull { it.id == fields.shift.line }
     val showsAnswer = props.isChecked && fields.lines.any { offsetOf(it) != realOffsetOf(it) }
-    val numeric = content.check as? NumericCheckValue
-    val readsX = numeric?.value?.output == "x"
     // Each change is a label and a value, not a sentence, so TalkBack pauses between them on a line of its own.
     val changes = listOf(changeText(fields.yLabel, yChange), changeText(fields.xLabel, xChange)).joinToString("\n")
     val locale = currentLocale()
@@ -176,7 +192,7 @@ private fun LineCrossingActivity(props: ActivityProps) {
                 stringResource(R.string.activities_geometry_line_unmoved)
             },
             props.expected.numericValue?.takeIf { props.isChecked && numeric != null }?.let {
-                stringResource(R.string.activities_geometry_line_new_crossing, formatAmount(it, locale))
+                stringResource(R.string.activities_geometry_line_new_crossing, formatAmount(it, locale, numeric?.value?.unit))
             },
         ).joinSentences()
 
@@ -187,6 +203,8 @@ private fun LineCrossingActivity(props: ActivityProps) {
             fields = fields,
             axis = axis,
             chart = chart,
+            xUnit = numeric?.value?.unit.takeIf { readsX },
+            yUnit = numeric?.value?.unit.takeUnless { readsX },
             offsetOf = offsetOf,
             answerLine = shifted?.takeIf { showsAnswer }?.let { LineCrossingModel.moved(it.line(), realOffset, axis) },
             enabled = !props.isLocked,
@@ -241,6 +259,8 @@ private fun LineCrossingChart(
     fields: LineCrossingFields,
     axis: PlaceOrientation,
     chart: ChartSlides,
+    xUnit: String?,
+    yUnit: String?,
     offsetOf: (FieldLine) -> Double,
     answerLine: Line?,
     enabled: Boolean,
@@ -280,7 +300,7 @@ private fun LineCrossingChart(
             yTicks,
             after.y,
             domain.max.y - domain.min.y,
-        ).map { it to measurer.measure(formatAmount(it, locale), tickStyle) }
+        ).map { it to measurer.measure(formatAmount(it, locale, yUnit), tickStyle) }
     val band =
         with(density) {
             measurer
@@ -289,17 +309,15 @@ private fun LineCrossingChart(
                 .toDp()
         } + AXIS_LABEL_GAP
 
+    val growth = density.fontScale.coerceIn(1f, MAX_PLOT_GROWTH)
+    val start = maxOf(PLOT_TICK_ROOM * growth, plotStart(yTicks.map { formatAmount(it, locale, yUnit) }, tickStyle))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val left =
-            maxOf(
-                with(density) { PADDING_LEFT.toPx() },
-                yLabels.maxOf { it.second.size.width } + with(density) { AXIS_LABEL_GAP.toPx() },
-            )
-        val right = constraints.maxWidth - with(density) { PADDING_RIGHT.toPx() }
+        val left = with(density) { start.toPx() }
+        val right = constraints.maxWidth - with(density) { PLOT_RIGHT.toPx() }
         val yTitle = measurer.axisTitle(fields.yLabel, axisStyle.copy(color = colors.muted), right - left)
         val xTitle = measurer.axisTitle(fields.xLabel, axisStyle.copy(color = colors.muted), right - left)
         val top = yTitle.size.height + with(density) { AXIS_LABEL_GAP.toPx() }
-        val bottom = top + with(density) { (PLOT_AREA * density.fontScale.coerceIn(1f, MAX_PLOT_GROWTH)).toPx() }
+        val bottom = top + with(density) { (PLOT_AREA * growth).toPx() }
         val height =
             with(density) {
                 val pixels = bottom + band.toPx() + xTitle.size.height + AXIS_LABEL_GAP.toPx() * 2
@@ -310,7 +328,7 @@ private fun LineCrossingChart(
             val y = LinearScale(domain.min.y..domain.max.y, bottom to top)
             val tickGap = with(density) { TICK_LABEL_GAP.toPx() }
             val xs = guideTicks(xTicks, after.x, domain.max.x - domain.min.x)
-            val labelsByTick = xs.associateWith { measurer.measure(formatAmount(it, locale), tickStyle) }
+            val labelsByTick = xs.associateWith { measurer.measure(formatAmount(it, locale, xUnit), tickStyle) }
             val xLabels =
                 x.fittedTicks(xs, listOf(listOf(after.x)), tickGap) { labelsByTick.getValue(it).size.width }.map {
                     it to
@@ -631,8 +649,6 @@ private class LineName(
 
 private val PLOT_AREA = 192.dp
 private val AXIS_LABEL_GAP = 8.dp
-private val PADDING_LEFT = 22.dp
-private val PADDING_RIGHT = 18.dp
 private val TRACK_WIDTH = 48.dp
 private val KNOB_RADIUS = LineCrossingModel.HANDLE_RADIUS.dp
 private val KNOB_STROKE = LineCrossingModel.HANDLE_STROKE.dp

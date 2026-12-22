@@ -4,6 +4,8 @@ extension EnvironmentValues {
   /// The window turned or folded while the keyboard was away, so the safe area a new page opens
   /// with may still hold the keyboard the window had before.
   @Entry fileprivate var isKeyboardStale = false
+  /// The keyboard is up, or rising, over the window.
+  @Entry var isKeyboardShown = false
 }
 
 extension View {
@@ -31,10 +33,12 @@ extension View {
 private struct KeyboardFollower: ViewModifier {
   @State private var isAway = false
   @State private var isStale = false
+  @State private var isShown = false
 
   func body(content: Content) -> some View {
     content
       .environment(\.isKeyboardStale, isStale)
+      .environment(\.isKeyboardShown, isShown)
       // With its insets, the window's size, which a keyboard doesn't change.
       .onGeometryChange(for: CGSize.self) { proxy in
         let insets = proxy.safeAreaInsets
@@ -46,11 +50,15 @@ private struct KeyboardFollower: ViewModifier {
       }
       .onReceive(
         NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)
-      ) { _ in isAway = true }
+      ) { _ in
+        isAway = true
+        isShown = false
+      }
       .onReceive(
         NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)
       ) { _ in
         isAway = false
+        isShown = true
 
         if isStale {
           // The keyboard's own rise: the bar leaves the bottom edge here, not as the safe area

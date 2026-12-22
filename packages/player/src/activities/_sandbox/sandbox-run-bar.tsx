@@ -148,7 +148,6 @@ export function SandboxRunBar({
   onRun,
   problem = null,
   runtimeStatus,
-  hint,
   solution,
   primary = false,
   notice,
@@ -163,7 +162,6 @@ export function SandboxRunBar({
   onRun: () => void;
   problem?: ServerRunProblem | null;
   runtimeStatus: SandboxRuntimeStatus;
-  hint: ReactNode;
   primary?: boolean;
   notice?: ReactNode;
   solution?: { available: boolean; showsSolution: boolean; onToggle: () => void };
@@ -203,7 +201,6 @@ export function SandboxRunBar({
               {isExploring && hasRun ? t("Run again") : t("Run")}
             </Button>
           ))}
-        {hint}
         {solution && !notice && (
           <Button
             aria-label={t("Start over")}

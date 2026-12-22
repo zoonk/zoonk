@@ -21,7 +21,7 @@ class MusicLabels internal constructor(
 
     fun spoken(name: String): String {
         val shown = display(name)
-        val letter = shown.take(1)
+        val letter = shown.takeWhile { it != '♯' && it != '♭' }
 
         return when {
             '♯' in shown -> resources.getString(R.string.activities_music_note_sharp, letter)

@@ -4,17 +4,21 @@ import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Play, Square } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { keepArrowKeys } from "../_utils/keep-arrow-keys";
 import { pitchClassName } from "../_utils/music-notes";
 import { useNoteNames } from "../_utils/use-music-labels";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { TempoSelect, ViewToggle } from "./notation-options";
 import { notationHeader, practiceTempos } from "./notation-text";
 import { type NotationView, useAbcNotation } from "./use-abc-notation";
 import { useNotationPlayback } from "./use-notation-playback";
+
+const viewSchema = z.enum(["staff", "tab"]);
+const tempoSchema = z.number();
 
 type NotationPlayerProps = ActivityRendererProps<"notationPlayer">;
 
@@ -26,8 +30,8 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
   const space = useSentenceSpace();
   const { fields } = content;
   const header = notationHeader(fields.notation);
-  const [view, setView] = useState<NotationView>(fields.view);
-  const [tempo, setTempo] = useState(fields.tempo);
+  const [view, setView] = usePracticeState<NotationView>("view", viewSchema, fields.view);
+  const [tempo, setTempo] = usePracticeState("tempo", tempoSchema, fields.tempo);
   const title = header.title ?? t("Melody");
 
   const { abcjs, canvasRef, containerRef, failed, outline, tune } = useAbcNotation({

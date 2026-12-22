@@ -191,4 +191,46 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">The link may be old or mistyped.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Latin letters</string>
+    <string name="player_in_practice">In practice</string>
+    <string name="player_see_result">See result</string>
+    <string name="player_show_solution">Show solution</string>
+    <string name="player_decrease">Decrease %1$s</string>
+    <string name="player_increase">Increase %1$s</string>
+    <string name="player_total">Total</string>
+    <string name="player_left">Left to allocate</string>
+    <string name="player_allocated">%1$s of %2$s allocated</string>
+    <string name="player_remaining">%1$s left to allocate.</string>
+    <string name="player_over">You’re %1$s over the total.</string>
+    <string name="player_full">You’ve allocated the full amount.</string>
+    <string name="player_board_unlimited">No limit</string>
+    <string name="player_board_limit">Limit of %1$d</string>
+    <string name="player_board_day">Day %1$d of %2$d</string>
+    <string name="player_board_cap">Limit in “%1$s”</string>
+    <string name="player_board_advance">Advance one day</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">Finished in %1$d day</item>
+        <item quantity="other">Finished in %1$d days</item>
+    </plurals>
+    <string name="player_open_practice">Open practice</string>
+    <string name="player_review_lesson_action">Review lesson</string>
+    <string name="player_not_now_action">Not now</string>
+    <string name="player_record_again_action">Record again</string>
+    <string name="player_recording_unavailable">Recording is unavailable right now.</string>
+    <string name="player_close_return">Close</string>
+    <string name="player_feedback_unavailable">Feedback is unavailable right now.</string>
+    <string name="player_transcribing">Transcribing…</string>
+    <string name="player_nothing_heard">I didn’t hear anything</string>
+    <string name="player_your_recording">Your recording</string>
+    <string name="player_sample_recording">Example from the lesson</string>
+    <string name="player_practice_hint">Hint</string>
+    <string name="player_practice_error">Something went wrong. Try again.</string>
+    <string name="player_sketch_pad">Drawing pad</string>
+    <string name="player_sketch_full">Drawing pad full. Undo a stroke to keep drawing.</string>
+    <string name="player_sketch_blank">The page looks blank.</string>
+    <string name="player_sketch_unrelated">This doesn’t look like the drawing in the task.</string>
+    <string name="player_sketch_unreadable">The drawing is hard to see. Try a clearer photo.</string>
+    <string name="player_sketch_failed">Couldn’t add the photo. Try again or draw on the pad.</string>
+    <string name="player_sketch_add">Add photo</string>
+    <string name="player_sketch_remove">Remove photo</string>
+    <string name="player_sketch_yours">Your drawing</string>
 </resources>

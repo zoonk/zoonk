@@ -6,7 +6,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { getHourFormatter } from "@zoonk/utils/date-format";
 import { niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import {
   ActivityPlot,
@@ -20,7 +20,10 @@ import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+
+const selectedSchema = z.array(z.string());
 
 type ChartReaderProps = ActivityRendererProps<"chartReader">;
 type Fields = ChartReaderProps["content"]["fields"];
@@ -53,7 +56,7 @@ function useFormatMeasure({ check, fields }: ChartReaderProps["content"]) {
 
 /** Core's target: the span the check names, or the first when a number is asked of none. */
 function askedSpan({ check, fields }: ChartReaderProps["content"]): string | null {
-  if (check.kind === "interaction") {
+  if (check.kind === "interaction" || check.kind === "explore") {
     return null;
   }
 
@@ -89,7 +92,7 @@ export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProp
   const formatMeasure = useFormatMeasure(content);
   const space = useSentenceSpace();
   const { fields } = content;
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = usePracticeState<string[]>("selected", selectedSchema, []);
   const isChecked = phase === "checked";
   const xs = fields.points.map((point) => point.x);
   const xDomain = [Math.min(...xs), Math.max(...xs)] as const;

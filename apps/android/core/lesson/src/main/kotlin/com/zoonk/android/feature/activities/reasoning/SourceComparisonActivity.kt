@@ -62,6 +62,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.ui.components.LinkText
@@ -88,7 +89,9 @@ private fun SourceComparisonActivity(props: ActivityProps) {
     val content = (props.content as SourceComparisonContent).value
     val fields = content.fields
     // Null when a checked screen's answer doesn't hold the learner's marks (a choice check): it shows what to mark (main's `startingMarks`).
-    var learnerMarks by rememberSaveable { mutableStateOf(props.answer.selectionIds ?: if (props.isChecked) null else emptyList()) }
+    var learnerMarks by rememberWork("learnerMarks") {
+        mutableStateOf(props.answer.selectionIds ?: if (props.isChecked) null else emptyList())
+    }
     val isKey = learnerMarks == null
     val marked =
         learnerMarks ?: fields.sources
@@ -161,7 +164,14 @@ private fun SourceCard(
                     Text(source.date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Excerpt(source, marked, isChecked, isKey, onToggle)
+            MarkedExcerpt(
+                source.excerpt,
+                source.passages.map { ExcerptPassage(it.id, it.text, isTarget = it.isTarget) },
+                marked,
+                isChecked,
+                isKey,
+                onToggle,
+            )
             val url = citation.url
             LinkText(
                 if (url == null) {
@@ -186,19 +196,20 @@ private fun SourceCard(
  * through its actions.
  */
 @Composable
-private fun Excerpt(
-    source: Source,
+internal fun MarkedExcerpt(
+    excerpt: String,
+    passages: List<ExcerptPassage>,
     marked: List<String>,
     isChecked: Boolean,
     isKey: Boolean,
     onToggle: (String) -> Unit,
 ) {
-    val segments = remember(source) { splitExcerpt(source.excerpt, source.passages.map { ExcerptPassage(it.id, it.text) }) }
+    val segments = remember(excerpt, passages) { splitExcerpt(excerpt, passages) }
     val ranges = mutableListOf<Pair<TextRange, PassageState>>()
     val text =
         buildAnnotatedString {
             segments.forEach { segment ->
-                val passage = source.passages.find { it.id == segment.passageId }
+                val passage = passages.find { it.id == segment.passageId }
                 if (passage == null) {
                     append(segment.text)
                     return@forEach
@@ -215,12 +226,12 @@ private fun Excerpt(
                         ) { onToggle(passage.id) }
                     withLink(link) { append(segment.text) }
                 }
-                ranges += TextRange(start, length) to state
+                if (!isChecked || state != PassageState.Unmarked) ranges += TextRange(start, length) to state
             }
         }
-    val markedTexts = source.passages.filter { it.id in marked }.map { it.text }
-    val wrongTexts = source.passages.filter { isChecked && !it.isTarget && it.id in marked }.map { it.text }
-    val missedTexts = source.passages.filter { isChecked && it.isTarget && it.id !in marked }.map { it.text }
+    val markedTexts = passages.filter { it.id in marked }.map { it.text }
+    val wrongTexts = passages.filter { isChecked && !it.isTarget && it.id in marked }.map { it.text }
+    val missedTexts = passages.filter { isChecked && it.isTarget && it.id !in marked }.map { it.text }
     val summary =
         listOfNotNull(
             when {
@@ -251,8 +262,18 @@ private fun Excerpt(
                 )
             },
         ).joinSentences()
-    val markLabels = source.passages.map { stringResource(R.string.activities_reasoning_source_mark, it.text) }
-    val unmarkLabels = source.passages.map { stringResource(R.string.activities_reasoning_source_unmark, it.text) }
+    val labels =
+        passages.map { passage ->
+            val repeated = passages.count { it.text == passage.text } > 1
+            val name = if (repeated) "${passage.text} (${passage.occurrence})" else passage.text
+            val action =
+                if (passage.id in marked) {
+                    R.string.activities_reasoning_source_unmark
+                } else {
+                    R.string.activities_reasoning_source_mark
+                }
+            stringResource(action, name)
+        }
     val colors = passageColors()
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val style = MaterialTheme.typography.bodyLarge
@@ -267,12 +288,12 @@ private fun Excerpt(
                     drawContent()
                     shown?.let { drawPassageMarks(it, ranges, colors, style.fontSize.toPx()) }
                 }.clearAndSetSemantics {
-                    contentDescription = source.excerpt
+                    contentDescription = excerpt
                     stateDescription = summary
                     if (!isChecked) {
                         customActions =
-                            source.passages.mapIndexed { index, passage ->
-                                CustomAccessibilityAction(if (passage.id in marked) unmarkLabels[index] else markLabels[index]) {
+                            passages.mapIndexed { index, passage ->
+                                CustomAccessibilityAction(labels[index]) {
                                     onToggle(passage.id)
                                     true
                                 }

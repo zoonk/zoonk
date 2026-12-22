@@ -34,9 +34,11 @@ import {
   failLessonQuestionAnswer,
   rememberLessonQuestionAnswer,
 } from "./answer-lifecycle";
+import { proposeTeachingChange } from "./figures/propose-teaching-change";
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { offerTutorTool } from "./offer-tutor-tool";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
+import { type TeachingChangeAnswerView } from "./teaching-change-contract";
 import { createAnswerLinks } from "./tutor-app-links";
 import { type TutorToolOffer } from "./tutor-tool-offer-contract";
 
@@ -51,13 +53,19 @@ type AnswerGeneration =
   | ReturnType<typeof streamGoalTutorAnswer>
   | ReturnType<typeof streamLessonQuestionAnswer>;
 
-type TutorAnswerTarget = { questionId: string; revision: number; shareAnswer: boolean };
+type TutorAnswerTarget = {
+  teachingRequested?: boolean;
+  questionId: string;
+  revision: number;
+  shareAnswer: boolean;
+};
 
 export type TutorAnswerRun = {
   answer: AnswerGeneration;
   confirmationLanguage: string | null;
   /** No answer saves an app link nobody checked. */
   keepLinks: (markdown: string) => string;
+  teaching?: TeachingChangeAnswerView[];
   offers: TutorToolOffer[];
   proposals: { change: PlanChangeView; replaced: string[] }[];
   /** Streamed text is written in this reader's script (`createReadingScriptReplacer`). */
@@ -73,8 +81,10 @@ function startGoalTutorAnswer(
   claim: ClaimedAnswer & { contextSnapshot: PlanScopeContext },
 ): TutorAnswerRun {
   const { contextSnapshot } = claim;
+  const target = toTarget(claim);
   const proposals: TutorAnswerRun["proposals"] = [];
   const offers: TutorToolOffer[] = [];
+  const teaching: TeachingChangeAnswerView[] = [];
 
   const proposePlanChange = async (
     requests: PlanChangeRequest[],
@@ -162,6 +172,41 @@ function startGoalTutorAnswer(
       practitioner: claim.practitioner,
       priorTurns: claim.priorTurns,
       proposePlanChange,
+      proposeTeachingChange:
+        contextSnapshot.screen &&
+        (contextSnapshot.screen.scope.kind === "step" ||
+          contextSnapshot.screen.scope.kind === "answer")
+          ? async (input) => {
+              target.teachingRequested = true;
+
+              const { data, error } = await safeAsync(() =>
+                proposeTeachingChange({
+                  questionId: claim.questionId,
+                  revision: claim.revision,
+                  teaching: input,
+                }),
+              );
+
+              if (error) {
+                logWarning("[Goal Tutor Drawing Error]", { error, questionId: claim.questionId });
+              }
+
+              if (data && "card" in data) {
+                teaching.push(data.card);
+
+                if (data.status === "applied") {
+                  return { status: data.status };
+                }
+
+                return {
+                  status: data.status,
+                  upcomingOnly: !data.card.figure || data.card.figure.status === "failed",
+                };
+              }
+
+              return { status: data?.status ?? "notPossible" };
+            }
+          : undefined,
       question: claim.question,
     }),
     confirmationLanguage: contextSnapshot.language,
@@ -169,7 +214,8 @@ function startGoalTutorAnswer(
     offers,
     proposals,
     reader: claim.reader,
-    target: toTarget(claim),
+    target,
+    teaching,
   };
 }
 
@@ -296,7 +342,7 @@ export async function finishTutorAnswer({
 
 /** Call after `finishTutorAnswer`: the answer is saved by then, so a failure is a warning and changes nothing. */
 export async function rememberTutorAnswer(target: TutorAnswerTarget): Promise<MemoryChange[]> {
-  if (target.shareAnswer) {
+  if (target.shareAnswer || target.teachingRequested) {
     return [];
   }
 

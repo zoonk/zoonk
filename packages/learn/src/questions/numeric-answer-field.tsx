@@ -21,7 +21,8 @@ import {
   moneyField,
   parseEntryAnswer,
 } from "./_utils/numeric-entry";
-import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
+import { ANSWER_GROUP_CLASS, putAwayOnScreenKeyboard } from "./answer-field";
+import { focusQuestion } from "./focus-question";
 import { SignKey } from "./sign-key";
 import { useNumericText } from "./use-numeric-text";
 
@@ -244,6 +245,7 @@ export function NumericAnswerField({
     <form
       className="flex flex-col gap-3"
       noValidate
+      ref={focusQuestion}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -283,7 +285,6 @@ export function NumericAnswerField({
           onKeyDown={ignoreHeldEnter}
           placeholder={labelledBy ? t("Your answer") : undefined}
           readOnly={locked}
-          ref={focusOnPointer}
           spellCheck={false}
           value={displayed}
         />

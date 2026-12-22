@@ -73,7 +73,7 @@ export type LessonActivitiesDraft =
   /** A grammar tip rewrites its explanation screen in place, so learners mid-lesson keep their place. */
   | (Drafted & { setStep: { content: object; id: string } });
 
-type Plan = { changes: PlannedActivityChange[]; spec: LessonSpec };
+type Plan = { changes: PlannedActivityChange[]; runId: string; spec: LessonSpec };
 
 /** What a lesson's planned activities were drafted from, carried from one stage to the next. */
 type Source = { key: string; lessonId: string };

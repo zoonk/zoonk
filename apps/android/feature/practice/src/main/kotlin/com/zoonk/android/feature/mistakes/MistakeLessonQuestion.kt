@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -22,8 +23,10 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.activities.rememberCanvasQuestion
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -40,6 +43,7 @@ import com.zoonk.android.feature.player.ShownVerdict
 import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.isMatchBoard
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.explains
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
@@ -90,6 +94,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LocalOptionKeys
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.VerdictExplainActions
@@ -98,6 +103,7 @@ import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
+import com.zoonk.android.ui.components.taskOption
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
 
@@ -139,8 +145,17 @@ internal fun MistakeLessonQuestion(
     val lesson = state.lesson ?: return
     val screen = lesson.screen()
     val stepKeys = remember { StepKeys() }
+    val canvasQuestion = rememberCanvasQuestion(state.run.index)
     val actions =
         object : StepActions {
+            override fun hint(stepId: String) = viewModel.showHint(stepId)
+
+            override fun editPractice(
+                stepId: String,
+                key: String,
+                value: String,
+            ) = viewModel.editPractice(stepId, key, value)
+
             override fun select(answer: LessonAnswer?) = viewModel.selectLesson(answer)
 
             override fun takeKeyPicks(pick: ((LessonAnswer?) -> Unit)?) = stepKeys.takePicks(pick)
@@ -154,6 +169,7 @@ internal fun MistakeLessonQuestion(
                     current.run.stage == DrillStage.Ideas -> viewModel.startDrill()
                     current.run.phase is RunPhase.Checked -> viewModel.next(current.read.questions)
                     primary?.enabled != true -> Unit
+                    primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                     else -> viewModel.checkLesson()
                 }
             }
@@ -182,7 +198,7 @@ internal fun MistakeLessonQuestion(
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val checked = state.run.phase is RunPhase.Checked
     val primary = screen.primary
-    val primaryLabel = primary?.label?.actionLabel() ?: R.string.practice_continue
+    val primaryLabel = primary?.turn?.label ?: primary?.label?.actionLabel() ?: R.string.practice_continue
     val skipping = (state.run.phase as? RunPhase.Checking)?.sender == AnswerSender.NotSure
     val offer =
         notSureOffer(
@@ -283,7 +299,11 @@ internal fun MistakeLessonQuestion(
                     )
                 }
                 TaskActions(ask = ask) { width ->
-                    if (!checked && offer != null) {
+                    if (checked && task.step.practice != null && state.lessonGrade?.answerId != null) {
+                        OutlinedButton(onClick = viewModel::repeatPractice, modifier = Modifier.taskOption()) {
+                            Text(stringResource(R.string.player_action_try_again))
+                        }
+                    } else if (!checked && offer != null && task.step.practice == null) {
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },
                             enabled = lesson.phase != LessonPhase.Checking,
@@ -317,6 +337,7 @@ internal fun MistakeLessonQuestion(
             LocalCodeSandbox provides app.codeSandbox,
             LocalCodeRuns provides app.codeRuns,
             LocalBoardMisses provides boardMisses,
+            LocalCanvasQuestion provides canvasQuestion,
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
@@ -332,7 +353,9 @@ internal fun MistakeLessonQuestion(
                 if (part.showsScreen && !task.drill.isIdeaFirst) {
                     DrillNote(task.drill, openLesson)
                 }
-                StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                key(lesson.rounds[task.step.id]) {
+                    StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                }
                 if (part.showsTurn) HeardWords(lesson, task.step, state.dispute?.localTake)
             }
         }
@@ -372,7 +395,7 @@ internal fun practiceVerdict(
     val save =
         when {
             feedback == null -> null
-            feedback.fixedCount > 0 -> VerdictSave.Fixed
+            feedback.fixedCount > 0 && shown.result.isCorrect -> VerdictSave.Fixed
             feedback.requiresLaterDay -> VerdictSave.Later
             feedback.savedToNotebook -> VerdictSave.Saved
             else -> null

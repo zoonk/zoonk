@@ -3,6 +3,7 @@ export const MAX_PASTED_TEXT_LENGTH = 200_000;
 export const MAX_LINK_LENGTH = 2000;
 
 const BYTES_PER_MB = 1024 * 1024;
+export const MAX_SKETCH_PHOTO_BYTES = 2 * BYTES_PER_MB;
 
 /** The 20 MB limit accommodates the lowest inline-file limit among the upload-reading models. */
 const MAX_UPLOAD_SIZE_MB = 20;

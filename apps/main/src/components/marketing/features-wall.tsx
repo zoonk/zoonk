@@ -174,6 +174,35 @@ export async function PracticeGroup() {
       line={t("See if you’re ready before it counts.")}
       word={groups.practice}
     >
+      <WallPoster
+        height={480}
+        name={names["hands-on-practice"]}
+        room={[420, 180]}
+        slug="hands-on-practice"
+        span={12}
+        tone="sky"
+      >
+        <Piece at={[40, 250, 330, -6]} layer={1} name="notation" phone={null} />
+        <Piece
+          alt={t("Brazil selected on a map of the Americas.")}
+          at={[400, 70, 260, -5]}
+          name="lessonMap"
+          phone={[-30, 200, 200, -7]}
+        />
+        <Piece
+          alt={t("A music lesson: change one note on the piano to turn C major into C minor.")}
+          at={[640, 46, 290, 2]}
+          layer={3}
+          name="piano"
+          phone={[70, 180, 230, 1]}
+        />
+        <Piece
+          alt={t("A recorded request with the last question underlined and its effect explained.")}
+          at={[936, 84, 246, 6]}
+          name="lessonSpeech"
+          phone={null}
+        />
+      </WallPoster>
       <WallPoster height={540} name={names["mock-exams"]} slug="mock-exams" span={5} tone="blue">
         <Piece
           alt={t("A question in a timed mock exam, with its clock at the top.")}

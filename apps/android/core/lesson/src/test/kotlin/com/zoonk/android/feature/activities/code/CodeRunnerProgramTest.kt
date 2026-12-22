@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFieldsMistakesInner as Mistake
+import com.zoonk.api.models.TutorActivityCodeRunnerFieldsMistakesInner as Mistake
 
 // Main's `code-runner-program.test.ts`.
 class CodeRunnerProgramTest {

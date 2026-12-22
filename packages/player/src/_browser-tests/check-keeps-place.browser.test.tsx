@@ -1,3 +1,4 @@
+import { act } from "@testing-library/react";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands, page } from "vitest/browser";
@@ -277,6 +278,19 @@ function isMovedOnPurpose({
   now: Place;
   size: Size;
 }) {
+  // A sort's separate debrief drops the move controls and the empty correction lines. Its
+  // rows can close up, but its source stays in place and a normal check still holds every row.
+  if (moved < 0 && entry.group === "Practice") {
+    const board = now.node instanceof Element && now.node.matches(BOARD) ? now.node : null;
+
+    if (
+      board?.querySelector("[data-slot=categorize-group]") ||
+      now.node.parentElement?.closest("[data-slot=categorize-group]")
+    ) {
+      return true;
+    }
+  }
+
   if (growth && now.node instanceof Element && now.node.matches(BOARD)) {
     return moved > 0 && Math.abs(moved - sum(growth.grown)) < 1;
   }
@@ -454,7 +468,9 @@ async function checkHeldAnswer({
     renderLessonPlayer({ adapters, lesson });
     await page.getByRole("radio", { name: option.text }).click();
   } else {
-    renderLessonPlayer({ adapters, firstAnswer, lesson });
+    await act(async () => {
+      renderLessonPlayer({ adapters, firstAnswer, lesson });
+    });
   }
 
   const moved = await checkOnce({ entry, size });

@@ -1,6 +1,7 @@
 import { type LearningEvent, prisma } from "@zoonk/db";
-import { findCompletionLesson, findOpenedVersion } from "./lesson-rows";
+import { findCompletionLesson, findSittingVersion } from "./lesson-rows";
 import { loadProgressRuns } from "./lesson-runs";
+import { practiceAnswers } from "./practice-answers";
 import { readPlaces } from "./saved-place";
 import { readUncheckedStepIds } from "./unchecked-answers";
 
@@ -30,13 +31,12 @@ export async function loadPlayedLesson({
     ...unplayableStepIds,
   ];
 
-  const since = sittings[0]?.startedAt;
-  const placeStepIds = readPlaces(sittings).map((place) => place.stepId);
-
-  const version = await findOpenedVersion({
+  const version = await findSittingVersion({
+    completions: practiceAnswers(sittings),
+    excusedStepIds,
     lessonId,
-    since,
-    stepIds: [...excusedStepIds, ...placeStepIds],
+    places: readPlaces(sittings),
+    since: sittings[0]?.startedAt ?? run.startedAt,
     userId,
   });
 

@@ -85,6 +85,10 @@ export const patternTesterTemplate = defineActivityTemplate({
   fields: patternTesterFields,
   id: "patternTester",
   needsData: false,
+  presentation: {
+    exercise: "Task and examples. Empty expression editor with live tests and available hints.",
+    result: "Solution and explanation.",
+  },
   verify: (fields) => {
     if (fields.mode === "formula" && !sharesInputNames(fields)) {
       return [

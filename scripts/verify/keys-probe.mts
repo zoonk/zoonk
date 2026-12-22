@@ -105,6 +105,7 @@ export function readHooks() {
     bound: [...document.querySelectorAll("[data-enter=bound]")]
       .filter((element) => drawn(element) && !element.matches(":disabled, [aria-disabled=true]"))
       .map(identify),
+    host: [...document.querySelectorAll("[data-enter=host]")].some(drawn),
     keycaps: [...document.querySelectorAll("[data-slot=shortcut-kbd][data-shortcut]")]
       .filter(drawn)
       .flatMap((keycap) => {

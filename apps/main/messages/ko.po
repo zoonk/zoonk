@@ -847,6 +847,13 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "내 계정"
 
+#. A page inside Settings with the learner's own sentences about how they learn.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "학습 방식"
+
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
@@ -3429,6 +3436,7 @@ msgid "Lessons you’ll actually finish."
 msgstr "끝까지 마칠 수 있는 레슨."
 
 #: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.3gPL0I"
 msgid "A lesson on the layers of Earth, with names to place on a diagram."
@@ -3461,6 +3469,24 @@ msgid "See if you’re ready before it counts."
 msgstr "점수에 반영되기 전에 실력을 확인해 보세요."
 
 #: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.PU33TV"
+msgid "Brazil selected on a map of the Americas."
+msgstr "아메리카 지도에서 선택된 브라질."
+
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.nBuX8A"
+msgid "A music lesson: change one note on the piano to turn C major into C minor."
+msgstr "피아노 음 하나를 바꿔 C장조를 C단조로 만드는 음악 레슨."
+
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.gnog4v"
+msgid "A recorded request with the last question underlined and its effect explained."
+msgstr "마지막 질문에 밑줄을 긋고 그 효과를 설명한 요청 녹음."
+
+#: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.vdLuVP"
@@ -3469,6 +3495,7 @@ msgstr "상단에 시계가 있는 시간 제한 모의고사 문제."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/conversation-practice.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing.D55qtO"
 msgid "A practice call in progress: both sides of the conversation so far."
 msgstr "진행 중인 대화 연습: 지금까지 나눈 대화가 양쪽 모두 표시돼요."
@@ -3532,7 +3559,9 @@ msgid "Play a chord. Drag a corner. Lessons give you things to move, and so does
 msgstr "화음을 연주해 보세요. 모서리를 끌어 보세요. 레슨에는 움직여 볼 요소가 있고, 이 페이지에도 있어요. 자, 해 보세요."
 
 #. Over piano keys the visitor can press on the home page.
+#. Over piano keys the visitor can press.
 #: src/components/marketing/home-play.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.CKswDk"
 msgid "Turn C major into C minor."
 msgstr "다장조를 다단조로 바꿔 보세요."
@@ -3663,6 +3692,11 @@ msgstr "시험 준비, 어디서부터 시작하면 좋을까요?"
 msgctxt "marketing.0AO6c0"
 msgid "Grow your business: what should I learn first?"
 msgstr "사업을 키우려면: 무엇부터 배우면 좋을까요?"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.64bWRx"
+msgid "Hands-on practice in your lessons."
+msgstr "레슨에서 직접 해 보는 연습."
 
 #. The Language learning page's headline, as a visitor learning a language would ask it.
 #: src/components/marketing/marketing-heroes.ts
@@ -3884,6 +3918,21 @@ msgid "Conversation practice"
 msgstr "대화 연습"
 
 #: src/components/marketing/marketing-names.ts
+msgctxt "marketing.xl_2J1"
+msgid "Try it in the lesson and see how you did"
+msgstr "레슨에서 직접 해 보고 결과 확인"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.tfYhLX"
+msgid "Hands-on practice"
+msgstr "직접 해 보는 연습"
+
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.EENSUP"
+msgid "Try it in the lesson"
+msgstr "레슨에서 직접 해 보기"
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.HS5GWM"
 msgid "A whole lesson or chapter on one page"
 msgstr "레슨이나 챕터 전체를 한 페이지에"
@@ -3922,20 +3971,20 @@ msgid "Personal tutor"
 msgstr "개인 튜터"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.re1yrk"
-msgid "A few minutes, with something to do on every screen"
-msgstr "몇 분이면 끝나고, 화면마다 직접 해 볼 수 있어요"
+msgctxt "marketing.wKew_m"
+msgid "A short explanation, then you try it yourself"
+msgstr "간단히 설명한 뒤 직접 해 보기"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KML7BU"
 msgid "Short lessons"
 msgstr "짧은 레슨"
 
-#. Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.
+#. Short lessons' one line in the Features menu, where it must fit one line: the learner tries the skill just explained.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.Sn7tku"
-msgid "Something to do on every screen"
-msgstr "화면마다 직접 해 보기"
+msgctxt "marketing.eZ2wp5"
+msgid "Practice by doing"
+msgstr "직접 해 보며 연습하기"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.VfZo1_"
@@ -4337,6 +4386,284 @@ msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "실제 대화 전에 소리 내어 하는 대화 연습 | Zoonk"
 
+#. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing._rbT-7"
+msgid "Give your speech <em>out loud.</em>"
+msgstr "연설을 해 보세요. <em>소리 내어 말해 보세요.</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.gj1HXR"
+msgid "Record what you’d say to your team. See which words made it clear how someone could help."
+msgstr "팀에 할 말을 녹음해 보세요. 어떤 표현 덕분에 상대가 어떻게 도와야 할지 분명해졌는지 확인해 보세요."
+
+#. Over a physics experiment in a lesson: two rods, one of them charged, near strips of paper. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.OXCiFA"
+msgid "Which rod <em>attracts the paper?</em>"
+msgstr "어느 막대가 <em>종이를 끌어당길까요?</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.iGxfKC"
+msgid "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips."
+msgstr "선풍기 바람도 종이를 움직여요. 선풍기를 끄고 막대를 더 가까이 가져간 다음, 종이 두 장을 비교해 보세요."
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.DUuLRu"
+msgid "An experiment with the fan off and two rods held close to strips of paper."
+msgstr "선풍기를 끄고 종이 두 장 가까이에 막대 두 개를 댄 실험."
+
+#. Over a drawing lesson: a mug drawn from a rectangle, an oval and a handle. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.0E2NYW"
+msgid "Draw a mug <em>in three shapes.</em>"
+msgstr "머그컵을 그려 보세요. <em>도형 세 가지로.</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.AuHc4Z"
+msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
+msgstr "화면에 스케치하거나 그림을 사진으로 찍어 보세요. 예시와 비교해 손잡이가 머그컵에 닿는 부분을 확인해 보세요."
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.P-S6dQ"
+msgid "A hand-drawn mug beside the lesson’s rectangle, oval and curved handle."
+msgstr "레슨에 나온 직사각형, 타원, 곡선 손잡이 옆에 손으로 그린 머그컵."
+
+#. Over a lesson where a small business splits a budget between a stall at a fair and ads. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing._cnggi"
+msgid "Plan what to spend <em>at a fair.</em>"
+msgstr "장터 예산을 <em>어떻게 쓸지 계획해요.</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.tcSHiH"
+msgid "How much would you spend on a stall at a local fair? Try a few amounts and see what’s left for ads."
+msgstr "동네 장터 가판대에 얼마를 쓰고 싶으세요? 금액을 몇 가지 바꿔 보면서 광고비로 얼마가 남는지 확인해 보세요."
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.-D-UU-"
+msgid "A budget with amounts you can change for a market stall and ads."
+msgstr "금액을 바꿀 수 있는 시장 가판대 및 광고 예산"
+
+#. On the Hands-on practice page, over a creative writing lesson that marks the learner's best line. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.B8h6Q3"
+msgid "Write a story. <em>See what works.</em>"
+msgstr "이야기를 써 보세요. <em>잘 쓴 부분을 확인해요.</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.satcVs"
+msgid "Write a few lines of your own. We mark one and tell you what it does to a reader."
+msgstr "직접 몇 줄 써 보세요. 한 줄을 골라 독자에게 어떤 느낌을 주는지 알려 드려요."
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.CWyML3"
+msgid "The first lines of a story, with the last one underlined and explained."
+msgstr "이야기의 첫 부분과 밑줄 친 마지막 문장, 그에 대한 설명."
+
+#. On the Hands-on practice page, over a practice call with a character. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.tHuylI"
+msgid "Rehearse <em>the real conversation.</em>"
+msgstr "실전 대화를 <em>미리 연습해 보세요.</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.ixOuJa"
+msgid "Rent an apartment, order dinner or see a doctor. A character answers you out loud, and after the call you see what to say better."
+msgstr "아파트를 빌리고, 저녁을 주문하거나, 병원에 가 보세요. 등장인물이 소리 내어 답하고, 대화가 끝나면 더 나은 표현을 알려 드려요."
+
+#. Example goal after “I want to”.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.OPIRQA"
+msgid "practice public speaking"
+msgstr "대중 앞에서 말하기 연습"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.WbYviH"
+msgid "Play the piano, practice public speaking, write a story, run an experiment or have a conversation. Every tool is part of your Zoonk lessons. Start free."
+msgstr "피아노를 연주하고, 발표를 연습하고, 이야기를 쓰고, 실험을 하거나 대화를 나눠 보세요. 모든 도구가 Zoonk 레슨에 있어요. 무료로 시작해 보세요."
+
+#. Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.dCY-Dn"
+msgid "Play a chord, run an experiment or give a speech, right in the lesson."
+msgstr "레슨에서 바로 코드를 연주하고, 실험을 하거나 연설을 해 보세요."
+
+#. Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.L1qmJA"
+msgid "Try it <em>yourself.</em>"
+msgstr "배운 걸 <em>직접 해 보세요.</em>"
+
+#. Example goal after “I want to”.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.f3PWfc"
+msgid "learn to play the piano"
+msgstr "피아노 연주 배우기"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.u_vUlq"
+msgid "A hint shows you where to start. Ask for another if you need it, then try again."
+msgstr "힌트를 보면 어디서 시작할지 알 수 있어요. 필요하면 힌트를 더 요청한 다음 다시 시도해 보세요."
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.4WU9I8"
+msgid "What if I get stuck?"
+msgstr "막히면 어떻게 하죠?"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.2sFVjl"
+msgid "The lesson picks the tool that fits what you’re learning: a piano for chords, a map for geography, a code editor for programming."
+msgstr "레슨은 배우는 내용에 맞는 도구를 골라요. 코드를 배울 땐 피아노, 지리를 배울 땐 지도, 프로그래밍을 배울 땐 코드 편집기를 사용해요."
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.NjHH3o"
+msgid "Which tools will I use?"
+msgstr "어떤 도구를 사용하나요?"
+
+#. The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.nvlNe5"
+msgid "<back>You don’t learn the piano by reading about it.</back> So your lesson hands you one."
+msgstr "<back>피아노는 설명을 읽는다고 배울 수 없어요.</back> 그래서 레슨에서 직접 연주해 봐요."
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.T4DJCn"
+msgid "Hands-on practice in your lessons | Zoonk"
+msgstr "레슨에서 직접 해 보는 연습 | Zoonk"
+
+#. On the Hands-on practice page, over simulations: the learner changes one value and sees the result. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.UIm1nv"
+msgid "Change one thing. <em>See what happens.</em>"
+msgstr "한 가지만 바꿔 보세요. <em>결과를 확인해요.</em>"
+
+#. On the Hands-on practice page, over a curve with a slider: the angle of a throw decides how far it goes. The visitor can move it.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.lAHHZB"
+msgid "Which angle throws a ball the farthest? Move the slider and find out."
+msgstr "공을 가장 멀리 던지는 각도는 몇 도일까요? 슬라이더를 움직여 확인해 보세요."
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.WNQ21J"
+msgid "A slider changes the discount and shows the bike’s new price."
+msgstr "슬라이더를 움직이면 할인율이 바뀌고 자전거의 새 가격이 표시돼요."
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.1gqHHQ"
+msgid "Find a country by its coast"
+msgstr "해안선을 보고 나라 찾기"
+
+#. A lesson tool: maps to explore.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.EFWGgA"
+msgid "Maps"
+msgstr "마인드맵"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.2OUEbB"
+msgid "A lesson’s screen on SQL: a query and the table it answers with."
+msgstr "SQL 레슨 화면: 쿼리와 그 결과가 표시된 표."
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.GRjP2b"
+msgid "Write it, run it, fix it"
+msgstr "작성하고, 실행하고, 고치기"
+
+#. A lesson tool: writing and running code.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.h2vipu"
+msgid "Code"
+msgstr "코드"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.EsbW2l"
+msgid "Draw on the screen or on paper"
+msgstr "화면이나 종이에 그리기"
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "손으로 그리기"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.mgeizN"
+msgid "Build a molecule, atom by atom"
+msgstr "원자 하나씩 분자를 만들기"
+
+#. A lesson tool: building molecules.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.y-PaiN"
+msgid "Chemistry"
+msgstr "화학"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.bxwJct"
+msgid "Drag a corner and its angles follow"
+msgstr "모서리를 움직이면 각도도 따라 움직여요"
+
+#. A lesson tool: shapes to move.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.LVl0kv"
+msgid "Geometry"
+msgstr "기하학"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.v7uipz"
+msgid "Keep both sides level"
+msgstr "양쪽을 수평으로 맞추기"
+
+#. A lesson tool: a scale that balances an equation.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.QSGqAa"
+msgid "Algebra"
+msgstr "대수학"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.FZSPne"
+msgid "See the notes as you hear them"
+msgstr "소리를 들으며 악보 확인하기"
+
+#. A lesson tool: sheet music that plays.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.JG-BXO"
+msgid "Sheet music"
+msgstr "악보"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.-qygnO"
+msgid "Put each name in its place"
+msgstr "이름을 알맞은 자리에 놓기"
+
+#. A lesson tool: pictures with parts to name.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.7-XI7z"
+msgid "Diagrams"
+msgstr "도표"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.NwNGe9"
+msgid "Split your money and see what’s left"
+msgstr "돈을 나눠 쓰고 남은 금액 확인하기"
+
+#. A lesson tool: a budget to split.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.mJeXSX"
+msgid "Budgets"
+msgstr "예산"
+
+#. On the Hands-on practice page, over cards of other tools lessons use, such as maps and code. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.sD1SYB"
+msgid "A tool for <em>every subject.</em>"
+msgstr "<em>모든 과목에</em> 도구를."
+
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.hhTaLU"
@@ -4660,9 +4987,9 @@ msgid "get better at math"
 msgstr "수학 실력 키우기"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.4_Lx57"
-msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free."
-msgstr "지금 풀고 있는 문제를 Zoonk 개인 튜터에게 언제든 물어보세요. 레슨과 계획을 바탕으로 답하고, 도움이 되는 내용을 기억해요. 무료로 시작해 보세요."
+msgctxt "marketing.MgPGZs"
+msgid "Zoonk’s personal tutor can explain your exercise with a diagram or a table. Keep that change for your next lessons. Start free."
+msgstr "Zoonk의 개인 튜터는 도표나 표로 문제를 설명해 줄 수 있어요. 다음 레슨에도 이 방식을 적용해 보세요. 무료로 시작하세요."
 
 #. On the Personal tutor page. “The question you're on” is the exercise on the learner's screen.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4691,6 +5018,22 @@ msgstr "기억하는 내용을 확인하고 원하는 대로 바꾸거나 메모
 msgctxt "marketing.zYAqmw"
 msgid "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on."
 msgstr "메모리를 켜면 튜터가 학습자의 목표와 가장 잘 맞는 학습 방법, 좋아하는 것을 기억해요."
+
+#. On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.9hE1R7"
+msgid "It explains <em>your way.</em>"
+msgstr "내 방식대로 <em>설명해요.</em>"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.Rhc0OI"
+msgid "Ask for a diagram or a table. If it helps, keep it here and in your next lessons. You can undo the change."
+msgstr "도표나 표를 요청해 보세요. 도움이 된다면 지금과 다음 레슨에도 적용할 수 있어요. 언제든 변경을 취소할 수 있어요."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.09PbFV"
+msgid "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons."
+msgstr "튜터가 마을의 성장을 두 막대로 그리고, 다음 레슨에서도 그림을 활용할 수 있다고 알려 줘요."
 
 #. On the Personal tutor page: the tutor can change the study plan when asked. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4727,6 +5070,21 @@ msgstr "네. 기억하는 내용을 확인하고, 원하는 항목을 되돌리�
 msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "기억한 내용을 취소할 수 있나요?"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.Ofjsk1"
+msgid "Yes. Ask during a lesson, or open “{setting}” in settings and write what helps you, like “Use examples from astronomy.” You can edit or remove it."
+msgstr "네. 레슨 중에 물어보거나 설정에서 “{setting}” 메뉴로 들어가 천문학 예시를 써 달라는 식으로 도움이 되는 내용을 적어 주세요. 나중에 수정하거나 삭제할 수 있어요."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.MtgfzO"
+msgid "How you learn"
+msgstr "학습 방식"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.DPuGQm"
+msgid "Can I tell it how I like to learn?"
+msgstr "제가 원하는 학습 방식을 알려 줄 수 있나요?"
 
 #. The Personal tutor page's problem, then what we do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4770,16 +5128,6 @@ msgid "Is it free?"
 msgstr "무료인가요?"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.2OUEbB"
-msgid "A lesson’s screen on SQL: a query and the table it answers with."
-msgstr "SQL 레슨 화면: 쿼리와 그 결과가 표시된 표."
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.nBuX8A"
-msgid "A music lesson: change one note on the piano to turn C major into C minor."
-msgstr "피아노 음 하나를 바꿔 C장조를 C단조로 만드는 음악 레슨."
-
-#: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.lh3zun"
 msgid "A lesson screen with a bar chart of sales by month."
 msgstr "월별 매출을 막대그래프로 보여 주는 레슨 화면"
@@ -4789,21 +5137,16 @@ msgctxt "marketing.pkd3gW"
 msgid "A lesson’s screen on where a business’s first customers come from."
 msgstr "사업의 첫 고객을 어디서 찾을 수 있는지 다루는 레슨 화면."
 
-#. On the Ask a question page, over lesson tools that respond to the learner. <em> marks the part on its own line.
+#. On the Ask a question page, over lesson tools that respond to the learner: after the example, the learner tries it. <em> marks the part on its own line.
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.aS5JLr"
-msgid "Something to do <em>on every screen.</em>"
-msgstr "모든 화면에서 <em>질문에 답하는 도구.</em>"
+msgctxt "marketing.meWquW"
+msgid "Then it’s <em>your turn.</em>"
+msgstr "이제 <em>직접 해 볼 차례예요.</em>"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.RbY1tz"
-msgid "Questions to answer, examples worked out step by step, and charts to read."
-msgstr "풀어 볼 문제, 단계별 풀이 예시, 읽어 볼 그래프"
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.b1xGlj"
-msgid "A short lesson’s question on percent change, with three answers to choose from."
-msgstr "퍼센트 변화에 관한 짧은 레슨 문제와 선택지 세 가지"
+msgctxt "marketing.dzszI2"
+msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears."
+msgstr "예시를 본 뒤에는 직접 해 볼 차례예요. 할인율을 바꾸고 자전거 가격이 달라지는 모습을 확인해 보세요. 막히면 힌트가 나와요."
 
 #. The closing goal box's example on the Ask a question page, after “I want to”.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -4812,9 +5155,9 @@ msgid "understand how the stock market works"
 msgstr "주식 시장이 어떻게 움직이는지 이해하기"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.g-4kKT"
-msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed."
-msgstr "궁금한 점을 무엇이든 물어보거나 페이지 사진을 보내면, 화면마다 해 볼 것이 있는 짧은 레슨으로 설명해 드려요. 계정 없이 이용할 수 있어요."
+msgctxt "marketing.NxTf4p"
+msgid "Ask a question or send a photo of a page. Get a short lesson that explains it step by step, then try it yourself. No account needed."
+msgstr "문제를 물어보거나 페이지 사진을 보내 보세요. 단계별 설명이 담긴 짧은 레슨을 받고 직접 해 볼 수 있어요. 계정이 없어도 돼요."
 
 #. The Ask a question page's headline: a question becomes a short lesson. <em> marks the part on its own line.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5450,7 +5793,6 @@ msgid "One step at a time, with examples from businesses like yours."
 msgstr "한 단계씩, 비슷한 사업체의 사례와 함께"
 
 #: src/components/marketing/solutions-index.tsx
-#: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.8epieL"
 msgid "A lesson step with a chart of where a business’s first customers came from."
 msgstr "사업의 첫 고객이 어디서 왔는지 보여 주는 차트가 있는 레슨 단계."
@@ -5496,9 +5838,9 @@ msgid "So, what’s <em>yours?</em>"
 msgstr "그럼, <em>내 목표는 뭘까요?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.13hsS4"
-msgid "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more."
-msgstr "읽고 연습해서 배울 수 있는 건 무엇이든 배울 수 있어요. 과학, 역사, 미술, 음악 이론, 돈의 흐름 등 여러 가지가 있어요."
+msgctxt "marketing.nOWBrh"
+msgid "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another."
+msgstr "음악, 물리학, 역사, 대중 연설이나 원하는 과목을 배워 보세요. 한 레슨에서는 화음을 연주하고, 다른 레슨에서는 실험을 할 수 있어요."
 
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -5807,9 +6149,9 @@ msgid "Questions like <em>the ones you’ll get.</em>"
 msgstr "실제 시험에 나올 만한 <em>문제로 연습해요.</em>"
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.2CS6MJ"
-msgid "Each lesson works through an example, then asks you one the way your exam would."
-msgstr "각 레슨에서는 예제를 풀어 본 다음, 시험에 나올 법한 문제를 풀어 봐요."
+msgctxt "marketing.f65V8g"
+msgid "Work through an example, then try a question like one on your exam."
+msgstr "예제를 풀어 본 다음 시험에 나올 법한 문제를 풀어 보세요."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L74rlu"
@@ -5911,17 +6253,6 @@ msgstr "첫 고객을 맞이하는 단계처럼, 지금 어떤 단계인지 알�
 msgctxt "marketing.ohk9Tm"
 msgid "Today’s lessons in a plan to find a business’s first customers."
 msgstr "사업의 첫 고객을 찾기 위한 계획의 오늘 레슨."
-
-#. On the Grow your business page, over a lesson on where a business's first customers come from. <em> marks the part on its own line.
-#: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.cQA8Eb"
-msgid "Situations your business <em>will meet.</em>"
-msgstr "사업을 하다 보면 <em>마주칠 상황들.</em>"
-
-#: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ivDVml"
-msgid "Lessons work through what a business like yours runs into, like where its first customers come from."
-msgstr "내 사업과 비슷한 사업이 겪는 일을 레슨에서 다뤄요. 첫 고객은 어디서 오는지 같은 내용도 배워요."
 
 #. On the Grow your business page, over a chat with the personal tutor. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx

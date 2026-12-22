@@ -185,17 +185,18 @@ struct MaterialAnswer: Decodable, Equatable, Sendable {
 private struct BlobPresignRequest: Encodable {
   struct Payload: Encodable {
     let pathname: String
-    let clientPayload: String? = nil
+    let sketch: Components.Schemas.SketchUpload?
     let multipart = false
 
     private enum CodingKeys: String, CodingKey {
-      case pathname, clientPayload, multipart
+      case pathname, clientPayload, multipart, sketch
     }
 
     func encode(to encoder: any Encoder) throws {
       var container = encoder.container(keyedBy: CodingKeys.self)
       try container.encode(pathname, forKey: .pathname)
       try container.encodeNil(forKey: .clientPayload)
+      try container.encodeIfPresent(sketch, forKey: .sketch)
       try container.encode(multipart, forKey: .multipart)
     }
   }
@@ -755,7 +756,9 @@ struct OnboardingAPI: Sendable {
   /// A file goes straight to Blob storage, which the API signs (once the plan's uploads allow
   /// it), since requests to the API are capped at 4.5 MB; then it's saved like pasted text. The
   /// storage request is Vercel Blob's presigned upload, as its browser client sends it.
-  func upload(file: URL, pathname: String, token: String) async throws {
+  func upload(
+    file: URL, pathname: String, token: String, sketch: Components.Schemas.SketchUpload? = nil
+  ) async throws {
     let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
 
     if size > Self.maxUploadBytes {
@@ -767,7 +770,7 @@ struct OnboardingAPI: Sendable {
     }
 
     let request = try PracticeJSON.recode(
-      BlobPresignRequest(payload: .init(pathname: pathname)),
+      BlobPresignRequest(payload: .init(pathname: pathname, sketch: sketch)),
       as: Components.Schemas.UploadTokenRequest.self)
     // The route requires `clientPayload`, which the generated client would leave out as nil.
     let output = try await clients.perform(token: token, sendingNull: ["payload.clientPayload"]) {

@@ -56,7 +56,7 @@ private struct KeyboardFretboardCanvas: View {
       }
     }
     .onChange(of: audio.isUnavailable) { _, isUnavailable in
-      if isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
+      if !context.preview, isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
         announcePolitely(SoundAsText.spoken(fields.target.spelling))
       }
     }
@@ -64,7 +64,9 @@ private struct KeyboardFretboardCanvas: View {
   }
 
   private var answerOption: LessonAnswerOption.Kind? {
-    guard fields.isByEar, context.phase == .answering, cantListen || !audio.isUnavailable else {
+    guard !context.preview, fields.isByEar, context.phase == .answering,
+      cantListen || !audio.isUnavailable
+    else {
       return nil
     }
     return cantListen ? .listen : .stopListening
@@ -72,7 +74,7 @@ private struct KeyboardFretboardCanvas: View {
 
   /// A sound to name by ear from choices needs no instrument, as on main: only the sound.
   private var isPickedByEar: Bool {
-    guard fields.isByEar, context.phase != .explore else {
+    guard !context.preview, fields.isByEar, context.phase != .explore else {
       return false
     }
 
@@ -172,7 +174,8 @@ private struct KeyboardFretboardState {
   }
 
   var initialPitches: [Int] {
-    KeyboardFretboard.initialPitches(
+    if context.preview { return fields.start?.pitches ?? [] }
+    return KeyboardFretboard.initialPitches(
       answer: context.answer, fields: fields, isInteraction: isInteraction, phase: context.phase)
   }
 }
@@ -209,32 +212,34 @@ private struct PianoBoard: View {
         expected: shown, pressed: state.isInteraction ? pressed : shown)
       : KeyboardFretboard.answeringMarks(pressed: pressed, start: fields.start?.pitches ?? [])
 
-    KeyboardFretboardHeader(
-      fields: fields, phase: context.phase, isInteraction: state.isInteraction,
-      answering: NoteReadout(
-        heading: state.heading(shown: pressed, isAnswering: true), notes: pressed.map(spell)),
-      revealed: NoteReadout(
-        heading: state.heading(shown: revealed, isAnswering: false), notes: revealed.map(spell)),
-      onPlayTarget: cantListen ? nil : { playTarget() },
-      onUndo: {
-        audio.stop()
-        update(Array(pressed.dropLast()))
-      },
-      onHear: {
-        if fields.isMelody {
+    if !context.preview {
+      KeyboardFretboardHeader(
+        fields: fields, phase: context.phase, isInteraction: state.isInteraction,
+        answering: NoteReadout(
+          heading: state.heading(shown: pressed, isAnswering: true), notes: pressed.map(spell)),
+        revealed: NoteReadout(
+          heading: state.heading(shown: revealed, isAnswering: false), notes: revealed.map(spell)),
+        onPlayTarget: cantListen ? nil : { playTarget() },
+        onUndo: {
           audio.stop()
-          let sounds =
-            context.phase == .explore && shown == fields.expected
-            ? KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar)
-            : KeyboardFretboard.melody(shown.map { KeyboardFretboard.keyboardFrom + $0 })
-          audio.play(sounds, on: .piano)
-        } else {
-          audio.play(
-            MusicSound.together(
-              shown.map { KeyboardFretboard.keyboardFrom + $0 }, gap: KeyboardFretboard.chordGap),
-            on: .piano)
-        }
-      })
+          update(Array(pressed.dropLast()))
+        },
+        onHear: {
+          if fields.isMelody {
+            audio.stop()
+            let sounds =
+              context.phase == .explore && shown == fields.expected
+              ? KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar)
+              : KeyboardFretboard.melody(shown.map { KeyboardFretboard.keyboardFrom + $0 })
+            audio.play(sounds, on: .piano)
+          } else {
+            audio.play(
+              MusicSound.together(
+                shown.map { KeyboardFretboard.keyboardFrom + $0 }, gap: KeyboardFretboard.chordGap),
+              on: .piano)
+          }
+        })
+    }
 
     PianoKeyboard(
       from: KeyboardFretboard.keyboardFrom, to: KeyboardFretboard.keyboardTo,
@@ -246,7 +251,9 @@ private struct PianoBoard: View {
       onPress: state.isChecked ? nil : { press($0) })
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if fields.isByEar, context.phase != .explore, cantListen || audio.isUnavailable {
+    if !context.preview, fields.isByEar, context.phase != .explore,
+      cantListen || audio.isUnavailable
+    {
       SoundAsText(notes: fields.target.spelling)
         .opacity(state.isChecked ? 0 : 1)
         .accessibilityHidden(state.isChecked)
@@ -256,6 +263,17 @@ private struct PianoBoard: View {
       GuitarMirror(
         pitches: fields.isMelody ? Array(shown.suffix(1)) : shown, spell: spell,
         isChecked: state.showsAnswer)
+    }
+
+    if !context.preview, !fields.isByEar, let start = fields.start,
+      KeyboardFretboard.changesOneHalfStep(start: start.pitches, target: fields.target.pitches)
+    {
+      Text(
+        "A half step is the distance to the next key, counting black keys.",
+        tableName: "ActivitiesMusic", comment: "Under the piano when one note moves a half step"
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     }
   }
 
@@ -351,34 +369,36 @@ private struct GuitarOnlyBoard: View {
       fields.isMelody
       ? melody.map { $0 % MusicNotes.octave } : KeyboardFretboard.pitches(of: voicing)
 
-    KeyboardFretboardHeader(
-      fields: fields, phase: context.phase, isInteraction: state.isInteraction,
-      answering: NoteReadout(
-        heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
-      revealed: NoteReadout(
-        heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
-      onPlayTarget: cantListen ? nil : { playTarget() },
-      onUndo: {
-        let next = Array(melody.dropLast())
-        voicing = Self.lastFret(next)
-        firstFret = KeyboardFretboard.fretWindowStart(voicing)
-        update(next)
-      },
-      onHear: {
-        if fields.isMelody {
-          if context.phase == .explore && played == fields.expected {
-            playTarget()
+    if !context.preview {
+      KeyboardFretboardHeader(
+        fields: fields, phase: context.phase, isInteraction: state.isInteraction,
+        answering: NoteReadout(
+          heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
+        revealed: NoteReadout(
+          heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
+        onPlayTarget: cantListen ? nil : { playTarget() },
+        onUndo: {
+          let next = Array(melody.dropLast())
+          voicing = Self.lastFret(next)
+          firstFret = KeyboardFretboard.fretWindowStart(voicing)
+          update(next)
+        },
+        onHear: {
+          if fields.isMelody {
+            if context.phase == .explore && played == fields.expected {
+              playTarget()
+            } else {
+              audio.stop()
+              audio.play(KeyboardFretboard.melody(melody), on: .guitar)
+            }
           } else {
-            audio.stop()
-            audio.play(KeyboardFretboard.melody(melody), on: .guitar)
+            audio.play(
+              MusicSound.together(
+                KeyboardFretboard.midis(of: voicing), gap: KeyboardFretboard.strumGap),
+              on: .guitar)
           }
-        } else {
-          audio.play(
-            MusicSound.together(
-              KeyboardFretboard.midis(of: voicing), gap: KeyboardFretboard.strumGap),
-            on: .guitar)
-        }
-      })
+        })
+    }
 
     GuitarFretboard(
       firstFret: firstFret, voicing: voicing, markOf: { markOf(string: $0, state: state) },
@@ -393,7 +413,9 @@ private struct GuitarOnlyBoard: View {
       ))
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if fields.isByEar, context.phase != .explore, cantListen || audio.isUnavailable {
+    if !context.preview, fields.isByEar, context.phase != .explore,
+      cantListen || audio.isUnavailable
+    {
       SoundAsText(notes: fields.target.spelling)
         .opacity(state.isChecked ? 0 : 1)
         .accessibilityHidden(state.isChecked)
@@ -556,7 +578,7 @@ private struct KeyboardFretboardHeader: View {
   private func readout(_ readout: NoteReadout) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       title(readout.heading)
-        .typeStyle(.body.weight(.semibold))
+        .typeStyle(.stepHeading)
 
       Text(noteLine(readout.notes))
         .typeStyle(.note)
@@ -616,26 +638,28 @@ private struct KeyboardFretboardHeader: View {
         action: onPlayTarget)
     }
 
-    MusicSoundButton(
-      title: asksByEar
-        ? Text("Hear your notes", tableName: "ActivitiesMusic")
-        : Text("Play the sound", tableName: "ActivitiesMusic"),
-      isDisabled: notes.isEmpty || (asksByEar && isChecked && !fields.isMelody),
-      action: onHear)
+    HStack(spacing: 8) {
+      MusicSoundButton(
+        title: asksByEar
+          ? Text("Hear your notes", tableName: "ActivitiesMusic")
+          : Text("Play the sound", tableName: "ActivitiesMusic"),
+        isDisabled: notes.isEmpty || (asksByEar && isChecked && !fields.isMelody),
+        action: onHear)
 
-    if fields.isMelody {
-      Button(action: onUndo) {
-        Label {
-          Text("Undo", tableName: "Activities")
-        } icon: {
-          Image(systemName: "arrow.uturn.backward")
+      if fields.isMelody {
+        Button(action: onUndo) {
+          Label {
+            Text("Undo", tableName: "Activities")
+          } icon: {
+            Image(systemName: "arrow.uturn.backward")
+          }
+          .labelStyle(.iconOnly)
         }
-        .labelStyle(.iconOnly)
+        .buttonStyle(.outline.icon)
+        .disabled(notes.isEmpty || isChecked)
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
       }
-      .buttonStyle(.outline.icon)
-      .disabled(notes.isEmpty || isChecked)
-      .opacity(isChecked ? 0 : 1)
-      .accessibilityHidden(isChecked)
     }
   }
 

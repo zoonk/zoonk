@@ -38,6 +38,43 @@ public enum MatchPairs {
     }
   }
 
+  public struct Board: Codable, Equatable, Sendable {
+    private struct Miss: Codable, Equatable, Sendable {
+      let left, right: Int
+    }
+    private let pairs: [Int]
+    private let misses: [Miss]?
+
+    public init(_ progress: Progress, fields: MatchPairsFields) {
+      let (left, right) = MatchPairs.columns(fields)
+      pairs = left.map { card in
+        guard progress.matched.contains(card.id) else { return -1 }
+        return right.firstIndex { $0.id == card.id } ?? -1
+      }
+      misses = progress.misses.compactMap { miss in
+        guard let l = left.firstIndex(where: { $0.id == miss.from }),
+          let r = right.firstIndex(where: { $0.id == miss.to })
+        else { return nil }
+        return Miss(left: l, right: r)
+      }
+    }
+
+    public func progress(_ fields: MatchPairsFields) -> Progress {
+      let (left, right) = MatchPairs.columns(fields)
+      let matches = zip(left, pairs).compactMap { card, index in
+        right.indices.contains(index) && right[index].id == card.id ? card.id : nil
+      }
+      let wrong = (misses ?? []).prefix(maxMisses).compactMap {
+        miss -> ActivityExpectedAnswer.Link? in
+        guard left.indices.contains(miss.left), right.indices.contains(miss.right) else {
+          return nil
+        }
+        return .init(from: left[miss.left].id, to: right[miss.right].id)
+      }
+      return Progress(misses: wrong, matched: matches)
+    }
+  }
+
   private static let maxAttempts = 32
 
   public static func cards(_ fields: MatchPairsFields, side: Side) -> [MatchCard] {

@@ -5,6 +5,7 @@ import Observation
 @Observable
 final class SettingsStore {
   let preferences: Resource<LearningPreferences>
+  let sayings: Resource<[LearnerSaying]>
   let memory: Resource<LearnerMemory>
   /// About you: what the learner answered, with each question's options in their language.
   let profileQuestions: Resource<ProfileQuestions>
@@ -17,6 +18,7 @@ final class SettingsStore {
   private let api: any SettingsAPIClient
   private let cache: AppCache
   private let preferenceSaves: QueuedSaves<LearningPreferences>
+  private let sayingSaves: QueuedSaves<[LearnerSaying]>
   private let memorySaves: QueuedSaves<LearnerMemory>
   private let answers: LearnerSaves
 
@@ -43,6 +45,11 @@ final class SettingsStore {
     let memory: Resource<LearnerMemory> = signedIn([.memory]) {
       try await api.getMemory(token: $0)
     }
+    let sayings: Resource<[LearnerSaying]> = signedIn([.learningProfile]) {
+      try await api.getSayings(token: $0)
+    }
+    self.sayings = sayings
+    sayingSaves = QueuedSaves(sayings, cache: cache)
     self.preferences = preferences
     self.memory = memory
     profileQuestions = signedIn([.memory, .learningProfile]) {
@@ -171,6 +178,49 @@ final class SettingsStore {
     case .done, .obsolete: return true
     case .failed: return false
     }
+  }
+
+  func addSaying(_ text: String) async -> Bool {
+    let pending = LearnerSaying(
+      createdAt: .now, goalId: nil, id: "new-\(UUID())", source: .settings, text: text)
+    let append = { (sayings: [LearnerSaying]) in sayings + [pending] }
+    let result = await sayingSaves.save(append, invalidating: [.learningProfile]) {
+      [api] in
+      try await api.addSaying(text, token: $0.bearerToken)
+    } confirm: { sayings, added in
+      sayings + [added]
+    }
+    return saved(result)
+  }
+
+  func editSaying(id: String, text: String) async -> Bool {
+    let edit = { (sayings: [LearnerSaying]) in
+      var sayings = sayings
+      if let index = sayings.firstIndex(where: { $0.id == id }) {
+        sayings[index].text = text
+      }
+      return sayings
+    }
+    let result = await sayingSaves.save(
+      edit, invalidating: [.learningProfile, .buddyConversations]
+    ) { [api] in
+      try await api.editSaying(id: id, text: text, token: $0.bearerToken)
+    } confirm: { sayings, edited in
+      sayings.map { $0.id == id ? edited : $0 }
+    }
+    return saved(result)
+  }
+
+  func removeSaying(id: String) async -> Bool {
+    let remove = { (sayings: [LearnerSaying]) in sayings.filter { $0.id != id } }
+    let result = await sayingSaves.save(
+      remove, invalidating: [.learningProfile, .buddyConversations]
+    ) { [api] in
+      try await api.removeSaying(id: id, token: $0.bearerToken)
+    } confirm: { sayings, _ in
+      remove(sayings)
+    }
+    return saved(result)
   }
 
   func exportAccountData() async -> Data? {

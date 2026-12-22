@@ -18,6 +18,16 @@ public enum ActivityExpectedAnswer: Hashable, Sendable {
   case links([Link])
   case grid([String])
 
+  public var answer: ActivityAnswer {
+    switch self {
+    case .assignment(let pairs): .assignment(pairs)
+    case .order(let ids): .order(ids)
+    case .selection(let ids): .selection(ids)
+    case .links(let links): .links(links)
+    case .grid(let cells): .grid(cells)
+    }
+  }
+
   public func matches(_ answer: ActivityAnswer) -> Bool {
     switch self {
     case .assignment(let pairs):

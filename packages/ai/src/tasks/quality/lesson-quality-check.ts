@@ -1,10 +1,16 @@
 import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
 import { Output, generateText } from "ai";
+import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type LessonWritingContext, formatLessonPlan } from "../lesson-writer/format-lesson-plan";
+import {
+  type LessonWritingContext,
+  formatLesson,
+  formatLessonPlan,
+} from "../lesson-writer/format-lesson-plan";
 import { type LessonMap } from "../lesson-writer/written-lesson-schema";
 import { getLessonCheckModels } from "./lesson-check-models";
 import { lessonIssuesSchema, toLessonIssue } from "./lesson-issues";
@@ -26,9 +32,54 @@ export type CheckLessonQualityParams = LessonWritingContext & {
   analytics?: AiGenerationContext;
 };
 
-function formatLesson(lesson: ReviewedLesson): string {
-  const screens = lesson.screens.map((screen, index) => ({ screen: index + 1, ...screen }));
-  return JSON.stringify({ screens, summary: lesson.summary }, null, 1);
+const practiceReview = z.object({
+  advice: z.string().trim().min(1).nullable(),
+  grading: z.string().trim().min(1).nullable(),
+  instructions: z.string().trim().min(1).nullable(),
+  screen: z.number().int(),
+  work: z.string().trim().min(1).nullable(),
+});
+
+const withPractices = lessonIssuesSchema.extend({ practices: z.array(practiceReview) });
+
+function practiceIssues({
+  lesson,
+  practices,
+}: {
+  lesson: ReviewedLesson;
+  practices: z.infer<typeof practiceReview>[];
+}) {
+  return lesson.screens.flatMap(({ kind }, screen) => {
+    if (kind !== "activity") {
+      return [];
+    }
+
+    const matches = practices.filter((entry) => entry.screen === screen + 1);
+    const [review] = matches;
+
+    if (!review || matches.length !== 1) {
+      return [
+        { fix: "Review the practice once.", problem: "The practice has no unique review.", screen },
+      ];
+    }
+
+    const questions = ["work", "instructions", "advice", "grading"] as const;
+
+    return questions.flatMap((question) => {
+      const problem = review[question];
+
+      return problem
+        ? [
+            {
+              fix: "Correct the cited failure in the phase where it occurs.",
+              practice: question,
+              problem,
+              screen,
+            },
+          ]
+        : [];
+    });
+  });
 }
 
 export async function checkLessonQuality(params: CheckLessonQualityParams) {
@@ -48,12 +99,33 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
     useFallback,
   });
 
+  const practice = lesson.screens.some((screen) => screen.kind === "activity");
+
+  const hasTemplate = (template: string) =>
+    lesson.screens.some(
+      ({ kind, content }) =>
+        kind === "activity" && isJsonObject(content) && content.template === template,
+    );
+
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,
     variants: {
       alphabet: Boolean(params.alphabet),
       data: Boolean(params.data?.length),
+      drawnPractice: lesson.screens.some(
+        ({ kind, content }) =>
+          kind === "activity" &&
+          isJsonObject(content) &&
+          content.template === "formulaModel" &&
+          isJsonObject(content.fields) &&
+          Boolean(content.fields.shapes),
+      ),
+      fillTable: hasTemplate("fillTable"),
+      markText: hasTemplate("markText"),
+      practice,
       practitioner: Boolean(params.practitioner),
+      scene: hasTemplate("scene"),
+      speak: hasTemplate("speak"),
     },
   });
 
@@ -68,12 +140,12 @@ ${formatLesson(lesson)}
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: lessonIssuesSchema }),
+        output: Output.object({ schema: practice ? withPractices : lessonIssuesSchema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length && !params.material,
     systemPrompt,
     task: "lesson-quality-check",
   });
@@ -81,6 +153,11 @@ ${formatLesson(lesson)}
   const issues = result.output.issues.map((issue) =>
     toLessonIssue({ issue, screenCount: lesson.screens.length }),
   );
+
+  if (practice) {
+    const { practices } = withPractices.parse(result.output);
+    issues.push(...practiceIssues({ lesson, practices }));
+  }
 
   return { data: { issues }, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

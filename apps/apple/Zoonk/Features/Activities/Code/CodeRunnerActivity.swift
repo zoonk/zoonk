@@ -2,10 +2,14 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let codeRunner = ActivityRenderer(
-    template: "codeRunner",
+    template: "codeRunner", personalHints: true, continuesAfterCheck: true,
     grade: CodeRunnerFields.grade
-  ) { context, fields in
-    CodeRunnerCanvas(context: context, fields: fields)
+  ) { (context: ActivityCanvasContext, fields: CodeRunnerFields) in
+    if context.preview {
+      CodeListing(code: fields.starterCode, language: fields.language)
+    } else {
+      CodeRunnerCanvas(context: context, fields: fields)
+    }
   }
 }
 
@@ -183,8 +187,11 @@ extension CodeRunHint {
 
 extension ActivityAnswer {
   /// A run on our servers names its `runID`, so the server grades the output it measured.
-  static func output(_ output: String, runID: String? = nil) -> ActivityAnswer {
+  static func output(_ output: String, runID: String? = nil, source: String? = nil)
+    -> ActivityAnswer
+  {
     var answer: [String: JSONValue] = ["kind": .string("output"), "output": .string(output)]
+    answer["source"] = source.map(JSONValue.string)
     answer["runId"] = runID.map(JSONValue.string)
     return ActivityAnswer(value: .object(answer))
   }
@@ -208,6 +215,7 @@ private struct CodeRunnerCanvas: View {
   let fields: CodeRunnerFields
   let language: CodeRunnerLanguage
 
+  @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
   @Environment(\.codeRuns) private var codeRuns
   @State private var runner: CodeProgramRunner?
@@ -264,6 +272,9 @@ private struct CodeRunnerCanvas: View {
   }
 
   private var ownLines: [String] {
+    if isChecked, case .string(let source) = context.answer?.value["source"] {
+      return source.components(separatedBy: "\n")
+    }
     let reopenedRight = isChecked && context.answer?.kind == "output" && matches && edits.isEmpty
     return (isExploring || reopenedRight ? fields.solution : fields.starterCode)
       .components(separatedBy: "\n").enumerated()
@@ -376,7 +387,10 @@ private struct CodeRunnerCanvas: View {
         revealed: revealed, showsSolution: showsWorkingCode,
         status: phaseLine, problem: problem)
 
-      CodeHintNote(checked: isChecked, authored: runHint?.text)
+      SandboxHints(context: context, running: activeRun != nil, authored: runHint?.text) {
+        CodeHintRequest.code(edits: edits, input: input, run: isStale ? nil : run)
+      }
+      .onChange(of: runHint?.text, initial: true) { _, hint in work?.runHint = hint }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -461,8 +475,7 @@ private struct CodeRunnerCanvas: View {
       showsWorkingCode: isExploring
         ? nil : Binding(get: { showsWorkingCode }, set: { showsWorkingCode = $0 }),
       offersWorkingCode: canRevealSolution,
-      work: { CodeHintRequest.code(edits: edits, input: input, run: isStale ? nil : run) },
-      complete: context.complete, primary: !isExploring, limit: limit,
+      primary: !isExploring, limit: limit,
       shortcut: nil)
   }
 
@@ -694,10 +707,11 @@ private struct CodeRunnerCanvas: View {
     guard !isStale, result.stop != .unavailable, !isExploring, !isChecked else { return }
     let comparable = result.stop == .done && !isOwnInput
     if comparable && ProgramOutput.same(result.output, fields.expectedOutput) {
-      context.complete(.output(result.output, runID: result.runID))
+      context.complete(.output(result.output, runID: result.runID, source: program))
       if let hints { UsageAnalytics.track(.activitySelfChecked(lessonID: hints.lessonID)) }
       return
     }
+    if !isOwnInput || result.stop != .done { work?.progress(0, failed: true) }
     hints?.progress.finish(
       error: result.stop != .done,
       matches: comparable

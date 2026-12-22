@@ -47,6 +47,10 @@ export const patternTableTemplate = defineActivityTemplate({
   fields: patternTableFields,
   id: "patternTable",
   needsData: false,
+  presentation: {
+    exercise: "Model column, completed rows, blanks and ending choices.",
+    result: "Answers to blanks.",
+  },
   verify: (fields) =>
     [
       ...duplicateIssues(fields.choices, "fields.choices", "Ending"),

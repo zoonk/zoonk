@@ -1,0 +1,74 @@
+import "server-only";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { getSession } from "../users/get-session";
+import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
+import { practiceScopeKey, roundPlace, roundSteps } from "./_utils/practice-round";
+import { startPracticeRound } from "./_utils/start-practice-round";
+import { type MistakePlaceInput } from "./contract";
+
+export async function updateMistakePracticePlace(input: MistakePlaceInput) {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" as const };
+  }
+
+  const userId = session.user.id;
+  const { draft, mistakeId, roundId } = input;
+
+  if (draft) {
+    const scope = await getPracticeAnswerScope({ ...input, userId });
+
+    if (
+      !scope ||
+      draft.answer?.kind === "revealed" ||
+      !(await startPracticeRound({ mistakeId, run: input, timeZone: scope.timeZone, userId }))
+    ) {
+      return { status: "notFound" as const };
+    }
+  }
+
+  return writeLearnerChange<{ status: "ready" | "notFound" }>({ userId }, async (tx) => {
+    const where = { userId_id: { id: roundId, userId } };
+    const round = await tx.mistakePracticeRound.findUnique({ where });
+
+    if (
+      !round ||
+      round.endedAt ||
+      round.scope !== practiceScopeKey(input) ||
+      !round.mistakeIds.includes(mistakeId)
+    ) {
+      return unchanged({ status: "notFound" });
+    }
+
+    const latest = roundPlace(round);
+    const steps = roundSteps(round);
+
+    if (draft) {
+      if (
+        steps.some((saved) => saved.mistakeId === mistakeId) ||
+        (latest &&
+          "draft" in latest &&
+          (latest.mistakeId !== mistakeId || latest.draft.revision >= draft.revision))
+      ) {
+        return unchanged({ status: "ready" });
+      }
+
+      await tx.mistakePracticeRound.update({
+        data: { steps: [...steps, { draft, mistakeId }] },
+        where,
+      });
+    } else {
+      if (latest?.mistakeId !== mistakeId || !("debrief" in latest) || !latest.debrief) {
+        return unchanged({ status: "ready" });
+      }
+
+      await tx.mistakePracticeRound.update({
+        data: { steps: [...steps.slice(0, -1), { answerId: latest.answerId, mistakeId }] },
+        where,
+      });
+    }
+
+    return { status: "ready" };
+  });
+}

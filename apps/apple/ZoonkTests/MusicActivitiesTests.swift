@@ -7,6 +7,17 @@ import XCTest
 /// Mirrors main's music tests and the fixtures its browser tests play: each grade must agree with
 /// core's `checkActivityAnswer`.
 final class MusicActivitiesTests: XCTestCase {
+  func testOnlyOneNoteMovesByAHalfStepIncludingAcrossTheOctave() {
+    let major = NoteTarget.chord(root: "C", quality: .major).pitches
+    let minor = NoteTarget.chord(root: "C", quality: .minor).pitches
+    XCTAssertTrue(KeyboardFretboard.changesOneHalfStep(start: major, target: minor))
+    XCTAssertTrue(KeyboardFretboard.changesOneHalfStep(start: [4, 7, 11], target: major))
+    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: major, target: [0, 2, 7]))
+    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: major, target: [0, 3, 6]))
+    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: major, target: [0, 4, 7, 11]))
+    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: [], target: minor))
+  }
+
   func testMarksKeptNewAndRemovedThenRightWrongAndMissing() {
     XCTAssertEqual(
       KeyboardFretboard.answeringMarks(pressed: [0, 3, 7], start: [0, 4, 7]),

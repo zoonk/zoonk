@@ -1,13 +1,33 @@
 "use client";
 
-import { type LessonVisual as LessonVisualData } from "@zoonk/core/library/steps/contract/step-contract";
-import { lazy } from "react";
+import {
+  type LessonVisual as LessonVisualData,
+  type MapVisual,
+} from "@zoonk/core/library/steps/contract/step-contract";
+import { use } from "react";
+import { useBaseMap } from "../maps/base-map-store";
 import { preloadMapVisual } from "../maps/preload-map-visual";
 import { ChartVisualView } from "./chart-visual";
 import { PlotVisualView } from "./plot-visual";
 import { TimelineVisualView } from "./timeline-visual";
 
-const MapVisualView = lazy(preloadMapVisual);
+function LessonMap({
+  className,
+  compact,
+  visual,
+}: {
+  className?: string;
+  compact: boolean;
+  visual: MapVisual;
+}) {
+  const renderer = preloadMapVisual();
+  const drawing = useBaseMap(visual.baseMapId);
+  const { MapVisualView } = use(renderer);
+
+  return (
+    <MapVisualView className={className} compact={compact} drawing={drawing} visual={visual} />
+  );
+}
 
 export function LessonVisual({
   className,
@@ -31,7 +51,7 @@ export function LessonVisual({
   }
 
   if (visual.kind === "map") {
-    return <MapVisualView className={className} compact={compact} visual={visual} />;
+    return <LessonMap className={className} compact={compact} visual={visual} />;
   }
 
   return <TimelineVisualView className={className} visual={visual} />;

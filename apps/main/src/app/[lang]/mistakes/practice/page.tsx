@@ -96,6 +96,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
     goalId,
     includeAllFormats: true,
     mockId: scope.mockId,
+    resumePractice: true,
     skillId: scope.skillId,
   });
 

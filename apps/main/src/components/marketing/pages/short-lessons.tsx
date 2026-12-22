@@ -52,24 +52,27 @@ async function LessonStrip() {
 
 /** What a lesson gives a learner to do: a question among the tools lessons are played with. */
 async function ToolsSection() {
-  const t = await getExtracted("marketing");
+  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
 
   return (
     <CenterIdea
       headline={t.rich({
         description:
-          "On the Ask a question page, over lesson tools that respond to the learner. <em> marks the part on its own line.",
-        message: "Something to do <em>on every screen.</em>",
+          "On the Ask a question page, over lesson tools that respond to the learner: after the example, the learner tries it. <em> marks the part on its own line.",
+        message: "Then it’s <em>your turn.</em>",
         values: { em },
       })}
-      lead={t("Questions to answer, examples worked out step by step, and charts to read.")}
+      lead={t(
+        "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears.",
+      )}
+      link={{ name: names["hands-on-practice"].name, slug: "hands-on-practice" }}
       tone="violet"
     >
       <Scene height={720} phone={640} width={1440}>
         <Piece at={[90, 60, 430, -7]} name="balance" phone={[-40, 30, 260, -7]} />
         <Piece at={[180, 330, 380, 5]} name="curve" phone={null} />
         <Piece
-          alt={t("A short lesson’s question on percent change, with three answers to choose from.")}
+          alt={t("A slider changes the discount and shows the bike’s new price.")}
           at={[530, 70, 390, 0]}
           layer={4}
           name="lessonTry"
@@ -96,7 +99,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
       message: "understand how the stock market works",
     }),
     description: t(
-      "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed.",
+      "Ask a question or send a photo of a page. Get a short lesson that explains it step by step, then try it yourself. No account needed.",
     ),
     hero: (
       <CenterHero

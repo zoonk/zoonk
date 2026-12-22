@@ -60,7 +60,7 @@ function runner(expectedOutput = "2") {
       solution: "const start = -3;\nconst rise = 5;\nconsole.log(start + rise);",
       starterCode: "const start = -3;\nconst rise = 5;\nconsole.log(start - rise);",
     },
-    prompt: "Fix the last line so it prints the temperature after the rise.",
+    prompt: "Fix the rise and run the code.",
   };
 }
 
@@ -93,6 +93,13 @@ function planResult(
     },
     provenance: provenance("openai/gpt-6.1-sol"),
     systemPrompt: "",
+    trace: {
+      action: "Run code",
+      limitation: null,
+      rejected: [],
+      submission: "output",
+      template: "codeRunner",
+    },
     usage: {} as never,
     userPrompt: "",
   };
@@ -105,7 +112,26 @@ function mockPlan(changes?: PlannedActivityChange[]) {
 function mockWrite(content: object, template = "codeRunner") {
   vi.mocked(writeLessonActivities).mockResolvedValueOnce({
     data: [
-      { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
+      {
+        index: PRACTICE,
+        screen: {
+          content: JSON.stringify({
+            ...content,
+            practice: {
+              bridge: {
+                text: "Work through this example. Follow the result as it changes.",
+                title: "Try it",
+              },
+              hints: [
+                { text: "Start with the given values." },
+                { text: "Compare your result with the goal." },
+              ],
+            },
+          }),
+          kind: "activity",
+          template,
+        },
+      },
     ],
     provenance: provenance(),
     systemPrompt: "",
@@ -145,6 +171,7 @@ async function publishLesson() {
     userPrompt: "",
   });
 
+  mockReview();
   const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
   if (result.status !== "published") {
@@ -243,7 +270,11 @@ describe(advanceLessonActivitiesDraft, () => {
     mockPlan([{ activityTemplate: "chartReader", index: PRACTICE }]);
 
     mockWrite(
-      { ...chartReader, data: { observations: observations.map(({ id }) => id), table: table.id } },
+      {
+        ...chartReader,
+        data: { observations: observations.map(({ id }) => id), table: table.id },
+        prompt: "Measure each rise.",
+      },
       "chartReader",
     );
 
@@ -326,6 +357,29 @@ describe(advanceLessonActivitiesDraft, () => {
         }),
       ],
     });
+  });
+
+  it("counts the practice lost when a second program still fails and the live check stays", async () => {
+    const { lesson } = await publishLesson();
+    mockPlan();
+    mockWrite(runner("8"));
+    mockWrite(runner("8"));
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "skipped",
+    });
+
+    await expect(
+      prisma.lessonQualityDecision.findMany({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject([
+      {
+        blocking: [
+          { reason: "invalidContent", screen: PRACTICE, stage: "retrofit", template: "codeRunner" },
+        ],
+      },
+    ]);
   });
 
   it("drafts a lesson once and replays the draft until the lesson changes", async () => {

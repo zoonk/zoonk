@@ -340,7 +340,7 @@ export const LESSON_SPECS = {
       {
         activityTemplate: null,
         brief:
-          "Um celular é feito de átomos que não desabam sobre seus núcleos. Peça ao aprendiz que explique isso a alguém que imagina os elétrons como bolinhas prestes a cair, usando as ideias de atração, nuvem e custo de confinamento.",
+          "Numa simulação, comprima a nuvem do elétron ao redor do núcleo. Pergunte o que acontece com a energia necessária para confiná-lo.",
         kind: "application",
         skills: [0],
         visual: null,

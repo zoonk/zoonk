@@ -41,6 +41,7 @@ export const FEATURE_LOOKS: Readonly<Record<FeatureSlug, PosterLook>> = {
   certificates: { art: { cast: "zu-proud" }, tone: "sky" },
   challenges: { art: { cast: "trickster-sly" }, tone: "violet" },
   "conversation-practice": { art: { cast: "zu-wow" }, tone: "mint" },
+  "hands-on-practice": { art: { prop: "electrical-work" }, tone: "sky" },
   "mind-maps": { art: { prop: "drawing" }, tone: "peach" },
   "mistake-review": { art: { cast: "zu-think" }, tone: "violet" },
   "mock-exams": { art: { prop: "history" }, tone: "blue" },

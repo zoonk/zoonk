@@ -24,7 +24,7 @@ import { getProfileQuestionOptions } from "./profile-question-options";
 
 type Client = Pick<
   TransactionClient,
-  "profileAnswer" | "memoryFact" | "learnerCondition" | "userLearningProfile"
+  "learnerCondition" | "learnerSaying" | "memoryFact" | "profileAnswer" | "userLearningProfile"
 >;
 
 export async function loadProfileQuestionState({
@@ -36,7 +36,7 @@ export async function loadProfileQuestionState({
   client?: Client;
   profile?: Promise<UserLearningProfile | null>;
 }) {
-  const [answers, facts, conditions, learningProfile] = await Promise.all([
+  const [answers, facts, conditions, learningProfile, supportSaying] = await Promise.all([
     client.profileAnswer.findMany({ where: { userId } }),
     client.memoryFact.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -44,9 +44,19 @@ export async function loadProfileQuestionState({
     }),
     client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
     profile ?? client.userLearningProfile.findUnique({ where: { userId } }),
+    client.learnerSaying.findFirst({
+      select: { text: true },
+      where: { removedAt: null, source: "onboarding", sourceRef: "learningSupport", userId },
+    }),
   ]);
 
-  return { answers, conditions, facts, profile: learningProfile };
+  return {
+    answers,
+    conditions,
+    facts,
+    profile: learningProfile,
+    supportSaying: supportSaying?.text ?? null,
+  };
 }
 export type ProfileQuestionState = Awaited<ReturnType<typeof loadProfileQuestionState>>;
 
@@ -88,12 +98,10 @@ export function savedProfileAnswer({
 function settingsAnswer({
   state,
   question,
-  first,
   declined,
 }: {
   state: ProfileQuestionState;
   question: "conditions" | "learningSupport" | "addressForm";
-  first: Record<string, unknown>;
   declined: boolean;
 }): Record<string, unknown> {
   switch (question) {
@@ -104,12 +112,7 @@ function settingsAnswer({
         declined,
       };
     case "learningSupport":
-      return {
-        declined,
-        needs: state.profile?.learningNeeds ?? [],
-        note: typeof first.note === "string" ? first.note : null,
-        soundEffects: state.profile?.soundsEnabled ?? true,
-      };
+      return { declined, text: state.supportSaying };
     case "addressForm":
       return { declined, form: state.profile?.addressForm ?? null };
     default:
@@ -134,7 +137,7 @@ function questionAnswer({
     case "conditions":
     case "learningSupport":
     case "addressForm":
-      return settingsAnswer({ declined, first, question, state });
+      return settingsAnswer({ declined, question, state });
     case "studies":
       return {
         declined,
@@ -222,14 +225,7 @@ function toSavedView(input: ProfileAnswerInput): ProfileQuestionView["saved"] {
         text: input.answer.conditions.find((item) => item.condition === "other")?.note ?? "",
       };
     case "learningSupport":
-      return {
-        picks: [
-          ...input.answer.needs,
-          ...(input.answer.soundEffects === false ? ["noSoundEffects"] : []),
-        ],
-        studies: [],
-        text: input.answer.note ?? "",
-      };
+      return { picks: [], studies: [], text: input.answer.text ?? "" };
     case "addressForm":
       return { picks: input.answer.form ? [input.answer.form] : [], studies: [], text: "" };
     case "activities":

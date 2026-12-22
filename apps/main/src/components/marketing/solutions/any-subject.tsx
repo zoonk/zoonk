@@ -3,6 +3,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
+import { getDrawingIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
 import { em } from "../poster-field";
@@ -17,7 +18,7 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   return [
     {
       answer: t(
-        "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more.",
+        "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another.",
       ),
       id: "what",
       question: t("What can I learn?"),
@@ -108,10 +109,11 @@ async function AnySubjectHero() {
 
 /** Where do I start, will I finish it, can I go further, and will it stay fun. */
 export async function getAnySubjectSolution(): Promise<SolutionContent> {
-  const [t, goals, questions] = await Promise.all([
+  const [t, goals, questions, handsOn] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAnySubjectQuestions(),
+    getDrawingIdea(),
   ]);
 
   return {
@@ -240,6 +242,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
         ),
         tone: "violet",
       },
+      { ...handsOn, feature: "hands-on-practice", tone: "peach" },
     ],
     mood: "wow",
     problem: (

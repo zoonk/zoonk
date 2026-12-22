@@ -49,10 +49,14 @@ import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.FULL_TURN
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.HALF_TURN
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatNumber
@@ -60,7 +64,7 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.AngleUnit
+import com.zoonk.api.models.TutorActivityUnitCircleFields.AngleUnit
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -68,10 +72,17 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentUnitCircleValue as UnitCircleContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.Show as Trig
+import com.zoonk.api.models.TutorActivityUnitCircleFields.Show as Trig
 
 val unitCircleRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(numeric = { content, inputs, output ->
+                val fields = (content as UnitCircleContent).value.fields
+                val angle = inputs["angle"] ?: fields.startAngle
+                val trig = fields.show.firstOrNull { it.value == output } ?: fields.show.first()
+                UnitCircleAngle.value(trig, if (fields.angleUnit.value == "degrees") angle else Math.toDegrees(angle))
+            }),
         badge = { ActivityBadge(R.string.activities_geometry_badge_turn_it, R.drawable.ic_rotate_right) },
         canvas = { UnitCircleActivity(it) },
     )
@@ -106,12 +117,22 @@ private fun UnitCircleActivity(props: ActivityProps) {
     val target = checkTarget(content)
     val start = toDegrees(fields.startAngle, fields.angleUnit)
     val step = UnitCircleAngle.step(listOfNotNull(start, target?.degrees))
-    var degrees by rememberSaveable {
-        val answered = target?.let { UnitCircleAngle.answeredAngle(props.answer.numericValue, it.degrees, it.output) }
+    var degrees by rememberWork("localDegrees") {
+        val answered =
+            props.answer.controls
+                ?.get("angle")
+                ?.let { toDegrees(it, fields.angleUnit) }
+                ?: target?.let { UnitCircleAngle.answeredAngle(props.answer.numericValue, it.degrees, it.output) }
         mutableDoubleStateOf(answered ?: UnitCircleAngle.snap(start, step))
     }
     val formatAngle = angleFormat(fields.angleUnit)
-    val formatTrig = trigFormat()
+    val formatTrig =
+        trigFormat(
+            props.roundedAnswer
+                ?.places
+                ?.toInt()
+                .takeIf { content.value.practice != null },
+        )
     val names = trigNames()
     val values = fields.show.associateWith { UnitCircleAngle.value(it, degrees) }
     val valueList = values.entries.joinToString(", ") { (trig, value) -> "${names.getValue(trig)} = ${formatTrig(value)}" }
@@ -135,7 +156,12 @@ private fun UnitCircleActivity(props: ActivityProps) {
 
     fun turn(next: Double) {
         degrees = next
-        target?.let { props.onAnswerChange(UnitCircleAngle.value(it.output, next)?.let(::numericAnswer)) }
+        if (target != null && content.value.practice != null) {
+            val angle = if (fields.angleUnit == AngleUnit.DEGREES) next else next * PI / HALF_TURN
+            props.onAnswerChange(controlAnswer(mapOf("angle" to angle)))
+        } else {
+            target?.let { props.onAnswerChange(UnitCircleAngle.value(it.output, next)?.let(::numericAnswer)) }
+        }
     }
 
     ActivityCanvas(description = description) {
@@ -486,10 +512,10 @@ private fun angleFormat(unit: AngleUnit): (Double) -> String {
 }
 
 @Composable
-private fun trigFormat(): (Double?) -> String {
+private fun trigFormat(places: Int?): (Double?) -> String {
     val locale = currentLocale()
     val undefined = stringResource(R.string.activities_geometry_undefined)
-    return { value -> value?.let { formatNumber(it, locale, VALUE_DIGITS) } ?: undefined }
+    return { value -> value?.let { formatNumber(it, locale, places ?: VALUE_DIGITS) } ?: undefined }
 }
 
 private fun onCircle(

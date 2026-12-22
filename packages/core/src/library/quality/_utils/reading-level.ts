@@ -1,24 +1,83 @@
-import { type CourseLevel } from "@zoonk/db";
+import {
+  PRACTICE_PROMPT_CHARACTERS,
+  countScreenCharacters,
+} from "@zoonk/ai/tasks/_utils/screen-length";
 import { replaceMath } from "@zoonk/utils/math-spans";
+import { getFirstSentence } from "@zoonk/utils/string";
 
-const MAX_SENTENCE_WORDS: Readonly<Record<CourseLevel, number>> = {
-  advanced: 45,
-  beginner: 32,
-  intermediate: 40,
-  overview: 32,
+/**
+ * Lessons are read by everyone in short sentences. On the pipeline eval's 10 lessons (Dec 2026),
+ * the longest English sentence had 26 words and the longest Portuguese one 31, and a limit at 25
+ * sent normal screens to a $0.13 fix round, so the check catches only what's clearly long.
+ * Languages that pack meaning into longer words (German, Polish, Turkish, Russian) get fewer words;
+ * scripts without spaces are counted in characters.
+ */
+const MAX_SENTENCE_WORDS: Readonly<Record<string, number>> = {
+  de: 26,
+  en: 30,
+  es: 33,
+  fr: 33,
+  it: 33,
+  ko: 22,
+  pl: 24,
+  pt: 33,
+  ru: 24,
+  tr: 24,
 };
 
-const SENTENCE_END = /(?<=[.!?…])\s+/u;
+const DEFAULT_MAX_WORDS = 30;
+
+const MAX_SENTENCE_CHARACTERS: Readonly<Record<string, number>> = { ja: 80, zh: 60 };
+
+const SENTENCE_END = /(?<=[.!?…。！？])\s*/u;
 const WORD = /[\p{L}\p{N}]/u;
+const WORD_CHARACTERS = /[\p{L}\p{N}]/gu;
+
+/** Quoted language the lesson studies is kept as it is, so it never counts against the sentence. */
+const QUOTED = /“[^”]*”|"[^"]*"|«[^»]*»|„[^“”]*[“”]|「[^」]*」/gu;
 
 function countWords(sentence: string): number {
   return sentence.split(/\s+/u).filter((word) => WORD.test(word)).length;
 }
 
-export function findLongSentences({ level, text }: { level: CourseLevel; text: string }): string[] {
-  const maxWords = MAX_SENTENCE_WORDS[level];
+function countCharacters(sentence: string): number {
+  return sentence.match(WORD_CHARACTERS)?.length ?? 0;
+}
+
+function baseLanguage(language: string): string {
+  return language.split("-")[0]?.toLowerCase() ?? language;
+}
+
+function isLong({ language, sentence }: { language: string; sentence: string }): boolean {
+  const unquoted = sentence.replaceAll(QUOTED, "x");
+  const characters = MAX_SENTENCE_CHARACTERS[language];
+
+  return characters === undefined
+    ? countWords(unquoted) > (MAX_SENTENCE_WORDS[language] ?? DEFAULT_MAX_WORDS)
+    : countCharacters(unquoted) > characters;
+}
+
+export function findLongSentences({
+  language,
+  text,
+}: {
+  language: string;
+  text: string;
+}): string[] {
+  const base = baseLanguage(language);
 
   return replaceMath(text, () => "x")
     .split(SENTENCE_END)
-    .filter((sentence) => countWords(sentence) > maxWords);
+    .filter((sentence) => isLong({ language: base, sentence }));
+}
+
+export function practicePromptProblem(text: string, language: string): string | null {
+  const prompt = text.trim();
+
+  return !prompt ||
+    /[\r\n]/u.test(prompt) ||
+    countScreenCharacters(prompt) > PRACTICE_PROMPT_CHARACTERS ||
+    getFirstSentence(prompt, language) !== prompt
+    ? `practice: Write the prompt as one sentence starting with a verb, at most ${PRACTICE_PROMPT_CHARACTERS} characters. Move case details into visible tool fields for replay.`
+    : null;
 }

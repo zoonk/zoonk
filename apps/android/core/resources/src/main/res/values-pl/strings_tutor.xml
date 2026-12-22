@@ -14,6 +14,7 @@
   "tutor_about_subject": "8beb25a0789112fcc448815ce80df622ae2d2028f17fc0b3588e739bf59210e0",
   "tutor_about_task": "10579b548c66d775b8b6c49b73983c87b036944271f5fc9c17e9fb865984ac03",
   "tutor_answer_failed": "d7d86ac6eec6b2df91ce53a0c7fcf87306c67bf943bfcc83d6e8f1f724730f2a",
+  "tutor_apply_here_lessons": "18d426c02ee082f0adca5a78dba855bd05e4af7fe3cd3540c7d9a371705a9eda",
   "tutor_ask": "312a1784eb4da4b0be243fda0a0ce6820e529c9d4a2edb4fed0f0245cafd40c5",
   "tutor_ask_answer": "08946da9fe6e018a994c20e44157ae2761e50520dd8f7e0496fc9e5f534c8f42",
   "tutor_ask_call": "e56bea02e9589dd8fb762eb50bf3449e307eab07734ccf227542895f0e135168",
@@ -27,6 +28,7 @@
   "tutor_ask_speaking_mock": "1898a685d820bfe4feff9414c90443de15105b27bdf928379dac1ba01dc0b451",
   "tutor_ask_subject": "0fe304c7f7f6ca7a399b7341a0c7a794b2c58d0fd9ff340bee07e7f177972888",
   "tutor_ask_task": "4b1aa1757bd4f155492af4e343c1c8215767cabd166646cd4f873fe709ad8020",
+  "tutor_charts": "1fe8604b4b25814af2625907c6e70497ffa3d6deef4b2a59cb265eadad5b2d3a",
   "tutor_check_again": "70f2fbab54f42317f557d87f4683bb9c6ab49dfe4a9b289a2122353ddeeeea4d",
   "tutor_close": "4355b1a2d6c9fec46b3e9022f15d2a394446a5711994fec11bc89910fa8cf611",
   "tutor_deepen_added": "4140f27ad2606099a704822911b52ee817a814d9e8c49541d9395461dc308eb8",
@@ -51,6 +53,9 @@
   "tutor_description_step": "05d50b34dc9f2670b153e71e6644a4aff908ddcce48bb9b31d85fd25dab43c3e",
   "tutor_description_subject": "ebe40ad6b42847d393372f35a32ad6be49a5d2c50204b05673ac7730a8578a03",
   "tutor_description_task": "a7f110025848c8729f481633e991983c03dbb37b00b1b653a29ea5e1e71454ad",
+  "tutor_diagrams": "6d9d179a4d77fd5e1a92031ac07c71b5011c66033a28c16688a317f67fe689b0",
+  "tutor_drawing": "91d4d4602053f4d84182324e0dd3ebf0411adedc2a11d0add7d0e878972b8d83",
+  "tutor_drawing_failed": "86ed5afa5c45e0aa49c91a43c45a99738e0774743a8e560247db512a57214a37",
   "tutor_empty_ai": "ee3f1e948b1339205ca0930e33e17d1874bb310381d8b16af70f0b1136afcf17",
   "tutor_error_failed": "87fbceef28ff7986b49908dcfa77c339131a662aad8f2cf497d36b77c7453f64",
   "tutor_error_gone": "774782b61397e8e3c2949f5bbd048490e4d2366ce161757f19d257af18e22095",
@@ -145,9 +150,13 @@
   "tutor_suggest_subject_left": "ed5af67b6f206a973627fd14182e8e04fa12a9ea9f73537930e5792eca83430d",
   "tutor_suggest_walk_through": "11c39b24b9fe656dff31b03c379b404a026a940d0805b7fbaa72599c6c52bfe3",
   "tutor_suggest_why": "62e3abf4820324a3a65f4200f5eb765d658e99b5d3ab2657c3fb1a31c3ec9381",
+  "tutor_tables": "19b4fc0650d94e9006f2f3ddbfef1ae786b6a9441d7945e4045c9f850b66c817",
+  "tutor_teaching_undone": "3a9cdfdd75c3adaf90f5eade8bf9ec71685e223dfdcb14ab1ce40406381bdca6",
   "tutor_thinking": "d18a2226017d32507595f778a484f9987a8fa78a26a2d22b3ebf8e6a7bc58c24",
+  "tutor_timelines": "435838286d61659b19f3fb8ef38c55eb2aea422e8b9921a33faed8c7467094aa",
   "tutor_today": "3b911d5cfa958d4c714687edd362d53ef95b232b732732f1f5a8b6b251dbfd48",
   "tutor_try_again": "3ed7a40b02c92ef6c35a49d538d7a81ce03839a9b2261922c4dae29aadec00d1",
+  "tutor_worked_steps": "17941ab35df0a6feb7e89bc64548321faadf879f7ecb6abad56824e1ac375975",
   "tutor_yesterday": "ff22a8e25dea70286d86ff11e8db6c3103dc3e823a0429f2fe64822e2512ee86",
   "tutor_your_buddy": "b65bf8495a1553033a21a1b8dc268b00c66e9979580281ced19f6ad56044eefc"
 }
@@ -344,4 +353,13 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Zapisano. Przygotowujemy twój nowy plan. Możesz dalej się uczyć.</string>
     <string name="tutor_offer_home_country_saved">Zapisano. Możesz to zmienić w Preferencjach.</string>
+    <string name="tutor_drawing_failed">Nie udało mi się narysować tego przykładu.</string>
+    <string name="tutor_drawing">Rysujemy…</string>
+    <string name="tutor_diagrams">Diagramy</string>
+    <string name="tutor_tables">Tabele</string>
+    <string name="tutor_charts">Wykresy</string>
+    <string name="tutor_timelines">Osie czasu</string>
+    <string name="tutor_worked_steps">Kroki rozwiązania</string>
+    <string name="tutor_apply_here_lessons">Użyj na moich lekcjach</string>
+    <string name="tutor_teaching_undone">Cofnięto.</string>
 </resources>

@@ -16,11 +16,13 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.MistakeIdeasInput
+import com.zoonk.api.models.MistakePlaceInput
 import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeCompletion
 import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticeFinishInput
+import com.zoonk.api.models.PracticeDraft
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
@@ -39,6 +41,11 @@ data class PracticeKey(
 )
 
 interface MistakesApi {
+    suspend fun place(
+        session: AuthenticatedSession,
+        input: MistakePlaceInput,
+    )
+
     suspend fun practice(
         session: AuthenticatedSession,
         key: PracticeKey,
@@ -79,6 +86,11 @@ class LiveMistakesApi(
     private val api: ApiClients,
     private val maps: BaseMaps,
 ) : MistakesApi {
+    override suspend fun place(
+        session: AuthenticatedSession,
+        input: MistakePlaceInput,
+    ) = perform { api.clients(session).mistakes.updateMistakePracticePlace(input) }
+
     override suspend fun practice(
         session: AuthenticatedSession,
         key: PracticeKey,
@@ -94,6 +106,7 @@ class LiveMistakesApi(
                 mockId = key.mockId,
                 skillId = key.skillId,
                 timeZone = timeZone,
+                resumePractice = com.zoonk.api.apis.MistakesApi.ResumePracticeGetCurrentUserMistakePractice.TRUE,
                 includeAllFormats =
                     com.zoonk.api.apis.MistakesApi.IncludeAllFormatsGetCurrentUserMistakePractice.TRUE,
             )
@@ -163,6 +176,27 @@ class MistakesStore(
             session?.let { api.practice(it, key, timeZone()) }
         }
 
+    suspend fun place(
+        key: PracticeKey,
+        roundId: UUID,
+        mistakeId: String,
+        draft: PracticeDraft?,
+    ) = cache.mutate(invalidating = setOf(DataDomain.LearnerModel), shows = null) { session ->
+        api.place(
+            session,
+            MistakePlaceInput(
+                UUID.fromString(mistakeId),
+                roundId,
+                draft,
+                blockId = key.blockId,
+                goalId = key.goalId,
+                mockId = key.mockId,
+                skillId = key.skillId,
+                timeZone = timeZone(),
+            ),
+        )
+    }
+
     suspend fun acknowledgeIdeas(
         key: PracticeKey,
         roundId: UUID,
@@ -221,6 +255,8 @@ class MistakesStore(
         mistakeId: String,
         stepId: String,
         answer: LessonStepAnswer?,
+        usedHelp: Boolean = false,
+        practiceRetry: Boolean = false,
         durationMs: Long,
         attemptId: UUID,
         runAnswerIds: List<UUID>,
@@ -238,6 +274,8 @@ class MistakesStore(
                     durationMs,
                     attemptId,
                     runAnswerIds,
+                    usedHelp = usedHelp,
+                    practiceRetry = practiceRetry,
                 ),
             )
         }
@@ -277,10 +315,14 @@ class MistakesStore(
         attemptId: UUID,
         runAnswerIds: List<UUID>,
         showing: String? = null,
+        usedHelp: Boolean = false,
+        practiceRetry: Boolean = false,
     ): MistakePracticeAnswerInput =
         ApiJson.decodeFromJsonElement(
             buildJsonObject {
                 put(idName, id)
+                if (usedHelp) put("usedHelp", true)
+                if (practiceRetry) put("practiceRetry", true)
                 showing?.let { put("showing", it) }
                 put("answer", answer)
                 put("durationMs", durationMs.coerceAtMost(3_600_000))

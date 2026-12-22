@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.feature")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

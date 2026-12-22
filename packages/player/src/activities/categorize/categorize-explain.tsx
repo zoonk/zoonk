@@ -17,15 +17,29 @@ function MisplacedItem({ group, item }: { group: string; item: string }) {
 }
 
 /** The group each misplaced card belongs in, and why. */
-export function CategorizeExplain({ answer, content }: ActivityCheckedProps<"categorize">) {
+export function CategorizeExplain({
+  answer,
+  content,
+  expected,
+}: ActivityCheckedProps<"categorize">) {
   const { groups, items } = content.fields;
-  const pairs = expectedInteraction(getActivityExpected(content), "assignment")?.pairs ?? {};
+
+  const pairs =
+    expectedInteraction(expected ?? getActivityExpected(content), "assignment")?.pairs ?? {};
+
   const placements = answer?.kind === "assignment" ? answer.pairs : {};
 
   return (
     <ExplainLines>
       {misplacedItems({ expected: pairs, items, placements }).map((item) => (
-        <ExplainLine key={item.id} note={<LessonRichText text={item.why} />}>
+        <ExplainLine
+          key={item.id}
+          note={
+            <LessonRichText
+              text={(expected?.kind === "interaction" && expected.reasons?.[item.id]) || item.why}
+            />
+          }
+        >
           <MisplacedItem
             group={groups.find((group) => group.id === pairs[item.id])?.label ?? ""}
             item={item.text}

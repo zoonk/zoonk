@@ -28,10 +28,12 @@ export function useFormatAngle(unit: AngleUnit) {
   };
 }
 
-export function useFormatTrig() {
+export function useFormatTrig(places: number | null) {
   const t = useExtracted();
   const format = useFormatNumber();
 
   return (value: number | null) =>
-    value === null ? t("undefined") : format(value, { maximumFractionDigits: VALUE_DIGITS });
+    value === null
+      ? t("undefined")
+      : format(value, { maximumFractionDigits: places ?? VALUE_DIGITS });
 }

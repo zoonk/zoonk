@@ -529,7 +529,7 @@
   }
 
   @media (hover: hover) {
-    &:hover > .st-scene {
+    &:any-link:hover > .st-scene {
       transform: translateY(calc(-8 * var(--u)));
     }
   }

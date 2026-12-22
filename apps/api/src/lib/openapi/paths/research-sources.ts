@@ -151,7 +151,7 @@ export const researchSourcePaths = {
   "/uploads/tokens": {
     post: {
       description:
-        "Reserves one upload until the token expires or POST /uploads registers the file. Signing the same path again during the reservation uses the same slot and expiry. An unused reservation expires automatically. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
+        "Sketch photos require payload.sketch and a new `sources/{userId}/sketch-{attemptId}.jpg` per take. Only JPEG up to 2 MiB is accepted. One token per ungraded attempt is valid for 15 minutes, with at most 30 photos per rolling day. Photos expire after one day and use no material allowance. A material file reserves one upload until the token expires or POST /uploads registers the file. Signing the same path again during the reservation uses the same slot and expiry. An unused reservation expires automatically. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's material file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
       operationId: "createUploadToken",
       requestBody: jsonBody(uploadTokenRequestSchema),
       responses: {
