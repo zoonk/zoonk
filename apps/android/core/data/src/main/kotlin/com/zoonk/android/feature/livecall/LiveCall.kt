@@ -241,7 +241,7 @@ class LiveCall(
         release()
         val call = soFar
         val id = call.connectionId ?: return null
-        return LiveCallSummary(id, (call.spokenMs / 1000.0).roundToLong(), call.transcript)
+        return LiveCallSummary(id, (call.spokenMs / 1000.0).roundToLong(), call.turns.conversationTurns)
     }
 
     /** Hangs up, and tells the server once: a completion settles a call it didn't hear about. */
