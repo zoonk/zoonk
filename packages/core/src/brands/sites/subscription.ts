@@ -31,6 +31,7 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
   return new Set(subscriptions.map((subscription) => subscription.referenceId));
 }
 
+/** The first of two paid at once, which is the one that stays. */
 export async function findBrandSubscription({
   organizationId,
   now,
@@ -45,7 +46,7 @@ export async function findBrandSubscription({
   }
 
   return db.subscription.findFirst({
-    orderBy: { id: "desc" },
+    orderBy: { id: "asc" },
     select: {
       cancelAt: true,
       cancelAtPeriodEnd: true,

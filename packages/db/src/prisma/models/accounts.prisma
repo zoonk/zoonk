@@ -308,6 +308,7 @@ model Subscription {
   /// notification races during account deletion.
   userId                 String?              @map("user_id") @db.Uuid
   user                   User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandPeriods           BrandPeriod[]
 
   @@unique([provider, providerSubscriptionId])
   @@index([referenceId])

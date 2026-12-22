@@ -26,7 +26,7 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { FINISHED_LESSON_MICROS, LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
-import { chargeFinishedLesson } from "./charges";
+import { settleFinishedLesson } from "./charges";
 import { holdLessonWriting } from "./hold-lesson-writing";
 import { placeHolds, settleHold } from "./holds";
 
@@ -289,6 +289,29 @@ describe("what a company pays for", () => {
     ]);
   });
 
+  it("never pays for a finish in the learner's own plan, nor for the same lesson after it", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId });
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+    const own = await goalFixture({ timezone: "UTC", userId: user.id });
+    await planFixture({ goalId: own.id, items: [{ kind: "lesson", lessonId: lesson.id }] });
+
+    const run = { lessonId: lesson.id, userId: user.id };
+    const finishForCompany = await study({ ...run, goalId: goal.id });
+    const finishOwn = await study({ ...run, goalId: own.id });
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: BigInt(FINISHED_LESSON_MICROS),
+    });
+
+    await expect(finishOwn()).resolves.toMatchObject({ status: "completed" });
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+
+    await expect(finishForCompany()).resolves.toMatchObject({ status: "completed" });
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+  });
+
   it("keeps the bill whole and names nobody on it once a learner deletes their account", async () => {
     const { organizationId } = await payingCompany();
     const lesson = await companyLesson({ organizationId });
@@ -325,12 +348,17 @@ describe("what a company pays for", () => {
 
     await expect(getBillPeriod(organizationId)).resolves.toStrictEqual(before);
 
-    const retry = { finishedAt: new Date(), isReview: false, lessonId: lesson.id };
+    const retry = {
+      finishedAt: new Date(),
+      isFirstEver: true,
+      lessonId: lesson.id,
+      organizationId,
+    };
 
-    await prisma.$transaction((tx) => chargeFinishedLesson(tx, { ...retry, run: { userId } }));
+    await prisma.$transaction((tx) => settleFinishedLesson(tx, { ...retry, userId }));
 
     await prisma.$transaction((tx) =>
-      chargeFinishedLesson(tx, { ...retry, run: { userId: staying.user.id } }),
+      settleFinishedLesson(tx, { ...retry, userId: staying.user.id }),
     );
 
     // An answer that was still being written is saved after its learner left.
