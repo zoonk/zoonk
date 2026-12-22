@@ -2,15 +2,21 @@ package com.zoonk.android.data
 
 import android.content.Context
 import coil3.ImageLoader
+import coil3.annotation.ExperimentalCoilApi
 import coil3.memory.MemoryCache
+import coil3.network.CacheStrategy
 import coil3.network.NetworkHeaders
+import coil3.network.NetworkRequest
+import coil3.network.NetworkResponse
 import coil3.network.httpHeaders
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.Options
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import java.net.HttpURLConnection.HTTP_BAD_REQUEST
 
 /**
  * Build each request from the session the screen shows, so a session change changes the request
@@ -75,11 +81,33 @@ class PrivateImages(
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
 fun imageLoader(
     context: Context,
     http: OkHttpClient,
 ): ImageLoader =
     ImageLoader
         .Builder(context)
-        .components { add(OkHttpNetworkFetcherFactory(callFactory = { http.newBuilder().build() })) }
-        .build()
+        .components {
+            add(
+                OkHttpNetworkFetcherFactory(
+                    callFactory = { http.newBuilder().build() },
+                    cacheStrategy = { KeepPicturesOnly },
+                ),
+            )
+        }.build()
+
+/** Coil also keeps a 404 on disk for good, so a picture missing once would never be asked for again on that phone. */
+@OptIn(ExperimentalCoilApi::class)
+private object KeepPicturesOnly : CacheStrategy by CacheStrategy.DEFAULT {
+    override suspend fun write(
+        cacheResponse: NetworkResponse?,
+        networkRequest: NetworkRequest,
+        networkResponse: NetworkResponse,
+        options: Options,
+    ) = if (networkResponse.code >= HTTP_BAD_REQUEST) {
+        CacheStrategy.WriteResult.DISABLED
+    } else {
+        CacheStrategy.DEFAULT.write(cacheResponse, networkRequest, networkResponse, options)
+    }
+}

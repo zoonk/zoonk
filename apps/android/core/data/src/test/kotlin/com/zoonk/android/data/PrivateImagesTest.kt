@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.Image
 import coil3.memory.MemoryCache
+import coil3.request.ErrorResult
 import coil3.request.SuccessResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -16,6 +17,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +42,8 @@ class PrivateImagesTest {
     private val coverPath = "/v1/files/course/${UUID.randomUUID()}/cover.png"
     private val coverTokens = ConcurrentLinkedQueue<String?>()
     private lateinit var images: PrivateImages
+
+    @Volatile private var missing = false
 
     @Before
     fun start() {
@@ -71,7 +75,7 @@ class PrivateImagesTest {
             }
         elsewhere.dispatcher =
             object : Dispatcher() {
-                override fun dispatch(request: RecordedRequest) = png(width = 4)
+                override fun dispatch(request: RecordedRequest) = if (missing) MockResponse.Builder().code(404).build() else png(width = 4)
             }
         api.startOnLoopback()
         elsewhere.startOnLoopback()
@@ -116,6 +120,16 @@ class PrivateImagesTest {
             val public = elsewhere.url("/covers/${UUID.randomUUID()}.png").toString()
             images.loader.execute(images.request(context, public, ana))
             assertNull(elsewhere.arrived().headers["Authorization"])
+        }
+
+    @Test
+    fun aMissingPublicPictureIsAskedForAgain() =
+        runBlocking {
+            val public = elsewhere.url("/covers/${UUID.randomUUID()}.png").toString()
+            missing = true
+            assertTrue(images.loader.execute(images.request(context, public, null)) is ErrorResult)
+            missing = false
+            assertTrue(images.loader.execute(images.request(context, public, null)) is SuccessResult)
         }
 
     @Test
