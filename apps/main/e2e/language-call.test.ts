@@ -292,7 +292,8 @@ test.describe("Language calls", () => {
     const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
     const page = await openAs(browser, user);
 
-    const gateway = await answerLiveCalls(page, "silent");
+    await answerLiveCalls(page, "silent");
+    const answered = page.waitForResponse("**/live-session/**");
     await page.clock.install();
     await page.goto(`/conversation/${call.id}`);
     await page.getByRole("button", { name: "Call Linda" }).click();
@@ -304,8 +305,8 @@ test.describe("Language calls", () => {
 
     await expect(page.getByRole("log", { name: "Conversation" }).getByText("Hello?")).toBeVisible();
 
-    await gateway.asked;
-    await page.clock.fastForward("00:16");
+    await answered;
+    await page.clock.fastForward("00:26");
 
     await expect(
       page.getByRole("alert").filter({ hasText: "The call didn’t connect" }),
