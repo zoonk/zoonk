@@ -93,7 +93,7 @@ public final class PlaySession {
   }
 
   public var part: PlayScore.Part { score.parts[work.part] }
-  public var marks: [PlayWork.Mark] { work.marks[work.part] }
+  public var marks: [PlayMark] { work.marks[work.part] }
   /// The app plays: to the end of the set, or only for a part that needed help.
   public var isAlong: Bool { work.isAlong || isHelpedAlong }
 
@@ -212,7 +212,7 @@ public final class PlaySession {
     }
   }
 
-  func finishStep(_ step: PlayStep, _ outcome: PlayWork.Mark) {
+  func finishStep(_ step: PlayStep, _ outcome: PlayMark) {
     lastHeard = outcome == .heard ? (now(), step.sound) : nil
     passedInRow = outcome == .helped ? passedInRow + 1 : 0
     setMarks(marks + [outcome])
@@ -243,7 +243,7 @@ public final class PlaySession {
     }
   }
 
-  func setMarks(_ next: [PlayWork.Mark]) {
+  func setMarks(_ next: [PlayMark]) {
     if next != marks { work.marks[work.part] = next }
   }
 

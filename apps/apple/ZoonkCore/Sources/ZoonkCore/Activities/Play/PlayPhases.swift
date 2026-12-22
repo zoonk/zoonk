@@ -51,7 +51,7 @@ final class WaitingPhase: PlayPhase {
     }
   }
 
-  private func outcome(of event: ListenerEvent, passAfter: Int) -> PlayWork.Mark? {
+  private func outcome(of event: ListenerEvent, passAfter: Int) -> PlayMark? {
     if case .start = event { return nil }
     if event.at < notBefore { return nil }
     if event.matches(session.score.limits) { return .heard }
@@ -85,7 +85,7 @@ final class TimedPhase: PlayPhase {
   private static let chordVerdict = 0.65
 
   private unowned let session: PlaySession
-  private let before: [PlayWork.Mark]
+  private let before: [PlayMark]
   private let steps: [PlayStep]
   private let timeline: PlayTimeline
   private let isAlong: Bool
@@ -130,7 +130,7 @@ final class TimedPhase: PlayPhase {
     }
   }
 
-  private func mark(_ index: Int) -> PlayWork.Mark {
+  private func mark(_ index: Int) -> PlayMark {
     if steps[index].isRest { return .rest }
     if isAlong { return .along }
     return heard.contains(index) ? .heard : .missed
@@ -145,7 +145,7 @@ final class TimedPhase: PlayPhase {
   }
 
   /// Up to the first step that isn't heard and still could be.
-  private func marks(at now: Double, isOver: Bool) -> [PlayWork.Mark] {
+  private func marks(at now: Double, isOver: Bool) -> [PlayMark] {
     (timeline.from..<steps.count)
       .prefix { isOver || heard.contains($0) || now >= closes($0) }
       .map(mark)

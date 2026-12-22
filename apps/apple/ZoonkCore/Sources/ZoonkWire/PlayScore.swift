@@ -311,23 +311,22 @@ public struct PlayStep: Codable, Hashable, Sendable {
   }
 }
 
+/// How a step went. `helped`: only help got through it. `missed`: the beat went on without it.
+public enum PlayMark: String, Codable, Hashable, Sendable {
+  case along, heard, helped, missed, rest
+}
+
 /// What the device heard of a set. No sound is ever sent.
 public struct PlayedSet: Codable, Hashable, Sendable {
   public struct Part: Codable, Hashable, Sendable {
     public let key: String
-    /// Share of its steps played, 0 in Play along.
-    public let heard: Double
-    /// Steps only help got through.
-    public let helped: Int
-    /// It ended in Play along after starting by ear.
-    public let switched: Bool
+    /// One for each step in the order played, its repeats included.
+    public let marks: [PlayMark]
     public let tempo: Int
 
-    public init(key: String, heard: Double, helped: Int, switched: Bool, tempo: Int) {
+    public init(key: String, marks: [PlayMark], tempo: Int) {
       self.key = key
-      self.heard = heard
-      self.helped = helped
-      self.switched = switched
+      self.marks = marks
       self.tempo = tempo
     }
   }
@@ -340,13 +339,6 @@ public struct PlayedSet: Codable, Hashable, Sendable {
     self.listened = listened
     self.parts = parts
   }
-}
-
-/// The set a block plays in place of questions.
-public struct PlaySetView: Codable, Hashable, Sendable {
-  /// Nil until the block is finished.
-  public let played: PlayedSet?
-  public let score: PlayScore
 }
 
 extension ActivityAnswer {

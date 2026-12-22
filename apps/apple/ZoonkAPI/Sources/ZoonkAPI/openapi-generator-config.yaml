@@ -30,7 +30,6 @@ typeOverrides:
     LessonVisual: ZoonkWire.LessonVisual
     PlayableLibraryStep: ZoonkWire.LessonStep
     PlayedSet: ZoonkWire.PlayedSet
-    PlaySetView: ZoonkWire.PlaySetView
     PlayScore: ZoonkWire.PlayScore
     TutorFigureContent: ZoonkWire.ActivityExploreContent
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"

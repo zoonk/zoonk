@@ -414,7 +414,7 @@ struct QuestionBlockDetail: Hashable, Sendable, Decodable {
   /// False in checkpoints: a duel without hints.
   var hints: Bool
   /// The set an instrument course's block plays in place of questions.
-  var play: PlaySetView?
+  var play: PlayScore?
   var questions: [PracticeQuestion]
   /// A sentence to say out loud in place of some of the questions, in a plan that leans toward
   /// conversation.

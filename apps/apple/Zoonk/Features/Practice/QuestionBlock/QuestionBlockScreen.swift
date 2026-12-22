@@ -32,8 +32,8 @@ struct QuestionBlockScreen: View {
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let run) where run.detail.play != nil:
-          if let play = run.detail.play {
-            played(play, in: run.detail)
+          if let score = run.detail.play {
+            played(score, in: run.detail)
           }
         case .loaded(let run):
           QuestionBlockView(
@@ -60,7 +60,7 @@ struct QuestionBlockScreen: View {
   }
 
   @ViewBuilder
-  private func played(_ play: PlaySetView, in detail: QuestionBlockDetail) -> some View {
+  private func played(_ score: PlayScore, in detail: QuestionBlockDetail) -> some View {
     if let finished {
       // In a session, the session's screen tells the block's story and ends on Up next.
       if onFinished == nil {
@@ -70,7 +70,7 @@ struct QuestionBlockScreen: View {
       let client = LiveQuestionBlockClient(
         practice: practice, sessionId: sessionId, blockId: blockId)
 
-      PlayBlock(detail: detail, score: play.score) { played in
+      PlayBlock(detail: detail, score: score) { played in
         try await client.finish(played: played)
       } onFinished: { completion in
         finished = completion
