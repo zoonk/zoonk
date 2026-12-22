@@ -96,6 +96,17 @@ export async function playInstrumentLesson({
   return completeLibraryLesson({ input: { runId, timeZone }, lessonId });
 }
 
+/** Finishes a lesson as an app that can't show its set does: on without it. */
+export async function goPastInstrumentLesson(lessonId: string) {
+  const { stepId } = await findLessonSet(lessonId);
+  const runId = await openLesson(lessonId);
+
+  return completeLibraryLesson({
+    input: { runId, timeZone, unplayableStepIds: [stepId] },
+    lessonId,
+  });
+}
+
 export async function findPlaySet(blockId: string): Promise<PlayFields> {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
   const { play } = readBlockPayload(block);
