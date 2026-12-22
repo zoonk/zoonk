@@ -1015,6 +1015,14 @@ class LessonPlayerReducerTest {
     }
 
     @Test
+    fun aHeldAnswerTheServerSavedCountsOnce() {
+        val steps = listOf(checkStep("q1"), explanationStep("next"), checkStep("q2"))
+        val lost = saved("q1", false)
+
+        assertEquals(play(steps, started(lost)), play(steps, started(lost).copy(heldAnswers = listOf(lost))))
+    }
+
+    @Test
     fun waitsForADeliberateFinishOnAResumedRunWithEveryScreenAnswered() {
         val steps = listOf(explanationStep("e1"), checkStep("q1"))
         val done = play(steps, started(saved("q1", true)))
