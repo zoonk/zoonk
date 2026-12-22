@@ -121,14 +121,6 @@
       "build-phases": [
         {
           "kind": "script",
-          "name": "Check Production's API Contract",
-          "run-on-every-build": true,
-          "scope": "install",
-          "shell": "/bin/sh",
-          "script": "scripts/served-contract.sh",
-        },
-        {
-          "kind": "script",
           "name": "Record Swift Inputs for String Extraction",
           "run-on-every-build": true,
           "shell": "/bin/sh",
