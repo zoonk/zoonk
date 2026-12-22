@@ -417,7 +417,7 @@ class GuidedOnboardingScreenshots {
             ApiJson.decodeFromString(
                 """{"activeGoalId":null,"availableGlasses":["round"],""" +
                     """"buddy":{"glasses":"round","kind":"zu","name":null,"picked":$picked},""" +
-                    """"homeCountry":null,"homeCountryName":null,"shareUsageData":null,"soundsEnabled":true,"suggested":[]}""",
+                    """"homeCountry":null,"homeCountryName":null,"leftHanded":false,"shareUsageData":null,"soundsEnabled":true,"suggested":[]}""",
             )
     }
 }

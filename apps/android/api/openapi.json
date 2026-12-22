@@ -28462,6 +28462,10 @@
             "nullable": true,
             "type": "string"
           },
+          "leftHanded": {
+            "description": "The learner holds instruments the other way around, so drawings of a neck are mirrored",
+            "type": "boolean"
+          },
           "shareUsageData": {
             "description": "Whether Zoonk may record how the learner uses it, for analytics",
             "type": "boolean"
@@ -33684,6 +33688,10 @@
             "nullable": true,
             "type": "string"
           },
+          "leftHanded": {
+            "type": "boolean",
+            "description": "The learner holds instruments the other way around, so drawings of a neck are mirrored; false by default"
+          },
           "shareUsageData": {
             "nullable": true,
             "description": "Whether Zoonk may record how the learner uses it, or null before they choose. Their events are recorded unless it's false",
@@ -33728,6 +33736,7 @@
           "buddy",
           "homeCountry",
           "homeCountryName",
+          "leftHanded",
           "shareUsageData",
           "soundsEnabled",
           "suggested"
