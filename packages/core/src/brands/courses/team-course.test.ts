@@ -12,8 +12,26 @@ import { getGoalPath } from "../../plans/get-goal-plan";
 import { getPathLink } from "../../plans/get-plan-link";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
-import { SECRET, readHistory, studied, teamCourse } from "./_test-utils/team-course";
+import { SECRET, findWordsKept, studied, teamCourse } from "./_test-utils/team-course";
 import { startTeamCourse } from "./start-team-course";
+
+/** Where someone still on the team keeps copies of its words. */
+const WORDS_COPIED_IN = [
+  "learner_sayings",
+  "learning_events",
+  "lesson_questions",
+  "library_lessons",
+  "memory_facts",
+  "memory_insights",
+  "mistake_practice_rounds",
+  "mistakes",
+  "model_grades",
+  "plan_items",
+  "saved_lessons",
+  "saved_mind_maps",
+  "step_example_lines",
+  "study_session_blocks",
+];
 
 describe(startTeamCourse, () => {
   it("writes from the team's documents, for the team alone", async () => {
@@ -157,7 +175,9 @@ describe(startTeamCourse, () => {
     const { id: stepId } = await libraryStepFixture({ lessonId });
 
     await Promise.all(
-      [owner, teammate.user].map((user) => studied({ lessonId, stepId, userId: user.id })),
+      [owner, teammate.user].map((user) =>
+        studied({ chapterId: answer.chapterId, lessonId, stepId, userId: user.id }),
+      ),
     );
 
     await expect(
@@ -172,22 +192,24 @@ describe(startTeamCourse, () => {
       { userId: owner.id },
     ]);
 
-    // The time and score of what they did stay; the team's words in it don't.
-    await expect(readHistory(teammate.user.id)).resolves.toStrictEqual({
-      lessons: 0,
-      mistakes: 0,
-      sessionTitles: [null, null],
-      threads: 0,
-      titles: [null, null],
-    });
+    // Everything they did stays theirs, with the team's words out of it wherever they were copied.
+    await expect(findWordsKept({ userId: teammate.user.id, words: SECRET })).resolves.toStrictEqual(
+      [],
+    );
 
-    await expect(readHistory(owner.id)).resolves.toStrictEqual({
-      lessons: 1,
-      mistakes: 2,
-      sessionTitles: [SECRET, SECRET],
-      threads: 1,
-      titles: [SECRET, SECRET],
-    });
+    await expect(findWordsKept({ userId: owner.id, words: SECRET })).resolves.toStrictEqual(
+      WORDS_COPIED_IN,
+    );
+
+    const theirs = { where: { userId: teammate.user.id } };
+
+    await expect(
+      Promise.all([
+        prisma.learningEvent.count(theirs),
+        prisma.modelGrade.count(theirs),
+        prisma.studySession.count(theirs),
+      ]),
+    ).resolves.toStrictEqual([4, 1, 1]);
 
     await signInAs(teammate.user);
 
