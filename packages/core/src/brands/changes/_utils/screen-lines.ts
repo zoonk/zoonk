@@ -100,7 +100,8 @@ function roleOf(path: readonly string[]): ReviewLine["role"] {
 
 /** How to draw a screen's picture, which nobody on the lesson reads. */
 function isDrawingRequest(path: readonly string[]): boolean {
-  return path.at(-2) === "image" && path.at(-1) === "prompt";
+  const [field, parent] = path.toReversed();
+  return parent === "image" && field === "prompt";
 }
 
 type Leaf = {
