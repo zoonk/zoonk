@@ -63,13 +63,14 @@ export function LessonCardLink({ lesson, ...placed }: Placed & { lesson: ShownLe
 
   return (
     <Link
-      aria-label={lesson.title}
       className="st-piece st-lesson st-lesson-standing"
       href={lesson.href}
       style={placeStyle(placed)}
     >
       <span className="st-lesson-name">{lesson.title}</span>
-      {play ? <PlayPicture score={play} /> : <LessonFace picture={lesson.picture} />}
+      <div aria-hidden="true">
+        {play ? <PlayPicture score={play} /> : <LessonFace picture={lesson.picture} />}
+      </div>
     </Link>
   );
 }
