@@ -1,4 +1,4 @@
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { createGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -171,7 +171,7 @@ describe("Plus challenge call quota", () => {
       status: "plusRequired",
     });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
 
     await expect(getAllowance()).resolves.toMatchObject({
       items: expect.arrayContaining([

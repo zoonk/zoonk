@@ -2,14 +2,22 @@ import {
   type ConversationTurn,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { type LiveCallEvent, createLiveCallEventReader } from "./live-call-events";
+import {
+  type LiveCallEvent,
+  type LiveCallWire,
+  type WireStep,
+  createLiveCallWire,
+} from "./live-call-wire";
 
-/** Google takes the call in after two to five seconds, and our server tries a failed one again. */
-const CONNECT_TIMEOUT_MS = 25_000;
+/** A call takes two to seven seconds to connect, and one that falls back to another model longer. */
+const CONNECT_TIMEOUT_MS = 30_000;
+
+const TICK_MS = 250;
 
 /** A disconnected peer gets this long to come back before the call counts as lost. */
 const DISCONNECT_GRACE_MS = 5000;
 
+/** Gemini Live opens a channel of its own with this label; GPT-Live uses the one we opened. */
 const EVENTS_CHANNEL = "events";
 
 export type LiveCallSession = ReturnType<typeof createLiveCallSession>;
@@ -27,19 +35,20 @@ function iceGathered(peer: RTCPeerConnection): Promise<void> {
   });
 }
 
-async function readAnswer(response: Response): Promise<string> {
+async function readAnswer(response: Response) {
   if (!response.ok) {
     throw new Error(`The call's offer was refused (${response.status}).`);
   }
 
-  return liveCallSdpResponseSchema.parse(await response.json()).sdp;
+  return liveCallSdpResponseSchema.parse(await response.json());
 }
 
 /**
- * One call over WebRTC, straight between this browser and Google; the offer goes to our own route,
- * which holds the credentials and the character. Not the AI SDK's session: it hears only the data
- * channel it opens, and Google sends the call's events on one of its own. `turns` is the call so
- * far. `onLost` runs once, when the call can't connect or its connection goes.
+ * One call over WebRTC, straight between this browser and the model our server picked; the offer goes
+ * to our own route, which holds the credentials and the character, and its answer says which model
+ * took it. Not the AI SDK's session: it hears only the data channel it opens, and Google sends the
+ * call's events on one of its own. `turns` is the call so far. `onLost` runs once, when the call
+ * can't connect or its connection goes.
  */
 export function createLiveCallSession({
   onEvent,
@@ -56,17 +65,18 @@ export function createLiveCallSession({
   // oxlint-disable-next-line zoonk/one-sound-player -- The character's own voice, as a live stream.
   const audio = new Audio();
   const starting = new AbortController();
-  const readEvents = createLiveCallEventReader();
   const channel = { current: peer.createDataChannel(EVENTS_CHANNEL) };
-  const state = { closed: false };
+  const state: { closed: boolean; wire: LiveCallWire | null } = { closed: false, wire: null };
   let grace: ReturnType<typeof setTimeout> | undefined;
   let ringing: ReturnType<typeof setTimeout> | undefined;
+  let ticking: ReturnType<typeof setInterval> | undefined;
 
-  /** Closing the peer is what ends the call for Google: our server then settles it. */
+  /** Closing the peer ends the call: our server then settles it. */
   const close = () => {
     state.closed = true;
     clearTimeout(grace);
     clearTimeout(ringing);
+    clearInterval(ticking);
     starting.abort();
     audio.pause();
     audio.srcObject = null;
@@ -80,10 +90,22 @@ export function createLiveCallSession({
     }
   };
 
-  const hear = ({ data }: MessageEvent<ArrayBuffer | string>) => {
-    const message = typeof data === "string" ? data : new TextDecoder().decode(data);
+  /** False when the connection no longer takes it, as when it was just lost. */
+  const send = (message: string | undefined): boolean => {
+    if (message === undefined || channel.current.readyState !== "open") {
+      return false;
+    }
 
-    for (const event of readEvents(message)) {
+    channel.current.send(message);
+    return true;
+  };
+
+  const run = ({ events, replies }: WireStep) => {
+    for (const reply of replies) {
+      send(reply);
+    }
+
+    for (const event of events) {
       if (state.closed) {
         return;
       }
@@ -93,6 +115,14 @@ export function createLiveCallSession({
       }
 
       onEvent(event);
+    }
+  };
+
+  // The model speaks only once the app has its answer, so the wire is there before its first message.
+  const hear = ({ data }: MessageEvent<ArrayBuffer | string>) => {
+    if (state.wire) {
+      const message = typeof data === "string" ? data : new TextDecoder().decode(data);
+      run(state.wire.read(message, Date.now()));
     }
   };
 
@@ -153,7 +183,16 @@ export function createLiveCallSession({
         signal: starting.signal,
       });
 
-      await peer.setRemoteDescription({ sdp: await readAnswer(response), type: "answer" });
+      const { protocol, sdp } = await readAnswer(response);
+
+      if (state.closed) {
+        return;
+      }
+
+      const wire = createLiveCallWire(protocol);
+      state.wire = wire;
+      ticking = setInterval(() => run(wire.tick(Date.now())), TICK_MS);
+      await peer.setRemoteDescription({ sdp, type: "answer" });
     } catch {
       lose();
     }
@@ -162,18 +201,8 @@ export function createLiveCallSession({
   return {
     close,
     connect,
-    /** False when the connection no longer takes it, as when it was just lost. */
-    sendText: (text: string): boolean => {
-      if (channel.current.readyState !== "open") {
-        return false;
-      }
-
-      channel.current.send(
-        JSON.stringify({ content: [{ text, type: "text" }], event_type: "input" }),
-      );
-
-      return true;
-    },
+    instruct: (text: string): boolean => send(state.wire?.instruct(text)),
+    say: (text: string): boolean => send(state.wire?.say(text)),
     setMuted: (muted: boolean) => {
       for (const { track } of peer.getSenders()) {
         if (track) {

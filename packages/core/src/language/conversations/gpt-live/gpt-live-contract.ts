@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  languageConversationSetupSchema,
-  liveCallSdpInputSchema,
-  liveCallSdpResponseSchema,
-} from "../conversation-contract";
+import { languageConversationSetupSchema, liveCallSdpInputSchema } from "../conversation-contract";
 import { conversationTurnsSchema } from "../conversation-turn-contract";
 import { liveCallScriptSchema } from "../live-call-script-contract";
 
@@ -66,8 +62,8 @@ export const gptLiveSdpInputSchema = z
 
 export type GptLiveSdpInput = z.infer<typeof gptLiveSdpInputSchema>;
 
-export const gptLiveSdpResponseSchema = liveCallSdpResponseSchema
-  .extend({ sessionId: z.string() })
+export const gptLiveSdpResponseSchema = z
+  .object({ sdp: z.string(), sessionId: z.string() })
   .meta({ id: "GptLiveSdpResponse" });
 
 export const gptLiveEndResponseSchema = z

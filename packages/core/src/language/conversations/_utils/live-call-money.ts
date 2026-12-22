@@ -3,7 +3,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../../../entitlements/limits";
 import { getLiveCallProvider } from "./live-call-providers";
 
-/** Google drops any connection within an hour; allow for its goodbye. The store apps hang up well before. */
+/** Google drops any connection within an hour; allow for its goodbye. GPT-Live's calls are hung up well before. */
 const LONGEST_BILLED_SECONDS = 3720;
 
 export function secondsBetween(from: Date, to: Date): number {
@@ -66,9 +66,9 @@ export function getTalkEndsAt(
 }
 
 /**
- * Google bills nothing before the app has its answer, and a call without a session cost its learner
- * nothing. The learner pays for the part of the live time
- * inside the talk window, never the wrap-up after it; the cost runs until Google says it's over.
+ * `startedAt` is when the provider's bill starts, and a call without a session cost its learner
+ * nothing. The learner pays for the part of the live time inside the talk window, never the wrap-up
+ * after it; the cost runs until the provider says it's over.
  */
 export function getEndingCharge({
   connection,

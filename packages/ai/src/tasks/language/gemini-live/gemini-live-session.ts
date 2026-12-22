@@ -1,14 +1,12 @@
 import "server-only";
 import { getString } from "@zoonk/utils/json";
-import { isTestEnvironment } from "../../_utils/is-test-environment";
-import { checkLocalBudget } from "../../local-spend/local-budget";
-import { isLocalRun } from "../../local-spend/local-gateway";
-import { type LiveCallTurn, getLiveCallStartupInput } from "./_utils/live-call-startup-input";
-import { LIVE_CONVERSATION_MODEL, type LiveConversationVoice } from "./live-conversation-models";
+import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
+import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { GEMINI_LIVE_MODEL, type GeminiLiveVoice } from "./gemini-live-model";
+import { getGeminiLiveStartupInput } from "./gemini-live-startup-input";
 
-export { isLiveCallAvailable } from "./live-call-creation";
+export { isGeminiLiveAvailable } from "./gemini-live-availability";
 
-const REQUEST_TIMEOUT_MS = 15_000;
 const CLOSE_TIMEOUT_MS = 15_000;
 const TOKEN_LIFETIME_MS = 60_000;
 
@@ -33,34 +31,28 @@ function readField(answer: unknown, field: string): string {
 
 /**
  * Creates the session without connecting anyone, so nothing is said or billed until
- * `connectLiveCallSession`. Callers authorize and fence the reservation. `turns`, the call so far,
+ * `connectGeminiLiveSession`. Callers authorize and fence the reservation. `turns`, the call so far,
  * go as what each side said, never as instructions.
  */
-export async function createLiveCallSession({
+export async function createGeminiLiveSession({
   instructions,
   pace,
+  signal,
   turns,
   voice,
 }: {
   instructions: string;
   pace: "conversation" | "exam";
+  signal: AbortSignal;
   turns: readonly LiveCallTurn[];
-  voice: LiveConversationVoice;
+  voice: GeminiLiveVoice;
 }): Promise<string> {
-  // Google answers directly, outside the local AI key's budget, so a call from a contributor's
-  // machine starts only while that budget has something left.
-  if (isLocalRun() && !isTestEnvironment()) {
-    const overBudget = await checkLocalBudget({ needUsd: 0, unknown: true });
+  await assertLiveCallBudget();
 
-    if (overBudget) {
-      throw new Error(overBudget);
-    }
-  }
+  const { postGeminiLive } = await import("./gemini-live-api");
+  const input = getGeminiLiveStartupInput(turns);
 
-  const { postLiveCall } = await import("./_utils/live-call-provider");
-  const input = getLiveCallStartupInput(turns);
-
-  const created = await postLiveCall({
+  const created = await postGeminiLive({
     body: {
       generation_config: {
         audio_config: {
@@ -69,48 +61,45 @@ export async function createLiveCallSession({
         },
         speech_config: [voice],
       },
-      model: LIVE_CONVERSATION_MODEL.replace(/^google\//u, ""),
+      model: GEMINI_LIVE_MODEL.replace(/^google\//u, ""),
       store: false,
       system_instruction: instructions,
       ...(input.length > 0 && { input, input_mode: "silent" }),
     },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal,
   });
 
   return readField(created, "id");
 }
 
 /** Resolves with the SDP answer. The token stays here, so the app can't connect again with it. */
-export async function connectLiveCallSession({
+export async function connectGeminiLiveSession({
   sdp,
   sessionId,
+  signal,
 }: {
   sdp: string;
   sessionId: string;
+  signal: AbortSignal;
 }): Promise<string> {
-  const { LiveCallProviderError, postLiveCall } = await import("./_utils/live-call-provider");
+  const { GeminiLiveError, postGeminiLive } = await import("./gemini-live-api");
   const session = `/${encodeURIComponent(sessionId)}`;
 
-  const minted = await postLiveCall({
+  const minted = await postGeminiLive({
     body: { expire_time: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString() },
     path: `${session}/auth_tokens`,
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal,
   });
 
   const token = readField(minted, "auth_token");
 
   const exchange = () =>
-    postLiveCall({
-      body: { offer_sdp: sdp },
-      path: `${session}:webrtc`,
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      token,
-    });
+    postGeminiLive({ body: { offer_sdp: sdp }, path: `${session}:webrtc`, signal, token });
 
   // Measured: Google answered about 1 in 36 exchanges with a 502, and a second one worked. A session
   // takes one connection, so both can't be live.
   const answer = await exchange().catch((error: unknown) => {
-    if (error instanceof LiveCallProviderError && error.statusCode === BAD_GATEWAY) {
+    if (error instanceof GeminiLiveError && error.statusCode === BAD_GATEWAY) {
       return exchange();
     }
 
@@ -162,9 +151,9 @@ function readClosing({
  * Measured: an app that vanished holds its call for about 49 s. Rejects when the answer is anything
  * else, so a call never counts as over without proof.
  */
-export async function closeLiveCallSession(sessionId: string): Promise<LiveCallClosing> {
-  const { openLiveCallSocket, readLiveCallEvents } = await import("./_utils/live-call-provider");
-  const socket = openLiveCallSocket();
+export async function closeGeminiLiveSession(sessionId: string): Promise<LiveCallClosing> {
+  const { openGeminiLiveSocket, readGeminiLiveEvents } = await import("./gemini-live-api");
+  const socket = openGeminiLiveSocket();
   socket.binaryType = "arraybuffer";
 
   const send = (event: Record<string, string>) => socket.send(JSON.stringify(event));
@@ -177,7 +166,7 @@ export async function closeLiveCallSession(sessionId: string): Promise<LiveCallC
 
   const onMessage = ({ data }: MessageEvent<ArrayBuffer | string>) => {
     try {
-      for (const event of readLiveCallEvents(data)) {
+      for (const event of readGeminiLiveEvents(data)) {
         const closing = readClosing(event);
 
         if (closing === "attached") {

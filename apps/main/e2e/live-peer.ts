@@ -10,29 +10,80 @@ export const CHARACTER_RESUME = "Sorry, we got cut off. Where were we?";
 /** How long the character thinks before its words. */
 const ANSWER_MS = 600;
 
+/** How far apart GPT-Live's answers sit on its own timeline. */
+const TURN_MS = 5000;
+
 /** Its session name marks the fake peer, which the lane's provider bridge answers at once. */
 const FAKE_PEER_OFFER = LIVE_CALL_SDP_OFFER.replace("\r\ns=-\r\n", "\r\ns=e2e-browser-peer\r\n");
 
-type PeerMode = "answers" | "silent";
+/** The bridge's Gemini Live refuses this one, so our server gives it to GPT-Live. */
+const GEMINI_DOWN_OFFER = FAKE_PEER_OFFER.replace(
+  "e2e-browser-peer",
+  "e2e-browser-peer e2e-gemini-down",
+);
+
+/** `fallback`: Gemini Live is down, and GPT-Live answers. */
+type PeerMode = "answers" | "fallback" | "silent";
 
 type PeerLines = { checkIn: string; goodbye: string; reply: string; resume: string };
 
 /**
- * Google's side of a call, in the page: it opens an `events` channel of its own, which alone carries
- * the call, and answers every text it's sent aloud, one turn at a time. `silent` answers the offer
- * and then never says the call is live.
+ * The model's side of a call, in the page, answering every text it's sent aloud, one turn at a time.
+ * Gemini Live opens an `events` channel of its own, which alone carries the call; GPT-Live uses the
+ * app's, and never says a turn is over. `silent` answers the offer and then never says it's live.
  */
 function installPeer({
   answerMs,
   lines,
   mode,
   sdp,
+  turnMs,
 }: {
   answerMs: number;
   lines: PeerLines;
   mode: PeerMode;
   sdp: string;
+  turnMs: number;
 }) {
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- The page gets this function's source alone.
+  const read = (message: unknown, key: string): unknown =>
+    typeof message === "object" && message !== null ? Reflect.get(message, key) : null;
+
+  /** What each model answers aloud from the app, and sends it for one thing the character says. */
+  const google = {
+    after: [{ event_type: "interaction.status_update", status: "idle" }],
+    before: [{ event_type: "interaction.status_update", status: "in_progress" }],
+    say: (text: string, turn: number) => [
+      { event_type: "output.transcript.start", source: "model", transcript_id: `said-${turn}` },
+      { event_type: "output.transcript.delta", text, transcript_id: `said-${turn}` },
+    ],
+    start: { event_type: "interaction.connected" },
+    textOf: (message: unknown) => {
+      const content = read(message, "event_type") === "input" ? read(message, "content") : null;
+      return Array.isArray(content) ? content.map((part) => read(part, "text")).join("") : null;
+    },
+  };
+
+  const openAi = {
+    after: [],
+    before: [],
+    say: (delta: string, turn: number) => [
+      {
+        delta,
+        end_ms: turn * turnMs + 1,
+        start_ms: turn * turnMs,
+        type: "session.output_transcript.delta",
+      },
+    ],
+    start: { type: "session.started" },
+    textOf: (message: unknown) =>
+      read(message, "type") === "session.commentary.append"
+        ? String(read(message, "content"))
+        : null,
+  };
+
+  const model = mode === "fallback" ? openAi : google;
+
   class FakeChannel extends EventTarget {
     binaryType = "blob";
     earlierTurns = 0;
@@ -41,29 +92,19 @@ function installPeer({
     private said = 0;
     private speaking = Promise.resolve();
 
-    private static isInput(message: unknown): message is { content: { text: string }[] } {
-      return (
-        typeof message === "object" &&
-        message !== null &&
-        "event_type" in message &&
-        message.event_type === "input"
-      );
-    }
-
-    emit(...events: object[]) {
-      if (this.readyState === "open") {
-        this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ events }) }));
+    emit(events: object[]) {
+      for (const event of this.readyState === "open" ? events : []) {
+        this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(event) }));
       }
     }
 
     send(data: string) {
-      const message: unknown = JSON.parse(data);
+      const cue = model.textOf(JSON.parse(data));
 
-      if (!FakeChannel.isInput(message)) {
-        throw new Error(`Google takes only input from the app, not ${data}`);
+      if (cue === null) {
+        throw new Error(`The model doesn't answer this aloud: ${data}`);
       }
 
-      const cue = message.content.map(({ text }) => text).join("");
       this.speaking = this.speaking.then(() => this.say(this.lineFor(cue)));
     }
 
@@ -89,19 +130,13 @@ function installPeer({
 
     private async say(line: string) {
       this.said += 1;
-      const transcript = { transcript_id: `said-${this.said}` };
-      this.emit({ event_type: "interaction.status_update", status: "in_progress" });
+      this.emit(model.before);
 
       await new Promise((resolve) => {
         setTimeout(resolve, answerMs);
       });
 
-      this.emit(
-        { ...transcript, event_type: "output.transcript.start", source: "model" },
-        { ...transcript, event_type: "output.transcript.delta", text: line },
-      );
-
-      this.emit({ event_type: "interaction.status_update", status: "idle" });
+      this.emit([...model.say(line, this.said), ...model.after]);
     }
   }
 
@@ -109,11 +144,11 @@ function installPeer({
     connectionState = "new";
     iceGatheringState = "complete";
     localDescription: RTCSessionDescriptionInit | null = null;
-    /** The app's own channel never opens here, so a call that listened or spoke on it goes nowhere. */
+    /** With Google the app's own channel never opens, so a call that used it goes nowhere. */
     private readonly offered = new FakeChannel();
-    private readonly google = new FakeChannel();
+    private readonly channel = mode === "fallback" ? this.offered : new FakeChannel();
     private readonly senders: { track: MediaStreamTrack }[] = [];
-    private readonly drop = () => this.google.drop();
+    private readonly drop = () => this.channel.drop();
 
     constructor() {
       super();
@@ -139,12 +174,15 @@ function installPeer({
       this.dispatchEvent(new Event("connectionstatechange"));
 
       const turns = /^a=x-e2e-turns:(?<count>\d+)$/mu.exec(answer.sdp ?? "")?.groups?.count;
-      this.google.earlierTurns = Number(turns ?? 0);
-      this.google.readyState = "open";
-      this.dispatchEvent(Object.assign(new Event("datachannel"), { channel: this.google }));
+      this.channel.earlierTurns = Number(turns ?? 0);
+      this.channel.readyState = "open";
 
-      if (mode === "answers") {
-        this.google.emit({ event_type: "interaction.connected" });
+      if (this.channel !== this.offered) {
+        this.dispatchEvent(Object.assign(new Event("datachannel"), { channel: this.channel }));
+      }
+
+      if (mode !== "silent") {
+        this.channel.emit([model.start]);
       }
 
       return Promise.resolve();
@@ -153,7 +191,7 @@ function installPeer({
     close() {
       globalThis.removeEventListener("e2e-live-drop", this.drop);
       this.connectionState = "closed";
-      this.google.readyState = "closed";
+      this.channel.readyState = "closed";
     }
   }
 
@@ -206,7 +244,8 @@ export async function answerLiveCalls(page: Page, mode: PeerMode) {
       resume: CHARACTER_RESUME,
     },
     mode,
-    sdp: FAKE_PEER_OFFER,
+    sdp: mode === "fallback" ? GEMINI_DOWN_OFFER : FAKE_PEER_OFFER,
+    turnMs: TURN_MS,
   });
 
   return {

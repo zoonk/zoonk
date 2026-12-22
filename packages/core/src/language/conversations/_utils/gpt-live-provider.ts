@@ -4,11 +4,13 @@ import {
   createGptLiveSession,
   hangUpGptLiveSession,
   isGptLiveAvailable,
+  isGptLiveSessionOn,
   recordGptLiveUsage,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { type LiveCallClosing, type LiveCallProvider } from "../_utils/live-call-providers";
+import { getGptLiveCostMicros } from "../../../entitlements/limits";
+import { type LiveCallClosing, type LiveCallProvider } from "./live-call-provider";
 
 /**
  * OpenAI can answer 503 even for a session it already closed, so a hangup it doesn't confirm still
@@ -28,27 +30,20 @@ async function close(sessionId: string): Promise<LiveCallClosing> {
   return data ?? "hungUp";
 }
 
-const MINUTE_COST_MICROS = 50_000;
-const SECONDS_PER_MINUTE = 60;
-const CALL_CHECKS_COST_MICROS = 10_000;
-
-/** GPT-Live bills at least this much of a session. */
-const LEAST_BILLED_SECONDS = 15;
-
 export const gptLive: LiveCallProvider = {
   billsFromCreation: true,
   close,
   delegates: true,
-  getCostMicros: (seconds) =>
-    CALL_CHECKS_COST_MICROS +
-    Math.ceil((Math.max(LEAST_BILLED_SECONDS, seconds) * MINUTE_COST_MICROS) / SECONDS_PER_MINUTE),
+  getCostMicros: getGptLiveCostMicros,
   isAvailable: isGptLiveAvailable,
+  isOn: isGptLiveSessionOn,
   model: GPT_LIVE_MODEL,
-  async open({ instructions, opening, sdp, targetLanguage, turns }, save) {
+  async open({ instructions, opening, sdp, signal, targetLanguage, turns }, save) {
     const created = await createGptLiveSession({
       greeting: opening,
       instructions,
       sdp,
+      signal,
       turns,
       voice: getGptLiveVoice(targetLanguage),
     });
@@ -67,5 +62,6 @@ export const gptLive: LiveCallProvider = {
 
     return null;
   },
+  protocol: "gpt-live",
   recordUsage: ({ analytics, runId, seconds }) => recordGptLiveUsage({ analytics, runId, seconds }),
 };

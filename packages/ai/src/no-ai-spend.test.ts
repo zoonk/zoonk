@@ -27,15 +27,15 @@ describe("no AI spend", () => {
     const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
     vi.stubGlobal("fetch", network);
 
-    const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { postLiveCall }] =
+    const [{ zoonkGateway }, { directOpenAI }, { isGeminiLiveAvailable }, { postGeminiLive }] =
       await Promise.all([
         import("./gateway"),
         import("./direct-providers"),
-        import("./tasks/language/live-call-creation"),
-        import("./tasks/language/_utils/live-call-provider"),
+        import("./tasks/language/gemini-live/gemini-live-availability"),
+        import("./tasks/language/gemini-live/gemini-live-api"),
       ]);
 
-    expect(isLiveCallAvailable()).toBe(true);
+    expect(isGeminiLiveAvailable()).toBe(true);
 
     const options = { maxRetries: 0, prompt: "Hello" };
 
@@ -47,7 +47,7 @@ describe("no AI spend", () => {
       /Direct provider calls are disabled during tests/u,
     );
 
-    await expect(postLiveCall({ body: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(
+    await expect(postGeminiLive({ body: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(
       /Direct provider calls are disabled during tests/u,
     );
 
@@ -68,15 +68,15 @@ describe("no AI spend", () => {
       const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
       vi.stubGlobal("fetch", network);
 
-      const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { postLiveCall }] =
+      const [{ zoonkGateway }, { directOpenAI }, { isGeminiLiveAvailable }, { postGeminiLive }] =
         await Promise.all([
           import("./gateway"),
           import("./direct-providers"),
-          import("./tasks/language/live-call-creation"),
-          import("./tasks/language/_utils/live-call-provider"),
+          import("./tasks/language/gemini-live/gemini-live-availability"),
+          import("./tasks/language/gemini-live/gemini-live-api"),
         ]);
 
-      expect(isLiveCallAvailable()).toBe(false);
+      expect(isGeminiLiveAvailable()).toBe(false);
 
       const options = { maxRetries: 0, prompt: "Hello" };
       const blocked = /paid AI calls are disabled/iu;
@@ -89,7 +89,7 @@ describe("no AI spend", () => {
         blocked,
       );
 
-      await expect(postLiveCall({ body: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(
+      await expect(postGeminiLive({ body: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(
         blocked,
       );
 

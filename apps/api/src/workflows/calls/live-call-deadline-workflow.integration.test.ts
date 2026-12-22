@@ -1,5 +1,5 @@
 import { waitForSleep } from "@workflow/vitest";
-import { closeLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { closeGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -8,11 +8,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { liveCallDeadlineWorkflow } from "./live-call-deadline-workflow";
 
-vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
-  closeLiveCallSession: vi.fn(),
-  connectLiveCallSession: vi.fn(),
-  createLiveCallSession: vi.fn(),
-  isLiveCallAvailable: vi.fn(() => true),
+vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+  closeGeminiLiveSession: vi.fn(),
+  connectGeminiLiveSession: vi.fn(),
+  createGeminiLiveSession: vi.fn(),
+  isGeminiLiveAvailable: vi.fn(() => true),
 }));
 
 const HELD_SECONDS = 60;
@@ -51,7 +51,7 @@ async function liveConnection() {
 
 describe(liveCallDeadlineWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(closeLiveCallSession).mockReset().mockResolvedValue("ended");
+    vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
   });
 
   it("[1] sleeps until the deadline, then settles the call", async () => {
@@ -63,12 +63,12 @@ describe(liveCallDeadlineWorkflow, () => {
 
     const sleepId = await waitForSleep(run);
 
-    expect(closeLiveCallSession).not.toHaveBeenCalled();
+    expect(closeGeminiLiveSession).not.toHaveBeenCalled();
 
     await getRun(run.runId).wakeUp({ correlationIds: [sleepId] });
     await run.returnValue;
 
-    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
+    expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
@@ -81,7 +81,7 @@ describe(liveCallDeadlineWorkflow, () => {
 
   it("[1] asks again about a call an app still holds, and settles it once that app is gone", async () => {
     const connection = await liveConnection();
-    vi.mocked(closeLiveCallSession).mockResolvedValueOnce("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValueOnce("held");
 
     const run = await start(liveCallDeadlineWorkflow, [
       { connectionId: connection.id, deadlineAt: connection.deadlineAt },
@@ -89,7 +89,7 @@ describe(liveCallDeadlineWorkflow, () => {
 
     const deadline = await waitForSleep(run);
     await getRun(run.runId).wakeUp({ correlationIds: [deadline] });
-    await vi.waitFor(() => expect(closeLiveCallSession).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),

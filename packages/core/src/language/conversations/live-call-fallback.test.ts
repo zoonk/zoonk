@@ -1,0 +1,290 @@
+import {
+  connectGeminiLiveSession,
+  createGeminiLiveSession,
+  isGeminiLiveAvailable,
+} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+import {
+  createGptLiveSession,
+  hangUpGptLiveSession,
+  isGptLiveAvailable,
+  isGptLiveSessionOn,
+  recordGptLiveUsage,
+} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/language/live-conversation-models";
+import { prisma } from "@zoonk/db";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { mockSession } from "../../_test-utils/mock-session";
+import {
+  getGeminiLiveCostMicros,
+  getGptLiveCostMicros,
+  getLiveCallReservationMicros,
+} from "../../entitlements/limits";
+import { anotherLiveConversation, liveCallFixture } from "./_test-utils/live-call-fixture";
+import { geminiLive } from "./_utils/gemini-live-provider";
+import { gptLive } from "./_utils/gpt-live-provider";
+import { type LiveCallProvider } from "./_utils/live-call-provider";
+import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
+import { connectLanguageConversation } from "./connect-language-conversation";
+import { endLiveCall } from "./end-live-call";
+import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
+
+const GEMINI = "google/gemini-live-1";
+const GPT = "openai/gpt-live-1.1";
+const GEMINI_FIRST = [geminiLive, gptLive];
+const GPT_FIRST = [gptLive, geminiLive];
+
+async function reserve(conversationId: string, providers: readonly LiveCallProvider[]) {
+  const result = await connectLanguageConversation({
+    conversationId,
+    providers,
+    scheduleDeadline: async () => null,
+  });
+
+  if (result.status !== "ready") {
+    throw new Error(`Expected a reservation, got ${result.status}`);
+  }
+
+  return result.setup.connectionId;
+}
+
+async function call(providers: readonly LiveCallProvider[] = GEMINI_FIRST) {
+  const { conversation, user } = await liveCallFixture({ minutes: 2 });
+  mockSession(user.id);
+  const connectionId = await reserve(conversation.id, providers);
+
+  const offer = () =>
+    redeemLiveCallSdp({
+      connectionId,
+      conversationId: conversation.id,
+      input: { sdp: "test-offer" },
+      providers,
+    });
+
+  return { connectionId, conversation, offer, user };
+}
+
+function connection(id: string) {
+  return prisma.liveCallConnection.findUniqueOrThrow({ where: { id } });
+}
+
+function geminiIsDown() {
+  vi.mocked(createGeminiLiveSession).mockRejectedValue(new Error("Google refused the call (503)"));
+}
+
+describe("a live call's fallback", () => {
+  beforeEach(() => {
+    freezeClock();
+    vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
+  });
+
+  it("follows the order of the models list, so swapping two lines changes the default", () => {
+    expect(LIVE_CALL_PROVIDERS.map((provider) => provider.model)).toStrictEqual([
+      ...LIVE_CONVERSATION_MODELS,
+    ]);
+  });
+
+  it("answers with the first model, and never asks the second", async () => {
+    const { connectionId, conversation, offer } = await call();
+
+    await expect(offer()).resolves.toMatchObject({ protocol: "gemini-live", status: "ready" });
+
+    await expect(connection(connectionId)).resolves.toMatchObject({
+      liveModel: GEMINI,
+      state: "live",
+    });
+
+    await expect(
+      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversation.id } }),
+    ).resolves.toMatchObject({ liveModel: GEMINI });
+
+    expect(createGptLiveSession).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { fail: () => geminiIsDown(), when: "it can't make the session" },
+    {
+      fail: () => vi.mocked(connectGeminiLiveSession).mockRejectedValue(new Error("502")),
+      when: "it made the session and then can't answer the offer",
+    },
+  ])("gives the same offer to the second model when $when", async ({ fail }) => {
+    const { connectionId, conversation, offer, user } = await call();
+    fail();
+
+    const answer = await offer();
+
+    expect(answer).toMatchObject({ protocol: "gpt-live", sdp: "test-answer", status: "ready" });
+
+    expect(vi.mocked(createGptLiveSession).mock.lastCall?.[0]).toMatchObject({
+      instructions: expect.stringContaining("Delegation policy:"),
+      sdp: "test-offer",
+    });
+
+    const row = await connection(connectionId);
+
+    expect(row).toMatchObject({ liveModel: GPT, startedAt: new Date(), state: "live" });
+    expect(row.providerSessionId).toMatch(/^gpt-/u);
+
+    await expect(
+      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversation.id } }),
+    ).resolves.toMatchObject({ liveModel: GPT });
+
+    // One reservation, and the learner pays for the time they were on, at the price of who took it.
+    vi.setSystemTime(new Date(Date.now() + 60 * MS_PER_SECOND));
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("hungUp");
+    await endLiveCall({ connectionId, reason: "learner" });
+
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+    ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(60), seconds: 60 }]);
+  });
+
+  it("reserves enough for whichever model takes the call", async () => {
+    const { connectionId } = await call();
+
+    await expect(connection(connectionId)).resolves.toMatchObject({
+      costMicros: getLiveCallReservationMicros(120),
+    });
+
+    expect(getLiveCallReservationMicros(120)).toBeGreaterThanOrEqual(
+      Math.max(getGptLiveCostMicros(165), getGeminiLiveCostMicros(165)),
+    );
+  });
+
+  it("starts on the second model without a key for the first", async () => {
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
+    const { offer } = await call();
+
+    await expect(offer()).resolves.toMatchObject({ protocol: "gpt-live", status: "ready" });
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
+  });
+
+  it("works the other way around: GPT-Live first, Gemini Live when it fails", async () => {
+    const { connectionId, offer } = await call(GPT_FIRST);
+    vi.mocked(createGptLiveSession).mockRejectedValue(new Error("OpenAI is down (500)"));
+
+    await expect(offer()).resolves.toMatchObject({ protocol: "gemini-live", status: "ready" });
+
+    await expect(connection(connectionId)).resolves.toMatchObject({
+      liveModel: GEMINI,
+      state: "live",
+    });
+
+    expect(recordGptLiveUsage).not.toHaveBeenCalled();
+  });
+
+  it("records what a start that never answered may have cost, without charging the learner", async () => {
+    const { offer, user } = await call(GPT_FIRST);
+
+    vi.mocked(createGptLiveSession).mockRejectedValue(
+      new DOMException("The operation timed out.", "TimeoutError"),
+    );
+
+    await offer();
+
+    expect(recordGptLiveUsage).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ seconds: 28 }),
+    );
+
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+    ).resolves.toMatchObject([{ costMicros: getLiveCallReservationMicros(120) }]);
+  });
+
+  it("fails the start once, free for the learner, when no model can take it", async () => {
+    const { connectionId, offer, user } = await call();
+    geminiIsDown();
+    vi.mocked(createGptLiveSession).mockRejectedValue(new Error("OpenAI is down (500)"));
+
+    await expect(offer()).resolves.toMatchObject({ status: "retryable" });
+    await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
+
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+    ).resolves.toMatchObject([{ seconds: 0 }]);
+  });
+
+  it("doesn't hand a call over that the learner ended meanwhile", async () => {
+    const { connectionId, offer } = await call();
+
+    vi.mocked(createGeminiLiveSession).mockImplementation(async () => {
+      await endLiveCall({ connectionId, reason: "learner" });
+      throw new Error("Google refused the call (503)");
+    });
+
+    await expect(offer()).resolves.toStrictEqual({ status: "previousConnectionClosing" });
+    expect(createGptLiveSession).not.toHaveBeenCalled();
+  });
+
+  it("drops an answer from the first model that comes after the second took over", async () => {
+    const { connectionId, conversation, offer } = await call();
+    const late = Promise.withResolvers<boolean>();
+    const saves: Promise<boolean>[] = [];
+
+    // Its request was given up on, yet Google made the session and says so later.
+    const slowGemini: LiveCallProvider = {
+      ...geminiLive,
+      open: (_call, save) => {
+        saves.push(late.promise.then(() => save("late-session")));
+        return Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
+      },
+    };
+
+    await redeemLiveCallSdp({
+      connectionId,
+      conversationId: conversation.id,
+      input: { sdp: "test-offer" },
+      providers: [slowGemini, gptLive],
+    });
+
+    late.resolve(true);
+
+    await expect(Promise.all(saves)).resolves.toStrictEqual([false]);
+
+    const row = await connection(connectionId);
+
+    expect(row).toMatchObject({ liveModel: GPT, state: "live" });
+    expect(row.providerSessionId).toMatch(/^gpt-/u);
+    await expect(offer()).resolves.toStrictEqual({ status: "connectionUsed" });
+  });
+
+  it("asks before hanging up a GPT-Live call in another conversation, unless its app vanished", async () => {
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
+    const { connectionId, conversation, offer, user } = await call();
+    await offer();
+    const other = await anotherLiveConversation({ userId: user.id });
+
+    const start = () =>
+      connectLanguageConversation({ conversationId: other.id, scheduleDeadline: async () => null });
+
+    vi.mocked(isGptLiveSessionOn).mockResolvedValue(true);
+
+    await expect(start()).resolves.toStrictEqual({
+      connectionId,
+      conversationId: conversation.id,
+      status: "callInProgress",
+    });
+
+    expect(hangUpGptLiveSession).not.toHaveBeenCalled();
+
+    vi.mocked(isGptLiveSessionOn).mockResolvedValue(false);
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
+
+    await expect(start()).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("pauses calls only without any model to take them", async () => {
+    vi.mocked(isGptLiveAvailable).mockReturnValue(false);
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
+    const { conversation, user } = await liveCallFixture({ minutes: 2 });
+    mockSession(user.id);
+
+    await expect(
+      connectLanguageConversation({
+        conversationId: conversation.id,
+        scheduleDeadline: async () => null,
+      }),
+    ).resolves.toStrictEqual({ status: "callsPaused" });
+  });
+});

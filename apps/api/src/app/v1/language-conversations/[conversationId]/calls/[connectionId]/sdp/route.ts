@@ -2,7 +2,10 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationRefusalError } from "@/lib/language-errors";
 import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { liveCallSdpInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import {
+  type LiveCallSdpResponse,
+  liveCallSdpInputSchema,
+} from "@zoonk/core/language/conversations/conversation-contract";
 import { redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-live-call-sdp";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -22,7 +25,7 @@ async function redeemSdp(
   }
 
   return NextResponse.json(
-    { sdp: result.sdp },
+    { protocol: result.protocol, sdp: result.sdp } satisfies LiveCallSdpResponse,
     { headers: { "Cache-Control": "no-store" }, status: 201 },
   );
 }

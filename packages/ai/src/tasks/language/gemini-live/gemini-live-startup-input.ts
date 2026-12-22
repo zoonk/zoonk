@@ -1,4 +1,4 @@
-export type LiveCallTurn = { speaker: "character" | "learner"; text: string };
+import { type LiveCallTurn } from "../_utils/live-call-turn";
 
 /** Every reply bills the call so far again, so only its most recent turns go. */
 const MAX_TOKENS = 8192;
@@ -19,7 +19,7 @@ function toStep({ speaker, text }: LiveCallTurn) {
   };
 }
 
-export function getLiveCallStartupInput(turns: readonly LiveCallTurn[]) {
+export function getGeminiLiveStartupInput(turns: readonly LiveCallTurn[]) {
   const tokens = turns.map((turn) => countTokens(turn.text));
 
   const start = turns.findIndex(

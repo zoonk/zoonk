@@ -1,4 +1,4 @@
-import { type LiveCallTurn } from "../_utils/live-call-startup-input";
+import { type LiveCallTurn } from "../_utils/live-call-turn";
 
 /** OpenAI takes at most 128 startup messages of 8,192 tokens in all: https://developers.openai.com/api/docs/guides/live-conversations */
 const MAX_ITEMS = 128;

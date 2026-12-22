@@ -3,7 +3,7 @@ import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { createGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -662,7 +662,7 @@ describe("language conversations", () => {
       runs: reviewRunsInline,
     });
 
-    const sessions = vi.mocked(createLiveCallSession).mock.calls.map(([session]) => session);
+    const sessions = vi.mocked(createGeminiLiveSession).mock.calls.map(([session]) => session);
 
     expect(sessions).toHaveLength(2);
 
@@ -706,7 +706,7 @@ describe("language conversations", () => {
       status: "limitReached",
     });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
   });
 
   it("reads each turn once: a transcript sent again or at once asks no model, a longer one only its new turns", async () => {

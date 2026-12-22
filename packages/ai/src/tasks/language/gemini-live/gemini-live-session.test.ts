@@ -1,26 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { blockTestProviderFetch } from "../../_utils/block-test-provider-fetch";
-import { openLiveCallSocket } from "./_utils/live-call-provider";
+import { blockTestProviderFetch } from "../../../_utils/block-test-provider-fetch";
+import { openGeminiLiveSocket } from "./gemini-live-api";
 import {
-  closeLiveCallSession,
-  connectLiveCallSession,
-  createLiveCallSession,
-} from "./live-call-session";
-import type * as LiveCallProvider from "./_utils/live-call-provider";
+  closeGeminiLiveSession,
+  connectGeminiLiveSession,
+  createGeminiLiveSession,
+} from "./gemini-live-session";
+import type * as GeminiLiveApi from "./gemini-live-api";
 
 vi.mock("server-only", () => ({}));
 
 /** Only the network is replaced: Google's answers below are the ones it gave on real calls. */
-vi.mock("./_utils/live-call-provider", async (importOriginal) => {
-  const original = await importOriginal<typeof LiveCallProvider>();
-  return { ...original, openLiveCallSocket: vi.fn() };
+vi.mock("./gemini-live-api", async (importOriginal) => {
+  const original = await importOriginal<typeof GeminiLiveApi>();
+  return { ...original, openGeminiLiveSocket: vi.fn() };
 });
 
-vi.mock("../../_utils/block-test-provider-fetch", () => ({ blockTestProviderFetch: vi.fn() }));
+vi.mock("../../../_utils/block-test-provider-fetch", () => ({ blockTestProviderFetch: vi.fn() }));
 
 const SESSION = {
   instructions: "Be Linda.",
   pace: "conversation" as const,
+  signal: new AbortController().signal,
   turns: [],
   voice: { language: "en-US", voice: "callirrhoe" },
 };
@@ -56,7 +57,7 @@ class FakeSocket extends EventTarget {
 function googleSays(reply: (event: { event_type: string }) => object | null) {
   const opened: FakeSocket[] = [];
 
-  vi.mocked(openLiveCallSocket).mockImplementation(() => {
+  vi.mocked(openGeminiLiveSocket).mockImplementation(() => {
     const socket = new FakeSocket(reply);
     opened.push(socket);
     return socket as unknown as WebSocket;
@@ -69,7 +70,7 @@ function refusal(message: string) {
   return { error: { code: "invalid_request", message }, event_type: "error" };
 }
 
-describe("a live call session", () => {
+describe("a Gemini Live session", () => {
   beforeEach(() => {
     vi.mocked(blockTestProviderFetch).mockReset();
   });
@@ -77,9 +78,9 @@ describe("a live call session", () => {
   it("fixes the character's instructions, voice and patience, and carries on a call silently", async () => {
     vi.mocked(blockTestProviderFetch).mockImplementation(async () => answer(200, { id: "v1_abc" }));
 
-    await expect(createLiveCallSession(SESSION)).resolves.toBe("v1_abc");
+    await expect(createGeminiLiveSession(SESSION)).resolves.toBe("v1_abc");
 
-    await createLiveCallSession({
+    await createGeminiLiveSession({
       ...SESSION,
       pace: "exam",
       turns: [{ speaker: "learner", text: "Is the room free?" }],
@@ -114,9 +115,9 @@ describe("a live call session", () => {
       .mockResolvedValueOnce(answer(502, "<!DOCTYPE html>"))
       .mockResolvedValueOnce(answer(200, { answer_sdp: "v=0" }));
 
-    await expect(connectLiveCallSession({ sdp: "offer", sessionId: "v1_abc" })).resolves.toBe(
-      "v=0",
-    );
+    await expect(
+      connectGeminiLiveSession({ sdp: "offer", sessionId: "v1_abc", signal: SESSION.signal }),
+    ).resolves.toBe("v=0");
 
     const [url, init] = vi.mocked(blockTestProviderFetch).mock.lastCall ?? [];
 
@@ -129,19 +130,19 @@ describe("a live call session", () => {
       .mockResolvedValueOnce(answer(200, { auth_token: "auth_tokens/abc" }))
       .mockImplementation(async () => answer(status, "no"));
 
-    await expect(connectLiveCallSession({ sdp: "offer", sessionId: "v1_abc" })).rejects.toThrow(
-      `(${status})`,
-    );
+    await expect(
+      connectGeminiLiveSession({ sdp: "offer", sessionId: "v1_abc", signal: SESSION.signal }),
+    ).rejects.toThrow(`(${status})`);
   });
 
   it("knows a call that's over, and one an app still holds", async () => {
     googleSays(() => refusal("Interaction has already ended and cannot be reconnected."));
 
-    await expect(closeLiveCallSession("v1_abc")).resolves.toBe("ended");
+    await expect(closeGeminiLiveSession("v1_abc")).resolves.toBe("ended");
 
     googleSays(() => refusal("another client is already connected"));
 
-    await expect(closeLiveCallSession("v1_abc")).resolves.toBe("held");
+    await expect(closeGeminiLiveSession("v1_abc")).resolves.toBe("held");
   });
 
   it("ends a call nobody is on", async () => {
@@ -150,7 +151,7 @@ describe("a live call session", () => {
         type === "interaction.connect" ? "interaction.connected" : "interaction.cancelled",
     }));
 
-    await expect(closeLiveCallSession("v1_abc")).resolves.toBe("ended");
+    await expect(closeGeminiLiveSession("v1_abc")).resolves.toBe("ended");
 
     expect(opened[0]?.sent).toStrictEqual([
       { event_type: "interaction.connect", id: "v1_abc" },
@@ -161,6 +162,6 @@ describe("a live call session", () => {
   it("never takes an answer it doesn't know for an ended call", async () => {
     googleSays(() => refusal("Internal error encountered."));
 
-    await expect(closeLiveCallSession("v1_abc")).rejects.toThrow("Internal error encountered.");
+    await expect(closeGeminiLiveSession("v1_abc")).rejects.toThrow("Internal error encountered.");
   });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 import { getGptLiveVoice } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
 import { prisma } from "@zoonk/db";
+import { gptLive } from "../_utils/gpt-live-provider";
 import { canServerHangUp } from "../_utils/live-call-providers";
 import {
   type ConnectLanguageConversationResult,
@@ -18,7 +19,6 @@ import {
   type GptLiveSdpInput,
   type GptLiveSetup,
 } from "./gpt-live-contract";
-import { gptLive } from "./gpt-live-provider";
 
 const OPENING_RETRY_MS = 5000;
 
@@ -57,7 +57,7 @@ export async function connectGptLiveCall({
 > {
   const result = await connectLanguageConversation({
     conversationId,
-    provider: gptLive,
+    providers: [gptLive],
     scheduleDeadline,
     takeover,
   });
@@ -100,7 +100,7 @@ export function redeemGptLiveSdp({
 }): Promise<RedeemLiveCallSdpResult> {
   const { sdp, sessionConfig } = input;
   const turns = sessionConfig?.providerOptions?.zoonk?.turns;
-  return redeemLiveCallSdp({ ...call, input: { sdp, turns }, provider: gptLive });
+  return redeemLiveCallSdp({ ...call, input: { sdp, turns }, providers: [gptLive] });
 }
 
 export async function endGptLiveCall(call: {

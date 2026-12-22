@@ -3,9 +3,9 @@
 import { type RefObject, useCallback } from "react";
 import { type CallLength } from "./live-call-clock";
 import { type CallEndingEvent } from "./live-call-ending-event";
-import { type LiveCallEvent } from "./live-call-events";
 import { type LiveCallSession } from "./live-call-session";
 import { type TranscriptTurn, addWords } from "./live-call-transcript";
+import { type LiveCallEvent } from "./live-call-wire";
 import { type LiveCallPhase } from "./use-call-controls";
 
 export function useCallEvents({

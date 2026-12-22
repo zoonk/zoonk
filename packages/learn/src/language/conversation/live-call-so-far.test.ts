@@ -8,8 +8,8 @@ import {
 import { type TranscriptTurn, addTypedReply, addWords } from "./live-call-transcript";
 
 const FIRST_CONNECTION: TranscriptTurn[] = [
-  { speaker: "character", text: "Hi, this is Sarah.", transcriptId: "tr_0" },
-  { speaker: "learner", text: "Is the flat free?", transcriptId: "tr_1" },
+  { speaker: "character", startMs: null, text: "Hi, this is Sarah.", transcriptId: "tr_0" },
+  { speaker: "learner", startMs: null, text: "Is the flat free?", transcriptId: "tr_1" },
 ];
 
 const NOTHING_YET: CallSoFar = {
@@ -54,8 +54,8 @@ describe(carryCallSoFar, () => {
       metLabels: ["Ask about the rent"],
       spokenMs: 400,
       turns: [
-        { speaker: "character", text: "Hi, this is Sarah.", transcriptId: null },
-        { speaker: "learner", text: "Is the flat free?", transcriptId: null },
+        { speaker: "character", startMs: null, text: "Hi, this is Sarah.", transcriptId: null },
+        { speaker: "learner", startMs: null, text: "Is the flat free?", transcriptId: null },
       ],
     });
   });
@@ -91,7 +91,12 @@ describe(toCallCompletion, () => {
   it("rounds the whole call's speech once: two 400 ms replies a drop apart make a second", () => {
     const before = carryFirstConnection();
 
-    const turns = addWords(before.turns, { id: "tr_0", speaker: "learner", text: "And the rent?" });
+    const turns = addWords(before.turns, {
+      id: "tr_0",
+      speaker: "learner",
+      startMs: null,
+      text: "And the rent?",
+    });
 
     const callSoFar = carryCallSoFar({
       ...before,

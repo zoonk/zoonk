@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type LiveCallTurn, getLiveCallStartupInput } from "./live-call-startup-input";
+import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { getGeminiLiveStartupInput } from "./gemini-live-startup-input";
 
 function turnsOf(count: number, text: string): LiveCallTurn[] {
   return Array.from({ length: count }, (_turn, index) => ({
@@ -8,10 +9,10 @@ function turnsOf(count: number, text: string): LiveCallTurn[] {
   }));
 }
 
-describe(getLiveCallStartupInput, () => {
+describe(getGeminiLiveStartupInput, () => {
   it("gives what each side said as their own words, in order", () => {
     expect(
-      getLiveCallStartupInput([
+      getGeminiLiveStartupInput([
         { speaker: "character", text: "Hi, this is Sarah." },
         { speaker: "learner", text: "Is the flat still free?" },
       ]),
@@ -24,12 +25,12 @@ describe(getLiveCallStartupInput, () => {
   it("keeps only the latest turns that fit, since every reply bills them again", () => {
     // Each turn is 1,010 bytes with its framing: eight fit 8,192 tokens, nine don't.
     const turns = turnsOf(20, "é".repeat(500));
-    const kept = getLiveCallStartupInput(turns).map((step) => step.content[0]?.text);
+    const kept = getGeminiLiveStartupInput(turns).map((step) => step.content[0]?.text);
 
     expect(kept).toStrictEqual(turns.slice(12).map((turn) => turn.text));
 
-    expect(getLiveCallStartupInput([{ speaker: "learner", text: "x".repeat(9000) }])).toHaveLength(
-      0,
-    );
+    expect(
+      getGeminiLiveStartupInput([{ speaker: "learner", text: "x".repeat(9000) }]),
+    ).toHaveLength(0);
   });
 });

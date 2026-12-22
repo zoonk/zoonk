@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { authenticatedCallFixture } from "@/workflows/calls/_test-utils/live-call-fixtures";
 import {
+  closeGeminiLiveSession,
+  createGeminiLiveSession,
+} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+import {
   createGptLiveSession,
   hangUpGptLiveSession,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import {
-  closeLiveCallSession,
-  createLiveCallSession,
-} from "@zoonk/ai/tasks/language/live-call-session";
 import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
@@ -22,14 +22,15 @@ vi.mock("@zoonk/ai/tasks/language/gpt-live/gpt-live-session", () => ({
   createGptLiveSession: vi.fn(),
   hangUpGptLiveSession: vi.fn(),
   isGptLiveAvailable: vi.fn(() => true),
+  isGptLiveSessionOn: vi.fn(async () => true),
   recordGptLiveUsage: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
-  closeLiveCallSession: vi.fn(),
-  connectLiveCallSession: vi.fn(),
-  createLiveCallSession: vi.fn(),
-  isLiveCallAvailable: vi.fn(() => true),
+vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+  closeGeminiLiveSession: vi.fn(),
+  connectGeminiLiveSession: vi.fn(),
+  createGeminiLiveSession: vi.fn(),
+  isGeminiLiveAvailable: vi.fn(() => true),
 }));
 
 const TURNS = [
@@ -120,7 +121,7 @@ async function openGeminiCall(conversationId: string) {
 /** The fields are v2.13.0's own, written out: those apps can't be changed to follow our schemas. */
 describe("the calls of the v2.13.0 store apps", () => {
   beforeEach(() => {
-    vi.mocked(createLiveCallSession).mockReset();
+    vi.mocked(createGeminiLiveSession).mockReset();
     vi.mocked(hangUpGptLiveSession).mockReset().mockResolvedValue("hungUp");
 
     vi.mocked(createGptLiveSession)
@@ -172,7 +173,7 @@ describe("the calls of the v2.13.0 store apps", () => {
       status: 201,
     });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
 
     const [[session] = []] = vi.mocked(createGptLiveSession).mock.calls;
 
@@ -252,7 +253,7 @@ describe("the calls of the v2.13.0 store apps", () => {
       },
     });
 
-    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
 
     await expect(connect(id, { takeover: true })).resolves.toMatchObject({
       json: { error: { code: "PREVIOUS_CONNECTION_CLOSING" } },
@@ -275,7 +276,7 @@ describe("the calls of the v2.13.0 store apps", () => {
       where: { id },
     });
 
-    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
 
     await expect(hangUp(conversationId, id)).resolves.toMatchObject({
       json: { error: { code: "PREVIOUS_CONNECTION_CLOSING" } },

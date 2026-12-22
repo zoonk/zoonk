@@ -1,58 +1,22 @@
+import { GEMINI_LIVE_MODEL } from "./gemini-live/gemini-live-model";
+import { GPT_LIVE_MODEL } from "./gpt-live/gpt-live-model";
+
 /**
- * Replaced GPT-Live-1.1 (22 Dec 2026). Asked to repeat 35 recordings of real people twice, it got 62
- * of 70 right to GPT-Live's 43, most of the gap on accented English. On 12 spoken calls with a 1 s
- * pause inside each line, it talked over 1 of 52 pauses to GPT-Live's 20 of 47 and passed every code
- * check to GPT-Live's 7 of 12, at $0.026 a minute to $0.058, answering in 1.63 s p50 to 1.16 s. Each
- * reply bills the whole call again, so a call costs more a minute the longer it runs: about $0.036
- * over six minutes, level with GPT-Live near 14. AI Gateway serves it only over a WebSocket whose
- * instructions the browser sends, and refuses these voice activity settings. No backup on another
- * provider: GPT-Live would need a second protocol, ending and price in each app.
+ * The models a live call tries, in order: the first is the default, and the next one takes a call it
+ * can't start. Swap them to change the default, for the apps already installed too: our server picks
+ * the model, and web, Apple and Android speak both. Another version of a model is one line in its
+ * own folder; another provider also needs a `LiveCallProvider` in core and a wire in each app.
+ *
+ * Compared on 22 Dec 2026, Gemini Live 1 against GPT-Live 1.1 (`speech_eagerness: "low"`):
+ * - 35 recordings of real people repeated right, twice: 62 of 70 against 43, most of the gap on
+ *   accented English (1.1 at the default eagerness).
+ * - 1 s pauses inside a spoken line talked over: 1 of 52 against 18 of 70 (20 of 47 at the default).
+ * - First words: 1.63 s p50 against 1.30 s.
+ * - A minute: $0.026 in a 2-minute call and $0.036 in a 6-minute one against $0.058. Each Gemini
+ *   reply bills the whole call again, so the two meet near 14 minutes.
  */
-export const LIVE_CONVERSATION_MODEL = "google/gemini-live-1";
+export const LIVE_CONVERSATION_MODELS = [GEMINI_LIVE_MODEL, GPT_LIVE_MODEL] as const;
 
-export type LiveConversationVoice = { language: string; voice: string };
+export type LiveConversationModel = (typeof LIVE_CONVERSATION_MODELS)[number];
 
-const LATIN_AMERICAN_SPANISH = { language: "es-MX", voice: "es-419-assistant-9" };
-
-/** Voices native to a variety, by language and country. */
-const NATIVE_VOICES: Readonly<Partial<Record<string, LiveConversationVoice>>> = {
-  "es-AR": { language: "es-AR", voice: "es-419-assistant-7" },
-  "es-ES": { language: "es-ES", voice: "es-es-assistant-4" },
-  "pt-BR": { language: "pt-BR", voice: "pt-br-assistant-5" },
-  "pt-PT": { language: "pt-PT", voice: "pt-pt-assistant-1" },
-};
-
-const MULTILINGUAL_VOICE = "callirrhoe";
-
-/** The countries whose English Google speaks with its own accent. */
-const ENGLISH_ACCENTS = new Set(["AU", "GB", "IN", "NG", "SG", "US"]);
-
-/** Without a language, Google's voices speak every language with an American accent. */
-export function getLiveConversationVoice({
-  targetLanguage,
-  targetRegion,
-}: {
-  targetLanguage: string;
-  targetRegion?: string | null;
-}): LiveConversationVoice {
-  const { language, region } = new Intl.Locale(targetLanguage).maximize();
-  const native = NATIVE_VOICES[`${language}-${targetRegion || region}`];
-
-  if (native) {
-    return native;
-  }
-
-  if (language === "es") {
-    return LATIN_AMERICAN_SPANISH;
-  }
-
-  const accent =
-    language === "en" && ENGLISH_ACCENTS.has(targetRegion ?? "") ? targetRegion : region;
-
-  return (
-    NATIVE_VOICES[`${language}-${region}`] ?? {
-      language: `${language}-${accent}`,
-      voice: MULTILINGUAL_VOICE,
-    }
-  );
-}
+export const LIVE_CONVERSATION_MODEL = LIVE_CONVERSATION_MODELS[0];

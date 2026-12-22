@@ -6,7 +6,7 @@ import {
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { LIVE_CALL_SDP_OFFER, languageGoalFixture } from "@zoonk/testing/fixtures/language";
-import { TEST_LIVE_SDP_ANSWER } from "../../../packages/e2e/src/live-call-provider";
+import { TEST_LIVE_SDP_ANSWER } from "../../../packages/e2e/src/live-call-providers";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 

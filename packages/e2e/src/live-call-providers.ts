@@ -67,13 +67,13 @@ function readField(answer: unknown, field: string): string {
 }
 
 /** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
-export function isLiveCallAvailable() {
+export function isGeminiLiveAvailable() {
   assertTestEnvironment();
   return true;
 }
 
 /** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
-export async function createLiveCallSession({
+export async function createGeminiLiveSession({
   turns,
 }: {
   turns: readonly { speaker: string; text: string }[];
@@ -83,7 +83,7 @@ export async function createLiveCallSession({
 }
 
 /** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
-export async function connectLiveCallSession({
+export async function connectGeminiLiveSession({
   sdp,
   sessionId,
 }: {
@@ -95,7 +95,48 @@ export async function connectLiveCallSession({
 }
 
 /** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
-export async function closeLiveCallSession(sessionId: string): Promise<"ended" | "held"> {
+export async function closeGeminiLiveSession(sessionId: string): Promise<"ended" | "held"> {
   const checked = await askBridge({ path: `/sessions/${sessionId}/check` });
   return checked && getString(checked.answer, "standing") === "held" ? "held" : "ended";
+}
+
+/** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
+export function isGptLiveAvailable() {
+  assertTestEnvironment();
+  return true;
+}
+
+/** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
+export async function createGptLiveSession({
+  sdp,
+  turns,
+}: {
+  sdp: string;
+  turns: readonly { speaker: string; text: string }[];
+}): Promise<{ sdp: string; sessionId: string }> {
+  const created = await askBridge({ body: { turns: turns.length }, path: "/sessions" });
+
+  if (!created) {
+    return { sdp: TEST_LIVE_SDP_ANSWER, sessionId: `live_e2e_${randomUUID()}` };
+  }
+
+  const sessionId = readField(created.answer, "sessionId");
+  const answered = await askBridge({ body: { sdp }, path: `/sessions/${sessionId}/gpt-live` });
+  return { sdp: readField(answered?.answer, "sdp"), sessionId };
+}
+
+/** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
+export async function hangUpGptLiveSession(sessionId: string): Promise<"alreadyEnded" | "hungUp"> {
+  return (await isGptLiveSessionOn(sessionId)) ? "hungUp" : "alreadyEnded";
+}
+
+/** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
+export async function isGptLiveSessionOn(sessionId: string): Promise<boolean> {
+  const checked = await askBridge({ path: `/sessions/${sessionId}/check` });
+  return checked !== null && getString(checked.answer, "standing") === "held";
+}
+
+/** @public Next E2E resolveAlias implements this compiler-owned provider interface. */
+export async function recordGptLiveUsage(): Promise<void> {
+  assertTestEnvironment();
 }

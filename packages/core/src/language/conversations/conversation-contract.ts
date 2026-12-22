@@ -275,8 +275,18 @@ export const liveCallSdpInputSchema = z
   .meta({ id: "LiveCallSdpInput" });
 export type LiveCallSdpInput = z.infer<typeof liveCallSdpInputSchema>;
 export const liveCallSdpResponseSchema = z
-  .object({ sdp: z.string() })
+  .object({
+    protocol: z
+      .enum(["gemini-live", "gpt-live"])
+      .meta({
+        description:
+          "What the model that took the call speaks on its `events` data channel. Any call can get either, so an app reads both",
+      }),
+    sdp: z.string(),
+  })
   .meta({ id: "LiveCallSdpResponse" });
+export type LiveCallSdpResponse = z.infer<typeof liveCallSdpResponseSchema>;
+export type LiveCallProtocol = LiveCallSdpResponse["protocol"];
 
 export const languageConversationObjectiveCheckInputSchema = z
   .strictObject({

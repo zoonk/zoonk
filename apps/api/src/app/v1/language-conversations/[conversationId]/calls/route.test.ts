@@ -3,11 +3,11 @@ import { authenticatedCallFixture } from "@/workflows/calls/_test-utils/live-cal
 import { liveCallDeadlineWorkflow } from "@/workflows/calls/live-call-deadline-workflow";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
-  closeLiveCallSession,
-  connectLiveCallSession,
-  createLiveCallSession,
-  isLiveCallAvailable,
-} from "@zoonk/ai/tasks/language/live-call-session";
+  closeGeminiLiveSession,
+  connectGeminiLiveSession,
+  createGeminiLiveSession,
+  isGeminiLiveAvailable,
+} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/entitlements/limits";
 import {
   languageConversationObjectiveCheckSchema,
@@ -27,11 +27,11 @@ import { POST as reserve } from "./route";
 
 vi.mock("@zoonk/ai/tasks/language/call-goodbye", () => ({ checkCallGoodbye: vi.fn() }));
 
-vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
-  closeLiveCallSession: vi.fn(),
-  connectLiveCallSession: vi.fn(),
-  createLiveCallSession: vi.fn(),
-  isLiveCallAvailable: vi.fn(),
+vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+  closeGeminiLiveSession: vi.fn(),
+  connectGeminiLiveSession: vi.fn(),
+  createGeminiLiveSession: vi.fn(),
+  isGeminiLiveAvailable: vi.fn(),
 }));
 
 function request(path: string, body?: unknown) {
@@ -76,11 +76,11 @@ async function setupOf(responsePromise: Promise<Response>) {
 
 describe("Live-call API adapters with real core and PostgreSQL", () => {
   beforeEach(() => {
-    vi.mocked(isLiveCallAvailable).mockReturnValue(true);
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(true);
 
-    vi.mocked(createLiveCallSession).mockImplementation(async () => randomUUID());
-    vi.mocked(connectLiveCallSession).mockResolvedValue("answer");
-    vi.mocked(closeLiveCallSession).mockReset().mockResolvedValue("ended");
+    vi.mocked(createGeminiLiveSession).mockImplementation(async () => randomUUID());
+    vi.mocked(connectGeminiLiveSession).mockResolvedValue("answer");
+    vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
   });
 
   it("reserves without spend, starts the deadline run, then redeems and ends once", async () => {
@@ -92,7 +92,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     const setup = languageConversationSetupSchema.parse(await response.json());
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
     expect(setup.seconds - setup.talkSeconds).toBe(LIVE_CALL_WRAP_UP_SECONDS);
 
     expect(start).toHaveBeenCalledWith(liveCallDeadlineWorkflow, [
@@ -103,15 +103,19 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     expect(answer.status).toBe(201);
     expect(answer.headers.get("Cache-Control")).toBe("no-store");
-    expect(liveCallSdpResponseSchema.parse(await answer.json())).toStrictEqual({ sdp: "answer" });
 
-    const [[connected] = []] = vi.mocked(connectLiveCallSession).mock.calls;
+    expect(liveCallSdpResponseSchema.parse(await answer.json())).toStrictEqual({
+      protocol: "gemini-live",
+      sdp: "answer",
+    });
+
+    const [[connected] = []] = vi.mocked(connectGeminiLiveSession).mock.calls;
 
     expect(connected?.sdp).toBe(LIVE_CALL_SDP_OFFER);
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(409);
     await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
     await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
-    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith(connected?.sessionId);
+    expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connected?.sessionId);
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
@@ -133,7 +137,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
       prisma.liveCallConnection.findFirstOrThrow({ where: { conversationId } }),
     ).resolves.toMatchObject({ costMicros: 0, endReason: "failed", state: "ended" });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
 
     expect(sent).toStrictEqual([
       {
@@ -150,7 +154,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     const { conversationId } = await authenticatedCallFixture();
     const setup = await setupOf(reserveCall(conversationId));
     const failure = new Error("Google is unavailable");
-    vi.mocked(createLiveCallSession).mockRejectedValueOnce(failure);
+    vi.mocked(createGeminiLiveSession).mockRejectedValueOnce(failure);
 
     const response = await redeemCall(conversationId, setup.connectionId);
 
@@ -171,12 +175,12 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     const { conversationId } = await authenticatedCallFixture();
     const reserved = await reserveCall(conversationId);
     const setup = languageConversationSetupSchema.parse(await reserved.json());
-    vi.mocked(isLiveCallAvailable).mockReturnValue(false);
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
     const response = await redeemCall(conversationId, setup.connectionId);
 
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ error: { code: "CALLS_PAUSED" } });
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
   });
 
   it("never makes the learner wait on Google to leave a call", async () => {
@@ -185,7 +189,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
 
-    vi.mocked(closeLiveCallSession).mockRejectedValue(new Error("Google is unavailable"));
+    vi.mocked(closeGeminiLiveSession).mockRejectedValue(new Error("Google is unavailable"));
 
     await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
 
@@ -208,7 +212,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     await expect(statusOf(redeemCall(conversationId, randomUUID(), instructed))).resolves.toBe(400);
 
     expect(start).not.toHaveBeenCalled();
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
   });
 
   it("refuses a malformed SDP offer before the provider-started state", async () => {
@@ -223,7 +227,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
     ).resolves.toMatchObject({ startedAt: null, state: "reserved" });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
   });
 

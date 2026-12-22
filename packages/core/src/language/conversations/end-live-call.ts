@@ -4,7 +4,8 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { getEndingCharge, secondsBetween } from "./_utils/live-call-money";
-import { type LiveCallClosing, getLiveCallProvider } from "./_utils/live-call-providers";
+import { type LiveCallClosing } from "./_utils/live-call-provider";
+import { getLiveCallProvider } from "./_utils/live-call-providers";
 import { settleLiveCall } from "./_utils/settle-live-call";
 
 /** `held`: an app is still connected, and only that app can end the call. */
@@ -50,7 +51,10 @@ async function settle({
       where: { id: connection.id },
     });
 
-    if (current.providerSessionId !== connection.providerSessionId) {
+    if (
+      current.providerSessionId !== connection.providerSessionId ||
+      current.liveModel !== connection.liveModel
+    ) {
       return "moved";
     }
 
@@ -110,7 +114,7 @@ export async function endLiveCall({
 
   const settled = await settle({ closing, connection, reason });
 
-  // The provider was given the call meanwhile, so what it said before, or wasn't asked, no longer holds.
+  // A provider was given the call meanwhile, so what was said before, or never asked, no longer holds.
   if (settled === "moved") {
     return endLiveCall({ connectionId, reason });
   }

@@ -1,83 +1,36 @@
 import "server-only";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { GPT_LIVE_MODEL } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
 import {
-  closeLiveCallSession,
-  connectLiveCallSession,
-  createLiveCallSession,
-  isLiveCallAvailable,
-} from "@zoonk/ai/tasks/language/live-call-session";
-import {
-  LIVE_CONVERSATION_MODEL,
-  type LiveConversationVoice,
+  LIVE_CONVERSATION_MODELS,
+  type LiveConversationModel,
 } from "@zoonk/ai/tasks/language/live-conversation-models";
-import { recordLiveConversationUsage } from "@zoonk/ai/tasks/language/live-conversation-usage";
 import { type LiveCallConnection } from "@zoonk/db";
-import { getLiveCallCostMicros } from "../../../entitlements/limits";
-import { type ConversationTurn } from "../conversation-contract";
-import { gptLive } from "../gpt-live/gpt-live-provider";
+import { geminiLive } from "./gemini-live-provider";
+import { gptLive } from "./gpt-live-provider";
+import { type LiveCallProvider } from "./live-call-provider";
 
-export type LiveCallClosing = "alreadyEnded" | "ended" | "held" | "hungUp";
-
-export type StartingLiveCall = {
-  instructions: string;
-  opening: string;
-  pace: "conversation" | "exam";
-  sdp: string;
-  targetLanguage: string;
-  turns: readonly ConversationTurn[];
-  voice: LiveConversationVoice;
+const PROVIDERS: Record<LiveConversationModel, LiveCallProvider> = {
+  [GEMINI_LIVE_MODEL]: geminiLive,
+  [GPT_LIVE_MODEL]: gptLive,
 };
 
-type LiveCallUsage = {
-  analytics?: { contentScope: "personal"; distinctId: string };
-  costMicros: number;
-  runId: string;
-  seconds: number;
-};
+/** What a call tries, in the order `LIVE_CONVERSATION_MODELS` says. */
+export const LIVE_CALL_PROVIDERS: readonly LiveCallProvider[] = LIVE_CONVERSATION_MODELS.map(
+  (model) => PROVIDERS[model],
+);
 
-export type LiveCallProvider = {
-  /** Its clock starts as the session is asked for, so a start that fails can cost too. */
-  billsFromCreation: boolean;
-  /**
-   * `hungUp`: someone was on it until now. `alreadyEnded`: nobody has been for a while. `held`: an
-   * app still is, and only that app can end the call. Rejects without proof.
-   */
-  close: (sessionId: string) => Promise<LiveCallClosing>;
-  delegates: boolean;
-  getCostMicros: (seconds: number) => number;
-  isAvailable: () => boolean;
-  model: string;
-  /** Answers the app's offer. `save` keeps the session's name, and says no once the call is unwanted. */
-  open: (
-    call: StartingLiveCall,
-    save: (sessionId: string) => Promise<boolean>,
-  ) => Promise<{ sdp: string; sessionId: string } | null>;
-  recordUsage: (usage: LiveCallUsage) => Promise<void>;
-};
+/** Calls pause only once no provider can take one. */
+export function areLiveCallsAvailable(): boolean {
+  return LIVE_CALL_PROVIDERS.some((provider) => provider.isAvailable());
+}
 
-export const geminiLive: LiveCallProvider = {
-  billsFromCreation: false,
-  close: closeLiveCallSession,
-  delegates: false,
-  getCostMicros: getLiveCallCostMicros,
-  isAvailable: isLiveCallAvailable,
-  model: LIVE_CONVERSATION_MODEL,
-  async open({ instructions, pace, sdp, turns, voice }, save) {
-    const sessionId = await createLiveCallSession({ instructions, pace, turns, voice });
-
-    // Saved before the app can connect, so no call Google bills is one we can't name.
-    return (await save(sessionId))
-      ? { sdp: await connectLiveCallSession({ sdp, sessionId }), sessionId }
-      : null;
-  },
-  recordUsage: ({ analytics, costMicros, runId }) =>
-    recordLiveConversationUsage({ analytics, costMicros, runId }),
-};
-
+/** By maker, so a call keeps its provider when its model's version moves on; null is an older row. */
 export function getLiveCallProvider(model: string | null): LiveCallProvider {
-  return model === geminiLive.model ? geminiLive : gptLive;
+  return model?.startsWith("google/") ? geminiLive : gptLive;
 }
 
 /** Only GPT-Live lets the server end a call an app is on. */
 export function canServerHangUp({ liveModel }: Pick<LiveCallConnection, "liveModel">): boolean {
-  return getLiveCallProvider(liveModel) === gptLive;
+  return getLiveCallProvider(liveModel).isOn !== null;
 }

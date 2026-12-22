@@ -4,7 +4,7 @@ import {
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { MAX_SPOKEN_SECONDS } from "@zoonk/core/language/conversations/conversation-turn-limits";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type TranscriptTurn, toConversationTurns } from "./live-call-transcript";
+import { type TranscriptTurn, joinTurns, toConversationTurns } from "./live-call-transcript";
 
 /**
  * What "Call again" hands the next connection, in memory only, once a connection of the call went
@@ -51,7 +51,7 @@ export function carryCallSoFar({
     examCuesSent,
     metLabels,
     spokenMs: before.spokenMs + spokenMs,
-    turns: turns.map((turn) => ({ ...turn, transcriptId: null })),
+    turns: joinTurns(turns).map((turn) => ({ ...turn, startMs: null, transcriptId: null })),
   };
 }
 

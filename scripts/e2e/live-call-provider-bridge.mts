@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { type IncomingMessage, type ServerResponse, createServer } from "node:http";
 import { text } from "node:stream/consumers";
-import { TEST_LIVE_SDP_ANSWER } from "../../packages/e2e/src/live-call-provider.ts";
+import { TEST_LIVE_SDP_ANSWER } from "../../packages/e2e/src/live-call-providers.ts";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const HTTP_UNAVAILABLE = 503;
+
+/** An offer named so can only be answered by GPT-Live. */
+const GEMINI_DOWN = "e2e-gemini-down";
 
 const STANDINGS = ["ended", "held", "error"] as const;
 
@@ -123,7 +126,12 @@ function runOperation({
   response: ServerResponse;
   session: Session;
 }) {
-  if (operation === "webrtc" && body.sdp) {
+  if (operation === "webrtc" && body.sdp?.includes(GEMINI_DOWN)) {
+    json(response, { error: "Gemini Live is down" }, HTTP_UNAVAILABLE);
+    return;
+  }
+
+  if ((operation === "webrtc" || operation === "gpt-live") && body.sdp) {
     connectSession({ response, sdp: body.sdp, session });
     return;
   }

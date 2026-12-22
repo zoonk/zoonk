@@ -17,10 +17,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
-vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
-  closeLiveCallSession: vi.fn(async () => "ended"),
-  createLiveCallSession: vi.fn(),
-  isLiveCallAvailable: vi.fn(() => true),
+vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+  closeGeminiLiveSession: vi.fn(async () => "ended"),
+  createGeminiLiveSession: vi.fn(),
+  isGeminiLiveAvailable: vi.fn(() => true),
 }));
 
 vi.mock("@zoonk/ai/tasks/language/conversation-feedback", () => ({

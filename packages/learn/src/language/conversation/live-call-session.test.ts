@@ -49,7 +49,9 @@ class FakePeer extends EventTarget {
   };
 }
 
-function installWebRtc(response = () => Response.json({ sdp: "remote-answer" })) {
+function installWebRtc(
+  response = () => Response.json({ protocol: "gemini-live", sdp: "remote-answer" }),
+) {
   vi.stubGlobal("RTCPeerConnection", FakePeer);
 
   vi.stubGlobal(
@@ -96,7 +98,7 @@ describe(createLiveCallSession, () => {
     });
 
     expect(onEvent).toHaveBeenCalledExactlyOnceWith({ type: "connected" });
-    expect(session.sendText("Say hello.")).toBe(true);
+    expect(session.say("Say hello.")).toBe(true);
 
     expect(JSON.parse(FakePeer.last?.opened.send.mock.lastCall?.[0])).toStrictEqual({
       content: [{ text: "Say hello.", type: "text" }],
@@ -104,6 +106,30 @@ describe(createLiveCallSession, () => {
     });
 
     expect(onLost).not.toHaveBeenCalled();
+  });
+
+  it("talks to GPT-Live on the app's own channel when that's who took the call", async () => {
+    const stream = installWebRtc(() => Response.json({ protocol: "gpt-live", sdp: "answer" }));
+    const { onEvent, session } = openSession();
+    // OpenAI opens no channel of its own.
+    const opens = vi.spyOn(FakePeer.prototype, "dispatchEvent").mockReturnValue(true);
+    onTestFinished(() => opens.mockRestore());
+    await session.connect(stream);
+    onEvent.mockClear();
+
+    FakePeer.last?.offered.open();
+    FakePeer.last?.offered.emit({ type: "session.started" });
+
+    expect(onEvent).toHaveBeenCalledExactlyOnceWith({ type: "connected" });
+    expect(session.instruct("Move on to part two.")).toBe(true);
+
+    expect(JSON.parse(FakePeer.last?.offered.send.mock.lastCall?.[0])).toStrictEqual({
+      content: "Move on to part two.",
+      delegation_id: null,
+      type: "session.instructions.append",
+    });
+
+    session.close();
   });
 
   it("says once that a call dropped, and nothing when the app closed it", async () => {
@@ -122,14 +148,14 @@ describe(createLiveCallSession, () => {
     expect(ended.onLost).not.toHaveBeenCalled();
   });
 
-  it("gives up on a call Google takes in but never connects", async () => {
+  it("gives up on a call a model takes in but never connects", async () => {
     vi.useFakeTimers();
     onTestFinished(() => void vi.useRealTimers());
     const stream = installWebRtc();
     const { onLost, session } = openSession();
     vi.spyOn(FakeChannel.prototype, "emit").mockImplementationOnce(() => null);
     await session.connect(stream);
-    vi.advanceTimersByTime(25_000);
+    vi.advanceTimersByTime(30_000);
 
     expect(onLost).toHaveBeenCalledOnce();
   });

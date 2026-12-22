@@ -1,9 +1,37 @@
-import { prisma } from "@zoonk/db";
+import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { endLiveCall } from "../end-live-call";
 import { type LiveCallRefusal } from "../live-call-contract";
-import { canServerHangUp } from "./live-call-providers";
+import { getLiveCallProvider } from "./live-call-providers";
+
+/** A call still starting has nobody to ask about yet; one whose app vanished cuts nobody off. */
+async function wouldCutOff({
+  liveModel,
+  providerSessionId,
+  state,
+}: LiveCallConnection): Promise<boolean> {
+  const { isOn } = getLiveCallProvider(liveModel);
+
+  if (!isOn || state === "reserved") {
+    return false;
+  }
+
+  if (!providerSessionId) {
+    return true;
+  }
+
+  const { data, error } = await safeAsync(() => isOn(providerSessionId));
+
+  if (error) {
+    logWarning(
+      "[live-calls] The provider didn't say whether an earlier call is on; it counts as on:",
+      { error },
+    );
+  }
+
+  return data ?? true;
+}
 
 /**
  * Ends what the learner's earlier calls left open. A call that dropped can stay held for most of a
@@ -33,13 +61,8 @@ export async function endPreviousLiveCall({
         status: "callInProgress" as const,
       };
 
-      // Hanging up a call that's on would cut the learner off there, so they say so first.
-      if (
-        elsewhere &&
-        !takeover &&
-        connection.state !== "reserved" &&
-        canServerHangUp(connection)
-      ) {
+      // Hanging up a call that's on would cut the learner off there, so they end it there first.
+      if (elsewhere && !takeover && (await wouldCutOff(connection))) {
         return refusal;
       }
 

@@ -58,7 +58,7 @@ export function useCallEnding({
         if (command.type === "hangUp") {
           onHangUp(command.reason);
         } else {
-          call.session.sendText(call.length.script.cues[command.cue]);
+          call.session.say(call.length.script.cues[command.cue]);
           onCue();
         }
       }
@@ -137,7 +137,7 @@ export function useCallEnding({
       // An exam's cue starts the character talking, so it waits for a gap, and stays due until then.
       const open = call.state.greeted && !call.state.reason && canSendCue(call.state, at);
 
-      if (due && open && call.session.sendText(due.cue.say)) {
+      if (due && open && call.session.instruct(due.cue.say)) {
         examCuesSent.current = due.sent;
         onCue();
       }

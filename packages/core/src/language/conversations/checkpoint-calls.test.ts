@@ -1,5 +1,5 @@
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { createGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
@@ -152,7 +152,7 @@ describe("language checkpoint calls", () => {
     });
 
     expect(readBlockPayload(paused).timing).toMatchObject({ activeAt: null, elapsedMs: 20_000 });
-    expect(createLiveCallSession).toHaveBeenCalledOnce();
+    expect(createGeminiLiveSession).toHaveBeenCalledOnce();
   });
 
   it("keeps a phase call the learner started open after Plus lapses, and locks one not started", async () => {

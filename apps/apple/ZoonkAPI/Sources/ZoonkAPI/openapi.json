@@ -7312,7 +7312,7 @@
     },
     "/language-conversations/{conversationId}/calls/{connectionId}/sdp": {
       "post": {
-        "description": "Redeems the owned reservation once, within a minute of reserving it, for a server-created Gemini Live WebRTC session. Rechecks Plus and that calls aren't paused. A reservation past its minute, or one a newer start ended, returns CONNECTION_EXPIRED. The server owns the session's configuration; `turns`, the call so far, is read only when the connection continues the call. An offer without the lines of a WebRTC audio offer is refused (400) before any provider work. When the start fails (CALL_RETRYABLE), the reservation ends: reserve again. A start that's no longer wanted (the call was ended, replaced or completed meanwhile) gets no answer. Apply the returned SDP answer to the peer. The SDP offer needs an `events` data channel; the call's events come on the channel the provider then opens with the same label. Audio uses WebRTC media tracks, and disabling the track mutes the learner. No provider key or token is returned.",
+        "description": "Redeems the owned reservation once, within a minute of reserving it, for a server-created WebRTC session with a live voice model. The server picks the model and tries the next one with the same offer when the first can't start the call, so the answer can take 25 s; `protocol` says which one took it, and any call can get either. Rechecks Plus and that calls aren't paused. A reservation past its minute, or one a newer start ended, returns CONNECTION_EXPIRED. The server owns the session's configuration; `turns`, the call so far, is read only when the connection continues the call. An offer without the lines of a WebRTC audio offer is refused (400) before any provider work. When no model can start it (CALL_RETRYABLE), the reservation ends: reserve again. A start that's no longer wanted (the call was ended, replaced or completed meanwhile) gets no answer. Apply the returned SDP answer to the peer. The SDP offer needs an `events` data channel. The call's events come on it with `gpt-live`, and with `gemini-live` on the channel the provider then opens with the same label: listen to both, and send on the latest. Audio uses WebRTC media tracks, and disabling the track mutes the learner. No provider key or token is returned.",
         "operationId": "answerConversationCall",
         "security": [
           {
@@ -45317,11 +45317,21 @@
       "LiveCallSdpResponse": {
         "type": "object",
         "properties": {
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "gemini-live",
+              "gpt-live",
+              "__unknown_api_value__"
+            ],
+            "description": "What the model that took the call speaks on its `events` data channel. Any call can get either, so an app reads both"
+          },
           "sdp": {
             "type": "string"
           }
         },
         "required": [
+          "protocol",
           "sdp"
         ]
       },

@@ -12,7 +12,8 @@ import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { type LiveCallProvider, geminiLive } from "./_utils/live-call-providers";
+import { type LiveCallProvider } from "./_utils/live-call-provider";
+import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
 import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 import { findOwnedConversation } from "./get-language-conversation";
@@ -64,15 +65,33 @@ async function startCheckpointBlock(
   return started.status === "ready" ? null : started;
 }
 
+async function scheduleEnd({
+  connection,
+  scheduleDeadline,
+}: {
+  connection: LiveCallConnection;
+  scheduleDeadline: LiveCallDeadlineScheduler;
+}): Promise<Error | null> {
+  const { error } = await safeAsync(() =>
+    scheduleDeadline({ connectionId: connection.id, deadlineAt: connection.deadlineAt }),
+  );
+
+  if (error) {
+    await endLiveCall({ connectionId: connection.id, reason: "failed" });
+  }
+
+  return error;
+}
+
 /** The deadline scheduler must start before returning the reservation; failure ends the reservation. */
 export async function connectLanguageConversation({
   conversationId,
-  provider = geminiLive,
+  providers = LIVE_CALL_PROVIDERS,
   scheduleDeadline,
   takeover = false,
 }: {
   conversationId: string;
-  provider?: LiveCallProvider;
+  providers?: readonly LiveCallProvider[];
   scheduleDeadline: LiveCallDeadlineScheduler;
   /** End the learner's call in another conversation first, where its provider lets the server. */
   takeover?: boolean;
@@ -99,7 +118,9 @@ export async function connectLanguageConversation({
     return { status: "plusRequired" };
   }
 
-  if (!provider.isAvailable()) {
+  const provider = providers.find((candidate) => candidate.isAvailable());
+
+  if (!provider) {
     return { status: "callsPaused" };
   }
 
@@ -131,13 +152,10 @@ export async function connectLanguageConversation({
   const { connection } = result;
   revalidateCacheTags([getAllowanceCacheTag(viewer.userId)]);
 
-  const scheduled = await safeAsync(() =>
-    scheduleDeadline({ connectionId: connection.id, deadlineAt: connection.deadlineAt }),
-  );
+  const error = await scheduleEnd({ connection, scheduleDeadline });
 
-  if (scheduled.error) {
-    await endLiveCall({ connectionId: connection.id, reason: "failed" });
-    return { error: scheduled.error, status: "retryable" };
+  if (error) {
+    return { error, status: "retryable" };
   }
 
   return {

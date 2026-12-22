@@ -1,12 +1,15 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
-import { createGptLiveSession } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import {
-  closeLiveCallSession,
-  connectLiveCallSession,
-  createLiveCallSession,
-  isLiveCallAvailable,
-} from "@zoonk/ai/tasks/language/live-call-session";
+  closeGeminiLiveSession,
+  connectGeminiLiveSession,
+  createGeminiLiveSession,
+  isGeminiLiveAvailable,
+} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+import {
+  createGptLiveSession,
+  isGptLiveAvailable,
+} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -20,7 +23,7 @@ import {
   LIVE_CALL_WRAP_UP_SECONDS,
   getCallMonthlyBudgetMicros,
   getDailySpendBudgetMicros,
-  getLiveCallCostMicros,
+  getGeminiLiveCostMicros,
   getLiveCallReservationMicros,
 } from "../../entitlements/limits";
 import {
@@ -91,7 +94,7 @@ const NEW_TURNS: ConversationTurn[] = [
 ];
 
 function lastCreation() {
-  return vi.mocked(createLiveCallSession).mock.lastCall?.[0];
+  return vi.mocked(createGeminiLiveSession).mock.lastCall?.[0];
 }
 
 function checkGoodbye(
@@ -175,7 +178,7 @@ async function costMicrosSpent(userId: string): Promise<number | null> {
 
 function pendingCreation() {
   const creation = Promise.withResolvers<string>();
-  vi.mocked(createLiveCallSession).mockReturnValueOnce(creation.promise);
+  vi.mocked(createGeminiLiveSession).mockReturnValueOnce(creation.promise);
   return creation;
 }
 
@@ -183,11 +186,13 @@ describe("live calls", () => {
   beforeEach(async () => {
     freezeClock();
     vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
-    vi.mocked(isLiveCallAvailable).mockReturnValue(true);
-    vi.mocked(closeLiveCallSession).mockReset().mockResolvedValue("ended");
-    vi.mocked(connectLiveCallSession).mockReset().mockResolvedValue("test-answer");
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(true);
+    // One provider here; `live-call-fallback.test.ts` has both.
+    vi.mocked(isGptLiveAvailable).mockReturnValue(false);
+    vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
+    vi.mocked(connectGeminiLiveSession).mockReset().mockResolvedValue("test-answer");
 
-    vi.mocked(createLiveCallSession)
+    vi.mocked(createGeminiLiveSession)
       .mockReset()
       .mockImplementation(async () => `session-${crypto.randomUUID()}`);
   });
@@ -251,7 +256,7 @@ describe("live calls", () => {
 
     await expect(callSecondsUsed(user.id)).resolves.toBe(80 + TWO_MINUTES);
     await expect(prisma.liveCallConnection.count({ where: { userId: user.id } })).resolves.toBe(1);
-    expect(createLiveCallSession).toHaveBeenCalledOnce();
+    expect(createGeminiLiveSession).toHaveBeenCalledOnce();
   });
 
   it.each([
@@ -282,7 +287,7 @@ describe("live calls", () => {
 
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "plusRequired" });
     await expect(prisma.liveCallConnection.count({ where: { userId: user.id } })).resolves.toBe(0);
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
   });
 
   it("[1] lets a learner at the limit finish a dropped call: the reconnect holds what's left of its talk window, then the next start is refused", async () => {
@@ -410,7 +415,7 @@ describe("live calls", () => {
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 80, userId: user.id });
     const refused = await reserved(conversation.id);
 
-    vi.mocked(createLiveCallSession).mockRejectedValueOnce(
+    vi.mocked(createGeminiLiveSession).mockRejectedValueOnce(
       new Error("Google refused the call (429)"),
     );
 
@@ -458,6 +463,7 @@ describe("live calls", () => {
     expect(lastCreation()?.instructions).not.toContain("Delegation policy:");
 
     const other = await learner();
+    vi.mocked(isGptLiveAvailable).mockReturnValue(true);
 
     const setup = await connectGptLiveCall({
       conversationId: other.conversation.id,
@@ -521,16 +527,16 @@ describe("live calls", () => {
 
     advance(TWO_MINUTES + WRAP_UP);
 
-    vi.mocked(closeLiveCallSession).mockImplementationOnce(async () => {
+    vi.mocked(closeGeminiLiveSession).mockImplementationOnce(async () => {
       advance(20);
       return "ended";
     });
 
     await expect(hangUp(setup, conversation.id)).resolves.toStrictEqual({ status: "ended" });
 
-    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith(providerSessionId);
+    expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(providerSessionId);
 
-    const costMicros = getLiveCallCostMicros(TWO_MINUTES + WRAP_UP + 20);
+    const costMicros = getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP + 20);
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
       costMicros,
@@ -560,7 +566,7 @@ describe("live calls", () => {
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
     ).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(TWO_MINUTES),
+      costMicros: getGeminiLiveCostMicros(TWO_MINUTES),
       seconds: TWO_MINUTES - 10,
     });
   });
@@ -606,7 +612,7 @@ describe("live calls", () => {
     });
 
     await expect(costMicrosSpent(user.id)).resolves.toBe(
-      budget - 1 + getLiveCallCostMicros(TWO_MINUTES + WRAP_UP),
+      budget - 1 + getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP),
     );
   });
 
@@ -639,7 +645,7 @@ describe("live calls", () => {
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual({
-      _sum: { costMicros: budget - 1 + getLiveCallCostMicros(TWO_MINUTES + WRAP_UP) },
+      _sum: { costMicros: budget - 1 + getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP) },
     });
   });
 
@@ -657,8 +663,8 @@ describe("live calls", () => {
         where: { kind: "conversation", userId: user.id },
       }),
     ).resolves.toMatchObject([
-      { costMicros: getLiveCallCostMicros(TWO_MINUTES + WRAP_UP), seconds: TWO_MINUTES },
-      { costMicros: getLiveCallCostMicros(TWO_MINUTES + WRAP_UP), seconds: TWO_MINUTES },
+      { costMicros: getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP), seconds: TWO_MINUTES },
+      { costMicros: getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP), seconds: TWO_MINUTES },
     ]);
 
     await expect(runWholeCall(conversation.id)).resolves.toMatchObject({
@@ -694,7 +700,7 @@ describe("live calls", () => {
     // Its cost still counts the clock: nothing says when the app vanished.
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(TWO_MINUTES), seconds: 0 });
+    ).resolves.toMatchObject({ costMicros: getGeminiLiveCostMicros(TWO_MINUTES), seconds: 0 });
   });
 
   it("[1] keeps a dropped call's time up to its last check when the learner calls back", async () => {
@@ -712,7 +718,7 @@ describe("live calls", () => {
     await reserved(conversation.id);
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(90),
+      costMicros: getGeminiLiveCostMicros(90),
       endReason: "reconnect",
       state: "ended",
     });
@@ -759,7 +765,7 @@ describe("live calls", () => {
       "ready",
     ]);
 
-    expect(createLiveCallSession).toHaveBeenCalledOnce();
+    expect(createGeminiLiveSession).toHaveBeenCalledOnce();
   });
 
   it("[2] settles once when the learner's End is sent twice at once", async () => {
@@ -772,7 +778,7 @@ describe("live calls", () => {
 
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(60), seconds: 60 });
+    ).resolves.toMatchObject({ costMicros: getGeminiLiveCostMicros(60), seconds: 60 });
   });
 
   it.each(["another start", "an End"])(
@@ -783,13 +789,13 @@ describe("live calls", () => {
       const creation = pendingCreation();
       const offered = offer(setup, conversation.id);
 
-      await vi.waitFor(() => expect(createLiveCallSession).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(createGeminiLiveSession).toHaveBeenCalledOnce());
 
       await (cause === "an End" ? hangUp(setup, conversation.id) : reserved(conversation.id));
       creation.resolve("session-late");
 
       await expect(offered).resolves.toStrictEqual({ status: "previousConnectionClosing" });
-      expect(connectLiveCallSession).not.toHaveBeenCalled();
+      expect(connectGeminiLiveSession).not.toHaveBeenCalled();
 
       await expect(
         usage({ connectionId: setup.connectionId, userId: user.id }),
@@ -822,7 +828,7 @@ describe("live calls", () => {
     saved.resolve(null);
     await Promise.all([starting, ending]);
 
-    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith("session-saved");
+    expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith("session-saved");
     await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "ended" });
   });
 
@@ -830,7 +836,7 @@ describe("live calls", () => {
     const { conversation } = await learner();
     const setup = await reserved(conversation.id);
 
-    vi.mocked(connectLiveCallSession).mockImplementationOnce(async () => {
+    vi.mocked(connectGeminiLiveSession).mockImplementationOnce(async () => {
       await hangUp(setup, conversation.id);
       return "late-answer";
     });
@@ -854,7 +860,7 @@ describe("live calls", () => {
     await reserved(conversation.id);
 
     await expect(connection(first.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(30),
+      costMicros: getGeminiLiveCostMicros(30),
       endReason: "reconnect",
       state: "ended",
     });
@@ -869,7 +875,7 @@ describe("live calls", () => {
     const first = await live(conversation.id);
     const other = await anotherLiveConversation({ userId: user.id });
 
-    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
 
     await expect(reserve(other.id)).resolves.toStrictEqual({
       connectionId: first.connectionId,
@@ -879,7 +885,7 @@ describe("live calls", () => {
 
     await expect(connection(first.connectionId)).resolves.toMatchObject({ state: "live" });
 
-    vi.mocked(closeLiveCallSession).mockResolvedValue("ended");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("ended");
 
     await expect(reserve(other.id)).resolves.toMatchObject({ status: "ready" });
   });
@@ -889,7 +895,7 @@ describe("live calls", () => {
     const first = await live(conversation.id);
 
     advance(30);
-    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
     const second = await live(conversation.id);
 
     expect(second.continuesCall).toBe(true);
@@ -900,19 +906,19 @@ describe("live calls", () => {
       status: "previousConnectionClosing",
     });
 
-    vi.mocked(closeLiveCallSession).mockResolvedValue("ended");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("ended");
     await endLiveCall({ connectionId: first.connectionId, reason: "deadline" });
 
     await expect(
       usage({ connectionId: first.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(40), seconds: 40 });
+    ).resolves.toMatchObject({ costMicros: getGeminiLiveCostMicros(40), seconds: 40 });
   });
 
   it("[2] refuses a new call while an app holds the last one past its end", async () => {
     const { conversation } = await learner({ plus: true });
     const setup = await live(conversation.id);
 
-    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
     advance(setup.seconds);
 
     await expect(reserve(conversation.id)).resolves.toStrictEqual({
@@ -925,7 +931,7 @@ describe("live calls", () => {
     const setup = await live(conversation.id);
 
     advance(1);
-    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
     await hangUp(setup, conversation.id);
     advance(TWO_MINUTES);
     await endLiveCall({ connectionId: setup.connectionId, reason: "deadline" });
@@ -933,13 +939,13 @@ describe("live calls", () => {
     await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "live" });
 
     advance(TWO_MINUTES);
-    vi.mocked(closeLiveCallSession).mockResolvedValue("ended");
+    vi.mocked(closeGeminiLiveSession).mockResolvedValue("ended");
     await endLiveCall({ connectionId: setup.connectionId, reason: "deadline" });
 
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
     ).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(1 + 2 * TWO_MINUTES),
+      costMicros: getGeminiLiveCostMicros(1 + 2 * TWO_MINUTES),
       seconds: TWO_MINUTES,
     });
   });
@@ -949,7 +955,7 @@ describe("live calls", () => {
     const setup = await live(conversation.id);
 
     advance(30);
-    vi.mocked(closeLiveCallSession).mockRejectedValue(new Error("Google didn't say"));
+    vi.mocked(closeGeminiLiveSession).mockRejectedValue(new Error("Google didn't say"));
 
     await expect(hangUp(setup, conversation.id)).resolves.toStrictEqual({ status: "ended" });
 
@@ -964,7 +970,7 @@ describe("live calls", () => {
     await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "live" });
   });
 
-  it.each([createLiveCallSession, connectLiveCallSession])(
+  it.each([createGeminiLiveSession, connectGeminiLiveSession])(
     "[2] ends a start Google failed at no cost, so the learner can try again",
     async (step) => {
       const { conversation, user } = await learner();
@@ -1041,7 +1047,7 @@ describe("live calls", () => {
     ).resolves.toStrictEqual({ status: "ended" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(LONGEST_CONNECTION_SECONDS),
+      costMicros: getGeminiLiveCostMicros(LONGEST_CONNECTION_SECONDS),
       state: "ended",
     });
 
@@ -1060,7 +1066,7 @@ describe("live calls", () => {
     ).resolves.toStrictEqual({ status: "ended" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(TWO_MINUTES),
+      costMicros: getGeminiLiveCostMicros(TWO_MINUTES),
       state: "ended",
       userId: null,
     });
@@ -1072,7 +1078,7 @@ describe("live calls", () => {
     pendingCreation();
     void offer(setup, conversation.id);
 
-    await vi.waitFor(() => expect(createLiveCallSession).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(createGeminiLiveSession).toHaveBeenCalledOnce());
     advance(TWO_MINUTES);
 
     await expect(
@@ -1084,13 +1090,13 @@ describe("live calls", () => {
       state: "ended",
     });
 
-    expect(closeLiveCallSession).not.toHaveBeenCalled();
+    expect(closeGeminiLiveSession).not.toHaveBeenCalled();
   });
 
   it("refuses a practice call's start while calls are paused, before writing it", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
-    vi.mocked(isLiveCallAvailable).mockReturnValue(false);
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
 
     await expect(
       startLanguageConversation({ chapterId: renting.id, kind: "practice", minutes: 2 }),
@@ -1101,15 +1107,15 @@ describe("live calls", () => {
     );
   });
 
-  it("[4] pauses calls at Connect and at the SDP step without a Google key", async () => {
+  it("[4] pauses calls at Connect and at the SDP step without any provider's key", async () => {
     const { conversation } = await learner();
     const setup = await reserved(conversation.id);
 
-    vi.mocked(isLiveCallAvailable).mockReturnValue(false);
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
 
     await expect(offer(setup, conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
   });
 });

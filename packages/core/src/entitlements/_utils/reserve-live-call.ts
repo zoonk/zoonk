@@ -5,10 +5,7 @@ import {
   getTalkEndsAt,
 } from "../../language/conversations/_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "../../language/conversations/_utils/live-call-plus";
-import {
-  type LiveCallProvider,
-  geminiLive,
-} from "../../language/conversations/_utils/live-call-providers";
+import { type LiveCallProvider } from "../../language/conversations/_utils/live-call-provider";
 import { settleLiveCall } from "../../language/conversations/_utils/settle-live-call";
 import {
   type LiveCallRefusal,
@@ -26,7 +23,7 @@ import { getUsagePeriodStarts } from "./usage-periods";
 const SECONDS_PER_MINUTE = 60;
 
 /**
- * A dropped call Google still holds doesn't keep the learner from calling back, once and only while
+ * A dropped call its provider still holds doesn't keep the learner from calling back, once and only while
  * that call had time left: otherwise a tampered app could hold calls side by side past their end.
  */
 const MAX_HELD_CALLS = 1;
@@ -139,13 +136,13 @@ async function newConnectionId(transaction: TransactionClient): Promise<string> 
 export async function reserveLiveCall({
   conversationId,
   now,
-  provider = geminiLive,
+  provider,
   transaction,
   viewer,
 }: {
   conversationId: string;
   now: Date;
-  provider?: LiveCallProvider;
+  provider: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
@@ -209,7 +206,7 @@ async function holdCallTime({
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
   const id = await newConnectionId(transaction);
-  const costMicros = getLiveCallReservationMicros(seconds, provider.getCostMicros);
+  const costMicros = getLiveCallReservationMicros(seconds);
 
   const { decision } = await claimUsageInTransaction({
     continuing: reconnect,

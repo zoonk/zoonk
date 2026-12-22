@@ -317,6 +317,35 @@ test.describe("Live call states", () => {
     await page.context().close();
   });
 
+  test("a call Gemini Live can't start goes on with GPT-Live, with nothing for the learner to do", async ({
+    browser,
+  }) => {
+    const learner = await createLanguageLearner({ withSubscription: true });
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
+
+    await answerLiveCalls(page, "fallback");
+    const { id, liveModel } = await startCall({ conversationId: call.id, page });
+
+    expect(liveModel).toMatch(/^openai\//u);
+    expect(requests.offers).toBe(1);
+
+    await typeReply(page, "Is it still free?");
+    await page.getByRole("button", { exact: true, name: "End" }).click();
+
+    await expectSaved(call.id);
+
+    expect(requests.complete).toStrictEqual([{ connectionId: id, turns: TYPED_EXCHANGE }]);
+
+    await expect(connectionFor(call.id)).resolves.toMatchObject({
+      endReason: "learner",
+      state: "ended",
+    });
+
+    await page.context().close();
+  });
+
   test("a call whose end the provider can't confirm still saves, with what was said", async ({
     browser,
   }) => {

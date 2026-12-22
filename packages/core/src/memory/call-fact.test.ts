@@ -1,4 +1,4 @@
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { createGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -57,7 +57,7 @@ function findFact(userId: string, now = new Date()) {
 }
 
 function lastInstructions() {
-  return vi.mocked(createLiveCallSession).mock.lastCall?.[0].instructions;
+  return vi.mocked(createGeminiLiveSession).mock.lastCall?.[0].instructions;
 }
 
 describe(findFactForCall, () => {
