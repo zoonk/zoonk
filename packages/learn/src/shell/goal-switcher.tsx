@@ -16,34 +16,27 @@ import {
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
+import { LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DaysLeft } from "../_components/days-left";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
-import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
+import { type WaitingGoal, WaitingOption } from "./goal-menu-row";
 import { type GoalRoom } from "./goal-room";
 import { hasNothingToSwitch } from "./goal-switch-options";
+import {
+  SWITCHER_TRIGGER_CLASS,
+  type SwitcherGoal,
+  type SwitcherPlacement,
+  SwitcherTrigger,
+} from "./goal-switcher-trigger";
 import { type WaitingStart, useMakeRoom } from "./make-room";
 import { useGoalSwitch } from "./use-goal-switch";
 
 export { useGoalSwitchPending, useGoalSwitchTransition } from "./use-goal-switch";
 
 const makeRoomSheet = createOnDemand(() => import("./make-room-sheet"));
-
-type SwitcherGoal = {
-  daysLeft: number | null;
-  id: string;
-  kind: GoalKind;
-  languageFlag: string | null;
-  status: "active" | "completed" | "paused";
-  targetDateEstimated: boolean;
-  targetLanguage: string | null;
-  targetRegion: string | null;
-  displayName: string;
-};
 
 function useGoalLine(goal: SwitcherGoal): React.ReactNode {
   const t = useExtracted("goalSwitcher");
@@ -95,22 +88,6 @@ function ExplanationOption({ goal, href }: { goal: SwitcherGoal; href: string })
   );
 }
 
-/** The bar's trigger hangs 10px into the gutter like a highlighted row, so it may be that much wider than its slot. */
-const TRIGGER_CLASS = {
-  // The end's padding plus the chevron's blank side match the start's padding, so the fill is even by ink.
-  bar: "hover:bg-muted aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative -ml-2.5 flex h-9 max-w-[calc(100%+0.625rem)] min-w-0 items-center gap-1 rounded-lg ps-2.5 pe-1.5 text-reading font-semibold outline-none focus-visible:ring-[3px]",
-  sidebar:
-    "hover:bg-muted/60 aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 w-full min-w-0 items-center gap-1 rounded-md ps-2 pe-0.5 text-compact font-semibold outline-none focus-visible:ring-[3px]",
-} as const;
-
-const TITLE_CLASS = {
-  bar: "min-w-0 flex-1 truncate text-left",
-  sidebar:
-    "line-clamp-2 min-w-0 flex-1 text-left leading-4 tracking-tight text-balance wrap-anywhere",
-} as const;
-
-type SwitcherPlacement = keyof typeof TRIGGER_CLASS;
-
 function NoGoalLink({
   newGoalHref,
   placement,
@@ -121,7 +98,7 @@ function NoGoalLink({
   const t = useExtracted("goalSwitcher");
 
   return (
-    <LearnLink className={TRIGGER_CLASS[placement]} href={newGoalHref}>
+    <LearnLink className={SWITCHER_TRIGGER_CLASS[placement]} href={newGoalHref}>
       <span className="me-1.5 flex shrink-0">
         <NoGoalMark />
       </span>
@@ -260,27 +237,13 @@ export function GoalSwitcher({
           }
         }}
       >
-        <DropdownMenuTrigger
-          aria-busy={isPending}
-          className={TRIGGER_CLASS[placement]}
-          title={selected?.displayName}
-        >
-          {!title && selected && (
-            <span className={cn("flex shrink-0", placement === "bar" && "me-2")}>
-              <GoalMark goal={selected} />
-            </span>
-          )}
-          <span className={TITLE_CLASS[placement]}>
-            {title ?? selected?.displayName ?? unselectedLabel}
-          </span>
-          {/* After the title, so the trigger's name starts with the words on screen. */}
-          {!title && selected && <GoalCountryName goal={selected} />}
-          {title && <span className="sr-only">{`, ${unselectedLabel}`}</span>}
-          {!title && selected && (
-            <span className="sr-only">{t(", current goal. Switch goal")}</span>
-          )}
-          <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-        </DropdownMenuTrigger>
+        <SwitcherTrigger
+          busy={isPending}
+          goal={selected}
+          placement={placement}
+          title={title}
+          unselectedLabel={unselectedLabel}
+        />
 
         <DropdownMenuContent className="w-72 max-w-[calc(100vw-2rem)]">
           {hasGoalOptions && (
