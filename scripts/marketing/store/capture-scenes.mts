@@ -9,9 +9,7 @@ import { loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { pick } from "./capture-demos.mts";
-import { captureLayouts, spreadOnly } from "./capture-layouts.mts";
-
-const SCALE = 4;
+import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
 
 const samples = [
   ["goal.plan", 692],

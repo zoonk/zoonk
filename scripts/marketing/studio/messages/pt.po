@@ -39,7 +39,7 @@ msgstr "Vença o <em>Pegadinha</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.mKlyUJ"
 msgid "Label the <em>diagram</em>"
-msgstr "Identifique as <em>partes da figura</em>"
+msgstr "Identifique as <em>partes do diagrama</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
@@ -81,7 +81,7 @@ msgstr "Mova e veja <em>o que muda</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
-msgstr "Sua meta. <em>Seu plano de estudo.</em>"
+msgstr "Seu objetivo. <em>Seu plano de estudos.</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
@@ -111,7 +111,7 @@ msgstr "Confira <em>cada resposta</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.ebbKx5"
 msgid "Turn goals <em>into lessons</em>"
-msgstr "Da sua meta <em>às aulas</em>"
+msgstr "Transforme objetivos <em>em aulas</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
