@@ -4,8 +4,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-import { SUBSCRIPTION_CENTS, toCents } from "./_utils/bill-amounts";
-import { PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
+import { toCents } from "./_utils/bill-amounts";
+import { PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
 
 export type OwedBillNotice = {
   billingUrl: string;

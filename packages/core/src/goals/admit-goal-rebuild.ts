@@ -76,7 +76,15 @@ async function claimRebuild({
 
   const now = new Date();
 
-  if (viewer.isGuest && !(await claimGuestSpend({ costMicros, now, transaction }))) {
+  if (
+    viewer.isGuest &&
+    !(await claimGuestSpend({
+      costMicros,
+      now,
+      organizationId: viewer.organizationId,
+      transaction,
+    }))
+  ) {
     return { status: "signUpRequired" };
   }
 

@@ -88,7 +88,7 @@ export async function saveCompanySubscription(
     return null;
   }
 
-  await prisma.$transaction(async (tx) => {
+  const changed = await prisma.$transaction(async (tx) => {
     await lockBill(tx, organizationId);
 
     const saved = await tx.subscription.findFirst({
@@ -96,7 +96,7 @@ export async function saveCompanySubscription(
     });
 
     if (isOlder(row, saved)) {
-      return;
+      return false;
     }
 
     await (saved
@@ -120,8 +120,14 @@ export async function saveCompanySubscription(
         skipDuplicates: true,
       });
     }
+
+    // An unpaid plan stops counting a week later with no event to say so, so each hourly look counts.
+    return !saved || saved.status !== row.status || row.endedAt !== null || isUnpaid(subscription);
   });
 
-  revalidateCourseContent([siteTag(organizationId)]);
+  if (changed) {
+    revalidateCourseContent([siteTag(organizationId)]);
+  }
+
   return { organizationId, subscription };
 }

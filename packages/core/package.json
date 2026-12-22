@@ -1029,6 +1029,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit",
+    "stripe:company-price": "tsx scripts/stripe-company-price.ts",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts"
   },
   "dependencies": {

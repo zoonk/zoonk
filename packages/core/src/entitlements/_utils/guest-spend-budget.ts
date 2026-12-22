@@ -130,12 +130,10 @@ export async function refundGuestSpend({
  */
 export async function claimGuestShare({
   costMicros,
-  organizationId,
   transaction,
   userId,
 }: {
   costMicros: number;
-  organizationId?: string | null;
   transaction: TransactionClient;
   userId: string;
 }): Promise<boolean> {
@@ -144,8 +142,21 @@ export async function claimGuestShare({
     where: { id: userId },
   });
 
-  return (
-    !user?.isAnonymous ||
-    claimGuestSpend({ costMicros, now: new Date(), organizationId, transaction })
-  );
+  if (!user?.isAnonymous) {
+    return true;
+  }
+
+  // A guest has one goal, so where it started is whose guest they are.
+  const goal = await transaction.goal.findFirst({
+    orderBy: { createdAt: "desc" },
+    select: { organizationId: true },
+    where: { userId },
+  });
+
+  return claimGuestSpend({
+    costMicros,
+    now: new Date(),
+    organizationId: goal?.organizationId,
+    transaction,
+  });
 }

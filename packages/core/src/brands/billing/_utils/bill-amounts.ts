@@ -1,9 +1,9 @@
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_WEEK } from "@zoonk/utils/date";
+import { SUBSCRIPTION_CENTS } from "./company-plan";
 
 export const MICROS_PER_CENT = 10_000;
 export const MICROS_PER_DOLLAR = 1_000_000;
 
-export const SUBSCRIPTION_CENTS = 4900;
 export const SUBSCRIPTION_MICROS = BigInt(SUBSCRIPTION_CENTS * MICROS_PER_CENT);
 
 export const FINISHED_LESSON_MICROS = 100_000;

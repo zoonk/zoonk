@@ -6,6 +6,13 @@ type Options = { idempotencyKey?: string };
 
 const MONTH = 2_592_000;
 
+const COMPANY_PRICE = {
+  currency: "usd",
+  id: "price_company",
+  recurring: { interval: "month", interval_count: 1 },
+  unit_amount: 4900,
+};
+
 function page<T>(data: T[]) {
   return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
 }
@@ -94,18 +101,7 @@ export function createFakeStripe() {
       list: ({ customer }: { customer: string }) => page(ofCustomer(rows.invoices, customer)),
       retrieve: async (id: string) => get(rows.invoices, id),
     },
-    prices: {
-      list: async () => ({
-        data: [
-          {
-            currency: "usd",
-            id: "price_company",
-            recurring: { interval: "month", interval_count: 1 },
-            unit_amount: 4900,
-          },
-        ],
-      }),
-    },
+    prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
     refunds: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.refunds, input, options),
@@ -178,7 +174,8 @@ export function createFakeStripe() {
       return invoice;
     },
     rows,
-    setInvoice: (id: string, data: Record<string, unknown>) => change(rows.invoices, id, data),
+    set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
+      change(rows[list], id, data),
   };
 }
 

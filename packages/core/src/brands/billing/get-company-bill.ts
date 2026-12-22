@@ -4,8 +4,8 @@ import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { SUBSCRIPTION_CENTS, toCents, toWorkKey } from "./_utils/bill-amounts";
-import { COMPANY_PLAN, PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
+import { toCents, toWorkKey } from "./_utils/bill-amounts";
+import { COMPANY_PLAN, PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
 import type Stripe from "stripe";
 

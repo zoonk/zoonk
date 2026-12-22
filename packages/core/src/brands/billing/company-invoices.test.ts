@@ -4,12 +4,14 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { claimBillNotices } from "./bill-notices";
 import { chargeHold } from "./charges";
 import {
   handleCompanyEvent,
   listBilledCompanies,
   reconcileCompanyBill,
 } from "./handle-company-event";
+import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
 import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
 
@@ -21,10 +23,11 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
 }));
 
 const LIVE_DAYS = 29;
+const DAYS_IN_MONTH = 30;
 
 let fake: ReturnType<typeof createFakeStripe>;
 
-async function subscribedCompany() {
+async function subscribedCompany(days = LIVE_DAYS) {
   const { organization, owner } = await brandSiteFixture();
   const customer = `cus_${organization.id}`;
   const organizationId = organization.id;
@@ -37,7 +40,7 @@ async function subscribedCompany() {
   const subscription = fake.addSubscription({
     customer,
     organizationId,
-    startsAt: new Date(Date.now() - LIVE_DAYS * MS_PER_DAY),
+    startsAt: new Date(Date.now() - days * MS_PER_DAY),
   });
 
   await handleCompanyEvent(companyEvent("checkout.session", subscription.id));
@@ -177,7 +180,7 @@ describe("a company's invoices", () => {
 
     fake.client.invoiceItems.create = create;
     fake.forgetKeys();
-    fake.setInvoice(renewal.id, { status: "open" });
+    fake.set("invoices", renewal.id, { status: "open" });
     await reconcileCompanyBill(organizationId);
     await reconcileCompanyBill(organizationId);
 
@@ -207,6 +210,34 @@ describe("a company's invoices", () => {
 
     expect(own).toMatchObject([{ status: "open" }]);
     expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
+  });
+
+  it("keeps paying for a week after a failed renewal, and tells the owners once", async () => {
+    // The failed renewal began a period six days ago.
+    const { organizationId, subscriptionId } = await subscribedCompany(DAYS_IN_MONTH + 6);
+    fake.renew(subscriptionId);
+    fake.set("subscriptions", subscriptionId, { status: "past_due" });
+
+    await handleCompanyEvent(companyEvent("invoice", subscriptionId));
+    await handleCompanyEvent(companyEvent("subscription", subscriptionId));
+
+    const work = { costMicros: 1000, organizationId };
+
+    await expect(holdCompanyWork({ ...work, id: `${organizationId}:1` })).resolves.not.toBeNull();
+
+    const notices = await Promise.all([
+      claimBillNotices(organizationId),
+      claimBillNotices(organizationId),
+    ]);
+
+    expect(notices.flat()).toMatchObject([{ kind: "paymentFailed" }]);
+
+    await prisma.subscription.updateMany({
+      data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY) },
+      where: { referenceId: organizationId },
+    });
+
+    await expect(holdCompanyWork({ ...work, id: `${organizationId}:2` })).resolves.toBeNull();
   });
 
   it("finds a subscription whose events never came", async () => {

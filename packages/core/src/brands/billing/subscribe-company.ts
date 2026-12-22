@@ -8,9 +8,8 @@ import { type BrandActionResult, defineBrandAction } from "../approvals/define-b
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { readAiPrice } from "./_utils/ai-price";
-import { SUBSCRIPTION_CENTS } from "./_utils/bill-amounts";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
-import { COMPANY_PLAN } from "./_utils/company-plan";
+import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
 import { getCompanyPriceId } from "./_utils/company-price";
 import { syncCompanySubscription } from "./handle-company-event";
 

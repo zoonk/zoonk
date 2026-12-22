@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
@@ -16,6 +17,7 @@ import {
 } from "../../_test-utils/company-learner";
 import { mockSession } from "../../_test-utils/mock-session";
 import { logAiCall } from "../../ai-calls/ai-call-log";
+import { readGuestSpentMicros } from "../../entitlements/_utils/guest-spend-budget";
 import { claimUsageFor } from "../../entitlements/claim-usage";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
@@ -366,6 +368,55 @@ describe("what a company pays for", () => {
 
   it("fails the caller when a company's call can't be saved", async () => {
     await expect(logAiCall(call({ holdId: randomUUID() }))).rejects.toThrow();
+  });
+
+  it("spends a company's guests from that company's day, a small one until it's claimed", async () => {
+    const sites = await Promise.all([
+      brandSiteFixture(),
+      brandSiteFixture({ site: { claimedAt: null } }),
+    ]);
+
+    const organizationIds = sites.map(({ organization }) => organization.id);
+    const shared = await readGuestSpentMicros(new Date());
+
+    const admitted = await Promise.all(
+      organizationIds.map(async (organizationId) => {
+        const lesson = await companyLesson({ organizationId, written: false });
+
+        const guests = await Promise.all(
+          Array.from({ length: 12 }, () =>
+            companyLearner({ lessonIds: [lesson.id], organizationId }),
+          ),
+        );
+
+        await prisma.user.updateMany({
+          data: { isAnonymous: true },
+          where: { id: { in: guests.map(({ user }) => user.id) } },
+        });
+
+        const decisions = await Promise.all(
+          guests.map(({ goal, user }) =>
+            claimUsageFor({
+              generated: true,
+              kind: "lessonStart",
+              subject: { goalId: goal.id },
+              targetId: lesson.id,
+              userId: user.id,
+            }),
+          ),
+        );
+
+        return decisions.filter(({ status }) => status === "allowed").length;
+      }),
+    );
+
+    // Twelve lessons fit a claimed page's day; a page nobody claimed stops at ten.
+    expect(admitted).toStrictEqual([12, 10]);
+    await expect(readGuestSpentMicros(new Date())).resolves.toBe(shared);
+
+    await expect(
+      prisma.brandHold.count({ where: { organizationId: { in: organizationIds } } }),
+    ).resolves.toBe(0);
   });
 
   it("gives back what work that never ran still holds", async () => {

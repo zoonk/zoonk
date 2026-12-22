@@ -1,7 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { SUBSCRIPTION_CENTS } from "./bill-amounts";
-import { COMPANY_PLAN } from "./company-plan";
+import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./company-plan";
 
 /** Refuses a price that isn't what every screen says, instead of charging something else. */
 export async function getCompanyPriceId(): Promise<string> {

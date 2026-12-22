@@ -219,6 +219,7 @@ export async function releaseUpload(
       await refundGuestSpend({
         costMicros: hold.guestSpendMicros,
         now: hold.createdAt,
+        organizationId: session.site?.organizationId,
         transaction,
       });
     }
