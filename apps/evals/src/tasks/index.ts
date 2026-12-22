@@ -39,6 +39,7 @@ import { explainSpokenAnswerTask } from "./explain-spoken-answer/task";
 import { explainWrongAnswerTask } from "./explain-wrong-answer/task";
 import { extractExamBlueprintTask } from "./extract-exam-blueprint/task";
 import { extractQuestionFormatsTask } from "./extract-question-formats/task";
+import { findChangedLessonsTask } from "./find-changed-lessons/task";
 import { findChoiceOptionsTask } from "./find-choice-options/task";
 import { findCourseWeightsTask } from "./find-course-weights/task";
 import { findDataTableTask } from "./find-data-table/task";
@@ -109,6 +110,7 @@ import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
 import { pastQuestionsTask } from "./past-questions/task";
+import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
@@ -167,6 +169,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandSiteKindTask,
       checkBrandExplorerTask,
       groupBrandTicketsTask,
+      findChangedLessonsTask,
+      pickCompanyPagesTask,
       rewriteLessonLineTask,
       writeBrandExplorerTask,
       writeBrandPageTask,
