@@ -52,11 +52,18 @@ function openStrings({ strings }: { strings: readonly string[] }): number[] {
   return strings.map((note) => midiOf(note));
 }
 
+/** A ukulele's top string sounds above the next one: tunes run up the others, and it is for chords. */
+function isReentrant(open: readonly number[], string: number): boolean {
+  return (open[string] ?? 0) > (open[string + 1] ?? Infinity);
+}
+
 /** The lowest finger wins: an open string before a stretch on the one below. */
 function pressString(instrument: Extract<Instrument, { strings: unknown }>, midi: number) {
-  const presses = openStrings(instrument).map((open, string) => ({ fret: midi - open, string }));
+  const open = openStrings(instrument);
 
-  const [first] = presses
+  const [first] = open
+    .map((sounds, string) => ({ fret: midi - sounds, string }))
+    .filter(({ string }) => !isReentrant(open, string))
     .filter(({ fret }) => fret >= 0 && fret < instrument.fingers.length)
     .toSorted((a, b) => a.fret - b.fret);
 
@@ -82,7 +89,18 @@ function staffPlace(note: string): number {
   return Number(note.slice(-1)) * LETTERS.length + LETTERS.indexOf(note.charAt(0));
 }
 
-function pressKey(instrument: KeyedInstrument, note: string) {
+/** Only the home key keeps the hands still enough to number the fingers. */
+function pressKey({
+  instrument,
+  note,
+  tonic,
+}: {
+  instrument: KeyedInstrument;
+  note: string;
+  tonic: number;
+}) {
+  const isHome = tonic % OCTAVE === pitchClass(instrument.home.tonality);
+
   const reaches = instrument.hands.map(({ hand, lowest }) => ({
     hand,
     place: staffPlace(note) - staffPlace(lowest),
@@ -90,7 +108,7 @@ function pressKey(instrument: KeyedInstrument, note: string) {
 
   const inHand = reaches.find(({ place }) => place >= 0 && place < HAND_KEYS);
 
-  if (inHand) {
+  if (inHand && isHome) {
     const finger = inHand.hand === "right" ? inHand.place + 1 : HAND_KEYS - inHand.place;
     return { finger, hand: inHand.hand };
   }
@@ -147,7 +165,7 @@ export function notePosition({
     case "frets":
       return frettedNote(instrument, midi);
     case "keys":
-      return { keys: [{ ...pressKey(instrument, note), midi }], kind: "keys" };
+      return { keys: [{ ...pressKey({ instrument, note, tonic }), midi }], kind: "keys" };
     case "voice":
       return { degree, kind: "height", semitones: midi - tonic };
     case "woodwind":

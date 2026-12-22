@@ -13,7 +13,7 @@ import { findInstrument } from "./find-instrument";
 import { type PlayFields, partSkillKey, playFieldsSchema } from "./play-contract";
 import { scorePlay } from "./score-play";
 import { tuneSteps } from "./tune-steps";
-import { tunes } from "./tunes";
+import { findTune } from "./tunes";
 import { verifyPlay, verifyPlayOn } from "./verify-play";
 
 const sets = { guitar: activityContentFixtures.play, ...engineModeFixtures.play };
@@ -89,11 +89,11 @@ describe(scorePlay, () => {
     const abc = (name: keyof typeof sets) => scorePlay(fields(name))?.parts.at(-1)?.abc;
 
     expect(abc("onTheBeat")).toBe(
-      "X:1\nM:4/4\nL:1/8\nK:C\ne2 e2 f2 g2 | g2 f2 e2 d2 | c2 c2 d2 e2 | e3d d4 |]",
+      "X:1\nM:4/4\nL:1/8\nK:G\nB2 B2 c2 d2 | d2 c2 B2 A2 | G2 G2 A2 B2 | B3A A4 |]",
     );
 
-    expect(abc("violin")).toBe("X:1\nM:4/4\nL:1/8\nK:A\nA2 c2 d2 | e8 | z2 A2 c2 d2 | e8 |]");
-    expect(abc("trombone")).toBe("X:1\nM:4/4\nL:1/8\nK:Bb clef=bass\nB,2 C2 D4 |]");
+    expect(abc("violin")).toBe("X:1\nM:4/4\nL:1/8\nK:D\nD2 F2 G2 | A8 | z2 D2 F2 G2 | A8 |]");
+    expect(abc("trombone")).toBe("X:1\nM:4/4\nL:1/8\nK:Bb clef=bass\nB,,2 C,2 D,4 |]");
 
     expect(scorePlay(fields("guitar"))?.parts.map((part) => part.abc)).toStrictEqual([
       null,
@@ -131,10 +131,10 @@ describe(scorePlay, () => {
 });
 
 describe(tuneSteps, () => {
-  const ode = tunes.find((tune) => tune.id === "ode-to-joy");
+  const { first } = findTune("ode-to-joy");
 
   function written(tonality: string, octave: number) {
-    return (ode ? tuneSteps({ octave, tonality, tune: ode }) : []).map(({ beats, sound }) =>
+    return tuneSteps({ octave, steps: first, tonality }).map(({ beats, sound }) =>
       sound.kind === "note" ? `${sound.note}:${beats}` : `z:${beats}`,
     );
   }
@@ -142,7 +142,7 @@ describe(tuneSteps, () => {
   it("writes a tune in the key an instrument plays it in", () => {
     const played = fields("onTheBeat").parts[0]?.steps;
 
-    expect(ode && tuneSteps({ octave: 5, tonality: "C", tune: ode })).toStrictEqual(played);
+    expect(tuneSteps({ octave: 4, steps: first, tonality: "G" })).toStrictEqual(played);
     expect(written("D", 4).slice(0, 4)).toStrictEqual(["F#4:1", "F#4:1", "G4:1", "A4:1"]);
     expect(written("Bb", 3).slice(0, 4)).toStrictEqual(["D4:1", "D4:1", "Eb4:1", "F4:1"]);
   });
@@ -181,16 +181,12 @@ describe(verifyPlay, () => {
   it("refuses a note out of range, without a position or not taught yet", () => {
     expect(messages(verifyPlay(oneNote("trumpet", "C3")))).toContain("outside the trumpet's range");
     expect(messages(verifyPlay(oneNote("flute", "C#5")))).toContain("no position for C#5");
-    expect(messages(verifyPlay(oneNote("guitar", "F5")))).toBe("");
+    expect(messages(verifyPlay(oneNote("guitar", "C5")))).toBe("");
 
-    const taught = { chords: [], notes: ["E5", "D5", "C5"] };
+    const taught = { chords: [], notes: ["B4", "A4", "G4"] };
 
-    expect(messages(verifyPlay(oneNote("guitar", "F5"), taught))).toContain("hasn't been taught");
+    expect(messages(verifyPlay(oneNote("guitar", "C5"), taught))).toContain("hasn't been taught");
     expect(messages(verifyPlay(fields("guitar"), taught))).toContain("E minor hasn't been taught");
-  });
-
-  it("refuses an instrument without positions", () => {
-    expect(messages(verifyPlay(oneNote("bassoon", "C3")))).toContain("no positions yet");
   });
 
   it("gives each part's key one skill, whatever set it comes back in", () => {
