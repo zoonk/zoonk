@@ -233,6 +233,7 @@ CREATE TABLE "brand_openings" (
     "apply_url" TEXT NOT NULL,
     "posting_url" TEXT,
     "asks" JSONB NOT NULL DEFAULT '[]',
+    "applicants_know" TEXT,
     "source_id" UUID,
     "source_hash" TEXT,
     "status" "BrandOpeningStatus" NOT NULL DEFAULT 'open',
