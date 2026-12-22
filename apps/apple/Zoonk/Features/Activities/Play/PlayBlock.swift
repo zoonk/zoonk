@@ -93,7 +93,9 @@ struct PlayBlock: View {
       PlayBridgePicture(score: score)
     } actions: {
       PracticeActionRow {
-        PracticeSecondaryButton(title: PlayWords(score).playAlong, icon: nil) { start(along: true) }
+        PracticeSecondaryButton(title: NoMicrophoneLabel.title, icon: .noMicrophone) {
+          start(along: true)
+        }
         PracticeMainButton(
           title: LocalizedStringResource(
             "Start", table: "Player", comment: "[start-button] Starts a practice")

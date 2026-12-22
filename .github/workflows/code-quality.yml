@@ -60,7 +60,7 @@ jobs:
       - name: Generate Prisma client
         run: pnpm db:generate
 
-      - name: Check generated OpenAPI artifact
+      - name: Check the generated OpenAPI artifact, and that the apps in the stores can read it
         run: pnpm openapi:check
 
       - name: Check the agent rules Next.js and Turborepo write

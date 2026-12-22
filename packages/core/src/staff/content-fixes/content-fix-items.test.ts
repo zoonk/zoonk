@@ -271,7 +271,7 @@ describe("replacing a practice question", () => {
     const item = await bankItem();
     const learner = await userFixture();
 
-    const session = await studySessionFixture({ startedAt: new Date(), userId: learner.id });
+    const session = await studySessionFixture({ userId: learner.id });
 
     const block = await studySessionBlockFixture({
       kind: "practice",

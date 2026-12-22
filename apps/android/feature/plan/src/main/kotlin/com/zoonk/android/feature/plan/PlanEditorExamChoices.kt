@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -115,6 +116,7 @@ internal fun ExamChoiceSuggestion(
     answer: SlotAnswer?,
     onChoose: (subjects: List<String>) -> Unit,
     modifier: Modifier = Modifier,
+    picks: MutableState<List<String>> = rememberExamChoicePicks(choice),
 ) {
     val title = examChoiceQuestion(choice)
 
@@ -136,7 +138,7 @@ internal fun ExamChoiceSuggestion(
         }
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving) { save, enabled ->
+            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving, picks = picks) { save, enabled ->
                 SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
             }
         } else {

@@ -1,20 +1,30 @@
 "use client";
 
-import { type ChallengeWinKind } from "@zoonk/core/milestones/collection-contract";
-import { type BuddyGlasses } from "@zoonk/utils/buddy";
+import {
+  type ChallengeWinKind,
+  type CollectionGlasses,
+} from "@zoonk/core/milestones/collection-contract";
 import { useExtracted } from "next-intl";
 import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 
-/** The pairs whose rule counts toward a number, drawn with a meter until they're earned. */
-export const COUNTED_GLASSES = new Set<BuddyGlasses>(["catEye", "retro"]);
-
 /** What the learner does to earn a pair, as the button that starts it: the feature's own verb. */
-export function useGlassesActionLabel(buddy: LearnBuddy | null): (glasses: BuddyGlasses) => string {
+export function useGlassesActionLabel(
+  buddy: LearnBuddy | null,
+): (pair: Pick<CollectionGlasses, "glasses" | "opens">) => string {
   const t = useExtracted();
   const tCollection = useExtracted("collection");
   const buddyName = useBuddyName(buddy);
 
-  return (glasses) => {
+  return ({ glasses, opens }) => {
+    // A language's stages have no fight: its lessons earn the pairs a fight earns elsewhere.
+    if (opens?.kind === "today" && glasses !== "catEye") {
+      return t({
+        description:
+          "A button on the learner's collection that opens Today, where their next lesson is.",
+        message: "Continue your lessons",
+      });
+    }
+
     switch (glasses) {
       case "star":
         return t("Start the challenge");

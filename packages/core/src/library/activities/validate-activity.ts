@@ -11,7 +11,7 @@ import {
   isExploreTemplate,
 } from "./activity-templates";
 import { type ActivityIssue } from "./define-activity-template";
-import { exploreActivitySchema } from "./explore-activity-schema";
+import { writtenExploreActivitySchema } from "./explore-activity-schema";
 import { sampleExpression } from "./expression/sample-expression";
 import { runnerLanguageProblem } from "./runner-languages";
 import { issue } from "./templates/_utils/template-helpers";
@@ -141,7 +141,7 @@ export function validateActivity(
 }
 
 type ExploreValidationResult =
-  | { content: ExploreActivityContent; ok: true }
+  | { content: z.infer<typeof writtenExploreActivitySchema>; ok: true }
   | { issues: ActivityIssue[]; ok: false };
 
 function solvedStateIssues(template: ActivityTemplate, fields: unknown): ActivityIssue[] {
@@ -173,7 +173,7 @@ export function validateExploreActivity(input: unknown): ExploreValidationResult
     };
   }
 
-  const parsed = exploreActivitySchema.safeParse(input);
+  const parsed = writtenExploreActivitySchema.safeParse(input);
 
   if (!parsed.success) {
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };

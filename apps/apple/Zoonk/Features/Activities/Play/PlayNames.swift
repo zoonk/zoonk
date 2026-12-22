@@ -55,6 +55,10 @@ struct PlayPositionWords {
       String(
         localized: "Slide position \(String(position))", table: "ActivitiesPlay",
         comment: "VoiceOver: how far out a trombone's slide goes, from 1 (closed) to 7.")
+    case .holes(let closed) where closed.isEmpty:
+      String(
+        localized: "No fingers", table: "ActivitiesPlay",
+        comment: "VoiceOver: a clarinet note played with every hole open.")
     case .holes(let closed):
       if case .holes(let holes) = drawing {
         holes.filter { closed.contains($0.id) }.map(finger).formatted(

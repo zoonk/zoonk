@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// The learner's own set at a glance: a line for each time through a part.
+/// The learner's own set at a glance, a line for each time through a part and a block for each
+/// sound: filled when it was heard, open and named when it wasn't. A set nobody listened to is gray.
 struct PlayedStrips: View {
   let score: PlayScore
   let played: PlayedSet
+
+  @ScaledMetric(relativeTo: .body) private var height = 28.0
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
@@ -42,9 +45,9 @@ struct PlayedStrips: View {
       ForEach(Array(stride(from: 0, to: played.count, by: max(count, 1))), id: \.self) { from in
         MeterParts(
           parts: played[from..<min(from + count, played.count)].map { step, mark in
-            MeterParts.Part(weight: step.beats, fill: fill(mark))
+            MeterParts.Part(weight: step.beats, fill: fill(step, mark))
           },
-          height: 20, gap: 3, gapsShare: 0.15, minimumWidth: 0)
+          height: height, gap: 3, gapsShare: 0.15, minimumWidth: 0)
       }
     }
     .environment(\.layoutDirection, .leftToRight)
@@ -52,18 +55,19 @@ struct PlayedStrips: View {
     .accessibilityLabel(label(part.sequence.filter { !$0.isRest }, marks: marks))
   }
 
-  private func fill(_ mark: PlayMark) -> MeterParts.Part.Fill {
+  /// Whoever got through a note the app listened for, it was heard or it wasn't.
+  private func fill(_ step: PlayStep, _ mark: PlayMark) -> MeterParts.Part.Fill {
     switch mark {
     case .heard: .color(.success)
-    case .helped, .missed: .open
-    case .along: .color(.mutedForeground.opacity(0.35))
     case .rest: .color(.clear)
+    case .helped, .missed, .along:
+      played.listened ? .open(name: step.name) : .color(.mutedForeground.opacity(0.35))
     }
   }
 
   private func label(_ played: [PlayStep], marks: [PlayMark]) -> Text {
-    // Play along listens to nothing.
-    guard marks.contains(where: { $0 != .along && $0 != .rest }) else {
+    // Without the microphone, nothing was listened to.
+    guard self.played.listened else {
       return Text(played.map(\.spokenName), format: .list(type: .and))
     }
 

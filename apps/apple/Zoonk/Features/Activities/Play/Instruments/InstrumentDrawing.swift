@@ -4,14 +4,44 @@ import SwiftUI
 /// 360 wide, so a mark or a number is one size whichever instrument it's on.
 struct InstrumentDrawing: View {
   nonisolated static let width = 360.0
-  /// Room for a ring around a mark at the edge.
-  private static let overflow = 10.0
 
   var width = Self.width
   let height: Double
+  /// Help lights up a place in it.
+  var isLit = false
   let draw: (inout InstrumentPen) -> Void
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    if isLit, !reduceMotion {
+      PhaseAnimator([1.0, 0.5]) { light in
+        InstrumentCanvas(width: width, height: height, light: light, draw: draw)
+      } animation: { _ in
+        .easeInOut(duration: 1)
+      }
+    } else {
+      InstrumentCanvas(width: width, height: height, light: 1, draw: draw)
+    }
+  }
+}
+
+private struct InstrumentCanvas: View, @MainActor Animatable {
+  /// Room for the light around a mark at the edge, however large it's drawn.
+  private static let overflow = 28.0
+
+  let width: Double
+  let height: Double
+  var light: Double
+  let draw: (inout InstrumentPen) -> Void
+
+  @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.legibilityWeight) private var legibility
+
+  var animatableData: Double {
+    get { light }
+    set { light = newValue }
+  }
 
   var body: some View {
     Color.clear
@@ -21,7 +51,8 @@ struct InstrumentDrawing: View {
           let scale = (size.width - Self.overflow * 2) / width
           context.translateBy(x: Self.overflow, y: Self.overflow)
           context.scaleBy(x: scale, y: scale)
-          var pen = InstrumentPen(context: context, legibility: legibility)
+          var pen = InstrumentPen(
+            context: context, contrast: contrast, legibility: legibility, light: light)
           draw(&pen)
         }
         .padding(-Self.overflow)
@@ -31,13 +62,20 @@ struct InstrumentDrawing: View {
 }
 
 struct InstrumentPen {
-  private static let markRadius = 19.0
-  private static let hintGap = 6.0
+  static let markRadius = 19.0
+  static let lightRoom = 14.0
 
   var context: GraphicsContext
+  let contrast: ColorSchemeContrast
   let legibility: LegibilityWeight?
+  /// How strong the light on a place is, as it pulses.
+  let light: Double
 
   static let ink = Color(.foreground)
+
+  /// A mark on a lit place stays dark in the dark too.
+  static func ink(isLit: Bool) -> Color { isLit ? .black : ink }
+  static func paper(isLit: Bool) -> Color { isLit ? .white : Color(.background) }
 
   func line(
     from: CGPoint, to: CGPoint, width: Double, color: Color = ink, cap: CGLineCap = .butt,
@@ -67,24 +105,38 @@ struct InstrumentPen {
 
   /// A finger down, with its number.
   func finger(
-    _ finger: Int?, at point: CGPoint, radius: Double = markRadius, isHinted: Bool = false,
-    ink: Color = ink, paper: Color = Color(.background)
+    _ finger: Int?, at point: CGPoint, radius: Double = markRadius, ink: Color = ink,
+    paper: Color = Color(.background)
   ) {
     context.fill(circle(point, radius: radius), with: .color(ink))
 
     if let finger {
       text(String(finger), at: point, size: 21, weight: .semibold, color: paper)
     }
+  }
 
-    if isHinted {
-      hint(at: point, radius: radius)
+  /// What help lights up a place with. The role darkens with more contrast, and the marks on it are
+  /// dark, so there it stays pale and has an outline.
+  static func light(_ contrast: ColorSchemeContrast) -> Color {
+    contrast == .increased ? Color(red: 1, green: 0.82, blue: 0.19) : .warning
+  }
+
+  /// Lights up a place to play. Every light goes under every mark, so none covers another's.
+  func light(_ place: Path) {
+    context.fill(place, with: .color(Self.light(contrast).opacity(light)))
+
+    if contrast == .increased {
+      context.stroke(
+        place, with: .color(Color(red: 0.59, green: 0.24, blue: 0).opacity(light)), lineWidth: 3)
     }
   }
 
-  /// Rings what help points at.
-  func hint(at point: CGPoint, radius: Double) {
-    context.stroke(
-      circle(point, radius: radius + Self.hintGap), with: .color(.warning), lineWidth: 5)
+  func light(at point: CGPoint, radius: Double = markRadius, room: Double = lightRoom) {
+    light(circle(point, radius: radius + room))
+  }
+
+  func light(around bar: CGRect, room: Double = lightRoom) {
+    light(Path(roundedRect: bar.insetBy(dx: -room, dy: -room), cornerRadius: room))
   }
 }
 
@@ -97,8 +149,8 @@ struct InstrumentPosition: View {
   let position: PlayPosition
   /// Everything the part plays, so the drawing stays still while the hands move.
   var positions: [PlayPosition] = []
-  /// The sound help points at.
-  var hint: Int?
+  /// Set once help lights up the place to play.
+  var hint: PlayHint?
 
   var body: some View {
     let played = positions.isEmpty ? [position] : positions
@@ -119,11 +171,12 @@ struct InstrumentPosition: View {
           if case .keys(let keys) = position { keys.map(\.midi) } else { [] }
         })
     case (.valves(let valves), .valves(let pressed, let partial)):
-      ValvesDrawing(valves: valves, pressed: pressed, partial: partial)
+      ValvesDrawing(valves: valves, pressed: pressed, partial: partial, isLit: hint != nil)
     case (.slide(let positions), .slide(let position, let partial)):
-      SlideDrawing(positions: positions, position: position, partial: partial)
+      SlideDrawing(
+        positions: positions, position: position, partial: partial, isLit: hint != nil)
     case (.holes(let holes), .holes(let closed)):
-      HolesDrawing(holes: holes, closed: closed)
+      HolesDrawing(holes: holes, closed: closed, isLit: hint != nil)
     default:
       EmptyView()
     }

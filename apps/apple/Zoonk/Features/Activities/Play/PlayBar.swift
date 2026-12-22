@@ -37,7 +37,7 @@ private struct PlayBarActions: View {
         Button {
           set.playAlong()
         } label: {
-          Text(PlayWords(set.score).playAlong)
+          NoMicrophoneLabel()
         }
         .buttonStyle(.outline)
         .disabled(set.isOpening)
@@ -84,6 +84,23 @@ private struct PlayBarActions: View {
   }
 }
 
+/// The button that starts or goes on with a set the app doesn't listen to: it plays and the learner
+/// joins in.
+struct NoMicrophoneLabel: View {
+  static let title = LocalizedStringResource(
+    "No microphone", table: "ActivitiesPlay",
+    comment:
+      "Button and switch: the app plays the tune and the learner joins in, and it doesn't listen.")
+
+  var body: some View {
+    Label {
+      Text(Self.title)
+    } icon: {
+      Image(systemName: ActionIcon.noMicrophone.rawValue)
+    }
+  }
+}
+
 /// Whose turn it is to sound: the learner's, heard as it comes, or the app's.
 private struct PlaySoundState: View {
   let set: PlaySet
@@ -92,27 +109,26 @@ private struct PlaySoundState: View {
     let session = set.session
 
     HStack(spacing: 12) {
-      if session.isAlong, set.problem != nil {
+      if session.work.isAlong {
         icon("mic.slash")
-          .foregroundStyle(.mutedForeground)
-        Text(
-          "Microphone is off", tableName: "ActivitiesPlay",
-          comment: "The app wasn't allowed to listen, so it plays and the learner joins in."
-        )
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
+          .accessibilityLabel(
+            Text(
+              "Microphone is off", tableName: "ActivitiesPlay",
+              comment: "VoiceOver: the app doesn't listen, so it plays and the learner joins in."))
       } else {
         icon(session.isAlong || session.isSounding ? "speaker.wave.2" : "mic")
 
         if !session.isAlong {
           PlayLevels(set: set)
+            .frame(maxWidth: 320)
         }
       }
 
       Spacer(minLength: 0)
     }
-    .frame(minWidth: 0, idealWidth: 320, maxWidth: .infinity)
-    .accessibilityHidden(!(session.isAlong && set.problem != nil))
+    // As wide as any bar, so it stays at the bar's start and Pause at its end.
+    .frame(minWidth: 0, idealWidth: 4000, maxWidth: .infinity)
+    .accessibilityHidden(!session.work.isAlong)
   }
 
   private func icon(_ name: String) -> some View {
@@ -151,16 +167,6 @@ struct PlayWords {
     isSung = score.instrument.drawing == .height
   }
 
-  var playAlong: LocalizedStringResource {
-    isSung
-      ? LocalizedStringResource(
-        "Sing along", table: "ActivitiesPlay",
-        comment: "The app plays the tune and the learner sings with it; nothing is listened to.")
-      : LocalizedStringResource(
-        "Play along", table: "ActivitiesPlay",
-        comment: "The app plays the tune and the learner plays with it; nothing is listened to.")
-  }
-
   /// Over the set's notes once it's done.
   func done(listened: Bool) -> LocalizedStringResource {
     switch (isSung, listened) {
@@ -191,16 +197,12 @@ struct PlayMenuItems: View {
   var body: some View {
     Toggle(
       isOn: Binding {
-        set.session.isAlong
+        set.session.work.isAlong
       } set: {
         if $0 { set.playAlong() } else { set.start() }
       }
     ) {
-      Label {
-        Text(PlayWords(set.score).playAlong)
-      } icon: {
-        Image(systemName: "mic.slash")
-      }
+      NoMicrophoneLabel()
     }
 
     if set.hasStrings {

@@ -11173,65 +11173,6 @@
         }
       }
     },
-    "Personalize, step 2 of 4" : {
-      "comment" : "Where a question sits among the first mission's four steps",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalisieren, Schritt 2 von 4"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizar, paso 2 de 4"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnaliser, étape 2 sur 4"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizza, fase 2 di 4"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カスタマイズ、全4ステップ中2番目"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "맞춤 설정, 4단계 중 2단계"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostosuj plan, krok 2 z 4"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizar, passo 2 de 4"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kişiselleştir · 4 adımın 2.’si"
-          }
-        }
-      }
-    },
     "personalizeStep" : {
       "comment" : "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
       "extractionState" : "extracted_with_value",

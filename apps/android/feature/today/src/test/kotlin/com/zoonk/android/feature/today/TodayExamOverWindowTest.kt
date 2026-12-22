@@ -75,7 +75,7 @@ class TodayExamOverWindowTest {
         val plans = FakePlanApi().apply { gates[PlanOp.FullCourse(true)] = held }
         val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), main)
-        val today = todayResponse("mid-block")
+        val today = todayResponse("mid-block", "examOver" to true)
         val store = TodayStore(FakeTodayApi(listOf(today)), cache, main, timeZone = { "UTC" })
         ExamOverTest.app = AppContainer.preview(application)
         ExamOverTest.store = store
@@ -126,7 +126,6 @@ class ExamOverTestActivity : ComponentActivity() {
                             refreshIfChanged = { false },
                             refreshIfLessonsMoved = {},
                             openStep = {},
-                            examOver = true,
                         )
                         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
                     }

@@ -286,8 +286,8 @@
   "plan_stage_spoken": "34ccf658205fa485f8263162bc464b1b2b60bc37a42eb480a7c5e69d5176d8e2",
   "plan_stages_range": "572da58fd0baac2bf2ddb1e26c684b5475808fa4bb70fd92503dd0436a5c36af",
   "plan_stays_as_it_is": "53503b25cc1394f04e130fd175f12ff255a7c32be4db61d98b58e0faba91b619",
-  "plan_still_first_challenge": "9a553245efc968f5694886dc819aa556d9c33d93bf0178ecccb6822cee3a07e6",
   "plan_still_first_mock": "191be5b6a198ffd87b80b30e6b2315625f567948cdcd1e8c72cd53130e885c28",
+  "plan_still_trickster": "2cc42577377846dd519aefa46ab402823b3912b3969d9819e8bed52ec82e3f73",
   "plan_study_progress": "0575e462fcf40b44b531ab4228d0b852fb6901b6155eacf9a2c44b8de5012e1d",
   "plan_suggestion_more": "370bb9ee75cef2dd0c3c5e8354e92f4fa9b81f64918da509e121d31b91be1f06",
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
@@ -498,7 +498,7 @@
     <string name="plan_next_past_share">준비도를 %1$s 넘기려면 필요</string>
     <string name="plan_next_review_every_topic">모든 주제 한 번씩 복습하기</string>
     <string name="plan_still_first_mock">첫 모의고사 보기</string>
-    <string name="plan_still_first_challenge">첫 트릭스터 대결 완료하기</string>
+    <string name="plan_still_trickster">트릭스터에 도전하기</string>
     <string name="plan_change_changed">계획이 바뀌었어요.</string>
     <string name="plan_change_own_level_first">새로운 수준에 맞춰 %1$s부터 학습해요.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

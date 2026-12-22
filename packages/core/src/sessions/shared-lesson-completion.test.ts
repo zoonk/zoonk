@@ -37,9 +37,7 @@ async function setup() {
   );
 
   const sessions = await Promise.all(
-    goals.map((goal) =>
-      studySessionFixture({ goalId: goal.id, startedAt: NOW, userId: goal.userId }),
-    ),
+    goals.map((goal) => studySessionFixture({ goalId: goal.id, userId: goal.userId })),
   );
 
   const [source, other, paused, foreign] = sessions;

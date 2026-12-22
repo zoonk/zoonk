@@ -33,6 +33,8 @@ public protocol PlaySpeaker: AnyObject {
 /// What help points at: `midi` is nil when nothing says which string or key it is.
 public struct PlayHint: Hashable, Sendable {
   public let midi: Int?
+
+  public func points(at midi: Int) -> Bool { self.midi == nil || self.midi == midi }
 }
 
 /// One hands-free set, from Start to its last note. It holds no clock, microphone or speaker:

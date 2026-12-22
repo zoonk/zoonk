@@ -12,7 +12,7 @@ struct KeysDrawing: View {
 
   @Environment(\.colorScheme) private var colorScheme
 
-  let hint: Int?
+  let hint: PlayHint?
   let keys: [PlayPosition.Key]
   /// Everything the part plays, so the keyboard stays still while the hands move.
   let played: [Int]
@@ -21,7 +21,7 @@ struct KeysDrawing: View {
     let whites = Self.whites(holding: played.isEmpty ? keys.map(\.midi) : played)
     let width = InstrumentDrawing.width / Double(whites.count)
 
-    InstrumentDrawing(height: Self.height) { pen in
+    InstrumentDrawing(height: Self.height, isLit: hint != nil) { pen in
       drawWhites(whites, width: width, &pen)
       drawBlacks(whites, width: width, &pen)
       drawMarks(whites, width: width, &pen)
@@ -40,6 +40,10 @@ struct KeysDrawing: View {
     return (from...to).filter(isWhite)
   }
 
+  private func isLit(_ midi: Int) -> Bool {
+    keys.contains { $0.midi == midi } && hint?.points(at: midi) == true
+  }
+
   private func x(_ midi: Int, _ whites: [Int], width: Double) -> Double {
     let before = Double(whites.count { $0 <= midi })
     return Self.isWhite(midi) ? before * width - width / 2 : before * width
@@ -54,6 +58,7 @@ struct KeysDrawing: View {
         cornerRadius: 6)
       pen.context.fill(key, with: .color(isDark ? Color(white: 0.9) : Self.ivory))
       pen.context.stroke(key, with: .color(Color(white: isDark ? 0.45 : 0.63)), lineWidth: 1.5)
+      if isLit(midi) { pen.light(key) }
 
       let center = x(midi, whites, width: width)
 
@@ -77,11 +82,11 @@ struct KeysDrawing: View {
 
     for midi in first..<last where !Self.isWhite(midi) {
       let left = x(midi, whites, width: width) - blackWidth / 2
-      pen.context.fill(
-        Path(
-          roundedRect: CGRect(x: left, y: 1, width: blackWidth, height: Self.blackHeight),
-          cornerRadius: 4),
-        with: .color(Self.ebony))
+      let key = Path(
+        roundedRect: CGRect(x: left, y: 1, width: blackWidth, height: Self.blackHeight),
+        cornerRadius: 4)
+      pen.context.fill(key, with: .color(Self.ebony))
+      if isLit(midi) { pen.light(key) }
     }
   }
 
@@ -93,7 +98,7 @@ struct KeysDrawing: View {
       let y = isWhite ? Self.whiteHeight - 35 : Self.blackHeight - 30
       pen.finger(
         key.finger, at: CGPoint(x: x(key.midi, whites, width: width), y: y),
-        radius: min(19, keyWidth / 2 - 2), isHinted: key.midi == hint,
+        radius: min(InstrumentPen.markRadius, keyWidth / 2 - 2),
         ink: isWhite ? .black : .white, paper: isWhite ? .white : Self.ebony)
     }
 

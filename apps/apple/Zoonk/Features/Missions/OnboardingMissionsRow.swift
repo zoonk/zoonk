@@ -4,13 +4,7 @@ import SwiftUI
 /// step under it and the current mission's count. It opens the sheet on the current mission.
 struct OnboardingMissionsRow: View {
   let missions: OnboardingMissions
-  @Binding var isOpen: Bool
-  var onDismiss: (() -> Void)?
-  /// Closes the sheet, then opens where the step is done.
-  let open: (OnboardingMissions.Step) -> Void
-  /// Skips missions or steps by key, or brings one back; the reply is the missions after it.
-  let skip: ([String]) async -> Bool
-  let restore: (String) async -> Bool
+  let open: () -> Void
 
   @Environment(LearnerSummaryStore.self) private var learner
   @ScaledMetric(relativeTo: .body) private var markSize = 32.0
@@ -18,9 +12,7 @@ struct OnboardingMissionsRow: View {
   var body: some View {
     let current = missions.current
 
-    Button {
-      isOpen = true
-    } label: {
+    Button(action: open) {
       ListRow(
         Text("Missions", tableName: "Today", comment: "Today's row of the day's missions"),
         description: missions.next.map { next in
@@ -46,9 +38,6 @@ struct OnboardingMissionsRow: View {
     }
     .tint(.primary)
     .padsItselfAsDividedRow()
-    .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
-      OnboardingMissionsSheet(missions: missions, open: open, skip: skip, restore: restore)
-    }
   }
 }
 
@@ -69,9 +58,11 @@ struct DailyMissionsTomorrow: View {
 /// Main's `OnboardingMissionsSheet`: open on the current mission, its steps under its bar of
 /// arcs, the next one tinted; the other missions one row each. "Skip this mission" sits at the
 /// open mission's foot, and the ⋯ menu has "Skip a step" and "Skip all".
-private struct OnboardingMissionsSheet: View {
+struct OnboardingMissionsSheet: View {
   let missions: OnboardingMissions
+  /// Closes the sheet, then opens where the step is done.
   let open: (OnboardingMissions.Step) -> Void
+  /// Skips missions or steps by key, or brings one back; the reply is the missions after it.
   let skip: ([String]) async -> Bool
   let restore: (String) async -> Bool
 

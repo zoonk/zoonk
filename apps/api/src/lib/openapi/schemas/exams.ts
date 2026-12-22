@@ -72,13 +72,17 @@ export const examMomentSchema = z
     day: examDaySchema.nullable(),
     examName: z.string(),
     mocksTaken: z.int().min(0),
-    resultReported: z.boolean(),
+    resultReported: z
+      .boolean()
+      .meta({
+        description: "Once the exam is over, whether its result is reported. False before then",
+      }),
     sessionsDone: z
       .number()
       .int()
       .min(0)
-      .meta({ description: "Days the learner studied this goal" }),
-    stage: z.enum(EXAM_STAGES).exclude(["preparing"]),
+      .meta({ description: "Local days the learner finished something for this goal" }),
+    stage: z.enum(EXAM_STAGES).extract(["dayBefore", "examDay", "afterExam"]),
     timeZone: z.string().nullable(),
     tools: z
       .array(z.string())
@@ -204,7 +208,7 @@ export const examViewResponseSchema = z
       .number()
       .int()
       .min(0)
-      .meta({ description: "Days the learner studied this goal" }),
+      .meta({ description: "Local days the learner finished something for this goal" }),
     speaking: speakingPaperViewSchema
       .nullable()
       .meta({

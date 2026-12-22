@@ -77,10 +77,7 @@ struct PlayPractice: View {
   private var bridge: some View {
     if let practice = content.practice {
       LessonPage(store: store) {
-        VStack(alignment: .leading, spacing: 8) {
-          Chip(Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
-          LessonQuestionText(text: practice.bridge.title)
-        }
+        LessonQuestionText(text: practice.bridge.title)
         LessonRichText(practice.bridge.text).typeStyle(.lessonText)
         PlayBridgePicture(score: score)
       }
@@ -90,7 +87,7 @@ struct PlayPractice: View {
         Button {
           start(along: true)
         } label: {
-          Text(PlayWords(score).playAlong)
+          NoMicrophoneLabel()
         }
         .buttonStyle(.outline)
         Button {

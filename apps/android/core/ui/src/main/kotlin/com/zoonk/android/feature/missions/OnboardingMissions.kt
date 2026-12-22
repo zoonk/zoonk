@@ -246,17 +246,16 @@ fun OnboardingMissionsRow(
     missions: OnboardingMissions,
     buddy: BuddyLook,
     buddyName: String,
-    actions: OnboardingMissionActions,
     modifier: Modifier = Modifier,
+    open: () -> Unit,
 ) {
     val title = stringResource(R.string.today_missions_row)
     val current = missions.current ?: return
-    var open by rememberSaveable { mutableStateOf(false) }
     val locale = currentLocale()
     ListRow(
         headline = { Text(title) },
         modifier = modifier,
-        onClick = { open = true },
+        onClick = open,
         leadingIsGlyph = false,
         leading = {
             val size = rowMarkSize()
@@ -280,7 +279,6 @@ fun OnboardingMissionsRow(
             )
         },
     )
-    if (open) OnboardingMissionsSheet(missions, buddyName, actions, onDismiss = { open = false })
 }
 
 /** The day the onboarding missions end: the row says when the daily ones begin. */
