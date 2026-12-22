@@ -21,14 +21,13 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.brands.BrandActionRow
 import com.zoonk.android.feature.brands.BrandsStore
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.CompanyMark
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.api.models.SharedCompany
@@ -94,18 +93,13 @@ internal fun SharedCompanyList(
 ) = SettingsSection(stringResource(R.string.settings_companies)) {
     companies.forEach { company ->
         val spoken = stringResource(R.string.settings_stop_sharing_named, company.name)
-        ListRow(
-            headline = { Text(company.name) },
-            leading = { CompanyMark(company.mark) },
-            leadingIsGlyph = false,
-            trailing = {
-                OutlinedButton(
-                    onClick = { onStop(company.id) },
-                    modifier = Modifier.semantics { contentDescription = spoken },
-                    size = ButtonSize.Small,
-                ) { Text(stringResource(R.string.settings_stop_sharing)) }
-            },
-        )
+        BrandActionRow(company.mark) {
+            OutlinedButton(
+                onClick = { onStop(company.id) },
+                modifier = Modifier.semantics { contentDescription = spoken },
+                size = ButtonSize.Small,
+            ) { Text(stringResource(R.string.settings_stop_sharing)) }
+        }
     }
 }
 

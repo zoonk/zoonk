@@ -24,10 +24,12 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
@@ -77,11 +79,21 @@ fun JobScreen(
                 CompanyPlanViewModel(createSavedStateHandle()) { agreed -> app.brandRequests.prepare(job, agreed, language) }
             }
         CompanyPlanVisit(plan, company, app, navigator)
+        // Read only once this job is closed, to lead on to the others.
+        val openJobs =
+            if (shown.isOpen && plan.stop != CompanyPlanStop.Closed) {
+                null
+            } else {
+                app.brands.jobs[job.brandSlug]
+                    .collectShown()
+                    .value.value
+            }
         JobPage(
             job = shown,
             company = company,
             plan = plan,
             onApply = { openWebPage(context, shown.applyUrl) },
+            onOtherJobs = { navigator.open(AppRoute.Brand(job.brandSlug)) }.takeIf { openJobs.orEmpty().any { it.slug != job.slug } },
             navigate = navigator::open,
             onBack = { navigator.back() },
             actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
@@ -106,6 +118,8 @@ internal fun JobPage(
     onApply: () -> Unit,
     navigate: (AppRoute) -> Unit,
     onBack: () -> Unit,
+    /** Opens the company's page at its other open jobs, when this one is closed and it has any. */
+    onOtherJobs: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val isOpen = job.isOpen && plan.stop != CompanyPlanStop.Closed
@@ -155,6 +169,12 @@ internal fun JobPage(
                         TaskActions { main ->
                             OutlinedButton(onClick = onApply) { Text(stringResource(R.string.brands_job_apply)) }
                             CompanyPlanAction(plan, stringResource(R.string.brands_job_prepare), navigate, main)
+                        }
+                    }
+                } else if (onOtherJobs != null) {
+                    BottomBar(columnWidth = BRAND_COLUMN_WIDTH) {
+                        TaskActions { main ->
+                            Button(onClick = onOtherJobs, modifier = main) { Text(stringResource(R.string.brands_see_open_jobs)) }
                         }
                     }
                 }

@@ -17,10 +17,21 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.data.ANA
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.SignInResult
+import com.zoonk.android.data.Visit
 import com.zoonk.android.data.account
+import com.zoonk.android.feature.onboarding.AttachedSource
+import com.zoonk.android.feature.onboarding.FakeOnboardingApi
+import com.zoonk.android.feature.onboarding.MaterialKind
+import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.start.MaterialBox
+import com.zoonk.android.feature.onboarding.start.MaterialGoalBox
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -34,6 +45,9 @@ import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandProfileCoursesInner
 import com.zoonk.api.models.BrandRequest
 import com.zoonk.api.models.FollowedBrand
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -126,6 +140,7 @@ class BrandsScreenshots {
             "brands-no-match" to { Brands(BrandRows(more = MORE), typed = "Kayaks") },
             "follow-question" to { FollowAgreement("Halden Bikes", busy = false, onAgree = {}, onDismiss = {}) },
             "profile" to { Page(HALDEN, JOBS) },
+            "profile-photo" to { Page(HALDEN, JOBS, photo = true) },
             "profile-zoonk" to { Page(LUMEN, emptyList()) },
             "ask-reading" to { Asked("reading") },
             "ask-understood" to { Asked("helps") },
@@ -135,6 +150,8 @@ class BrandsScreenshots {
                 { ContinueToBrandSheet(HALDEN.mark, account(ANA).user.copy(name = "Maya Chen", username = "maya"), false, null, {}, {}) },
             "job" to { JobPage(MECHANIC, HALDEN.mark, plan(), {}, {}, {}) },
             "job-closed" to { JobPage(MECHANIC.copy(isOpen = false), HALDEN.mark, plan(), {}, {}, {}) },
+            "job-closed-others" to
+                { JobPage(MECHANIC.copy(isOpen = false), HALDEN.mark, plan(), {}, {}, {}, onOtherJobs = {}) },
             "job-subscribe" to { JobPage(MECHANIC, HALDEN.mark, stoppedPlan(CompanyPlanStart.SubscriptionNeeded), {}, {}, {}) },
         )
 
@@ -148,8 +165,14 @@ class BrandsScreenshots {
     private fun Page(
         brand: BrandProfile,
         jobs: List<BrandOpeningSummary>,
+        photo: Boolean = false,
     ) = BrandPage(brand, jobs, following = false, saving = false, onFollow = {}, navigate = {}, onBack = {}) { example ->
-        GoalBox(rememberTextFieldState(), {}, placeholder = example)
+        if (brand.kind.isCompany) {
+            val box = remember { materialBox(photo) }
+            MaterialGoalBox(box, MATERIAL.sources, {}, placeholder = example) {}
+        } else {
+            GoalBox(rememberTextFieldState(), {}, placeholder = example)
+        }
     }
 
     @Composable
@@ -165,7 +188,20 @@ class BrandsScreenshots {
     private fun stoppedPlan(answer: CompanyPlanStart) =
         remember { CompanyPlanViewModel(SavedStateHandle()) { WriteOutcome.Done(answer) }.apply { start() } }
 
+    /** The company's own box, as someone finds it or with a photo in it. */
+    private fun materialBox(photo: Boolean) =
+        MaterialBox(MATERIAL, SavedStateHandle(), "company", SCOPE, Visit()) { _, _, _ -> }.apply {
+            if (photo) composer.show(listOf(AttachedSource(id(5).toString(), "IMG_2043.jpg", kind = MaterialKind.Photo)))
+        }
+
     private companion object {
+        val SCOPE by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+
+        val MATERIAL by lazy {
+            val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
+            OnboardingStore(FakeOnboardingApi(), AppCache(session, SCOPE), session) { SignInResult.SignedIn }
+        }
+
         fun row(
             number: Int,
             name: String,

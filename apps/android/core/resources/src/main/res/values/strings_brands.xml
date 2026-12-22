@@ -83,6 +83,8 @@
     <string name="brands_job_work">What you’d do</string>
     <!-- In a company's job that no longer takes applications. -->
     <string name="brands_job_closed">This job is closed.</string>
+    <!-- The button on a closed job that shows the company's other jobs. -->
+    <string name="brands_see_open_jobs">See open jobs</string>
     <!-- Under a company's job, before someone makes a plan to get ready for it. %1$s is its name. -->
     <string name="brands_job_privacy">%1$s can see that you’re preparing.</string>
     <!-- The button that opens a company's own page to apply for a job. -->

@@ -17,6 +17,7 @@ import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.FollowedBrand
 
 /** A followed brand with its newest thing, and a dot while the learner hasn't opened it. */
@@ -36,6 +37,30 @@ fun FollowedBrandRow(
         // At the row's end at any text size, where a value would move under the words.
         trailing = if (brand.isNew) ({ NewMark() }) else null,
         chevron = true,
+    )
+}
+
+/**
+ * A brand with the one thing to do about it ([action], a button) at its end. At large text the button goes under the words,
+ * so a long name keeps its words whole.
+ */
+@Composable
+fun BrandActionRow(
+    brand: BrandMark,
+    line: String? = null,
+    onClick: (() -> Unit)? = null,
+    action: @Composable () -> Unit,
+) {
+    val stacked = isLargeText()
+    ListRow(
+        headline = { Text(brand.name) },
+        onClick = onClick,
+        leading = { CompanyMark(brand) },
+        leadingIsGlyph = false,
+        supporting = listRowDescription(line),
+        footer = action.takeIf { stacked },
+        trailing = action.takeUnless { stacked },
+        chevron = false,
     )
 }
 

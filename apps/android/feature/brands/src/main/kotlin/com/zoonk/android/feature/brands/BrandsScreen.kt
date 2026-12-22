@@ -337,15 +337,19 @@ private fun MoreBrandRow(
     onFollow: () -> Unit,
     onOpen: () -> Unit,
 ) {
+    val line = if (brand.mark.ownPage) brand.line else stringResource(R.string.brands_made_by_zoonk)
     val follow = brand.follow
-    ListRow(
-        headline = { Text(brand.mark.name) },
-        onClick = onOpen,
-        leading = { CompanyMark(brand.mark) },
-        leadingIsGlyph = false,
-        supporting = listRowDescription(if (brand.mark.ownPage) brand.line else stringResource(R.string.brands_made_by_zoonk)),
-        trailing = follow?.let { { FollowButton(brand.mark.name, it.following, busy, onFollow) } },
-    )
+    if (follow == null) {
+        ListRow(
+            headline = { Text(brand.mark.name) },
+            onClick = onOpen,
+            leading = { CompanyMark(brand.mark) },
+            leadingIsGlyph = false,
+            supporting = listRowDescription(line),
+        )
+    } else {
+        BrandActionRow(brand.mark, line, onOpen) { FollowButton(brand.mark.name, follow.following, busy, onFollow) }
+    }
 }
 
 /** Nobody here makes it: a plan doesn't need them to be, so a goal can still start. */
