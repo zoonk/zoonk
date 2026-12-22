@@ -65,7 +65,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -74,12 +73,10 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
-import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.NotFoundMessage
-import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
@@ -121,11 +118,7 @@ fun AboutYouScreen(
     val states = listOf(view, remembered, written)
 
     ProfilePage(navigator, stringResource(R.string.profile_questions_title)) {
-        PageHeader(
-            stringResource(R.string.profile_questions_title),
-            stringResource(R.string.profile_questions_description),
-            Modifier.padding(horizontal = LIST_ITEM_INSET),
-        )
+        PageTitleRow(stringResource(R.string.profile_questions_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
         val shown = view.value
         val kept = remembered.value
         val mine = written.value
@@ -161,11 +154,7 @@ private fun AboutYouRows(
         val facts = unasked.filter { it.category in group.notes }
         if (asked.isEmpty() && facts.isEmpty()) return@forEach
 
-        if (group == AboutYouGroup.Day && !memory.enabled) {
-            OutlinedCard(Modifier.padding(horizontal = LIST_ITEM_INSET).fillMaxWidth()) {
-                MemoryOffNotice(onTurnOn = { notes.setEnabled(true) })
-            }
-        }
+        if (group == AboutYouGroup.Day) MemorySwitch(memory.enabled, notes::setEnabled)
 
         val askedRows: List<@Composable () -> Unit> =
             asked.map { question ->
@@ -193,7 +182,6 @@ private fun AboutYouRows(
             if (group == AboutYouGroup.Learn) sayingRows(sayings, lines) + factRows + askedRows else askedRows + factRows,
         )
     }
-    MemorySwitch(memory.enabled, notes::setEnabled)
 }
 
 @Composable
@@ -221,7 +209,7 @@ private fun sayingRows(
             ProfileQuestion.LEARNING_SUPPORT,
             quiet = sayings.isEmpty(),
             onClick = if (canAdd) ({ lines.edit(SayingEdit(id = null, text = "")) }) else null,
-            trailing = if (canAdd) ({ ListRowPlus() }) else null,
+            trailing = if (canAdd && sayings.isEmpty()) ({ ListRowPlus() }) else null,
         )
     }
     return listOf(add) +
@@ -510,10 +498,10 @@ fun ProfileQuestionScreen(
                     profileQuestionDescription(question.id, inSettings = true),
                     Modifier.padding(horizontal = LIST_ITEM_INSET),
                 )
+                if (!canEdit) {
+                    MemorySwitch(enabled = false, onChange = { app.scope.launch { app.memory.setEnabled(it) } })
+                }
                 Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    if (!canEdit) {
-                        MemoryOffNotice(onTurnOn = { app.scope.launch { app.memory.setEnabled(true) } })
-                    }
                     key(editor.source) {
                         ProfileQuestionBody(
                             question,
@@ -538,21 +526,6 @@ fun ProfileQuestionScreen(
                 PageLoading()
             }
         }
-    }
-}
-
-@Composable
-private fun MemoryOffNotice(onTurnOn: () -> Unit) {
-    Column(Modifier.padding(NOTICE_PADDING), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.profile_questions_memory_off),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedButton(
-            onClick = onTurnOn,
-            size = ButtonSize.Small,
-        ) { Text(stringResource(R.string.profile_questions_turn_on_memory)) }
     }
 }
 

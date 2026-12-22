@@ -40,6 +40,16 @@
           "POST /study-sessions/{sessionId}/blocks/{blockId}/completions"
         ],
         "why": "Optional, and read from a stored block. No block holds it, and both apps treat mockExam, the one value still written, like no value."
+      },
+      {
+        "change": "goodbyeDone removed",
+        "operations": ["POST /language-conversations/{conversationId}/connections"],
+        "why": "Optional: both apps say `goodbye` instead (LiveCall.swift 643, LiveCall.kt 514)."
+      },
+      {
+        "change": "progress removed",
+        "operations": ["POST /language-conversations/{conversationId}/objective-checks"],
+        "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
       }
     ]
   }

@@ -22,10 +22,7 @@ struct AboutYouView: View {
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(
-          aboutYouTitle,
-          supporting: Text(
-            "Your answers shape your examples and your buddy.", tableName: "AboutYou"))
+        PageHeader(aboutYouTitle)
       }
 
       if let profile = settings.profileQuestions.value, let memory = settings.memory.value,
@@ -44,8 +41,10 @@ struct AboutYouView: View {
         ForEach(AboutYouGroup.allCases, id: \.self) { group in
           let facts = notes.filter { $0.category.group == group }
 
-          if group == .day, !memory.enabled {
-            MemoryOffNotice { setMemory(true) }
+          if group == .day {
+            Section {
+              MemorySwitch(isOn: Binding(get: { memory.enabled }, set: { setMemory($0) }))
+            }
           }
 
           if !group.questions.isEmpty || !facts.isEmpty {
@@ -62,10 +61,6 @@ struct AboutYouView: View {
               SectionTitle(group.title)
             }
           }
-        }
-
-        Section {
-          MemorySwitch(isOn: Binding(get: { memory.enabled }, set: { setMemory($0) }))
         }
       }
     }
@@ -150,7 +145,7 @@ struct AboutYouView: View {
       Button {
         editing = .saying(nil, store: settings)
       } label: {
-        label.disclosurePlus()
+        if sayings.isEmpty { label.disclosurePlus() } else { label.disclosureChevron() }
       }
       .foregroundStyle(.primary)
     } else {
@@ -238,32 +233,6 @@ struct AboutYouCount {
     }
     answered = listed.count { $0.status == .answered } + (sayings.isEmpty ? 0 : 1)
     total = listed.count + 1
-  }
-}
-
-private struct MemoryOffNotice: View {
-  let turnOn: () -> Void
-
-  var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 12) {
-        Text(
-          "“Your day” and “For fun” need Memory.", tableName: "AboutYou",
-          comment: "About you while memory is off: the two groups it can't change"
-        )
-        .typeStyle(.note)
-
-        Button(action: turnOn) {
-          Text(
-            "Turn on Memory", tableName: "AboutYou",
-            comment: "About you while memory is off: turns it on")
-        }
-        .buttonStyle(.outline)
-        .controlSize(.small)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .noticeCard()
-    }
   }
 }
 

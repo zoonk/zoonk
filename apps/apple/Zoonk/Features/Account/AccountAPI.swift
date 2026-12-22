@@ -103,6 +103,7 @@ struct AccountAPI {
     case .badRequest(let response):
       throw getAPIError(statusCode: 400, payload: try response.body.json)
     case .unauthorized:
+      FailedRequests.shared.heard(FailedRequest(operation: "createAppleSession", status: 401))
       throw AccountAPIError.unauthorized
     case .forbidden(let response):
       throw getAPIError(statusCode: 403, payload: try response.body.json)
@@ -125,6 +126,7 @@ struct AccountAPI {
     case .badRequest(let response):
       throw getAPIError(statusCode: 400, payload: try response.body.json)
     case .unauthorized:
+      FailedRequests.shared.heard(FailedRequest(operation: "createGoogleSession", status: 401))
       throw AccountAPIError.unauthorized
     case .forbidden(let response):
       throw getAPIError(statusCode: 403, payload: try response.body.json)

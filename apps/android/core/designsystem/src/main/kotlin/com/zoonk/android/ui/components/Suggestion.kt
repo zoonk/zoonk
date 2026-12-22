@@ -514,7 +514,7 @@ private fun SuggestionSheet(
     onFocus: () -> Unit,
     content: @Composable SuggestionContentScope.() -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberExpandedBottomSheetState()) {
+    ModalBottomSheet(onDismissRequest = onClose) {
         CompositionLocalProvider(LocalPresentation provides Presentation.Sheet) {
             Column(
                 modifier =

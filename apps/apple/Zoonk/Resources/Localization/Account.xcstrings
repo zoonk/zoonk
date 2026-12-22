@@ -178,6 +178,9 @@
     "Settings" : {
       "comment" : "Title of the settings hub"
     },
+    "Sign in to your Apple Account in Settings first." : {
+      "comment" : "Under the sign-in buttons after Sign in with Apple stopped because the device has no Apple Account"
+    },
     "Subscription" : {
       "comment" : "Account option for subscription"
     },

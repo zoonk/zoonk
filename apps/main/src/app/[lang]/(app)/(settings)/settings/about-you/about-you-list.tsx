@@ -8,7 +8,7 @@ import { firstOpenAboutYouQuestion } from "@zoonk/learn/profile-questions/about-
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { ProtectedSection } from "../../_components/protected-section";
 import { AboutYouCurrentScreen } from "./about-you-split";
 
@@ -37,10 +37,13 @@ function AboutYouSkeleton() {
   return (
     <div className="flex flex-col gap-7">
       {(["learn", "day", "fun"] as const).map((group) => (
-        <div className="flex flex-col gap-3" key={group}>
-          <Skeleton className="h-3.5 w-20" />
-          <Skeleton className={cn("h-33 rounded-lg", group === "fun" && "h-55")} />
-        </div>
+        <Fragment key={group}>
+          {group === "day" && <Skeleton className="h-16 rounded-lg" />}
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-3.5 w-20" />
+            <Skeleton className={cn("h-33 rounded-lg", group === "fun" && "h-55")} />
+          </div>
+        </Fragment>
       ))}
     </div>
   );
@@ -51,10 +54,7 @@ export async function AboutYouList() {
 
   return (
     <Page>
-      <SectionPageHeader
-        description={t("Your answers shape your examples and your buddy.")}
-        title={t("About you")}
-      />
+      <SectionPageHeader title={t("About you")} />
 
       <Suspense fallback={<AboutYouSkeleton />}>
         <AboutYouContent />

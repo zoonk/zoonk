@@ -174,7 +174,6 @@ sealed class AnalyticsEvent(
         val replyGapMedianMs: Long?,
         val replyGapMaxMs: Long?,
         val slowReplies: Int,
-        val delegations: Int,
     ) : AnalyticsEvent(
             "Call Ended",
             listOfNotNull(
@@ -187,7 +186,6 @@ sealed class AnalyticsEvent(
                 replyGapMedianMs?.let { "reply_gap_median_ms" to it },
                 replyGapMaxMs?.let { "reply_gap_max_ms" to it },
                 "slow_replies" to slowReplies,
-                "delegations" to delegations,
             ).toMap(),
         )
 

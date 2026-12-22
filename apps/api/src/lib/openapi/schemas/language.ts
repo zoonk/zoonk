@@ -2,7 +2,6 @@ import { completedLanguageConversationSchema } from "@zoonk/core/language/conver
 import { levelTestResultSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { spokenAnswerFieldsSchema } from "@zoonk/core/library/language/spoken-answer-contract";
 import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { LiveCallEndReason } from "@zoonk/db/live-call-enums";
 import { MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -27,19 +26,6 @@ export const languageConversationPathParamsSchema = z
 export const languageConversationConnectionPathParamsSchema = languageConversationPathParamsSchema
   .extend({ connectionId: uuidSchema().meta({ description: "Reserved live-call connection ID" }) })
   .meta({ id: "LanguageConversationConnectionPathParams" });
-
-export const liveCallEndResponseSchema = z
-  .object({
-    endReason: z
-      .enum(LiveCallEndReason)
-      .nullable()
-      .meta({
-        description:
-          "Why the connection ended: `deadline` when the server had already hung it up at the call's deadline, which closes the call's channel without `session.closed`",
-      }),
-    status: z.literal("closed"),
-  })
-  .meta({ id: "LiveCallEndResponse" });
 
 export const languageUnitPathParamsSchema = z
   .object({

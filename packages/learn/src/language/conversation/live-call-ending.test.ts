@@ -13,7 +13,6 @@ const TIMING: LiveCallTiming = {
   checkInMs: 25_000,
   goodbyeQuietMs: 3000,
   goodbyeRetryMs: 8000,
-  openingRetryMs: 5000,
   quietGoodbyeMs: 50_000,
   quietHintMs: 12_000,
 };
@@ -25,51 +24,45 @@ function range(from: number, to: number, step: number) {
   return Array.from({ length: Math.ceil((to - from) / step) }, (_, index) => from + index * step);
 }
 
-function characterTalks(from: number, ms: number): CallEndingEvent[] {
-  return range(from, from + ms, 300).map((at) => ({ at, startMs: at, type: "characterSpoke" }));
+/** The character's turn: it starts thinking half a second before it speaks from `from` to `to`. */
+function characterSays(from: number, to: number): CallEndingEvent[] {
+  return [
+    { at: from - 500, type: "turnStarted" },
+    ...range(from, to, 300).map((at): CallEndingEvent => ({ at, type: "characterSpoke" })),
+    { at: to, type: "turnEnded" },
+  ];
 }
 
 /** Microphone samples every 100 ms, still "speaking" for the platform's hangover. */
-function learnerTalks(from: number, ms: number): CallEndingEvent[] {
+function noise(from: number, to: number): CallEndingEvent[] {
   return [
-    ...range(from, from + ms + HANGOVER_MS, 100).map((at): CallEndingEvent => ({
+    ...range(from, to + HANGOVER_MS, 100).map((at): CallEndingEvent => ({
       at,
       speaking: true,
       type: "speech",
     })),
-    { at: from + ms + HANGOVER_MS, speaking: false, type: "speech" },
+    { at: to + HANGOVER_MS, speaking: false, type: "speech" },
   ];
 }
 
-/** Apple's and Android's timelines: the character's words from `from` through `to`. */
-function characterSays(from: number, to: number): CallEndingEvent[] {
-  return [...characterTalks(from, to - from), { at: to, startMs: to, type: "characterSpoke" }];
-}
-
-/** Apple's and Android's timelines: the microphone hears the learner from `from` through `to`. */
+/** The learner's words come back 1.3 s after they stop, inside the character's next turn. */
 function learnerSays(from: number, to: number): CallEndingEvent[] {
-  return learnerTalks(from, to - from);
+  return [...noise(from, to), { at: to + 1300, type: "learnerHeard" }];
 }
 
-function learnerTypes(from: number, ms: number): CallEndingEvent[] {
-  return range(from, from + ms, 500).map((at) => ({ at, type: "typing" }));
-}
-
-function acknowledged(at: number, id = "goodbye-1"): CallEndingEvent {
-  return { at, id, startMs: at, type: "acknowledged" };
+function learnerTypes(from: number, to: number): CallEndingEvent[] {
+  return range(from, to, 500).map((at) => ({ at, type: "typing" }));
 }
 
 function play({
   events,
   seconds = 165,
   talkSeconds,
-  tickMs = TICK_MS,
   until,
 }: {
   events: CallEndingEvent[];
   seconds?: number;
   talkSeconds: number;
-  tickMs?: number;
   until: number;
 }) {
   const start = startCallEnding({
@@ -79,7 +72,7 @@ function play({
     timing: TIMING,
   });
 
-  const ticks = range(tickMs, until + tickMs, tickMs).map((at): CallEndingEvent => ({
+  const ticks = range(TICK_MS, until + TICK_MS, TICK_MS).map((at): CallEndingEvent => ({
     at,
     type: "tick",
   }));
@@ -97,125 +90,102 @@ function play({
     log.push(...step.commands.map((command) => ({ at: event.at, ...command })));
   }
 
+  const sent = (cue: string) =>
+    log.flatMap((entry) => (entry.type === "cue" && entry.cue === cue ? [entry.at] : []));
+
   return {
-    goodbyes: log.filter((entry) => entry.type === "goodbye"),
+    checkIns: sent("checkIn"),
+    goodbyes: sent("goodbye"),
     hangUp: log.find((entry) => entry.type === "hangUp"),
-    log,
+    openings: sent("opening"),
     state,
   };
 }
 
-const GREETING = characterTalks(500, 2000);
-
-function cueTimes(log: { at: number; type: string }[]) {
-  return log.filter((entry) => entry.type === "cue").map((entry) => entry.at);
-}
+/** The same timelines and numbers as Apple's and Android's LiveCall tests. */
+const GREETING = characterSays(1000, 3000);
 
 describe("the call's ending at its talk time", () => {
-  it("sends the goodbye at once, as quiet context, while the learner is speaking", () => {
+  it("never talks over a learner: the goodbye waits until 3 s after they were answered", () => {
     const { goodbyes } = play({
-      events: [...GREETING, ...learnerTalks(8000, 8000)],
+      events: [...GREETING, ...learnerSays(8000, 16_000), ...characterSays(17_500, 19_000)],
       talkSeconds: 10,
-      until: 20_000,
+      until: 25_000,
     });
 
-    expect(goodbyes).toStrictEqual([
-      { at: 10_000, cue: "goodbye", id: "goodbye-1", type: "goodbye", whileLearnerSpeaks: true },
-    ]);
+    expect(goodbyes).toStrictEqual([22_000]);
   });
 
-  it("lets the character finish, then sends the goodbye when the learner answers", () => {
+  it("lets the character finish, then gives the learner 8 s to answer", () => {
     const { goodbyes } = play({
-      events: [...GREETING, ...characterTalks(9000, 3000), ...learnerTalks(14_000, 3000)],
+      events: [...GREETING, ...characterSays(9000, 12_000)],
       talkSeconds: 10,
-      until: 20_000,
+      until: 21_000,
     });
 
-    expect(goodbyes.map((entry) => entry.at)).toStrictEqual([14_000]);
-  });
-
-  it("gives an idle learner 8 s to answer after the character stopped", () => {
-    const { goodbyes } = play({ events: GREETING, talkSeconds: 5, until: 19_000 });
-
-    // The greeting's last words came at 2.3 s, so the character stopped at 3.8 s.
-    expect(goodbyes.map((entry) => entry.at)).toStrictEqual([12_000]);
+    expect(goodbyes).toStrictEqual([20_000]);
   });
 
   it("holds the goodbye while a reply is typed and sends it once the character answered it", () => {
-    const typed = [...GREETING, ...learnerTypes(9000, 3000), { at: 12_500, type: "sent" } as const];
+    const typed: CallEndingEvent[] = [
+      ...GREETING,
+      ...learnerTypes(9000, 12_000),
+      { at: 12_500, type: "sent" },
+    ];
 
     const answered = play({
-      events: [...typed, ...characterTalks(13_500, 1500)],
+      events: [...typed, ...characterSays(13_500, 15_000)],
       talkSeconds: 10,
       until: 20_000,
     });
 
-    const unanswered = play({ events: typed, talkSeconds: 10, until: 22_000 });
+    const unanswered = play({ events: typed, talkSeconds: 10, until: 21_000 });
 
-    // Sent with the reply, the goodbye was answered as part of it and never said (measured).
-    expect(answered.goodbyes.map((entry) => entry.at)).toStrictEqual([16_250]);
-    expect(unanswered.goodbyes.map((entry) => entry.at)).toStrictEqual([20_500]);
+    expect(answered.goodbyes).toStrictEqual([18_000]);
+    expect(unanswered.goodbyes).toStrictEqual([20_500]);
   });
 
-  it("holds the goodbye for a typed reply even when earlier speech comes back right after it", () => {
-    const typed = [
-      ...GREETING,
-      ...characterTalks(16_000, 2000),
-      ...learnerTypes(19_500, 1500),
-      { at: 21_100, type: "sent" } as const,
-    ];
-
-    const heard = play({
-      events: [...typed, { at: 21_400, type: "learnerHeard" }],
-      talkSeconds: 20,
-      until: 31_000,
+  it("says goodbye over a noisy room that never becomes words", () => {
+    const { goodbyes } = play({
+      events: [...GREETING, ...noise(4000, 60_000)],
+      talkSeconds: 10,
+      until: 27_000,
     });
 
-    const residue = play({
-      events: [...typed, ...learnerTalks(21_200, 300)],
-      talkSeconds: 20,
-      until: 31_000,
-    });
-
-    // Unanswered, the typed reply waits 8 s from when it was sent.
-    expect(heard.goodbyes.map((entry) => entry.at)).toStrictEqual([29_250]);
-    expect(residue.goodbyes.map((entry) => entry.at)).toStrictEqual([29_250]);
+    expect(goodbyes).toStrictEqual([26_000]);
   });
 
-  it("doesn't send the goodbye again while the learner gives a long answer", () => {
+  it("sends the goodbye once more when nothing follows it, and never a third time", () => {
+    const { goodbyes } = play({ events: GREETING, talkSeconds: 20, until: 60_000 });
+
+    expect(goodbyes).toStrictEqual([20_000, 28_000]);
+  });
+
+  it("sends the goodbye once more when the learner spoke first and got the answer instead", () => {
     const { goodbyes, hangUp } = play({
       events: [
         ...GREETING,
-        ...learnerTalks(9000, 21_000),
-        acknowledged(10_700),
-        ...characterTalks(32_400, 2000),
+        ...learnerSays(12_000, 13_000),
+        ...characterSays(15_000, 17_000),
+        ...characterSays(18_500, 20_000),
       ],
-      talkSeconds: 10,
-      until: 45_000,
+      talkSeconds: 11,
+      until: 30_000,
     });
 
-    expect(goodbyes).toHaveLength(1);
-    // The goodbye's last words came at 34.2 s.
-    expect(hangUp).toStrictEqual({ at: 37_250, reason: "time", type: "hangUp" });
-  });
-
-  it("sends the goodbye once more when nothing happens after it", () => {
-    const { goodbyes } = play({ events: GREETING, talkSeconds: 20, until: 40_000 });
-
-    expect(goodbyes).toStrictEqual([
-      { at: 20_000, cue: "goodbye", id: "goodbye-1", type: "goodbye", whileLearnerSpeaks: false },
-      { at: 28_000, cue: "goodbye", id: "goodbye-2", type: "goodbye", whileLearnerSpeaks: false },
-    ]);
+    expect(goodbyes).toStrictEqual([11_000, 17_000]);
+    expect(hangUp).toStrictEqual({ at: 23_000, reason: "time", type: "hangUp" });
   });
 });
 
 describe("hanging up after the goodbye", () => {
-  const goodbye = [acknowledged(13_000), ...characterTalks(13_200, 2000)];
+  // The goodbye goes at 11 s, 8 s after the greeting.
+  const goodbye = characterSays(12_000, 14_000);
 
   it("hangs up 3 s after the goodbye when nothing else happens", () => {
     const { hangUp } = play({ events: [...GREETING, ...goodbye], talkSeconds: 5, until: 30_000 });
 
-    expect(hangUp).toStrictEqual({ at: 18_000, reason: "time", type: "hangUp" });
+    expect(hangUp).toStrictEqual({ at: 17_000, reason: "time", type: "hangUp" });
   });
 
   it("waits while the learner keeps talking or typing", () => {
@@ -223,90 +193,61 @@ describe("hanging up after the goodbye", () => {
       events: [
         ...GREETING,
         ...goodbye,
-        ...learnerTalks(15_500, 4500),
-        ...learnerTypes(21_500, 6500),
+        ...learnerSays(14_500, 18_000),
+        ...learnerTypes(20_500, 27_000),
       ],
       talkSeconds: 5,
       until: 40_000,
     });
 
-    // The last keystroke came at 27.5 s.
-    expect(hangUp?.at).toBe(30_500);
+    // The last keystroke came at 26.5 s.
+    expect(hangUp?.at).toBe(29_500);
   });
 
-  it("hangs up once 8 s pass without words, while the microphone hears a noisy room", () => {
-    const { hangUp } = play({
-      events: [...GREETING, ...learnerSays(9000, 70_000), ...goodbye],
-      talkSeconds: 5,
-      until: 60_000,
-    });
-
-    // The goodbye's last words came at 15 s; only noise followed them.
-    expect(hangUp).toStrictEqual({ at: 23_000, reason: "time", type: "hangUp" });
-  });
-
-  it("waits while the learner's words keep coming back after the goodbye", () => {
-    const words = range(17_000, 31_000, 1000).map((at): CallEndingEvent => ({
-      at,
-      type: "learnerHeard",
-    }));
-
-    const { hangUp } = play({
-      events: [...GREETING, ...goodbye, ...learnerSays(15_500, 30_000), ...words],
-      talkSeconds: 5,
-      until: 60_000,
-    });
-
-    // Their last words came back at 30 s; the microphone went quiet at 31 s.
-    expect(hangUp?.at).toBe(34_000);
-  });
-
-  it("restarts its quiet window when the learner answers the goodbye and the character replies", () => {
+  it("lets the character finish answering a learner who answered the goodbye", () => {
     const { hangUp } = play({
       events: [
         ...GREETING,
         ...goodbye,
-        ...learnerTalks(15_500, 1000),
-        ...characterTalks(18_500, 1000),
+        ...learnerSays(14_500, 15_000),
+        ...characterSays(17_000, 21_000),
       ],
       talkSeconds: 5,
-      until: 30_000,
+      until: 40_000,
     });
 
-    expect(hangUp?.at).toBe(22_500);
+    expect(hangUp?.at).toBe(24_000);
   });
 
-  it("counts a goodbye whose words arrive just before its cue's acknowledgment", () => {
+  it("lets a learner finish a long answer to the goodbye", () => {
     const { hangUp } = play({
       events: [
         ...GREETING,
-        { at: 12_600, startMs: 12_400, type: "characterSpoke" },
-        { at: 12_800, id: "goodbye-1", startMs: 12_600, type: "acknowledged" },
+        ...goodbye,
+        ...learnerSays(14_500, 27_000),
+        ...characterSays(28_500, 30_000),
       ],
       talkSeconds: 5,
-      until: 30_000,
+      until: 40_000,
     });
 
-    expect(hangUp).toStrictEqual({ at: 15_750, reason: "time", type: "hangUp" });
+    expect(hangUp?.at).toBe(33_000);
   });
 
-  it("doesn't count words from before the goodbye cue took its place as the goodbye", () => {
+  it("hangs up once 16 s pass without words, while the microphone hears a noisy room", () => {
     const { hangUp } = play({
-      events: [
-        ...GREETING,
-        { at: 13_000, id: "goodbye-1", startMs: 13_000, type: "acknowledged" },
-        { at: 13_100, startMs: 12_000, type: "characterSpoke" },
-      ],
+      events: [...GREETING, ...goodbye, ...noise(14_100, 70_000)],
       talkSeconds: 5,
-      until: 30_000,
+      until: 60_000,
     });
 
-    expect(hangUp).toBeUndefined();
+    // The goodbye's last words came at 13.8 s.
+    expect(hangUp).toStrictEqual({ at: 29_800, reason: "time", type: "hangUp" });
   });
 
   it("hangs up at the hard stop whatever is happening", () => {
     const { hangUp } = play({
-      events: [...GREETING, ...learnerTalks(9000, 60_000)],
+      events: [...GREETING, ...learnerSays(9000, 70_000)],
       seconds: 55,
       talkSeconds: 10,
       until: 70_000,
@@ -317,102 +258,28 @@ describe("hanging up after the goodbye", () => {
 });
 
 describe("what the objective check ends", () => {
-  const exchange = [...GREETING, ...learnerTalks(4000, 3000), ...characterTalks(8400, 1600)];
+  const exchange = [...GREETING, ...learnerSays(4000, 7000), ...characterSays(8500, 10_000)];
 
-  it("says goodbye with the goals-done cue once every goal is met, which drops the check's note", () => {
-    const { goodbyes, log } = play({
+  it("says goodbye once every goal is met and the learner had their last word", () => {
+    const { goodbyes } = play({
       events: [
         ...exchange,
-        {
-          allMet: true,
-          at: 11_500,
-          goodbye: false,
-          progress: true,
-          snapshotAt: 11_400,
-          type: "checked",
-        },
-        ...learnerTalks(13_000, 2000),
+        { allMet: true, at: 11_500, goodbye: false, snapshotAt: 10_000, type: "checked" },
+        ...learnerSays(13_000, 15_000),
+        ...characterSays(16_500, 18_000),
       ],
       talkSeconds: 120,
-      until: 20_000,
+      until: 24_000,
     });
 
-    expect(goodbyes).toStrictEqual([
-      {
-        at: 13_000,
-        cue: "goodbyeDone",
-        id: "goodbye-1",
-        type: "goodbye",
-        whileLearnerSpeaks: true,
-      },
-    ]);
-
-    expect(log.filter((entry) => entry.type === "progress")).toHaveLength(0);
-  });
-
-  it("holds a check's note through the learner's silence and sends it once they speak", () => {
-    const { log } = play({
-      events: [
-        ...exchange,
-        // A transcript can land after the character answered: it isn't the learner's turn.
-        { at: 11_000, type: "learnerHeard" },
-        {
-          allMet: false,
-          at: 11_500,
-          goodbye: false,
-          progress: true,
-          snapshotAt: 11_400,
-          type: "checked",
-        },
-        ...learnerTalks(16_000, 2000),
-      ],
-      talkSeconds: 120,
-      until: 20_000,
-    });
-
-    const progress = log.filter((entry) => entry.type === "progress");
-
-    expect(progress.map((entry) => entry.at)).toStrictEqual([16_000]);
-  });
-
-  it("sends the wrap-up note with a typed reply, and the goodbye once the character answered it", () => {
-    const { goodbyes, log } = play({
-      events: [
-        ...exchange,
-        {
-          allMet: true,
-          at: 11_500,
-          goodbye: false,
-          progress: true,
-          snapshotAt: 11_400,
-          type: "checked",
-        },
-        ...learnerTypes(13_000, 2000),
-        { at: 15_200, type: "sent" },
-        ...characterTalks(16_000, 1500),
-      ],
-      talkSeconds: 120,
-      until: 25_000,
-    });
-
-    const progress = log.filter((entry) => entry.type === "progress");
-
-    expect(progress.map((entry) => entry.at)).toStrictEqual([15_200]);
-    expect(goodbyes.map((entry) => [entry.at, entry.cue])).toStrictEqual([[18_750, "goodbyeDone"]]);
+    expect(goodbyes).toStrictEqual([21_000]);
   });
 
   it("hangs up without a cue when the learner and the character said goodbye", () => {
     const { goodbyes, hangUp } = play({
       events: [
         ...exchange,
-        {
-          allMet: false,
-          at: 13_000,
-          goodbye: true,
-          progress: true,
-          snapshotAt: 11_500,
-          type: "checked",
-        },
+        { allMet: false, at: 13_000, goodbye: true, snapshotAt: 10_000, type: "checked" },
       ],
       talkSeconds: 120,
       until: 20_000,
@@ -423,40 +290,26 @@ describe("what the objective check ends", () => {
   });
 
   it("drops a check's goodbye once the learner spoke after its transcript", () => {
-    const { hangUp, log } = play({
+    const { hangUp } = play({
       events: [
         ...exchange,
-        ...learnerTalks(12_000, 1000),
-        {
-          allMet: false,
-          at: 13_000,
-          goodbye: true,
-          progress: true,
-          snapshotAt: 11_500,
-          type: "checked",
-        },
+        ...learnerSays(12_000, 12_500),
+        { at: 13_000, goodbye: true, snapshotAt: 10_000, type: "checked" },
       ],
       talkSeconds: 120,
       until: 20_000,
     });
 
-    const progress = log.filter((entry) => entry.type === "progress");
-
     expect(hangUp).toBeUndefined();
-    expect(progress.map((entry) => entry.at)).toStrictEqual([13_000]);
   });
 
-  const mutualGoodbye: CallEndingEvent = {
-    at: 13_000,
-    goodbye: true,
-    snapshotAt: 11_500,
-    type: "checked",
-  };
-
-  it("skips the goodbye cue when both said goodbye after the talk time ran out", () => {
+  it("waits for the check of a goodbye that crossed the talk time, instead of making it twice", () => {
     const { goodbyes, hangUp } = play({
-      events: [...exchange, mutualGoodbye],
-      talkSeconds: 10,
+      events: [
+        ...exchange,
+        { allMet: false, at: 12_500, goodbye: true, snapshotAt: 10_000, type: "checked" },
+      ],
+      talkSeconds: 6,
       until: 25_000,
     });
 
@@ -464,141 +317,67 @@ describe("what the objective check ends", () => {
     expect(hangUp).toStrictEqual({ at: 13_000, reason: "time", type: "hangUp" });
   });
 
-  it("changes nothing once the goodbye cue went out", () => {
-    const withCheck = play({ events: [...exchange, mutualGoodbye], talkSeconds: 6, until: 20_000 });
-    const withoutCheck = play({ events: exchange, talkSeconds: 6, until: 20_000 });
-
-    expect(withCheck.goodbyes[0]).toStrictEqual({
-      at: 6000,
-      cue: "goodbye",
-      id: "goodbye-1",
-      type: "goodbye",
-      whileLearnerSpeaks: true,
+  it("skips the goodbye cue when both said goodbye after the talk time ran out", () => {
+    const { goodbyes, hangUp } = play({
+      events: [...exchange, { at: 13_000, goodbye: true, snapshotAt: 10_000, type: "checked" }],
+      talkSeconds: 11,
+      until: 25_000,
     });
 
-    expect(withCheck.log).toStrictEqual(withoutCheck.log);
+    expect(goodbyes).toHaveLength(0);
+    expect(hangUp).toStrictEqual({ at: 13_000, reason: "time", type: "hangUp" });
   });
 });
+
+function quietPlay(events: CallEndingEvent[], until: number) {
+  return play({ events: [...GREETING, ...events], talkSeconds: 120, until });
+}
 
 describe("a quiet learner", () => {
   it("is told to take their time at 12 s, checked on once at 25 s and told goodbye at 50 s", () => {
-    const checkInSpeech = characterTalks(30_000, 1500);
+    const { checkIns, goodbyes, openings, state } = quietPlay(
+      characterSays(29_000, 30_500),
+      60_000,
+    );
 
-    const { goodbyes, log, state } = play({
-      events: [...GREETING, ...checkInSpeech],
-      talkSeconds: 120,
-      until: 60_000,
-    });
-
-    // The greeting's last words came at 2.3 s: the quiet stretch starts as the character stops.
-    expect(getCallEndingView(state, 15_700).quietHint).toBe(false);
-    expect(getCallEndingView(state, 15_800).quietHint).toBe(true);
-
-    expect(log.filter((entry) => entry.type === "cue")).toStrictEqual([
-      { at: 0, cue: "opening", id: "opening", type: "cue" },
-      { at: 29_000, cue: "checkIn", type: "cue" },
-    ]);
-
-    expect(goodbyes).toStrictEqual([
-      { at: 54_000, cue: "goodbye", id: "goodbye-1", type: "goodbye", whileLearnerSpeaks: false },
-    ]);
+    expect(getCallEndingView(state, 14_900).quietHint).toBe(false);
+    expect(getCallEndingView(state, 15_000).quietHint).toBe(true);
+    expect(openings).toStrictEqual([0]);
+    expect(checkIns).toStrictEqual([28_000]);
+    expect(goodbyes).toStrictEqual([53_000]);
   });
 
   it("isn't checked on once the call is ending", () => {
-    const { log } = play({ events: GREETING, talkSeconds: 20, until: 40_000 });
-
-    expect(log.filter((entry) => entry.type === "cue").map((entry) => entry.cue)).toStrictEqual([
-      "opening",
-    ]);
+    expect(play({ events: GREETING, talkSeconds: 20, until: 40_000 }).checkIns).toHaveLength(0);
   });
-});
 
-/** The same timelines, ticks and numbers as Apple's and Android's LiveCall tests. */
-describe("the quiet, counted from the last sound anyone made", () => {
-  const greeting = characterSays(1000, 3000);
+  it("isn't checked on while the character takes long to answer", () => {
+    const slow: CallEndingEvent[] = [
+      ...learnerSays(4000, 6000),
+      { at: 7200, type: "turnStarted" },
+      { at: 40_000, type: "characterSpoke" },
+      { at: 41_000, type: "turnEnded" },
+    ];
 
-  function quietPlay(events: CallEndingEvent[], until: number) {
-    return play({ events: [...greeting, ...events], talkSeconds: 120, tickMs: 100, until });
-  }
+    expect(quietPlay(slow, 60_000).checkIns).toHaveLength(0);
+  });
 
-  it("1. starts again after a cough that never becomes words", () => {
-    const { goodbyes, log, state } = quietPlay(learnerSays(20_000, 20_200), 75_000);
-
+  it("starts the count again after a cough or a keystroke", () => {
     // The microphone goes quiet at 21.2 s.
-    expect(getCallEndingView(state, 33_100).quietHint).toBe(false);
-    expect(getCallEndingView(state, 33_300).quietHint).toBe(true);
-    expect(cueTimes(log)).toStrictEqual([0, 46_200]);
-    expect(goodbyes.map((entry) => entry.at)).toStrictEqual([71_200]);
+    expect(quietPlay(noise(20_000, 20_200), 60_000).checkIns).toStrictEqual([46_250]);
+    expect(quietPlay([{ at: 20_000, type: "typing" }], 60_000).checkIns).toStrictEqual([45_000]);
   });
 
-  it("2. gets its own check-in after a cough that follows the check-in", () => {
-    const { goodbyes, log } = quietPlay(
-      [...characterSays(31_000, 33_000), ...learnerSays(40_000, 40_200)],
-      95_000,
+  it("gets a check-in of its own after answering the first", () => {
+    const { checkIns } = quietPlay(
+      [
+        ...characterSays(29_000, 30_500),
+        ...learnerSays(33_000, 34_000),
+        ...characterSays(35_500, 37_000),
+      ],
+      70_000,
     );
 
-    expect(cueTimes(log)).toStrictEqual([0, 29_500, 66_200]);
-    expect(goodbyes.map((entry) => entry.at)).toStrictEqual([91_200]);
-  });
-
-  it("3. starts when the last sound stops, whoever made it", () => {
-    const reply = [...learnerSays(4000, 6400), ...characterSays(6500, 7500)];
-    // The character stops at 9 s; the learner's microphone goes quiet at 9.4 s.
-    const finishing = quietPlay([...reply, ...learnerSays(7600, 8400)], 40_000);
-    // Their transcript comes back during the reply: the quiet starts once the character stops.
-    const heard = quietPlay([...reply, { at: 8200, type: "learnerHeard" }], 40_000);
-
-    expect(cueTimes(finishing.log)).toStrictEqual([0, 34_400]);
-    expect(cueTimes(heard.log)).toStrictEqual([0, 34_000]);
-  });
-
-  it("4. starts again after typing alone", () => {
-    const { log } = quietPlay([{ at: 20_000, type: "typing" }], 60_000);
-
-    expect(cueTimes(log)).toStrictEqual([0, 45_000]);
-  });
-
-  it("5. never fires while the microphone keeps hearing them, and starts once it goes quiet", () => {
-    const noise = learnerSays(5000, 70_000);
-    const during = quietPlay(noise, 70_000);
-
-    expect(getCallEndingView(during.state, 70_000).quietHint).toBe(false);
-    expect(cueTimes(during.log)).toStrictEqual([0]);
-    expect(during.goodbyes).toHaveLength(0);
-    // The microphone goes quiet at 71 s.
-    expect(cueTimes(quietPlay(noise, 100_000).log)).toStrictEqual([0, 96_000]);
-  });
-});
-
-describe("the opening", () => {
-  it("is sent once more only when the character stays silent after it arrived", () => {
-    const opened = { at: 700, id: "opening", startMs: 600, type: "acknowledged" } as const;
-    const silent = play({ events: [opened], talkSeconds: 120, until: 12_000 });
-
-    // A slow session acknowledges and greets late: a second cue then would greet twice (measured).
-    const slow = play({
-      events: [
-        { ...opened, at: 6700 },
-        { at: 6700, startMs: 600, type: "characterSpoke" },
-      ],
-      talkSeconds: 120,
-      until: 12_000,
-    });
-
-    expect(cueTimes(silent.log)).toStrictEqual([0, 5750]);
-    expect(cueTimes(slow.log)).toStrictEqual([0]);
-
-    // The SDK refuses an event id it already sent, so the retry carries its own.
-    expect(silent.log.map((entry) => "id" in entry && entry.id)).toStrictEqual([
-      "opening",
-      "opening-retry",
-    ]);
-  });
-
-  it("isn't sent once more when the talk time ran out on the same tick", () => {
-    const opened = { at: 0, id: "opening", startMs: 0, type: "acknowledged" } as const;
-    const { log } = play({ events: [opened], talkSeconds: 5, until: 9000 });
-
-    expect(cueTimes(log)).toStrictEqual([0]);
+    expect(checkIns).toStrictEqual([28_000, 62_000]);
   });
 });

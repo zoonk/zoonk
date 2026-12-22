@@ -4792,11 +4792,6 @@ msgid "Your path"
 msgstr "Il tuo percorso"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "Le tue lezioni compariranno qui quando il piano sarà pronto."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "Continua la configurazione"
@@ -5582,11 +5577,6 @@ msgid "A short voice call with an AI character, about this unit."
 msgstr "Una breve conversazione a voce su questa unità con un personaggio IA."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "ll0AMp"
-msgid "It ended when you started another call."
-msgstr "Si è conclusa quando hai iniziato un’altra conversazione."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
 msgid "This happens sometimes. Try again in a moment."
 msgstr "A volte succede. Riprova tra un momento."
@@ -5617,19 +5607,14 @@ msgid "Writing your feedback…"
 msgstr "Stiamo preparando i commenti…"
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "uywYO7"
-msgid "The call is still closing. Try again in a moment."
-msgstr "Stiamo ancora chiudendo la conversazione. Riprova tra poco."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "MwxQTf"
 msgid "We couldn’t save the call."
 msgstr "Non siamo riusciti a salvare la conversazione."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "M52hjU"
-msgid "That call is open in another tab or on another device. Starting this one ends it without feedback."
-msgstr "Hai già una conversazione aperta in un’altra scheda o su un altro dispositivo. Se avvii questa, quella aperta si chiuderà senza commenti."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "È aperta in un’altra scheda o su un altro dispositivo. Prima chiudila lì."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
@@ -5656,12 +5641,6 @@ msgstr "Inizia una nuova conversazione per continuare a esercitarti."
 msgctxt "ZXosfu"
 msgid "This call has ended"
 msgstr "Questa conversazione è terminata"
-
-#. Starts this call on this device and ends it in the other tab or device.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "callTakeover"
-msgid "Start here"
-msgstr "Inizia qui"
 
 #: src/language/conversation/call-reply.tsx
 msgctxt "pEugDB"
@@ -11277,16 +11256,6 @@ msgstr "Non raccontato"
 msgctxt "hH9Oht"
 msgid "{count, plural, one {# saved} other {# saved}}"
 msgstr "{count, plural, one {# salvata} other {# salvate}}"
-
-#: src/profile-questions/about-you-screen.tsx
-msgctxt "k_33XN"
-msgid "“Your day” and “For fun” need Memory."
-msgstr "“La tua giornata” e “Per divertimento” richiedono la Memoria."
-
-#: src/profile-questions/about-you-screen.tsx
-msgctxt "D86MHA"
-msgid "Turn on Memory"
-msgstr "Attiva Memoria"
 
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "zZ7gc2"

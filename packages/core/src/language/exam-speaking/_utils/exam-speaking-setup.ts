@@ -1,6 +1,5 @@
 import "server-only";
 import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-exams";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import {
@@ -13,6 +12,7 @@ import { type AllowanceLimit } from "../../../entitlements/contract";
 import { getAllowance } from "../../../entitlements/get-allowance";
 import { getEstimatedCostMicros } from "../../../entitlements/limits";
 import { getSpeakingLevel } from "../../conversations/_utils/conversation-goal";
+import { areLiveCallsAvailable } from "../../conversations/_utils/live-call-providers";
 import { type SpeakingPaperView } from "../speaking-contract";
 import { type SpeakingFormat } from "../speaking-format";
 import { getSpeakingFormat } from "../speaking-formats";
@@ -75,7 +75,7 @@ export async function loadSpeakingPaper({
   const lastTries = await loadLastTries({ format, goal });
 
   return toSpeakingPaperView({
-    access: isLiveCallAvailable() ? access : "callsPaused",
+    access: areLiveCallsAvailable() ? access : "callsPaused",
     format,
     lastTries,
   });

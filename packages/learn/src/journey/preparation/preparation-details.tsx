@@ -23,7 +23,7 @@ function EstimateWaits({ preparation }: { preparation: Preparation }) {
   const t = useExtracted();
   const { mocks } = preparation.components;
 
-  if (mocks.kind !== "mockExams" || mocks.taken === 0) {
+  if (preparation.estimatesScore === false || mocks.kind !== "mockExams" || mocks.taken === 0) {
     return null;
   }
 
@@ -65,6 +65,7 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
   if (preparation.writtenProjection) {
     return (
       <WrittenProjectionScore
+        estimatesScore={preparation.estimatesScore}
         goalId={preparation.goalId}
         mocks={score?.mocks}
         projection={preparation.writtenProjection}

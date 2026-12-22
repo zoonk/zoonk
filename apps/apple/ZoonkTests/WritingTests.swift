@@ -563,7 +563,7 @@ final class WritingDraftTests: XCTestCase {
     // replay names its own answer, so a block that can't be read again doesn't fail it.
     let reopened = makeWriter(server, draftRevision: 2, draftText: "A")
     XCTAssertEqual(reopened.text, "A, improved")
-    await server.failReadAfterNextGrade()
+    await server.readAfterNextGrade(.fail)
     await reopened.send()
 
     let submitted = await server.submitted
@@ -580,16 +580,33 @@ final class WritingDraftTests: XCTestCase {
   }
 
   func testARewriteRefusedForAnAnswerGradedElsewhereShowsTheNewerOneAndKeepsTheEditsForItsRewrite()
-    async
+    async throws
   {
     let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
-    let writer = makeWriter(server, draftRevision: 1, draftText: "Started.")
+    let original = Self.store(server)
+    let loaded = original.essay(blockId: blockId)
+    await loaded.refresh()
+    let writer = EssayWriter(
+      store: original, view: try XCTUnwrap(loaded.value), admissionId: nil, defaults: defaults)
 
     writer.write("A")
     await writer.send()
     await server.rewriteElsewhere(.graded("B, written elsewhere"))
     writer.write("A, improved")
+    var duringRefresh: EssayWriter?
+    await server.readAfterNextGrade(
+      .inspect { [defaults] in
+        await writer.flush()
+        duringRefresh = loaded.value.map {
+          EssayWriter(store: original, view: $0, admissionId: nil, defaults: defaults)
+        }
+      })
     await writer.send()
+
+    XCTAssertEqual(duringRefresh?.latest?.text, "B, written elsewhere")
+    XCTAssertEqual(
+      duringRefresh?.editsAfterGrading, .init(text: "A, improved", over: WritingServer.firstAttempt)
+    )
 
     // Both answers have the same grade: the one shown is still the one sent here.
     XCTAssertEqual(writer.status, .idle)
@@ -881,6 +898,11 @@ private actor WritingServer: ClientTransport {
     case graded(String)
   }
 
+  enum Read {
+    case fail
+    case inspect(@MainActor @Sendable () async -> Void)
+  }
+
   static let firstAttempt = "3674d948-e89d-8489-851c-fd3687fcb325"
   static let otherAttempt = "5b2f4a61-0c3e-4d7a-9e18-2f6b8c1d4e70"
   static let thirdAdmission = "00000000-0000-4000-8000-0000000000a3"
@@ -903,8 +925,8 @@ private actor WritingServer: ClientTransport {
   private var holdsGrading: Bool
   private var losesFirstAnswer: Bool
   private var losesFirstGrade: Bool
-  private var failsReadAfterGrade = false
-  private var failsRead = false
+  private var afterGrade: Read?
+  private var nextRead: Read?
   private var failsSaves: Int
   private var released: [CheckedContinuation<Void, Never>] = []
 
@@ -924,8 +946,8 @@ private actor WritingServer: ClientTransport {
     while saves.count < count { await Task.yield() }
   }
 
-  func failReadAfterNextGrade() {
-    failsReadAfterGrade = true
+  func readAfterNextGrade(_ read: Read) {
+    afterGrade = read
   }
 
   /// Another device rewrites the graded answer under the block's next admission.
@@ -1015,8 +1037,8 @@ private actor WritingServer: ClientTransport {
         return (HTTPResponse(status: .gatewayTimeout), nil)
       }
 
-      failsRead = failsReadAfterGrade
-      failsReadAfterGrade = false
+      nextRead = afterGrade
+      afterGrade = nil
 
       // The answer this admission saved: the text sent first, whatever a retry carried.
       return (
@@ -1024,9 +1046,13 @@ private actor WritingServer: ClientTransport {
         HTTPBody(Self.answer(id: Self.firstAttempt, text: graded ?? submit.text))
       )
     case "getEssay":
-      if failsRead {
-        failsRead = false
+      let read = nextRead
+      nextRead = nil
+      switch read {
+      case .fail:
         return (HTTPResponse(status: .serviceUnavailable), nil)
+      case .inspect(let inspect): await inspect()
+      case nil: break
       }
 
       var answers = graded.map { [Self.answer(id: Self.firstAttempt, text: $0)] } ?? []

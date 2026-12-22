@@ -2,7 +2,6 @@ import SwiftUI
 
 /// "Your preparation" / "Your progress": the number tapped, with its meter, and what it's made of.
 struct PlanStandingSheet: View {
-  @Environment(\.dismiss) private var dismiss
   @Environment(PlanStore.self) private var store
 
   let context: PlanContext
@@ -14,7 +13,7 @@ struct PlanStandingSheet: View {
     let preparation = standing?.preparation
     let scoreFirst = forExam && preparation?.leadsWithScore == true
 
-    ZoonkList {
+    DetailsSheet(title: title) {
       if scoreFirst, let preparation { estimates(preparation) }
 
       if !forExam {
@@ -40,9 +39,6 @@ struct PlanStandingSheet: View {
 
       calculated(measureNote(preparation))
     }
-    .navigationTitle(title)
-    .toolbarTitleDisplayMode(.inline)
-    .sheetClose { dismiss() }
   }
 
   /// Main's `getStudyCounts`: a goal's lessons, or the topics the exam's Plan counts. An exam whose
@@ -86,6 +82,7 @@ struct PlanStandingSheet: View {
     if let projection = preparation.writtenProjection {
       WrittenProjectionSections(
         projection: projection, goalId: context.goal.id,
+        estimatesScore: preparation.estimatesScore != false,
         mocks: preparation.estimatedScore?.mocks,
         recentSource: preparation.estimatedScore.map { estimateSource($0, preparation) })
     } else if let score = preparation.estimatedScore {
@@ -97,7 +94,8 @@ struct PlanStandingSheet: View {
         }
         .accessibilityElement(children: .combine)
       }
-    } else if preparation.components.mocks.kind == "mockExams",
+    } else if preparation.estimatesScore != false,
+      preparation.components.mocks.kind == "mockExams",
       preparation.components.mocks.taken > 0
     {
       Section {

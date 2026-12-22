@@ -84,6 +84,11 @@ msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"
 msgstr "Un plan de leçons courtes, à ton niveau"
 
+#. Under the sign-in buttons after Sign in with Apple stopped because the device has no Apple Account
+msgctxt "0QnLr9"
+msgid "Sign in to your Apple Account in Settings first."
+msgstr "Connecte-toi d’abord à ton compte Apple dans Réglages."
+
 #. A chapter on the Mind maps page whose lessons aren't written yet, after its number: "Chapter 4 · 2 lessons to write". %1$s is how many.
 msgctxt "0SJ7wA"
 msgid "{count, plural, one {{arg1} lesson to write} other {{arg1} lessons to write}}"
@@ -714,10 +719,6 @@ msgstr "Un problème est survenu. Réessaie."
 msgctxt "9sBVj-"
 msgid "Exam dates"
 msgstr "Dates d’examen"
-
-msgctxt "9ul-BI"
-msgid "That call is open on another device or in your browser. Starting this one ends it without feedback."
-msgstr "Cet appel est en cours sur un autre appareil ou dans ton navigateur. En lancer un autre y mettra fin sans recueillir ton avis."
 
 #. Read before a step of the answer, for TalkBack, like "Step 2".
 msgctxt "9v2fg3"

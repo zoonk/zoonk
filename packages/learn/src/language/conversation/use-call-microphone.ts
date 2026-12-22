@@ -60,7 +60,7 @@ export async function openCallAudio(): Promise<CallAudio | MicrophoneProblem> {
   }
 }
 
-/** Silence for a call made by typing: a GPT-Live session only moves on while audio streams in. */
+/** Silence for a call made by typing, since a call always sends an audio track. */
 export function openTypedCallAudio(): CallAudio {
   const context = new AudioContext();
   const silence = context.createConstantSource();
@@ -97,7 +97,6 @@ export function holdCallAudio(audio: CallAudio) {
 
 export type TappedCallAudio = ReturnType<typeof holdCallAudio>;
 
-/** It must not close when the session is set: GPT-Live needs the audio before it says a word. */
 export function useCallMicrophone() {
   const [blocked, setBlocked] = useState(false);
   const stopAudio = useRef<(() => void) | null>(null);

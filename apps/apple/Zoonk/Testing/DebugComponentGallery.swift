@@ -729,7 +729,7 @@
         RecordCue(phase: .gettingReady)
         RecordCue(phase: .live)
         RecordCue(phase: .live, levels: voice)
-        RecordCue(phase: .checking)
+        RecordCue(phase: .hidden)
           .border(Color.border)
       }
       .padding(.vertical, 8)

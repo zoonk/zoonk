@@ -2248,9 +2248,6 @@
     "Your lessons no longer have %@." : {
       "comment" : "Says practice activities left the lessons, such as Listening"
     },
-    "Your lessons show here once your plan is ready." : {
-      "comment" : "On the Plan of a goal still in setup, under the goal's name"
-    },
     "Your level shows here once you practice." : {
       "comment" : "Before the first skill estimate"
     },

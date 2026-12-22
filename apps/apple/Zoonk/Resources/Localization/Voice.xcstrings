@@ -268,7 +268,7 @@
     "Introduce yourself" : {
       "comment" : "What a speaking exam task asks"
     },
-    "It ended when you started another call." : {},
+    "It’s open in another tab or on another device. End it there first." : {},
     "It’s the same for everyone right now. Try again later." : {
       "comment" : "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
     },
@@ -420,9 +420,6 @@
     },
     "Start a new call to keep practicing." : {},
     "Start again" : {},
-    "Start here" : {
-      "comment" : "Starts this call on this device and ends it in the other tab or device."
-    },
     "Start preparing" : {},
     "Still checking. This is taking longer than usual." : {},
     "Still rating your speaking. This is taking longer than usual." : {},
@@ -449,14 +446,12 @@
     "Talk with the examiner" : {
       "comment" : "What a speaking exam task asks"
     },
-    "That call is open in another tab or on another device. Starting this one ends it without feedback." : {},
     "The call didn’t connect" : {},
     "The call didn’t load" : {
       "comment" : "Loading a conversation failed"
     },
     "The call didn’t start. Try again in a moment." : {},
     "The call dropped" : {},
-    "The call is still closing. Try again in a moment." : {},
     "The examiner’s overall rating" : {},
     "The sentence to say" : {},
     "The sentences didn’t load" : {

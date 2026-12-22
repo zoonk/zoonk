@@ -30,7 +30,16 @@ struct LoginView: View {
                 await session.signInWithApple(credentials)
               }
             },
-            onFailure: session.reportSignInFailure)
+            onStart: session.clearFailure,
+            onFailure: { failure in
+              switch failure {
+              case .noAppleAccount:
+                session.reportSignInFailure(.appleAccountRequired)
+              case .failed(let error):
+                FailedRequests.shared.heard(.apple, error)
+                session.reportSignInFailure()
+              }
+            })
 
           if session.isGoogleSignInAvailable {
             GoogleAuthorizationButton(isDisabled: session.isWorking) { anchor in
@@ -42,6 +51,7 @@ struct LoginView: View {
 
           NavigationLink {
             EmailLoginView()
+              .onAppear(perform: session.clearFailure)
           } label: {
             HStack(spacing: 12) {
               Image(systemName: "envelope")
@@ -132,6 +142,13 @@ struct AccountFailureMessage: View {
 
   static func message(for failure: AccountFailure) -> LocalizedStringResource {
     switch failure {
+    case .appleAccountRequired:
+      LocalizedStringResource(
+        "Sign in to your Apple Account in Settings first.",
+        table: "Account",
+        comment:
+          "Under the sign-in buttons after Sign in with Apple stopped because the device has no Apple Account"
+      )
     case .emailCodeDelivery:
       LocalizedStringResource(
         "We couldn’t send the code. Try again or email hello@zoonk.com.",

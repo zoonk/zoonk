@@ -5,11 +5,11 @@ import {
   startCallOver,
   toCallCompletion,
 } from "./live-call-so-far";
-import { type TranscriptTurn, addTranscriptFragment, addTypedReply } from "./live-call-transcript";
+import { type TranscriptTurn, addTypedReply, addWords } from "./live-call-transcript";
 
 const FIRST_CONNECTION: TranscriptTurn[] = [
-  { endMs: 800, speaker: "character", startMs: 0, text: "Hi, this is Sarah." },
-  { endMs: 2400, speaker: "learner", startMs: 2000, text: "Is the flat free?" },
+  { speaker: "character", startMs: null, text: "Hi, this is Sarah.", transcriptId: "tr_0" },
+  { speaker: "learner", startMs: null, text: "Is the flat free?", transcriptId: "tr_1" },
 ];
 
 const NOTHING_YET: CallSoFar = {
@@ -27,6 +27,7 @@ function carryFirstConnection() {
     examCuesSent: 1,
     live: true,
     metLabels: ["Ask about the rent"],
+    spokenMs: 400,
     turns: FIRST_CONNECTION,
   });
 }
@@ -40,6 +41,7 @@ function carryReconnect({ connectionId, live }: { connectionId: string | null; l
     examCuesSent: before.examCuesSent,
     live,
     metLabels: before.metLabels,
+    spokenMs: 0,
     turns: before.turns,
   });
 }
@@ -52,8 +54,8 @@ describe(carryCallSoFar, () => {
       metLabels: ["Ask about the rent"],
       spokenMs: 400,
       turns: [
-        { endMs: null, speaker: "character", startMs: null, text: "Hi, this is Sarah." },
-        { endMs: null, speaker: "learner", startMs: null, text: "Is the flat free?" },
+        { speaker: "character", startMs: null, text: "Hi, this is Sarah.", transcriptId: null },
+        { speaker: "learner", startMs: null, text: "Is the flat free?", transcriptId: null },
       ],
     });
   });
@@ -68,6 +70,7 @@ describe(carryCallSoFar, () => {
         examCuesSent: 0,
         live: false,
         metLabels: before.metLabels,
+        spokenMs: 0,
         turns: addTypedReply([], "Hello?"),
       }),
     ).toStrictEqual(before);
@@ -88,11 +91,11 @@ describe(toCallCompletion, () => {
   it("rounds the whole call's speech once: two 400 ms replies a drop apart make a second", () => {
     const before = carryFirstConnection();
 
-    const turns = addTranscriptFragment(before.turns, {
-      delta: "And the rent?",
-      endMs: 400,
+    const turns = addWords(before.turns, {
+      id: "tr_0",
       speaker: "learner",
-      startMs: 0,
+      startMs: null,
+      text: "And the rent?",
     });
 
     const callSoFar = carryCallSoFar({
@@ -100,6 +103,7 @@ describe(toCallCompletion, () => {
       before,
       connectionId: "second",
       live: true,
+      spokenMs: 400,
       turns,
     });
 
