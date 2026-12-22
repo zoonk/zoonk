@@ -190,17 +190,18 @@ export function loadHeldCertificates(db: TransactionClient, goal: UnitGoal) {
 
 type UnitInput = { goal: UnitGoal; plan: UnitPlan };
 
+function isFinishedLesson({ kind, status }: UnitPlan["items"][number]): boolean {
+  return kind === "lesson" && getWorkProgress(status) === "studied";
+}
+
 /** A lesson finished with nothing played taught nothing, so an instrument's certificate leaves it out. */
 async function leaveOutUnplayed(db: TransactionClient, { goal, plan }: UnitInput) {
-  const isFinished = (item: UnitPlan["items"][number]) =>
-    item.kind === "lesson" && getWorkProgress(item.status) === "studied";
-
   const played = await listPlayedLessons(db, {
-    lessonIds: plan.items.flatMap((item) => (isFinished(item) && item.lessonId) || []),
+    lessonIds: plan.items.flatMap((item) => (isFinishedLesson(item) && item.lessonId) || []),
     userId: goal.userId,
   });
 
-  return plan.items.filter((item) => !isFinished(item) || played.has(item.lessonId ?? ""));
+  return plan.items.filter((item) => !isFinishedLesson(item) || played.has(item.lessonId ?? ""));
 }
 
 /**
