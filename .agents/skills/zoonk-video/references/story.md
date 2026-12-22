@@ -6,8 +6,8 @@ The launch film is 96 beats at 120 BPM, 48 seconds, in both shapes:
 
 1. **A joke with a face,** on the first frame. Socrates talks: "Socrates had questions. So do you."
 2. **What do you want to learn?** Four very different goals in the real goal box, a second and a half each.
-3. **Build my plan.** A beat of silence, the press, the music's drop, and the plan.
-4. **Four things you'd really do,** four to six seconds each: call a landlord in Spanish, ask what light is, turn a chord sad, write code.
+3. **Build my plan.** The press, the music's drop, and the plan.
+4. **Four things you'd really do,** four to six seconds each: practice a call in Spanish, ask what light is, turn a chord sad, write code.
 5. **The exam,** with the lights going down for the answer.
 6. **Anything.** Eight subjects in two seconds, then all of them in a pile.
 7. **Go on.** The button, the address, and one last gag while they hold.
@@ -16,7 +16,7 @@ A shorter film keeps the opening, one goal, the press, two of the four and the c
 
 ## Write it
 
-- **Setup, then turn.** Two short lines per scene, and the second one changes the first: "Call the landlord. Before you call the landlord." "Ada wrote code in 1843. You have Wi-Fi."
+- **Setup, then turn.** Two short lines per scene, and the second one changes the first: "Practice speaking Spanish. Then call the landlord." "Ada Lovelace coded without a computer. You have Wi-Fi." The first line also says what the app does: "Call the landlord" alone never told anyone it was speaking practice.
 - **The app is the punchline or the proof,** never an interruption. "Is light a wave or a particle? Yes." lands because the real question on screen agrees.
 - **Pick subjects adults brag about:** rent in another language, SQL, black holes. Fractions and labeled diagrams make the same film look like school.
 - **For someone who has never opened Zoonk.** Name what they get, in words they already use. Leave out names from inside the app such as Energy or Brain Power.

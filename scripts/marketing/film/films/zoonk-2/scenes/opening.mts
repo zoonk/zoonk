@@ -27,12 +27,18 @@ const scraps = [
   wide: readonly number[];
 }[];
 
+/** The beats his jaw opens on: his words, then a gasp at the answer. */
+const SPOKEN = {
+  en: [0.25, 0.65, 1.35, 1.75, 2.35, 2.75, 3.15, 4],
+  pt: [0.5, 1, 1.45, 1.9, 2.35, 2.75, 4],
+} as const;
+
 export const opening = shot("socrates", 8, (now) => {
   const { beat, pick } = now;
   const t = say(now);
   const face = pick({ width: 860, x: 960, y: 40 }, { width: 1020, x: 40, y: 660 });
   const second = beat >= 4;
-  const jaw = talk(beat, second ? [4, 4.5, 5] : [0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.25, 3.5]);
+  const jaw = talk(beat, SPOKEN[now.lang]);
 
   const questions = scraps.flatMap(({ at, color, tall, turn: rotate, wide }, index) => {
     const [x = 0, y = 0, width = 0] = pick<readonly number[]>(wide, tall);

@@ -13,14 +13,40 @@
   ],
   "vo": [
     {
-      "id": "mumble",
-      "seconds": 2.2,
-      "text": "Grumpy old philosopher muttering short curious questions in gibberish, 'hm? hmm? eh? mm?', dry close microphone, comic, no real words"
+      "id": "why",
+      "voice": "Algenib",
+      "text": "Why?",
+      "instructions": "An old Greek philosopher with a deep, gravelly, warm voice, amused and nosy. One short, pushy question, rising at the end. American English."
     },
     {
-      "id": "huh",
-      "seconds": 0.9,
-      "text": "Grumpy old philosopher asking one single curious 'hmmm?', rising at the end, dry close microphone, comic, no words"
+      "id": "how",
+      "voice": "Algenib",
+      "text": "How?",
+      "instructions": "An old Greek philosopher with a deep, gravelly, warm voice, amused and nosy. One short, pushy question, rising at the end. American English."
+    },
+    {
+      "id": "butwhy",
+      "voice": "Algenib",
+      "text": "But why?",
+      "instructions": "An old Greek philosopher with a deep, gravelly, warm voice, amused and nosy. One quick question, like a child who won't let go, much more curious, rising high at the end. American English."
+    },
+    {
+      "id": "nada",
+      "voice": "Algenib",
+      "text": "Só sei que nada sei.",
+      "instructions": "An old Greek philosopher with a deep, gravelly, warm voice, amused and nosy. Snaps his famous line out very fast in one breath, with no pauses, as if it were a joke. Native Brazilian Portuguese."
+    },
+    {
+      "id": "well",
+      "voice": "Algenib",
+      "text": "Well?",
+      "instructions": "An old Greek philosopher with a deep, gravelly, warm voice, amused and nosy. One short, impatient question, rising at the end. American English."
+    },
+    {
+      "id": "entao",
+      "voice": "Algenib",
+      "text": "E aí?",
+      "instructions": "An old Greek philosopher with a deep, gravelly, warm voice, amused and nosy. One short, impatient question, rising at the end. Native Brazilian Portuguese."
     },
     {
       "id": "hola",
@@ -31,7 +57,7 @@
     {
       "id": "renta",
       "voice": "Puck",
-      "text": "Sí. ¿Cuánto renta?",
+      "text": "Sí. ¿Cuánto es de renta?",
       "instructions": "An adult learner on a call, a little too confident, clear and quick. Spanish with a light American accent."
     },
     {
@@ -43,7 +69,7 @@
     {
       "id": "rent",
       "voice": "Puck",
-      "text": "Yes. How much is rent?",
+      "text": "Yes. How much is the rent?",
       "instructions": "An adult learner on a call, a little too confident, clear and quick. English with a light Brazilian accent."
     }
   ],

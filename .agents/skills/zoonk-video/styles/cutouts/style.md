@@ -6,7 +6,7 @@
 
 ## Idea
 
-Everything worth knowing, cut out of old magazines and museum books and thrown on one table with the app. Each scene is a setup and a turn: "Ada wrote code in 1843. You have Wi-Fi."
+Everything worth knowing, cut out of old magazines and museum books and thrown on one table with the app. Each scene is a setup and a turn: "Ada Lovelace coded without a computer. You have Wi-Fi."
 
 ## Look
 

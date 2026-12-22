@@ -4,7 +4,7 @@
     ["break", 0, 2, 0],
     ["break", 2, 2, 0],
     ["break", 5, 1, 0],
-    ["break", 4, 1, 0, "drums"],
+    ["break", 4, 1, 1],
     ["break", 5, 2, 0],
     ["break", 7, 1, -1],
     ["break", 2, 2, -1, "drums"],
@@ -20,16 +20,16 @@
     ["break", 17, 1, 0.5],
     ["break", 5, 0.25, 2, -3]
   ],
-  "gaps": [
-    [22.5, 24],
-    [73.5, 76.5]
-  ],
+  "gaps": [[73.5, 76.5]],
   "music": -8,
   "duck": -9,
   "ring": -9,
   "cues": [
     ["socrates", 0, "fx/slap", -6],
-    ["socrates", 0.5, "vo/mumble", -12],
+    ["socrates", 0.25, { "en": "vo/why" }, -4, 2],
+    ["socrates", 1.35, { "en": "vo/how" }, -4, 2],
+    ["socrates", 2.35, { "en": "vo/butwhy" }, -4, 2],
+    ["socrates", 0.5, { "pt": "vo/nada" }, -4],
     ["socrates", 1.5, "fx/slap", -12, 0],
     ["socrates", 2, "fx/slap2", -12, 1],
     ["socrates", 2.5, "fx/slap", -12, 2],
@@ -90,7 +90,7 @@
     ["ada", 0, "fx/turn", -10],
     ["ada", 0.3, "fx/slap", -6],
     ["ada", 2.5, "fx/slide", -11],
-    ["ada", 4, "fx/slap", -3, -4],
+    ["ada", 5, "fx/slap", -3, -4],
     ["exam", 0, "fx/turn", -10],
     ["exam", 0.3, "fx/slap", -7],
     ["exam", 4, "fx/gauntlet", -4],
@@ -118,6 +118,6 @@
     ["plan", 4, "fx/slap", -10, -4],
     ["go", 4, "fx/slide", -9],
     ["go", 4.25, "fx/slap", -6, -2],
-    ["go", 4.95, "vo/huh", -3]
+    ["go", 4.95, { "en": "vo/well", "pt": "vo/entao" }, -3]
   ]
 }

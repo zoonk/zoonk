@@ -211,7 +211,7 @@ export const go = shot("go", 8, (now) => {
       ...socrates(
         now,
         pick({ width: 640, x: 1262, y: 290 }, { width: 900, x: 170, y: 1090 }),
-        talk(beat, [5, 6.5]),
+        talk(beat, now.lang === "en" ? [5, 5.4] : [5, 5.35, 5.6]),
         { at: 4.25, from: [0, 1000] },
       ),
       ...ask,

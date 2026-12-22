@@ -11,7 +11,7 @@ There is no narrator. The music sets the grid, a few voices belong to people on 
 - Ask for an exact tempo and "instrumental", and name what it must not be ("never cute, no whistling, no ukulele"). Without that, "playful" comes back as a toy commercial.
 - Generate three, play them to a model back to back in two different orders, and take the one that wins both. One order alone favors a position.
 - Set each track's `phase`: the seconds before its first beat. Lay the bars you want in `score`, in any order: cuts on a bar line in one key don't show.
-- `gaps` are silences in beats. The one before the biggest hit makes it big, and a joke's answer lands harder in one.
+- `gaps` are silences in beats, and something has to sound inside one, such as a ticking clock. With nothing in it, people hear a broken file. Check the bars too: a drum break has rests of its own.
 - `"drums"` strips a bar to its beat, for a shot that speaks or plays its own notes. The last beat of every section rings into the next.
 - End on a full hit from the same track, then let it ring.
 
@@ -20,7 +20,7 @@ There is no narrator. The music sets the grid, a few voices belong to people on 
 - A cue belongs to a shot and a beat, so it moves with its shot. `"end"` finishes on the beat, for a riser. Each clip starts at its first sound, so a hit lands where it's written.
 - Use the app's own sounds where the app would play them (`app/right`).
 - Vary pitch when a sound repeats, and keep repeated ones quiet: the same whoosh on every cut is the first thing viewers call annoying.
-- **Lines with words** need the speech model: direct who is speaking and how fast. Time the shot to the finished clip, since a line often takes twice as long as planned. **Laughs, sighs and mutters** come from the sound-effects model.
+- **Lines with words** need the speech model: direct who is speaking and how fast. Time the shot to the finished clip, since a line often takes twice as long as planned. **A person on screen says real words,** never a grunt or a mutter: the sound-effects model makes those, and they come out like an animal. Record short words one at a time, so each lands on its beat and the jaw follows it.
 
 ## Levels
 

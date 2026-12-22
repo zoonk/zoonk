@@ -3,7 +3,7 @@ import { type Lang } from "../../stage.mts";
 /** Every word printed on the film. Portuguese is written, not translated. */
 export const WORDS = {
   en: {
-    ada: "Ada wrote code\nin 1843.",
+    ada: "Ada Lovelace\ncoded without\na computer.",
     adaToo: "You have Wi-Fi.",
     any: "Learn\nanything.",
     anyToo: "And we mean\nanything.",
@@ -11,8 +11,8 @@ export const WORDS = {
     ask: "What do you\nwant to learn?",
     askWide: "What do\nyou want\nto learn?",
     build: "Build my plan",
-    call: "Call the landlord.",
-    callToo: "Before you call\nthe landlord.",
+    call: "Practice\nspeaking\nSpanish.",
+    callToo: "Then call\nthe landlord.",
     exam: "25%.",
     examToo: "Final answer.",
     go: "Go on.",
@@ -25,7 +25,7 @@ export const WORDS = {
     socratesToo: "So do you.",
   },
   pt: {
-    ada: "Ada programou\nem 1843.",
+    ada: "Ada Lovelace\nprogramou sem\ncomputador.",
     adaToo: "Você tem Wi-Fi.",
     any: "Aprenda\nde tudo.",
     anyToo: "De tudo\nmesmo.",
@@ -33,7 +33,7 @@ export const WORDS = {
     ask: "O que você quer\naprender?",
     askWide: "O que\nvocê quer\naprender?",
     build: "Montar meu plano",
-    call: "Treine a ligação.",
+    call: "Treine\nconversação\nem inglês.",
     callToo: "Depois ligue\nde verdade.",
     exam: "25%.",
     examToo: "Está certo disso?",

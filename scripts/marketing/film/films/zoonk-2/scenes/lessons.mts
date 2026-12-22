@@ -165,7 +165,7 @@ export const note = shot("note", 8, (now) => {
 export const ada = shot("ada", 8, (now) => {
   const { beat, pick } = now;
   const t = say(now);
-  const second = beat >= 4;
+  const second = beat >= 5;
   const nod = pose(beat % 1, 0, [2.5, 1, 0]);
 
   return {
@@ -174,7 +174,7 @@ export const ada = shot("ada", 8, (now) => {
       [
         [0.3, 1],
         [2.5, 0.6],
-        [4, 1.5],
+        [5, 1.5],
       ],
       0.9,
     ),
@@ -213,7 +213,7 @@ export const ada = shot("ada", 8, (now) => {
           rotate: pick(3, -4),
           width: pick(960, 860),
           x: pick(900, 105),
-          y: pick(500, 610),
+          y: pick(510, 640),
         },
         { at: 2.5, from: pick([1000, 200], [-900, 200]) },
       ),
@@ -221,17 +221,17 @@ export const ada = shot("ada", 8, (now) => {
         color: "white",
         fit: pick(950, 840),
         id: "line",
-        on: [0.5, 0.75, 1, 1.5, 2],
-        out: { at: 4, to: [0, 0] },
-        size: pick(144, 146),
+        on: [0.25, 0.5, 0.75, 1, 1.25, 1.5],
+        out: { at: 5, to: [0, 0] },
+        size: pick(132, 116),
         x: pick(890, 120),
-        y: pick(110, 290),
+        y: pick(70, 265),
       }),
       ...print(now, split(t.adaToo), {
         color: "black",
         fit: pick(950, 840),
         id: "too",
-        on: [4, 4.5, 5],
+        on: [5, 5.5, 6],
         size: pick(166, 168),
         x: pick(890, 120),
         y: pick(80, 260),

@@ -3,7 +3,7 @@ import { knock, pose, screen, torn, turn } from "../../../cutouts/paper.mts";
 import { mouth, phone, talk, voice } from "../../../cutouts/puppets.mts";
 import { print } from "../../../cutouts/words.mts";
 import { plan } from "./plan.mts";
-import { after, say, shot, split } from "./scene.mts";
+import { after, say, shot } from "./scene.mts";
 
 export const call = shot("call", 12, (now) => {
   const { beat, pick } = now;
@@ -45,7 +45,7 @@ export const call = shot("call", 12, (now) => {
             rotate: -4,
             width: answered ? 540 : 860,
             x: answered ? 240 : 980,
-            y: answered ? 610 : 180,
+            y: answered ? 650 : 180,
           },
           {
             rotate: -4,
@@ -82,19 +82,19 @@ export const call = shot("call", 12, (now) => {
             ),
             talk(
               beat,
-              now.lang === "en" ? [7.6, 9.1, 9.45, 9.8, 10.15] : [7.6, 9.1, 9.55, 10, 10.45],
+              now.lang === "en" ? [7.6, 9.2, 9.6, 10, 10.4, 10.8] : [7.6, 9.2, 9.6, 10, 10.4],
             ),
             { at: 7.5 },
           )
         : []),
-      ...print(now, split(t.call), {
+      ...print(now, t.call, {
         fit: pick(820, 840),
         id: "line",
-        on: [0.5, 1, 1.5],
+        on: [0.5, 0.75, 1, 1.25],
         out: { at: 8.5, to: [0, 0] },
-        size: pick(166, 176),
+        size: pick(142, 146),
         x: pick(92, 120),
-        y: pick(90, 280),
+        y: pick(60, 265),
       }),
       ...print(now, t.callToo, {
         color: "orange",

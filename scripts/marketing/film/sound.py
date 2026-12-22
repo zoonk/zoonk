@@ -158,7 +158,10 @@ def main(lang, folder, out):
     for cue in SPEC["cues"]:
         shot, beat, name, level, *more = cue
         if isinstance(name, dict):
-            name = name[lang]
+            name = name.get(lang)
+        # A line only one language says.
+        if name is None:
+            continue
         kind, _, clip_name = name.partition("/")
         if kind == "note":
             clip = note(clip_name)
