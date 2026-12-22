@@ -21,6 +21,7 @@ import { LessonSummaryIdeas } from "../../_components/lesson-summary-ideas";
 import { focusWhenLost } from "../../_utils/is-focus-lost";
 import { QUESTION_FOCUS_CLASS } from "../../questions/focus-question";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
+import { RuleContrast } from "../rule-contrast";
 import { type Drill, type LessonHref } from "./drill-types";
 import { useDrillLine } from "./use-drill-line";
 
@@ -139,7 +140,8 @@ function RedoCount({ count }: { count: number }) {
 
 /**
  * A content gap's idea on a screen of its own before its questions: how many it brings back, the
- * lesson's title, then the idea in large text (a list when the lesson has several). Its host pins
+ * lesson's title, then the idea in large text (a list when the lesson has several), and a rule's
+ * forms side by side. Its host pins
  * `DrillLessonLink` and `DrillStartButton`.
  */
 export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
@@ -165,6 +167,8 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
       ) : (
         <LessonSummaryIdeas ideas={lesson.ideas} />
       )}
+
+      {lesson.rule && <RuleContrast contrast={lesson.rule.contrast} />}
     </section>
   );
 }

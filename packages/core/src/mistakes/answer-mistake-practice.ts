@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { findRuleMistake } from "../language/patterns/mistake-rules";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getSession } from "../users/get-session";
@@ -76,9 +77,12 @@ async function recordPracticeAnswer(
   mistakeId: string,
   userId: string,
 ): Promise<MistakePracticeAnswerResult> {
-  const mistake = await prisma.mistake.findFirst({
+  const missed = await prisma.mistake.findFirst({
     where: { ...visibleMistakeWhere, id: mistakeId, userId },
   });
+
+  const ruleQuestion = missed ? null : await findRuleMistake({ questionId: mistakeId, userId });
+  const mistake = missed ?? ruleQuestion;
 
   if (!mistake) {
     return { status: "notFound" };
@@ -119,7 +123,7 @@ async function recordPracticeAnswer(
     return { status: "invalidItem" };
   }
 
-  const replay = await loadMistakeReplay({ mistake, userId });
+  const replay = ruleQuestion?.replay ?? (await loadMistakeReplay({ mistake, userId }));
 
   if (!replay || !matchesQuestion({ input, mistakeId: mistake.id, replay })) {
     return { status: "invalidItem" };

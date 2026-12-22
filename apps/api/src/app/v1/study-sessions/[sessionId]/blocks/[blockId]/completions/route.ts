@@ -20,7 +20,7 @@ async function createCompletion(
     readPathParams(context, studyBlockPathParamsSchema),
   ]);
 
-  const result = await finishStudyBlock({ ...path, input: body, showsMapReview: true });
+  const result = await finishStudyBlock({ ...path, input: body });
 
   if (result.status !== "ready") {
     return studySessionError(result);

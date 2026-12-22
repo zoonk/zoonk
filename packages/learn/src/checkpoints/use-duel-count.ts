@@ -1,16 +1,9 @@
 "use client";
 
-import { isTricksterDuel } from "@zoonk/core/sessions/brain-power";
 import { type TaskSegment } from "../_components/task-header";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { getCurrentQuestion, getDuelScore } from "./checkpoint-duel-state";
 import { type DuelBeat } from "./trickster-shield";
-
-/** A stage's fight: the Trickster's. An older weekly question set has no duel. */
-export function useIsDuel(): boolean {
-  const { checkpoint } = useCheckpointScreen();
-  return isTricksterDuel(checkpoint);
-}
 
 export function useDuelCount() {
   const { checkpoint, duel } = useCheckpointScreen();

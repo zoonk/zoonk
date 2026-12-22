@@ -1,7 +1,6 @@
 import { findCodeFences } from "@zoonk/utils/code-fence";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { PROGRAM_LANGUAGES, findLanguage } from "../../activities/programs/program-languages";
-import { RETIRED_RUNNERS } from "../../activities/retired-runners";
+import { findLanguage } from "../../activities/programs/program-languages";
 import { type LessonScreenToSave } from "./save-lesson-content";
 
 const languages = [
@@ -42,16 +41,8 @@ const readingLanguages = new Map<string, string>([
 ]);
 
 function missingRunner(tag: string) {
-  const registered = findLanguage(tag);
-
-  if (registered) {
-    return [...RETIRED_RUNNERS].some((id) => PROGRAM_LANGUAGES[id] === registered)
-      ? registered.name
-      : null;
-  }
-
   const name = readingLanguages.get(tag);
-  return name && !findLanguage(name) ? name : null;
+  return name && !findLanguage(tag) && !findLanguage(name) ? name : null;
 }
 
 type Screen = Pick<LessonScreenToSave, "kind" | "content">;

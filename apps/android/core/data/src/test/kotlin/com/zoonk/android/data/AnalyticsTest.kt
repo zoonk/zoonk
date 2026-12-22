@@ -139,14 +139,14 @@ class AnalyticsTest {
             summary.value = LoadState.Loaded(learner(sharing = null))
             analytics.track(AnalyticsEvent.TodayViewed)
             summary.value = LoadState.Loaded(learner())
-            analytics.track(AnalyticsEvent.LogbookViewed)
+            analytics.track(AnalyticsEvent.HomeViewed)
             summary.value = LoadState.Loaded(learner(sharing = false))
             analytics.track(AnalyticsEvent.TodayViewed)
             summary.value = LoadState.Loaded(learner())
             signOut()
             analytics.track(AnalyticsEvent.TodayViewed)
 
-            assertEquals(listOf<Any>(shared(), "Logbook Viewed", "stop", shared(), "stop", "reset"), sdk.calls)
+            assertEquals(listOf<Any>(shared(), "Home Viewed", "stop", shared(), "stop", "reset"), sdk.calls)
         }
 
     @Test

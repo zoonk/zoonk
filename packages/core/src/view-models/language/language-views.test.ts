@@ -482,26 +482,13 @@ describe("language view models", () => {
     ]);
   });
 
-  it("adds the plan's level to Today, never a noticed pattern, and offers no exam's speaking to a goal that names none", async () => {
+  it("adds the plan's level to Today, and offers no exam's speaking to a goal that names none", async () => {
     const setup = await languageGoalFixture();
     const { goal, user } = setup;
     mockSession(user.id);
 
     await Promise.all([
       tagSkills(setup),
-      prisma.mistakePattern.create({
-        data: {
-          content: { contrast: [], drill: [], examples: [], rule: "Use for com durações." },
-          goalId: goal.id,
-          kind: "pattern",
-          language: "en",
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-          title: "since e for",
-          userId: user.id,
-        },
-      }),
       prisma.languageSkillLevel.create({
         data: { language: "en", score: B1, skill: "listening", startScore: A2, userId: user.id },
       }),

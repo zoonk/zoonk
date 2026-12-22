@@ -7,7 +7,6 @@ import { getNextHold } from "../../stops/_utils/next-hold";
 import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { getDayMissions } from "../missions/get-day-missions";
-import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
 import { pausedBlockTiming } from "./block-timing";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
@@ -67,8 +66,6 @@ export async function finishEmptyBlock({
         if (count === 0) {
           throw new EmptyBlockUnchangedError("The empty block was already settled");
         }
-
-        await oweBlockCompletion(tx, { block, rewardMissions: false, timeZone, userId });
       }),
     );
 

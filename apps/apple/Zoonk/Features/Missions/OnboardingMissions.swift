@@ -161,7 +161,7 @@ extension OnboardingMissions.StepKey {
     case .challenge:
       String(
         localized: "Face the Trickster", table: "Today",
-        comment: "Onboarding mission step: a challenge, won or lost")
+        comment: "Onboarding mission step: a fight with the Trickster, won or lost")
     case .courseGoal:
       String(localized: "Start a course", table: "Today", comment: "Onboarding mission step")
     case .placement:

@@ -1,0 +1,256 @@
+import SwiftUI
+
+extension TextEditing {
+  /// The sheet that corrects one fact Zoonk remembers.
+  @MainActor
+  static func memory(_ fact: MemoryFact, store: SettingsStore) -> TextEditing {
+    TextEditing(
+      title: Text(
+        "Edit memory", tableName: "Settings",
+        comment: "A memory is one fact Zoonk remembers about the learner."),
+      description: Text(
+        "Say it the way it’s true for you.", tableName: "Settings",
+        comment: "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."),
+      label: Text("What Zoonk remembers", tableName: "Settings"),
+      limit: MemoryFact.statementLimit, multiline: true, value: fact.statement
+    ) { statement in
+      await store.updateMemoryFact(id: fact.id, statement: statement)
+    }
+  }
+}
+
+struct MemorySwitch: View {
+  @Binding var isOn: Bool
+
+  var body: some View {
+    SettingToggle(
+      isOn: $isOn,
+      title: Text(
+        "Remember things about you", tableName: "Settings",
+        comment: "Switch that turns memory on or off"),
+      description: Text(
+        "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
+        tableName: "Settings",
+        comment:
+          "Under memory's switch: what it gives, and what turning it off does to the notes listed"
+      ))
+  }
+}
+
+struct RemovalNotice: View {
+  let removal: MemoryChanges.Removal
+  let undo: () -> Void
+  let dismiss: () -> Void
+
+  @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+  @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+
+  var body: some View {
+    AccessibilityStack(spacing: 12, stackedSpacing: 4) {
+      switch removal.status {
+      case .changedSince:
+        FailureLine(
+          message: LocalizedStringResource("Couldn’t undo. It changed since.", table: "Settings"),
+          reports: nil)
+      case .failed:
+        FailureLine(
+          message: LocalizedStringResource("Couldn’t undo. Try again.", table: "Settings"))
+      default:
+        Text("Removed from memory", tableName: "Settings")
+      }
+
+      if removal.status != .changedSince {
+        BusyButton(isBusy: removal.status == .undoing, action: undo) {
+          Text(
+            "Undo", tableName: "Settings",
+            comment: "Undoes a change to what Zoonk remembers about the learner")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+
+      if voiceOver || switchControl {
+        Button(role: .close, action: dismiss)
+          .disabled(removal.status == .undoing)
+      }
+    }
+    .typeStyle(.note)
+    .padding(.horizontal)
+    .padding(.vertical, 8)
+    .panel()
+    .padding()
+    .keepsOffFold()
+    .onAppear {
+      if removal.status == nil {
+        announcePolitely(String(localized: "Removed from memory", table: "Settings"))
+      }
+    }
+    .task(id: removal.status) {
+      guard removal.status != .undoing, !voiceOver, !switchControl else { return }
+      try? await Task.sleep(for: .seconds(8))
+      if !Task.isCancelled { dismiss() }
+    }
+  }
+}
+
+/// What the learner changed in their notes and how it went: the page's, so leaving it ends what's still
+/// out and says nothing of it, and the next visit starts with no notice. The memory itself saves
+/// and stays in `SettingsStore`.
+@MainActor
+@Observable
+final class MemoryChanges {
+  /// What a change was made with. Each keeps its own latest result, so a change to one never hides
+  /// another's failure.
+  enum Control: Hashable {
+    case memorySwitch
+    case deletion(String)
+  }
+
+  struct Removal: Equatable {
+    let id: Int
+    let fact: MemoryFact
+    var status: MemoryUndo?
+  }
+
+  private var removals: [Removal] = []
+  var removal: Removal? { removals.last }
+
+  private var failed: Set<Control> = []
+  @ObservationIgnored private var latest: [Control: Int] = [:]
+  @ObservationIgnored private var lastRun = 0
+  @ObservationIgnored private let tasks = ScreenTasks()
+
+  var saveFailed: Bool { !failed.isEmpty }
+
+  /// A change to the memory, false when it didn't save.
+  func save(_ control: Control, _ write: @escaping @MainActor () async -> Bool) {
+    let run = begin(control)
+
+    tasks.run {
+      let saved = await write()
+
+      guard !Task.isCancelled else {
+        return
+      }
+
+      self.end(control, run: run, saved: saved)
+    }
+  }
+
+  func delete(id: String, settings: SettingsStore) {
+    let control = Control.deletion(id)
+    let run = begin(control)
+
+    tasks.run {
+      let result = await settings.deleteMemoryFact(id: id)
+
+      guard !Task.isCancelled else {
+        return
+      }
+
+      switch result {
+      case .done(let deleted):
+        self.removals.append(Removal(id: run, fact: deleted))
+        self.end(control, run: run, saved: true)
+      case .failed?, nil:
+        self.end(control, run: run, saved: false)
+      case .obsolete?:
+        break
+      }
+    }
+  }
+
+  func dismiss(_ offer: Removal) {
+    removals.removeAll { $0 == offer }
+  }
+
+  func undo(_ offer: Removal, settings: SettingsStore) {
+    guard removal == offer, offer.status?.canUndo ?? true else { return }
+
+    removals[removals.count - 1].status = .undoing
+
+    tasks.run {
+      let status = await settings.undoDeletion(of: offer.fact)
+      guard !Task.isCancelled, let index = self.removals.firstIndex(where: { $0.id == offer.id })
+      else { return }
+
+      if status == .undone || status == nil {
+        self.removals.remove(at: index)
+      } else {
+        self.removals[index].status = status
+      }
+    }
+  }
+
+  func leave() {
+    tasks.cancel()
+    failed = []
+    latest = [:]
+    removals = []
+  }
+
+  private func begin(_ control: Control) -> Int {
+    lastRun += 1
+    latest[control] = lastRun
+    failed.remove(control)
+    return lastRun
+  }
+
+  /// Only the control's latest change says how it went.
+  private func end(_ control: Control, run: Int, saved: Bool) {
+    guard latest[control] == run else {
+      return
+    }
+
+    if saved {
+      failed.remove(control)
+    } else {
+      failed.insert(control)
+    }
+  }
+}
+
+struct MemoryFactRow: View {
+  let fact: MemoryFact
+  /// Off, the note stays but goes unused, so it's drawn muted.
+  let isUsed: Bool
+  let edit: () -> Void
+  let delete: () -> Void
+
+  var body: some View {
+    TextItemRow(
+      text: fact.statement, symbol: fact.source == .noticed ? "eye" : "bubble.left",
+      isMuted: !isUsed, menuNote: sourceLine, edit: edit, delete: delete)
+  }
+
+  /// Where the fact came from and its day, as in “From a chat · Oct 11”.
+  private var sourceLine: Text {
+    fact.source.map { source in
+      Text(
+        "\(source.name)\u{00A0}· \(PlanDate.momentDay(fact.createdAt))",
+        tableName: "Settings",
+        comment: "Where a remembered fact came from and its day, as in “From a chat · Oct 11”")
+    } ?? Text(verbatim: PlanDate.momentDay(fact.createdAt))
+  }
+}
+
+extension MemoryFact.Source {
+  var name: Text {
+    switch self {
+    case .noticed:
+      Text(
+        "Noticed from your activity", tableName: "Settings")
+    case .told:
+      Text(
+        "You told us", tableName: "Settings")
+    case .call:
+      Text(
+        "From a call", tableName: "Settings",
+        comment:
+          "Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor."
+      )
+    case .chat:
+      Text("From a chat", tableName: "Settings")
+    }
+  }
+}

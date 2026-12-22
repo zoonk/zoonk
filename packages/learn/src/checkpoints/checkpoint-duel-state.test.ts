@@ -147,26 +147,9 @@ describe(checkpointDuelReducer, () => {
     const after = checkpointDuelReducer(winning, { type: "next" });
 
     expect(getCurrentQuestion({ checkpoint: boss, state: after })).toBeNull();
-
-    const weeklyFight = checkpoint({ kind: "weekly", questions, weeklyActivity: "trickster" });
-
-    expect(getDuelScore({ checkpoint: weeklyFight, state: winning })).toMatchObject({
-      decision: "won",
-      done: true,
-    });
-
-    const weekly = checkpoint({ kind: "weekly", questions });
-    const weeklyAfter = checkpointDuelReducer(winning, { type: "next" });
-
-    expect(getDuelScore({ checkpoint: weekly, state: weeklyAfter })).toMatchObject({
-      decision: null,
-      done: false,
-    });
-
-    expect(getCurrentQuestion({ checkpoint: weekly, state: weeklyAfter })?.itemId).toBe("c");
   });
 
-  it("ends a duel once it can't be won anymore, and never an older weekly set of questions", () => {
+  it("ends a duel once it can't be won anymore", () => {
     const wrong = { blank: false, isCorrect: false };
     const questions = [question("a", wrong), question("b"), question("c")];
     const boss = checkpoint({ questions });
@@ -195,15 +178,6 @@ describe(checkpointDuelReducer, () => {
     const after = checkpointDuelReducer(losing, { type: "next" });
 
     expect(getCurrentQuestion({ checkpoint: boss, state: after })).toBeNull();
-
-    const weekly = checkpoint({ kind: "weekly", questions });
-
-    expect(getDuelScore({ checkpoint: weekly, state: after })).toMatchObject({
-      decision: null,
-      done: false,
-    });
-
-    expect(getCurrentQuestion({ checkpoint: weekly, state: after })?.itemId).toBe("c");
   });
 
   it("keeps a recording's transcript from the answer that finished its questions", () => {

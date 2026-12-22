@@ -5,15 +5,11 @@ import { type MemoryExport } from "../memory-contract";
 import { toMemoryFactView } from "./memory-fact-view";
 
 export async function loadMemoryExport(userId: string): Promise<MemoryExport> {
-  const [profile, facts, insights, now] = await Promise.all([
+  const [profile, facts, now] = await Promise.all([
     readLearningProfile(userId),
     prisma.memoryFact.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       where: { userId },
-    }),
-    prisma.memoryInsight.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { kind: { not: null }, message: { not: null }, userId },
     }),
     getRequestInstant(),
   ]);
@@ -29,8 +25,7 @@ export async function loadMemoryExport(userId: string): Promise<MemoryExport> {
       status: fact.status,
       supersededById: fact.supersededById,
     })),
-    insights: insights.flatMap(({ createdAt, id, kind, message, status }) =>
-      kind && message ? [{ createdAt, id, kind, message, status }] : [],
-    ),
+    // Always empty: apps built from v2.13.0 read it.
+    insights: [],
   };
 }

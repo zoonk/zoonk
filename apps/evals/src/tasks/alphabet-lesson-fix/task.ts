@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type PublishedAlphabetLesson,
@@ -6,7 +5,7 @@ import {
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { ALPHABET_LESSON_FIX_CRITERIA } from "./criteria";
-import { checkAlphabetLessonFixOutput, scoreAlphabetLessonFix } from "./scorer";
+import { checkAlphabetLessonFixOutput } from "./scorer";
 import { type AlphabetLessonFixInput, TEST_CASES } from "./test-cases";
 
 export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphabetLesson> = {
@@ -18,11 +17,6 @@ export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphab
   id: "alphabet-lesson-fix",
   name: "Alphabet lesson fix",
   priorities: {
-    comparison: {
-      criteria: { fixed: "counts", language: "counts", plainLanguage: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-    },
     distribution: "shared",
     first: "quality",
     reads: "Code applies the fix to a published alphabet lesson that learners read",
@@ -30,6 +24,5 @@ export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphab
     waits: "Nobody: background work",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreAlphabetLessonFix,
   testCases: TEST_CASES,
 };

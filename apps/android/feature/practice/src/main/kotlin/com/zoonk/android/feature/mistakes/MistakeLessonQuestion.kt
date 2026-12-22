@@ -341,7 +341,7 @@ internal fun MistakeLessonQuestion(
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                if (part.showsScreen) DrillIdeas(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId })
+                if (part.showsScreen) DrillIdeas(task.drill)
                 return@CompositionLocalProvider
             }
             FillingColumn(

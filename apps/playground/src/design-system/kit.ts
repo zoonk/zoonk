@@ -231,21 +231,16 @@ export const KIT_PIECES = [
     id: "duel",
     states: [
       { id: "live", label: "Play a stage's fight" },
-      { id: "weekly", label: "Play a short fight" },
       { id: "hit", label: "A hit" },
       { id: "miss", label: "A block" },
       { id: "last-chance", label: "One more and the Trickster wins" },
       { id: "deciding", label: "The last plate" },
       { id: "tenth", label: "The last miss" },
-      { id: "weekly-hit", label: "Short, a hit" },
-      { id: "weekly-miss", label: "Short, a block" },
       { id: "near-win", label: "Play the win" },
       { id: "near-loss", label: "Play the loss" },
       { id: "quiet", label: "Play the win, sounds off" },
       { id: "won", label: "Won, opened again" },
       { id: "lost", label: "Lost, opened again" },
-      { id: "weekly-won", label: "Short won" },
-      { id: "weekly-lost", label: "Short lost" },
     ],
     summary:
       "A fight against the Trickster. After a check the bar is the fight's beat: he takes the hit or blocks it beside the plates or rings it changed and one number that counts down. The fight ends on his own screen. In the playable states the right answer is always the second option.",
@@ -256,14 +251,12 @@ export const KIT_PIECES = [
     id: "duel-intro",
     states: [
       { id: "stage", label: "A stage's fight" },
-      { id: "weekly", label: "A short fight" },
       { id: "rematch", label: "A rematch" },
-      { id: "weekly-rematch", label: "Short, a rematch" },
       { id: "listening", label: "On recordings" },
       { id: "won", label: "Won" },
     ],
     summary:
-      "The Trickster's own screen before a fight: him, the title, his shield as the plates it takes to break and the prize. The weekly fight and a stage's fight are one screen, told apart by the plates and the prize. What he'll ask sits behind the header's menu on a phone and beside the screen from a laptop up.",
+      "The Trickster's own screen before a fight: him, the title, his shield as the plates it takes to break and the prize. What he'll ask sits behind the header's menu on a phone and beside the screen from a laptop up.",
     title: "The duel's intro",
   },
   {

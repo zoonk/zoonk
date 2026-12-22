@@ -19,7 +19,6 @@ Choose `private` for everything else, and whenever you're unsure:
 
 ## Other fields
 
-- `documentKind`: `examNotice`, `syllabus`, `pastExam`, `law`, `officialGuide`, `classMaterial`, `personalNotes`, `workDocument` or `other`.
 - `title`: the document's own title as printed on it, or a short descriptive title in the document's language when it has none.
 - `publisher`: the organization that published it, as printed (for example "Cebraspe", "INEP", "Presidência da República"). Null when none is printed.
 - `language`: the ISO 639-1 code of the document's language.

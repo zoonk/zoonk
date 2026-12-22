@@ -1,4 +1,3 @@
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type PAGE_RULES } from "./alignment-capture.mts";
 import { type Relation } from "./alignment-table.mts";
 
@@ -10,7 +9,8 @@ import { type Relation } from "./alignment-table.mts";
  * measurement at the observed magnitude.
  */
 export type AlignmentException = {
-  configuration: string;
+  /** Every size and language when left out. */
+  configuration?: string;
   /** A categorical failure, such as a lone last word, has no numeric measurement. */
   maxMeasured: number | null;
   piece: string;
@@ -22,16 +22,6 @@ export type AlignmentException = {
   words?: string;
 } & ({ grantedBy: "user" } | { issue: number });
 
-/** Every size a public page is checked at. */
-const PUBLIC_SIZES = [
-  "phone touch",
-  "tablet touch",
-  "laptop keys",
-  "tablet-landscape touch",
-  "desktop keys",
-  "wide keys",
-];
-
 /**
  * A tool's own page opens on the tool's box, whose button is filled, and closes on the goal box, in
  * every language. A dialog or a sheet over it is held to one.
@@ -39,68 +29,16 @@ const PUBLIC_SIZES = [
 const TOOL_PAGES = ["/features/mind-maps", "/features/short-lessons"];
 
 export const EXCEPTIONS: AlignmentException[] = [
-  ...TOOL_PAGES.flatMap((scenario) =>
-    PUBLIC_SIZES.flatMap((size) =>
-      SUPPORTED_LOCALES.map((locale) => ({
-        configuration: locale === DEFAULT_LOCALE ? size : `${size} ${locale}`,
-        grantedBy: "user" as const,
-        maxMeasured: 2,
-        piece: "action",
-        reason:
-          'A tool page fills the tool\'s own button in its box and "Build my plan" in the closing band, a screen apart',
-        relation: "one-filled" as const,
-        scenario,
-        words: "on page",
-      })),
-    ),
-  ),
-  {
-    configuration: "laptop keys",
-    issue: 3228,
-    maxMeasured: 2.2,
-    piece: "page",
-    reason: "Start's laptop close button's ink misses the column edge, on main too",
-    relation: "column",
-    scenario: "/start",
-  },
-  {
-    configuration: "laptop keys",
-    issue: 2832,
-    maxMeasured: 10,
-    piece: "page",
-    reason: "The Plan's 10 px phase-row hover fill is read as a box on main too",
-    relation: "column",
-    scenario: "/plan",
-  },
-  {
-    configuration: "phone touch",
-    issue: 2929,
-    maxMeasured: null,
-    piece: "page",
-    reason: "A far topic's row gives its title only the width its start line leaves, on main too",
-    relation: "lone-word",
-    scenario: "/plan/matematica-e-suas-tecnologias",
-  },
-  {
-    configuration: "phone touch",
-    issue: 3175,
-    maxMeasured: 8.76,
-    piece: "list-group",
+  ...TOOL_PAGES.map((scenario) => ({
+    grantedBy: "user" as const,
+    maxMeasured: 2,
+    piece: "action",
     reason:
-      "The exam's day rows set their duration on the title's line, not the row's center, on main too",
-    relation: "line",
-    scenario: "exam.detail",
-  },
-  {
-    configuration: "laptop keys",
-    issue: 3175,
-    maxMeasured: 16.76,
-    piece: "list-group",
-    reason:
-      "The exam's day rows set their duration on the title's line, not the row's center, on main too",
-    relation: "line",
-    scenario: "exam.detail",
-  },
+      'A tool page fills the tool\'s own button in its box and "Build my plan" in the closing band, a screen apart',
+    relation: "one-filled" as const,
+    scenario,
+    words: "on page",
+  })),
   {
     configuration: "phone touch text ×2",
     grantedBy: "user",

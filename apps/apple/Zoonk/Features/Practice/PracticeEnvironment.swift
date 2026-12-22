@@ -5,16 +5,14 @@ enum PracticeChange: Equatable, Sendable {
   case notebookChanged
   case finished
   case planChanged
-  case patternDone
 }
 
 enum PracticeDestination: Equatable, Sendable {
   case checkpoint(blockId: String, sessionId: String?)
-  case challenge(planItemId: String, sessionId: String?, blockId: String? = nil)
+  case challenge(planItemId: String, sessionId: String?)
   case lesson(lessonId: String)
   case mistakePractice(MistakePracticeScope)
   case mock(blockId: String, sessionId: String?)
-  case pattern(patternId: String)
   case plan
   case subscription
   case today

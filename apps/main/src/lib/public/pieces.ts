@@ -21,7 +21,7 @@ export type ScreenPieceSpec = {
 
 const CERTIFICATE = "[data-slot=certificate-drawing]";
 const LESSON_STAGE = "[data-slot=lesson-stage]";
-/** A result (a lesson finished, a challenge won): its picture, title and numbers, without the bar. */
+/** A result (a lesson finished, a fight won): its picture, title and numbers, without the bar. */
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 /** A result or a list whose button sits at the screen's foot ends with its last line above it. */
 const ABOVE_BUTTON = 640;
@@ -61,7 +61,7 @@ export const SCREEN_PIECES = {
   lessonWorked: stage("lesson-worked"),
   level: { cut: ABOVE_BUTTON, screen: "level-result" },
   mapLibrary: { cut: ABOVE_BUTTON, screen: "mind-maps-page" },
-  memory: { screen: "tutor-memory" },
+  memory: { screen: "tutor-memory", through: "[data-slot=page-section]" },
   mockResult: { screen: "mock-result" },
   mockReview: { screen: "mock-review" },
   notebook: { screen: "notebook", through: "[data-slot=mistake-entry]" },

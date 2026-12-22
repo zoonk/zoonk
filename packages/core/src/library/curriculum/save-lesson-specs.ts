@@ -7,9 +7,9 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
+import { lockChapterLessons } from "../lessons/place-chapter-lessons";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
 
@@ -210,15 +210,10 @@ export async function storeLessonSpecs({
   const claim = { id: lessonId, specRunId: workflowRunId, specStatus: "running" as const };
 
   const { error } = await safeAsync(() =>
-    writePlanInputs(async (tx) => {
+    prisma.$transaction(async (tx) => {
       if ((await tx.lesson.count({ where: claim })) === 0) {
         throw new SpecClaimLostError();
       }
-
-      await lockPlanSourceWrite(tx, {
-        chapterIds: splitChapterId ? [splitChapterId] : [],
-        lessonIds: [lessonId, ...placedIds],
-      });
 
       const created = {
         id: { in: placedIds },
@@ -235,6 +230,7 @@ export async function storeLessonSpecs({
       await tx.lesson.updateMany({ data: { specStatus: "completed" }, where: created });
 
       if (splitChapterId) {
+        await lockChapterLessons(tx, splitChapterId);
         await placeAfter({ chapterId: splitChapterId, lessonId, splitIds: placedIds, tx });
       }
 

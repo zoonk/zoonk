@@ -116,7 +116,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["mistake-review", "study-plan", "mind-maps", "challenges"],
+    related: ["mistake-review", "study-plan", "mind-maps", "trickster"],
     statement: t.rich({
       description:
         "The Spaced review page's problem, then what we do. <back> marks the first sentence, drawn lighter.",

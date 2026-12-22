@@ -79,7 +79,7 @@ internal enum class CallLock(
 internal val LanguageConversation.lockReason get() =
     when {
         kind == LanguageConversation.Kind.CHECKPOINT -> CallLock.Challenge
-        planned == true || weeklyActivity == LanguageConversation.WeeklyActivity.CONVERSATION -> CallLock.Planned
+        planned == true -> CallLock.Planned
         kind == LanguageConversation.Kind.PRACTICE -> CallLock.Longer
         else -> CallLock.Exam
     }

@@ -6,7 +6,7 @@ import { runInOrder } from "../concurrency";
 import { checkImageEdges } from "../image-edges";
 import { type KeySolve, solveAnswerKeys } from "../key-check";
 import { type CodeCheckResult, type RegisteredTask } from "../types";
-import { uncheckedAnswerKeys } from "./decision";
+import { uncheckedAnswerKeys } from "./evidence";
 import { hash } from "./identity";
 import { lessonBlockingProblems } from "./lesson-save-check";
 import { type Comparison, type Manifest, checkSchema } from "./schemas";
@@ -85,10 +85,10 @@ function runCodeChecks({
 }
 
 function keySolveFrom(checks: CodeCheckResult, frozen: Manifest["cases"][number]) {
-  return checks.keyFlawLocators?.length
+  return checks.keyFlawLocators?.length && checks.keySolveOutput !== undefined
     ? {
         locators: checks.keyFlawLocators,
-        output: checks.keySolveOutput ?? checks.judgedOutput,
+        output: checks.keySolveOutput,
         prompt: keySolvePrompt(frozen),
       }
     : null;

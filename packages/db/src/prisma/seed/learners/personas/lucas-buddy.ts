@@ -3,7 +3,7 @@ import { seedId } from "../../_utils/seed-id";
 import { physicsCourse } from "../../library/physics/physics-course";
 import { type SeedAttempt, type SeedLearner } from "../types";
 
-const SMALL_WORLD_CHALLENGE = t("Challenge: A very small world", "Desafio: Um mundo muito pequeno");
+const SMALL_WORLD_FIGHT = t("A very small world", "Um mundo muito pequeno");
 const TRICKSTER_DUEL = t("Duel with the Trickster", "Duelo com o Pegadinha");
 
 const lessonAnswers: SeedAttempt[] = (
@@ -79,7 +79,7 @@ export const lucasBuddy: SeedLearner = {
       items: [
         { day: -18, kind: "lesson", lesson: "how-small-is-an-atom", round: 0, status: "done" },
         { day: -16, kind: "lesson", lesson: "rules-change-when-small", round: 0, status: "done" },
-        { day: -13, kind: "boss", round: 0, status: "done", title: SMALL_WORLD_CHALLENGE },
+        { day: -13, kind: "boss", round: 0, status: "done", title: SMALL_WORLD_FIGHT },
         { day: -11, kind: "lesson", lesson: "light-as-wave", round: 1, status: "done" },
         { day: -9, kind: "lesson", lesson: "light-comes-in-packets", round: 1, status: "done" },
         { day: -7, kind: "lesson", lesson: "double-slit", round: 1, status: "done" },
@@ -102,14 +102,14 @@ export const lucasBuddy: SeedLearner = {
   history: {
     accuracy: 0.8,
     checkpoints: [
-      { correct: 8, day: -13, title: SMALL_WORLD_CHALLENGE, total: 10, win: "boss" },
-      { correct: 7, day: -4, title: TRICKSTER_DUEL, total: 10, win: "boss" },
+      { correct: 8, day: -13, title: SMALL_WORLD_FIGHT, total: 10, win: true },
+      { correct: 7, day: -4, title: TRICKSTER_DUEL, total: 10, win: true },
       ...[-20, -16, -8, -2].map((day) => ({
         correct: 5,
         day,
         title: TRICKSTER_DUEL,
         total: 6,
-        win: { weeklyPlanItemId: seedId(`lucas-collection-win:${day}`) },
+        win: { planItemId: seedId(`lucas-collection-win:${day}`) },
       })),
     ],
     days: 18,

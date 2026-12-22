@@ -110,7 +110,7 @@ function KindsSpecimen() {
           ["lesson", "Adding vectors", "4 min"],
           ["review", "Quick review", "2 min"],
           ["practice", "Mixed practice", "6 min"],
-          ["challenge", "Stage challenge", "8 min"],
+          ["challenge", "The Trickster", "8 min"],
         ] as const
       ).map(([kind, title, minutes]) => (
         <ListRow key={kind}>

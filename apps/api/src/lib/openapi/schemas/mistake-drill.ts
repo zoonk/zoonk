@@ -1,3 +1,4 @@
+import { mistakeRuleSchema } from "@zoonk/core/language/patterns/pattern-contract";
 import { MISTAKE_DRILL_KINDS } from "@zoonk/core/mistakes/mistake-drills";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -16,6 +17,13 @@ export const mistakeDrillSchema = z
         ideas: z
           .array(z.string())
           .meta({ description: "The lesson's summary card, one idea each" }),
+        rule: mistakeRuleSchema
+          .pick({ contrast: true, id: true })
+          .optional()
+          .meta({
+            description:
+              "Set when several of the learner's mistakes share a rule: `title` and `ideas` name and explain it instead of the lesson, and these are its forms side by side",
+          }),
         title: z.string(),
       })
       .nullable()

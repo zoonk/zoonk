@@ -140,6 +140,18 @@ public struct LessonRunAnswer: Hashable, Sendable {
   public let counts: Bool
 }
 
+extension [LessonRunAnswer] {
+  /// These and the ones this device still holds. One it holds after the server saved it, with only
+  /// the reply lost, counts once. The server records nothing on a screen after its right answer, so
+  /// a held answer behind one never counts.
+  public func adding(held: [LessonRunAnswer]) -> [LessonRunAnswer] {
+    held.filter { own in !contains { $0.stepId == own.stepId && $0.answer == own.answer } }
+      .reduce(self) { all, answer in
+        all.contains { $0.stepId == answer.stepId && $0.isCorrect } ? all : all + [answer]
+      }
+  }
+}
+
 public enum LessonRunRefusal: Hashable, Sendable, Error {
   public enum Tier: Hashable, Sendable {
     case guest, free, plus

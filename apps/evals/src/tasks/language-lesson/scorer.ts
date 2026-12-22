@@ -1,7 +1,6 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import {
   definitionNamesWord,
@@ -23,7 +22,6 @@ function checkDefinitions(lesson: LanguageLessonContent): CodeCheckResult {
 
   return {
     criteria: ["pairAwareness"],
-    judgedOutput: JSON.stringify({ ...lesson, words: kept }),
     passed: kept.length,
     problems: named.map((word) => `"${word.word}" is defined as "${word.translation}".`),
     total: lesson.words.length,
@@ -39,7 +37,6 @@ function checkNumbers(lesson: LanguageLessonContent): CodeCheckResult {
 
   return {
     criteria: ["practiceDesign"],
-    judgedOutput: JSON.stringify(lesson),
     passed: lesson.sentences.length - flagged.length,
     problems: flagged.map(
       (sentence) =>
@@ -59,13 +56,7 @@ function checkScript({
 }): CodeCheckResult {
   const problems = listLessonScriptProblems({ content: lesson, targetLanguage });
 
-  return {
-    criteria: ["accuracy"],
-    judgedOutput: JSON.stringify(lesson),
-    passed: problems.length === 0 ? 1 : 0,
-    problems,
-    total: 1,
-  };
+  return { criteria: ["accuracy"], passed: problems.length === 0 ? 1 : 0, problems, total: 1 };
 }
 
 /** Comparisons count a failed check against every criterion it lists, so list only failed ones. */
@@ -74,7 +65,6 @@ function combineChecks(first: CodeCheckResult, second: CodeCheckResult): CodeChe
     criteria: [first, second].flatMap((check) =>
       check.problems.length > 0 ? (check.criteria ?? []) : [],
     ),
-    judgedOutput: first.judgedOutput,
     passed: first.passed + second.passed,
     problems: [...first.problems, ...second.problems],
     total: first.total + second.total,
@@ -87,7 +77,7 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
 
   if (!lesson) {
     const problems = ["The output isn't a lesson."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
   }
 
   const renderProblems = findLessonTextProblems(lesson);
@@ -107,12 +97,11 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
         ? renderProblems
         : ["The lesson could not supply a grammar tip and enough usable language exercises."];
 
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
   }
 
   const rendering = {
     criteria: ["accuracy"],
-    judgedOutput: output,
     passed: renderProblems.length === 0 ? 1 : 0,
     problems: renderProblems,
     total: 1,
@@ -130,7 +119,6 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
 
   const checks = combineChecks(combineChecks(rendering, numbers), {
     criteria: ["practiceDesign"],
-    judgedOutput: output,
     passed: dropped.length === 0 ? 1 : 0,
     problems: dropped,
     total: 1,
@@ -153,11 +141,3 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     })),
   };
 };
-
-export const scoreLanguageLesson: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLanguageLessonOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

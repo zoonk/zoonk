@@ -1,6 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks } from "@/lib/types";
 import { type WritingPromptOutput } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { promptContent } from "@zoonk/core/library/items/write-writing-item";
 import { normalizeString } from "@zoonk/utils/string";
@@ -96,17 +95,8 @@ export const checkWriteWritingPrompt: TaskCodeChecks = ({ output, testCase }) =>
       ? answerKeyEvidence((label) => label(parsed, "question"))
       : {}),
     blockingProblems,
-    judgedOutput: JSON.stringify(parsed, null, 2),
     passed: results.filter((problems) => problems.length === 0).length,
     problems: results.flat(),
     total: results.length,
   };
 };
-
-export const scoreWriteWritingPrompt: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkWriteWritingPrompt({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

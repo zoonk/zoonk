@@ -13,7 +13,6 @@ import {
 import { type ActivityIssue } from "./define-activity-template";
 import { writtenExploreActivitySchema } from "./explore-activity-schema";
 import { sampleExpression } from "./expression/sample-expression";
-import { runnerLanguageProblem } from "./runner-languages";
 import { issue } from "./templates/_utils/template-helpers";
 import { checkIssues } from "./validate-check";
 
@@ -70,12 +69,8 @@ function dataIssues(
 function fieldIssues(
   template: ActivityTemplate,
   content: ActivityStepContent | ExploreActivityContent,
-  before?: unknown,
 ): ActivityIssue[] {
-  const problem = runnerLanguageProblem({ before, content });
-
   return [
-    ...(problem ? [issue("inconsistentFields", "fields.language", problem)] : []),
     ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
@@ -85,20 +80,17 @@ function fieldIssues(
   ];
 }
 
-function ruleIssues(content: ActivityStepContent, before?: unknown): ActivityIssue[] {
+function ruleIssues(content: ActivityStepContent): ActivityIssue[] {
   const template = getActivityTemplate(content.template);
 
   if (!template) {
     return [issue("unknownTemplate", "template", `Unknown template "${content.template}"`)];
   }
 
-  return [...fieldIssues(template, content, before), ...checkIssues(template, content)];
+  return [...fieldIssues(template, content), ...checkIssues(template, content)];
 }
 
-export function validateActivity(
-  input: unknown,
-  { before }: { before?: unknown } = {},
-): ActivityValidationResult {
+export function validateActivity(input: unknown): ActivityValidationResult {
   if (!isJsonObject(input)) {
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };
   }
@@ -131,7 +123,7 @@ export function validateActivity(
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
   }
 
-  const issues = ruleIssues(parsed.data, before);
+  const issues = ruleIssues(parsed.data);
 
   if (issues.length > 0) {
     return { issues, ok: false };

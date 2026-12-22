@@ -20,7 +20,7 @@ private struct StudySkipButton: View {
     case .call:
       Text("Skip this call", tableName: "Today")
     case .trickster:
-      Text("Skip this challenge", tableName: "Today")
+      Text("Skip the Trickster", tableName: "Today")
     case .lesson:
       Text("Skip this lesson", tableName: "Today")
     case .mock:
@@ -45,6 +45,8 @@ private struct StudySkipButton: View {
 
 enum StudySkipSource {
   case task(blockID: String)
+  /// A fight or a call's intro, which opens before it has a block.
+  case intro(planItemID: String)
   /// The stop Up next shows, which draws what came back itself.
   case next(StopPlace, GoalStop, skipped: (StopSkip) -> Void)
 }
@@ -127,13 +129,18 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
   }
 
   private var isTask: Bool {
-    if case .task = source { true } else { false }
+    switch source {
+    case .task, .intro: true
+    case .next, nil: false
+    }
   }
 
   private var offer: (stop: GoalStop, request: StopPlace)? {
     switch source {
     case .task(let blockID):
-      today.stop(blockID: blockID).flatMap { $0.stop.canSkip ? $0 : nil }
+      today.stop { $0.canSkip && $0.blockId == blockID }
+    case .intro(let planItemID):
+      today.stop { $0.canSkip && $0.planItemId == planItemID }
     case .next(let request, let stop, _):
       (stop, request)
     case nil:

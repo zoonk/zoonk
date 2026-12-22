@@ -27,6 +27,7 @@ async function listMistakes(request: Request) {
     availability: result.availability,
     counts: result.counts,
     ...createPaginatedResponse({ hasMore: result.hasMore, items: result.mistakes, offset }),
+    rules: result.rules,
     trueFalseLabels: result.trueFalseLabels,
   });
 }

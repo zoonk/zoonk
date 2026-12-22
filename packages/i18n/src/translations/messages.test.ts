@@ -55,10 +55,6 @@ describe(shapeOf, () => {
     const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });
 
     expect(web.key).toBe(native.key);
-
-    expect(shape("{count, plural, =0 {No lessons} other {# lessons}}").exact).toStrictEqual(
-      new Set(["=0"]),
-    );
   });
 
   it("leaves ICU quotes and broken ICU out", () => {
@@ -97,22 +93,13 @@ describe(comparable, () => {
     );
   });
 
-  it("leaves out an exact branch the translator added unless asked to keep it", () => {
+  it("tells apart an exact branch the translator added", () => {
     const english = shape("{count, plural, one {Opens tomorrow} other {Opens in # days}}");
-
-    const added =
-      "{count, plural, =1 {Ouvre demain} one {Ouvre dans # jour} other {Ouvre dans # jours}}";
-
     const plain = "{count, plural, one {Ouvre dans # jour} other {Ouvre dans # jours}}";
+    const added = plain.replace("one", "=1 {Ouvre demain} one");
 
-    expect(comparable({ locale: "fr", shape: english, translation: added })).toBe(
+    expect(comparable({ locale: "fr", shape: english, translation: added })).not.toBe(
       comparable({ locale: "fr", shape: english, translation: plain }),
-    );
-
-    expect(
-      comparable({ keepAddedExact: true, locale: "fr", shape: english, translation: added }),
-    ).not.toBe(
-      comparable({ keepAddedExact: true, locale: "fr", shape: english, translation: plain }),
     );
   });
 
@@ -280,10 +267,6 @@ describe(rewrite, () => {
     expect(rewritten).toBe(
       "{edit, plural, one {Edite a linha {arg1}} other {Edite as linhas {arg1}}}",
     );
-
-    expect(comparable({ locale: "pt", shape: android, translation: rewritten ?? "" })).toBe(
-      comparable({ locale: "pt", shape: web, translation }),
-    );
   });
 
   it("gives a native plural the =1 wording for one when the translation writes no one branch", () => {
@@ -308,10 +291,6 @@ describe(rewrite, () => {
 
     expect(rewritten).toBe(
       "{count, plural, one {Foque nesta matéria} other {Foque nestas {arg1} matérias}}",
-    );
-
-    expect(comparable({ locale: "pt", shape: android, translation: rewritten ?? "" })).toBe(
-      comparable({ locale: "pt", shape: web, translation }),
     );
   });
 

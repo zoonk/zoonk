@@ -1,10 +1,8 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
   approve,
@@ -229,13 +227,6 @@ describe("Lesson setPlan", () => {
   it("recomputes both estimates when screen kinds change", async () => {
     const { lesson } = await lessonWithPlan();
 
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const dependent = await planFixture({ goalId: goal.id });
-    await planItemFixture({ lessonId: lesson.id, planId: dependent.id });
-
-    const readDependent = () => prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
-
     const corrected = {
       ...plan,
       screens: [
@@ -261,10 +252,6 @@ describe("Lesson setPlan", () => {
       spec: { ...corrected, estimatedMinutes: 3 },
     });
 
-    await expect(readDependent()).resolves.toMatchObject({
-      sourceVersion: dependent.sourceVersion + 1,
-    });
-
     const inverse = await revertInAdmin({
       fixId: fix.id,
       reason: "Restore the original estimate.",
@@ -280,10 +267,6 @@ describe("Lesson setPlan", () => {
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       estimatedMinutes: lesson.estimatedMinutes,
-    });
-
-    await expect(readDependent()).resolves.toMatchObject({
-      sourceVersion: dependent.sourceVersion + 2,
     });
   });
 });

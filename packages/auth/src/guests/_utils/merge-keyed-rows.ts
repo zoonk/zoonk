@@ -127,21 +127,6 @@ async function moveLearnerWords({ guestUserId, transaction, userId }: GuestLinkC
   `;
 }
 
-async function moveMemoryInsights({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.$executeRaw`
-    WITH guest_rows AS (
-      DELETE FROM memory_insights
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO memory_insights (id, user_id, goal_id, local_date, kind, message, payload, status, input_hash, responded_at, model, prompt_version, run_id, generated_at, created_at)
-    SELECT id, ${userId}::uuid, goal_id, local_date, kind, message, payload, status, input_hash, responded_at, model, prompt_version, run_id, generated_at, created_at
-    FROM guest_rows
-    ORDER BY local_date
-    ON CONFLICT (user_id, local_date) DO NOTHING
-  `;
-}
-
 async function moveGoalUnderstandings({ guestUserId, transaction, userId }: GuestLinkContext) {
   await transaction.$executeRaw`
     WITH guest_rows AS (
@@ -273,7 +258,6 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveUsageRecords(context);
   await moveLearnerSources(context);
   await moveLearnerWords(context);
-  await moveMemoryInsights(context);
   await moveGoalUnderstandings(context);
   await movePronunciationReviews(context);
   await moveStepExampleLines(context);

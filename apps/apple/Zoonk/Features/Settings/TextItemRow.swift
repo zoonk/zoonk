@@ -4,7 +4,7 @@ import SwiftUI
 /// menu, and Delete on a swipe.
 struct TextItemRow: View {
   let text: String
-  var symbol: String?
+  let symbol: String
   var isMuted = false
   /// A line at the top of the menu, such as where the sentence came from.
   var menuNote: Text?
@@ -13,14 +13,12 @@ struct TextItemRow: View {
 
   var body: some View {
     // The list's shared row: its mark and its menu sit on the sentence's line, as main's do.
-    RowLayout(hasMark: symbol != nil, valuePart: .declared) {
-      if let symbol {
-        RowSymbol(symbol)
-          .foregroundStyle(.mutedForeground)
-      }
+    RowLayout(valuePart: .declared) {
+      RowSymbol(symbol)
+        .foregroundStyle(.mutedForeground)
     } words: {
       Text(text)
-        .typeStyle(.body)
+        .typeStyle(.rowTitle)
         .foregroundStyle(isMuted ? Color(.mutedForeground) : Color(.foreground))
         .layoutPart(.label, text: Text(text))
     } value: {
@@ -55,6 +53,8 @@ struct TextItemRow: View {
       }
       .buttonStyle(.ghost.icon.endsRow)
       .controlSize(.small)
+      // The button sits in the row's own room, so the row is as tall as the ones without one.
+      .padding(.vertical, -8)
       .layoutPart(.end, words: false)
     }
     .swipeActions {

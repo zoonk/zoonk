@@ -233,7 +233,6 @@ describe(readLessonLaws, () => {
             url: address,
           },
         ],
-        officialFound: true,
         searchCalls: 1,
       }),
     );

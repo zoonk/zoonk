@@ -252,8 +252,6 @@ describe("a reading whose subjects each hold the whole exam", () => {
 
     const stored = await readStored(blueprint.id);
 
-    expect(stored.row.noticeRereadSource).toBeNull();
-
     expect(stored.structure.subjects.map((subject) => subject.choiceGroup)).toStrictEqual([
       "Discipline",
       "Discipline",
@@ -277,7 +275,7 @@ describe("a reading whose subjects each hold the whole exam", () => {
   });
 
   it("saves the corrected re-read when it reads them as options of one choice", async () => {
-    const { blueprint, source } = await storedExam();
+    const { blueprint } = await storedExam();
 
     vi.mocked(extractExamBlueprint)
       .mockResolvedValueOnce({ ...TASK, data: reading(null) })
@@ -294,7 +292,6 @@ describe("a reading whose subjects each hold the whole exam", () => {
       ["FE Civil", "FE Mechanical"],
     ]);
 
-    expect(stored.row.noticeRereadSource).toBe(source.contentHash);
     expect(stored.edition.setAside).toBeUndefined();
   });
 });
@@ -653,9 +650,7 @@ describe("a reading whose subjects sit in two parts that count", () => {
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
-    const { row, structure } = await readStored(blueprint.id);
-
-    expect(row.noticeRereadSource).not.toBeNull();
+    const { structure } = await readStored(blueprint.id);
 
     expect(structure.subjects.map((subject) => subject.partNumbers ?? null)).toStrictEqual([
       null,

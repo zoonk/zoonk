@@ -50,10 +50,7 @@ export type CheckConversationObjectivesParams = {
 
 /** Labels come from our scenario, so the model can only answer with one of them. */
 function buildSchema(labels: [string, ...string[]]) {
-  return z.object({
-    goodbye: z.boolean(),
-    met: z.array(z.object({ label: z.enum(labels), learnerWords: z.string() })),
-  });
+  return z.object({ goodbye: z.boolean(), met: z.array(z.enum(labels)) });
 }
 
 export type CheckConversationObjectivesSchema = z.infer<ReturnType<typeof buildSchema>>;

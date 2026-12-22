@@ -178,6 +178,7 @@ export const tutorToolOfferSchema = z
       })
       .strict(),
     placeOfferSchema({ description: "The learner's statistics", kind: "stats" }),
+    // Only in saved answers: apps built from v2.13.0 read it.
     placeOfferSchema({ description: "The learner's week in review", kind: "logbook" }),
     placeOfferSchema({ description: "What the app remembers about the learner", kind: "memory" }),
     z
@@ -190,3 +191,6 @@ export const tutorToolOfferSchema = z
   .meta({ id: "TutorToolOffer" });
 
 export type TutorToolOffer = z.infer<typeof tutorToolOfferSchema>;
+
+/** What the buddy can offer now. */
+export type NewToolOffer = Exclude<TutorToolOffer, { kind: "logbook" }>;

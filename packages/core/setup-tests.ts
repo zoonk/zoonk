@@ -3,7 +3,6 @@
 import "@zoonk/testing/statement-counter";
 import { allowOneConnectionPerTransaction } from "@zoonk/testing/one-connection-per-transaction";
 import { skipAfterTimeout } from "@zoonk/testing/skip-after-timeout";
-import { installTestClock } from "@zoonk/testing/test-clock";
 import { afterAll, beforeEach, vi } from "vitest";
 import { boundaries, resetBoundaries } from "./src/_test-utils/test-boundaries";
 
@@ -41,7 +40,6 @@ Object.entries(boundaries).forEach(([path, mocks]) => {
 });
 
 skipAfterTimeout();
-installTestClock();
 allowOneConnectionPerTransaction();
 
 // A test's mocks and spies end with it, so each test starts from the boundaries' defaults.

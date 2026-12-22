@@ -64,11 +64,6 @@ export function useWeekDayText() {
   };
 }
 
-/** A letter's room while the week loads. */
-export function WeekDayLetterSkeleton() {
-  return <span className={DAY_LETTER_CLASS}>{"\u00A0"}</span>;
-}
-
 /**
  * A day of the week: studied, its ring is closed with a check; any other day is the plain empty
  * ring, today's a step darker.

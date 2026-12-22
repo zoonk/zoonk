@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  type CheckpointView,
-  type DuelDecision,
-} from "@zoonk/core/checkpoints/checkpoint-contract";
-import { isTricksterDuel } from "@zoonk/core/sessions/brain-power";
+import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useExtracted } from "next-intl";
-
-export function useChallengeName(
-  checkpoint: Pick<CheckpointView, "kind" | "weeklyActivity">,
-): string {
-  const t = useExtracted();
-  return isTricksterDuel(checkpoint) ? t("The Trickster") : t("Challenge");
-}
 
 export function useDuelDecisionLabel() {
   const t = useExtracted();

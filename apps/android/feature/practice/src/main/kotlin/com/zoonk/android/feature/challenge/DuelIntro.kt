@@ -46,11 +46,11 @@ import com.zoonk.api.models.Challenge
 
 /** Main's `isTricksterDuel` for an intro: a stage's fight or the week's, never a call. */
 internal val Challenge.isDuel: Boolean
-    get() = call == null && (kind != Challenge.Kind.WEEKLY || weeklyActivity == Challenge.WeeklyActivity.TRICKSTER)
+    get() = call == null
 
 /**
- * Main's `DuelIntro`: a weekly bout and a stage's fight are one screen, told apart by the plates and the prize. He stands as
- * the last fight left him, and his theme plays once ([onTheme]) for a fight the learner can start.
+ * Main's `DuelIntro`: him, his shield as the plates it takes to break, and the prize. He stands
+ * as the last fight left him, and his theme plays once ([onTheme]) for a fight the learner can start.
  */
 @Composable
 internal fun DuelIntro(

@@ -15,7 +15,7 @@ command = "pnpm dev"
 [[actions]]
 name = "Code quality"
 icon = "tool"
-command = "pnpm i18n:lint && pnpm typecheck && pnpm turbo format && pnpm turbo lint && pnpm knip"
+command = "pnpm check"
 
 [[actions]]
 name = "Tests"

@@ -4075,11 +4075,6 @@ msgid "You picked <strong>{answer}</strong> on “<question></question>”"
 msgstr "Du hast <strong>{answer}</strong> bei „<question></question>“ ausgewählt"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
-msgctxt "Pu0pPx"
-msgid "Finish review"
-msgstr "Wiederholung abschließen"
-
-#: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
 msgid "Start from the first map"
 msgstr "Mit der ersten Mindmap beginnen"
@@ -4120,11 +4115,6 @@ msgstr "Vorherige Mindmap"
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Weiter"
-
-#: src/mind-maps/mind-map-reader.tsx
-msgctxt "kBuYqz"
-msgid "Map {current, number} of {total, number}"
-msgstr "Mindmap {current, number} von {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "F7hTXT"

@@ -453,14 +453,8 @@ final class LessonPlayerStore {
     leaveOutDictation(&state)
     localPlace = nil
     // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
-    // One the server saved without its reply reaching this device is already in the lesson.
-    let unsent =
-      activated
-      ? []
-      : keptAnswers(lesson).map(\.runAnswer).filter { held in
-        !lesson.resume.contains { $0.stepId == held.stepId && $0.answer == held.answer }
-      }
-    let known = (lesson.resume + unsent).filter { state.steps[$0.stepId] != nil }
+    let unsent = activated ? [] : keptAnswers(lesson).map(\.runAnswer)
+    let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
         lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults)
@@ -1540,9 +1534,9 @@ final class LessonPlayerStore {
       refusedSteps.remove(answer.stepId)
       release(answer)
       originalPractice?.confirm(
-        answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
+        answer.stepId, attemptId: answer.attemptId, savedMistake: verdict.savedMistake)
       state?.confirm(
-        answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
+        answer.stepId, attemptId: answer.attemptId, savedMistake: verdict.savedMistake)
       return true
     case .done(.refused):
       refusedSteps.insert(answer.stepId)

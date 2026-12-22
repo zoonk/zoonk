@@ -78,7 +78,7 @@ private struct TrophyLadder: View {
         .accessibilityLabel(
           Text(
             "\(tier.reachedAt) wins", tableName: "Buddy",
-            comment: "A medal of the Challenge wins trophy not reached yet, with the wins it needs."
+            comment: "A medal of the Fights won trophy not reached yet, with the wins it needs."
           )
         )
       }
@@ -116,7 +116,7 @@ private struct WinRows: View {
               FailureLine(
                 message: LocalizedStringResource(
                   "Couldn’t load more wins. Try again.", table: "Buddy",
-                  comment: "Earlier challenge wins didn't load")
+                  comment: "Earlier fights won didn't load")
               )
               .typeStyle(.note)
             }
@@ -126,7 +126,7 @@ private struct WinRows: View {
             } label: {
               Text(
                 "Show earlier wins", tableName: "Buddy",
-                comment: "A button under the list of challenge wins that loads older wins.")
+                comment: "A button under the list of fights won that loads older wins.")
             }
             .buttonStyle(.outline)
             .controlSize(.small)

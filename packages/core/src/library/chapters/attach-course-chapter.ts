@@ -3,7 +3,6 @@ import { type CourseChapter, type CourseLevel, type TransactionClient, prisma } 
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
 /**
  * Placing a chapter already in the band keeps its place, since learners' plans follow the band's
@@ -35,9 +34,7 @@ export async function attachChapterToCourse({
     container: { ownerId: course.userId, visibility: course.visibility },
   });
 
-  const placement = await writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { chapterIds: [chapterId], courseIds: [courseId], skillIds });
-
+  const placement = await prisma.$transaction(async (tx) => {
     const placed = await tx.courseChapter.findUnique({
       select: { level: true, position: true },
       where: { courseId_chapterId: { chapterId, courseId } },

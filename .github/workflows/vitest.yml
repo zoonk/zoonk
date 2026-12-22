@@ -146,76 +146,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # Pull requests also run changed core and api tests at two pinned UTC clocks to catch timezone and
-  # week-boundary bugs. Two shards per clock keep even repo-wide changes well under four minutes
-  # while cutting four runners from the old 4-shard clock fan-out.
-  clock-suites:
-    needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
-    name: vitest (affected at ${{ matrix.clock }} UTC ${{ matrix.shard }})
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        clock: ["Wednesday 01:30", "Sunday 16:00"]
-        shard: ["1/2", "2/2"]
-    env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
-      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-    steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 2
-
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
-        with:
-          database: zoonk_test
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
-
-      - name: Wait for Postgres
-        uses: ./.github/actions/wait-for-postgres
-
-      # The first parent is the main commit the runner actually merged into, even if main has advanced.
-      - name: Run affected tests at ${{ matrix.clock }} UTC (${{ matrix.shard }})
-        env:
-          TEST_CLOCK: ${{ matrix.clock }}
-        run: |
-          ZOONK_TEST_NOW=$(date -u --date="next $TEST_CLOCK" +%FT%TZ)
-          export ZOONK_TEST_NOW
-          echo "Run with ZOONK_TEST_NOW=$ZOONK_TEST_NOW to reproduce this instant."
-          pnpm turbo run test --filter=@zoonk/core --filter=api --concurrency=2 \
-            --cache=local:,remote: -- --changed=HEAD^1 --passWithNoTests --shard=${{ matrix.shard }}
-
   # The one check branch protection requires: it passes only when every part passed, or when the
   # pull request changes nothing a suite reads.
   vitest:
     if: always()
-    needs: [changes, suites, clock-suites]
+    needs: [changes, suites]
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
         env:
           CHANGES: ${{ needs.changes.result }}
-          CLOCKS: ${{ needs.clock-suites.result }}
           CODE: ${{ needs.changes.outputs.code }}
           SUITES: ${{ needs.suites.result }}
         run: >-
-          { test "$SUITES" = success && { test "$CLOCKS" = success || test "$CLOCKS" = skipped; }; }
+          test "$SUITES" = success
           || { test "$CHANGES" = success && test "$CODE" = false; }

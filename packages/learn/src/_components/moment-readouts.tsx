@@ -63,7 +63,7 @@ function ScoreWords({ score }: { score: MomentScore }) {
 
   if (score.countOnly) {
     return t.rich({
-      description: "How many answers the learner got right in a challenge.",
+      description: "How many answers the learner got right in a fight with the Trickster.",
       message:
         "{correct, plural, =0 {<number>#</number> right} one {<number>#</number> right} other {<number>#</number> right}}",
       values: { correct: score.correct, number: scoreNumber },

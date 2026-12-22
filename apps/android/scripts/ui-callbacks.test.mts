@@ -54,6 +54,7 @@ const REASONS: Record<string, string> = {
   "core/tutor TutorViewModel.lift(lifts)":
     "Private: the view model's own test of which refusals lift, called before anything suspends.",
   "core/tutor TutorViewModel.update(change)": "Private: the view model's own state change.",
+  "feature/account MemoryViewModel.save(write)": "Private: the view model's own write.",
   "feature/account PreferencesViewModel.save(write)": "Private: the view model's own write.",
   "feature/account RemindersViewModel.save(settle, write)":
     "Private: the view model's own write and its state reset after it.",
@@ -73,7 +74,6 @@ const REASONS: Record<string, string> = {
   "feature/onboarding StartGoalViewModel.update(transform)":
     "Private: the view model's own state change.",
   "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",
-  "feature/plan MemoryViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.saveGoal(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.update(transform)": "Private: the view model's own state change.",
@@ -82,8 +82,6 @@ const REASONS: Record<string, string> = {
   "feature/practice CheckpointViewModel.update(change)":
     "Private: the view model's own state change.",
   "feature/practice MistakePracticeViewModel.updateRun(change)":
-    "Private: the view model's own state change.",
-  "feature/practice PatternViewModel.change(transform)":
     "Private: the view model's own state change.",
   "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",

@@ -5,7 +5,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
-import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
@@ -29,7 +28,6 @@ import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import com.zoonk.api.models.StudyBlockSayItAnswered
-import kotlinx.coroutines.Job
 import java.util.UUID
 
 data class BlockKey(
@@ -218,20 +216,16 @@ class QuestionBlockStore(
         }
     }
 
-    /** [place] is what the device kept of the block while it was open, and [played] what it heard of a set on an instrument. */
+    /** [place] is what the device kept of a set on an instrument while it was open, and [played] what it heard. */
     suspend fun finish(
         key: BlockKey,
         place: DraftHandle<*>? = null,
-        savingPlace: Job? = null,
         played: PlayedSet? = null,
     ): MutationResult<StudyBlockCompletion> =
         cache.save {
             val input = StudyBlockCompletionInput(played = played, timeZone = timeZone())
             val result = cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, input) }
-            if (result is MutationResult.Done && place != null) {
-                savingPlace?.join()
-                place.remove()
-            }
+            if (result is MutationResult.Done) place?.remove()
             result
         }
 

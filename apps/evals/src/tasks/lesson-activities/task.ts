@@ -3,7 +3,7 @@ import { applyLessonActivityPlan } from "@zoonk/ai/tasks/lesson-spec/lesson-acti
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { publishedLesson } from "../lesson-activity-plan/published-lessons";
-import { LESSON_ACTIVITIES_CRITERIA, checkLessonActivities, scoreLessonActivities } from "./scorer";
+import { LESSON_ACTIVITIES_CRITERIA, checkLessonActivities } from "./scorer";
 import { type LessonActivitiesInput, TEST_CASES } from "./test-cases";
 
 type LessonActivitiesOutput = Awaited<ReturnType<typeof writeLessonActivities>>["data"];
@@ -48,6 +48,5 @@ export const lessonActivitiesTask: Task<LessonActivitiesInput, LessonActivitiesO
     reason: "Adds screens to a shared lesson; runs on the shared writer's model",
     waits: "A staff person drafting a batch of fixes",
   },
-  score: scoreLessonActivities,
   testCases: TEST_CASES,
 };

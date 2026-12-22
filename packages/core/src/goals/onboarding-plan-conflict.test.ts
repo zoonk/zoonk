@@ -5,76 +5,12 @@ import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../_test-utils/mock-session";
 import { coursePlacementSitting } from "../learner/_test-utils/course-placement-sitting";
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";
-import { lockPlanSourceWrite, writePlanInputs } from "../library/_utils/plan-input-write";
 import { replanWaitingGoal } from "../library/curriculum/replan-waiting-goals";
 import { generatedProvenance } from "../library/items/_test-utils/generated-items";
 import { createLibraryLesson } from "../library/lessons/create-library-lesson";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { isPlanConflictError } from "../plans/plan-conflict";
 import { sessionGoalFixture } from "../sessions/_test-utils/session-goal";
-import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
-import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
-
-const ANSWERS: OnboardingAnswerInput[] = [{ level: "basic", question: "level" }];
-
-async function duringPublications<T>(lessonId: string, run: () => Promise<T>): Promise<T> {
-  const finished = { value: false };
-  const saving = run();
-
-  const answer = Promise.allSettled([saving]).then(() => {
-    finished.value = true;
-  });
-
-  let publications = 0;
-
-  async function publish(): Promise<void> {
-    if (finished.value) {
-      return;
-    }
-
-    await writePlanInputs(async (tx) => {
-      await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
-
-      await tx.lesson.update({
-        data: { estimatedMinutes: 3 + (publications % 2) },
-        where: { id: lessonId },
-      });
-    });
-
-    publications += 1;
-    return publish();
-  }
-
-  await Promise.all([answer, ...Array.from({ length: 3 }, () => publish())]);
-
-  expect(publications).toBeGreaterThan(1);
-
-  return saving;
-}
-
-describe.each([true, false])("content publication bursts (guest: %s)", (isAnonymous) => {
-  it.each(ANSWERS)("saves the learner's $question answer", async (input) => {
-    const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous }, where: { id: user.id } });
-
-    const { goal, lessons } = await sessionGoalFixture({
-      goal: { details: { answered: [] } },
-      userId: user.id,
-    });
-
-    mockAccountSession({ isAnonymous, user });
-
-    const saving = duringPublications(lessons[0]!.id, () =>
-      answerPathOnboardingQuestion({ goalId: goal.id, input }),
-    );
-
-    await expect(saving).resolves.toMatchObject({ status: "saved" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { answered: [input.question] },
-    });
-  });
-});
 
 async function duringReplans<T>(
   goalId: string,

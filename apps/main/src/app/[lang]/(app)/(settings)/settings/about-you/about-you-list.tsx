@@ -1,21 +1,33 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { getAppLocale } from "@/i18n/locale";
+import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
+import { getHowYouLearn } from "@zoonk/core/profile/sayings/get-how-you-learn";
 import { Page } from "@zoonk/learn/_components/page";
 import { firstOpenAboutYouQuestion } from "@zoonk/learn/profile-questions/about-you-order";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { ProtectedSection } from "../../_components/protected-section";
 import { AboutYouCurrentScreen } from "./about-you-split";
 
 async function AboutYouContent() {
-  const view = await getProfileQuestions({ locale: await getAppLocale() });
+  const [view, memory, mine] = await Promise.all([
+    getAppLocale().then((locale) => getProfileQuestions({ locale })),
+    getCurrentUserMemory(),
+    getHowYouLearn(),
+  ]);
 
   return (
     <ProtectedSection allowGuests next="/settings/about-you">
-      {view && (
-        <AboutYouCurrentScreen fallback={firstOpenAboutYouQuestion(view)?.id ?? null} view={view} />
+      {view && memory && mine && (
+        <AboutYouCurrentScreen
+          fallback={firstOpenAboutYouQuestion(view)?.id ?? null}
+          memory={memory}
+          sayings={mine.sayings}
+          view={view}
+        />
       )}
     </ProtectedSection>
   );
@@ -24,11 +36,14 @@ async function AboutYouContent() {
 function AboutYouSkeleton() {
   return (
     <div className="flex flex-col gap-7">
-      {["h-33", "h-55", "h-22"].map((height) => (
-        <div className="flex flex-col gap-3" key={height}>
-          <Skeleton className="h-3.5 w-20" />
-          <Skeleton className={`${height} rounded-lg`} />
-        </div>
+      {(["learn", "day", "fun"] as const).map((group) => (
+        <Fragment key={group}>
+          {group === "day" && <Skeleton className="h-16 rounded-lg" />}
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-3.5 w-20" />
+            <Skeleton className={cn("h-33 rounded-lg", group === "fun" && "h-55")} />
+          </div>
+        </Fragment>
       ))}
     </div>
   );
@@ -39,10 +54,7 @@ export async function AboutYouList() {
 
   return (
     <Page>
-      <SectionPageHeader
-        description={t("Your answers shape your examples and your buddy.")}
-        title={t("About you")}
-      />
+      <SectionPageHeader title={t("About you")} />
 
       <Suspense fallback={<AboutYouSkeleton />}>
         <AboutYouContent />

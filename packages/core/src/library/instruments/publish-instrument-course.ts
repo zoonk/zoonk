@@ -12,7 +12,7 @@ import {
   getLibraryChapterCacheTag,
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { instrumentIdentityKey } from "./contract";
 import { type InstrumentCourseContent, buildInstrumentCourse } from "./instrument-course-content";
 import { type InstrumentId, instrumentIdSchema } from "./play-contract";
@@ -31,32 +31,23 @@ async function findCurrentCourse(
 }
 
 /** Plans that already teach these rows change with them; a first publish has none. */
-async function lockReadingPlans(tx: TransactionClient, target: CourseTarget): Promise<void> {
-  const { content, instrument, language } = target;
+async function markReadingPlans(
+  tx: TransactionClient,
+  { content, instrument, language }: CourseTarget,
+): Promise<void> {
+  const keys = content.chapters.flatMap((chapter) =>
+    chapter.lessons.map(({ key }) => instrumentIdentityKey({ instrument, key })),
+  );
 
-  const course = await tx.course.findUnique({
-    select: { id: true },
-    where: { instrumentLanguage: { instrument, language } },
-  });
+  const rows = { select: { id: true }, where: { identityKey: { in: keys }, language } };
+  const lessons = await tx.lesson.findMany(rows);
+  const skills = await tx.skill.findMany(rows);
 
-  if (!course) {
+  if (lessons.length === 0) {
     return;
   }
 
-  const keysOf = (items: readonly { key: string }[]) => ({
-    identityKey: { in: items.map(({ key }) => instrumentIdentityKey({ instrument, key })) },
-    language,
-  });
-
-  const lessonKeys = keysOf(content.chapters.flatMap((chapter) => chapter.lessons));
-  const select = { id: true };
-  const chapters = await tx.chapter.findMany({ select, where: keysOf(content.chapters) });
-  const lessons = await tx.lesson.findMany({ select, where: lessonKeys });
-  const skills = await tx.skill.findMany({ select, where: lessonKeys });
-
-  await lockPlanSourceWrite(tx, {
-    chapterIds: chapters.map(({ id }) => id),
-    courseIds: [course.id],
+  await markReadingPlansChanged(tx, {
     lessonIds: lessons.map(({ id }) => id),
     skillIds: skills.map(({ id }) => id),
   });
@@ -67,8 +58,8 @@ async function writeCourse(target: CourseTarget): Promise<string> {
     where: { slug: AI_ORG_SLUG },
   });
 
-  const saved = await writePlanInputs(async (tx) => {
-    await lockReadingPlans(tx, target);
+  const saved = await prisma.$transaction(async (tx) => {
+    await markReadingPlans(tx, target);
     await lockCourseHome({ homeId: organization.id, transaction: tx });
     const current = await findCurrentCourse(target, tx);
 

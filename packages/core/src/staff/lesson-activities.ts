@@ -8,12 +8,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  LESSON_ACTIVITIES,
-  type LessonActivitiesJob,
-  TIP_JOB_PREFIX,
-  readJob,
-} from "./_utils/lesson-activity-job";
+import { type LessonActivitiesJob, TIP_JOB_PREFIX, readJob } from "./_utils/lesson-activity-job";
 import { admitStaffJob } from "./_utils/staff-job";
 import { getStaffActor } from "./get-staff-actor";
 import { StaffInputError, parseStaffInput } from "./input";
@@ -67,7 +62,7 @@ async function readLimit({
   const recent = await db.staffJob.findMany({
     orderBy: { createdAt: "asc" },
     select: { _count: { select: { items: true } }, createdAt: true },
-    where: { createdAt: { gte: since }, kind: LESSON_ACTIVITIES },
+    where: { createdAt: { gte: since } },
   });
 
   const claimed = recent.reduce((sum, job) => sum + job._count.items, 0);
@@ -102,7 +97,6 @@ function admit({
 
   return admitStaffJob({
     key: `${kind === "tip" ? TIP_JOB_PREFIX : ""}${lessonsKey(lessonIds)}`,
-    kind: LESSON_ACTIVITIES,
     proposerId,
     reserve: async (db, jobId) => {
       const limit = await readLimit({ db, lessons: lessonIds.length, since });

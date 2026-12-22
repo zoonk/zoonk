@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { type ReadCatalog, packageAt, readCatalogs } from "./catalogs.ts";
+import { extractCatalogs } from "./extract.ts";
 import {
   type Group,
   type Occurrence,
@@ -9,17 +10,13 @@ import {
   addressOf,
   groupsOf,
   hasTranslation,
-  isWeb,
   wordingOf,
 } from "./groups.ts";
 import { withCatalogLock } from "./lock.ts";
-import { applySpreads, fillsOf, needsFill, spreadBranches, spreadFrom } from "./spread.ts";
+import { applySpreads, fillsOf, spreadFrom } from "./spread.ts";
 
-/** Each copy's translations before Eloqnt runs, and the locales Apple asked it to translate again (`needs_review`). */
-type Snapshot = Map<
-  string,
-  { translations: Partial<Record<string, string>>; retranslate: readonly string[] }
->;
+/** Each copy's translations before Eloqnt runs. */
+type Snapshot = Map<string, Partial<Record<string, string>>>;
 
 function snapshotOf({
   catalogs,
@@ -32,13 +29,7 @@ function snapshotOf({
     groupsOf(catalogs)
       .flatMap((group) => group.occurrences)
       .filter((occurrence) => occurrence.catalog.packageName === packageName)
-      .map((occurrence) => [
-        addressOf(occurrence),
-        {
-          retranslate: occurrence.message.retranslate ?? [],
-          translations: { ...occurrence.message.translations },
-        },
-      ]),
+      .map((occurrence) => [addressOf(occurrence), { ...occurrence.message.translations }]),
   );
 }
 
@@ -57,10 +48,9 @@ function isFresh({
   const before = run.snapshot.get(addressOf(occurrence));
 
   const isRequested =
-    (run.retranslated.has(occurrence.message.id) && (run.locales?.has(locale) ?? true)) ||
-    (before?.retranslate.includes(locale) ?? false);
+    run.retranslated.has(occurrence.message.id) && (run.locales?.has(locale) ?? true);
 
-  const isChanged = occurrence.message.translations[locale] !== before?.translations[locale];
+  const isChanged = occurrence.message.translations[locale] !== before?.[locale];
   return hasTranslation(occurrence, locale) && (isChanged || isRequested);
 }
 
@@ -76,11 +66,7 @@ function spreadsOfFresh({ group, run }: { group: Group<ReadCatalog>; run: Run })
         run.snapshot.has(addressOf(occurrence)) && isFresh({ locale, occurrence, run }),
     );
 
-    const keepAddedExact = fresh.every((occurrence) => isWeb(occurrence));
-
-    const wordings = new Set(
-      fresh.map((occurrence) => wordingOf({ keepAddedExact, locale, occurrence })),
-    );
+    const wordings = new Set(fresh.map((occurrence) => wordingOf({ locale, occurrence })));
 
     const [from] = fresh;
 
@@ -92,10 +78,7 @@ function spreadsOfFresh({ group, run }: { group: Group<ReadCatalog>; run: Run })
       return { conflict: { fresh, group, locale } satisfies Conflict, spreads: [] };
     }
 
-    return {
-      spreads: spreadFrom({ from, group, locales: [locale], skipUncopyable: true }),
-      touched: [`${from.shape.key}\u{0}${locale}`],
-    };
+    return { spreads: spreadFrom({ from, group, locales: [locale], skipUncopyable: true }) };
   });
 }
 
@@ -114,19 +97,7 @@ function reportConflicts(conflicts: Conflict[]) {
 }
 
 const packageName = packageAt(process.cwd());
-/**
- * `--prepare <script>` names the package script that writes its English into the catalogs (extraction), which runs
- * under the same lock as the translation; every other argument goes to `eloqnt translate`.
- */
-function splitArguments(args: string[]) {
-  const at = args.indexOf("--prepare");
-
-  return at === -1
-    ? { prepare: undefined, translate: args }
-    : { prepare: args[at + 1], translate: args.toSpliced(at, 2) };
-}
-
-const { prepare, translate: translateArguments } = splitArguments(process.argv.slice(2));
+const translateArguments = process.argv.slice(2);
 
 const { values: requested } = parseArgs({
   allowPositionals: true,
@@ -147,16 +118,10 @@ if (isHelp) {
   execFileSync("eloqnt", ["translate", ...translateArguments], { stdio: "inherit" });
 } else {
   await withCatalogLock(async () => {
-    if (prepare) {
-      execFileSync("pnpm", ["run", prepare], { stdio: "inherit" });
-    }
+    await extractCatalogs();
 
     const filled = groupsOf(await readCatalogs()).flatMap((group) => fillsOf(group));
     await applySpreads(filled);
-
-    const filledBranches = await spreadBranches((copy, locale) =>
-      needsFill({ locale, occurrence: copy.native }),
-    );
 
     const locales = listOf(requested.locale);
 
@@ -175,16 +140,8 @@ if (isHelp) {
     const spreads = results.flatMap((result) => result.spreads);
     await applySpreads(spreads);
 
-    const touched = new Set(results.flatMap((result) => result.touched ?? []));
-
-    const branches = await spreadBranches(
-      (copy, locale) =>
-        touched.has(`${copy.web.shape.key}\u{0}${locale}`) ||
-        needsFill({ locale, occurrence: copy.native }),
-    );
-
     const conflicts = results.flatMap((result) => (result.conflict ? [result.conflict] : []));
-    const copied = filled.length + filledBranches + spreads.length + branches;
+    const copied = filled.length + spreads.length;
     process.stdout.write(`Copied ${copied} translations to other places\n`);
 
     if (conflicts.length > 0) {

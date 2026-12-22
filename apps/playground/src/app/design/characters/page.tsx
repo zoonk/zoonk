@@ -263,7 +263,7 @@ export default function CharactersPage() {
       </DocSection>
 
       <DocSection
-        intro="Each pair alone, as the collection shows it: earned in its colors, still to earn as the same frame in the text color. The Challenge wins medal tells its tier by its rim first (bronze plain, silver two rings, gold scalloped), at 16, 20, 44 and 96px."
+        intro="Each pair alone, as the collection shows it: earned in its colors, still to earn as the same frame in the text color. The fights won medal tells its tier by its rim first (bronze plain, silver two rings, gold scalloped), at 16, 20, 44 and 96px."
         title="Glasses and the medal"
       >
         <GlassesGrid />

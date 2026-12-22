@@ -1,5 +1,4 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import {
   type SpeakingCriterion,
   type SpeakingGrade,
@@ -93,13 +92,7 @@ function checkGrade({
 
   const total = criteria.length + (expected.brief === undefined ? 1 : 2);
 
-  return {
-    criteria: ["evidence"],
-    judgedOutput: output,
-    passed: total - problems.length,
-    problems,
-    total,
-  };
+  return { criteria: ["evidence"], passed: total - problems.length, problems, total };
 }
 
 export const checkSpeakingOutput: TaskCodeChecks<SpeakingScoreExpected> = ({
@@ -116,15 +109,3 @@ export const checkSpeakingOutput: TaskCodeChecks<SpeakingScoreExpected> = ({
 
   return checkGrade({ criteria, expected, output });
 };
-
-export const scoreSpeakingOutput: TaskScorer<SpeakingScoreExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkSpeakingOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

@@ -11,7 +11,6 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import {
   BrainCircuitIcon,
-  CalendarDaysIcon,
   ChevronDownIcon,
   GlassesIcon,
   MessagesSquareIcon,
@@ -22,11 +21,11 @@ import {
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
 
-export type BuddyHrefs = { collection: string; energy: string; logbook: string; memory: string };
+export type BuddyHrefs = { collection: string; energy: string; memory: string };
 
 /**
- * The buddy's name, opening what's the buddy's own: who it is, its collection, what it remembers, its
- * weekly summary, and on a phone the past conversations the page's side shows on a computer.
+ * The buddy's name, opening what's the buddy's own: who it is, its collection, what it remembers, and
+ * on a phone the past conversations the page's side shows on a computer.
  */
 export function BuddyNameMenu({
   buddy,
@@ -78,19 +77,16 @@ export function BuddyNameMenu({
           {t("What {buddy} remembers", { buddy: name })}
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator />
-
         {onConversations && (
-          <DropdownMenuItem className="min-[72rem]:hidden" onClick={onConversations}>
-            <MessagesSquareIcon aria-hidden="true" />
-            {t("Past conversations")}
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuSeparator className="min-[72rem]:hidden" />
+            <DropdownMenuItem className="min-[72rem]:hidden" onClick={onConversations}>
+              <MessagesSquareIcon aria-hidden="true" />
+              {t("Past conversations")}
+            </DropdownMenuItem>
+          </>
         )}
 
-        <DropdownMenuItem render={<LearnLink href={hrefs.logbook} />}>
-          <CalendarDaysIcon aria-hidden="true" />
-          {t("Weekly summary")}
-        </DropdownMenuItem>
         {deletion && (
           <>
             <DropdownMenuSeparator />

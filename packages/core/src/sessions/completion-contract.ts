@@ -12,7 +12,6 @@ import {
   onboardingMissionsSchema,
 } from "../onboarding-missions/onboarding-missions-contract";
 import { type GoalNext, goalNextSchema } from "../stops/goal-next-contract";
-import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
 import { missionSchema } from "./mission-contract";
 import { type Mission } from "./missions";
@@ -161,7 +160,6 @@ const checkpointResultSchema = z.object({
   passMark: countSchema,
   passed: z.boolean(),
   total: countSchema,
-  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
 });
 
 /** Lesson-player completion uses the same contract when the lesson belongs to a session block. */

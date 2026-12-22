@@ -46,11 +46,12 @@ export const CATALOG_RULES = [
     text: /^(?:none of (?:these|the above)|nothing (?:to add|else))\.?$/iu,
   },
   {
-    id: "weeklyChallenge",
-    name: "The Trickster isn't a weekly challenge",
-    question: 'Name the Trickster or the task itself ("Conversation"), never "weekly challenge".',
+    id: "challenge",
+    name: "The Trickster isn't a challenge",
+    question:
+      'The fight that ends a stage is the Trickster\'s ("Beat the Trickster", "Fights won"), and anything else goes by what it is ("Call", "Mock exam"): never "challenge".',
     role: "design",
-    text: /\bweekly challenges?\b/iu,
+    text: /\bchallenges?\b/iu,
   },
   {
     allowedText: [
@@ -101,9 +102,9 @@ export type CatalogRuleId = (typeof CATALOG_RULES)[number]["id"];
 
 /** A rule fails the check on a platform once that platform's catalogs hold none of its matches. */
 export const SWITCHED_ON: Record<"web" | "apple" | "android", CatalogRuleId[]> = {
-  android: ["noDebtWords"],
-  apple: ["noDebtWords"],
-  web: ["subscribe", "planName", "noneOption", "noDebtWords"],
+  android: ["challenge", "noDebtWords"],
+  apple: ["challenge", "noDebtWords"],
+  web: ["subscribe", "planName", "noneOption", "challenge", "noDebtWords"],
 };
 
 function allowedHere(rule: CatalogRule, path: string, string: CatalogString) {

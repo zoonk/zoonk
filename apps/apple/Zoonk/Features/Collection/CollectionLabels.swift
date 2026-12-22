@@ -4,13 +4,13 @@ enum CollectionCopy {
   static let title = LocalizedStringResource(
     "Collection", table: "Buddy",
     comment:
-      "The page with the buddy's glasses and the Challenge wins trophy, and the button and menu item that open it"
+      "The page with the buddy's glasses and the Fights won trophy, and the button and menu item that open it"
   )
 
   static let challengeWins = LocalizedStringResource(
-    "Challenge wins", table: "Buddy",
+    "Fights won", table: "Buddy",
     comment:
-      "The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count."
+      "The trophy for beating the Trickster: how many of those fights the learner has won, under its medal and count."
   )
 }
 
@@ -60,22 +60,16 @@ extension GlassesPair {
     }
 
     return switch self {
-    case .star:
-      Text("Start the challenge", tableName: "Buddy", comment: "Opens the plan's next challenge")
-    case .aviator:
+    case .star, .aviator, .monocle:
       Text(
         "Beat the Trickster", tableName: "Buddy",
-        comment: "[label] Collection button that opens the weekly Trickster duel.")
+        comment: "[label] Collection button that opens the Trickster's next fight.")
     case .catEye:
       Text("Do today’s missions", tableName: "Buddy", comment: "Opens Today, with its missions")
     case .retro:
       Text(
         "Review", tableName: "Buddy",
         comment: "[action] Opens today's review, where the learner reviews what they studied.")
-    case .monocle:
-      Text(
-        "Start the last challenge", tableName: "Buddy",
-        comment: "Opens the plan's last and biggest challenge")
     case .diamond:
       Text(
         "Ask \(buddy) a question", tableName: "Buddy",
@@ -114,16 +108,12 @@ extension ChallengeWin {
       return Text(title)
     }
 
-    switch kind {
-    case .weeklyTrickster:
-      return Text(
-        "The Trickster", tableName: "Buddy", comment: "A challenge win's row: the weekly fight")
-    case .finalBoss:
-      return Text(
-        "Last challenge", tableName: "Buddy",
-        comment: "The plan's last and biggest challenge, a fight with the Trickster.")
-    case .boss, .unrecognized, nil:
-      return Text("Challenge", tableName: "Buddy", comment: "A challenge win's row: a challenge")
-    }
+    return kind == .finalBoss
+      ? Text(
+        "Last stage", tableName: "Buddy",
+        comment:
+          "A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage."
+      )
+      : Text("The Trickster", tableName: "Buddy", comment: "A win's row: a fight beaten")
   }
 }

@@ -574,7 +574,7 @@ struct GenerationWait: Equatable, Sendable {
           id: "questions",
           label: LocalizedStringResource(
             "Writing questions on what you studied", table: "Session",
-            comment: "The step of the wait while a challenge's questions are written"),
+            comment: "The step of the wait while a fight's questions are written"),
           isOptional: false, seconds: 32)
       ]
     case .writingPrompt:
@@ -1073,7 +1073,7 @@ extension GenerationWait.Kind {
         "Writing your lesson", table: "Player")
     case .challengeQuestions:
       LocalizedStringResource(
-        "Writing your challenge", table: "Player")
+        "Getting the Trickster ready", table: "Player")
     case .writingPrompt:
       GenerationWait.writingQuestion
     case .mockPaper:
