@@ -98,7 +98,7 @@ private actor NewQuestionServer: ClientTransport {
 
   private func levelTest(answered: Int, kind: String) -> String {
     #"""
-    {"status":"ready","attemptId":"\#(goalID)","result":null,"startedAt":null,"answered":\#(answered),"canStop":false,"total":12,"estimatedMinutes":6,"levels":[],
+    {"status":"ready","attemptId":"\#(goalID)","result":null,"startedAt":null,"answered":\#(answered),"canStop":false,"lastCorrect":null,"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"levels":[],
      "next":{"kind":"\#(kind)","question":{"id":"q\#(answered)","level":"A2","options":["Bread","Milk"],"passage":"Ana va a la tienda por pan.","question":"What does Ana want?","skill":"reading","audio":null,"audioPending":false}}}
     """#
   }

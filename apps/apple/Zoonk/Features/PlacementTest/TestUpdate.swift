@@ -12,7 +12,7 @@ final class TestUpdate {
   func reading<Answer>(_ read: () async throws -> Answer) async throws -> Answer {
     do {
       return try await read()
-    } catch APIError.updateNeeded {
+    } catch APIError.updateNeeded, OnboardingError.failed(.updateNeeded) {
       isNeeded = true
       throw CancellationError()
     }
