@@ -31,6 +31,7 @@ export type {
   Session,
   AnswerExplanation,
   Attempt,
+  BrandClaimProof,
   BrandDomain,
   BrandPage,
   BrandSite,
@@ -183,6 +184,7 @@ export type { ProductWhereInput } from "./generated/prisma/models/Product";
 export type { SourceGetPayload } from "./generated/prisma/models/Source";
 export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
 export type { StepWhereInput } from "./generated/prisma/models/Step";
+export type { SubscriptionWhereInput } from "./generated/prisma/models/Subscription";
 
 // Historical mock writing charges remain in the ledger and still count toward actual spend.
 const { mockQuestions: _retiredMockQuestions, ...USAGE_KINDS } = StoredUsageKind;
