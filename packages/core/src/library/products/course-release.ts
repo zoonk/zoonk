@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logWarning } from "@zoonk/utils/logger";
+import { findReleaseDecisions } from "../../brands/changes/release-decisions";
 import { refreshWebSource } from "../sources/web-sources";
 import { type DatedRelease, isNewer, isReleased, pickCurrentRelease } from "./current-release";
 
@@ -63,6 +64,7 @@ function loadMainCourses(where: { id?: string | { in: string[] }; productId?: st
     select: {
       id: true,
       isPinned: true,
+      organizationId: true,
       product: {
         select: {
           docsSourceId: true,
@@ -136,8 +138,12 @@ async function hasOpenFlags({ courseId, now }: { courseId: string; now: Date }):
 }
 
 export type CourseReleaseState =
-  | { status: "current" | "notMain" | "unfollowed" | "rewriting" }
+  | { status: "awaitingApproval" | "current" | "notMain" | "unfollowed" | "rewriting" }
+  /** The company approved it, in this batch, and its run hasn't moved the course yet. */
+  | { batchId: string; status: "approved" }
   | {
+      /** The subscribed company that decides before anything in its course is written again. */
+      asks: string | null;
       fromReleaseId: string | null;
       pageSourceIds: string[];
       status: "behind";
@@ -156,11 +162,16 @@ export async function loadCourseRelease({
   now?: Date;
 }): Promise<CourseReleaseState> {
   const [course] = await loadMainCourses({ id: courseId });
-  const next = course ? findNextRelease({ course, now }) : null;
 
   if (!course?.product) {
     return { status: "notMain" };
   }
+
+  const { organizationId, product } = course;
+  const decisions = await findReleaseDecisions({ courseId, organizationId });
+
+  const releases = product.releases.filter((release) => !decisions?.declined.has(release.id));
+  const next = findNextRelease({ course: { ...course, product: { ...product, releases } }, now });
 
   if (!next) {
     return { status: "current" };
@@ -174,10 +185,21 @@ export async function loadCourseRelease({
     return { status: "rewriting" };
   }
 
-  const pageId = next.sourceId ?? course.product.releasesSourceId;
-  const docsId = course.product.docsSourceId;
+  const batchId = decisions?.approved.get(next.id);
+
+  if (batchId) {
+    return { batchId, status: "approved" };
+  }
+
+  if (decisions?.waiting.has(next.id)) {
+    return { status: "awaitingApproval" };
+  }
+
+  const pageId = next.sourceId ?? product.releasesSourceId;
+  const docsId = product.docsSourceId;
 
   return {
+    asks: decisions ? organizationId : null,
     fromReleaseId: course.productReleaseId,
     pageSourceIds: [...new Set([pageId, docsId].filter((id) => id !== null))],
     status: "behind",

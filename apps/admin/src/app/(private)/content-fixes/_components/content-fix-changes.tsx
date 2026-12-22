@@ -85,15 +85,28 @@ function ChangeBody({
 }
 
 /** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
-type CompanyChange = Extract<StoredChange, { op: "archive" | "create" } | { state: unknown }>;
+type CompanyChange = Extract<
+  StoredChange,
+  { op: "archive" | "create" | "moveToRelease" | "rewrite" } | { state: unknown }
+>;
+
+const COMPANY_OPS: ReadonlySet<string> = new Set(["archive", "create", "moveToRelease", "rewrite"]);
 
 function isCompanyChange(change: FieldsChange): change is CompanyChange {
-  return change.op === "archive" || change.op === "create" || "state" in change;
+  return COMPANY_OPS.has(change.op) || "state" in change;
 }
 
 function CompanyRowChange({ change }: { change: CompanyChange }) {
   if (change.op === "create") {
     return <AdminJson label="Added" value={change.row} />;
+  }
+
+  if (change.op === "moveToRelease") {
+    return <p className="text-sm">Moves this course to {change.comparison.release}.</p>;
+  }
+
+  if (change.op === "rewrite") {
+    return <p className="text-sm">Writes this lesson again. {change.why}</p>;
   }
 
   return (

@@ -22,6 +22,7 @@ import {
 } from "../language/sentence-orders-workflow";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { startApprovedRewrites } from "../lessons/start-approved-rewrites";
 import { toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map-tokens";
@@ -196,6 +197,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "writeSecondTake":
     case "writeLesson":
       return startLessonContent(await requestLessonWritingStep(followUp.input, userId));
+    case "rewriteLessons":
+      return startApprovedRewrites(followUp.input.batchId);
     case "writeSentenceOrders":
       return startSentenceOrders(followUp.input.lessonId);
     case "makeChapterMindMap": {

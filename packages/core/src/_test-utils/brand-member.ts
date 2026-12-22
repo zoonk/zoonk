@@ -14,6 +14,8 @@ import {
 } from "../brands/approvals/brand-action-approval";
 import { type BrandActionInput } from "../brands/approvals/brand-actions";
 import { requestBrandAction } from "../brands/approvals/request-brand-action";
+import { approveBrandChanges } from "../brands/changes/decide-brand-changes";
+import { getBrandChangeReview } from "../brands/changes/get-brand-change-review";
 import { type BrandRole } from "../brands/team/roles";
 import { mockAccountSession } from "./mock-session";
 
@@ -58,6 +60,33 @@ export function signOnMain({
   key: RestoreKeyAuthenticator;
 }): PasskeyAssertion {
   return signApproval({ challenge, key, origin: PASSKEY_REGISTRATION_ORIGIN });
+}
+
+/** What a review shows as waiting and this person's signature over it, ready to send. */
+export async function signBrandChanges({
+  batchId,
+  key,
+  organizationId,
+}: {
+  batchId: string;
+  key: RestoreKeyAuthenticator;
+  organizationId: string;
+}) {
+  const review = await getBrandChangeReview({ batchId });
+
+  if (review.status !== "ready") {
+    throw new Error(`Expected a review, got ${review.status}`);
+  }
+
+  const { reviewed } = review;
+  const decision = { batchId, fixIds: review.waitingIds, organizationId, reviewed };
+  const started = await approveBrandChanges(decision);
+
+  if (started.status !== "approvalNeeded") {
+    throw new Error(`Expected a challenge, got ${started.status}`);
+  }
+
+  return { ...decision, approval: signOnMain({ challenge: started.options.challenge, key }) };
 }
 
 export async function openBrandAction(input: {

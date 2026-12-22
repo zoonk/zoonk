@@ -3,9 +3,9 @@ import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   brandMemberFixture,
+  signBrandChanges,
   signInAs,
   signInWithPasskey,
-  signOnMain,
 } from "../../_test-utils/brand-member";
 import { companyChange } from "../../_test-utils/company-change-cases";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
@@ -56,32 +56,6 @@ async function proposedByAi(world: CompanyWorld, input: object = rename(world)):
   return result.batchId;
 }
 
-async function signApprovalOf({
-  batchId,
-  key,
-  organizationId,
-}: {
-  batchId: string;
-  key: Awaited<ReturnType<typeof signInWithPasskey>>;
-  organizationId: string;
-}) {
-  const review = await getBrandChangeReview({ batchId });
-
-  if (review.status !== "ready") {
-    throw new Error(`Expected a review, got ${review.status}`);
-  }
-
-  const { reviewed } = review;
-  const decision = { batchId, fixIds: review.waitingIds, organizationId, reviewed };
-  const started = await approveBrandChanges(decision);
-
-  if (started.status !== "approvalNeeded") {
-    throw new Error(`Expected a challenge, got ${started.status}`);
-  }
-
-  return { ...decision, approval: signOnMain({ challenge: started.options.challenge, key }) };
-}
-
 async function waitingBatch() {
   const world = await companyWorld();
   const batchId = await proposedByAi(world);
@@ -97,7 +71,7 @@ describe("approving what an AI proposed", () => {
       status: "notFound",
     });
 
-    const signed = await signApprovalOf({ batchId, key, organizationId });
+    const signed = await signBrandChanges({ batchId, key, organizationId });
     const answers = await Promise.all([approveBrandChanges(signed), approveBrandChanges(signed)]);
 
     expect(answers.filter((answer) => answer.status === "decided")).toHaveLength(1);
@@ -106,7 +80,7 @@ describe("approving what an AI proposed", () => {
 
   it("refuses a signature for changes that aren't what the person read", async () => {
     const { batchId, key, organizationId, world } = await waitingBatch();
-    const signed = await signApprovalOf({ batchId, key, organizationId });
+    const signed = await signBrandChanges({ batchId, key, organizationId });
 
     await prisma.contentFix.updateMany({ data: { effects: [{}] }, where: { batchId } });
 
@@ -122,7 +96,7 @@ describe("approving what an AI proposed", () => {
     });
 
     const theirs = await proposedByAi({ ...second, owner: first.world.owner });
-    const signed = await signApprovalOf(first);
+    const signed = await signBrandChanges(first);
 
     await expect(
       approveBrandChanges({
@@ -142,7 +116,7 @@ describe("approving what an AI proposed", () => {
 
   it("stops when the person loses their role before approving or before finishing", async () => {
     const { batchId, key, organizationId, world } = await waitingBatch();
-    const signed = await signApprovalOf({ batchId, key, organizationId });
+    const signed = await signBrandChanges({ batchId, key, organizationId });
     const own = { organizationId, userId: world.owner.id };
 
     await prisma.member.updateMany({ data: { role: "member" }, where: own });
@@ -169,7 +143,7 @@ describe("approving what an AI proposed", () => {
 
   it("finishes after a crash between approving and applying, with no new passkey", async () => {
     const { batchId, key, organizationId, world } = await waitingBatch();
-    const signed = await signApprovalOf({ batchId, key, organizationId });
+    const signed = await signBrandChanges({ batchId, key, organizationId });
 
     const crash = vi
       .spyOn(applying, "applyApprovedFix")
@@ -191,7 +165,7 @@ describe("approving what an AI proposed", () => {
   it("ends stale when a person edited the same thing since", async () => {
     const { batchId, key, organizationId, world } = await waitingBatch();
     await publishBrandChanges({ input: rename(world, "Paid by Friday"), organizationId });
-    const signed = await signApprovalOf({ batchId, key, organizationId });
+    const signed = await signBrandChanges({ batchId, key, organizationId });
 
     await expect(approveBrandChanges(signed)).resolves.toMatchObject({
       fixes: [{ status: "stale" }],

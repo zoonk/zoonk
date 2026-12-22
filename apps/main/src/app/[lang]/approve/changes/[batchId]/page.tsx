@@ -8,10 +8,11 @@ import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
-import { ChangeReview } from "@zoonk/review/change-review";
+import { ChangesReview } from "@zoonk/review/changes-review";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { formatPrice } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -26,14 +27,35 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Approve changes") };
 }
 
-async function getTitle({ canApprove, changes, finishing, waitingIds }: BrandChangeReview) {
+async function getQuestion(changes: BrandChangeReview["changes"]) {
+  const t = await getExtracted();
+  const items = changes.flatMap((change) => change.items);
+  const release = items.find((item) => item.kind === "release");
+  const count = changes.length;
+
+  if (release) {
+    return t("Update your course to {release}?", { release: release.name });
+  }
+
+  return items.every((item) => item.kind === "rewrite")
+    ? t("{count, plural, one {Write this lesson again?} other {Write # lessons again?}}", { count })
+    : t("{count, plural, one {Publish this change?} other {Publish these # changes?}}", { count });
+}
+
+async function getTitle({
+  canApprove,
+  changes,
+  costCents,
+  finishing,
+  waitingIds,
+}: BrandChangeReview) {
   const t = await getExtracted();
   const statuses = new Set(changes.map((change) => change.status));
   const count = changes.length;
 
   if (waitingIds.length > 0 || finishing) {
     return canApprove
-      ? t("{count, plural, one {Publish this change?} other {Publish these # changes?}}", { count })
+      ? getQuestion(changes)
       : t("{count, plural, one {Waiting for approval} other {# changes waiting for approval}}", {
           count,
         });
@@ -44,6 +66,10 @@ async function getTitle({ canApprove, changes, finishing, waitingIds }: BrandCha
   }
 
   if (statuses.size === 1) {
+    if (statuses.has("applied") && costCents > 0) {
+      return t("Approved. The new lessons are on their way");
+    }
+
     if (statuses.has("applied")) {
       return t("{count, plural, one {Change published} other {# changes published}}", { count });
     }
@@ -80,29 +106,25 @@ async function ProposedBy({ proposer, via }: Pick<BrandChangeReview, "proposer" 
   );
 }
 
-async function ChangeStatus({
-  status,
-}: {
-  status: BrandChangeReview["changes"][number]["status"];
-}) {
+/** One outcome for all is the title's to say. */
+async function getOutcomes(changes: BrandChangeReview["changes"]) {
   const t = await getExtracted();
 
-  const words: Partial<Record<typeof status, string>> = {
-    applied: t("Published"),
-    rejected: t("Turned down"),
-    stale: t("Someone changed this in the meantime, so it wasn’t published. Ask for it again."),
-    withdrawn: t("Taken back"),
-  };
+  const stale = t(
+    "Someone changed this in the meantime, so it wasn’t published. Ask for it again.",
+  );
 
-  return words[status] ? <p className="text-muted-foreground text-sm">{words[status]}</p> : null;
+  return new Set(changes.map((change) => change.status)).size > 1
+    ? { applied: t("Published"), rejected: t("Turned down"), stale, withdrawn: t("Taken back") }
+    : { stale };
 }
 
 async function Review({ params }: Props) {
   const { batchId } = await params;
   const [review, session] = await Promise.all([getBrandChangeReview({ batchId }), getSession()]);
+  const locale = await getAppLocale();
 
   if (review.status === "unauthorized") {
-    const locale = await getAppLocale();
     redirect({ href: loginHref({ locale, next: `/approve/changes/${batchId}` }), locale });
   }
 
@@ -110,10 +132,14 @@ async function Review({ params }: Props) {
     return <MissingApproval person={session?.user ?? null} />;
   }
 
-  const [t, words, title] = await Promise.all([getExtracted(), getReviewWords(), getTitle(review)]);
+  const { canApprove, changes, company, costCents, finishing, hasPasskey, reason } = review;
 
-  const { canApprove, changes, company, finishing, hasPasskey, reason, returnTo } = review;
-  const isMixed = new Set(changes.map((change) => change.status)).size > 1;
+  const [t, words, title, outcomes] = await Promise.all([
+    getExtracted(),
+    getReviewWords(),
+    getTitle(review),
+    getOutcomes(changes),
+  ]);
 
   const content = (
     <>
@@ -121,12 +147,14 @@ async function Review({ params }: Props) {
         <ProposedBy {...review} />
         {reason && <p className="wrap-anywhere">{reason}</p>}
       </ApprovalHeading>
-      {changes.map((change) => (
-        <div className="flex flex-col gap-2" key={change.id}>
-          <ChangeReview change={change} words={words} />
-          {(isMixed || change.status === "stale") && <ChangeStatus status={change.status} />}
-        </div>
-      ))}
+      <ChangesReview changes={changes} notes={outcomes} words={words} />
+      {costCents > 0 && review.waitingIds.length > 0 && (
+        <p>
+          {t("About {price} of AI usage, on your company’s bill.", {
+            price: formatPrice(costCents, "usd", locale),
+          })}
+        </p>
+      )}
     </>
   );
 
@@ -134,7 +162,7 @@ async function Review({ params }: Props) {
     <AccountFrame className="max-w-134" person={session.user}>
       {canApprove && (review.waitingIds.length > 0 || finishing) ? (
         <ChangeDecision
-          cancelHref={returnTo}
+          cancelHref={review.returnTo}
           hasPasskey={hasPasskey}
           person={session.user}
           target={{
@@ -152,7 +180,7 @@ async function Review({ params }: Props) {
           {content}
           <PendingLink
             className={buttonVariants({ size: "lg", variant: "outline" })}
-            href={returnTo}
+            href={review.returnTo}
           >
             {t("Done")}
           </PendingLink>

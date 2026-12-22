@@ -7,10 +7,20 @@ import { holdLessonWritingStep, settleHoldStep } from "./steps/hold-steps";
  * use is given back.
  */
 export async function payLesson<
-  Input extends { analytics?: ContentAnalytics; lessonId: string; planGoalId?: string },
+  Input extends {
+    analytics?: ContentAnalytics;
+    holdId?: string;
+    lessonId: string;
+    planGoalId?: string;
+  },
   Result,
 >(asked: Input, write: (input: Input) => Promise<Result>): Promise<Result> {
   const { analytics, lessonId, planGoalId } = asked;
+
+  if (asked.holdId) {
+    return write({ ...asked, analytics: { ...analytics, holdId: asked.holdId } });
+  }
+
   const holdId = await holdLessonWritingStep({ analytics, goalId: planGoalId, lessonId });
 
   if (!holdId) {

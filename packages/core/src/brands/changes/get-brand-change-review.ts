@@ -5,6 +5,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { LESSON_HOLD_MICROS, toCents } from "../billing/_utils/bill-amounts";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
@@ -34,6 +35,8 @@ export type BrandChangeReview = {
   canApprove: boolean;
   changes: ReviewedChange[];
   company: { color: string | null; logo: string | null; name: string };
+  /** What writing its lessons again is expected to add to the bill; 0 when it writes none. */
+  costCents: number;
   /** This person approved some that a crash left unapplied. */
   finishing: boolean;
   hasPasskey: boolean;
@@ -117,6 +120,7 @@ export async function getBrandChangeReview({
         }),
   ]);
 
+  const rewrites = parsed.flatMap((fix) => fix.changes.filter((change) => change.op === "rewrite"));
   const waiting = fixes.filter((fix) => fix.status === "proposed" && fix.mediaOwedAt === null);
 
   return {
@@ -130,6 +134,7 @@ export async function getBrandChangeReview({
       unit: fix.unit,
     })),
     company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
+    costCents: toCents(BigInt(rewrites.length) * BigInt(LESSON_HOLD_MICROS)),
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
     organizationId,

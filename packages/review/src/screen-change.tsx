@@ -1,0 +1,120 @@
+import {
+  type ReviewItem,
+  type ReviewLine,
+  type ReviewPicture,
+} from "@zoonk/core/brands/changes/get-brand-change-review";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon, EyeOffIcon } from "lucide-react";
+import { ChangedText } from "./changed-text";
+import { Note } from "./labeled";
+import { type ReviewWords } from "./review-words";
+
+type Screen = Extract<ReviewItem, { kind: "screen" }>;
+
+function rightnessLabel({ after, before }: NonNullable<ReviewLine["correct"]>, words: ReviewWords) {
+  if (after) {
+    return before ? words.right : words.nowRight;
+  }
+
+  return before ? words.noLongerRight : null;
+}
+
+function AnswerLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
+  const isRight = line.correct?.after ?? false;
+  const label = line.correct && rightnessLabel(line.correct, words);
+  const changesRight = line.correct !== null && line.correct.after !== line.correct.before;
+
+  return (
+    <p className="flex items-start gap-2.5">
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-1 grid size-4 shrink-0 place-items-center rounded-full border",
+          isRight && "border-success bg-success text-background",
+        )}
+      >
+        {isRight && <CheckIcon className="size-3" strokeWidth={3} />}
+      </span>
+      <span className="min-w-0 wrap-anywhere">
+        <ChangedText after={line.after} before={line.before} />
+        {label && (
+          <span className={cn("ms-2 text-xs", changesRight ? "font-medium" : "sr-only")}>
+            {label}
+          </span>
+        )}
+      </span>
+    </p>
+  );
+}
+
+export function ScreenLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
+  if (line.role === "answer") {
+    return <AnswerLine line={line} words={words} />;
+  }
+
+  return line.role === "title" ? (
+    <h3 className="text-section wrap-anywhere">
+      <ChangedText after={line.after} before={line.before} />
+    </h3>
+  ) : (
+    <p className="wrap-anywhere whitespace-pre-line">
+      <ChangedText after={line.after} before={line.before} />
+    </p>
+  );
+}
+
+function PictureSide({
+  label,
+  picture,
+}: {
+  /** What happens to it; null for one that stays. */
+  label: string | null;
+  picture: ReviewPicture;
+}) {
+  return (
+    <figure className="flex flex-col gap-1">
+      {label && <figcaption className="text-muted-foreground text-xs">{label}</figcaption>}
+      {/* oxlint-disable-next-line nextjs/no-img-element -- A stored lesson picture, already sized; the package has no Next.js. */}
+      <img alt={picture.alt ?? ""} className="w-full rounded-xl border" src={picture.url} />
+    </figure>
+  );
+}
+
+function PictureChange({
+  picture: { after, before },
+  words,
+}: {
+  picture: Screen["picture"];
+  words: ReviewWords;
+}) {
+  if (after && after.url === before?.url) {
+    return <PictureSide label={null} picture={after} />;
+  }
+
+  return before || after ? (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {before && <PictureSide label={words.pictures.removed} picture={before} />}
+      {after && <PictureSide label={words.pictures.added} picture={after} />}
+    </div>
+  ) : null;
+}
+
+export function ScreenChange({ item, words }: { item: Screen; words: ReviewWords }) {
+  const { change, hasUnseen, lines, picture, was } = item;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {(change !== "changed" || was !== null) && (
+        <p className="text-muted-foreground text-xs">
+          {change === "changed" ? words.moved : words.screens[change]}
+        </p>
+      )}
+      {lines.map((line, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
+        <ScreenLine key={index} line={line} words={words} />
+      ))}
+      <PictureChange picture={picture} words={words} />
+      {hasUnseen && <Note icon={EyeOffIcon}>{words.unseen}</Note>}
+    </div>
+  );
+}
