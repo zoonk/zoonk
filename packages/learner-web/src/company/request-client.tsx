@@ -24,6 +24,7 @@ import { findSentRequest } from "./sent-request";
 /** A request opened from its address, before anything of it is known. */
 const UNREAD_REQUEST: BrandRequestView = {
   answer: null,
+  company: { color: null, logo: null, name: "", slug: "" },
   fileLine: null,
   files: [],
   generationId: null,
@@ -199,6 +200,13 @@ export function RequestClient({
 
       if (outcome.status === "started") {
         router.push("/today");
+        return;
+      }
+
+      if (outcome.status === "consentNeeded") {
+        const host = `${outcome.companySlug}.zoonk.app`;
+        const back = new URLSearchParams({ host, main: "1", next: `/ask/${request.id}` });
+        router.push(`/continue?${back.toString()}`);
         return;
       }
 

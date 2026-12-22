@@ -2,6 +2,7 @@ import { CourseArt } from "@/components/catalog-site/course-art";
 import { TwoToneName } from "@/components/catalog-site/two-tone-name";
 import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PublicPage } from "@/components/public/public-page";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
@@ -14,6 +15,7 @@ import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { BrandsSiteLink } from "./brands-link";
+import { CompanyBox } from "./company-box";
 import { CompanyScene } from "./company-scene";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
@@ -154,7 +156,20 @@ async function CompanyHero({ brand }: { brand: BrandProfile }) {
       }
       tone="violet"
     >
-      {brand.example ? <HeroGoal example={brand.example} /> : <BrandGoal subject={brand.name} />}
+      <CompanyBox
+        companySlug={brand.slug}
+        example={
+          brand.example ??
+          t({
+            description:
+              "The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.",
+            message: "get started with {product}",
+            values: { product: brand.name },
+          })
+        }
+      >
+        <StartFreeNote />
+      </CompanyBox>
     </SplitHero>
   );
 }
