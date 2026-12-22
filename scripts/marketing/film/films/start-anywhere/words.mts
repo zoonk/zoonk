@@ -63,7 +63,7 @@ export const LINES = {
   pt: {
     build: "Montar meu plano",
     end: { tall: "Comece de\nqualquer ponto", wide: "Comece de\nqualquer ponto" },
-    exam: "Ou mande bem\nno Enem.",
+    exam: "Ou mande\nbem no\nEnem.",
     goal: "Aonde você quer chegar?",
     plan: { tall: "Seu plano,\npasso a passo.", wide: "Seu plano,\npasso a passo." },
     question: { tall: "Tá, mas o\nque é uma\nvariável?", wide: "Tá, mas o que\né uma variável?" },
