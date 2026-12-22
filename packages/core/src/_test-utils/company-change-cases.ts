@@ -48,7 +48,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "BrandOpening set": ({ opening }) => ({
     id: opening.id,
     model: "BrandOpening",
-    set: { status: "closed" },
+    set: { applyUrl: "https://jobs.example/apply", status: "closed" },
   }),
   "BrandPage set": ({ page, product }) => ({
     id: page.id,
@@ -132,10 +132,10 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       version: 1,
     },
   }),
-  "Organization set": ({ organizationId }) => ({
+  "Organization set": ({ organization, organizationId }) => ({
     id: organizationId,
     model: "Organization",
-    set: { name: "Papertrail" },
+    set: { name: "Papertrail", website: `https://${organization.domain ?? ""}/home` },
   }),
   "Product archive": ({ product }) => ({ archive: true, id: product.id, model: "Product" }),
   "Product create": ({ organization }) => ({
@@ -149,7 +149,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "Product set": ({ product }) => ({
     id: product.id,
     model: "Product",
-    set: { name: "Papertrail Billing" },
+    set: { name: "Papertrail Billing", website: product.website.replace(/\/?$/u, "/billing") },
   }),
   "Step detachPicture": ({ screens }) => ({
     detachPicture: true,

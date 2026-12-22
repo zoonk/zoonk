@@ -10,6 +10,7 @@ import {
 } from "../../library/_utils/content-organization";
 import { attachChapterToCourseInTransaction } from "../../library/chapters/attach-course-chapter";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
+import { stopReplacingLessons } from "../../plans/_utils/stop-replacing-lessons";
 import { collectionHandler, collectionIds, sharedProblem } from "./collection-handler";
 import { idSchema } from "./fix-handler";
 
@@ -40,14 +41,31 @@ const chaptersSchema = z
 
 export type CourseChapterPlace = z.infer<typeof chaptersSchema>[number];
 
+async function listTaughtSkillIds(
+  tx: TransactionClient,
+  lessonIds: readonly string[],
+): Promise<string[]> {
+  const skills = await tx.lessonSkill.findMany({
+    distinct: ["skillId"],
+    orderBy: { skillId: "asc" },
+    where: { lessonId: { in: [...lessonIds] } },
+  });
+
+  return skills.map((row) => row.skillId);
+}
+
 /** Makes `chapters` the course's chapters, in this order within each level. */
 export async function writeCourseChapters(
   tx: TransactionClient,
   { chapters, courseId }: { chapters: readonly CourseChapterPlace[]; courseId: string },
 ): Promise<void> {
-  await tx.courseChapter.deleteMany({
-    where: { chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) }, courseId },
+  const removed = { chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) }, courseId };
+
+  const lessons = await tx.chapterLesson.findMany({
+    where: { chapter: { courses: { some: removed } } },
   });
+
+  await tx.courseChapter.deleteMany({ where: removed });
 
   await tx.$executeRaw`
       WITH temporary AS (
@@ -67,6 +85,35 @@ export async function writeCourseChapters(
     await attachChapterToCourseInTransaction(tx, { ...chapter, courseId, position });
     positions.set(chapter.level, position + 1);
   }
+
+  await stopReplacingLessons(tx, {
+    courseIds: [courseId],
+    skillIds: await listTaughtSkillIds(
+      tx,
+      lessons.map((row) => row.lessonId),
+    ),
+  });
+}
+
+/** Makes `lessonIds` the chapter's lessons, in this order. */
+export async function writeChapterLessons(
+  tx: TransactionClient,
+  { chapterId, lessonIds }: { chapterId: string; lessonIds: readonly string[] },
+): Promise<void> {
+  const [removed, courses] = [
+    await tx.chapterLesson.findMany({ where: { chapterId, lessonId: { notIn: [...lessonIds] } } }),
+    await tx.courseChapter.findMany({ where: { chapterId } }),
+  ];
+
+  await placeChapterLessonsInTransaction(tx, { chapterId, lessonIds });
+
+  await stopReplacingLessons(tx, {
+    courseIds: courses.map((course) => course.courseId),
+    skillIds: await listTaughtSkillIds(
+      tx,
+      removed.map((row) => row.lessonId),
+    ),
+  });
 }
 
 export const courseChapters = collectionHandler({
@@ -169,5 +216,5 @@ export const chapterLessons = collectionHandler({
   schema: collectionIds.min(1),
   table: sql`library_chapters`,
   write: (tx, id, value) =>
-    placeChapterLessonsInTransaction(tx, { chapterId: id, lessonIds: collectionIds.parse(value) }),
+    writeChapterLessons(tx, { chapterId: id, lessonIds: collectionIds.parse(value) }),
 });

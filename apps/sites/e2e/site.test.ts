@@ -50,6 +50,35 @@ for (const custom of [false, true]) {
       expect(summary).not.toContain(PERSONAL);
     });
 
+    test("signs the page's own API calls in, and tells the page nothing of the session", async ({
+      page,
+      visitSite,
+    }) => {
+      const origin = await visitSite({ cookie, host });
+      await page.goto(`${origin}/today`);
+
+      const { body, headers, status } = await page.evaluate(async () => {
+        const response = await fetch("/v1/me/summary");
+
+        return {
+          body: await response.text(),
+          headers: JSON.stringify([...response.headers]),
+          status: response.status,
+        };
+      });
+
+      expect(status).toBe(200);
+      expect(body).toContain(account.ids.goalId);
+
+      const secrets = cookie.split("; ").flatMap((entry) => {
+        const value = entry.slice(entry.indexOf("=") + 1);
+        return value.length > "true".length ? [value, decodeURIComponent(value)] : [];
+      });
+
+      expect(secrets.length).toBeGreaterThan(0);
+      expect(secrets.filter((secret) => (headers + body).includes(secret))).toStrictEqual([]);
+    });
+
     routes.forEach((route) => {
       test(`scopes /${route}`, async ({ baseURL, page, request, visitSite }) => {
         const origin = await visitSite({ cookie, host });

@@ -108,7 +108,8 @@
     "./user-blobs": "./src/user-blobs.ts",
     "./uuid": "./src/uuid.ts",
     "./uuid-schema": "./src/uuid-schema.ts",
-    "./waves": "./src/waves.ts"
+    "./waves": "./src/waves.ts",
+    "./web-url": "./src/web-url.ts"
   },
   "scripts": {
     "test": "vitest run",
