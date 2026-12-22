@@ -18,6 +18,8 @@ A maker's newer model replaces its older one when it's no more than slightly wor
 - Costs clearly more per run: check it only for a task whose priorities put quality first and where the incumbent has known weaknesses.
 - A task whose output code fully checks (classifiers, extractors) needs only its code checks, never a reader.
 
+A model that needs other settings than the default's can still be its fallback ([how a fallback gets its own](../../../packages/ai/AGENTS.md)).
+
 Write the list of tasks you'll check and the reason for each skip in your report.
 
 ## 2. Forecast before spending
