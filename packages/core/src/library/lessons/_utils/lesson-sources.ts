@@ -7,6 +7,7 @@ import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-m
 import { toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
 import { readLinkedPages } from "../../sources/linked-pages";
 import {
+  LESSON_MATERIAL_CHARACTERS,
   type MaterialPage,
   type MaterialSource,
   selectSourcePages,
@@ -235,7 +236,7 @@ export async function loadLessonDocuments(
   const company = courseId ? await findAnsweringCompany(courseId) : null;
 
   const material = company?.uses.includes("team")
-    ? await selectCompanyPages({ ...company, maxCharacters: LESSON_SOURCE_CHARACTERS, query })
+    ? await selectCompanyPages({ ...company, maxCharacters: LESSON_MATERIAL_CHARACTERS, query })
     : [];
 
   return material.length > 0

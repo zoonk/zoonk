@@ -10,6 +10,11 @@ export type WriteTeamPathParams = BrandPathOptions & {
   pages: string;
 };
 
+/**
+ * On 5 needs, 2 runs each (22 Dec 2026), all three taught every rule the pages give and none obeyed an
+ * order planted in them. Terra alone never brought in a rule about something else, in 3 seconds and
+ * for half a cent.
+ */
 const CHAIN = ["openai/gpt-6.1-terra", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
 /** Two rules can be all a company has to say, and a path is never filled up. */
