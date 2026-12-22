@@ -21,9 +21,9 @@ const JOB: ReadJobPosting = {
 
 const NOT_A_JOB: ReadJobPosting = { asks: {}, isOpen: false, place: null, title: null };
 
-function serve(html: string) {
+function serve(body: string, contentType = "text/html") {
   vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(html, { headers: { "content-type": "text/html" } }),
+    async () => new PageResponse(body, { headers: { "content-type": contentType } }),
   );
 }
 
@@ -94,6 +94,19 @@ describe("Postings a model still has to read", () => {
     await readOwed(organizationId);
 
     await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "closed" }]);
+  });
+
+  it("never makes a second job of the feed a jobs page links to", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<rss><item><title>Workshop Mechanic</title></item></rss>", "text/xml");
+    answer(JOB);
+
+    await expect(readPosting({ organizationId, url: `${url}/feed.xml` })).resolves.toStrictEqual({
+      status: "notAJob",
+    });
+
+    await expect(readOwed(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("reads a page that isn't a job once, and adds nothing", async () => {

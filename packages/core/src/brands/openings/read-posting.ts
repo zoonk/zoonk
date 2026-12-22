@@ -141,7 +141,8 @@ export async function readPosting({
     throw error;
   });
 
-  if (!document) {
+  // A list's feed or its Markdown copy names real jobs, so read as a page it'd list one twice.
+  if (document?.contentType !== "text/html") {
     const count = await prisma.$transaction((tx) => withdrawPostings(tx, { organizationId, url }));
 
     if (count > 0) {
