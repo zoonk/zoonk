@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
@@ -30,6 +31,7 @@ const nextConfig: NextConfig = {
       source: "/marketing/stills/:path*",
     },
   ],
+  pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   reactCompiler: true,
   turbopack: { rules: { ...tailwindRules } },
   typedRoutes: true,
@@ -51,4 +53,6 @@ const withNextIntl = createNextIntlPlugin({
   requestConfig: "./src/i18n/request.ts",
 });
 
-export default withNextIntl(nextConfig);
+const withMDX = createMDX();
+
+export default withNextIntl(withMDX(nextConfig));
