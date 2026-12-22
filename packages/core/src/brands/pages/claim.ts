@@ -1,223 +1,123 @@
 import "server-only";
-import { createHmac, randomBytes, randomInt } from "node:crypto";
-import { getAuthSecret } from "@zoonk/auth/auth-secret";
-import { type BrandSite, prisma } from "@zoonk/db";
-import { sendEmail } from "@zoonk/mailer";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { safeAsync } from "@zoonk/utils/error";
+import { randomBytes } from "node:crypto";
+import { sendBrandClaimCode } from "@zoonk/auth/brand-claim-emails";
+import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
-import { getLearnerSession } from "../../users/get-session";
 import { siteHostTag, siteTag } from "../sites/get-site";
+import { siteUrl } from "../sites/site-url";
 import { checkName, lockNames } from "./address";
-import { checkWebProof, eligibleAddress, proofInstructions } from "./proofs";
+import { giveBrandPage, openClaimDispute, tellAboutClaim } from "./claim-disputes";
+import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
+import { proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
 
-type Method = NonNullable<BrandSite["claimProof"]>;
-type Claim = { organizationId: string; method: Method; slug: string; email?: string };
-const EMAIL_TTL = 10 * MS_PER_MINUTE;
-const WEB_TTL = MS_PER_DAY;
-const CODE_MIN = 100_000;
-const CODE_LIMIT = 1_000_000;
-const TOKEN_BYTES = 32;
 const REPLY_BYTES = 16;
-const MAX_CODES = 5;
 
-function digest(value: string) {
-  const secret = getAuthSecret();
-
-  if (!secret) {
-    throw new Error("Missing auth secret");
-  }
-
-  return createHmac("sha256", secret).update(value).digest("hex");
-}
-
-async function claimingUser(input: Claim) {
-  const account = await getLearnerSession();
-
-  if (
-    !account ||
-    account.user.isAnonymous ||
-    account.site?.custom ||
-    (account.site && account.site.organizationId !== input.organizationId)
-  ) {
-    return null;
-  }
-
-  const userId = account.user.id;
-
-  const session = await prisma.session.findUnique({
-    select: { id: true },
-    where: {
-      expiresAt: { gt: new Date() },
-      id: account.session.id,
-      impersonatedBy: null,
-      user: { OR: [{ banned: false }, { banned: null }], isAnonymous: false },
-      userId,
-    },
-  });
-
-  return session ? userId : null;
-}
-
-async function claimContext(input: Claim) {
-  const userId = await claimingUser(input);
-
-  if (!userId) {
-    return null;
-  }
-
-  const { organizationId, method, slug } = input;
-
-  const row = await prisma.brandSite.findUnique({
-    include: { organization: true },
-    where: { organizationId, removedAt: null, state: { in: ["ready", "needsProof"] } },
-  });
-
-  const domain = row?.organization.domain;
-
-  if (!row || !domain || !["email", "file", "tag", "dns"].includes(method)) {
-    return null;
-  }
-
-  const email = input.email?.trim().toLowerCase();
-
-  if (
-    method === "email" &&
-    (!email || !eligibleAddress({ domain, email }) || row.state === "needsProof")
-  ) {
-    return null;
-  }
-
-  if (
-    row.claimedAt &&
-    (row.claimProof !== "email" || method === "email" || slug !== row.organization.slug)
-  ) {
-    return null;
-  }
-
-  const prefix = `brand-claim:${userId}:${method}:`;
-
-  const identifier =
-    prefix + digest(JSON.stringify([organizationId, domain, slug, email, row.claimedAt]));
-
-  return { domain, email, identifier, prefix, row, userId };
-}
-
+/**
+ * Starts proving that this person may run a company's page. `sent` mailed a code; `proof` is a
+ * record, file or tag for the website, checked by `finishBrandClaim` as often as they ask.
+ * `hasOwner` means only a proof on the website counts now, and `yours` that they already run it.
+ */
 export async function beginBrandClaim(input: Claim) {
   const context = await claimContext(input);
 
-  if (!context) {
-    return { status: "refused" as const };
+  if (context.status !== "ready") {
+    return context;
   }
 
-  const { domain, email, identifier, prefix, userId } = context;
-  const { method, organizationId, slug } = input;
+  const { domain, email, slug } = context;
+  const { method, organizationId } = input;
   const availability = await checkName({ organizationId, slug, tx: prisma });
 
-  if (availability !== "available") {
+  if (!context.row.claimedAt && availability !== "available") {
     return { status: availability };
   }
 
-  const token =
-    method === "email"
-      ? String(randomInt(CODE_MIN, CODE_LIMIT))
-      : randomBytes(TOKEN_BYTES).toString("base64url");
-
-  const expiresAt = new Date(Date.now() + (method === "email" ? EMAIL_TTL : WEB_TTL));
-
-  const proof = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM users WHERE id=${userId}::uuid FOR UPDATE`;
-
-    const active = await tx.verification.count({
-      where: { expiresAt: { gt: new Date() }, identifier: { startsWith: prefix } },
-    });
-
-    if (active >= MAX_CODES) {
-      return null;
-    }
-
-    return tx.verification.create({
-      data: { expiresAt, identifier, value: digest(identifier + token) },
-    });
-  });
+  const proof = await saveProof({ context, method });
 
   if (!proof) {
     return { status: "limited" as const };
   }
 
-  if (method === "email" && email) {
-    const { error } = await sendEmail({
+  const { expiresAt, id, token } = proof;
+
+  if (method === "email") {
+    await sendBrandClaimCode({
+      code: token,
+      domain,
       replyTo: `claim-${randomBytes(REPLY_BYTES).toString("hex")}@zoonk.com`,
-      subject: `Claim ${domain} on Zoonk`,
-      textBody: `Enter ${token} to claim ${domain} on Zoonk. The code expires in 10 minutes. Never share it. If you didn't request it, ignore this email.`,
       to: email,
     });
 
-    if (error) {
-      throw error;
-    }
-
-    return { expiresAt, id: proof.id, status: "sent" as const };
+    return { expiresAt, id, status: "sent" as const };
   }
 
   return {
     expiresAt,
-    id: proof.id,
+    id,
     record: proofInstructions({ domain, method, token }),
     status: "proof" as const,
     token,
   };
 }
 
-export async function finishBrandClaim(input: Claim & { id: string; token: string }) {
-  const context = await claimContext(input);
+/**
+ * Someone alone on a page they claimed with an address loses it to whoever runs the website. A page
+ * with a team, a plan or learners holds other people's data, and a domain can change hands, so
+ * staff look at those.
+ */
+async function isFreeToTake(tx: TransactionClient, organizationId: string) {
+  const [members, ...held] = await Promise.all([
+    tx.member.count({ where: { organizationId } }),
+    tx.brandPerson.count({ where: { organizationId } }),
+    tx.subscription.count({ where: { referenceId: organizationId } }),
+    tx.brandDocument.count({ where: { organizationId } }),
+    tx.invitation.count({ where: { organizationId } }),
+    tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
+  ]);
 
-  if (!context) {
-    return { status: "refused" as const };
+  return members <= 1 && held.every((count) => count === 0);
+}
+
+async function settleClaimed({
+  context,
+  method,
+  organizationId,
+  tx,
+}: {
+  context: Context;
+  method: BrandClaimProof;
+  organizationId: string;
+  tx: TransactionClient;
+}) {
+  const { row, slug, userId } = context;
+
+  if (row.organization.members.length > 0) {
+    await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
+    return { before: [], job: null, slug, status: "claimed" as const };
   }
 
-  const { domain, identifier, row, userId } = context;
-  const { id, method, organizationId, slug, token } = input;
-
-  const proof = await prisma.verification.findFirst({
-    where: { expiresAt: { gt: new Date() }, id, identifier },
-  });
-
-  if (!proof) {
-    return { status: "expired" as const };
+  if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
+    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
+    return { before, job: null, slug, status: "claimed" as const };
   }
 
-  if (method === "email") {
-    const attempt = await prisma.verification.updateMany({
-      data: { value: "spent" },
-      where: { expiresAt: { gt: new Date() }, id, identifier, value: proof.value },
-    });
+  await openClaimDispute({ organizationId, proof: method, tx, userId });
+  return { status: "disputed" as const };
+}
 
-    if (!attempt.count) {
-      return { status: "expired" as const };
-    }
-  }
+async function takePage(context: Context, { id, method, organizationId }: Claim & { id: string }) {
+  const { domain, identifier, row, slug, userId } = context;
 
-  if (proof.value !== digest(identifier + token)) {
-    return { status: "refused" as const };
-  }
-
-  if (method !== "email") {
-    const verified = await safeAsync(() => checkWebProof({ domain, method, token }));
-
-    if (!verified.data) {
-      return { status: "pending" as const };
-    }
-  }
-
-  const result = await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
     await lockNames(tx);
     await lockBrandProducts(tx, organizationId);
 
     const fresh = await tx.brandSite.findUnique({
       where: {
+        claimProof: row.claimProof,
         claimedAt: row.claimedAt,
         organization: { domain },
         organizationId,
@@ -227,80 +127,105 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     });
 
     if (!fresh) {
-      return { status: "taken" as const };
+      return { status: "changed" as const };
     }
 
-    const available = await checkName({ organizationId, slug, tx });
+    const availability = await checkName({ organizationId, slug, tx });
 
-    if (available !== "available") {
-      return { status: available };
+    if (!fresh.claimedAt && availability !== "available") {
+      return { status: availability };
     }
 
-    const consumed = await tx.verification.deleteMany({
-      where: {
-        expiresAt: { gt: new Date() },
-        id,
-        identifier,
-        value: method === "email" ? "spent" : proof.value,
-      },
+    const used = await tx.verification.deleteMany({
+      where: { expiresAt: { gt: new Date() }, id, identifier },
     });
 
-    if (!consumed.count) {
+    if (used.count === 0) {
       return { status: "expired" as const };
     }
 
     if (fresh.claimedAt) {
-      const [people, subscriptions, documents, invites, members, tickets] = await Promise.all([
-        tx.brandPerson.count({ where: { organizationId } }),
-        tx.subscription.count({ where: { referenceId: organizationId } }),
-        tx.brandDocument.count({ where: { organizationId } }),
-        tx.invitation.count({ where: { organizationId } }),
-        tx.member.count({ where: { organizationId } }),
-        tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
-      ]);
-
-      if (people || subscriptions || documents || invites || tickets || members !== 1) {
-        return { status: "disputed" as const };
-      }
-
-      await tx.member.deleteMany({ where: { organizationId } });
+      return settleClaimed({ context, method, organizationId, tx });
     }
 
     const needsPage = fresh.state === "needsProof";
     await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    await tx.member.create({ data: { organizationId, role: "owner", userId } });
+    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
 
     await tx.brandSite.update({
-      data: { claimProof: method, claimedAt: new Date(), state: needsPage ? "reading" : "ready" },
+      data: { state: needsPage ? "reading" : "ready" },
       where: { organizationId },
     });
 
     return {
+      before,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
       slug,
       status: "claimed" as const,
     };
   });
+}
 
-  if (result.status === "claimed") {
-    revalidateCourseContent([
-      siteTag(organizationId),
-      siteHostTag(`${slug}.zoonk.app`),
-      siteHostTag(`${row.organization.slug}.zoonk.app`),
-    ]);
+/**
+ * `claimed` makes this person the page's owner. `disputed` means they proved it but the page is
+ * someone else's, so staff decide and write to them. `pending` is a proof the website doesn't show
+ * yet, and `changed` a page that changed hands meanwhile: both are worth another try.
+ */
+export async function finishBrandClaim(input: Claim & { id: string; token: string }) {
+  const context = await claimContext(input);
 
-    if (result.job) {
-      await startPages([result.job]);
-    }
-
-    if (method === "email") {
-      await sendEmail({
-        subject: `${domain} was claimed on Zoonk`,
-        textBody: `Someone with an email address at ${domain} claimed ${slug}.zoonk.app. If they don't represent your organization, verify your website or contact Zoonk.`,
-        to: `postmaster@${domain}`,
-      });
-    }
+  if (context.status !== "ready") {
+    return context;
   }
 
-  return result;
+  const { domain, email, row } = context;
+  const { method, organizationId } = input;
+
+  // Before the code is spent, so a name someone just took doesn't cost them another email.
+  const availability = await checkName({ organizationId, slug: context.slug, tx: prisma });
+
+  if (!row.claimedAt && availability !== "available") {
+    return { status: availability };
+  }
+
+  const proof = await checkProof({ ...input, context });
+
+  if (proof !== "proved") {
+    return { status: proof };
+  }
+
+  const result = await takePage(context, input);
+
+  if (result.status !== "claimed") {
+    return result;
+  }
+
+  const { before, job, slug } = result;
+
+  revalidateCourseContent([
+    siteTag(organizationId),
+    siteHostTag(`${slug}.zoonk.app`),
+    siteHostTag(`${row.organization.slug}.zoonk.app`),
+  ]);
+
+  const news = {
+    company: row.organization.name,
+    domain,
+    email,
+    language: row.languages[0] ?? "en",
+    url: siteUrl({ path: "/", slug }),
+  };
+
+  await Promise.all([
+    method === "email" &&
+      tellAboutClaim({ ...news, news: "claimed", to: [`postmaster@${domain}`] }),
+    tellAboutClaim({ ...news, news: "lost", to: before }),
+    // The page is theirs now. The screen that waits for its words starts a lost run again.
+    job &&
+      startPages([job]).catch((error: unknown) => {
+        reportFailure("A claimed company page's writing didn't start", { error });
+      }),
+  ]);
+
+  return { slug, status: "claimed" as const };
 }
