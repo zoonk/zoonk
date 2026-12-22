@@ -45,8 +45,9 @@ export function groundedFeedback(input: WritingFeedbackInput, output: unknown) {
 // Across two passes of the 21 writing-feedback walks, Luna grounded all 42 passages and
 // corrected all six false claims within the wait budget. Sonnet also resolved the
 // astronomy comparison both times. Haiku and Gemini treated a valid answer as a mistake.
-// On three spoken answers (21 Dec 2026), Sonnet 5.6 praised the same passages as Sonnet 5.5 at the
-// same cost, in 1.7 s p50 against 3.1 s, which misses the wait budget.
+// On the 24 written answers (21 Dec 2026), Sonnet 5.5 and 5.6 both gave every right verdict and
+// quoted a real passage each time; 5.6 took 2.7 s p50 and 3.3 s p95 against 4.6 s and 9 s, at $5.19
+// per 1k against $4.76.
 export async function giveWritingFeedback({
   analytics,
   model = "openai/gpt-6-luna",
