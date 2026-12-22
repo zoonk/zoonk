@@ -1,0 +1,337 @@
+{
+  "items": [
+    {
+      "at": 3.0,
+      "group": "Guitar chords",
+      "sound": "Guitar Eb",
+      "target": { "kind": "chord", "pitchClasses": [3, 7, 10] },
+      "truth": "right"
+    },
+    {
+      "at": 6.4,
+      "group": "Guitar chords",
+      "sound": "Guitar C#",
+      "target": { "kind": "chord", "pitchClasses": [1, 5, 8] },
+      "truth": "right"
+    },
+    {
+      "at": 9.8,
+      "group": "Guitar chords",
+      "sound": "Guitar Fm",
+      "target": { "kind": "chord", "pitchClasses": [0, 5, 8] },
+      "truth": "right"
+    },
+    {
+      "at": 13.2,
+      "group": "Guitar chords",
+      "sound": "Guitar G",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 11] },
+      "truth": "right"
+    },
+    {
+      "at": 16.6,
+      "group": "Guitar chords",
+      "sound": "Guitar Bbm",
+      "target": { "kind": "chord", "pitchClasses": [1, 5, 10] },
+      "truth": "right"
+    },
+    {
+      "at": 20.0,
+      "group": "Guitar chords",
+      "sound": "Guitar Gm",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 10] },
+      "truth": "right"
+    },
+    {
+      "at": 23.4,
+      "group": "Guitar chords",
+      "sound": "Guitar C",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "right"
+    },
+    {
+      "at": 26.8,
+      "group": "Guitar chords",
+      "sound": "Guitar G",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 11] },
+      "truth": "right"
+    },
+    {
+      "at": 30.2,
+      "group": "Guitar chords",
+      "sound": "Guitar Em",
+      "target": { "kind": "chord", "pitchClasses": [4, 7, 11] },
+      "truth": "right"
+    },
+    {
+      "at": 33.6,
+      "group": "Guitar chords",
+      "sound": "Guitar F",
+      "target": { "kind": "chord", "pitchClasses": [0, 5, 9] },
+      "truth": "right"
+    },
+    {
+      "at": 37.0,
+      "group": "Guitar mistakes",
+      "sound": "Guitar C, open B string",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "wrong"
+    },
+    {
+      "at": 40.4,
+      "group": "Guitar mistakes",
+      "sound": "Guitar G, top finger a fret low",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 11] },
+      "truth": "wrong"
+    },
+    {
+      "at": 43.8,
+      "group": "Guitar mistakes",
+      "sound": "Guitar D, open E string",
+      "target": { "kind": "chord", "pitchClasses": [2, 6, 9] },
+      "truth": "wrong"
+    },
+    {
+      "at": 47.2,
+      "group": "Guitar mistakes",
+      "sound": "Guitar Am, finger a fret high",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 9] },
+      "truth": "wrong"
+    },
+    {
+      "at": 50.6,
+      "group": "Guitar mistakes",
+      "sound": "Guitar F, the A left out",
+      "target": { "kind": "chord", "pitchClasses": [0, 5, 9] },
+      "truth": "wrong"
+    },
+    {
+      "at": 54.0,
+      "group": "Guitar mistakes",
+      "sound": "Guitar C, the low E moved off",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "wrong"
+    },
+    {
+      "at": 57.4,
+      "group": "Guitar mistakes",
+      "sound": "Guitar G instead of C",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "wrong"
+    },
+    {
+      "at": 60.8,
+      "group": "Guitar mistakes",
+      "sound": "Guitar Em instead of E",
+      "target": { "kind": "chord", "pitchClasses": [4, 8, 11] },
+      "truth": "wrong"
+    },
+    {
+      "at": 64.2,
+      "group": "Ukulele chords",
+      "sound": "Ukulele C",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "right"
+    },
+    {
+      "at": 67.6,
+      "group": "Ukulele chords",
+      "sound": "Ukulele F",
+      "target": { "kind": "chord", "pitchClasses": [0, 5, 9] },
+      "truth": "right"
+    },
+    {
+      "at": 71.0,
+      "group": "Ukulele chords",
+      "sound": "Ukulele Am",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 9] },
+      "truth": "right"
+    },
+    {
+      "at": 74.4,
+      "group": "Ukulele chords",
+      "sound": "Ukulele C, finger off",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "wrong"
+    },
+    {
+      "at": 77.8,
+      "group": "Ukulele chords",
+      "sound": "Ukulele G",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 11] },
+      "truth": "right"
+    },
+    {
+      "at": 81.2,
+      "group": "Piano chords",
+      "sound": "Piano C",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "right"
+    },
+    {
+      "at": 84.6,
+      "group": "Piano chords",
+      "sound": "Piano Dm",
+      "target": { "kind": "chord", "pitchClasses": [2, 5, 9] },
+      "truth": "right"
+    },
+    {
+      "at": 88.0,
+      "group": "Piano chords",
+      "sound": "Piano G",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 11] },
+      "truth": "right"
+    },
+    {
+      "at": 91.4,
+      "group": "Piano chords",
+      "sound": "Piano F as Fm",
+      "target": { "kind": "chord", "pitchClasses": [0, 5, 9] },
+      "truth": "wrong"
+    },
+    {
+      "at": 94.8,
+      "group": "Piano chords",
+      "sound": "Piano Am, one key short",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 9] },
+      "truth": "wrong"
+    },
+    {
+      "at": 98.2,
+      "group": "Single notes",
+      "sound": "Guitar A2",
+      "target": { "kind": "note", "midi": 45 },
+      "truth": "right"
+    },
+    {
+      "at": 101.6,
+      "group": "Single notes",
+      "sound": "Guitar B3",
+      "target": { "kind": "note", "midi": 59 },
+      "truth": "right"
+    },
+    {
+      "at": 105.0,
+      "group": "Single notes",
+      "sound": "Guitar E4",
+      "target": { "kind": "note", "midi": 65 },
+      "truth": "wrong"
+    },
+    {
+      "at": 108.4,
+      "group": "Single notes",
+      "sound": "Bass A1",
+      "target": { "kind": "note", "midi": 33 },
+      "truth": "right"
+    },
+    {
+      "at": 111.8,
+      "group": "Single notes",
+      "sound": "Bass G2",
+      "target": { "kind": "note", "midi": 43 },
+      "truth": "right"
+    },
+    {
+      "at": 115.2,
+      "group": "Single notes",
+      "sound": "Ukulele G4",
+      "target": { "kind": "note", "midi": 67 },
+      "truth": "right"
+    },
+    {
+      "at": 118.6,
+      "group": "Single notes",
+      "sound": "Banjo B3",
+      "target": { "kind": "note", "midi": 59 },
+      "truth": "right"
+    },
+    {
+      "at": 122.0,
+      "group": "Single notes",
+      "sound": "Piano C4",
+      "target": { "kind": "note", "midi": 60 },
+      "truth": "right"
+    },
+    {
+      "at": 125.4,
+      "group": "Single notes",
+      "sound": "Piano C5",
+      "target": { "kind": "note", "midi": 71 },
+      "truth": "wrong"
+    },
+    {
+      "at": 128.8,
+      "group": "Single notes",
+      "sound": "Violin A4",
+      "target": { "kind": "note", "midi": 69 },
+      "truth": "right"
+    },
+    {
+      "at": 132.2,
+      "group": "Single notes",
+      "sound": "Flute Ab5",
+      "target": { "kind": "note", "midi": 80 },
+      "truth": "right"
+    },
+    {
+      "at": 135.6,
+      "group": "Single notes",
+      "sound": "Trumpet D4",
+      "target": { "kind": "note", "midi": 64 },
+      "truth": "wrong"
+    },
+    {
+      "at": 139.0,
+      "group": "Single notes",
+      "sound": "Cello D3",
+      "target": { "kind": "note", "midi": 50 },
+      "truth": "right"
+    },
+    {
+      "at": 142.4,
+      "group": "Single notes",
+      "sound": "Clarinet A3",
+      "target": { "kind": "note", "midi": 57 },
+      "truth": "right"
+    },
+    {
+      "at": 145.8,
+      "group": "Single notes",
+      "sound": "Voice B3",
+      "target": { "kind": "note", "midi": 59 },
+      "truth": "right"
+    },
+    {
+      "at": 149.2,
+      "group": "Not playing",
+      "sound": "Someone talking",
+      "target": { "kind": "chord", "pitchClasses": [0, 4, 7] },
+      "truth": "nothing"
+    },
+    {
+      "at": 152.6,
+      "group": "Not playing",
+      "sound": "Someone talking",
+      "target": { "kind": "note", "midi": 52 },
+      "truth": "nothing"
+    },
+    {
+      "at": 156.0,
+      "group": "Not playing",
+      "sound": "Silence",
+      "target": { "kind": "chord", "pitchClasses": [2, 7, 11] },
+      "truth": "nothing"
+    },
+    {
+      "at": 159.4,
+      "group": "Rhythm",
+      "sound": "Four beats on a cajon",
+      "target": { "kind": "rhythm" },
+      "truth": "right",
+      "beats": [0, 0.6, 1.2, 1.8]
+    }
+  ],
+  "markerMidi": 81,
+  "slotSeconds": 3.4,
+  "startSeconds": 1.0
+}
