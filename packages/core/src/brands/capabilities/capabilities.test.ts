@@ -529,10 +529,7 @@ describe("what only the company's team sees", () => {
           fixes: [
             {
               changes: [
-                {
-                  create: { audience, title: "Help", url: document.url },
-                  model: "BrandDocument",
-                },
+                { create: { audience, title: "Help", url: document.url }, model: "BrandDocument" },
               ],
             },
           ],
