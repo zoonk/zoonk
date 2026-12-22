@@ -28,10 +28,11 @@ import kotlin.coroutines.resumeWithException
 import kotlin.math.sqrt
 
 /**
- * GPT-Live's events come on the `oai-events` data channel. The peer is created per call and
- * released when it closes; WebRTC calls its observers on its own threads, so each is posted to the
- * main thread. The learner's voice is read from the microphone's level after echo cancellation, in
- * the peer's stats.
+ * One call straight between this device and Google. The offer needs an `events` data channel, and
+ * Google then opens its own with that label, which carries every event and takes the app's messages.
+ * The peer is created per call and released when it closes; WebRTC calls its observers on its own
+ * threads, so each is posted to the main thread. The learner's voice is read from the microphone's
+ * level after echo cancellation, in the peer's stats.
  */
 class WebRtcLiveCallTransport(
     context: Context,
@@ -42,11 +43,11 @@ class WebRtcLiveCallTransport(
     private val main = Handler(Looper.getMainLooper())
     private val route = CallAudioRoute(this.context)
     private var connection: PeerConnection? = null
-    private var channel: DataChannel? = null
+    private val channels = mutableListOf<DataChannel>()
+    private val events = LiveCallEventReader()
     private var source: AudioSource? = null
     private var track: AudioTrack? = null
     private val gathered = CompletableDeferred<Unit>()
-    private val opened = CompletableDeferred<Unit>()
     private val lostAfterGrace = Runnable { if (connection?.connectionState() == PeerConnection.PeerConnectionState.DISCONNECTED) lose() }
     private var energy: MicrophoneEnergy? = null
     private val listen =
@@ -80,7 +81,7 @@ class WebRtcLiveCallTransport(
         source = audioSource
         track = audioTrack
         peer.addTrack(audioTrack, listOf("call"))
-        channel = peer.createDataChannel("oai-events", DataChannel.Init()).also { it.registerObserver(channelObserver) }
+        listenTo(peer.createDataChannel(EVENTS_CHANNEL, DataChannel.Init()))
 
         peer.describe { setLocalDescription(it) }
         if (peer.iceGatheringState() != PeerConnection.IceGatheringState.COMPLETE) gathered.await()
@@ -92,18 +93,16 @@ class WebRtcLiveCallTransport(
         val peer = connection
         check(peer != null && !closed) { "The call closed" }
         peer.describe { setRemoteDescription(it, SessionDescription(SessionDescription.Type.ANSWER, answer)) }
-        if (channel?.state() != DataChannel.State.OPEN) opened.await()
         if (microphone) main.post(listen)
     }
 
-    override fun send(command: LiveClientCommand): Boolean {
-        val open = channel?.takeIf { it.state() == DataChannel.State.OPEN } ?: return false
-        return open.send(DataChannel.Buffer(ByteBuffer.wrap(command.json.encodeToByteArray()), false))
+    override fun sendText(text: String): Boolean {
+        val open = channels.lastOrNull()?.takeIf { it.state() == DataChannel.State.OPEN } ?: return false
+        return open.send(DataChannel.Buffer(ByteBuffer.wrap(inputMessage(text).encodeToByteArray()), false))
     }
 
-    override fun silence() {
-        track?.setEnabled(false)
-        connection?.receivers?.forEach { it.track()?.setEnabled(false) }
+    override fun setMuted(muted: Boolean) {
+        track?.setEnabled(!muted)
     }
 
     override fun close() {
@@ -112,16 +111,15 @@ class WebRtcLiveCallTransport(
         main.removeCallbacks(lostAfterGrace)
         main.removeCallbacks(listen)
         gathered.complete(Unit)
-        opened.completeExceptionally(IllegalStateException("The call closed"))
-        channel?.run {
-            unregisterObserver()
-            close()
-            dispose()
+        channels.forEach {
+            it.unregisterObserver()
+            it.close()
+            it.dispose()
         }
+        channels.clear()
         connection?.dispose()
         track?.dispose()
         source?.dispose()
-        channel = null
         connection = null
         track = null
         source = null
@@ -129,16 +127,20 @@ class WebRtcLiveCallTransport(
     }
 
     private fun lose() {
-        if (closed) return
-        opened.completeExceptionally(IllegalStateException("The call was lost"))
-        signals.onLost()
+        if (!closed) signals.onLost()
+    }
+
+    /** The latest channel is the call's: Google's own, once it opened it. */
+    private fun listenTo(channel: DataChannel) {
+        channels += channel
+        channel.registerObserver(ChannelObserver(channel))
     }
 
     private fun hear(source: RTCStats) {
         val current = MicrophoneEnergy(source.number("totalAudioEnergy"), source.number("totalSamplesDuration"))
         val level = energy?.levelUntil(current) ?: source.number("audioLevel")
         energy = current
-        if (level != null && level >= SPEECH_LEVEL) signals.onVoice()
+        signals.onSample(level != null && level >= SPEECH_LEVEL)
     }
 
     private fun onMain(block: () -> Unit) {
@@ -187,42 +189,33 @@ class WebRtcLiveCallTransport(
 
             override fun onRemoveStream(stream: MediaStream) = Unit
 
-            override fun onDataChannel(channel: DataChannel) = Unit
+            /** Its messages wait for an observer, so none is lost before the main thread listens. */
+            override fun onDataChannel(channel: DataChannel) {
+                main.post { if (closed || channel.label() != EVENTS_CHANNEL) channel.dispose() else listenTo(channel) }
+            }
 
             override fun onRenegotiationNeeded() = Unit
         }
 
-    private val channelObserver =
-        object : DataChannel.Observer {
-            override fun onStateChange() {
-                val state = channel?.state() ?: return
-                onMain {
-                    when (state) {
-                        DataChannel.State.OPEN -> {
-                            opened.complete(Unit)
-                        }
-
-                        DataChannel.State.CLOSED -> {
-                            opened.completeExceptionally(IllegalStateException("The call's channel closed"))
-                            lose()
-                        }
-
-                        else -> {}
-                    }
-                }
-            }
-
-            override fun onMessage(buffer: DataChannel.Buffer) {
-                if (buffer.binary) return
-                // The buffer is WebRTC's only while this runs.
-                val text = ByteArray(buffer.data.remaining()).also(buffer.data::get).decodeToString()
-                onMain { LiveServerEvent.parse(text)?.let(signals.onEvent) }
-            }
-
-            override fun onBufferedAmountChange(previousAmount: Long) = Unit
+    private inner class ChannelObserver(
+        private val channel: DataChannel,
+    ) : DataChannel.Observer {
+        override fun onStateChange() {
+            if (channel.state() == DataChannel.State.CLOSED) onMain { if (channels.lastOrNull() === channel) lose() }
         }
 
+        override fun onMessage(buffer: DataChannel.Buffer) {
+            // The buffer is WebRTC's only while this runs.
+            val text = ByteArray(buffer.data.remaining()).also(buffer.data::get).decodeToString()
+            onMain { events.read(text).forEach { if (!closed) signals.onEvent(it) } }
+        }
+
+        override fun onBufferedAmountChange(previousAmount: Long) = Unit
+    }
+
     private companion object {
+        const val EVENTS_CHANNEL = "events"
+
         /** A disconnected peer gets this long to come back before the call counts as lost. */
         const val DISCONNECT_GRACE_MS = 5000L
 

@@ -152,10 +152,7 @@
   "conversation_start": "adf228123002b43c6c459a8ccc416d590cee1156206f6f7346b37bf220328ed4",
   "conversation_start_failed": "d85e8f85dbbcb7944049c914f9bc23a730bfa8799afc637667df09c85df800a4",
   "conversation_start_preparing": "aa878757829f32e65244215b0a04eb96ac932cb76b81ef0659db33b14e7314d7",
-  "conversation_still_closing": "d5437f3ce77c03bea2a4f644cf0344f65155a1752ba735995ce281bab219bf1b",
-  "conversation_take_over": "f4e5cc3e81b216934b01477dc20338b150507695e0eb1b48c169d28587b1c3e1",
   "conversation_take_your_time": "55be5aea7d3165e8afe63e5fc3d4d5db2ce8b1956afdc519b338cf676723dcbc",
-  "conversation_taken_over": "1a96af311c1b09ffc5134155e190e4e83bdc65f3ac77e01b07fcdd5180c205e9",
   "conversation_talking": "6970826661b21adf28e44e67b3e470ceee151cdc3e7765584b5c577ff6a5b06c",
   "conversation_tip": "16c5940a6149a298f992262e554a4f4fb6bb0d94e6097c9b18f944cad2101e35",
   "conversation_toefl_mock": "f229563f310bf5053028f0bcaf0024f3898a2eaa2e7f4c899e3ff0ad8f0e24e3",
@@ -250,7 +247,6 @@
     <string name="conversation_no_calls_today">Heute keine Gespräche mehr</string>
     <string name="conversation_calls_need_account">Für Gespräche brauchst du ein kostenloses Konto</string>
     <string name="conversation_ended_title">Dieses Gespräch ist beendet</string>
-    <string name="conversation_taken_over">Es wurde beendet, als du ein anderes Gespräch gestartet hast.</string>
     <string name="conversation_ended">Starte ein neues Gespräch, um weiter zu üben.</string>
     <string name="conversation_paused_title">Gespräche sind pausiert</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
@@ -259,8 +255,6 @@
     <string name="conversation_paused">Das gilt gerade für alle. Versuch es später noch einmal.</string>
     <string name="conversation_in_progress_title">Du bist gerade in einem anderen Gespräch</string>
     <string name="conversation_in_progress">Dieses Gespräch läuft auf einem anderen Gerät oder in deinem Browser. Wenn du dieses startest, endet das andere ohne Rückmeldung.</string>
-    <!-- Starts this call on this device and ends it in the other tab or device. -->
-    <string name="conversation_take_over">Hier starten</string>
     <string name="conversation_dropped_title">Die Verbindung wurde unterbrochen</string>
     <string name="conversation_dropped">Starte das Gespräch noch einmal oder beende es, um Feedback dazu zu bekommen, was du gesagt hast.</string>
     <string name="conversation_end_call">Gespräch beenden</string>
@@ -272,7 +266,6 @@
     <string name="conversation_writing_feedback_slow">Wir erstellen dein Feedback noch. Das dauert länger als üblich.</string>
     <string name="conversation_rating">Wir bewerten deine Sprechleistung nach den Prüfungskriterien. Das dauert meist etwa eine halbe Minute.</string>
     <string name="conversation_rating_slow">Wir bewerten deine Sprechleistung noch. Das dauert länger als üblich.</string>
-    <string name="conversation_still_closing">Das Gespräch wird noch beendet. Versuch es gleich noch einmal.</string>
     <string name="conversation_save_failed">Wir konnten das Gespräch nicht speichern.</string>
     <string name="conversation_brain_power">Brain Power</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
