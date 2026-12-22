@@ -15,23 +15,23 @@ import { PageSection, PageSectionTitle } from "../_components/page";
 import { ProductMark } from "./company-mark";
 import { Fact, FactList } from "./step-screen";
 
-type FileKind = BrandRequestView["fileKinds"][number];
+type SentFile = BrandRequestView["files"][number];
 
 /** A person's file by what it is: they know which one they sent. */
 export function useFileLabel() {
   const t = useExtracted();
 
-  return function fileLabel(kinds: readonly FileKind[]): string {
-    const [first] = kinds;
+  return function fileLabel(files: readonly SentFile[]): string {
+    const [first] = files;
 
-    if (first === "photo" && kinds.length === 1) {
+    if (first?.kind === "photo" && files.length === 1) {
       return t({
         description: "The name of a line saying what we saw in the photo a person sent.",
         message: "Your photo",
       });
     }
 
-    return kinds.length > 1 ? t("Your files") : t("Your file");
+    return files.length > 1 ? t("Your files") : t("Your file");
   };
 }
 
@@ -50,7 +50,7 @@ function PendingLine({ className }: { className: string }) {
 export function RequestFacts({ request }: { request: BrandRequestView }) {
   const t = useExtracted();
   const fileLabel = useFileLabel();
-  const { fileKinds, fileLine, need, status, words } = request;
+  const { fileLine, files, need, status, words } = request;
   const reading = status === "reading";
   const goal = need ?? words;
 
@@ -71,8 +71,8 @@ export function RequestFacts({ request }: { request: BrandRequestView }) {
           )}
         </Fact>
       )}
-      {(fileLine || (reading && fileKinds.length > 0)) && (
-        <Fact label={fileLabel(fileKinds)}>
+      {(fileLine || (reading && files.length > 0)) && (
+        <Fact label={fileLabel(files)}>
           {fileLine ?? <PendingLine className="h-3.5 w-56 max-w-full rounded-sm" />}
         </Fact>
       )}
@@ -129,7 +129,7 @@ export function RequestProducts({ request }: { request: BrandRequestView }) {
           {request.products.map((product) => (
             <ListRow key={product.id}>
               <ListRowLeading>
-                <ProductMark image={null} name={product.name} />
+                <ProductMark image={product.imageUrl} name={product.name} />
               </ListRowLeading>
               <ListRowContent className="py-3">
                 <ListRowTitle className="text-base">{product.name}</ListRowTitle>

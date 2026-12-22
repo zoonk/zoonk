@@ -13,7 +13,14 @@ import { SelectRow } from "../_components/select-row";
 import { useAppLocale } from "../_utils/locale";
 
 /** Each language is named in itself, so anyone can find theirs. */
-export function LanguageSetting({ onChange }: { onChange: (locale: SupportedLocale) => void }) {
+export function LanguageSetting({
+  languages = SUPPORTED_LOCALES,
+  onChange,
+}: {
+  /** Only these are offered, on a site that isn't read in every one. */
+  languages?: readonly SupportedLocale[];
+  onChange: (locale: SupportedLocale) => void;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -29,7 +36,7 @@ export function LanguageSetting({ onChange }: { onChange: (locale: SupportedLoca
       shown={LOCALE_LABELS[locale]}
       value={locale}
     >
-      {SUPPORTED_LOCALES.map((option) => (
+      {languages.map((option) => (
         <NativeSelectOption key={option} lang={option} value={option}>
           {LOCALE_LABELS[option]}
         </NativeSelectOption>

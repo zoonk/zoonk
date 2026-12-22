@@ -1,6 +1,7 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+import { SignedInHintScript } from "@zoonk/learner-web/components/app-shell/signed-in-hint-script";
 import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
@@ -10,7 +11,6 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
-import { SignedInHintScript } from "./[lang]/signed-in-hint-script";
 import { UsageNoticeScript } from "./[lang]/usage-notice-script";
 import "./base.css";
 import "@/components/public/public-site.css";

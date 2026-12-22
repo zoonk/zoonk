@@ -191,6 +191,7 @@ export function GoalSwitcher({
   onSelect,
   onStartWaiting,
   placement = "bar",
+  title,
   waitingGoals,
 }: {
   activeGoalId: string | null;
@@ -212,6 +213,8 @@ export function GoalSwitcher({
    */
   onStartWaiting: (start: WaitingStart) => Promise<boolean>;
   placement?: SwitcherPlacement;
+  /** What the menu's button shows in place of the goal, such as the company whose site it's on. */
+  title?: React.ReactNode;
   waitingGoals: WaitingGoal[];
 }) {
   const t = useExtracted("goalSwitcher");
@@ -262,15 +265,20 @@ export function GoalSwitcher({
           className={TRIGGER_CLASS[placement]}
           title={selected?.displayName}
         >
-          {selected && (
+          {!title && selected && (
             <span className={cn("flex shrink-0", placement === "bar" && "me-2")}>
               <GoalMark goal={selected} />
             </span>
           )}
-          <span className={TITLE_CLASS[placement]}>{selected?.displayName ?? unselectedLabel}</span>
+          <span className={TITLE_CLASS[placement]}>
+            {title ?? selected?.displayName ?? unselectedLabel}
+          </span>
           {/* After the title, so the trigger's name starts with the words on screen. */}
-          {selected && <GoalCountryName goal={selected} />}
-          {selected && <span className="sr-only">{t(", current goal. Switch goal")}</span>}
+          {!title && selected && <GoalCountryName goal={selected} />}
+          {title && <span className="sr-only">{`, ${unselectedLabel}`}</span>}
+          {!title && selected && (
+            <span className="sr-only">{t(", current goal. Switch goal")}</span>
+          )}
           <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         </DropdownMenuTrigger>
 

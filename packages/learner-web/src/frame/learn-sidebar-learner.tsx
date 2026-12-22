@@ -21,6 +21,7 @@ import { usePathname } from "../i18n/navigation";
 import { useBeltLabel } from "../lib/belt-label";
 import { getMenu } from "../lib/menu";
 import { useListedPlaces } from "../lib/saved-lessons/saved-lessons-place";
+import { CompanySection } from "./company-links";
 import { LearnSidebarLink, LearnSidebarPlace } from "./learn-sidebar-links";
 import { useStatsPages } from "./stats-pages";
 
@@ -139,6 +140,12 @@ function FrameStudySection() {
 }
 
 export function LearnerSections() {
+  const { company } = useLearnerSite();
+
+  if (company) {
+    return <CompanySection company={company} />;
+  }
+
   return (
     <Suspense fallback={<PendingSections />}>
       <FrameStudySection />
@@ -234,10 +241,11 @@ function AccountRow({ summary }: { summary: LearnerSummary }) {
   const t = useExtracted();
   const { account, identity, level } = summary;
   const name = identity.isAnonymous ? t("Guest") : account.name || account.email;
+  const { places } = useLearnerSite();
 
   return (
     <DropdownMenu>
-      {level ? (
+      {level && places.level ? (
         <AccountTriggerWithLevel level={level} name={name} />
       ) : (
         <AccountTriggerWithoutLevel name={name} />

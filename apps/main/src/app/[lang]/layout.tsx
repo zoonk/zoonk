@@ -1,6 +1,9 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
+import { AuthChangeReload } from "@zoonk/learner-web/components/app-shell/auth-change-reload";
+import { LearnerSummarySync } from "@zoonk/learner-web/components/app-shell/learner-summary-sync";
+import { SignedInHintScript } from "@zoonk/learner-web/components/app-shell/signed-in-hint-script";
 import { MainFeedbackProvider } from "@zoonk/learner-web/components/feedback/main-feedback-provider";
 import { MainSpeechProvider } from "@zoonk/learner-web/components/speech/main-speech-provider";
 import { routing } from "@zoonk/learner-web/i18n/routing";
@@ -26,10 +29,7 @@ import { AccountDeletedToast } from "./account-deleted-toast";
 import { AppAnalytics } from "./app-analytics";
 import { AppCommandPalette } from "./app-command-palette";
 import { AppKeyboardShortcuts } from "./app-keyboard-shortcuts";
-import { AuthChangeReload } from "./auth-change-reload";
-import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
-import { SignedInHintScript } from "./signed-in-hint-script";
 import { UsageNoticeScript } from "./usage-notice-script";
 import "../base.css";
 
