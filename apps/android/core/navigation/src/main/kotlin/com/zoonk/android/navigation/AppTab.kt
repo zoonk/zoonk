@@ -25,6 +25,7 @@ enum class StudyPlace(
     Exam(AppRoute.Exam(), R.string.navigation_exam, PlaceIcon.Exam),
     Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
     Lessons(AppRoute.Lessons(), R.string.navigation_lessons, PlaceIcon.Lessons),
+    Brands(AppRoute.Brands, R.string.navigation_brands, PlaceIcon.Brands),
     ;
 
     fun isShowing(route: AppRoute): Boolean =

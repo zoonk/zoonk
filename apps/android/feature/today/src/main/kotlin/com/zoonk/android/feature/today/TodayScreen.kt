@@ -118,6 +118,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -305,6 +306,19 @@ private fun TodayRead(
                         examOver = examOver(app.plans, read),
                         language = language,
                         onboarding = app.onboarding,
+                        company =
+                            summary.value
+                                ?.goals
+                                ?.firstOrNull { it.id == read.today.goal.id }
+                                ?.company,
+                        news =
+                            app.brands.news[currentLocale().language]
+                                .collectShown()
+                                .value.value,
+                        onOpenNews = { brand ->
+                            scope.launch { app.brands.openNews(brand.id) }
+                            navigator.open(AppRoute.Brand(brand.slug))
+                        },
                     )
                 }
 
@@ -483,11 +497,13 @@ internal fun UnfinishedGoal(
     val state by onboarding.resume.collectShown()
     val draft = (state.value?.resume as? OnboardingResumeResumeDraftValue)?.value ?: return
 
+    val words = draft.prompt.labelCased(currentLocale())
+
     SuggestionCard(
-        label = draft.prompt,
+        label = words,
         mark = SuggestionMark.Symbol(R.drawable.ic_edit),
         card = {
-            SuggestionHeader(draft.prompt, maxLines = 2)
+            SuggestionHeader(words, maxLines = 2)
             SuggestionDescription(stringResource(R.string.today_unfinished_setup))
             SuggestionActions {
                 SuggestionMainAction(

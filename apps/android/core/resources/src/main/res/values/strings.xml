@@ -16,6 +16,8 @@
     <string name="navigation_exam">Your exam</string>
     <string name="navigation_speaking">Speaking</string>
     <string name="navigation_mind_maps">Mind maps</string>
+    <!-- The page with the companies and brands the learner follows, and more to follow. -->
+    <string name="navigation_brands">Brands</string>
     <string name="navigation_statistics">Statistics</string>
     <string name="navigation_back">Back</string>
     <string name="navigation_user_menu">User menu</string>
@@ -32,6 +34,8 @@
     <string name="gate_start_goal">New goal</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
+    <!-- Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name. -->
+    <string name="goal_with_company">%1$s, %2$s</string>
     <string name="belt_white">White belt</string>
     <string name="belt_yellow">Yellow belt</string>
     <string name="belt_orange">Orange belt</string>

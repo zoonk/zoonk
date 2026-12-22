@@ -165,8 +165,8 @@ class OwnMindMapScreenshots {
             OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn },
             SavedStateHandle(),
         ).apply {
-            words.edit { replace(0, length, "the water cycle") }
-            composer.show(
+            box.words.edit { replace(0, length, "the water cycle") }
+            box.composer.show(
                 listOf(
                     AttachedSource("photo", "IMG_20261210_154200.jpg", kind = MaterialKind.Photo),
                     AttachedSource("text", "Evaporation, condensation and…", kind = MaterialKind.Text),
@@ -188,8 +188,8 @@ class OwnMindMapScreenshots {
             OnboardingStore(api, cache, session) { SignInResult.SignedIn },
             SavedStateHandle(),
         ).apply {
-            words.edit { replace(0, length, "the water cycle") }
-            addFile(PickedFile("Water cycle notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en", null, guest = true)
+            box.words.edit { replace(0, length, "the water cycle") }
+            box.addFile(PickedFile("Water cycle notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en", null, guest = true)
         }
     }
 
