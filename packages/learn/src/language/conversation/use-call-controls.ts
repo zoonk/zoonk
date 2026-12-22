@@ -1,7 +1,6 @@
 "use client";
 
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
-import { sendLiveCallCue, setLiveCallMuted } from "./live-call-commands";
 import { type LiveCallScript, toTypedReplyCue } from "./live-call-script";
 import { type LiveCallSession } from "./live-call-session";
 import { type CallSoFar, toCallCompletion } from "./live-call-so-far";
@@ -56,7 +55,7 @@ export function useTypedReplies({
   const sendWaitingReplies = useCallback(
     (live: LiveCallSession, length: { script: LiveCallScript }) => {
       for (const text of waiting.current) {
-        sendLiveCallCue({ cue: toTypedReplyCue(length.script, text), session: live });
+        live.say(toTypedReplyCue(length.script, text));
       }
 
       waiting.current = [];
@@ -73,7 +72,7 @@ export function useTypedReplies({
       updateTurns(addTypedReply(turnsRef.current, text));
 
       if (script && session) {
-        sendLiveCallCue({ cue: toTypedReplyCue(script, text), session });
+        session.say(toTypedReplyCue(script, text));
       } else {
         waiting.current = [...waiting.current, text];
       }
@@ -95,25 +94,21 @@ export function useCallMute(liveSession: LiveCallSession | null) {
       return;
     }
 
-    setLiveCallMuted({ muted: !mutedRef.current, session: liveSession });
     mutedRef.current = !mutedRef.current;
+    liveSession.setMuted(mutedRef.current);
     setMuted(mutedRef.current);
   }, [liveSession]);
 
   return { muted, mutedRef, toggleMute };
 }
 
-/**
- * Returns what it saves whether or not the hangup went through: completing hangs the call up
- * itself, and the deadline does if that fails too.
- */
 export function useCallFinish({
   getCallSoFar,
   release,
   settle,
 }: {
   getCallSoFar: () => CallSoFar;
-  release: () => Promise<boolean>;
+  release: () => Promise<void>;
   settle: () => Promise<unknown>;
 }) {
   return useCallback(async () => {

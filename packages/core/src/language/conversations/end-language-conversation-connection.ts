@@ -1,12 +1,18 @@
 import "server-only";
-import { type LiveCallEndReason, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { getSession } from "../../users/get-session";
 import { endLiveCall } from "./end-live-call";
 
 export type EndLanguageConversationConnectionResult =
-  | { endReason: LiveCallEndReason | null; status: "closed" }
-  | { status: "previousConnectionClosing" | "unauthorized" | "notFound" };
+  | { status: "ended" }
+  | { status: "unauthorized" | "notFound" };
 
+/**
+ * The app has already left the call, so the learner never waits on Google here: a call that isn't
+ * settled yet is settled by the next one or its deadline.
+ */
 export async function endLanguageConversationConnection({
   connectionId,
   conversationId,
@@ -28,12 +34,14 @@ export async function endLanguageConversationConnection({
     return { status: "notFound" };
   }
 
-  const outcome = await endLiveCall({ connectionId, reason: "learner" });
+  const ended = await safeAsync(() => endLiveCall({ connectionId, reason: "learner" }));
 
-  if (outcome.status === "closing") {
-    return { status: "previousConnectionClosing" };
+  if (ended.error) {
+    logWarning("[live-calls] Google didn't say whether a call the learner left is over:", {
+      connectionId,
+      error: ended.error,
+    });
   }
 
-  const ended = await prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } });
-  return { endReason: ended.endReason, status: "closed" };
+  return { status: "ended" };
 }

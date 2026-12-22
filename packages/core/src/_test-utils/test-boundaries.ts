@@ -103,17 +103,25 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/exam-speaking-card": { generateExamSpeakingCard: vi.fn() },
   "@zoonk/ai/tasks/language/exam-speaking-photo": { drawExamSpeakingPhoto: vi.fn() },
   "@zoonk/ai/tasks/language/explain-spoken-answer": { explainSpokenAnswer: vi.fn() },
+  "@zoonk/ai/tasks/language/gemini-live/gemini-live-session": {
+    closeGeminiLiveSession: vi.fn(),
+    connectGeminiLiveSession: vi.fn(),
+    createGeminiLiveSession: vi.fn(),
+    isGeminiLiveAvailable: vi.fn(),
+  },
+  "@zoonk/ai/tasks/language/gpt-live/gpt-live-session": {
+    createGptLiveSession: vi.fn(),
+    hangUpGptLiveSession: vi.fn(),
+    isGptLiveAvailable: vi.fn(),
+    isGptLiveSessionOn: vi.fn(),
+    recordGptLiveUsage: vi.fn(),
+  },
   "@zoonk/ai/tasks/language/language-lesson": {
     generateLanguageLesson: vi.fn(),
     generateLanguageLessonActivities: vi.fn(),
   },
   "@zoonk/ai/tasks/language/language-lesson-check": { checkLanguageLesson: vi.fn() },
   "@zoonk/ai/tasks/language/level-test-bank": { generateLevelTestBankPart: vi.fn() },
-  "@zoonk/ai/tasks/language/live-call-session": {
-    createLiveCallSession: vi.fn(),
-    hangUpLiveCallSession: vi.fn(),
-    isLiveCallAvailable: vi.fn(),
-  },
   "@zoonk/ai/tasks/language/mistake-pattern": { findMistakePattern: vi.fn() },
   "@zoonk/ai/tasks/language/speaking-mock-scenario": { generateSpeakingMockScenario: vi.fn() },
   "@zoonk/ai/tasks/language/speaking-score": { scoreSpeaking: vi.fn() },
@@ -170,12 +178,19 @@ export async function resetBoundaries(): Promise<void> {
     }
   });
 
-  const liveCall = boundaries["@zoonk/ai/tasks/language/live-call-session"];
-  liveCall.isLiveCallAvailable.mockReturnValue(true);
+  const liveCall = boundaries["@zoonk/ai/tasks/language/gemini-live/gemini-live-session"];
+  liveCall.isGeminiLiveAvailable.mockReturnValue(true);
 
-  liveCall.createLiveCallSession.mockImplementation(async () => ({
+  liveCall.closeGeminiLiveSession.mockResolvedValue("ended");
+  liveCall.connectGeminiLiveSession.mockResolvedValue("test-answer");
+  liveCall.createGeminiLiveSession.mockImplementation(async () => `session-${crypto.randomUUID()}`);
+
+  const gptLive = boundaries["@zoonk/ai/tasks/language/gpt-live/gpt-live-session"];
+  gptLive.isGptLiveAvailable.mockReturnValue(true);
+
+  gptLive.createGptLiveSession.mockImplementation(async () => ({
     sdp: "test-answer",
-    sessionId: `session-${crypto.randomUUID()}`,
+    sessionId: `gpt-${crypto.randomUUID()}`,
   }));
 
   nextHeaders.cookies.mockImplementation(async () => new Map());

@@ -13,7 +13,6 @@
     "./course-home": "./src/course-home.ts",
     "./enums": "./src/generated/prisma/enums.ts",
     "./learner-writes": "./src/learner-writes.ts",
-    "./live-call-enums": "./src/live-call-enums.ts",
     "./local-database": "./src/local-database.ts",
     "./next-config": "./src/next-config.ts",
     "./prisma/seed": "./src/prisma/seed/index.ts",

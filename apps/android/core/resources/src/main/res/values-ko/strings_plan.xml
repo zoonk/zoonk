@@ -270,7 +270,6 @@
   "plan_score_percent": "f375d3e5e4f46e2f168b5380677899195df22b84a0c40d878981d3242c7cca56",
   "plan_score_percent_range": "ba7368eee6be76b5ddc4cb0d665dea02479b270afe32f15d1fcd3a1808613b96",
   "plan_score_range": "10f490ea9650ce0084bab97225bf25d20fd6e733e44b8de6a62d13d0416e8ed2",
-  "plan_setup_lessons_later": "7b2e7c405f01f23a008923afbd9e61e944c09341e519b5a77da0139b16090dd9",
   "plan_share": "6958a00eb6e10b9f94613ed1447c37c2dff962220916bb64047c65b1fdc185f7",
   "plan_sheet_done": "6490221ea6ad0fffe1a07b0369cfbfb113037fcac4189252d9a8b42c9449138f",
   "plan_short_mocks": "f3405158d333b521a2f5aeaf603143f672fef5beef4f1b17a0bdf56ed658e284",
@@ -343,8 +342,6 @@
     <string name="plan_continue">계속하기</string>
     <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
     <string name="plan_continue_setup">설정 이어 하기</string>
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
-    <string name="plan_setup_lessons_later">계획이 준비되면 여기에 레슨이 표시돼요.</string>
     <string name="plan_building_eyebrow">%1$s · 계획을 만들고 있어요</string>
     <string name="plan_options">계획 옵션</string>
     <string name="plan_adjust_plan">계획 조정하기</string>

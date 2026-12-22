@@ -110,8 +110,6 @@ sealed interface CallCompletion {
 
     data object Ended : CallCompletion
 
-    data object TakenOver : CallCompletion
-
     data object Failed : CallCompletion
 }
 
@@ -222,8 +220,6 @@ private fun MutationResult.Failed.refusedStart(): CallStart? =
         else -> null
     }
 
-private const val CALL_TAKEN_OVER = "CALL_TAKEN_OVER"
-
 private const val CONVERSATION_ENDED = "CONVERSATION_ENDED"
 
 class ConversationStore(
@@ -313,11 +309,10 @@ class ConversationStore(
             cache.mutate(
                 invalidating = setOf(DataDomain.UserProgress, DataDomain.Allowance),
                 replacing = { listOf(conversation(id).replacing(it.recode<CompletedLanguageConversation, LanguageConversation>())) },
-                explained = { it.code == CALL_TAKEN_OVER || it.code == CONVERSATION_ENDED },
+                explained = { it.code == CONVERSATION_ENDED },
             ) { session -> api.complete(session, id, input) }
         return when (completed) {
             is MutationResult.Done -> CallCompletion.Completed(completed.value)
-            is MutationResult.Failed if completed.code == CALL_TAKEN_OVER -> CallCompletion.TakenOver
             is MutationResult.Failed if completed.code == CONVERSATION_ENDED -> CallCompletion.Ended
             else -> CallCompletion.Failed
         }

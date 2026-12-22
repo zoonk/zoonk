@@ -12,6 +12,7 @@ import {
   liveCallFixture,
   liveCallHistoryFixture,
 } from "../language/conversations/_test-utils/live-call-fixture";
+import { geminiLive } from "../language/conversations/_utils/gemini-live-provider";
 import { claimLiveCallUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { getEntitlementViewerFor } from "./_utils/entitlement-viewer";
 import { claimUsage } from "./claim-usage";
@@ -70,7 +71,12 @@ describe("rolling allowances", () => {
     }
 
     const start = () =>
-      claimLiveCallUsageForViewer({ conversationId: conversation.id, now: new Date(), viewer });
+      claimLiveCallUsageForViewer({
+        conversationId: conversation.id,
+        now: new Date(),
+        provider: geminiLive,
+        viewer,
+      });
 
     const availableAt = new Date("2026-12-20T12:00:00Z");
 

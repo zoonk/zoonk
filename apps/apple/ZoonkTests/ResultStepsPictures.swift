@@ -232,13 +232,11 @@ final class ResultStepsPictures: XCTestCase {
       defer { call.leave() }
       for live in [false, true] {
         if live {
-          transport.onEvent?(.started)
+          transport.onEvent?(.connected)
+          transport.exchange(character: "¡Hola! ¿Qué te pongo?")
           transport.onEvent?(
-            .transcript(
-              speaker: .character, delta: "¡Hola! ¿Qué te pongo?", startMs: 0, endMs: 1000))
-          transport.onEvent?(
-            .transcript(
-              speaker: .learner, delta: "Quiero un café con leche.", startMs: 1500, endMs: 2600))
+            .words(
+              id: "tr_1", speaker: .learner, startMs: nil, text: "Quiero un café con leche."))
         }
         try await capture(live ? "live" : "ringing", size: size, walk: [], returns: false) {
           ConversationLiveView(

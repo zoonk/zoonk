@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.plan.PathStageList
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.PathStop
@@ -116,6 +118,9 @@ class RevealViewModel internal constructor(
 
     internal var starting by mutableStateOf(false)
         private set
+
+    /** The reveal stays while its Start ends it and opens the step, and to say the step didn't open. */
+    val keepsReveal: Boolean get() = starting || failed == RevealFailure.Open
 
     /** A mission the wait's "See plan" finished, played over the reveal it shows. */
     internal val seen = visit.outcome<OnboardingMissions>()
@@ -196,8 +201,9 @@ fun rememberReveal(
     store: OnboardingStore,
     doors: RevealDoors,
     navigator: AppNavigator,
+    key: String = "reveal",
 ): RevealViewModel {
-    val reveal = viewModel(key = "reveal") { RevealViewModel(store, doors) }
+    val reveal = viewModel(key = key) { RevealViewModel(store, doors) }
     VisitOf(reveal.visit)
     ActOn(reveal.revealed) { leadToRevealed(navigator, it) }
     ActOn(reveal.seen, navigator::celebrate)
@@ -323,14 +329,16 @@ private fun FollowRevealRebuild(
 
 /**
  * Main's `RevealBody`: the plan's first screen. Its first set as a line of stops, "Your plan is ready" with the goal's name
- * ([goalName], none on Today, whose switcher names it), the set's lessons with the one Start opens highlighted, and what
- * the rest of the plan holds behind one row ([pathInline]; beside the column, a pane holds it).
+ * ([goalName], none on Today and Plan, whose switcher names it), the set's lessons with the one Start opens highlighted,
+ * and what the rest of the plan holds behind one row ([pathInline]; beside the column, a pane holds it). Under the page's
+ * own title ([titled]) it heads a section.
  */
 @Composable
 fun ColumnScope.RevealContent(
     shown: RevealShown,
     pathInline: Boolean,
     goalName: String?,
+    titled: Boolean = false,
 ) {
     val first = shown.first
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -339,10 +347,12 @@ fun ColumnScope.RevealContent(
         } else if (shown.preparing) {
             PreparingLine()
         }
-        StepHeading(
-            stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.wait_plan_ready),
-            description = goalName,
-        )
+        val title = stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.wait_plan_ready)
+        if (titled) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        } else {
+            StepHeading(title, description = goalName)
+        }
     }
     first?.let { FirstSetRows(it, busy = shown.starting, onStart = shown.onStart) }
     if (pathInline) RevealPathRow(shown)
@@ -478,20 +488,29 @@ fun RevealPathPane(shown: RevealShown) {
     }
 }
 
-/** Today's reveal Start: Today read again and the first stop started from the app's container. */
+/** A tab's reveal Start, for the goal it shows: Today read again and the first stop started from the app's container. */
 @Composable
-fun rememberTodayReveal(
+fun rememberTabReveal(
     app: AppContainer,
     navigator: AppNavigator,
-): RevealViewModel = rememberReveal(app.onboarding, RevealDoors({ app.today.today.refresh() }, app.goalStops), navigator)
+): RevealViewModel {
+    val summary by app.learnerSummary.summary.collectShown()
+    return rememberReveal(
+        app.onboarding,
+        RevealDoors({ app.today.today.refresh() }, app.goalStops),
+        navigator,
+        key = "reveal-${summary.value?.planGoal?.id}",
+    )
+}
 
 /**
- * Today for a goal whose plan is ready but not seen yet: the reveal itself in Today's [frame], laid out as the setup's
- * at every width, so one press ends it and opens the first lesson. Until the plan is read, or while an exam's documents
- * are still read, [fallback] shows. [reveal] is Today's own ([rememberTodayReveal]).
+ * Today and Plan for a goal whose plan is ready but not seen yet: the reveal itself in the tab's [frame], laid out as the
+ * setup's at every width, so one press ends it and opens the first lesson. Until the plan is read, or while an exam's
+ * documents are still read, [fallback] shows. [reveal] is the tab's own ([rememberTabReveal]), and [titled] says its frame
+ * holds the page's title.
  */
 @Composable
-fun TodayPlanReveal(
+fun TabPlanReveal(
     app: AppContainer,
     navigator: AppNavigator,
     reveal: RevealViewModel,
@@ -500,8 +519,9 @@ fun TodayPlanReveal(
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
     onTailor: (() -> Unit)? = null,
+    titled: Boolean = false,
 ) {
-    TodayPlanReveal(
+    TabPlanReveal(
         app.plans,
         app.goalStops,
         reveal,
@@ -511,11 +531,12 @@ fun TodayPlanReveal(
         frame,
         fallback,
         onTailor,
+        titled,
     )
 }
 
 @Composable
-fun TodayPlanReveal(
+fun TabPlanReveal(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
@@ -525,6 +546,7 @@ fun TodayPlanReveal(
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
     onTailor: (() -> Unit)? = null,
+    titled: Boolean = false,
 ) {
     val state by plans.plan[goal.id].collectShown()
     val plan = state.value?.plan
@@ -538,7 +560,7 @@ fun TodayPlanReveal(
             shown.barNote(),
             { RevealBar(shown) },
             { RevealPathPane(shown) },
-        ) { beside -> RevealContent(shown, pathInline = !beside, goalName = null) }
+        ) { beside -> RevealContent(shown, pathInline = !beside, goalName = null, titled = titled) }
     }
 }
 

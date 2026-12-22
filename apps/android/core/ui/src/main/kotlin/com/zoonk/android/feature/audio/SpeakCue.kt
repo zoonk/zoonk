@@ -35,10 +35,20 @@ import com.zoonk.android.ui.theme.animationsOff
 
 @Composable
 fun SpeakCue(
+    model: VoiceAnswerModel,
+    checking: Boolean = false,
+) {
+    val refused = model.microphoneOff || model.issue.value == VoiceIssue.Refused
+    val prompt = stringResource(R.string.audio_say_when_cue_appears).takeUnless { refused }
+    SpeakCue(model.recorder, model.checking || checking, prompt = prompt)
+}
+
+@Composable
+fun SpeakCue(
     recorder: VoiceRecorder,
     checking: Boolean,
+    prompt: String?,
     modifier: Modifier = Modifier,
-    prompt: String? = stringResource(R.string.audio_say_when_cue_appears),
 ) {
     val status by recorder.state.collectAsStateWithLifecycle()
     val levels by recorder.levels.collectAsStateWithLifecycle()
@@ -67,7 +77,7 @@ fun SpeakCue(
         CueLabel(
             prompt.orEmpty(),
             MaterialTheme.colorScheme.onSurfaceVariant,
-            visible = prompt != null && !live && !acquiring && !checking,
+            visible = prompt != null && status == VoiceRecorder.Status.Idle && !checking,
         )
         CueTrack(
             stringResource(R.string.audio_microphone_getting_ready),

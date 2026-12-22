@@ -3078,6 +3078,65 @@
         }
       }
     },
+    "Sign in to your Apple Account in Settings first." : {
+      "comment" : "Under the sign-in buttons after Sign in with Apple stopped because the device has no Apple Account",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meld dich zuerst in den Einstellungen bei deinem Apple Account an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero, inicia sesión en tu cuenta de Apple desde Configuración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecte-toi d’abord à ton compte Apple dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi prima al tuo Account Apple nelle Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず「設定」でApple Accountにサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 설정에서 Apple 계정에 로그인해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw zaloguj się na konto Apple w Ustawieniach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro, entre na sua Conta Apple em Ajustes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce Ayarlar’dan Apple Hesabına giriş yap."
+          }
+        }
+      }
+    },
     "Subscription" : {
       "comment" : "Account option for subscription",
       "localizations" : {

@@ -270,7 +270,6 @@
   "plan_score_percent": "df6dd61ac0b4754731c69fe6991dfb3e6dcf62e6ae3aeae9871efa82066cf306",
   "plan_score_percent_range": "90b46bec5a13c780a6c32cd695259cb3735c9a589b097c9534e4c946fe99925b",
   "plan_score_range": "4076a903d77e0b83371be424ef86a03adf77106075102b42fb06461f1e6d7841",
-  "plan_setup_lessons_later": "accf84a0c4bac0f863b78ec0a30bb6d11b749c88d9f0c066328c5e1947b531c4",
   "plan_share": "d6ec2c76226ee3986404ffb54e7a6c5f87481c25762edf82a0fd11e5ac1cbb9f",
   "plan_sheet_done": "f6e0d74be0f794ee88f9b3d01518dd3fa41df87452e2caae3785d0e00f67cc4d",
   "plan_short_mocks": "a10fb5012dbf59e0707304dfeee52a3e10e30dd6539c6c83cd1b940df9bddb01",
@@ -343,8 +342,6 @@
     <string name="plan_continue">続ける</string>
     <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
     <string name="plan_continue_setup">設定を続ける</string>
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
-    <string name="plan_setup_lessons_later">学習計画の準備ができると、ここにレッスンが表示されます。</string>
     <string name="plan_building_eyebrow">%1$s・学習計画を作成しています</string>
     <string name="plan_options">学習計画のメニュー</string>
     <string name="plan_adjust_plan">学習計画を調整する</string>

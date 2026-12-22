@@ -4873,11 +4873,6 @@ msgid "Your path"
 msgstr "내 학습 경로"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "계획이 준비되면 여기에 레슨이 표시돼요."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "설정 이어 하기"
@@ -5665,11 +5660,6 @@ msgid "A short voice call with an AI character, about this unit."
 msgstr "이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "ll0AMp"
-msgid "It ended when you started another call."
-msgstr "다른 대화를 시작해서 이 대화가 끝났어요."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
 msgid "This happens sometimes. Try again in a moment."
 msgstr "가끔 이런 일이 생겨요. 잠시 후 다시 시도해 보세요."
@@ -5700,19 +5690,14 @@ msgid "Writing your feedback…"
 msgstr "피드백을 만들고 있어요…"
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "uywYO7"
-msgid "The call is still closing. Try again in a moment."
-msgstr "아직 대화를 마무리하고 있어요. 잠시 후 다시 시도해 보세요."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "MwxQTf"
 msgid "We couldn’t save the call."
 msgstr "대화를 저장하지 못했어요."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "M52hjU"
-msgid "That call is open in another tab or on another device. Starting this one ends it without feedback."
-msgstr "다른 탭이나 기기에서 해당 대화가 열려 있어요. 이 대화를 시작하면 피드백 없이 기존 대화가 종료돼요."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "다른 탭이나 기기에서 열려 있어요. 먼저 거기서 대화를 끝내 주세요."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
@@ -5739,12 +5724,6 @@ msgstr "새 대화를 시작해서 계속 연습해 보세요."
 msgctxt "ZXosfu"
 msgid "This call has ended"
 msgstr "이 대화는 끝났어요"
-
-#. Starts this call on this device and ends it in the other tab or device.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "callTakeover"
-msgid "Start here"
-msgstr "여기서 시작하기"
 
 #: src/language/conversation/call-reply.tsx
 msgctxt "pEugDB"

@@ -158,7 +158,7 @@ internal fun ConversationLive(
             null
         }
 
-    val said = call.turns.size to call.turns.lastOrNull()?.text
+    val said = call.transcript.size to call.transcript.lastOrNull()?.text
     // The learner starts and stops following the newest words by scrolling, drags and flings alike;
     // the app's own scrolling never passes through nested scrolling, and words arriving never change
     // it, however far a growing turn reaches past the view.
@@ -241,7 +241,7 @@ internal fun ConversationLive(
                 CharacterAvatar(character.name, talking = call.characterTalking)
             }
         }
-        call.turns.forEachIndexed { index, turn ->
+        call.transcript.forEachIndexed { index, turn ->
             item(key = "turn-$index", contentType = turn.speaker) {
                 Turn(turn.speaker, turn.text, conversation, Modifier.callItem())
             }
@@ -305,7 +305,7 @@ private fun CallClock(
 ) {
     val started = call.elapsedSeconds > 0 || (call.phase != LiveCallPhase.Connecting && call.phase != LiveCallPhase.Idle)
     if (!started) return
-    val remaining = if (call.ending != null) 0L else (talkSeconds - call.elapsedSeconds).coerceAtLeast(0)
+    val remaining = (talkSeconds - call.elapsedSeconds).coerceAtLeast(0)
     val share = if (talkSeconds > 0) remaining.toFloat() / talkSeconds else 0f
     Column(
         Modifier.callItem().padding(top = 8.dp),
@@ -450,7 +450,7 @@ private fun CallTurn(
             // The intro says the character answers first: until it does, the call is still ringing.
             call.phase != LiveCallPhase.Live || !call.answered -> if (call.reconnecting) TurnState.Reconnecting else TurnState.Calling
 
-            call.sayingGoodbye && !call.learnerSpeaking -> TurnState.Goodbye
+            call.sayingGoodbye -> TurnState.Goodbye
 
             call.characterTalking -> TurnState.Character
 
@@ -463,7 +463,7 @@ private fun CallTurn(
             else -> TurnState.Yours
         }
     val wrapUp = wrapUpLine(call, name)
-    val firstTurn = call.turns.none { it.speaker == Speaker.LEARNER }
+    val firstTurn = call.transcript.none { it.speaker == Speaker.LEARNER }
     val title =
         when (state) {
             TurnState.Calling -> stringResource(R.string.conversation_calling, name)
@@ -783,10 +783,9 @@ private fun EndedStatus(ended: EndedCall) {
         return
     }
 
-    val message = if (ended.save == CallSave.Closing) R.string.conversation_still_closing else R.string.conversation_save_failed
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            stringResource(message),
+            stringResource(R.string.conversation_save_failed),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyLarge,
         )

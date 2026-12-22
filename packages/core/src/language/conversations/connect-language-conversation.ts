@@ -1,6 +1,4 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
-import { getLiveConversationVoice } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -14,14 +12,12 @@ import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
+import { type LiveCallProvider } from "./_utils/live-call-provider";
+import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
 import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 import { findOwnedConversation } from "./get-language-conversation";
-import {
-  type LanguageConversationConnectInput,
-  type LiveCallDeadlineScheduler,
-  type LiveCallRefusal,
-} from "./live-call-contract";
+import { type LiveCallDeadlineScheduler, type LiveCallRefusal } from "./live-call-contract";
 
 function getCallTimes(
   connection: Pick<LiveCallConnection, "createdAt" | "deadlineAt" | "heldSeconds">,
@@ -69,15 +65,36 @@ async function startCheckpointBlock(
   return started.status === "ready" ? null : started;
 }
 
+async function scheduleEnd({
+  connection,
+  scheduleDeadline,
+}: {
+  connection: LiveCallConnection;
+  scheduleDeadline: LiveCallDeadlineScheduler;
+}): Promise<Error | null> {
+  const { error } = await safeAsync(() =>
+    scheduleDeadline({ connectionId: connection.id, deadlineAt: connection.deadlineAt }),
+  );
+
+  if (error) {
+    await endLiveCall({ connectionId: connection.id, reason: "failed" });
+  }
+
+  return error;
+}
+
 /** The deadline scheduler must start before returning the reservation; failure ends the reservation. */
 export async function connectLanguageConversation({
   conversationId,
-  input = {},
+  providers = LIVE_CALL_PROVIDERS,
   scheduleDeadline,
+  takeover = false,
 }: {
   conversationId: string;
-  input?: LanguageConversationConnectInput;
+  providers?: readonly LiveCallProvider[];
   scheduleDeadline: LiveCallDeadlineScheduler;
+  /** End the learner's call in another conversation first, where its provider lets the server. */
+  takeover?: boolean;
 }): Promise<ConnectLanguageConversationResult> {
   const viewer = await getEntitlementViewer();
 
@@ -101,7 +118,9 @@ export async function connectLanguageConversation({
     return { status: "plusRequired" };
   }
 
-  if (!isLiveCallAvailable()) {
+  const provider = providers.find((candidate) => candidate.isAvailable());
+
+  if (!provider) {
     return { status: "callsPaused" };
   }
 
@@ -113,17 +132,18 @@ export async function connectLanguageConversation({
     }
   }
 
-  const previous = await endPreviousLiveCall({
-    conversationId,
-    takeover: input.takeover,
-    userId: viewer.userId,
-  });
+  const previous = await endPreviousLiveCall({ conversationId, takeover, userId: viewer.userId });
 
   if (previous) {
     return previous;
   }
 
-  const result = await claimLiveCallUsageForViewer({ conversationId, now: new Date(), viewer });
+  const result = await claimLiveCallUsageForViewer({
+    conversationId,
+    now: new Date(),
+    provider,
+    viewer,
+  });
 
   if (result.status !== "reserved") {
     return result;
@@ -132,13 +152,10 @@ export async function connectLanguageConversation({
   const { connection } = result;
   revalidateCacheTags([getAllowanceCacheTag(viewer.userId)]);
 
-  const scheduled = await safeAsync(() =>
-    scheduleDeadline({ connectionId: connection.id, deadlineAt: connection.deadlineAt }),
-  );
+  const error = await scheduleEnd({ connection, scheduleDeadline });
 
-  if (scheduled.error) {
-    await endLiveCall({ connectionId: connection.id, reason: "failed" });
-    return { error: scheduled.error, status: "retryable" };
+  if (error) {
+    return { error, status: "retryable" };
   }
 
   return {
@@ -152,8 +169,7 @@ export async function connectLanguageConversation({
         language: owned.row.targetLanguage,
         userId: viewer.userId,
       }),
-      sessionUrl: `/v1/language-conversations/${conversationId}/connections/${connection.id}/sdp`,
-      voice: getLiveConversationVoice(owned.row.targetLanguage),
+      sessionUrl: `/v1/language-conversations/${conversationId}/calls/${connection.id}/sdp`,
     },
     status: "ready",
   };

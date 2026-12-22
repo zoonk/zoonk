@@ -270,7 +270,6 @@
   "plan_score_percent": "76a423e26b9e30734065211a2f66e0c4342402f4588bbeeb25a7723a72628d1f",
   "plan_score_percent_range": "e4a3f685fcf08516556cce06b3ffbc6236073a80fc6c5bc2627ac02a01bec9dc",
   "plan_score_range": "7fcd8529e59e0809b7391c7190c3ce15de67ee52fa4e80dec40358c60729c957",
-  "plan_setup_lessons_later": "bd9f925616bff5683cad414233bed7ef3b2ae8de061c08e3d9470dcbe18f73ff",
   "plan_share": "7dcae58b6b4d645b39224fbee6b7431cc03514a1a850ee0b7320f987d61fbec5",
   "plan_sheet_done": "c489d675a495aca04f02942c88defe75fb1170c46cc6129114890dd5bc4b91f3",
   "plan_short_mocks": "c44703810936dbf00247d481aad78d561b3508babffb6cfbf72080732960a431",
@@ -349,8 +348,6 @@
     <string name="plan_continue">Continua</string>
     <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
     <string name="plan_continue_setup">Continua la configurazione</string>
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
-    <string name="plan_setup_lessons_later">Le tue lezioni compariranno qui quando il piano sarà pronto.</string>
     <string name="plan_building_eyebrow">%1$s · Stiamo preparando il tuo piano</string>
     <string name="plan_options">Opzioni del piano</string>
     <string name="plan_adjust_plan">Adatta il piano</string>

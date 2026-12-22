@@ -1,4 +1,3 @@
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -19,6 +18,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { getAllowance } from "../../entitlements/get-allowance";
+import { startedLiveCalls } from "./_test-utils/started-live-calls";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { getLanguageConversation } from "./get-language-conversation";
 import {
@@ -171,7 +171,7 @@ describe("Plus challenge call quota", () => {
       status: "plusRequired",
     });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(startedLiveCalls()).toStrictEqual([]);
 
     await expect(getAllowance()).resolves.toMatchObject({
       items: expect.arrayContaining([

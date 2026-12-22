@@ -142,7 +142,7 @@ class PlanRevealStepFlowTest {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
                 if (onToday) {
-                    TodayPlanReveal(
+                    TabPlanReveal(
                         plans,
                         stops,
                         rememberReveal(onboarding, doors, navigator),
