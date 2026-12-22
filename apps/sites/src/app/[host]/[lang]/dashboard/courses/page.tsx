@@ -4,6 +4,9 @@ import { ListPages } from "@/components/dashboard/list-pages";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listBrandCourses } from "@zoonk/core/brands/courses/list-brand-courses";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -37,7 +40,18 @@ export default async function CoursesPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <DashboardRootPage title={t("Courses")}>
+    <DashboardRootPage
+      action={
+        <LearnLink
+          className={buttonVariants({ size: "bar", variant: "outline" })}
+          href="/dashboard/courses/new"
+        >
+          <PlusIcon aria-hidden="true" data-icon="inline-start" />
+          {t("New course")}
+        </LearnLink>
+      }
+      title={t("Courses")}
+    >
       <Suspense fallback={<RowsSkeleton />}>
         <Courses searchParams={searchParams} />
       </Suspense>

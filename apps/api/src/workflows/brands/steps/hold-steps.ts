@@ -1,3 +1,4 @@
+import { holdAnswerWork } from "@zoonk/core/brands/billing/hold-answer-work";
 import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
 import { holdFixMedia } from "@zoonk/core/brands/billing/hold-fix-media";
 import { holdLessonUpkeep } from "@zoonk/core/brands/billing/hold-lesson-upkeep";
@@ -58,6 +59,12 @@ export async function holdFixMediaStep(fixId: string) {
   "use step";
 
   return holdFixMedia(fixId);
+}
+
+export async function holdAnswerWorkStep(problemId: string) {
+  "use step";
+
+  return holdAnswerWork(problemId);
 }
 
 export async function settleHoldStep(holdId: string): Promise<void> {

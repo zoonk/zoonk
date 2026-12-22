@@ -9,6 +9,8 @@ import { startFollowUps } from "./follow-up-starter";
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind name its deduplication key.
 function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
+    case "answerBrandProblem":
+      return followUp.input.problemId;
     case "drawTutorFigure":
       return followUp.input.figureIds[0];
     case "placeExamSkills":

@@ -10,7 +10,7 @@ import { ToolChips, ToolNotices } from "../tools/tool-attachments";
 import { type ToolBoxState } from "../tools/use-tool-box";
 
 /** Its controls keep a line of their own under the words, since the box is the page's one question. */
-const BOX_CLASSES = {
+export const COMPANY_BOX_CLASSES = {
   controls:
     "@xl:col-span-2 @xl:col-start-1 @xl:row-start-3 justify-between pt-3 [&>:first-child]:-ms-3",
   form: "rounded-2xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] sm:p-5",
@@ -18,10 +18,8 @@ const BOX_CLASSES = {
   say: "@xl:col-span-2 min-h-16 content-start sm:[&_:is(textarea,[data-slot=goal-example])]:text-xl",
 };
 
-function SendButton({ busy }: { busy: boolean }) {
-  const t = useExtracted();
-  const label = t("Build my plan");
-
+/** A button with words where there's room, and an arrow on a phone. */
+export function CompanyBoxButton({ busy, label }: { busy: boolean; label: string }) {
   return (
     <>
       <EnterButton
@@ -56,7 +54,10 @@ export function ProblemBox({ box, example }: { box: ToolBoxState; example: strin
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
       <ComposerBox
-        classNames={{ ...BOX_CLASSES, label: hasMaterial ? "sr-only" : BOX_CLASSES.label }}
+        classNames={{
+          ...COMPANY_BOX_CLASSES,
+          label: hasMaterial ? "sr-only" : COMPANY_BOX_CLASSES.label,
+        }}
         defaultValue={box.defaultValue}
         example={example}
         goal={box.field}
@@ -83,7 +84,7 @@ export function ProblemBox({ box, example }: { box: ToolBoxState; example: strin
             </span>
           </Paperclip>
         )}
-        <SendButton busy={box.sending} />
+        <CompanyBoxButton busy={box.sending} label={t("Build my plan")} />
       </ComposerBox>
       <ToolNotices box={box} />
     </div>

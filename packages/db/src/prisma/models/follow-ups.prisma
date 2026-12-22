@@ -40,6 +40,7 @@ enum FollowUpKind {
   settleMock                 @map("settle_mock")
   researchGoal               @map("research_goal")
   repairExamGraphPlans       @map("repair_exam_graph_plans")
+  answerBrandProblem         @map("answer_brand_problem")
 }
 
 /// Work owed after a learner's write; ended by the run that started it unless asked again since,

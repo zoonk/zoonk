@@ -5,6 +5,9 @@ const MAX_KEY_LENGTH = 200;
 const MAX_REQUEST_FILES = 5;
 const MAX_REQUEST_WORDS = 2000;
 
+/** What a company's team types for a new course names it, so it's one line. */
+export const MAX_COURSE_WORDS = 160;
+
 const productLineSchema = z.object({ line: z.string(), productId: z.string() });
 
 /**
