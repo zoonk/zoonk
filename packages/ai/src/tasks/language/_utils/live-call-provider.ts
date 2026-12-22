@@ -1,57 +1,29 @@
-import { APICallError } from "ai";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { blockTestProviderFetch } from "../../../_utils/block-test-provider-fetch";
 import { isTestEnvironment } from "../../../_utils/is-test-environment";
 import { blockAiSpendFetch, isAiSpendDisabled } from "../../../_utils/no-ai-spend";
-import { directOpenAI } from "../../../direct-providers";
-import { LiveCallCreationRefusedError } from "../live-call-creation";
-import { LIVE_CONVERSATION_MODEL } from "../live-conversation-models";
-
-const BAD_REQUEST = 400;
-const UNAUTHORIZED = 401;
-const FORBIDDEN = 403;
-const NOT_FOUND = 404;
-const CONTENT_TOO_LARGE = 413;
-const UNSUPPORTED_MEDIA_TYPE = 415;
-const UNPROCESSABLE_CONTENT = 422;
-const TOO_MANY_REQUESTS = 429;
 
 /**
- * Refusals of the request itself. Timeouts, conflicts, server errors and dropped connections stay
- * ambiguous, since a session may exist that we can't name.
+ * Not through AI Gateway: it serves Gemini Live only as a WebSocket whose instructions the browser
+ * sends, while Google's own API lets the server fix them and answer the app's WebRTC offer.
  */
-const NO_SESSION_STATUSES = new Set<number>([
-  BAD_REQUEST,
-  UNAUTHORIZED,
-  FORBIDDEN,
-  NOT_FOUND,
-  CONTENT_TOO_LARGE,
-  UNSUPPORTED_MEDIA_TYPE,
-  UNPROCESSABLE_CONTENT,
-  TOO_MANY_REQUESTS,
-]);
+const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
-/** Only OpenAI's own error body counts: a proxy's page or an empty body proves nothing. */
-export function toCreationError(error: unknown): unknown {
-  if (
-    APICallError.isInstance(error) &&
-    error.data !== undefined &&
-    error.statusCode !== undefined &&
-    NO_SESSION_STATUSES.has(error.statusCode)
-  ) {
-    return new LiveCallCreationRefusedError(error.statusCode, { cause: error });
+const SOCKET_URL = `${API_URL.replace("https:", "wss:")}/live`;
+
+/** Google answered the request with an error of its own. */
+export class LiveCallProviderError extends Error {
+  readonly statusCode: number;
+
+  constructor(statusCode: number, body: string) {
+    super(`Google refused a Live call request (${statusCode}): ${body}`);
+    this.name = "LiveCallProviderError";
+    this.statusCode = statusCode;
   }
-
-  return error;
 }
 
-/**
- * Not through AI Gateway: it serves GPT-Live only as a browser WebSocket the server can't end or
- * measure, while OpenAI's API lets the server create the WebRTC session and hang it up on time.
- * `api` is explicit because the SDK's catalog sends only the ids it lists (`gpt-live-1`) to the Live
- * API and every other id, such as `gpt-live-1.1`, to the older Realtime API.
- */
-export function getLiveCallModel(model: string = LIVE_CONVERSATION_MODEL) {
-  return directOpenAI.experimental_realtime(model.replace(/^openai\//u, ""), { api: "live" });
+function apiKeyHeader(): Record<string, string> {
+  return { "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() ?? "" };
 }
 
 function getLiveCallFetch(): typeof fetch {
@@ -62,4 +34,63 @@ function getLiveCallFetch(): typeof fetch {
   return isAiSpendDisabled() ? blockAiSpendFetch : fetch;
 }
 
-export const liveCallFetch = getLiveCallFetch();
+const liveCallFetch = getLiveCallFetch();
+
+/** `token` stands in for our key, so what it opens can't change the call's instructions. */
+export async function postLiveCall({
+  body,
+  path = "",
+  signal,
+  token,
+}: {
+  body: unknown;
+  path?: string;
+  signal: AbortSignal;
+  token?: string;
+}): Promise<unknown> {
+  const query = token ? `?auth_token=${encodeURIComponent(token)}` : "";
+
+  const response = await liveCallFetch(`${API_URL}${path}${query}`, {
+    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", ...(token ? {} : apiKeyHeader()) },
+    method: "POST",
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new LiveCallProviderError(response.status, await response.text());
+  }
+
+  return response.json();
+}
+
+export function openLiveCallSocket(): WebSocket {
+  if (isTestEnvironment() || isAiSpendDisabled()) {
+    throw new Error("Live call connections are disabled here.");
+  }
+
+  // Node's WebSocket sends headers on the upgrade; the DOM's types leave them out.
+  const socket: unknown = Reflect.construct(WebSocket, [SOCKET_URL, { headers: apiKeyHeader() }]);
+
+  if (!(socket instanceof WebSocket)) {
+    throw new TypeError("Expected a WebSocket.");
+  }
+
+  return socket;
+}
+
+type LiveCallSocketEvent = { error: string | null; type: string | null };
+
+/** One message may hold several events. */
+export function readLiveCallEvents(data: ArrayBuffer | string): LiveCallSocketEvent[] {
+  const text = typeof data === "string" ? data : new TextDecoder().decode(data);
+  const message: unknown = JSON.parse(text);
+
+  const events =
+    isJsonObject(message) && Array.isArray(message.events) ? message.events : [message];
+
+  return events.map((event: unknown) => ({
+    error: getString(isJsonObject(event) ? event.error : null, "message") ?? null,
+    type: getString(event, "event_type") ?? null,
+  }));
+}

@@ -1,37 +1,36 @@
 import "server-only";
-import { computeCallCostUsd } from "../../pricing/call-cost";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../provenance/ai-generation-sink";
 import { LIVE_CONVERSATION_PROMPT_VERSION } from "./live-conversation-instructions";
 import { LIVE_CONVERSATION_MODEL } from "./live-conversation-models";
 
+const MICROS_PER_USD = 1_000_000;
+
 /**
- * GPT-Live bills the session per second, silence included; core supplies the settled seconds,
- * initialization floor included.
+ * Google reports a call's tokens only to the app on it, whose word is a claim, so the cost is core's
+ * own estimate from the time the call was live.
  */
 export async function recordLiveConversationUsage({
   analytics,
+  costMicros,
   runId,
-  seconds,
 }: {
   analytics?: AiGenerationContext;
+  costMicros: number;
   runId: string;
-  seconds: number;
 }): Promise<void> {
-  const usage = { audioSeconds: seconds };
-
   await captureAiGeneration({
     context: analytics,
     provenance: {
-      costUsd: computeCallCostUsd({ model: LIVE_CONVERSATION_MODEL, usage }),
+      costUsd: costMicros / MICROS_PER_USD,
       generatedAt: new Date().toISOString(),
       latencyMs: 0,
       model: LIVE_CONVERSATION_MODEL,
       promptVersion: LIVE_CONVERSATION_PROMPT_VERSION,
-      provider: "openai",
+      provider: "google",
       requestedModel: LIVE_CONVERSATION_MODEL,
       runId,
-      usage,
+      usage: {},
     },
     task: "live-conversation",
   });

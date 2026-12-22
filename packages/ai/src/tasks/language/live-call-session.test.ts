@@ -1,214 +1,163 @@
-import { APICallError } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockTestProviderFetch } from "../../_utils/block-test-provider-fetch";
-import { LiveCallCreationRefusedError } from "./live-call-creation";
-import { createLiveCallSession, hangUpLiveCallSession } from "./live-call-session";
+import { openLiveCallSocket } from "./_utils/live-call-provider";
+import {
+  closeLiveCallSession,
+  connectLiveCallSession,
+  createLiveCallSession,
+} from "./live-call-session";
+import type * as LiveCallProvider from "./_utils/live-call-provider";
 
 vi.mock("server-only", () => ({}));
 
-/** Only the HTTP boundary is replaced: the real SDK turns each response into its error. */
+/** Only the network is replaced: Google's answers below are the ones it gave on real calls. */
+vi.mock("./_utils/live-call-provider", async (importOriginal) => {
+  const original = await importOriginal<typeof LiveCallProvider>();
+  return { ...original, openLiveCallSocket: vi.fn() };
+});
+
 vi.mock("../../_utils/block-test-provider-fetch", () => ({ blockTestProviderFetch: vi.fn() }));
 
 const SESSION = {
-  greeting: "Greet the caller now.",
   instructions: "Be Linda.",
-  sdp: "v=0\r\n",
   turns: [],
-  voice: "marin",
+  voice: { language: "en-US", voice: "callirrhoe" },
 };
 
-function respond(status: number, body: string) {
-  vi.mocked(blockTestProviderFetch).mockResolvedValue(
-    new Response(body, { headers: { "Content-Type": "application/json" }, status }),
-  );
+function answer(status: number, body: unknown) {
+  return new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
 }
 
-function providerError(status: number) {
-  respond(status, JSON.stringify({ error: { message: "Live session failed", type: "error" } }));
+class FakeSocket extends EventTarget {
+  binaryType = "blob";
+  close = vi.fn();
+  sent: { event_type: string }[] = [];
+  private readonly reply: (event: { event_type: string }) => object | null;
+
+  constructor(reply: (event: { event_type: string }) => object | null) {
+    super();
+    this.reply = reply;
+    queueMicrotask(() => this.dispatchEvent(new Event("open")));
+  }
+
+  send(data: string) {
+    const event = JSON.parse(data);
+    this.sent.push(event);
+    const reply = this.reply(event);
+
+    if (reply) {
+      const message = new TextEncoder().encode(JSON.stringify(reply)).buffer;
+      queueMicrotask(() => this.dispatchEvent(new MessageEvent("message", { data: message })));
+    }
+  }
 }
 
-describe(createLiveCallSession, () => {
+function googleSays(reply: (event: { event_type: string }) => object | null) {
+  const opened: FakeSocket[] = [];
+
+  vi.mocked(openLiveCallSocket).mockImplementation(() => {
+    const socket = new FakeSocket(reply);
+    opened.push(socket);
+    return socket as unknown as WebSocket;
+  });
+
+  return opened;
+}
+
+function refusal(message: string) {
+  return { error: { code: "invalid_request", message }, event_type: "error" };
+}
+
+describe("a live call session", () => {
   beforeEach(() => {
     vi.mocked(blockTestProviderFetch).mockReset();
   });
 
-  it("returns the provider's session ID and SDP answer", async () => {
-    respond(
-      201,
-      JSON.stringify({
-        session: { id: "live_123" },
-        transport: { sdp: "v=0\r\ns=answer\r\n", type: "webrtc" },
-      }),
-    );
+  it("fixes the character's instructions, voice and patience, and carries on a call silently", async () => {
+    vi.mocked(blockTestProviderFetch).mockImplementation(async () => answer(200, { id: "v1_abc" }));
 
-    await expect(createLiveCallSession(SESSION)).resolves.toStrictEqual({
-      sdp: "v=0\r\ns=answer\r\n",
-      sessionId: "live_123",
-    });
-  });
-
-  it("starts the session with the greeting as developer input and lets the app send commentary", async () => {
-    respond(
-      201,
-      JSON.stringify({
-        session: { id: "live_123" },
-        transport: { sdp: "v=0\r\ns=answer\r\n", type: "webrtc" },
-      }),
-    );
-
-    await createLiveCallSession(SESSION);
-
-    const [, init] = vi.mocked(blockTestProviderFetch).mock.calls[0] ?? [];
-    const { session } = await new Response(init?.body).json();
-
-    expect(session.input).toStrictEqual([
-      {
-        content: [{ text: "Greet the caller now.", type: "input_text" }],
-        role: "developer",
-        type: "message",
-      },
-    ]);
-
-    expect(session.client.data_channel.allowed_client_events).toContain(
-      "session.commentary.append",
-    );
-
-    expect(session.client.data_channel.allowed_server_events).toContainEqual({
-      type: "session.commentary.appended",
-    });
-  });
-
-  it("starts a continued call with the call so far as the learner's and the character's messages, before the greeting", async () => {
-    respond(
-      201,
-      JSON.stringify({
-        session: { id: "live_123" },
-        transport: { sdp: "v=0\r\ns=answer\r\n", type: "webrtc" },
-      }),
-    );
+    await expect(createLiveCallSession(SESSION)).resolves.toBe("v1_abc");
 
     await createLiveCallSession({
       ...SESSION,
-      turns: [
-        { speaker: "character", text: "Hi, this is Linda." },
-        { speaker: "learner", text: "Is the room free?" },
-      ],
+      turns: [{ speaker: "learner", text: "Is the room free?" }],
     });
 
-    const [, init] = vi.mocked(blockTestProviderFetch).mock.calls[0] ?? [];
-    const { session } = await new Response(init?.body).json();
+    const bodies = await Promise.all(
+      vi
+        .mocked(blockTestProviderFetch)
+        .mock.calls.map(([, init]): Promise<unknown> => new Response(init?.body).json()),
+    );
 
-    expect(session.input).toStrictEqual([
-      {
-        content: [{ text: "Hi, this is Linda.", type: "output_text" }],
-        role: "assistant",
-        type: "message",
+    expect(bodies[0]).toStrictEqual({
+      generation_config: {
+        audio_config: { end_of_speech_sensitivity: "low", silence_duration_ms: 1200 },
+        speech_config: [SESSION.voice],
       },
-      {
-        content: [{ text: "Is the room free?", type: "input_text" }],
-        role: "user",
-        type: "message",
-      },
-      {
-        content: [{ text: "Greet the caller now.", type: "input_text" }],
-        role: "developer",
-        type: "message",
-      },
+      model: "gemini-live-1",
+      store: false,
+      system_instruction: "Be Linda.",
+    });
+
+    expect(bodies[1]).toMatchObject({
+      input: [{ content: [{ text: "Is the room free?", type: "text" }], type: "user_input" }],
+      input_mode: "silent",
+    });
+  });
+
+  it("connects the app with a token that can't change the call, trying a gateway error once more", async () => {
+    vi.mocked(blockTestProviderFetch)
+      .mockResolvedValueOnce(answer(200, { auth_token: "auth_tokens/abc" }))
+      .mockResolvedValueOnce(answer(502, "<!DOCTYPE html>"))
+      .mockResolvedValueOnce(answer(200, { answer_sdp: "v=0" }));
+
+    await expect(connectLiveCallSession({ sdp: "offer", sessionId: "v1_abc" })).resolves.toBe(
+      "v=0",
+    );
+
+    const [url, init] = vi.mocked(blockTestProviderFetch).mock.lastCall ?? [];
+
+    expect(url).toContain("/v1_abc:webrtc?auth_token=auth_tokens%2Fabc");
+    expect(init?.headers).not.toHaveProperty("x-goog-api-key");
+  });
+
+  it.each([502, 400])("fails when Google keeps answering %i", async (status) => {
+    vi.mocked(blockTestProviderFetch)
+      .mockResolvedValueOnce(answer(200, { auth_token: "auth_tokens/abc" }))
+      .mockImplementation(async () => answer(status, "no"));
+
+    await expect(connectLiveCallSession({ sdp: "offer", sessionId: "v1_abc" })).rejects.toThrow(
+      `(${status})`,
+    );
+  });
+
+  it("knows a call that's over, and one an app still holds", async () => {
+    googleSays(() => refusal("Interaction has already ended and cannot be reconnected."));
+
+    await expect(closeLiveCallSession("v1_abc")).resolves.toBe("ended");
+
+    googleSays(() => refusal("another client is already connected"));
+
+    await expect(closeLiveCallSession("v1_abc")).resolves.toBe("held");
+  });
+
+  it("ends a call nobody is on", async () => {
+    const opened = googleSays(({ event_type: type }) => ({
+      event_type:
+        type === "interaction.connect" ? "interaction.connected" : "interaction.cancelled",
+    }));
+
+    await expect(closeLiveCallSession("v1_abc")).resolves.toBe("ended");
+
+    expect(opened[0]?.sent).toStrictEqual([
+      { event_type: "interaction.connect", id: "v1_abc" },
+      { event_type: "interaction.cancel" },
     ]);
   });
 
-  it.each([400, 404, 429])("proves a %i answer created no session", async (status) => {
-    providerError(status);
+  it("never takes an answer it doesn't know for an ended call", async () => {
+    googleSays(() => refusal("Internal error encountered."));
 
-    const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
-
-    expect(failure).toBeInstanceOf(LiveCallCreationRefusedError);
-    expect(failure).toMatchObject({ statusCode: status });
+    await expect(closeLiveCallSession("v1_abc")).rejects.toThrow("Internal error encountered.");
   });
-
-  it.each([408, 409, 500])(
-    "keeps a %i answer ambiguous, since the session may exist",
-    async (status) => {
-      providerError(status);
-
-      const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
-
-      expect(APICallError.isInstance(failure)).toBe(true);
-      expect(failure).not.toBeInstanceOf(LiveCallCreationRefusedError);
-    },
-  );
-
-  it.each([
-    [400, "<html><body>Bad Request</body></html>"],
-    [422, ""],
-  ])("keeps a %i without OpenAI's own error body ambiguous", async (status, body) => {
-    respond(status, body);
-
-    const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
-
-    expect(APICallError.isInstance(failure)).toBe(true);
-    expect(failure).not.toBeInstanceOf(LiveCallCreationRefusedError);
-  });
-
-  it("keeps an unreadable success ambiguous, since the session exists without a known ID", async () => {
-    respond(201, "{");
-
-    const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
-
-    expect(APICallError.isInstance(failure)).toBe(true);
-    expect(failure).not.toBeInstanceOf(LiveCallCreationRefusedError);
-  });
-
-  it("keeps a dropped connection ambiguous, since the request may have arrived", async () => {
-    vi.mocked(blockTestProviderFetch).mockRejectedValue(
-      new TypeError("fetch failed", {
-        cause: Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }),
-      }),
-    );
-
-    const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
-
-    expect(failure).toBeInstanceOf(Error);
-    expect(failure).not.toBeInstanceOf(LiveCallCreationRefusedError);
-  });
-});
-
-describe(hangUpLiveCallSession, () => {
-  beforeEach(() => {
-    vi.mocked(blockTestProviderFetch).mockReset();
-  });
-
-  it("posts to the session's hangup path and resolves once it ended", async () => {
-    respond(200, "");
-
-    await expect(hangUpLiveCallSession("live_123")).resolves.toBe("hungUp");
-
-    const [url, init] = vi.mocked(blockTestProviderFetch).mock.calls[0] ?? [];
-
-    expect(url).toStrictEqual(new URL("https://api.openai.com/v1/live/sessions/live_123/hangup"));
-    expect(init?.method).toBe("POST");
-  });
-
-  it("says a session that already ended was already over", async () => {
-    respond(
-      404,
-      JSON.stringify({
-        error: { code: "session_id_not_found", message: "No session found", type: "error" },
-      }),
-    );
-
-    await expect(hangUpLiveCallSession("live_123")).resolves.toBe("alreadyEnded");
-  });
-
-  it.each([
-    [404, "<html><body>Not Found</body></html>"],
-    [500, JSON.stringify({ error: { message: "Server error", type: "error" } })],
-  ])(
-    "rejects a %i answer with what it said, since the session may still run",
-    async (status, body) => {
-      respond(status, body);
-
-      await expect(hangUpLiveCallSession("live_123")).rejects.toThrow(`(${status}): ${body}`);
-    },
-  );
 });

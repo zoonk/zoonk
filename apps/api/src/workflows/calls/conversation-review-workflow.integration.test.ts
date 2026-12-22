@@ -17,8 +17,8 @@ import { start } from "workflow/api";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
+  closeLiveCallSession: vi.fn(async () => "ended"),
   createLiveCallSession: vi.fn(),
-  hangUpLiveCallSession: vi.fn(),
   isLiveCallAvailable: vi.fn(() => true),
 }));
 

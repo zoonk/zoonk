@@ -1,5 +1,5 @@
 import { waitForSleep } from "@workflow/vitest";
-import { hangUpLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { closeLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -8,8 +8,9 @@ import { getRun, start } from "workflow/api";
 import { liveCallDeadlineWorkflow } from "./live-call-deadline-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
+  closeLiveCallSession: vi.fn(),
+  connectLiveCallSession: vi.fn(),
   createLiveCallSession: vi.fn(),
-  hangUpLiveCallSession: vi.fn(),
   isLiveCallAvailable: vi.fn(() => true),
 }));
 
@@ -48,10 +49,10 @@ async function liveConnection() {
 
 describe(liveCallDeadlineWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(hangUpLiveCallSession).mockReset();
+    vi.mocked(closeLiveCallSession).mockReset().mockResolvedValue("ended");
   });
 
-  it("[1] sleeps until the deadline, then hangs the call up and settles it", async () => {
+  it("[1] sleeps until the deadline, then settles the call", async () => {
     const connection = await liveConnection();
 
     const run = await start(liveCallDeadlineWorkflow, [
@@ -60,12 +61,12 @@ describe(liveCallDeadlineWorkflow, () => {
 
     const sleepId = await waitForSleep(run);
 
-    expect(hangUpLiveCallSession).not.toHaveBeenCalled();
+    expect(closeLiveCallSession).not.toHaveBeenCalled();
 
     await getRun(run.runId).wakeUp({ correlationIds: [sleepId] });
     await run.returnValue;
 
-    expect(hangUpLiveCallSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
+    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
@@ -76,21 +77,27 @@ describe(liveCallDeadlineWorkflow, () => {
     ).resolves.toMatchObject({ seconds: expect.any(Number) });
   });
 
-  it("[1] ends a call whose hangup OpenAI didn't confirm without trying again", async () => {
+  it("[1] asks again about a call an app still holds, and settles it once that app is gone", async () => {
     const connection = await liveConnection();
-    vi.mocked(hangUpLiveCallSession).mockRejectedValueOnce(new Error("OpenAI is unavailable"));
+    vi.mocked(closeLiveCallSession).mockResolvedValueOnce("held");
 
     const run = await start(liveCallDeadlineWorkflow, [
       { connectionId: connection.id, deadlineAt: connection.deadlineAt },
     ]);
 
-    await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
-    await run.returnValue;
-
-    expect(hangUpLiveCallSession).toHaveBeenCalledOnce();
+    const deadline = await waitForSleep(run);
+    await getRun(run.runId).wakeUp({ correlationIds: [deadline] });
+    await vi.waitFor(() => expect(closeLiveCallSession).toHaveBeenCalledOnce());
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
-    ).resolves.toMatchObject({ endReason: "deadline", endUnconfirmed: true, state: "ended" });
+    ).resolves.toMatchObject({ state: "live" });
+
+    await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
+    await run.returnValue;
+
+    await expect(
+      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+    ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
   });
 });

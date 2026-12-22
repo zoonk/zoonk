@@ -1,42 +1,51 @@
 import "server-only";
-import { getString, isJsonObject } from "@zoonk/utils/json";
+import { getString } from "@zoonk/utils/json";
 import { isTestEnvironment } from "../../_utils/is-test-environment";
 import { checkLocalBudget } from "../../local-spend/local-budget";
 import { isLocalRun } from "../../local-spend/local-gateway";
 import { type LiveCallTurn, getLiveCallStartupInput } from "./_utils/live-call-startup-input";
-import { LIVE_CALL_CREATE_TIMEOUT_MS } from "./live-call-creation";
-
-/** OpenAI answers a hangup within a second; one for a session that already ended took 6 s. */
-const HANGUP_TIMEOUT_MS = 15_000;
-
-const NOT_FOUND = 404;
+import { LIVE_CONVERSATION_MODEL, type LiveConversationVoice } from "./live-conversation-models";
 
 export { isLiveCallAvailable } from "./live-call-creation";
 
-export type LiveCallSession = { sdp: string; sessionId: string };
+const REQUEST_TIMEOUT_MS = 15_000;
+const CLOSE_TIMEOUT_MS = 15_000;
+const TOKEN_LIFETIME_MS = 60_000;
+
+const BAD_GATEWAY = 502;
 
 /**
- * Callers authorize and fence the reservation; browser configuration never enters this boundary.
- * Rejects with `LiveCallCreationRefusedError` only when OpenAI itself refused the request.
- * `greeting` starts the session as developer input, so the character can speak first as soon as the
- * app's commentary cue arrives. `turns`, the call so far, come before it only as the learner's and
- * the character's own messages, never as instructions.
+ * Measured on learners who pause a second inside a sentence: the defaults talked over them, and
+ * these waited.
+ */
+const VOICE_ACTIVITY = { end_of_speech_sensitivity: "low", silence_duration_ms: 1200 };
+
+function readField(answer: unknown, field: string): string {
+  const value = getString(answer, field);
+
+  if (!value) {
+    throw new Error(`Google's Live call answer has no ${field}.`);
+  }
+
+  return value;
+}
+
+/**
+ * Creates the session without connecting anyone, so nothing is said or billed until
+ * `connectLiveCallSession`. Callers authorize and fence the reservation. `turns`, the call so far,
+ * go as what each side said, never as instructions.
  */
 export async function createLiveCallSession({
-  greeting,
   instructions,
-  sdp,
   turns,
   voice,
 }: {
-  greeting: string;
   instructions: string;
-  sdp: string;
   turns: readonly LiveCallTurn[];
-  voice: string;
-}): Promise<LiveCallSession> {
-  // GPT-Live answers from OpenAI directly, outside the local AI key's budget, so a call from a
-  // contributor's machine starts only while that budget has something left.
+  voice: LiveConversationVoice;
+}): Promise<string> {
+  // Google answers directly, outside the local AI key's budget, so a call from a contributor's
+  // machine starts only while that budget has something left.
   if (isLocalRun() && !isTestEnvironment()) {
     const overBudget = await checkLocalBudget({ needUsd: 0, unknown: true });
 
@@ -45,97 +54,145 @@ export async function createLiveCallSession({
     }
   }
 
-  const { getLiveCallModel, toCreationError } = await import("./_utils/live-call-provider");
+  const { postLiveCall } = await import("./_utils/live-call-provider");
+  const input = getLiveCallStartupInput(turns);
 
-  const created = getLiveCallModel().doCreateWebRTCSession({
-    abortSignal: AbortSignal.timeout(LIVE_CALL_CREATE_TIMEOUT_MS),
-    sdp,
-    sessionConfig: {
-      instructions,
-      providerOptions: {
-        openai: {
-          client: {
-            dataChannel: {
-              allowedClientEvents: [
-                "session.close",
-                "session.commentary.append",
-                "session.thinking.append",
-                "session.instructions.append",
-                "session.input_audio.mute",
-                "session.input_audio.unmute",
-              ],
-              allowedServerEvents: [
-                { type: "session.started" },
-                { type: "session.closed" },
-                { type: "session.usage.updated" },
-                { type: "session.input_transcript.delta" },
-                { type: "session.output_transcript.delta" },
-                { type: "session.delegation.created" },
-                { type: "session.commentary.appended" },
-                { type: "session.thinking.appended" },
-                { type: "session.instructions.appended" },
-                { type: "session.input_audio.muted" },
-                { type: "session.input_audio.unmuted" },
-                { type: "error" },
-              ],
-            },
-          },
-          delegation: { type: "client" },
-          input: getLiveCallStartupInput({ greeting, turns }),
-          store: false,
-        },
-      },
-      voice,
+  const created = await postLiveCall({
+    body: {
+      generation_config: { audio_config: VOICE_ACTIVITY, speech_config: [voice] },
+      model: LIVE_CONVERSATION_MODEL.replace(/^google\//u, ""),
+      store: false,
+      system_instruction: instructions,
+      ...(input.length > 0 && { input, input_mode: "silent" }),
     },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
-  return created.catch((error: unknown) => {
-    throw toCreationError(error);
-  });
+  return readField(created, "id");
 }
 
-/** OpenAI's answer for a session that doesn't exist anymore: it already ended. */
-async function isAlreadyEnded(response: Response): Promise<boolean> {
-  if (response.status !== NOT_FOUND) {
-    return false;
+/** Resolves with the SDP answer. The token stays here, so the app can't connect again with it. */
+export async function connectLiveCallSession({
+  sdp,
+  sessionId,
+}: {
+  sdp: string;
+  sessionId: string;
+}): Promise<string> {
+  const { LiveCallProviderError, postLiveCall } = await import("./_utils/live-call-provider");
+  const session = `/${encodeURIComponent(sessionId)}`;
+
+  const minted = await postLiveCall({
+    body: { expire_time: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString() },
+    path: `${session}/auth_tokens`,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  const token = readField(minted, "auth_token");
+
+  const exchange = () =>
+    postLiveCall({
+      body: { offer_sdp: sdp },
+      path: `${session}:webrtc`,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      token,
+    });
+
+  // Measured: Google answered about 1 in 36 exchanges with a 502, and a second one worked. A session
+  // takes one connection, so both can't be live.
+  const answer = await exchange().catch((error: unknown) => {
+    if (error instanceof LiveCallProviderError && error.statusCode === BAD_GATEWAY) {
+      return exchange();
+    }
+
+    throw error;
+  });
+
+  return readField(answer, "answer_sdp");
+}
+
+/** `held`: an app is still connected to it, and only that app can end it. */
+export type LiveCallClosing = "ended" | "held";
+
+const HELD = /another client is already connected/iu;
+const ALREADY_ENDED = /already ended/iu;
+
+function readClosing({
+  error,
+  type,
+}: {
+  error: string | null;
+  type: string | null;
+}): LiveCallClosing | "attached" | null {
+  if (type === "interaction.connected") {
+    return "attached";
   }
 
-  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON just isn't OpenAI's "already ended" answer.
-  const body: unknown = await response.json().catch(() => null);
-  const error = isJsonObject(body) ? body.error : null;
+  if (type === "interaction.cancelled" || type === "interaction.completed") {
+    return "ended";
+  }
 
-  return getString(error, "code") === "session_id_not_found";
+  if (type !== "error") {
+    return null;
+  }
+
+  if (HELD.test(error ?? "")) {
+    return "held";
+  }
+
+  if (ALREADY_ENDED.test(error ?? "")) {
+    return "ended";
+  }
+
+  throw new Error(`Google couldn't say whether a Live call ended: ${error}`);
 }
-
-export type LiveCallHangup = "alreadyEnded" | "hungUp";
 
 /**
- * Resolves once the session is over, saying whether it already was; rejects with the provider's
- * status and body when its answer doesn't say.
+ * Google can't hang a connected app up, and refuses a second connection, which says how the call
+ * stands: over, still held by the app, or, once we're let in, abandoned, and then this ends it.
+ * Measured: an app that vanished holds its call for about 49 s. Rejects when the answer is anything
+ * else, so a call never counts as over without proof.
  */
-export async function hangUpLiveCallSession(providerSessionId: string): Promise<LiveCallHangup> {
-  const { getLiveCallModel, liveCallFetch } = await import("./_utils/live-call-provider");
+export async function closeLiveCallSession(sessionId: string): Promise<LiveCallClosing> {
+  const { openLiveCallSocket, readLiveCallEvents } = await import("./_utils/live-call-provider");
+  const socket = openLiveCallSocket();
+  socket.binaryType = "arraybuffer";
 
-  // The SDK has no hangup helper: the session's REST path sits beside its WebSocket one.
-  const { headers, url } = await getLiveCallModel().getServerWebSocketConfig();
-  const endpoint = new URL(`${url}/${encodeURIComponent(providerSessionId)}/hangup`);
-  endpoint.protocol = endpoint.protocol === "ws:" ? "http:" : "https:";
+  const send = (event: Record<string, string>) => socket.send(JSON.stringify(event));
+  const closed = Promise.withResolvers<LiveCallClosing>();
 
-  const response = await liveCallFetch(endpoint, {
-    headers,
-    method: "POST",
-    signal: AbortSignal.timeout(HANGUP_TIMEOUT_MS),
+  const timeout = setTimeout(
+    () => closed.reject(new Error("Google didn't say whether a Live call ended.")),
+    CLOSE_TIMEOUT_MS,
+  );
+
+  const onMessage = ({ data }: MessageEvent<ArrayBuffer | string>) => {
+    try {
+      for (const event of readLiveCallEvents(data)) {
+        const closing = readClosing(event);
+
+        if (closing === "attached") {
+          send({ event_type: "interaction.cancel" });
+        } else if (closing) {
+          closed.resolve(closing);
+        }
+      }
+      // oxlint-disable-next-line zoonk/no-silent-catch -- It rejects the promise this function returns.
+    } catch (error) {
+      closed.reject(error);
+    }
+  };
+
+  socket.addEventListener("open", () => send({ event_type: "interaction.connect", id: sessionId }));
+
+  socket.addEventListener("message", onMessage);
+
+  socket.addEventListener("close", ({ code, reason }) =>
+    closed.reject(new Error(`Google closed the check on a Live call (${code} ${reason}).`)),
+  );
+
+  return closed.promise.finally(() => {
+    clearTimeout(timeout);
+    socket.close();
   });
-
-  if (response.ok) {
-    return "hungUp";
-  }
-
-  if (await isAlreadyEnded(response.clone())) {
-    return "alreadyEnded";
-  }
-
-  // oxlint-disable-next-line zoonk/no-silent-catch -- The status alone is thrown next when the body can't be read.
-  const body = await response.text().catch(() => "");
-  throw new Error(`The provider didn't hang up the Live session (${response.status}): ${body}`);
 }

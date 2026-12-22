@@ -1,4 +1,3 @@
-import { LIVE_CALL_CREATE_TIMEOUT_MS } from "@zoonk/ai/tasks/language/live-call-creation";
 import { type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
@@ -6,15 +5,15 @@ import {
   getLiveCallCostMicros,
 } from "../../../entitlements/limits";
 
-/** OpenAI sessions have been observed to expire after about two hours; allow for creation time too. */
-const LONGEST_BILLED_SECONDS = 2 * 60 * 60 + (2 * LIVE_CALL_CREATE_TIMEOUT_MS) / MS_PER_SECOND;
+/** Google drops any connection within an hour; allow for its goodbye. */
+const LONGEST_BILLED_SECONDS = 3720;
 
 function secondsBetween(from: Date, to: Date): number {
   return Math.max(0, Math.ceil((to.getTime() - from.getTime()) / MS_PER_SECOND));
 }
 
-function billedSeconds(startedAt: Date, now: Date): number {
-  return Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now));
+function getCostSince(startedAt: Date, now: Date): number {
+  return getLiveCallCostMicros(Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now)));
 }
 
 export function isWithinConnectWindow({
@@ -49,10 +48,7 @@ export function getCallExposureMicros({
     return connection.costMicros;
   }
 
-  return Math.max(
-    connection.costMicros,
-    getLiveCallCostMicros(billedSeconds(connection.startedAt, now)),
-  );
+  return Math.max(connection.costMicros, getCostSince(connection.startedAt, now));
 }
 
 /** Admission, the app's countdown and the learner's charge all end the talk time here. */
@@ -62,48 +58,29 @@ export function getTalkEndsAt(
   return connection.createdAt.getTime() + connection.heldSeconds * MS_PER_SECOND;
 }
 
-/** The learner pays for the part of the live time inside the talk window, never the wrap-up after it. */
-function getTalkSeconds({
-  connection,
-  liveUntil,
-  startedAt,
-}: {
-  connection: LiveCallConnection;
-  liveUntil: Date;
-  startedAt: Date;
-}): number {
-  return secondsBetween(
-    startedAt,
-    new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection))),
-  );
-}
-
+/**
+ * Google bills nothing before the app has its answer. The learner pays for the part of the live time
+ * inside the talk window, never the wrap-up after it; the cost runs until Google says it's over.
+ */
 export function getEndingCharge({
   connection,
   liveUntil,
   now,
 }: {
   connection: LiveCallConnection;
-  liveUntil?: Date;
+  liveUntil: Date;
   now: Date;
 }): { costMicros: number; learnerSeconds: number } {
   const { startedAt } = connection;
 
-  if (connection.state === "reserved" || !startedAt) {
+  if (!startedAt) {
     return { costMicros: 0, learnerSeconds: 0 };
   }
 
-  const clockMicros = getLiveCallCostMicros(billedSeconds(startedAt, now));
-
-  if (!connection.providerSessionId) {
-    return { costMicros: Math.max(connection.costMicros, clockMicros), learnerSeconds: 0 };
-  }
+  const talkUntil = new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection)));
 
   return {
-    costMicros: clockMicros,
-    learnerSeconds:
-      connection.state === "live"
-        ? getTalkSeconds({ connection, liveUntil: liveUntil ?? now, startedAt })
-        : 0,
+    costMicros: getCostSince(startedAt, now),
+    learnerSeconds: secondsBetween(startedAt, talkUntil),
   };
 }

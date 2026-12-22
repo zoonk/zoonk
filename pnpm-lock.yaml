@@ -1465,9 +1465,6 @@ importers:
 
   packages/learn:
     dependencies:
-      '@ai-sdk/openai':
-        specifier: 4.0.141
-        version: 4.0.141(zod@4.6.7)
       '@dnd-kit/core':
         specifier: 'catalog:'
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1489,9 +1486,6 @@ importers:
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
-      ai:
-        specifier: 'catalog:'
-        version: 7.1.15(zod@4.6.7)
       katex:
         specifier: 0.19.1
         version: 0.19.1

@@ -1,127 +1,179 @@
-import { Experimental_OpenAIRealtimeModelLive as OpenAIRealtimeModelLive } from "@ai-sdk/openai";
-import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
 import {
-  Experimental_AbstractRealtimeSession as AbstractRealtimeSession,
-  type Experimental_RealtimeServerEvent as RealtimeServerEvent,
-  type Experimental_RealtimeSessionOptions as RealtimeSessionOptions,
-  type Experimental_RealtimeState as RealtimeState,
-} from "ai";
+  type ConversationTurn,
+  liveCallSdpResponseSchema,
+} from "@zoonk/core/language/conversations/conversation-contract";
+import { type LiveCallEvent, createLiveCallEventReader } from "./live-call-events";
 
-type Listener = () => void;
+/** Google takes the call in after two to five seconds, and our server tries a failed one again. */
+const CONNECT_TIMEOUT_MS = 25_000;
 
-/** GPT-Live usually starts a session within a second or two. */
-const CONNECT_TIMEOUT_MS = 15_000;
+/** A disconnected peer gets this long to come back before the call counts as lost. */
+const DISCONNECT_GRACE_MS = 5000;
 
-/**
- * Only encodes and decodes the call's events: the offer goes to our own route, so the browser never
- * reaches OpenAI.
- */
-const LIVE_EVENTS = new OpenAIRealtimeModelLive("gpt-live-1.1", {
-  baseURL: "",
-  headers: () => ({}),
-  provider: "openai.live",
-});
+const EVENTS_CHANNEL = "events";
 
-export class LiveCallSession extends AbstractRealtimeSession {
-  private readonly listeners = new Set<Listener>();
-  private snapshot: RealtimeState;
-  private silenced = false;
+export type LiveCallSession = ReturnType<typeof createLiveCallSession>;
 
-  constructor(options: RealtimeSessionOptions) {
-    super(options);
-    this.snapshot = { ...this.state };
+function iceGathered(peer: RTCPeerConnection): Promise<void> {
+  return new Promise((resolve) => {
+    const check = () => {
+      if (peer.iceGatheringState === "complete") {
+        resolve();
+      }
+    };
+
+    peer.addEventListener("icegatheringstatechange", check);
+    check();
+  });
+}
+
+async function readAnswer(response: Response): Promise<string> {
+  if (!response.ok) {
+    throw new Error(`The call's offer was refused (${response.status}).`);
   }
 
-  protected setState<TKey extends keyof RealtimeState>(key: TKey, value: RealtimeState[TKey]) {
-    this.snapshot = { ...this.snapshot, [key]: value };
-
-    // The SDK plays the character's track whenever it arrives, even after the call was silenced
-    // (an answer still on its way when the learner ended or left): it's paused again at once.
-    if (this.silenced && key === "isPlaying" && value === true) {
-      this.stopPlayback();
-    }
-
-    for (const listener of this.listeners) {
-      listener();
-    }
-  }
-
-  silence() {
-    this.silenced = true;
-    this.stopAudioCapture();
-    this.stopPlayback();
-  }
-
-  subscribe = (listener: Listener): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
-
-  getSnapshot = (): RealtimeState => this.snapshot;
-
-  override dispose() {
-    this.listeners.clear();
-    super.dispose();
-  }
+  return liveCallSdpResponseSchema.parse(await response.json()).sdp;
 }
 
 /**
- * The call is closed by our server, never from the browser. `turns`, the call so far, go with the
- * offer: the SDK posts its `sessionConfig` with it.
+ * One call over WebRTC, straight between this browser and Google; the offer goes to our own route,
+ * which holds the credentials and the character. Not the AI SDK's session: it hears only the data
+ * channel it opens, and Google sends the call's events on one of its own. `turns` is the call so
+ * far. `onLost` runs once, when the call can't connect or its connection goes.
  */
 export function createLiveCallSession({
   onEvent,
+  onLost,
   sessionUrl,
   turns,
 }: {
-  onEvent: (event: RealtimeServerEvent) => void;
+  onEvent: (event: LiveCallEvent) => void;
+  onLost: () => void;
   sessionUrl: string;
   turns: ConversationTurn[];
-}): LiveCallSession {
-  return new LiveCallSession({
-    api: { session: sessionUrl },
-    model: LIVE_EVENTS,
-    onEvent,
-    sessionConfig: { providerOptions: { zoonk: { turns } } },
-    startupTimeoutMs: CONNECT_TIMEOUT_MS,
-  });
-}
-
-/**
- * A hangup at the call's deadline closes the channel without `session.closed`, so a lost connection
- * asks our server how it ended. `onClosed` runs at once, so nothing ends the call meanwhile.
- */
-export function watchConnection({
-  endedByServer,
-  isOpen,
-  onClosed,
-  onEnded,
-  onLost,
-  session,
-}: {
-  endedByServer: () => Promise<boolean>;
-  isOpen: () => boolean;
-  onClosed: () => void;
-  onEnded: () => void;
-  onLost: () => void;
-  session: LiveCallSession;
 }) {
-  const lost = { asked: false };
+  const peer = new RTCPeerConnection();
+  // oxlint-disable-next-line zoonk/one-sound-player -- The character's own voice, as a live stream.
+  const audio = new Audio();
+  const starting = new AbortController();
+  const readEvents = createLiveCallEventReader();
+  const channel = { current: peer.createDataChannel(EVENTS_CHANNEL) };
+  const state = { closed: false };
+  let grace: ReturnType<typeof setTimeout> | undefined;
 
-  session.subscribe(() => {
-    const { session: live, status } = session.getSnapshot();
-    const closedUnconfirmed = status === "disconnected" && live?.finalization !== "confirmed";
+  /** Closing the peer is what ends the call for Google: our server then settles it. */
+  const close = () => {
+    state.closed = true;
+    clearTimeout(grace);
+    starting.abort();
+    audio.pause();
+    audio.srcObject = null;
+    peer.close();
+  };
 
-    if ((status !== "error" && !closedUnconfirmed) || !isOpen() || lost.asked) {
-      return;
+  const lose = () => {
+    if (!state.closed) {
+      close();
+      onLost();
+    }
+  };
+
+  const hear = ({ data }: MessageEvent<ArrayBuffer | string>) => {
+    const message = typeof data === "string" ? data : new TextDecoder().decode(data);
+
+    for (const event of readEvents(message)) {
+      if (state.closed) {
+        return;
+      }
+
+      onEvent(event);
+    }
+  };
+
+  const listen = (events: RTCDataChannel) => {
+    events.binaryType = "arraybuffer";
+    events.addEventListener("message", hear);
+
+    events.addEventListener("close", () => {
+      if (channel.current === events) {
+        lose();
+      }
+    });
+  };
+
+  listen(channel.current);
+
+  peer.addEventListener("datachannel", ({ channel: opened }) => {
+    if (opened.label === EVENTS_CHANNEL) {
+      channel.current = opened;
+      listen(opened);
+    }
+  });
+
+  peer.addEventListener("track", ({ streams, track }) => {
+    if (!state.closed) {
+      audio.srcObject = streams[0] ?? new MediaStream([track]);
+      void audio.play().catch(() => null);
+    }
+  });
+
+  peer.addEventListener("connectionstatechange", () => {
+    clearTimeout(grace);
+
+    if (peer.connectionState === "failed") {
+      lose();
     }
 
-    lost.asked = true;
-    onClosed();
-
-    void endedByServer().then(
-      (ended) => (ended ? onEnded() : onLost()),
-      () => onLost(),
-    );
+    if (peer.connectionState === "disconnected") {
+      grace = setTimeout(lose, DISCONNECT_GRACE_MS);
+    }
   });
+
+  const connect = async (stream: MediaStream) => {
+    const signal = AbortSignal.any([starting.signal, AbortSignal.timeout(CONNECT_TIMEOUT_MS)]);
+
+    try {
+      for (const track of stream.getAudioTracks()) {
+        peer.addTrack(track, stream);
+      }
+
+      await peer.setLocalDescription();
+      await iceGathered(peer);
+
+      const response = await fetch(sessionUrl, {
+        body: JSON.stringify({ sdp: peer.localDescription?.sdp, turns }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        signal,
+      });
+
+      await peer.setRemoteDescription({ sdp: await readAnswer(response), type: "answer" });
+    } catch {
+      lose();
+    }
+  };
+
+  return {
+    close,
+    connect,
+    /** False when the connection no longer takes it, as when it was just lost. */
+    sendText: (text: string): boolean => {
+      if (channel.current.readyState !== "open") {
+        return false;
+      }
+
+      channel.current.send(
+        JSON.stringify({ content: [{ text, type: "text" }], event_type: "input" }),
+      );
+
+      return true;
+    },
+    setMuted: (muted: boolean) => {
+      for (const { track } of peer.getSenders()) {
+        if (track) {
+          track.enabled = !muted;
+        }
+      }
+    },
+  };
 }

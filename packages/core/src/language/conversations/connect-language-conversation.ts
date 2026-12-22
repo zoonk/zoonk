@@ -1,6 +1,5 @@
 import "server-only";
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
-import { getLiveConversationVoice } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -17,11 +16,7 @@ import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
 import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 import { findOwnedConversation } from "./get-language-conversation";
-import {
-  type LanguageConversationConnectInput,
-  type LiveCallDeadlineScheduler,
-  type LiveCallRefusal,
-} from "./live-call-contract";
+import { type LiveCallDeadlineScheduler, type LiveCallRefusal } from "./live-call-contract";
 
 function getCallTimes(
   connection: Pick<LiveCallConnection, "createdAt" | "deadlineAt" | "heldSeconds">,
@@ -72,11 +67,9 @@ async function startCheckpointBlock(
 /** The deadline scheduler must start before returning the reservation; failure ends the reservation. */
 export async function connectLanguageConversation({
   conversationId,
-  input = {},
   scheduleDeadline,
 }: {
   conversationId: string;
-  input?: LanguageConversationConnectInput;
   scheduleDeadline: LiveCallDeadlineScheduler;
 }): Promise<ConnectLanguageConversationResult> {
   const viewer = await getEntitlementViewer();
@@ -113,11 +106,7 @@ export async function connectLanguageConversation({
     }
   }
 
-  const previous = await endPreviousLiveCall({
-    conversationId,
-    takeover: input.takeover,
-    userId: viewer.userId,
-  });
+  const previous = await endPreviousLiveCall({ conversationId, userId: viewer.userId });
 
   if (previous) {
     return previous;
@@ -153,7 +142,6 @@ export async function connectLanguageConversation({
         userId: viewer.userId,
       }),
       sessionUrl: `/v1/language-conversations/${conversationId}/connections/${connection.id}/sdp`,
-      voice: getLiveConversationVoice(owned.row.targetLanguage),
     },
     status: "ready",
   };

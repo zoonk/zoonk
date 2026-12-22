@@ -14,10 +14,17 @@ type UsageRule = {
 
 const SECONDS_PER_MINUTE = 60;
 
-const CALL_MINUTE_COST_MICROS = 50_000;
-const CALL_SECOND_COST_MICROS = CALL_MINUTE_COST_MICROS / SECONDS_PER_MINUTE;
+/**
+ * Gemini Live bills the whole call again with every reply, so a call costs more a minute the longer
+ * it runs. Fitted to calls of 2 and 6 minutes (22 Dec 2026), rounded up.
+ */
+const CALL_SECOND_COST_MICROS = 400;
+const CALL_SECOND_SQUARED_COST_MICROS = 0.7;
 
 const CALL_CHECKS_COST_MICROS = 10_000;
+
+/** Writing a situation of the learner's own, before any call. */
+const CALL_SITUATION_COST_MICROS = 60_000;
 
 /** Connection overhead reserves money without reducing the learner's allowed talk time. */
 const LIVE_CALL_OVERHEAD_SECONDS = 15;
@@ -27,38 +34,29 @@ const LIVE_CALL_OVERHEAD_SECONDS = 15;
  * Held in the deadline and the reserved money, never in the learner's call minutes.
  */
 export const LIVE_CALL_WRAP_UP_SECONDS = 45;
-export const LIVE_CALL_INITIALIZATION_SECONDS = 15;
 export const LIVE_CALL_ATTEMPTS_PER_DAY = 30;
 export const LIVE_CALL_CONNECT_WINDOW_SECONDS = 60;
-
-/** Budget for a reconnect within each minute, including both connections' overhead. */
-const WORST_CALL_MINUTE_COST_MICROS =
-  CALL_MINUTE_COST_MICROS +
-  2 * LIVE_CALL_OVERHEAD_SECONDS * CALL_SECOND_COST_MICROS +
-  CALL_CHECKS_COST_MICROS;
 
 /** Reservations bound admission; settlement still records overruns. */
 const PLUS_CALL_BUDGET_MICROS_A_MONTH = 7_400_000;
 const FREE_CALL_MINUTES_A_DAY = 2;
 const PLUS_CALL_MINUTES_A_DAY = 20;
+const FREE_CALL_BUDGET_MICROS_A_MONTH = 425_000;
 const FREE_CALL_MINUTES_A_MONTH = 5;
-
-const PLUS_CALL_MINUTES_A_MONTH = Math.floor(
-  PLUS_CALL_BUDGET_MICROS_A_MONTH / WORST_CALL_MINUTE_COST_MICROS,
-);
+const PLUS_CALL_MINUTES_A_MONTH = 87;
 
 export function getCallMonthlyBudgetMicros(tier: EntitlementTier): number {
   if (tier === "plus") {
     return PLUS_CALL_BUDGET_MICROS_A_MONTH;
   }
 
-  return tier === "free" ? FREE_CALL_MINUTES_A_MONTH * WORST_CALL_MINUTE_COST_MICROS : 0;
+  return tier === "free" ? FREE_CALL_BUDGET_MICROS_A_MONTH : 0;
 }
 
 export function getLiveCallCostMicros(seconds: number): number {
   return (
     CALL_CHECKS_COST_MICROS +
-    Math.ceil(Math.max(LIVE_CALL_INITIALIZATION_SECONDS, seconds) * CALL_SECOND_COST_MICROS)
+    Math.ceil(seconds * CALL_SECOND_COST_MICROS + seconds ** 2 * CALL_SECOND_SQUARED_COST_MICROS)
   );
 }
 
@@ -207,7 +205,7 @@ export function getEstimatedCostMicros({
   seconds?: number;
 }): number {
   if (kind === "conversation") {
-    return getLiveCallReservationMicros(seconds);
+    return generated ? CALL_SITUATION_COST_MICROS : getLiveCallReservationMicros(seconds);
   }
 
   if (REUSABLE_KINDS.has(kind) && !generated) {

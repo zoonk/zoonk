@@ -3,8 +3,9 @@ import { authenticatedCallFixture } from "@/workflows/calls/_test-utils/live-cal
 import { liveCallDeadlineWorkflow } from "@/workflows/calls/live-call-deadline-workflow";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
+  closeLiveCallSession,
+  connectLiveCallSession,
   createLiveCallSession,
-  hangUpLiveCallSession,
   isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
 import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/entitlements/limits";
@@ -16,7 +17,6 @@ import {
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
-import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -28,8 +28,9 @@ import { POST as reserve } from "./route";
 vi.mock("@zoonk/ai/tasks/language/call-goodbye", () => ({ checkCallGoodbye: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
+  closeLiveCallSession: vi.fn(),
+  connectLiveCallSession: vi.fn(),
   createLiveCallSession: vi.fn(),
-  hangUpLiveCallSession: vi.fn(),
   isLiveCallAvailable: vi.fn(),
 }));
 
@@ -41,8 +42,8 @@ function request(path: string, body?: unknown) {
   });
 }
 
-function reserveCall(conversationId: string, body?: unknown) {
-  return reserve(request(`/v1/language-conversations/${conversationId}/connections`, body), {
+function reserveCall(conversationId: string) {
+  return reserve(request(`/v1/language-conversations/${conversationId}/connections`), {
     params: Promise.resolve({ conversationId }),
   });
 }
@@ -78,12 +79,9 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
   beforeEach(() => {
     vi.mocked(isLiveCallAvailable).mockReturnValue(true);
 
-    vi.mocked(createLiveCallSession).mockImplementation(async () => ({
-      sdp: "answer",
-      sessionId: randomUUID(),
-    }));
-
-    vi.mocked(hangUpLiveCallSession).mockReset();
+    vi.mocked(createLiveCallSession).mockImplementation(async () => randomUUID());
+    vi.mocked(connectLiveCallSession).mockResolvedValue("answer");
+    vi.mocked(closeLiveCallSession).mockReset().mockResolvedValue("ended");
   });
 
   it("reserves without spend, starts the deadline run, then redeems and ends once", async () => {
@@ -102,25 +100,19 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
       { connectionId: setup.connectionId, deadlineAt: new Date(setup.deadlineAt) },
     ]);
 
-    const answer = await redeemCall(conversationId, setup.connectionId, {
-      sdp: LIVE_CALL_SDP_OFFER,
-      sessionConfig: { instructions: "untrusted", model: "untrusted" },
-    });
+    const answer = await redeemCall(conversationId, setup.connectionId);
 
     expect(answer.status).toBe(201);
     expect(answer.headers.get("Cache-Control")).toBe("no-store");
+    expect(liveCallSdpResponseSchema.parse(await answer.json())).toStrictEqual({ sdp: "answer" });
 
-    const { sessionId } = liveCallSdpResponseSchema.parse(await answer.json());
+    const [[connected] = []] = vi.mocked(connectLiveCallSession).mock.calls;
 
-    expect(createLiveCallSession).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ sdp: LIVE_CALL_SDP_OFFER, voice: setup.voice }),
-    );
-
-    expect(vi.mocked(createLiveCallSession).mock.calls[0]?.[0].instructions).not.toBe("untrusted");
+    expect(connected?.sdp).toBe(LIVE_CALL_SDP_OFFER);
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(409);
-    await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(200);
-    await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(200);
-    expect(hangUpLiveCallSession).toHaveBeenCalledExactlyOnceWith(sessionId);
+    await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
+    await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
+    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith(connected?.sessionId);
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
@@ -154,11 +146,11 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     ]);
   });
 
-  it("answers a call OpenAI couldn't create as retryable, reported once with its error", async () => {
+  it("answers a call Google couldn't create as retryable, reported once with its error", async () => {
     const sent = recordFailureReports();
     const { conversationId } = await authenticatedCallFixture();
     const setup = await setupOf(reserveCall(conversationId));
-    const failure = new Error("OpenAI is unavailable");
+    const failure = new Error("Google is unavailable");
     vi.mocked(createLiveCallSession).mockRejectedValueOnce(failure);
 
     const response = await redeemCall(conversationId, setup.connectionId);
@@ -188,37 +180,33 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     expect(createLiveCallSession).not.toHaveBeenCalled();
   });
 
-  it("ends a call whose hangup OpenAI didn't confirm, marked unconfirmed", async () => {
+  it("never makes the learner wait on Google to leave a call", async () => {
     const { conversationId } = await authenticatedCallFixture();
-
     const setup = await setupOf(reserveCall(conversationId));
 
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
 
-    vi.mocked(hangUpLiveCallSession).mockRejectedValue(new Error("OpenAI is unavailable"));
-    const response = await endCall(conversationId, setup.connectionId);
+    vi.mocked(closeLiveCallSession).mockRejectedValue(new Error("Google is unavailable"));
 
-    expect(response.status).toBe(200);
+    await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
-    ).resolves.toMatchObject({ endReason: "learner", endUnconfirmed: true, state: "ended" });
+    ).resolves.toMatchObject({ state: "live" });
   });
 
   it("rejects malformed request bodies and connection IDs before spending", async () => {
     const { conversationId } = await authenticatedCallFixture();
-
-    await expect(statusOf(reserveCall(conversationId, { takeover: "yes" }))).resolves.toBe(400);
-
-    await expect(statusOf(reserveCall(conversationId, { requestId: randomUUID() }))).resolves.toBe(
-      400,
-    );
 
     await expect(statusOf(redeemCall(conversationId, "bad-id"))).resolves.toBe(400);
 
     await expect(statusOf(redeemCall(conversationId, randomUUID(), { sdp: "" }))).resolves.toBe(
       400,
     );
+
+    const instructed = { sdp: LIVE_CALL_SDP_OFFER, sessionConfig: { instructions: "untrusted" } };
+
+    await expect(statusOf(redeemCall(conversationId, randomUUID(), instructed))).resolves.toBe(400);
 
     expect(start).not.toHaveBeenCalled();
     expect(createLiveCallSession).not.toHaveBeenCalled();
@@ -238,33 +226,6 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     expect(createLiveCallSession).not.toHaveBeenCalled();
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
-  });
-
-  it("accepts a zero-byte body stream and still reaches authorization for an empty POST", async () => {
-    const { conversationId } = await authenticatedCallFixture();
-    const path = `/v1/language-conversations/${conversationId}/connections`;
-    const empty = new NextRequest(`http://localhost${path}`, { body: "", method: "POST" });
-
-    expect(empty.body).not.toBeNull();
-
-    const response = await reserve(empty, { params: Promise.resolve({ conversationId }) });
-
-    expect(response.status).toBe(201);
-
-    const malformed = new NextRequest(`http://localhost${path}`, { body: "{", method: "POST" });
-
-    await expect(
-      statusOf(reserve(malformed, { params: Promise.resolve({ conversationId }) })),
-    ).resolves.toBe(400);
-
-    vi.mocked(headers).mockResolvedValue(new Headers());
-    const anonymous = new NextRequest(`http://localhost${path}`, { body: "", method: "POST" });
-
-    await expect(
-      statusOf(reserve(anonymous, { params: Promise.resolve({ conversationId }) })),
-    ).resolves.toBe(401);
-
-    expect(createLiveCallSession).not.toHaveBeenCalled();
   });
 
   it("returns only the goodbye decision on a practice call", async () => {

@@ -1,12 +1,10 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationRefusalError } from "@/lib/language-errors";
-import {
-  languageConversationConnectionPathParamsSchema,
-  liveCallEndResponseSchema,
-} from "@/lib/openapi/schemas/language";
+import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readPathParams } from "@/lib/request-input";
 import { endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
-import { NextResponse } from "next/server";
+
+const HTTP_NO_CONTENT = 204;
 
 async function endConnection(
   _request: Request,
@@ -16,13 +14,11 @@ async function endConnection(
 
   const result = await endLanguageConversationConnection(path);
 
-  if (result.status !== "closed") {
+  if (result.status !== "ended") {
     return conversationRefusalError({ status: result.status });
   }
 
-  return NextResponse.json(liveCallEndResponseSchema.parse(result), {
-    headers: { "Cache-Control": "no-store" },
-  });
+  return new Response(null, { headers: { "Cache-Control": "no-store" }, status: HTTP_NO_CONTENT });
 }
 
 export const POST = withApiErrorBoundary(

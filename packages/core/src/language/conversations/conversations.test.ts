@@ -671,7 +671,8 @@ describe("language conversations", () => {
       expect.stringContaining("Speak only English (United Kingdom)"),
     ]);
 
-    expect(sessions[0]?.greeting).toContain("as a native speaker of English (United Kingdom)");
+    expect(sessions[0]?.voice.language).toBe("en-GB");
+    expect(setup.script.cues.opening).toContain("as a native speaker of English (United Kingdom)");
 
     expect(checkConversationObjectives).not.toHaveBeenCalled();
 

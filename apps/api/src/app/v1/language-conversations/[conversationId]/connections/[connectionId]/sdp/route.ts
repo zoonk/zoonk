@@ -22,7 +22,7 @@ async function redeemSdp(
   }
 
   return NextResponse.json(
-    { sdp: result.sdp, sessionId: result.sessionId },
+    { sdp: result.sdp },
     { headers: { "Cache-Control": "no-store" }, status: 201 },
   );
 }

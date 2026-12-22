@@ -18,7 +18,7 @@ import { useRefusalCopy } from "./call-refusal-copy";
 import { CallOffMessage } from "./conversation-parts";
 import { type LiveCallError } from "./live-call-lifecycle";
 
-type CallProblemKind = Exclude<LiveCallError, "dropped"> | "takenOver";
+type CallProblemKind = Exclude<LiveCallError, "dropped">;
 
 function ProblemMessage({ text, title }: { text: string; title: string }) {
   return (
@@ -116,14 +116,12 @@ export function CallProblem({
   exitHref,
   limit,
   onRetry,
-  onTakeover,
   title,
 }: {
   error: CallProblemKind | null;
   exitHref: string;
   limit: CallLimit | null;
   onRetry: () => void;
-  onTakeover: () => void;
   title: string;
 }) {
   const t = useExtracted();
@@ -140,15 +138,10 @@ export function CallProblem({
     );
   }
 
-  if (error === "ended" || error === "takenOver") {
+  if (error === "ended") {
     return (
       <ProblemWithBack exitHref={exitHref} title={title}>
-        <ProblemMessage
-          text={
-            error === "takenOver" ? t("It ended when you started another call.") : copy.ended.text
-          }
-          title={copy.ended.title}
-        />
+        <ProblemMessage {...copy.ended} />
       </ProblemWithBack>
     );
   }
@@ -167,7 +160,7 @@ export function CallProblem({
         exitHref={exitHref}
         footer={
           <TaskActions>
-            <TaskMainButton onClick={onTakeover}>{copy.takeover}</TaskMainButton>
+            <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>
           </TaskActions>
         }
         headerTitle={title}
@@ -222,7 +215,7 @@ export function CallEndedStatus({
 }: {
   grading: boolean;
   onRetry: () => void;
-  state: "closing" | "failed" | "saving";
+  state: "failed" | "saving";
 }) {
   const t = useExtracted();
 
@@ -248,9 +241,7 @@ export function CallEndedStatus({
   return (
     <>
       <p className="text-sm" role="alert">
-        {state === "closing"
-          ? t("The call is still closing. Try again in a moment.")
-          : t("We couldn’t save the call.")}
+        {t("We couldn’t save the call.")}
       </p>
       <TaskActions>
         <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>

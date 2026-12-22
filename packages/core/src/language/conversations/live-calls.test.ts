@@ -1,9 +1,8 @@
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
-import { LiveCallCreationRefusedError } from "@zoonk/ai/tasks/language/live-call-creation";
 import {
-  type LiveCallSession,
+  closeLiveCallSession,
+  connectLiveCallSession,
   createLiveCallSession,
-  hangUpLiveCallSession,
   isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
@@ -25,7 +24,6 @@ import {
   liveCallFixture,
   liveCallHistoryFixture,
 } from "./_test-utils/live-call-fixture";
-import { getCallExposureMicros } from "./_utils/live-call-money";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { connectLanguageConversation } from "./connect-language-conversation";
 import { type ConversationTurn, type LanguageConversationSetup } from "./conversation-contract";
@@ -37,8 +35,7 @@ import { startLanguageConversation } from "./start-language-conversation";
 const TWO_MINUTES = 120;
 const WRAP_UP = LIVE_CALL_WRAP_UP_SECONDS;
 const DAY_SECONDS = 24 * 60 * 60;
-const LONGEST_SESSION_SECONDS = 2 * 60 * 60 + 60;
-const UNCONFIRMED_CLEANUP_SECONDS = 30;
+const LONGEST_CONNECTION_SECONDS = 62 * 60;
 
 function advance(seconds: number) {
   vi.setSystemTime(new Date(Date.now() + seconds * MS_PER_SECOND));
@@ -50,8 +47,8 @@ async function learner(options: Parameters<typeof liveCallFixture>[0] = {}) {
   return fixture;
 }
 
-function reserve(conversationId: string, input?: { takeover?: boolean }) {
-  return connectLanguageConversation({ conversationId, input, scheduleDeadline: async () => null });
+function reserve(conversationId: string) {
+  return connectLanguageConversation({ conversationId, scheduleDeadline: async () => null });
 }
 
 async function reserved(conversationId: string): Promise<LanguageConversationSetup> {
@@ -69,11 +66,7 @@ function offer(
   conversationId: string,
   turns?: ConversationTurn[],
 ) {
-  return redeemLiveCallSdp({
-    connectionId,
-    conversationId,
-    input: { sdp: "test-offer", sessionConfig: { providerOptions: { zoonk: { turns } } } },
-  });
+  return redeemLiveCallSdp({ connectionId, conversationId, input: { sdp: "test-offer", turns } });
 }
 
 const CALL_SO_FAR: ConversationTurn[] = [
@@ -145,11 +138,15 @@ function noGoodbye() {
   });
 }
 
-/** Connects, talks through the talk time and its wrap-up, and lets the deadline hang up. */
+function hangUp({ connectionId }: LanguageConversationSetup, conversationId: string) {
+  return endLanguageConversationConnection({ connectionId, conversationId });
+}
+
+/** Connects, talks through the talk time and its wrap-up, and hangs up at the hard stop. */
 async function runWholeCall(conversationId: string): Promise<LanguageConversationSetup> {
   const setup = await live(conversationId);
   advance(setup.seconds);
-  await endLiveCall({ connectionId: setup.connectionId, reason: "deadline" });
+  await hangUp(setup, conversationId);
   return setup;
 }
 
@@ -171,15 +168,8 @@ async function costMicrosSpent(userId: string): Promise<number | null> {
   return _sum.costMicros;
 }
 
-/** What OpenAI's hangup has answered for sessions it had already closed. */
-function unconfirmedHangUp() {
-  vi.mocked(hangUpLiveCallSession).mockRejectedValueOnce(
-    new Error("The provider didn't hang up the Live session (503)"),
-  );
-}
-
 function pendingCreation() {
-  const creation = Promise.withResolvers<LiveCallSession>();
+  const creation = Promise.withResolvers<string>();
   vi.mocked(createLiveCallSession).mockReturnValueOnce(creation.promise);
   return creation;
 }
@@ -189,14 +179,12 @@ describe("live calls", () => {
     freezeClock();
     vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
     vi.mocked(isLiveCallAvailable).mockReturnValue(true);
-    vi.mocked(hangUpLiveCallSession).mockReset();
+    vi.mocked(closeLiveCallSession).mockReset().mockResolvedValue("ended");
+    vi.mocked(connectLiveCallSession).mockReset().mockResolvedValue("test-answer");
 
     vi.mocked(createLiveCallSession)
       .mockReset()
-      .mockImplementation(async () => ({
-        sdp: "test-answer",
-        sessionId: `session-${crypto.randomUUID()}`,
-      }));
+      .mockImplementation(async () => `session-${crypto.randomUUID()}`);
   });
 
   it.each([
@@ -222,12 +210,8 @@ describe("live calls", () => {
 
       const setup = await live(conversation.id);
 
-      expect(setup.script.cues.opening.text).toContain(greeting);
-
-      expect(lastCreation()).toMatchObject({
-        greeting: expect.stringContaining(greeting),
-        instructions: expect.stringContaining(rule),
-      });
+      expect(setup.script.cues.opening).toContain(greeting);
+      expect(lastCreation()?.instructions).toContain(rule);
     },
   );
 
@@ -253,7 +237,7 @@ describe("live calls", () => {
     });
 
     advance(TWO_MINUTES + WRAP_UP);
-    await endLiveCall({ connectionId: setup.connectionId, reason: "deadline" });
+    await hangUp(setup, conversation.id);
 
     await expect(reserve(conversation.id)).resolves.toStrictEqual({
       limit: { limit: TWO_MINUTES, period: "day", resource: "callSeconds", tier: "free" },
@@ -294,7 +278,7 @@ describe("live calls", () => {
     });
 
     advance(second.seconds);
-    await endLiveCall({ connectionId: second.connectionId, reason: "deadline" });
+    await hangUp(second, conversation.id);
 
     await expect(reserve(conversation.id)).resolves.toStrictEqual({
       limit: { limit: TWO_MINUTES, period: "day", resource: "callSeconds", tier: "free" },
@@ -336,10 +320,9 @@ describe("live calls", () => {
       status: "ready",
     });
 
-    expect(reconnected.script.cues.opening.text).toContain("you got cut off");
+    expect(reconnected.script.cues.opening).toContain("you got cut off");
 
     expect(lastCreation()).toMatchObject({
-      greeting: reconnected.script.cues.opening.text,
       instructions: expect.stringContaining("The call dropped and the learner called you back."),
       turns: CALL_SO_FAR,
     });
@@ -355,10 +338,9 @@ describe("live calls", () => {
       status: "ready",
     });
 
-    expect(first.script.cues.opening.text).toContain("Greet the caller now");
+    expect(first.script.cues.opening).toContain("Greet the caller now");
 
     expect(lastCreation()).toMatchObject({
-      greeting: first.script.cues.opening.text,
       instructions: expect.stringContaining("Start the conversation with this line"),
       turns: [],
     });
@@ -395,15 +377,17 @@ describe("live calls", () => {
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
   });
 
-  it("[1] opens no talk window for a session OpenAI refused to create, so the next call is a new start", async () => {
+  it("[1] opens no talk window for a call Google refused, so the next call is a new start", async () => {
     const { conversation, user } = await learner();
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 80, userId: user.id });
     const refused = await reserved(conversation.id);
 
-    vi.mocked(createLiveCallSession).mockRejectedValueOnce(new LiveCallCreationRefusedError(429));
+    vi.mocked(createLiveCallSession).mockRejectedValueOnce(
+      new Error("Google refused the call (429)"),
+    );
 
     await expect(offer(refused, conversation.id)).resolves.toStrictEqual({
-      error: expect.any(LiveCallCreationRefusedError),
+      error: expect.any(Error),
       status: "retryable",
     });
 
@@ -457,37 +441,33 @@ describe("live calls", () => {
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "conversationEnded" });
   });
 
-  it("[1] hangs up at the deadline after the wrap-up and charges the learner only the talk time, even when the hangup confirms late", async () => {
+  it("[1] charges the learner only the talk time, and the call's cost until Google says it's over", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
     const { providerSessionId } = await connection(setup.connectionId);
 
     advance(TWO_MINUTES + WRAP_UP);
 
-    vi.mocked(hangUpLiveCallSession).mockImplementationOnce(async () => {
+    vi.mocked(closeLiveCallSession).mockImplementationOnce(async () => {
       advance(20);
-      return "hungUp";
+      return "ended";
     });
 
-    await expect(
-      endLiveCall({ connectionId: setup.connectionId, reason: "deadline" }),
-    ).resolves.toStrictEqual({ status: "ended" });
+    await expect(hangUp(setup, conversation.id)).resolves.toStrictEqual({ status: "ended" });
 
-    expect(hangUpLiveCallSession).toHaveBeenCalledExactlyOnceWith(providerSessionId);
+    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith(providerSessionId);
+
+    const costMicros = getLiveCallCostMicros(TWO_MINUTES + WRAP_UP + 20);
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(TWO_MINUTES + WRAP_UP + 20),
-      endReason: "deadline",
-      endUnconfirmed: false,
+      costMicros,
+      endReason: "learner",
       state: "ended",
     });
 
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(TWO_MINUTES + WRAP_UP + 20),
-      seconds: TWO_MINUTES,
-    });
+    ).resolves.toMatchObject({ costMicros, seconds: TWO_MINUTES });
   });
 
   it("[1] charges a call that connected late only the part of its talk time it was live, when it ends in the wrap-up", async () => {
@@ -512,7 +492,7 @@ describe("live calls", () => {
     });
   });
 
-  it("[1] keeps only the talk time when a session that ended on its own was last active in the wrap-up", async () => {
+  it("[1] keeps only the talk time when an app that vanished was last active in the wrap-up", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
 
@@ -524,7 +504,6 @@ describe("live calls", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     advance(20);
-    vi.mocked(hangUpLiveCallSession).mockResolvedValueOnce("alreadyEnded");
 
     await expect(
       endLiveCall({ connectionId: setup.connectionId, reason: "deadline" }),
@@ -629,24 +608,23 @@ describe("live calls", () => {
     await expect(callSecondsUsed(user.id)).resolves.toBe(3 * TWO_MINUTES);
   });
 
-  it("[1] keeps none of the learner's time when the app left before the call was used and OpenAI already ended its session", async () => {
+  it("[1] keeps none of the learner's time when the app vanished before the call was used", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
 
     advance(TWO_MINUTES);
-    vi.mocked(hangUpLiveCallSession).mockResolvedValueOnce("alreadyEnded");
 
     await expect(
       endLiveCall({ connectionId: setup.connectionId, reason: "deadline" }),
     ).resolves.toStrictEqual({ status: "ended" });
 
-    // Its cost still counts the clock: nothing says when OpenAI stopped billing.
+    // Its cost still counts the clock: nothing says when the app vanished.
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
     ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(TWO_MINUTES), seconds: 0 });
   });
 
-  it("[1] keeps the learner's time up to the call's last check when its session ended on its own", async () => {
+  it("[1] keeps a dropped call's time up to its last check when the learner calls back", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
 
@@ -658,7 +636,6 @@ describe("live calls", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     advance(60);
-    vi.mocked(hangUpLiveCallSession).mockResolvedValueOnce("alreadyEnded");
     await reserved(conversation.id);
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
@@ -712,79 +689,57 @@ describe("live calls", () => {
     expect(createLiveCallSession).toHaveBeenCalledOnce();
   });
 
-  it("[2] settles once when the learner's End and the deadline race", async () => {
+  it("[2] settles once when the learner's End is sent twice at once", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
 
     advance(60);
 
-    await Promise.all([
-      endLanguageConversationConnection({
-        connectionId: setup.connectionId,
-        conversationId: conversation.id,
-      }),
-      endLiveCall({ connectionId: setup.connectionId, reason: "deadline" }),
-    ]);
+    await Promise.all([hangUp(setup, conversation.id), hangUp(setup, conversation.id)]);
 
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
     ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(60), seconds: 60 });
   });
 
-  it("[2] makes a start wait while a creation is in flight, then hangs that session up once it exists", async () => {
-    const { conversation, user } = await learner();
+  it.each(["another start", "an End"])(
+    "[2] never connects a call that %s ended while Google was creating it",
+    async (cause) => {
+      const { conversation, user } = await learner();
+      const setup = await reserved(conversation.id);
+      const creation = pendingCreation();
+      const offered = offer(setup, conversation.id);
+
+      await vi.waitFor(() => expect(createLiveCallSession).toHaveBeenCalledOnce());
+
+      await (cause === "an End" ? hangUp(setup, conversation.id) : reserved(conversation.id));
+      creation.resolve("session-late");
+
+      await expect(offered).resolves.toStrictEqual({ status: "previousConnectionClosing" });
+      expect(connectLiveCallSession).not.toHaveBeenCalled();
+
+      await expect(
+        usage({ connectionId: setup.connectionId, userId: user.id }),
+      ).resolves.toMatchObject({ costMicros: 0, seconds: 0 });
+    },
+  );
+
+  it("[2] keeps Google's answer from a call that was ended while it connected", async () => {
+    const { conversation } = await learner();
     const setup = await reserved(conversation.id);
-    const creation = pendingCreation();
-    const offered = offer(setup, conversation.id);
 
-    await vi.waitFor(() => expect(createLiveCallSession).toHaveBeenCalledOnce());
+    vi.mocked(connectLiveCallSession).mockImplementationOnce(async () => {
+      await hangUp(setup, conversation.id);
+      return "late-answer";
+    });
 
-    await expect(reserve(conversation.id)).resolves.toStrictEqual({
+    await expect(offer(setup, conversation.id)).resolves.toStrictEqual({
       status: "previousConnectionClosing",
     });
 
-    advance(3);
-    creation.resolve({ sdp: "late-answer", sessionId: "session-late" });
-
-    await expect(offered).resolves.toStrictEqual({ status: "previousConnectionClosing" });
-    expect(hangUpLiveCallSession).toHaveBeenCalledExactlyOnceWith("session-late");
-
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(3),
-      endReason: "reconnect",
-      providerSessionId: "session-late",
-      state: "ended",
-    });
-
-    await expect(
-      usage({ connectionId: setup.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ seconds: 0 });
-
-    await expect(reserve(conversation.id)).resolves.toMatchObject({ status: "ready" });
-  });
-
-  it("[2] honors an End during a creation the moment the session exists", async () => {
-    const { conversation } = await learner();
-    const setup = await reserved(conversation.id);
-    const creation = pendingCreation();
-    const offered = offer(setup, conversation.id);
-
-    await vi.waitFor(() => expect(createLiveCallSession).toHaveBeenCalledOnce());
-
-    await expect(
-      endLanguageConversationConnection({
-        connectionId: setup.connectionId,
-        conversationId: conversation.id,
-      }),
-    ).resolves.toStrictEqual({ status: "previousConnectionClosing" });
-
-    creation.resolve({ sdp: "late-answer", sessionId: "session-ended-early" });
-
-    await expect(offered).resolves.toStrictEqual({ status: "previousConnectionClosing" });
-    expect(hangUpLiveCallSession).toHaveBeenCalledExactlyOnceWith("session-ended-early");
-
-    await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      endReason: "learner",
+      costMicros: 0,
+      startedAt: null,
       state: "ended",
     });
   });
@@ -807,117 +762,118 @@ describe("live calls", () => {
     ).resolves.toMatchObject({ seconds: 30 });
   });
 
-  it("[2] needs takeover to end the learner's call in another conversation", async () => {
+  it("[2] refuses a start while the learner's call in another conversation is still held, and leaves that call alone", async () => {
     const { conversation, user } = await learner();
     const first = await live(conversation.id);
     const other = await anotherLiveConversation({ userId: user.id });
 
+    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+
     await expect(reserve(other.id)).resolves.toStrictEqual({
-      connectionId: first.connectionId,
       conversationId: conversation.id,
       status: "callInProgress",
     });
 
-    await expect(reserve(other.id, { takeover: true })).resolves.toMatchObject({ status: "ready" });
+    await expect(connection(first.connectionId)).resolves.toMatchObject({ state: "live" });
 
-    await expect(connection(first.connectionId)).resolves.toMatchObject({
-      endReason: "takeover",
-      state: "ended",
-    });
+    vi.mocked(closeLiveCallSession).mockResolvedValue("ended");
+
+    await expect(reserve(other.id)).resolves.toMatchObject({ status: "ready" });
   });
 
-  it("[2] connects the learner again after a hangup OpenAI didn't confirm, ending the old call unconfirmed at a bounded cost", async () => {
+  it("[2] lets a learner call back at once while Google still holds the call that dropped, and never holds a third", async () => {
     const { conversation, user } = await learner();
     const first = await live(conversation.id);
 
     advance(30);
-    unconfirmedHangUp();
+    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    const second = await live(conversation.id);
 
-    await expect(reserve(conversation.id)).resolves.toMatchObject({ status: "ready" });
+    expect(second.continuesCall).toBe(true);
 
-    await expect(connection(first.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(30 + UNCONFIRMED_CLEANUP_SECONDS),
-      endReason: "reconnect",
-      endUnconfirmed: true,
-      state: "ended",
+    advance(10);
+
+    await expect(reserve(conversation.id)).resolves.toStrictEqual({
+      status: "previousConnectionClosing",
     });
+
+    vi.mocked(closeLiveCallSession).mockResolvedValue("ended");
+    await endLiveCall({ connectionId: first.connectionId, reason: "deadline" });
 
     await expect(
       usage({ connectionId: first.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ seconds: 30 });
-
-    const other = await anotherLiveConversation({ userId: user.id });
-    unconfirmedHangUp();
-
-    await expect(reserve(other.id, { takeover: true })).resolves.toMatchObject({ status: "ready" });
+    ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(40), seconds: 40 });
   });
 
-  it("[2] ends a call at its deadline when OpenAI doesn't confirm the hangup, without trying again", async () => {
+  it("[2] keeps a call that says it ended but is still held running, on the learner's time too", async () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
 
-    advance(setup.seconds);
-    unconfirmedHangUp();
+    advance(1);
+    vi.mocked(closeLiveCallSession).mockResolvedValue("held");
+    await hangUp(setup, conversation.id);
+    advance(TWO_MINUTES);
+    await endLiveCall({ connectionId: setup.connectionId, reason: "deadline" });
 
-    await expect(
-      endLiveCall({ connectionId: setup.connectionId, reason: "deadline" }),
-    ).resolves.toStrictEqual({ status: "ended" });
+    await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "live" });
 
-    expect(hangUpLiveCallSession).toHaveBeenCalledOnce();
-
-    await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(setup.seconds + UNCONFIRMED_CLEANUP_SECONDS),
-      endUnconfirmed: true,
-      state: "ended",
-    });
+    advance(TWO_MINUTES);
+    vi.mocked(closeLiveCallSession).mockResolvedValue("ended");
+    await endLiveCall({ connectionId: setup.connectionId, reason: "deadline" });
 
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ seconds: TWO_MINUTES });
+    ).resolves.toMatchObject({
+      costMicros: getLiveCallCostMicros(1 + 2 * TWO_MINUTES),
+      seconds: TWO_MINUTES,
+    });
   });
 
-  it("[2] settles refused and unanswered creations", async () => {
-    const { conversation, user } = await learner();
+  it("[2] keeps a call open, and refuses the next one, when Google doesn't say whether it's over", async () => {
+    const { conversation } = await learner();
+    const setup = await live(conversation.id);
 
-    const refused = await reserved(conversation.id);
+    advance(30);
+    vi.mocked(closeLiveCallSession).mockRejectedValue(new Error("Google didn't say"));
 
-    vi.mocked(createLiveCallSession).mockRejectedValueOnce(new LiveCallCreationRefusedError(429));
+    await expect(hangUp(setup, conversation.id)).resolves.toStrictEqual({ status: "ended" });
 
-    await expect(offer(refused, conversation.id)).resolves.toStrictEqual({
-      error: expect.any(LiveCallCreationRefusedError),
-      status: "retryable",
-    });
-
-    await expect(connection(refused.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(0),
-      endReason: "refused",
-      state: "ended",
+    await expect(reserve(conversation.id)).resolves.toStrictEqual({
+      status: "previousConnectionClosing",
     });
 
     await expect(
-      usage({ connectionId: refused.connectionId, userId: user.id }),
-    ).resolves.toMatchObject({ costMicros: getLiveCallCostMicros(0), seconds: 0 });
+      endLiveCall({ connectionId: setup.connectionId, reason: "deadline" }),
+    ).rejects.toThrow("Google didn't say");
 
-    const unanswered = await reserved(conversation.id);
-
-    vi.mocked(createLiveCallSession).mockImplementationOnce(async () => {
-      advance(90);
-      throw new Error("The creation request timed out");
-    });
-
-    await expect(offer(unanswered, conversation.id)).resolves.toStrictEqual({
-      error: expect.any(Error),
-      status: "retryable",
-    });
-
-    const held = getLiveCallReservationMicros(TWO_MINUTES);
-
-    await expect(connection(unanswered.connectionId)).resolves.toMatchObject({
-      costMicros: Math.max(held, getLiveCallCostMicros(90)),
-      endReason: "failed",
-      state: "ended",
-    });
+    await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "live" });
   });
+
+  it.each([createLiveCallSession, connectLiveCallSession])(
+    "[2] ends a start Google failed at no cost, so the learner can try again",
+    async (step) => {
+      const { conversation, user } = await learner();
+      const setup = await reserved(conversation.id);
+
+      vi.mocked(step).mockRejectedValueOnce(new Error("Google refused the call (502)"));
+
+      await expect(offer(setup, conversation.id)).resolves.toStrictEqual({
+        error: expect.any(Error),
+        status: "retryable",
+      });
+
+      await expect(connection(setup.connectionId)).resolves.toMatchObject({
+        endReason: "failed",
+        state: "ended",
+      });
+
+      await expect(
+        usage({ connectionId: setup.connectionId, userId: user.id }),
+      ).resolves.toMatchObject({ costMicros: 0, seconds: 0 });
+
+      await expect(live(conversation.id)).resolves.toMatchObject({ talkSeconds: TWO_MINUTES });
+    },
+  );
 
   it("[2] keeps the day's connection cap", async () => {
     const { conversation, user } = await learner();
@@ -931,38 +887,6 @@ describe("live calls", () => {
     await expect(reserve(conversation.id)).resolves.toStrictEqual({
       period: "day",
       status: "connectionLimitReached",
-    });
-  });
-
-  it("[F3] counts a creation that never named its session at the larger of its reservation and the clock", async () => {
-    const { conversation } = await learner();
-    const setup = await reserved(conversation.id);
-    const creation = pendingCreation();
-    const offered = offer(setup, conversation.id);
-
-    await vi.waitFor(() => expect(createLiveCallSession).toHaveBeenCalledOnce());
-    advance(300);
-
-    const { startedAt } = await connection(setup.connectionId);
-
-    const clock = getLiveCallCostMicros(
-      Math.ceil((Date.now() - Number(startedAt)) / MS_PER_SECOND),
-    );
-
-    expect(clock).toBeGreaterThan(getLiveCallReservationMicros(TWO_MINUTES));
-
-    const starting = await connection(setup.connectionId);
-
-    expect(starting.state).toBe("starting");
-    expect(getCallExposureMicros({ connection: starting, now: new Date() })).toBe(clock);
-
-    creation.reject(new Error("The creation request timed out"));
-
-    await expect(offered).resolves.toStrictEqual({ error: expect.any(Error), status: "retryable" });
-
-    await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: clock,
-      state: "ended",
     });
   });
 
@@ -991,7 +915,7 @@ describe("live calls", () => {
     ).resolves.toMatchObject({ costMicros: 0, seconds: 0 });
   });
 
-  it("[2] settles a call left open for a month at most a session's longest life", async () => {
+  it("[2] settles a call left open for a month at most Google's longest connection", async () => {
     const { conversation } = await learner({ plus: true });
     const setup = await live(conversation.id);
 
@@ -1002,7 +926,7 @@ describe("live calls", () => {
     ).resolves.toStrictEqual({ status: "ended" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallCostMicros(LONGEST_SESSION_SECONDS),
+      costMicros: getLiveCallCostMicros(LONGEST_CONNECTION_SECONDS),
       state: "ended",
     });
 
@@ -1027,7 +951,7 @@ describe("live calls", () => {
     });
   });
 
-  it("[1][2] settles a creation the server never finished, by estimate, at its deadline", async () => {
+  it("[1][2] settles a start the server never finished, at no cost, at its deadline", async () => {
     const { conversation } = await learner();
     const setup = await reserved(conversation.id);
     pendingCreation();
@@ -1041,12 +965,11 @@ describe("live calls", () => {
     ).resolves.toStrictEqual({ status: "ended" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
-      costMicros: getLiveCallReservationMicros(TWO_MINUTES),
-      endReason: "deadline",
+      costMicros: 0,
       state: "ended",
     });
 
-    expect(hangUpLiveCallSession).not.toHaveBeenCalled();
+    expect(closeLiveCallSession).not.toHaveBeenCalled();
   });
 
   it("refuses a practice call's start while calls are paused, before writing it", async () => {
@@ -1063,7 +986,7 @@ describe("live calls", () => {
     );
   });
 
-  it("[4] pauses calls at Connect and at the SDP step without an OpenAI key", async () => {
+  it("[4] pauses calls at Connect and at the SDP step without a Google key", async () => {
     const { conversation } = await learner();
     const setup = await reserved(conversation.id);
 

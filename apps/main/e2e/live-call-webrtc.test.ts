@@ -333,7 +333,7 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
       kind: "checkpoint",
       language: "pt",
       level: "A2",
-      liveModel: "openai/gpt-live-1.1",
+      liveModel: "google/gemini-live-1",
       minutes: 1,
       scenario: RENTING_SCENARIO,
       targetLanguage: "en",

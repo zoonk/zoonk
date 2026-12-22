@@ -217,7 +217,6 @@
     "./language/conversations/get-language-conversation": "./src/language/conversations/get-language-conversation.ts",
     "./language/conversations/list-calls": "./src/language/conversations/list-calls.ts",
     "./language/conversations/list-unit-calls": "./src/language/conversations/list-unit-calls.ts",
-    "./language/conversations/live-call-contract": "./src/language/conversations/live-call-contract.ts",
     "./language/conversations/prepare-call": "./src/language/conversations/prepare-call.ts",
     "./language/conversations/prepare-language-calls": "./src/language/conversations/prepare-language-calls.ts",
     "./language/conversations/redeem-live-call-sdp": "./src/language/conversations/redeem-live-call-sdp.ts",

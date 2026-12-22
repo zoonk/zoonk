@@ -18,14 +18,12 @@ import { hasLocale } from "next-intl";
 import { revalidatePath } from "next/cache";
 import { readConnectionRefusal } from "./connection-refusal";
 
-/** Reserves through the API so every transport has a durable deadline receipt before SDP. */
+/** Reserves through the API, which settles the call even when this browser vanishes. */
 export async function connectConversationAction({
   conversationId,
-  input,
   locale,
 }: {
   conversationId: string;
-  input?: { takeover?: boolean };
   locale: string;
 }): Promise<ConversationConnection> {
   if (!hasLocale(routing.locales, locale)) {
@@ -33,7 +31,6 @@ export async function connectConversationAction({
   }
 
   const response = await postAsLearner({
-    body: input ?? {},
     path: `/v1/language-conversations/${conversationId}/connections`,
   });
 
@@ -59,27 +56,13 @@ export async function connectConversationAction({
   };
 }
 
-/** An uncertain hangup stays retryable. */
 export async function endConversationConnectionAction(
   conversationId: string,
   connectionId: string,
-) {
-  const response = await postAsLearner({
+): Promise<void> {
+  await postAsLearner({
     path: `/v1/language-conversations/${conversationId}/connections/${connectionId}/end`,
   });
-
-  if (response.ok) {
-    return {
-      endedAtDeadline: getString(response.json, "endReason") === "deadline",
-      status: "closed",
-    } as const;
-  }
-
-  const refusal = readConnectionRefusal(response.json);
-
-  return {
-    status: refusal.status === "previousConnectionClosing" ? refusal.status : "failed",
-  } as const;
 }
 
 export async function checkObjectivesAction(
@@ -110,7 +93,7 @@ export async function completeConversationAction(
   input: unknown,
 ): Promise<
   | { conversation: CompletedLanguageConversation; status: "completed" }
-  | { status: "ended" | "failed" | "takenOver" }
+  | { status: "ended" | "failed" }
 > {
   const parsed = languageConversationCompletionInputSchema.safeParse(input);
 
@@ -127,10 +110,6 @@ export async function completeConversationAction(
   if (!response.ok) {
     const error = isJsonObject(response.json) ? response.json.error : null;
     const code = getString(error, "code");
-
-    if (code === "CALL_TAKEN_OVER") {
-      return { status: "takenOver" };
-    }
 
     if (code === "CONVERSATION_ENDED") {
       return { status: "ended" };

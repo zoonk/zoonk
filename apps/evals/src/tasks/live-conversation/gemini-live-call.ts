@@ -218,7 +218,7 @@ export async function openGeminiLiveCall({
 
   const sendCue = (cue: LiveCallCue) =>
     sendJson({
-      clientContent: { turnComplete: true, turns: [{ parts: [{ text: cue.text }], role: "user" }] },
+      clientContent: { turnComplete: true, turns: [{ parts: [{ text: cue }], role: "user" }] },
     });
 
   socket.addEventListener("message", (message) => {

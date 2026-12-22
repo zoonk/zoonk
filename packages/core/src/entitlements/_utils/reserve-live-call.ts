@@ -21,11 +21,14 @@ import { getUsagePeriodStarts } from "./usage-periods";
 
 const SECONDS_PER_MINUTE = 60;
 
+/** A dropped call Google still holds; a second would let a tampered app hold calls side by side. */
+const MAX_HELD_CALLS = 1;
+
 type RequestedCall = { reconnect: boolean; seconds: number };
 
 /**
  * A call that connected finishes, so a reconnect keeps what's left of its talk window, whatever the
- * allowance; a connection with no provider session started nothing. A connection made inside a
+ * allowance; a connection that never got its answer started nothing. A connection made inside a
  * window continues it, one made after opens a new one. Once the window is over, a checkpoint has
  * ended and other calls start over.
  */
@@ -40,7 +43,7 @@ async function requestCall({
 }): Promise<RequestedCall | null> {
   const connected = await transaction.liveCallConnection.findMany({
     orderBy: { createdAt: "asc" },
-    where: { conversationId: conversation.id, providerSessionId: { not: null } },
+    where: { conversationId: conversation.id, startedAt: { not: null } },
   });
 
   const windowEndsAt = connected.reduce<number | null>(
@@ -81,27 +84,26 @@ async function clearOpenConnection({
   });
 
   const reservations = open.filter((connection) => connection.state === "reserved");
-  const running = open.find((connection) => connection.state !== "reserved");
+  const running = open.filter((connection) => connection.state !== "reserved");
+  const elsewhere = running.find((connection) => connection.conversationId !== conversationId);
 
   await Promise.all(
     reservations.map((connection) =>
       settleLiveCall({
         connection,
-        ...getEndingCharge({ connection, now }),
-        endReason: connection.conversationId === conversationId ? "reconnect" : "takeover",
+        ...getEndingCharge({ connection, liveUntil: now, now }),
+        endReason: "reconnect",
         now,
         transaction,
       }),
     ),
   );
 
-  if (!running) {
-    return null;
+  if (elsewhere) {
+    return { conversationId: elsewhere.conversationId, status: "callInProgress" };
   }
 
-  return running.state === "live" && running.conversationId !== conversationId
-    ? { connectionId: running.id, conversationId: running.conversationId, status: "callInProgress" }
-    : { status: "previousConnectionClosing" };
+  return running.length > MAX_HELD_CALLS ? { status: "previousConnectionClosing" } : null;
 }
 
 async function newConnectionId(transaction: TransactionClient): Promise<string> {

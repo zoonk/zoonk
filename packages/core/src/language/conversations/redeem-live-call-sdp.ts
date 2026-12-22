@@ -1,35 +1,32 @@
 import "server-only";
-import { LiveCallCreationRefusedError } from "@zoonk/ai/tasks/language/live-call-creation";
 import {
+  connectLiveCallSession,
   createLiveCallSession,
-  hangUpLiveCallSession,
   isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
 import {
   LIVE_CONVERSATION_MODEL,
+  type LiveConversationVoice,
   getLiveConversationVoice,
 } from "@zoonk/ai/tasks/language/live-conversation-models";
-import { type LiveCallConnection, prisma } from "@zoonk/db";
+import { type LiveCallConnection } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { getStoredScript } from "@zoonk/utils/reading-script";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { refreshLiveCallViewer } from "../../entitlements/_utils/live-call-viewer";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
-import { getLiveCallCostMicros } from "../../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readCallNote } from "../../memory/call-fact";
 import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/reader-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
-import { getEndingCharge, isWithinConnectWindow } from "./_utils/live-call-money";
+import { isWithinConnectWindow } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { settleLiveCall } from "./_utils/settle-live-call";
-import { type LiveCallSdpInput } from "./conversation-contract";
+import { type ConversationTurn, type LiveCallSdpInput } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 
 export type RedeemLiveCallSdpResult =
-  | { sdp: string; sessionId: string; status: "ready" }
+  | { sdp: string; status: "ready" }
   | {
       status:
         | "unauthorized"
@@ -53,10 +50,9 @@ type Prepared =
   | Refusal
   | {
       connection: OwnedLiveCallConnection;
-      greeting: string;
       instructions: string;
       status: "prepared";
-      voice: string;
+      voice: LiveConversationVoice;
     };
 
 function unusableReservation({
@@ -131,95 +127,99 @@ async function prepareCreation({
     }
 
     const starting = await transaction.liveCallConnection.update({
-      data: { startedAt: lockedAt, state: "starting" },
+      data: { state: "starting" },
       where: { id: connection.id },
     });
 
-    const { instructions, script } = buildCall(starting.continuesCall);
+    const { instructions } = buildCall(starting.continuesCall);
 
     return {
       connection: { ...starting, userId },
-      greeting: script.cues.opening.text,
       instructions,
       status: "prepared" as const,
-      voice: getLiveConversationVoice(conversation.targetLanguage),
+      voice: getLiveConversationVoice(conversation),
     };
   });
 }
 
-async function settleFailedCreation({
-  connection,
-  refused,
-}: {
-  connection: OwnedLiveCallConnection;
-  refused: boolean;
-}): Promise<void> {
-  await prisma.$transaction(async (transaction) => {
-    await lockUsageForViewer({ transaction, userId: connection.userId });
+type StartingCall = { connectionId: string; userId: string };
 
-    const current = await transaction.liveCallConnection.findUniqueOrThrow({
+/** Moves a start on only while nothing ended it: an unconnected session costs nothing, so it's left. */
+async function moveStart({
+  connectionId,
+  data,
+  userId,
+}: StartingCall & {
+  data: Partial<Pick<LiveCallConnection, "providerSessionId" | "startedAt" | "state">>;
+}): Promise<boolean> {
+  return writeLearnerChange<boolean>({ userId }, async (transaction) => {
+    await lockUsageForViewer({ transaction, userId });
+
+    const connection = await transaction.liveCallConnection.findUniqueOrThrow({
+      where: { id: connectionId },
+    });
+
+    const conversation = await transaction.languageConversation.findUnique({
+      where: { id: connection.conversationId },
+    });
+
+    if (
+      connection.state !== "starting" ||
+      conversation?.status !== "ready" ||
+      conversation.reviewRunId !== null
+    ) {
+      return unchanged(false);
+    }
+
+    const { startedAt } = await transaction.liveCallConnection.update({
+      data,
       where: { id: connection.id },
     });
 
-    if (current.providerSessionId) {
-      return;
+    if (startedAt) {
+      await transaction.languageConversation.updateMany({
+        data: { liveModel: LIVE_CONVERSATION_MODEL, startedAt },
+        where: { id: conversation.id, startedAt: null },
+      });
     }
 
-    const now = new Date();
-
-    await settleLiveCall({
-      connection: current,
-      ...(refused
-        ? { costMicros: getLiveCallCostMicros(0), learnerSeconds: 0 }
-        : getEndingCharge({ connection: current, now })),
-      endReason: refused ? "refused" : "failed",
-      now,
-      transaction,
-    });
+    return true;
   });
-
-  revalidateCacheTags([getAllowanceCacheTag(connection.userId)]);
 }
 
-type Created = { status: "live" } | { settled: boolean; status: "unwanted" };
+async function abandonStart({ connectionId }: Pick<StartingCall, "connectionId">) {
+  const ended = await safeAsync(() => endLiveCall({ connectionId, reason: "failed" }));
 
-async function recordCreatedSession({
-  connection,
-  providerSessionId,
+  if (ended.error) {
+    logWarning("[live-calls] A call that didn't start stays open until its deadline:", {
+      connectionId,
+      error: ended.error,
+    });
+  }
+}
+
+/** The answer's `sdp`, or null when the call was ended while it was starting. */
+async function connectApp({
+  prepared,
+  sdp,
+  turns,
 }: {
-  connection: OwnedLiveCallConnection;
-  providerSessionId: string;
-}): Promise<Created> {
-  return writeLearnerChange<Created>({ userId: connection.userId }, async (transaction) => {
-    await lockUsageForViewer({ transaction, userId: connection.userId });
+  prepared: Extract<Prepared, { status: "prepared" }>;
+  sdp: string;
+  turns: readonly ConversationTurn[];
+}): Promise<string | null> {
+  const { connection, instructions, voice } = prepared;
+  const start = { connectionId: connection.id, userId: connection.userId };
+  const sessionId = await createLiveCallSession({ instructions, turns, voice });
 
-    const [current, conversation] = await Promise.all([
-      transaction.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
-      transaction.languageConversation.findUnique({ where: { id: connection.conversationId } }),
-    ]);
+  // Saved before the app can connect, so no call Google bills is one we can't name.
+  if (!(await moveStart({ ...start, data: { providerSessionId: sessionId } }))) {
+    return null;
+  }
 
-    const wanted =
-      current.state === "starting" &&
-      current.endReason === null &&
-      conversation?.status === "ready" &&
-      conversation.reviewRunId === null;
-
-    await transaction.liveCallConnection.update({
-      data: { providerSessionId, ...(wanted ? { state: "live" as const } : {}) },
-      where: { id: current.id },
-    });
-
-    if (!wanted) {
-      return { settled: current.state === "ended", status: "unwanted" };
-    }
-
-    await transaction.languageConversation.updateMany({
-      data: { liveModel: LIVE_CONVERSATION_MODEL, startedAt: current.startedAt },
-      where: { id: current.conversationId, startedAt: null },
-    });
-
-    return { status: "live" };
-  });
+  const answer = await connectLiveCallSession({ sdp, sessionId });
+  const live = await moveStart({ ...start, data: { startedAt: new Date(), state: "live" } });
+  return live ? answer : null;
 }
 
 export async function redeemLiveCallSdp({
@@ -248,47 +248,21 @@ export async function redeemLiveCallSdp({
     return prepared;
   }
 
-  const { connection } = prepared;
-
-  const created = await safeAsync(() =>
-    createLiveCallSession({
-      greeting: prepared.greeting,
-      instructions: prepared.instructions,
+  const connected = await safeAsync(() =>
+    connectApp({
+      prepared,
       sdp: input.sdp,
-      turns: connection.continuesCall
-        ? (input.sessionConfig?.providerOptions?.zoonk?.turns ?? [])
-        : [],
-      voice: prepared.voice,
+      turns: prepared.connection.continuesCall ? (input.turns ?? []) : [],
     }),
   );
 
-  if (!created.data) {
-    await settleFailedCreation({
-      connection,
-      refused: created.error instanceof LiveCallCreationRefusedError,
-    });
-
-    return { error: created.error, status: "retryable" };
+  if (connected.data) {
+    return { sdp: connected.data, status: "ready" };
   }
 
-  const { sessionId } = created.data;
+  await abandonStart({ connectionId });
 
-  const recorded = await safeAsync(() =>
-    recordCreatedSession({ connection, providerSessionId: sessionId }),
-  );
-
-  if (recorded.error) {
-    await safeAsync(() => hangUpLiveCallSession(sessionId));
-    throw recorded.error;
-  }
-
-  if (recorded.data.status === "unwanted") {
-    await (recorded.data.settled
-      ? safeAsync(() => hangUpLiveCallSession(sessionId))
-      : endLiveCall({ connectionId, reason: "completion" }));
-
-    return { status: "previousConnectionClosing" };
-  }
-
-  return { ...created.data, status: "ready" };
+  return connected.error
+    ? { error: connected.error, status: "retryable" }
+    : { status: "previousConnectionClosing" };
 }

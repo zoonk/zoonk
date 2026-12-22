@@ -3,7 +3,7 @@ import {
   type LanguageConversationView,
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type TranscriptTurn, getSpokenMs, toConversationTurns } from "./live-call-transcript";
+import { type TranscriptTurn, toConversationTurns } from "./live-call-transcript";
 
 /**
  * What "Call again" hands the next connection, in memory only, once a connection of the call went
@@ -31,18 +31,16 @@ export function newCallSoFar(conversation: LanguageConversationView): CallSoFar 
   };
 }
 
-/**
- * Earlier turns lose their timestamps, so the next session's words start turns of their own and
- * each connection's speech counts once.
- */
+/** Earlier turns lose their transcript, so the next session's words start turns of their own. */
 export function carryCallSoFar({
   before,
   connectionId,
   examCuesSent,
   live,
   metLabels,
+  spokenMs,
   turns,
-}: Omit<CallSoFar, "spokenMs"> & { before: CallSoFar; live: boolean }): CallSoFar {
+}: CallSoFar & { before: CallSoFar; live: boolean }): CallSoFar {
   if (!live && before.connectionId === null) {
     return startCallOver(before);
   }
@@ -51,13 +49,8 @@ export function carryCallSoFar({
     connectionId: connectionId ?? before.connectionId,
     examCuesSent,
     metLabels,
-    spokenMs: before.spokenMs + getSpokenMs(turns),
-    turns: turns.map((turn) => ({
-      endMs: null,
-      speaker: turn.speaker,
-      startMs: null,
-      text: turn.text,
-    })),
+    spokenMs: before.spokenMs + spokenMs,
+    turns: turns.map((turn) => ({ ...turn, transcriptId: null })),
   };
 }
 

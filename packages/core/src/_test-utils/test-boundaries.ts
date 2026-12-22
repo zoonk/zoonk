@@ -110,8 +110,9 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/language-lesson-check": { checkLanguageLesson: vi.fn() },
   "@zoonk/ai/tasks/language/level-test-bank": { generateLevelTestBankPart: vi.fn() },
   "@zoonk/ai/tasks/language/live-call-session": {
+    closeLiveCallSession: vi.fn(),
+    connectLiveCallSession: vi.fn(),
     createLiveCallSession: vi.fn(),
-    hangUpLiveCallSession: vi.fn(),
     isLiveCallAvailable: vi.fn(),
   },
   "@zoonk/ai/tasks/language/mistake-pattern": { findMistakePattern: vi.fn() },
@@ -173,10 +174,9 @@ export async function resetBoundaries(): Promise<void> {
   const liveCall = boundaries["@zoonk/ai/tasks/language/live-call-session"];
   liveCall.isLiveCallAvailable.mockReturnValue(true);
 
-  liveCall.createLiveCallSession.mockImplementation(async () => ({
-    sdp: "test-answer",
-    sessionId: `session-${crypto.randomUUID()}`,
-  }));
+  liveCall.closeLiveCallSession.mockResolvedValue("ended");
+  liveCall.connectLiveCallSession.mockResolvedValue("test-answer");
+  liveCall.createLiveCallSession.mockImplementation(async () => `session-${crypto.randomUUID()}`);
 
   nextHeaders.cookies.mockImplementation(async () => new Map());
   nextHeaders.headers.mockImplementation(async () => new Headers());

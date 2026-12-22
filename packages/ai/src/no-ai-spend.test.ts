@@ -23,10 +23,11 @@ describe("no AI spend", () => {
     vi.resetModules();
     vi.stubEnv("ZOONK_NO_AI_SPEND", "1");
     vi.stubEnv("OPENAI_API_KEY", "openai-test-key");
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "google-test-key");
     const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
     vi.stubGlobal("fetch", network);
 
-    const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { liveCallFetch }] =
+    const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { postLiveCall }] =
       await Promise.all([
         import("./gateway"),
         import("./direct-providers"),
@@ -46,7 +47,7 @@ describe("no AI spend", () => {
       /Direct provider calls are disabled during tests/u,
     );
 
-    await expect(liveCallFetch("https://api.openai.test/hangup")).rejects.toThrow(
+    await expect(postLiveCall({ body: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(
       /Direct provider calls are disabled during tests/u,
     );
 
@@ -63,10 +64,11 @@ describe("no AI spend", () => {
       vi.stubEnv("ZOONK_NO_AI_SPEND", value);
       vi.stubEnv("AI_GATEWAY_API_KEY", "gateway-test-key");
       vi.stubEnv("OPENAI_API_KEY", "openai-test-key");
+      vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "google-test-key");
       const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
       vi.stubGlobal("fetch", network);
 
-      const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { liveCallFetch }] =
+      const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { postLiveCall }] =
         await Promise.all([
           import("./gateway"),
           import("./direct-providers"),
@@ -87,7 +89,10 @@ describe("no AI spend", () => {
         blocked,
       );
 
-      await expect(liveCallFetch("https://api.openai.test/hangup")).rejects.toThrow(blocked);
+      await expect(postLiveCall({ body: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(
+        blocked,
+      );
+
       expect(network).not.toHaveBeenCalled();
     },
   );

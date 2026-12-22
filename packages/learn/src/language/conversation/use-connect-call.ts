@@ -1,11 +1,11 @@
 "use client";
 
 import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
-import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { type CallLength } from "./live-call-clock";
+import { type LiveCallEvent } from "./live-call-events";
 import { type LiveCallError, openCall, toConnectionError } from "./live-call-lifecycle";
 import { type LiveCallSession } from "./live-call-session";
 import { type SpeechSample } from "./speech-activity";
@@ -20,8 +20,6 @@ type Connection = ReturnType<typeof useCallConnection>;
  * server's answer into the call's length and the turns its offer carries.
  */
 export function useConnectCall({
-  endAtDeadline,
-  endedByServer,
   fail,
   handleEvent,
   hear,
@@ -36,10 +34,8 @@ export function useConnectCall({
   stopEnding,
   tappedAudio,
 }: {
-  endAtDeadline: () => void;
-  endedByServer: Connection["endedByServer"];
   fail: (error: LiveCallError, limit?: CallLimit | null) => void;
-  handleEvent: (session: LiveCallSession, event: RealtimeServerEvent, length: CallLength) => void;
+  handleEvent: (session: LiveCallSession, event: LiveCallEvent, length: CallLength) => void;
   hear: (sample: SpeechSample) => void;
   keepAudio: (audio: CallAudio) => boolean;
   keepSession: (session: LiveCallSession) => void;
@@ -58,13 +54,7 @@ export function useConnectCall({
   const attempt = useRef(0);
 
   const start = useCallback(
-    async ({
-      audio = null,
-      takeover = false,
-    }: {
-      audio?: CallAudio | null;
-      takeover?: boolean;
-    }) => {
+    async ({ audio = null }: { audio?: CallAudio | null }) => {
       const mine = attempt.current + 1;
       attempt.current = mine;
       const isCurrent = () => attempt.current === mine;
@@ -89,7 +79,7 @@ export function useConnectCall({
       }
 
       opened.audio.hear(hear);
-      const answer = await reserve({ isCurrent, takeover });
+      const answer = await reserve({ isCurrent });
 
       if (!answer || !isCurrent()) {
         return;
@@ -106,26 +96,18 @@ export function useConnectCall({
 
       const created: LiveCallSession = opened.live.createLiveCallSession({
         onEvent: (event) => handleEvent(created, event, length),
+        onLost: () => {
+          stopEnding();
+          fail(phaseRef.current === "live" ? "dropped" : "connect");
+        },
         sessionUrl: setup.sessionUrl,
         turns,
       });
 
-      opened.live.watchConnection({
-        endedByServer,
-        isOpen: () => phaseRef.current === "connecting" || phaseRef.current === "live",
-        onClosed: stopEnding,
-        onEnded: endAtDeadline,
-        onLost: () => fail(phaseRef.current === "live" ? "dropped" : "connect"),
-        session: created,
-      });
-
       keepSession(created);
-      // Failures arrive via the session's state (`watchConnection`); only a second connect rejects.
-      void created.connect({ stream: opened.audio.stream }).catch(() => null);
+      void created.connect(opened.audio.stream);
     },
     [
-      endAtDeadline,
-      endedByServer,
       fail,
       handleEvent,
       hear,
@@ -150,7 +132,7 @@ export function useConnectCall({
 }
 
 export function useFirstStart(
-  startWith: "intro" | "call" | "takeover",
+  startWith: "intro" | "call",
   start: ReturnType<typeof useConnectCall>["start"],
 ) {
   // The start waits a microtask the cleanup cancels, so Strict Mode's replayed effect starts the
@@ -170,7 +152,7 @@ export function useFirstStart(
       }
 
       autoStarted.current = true;
-      void start({ takeover: startWith === "takeover" });
+      void start({});
     });
 
     return () => replaced.abort();
