@@ -25,6 +25,10 @@ struct NotationDrawing: Sendable {
 
   var items: [Item] = []
   var height: CGFloat = 0
+  /// Where each note or rest sits, by its order in the tune, and where the last bar ends: what a
+  /// strip that follows the music needs.
+  var centers: [CGFloat] = []
+  var end: CGFloat = 0
 }
 
 extension NotationDrawing {
@@ -34,6 +38,14 @@ extension NotationDrawing {
     var layout = NotationLayout(
       tune: tune, width: width, space: space, tabSpace: tabSpace, textHeight: textHeight)
     self = layout.draw()
+  }
+
+  /// The whole tune on one line, each bar about `barWidth` wide, with the staff's top line at
+  /// y 0.
+  init(line tune: ABCTune, barWidth: CGFloat, space: CGFloat) {
+    var layout = NotationLayout(
+      tune: tune, width: .infinity, space: space, tabSpace: nil, textHeight: 0)
+    self = layout.drawInOneLine(barWidth: barWidth)
   }
 }
 
@@ -48,14 +60,21 @@ private struct NotationLayout {
   private var fifths: Int
 
   private var items: [NotationDrawing.Item] = []
+  private var placedCenters: [NotationElementID: CGFloat] = [:]
   private var scale: CGFloat { space / MusicGlyph.staffSpace }
   private var stemWidth: CGFloat { max(space * 0.12, 1) }
   private var lineWidth: CGFloat { max(space * 0.1, 0.75) }
 
   private var preferredBars: Int { width < 480 ? 2 : 4 }
 
-  /// The bottom line of the staff: E4 on a treble staff, G2 on a bass staff.
-  private var bottomStep: Int { tune.clef == .treble ? 30 : 18 }
+  /// The bottom line of the staff: E4 on a treble staff, F3 on an alto one, G2 on a bass one.
+  private var bottomStep: Int {
+    switch tune.clef {
+    case .treble: 30
+    case .alto: 24
+    case .bass: 18
+    }
+  }
 
   init(tune: ABCTune, width: CGFloat, space: CGFloat, tabSpace: CGFloat?, textHeight: CGFloat) {
     self.tune = tune
@@ -94,6 +113,21 @@ private struct NotationLayout {
     }
 
     return NotationDrawing(items: items, height: max(top - space * 2.5, 0))
+  }
+
+  mutating func drawInOneLine(barWidth: CGFloat) -> NotationDrawing {
+    let bars = tune.bars.indices.filter { !tune.bars[$0].elements.isEmpty }
+    let natural = bars.reduce(0) { $0 + idealWidth(of: $1) }
+    let end = drawBars(
+      bars, from: drawHeader(isFirst: true),
+      stretch: max(1, barWidth * CGFloat(bars.count) / max(natural, 1)))
+    let centers = bars.flatMap { bar in
+      tune.bars[bar].elements.indices.map { index in
+        placedCenters[NotationElementID(bar: bar, index: index)] ?? 0
+      }
+    }
+
+    return NotationDrawing(items: items, height: space * 4, centers: centers, end: end)
   }
 
   private func breakLines() -> [[Int]] {
@@ -163,7 +197,7 @@ private struct NotationLayout {
       fifths = change
     }
 
-    var x = drawHeader(isFirst: isFirst)
+    let x = drawHeader(isFirst: isFirst)
     let natural = bars.reduce(0) { $0 + idealWidth(of: $1) }
     let fill = (width - x) / max(natural, 1)
     let stretch: CGFloat =
@@ -175,6 +209,14 @@ private struct NotationLayout {
         natural >= (width - x) * 0.6 ? fill : 1
       }
 
+    drawBars(bars, from: x, stretch: stretch)
+    return stretch
+  }
+
+  @discardableResult
+  private mutating func drawBars(_ bars: [Int], from start: CGFloat, stretch: CGFloat) -> CGFloat {
+    var x = start
+
     for bar in bars {
       x = drawBar(bar, from: x, stretch: stretch, startsLine: bar == bars.first)
     }
@@ -185,7 +227,7 @@ private struct NotationLayout {
       drawTabLines(to: x, tabSpace: tabSpace)
     }
 
-    return stretch
+    return x
   }
 
   /// The height of staff position `position`, in half spaces up from the bottom line.
@@ -229,10 +271,10 @@ private struct NotationLayout {
   private mutating func drawHeader(isFirst: Bool) -> CGFloat {
     var x = space * 0.5
 
-    if tune.clef == .treble {
-      glyph(.trebleClef, x: x, y: y(2))
-    } else {
-      glyph(.bassClef, x: x, y: y(6))
+    switch tune.clef {
+    case .treble: glyph(.trebleClef, x: x, y: y(2))
+    case .alto: glyph(.altoClef, x: x, y: y(4))
+    case .bass: glyph(.bassClef, x: x, y: y(6))
     }
 
     x = drawKeySignature(at: space * 3.4)
@@ -247,7 +289,12 @@ private struct NotationLayout {
   private mutating func drawKeySignature(at start: CGFloat) -> CGFloat {
     let sharps = [8, 5, 9, 6, 3, 7, 4]
     let flats = [4, 7, 3, 6, 2, 5, 1]
-    let offset = tune.clef == .treble ? 0 : -2
+    let offset =
+      switch tune.clef {
+      case .treble: 0
+      case .alto: -1
+      case .bass: -2
+      }
     var x = start
 
     for index in 0..<abs(fifths) {
@@ -334,10 +381,9 @@ private struct NotationLayout {
       let headX = x + (hasAccidental ? space * 1.2 : 0)
       let type = Self.noteType(element.written)
       let head = element.isRest ? 0 : Self.head(for: type.base).width * scale
-      placed.append(
-        Placed(
-          id: NotationElementID(bar: bar, index: index), element: element, x: headX, headWidth: head
-        ))
+      let id = NotationElementID(bar: bar, index: index)
+      placed.append(Placed(id: id, element: element, x: headX, headWidth: head))
+      placedCenters[id] = headX + (head > 0 ? head : space) / 2
       x += width
     }
 

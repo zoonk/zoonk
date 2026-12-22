@@ -77,6 +77,8 @@ public enum PlayDrawing: Codable, Hashable, Sendable {
 
     public enum Shape: String, Codable, Hashable, Sendable {
       case hole, key
+      /// The lower half of the hole at the same place, drawn only while it's held.
+      case half
     }
 
     public let id: String
