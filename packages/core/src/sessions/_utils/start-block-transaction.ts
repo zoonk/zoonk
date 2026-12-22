@@ -38,7 +38,17 @@ function isRunningBlock(block: StudySessionBlock): boolean {
   return block.status === "active" && Boolean(timing ? timing.activeAt : block.startedAt);
 }
 
-async function admitLessonBlock(block: StudySessionBlock, tx: TransactionClient, userId: string) {
+async function admitLessonBlock({
+  block,
+  goalId,
+  tx,
+  userId,
+}: {
+  block: StudySessionBlock;
+  goalId: string | null;
+  tx: TransactionClient;
+  userId: string;
+}) {
   if (block.kind !== "learn" || !block.lessonId) {
     return false;
   }
@@ -55,7 +65,13 @@ async function admitLessonBlock(block: StudySessionBlock, tx: TransactionClient,
   const viewer = await getEntitlementViewerFor(userId, tx);
 
   const { decision, recorded } = viewer
-    ? await claimUsageInWrite({ kind: "lessonStart", targetId: lesson.id, transaction: tx, viewer })
+    ? await claimUsageInWrite({
+        kind: "lessonStart",
+        subject: { goalId },
+        targetId: lesson.id,
+        transaction: tx,
+        viewer,
+      })
     : { decision: { status: "unauthorized" as const }, recorded: false };
 
   if (decision.status !== "allowed") {
@@ -190,7 +206,13 @@ export async function startBlockInTransaction({
   }
 
   const locked = await lockStartableSession({ sessionId: session.id, tx, userId });
-  const lessonClaimed = await admitLessonBlock(current, tx, userId);
+
+  const lessonClaimed = await admitLessonBlock({
+    block: current,
+    goalId: session.goalId,
+    tx,
+    userId,
+  });
 
   const mock = await startStopSitting({
     block: current,

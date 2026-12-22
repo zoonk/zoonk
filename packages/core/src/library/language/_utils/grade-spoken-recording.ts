@@ -56,6 +56,7 @@ export async function gradeSpokenRecording({
         romanization: step.romanization,
         userId,
       }),
+    subject: { lessonId: step.lessonId },
   });
 
   if (heard.status !== "ready") {

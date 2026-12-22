@@ -1,9 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
+import { type FixScope, STAFF_SCOPE, isPrivateTo } from "../_utils/fix-scope";
 import { type FixUnit, type Json, type Resolution, refuse } from "../_utils/resolved-change";
 import { type ContentFixEffect } from "../contract";
-import { type PlanRoots, defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
+import {
+  type FixAudience,
+  type PlanRoots,
+  defineFixHandler,
+  fieldChangeSchema,
+  idSchema,
+} from "./fix-handler";
 
 export type CollectionState = {
   before: Json;
@@ -14,18 +21,25 @@ export type CollectionState = {
 };
 
 export function collectionHandler<Model extends string, Operation extends string>(spec: {
+  audience?: FixAudience;
   example?: Json;
   model: Model;
   op: Operation;
   table: Sql;
   schema: z.ZodType;
   rules: string;
-  load: (db: TransactionClient, id: string, after: Json) => Promise<CollectionState | null>;
+  load: (
+    db: TransactionClient,
+    id: string,
+    after: Json,
+    scope: FixScope,
+  ) => Promise<CollectionState | null>;
   write: (tx: TransactionClient, id: string, after: Json) => Promise<void>;
 }) {
   async function resolve(
     db: TransactionClient,
     proposed: { id: string; value: Json },
+    scope: FixScope,
   ): Promise<
     Resolution<{
       id: string;
@@ -42,7 +56,7 @@ export function collectionHandler<Model extends string, Operation extends string
     }
 
     const after = z.json().parse(parsed.data);
-    const state = await spec.load(db, proposed.id, after);
+    const state = await spec.load(db, proposed.id, after, scope);
 
     if (!state) {
       return refuse(`No ${spec.model} with id ${proposed.id}.`);
@@ -72,6 +86,7 @@ export function collectionHandler<Model extends string, Operation extends string
 
   return defineFixHandler({
     apply: (tx, stored) => spec.write(tx, stored.id, stored.fields[0]?.after ?? null),
+    audience: spec.audience,
     model: spec.model,
     op: spec.op,
     planRoots: (stored) => stored.roots,
@@ -86,7 +101,8 @@ export function collectionHandler<Model extends string, Operation extends string
         })),
     },
     resolve,
-    revert: (db, stored) => resolve(db, { id: stored.id, value: stored.fields[0]?.before ?? null }),
+    revert: (db, stored, _context, scope) =>
+      resolve(db, { id: stored.id, value: stored.fields[0]?.before ?? null }, scope),
     stored: z.object({
       fields: z.array(fieldChangeSchema),
       id: idSchema,
@@ -122,12 +138,13 @@ export function sharedProblem(
     mergedIntoId?: string | null;
   }[],
   ids: readonly string[],
+  scope: FixScope = STAFF_SCOPE,
 ): string | undefined {
   if (new Set(ids).size !== ids.length) {
     return "Collection ids must be unique.";
   }
 
-  if (container.ownerId || container.visibility !== "public") {
+  if (isPrivateTo(scope, container)) {
     return "The container must be public with no owner.";
   }
 
@@ -142,7 +159,9 @@ export function sharedProblem(
       return `Skill ${id} was merged; use surviving Skill ${child.mergedIntoId}.`;
     }
 
-    if (child.ownerId || child.visibility !== "public") {
+    const leaksOut = child.visibility !== "public" && container.visibility === "public";
+
+    if (isPrivateTo(scope, child) || leaksOut) {
       return `Child ${id} must be public with no owner.`;
     }
 

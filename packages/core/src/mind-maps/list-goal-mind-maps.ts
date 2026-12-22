@@ -133,9 +133,10 @@ async function readGoalMindMaps(goal: Goal): Promise<GoalMindMapsResult> {
           chapterMapClaims({ chapterId, lessonIds: [] }),
         ),
         now,
+        subject: { goalId: goal.id },
         viewer,
       }),
-    viewer?.isGuest ? readGuestSpentMicros(now) : null,
+    viewer?.isGuest ? readGuestSpentMicros(now, viewer.organizationId) : null,
   ]);
 
   const lessonMaps = listFirstLessonPlacements(scopeLessonMaps);

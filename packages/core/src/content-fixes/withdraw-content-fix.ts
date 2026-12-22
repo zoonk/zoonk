@@ -6,6 +6,7 @@ import { getStaffActor } from "../staff/get-staff-actor";
 import { StaffInputError, parseStaffInput } from "../staff/input";
 import { closeProposed } from "./_utils/close-proposed";
 import { logContentFix } from "./_utils/content-fix-view";
+import { STAFF_SCOPE, ofScope } from "./_utils/fix-scope";
 import { getContentFixBatchReviewUrl } from "./batches";
 import { contentFixWithdrawalSchema } from "./contract";
 import { contentFixStatusLabels } from "./status-labels";
@@ -65,9 +66,13 @@ function nothingWaits({
  * withdrawn succeeds without changing anything.
  */
 async function withdraw({ target, userId }: { target: Target; userId: string }) {
-  const where = target.fixId ? { id: target.fixId } : { batchId: target.batchId };
+  const where = {
+    ...ofScope(STAFF_SCOPE),
+    ...(target.fixId ? { id: target.fixId } : { batchId: target.batchId }),
+  };
 
   const withdrawn = await closeProposed({
+    scope: STAFF_SCOPE,
     status: "withdrawn",
     userId,
     where: { AND: [where, { proposerId: userId }] },

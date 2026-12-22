@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
+import { type FixScope } from "../../_utils/fix-scope";
 import { lessonProblem } from "../../_utils/lesson-problem";
 import { type Resolution, refuse } from "../../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "../fix-handler";
@@ -26,12 +27,15 @@ type Proposal =
 
 async function resolve(
   db: TransactionClient,
-  proposed: Proposal,
-  allocated?: StoredScreens,
+  {
+    allocated,
+    proposed,
+    scope,
+  }: { allocated?: StoredScreens; proposed: Proposal; scope: FixScope },
 ): Promise<Resolution<StoredScreens>> {
   const { id } = proposed;
 
-  const unavailable = await lessonProblem(db, { lessonId: id });
+  const unavailable = await lessonProblem(db, { lessonId: id, scope });
 
   if (unavailable) {
     return refuse(unavailable);
@@ -80,6 +84,15 @@ async function resolve(
       );
     }
 
+    if (
+      scope.kind === "company" &&
+      [...(list.words ?? []), ...(list.sentences ?? [])].some((row) => "key" in row)
+    ) {
+      problems.push(
+        "words: a new word or sentence joins every language lesson, so only Zoonk adds one.",
+      );
+    }
+
     const vocabulary = await resolveVocabulary(db, { allocated, lesson, list, problems });
 
     const { effects, screens, summary, newItems } = buildScreens({
@@ -110,7 +123,15 @@ async function resolve(
 
   const { after, effects, media, mediaLinks, newItems, proposal } = await build();
 
-  await checkScreenReferences(db, { after, before, mediaLinks, newItems, problems });
+  await checkScreenReferences(db, {
+    after,
+    before,
+    lessonId: id,
+    mediaLinks,
+    newItems,
+    problems,
+    scope,
+  });
 
   if (problems.length > 0) {
     return refuse(problems.map((problem) => `setScreens.${problem}`).join("\n"));
@@ -136,6 +157,14 @@ async function resolve(
   };
 }
 
+/** Every row a screen list points at. A screen's content holds only option ids, which are its own. */
+function rowsNamedIn({ screens, sentences, words }: ScreenList) {
+  return [
+    ...screens.map(({ content: _content, ...screen }) => screen),
+    ...[...(sentences ?? []), ...(words ?? [])].map((row) => ("id" in row ? row.id : null)),
+  ];
+}
+
 const proposal = z.strictObject({
   id: idSchema,
   model: z.literal("Lesson"),
@@ -143,8 +172,13 @@ const proposal = z.strictObject({
 });
 export const lessonSetScreens = defineFixHandler({
   apply: applyLessonScreens,
+  audience: "everyone",
   linkedSince: sharedRowsLinkedSince,
   model: "Lesson",
+  named: (proposed: Proposal) => [
+    proposed.id,
+    "setScreens" in proposed && rowsNamedIn(proposed.setScreens),
+  ],
   op: "setScreens",
   planRoots: ({ id, before, after, newItems }) => {
     const previous = screenItemIds(before);
@@ -184,9 +218,9 @@ export const lessonSetScreens = defineFixHandler({
       "version is the lesson's current version from pnpm zoonk staff lesson. screens is the final ordered list: {id} keeps a screen, an id with content, citation, mediaAssetId or idea edits it, {kind, …} adds one, and a screen left out is removed. vocabulary and translation screens take word; reading, listening, reply and a linked spokenAnswer take sentence: a lesson word or sentence id, or a declared key. words, sentences and ideas, when sent, are the final lists. A word or sentence entry is {id} to keep, {id, …fields} to edit, or {key, word or sentence, …all fields} to declare; a new shared word or sentence may declare romanization, and a sentence declares its reviewed otherSentenceOrders and otherTranslationOrders ([] when none). A word's distractors are the wrong options on its translation screen: words in the word's own language that a learner could confuse with it, never a translation. Every row needs a screen. An idea is {from} to keep, {from, text, label} to reword, or {text, label} to add; a screen's idea is an index in the final list. An added screen trains the skillId it names, a skill linked to the lesson, or else the lesson's first skill; a question needs one. A numeric check is {kind: check, numeric: {context, question, math, correctReason}}, its question showing each math variable as {name}. picture: {prompt, alt} draws a new screen picture, once for every screen given the same picture, and a redraw goes on every screen that shows it; a labeled diagram's picture is the one its fields ask for, numbered by its parts. New ideas' icons, new pictures and declared words or sentences without audio are produced at proposal; an alphabet card with audioUrl null gets a clip. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal; {id, remark: true} marks a kept explanation's example box anew, replacing the one it has (one that frames the wrong part, or none), keeping it when the new marking frames nothing, and fills an underline it lacks. A kept question's basis.position follows its quoted screen; a new one counts in the final list.",
     schema: proposal,
   },
-  resolve: (db, input: Proposal & { allocated?: StoredScreens }) =>
-    resolve(db, input, input.allocated),
-  revert: (db, stored, context) => {
+  resolve: (db, input: Proposal & { allocated?: StoredScreens }, scope) =>
+    resolve(db, { allocated: input.allocated, proposed: input, scope }),
+  revert: (db, stored, context, scope) => {
     const after = resolvePublishedScreens(stored, context);
 
     const before = {
@@ -201,7 +235,10 @@ export const lessonSetScreens = defineFixHandler({
       })),
     };
 
-    return resolve(db, { id: stored.id, restore: { ...stored, after, before } });
+    return resolve(db, {
+      proposed: { id: stored.id, restore: { ...stored, after, before } },
+      scope,
+    });
   },
   stored: storedScreensSchema,
   table: sql`library_lessons`,

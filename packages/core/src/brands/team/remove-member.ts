@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { checkMemberChange } from "./check-member-change";
-import { withTeamLocked } from "./lock-team";
+import { changeTeam, withdrawInvitationsFrom } from "./lock-team";
 
 export const removeMember = defineBrandAction({
   input: z.strictObject({ memberId: uuidSchema() }),
@@ -17,8 +17,9 @@ export const removeMember = defineBrandAction({
   },
   returnPath: DASHBOARD_PATHS.team,
   role: "owner",
-  run: ({ organizationId }, { memberId }) =>
-    withTeamLocked(organizationId, async (tx) => {
+  run: (actor, { memberId }) =>
+    changeTeam(actor, async (tx) => {
+      const { organizationId } = actor;
       const member = await checkMemberChange({ db: tx, memberId, organizationId });
 
       if (member.status !== "ready") {
@@ -26,6 +27,7 @@ export const removeMember = defineBrandAction({
       }
 
       await tx.member.delete({ where: { id: memberId } });
+      await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });
       return { status: "done" };
     }),
 });

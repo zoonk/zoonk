@@ -140,7 +140,7 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
   const [products, goal, files, answer] = await Promise.all([
     prisma.product.findMany({
       select: { id: true, imageUrl: true, name: true },
-      where: { id: { in: helping.map((product) => product.productId) } },
+      where: { archivedAt: null, id: { in: helping.map((product) => product.productId) } },
     }),
     prisma.goal.findFirst({
       orderBy: { createdAt: "desc" },

@@ -122,19 +122,27 @@ function toSkillsKey(skillIds: readonly string[]): string {
 }
 
 async function claimWriting({
+  goalId,
   planItemId,
   userId,
 }: {
+  goalId: string;
   planItemId: string;
   userId: string;
-}): Promise<Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }> | null> {
-  const decision = await claimUsageFor({ kind: "assist", targetId: planItemId, userId });
+}): Promise<
+  | Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }>
+  | { holdId?: string; status: "allowed" }
+> {
+  const decision = await claimUsageFor({
+    kind: "assist",
+    subject: { goalId },
+    targetId: planItemId,
+    userId,
+  });
 
-  if (decision.status === "unauthorized") {
-    return decision;
-  }
-
-  return decision.status === "allowed" ? null : { decision, status: "refused" };
+  return decision.status === "allowed" || decision.status === "unauthorized"
+    ? decision
+    : { decision, status: "refused" };
 }
 
 type StopQuestions = {
@@ -181,17 +189,24 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  const refused = await claimWriting({ planItemId: targetId, userId });
+  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
 
-  return (
-    refused ?? {
-      analytics: { distinctId: userId, goalId: goal.id, platform },
-      key: toSkillsKey(written),
-      quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
-      status: "start",
-      writes,
-    }
-  );
+  if (claim.status !== "allowed") {
+    return claim;
+  }
+
+  return {
+    analytics: {
+      distinctId: userId,
+      goalId: goal.id,
+      ...(claim.holdId && { holdId: claim.holdId }),
+      platform,
+    },
+    key: toSkillsKey(written),
+    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
+    status: "start",
+    writes,
+  };
 }
 
 /**

@@ -3,6 +3,7 @@ import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-
 import { prisma, sql } from "@zoonk/db";
 import { buildChapterIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import {
+  CHAPTER_IN_USE_SQL,
   CHAPTER_ORGANIZATION_SELECT,
   getContentOrganizationId,
   toChapterOwnedBySql,
@@ -63,6 +64,7 @@ async function findChapterCandidateIds({
       AND c.level = ${request.level}::"CourseLevel"
       AND ${toSharedRowsSql({ contentOwner, row: sql`c` })}
       AND ${toChapterOwnedBySql(contentOwner.organizationId)}
+      AND ${CHAPTER_IN_USE_SQL}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND NOT EXISTS (
         SELECT 1 FROM course_chapters cc

@@ -156,11 +156,34 @@ describe(approveBrandAction, () => {
     const answers = await Promise.all(signed.map((approval) => approveBrandAction(approval)));
 
     expect(answers).toContainEqual(expect.objectContaining({ status: "done" }));
-    expect(answers).toContainEqual(expect.objectContaining({ problem: "lastOwner" }));
+    expect(answers).toContainEqual(expect.objectContaining({ status: "refused" }));
 
     await expect(prisma.member.count({ where: { organizationId, role: "owner" } })).resolves.toBe(
       1,
     );
+  });
+
+  it("drops the invitations an owner sent when they stop being one", async () => {
+    const { key, organizationId, owner } = await teamFixture();
+    const other = await brandMemberFixture({ organizationId, role: "owner" });
+    const invitation = { expiresAt: new Date("2099-01-01"), organizationId, role: "owner" };
+
+    await prisma.invitation.createMany({
+      data: [
+        { ...invitation, email: "friend@example.test", inviterId: other.user.id },
+        { ...invitation, email: "colleague@example.test", inviterId: owner.id },
+      ],
+    });
+
+    const requestId = await openBrandAction({ action: makeAdmin(other.member.id), organizationId });
+
+    await expect(
+      approveBrandAction(await signBrandAction({ key, requestId })),
+    ).resolves.toMatchObject({ status: "done" });
+
+    await expect(
+      prisma.invitation.findMany({ select: { email: true }, where: { organizationId } }),
+    ).resolves.toStrictEqual([{ email: "colleague@example.test" }]);
   });
 
   it("can be approved again when running it failed", async () => {

@@ -35,6 +35,7 @@ import {
 import { questionsOf } from "./_utils/questions-of";
 import { getLessonQuestionRequestFingerprint } from "./_utils/request-fingerprint";
 import { lockLessonQuestionThread } from "./_utils/thread-lock";
+import { toTutorClaimSubject } from "./_utils/tutor-claim-subject";
 import { buildTutorContextSnapshot } from "./_utils/tutor-context-snapshot";
 import { getTutorAskedEvent } from "./_utils/tutor-events";
 import { type TutorSubject, findTutorSubject } from "./_utils/tutor-subject";
@@ -224,6 +225,7 @@ async function persistLessonQuestion({
 
     const admission = await admitQuestion({
       question: { ...created, contextSnapshot: questionSnapshot },
+      subject: toTutorClaimSubject({ goalId, subject }),
       transaction,
       viewer,
     });

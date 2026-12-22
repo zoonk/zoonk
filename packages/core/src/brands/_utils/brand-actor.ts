@@ -2,9 +2,19 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { getMemberSession, getSession } from "../../users/get-session";
+import { findBrandSubscription } from "../sites/subscription";
 import { type BrandRole, holdsRole, readBrandRole } from "../team/roles";
 
-export type BrandActor = { organizationId: string; role: BrandRole; slug: string; userId: string };
+/** A person working in the dashboard themselves, not an AI acting for them. */
+export const DASHBOARD_CLIENT = "dashboard";
+
+export type BrandActor = {
+  clientId: string;
+  organizationId: string;
+  role: BrandRole;
+  slug: string;
+  userId: string;
+};
 
 /** `notFound` is the same answer for a company that doesn't exist and one this person isn't in. */
 export type BrandRefusal = { status: "forbidden" | "notFound" | "unauthorized" };
@@ -84,6 +94,7 @@ export async function getBrandActor({
 
   return holdsRole(held, role)
     ? {
+        clientId: DASHBOARD_CLIENT,
         organizationId: request.organizationId,
         role: held,
         slug: member.organization.slug,
@@ -91,4 +102,22 @@ export async function getBrandActor({
         userId,
       }
     : { status: "forbidden" };
+}
+
+/**
+ * The same, for changing the company's content, which only a subscribed company does. A company
+ * that stopped paying still reads its history.
+ */
+export async function getBrandEditor(request: {
+  organizationId?: string;
+  role: BrandRole;
+}): Promise<BrandRefusal | { status: "subscriptionNeeded" } | (BrandActor & { status: "ready" })> {
+  const actor = await getBrandActor(request);
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const subscription = await findBrandSubscription({ organizationId: actor.organizationId });
+  return subscription ? actor : { status: "subscriptionNeeded" };
 }

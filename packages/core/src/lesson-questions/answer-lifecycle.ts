@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
+import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
 import { claimUsage } from "../entitlements/claim-usage";
 import { type UsageDecision } from "../entitlements/contract";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
@@ -18,6 +19,7 @@ import {
   type CompleteLessonQuestionAnswerInput,
   saveCompletedAnswer,
 } from "./_utils/save-completed-answer";
+import { toTutorClaimSubject } from "./_utils/tutor-claim-subject";
 import { findTutorMemory, markTutorMemoryUsed, rememberTutorExchange } from "./_utils/tutor-memory";
 import { inTutorReaderScript, loadTutorReader } from "./_utils/tutor-reader";
 import { findThreadSubject } from "./_utils/tutor-subject";
@@ -43,13 +45,16 @@ async function getQuestionAnswerAccess({
 async function claimTutorUsage({
   learner,
   question,
+  subject,
 }: {
   learner: LearnerScope;
   question: { questionId: string; revision: number };
+  subject: ClaimSubject;
 }): Promise<UsageDecision> {
   try {
     return await claimUsage({
       kind: "tutorMessage",
+      subject,
       targetId: question.questionId,
       tutorRevision: question.revision,
     });
@@ -72,15 +77,17 @@ type ClaimedQuestion = Extract<AnswerClaimOutcome, { status: "ready" }>["claim"]
 async function claimTutorAnswer({
   learner,
   question,
+  subject,
 }: {
   learner: LearnerScope;
   question: ClaimedQuestion;
+  subject: ClaimSubject;
 }): Promise<
-  | { learnerMemory: string[]; shareAnswer: boolean; status: "ready" }
+  | { holdId?: string; learnerMemory: string[]; shareAnswer: boolean; status: "ready" }
   | Exclude<UsageDecision, { status: "allowed" }>
 > {
   const { userId } = learner;
-  const usage = await claimTutorUsage({ learner, question });
+  const usage = await claimTutorUsage({ learner, question, subject });
 
   if (usage.status !== "allowed") {
     await markClaimedLessonQuestionAnswerFailed({
@@ -92,9 +99,11 @@ async function claimTutorAnswer({
     return usage;
   }
 
+  const { holdId } = usage;
+
   // A company's site never uses what the account remembers from elsewhere.
   if (question.shareAnswer || learner.organizationId) {
-    return { learnerMemory: [], shareAnswer: question.shareAnswer, status: "ready" };
+    return { holdId, learnerMemory: [], shareAnswer: question.shareAnswer, status: "ready" };
   }
 
   const facts = await findTutorMemory({
@@ -105,17 +114,19 @@ async function claimTutorAnswer({
 
   const learnerMemory = await markTutorMemoryUsed({ facts, userId });
 
-  return { learnerMemory, shareAnswer: false, status: "ready" };
+  return { holdId, learnerMemory, shareAnswer: false, status: "ready" };
 }
 
 function getAnswerAnalytics({
   goalId,
+  holdId,
   userId,
 }: {
   goalId: string | null;
+  holdId?: string;
   userId: string;
-}): Pick<AiGenerationContext, "distinctId" | "goalId"> {
-  return goalId ? { distinctId: userId, goalId } : { distinctId: userId };
+}): Pick<AiGenerationContext, "distinctId" | "goalId" | "holdId"> {
+  return { distinctId: userId, ...(goalId && { goalId }), ...(holdId && { holdId }) };
 }
 
 /** Requires the owner session; an existing shared answer completes immediately without allowance or memory reads, giving back a message charged when it was asked. */
@@ -173,7 +184,11 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
   } = claimed.claim;
 
   const [tutor, learnerNames, reader] = await Promise.all([
-    claimTutorAnswer({ learner, question: claimed.claim }),
+    claimTutorAnswer({
+      learner,
+      question: claimed.claim,
+      subject: toTutorClaimSubject({ goalId, subject: access.subject }),
+    }),
     loadLearnerNames(userId),
     loadTutorReader({ contextSnapshot, goalId, userId }),
   ]);
@@ -182,12 +197,12 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
     return { decision: tutor, status: "usageRefused" as const };
   }
 
-  const { learnerMemory, shareAnswer } = tutor;
+  const { holdId, learnerMemory, shareAnswer } = tutor;
 
   return {
     claim: {
       addressForm,
-      analytics: getAnswerAnalytics({ goalId, userId }),
+      analytics: getAnswerAnalytics({ goalId, holdId, userId }),
       contextSnapshot,
       learnerMemory,
       /** Only use these names to exclude them from outgoing web searches. */

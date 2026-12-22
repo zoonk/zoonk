@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { siteTag } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
   getCourseCacheTag,
@@ -29,6 +30,9 @@ import {
 } from "./vocabulary-unit";
 
 const UNIT_TABLES = {
+  brandDocument: sql`brand_documents`,
+  brandOpening: sql`brand_openings`,
+  brandPage: sql`brand_pages`,
   chapter: sql`library_chapters`,
   course: sql`courses`,
   examBlueprint: sql`exam_blueprints`,
@@ -195,13 +199,14 @@ async function lessonCacheTags(lessonId: string): Promise<string[]> {
 
 async function courseCacheTags(courseId: string): Promise<string[]> {
   const course = await prisma.course.findUnique({
-    select: { organization: { select: { slug: true } }, slug: true },
+    select: { organization: { select: { slug: true } }, organizationId: true, slug: true },
     where: { id: courseId },
   });
 
   const brandSlug = course?.organization?.slug;
 
   return [
+    ...(course?.organizationId ? [siteTag(course.organizationId)] : []),
     getCourseCacheTag(courseId),
     getCourseCurriculumCacheTag(courseId),
     COURSE_LIST_CACHE_TAG,
@@ -211,8 +216,30 @@ async function courseCacheTags(courseId: string): Promise<string[]> {
   ];
 }
 
+const COMPANY_UNITS = ["brandDocument", "brandOpening", "brandPage", "product"] as const;
+
+async function companyOf(kind: (typeof COMPANY_UNITS)[number], id: string): Promise<string[]> {
+  const select = { organizationId: true } as const;
+  const where = { id };
+
+  const row = await {
+    brandDocument: () => prisma.brandDocument.findUnique({ select, where }),
+    brandOpening: () => prisma.brandOpening.findUnique({ select, where }),
+    brandPage: () => prisma.brandPage.findUnique({ select, where }),
+    product: () => prisma.product.findUnique({ select, where }),
+  }[kind]();
+
+  return row ? [siteTag(row.organizationId)] : [];
+}
+
 /** The cached reads in every app that show what a fix of `unit` changes. */
 export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
+  const company = COMPANY_UNITS.find((kind) => kind === unit.kind);
+
+  if (company) {
+    return companyOf(company, unit.id);
+  }
+
   if (
     unit.kind === "examSkillGraph" ||
     unit.kind === "languageSkillGraph" ||
@@ -279,7 +306,7 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
     });
 
     const tags = await Promise.all(courses.map((course) => courseCacheTags(course.id)));
-    return [...new Set([COURSE_LIST_CACHE_TAG, ...tags.flat()])];
+    return [...new Set([siteTag(unit.id), COURSE_LIST_CACHE_TAG, ...tags.flat()])];
   }
 
   return unit.kind === "course" ? courseCacheTags(unit.id) : [];

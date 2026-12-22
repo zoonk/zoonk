@@ -115,6 +115,7 @@ export async function startTestOut({
 
       const { decision, recorded, recordId } = await claimUsageInWrite({
         kind: "assist",
+        subject: { goalId },
         targetId: sitting.id,
         transaction: tx,
         viewer,

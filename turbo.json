@@ -12,6 +12,7 @@
       "AZURE_SPEECH_*",
       "BETTER_AUTH_SECRET",
       "BLOB_*",
+      "BRAND_AI_PRICE",
       "E2E_API_URL",
       "E2E_TESTING",
       "FIREBASE_SERVICE_ACCOUNT_KEY",
