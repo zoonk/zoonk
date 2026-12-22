@@ -501,6 +501,7 @@
     "./library/identity/resolve-prepared-identities": "./src/library/identity/resolve-prepared-identities.ts",
     "./library/identity/text-search-query": "./src/library/identity/text-search-query.ts",
     "./library/identity/write-search-terms": "./src/library/identity/write-search-terms.ts",
+    "./library/instruments/instrument-course-content": "./src/library/instruments/instrument-course-content.ts",
     "./library/instruments/play-contract": "./src/library/instruments/play-contract.ts",
     "./library/instruments/play-position-contract": "./src/library/instruments/play-position-contract.ts",
     "./library/instruments/play-score-contract": "./src/library/instruments/play-score-contract.ts",

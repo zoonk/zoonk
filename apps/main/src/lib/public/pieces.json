@@ -1708,6 +1708,250 @@
         }
       }
     },
+    "lessonGuitar": {
+      "de": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/de-dark-2bf92dda.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/de-light-e5e96e95.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/en-dark-580f9f00.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/en-light-7a996158.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/es-dark-0959f197.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/es-light-1d4f2d24.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/fr-dark-a1eca2d9.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/fr-light-8d57256f.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/it-dark-f5a89f01.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/it-light-eff516c8.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/ja-dark-592f0b47.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/ja-light-528a88a2.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/ko-dark-1a62f947.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/ko-light-e35d135e.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/pl-dark-40fafb3f.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/pl-light-c92d8562.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/pt-dark-316850e0.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/pt-light-f77d04b6.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/tr-dark-0b99730b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1920,
+          "src": "/marketing/stills/lessonGuitar/tr-light-97793bba.webp",
+          "width": 1080
+        }
+      }
+    },
+    "lessonGuitarHold": {
+      "de": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/de-dark-814fb10b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/de-light-cce0ac96.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/en-dark-ab5c6860.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/en-light-9e88d5f3.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/es-dark-5f0bf476.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/es-light-463d510a.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/fr-dark-9bb71525.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/fr-light-d902ced0.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/it-dark-c36bf9fe.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/it-light-7037a2b0.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/ja-dark-21e5dc10.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/ja-light-9fae0221.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/ko-dark-ea55cd20.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/ko-light-4f0f861e.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/pl-dark-5e23c155.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/pl-light-e315ce11.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/pt-dark-479258ba.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/pt-light-9222e5a3.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/tr-dark-583433bd.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1524,
+          "src": "/marketing/stills/lessonGuitarHold/tr-light-5d1a0c6e.webp",
+          "width": 1080
+        }
+      }
+    },
     "lessonLight": {
       "de": {
         "dark": {

@@ -5,7 +5,8 @@ export const DEMO_SETTLE_MS = 800;
 
 /**
  * A screen that opens on a step before the one it shows, such as a result's stars before its
- * feedback, says how many times to press Enter, the product's own way to the next step.
+ * feedback, says how many times to press Enter, the product's own way to the next step. One that then
+ * goes on by itself, such as a lesson that hears notes, names the element that says it's there.
  */
 export async function pressThrough(page: Page) {
   const marker = page.locator("[data-still-enter]").first();
@@ -16,6 +17,13 @@ export async function pressThrough(page: Page) {
     // oxlint-disable-next-line no-await-in-loop -- Each press waits for the step it opens.
     await page.keyboard.press("Enter");
     // oxlint-disable-next-line no-await-in-loop -- As above.
+    await page.waitForTimeout(DEMO_SETTLE_MS);
+  }
+
+  const until = marked ? await marker.evaluate((node) => node.dataset.stillUntil) : undefined;
+
+  if (until) {
+    await page.locator(until).waitFor();
     await page.waitForTimeout(DEMO_SETTLE_MS);
   }
 }

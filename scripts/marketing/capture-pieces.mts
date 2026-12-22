@@ -66,13 +66,14 @@ async function captureScreen({
   spec: ScreenPieceSpec;
   theme: Theme;
 }): Promise<StillFile> {
-  const { cut, height: screenHeight = MAX_HEIGHT, part, screen, through } = spec;
+  const { cut, height: screenHeight = MAX_HEIGHT, moving, part, screen, through } = spec;
   const size = { cut, height: screenHeight, width: WIDTH };
 
   const { context, page, screenshot } = await openScreen({
     base,
     browser,
     locale,
+    moving,
     scale: SCALE,
     screen,
     size,

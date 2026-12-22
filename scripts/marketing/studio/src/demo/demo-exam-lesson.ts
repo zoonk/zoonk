@@ -25,7 +25,7 @@ export type DemoStep =
       readings?: DemoReadings;
     }
   | { kind: "check"; question: DemoQuestion }
-  | { kind: "explanation"; content: object }
+  | { kind: "explanation"; content: object; image?: PlayableStepImage }
   | { kind: "reply"; conversation: ReplyConversation; turn: number }
   | { kind: "workedExample"; content: object };
 
@@ -33,10 +33,12 @@ export type DemoStep =
 export type DemoTutorAnswers = Record<LessonScreenSuggestion, string>;
 
 /**
+ * `playedNotes`: what a guitar in the room plays once the lesson listens, as MIDI numbers.
  * `presses`: how many times a still presses Enter first, such as to show a worked example's steps.
  * `targetLanguage`: the language a language lesson teaches.
  */
 export type DemoLessonStory = {
+  playedNotes?: readonly number[];
   presses?: number;
   steps: readonly DemoStep[];
   targetLanguage?: string;
