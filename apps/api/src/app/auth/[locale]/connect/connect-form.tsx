@@ -1,21 +1,18 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { Button } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
 import { ANSWER_PATH, COMPANY_FIELD, QUERY_FIELD } from "./answer-form";
 
-type Company = { id: string; logo: string | null; name: string };
+type Company = { color: string | null; id: string; logo: string | null; name: string };
 
-function CompanyOption({ id, logo, name }: Company) {
+function CompanyOption({ color, id, logo, name }: Company) {
   return (
     <RadioGroupOption className="hover:bg-muted has-data-checked:bg-muted picked:forced-fill flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-data-checked:border-transparent">
-      <Avatar className="rounded-lg after:rounded-lg">
-        <AvatarImage alt="" className="rounded-lg" src={logo ?? undefined} />
-        <AvatarFallback className="rounded-lg">{name[0]}</AvatarFallback>
-      </Avatar>
+      <CompanyMark className="size-8" color={color} logo={logo} name={name} />
       <span className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{name}</span>
       <RadioGroupItem value={id} />
     </RadioGroupOption>

@@ -13,7 +13,7 @@ type ConnectRequest =
   | { status: "expired" }
   | { status: "login" }
   | {
-      companies: { id: string; logo: string | null; name: string }[];
+      companies: { color: string | null; id: string; logo: string | null; name: string }[];
       status: "ready";
       tool: { addresses: string[]; name: string };
       user: { image?: string | null; name: string };
@@ -53,7 +53,7 @@ export async function getConnectRequest(oauthQuery: string): Promise<ConnectRequ
   });
 
   return {
-    companies: mine.companies.map(({ id, logo, name }) => ({ id, logo, name })),
+    companies: mine.companies.map(({ color, id, logo, name }) => ({ color, id, logo, name })),
     status: "ready",
     tool: { addresses, name: client.name || addresses[0] || clientId },
     user: { image: account.user.image, name: account.user.name },
