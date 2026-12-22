@@ -1256,6 +1256,11 @@ msgid "We can’t open this. Check that it’s still there and public."
 msgstr "We can’t open this. Check that it’s still there and public."
 
 #: src/components/dashboard/docs/document-facts.tsx
+msgctxt "za1LID"
+msgid "We couldn’t read every page. Send a clearer copy."
+msgstr "We couldn’t read every page. Send a clearer copy."
+
+#: src/components/dashboard/docs/document-facts.tsx
 msgctxt "FAg7WP"
 msgid "This is too big to read whole. Add one of its folders."
 msgstr "This is too big to read whole. Add one of its folders."
@@ -1264,6 +1269,26 @@ msgstr "This is too big to read whole. Add one of its folders."
 msgctxt "3Z6yBf"
 msgid "We can’t read this kind of file. Send it as a PDF."
 msgstr "We can’t read this kind of file. Send it as a PDF."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr "The new file has no text we can read, so this one stays."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr "The new file didn’t arrive, so this one stays. Send it again."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "jsiR03"
+msgid "We couldn’t read every page of the new file, so this one stays. Send a clearer copy."
+msgstr "We couldn’t read every page of the new file, so this one stays. Send a clearer copy."
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr "We can’t read the new file, so this one stays. Send it as a PDF."
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "olByc0"

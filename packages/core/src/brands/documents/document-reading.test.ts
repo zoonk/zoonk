@@ -283,4 +283,55 @@ describe(listDueDocuments, () => {
     expect(later).toContain(id);
     expect(later).not.toContain(file.id);
   });
+
+  it("reaches a paying company's address past everything of companies that stopped paying", async () => {
+    const [{ organization }, paying] = await Promise.all([
+      brandSiteFixture(),
+      documentOf({ url: "https://halden.example/help" }),
+    ]);
+
+    await prisma.brandDocument.createMany({
+      data: Array.from({ length: 200 }, (_, index) => ({
+        nextReadAt: new Date(0),
+        organizationId: organization.id,
+        origin: "site" as const,
+        state: "ready" as const,
+        title: `Help ${index}`,
+      })),
+    });
+
+    await prisma.brandDocument.update({
+      data: { nextReadAt: new Date(1), state: "ready" },
+      where: { id: paying.id },
+    });
+
+    await expect(listDueDocuments()).resolves.toContain(paying.id);
+  });
+
+  it("reads a new file first, and one that waited for its company's limit last", async () => {
+    const { id: overdue, organizationId } = await documentOf({
+      url: "https://halden.example/help",
+    });
+
+    const file = { organizationId, origin: "upload" as const, title: "handbook.pdf" };
+
+    const [waiting, unread] = await Promise.all([
+      prisma.brandDocument.create({ data: file }),
+      prisma.brandDocument.create({ data: file }),
+      prisma.brandDocument.update({
+        data: { nextReadAt: new Date(1), state: "ready" },
+        where: { id: overdue },
+      }),
+    ]);
+
+    const runId = randomUUID();
+    await startDocumentReading({ documentId: waiting.id, runId });
+
+    await finishDocumentReading({ documentId: waiting.id, outcome: { status: "waiting" }, runId });
+
+    const ours = new Set([overdue, unread.id, waiting.id]);
+    const due = await listDueDocuments();
+
+    expect(due.filter((id) => ours.has(id))).toStrictEqual([unread.id, overdue, waiting.id]);
+  });
 });

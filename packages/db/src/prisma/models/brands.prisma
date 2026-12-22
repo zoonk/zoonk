@@ -284,34 +284,39 @@ enum BrandDocumentProblem {
   empty
   unsupported
   tooBig
+  /// A file with a page that can't be read, so none of it is used.
+  pagesUnread
 }
 
 /// One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails
 /// keeps the pages an earlier one brought.
 model BrandDocument {
-  id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String                @map("organization_id") @db.Uuid
-  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  origin         BrandDocumentOrigin
-  audience       BrandDocumentAudience @default(public)
-  topic          BrandDocumentTopic    @default(product)
-  title          String
+  id               String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String                @map("organization_id") @db.Uuid
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  origin           BrandDocumentOrigin
+  audience         BrandDocumentAudience @default(public)
+  topic            BrandDocumentTopic    @default(product)
+  title            String
   /// Where its pages are read from: an address, or a file's place in our private storage.
-  url            String?
-  state          BrandDocumentState    @default(owed)
+  url              String?
+  /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole.
+  replacementUrl   String?               @map("replacement_url")
+  replacementTitle String?               @map("replacement_title")
+  state            BrandDocumentState    @default(owed)
   /// Why the last reading brought nothing.
-  problem        BrandDocumentProblem?
-  runId          String?               @map("run_id")
+  problem          BrandDocumentProblem?
+  runId            String?               @map("run_id")
   /// How many pages it has, when that's more than we read.
-  pagesFound     Int?                  @map("pages_found")
-  readAt         DateTime?             @map("read_at")
+  pagesFound       Int?                  @map("pages_found")
+  readAt           DateTime?             @map("read_at")
   /// Null for a file, which only changes when someone sends it again.
-  nextReadAt     DateTime?             @map("next_read_at")
+  nextReadAt       DateTime?             @map("next_read_at")
   /// The company took it out: nothing lists it, reads it or writes from it.
-  archivedAt     DateTime?             @map("archived_at")
-  createdAt      DateTime              @default(now()) @map("created_at")
-  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at")
-  sources        BrandDocumentSource[]
+  archivedAt       DateTime?             @map("archived_at")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  sources          BrandDocumentSource[]
 
   @@index([organizationId])
   @@index([nextReadAt])

@@ -71,10 +71,10 @@ async function checkLessons(documentId: string) {
     const changed = await loadChangedPage(sourceId);
 
     if (changed) {
-      const { lessons, ...rest } = changed;
+      const { lessonIds, ...rest } = changed;
       // oxlint-disable-next-line no-await-in-loop -- Each page's answer is its own.
-      const rewrites = await findLessonsToRewrite({ lessons, page: rest, workflowRunId: "run" });
-      pages.push({ ...rest, lessonIds: lessons.map(({ id }) => id), rewrites });
+      const rewrites = await findLessonsToRewrite({ lessonIds, page: rest, workflowRunId: "run" });
+      pages.push({ ...changed, rewrites });
     }
   }
 
