@@ -1,5 +1,6 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
+import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
@@ -7,7 +8,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
-import { LESSON_HOLD_MICROS, toCents } from "../billing/_utils/bill-amounts";
+import { toNamedPerson } from "../_utils/person-name";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -95,7 +96,7 @@ export async function getBrandChangeReview({
   const fixes = isUuid(batchId)
     ? await prisma.contentFix.findMany({
         include: {
-          proposer: { select: { image: true, name: true } },
+          proposer: { select: { email: true, image: true, name: true } },
           revertedBy: { select: { id: true }, where: { status: "applied" } },
         },
         orderBy: { id: "asc" },
@@ -175,13 +176,13 @@ export async function getBrandChangeReview({
       unit: fix.unit,
     })),
     company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
-    costCents: toCents(BigInt(rewrites.length) * BigInt(LESSON_HOLD_MICROS)),
+    costCents: rewrites.length * BRAND_PRICES.newLessonAi,
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
     isYours: first.proposerId === actor.userId,
     limitReached: await isCompanyFull(organizationId),
     organizationId,
-    proposer: first.proposer,
+    proposer: first.proposer && toNamedPerson(first.proposer),
     reason: first.reason,
     returnTo: siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
     reviewed: digestReview(actor, waiting),

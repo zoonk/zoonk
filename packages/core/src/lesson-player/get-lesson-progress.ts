@@ -1,8 +1,8 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { readLessonProgressAnswers } from "../learner/facts/lesson-progress-runs";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
-import { getLearnerSession } from "../users/get-session";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { savedPlace } from "./_utils/saved-place";
 import { readExcusedStepIds } from "./_utils/unchecked-answers";
@@ -22,19 +22,19 @@ export async function getLessonVisit({
 }> {
   "use cache: private";
 
-  const session = isUuid(lessonId) ? await getLearnerSession() : null;
+  const learner = isUuid(lessonId) ? await getLearnerScope() : null;
 
-  if (!session) {
+  if (!learner) {
     return { resume: [], saved: false };
   }
 
-  const userId = session.user.id;
+  const { organizationId, userId } = learner;
 
   const [{ attempts, completions, guestRuns, places, takes, uncheckedStepIds }, played, saved] =
     await Promise.all([
-      readLessonProgressAnswers(userId, lessonId.toLowerCase()),
+      readLessonProgressAnswers(userId, lessonId.toLowerCase(), organizationId),
       getPlayableLibraryLesson({ lessonId }),
-      readSavedLessonIds(userId),
+      readSavedLessonIds(userId, organizationId),
     ]);
 
   const lesson = played?.status === "ready" ? played.lesson : null;
@@ -57,15 +57,16 @@ export async function hasStartedLesson({ lessonId }: { lessonId: string }): Prom
     return false;
   }
 
-  const session = await getLearnerSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return false;
   }
 
   const { attempts, completions, places, takes } = await readLessonProgressAnswers(
-    session.user.id,
+    learner.userId,
     lessonId.toLowerCase(),
+    learner.organizationId,
   );
 
   if (attempts.length + completions.length + takes.length > 0) {

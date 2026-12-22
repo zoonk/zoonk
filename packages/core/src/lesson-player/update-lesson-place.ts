@@ -112,7 +112,14 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
-    const runs = await loadProgressRuns({ client: tx, lessonId, until: new Date(), userId });
+    const runs = await loadProgressRuns({
+      client: tx,
+      lessonId,
+      organizationId: session.site?.organizationId,
+      until: new Date(),
+      userId,
+    });
+
     const run = runs.find((row) => row.id === runId);
 
     if (!run) {

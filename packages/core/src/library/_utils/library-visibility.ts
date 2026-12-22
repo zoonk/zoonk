@@ -1,8 +1,9 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
-import { getLearnerSession } from "../../users/get-session";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type PrivateTo } from "../private-to";
 import { teamRowsVisibleTo } from "./content-organization";
+import { type ContentKind, findMadeHere } from "./made-here";
 
 type VisibleRow = {
   organizationId: string | null;
@@ -85,8 +86,10 @@ export function libraryRowsFor({ ownerId, teamId }: PrivateTo) {
   return teamId ? { OR: [shared, { organizationId: teamId, ownerId: null }] } : shared;
 }
 
-export async function canViewLibraryRow(row: VisibleRow): Promise<boolean> {
-  const [visible] = await filterVisibleLibraryRows([row]);
+type OpenedRow = VisibleRow & { id: string };
+
+export async function canViewLibraryRow(row: OpenedRow, kind: ContentKind): Promise<boolean> {
+  const [visible] = await filterVisibleLibraryRows([row], kind);
   return visible !== undefined;
 }
 
@@ -95,26 +98,30 @@ export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]
 }
 
 /** Apply after the shared cache: cached rows are not filtered for a particular viewer. */
-export async function filterVisibleLibraryRows<T extends VisibleRow>(
+export async function filterVisibleLibraryRows<T extends OpenedRow>(
   rows: readonly T[],
+  kind: ContentKind,
 ): Promise<T[]> {
   if (rows.every((row) => row.visibility === "public")) {
     return [...rows];
   }
 
-  const session = await getLearnerSession();
-  const organizationId = session?.site?.organizationId;
-  const viewer = await loadRowsViewer({ rows, viewerId: session?.user.id ?? null });
+  const learner = await getLearnerScope();
+  const viewer = await loadRowsViewer({ rows, viewerId: learner?.userId ?? null });
+  const visible = rows.filter((row) => isVisibleTo({ row, viewer }));
 
-  if (organizationId) {
-    return rows.filter(
-      (row) =>
-        (row.visibility === "public" ||
-          row.organizationId === organizationId ||
-          (!row.organizationId && row.ownerId === viewer.id)) &&
-        isVisibleTo({ row, viewer }),
-    );
+  if (!learner?.organizationId) {
+    return visible;
   }
 
-  return rows.filter((row) => isVisibleTo({ row, viewer }));
+  const { organizationId } = learner;
+  const isOwn = (row: T) => row.visibility === "private" && !row.organizationId;
+  const ids = visible.filter((row) => isOwn(row)).map((row) => row.id);
+  const madeHere = await findMadeHere({ ids, kind, learner });
+
+  return visible.filter((row) =>
+    isOwn(row)
+      ? madeHere.has(row.id)
+      : row.visibility === "public" || row.organizationId === organizationId,
+  );
 }

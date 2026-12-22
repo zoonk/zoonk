@@ -39,7 +39,7 @@ export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> 
     where: { id: lessonId },
   });
 
-  if (!lesson || !(await canViewLibraryRow(lesson))) {
+  if (!lesson || !(await canViewLibraryRow(lesson, "lesson"))) {
     return { status: "notFound" };
   }
 

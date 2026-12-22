@@ -3,6 +3,7 @@ import {
   type GoalWhereInput,
   type OnboardingDraftWhereInput,
 } from "@zoonk/db";
+import { getPersonName } from "../../_utils/person-name";
 
 export const PEOPLE_VIEWS = ["everyone", "following", "team", "jobs"] as const;
 
@@ -89,7 +90,8 @@ export function toPlanName({
 export function toSharedAccount<
   Account extends { email: string; image?: string | null; name: string; username?: string | null },
 >({ consentedAt, user }: { consentedAt: Date | null; user: Account }) {
-  const { email, image = null, name, username = null } = user;
+  const { email, image = null, username = null } = user;
+  const name = getPersonName(user);
 
   return consentedAt
     ? { email, image, name, username }

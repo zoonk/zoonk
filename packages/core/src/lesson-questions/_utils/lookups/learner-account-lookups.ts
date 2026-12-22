@@ -60,7 +60,8 @@ export async function lookUpAccount({ goal, scope }: Lookup): Promise<GoalTutorL
   const [allowance, profile, memoryEnabled] = await Promise.all([
     getAllowance(),
     getLearningProfile(),
-    isMemoryEnabled(goal.userId),
+    // Memory is never used with a company, whatever the account chose.
+    goal.organizationId ? false : isMemoryEnabled(goal.userId),
   ]);
 
   if (!allowance || !profile) {

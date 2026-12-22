@@ -11,6 +11,7 @@ import { type GenerationStatus, prisma, sql } from "@zoonk/db";
 import { uploadImage } from "../../images/upload-image";
 import { LESSON_ICON_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
+import { type PrivateTo, getPrivateReaderId } from "../private-to";
 import { toIconFiles } from "./_utils/icon-files";
 
 export type IconRow = { id: string; name: string; status: GenerationStatus };
@@ -62,25 +63,34 @@ export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
  * won draws it, including after a retry of its claim step; the others link the row as it is, and
  * lessons show its icon once it's completed. A draw that never finishes leaves its row running and
  * the name without an icon, as a failed draw does: no run takes the claim over or waits for it.
+ *
+ * Every lesson shares the library, with each icon's name, words and drawing at a public address. A
+ * private lesson only takes from it: a name read from its screens could tell what its learner or
+ * team works on.
  */
 export async function claimLessonIcons({
   needs,
+  readers,
   runId,
 }: {
   needs: readonly IconNeed[];
+  /** Who may open the lesson that asks. */
+  readers: PrivateTo;
   runId: string;
 }): Promise<IconClaim[]> {
-  await prisma.lessonIcon.createMany({
-    data: needs.map((need) => ({
-      description: need.description,
-      name: need.name,
-      runId,
-      status: "running" as const,
-      styleVersion: LESSON_ICON_STYLE_VERSION,
-      tags: need.searchWords,
-    })),
-    skipDuplicates: true,
-  });
+  if (!getPrivateReaderId(readers)) {
+    await prisma.lessonIcon.createMany({
+      data: needs.map((need) => ({
+        description: need.description,
+        name: need.name,
+        runId,
+        status: "running" as const,
+        styleVersion: LESSON_ICON_STYLE_VERSION,
+        tags: need.searchWords,
+      })),
+      skipDuplicates: true,
+    });
+  }
 
   const rows = await prisma.lessonIcon.findMany({
     select: { id: true, name: true, runId: true },

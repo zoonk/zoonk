@@ -20,10 +20,6 @@
     "typecheck": "node ../../scripts/dev/typegen.mts brands && tsrs --noEmit"
   },
   "dependencies": {
-    "@mdx-js/loader": "catalog:",
-    "@mdx-js/react": "catalog:",
-    "@next/mdx": "catalog:",
-    "@types/mdx": "catalog:",
     "@vercel/analytics": "catalog:",
     "@zoonk/brand-prices": "workspace:*",
     "@zoonk/ui": "workspace:*",
@@ -39,8 +35,12 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@mdx-js/loader": "catalog:",
+    "@mdx-js/react": "catalog:",
+    "@next/mdx": "catalog:",
     "@playwright/test": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
+    "@types/mdx": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

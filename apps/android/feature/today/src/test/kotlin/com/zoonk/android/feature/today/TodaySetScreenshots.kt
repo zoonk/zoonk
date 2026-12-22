@@ -36,6 +36,9 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.FollowedBrand
+import com.zoonk.api.models.LearnerSummaryCompany
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -71,6 +74,7 @@ class TodaySetScreenshots {
         listOf(
             "first-block" to State("first-day"),
             "mid-block" to State("mid-block"),
+            "company" to State("mid-block", company = true),
             "review-next" to State("mid-block", next = "review-next"),
             "mistakes-next" to State("mid-block", next = "mistakes-next"),
             "mistakes-under-way" to State("mid-block", next = "mistakes-under-way"),
@@ -107,6 +111,8 @@ class TodaySetScreenshots {
         val missions: Boolean = false,
         /** The stage's mistakes over the wait for its lessons, which no scenario of core's holds. */
         val mistakes: Boolean = false,
+        /** A company's plan past its month's limit, with something new from a brand the learner follows. */
+        val company: Boolean = false,
     ) {
         fun read(): TodayRead.Day {
             val overrides =
@@ -216,6 +222,8 @@ class TodaySetScreenshots {
                             practice = {
                                 TodayPracticeRows(true, null, false, lessons = true) {}
                             },
+                            company = COMPANY.takeIf { shown.company },
+                            news = NEWS.takeIf { shown.company },
                         )
                     }
                 }
@@ -232,3 +240,11 @@ class TodaySetScreenshots {
         writeRender(File(folder, "$name.png"), node.captureRender().asAndroidBitmap())
     }
 }
+
+private val COMPANY = LearnerSummaryCompany("#0f766e", 1798761600000, null, "Halden Bikes", "halden-bikes")
+
+private val NEWS: FollowedBrand =
+    ApiJson.decodeFromString(
+        """{"color":"#4f46e5","id":"00000000-0000-4000-8000-0000000000b2","kind":"company","line":null,"logo":null,"name":"Kite Calendar",
+        "slug":"kite-calendar","isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Share one booking page with your team"}}""",
+    )

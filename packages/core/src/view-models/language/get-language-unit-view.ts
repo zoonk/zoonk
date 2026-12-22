@@ -11,7 +11,7 @@ import { getScenarioRegion } from "../../language/conversations/_utils/unit-scen
 import { formatLevels } from "../../language/levels/skill-level-rules";
 import { findFreshMistakePattern } from "../../language/patterns/find-fresh-pattern";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
-import { toLearnerScope } from "../../learner/_utils/learner-scope";
+import { type LearnerScope, toLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
@@ -36,7 +36,11 @@ export type LanguageUnitViewResult =
   | { status: "notFound" | "notLanguage" | "unauthorized" }
   | { status: "ready"; unit: LanguageUnitView };
 
-function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: string }) {
+async function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: string }) {
+  if (!isUuid(chapterId)) {
+    return null;
+  }
+
   return prisma.chapter.findFirst({
     include: {
       lessons: {
@@ -135,6 +139,19 @@ function buildUnitLessonRows({
   return { lessonChange, rows };
 }
 
+/** Without a goal here, a unit of anyone else's answers with what they learned of it elsewhere. */
+function isElsewhere({
+  chapter,
+  goal,
+  learner: { organizationId },
+}: {
+  chapter: { organizationId: string | null };
+  goal: { id: string } | null;
+  learner: LearnerScope;
+}): boolean {
+  return !goal && organizationId !== undefined && chapter.organizationId !== organizationId;
+}
+
 export async function getLanguageUnitView({
   chapterId,
   goalId,
@@ -154,7 +171,7 @@ export async function getLanguageUnitView({
   const { userId } = learner;
 
   const [chapter, activeGoal] = await Promise.all([
-    isUuid(chapterId) ? findVisibleUnit({ chapterId, userId }) : null,
+    findVisibleUnit({ chapterId, userId }),
     readActiveGoal(session),
   ]);
 
@@ -169,6 +186,10 @@ export async function getLanguageUnitView({
   }
 
   const goal = await findLearnerLanguageGoal({ activeGoal, goalId, targetLanguage, ...learner });
+
+  if (isElsewhere({ chapter, goal, learner })) {
+    return { status: "notFound" };
+  }
 
   const owner = goal ?? learner;
 
@@ -209,7 +230,7 @@ export async function getLanguageUnitView({
       : new Set<string>(),
     readUnitSkills({ chapterId: chapter.id, saved }),
     saved,
-    listFinishedLessonIds({ lessonIds, userId }),
+    listFinishedLessonIds({ ...learner, lessonIds }),
   ]);
 
   const chapterIds = [...new Set(plan?.items.flatMap((item) => item.chapterId ?? []))];

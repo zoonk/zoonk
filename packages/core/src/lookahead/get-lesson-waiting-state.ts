@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { io } from "next/cache";
 import { findReadyPractice } from "../brands/problems/first-stop-practice";
+import { goalsOf } from "../learner/_utils/learner-scope";
 import {
   type LessonGenerationState,
   getLessonGenerationState,
@@ -37,20 +38,28 @@ type ObserveWriter = (input: {
   runId: string | null;
 }) => Promise<WriterObservation>;
 
-async function findNextReadyLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
+type Waiting = { lessonId: string; organizationId?: string; userId: string };
+
+async function findNextReadyLesson({ lessonId, organizationId, userId }: Waiting) {
+  const holdsLesson = { plan: { items: { some: { lessonId } } } };
+
   const item = await prisma.planItem.findFirst({
     orderBy: { position: "asc" },
     select: { lesson: { select: { id: true, title: true } } },
     where: {
       lesson: { contentStatus: "completed", id: { not: lessonId } },
       plan: {
-        goal: {
-          OR: [
-            { activeProfile: { userId } },
-            // The plan that holds the lesson, on a company's site: it's never the active goal.
-            { organizationId: { not: null }, plan: { items: { some: { lessonId } } }, userId },
-          ],
-        },
+        goal: organizationId
+          ? {
+              ...goalsOf({ organizationId, userId }),
+              OR: [{ currentFor: { some: { organizationId, userId } } }, holdsLesson],
+            }
+          : {
+              OR: [
+                { activeProfile: { userId } },
+                { ...holdsLesson, organizationId: { not: null }, userId },
+              ],
+            },
       },
       status: "todo",
     },
@@ -61,17 +70,22 @@ async function findNextReadyLesson({ lessonId, userId }: { lessonId: string; use
     : null;
 }
 
-async function findReadyAlternative({
-  lessonId,
-  userId,
-}: {
-  lessonId: string;
-  userId: string;
-}): Promise<ReadyAlternative | null> {
+/** What else is ready where they're asking: a company's site offers only what's in a plan there. */
+async function findReadyAlternative(waiting: Waiting): Promise<ReadyAlternative | null> {
+  const { organizationId, userId } = waiting;
+
   const [lesson, practice, dueSkills] = await Promise.all([
-    findNextReadyLesson({ lessonId, userId }),
-    findReadyPractice({ lessonId, userId }),
-    prisma.learnerSkill.count({ where: { due: { lte: new Date() }, userId } }),
+    findNextReadyLesson(waiting),
+    findReadyPractice(waiting),
+    prisma.learnerSkill.count({
+      where: {
+        due: { lte: new Date() },
+        ...(organizationId && {
+          skill: { planItems: { some: { plan: { goal: goalsOf(waiting) } } } },
+        }),
+        userId,
+      },
+    }),
   ]);
 
   if (lesson) {
@@ -131,7 +145,7 @@ export async function getLessonWaitingState({
 
   return {
     state: {
-      alternative: await findReadyAlternative({ lessonId, userId: viewer.userId }),
+      alternative: await findReadyAlternative({ ...viewer, lessonId }),
       generationId: writer?.status === "alive" ? writer.runId : null,
       setAside,
       status: writer?.status === "alive" ? "generating" : state.status,

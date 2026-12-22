@@ -4,6 +4,7 @@ import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import {
   FINISHED_LESSON_MICROS,
   type HoldWork,
+  LESSON_DAY_MICROS,
   LESSON_HOLD_MICROS,
   toFinishKey,
 } from "../../brands/billing/_utils/bill-amounts";
@@ -40,7 +41,7 @@ export function toUsageHold({
   return work ? { id: targetId, work } : { id: `${kind}:${targetId}`, work: "call" };
 }
 
-/** What a claim on a company's site is expected to cost us. */
+/** What a claim on a company's site takes from the day of whoever makes it. */
 export function getCompanyCostMicros({
   generated,
   kind,
@@ -57,13 +58,16 @@ export function getCompanyCostMicros({
   }
 
   return kind === "lessonStart" && generated
-    ? LESSON_HOLD_MICROS
+    ? LESSON_DAY_MICROS
     : getEstimatedCostMicros({ generated, kind });
 }
 
 function getAiMicros({ generated, kind }: { generated: boolean; kind: UsageKind }): number {
-  const costMicros = getCompanyCostMicros({ generated, kind });
-  return kind === "lessonStart" ? costMicros : Math.ceil(costMicros * (readAiPrice() ?? 0));
+  if (kind === "lessonStart") {
+    return generated ? LESSON_HOLD_MICROS : 0;
+  }
+
+  return Math.ceil(getCompanyCostMicros({ generated, kind }) * (readAiPrice() ?? 0));
 }
 
 type SponsoredClaim = {

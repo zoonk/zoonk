@@ -12,7 +12,14 @@ export type BrandActionProblem =
 
 export type BrandActionRefusal = { problem: BrandActionProblem; status: "refused" };
 
-export type BrandActionResult = BrandActionRefusal | { returnTo?: string; status: "done" };
+export type BrandActionResult =
+  | BrandActionRefusal
+  | {
+      /** `returnTo` lets in whoever opens it, so it's given once and never kept with the request. */
+      opensOnce?: boolean;
+      returnTo?: string;
+      status: "done";
+    };
 
 /** Something a session alone can't do for a company: it runs only once a passkey approves it. */
 type BrandActionDefinition<Input, Details> = {

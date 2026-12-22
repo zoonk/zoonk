@@ -1,19 +1,21 @@
 import "server-only";
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
 import { prisma } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
 import { decodeRouteParam } from "../../navigation/decode-route-param";
+import { DOCUMENT_USES } from "../documents/contract";
 import { readAsked } from "./_utils/asked";
-import { listCompanyPageNames } from "./_utils/company-sources";
+import { MAX_PICKED_PAGES, listCompanyPageNames } from "./_utils/company-sources";
 import { type AnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
 import { findAnsweringCompany } from "./company-pages";
 
-/** About what the writers of ten short lessons read. */
-const MAX_PICKED = 12;
+/** A site stops being read after ten minutes, plus its turn to start. */
+const LONGEST_READING_MS = 12 * MS_PER_MINUTE;
 /** A posting says what the job needs near its top. */
 const MAX_POSTING_CHARACTERS = 4000;
 
@@ -37,7 +39,7 @@ function toAddress(url: string | null): string | null {
  * Internal workflow bridge: picks what an answer is written from, once, before anything of it is
  * written. A help center has more pages than its writers can read, and only their names say which
  * matter. The names it reads are of the pages the course may read, so a team's never reach a
- * customer's answer. A company with few pages needs no picking.
+ * customer's answer. A company with few pages needs no picking, and its files are always read.
  */
 export async function pickAnswerPages({
   analytics,
@@ -58,7 +60,7 @@ export async function pickAnswerPages({
 
   const pages = asked && reading && picked === 0 ? await listCompanyPageNames(reading) : [];
 
-  if (!asked || pages.length <= MAX_PICKED) {
+  if (!asked || pages.length <= MAX_PICKED_PAGES) {
     return;
   }
 
@@ -67,7 +69,7 @@ export async function pickAnswerPages({
 
   const { data } = await pickCompanyPages({
     analytics: toContentAnalytics({ analytics, scope: asked, workflowRunId }),
-    limit: MAX_PICKED,
+    limit: MAX_PICKED_PAGES,
     need: [...new Set(about)].filter(Boolean).join("\n"),
     pages: pages.map(({ title, url }) => ({ address: toAddress(url), title })),
   });
@@ -79,4 +81,25 @@ export async function pickAnswerPages({
     }),
     skipDuplicates: true,
   });
+}
+
+/**
+ * Internal workflow bridge: documents just added that a course reads, and that are still being read.
+ * One added longer ago than any reading takes has stopped, and nothing waits for it.
+ */
+export async function countUnreadDocuments(courseId: string): Promise<number> {
+  const reading = await findAnsweringCompany(courseId);
+
+  return reading
+    ? prisma.brandDocument.count({
+        where: {
+          OR: reading.uses.map((use) => DOCUMENT_USES[use]),
+          archivedAt: null,
+          createdAt: { gt: new Date(Date.now() - LONGEST_READING_MS) },
+          organizationId: reading.organizationId,
+          readAt: null,
+          state: { in: ["owed", "reading"] },
+        },
+      })
+    : 0;
 }

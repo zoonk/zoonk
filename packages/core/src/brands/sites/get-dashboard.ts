@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
+import { getPersonName } from "../_utils/person-name";
 import { type BrandRole } from "../team/roles";
 import { requestSiteHost } from "./request";
 import { siteIdentity } from "./site-auth";
@@ -79,7 +80,7 @@ export async function getBrandDashboard(
       name: company.name,
       slug: reader.slug,
     },
-    person: { ...person, id: reader.userId, role: reader.role },
+    person: { ...person, id: reader.userId, name: getPersonName(person), role: reader.role },
     status: "ready",
     subscribed: reader.subscribed,
   };

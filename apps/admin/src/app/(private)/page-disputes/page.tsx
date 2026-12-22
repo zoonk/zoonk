@@ -2,6 +2,7 @@ import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-pa
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { DisputeList, DisputeListSkeleton } from "./dispute-list";
+import { SettledList } from "./settled-list";
 
 export const metadata: Metadata = { title: "Page disputes" };
 
@@ -16,6 +17,7 @@ export default function PageDisputesPage() {
       <AdminPageBody>
         <Suspense fallback={<DisputeListSkeleton />}>
           <DisputeList />
+          <SettledList />
         </Suspense>
       </AdminPageBody>
     </AdminPage>

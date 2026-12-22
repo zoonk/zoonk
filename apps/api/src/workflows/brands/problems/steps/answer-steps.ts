@@ -1,11 +1,15 @@
 import {
   claimAnswer,
   ensureAnswerCourse,
+  findCourseTarget,
   findGoalAnswer,
   finishAnswerCourse,
   planAnswerChapter,
 } from "@zoonk/core/brands/problems/answer-course";
-import { pickAnswerPages } from "@zoonk/core/brands/problems/pick-answer-pages";
+import {
+  countUnreadDocuments,
+  pickAnswerPages,
+} from "@zoonk/core/brands/problems/pick-answer-pages";
 import {
   findCultureTarget,
   listPlacedLessons,
@@ -20,6 +24,16 @@ import {
 export async function ensureAnswerCourseStep(input: Parameters<typeof ensureAnswerCourse>[0]) {
   "use step";
   return ensureAnswerCourse(input);
+}
+
+export async function findCourseTargetStep(courseId: string) {
+  "use step";
+  return findCourseTarget(courseId);
+}
+
+export async function countUnreadDocumentsStep(courseId: string) {
+  "use step";
+  return countUnreadDocuments(courseId);
 }
 
 export async function claimAnswerStep(input: Parameters<typeof claimAnswer>[0]) {

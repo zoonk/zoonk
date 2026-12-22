@@ -10,6 +10,7 @@ import {
   DASHBOARD_CLIENT,
   getBrandActor,
 } from "../_utils/brand-actor";
+import { getPersonName, toNamedPerson } from "../_utils/person-name";
 import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
@@ -52,8 +53,8 @@ export type BrandChangeRow = {
 };
 
 const include = {
-  decider: { select: { name: true } },
-  proposer: { select: { image: true, name: true } },
+  decider: { select: { email: true, name: true } },
+  proposer: { select: { email: true, image: true, name: true } },
   revertedBy: { select: { id: true }, where: { status: "applied" as const } },
 };
 
@@ -188,12 +189,12 @@ export async function listBrandChanges({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,
         })),
-        decider: isStaff ? null : (first.decider?.name ?? null),
+        decider: isStaff || !first.decider ? null : getPersonName(first.decider),
         firstWords: readChangedWords(stored, names)[0] ?? null,
         id,
         isYours: first.proposerId === actor.userId,
         kind: readChangeKind(stored, names),
-        proposer: isStaff ? null : first.proposer,
+        proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
         setting: readChangedSetting(stored, names),

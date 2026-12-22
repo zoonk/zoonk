@@ -52,9 +52,7 @@ export const operations: Operation[] = Object.entries(document.paths).flatMap(([
             body: operation.requestBody?.content["application/json"]?.schema,
             method,
             path,
-            query: (operation.parameters ?? []).filter(
-              (parameter) => parameter.in === "query" && parameter.required,
-            ),
+            query: (operation.parameters ?? []).filter((parameter) => parameter.in === "query"),
           },
         ]
       : [];
@@ -135,7 +133,7 @@ export function getPathNames({ path }: Pick<Operation, "path">): string[] {
   return [...path.matchAll(/\{(?<name>\w+)\}/gu)].flatMap(({ groups }) => groups?.name ?? []);
 }
 
-/** The operation's address with every mix of what `ids` holds in its places. */
+/** The operation's address with every mix of what `ids` holds in its places, and what it can ask of them. */
 export function listAddresses({ ids, operation }: { ids: Ids; operation: Operation }): string[] {
   const paths = getPathNames(operation).reduce<string[]>(
     (addresses, name) => {
@@ -146,7 +144,9 @@ export function listAddresses({ ids, operation }: { ids: Ids; operation: Operati
   );
 
   const query = new URLSearchParams(
-    operation.query.map(({ name, schema }) => [name, String(toBody({ ids, name, schema }))]),
+    operation.query
+      .filter(({ name, required }) => required || ids[name]?.length)
+      .map(({ name, schema }) => [name, String(toBody({ ids, name, schema }))]),
   );
 
   return paths.map((path) => (query.size > 0 ? `${path}?${query.toString()}` : path));

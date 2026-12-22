@@ -1701,6 +1701,11 @@ msgid "Invite an owner?"
 msgstr "Invite an owner?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "fDk6x6"
+msgid "Open your card and invoices?"
+msgstr "Open your card and invoices?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
 msgstr "They lose access to your dashboard right away."
@@ -1904,6 +1909,11 @@ msgstr "Your progress here"
 msgctxt "-u7FLj"
 msgid "Continue to {brand} as {name}"
 msgstr "Continue to {brand} as {name}"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "DX3_10"
+msgid "Continue to {brand}"
+msgstr "Continue to {brand}"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "zFDppN"

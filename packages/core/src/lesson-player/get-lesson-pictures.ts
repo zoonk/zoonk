@@ -23,6 +23,7 @@ export async function getLessonPictures({
     getLearnerSession(),
     prisma.lesson.findUnique({
       select: {
+        id: true,
         organizationId: true,
         ownerId: true,
         steps: {
@@ -40,7 +41,7 @@ export async function getLessonPictures({
     }),
   ]);
 
-  if (!session || !lesson || !(await canViewLibraryRow(lesson))) {
+  if (!session || !lesson || !(await canViewLibraryRow(lesson, "lesson"))) {
     return [];
   }
 

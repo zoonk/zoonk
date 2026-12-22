@@ -12,7 +12,13 @@ export async function readLearningProfile(userId: string) {
 
   cacheTag(getLearningProfileCacheTag(userId));
 
-  return prisma.userLearningProfile.findUnique({ where: { userId } });
+  const [session, profile] = await Promise.all([
+    getLearnerSession(),
+    prisma.userLearningProfile.findUnique({ where: { userId } }),
+  ]);
+
+  // Where they live is for zoonk.com: a company's site never answers it.
+  return profile && session?.site ? { ...profile, homeCountry: null } : profile;
 }
 
 export async function readSelection(session: GoalSession) {

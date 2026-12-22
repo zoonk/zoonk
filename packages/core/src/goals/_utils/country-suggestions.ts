@@ -8,7 +8,7 @@ import { toCountryChoice } from "./content-country-view";
 
 const MAX_RECENT_COUNTRIES = 3;
 
-export async function loadRecentCountries(userId: string) {
+export async function loadRecentCountries(userId: string, organizationId?: string) {
   return prisma.goal.findMany({
     orderBy: { updatedAt: "desc" },
     select: {
@@ -19,7 +19,7 @@ export async function loadRecentCountries(userId: string) {
       kind: true,
       language: true,
     },
-    where: { userId },
+    where: { organizationId, userId },
   });
 }
 

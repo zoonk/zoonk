@@ -1,5 +1,10 @@
 import { USAGE_KINDS, type UsageKind } from "@zoonk/db";
-import { type Allowance, type AllowanceItem, type EntitlementTier } from "../contract";
+import {
+  ALLOWANCE_SHOWS_FROM,
+  type Allowance,
+  type AllowanceItem,
+  type EntitlementTier,
+} from "../contract";
 import { getActiveGoalLimit, getExamPrepAccess, getUsageRule } from "../limits";
 import { getUsageAvailableAt } from "./rolling-usage";
 import { type UsageTotals, getUsageCounts } from "./usage-counts";
@@ -99,5 +104,35 @@ export function toAllowance({
     items: Object.values(USAGE_KINDS).map((kind) => toAllowanceItem({ kind, now, tier, totals })),
     resets: getUsageResets(now),
     tier,
+  };
+}
+
+function toShownItem(item: AllowanceItem): AllowanceItem {
+  if (item.remaining !== null && item.remaining <= ALLOWANCE_SHOWS_FROM) {
+    return item;
+  }
+
+  const unused = { day: 0, rolling: 0, total: 0 };
+
+  return {
+    ...item,
+    availableAt: null,
+    remaining: getRemaining({ item, usage: unused }),
+    usedLast30Days: unused.rolling,
+    usedToday: unused.day,
+    usedTotal: unused.total,
+  };
+}
+
+/** Reads as unused until a limit is close enough for a screen to show it. */
+export function toShownAllowance(allowance: Allowance): Allowance {
+  const { activeGoals, generatedLessons, items } = allowance;
+  const isFull = activeGoals.limit !== null && activeGoals.used >= activeGoals.limit;
+
+  return {
+    ...allowance,
+    activeGoals: isFull ? activeGoals : { ...activeGoals, used: 0 },
+    generatedLessons: generatedLessons && { ...generatedLessons, used: 0 },
+    items: items.map((item) => toShownItem(item)),
   };
 }

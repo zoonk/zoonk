@@ -461,6 +461,15 @@ describe("what only the company's team sees", () => {
     ]);
 
     expect(collectJsonStrings(shown)).toContain(team.courseId);
+
+    // In a small team, how many started says who did.
+    expect(shown.find(({ name }) => name === "list_courses")?.result).toMatchObject({
+      data: {
+        courses: expect.arrayContaining([
+          expect.objectContaining({ id: team.courseId, started: null }),
+        ]),
+      },
+    });
   });
 
   it("answers like what doesn't exist when a tool names it", async () => {

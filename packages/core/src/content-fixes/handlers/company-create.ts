@@ -103,7 +103,6 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
     },
     resolve,
     revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope),
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Zod can't infer an object of generic parts.
     stored: z.object({
       id: idSchema,
       model: z.literal(spec.model),

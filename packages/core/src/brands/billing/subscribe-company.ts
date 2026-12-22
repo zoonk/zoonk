@@ -80,7 +80,7 @@ async function getCheckoutUrl({ organizationId, slug, userId }: BrandActor): Pro
       success_url: billing,
       tax_id_collection: { enabled: true },
     },
-    { idempotencyKey: `company-checkout-${organizationId}-${latest?.id ?? "first"}` },
+    { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },
   );
 
   if (!session.url) {

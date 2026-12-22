@@ -112,7 +112,7 @@ fun CountrySheet(
                 enabled = !pending,
             ) { pick(choice) }
         }
-    val matches = query.takeIf { it.isNotBlank() }?.let { text -> (all.value ?: suggested).filter { matchesCountry(text, it.name) } }
+    val matches = query.takeIf { it.isNotBlank() }?.let { text -> (all.value ?: suggested).filter { matchesName(text, it.name) } }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
         Column(Modifier.fillMaxHeight()) {
@@ -250,7 +250,7 @@ private fun ResultCount(count: Int) {
 }
 
 /** Main's search: case and accents don't matter, and any word may start the match ("uni" finds "Reino Unido"). */
-fun matchesCountry(
+fun matchesName(
     query: String,
     name: String,
 ): Boolean {

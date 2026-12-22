@@ -1,4 +1,5 @@
 import "server-only";
+import { openBillingPortal } from "../billing/open-billing-portal";
 import { setMonthlyLimit } from "../billing/set-monthly-limit";
 import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-company";
 import { setToolsSeeTeam } from "../connections/set-tools-see-team";
@@ -19,6 +20,7 @@ export const BRAND_ACTIONS = {
   disconnectDomain,
   exportPeople,
   inviteMember,
+  openBillingPortal,
   removeMember,
   setMonthlyLimit,
   setToolsSeeTeam,

@@ -55,7 +55,7 @@ export function createConversation(input: NewConversation) {
 
   return writeLearnerChange({ userId }, async (transaction) => {
     const memoryFactId =
-      input.kind === "practice"
+      input.kind === "practice" && !input.goal?.organizationId
         ? await findFactForCall({ now: new Date(), transaction, userId })
         : null;
 

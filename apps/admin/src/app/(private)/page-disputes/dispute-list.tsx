@@ -99,11 +99,11 @@ function Dispute({ dispute, timeZone }: { dispute: ClaimDispute; timeZone: strin
         <Person
           action={
             <SettleButton
-              consequence={
+              consequence={`${
                 company.members.length > 1
                   ? `${user.email} becomes its only owner. The ${company.members.length} people on its team lose access, and we tell everyone.`
                   : `${user.email} becomes its only owner. ${holder?.user.email ?? "The owner"} loses access, and we tell them both.`
-              }
+              }${company.subscribed ? " Their plan ends now, with a last bill." : ""}`}
               disputeId={id}
               outcome="granted"
               title={`Give ${website}'s page to ${user.name}?`}

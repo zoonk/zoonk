@@ -5,10 +5,10 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { type ProgressChange } from "../stats/credit-activity";
-import { getLearnerSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
@@ -18,6 +18,7 @@ import { getNetScore } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { parseSessionItem } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
+import { toSiteResult } from "./_utils/site-results";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
 import { type BlockPayload, isMapReview, readBlockPayload } from "./block-payload";
 import { type StudyBlockCompletion } from "./completion-contract";
@@ -284,13 +285,15 @@ export async function finishStudyBlockFor({
 export async function finishStudyBlock(
   input: FinishStudyBlockInput,
 ): Promise<FinishStudyBlockResult> {
-  const session = await getLearnerSession();
+  const learner = await getLearnerScope();
 
-  return session
-    ? finishStudyBlockFor({
-        ...input,
-        organizationId: session.site?.organizationId,
-        userId: session.user.id,
-      })
-    : { status: "unauthorized" };
+  if (!learner) {
+    return { status: "unauthorized" };
+  }
+
+  const result = await finishStudyBlockFor({ ...input, ...learner });
+
+  return result.status === "ready"
+    ? { ...result, completion: toSiteResult(learner, result.completion) }
+    : result;
 }

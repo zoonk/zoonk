@@ -3,7 +3,7 @@ export const BRAND_PRICES = {
   finishedLesson: 10,
   month: 4900,
   /** An estimate of the AI one new lesson uses, for people deciding. A bill holds the real amount. */
-  newLessonAi: 50,
+  newLessonAi: 60,
 } as const;
 
 /** What a month would cost, in US cents. */

@@ -5,6 +5,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type BrandRefusal, DASHBOARD_CLIENT } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
+import { toNamedPerson } from "../_utils/person-name";
 import { type ChangedWords, readChangedWords } from "../changes/_utils/changed-words";
 import { loadReviewNames } from "../changes/_utils/review-names";
 import { type EditableText, readEditableTexts } from "./_utils/screen-edits";
@@ -40,7 +41,7 @@ export type BrandLessonDetail = {
 function findHistory({ lessonId, organizationId }: { lessonId: string; organizationId: string }) {
   return prisma.contentFix.findMany({
     include: {
-      proposer: { select: { image: true, name: true } },
+      proposer: { select: { email: true, image: true, name: true } },
       revertedBy: { select: { id: true }, where: { status: "applied" } },
     },
     orderBy: { id: "desc" },
@@ -70,7 +71,7 @@ async function readHistory({
     at: (fix.decidedAt ?? fix.createdAt).toISOString(),
     id: fix.id,
     lines: readChangedWords(changes, names),
-    proposer: fix.proposer,
+    proposer: fix.proposer && toNamedPerson(fix.proposer),
     undone: fix.revertedBy.length > 0,
     viaTool: fix.proposerClientId !== DASHBOARD_CLIENT,
   }));

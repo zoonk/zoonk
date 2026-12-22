@@ -2,7 +2,6 @@
 
 import { type BrandActionInput } from "@zoonk/core/brands/approvals/brand-actions";
 import { requestBrandAction } from "@zoonk/core/brands/approvals/request-brand-action";
-import { openBillingPortal } from "@zoonk/core/brands/billing/open-billing-portal";
 import { endBrandConnection } from "@zoonk/core/brands/connections/end-connection";
 import { checkBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { setBrandLanguages } from "@zoonk/core/brands/pages/manage";
@@ -31,10 +30,6 @@ export async function cancelInvitationAction(invitationId: string) {
   }
 
   return { status };
-}
-
-export async function openPortalAction() {
-  return openBillingPortal();
 }
 
 /** Core checks the kind, the inputs and the person's role before anything opens for approval. */

@@ -1,11 +1,13 @@
 import "server-only";
 import { DbNull, type Source, prisma } from "@zoonk/db";
 import { findAnsweringCompany, selectCompanyPages } from "../../../brands/problems/company-pages";
+import { toPrivateTo } from "../../private-to";
 import { listProductPageIds } from "../../products/product-pages";
 import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-material";
 import { toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
 import { readLinkedPages } from "../../sources/linked-pages";
 import {
+  LESSON_MATERIAL_CHARACTERS,
   type MaterialPage,
   type MaterialSource,
   selectSourcePages,
@@ -125,21 +127,25 @@ function withOwnRefs({
   }));
 }
 
-async function loadLessonSourcePages({
-  chapterId,
-  courseId,
-  lessonId,
-  query,
-}: {
+type LessonPlace = {
   chapterId: string | null;
   courseId: string | null;
   lessonId: string;
   query: string;
-}): Promise<MaterialPage[]> {
-  const [productPageIds, company] = await Promise.all([
-    courseId ? listProductPageIds({ courses: { some: { id: courseId } } }) : [],
-    courseId ? findAnsweringCompany(courseId) : null,
-  ]);
+};
+
+async function loadLessonSourcePages({
+  chapterId,
+  company,
+  courseId,
+  lessonId,
+  query,
+}: LessonPlace & { company: Awaited<ReturnType<typeof findAnsweringCompany>> }): Promise<
+  MaterialPage[]
+> {
+  const productPageIds = courseId
+    ? await listProductPageIds({ courses: { some: { id: courseId } } })
+    : [];
 
   const [laws, sources, companyPages] = await Promise.all([
     findLinkedLaws(lessonId),
@@ -200,18 +206,40 @@ async function loadLessonSourcePages({
   ];
 }
 
-/** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
-export async function loadLessonDocuments(input: {
-  chapterId: string | null;
-  courseId: string | null;
-  lessonId: string;
-  query: string;
-}): Promise<{ material: MaterialPage[]; sources: MaterialPage[] }> {
-  const material = await loadLessonMaterialPages({ lessonId: input.lessonId, query: input.query });
+/** The company whose own people a lesson is for. */
+export function getTeamName({
+  course,
+  lesson,
+}: {
+  course: { organization: { name: string } | null } | null | undefined;
+  lesson: Parameters<typeof toPrivateTo>[0];
+}): string | undefined {
+  return toPrivateTo(lesson).teamId ? course?.organization?.name : undefined;
+}
 
-  if (material.length > 0) {
-    return { material, sources: [] };
+/**
+ * What a lesson is built from (`material`) or checked against (`sources`), never both. A team's
+ * course teaches how its company works, so there the company's pages are the material.
+ *
+ * Internal workflow bridge: the lesson must come from the workflow planning or writing it.
+ */
+export async function loadLessonDocuments(
+  input: LessonPlace,
+): Promise<{ material: MaterialPage[]; sources: MaterialPage[] }> {
+  const { courseId, lessonId, query } = input;
+  const own = await loadLessonMaterialPages({ lessonId, query });
+
+  if (own.length > 0) {
+    return { material: own, sources: [] };
   }
 
-  return { material, sources: await loadLessonSourcePages(input) };
+  const company = courseId ? await findAnsweringCompany(courseId) : null;
+
+  const material = company?.uses.includes("team")
+    ? await selectCompanyPages({ ...company, maxCharacters: LESSON_MATERIAL_CHARACTERS, query })
+    : [];
+
+  return material.length > 0
+    ? { material, sources: [] }
+    : { material, sources: await loadLessonSourcePages({ ...input, company }) };
 }

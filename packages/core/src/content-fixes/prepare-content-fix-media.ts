@@ -11,6 +11,7 @@ import {
   failLessonIcon,
 } from "../library/icons/lesson-icon-library";
 import { type MarksNeed } from "./_utils/screen-marks";
+import { findFixReaders } from "./_utils/team-only-batches";
 import {
   type ContentFixMediaNeed,
   type ProducedContentFixMedia,
@@ -184,7 +185,12 @@ export async function produceFixIdeaIcon({
   }
 
   const runId = iconRunId({ fixId, key: media.key });
-  const [claim] = await claimLessonIcons({ needs: [need], runId });
+
+  const [claim] = await claimLessonIcons({
+    needs: [need],
+    readers: await findFixReaders(fixId),
+    runId,
+  });
 
   if (!claim) {
     return "failed";

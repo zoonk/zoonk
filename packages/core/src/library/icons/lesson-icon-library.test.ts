@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
+import { EVERYONE, onlyLearner } from "../private-to";
 import { blankIcon, drawnIcon } from "./_test-utils/icon-images";
 import {
   claimLessonIcons,
@@ -21,7 +22,7 @@ function needFor(name: string, searchWords: string[] = []) {
 }
 
 async function claimOne(need: ReturnType<typeof needFor>, runId: string = randomUUID()) {
-  const [claim] = await claimLessonIcons({ needs: [need], runId });
+  const [claim] = await claimLessonIcons({ needs: [need], readers: EVERYONE, runId });
 
   if (!claim) {
     throw new Error(`No row for ${need.name}`);
@@ -72,6 +73,23 @@ describe(claimLessonIcons, () => {
       prisma.lessonIcon.findMany({ select: { status: true }, where: { name: need.name } }),
     ).resolves.toStrictEqual([{ status: "running" }]);
   });
+
+  it.each([
+    { readers: { ownerId: null, teamId: randomUUID() }, whose: "a team's" },
+    { readers: onlyLearner(randomUUID()), whose: "a learner's own" },
+  ])(
+    "adds no name from $whose lesson to the library everyone shares, and still lends it one",
+    async ({ readers }) => {
+      const [unknown, known] = [needFor(`${randomWord()} slip`), needFor(`${randomWord()} clock`)];
+      const { id } = await lessonIconFixture({ name: known.name });
+
+      await expect(
+        claimLessonIcons({ needs: [unknown, known], readers, runId: randomUUID() }),
+      ).resolves.toStrictEqual([{ claimed: false, iconId: id, need: known }]);
+
+      await expect(prisma.lessonIcon.count({ where: { name: unknown.name } })).resolves.toBe(0);
+    },
+  );
 
   it("gives a retried claim back the names its first try saved before the step failed", async () => {
     const [need, runId] = [needFor(`${randomWord()} gavel`), randomUUID()];

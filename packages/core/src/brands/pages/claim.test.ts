@@ -12,6 +12,7 @@ import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-ap
 import { getSession } from "../../users/get-session";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
 import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
+import { undoHandover } from "./handovers";
 import { nameBrandPage } from "./name-page";
 import { checkBrandPreview } from "./preview";
 import { checkWebProof, eligibleAddress } from "./proofs";
@@ -332,6 +333,37 @@ describe("Page claims", () => {
     );
   });
 
+  it("never lets whoever lost a page to an undo take it again without staff", async () => {
+    const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const { organizationId } = page;
+    await finishBrandClaim(await startEmail(page, owner));
+
+    await prisma.subscription.create({
+      data: { plan: "company", referenceId: organizationId, status: "active" },
+    });
+
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+
+    const { id: disputeId } = await prisma.brandClaimDispute.findFirstOrThrow({
+      where: { organizationId },
+    });
+
+    const { key } = await signInStaffWithPasskey();
+
+    await withApproval(key, (approval) =>
+      settleClaimDispute({ approval, disputeId, outcome: "granted" }),
+    );
+
+    await expect(undoHandover({ disputeId })).resolves.toMatchObject({ status: "approvalNeeded" });
+
+    await expect(
+      withApproval(key, (approval) => undoHandover({ approval, disputeId })),
+    ).resolves.toStrictEqual({ status: "undone" });
+
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+    await expect(ownersOf(organizationId)).resolves.toMatchObject([{ userId: owner.id }]);
+  });
+
   it("mails a company only so many codes, whoever asks, and still takes proof from its website", async () => {
     const [page, founder, ...strangers] = await Promise.all([
       setup(),
@@ -410,7 +442,7 @@ describe("Page claims", () => {
       .mockResolvedValueOnce(html(`<body>${tag}</body>`))
       .mockResolvedValueOnce(html(`<head>${tag}</head>`))
       .mockResolvedValueOnce(
-        new PageResponse("", { headers: { location: "https://other.com/" }, status: 302 }),
+        new PageResponse("", { headers: { location: "https://other.example/" }, status: 302 }),
       )
       .mockResolvedValueOnce(new PageResponse("zoonk-verification=test-token"));
 

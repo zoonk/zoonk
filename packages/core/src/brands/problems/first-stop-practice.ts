@@ -7,6 +7,7 @@ import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation
 import { prisma } from "@zoonk/db";
 import { hasFinishedLesson } from "../../lesson-player/_utils/lesson-runs";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
+import { PRACTICE_KEY_END } from "../../library/_utils/made-here";
 import { toCheckStep } from "../../library/explanations/explanation-steps";
 import { saveExplanationLesson } from "../../library/explanations/save-explanation";
 import {
@@ -18,7 +19,7 @@ import { createOwnSkill } from "./_utils/own-skill";
 import { type FirstStopTarget } from "./first-stop-target";
 
 function getPracticeKey(key: string): string {
-  return `${key}:practice`;
+  return `${key}${PRACTICE_KEY_END}`;
 }
 
 export type WrittenPractice = { practice: FirstStopPractice; provenance: LibraryProvenance };
@@ -88,16 +89,21 @@ export async function savePractice({
  */
 export async function findReadyPractice({
   lessonId,
+  organizationId,
   userId,
 }: {
   lessonId: string;
+  organizationId?: string;
   userId: string;
 }): Promise<{ lessonId: string; title: string } | null> {
   const stops = await prisma.planItem.findMany({
     select: { lesson: { select: { identityKey: true } } },
     where: {
       facts: { equals: true, path: ["firstStop"] },
-      plan: { goal: { organizationId: { not: null }, userId }, items: { some: { lessonId } } },
+      plan: {
+        goal: { organizationId: organizationId ?? { not: null }, userId },
+        items: { some: { lessonId } },
+      },
     },
   });
 

@@ -19,7 +19,8 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useDocumentUses } from "./document-words";
 import { PickMaterial } from "./pick-material";
-import { type Material, sendDocument } from "./send-document";
+import { type Material } from "./send-document";
+import { useAddDocument } from "./use-add-document";
 
 function PickedMaterial({ material, onClear }: { material: Material; onClear: () => void }) {
   const t = useExtracted();
@@ -50,6 +51,7 @@ function PickedMaterial({ material, onClear }: { material: Material; onClear: ()
 export function AddDocument() {
   const t = useExtracted();
   const router = useRouter();
+  const addDocument = useAddDocument();
   const uses = useDocumentUses();
   const [material, setMaterial] = useState<Material | null>(null);
   const [use, setUse] = useState<DocumentUse | null>(null);
@@ -61,19 +63,12 @@ export function AddDocument() {
 
   function add(picked: Material, chosen: DocumentUse) {
     startTransition(async () => {
-      const { data } = await safeAsync(() => sendDocument({ material: picked, use: chosen }));
+      const { data: added } = await safeAsync(() => addDocument(picked, chosen));
 
-      if (data?.status === "added") {
-        router.replace(`/dashboard/docs/${data.documentId}`);
-        return;
-      }
-
-      if (data?.status === "alreadyAdded") {
-        showErrorToast(t("{title} is already in your docs.", { title: data.title }));
-      } else if (data?.status === "invalid" && picked.kind === "address") {
-        showErrorToast(t("We can’t open that address. Check it and try again."));
-      } else {
-        showErrorToast(t("That didn’t go through. Try again."));
+      if (added?.status === "added") {
+        router.replace(`/dashboard/docs/${added.documentId}`);
+      } else if (added) {
+        showErrorToast(t("{title} is already in your docs.", { title: added.title }));
       }
     });
   }

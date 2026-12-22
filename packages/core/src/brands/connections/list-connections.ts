@@ -2,6 +2,7 @@ import "server-only";
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { getPersonName } from "../_utils/person-name";
 import { holdsRole } from "../team/roles";
 import { readToolAddresses } from "./_utils/tool-address";
 
@@ -45,7 +46,10 @@ export async function listBrandConnections({
     prisma.brandSite.findUniqueOrThrow({ where: { organizationId: company } }),
     prisma.oauthRefreshToken.findMany({
       distinct: ["clientId", "userId"],
-      include: { client: { select: { name: true, uri: true } }, user: { select: { name: true } } },
+      include: {
+        client: { select: { name: true, uri: true } },
+        user: { select: { email: true, name: true } },
+      },
       orderBy: { createdAt: "desc" },
       where: {
         OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
@@ -68,7 +72,7 @@ export async function listBrandConnections({
         kind,
         lastUsedAt: createdAt,
         name: client.name ?? clientId,
-        person: { id: userId, name: user.name },
+        person: { id: userId, name: getPersonName(user) },
       };
     }),
     status: "ready",

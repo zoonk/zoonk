@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { loadVisitRuns } from "../../lesson-player/_utils/lesson-runs";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
@@ -58,16 +59,17 @@ type RecordedCheck = { answer: unknown; isCorrect?: boolean };
 
 export async function findPrivateCheck({
   finishedAt,
+  learner,
   lessonId,
   stepId,
-  userId,
 }: {
   finishedAt: Date | null;
+  learner: LearnerScope;
   lessonId: string;
   stepId: string;
-  userId: string;
 }): Promise<RecordedCheck | null> {
-  const { runs } = await loadVisitRuns({ finishedAt, lessonId, until: new Date(), userId });
+  const { userId } = learner;
+  const { runs } = await loadVisitRuns({ ...learner, finishedAt, lessonId, until: new Date() });
   const since = runs[0]?.startedAt;
 
   if (!since) {

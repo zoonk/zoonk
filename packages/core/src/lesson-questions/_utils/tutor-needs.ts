@@ -2,27 +2,31 @@ import "server-only";
 import { type LearnerNeeds } from "@zoonk/ai/tasks/tutor/learner-needs";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type AddressForm } from "@zoonk/db/enums";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { readLessonPreferences } from "../../profile/sayings/_utils/lesson-lens";
 
 /**
  * The newest sayings that reach the goal the question was asked in (`goalId`), oldest first, word
  * for word: the conversation the learner set them in, whichever goal is open now. `personal` is set
  * whenever anything here would shape the answer. It leaves out the address form: a shared answer is
- * written neutral instead.
+ * written neutral instead. On a company's site, only what they said in that goal counts: their
+ * health and how they like to learn were told to Zoonk.
  */
 export async function getTutorNeeds({
   client = prisma,
   goalId,
-  userId,
+  learner: { organizationId, userId },
 }: {
   client?: TransactionClient;
   goalId: string | null;
-  userId: string;
+  learner: LearnerScope;
 }): Promise<{ addressForm: AddressForm | null; needs: LearnerNeeds; personal: boolean }> {
   const [profile, conditions, latestSayings] = await Promise.all([
     client.userLearningProfile.findUnique({ where: { userId } }),
-    client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
-    readLessonPreferences({ client, goalId, userId }),
+    organizationId
+      ? []
+      : client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
+    readLessonPreferences({ client, goalId, organizationId, userId }),
   ]);
 
   const needs = {

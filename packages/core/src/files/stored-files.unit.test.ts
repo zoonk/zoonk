@@ -1,0 +1,50 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const SOURCE_ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+/** The Blob SDK's own write, and the two helpers around it. */
+const STORES_A_FILE = /(?<![.\w])(?:put|uploadAudio|uploadImage)\(/u;
+
+/**
+ * Every file of ours that stores one, with what keeps a company team's words from a public address.
+ * A new one is added here with its answer: ask who may read what the file is made from
+ * (`library/private-to.ts`), and store it for them alone.
+ */
+const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
+  "audio/_utils/speech-clips.ts": "private for its learner; a team's course teaches no language",
+  "audio/upload-audio.ts": "a helper: its caller picks the access",
+  "audio/voice-clip.ts":
+    "words of the shared language library; a team's course teaches no language",
+  "brands/pages/change-brand-logo.ts": "the company's public logo",
+  "images/upload-image.ts": "a helper: its caller picks the access",
+  "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
+  "library/courses/course-icon.ts": "drawn for public courses only",
+  "library/icons/lesson-icon-library.ts": "a private lesson never adds an icon",
+  "library/listening/listening-audio-part.ts": "shared passages of a public exam",
+  "library/listening/voice-listening-set.ts": "shared passages of a public exam",
+  "library/media/_utils/save-image-asset.ts": "private when the lesson has a reader",
+  "library/products/product-media.ts": "a product's public pictures",
+  "library/sources/public-file-copy.ts": "always private",
+  "library/sources/upload-blob.ts": "always private",
+  "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
+  "spoken-takes/share-disputed-take.ts": "always private",
+  "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
+};
+
+function listStoringFiles(): string[] {
+  return readdirSync(SOURCE_ROOT, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
+    .map((entry) => relative(SOURCE_ROOT, join(entry.parentPath, entry.name)))
+    .filter((file) => !file.endsWith(".test.ts") && !file.includes("_test-utils"))
+    .filter((file) => STORES_A_FILE.test(readFileSync(join(SOURCE_ROOT, file), "utf8")))
+    .toSorted();
+}
+
+describe("a file made from a company team's words", () => {
+  it("never reaches a public address, wherever files are stored", () => {
+    expect(listStoringFiles()).toStrictEqual(Object.keys(KEPT_FROM_THE_PUBLIC).toSorted());
+  });
+});

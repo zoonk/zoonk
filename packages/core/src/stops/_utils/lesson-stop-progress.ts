@@ -50,7 +50,14 @@ export async function lessonStopProgress({
 }): Promise<StopProgress> {
   const userId = goal.userId;
 
-  const runs = await loadProgressRuns({ client, lessonId, until: now, userId });
+  const runs = await loadProgressRuns({
+    client,
+    lessonId,
+    organizationId: goal.organizationId,
+    until: now,
+    userId,
+  });
+
   const since = runs[0]?.startedAt;
 
   if (!since) {

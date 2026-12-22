@@ -1,4 +1,5 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { getPersonName } from "../_utils/person-name";
 import { type BrandActionRefusal } from "../approvals/define-brand-action";
 import { readBrandRole } from "./roles";
 
@@ -28,5 +29,11 @@ export async function checkMemberChange({
 
   return owners.length === 1 && owners[0]?.id === memberId
     ? ({ problem: "lastOwner", status: "refused" } satisfies BrandActionRefusal)
-    : { ...member.user, role, status: "ready" as const, userId: member.userId };
+    : {
+        ...member.user,
+        name: getPersonName(member.user),
+        role,
+        status: "ready" as const,
+        userId: member.userId,
+      };
 }

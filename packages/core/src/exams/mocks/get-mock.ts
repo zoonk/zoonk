@@ -1,4 +1,5 @@
 import "server-only";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
@@ -9,6 +10,7 @@ import {
   prefersGlasses,
 } from "../../milestones/load-ceremony";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { toSiteResult } from "../../sessions/_utils/site-results";
 import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
 import { type SubjectLabel } from "../_utils/subject-labels";
 import { type ExamAreaColor, colorExamAreas } from "../exam-area-colors";
@@ -222,7 +224,7 @@ export async function buildMockView({
   const writtenName = (name: string) => names.get(name) ?? name;
   const place = mockWritingPlace({ conditions, writtenName });
 
-  return {
+  const view = {
     ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
     adapt: finished.adapt,
     blockId,
@@ -264,6 +266,8 @@ export async function buildMockView({
     timeZone: conditions.timeZone,
     week,
   };
+
+  return toSiteResult((await getLearnerScope()) ?? {}, view);
 }
 
 /** Accepts a plan's mock's block id or an anytime mock's own id; running questions contain no answers. */

@@ -2,10 +2,10 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { codeLanguageCatalog } from "@zoonk/core/library/activities/programs/program-languages";
-import { createBrandOpenAPIDocument } from "../src/lib/brand-tools/brand-openapi";
-import { createCliManifest } from "../src/lib/brand-tools/cli-manifest";
-import { createToolsDoc } from "../src/lib/brand-tools/tools-doc";
 import { createOpenAPIDocument } from "../src/lib/openapi/create-document";
+import { createBrandOpenAPIDocument } from "./brand-tools/brand-openapi";
+import { createCliManifest } from "./brand-tools/cli-manifest";
+import { createToolsDoc } from "./brand-tools/tools-doc";
 import { prepareNativeEnums } from "./native-enum-tags";
 
 /** The native clients generate their API code from these copies of the contract. */

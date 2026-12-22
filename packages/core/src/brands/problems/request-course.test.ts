@@ -23,7 +23,7 @@ function ticketProblem(organizationId: string) {
 }
 
 function owedAnswers(userId: string) {
-  return prisma.followUp.findMany({ where: { kind: "answerBrandProblem", userId } });
+  return prisma.followUp.findMany({ where: { kind: "writeBrandCourse", userId } });
 }
 
 describe("a course a company asks to have written", () => {
@@ -42,7 +42,7 @@ describe("a course a company asks to have written", () => {
     expect(again).toStrictEqual(first);
 
     await expect(owedAnswers(owner.id)).resolves.toMatchObject([
-      { input: { problemId: problem.id } },
+      { input: { courseId: "courseId" in first ? first.courseId : null } },
     ]);
   });
 

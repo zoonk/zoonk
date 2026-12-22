@@ -92,7 +92,7 @@ async function buildScreenSnapshot({
       return toScreenSnapshot(buildCallContextSnapshot(subject));
     case "chapter":
       return toScreenSnapshot(
-        await buildChapterContextSnapshot({ chapterId: subject.chapterId, userId: learner.userId }),
+        await buildChapterContextSnapshot({ chapterId: subject.chapterId, learner }),
       );
     case "mock":
       return toScreenSnapshot(

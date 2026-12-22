@@ -80,7 +80,11 @@ export async function getChapterView({
 
   const [studied, finishedLessonIds, openMistakes, blockedTestOutChapters] = await Promise.all([
     loadStudiedSkills({ skillIds, userId: goal.userId }),
-    listFinishedLessonIds({ lessonIds: lessons.map((lesson) => lesson.id), userId: goal.userId }),
+    listFinishedLessonIds({
+      lessonIds: lessons.map((lesson) => lesson.id),
+      organizationId: goal.organizationId,
+      userId: goal.userId,
+    }),
     countChapterMistakes({ goalId: goal.id, skillIds, userId: goal.userId }),
     loadBlockedTestOutChapters({
       chapterIds: [chapterId],

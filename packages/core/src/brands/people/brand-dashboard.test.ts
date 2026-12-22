@@ -479,4 +479,25 @@ describe("what a company reads about its learners", () => {
     expect(shown).not.toContain(ana.user.email);
     expect(shown).not.toContain("Nobody pays me");
   });
+
+  it("reads someone without a name by their email, wherever the company sees who they are", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const problemId = company.problem.id;
+    const { user } = await askerFixture({ company, words: "Nobody pays me" });
+    await prisma.user.update({ data: { name: "" }, where: { id: user.id } });
+    await signInAs(company.owner);
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({
+      people: [{ email: user.email, name: user.email }],
+    });
+
+    await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toMatchObject({
+      person: { name: user.email },
+    });
+
+    await expect(getBrandProblem({ organizationId, problemId })).resolves.toMatchObject({
+      words: [{ person: { name: user.email } }],
+    });
+  });
 });

@@ -12,7 +12,7 @@ import { findReachedUsageLimit } from "../../entitlements/_utils/reached-usage-l
 import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { findOwnSources } from "../../library/sources/own-sources";
+import { findOwnSources, giveSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
@@ -152,6 +152,7 @@ async function startReading({
     }
 
     await dropReplaced(tx, { organizationId, replacing, userId });
+    await giveSources(tx, { organizationId, sourceIds, userId });
     return { draft: await tx.onboardingDraft.create({ data }) };
   });
 }
@@ -176,7 +177,12 @@ async function startWithWords({
     return { limit, status: "limitReached" };
   }
 
-  const uploads = await findOwnSources({ origin: "upload", sourceIds: data.sourceIds, userId });
+  const uploads = await findOwnSources({
+    organizationId: session.site?.organizationId,
+    origin: "upload",
+    sourceIds: data.sourceIds,
+    userId,
+  });
 
   if (uploads.unresolved.length > 0) {
     return { sourceIds: uploads.unresolved, status: "materialUnavailable" };

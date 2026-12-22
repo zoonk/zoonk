@@ -1,5 +1,5 @@
 import { type BrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { type ExploreActivityContent } from "../../library/activities/activity-templates";
+import { type FormulaModelContent } from "../../library/activities/activity-templates";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
 import { MAX_BARS, MAX_BAR_LABEL, MAX_STOPS } from "./page-limits";
 
@@ -25,7 +25,7 @@ export type ExplorerMistake = "figure" | "other" | "repeat" | "still";
 type ExplorerProblem = { mistake: ExplorerMistake; text: string };
 
 type ExplorerResult =
-  | { content: ExploreActivityContent; ok: true }
+  | { content: FormulaModelContent; ok: true }
   | { mistake: ExplorerMistake; ok: false; problems: string[] };
 
 function changesEnough(levels: readonly number[]): boolean {
@@ -175,11 +175,13 @@ export function buildExplorerActivity(explorer: BrandExplorer): ExplorerResult {
     template: "formulaModel",
   });
 
-  return checked.ok
-    ? checked
-    : {
-        mistake: "other",
-        ok: false,
-        problems: checked.issues.map((found) => `${found.path}: ${found.message}`),
-      };
+  if (checked.ok && checked.content.template === "formulaModel") {
+    return { content: checked.content, ok: true };
+  }
+
+  return {
+    mistake: "other",
+    ok: false,
+    problems: checked.ok ? [] : checked.issues.map((found) => `${found.path}: ${found.message}`),
+  };
 }

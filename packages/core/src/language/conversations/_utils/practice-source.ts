@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
+import { getLearnerScope } from "../../../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../../../learner/facts/learning-profile";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { findLearnerLanguageGoal } from "../../_utils/language-goal";
@@ -90,15 +91,21 @@ export async function practiceSource({
   }
 
   const { targetLanguage } = chapter;
+  const learner = await getLearnerScope();
+  const organizationId = learner?.organizationId;
 
   const goal = await findLearnerLanguageGoal({
     activeGoal: reading ? await readAdmittedActiveGoal(userId) : undefined,
     goalId,
+    organizationId,
     targetLanguage,
     userId,
   });
 
-  if (goalId && goal?.id !== goalId) {
+  // Without a goal here, a call on anyone else's unit answers with the level they reached elsewhere.
+  const isElsewhere = organizationId && !goal && chapter.organizationId !== organizationId;
+
+  if ((goalId && goal?.id !== goalId) || isElsewhere) {
     return null;
   }
 

@@ -57,7 +57,7 @@ const SCOPE_LIVES = {
 /** All a tool from outside can ever ask for. Unset, the provider would offer it staff's scopes too. */
 const TOOL_SCOPES = [BRAND_READ_SCOPE, BRAND_PROPOSE_SCOPE, "offline_access"];
 
-export const oAuthServer = oauthProvider({
+const oAuthServer = oauthProvider({
   accessTokenExpiresIn: SITE_SESSION_SECONDS,
   advertisedMetadata: { scopes_supported: TOOL_SCOPES },
   // No one registers or edits OAuth clients over HTTP: ours come from migrations, and other tools

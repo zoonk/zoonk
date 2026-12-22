@@ -35,6 +35,8 @@ export type LessonWritingContext = {
   activityTemplates: LessonActivityTemplate[];
   chapterLessons?: ChapterLesson[];
   material?: string;
+  /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
+  team?: string;
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
@@ -165,7 +167,7 @@ ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
 ${formatLessonLens(context.lens)}LEVEL: ${context.level}
 ${formatReadersKnow(context.readersKnow)}COURSE_TITLE: ${context.courseTitle}
-CHAPTER_TITLE: ${context.chapterTitle}
+${context.team ? `TEAM (the company the learner works at): ${context.team}\n` : ""}CHAPTER_TITLE: ${context.chapterTitle}
 LESSON_TITLE: ${spec.title}
 LESSON_DESCRIPTION: ${spec.description}
 CAN_DO: ${spec.canDo}

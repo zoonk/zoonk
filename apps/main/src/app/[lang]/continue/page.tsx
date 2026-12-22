@@ -44,13 +44,16 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
 
   const { site, user } = consent;
   const brand = site.name;
-  const name = user.name.split(" ")[0] || user.name;
+  // An account just made with an emailed code has no name yet.
+  const [name] = user.name.trim().split(" ");
+  const shown = { image: user.image, name: name ? user.name : user.email };
+  const username = user.username && `@${user.username}`;
 
   const rows = [
     {
-      detail: user.username && `@${user.username}`,
-      label: user.name,
-      mark: <PersonAvatar person={user} />,
+      detail: name && username,
+      label: name ? user.name : username,
+      mark: <PersonAvatar person={shown} />,
     },
     { label: user.email, mark: <MailIcon /> },
     {
@@ -63,19 +66,21 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
       mark: <MessageCircleIcon />,
     },
     { label: t("Your progress here"), mark: <ChartNoAxesColumnIcon /> },
-  ];
+  ].filter((row) => row.label);
 
   return (
     <div className="flex min-h-dvh flex-col p-5">
       <header className="flex items-center justify-between">
         <ZoonkLogo className="size-7" />
-        <PersonAvatar person={user} size="default" />
+        <PersonAvatar person={shown} size="default" />
       </header>
       <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
         <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
         <div className="flex flex-col gap-2 wrap-anywhere">
           <h1 className="text-title text-balance">
-            {t("Continue to {brand} as {name}", { brand, name })}
+            {name
+              ? t("Continue to {brand} as {name}", { brand, name })
+              : t("Continue to {brand}", { brand })}
           </h1>
           {site.website && <p className="text-muted-foreground text-base">{site.website}</p>}
         </div>

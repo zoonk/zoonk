@@ -61,7 +61,18 @@ export const listCourses = defineCapability({
   }),
   name: "list_courses",
   output: z.object({
-    courses: z.array(z.object({ ...courseFields, chapters: z.int(), started: z.int() })),
+    courses: z.array(
+      z.object({
+        ...courseFields,
+        chapters: z.int(),
+        started: z
+          .int()
+          .nullable()
+          .meta({
+            description: "null for a team-only course, where a number could give away who started",
+          }),
+      }),
+    ),
     nextPage: nextPageSchema,
   }),
   path: "/courses",
@@ -85,7 +96,7 @@ export const listCourses = defineCapability({
         courses: rows.map((course) => ({
           ...toCourse(course),
           chapters: course._count.courseChapters,
-          started: course._count.goals,
+          started: course.visibility === "private" ? null : course._count.goals,
         })),
         nextPage,
       },

@@ -26,5 +26,12 @@ export async function getLearningProfile(language = "en"): Promise<LearningProfi
     userId: session.user.id,
   });
 
-  return session.site ? { ...profile, activeGoalId: await readSelection(session) } : profile;
+  // The glasses someone owns say what they earned elsewhere.
+  return session.site
+    ? {
+        ...profile,
+        activeGoalId: await readSelection(session),
+        availableGlasses: [profile.buddy.glasses],
+      }
+    : profile;
 }
