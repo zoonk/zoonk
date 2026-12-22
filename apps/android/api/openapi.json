@@ -45713,7 +45713,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway"
+            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead"
           },
           "characterQuietMs": {
             "type": "integer",
@@ -45734,7 +45734,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for `answerWaitMs`, so a noisy microphone can't hold the call open"
+            "description": "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for twice `answerWaitMs`, so a noisy microphone can't hold the call open"
           },
           "goodbyeRetryMs": {
             "type": "integer",

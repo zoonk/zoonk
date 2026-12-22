@@ -531,7 +531,7 @@ final class LiveCallTests: XCTestCase {
       .greeting + .learnerSays(8000, 16_000) + .characterSays(17_500, 19_000), talk: 10,
       until: 25_000)
 
-    XCTAssertEqual(run.goodbyes, [19_000])
+    XCTAssertEqual(run.goodbyes, [22_000])
   }
 
   func testTheCharacterFinishesThenTheLearnerGets8SecondsToAnswer() {
@@ -545,7 +545,7 @@ final class LiveCallTests: XCTestCase {
       .greeting + .learnerTypes(9000, 12_000) + [.init(at: 12_500, event: .sent)]
 
     XCTAssertEqual(
-      EndingRun(typed + .characterSays(13_500, 15_000), talk: 10, until: 16_000).goodbyes, [15_000])
+      EndingRun(typed + .characterSays(13_500, 15_000), talk: 10, until: 20_000).goodbyes, [18_000])
     XCTAssertEqual(EndingRun(typed, talk: 10, until: 21_000).goodbyes, [20_500])
   }
 
@@ -594,11 +594,19 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(run.hangUp?.at, 24_000)
   }
 
-  func testAfterTheGoodbyeANoisyRoomHoldsTheCallFor8SecondsWithoutWords() {
+  func testALearnerFinishesALongAnswerToTheGoodbye() {
+    let run = EndingRun(
+      greetingAndGoodbye + .learnerSays(14_500, 27_000) + .characterSays(28_500, 30_000), talk: 5,
+      until: 40_000)
+
+    XCTAssertEqual(run.hangUp?.at, 33_000)
+  }
+
+  func testAfterTheGoodbyeANoisyRoomHoldsTheCallFor16SecondsWithoutWords() {
     let run = EndingRun(greetingAndGoodbye + .noise(14_100, 70_000), talk: 5, until: 60_000)
 
     // The goodbye's last words came at 13.8 s.
-    XCTAssertEqual(run.hangUp, .init(at: 21_800, reason: .time))
+    XCTAssertEqual(run.hangUp, .init(at: 29_800, reason: .time))
   }
 
   func testTheHardStopEndsTheCallWhateverIsHappening() {
@@ -614,9 +622,9 @@ final class LiveCallTests: XCTestCase {
   func testEveryGoalMetSaysGoodbyeOnceTheLearnerHadTheirLastWord() {
     let run = EndingRun(
       greetingAndExchange + .checked(11_500, goodbye: false, allMet: true)
-        + .learnerSays(13_000, 15_000) + .characterSays(16_500, 18_000), talk: 120, until: 20_000)
+        + .learnerSays(13_000, 15_000) + .characterSays(16_500, 18_000), talk: 120, until: 24_000)
 
-    XCTAssertEqual(run.goodbyes, [18_000])
+    XCTAssertEqual(run.goodbyes, [21_000])
   }
 
   func testAMutualGoodbyeHangsUpWithoutACue() {
@@ -633,6 +641,14 @@ final class LiveCallTests: XCTestCase {
       talk: 120, until: 20_000)
 
     XCTAssertNil(run.hangUp)
+  }
+
+  func testAMutualGoodbyeThatCrossedTheTalkTimeWaitsForItsCheck() {
+    let run = EndingRun(
+      greetingAndExchange + .checked(12_500, goodbye: true), talk: 6, until: 25_000)
+
+    XCTAssertEqual(run.goodbyes, [])
+    XCTAssertEqual(run.hangUp, .init(at: 13_000, reason: .time))
   }
 
   func testAMutualGoodbyeAfterTheTalkTimeSkipsTheCue() {

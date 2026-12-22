@@ -26,6 +26,18 @@ class LiveCallMicrophoneTest {
         assertEquals(0L, SpokenTime().speech(1000, 60_000).spokenMs)
     }
 
+    @Test
+    fun aNoiseNoWordsCameBackForIsDroppedBeforeTheNextWords() {
+        assertEquals(
+            2000L,
+            SpokenTime()
+                .speech(1000, 30_000)
+                .speech(36_000, 38_000)
+                .wordsCameBack()
+                .spokenMs,
+        )
+    }
+
     private fun gaps(events: ReplyGaps.() -> Unit) =
         ReplyGaps().apply(events).event(CallEnd.Time, "practice", learnerTurns = 0, talkSeconds = 0, durationSeconds = 0)
 

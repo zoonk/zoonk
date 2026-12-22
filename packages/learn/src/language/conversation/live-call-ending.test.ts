@@ -106,14 +106,14 @@ function play({
 const GREETING = characterSays(1000, 3000);
 
 describe("the call's ending at its talk time", () => {
-  it("never talks over a learner: the goodbye waits until they were answered", () => {
+  it("never talks over a learner: the goodbye waits until 3 s after they were answered", () => {
     const { goodbyes } = play({
       events: [...GREETING, ...learnerSays(8000, 16_000), ...characterSays(17_500, 19_000)],
       talkSeconds: 10,
       until: 25_000,
     });
 
-    expect(goodbyes).toStrictEqual([19_000]);
+    expect(goodbyes).toStrictEqual([22_000]);
   });
 
   it("lets the character finish, then gives the learner 8 s to answer", () => {
@@ -136,12 +136,12 @@ describe("the call's ending at its talk time", () => {
     const answered = play({
       events: [...typed, ...characterSays(13_500, 15_000)],
       talkSeconds: 10,
-      until: 16_000,
+      until: 20_000,
     });
 
     const unanswered = play({ events: typed, talkSeconds: 10, until: 21_000 });
 
-    expect(answered.goodbyes).toStrictEqual([15_000]);
+    expect(answered.goodbyes).toStrictEqual([18_000]);
     expect(unanswered.goodbyes).toStrictEqual([20_500]);
   });
 
@@ -219,7 +219,22 @@ describe("hanging up after the goodbye", () => {
     expect(hangUp?.at).toBe(24_000);
   });
 
-  it("hangs up once 8 s pass without words, while the microphone hears a noisy room", () => {
+  it("lets a learner finish a long answer to the goodbye", () => {
+    const { hangUp } = play({
+      events: [
+        ...GREETING,
+        ...goodbye,
+        ...learnerSays(14_500, 27_000),
+        ...characterSays(28_500, 30_000),
+      ],
+      talkSeconds: 5,
+      until: 40_000,
+    });
+
+    expect(hangUp?.at).toBe(33_000);
+  });
+
+  it("hangs up once 16 s pass without words, while the microphone hears a noisy room", () => {
     const { hangUp } = play({
       events: [...GREETING, ...goodbye, ...noise(14_100, 70_000)],
       talkSeconds: 5,
@@ -227,7 +242,7 @@ describe("hanging up after the goodbye", () => {
     });
 
     // The goodbye's last words came at 13.8 s.
-    expect(hangUp).toStrictEqual({ at: 21_800, reason: "time", type: "hangUp" });
+    expect(hangUp).toStrictEqual({ at: 29_800, reason: "time", type: "hangUp" });
   });
 
   it("hangs up at the hard stop whatever is happening", () => {
@@ -254,10 +269,10 @@ describe("what the objective check ends", () => {
         ...characterSays(16_500, 18_000),
       ],
       talkSeconds: 120,
-      until: 20_000,
+      until: 24_000,
     });
 
-    expect(goodbyes).toStrictEqual([18_000]);
+    expect(goodbyes).toStrictEqual([21_000]);
   });
 
   it("hangs up without a cue when the learner and the character said goodbye", () => {
@@ -286,6 +301,20 @@ describe("what the objective check ends", () => {
     });
 
     expect(hangUp).toBeUndefined();
+  });
+
+  it("waits for the check of a goodbye that crossed the talk time, instead of making it twice", () => {
+    const { goodbyes, hangUp } = play({
+      events: [
+        ...exchange,
+        { allMet: false, at: 12_500, goodbye: true, snapshotAt: 10_000, type: "checked" },
+      ],
+      talkSeconds: 6,
+      until: 25_000,
+    });
+
+    expect(goodbyes).toHaveLength(0);
+    expect(hangUp).toStrictEqual({ at: 13_000, reason: "time", type: "hangUp" });
   });
 
   it("skips the goodbye cue when both said goodbye after the talk time ran out", () => {

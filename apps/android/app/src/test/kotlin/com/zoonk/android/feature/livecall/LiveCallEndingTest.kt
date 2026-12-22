@@ -72,7 +72,7 @@ class LiveCallEndingTest {
     fun theGoodbyeNeverTalksOverALearnerAndWaitsUntilTheyWereAnswered() {
         val played = play(greeting + learnerSays(8000, 16_000) + characterSays(17_500, 19_000), talkSeconds = 10, until = 25_000)
 
-        assertEquals(listOf(19_000L), played.goodbyes)
+        assertEquals(listOf(22_000L), played.goodbyes)
     }
 
     @Test
@@ -86,7 +86,7 @@ class LiveCallEndingTest {
     fun aReplyBeingTypedHoldsTheGoodbyeUntilTheCharacterAnsweredIt() {
         val typed = greeting + learnerTypes(9000, 12_000) + CallEndingEvent.Sent(12_500)
 
-        assertEquals(listOf(15_000L), play(typed + characterSays(13_500, 15_000), talkSeconds = 10, until = 16_000).goodbyes)
+        assertEquals(listOf(18_000L), play(typed + characterSays(13_500, 15_000), talkSeconds = 10, until = 20_000).goodbyes)
         assertEquals("Unanswered", listOf(20_500L), play(typed, talkSeconds = 10, until = 21_000).goodbyes)
     }
 
@@ -138,10 +138,18 @@ class LiveCallEndingTest {
     }
 
     @Test
-    fun aNoisyRoomHoldsTheCallOnlyEightSecondsAfterTheLastWords() {
+    fun aLearnerFinishesALongAnswerToTheGoodbye() {
+        val played =
+            play(greeting + goodbye + learnerSays(14_500, 27_000) + characterSays(28_500, 30_000), talkSeconds = 5, until = 40_000)
+
+        assertEquals(33_000L, played.hangUp?.first)
+    }
+
+    @Test
+    fun aNoisyRoomHoldsTheCallOnlySixteenSecondsAfterTheLastWords() {
         val played = play(greeting + goodbye + noise(14_100, 70_000), talkSeconds = 5, until = 60_000)
 
-        assertEquals("The goodbye's last words came at 13.8 s", 21_800L to HangUp(EndingReason.Time), played.hangUp)
+        assertEquals("The goodbye's last words came at 13.8 s", 29_800L to HangUp(EndingReason.Time), played.hangUp)
     }
 
     @Test
@@ -157,9 +165,9 @@ class LiveCallEndingTest {
     fun everyGoalMetSaysGoodbyeOnceTheLearnerHadTheirLastWord() {
         val met = CallEndingEvent.Checked(11_500, goodbye = false, snapshotAt = 10_000, allMet = true)
         val played =
-            play(exchange + met + learnerSays(13_000, 15_000) + characterSays(16_500, 18_000), talkSeconds = 120, until = 20_000)
+            play(exchange + met + learnerSays(13_000, 15_000) + characterSays(16_500, 18_000), talkSeconds = 120, until = 24_000)
 
-        assertEquals(listOf(18_000L), played.goodbyes)
+        assertEquals(listOf(21_000L), played.goodbyes)
     }
 
     @Test
@@ -176,6 +184,15 @@ class LiveCallEndingTest {
         val stale = CallEndingEvent.Checked(13_000, goodbye = true, snapshotAt = 10_000)
 
         assertNull(play(exchange + learnerSays(12_000, 12_500) + stale, talkSeconds = 120, until = 20_000).hangUp)
+    }
+
+    @Test
+    fun aMutualGoodbyeThatCrossedTheTalkTimeWaitsForItsCheck() {
+        val both = CallEndingEvent.Checked(12_500, goodbye = true, snapshotAt = 10_000)
+        val played = play(exchange + both, talkSeconds = 6, until = 25_000)
+
+        assertTrue(played.goodbyes.isEmpty())
+        assertEquals(13_000L to HangUp(EndingReason.Time), played.hangUp)
     }
 
     @Test

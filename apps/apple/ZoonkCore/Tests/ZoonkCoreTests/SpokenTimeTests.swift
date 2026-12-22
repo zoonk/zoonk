@@ -20,6 +20,14 @@ final class SpokenTimeTests: XCTestCase {
     time.hearStretch(from: 1, to: 60)
     XCTAssertEqual(time.total, 0)
   }
+
+  func testDropsANoiseNoWordsCameBackForBeforeTheNextWords() {
+    var time = SpokenTime()
+    time.hearStretch(from: 1, to: 30)
+    time.hearStretch(from: 36, to: 38)
+    time.wordsCameBack()
+    XCTAssertEqual(time.total, 2)
+  }
 }
 
 extension SpokenTime {

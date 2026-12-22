@@ -2,7 +2,7 @@ package com.zoonk.android.feature.livecall
 
 /**
  * How long the learner has spoken, from their own microphone, as main's `spoken-time.ts`. A stretch of
- * sound counts once words come back for it, so a noisy room adds nothing on its own.
+ * sound counts once words come back for it, within seconds, so a noisy room adds nothing.
  */
 data class SpokenTime(
     val spokenMs: Long = 0,
@@ -17,7 +17,8 @@ data class SpokenTime(
         voiced: Boolean,
     ): SpokenTime =
         when {
-            voiced -> copy(from = from ?: at, until = at)
+            voiced && from == null -> copy(from = at, heardMs = if (at - until > WORDS_COME_WITHIN_MS) 0 else heardMs, until = at)
+            voiced -> copy(until = at)
             speaking || from == null -> this
             else -> copy(from = null, heardMs = heardMs + until - from)
         }
@@ -25,5 +26,9 @@ data class SpokenTime(
     fun wordsCameBack(): SpokenTime {
         val current = from?.let { until - it } ?: 0
         return copy(spokenMs = spokenMs + heardMs + current, from = from?.let { until }, heardMs = 0)
+    }
+
+    private companion object {
+        const val WORDS_COME_WITHIN_MS = 5000L
     }
 }

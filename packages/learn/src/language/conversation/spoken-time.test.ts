@@ -22,4 +22,10 @@ describe(countHeardWords, () => {
   it("counts nothing for a room that only made noise", () => {
     expect(hear(NO_SPOKEN_TIME, 1000, 60_000).spokenMs).toBe(0);
   });
+
+  it("drops a noise no words came back for, so the learner's next words don't count it", () => {
+    const noise = hear(NO_SPOKEN_TIME, 1000, 30_000);
+
+    expect(countHeardWords(hear(noise, 36_000, 38_000)).spokenMs).toBe(2000);
+  });
 });

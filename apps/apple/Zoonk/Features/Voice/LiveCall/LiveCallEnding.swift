@@ -263,24 +263,27 @@ struct LiveCallEnding {
     return goodbye.tries < Self.goodbyeTries && (unanswered || swallowed)
   }
 
-  /// The learner gets to answer the character's last words, and to be answered.
+  /// The learner gets to answer the character's last words, and to be answered. The check of that
+  /// exchange gets a moment too: when both just said goodbye, the cue would make it twice.
   private func hadLastWord(at now: Int) -> Bool {
     if reason == .quiet || isOnlyNoise(at: now) {
       return true
     }
 
+    let quiet = now - max(turnEndedAt, learnerAt ?? turnEndedAt)
+
     if let armedAt, let learnerAt, learnerAt >= armedAt, turnEndedAt > learnerAt {
-      return true
+      return quiet >= timing.goodbyeQuietMs
     }
 
-    return now - max(turnEndedAt, learnerAt ?? turnEndedAt) >= timing.answerWaitMs
+    return quiet >= timing.answerWaitMs
   }
 
-  /// Measured: a noisy room keeps the microphone above the speech level, so after the goodbye its
-  /// sound holds the call only as long as a learner gets to answer unless it comes back as words.
+  /// Words come back only once a sentence is over, so sound holds the call long enough for a long
+  /// answer to the goodbye, and a noisy room no longer than that.
   private func isGoodbyeOver(at now: Int) -> Bool {
     !isInTurn
-      && (now - activityAt >= timing.goodbyeQuietMs || now - wordsAt >= timing.answerWaitMs)
+      && (now - activityAt >= timing.goodbyeQuietMs || now - wordsAt >= 2 * timing.answerWaitMs)
   }
 
   private func hearsLearner(at now: Int) -> Bool {

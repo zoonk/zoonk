@@ -68,7 +68,10 @@ function isLearnerSpeaking(state: CallEndingState, at: number) {
   return state.learnerSpeaking && !isOnlyNoise(state, at);
 }
 
-/** The learner gets to answer the character's last words, and to be answered. */
+/**
+ * The learner gets to answer the character's last words, and to be answered. The check of that
+ * exchange gets a moment too: when both just said goodbye, the cue would make it twice.
+ */
 function hadLastWord(state: CallEndingState, at: number) {
   const { armedAt, learnerAt, timing, turnEndedAt } = state;
 
@@ -79,7 +82,8 @@ function hadLastWord(state: CallEndingState, at: number) {
   const answeredSince =
     armedAt !== null && learnerAt !== null && learnerAt >= armedAt && turnEndedAt > learnerAt;
 
-  return answeredSince || at - Math.max(turnEndedAt, learnerAt ?? 0) >= timing.answerWaitMs;
+  const quietSince = Math.max(turnEndedAt, learnerAt ?? 0);
+  return at - quietSince >= (answeredSince ? timing.goodbyeQuietMs : timing.answerWaitMs);
 }
 
 function arm(state: CallEndingState, reason: CallEndingReason, at: number): CallEndingState {
@@ -145,12 +149,12 @@ function stepGoodbye(state: CallEndingState, at: number): Step {
 }
 
 /**
- * Measured: a noisy room keeps the microphone above the speech level, so after the goodbye its
- * sound holds the call only as long as a learner gets to answer unless it comes back as words.
+ * Words come back only once a sentence is over, so sound holds the call long enough for a long
+ * answer to the goodbye, and a noisy room no longer than that.
  */
 function isGoodbyeOver(state: CallEndingState, at: number) {
   const { answerWaitMs, goodbyeQuietMs } = state.timing;
-  const quiet = at - state.activityAt >= goodbyeQuietMs || at - state.wordsAt >= answerWaitMs;
+  const quiet = at - state.activityAt >= goodbyeQuietMs || at - state.wordsAt >= 2 * answerWaitMs;
   return quiet && !state.inTurn;
 }
 

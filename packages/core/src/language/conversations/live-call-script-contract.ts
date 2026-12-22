@@ -20,7 +20,7 @@ export const liveCallScriptSchema = z
       .object({
         answerWaitMs: millisecondsSchema.meta({
           description:
-            "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway",
+            "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead",
         }),
         characterQuietMs: millisecondsSchema.meta({
           description: "The character counts as talking until this long after its last transcript",
@@ -30,7 +30,7 @@ export const liveCallScriptSchema = z
         }),
         goodbyeQuietMs: millisecondsSchema.meta({
           description:
-            "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for `answerWaitMs`, so a noisy microphone can't hold the call open",
+            "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for twice `answerWaitMs`, so a noisy microphone can't hold the call open",
         }),
         goodbyeRetryMs: millisecondsSchema.meta({
           description:

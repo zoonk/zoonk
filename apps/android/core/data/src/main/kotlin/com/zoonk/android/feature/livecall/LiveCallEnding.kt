@@ -127,11 +127,15 @@ data class LiveCallEnding private constructor(
 
     private fun isLearnerSpeaking(at: Long) = learnerSpeaking && !isOnlyNoise(at)
 
-    /** The learner gets to answer the character's last words, and to be answered. */
+    /**
+     * The learner gets to answer the character's last words, and to be answered. The check of that
+     * exchange gets a moment too: when both just said goodbye, the cue would make it twice.
+     */
     private fun hadLastWord(at: Long): Boolean {
         if (reason == EndingReason.Quiet || isOnlyNoise(at)) return true
         val answeredSince = armedAt != null && learnerAt != null && learnerAt >= armedAt && turnEndedAt > learnerAt
-        return answeredSince || at - maxOf(turnEndedAt, learnerAt ?: turnEndedAt) >= timing.answerWaitMs
+        val wait = if (answeredSince) timing.goodbyeQuietMs else timing.answerWaitMs
+        return at - maxOf(turnEndedAt, learnerAt ?: turnEndedAt) >= wait
     }
 
     private fun arm(
@@ -181,11 +185,11 @@ data class LiveCallEnding private constructor(
     }
 
     /**
-     * Measured: a noisy room keeps the microphone above the speech level, so after the goodbye its
-     * sound holds the call only as long as a learner gets to answer unless it comes back as words.
+     * Words come back only once a sentence is over, so sound holds the call long enough for a long
+     * answer to the goodbye, and a noisy room no longer than that.
      */
     private fun isGoodbyeOver(at: Long): Boolean {
-        val quiet = at - activityAt >= timing.goodbyeQuietMs || at - wordsAt >= timing.answerWaitMs
+        val quiet = at - activityAt >= timing.goodbyeQuietMs || at - wordsAt >= 2 * timing.answerWaitMs
         return quiet && !inTurn
     }
 
