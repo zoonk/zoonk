@@ -2,6 +2,7 @@
 
 import { type BrandActionInput } from "@zoonk/core/brands/approvals/brand-actions";
 import { requestBrandAction } from "@zoonk/core/brands/approvals/request-brand-action";
+import { endBrandConnection } from "@zoonk/core/brands/connections/end-connection";
 import { checkBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { setBrandLanguages } from "@zoonk/core/brands/pages/manage";
 import { cancelInvitation } from "@zoonk/core/brands/team/invitations";
@@ -10,6 +11,10 @@ import { cancelInvitation } from "@zoonk/core/brands/team/invitations";
 export async function setLanguagesAction(languages: string[]) {
   const { status } = await setBrandLanguages({ languages });
   return { status };
+}
+
+export async function disconnectToolAction(tool: { clientId: string; userId: string }) {
+  return endBrandConnection(tool);
 }
 
 export async function checkDomainAction() {

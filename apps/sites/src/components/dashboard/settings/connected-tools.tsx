@@ -1,0 +1,52 @@
+import { type BrandConnection } from "@zoonk/core/brands/connections/list-connections";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { AIToolIcon } from "@zoonk/ui/components/ai-tool-icon";
+import { getExtracted, getFormatter } from "next-intl/server";
+import { DisconnectTool } from "./disconnect-tool";
+import { getConnectionKind } from "./tool-kinds";
+
+/** The tools that can reach the company now: which, whose, and since when they've been quiet. */
+export async function ConnectedTools({ connections }: { connections: BrandConnection[] }) {
+  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
+  const today = format.dateTime(new Date(), { dateStyle: "short" });
+
+  const toLastUse = (date: Date) =>
+    format.dateTime(date, { dateStyle: "short" }) === today
+      ? t("Last used today")
+      : t("Last used {date}", { date: format.dateTime(date, { day: "numeric", month: "short" }) });
+
+  return (
+    <PageSection>
+      <PageSectionTitle>
+        {t({
+          description: "Title over the AI tools a company already uses.",
+          message: "Connected",
+        })}
+      </PageSectionTitle>
+      <ListGroup>
+        {connections.map(({ addresses, canEnd, clientId, kind, lastUsedAt, name, person }) => (
+          <ListRow className="items-center" key={`${clientId} ${person.id}`}>
+            <ListRowLeading>
+              <AIToolIcon className="size-5" kind={getConnectionKind({ addresses, kind })} />
+            </ListRowLeading>
+            <ListRowContent>
+              <ListRowTitle className="wrap-anywhere">
+                {kind === "cli" ? t("Command line") : name}
+              </ListRowTitle>
+              <ListRowDescription>{`${person.name} · ${toLastUse(lastUsedAt)}`}</ListRowDescription>
+            </ListRowContent>
+            {canEnd && <DisconnectTool clientId={clientId} name={name} userId={person.id} />}
+          </ListRow>
+        ))}
+      </ListGroup>
+    </PageSection>
+  );
+}

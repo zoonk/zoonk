@@ -3,8 +3,11 @@ import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { holdsRole } from "../team/roles";
+import { readToolAddresses } from "./_utils/tool-address";
 
 export type BrandConnection = {
+  /** The sites it really answers from. */
+  addresses: string[];
   /** This person may end it: it's their own, or a tool's in the company they manage. */
   canEnd: boolean;
   clientId: string;
@@ -34,7 +37,10 @@ export async function listBrandConnections({
 
   const tokens = await prisma.oauthRefreshToken.findMany({
     distinct: ["clientId", "userId"],
-    include: { client: { select: { name: true } }, user: { select: { name: true } } },
+    include: {
+      client: { select: { name: true, redirectUris: true, uri: true } },
+      user: { select: { name: true } },
+    },
     orderBy: { createdAt: "desc" },
     where: {
       OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
@@ -50,6 +56,11 @@ export async function listBrandConnections({
       const isOwn = userId === actor.userId;
 
       return {
+        addresses: readToolAddresses({
+          clientId,
+          redirectUri: client.redirectUris[0] ?? "",
+          uri: client.uri,
+        }),
         canEnd: isOwn || (kind === "tool" && holdsRole(actor.role, "admin")),
         clientId,
         kind,
