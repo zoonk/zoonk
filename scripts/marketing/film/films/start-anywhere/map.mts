@@ -60,6 +60,9 @@ function webOf(page: Page) {
   return known;
 }
 
+/** Pages smaller than this are stars. */
+const STAR = 26;
+
 /** One page of the atlas: an ivory disc with a dial for a rim. From far away it is a star. */
 function disc(view: View, { shown = 1, ...place }: Page & { shown?: number }) {
   const { x, y } = project(view, place.x, place.y);
@@ -72,18 +75,20 @@ function disc(view: View, { shown = 1, ...place }: Page & { shown?: number }) {
     return "";
   }
 
+  const middle = `cx="${fix(x)}" cy="${fix(y)}"`;
+
   const halo =
-    size < 700
-      ? `<circle cx="${fix(x)}" cy="${fix(y)}" r="${fix((size + 5) / 0.7)}" fill="url(#shine)"/>`
-      : "";
+    size < STAR
+      ? `<circle ${middle} r="${fix(size + 5)}" fill="${CREAM}" opacity=".6" filter="url(#soft)"/>`
+      : `<circle ${middle} r="${fix((size + 5) / 0.7)}" fill="url(#shine)"/>`;
 
-  const paper = `${halo}<circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(Math.min(size, reach * 4))}" fill="${IVORY}"/>`;
+  const paper = `${size < 700 ? halo : ""}<circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(Math.min(size, reach * 4))}" fill="${IVORY}"/>`;
 
-  if (size < 26) {
+  if (size < STAR) {
     return paper;
   }
 
-  const light = clamp((size - 26) / 60);
+  const light = clamp((size - STAR) / 60);
 
   const dial =
     size < reach * 1.2

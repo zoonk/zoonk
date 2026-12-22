@@ -283,7 +283,7 @@ export function label(
 ) {
   return light < 0.01
     ? ""
-    : `<text x="${fix(x)}" y="${fix(y)}" font-size="${fix(size)}" font-weight="${weight}" letter-spacing="${fix(size * -0.025)}" fill="${color}" ${color === CREAM ? `stroke="${NIGHT[1]}" stroke-width="${fix(size * 0.16)}" stroke-opacity=".55" stroke-linejoin="round" paint-order="stroke"` : ""} text-anchor="${anchor}" opacity="${light.toFixed(3)}">${text}</text>`;
+    : `<text x="${fix(x)}" y="${fix(y)}" font-size="${fix(size)}" font-weight="${weight}" letter-spacing="${fix(size * -0.025)}" fill="${color}" ${color === CREAM ? `stroke="${NIGHT[1]}" stroke-width="${fix(size * 0.12)}" stroke-opacity=".4" stroke-linejoin="round" paint-order="stroke"` : ""} text-anchor="${anchor}" opacity="${light.toFixed(3)}">${text}</text>`;
 }
 
 /** A black hole with its disc of light, which the hole bends up over its own back. */
