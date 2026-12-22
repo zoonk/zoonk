@@ -67,7 +67,8 @@ internal fun TodayHeading(
 @Composable
 private fun examLine(model: TodayModel): String? {
     if (model.today.examOver) return stringResource(R.string.today_exam_over)
-    val exam = model.read.next.exam?.takeIf { it.daysLeft >= FIRST_COUNTED_DAY } ?: return null
+    val exam = model.read.next.exam ?: return null
+    if (exam.daysLeft < FIRST_COUNTED_DAY) return null
     val words = if (exam.estimated) R.plurals.today_exam_in_days_estimate else R.plurals.today_exam_in_days
     return pluralStringResource(words, exam.daysLeft, exam.name, exam.daysLeft)
 }
