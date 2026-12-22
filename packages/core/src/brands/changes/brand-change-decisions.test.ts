@@ -20,6 +20,7 @@ import {
 } from "./decide-brand-changes";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { proposeBrandChanges } from "./propose-brand-changes";
+import { toPublishAnswer } from "./publish-answer";
 import {
   publishBrandChanges,
   publishPreparedChanges,
@@ -172,6 +173,31 @@ describe("approving what an AI proposed", () => {
     });
 
     await expect(titleOf(world.lessonId)).resolves.toStrictEqual({ title: "Paid by Friday" });
+  });
+
+  it("finishes one the server couldn't write, and never blames someone else's edit", async () => {
+    const world = await companyWorld();
+    const { organizationId } = world;
+    const before = await titleOf(world.lessonId);
+    await signInAs(world.owner);
+
+    const edit = await publishBrandChanges({ input: rename(world), organizationId });
+    const batchId = "batchId" in edit ? edit.batchId : "";
+
+    const crash = vi
+      .spyOn(applying, "applyApprovedFix")
+      .mockRejectedValueOnce(new Error("The server stopped"));
+
+    const undo = toPublishAnswer(await undoBrandChanges({ input: { batchId }, organizationId }));
+    crash.mockRestore();
+
+    expect(undo.status).toBe("finishing");
+
+    const undoId = "batchId" in undo ? undo.batchId : "";
+    const finished = await publishPreparedChanges({ batchId: undoId, organizationId });
+
+    expect(toPublishAnswer(finished).status).toBe("published");
+    await expect(titleOf(world.lessonId)).resolves.toStrictEqual(before);
   });
 });
 
