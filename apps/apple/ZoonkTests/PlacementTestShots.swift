@@ -71,6 +71,18 @@ final class PlacementTestShots: XCTestCase {
       result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
       failed: false, undo: languageUndo, onContinue: {}, onTestOut: {})
 
+    // Answers given for another exam left the test nothing to ask.
+    let answeredElsewhere = try JSONDecoder().decode(
+      FocusTest.self,
+      from: Data(
+        #"""
+        {"checkpoint":{"fromEarlierAnswers":true,"lessonsSkipped":0,"focus":{"proposal":null,"state":"suggested",
+         "rows":[{"subject":{"key":"nature","name":"Ciências da Natureza","shortName":null}}]}},
+         "offer":null,"sitting":null,"suggestsFocus":true,"subjects":[
+         {"key":"nature","colorKey":"health","name":"Ciências da Natureza","shortName":null,"state":"answered","part":null,"asked":4,"dontKnow":4,"right":0},
+         {"key":"math","colorKey":"math","name":"Matemática","shortName":null,"state":"answered","part":null,"asked":4,"dontKnow":2,"right":2}]}
+        """#.utf8))
+
     let screens: [(String, Bool, AnyView)] = [
       (
         "01-offer-onboarding", true,
@@ -300,6 +312,15 @@ final class PlacementTestShots: XCTestCase {
           LanguageTestResultView(
             result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
             failed: false, onRetake: {}, onContinue: {}, onTestOut: {}))
+      ),
+      (
+        "18-focus-result-earlier-answers", true,
+        AnyView(
+          FocusTestCheckpoint(
+            focusTest: answeredElsewhere, host: .onboarding, goalID: id, pressed: nil,
+            failed: false, onDone: {}, onContinueTest: {}
+          )
+          .environment(store))
       ),
       ("15-language-result", false, AnyView(firstResult)),
       ("15d-language-large-text", true, AnyView(firstResult.dynamicTypeSize(.accessibility2))),
