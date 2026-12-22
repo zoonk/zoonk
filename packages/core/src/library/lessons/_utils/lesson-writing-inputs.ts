@@ -1,10 +1,11 @@
-import "server-only";
 import {
   type LessonSpec,
   type LessonSpecSkill,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import "server-only";
 import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
 import {
   type WriterActivityTemplate,
   describeActivityTemplates,
@@ -25,6 +26,7 @@ import { parseStoredLessonSpec } from "./stored-lesson-spec";
 const MAX_LESSON_SITUATIONS = 32;
 
 export type LessonWritingInputs = {
+  lens?: LessonWritingContext["lens"];
   country: string | null;
   practitioner?: boolean;
   activityTemplates: WriterActivityTemplate[];
@@ -95,7 +97,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     lessonId: lesson.id,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, usedSituations, data] =
+  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, usedSituations, data] =
     await Promise.all([
       loadLessonDocuments({ ...goalsOf, query: toMaterialQuery(spec) }),
       loadChapterLessons({
@@ -105,6 +107,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       }),
       loadLessonExams({ ...goalsOf, language: lesson.language }),
       loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
+      loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
       loadUsedSituations({
         includeMockReserve: true,
         lessonId: lesson.id,
@@ -130,6 +133,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       exams: material.length > 0 ? [] : exams,
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
       language: lesson.language,
+      lens,
       level: lesson.level,
       material,
       ownerId: lesson.ownerId,
@@ -176,13 +180,16 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     data: inputs.data.length > 0 ? inputs.data : undefined,
     exams: inputs.exams,
     language: inputs.language,
+    lens: inputs.lens,
     level: inputs.level,
     material: inputs.material.length > 0 ? formatMaterialPages(inputs.material) : undefined,
     practitioner: inputs.practitioner,
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
-    thematicMaps: inputs.spec.screens.some((screen) => screen.visualKind === "map")
+    thematicMaps: inputs.spec.screens.some(
+      (screen) => screen.visualKind === "map" || screen.activityTemplate === "mapExplorer",
+    )
       ? formatThematicMapIds()
       : undefined,
     usedSituations: inputs.usedSituations,

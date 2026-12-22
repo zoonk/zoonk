@@ -17,21 +17,25 @@ import { useShowsMiss } from "./use-shows-miss";
 
 function useTutorContext(): LessonQuestionContext {
   const { screen, state } = useLessonPlayer();
-  const { step } = screen;
+  const { deferred } = useLessonPlayerConfig();
+  const step = deferred?.step ?? screen.step;
+  const position = deferred?.stepIndex ?? state.position;
   const answer = step ? state.answers[step.id] : undefined;
-  const showsResult = state.phase === "feedback" && Boolean(step && state.results[step.id]);
+
+  const showsResult =
+    !deferred && state.phase === "feedback" && Boolean(step && state.results[step.id]);
 
   return useMemo(() => {
     if (!step) {
       return { kind: "lesson" };
     }
 
-    const where = { step: { id: step.id }, stepIndex: state.position };
+    const where = { step: { id: step.id }, stepIndex: position };
 
     return showsResult && answer && answer.kind !== "hook"
       ? { kind: "answer", selectedAnswer: answer, ...where }
       : { kind: "step", ...where };
-  }, [answer, showsResult, state.position, step]);
+  }, [answer, showsResult, position, step]);
 }
 
 function isTeachingRead(step: PlayableLibraryStep | null): boolean {
@@ -49,11 +53,12 @@ function LessonBuddy({
   navigation: LessonQuestionNavigation;
   suggestionsOnly: boolean;
 }) {
-  const { lesson } = useLessonPlayerConfig();
+  const { lesson, deferred } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
+  const step = deferred?.step ?? screen.step;
   const context = useTutorContext();
   const missed = useShowsMiss();
-  const asksSimpler = hasDidntGetIt({ step: screen.step, targetLanguage: lesson.targetLanguage });
+  const asksSimpler = hasDidntGetIt({ step, targetLanguage: lesson.targetLanguage });
 
   return (
     <TutorBuddyProvider
@@ -62,8 +67,8 @@ function LessonBuddy({
       navigation={navigation}
       quote={<TutorQuote />}
       screenSuggestion={asksSimpler ? "simpler" : undefined}
-      suggests={suggestionsOnly || missed || isTeachingRead(screen.step)}
-      visit={`${state.position}:${screen.step?.id ?? ""}`}
+      suggests={suggestionsOnly || (!deferred && missed) || isTeachingRead(step)}
+      visit={`${deferred?.runId ?? state.position}:${step?.id ?? ""}`}
     >
       {children}
     </TutorBuddyProvider>

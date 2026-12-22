@@ -118,6 +118,13 @@ export type LessonPlayerState = {
 };
 
 export type LessonPlayerAction =
+  | {
+      answer: LessonPlayerAnswer;
+      result: LessonStepResult;
+      stepId: string;
+      position: number;
+      type: "practiceRetried";
+    }
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
   | { counts: boolean; result: LessonStepResult; stepId: string; type: "checkResolved" }
   | {
@@ -131,6 +138,7 @@ export type LessonPlayerAction =
   | { direction: "next" | "prev"; type: "navigate" }
   | { opening?: boolean; stepId?: string; type: "skipWriting" }
   | { opening?: boolean; stepIds: string[]; type: "skipSpeaking" }
+  | { stepId: string; type: "practiceDeferred" }
   | { stepIds: string[]; type: "skipSteps" }
   | { refusal: LessonRunRefusal; type: "runRefused" }
   | { result: LessonPlayerCompletionState["result"]; type: "completionSaved" }
@@ -163,10 +171,19 @@ export type LessonPlayerAction =
   | { type: "allSaved" }
   | { type: "completionFailed" }
   | { type: "completionRetried" }
+  | { type: "practiceStarted" }
+  | {
+      type: "retryEdited";
+      stepId: string;
+      answer: LessonPlayerAnswer | null;
+      shown: number;
+      edit?: { key: string; value: string };
+    }
+  | { type: "practiceEdited"; stepId: string; key: string; value: string }
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "explainFirst" }
-  | { stepId: string; type: "hintShown" }
+  | { stepId: string; shown?: number; type: "hintShown" }
   | { type: "knowThis" }
   | { type: "recordingStarted" }
   | { type: "runStarting" }

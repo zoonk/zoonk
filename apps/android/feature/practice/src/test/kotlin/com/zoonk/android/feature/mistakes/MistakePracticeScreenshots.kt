@@ -22,6 +22,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.player.language.ReplyFixtures
 import com.zoonk.android.feature.practice.IDEAS_LESSON
 import com.zoonk.android.feature.practice.asksZu
@@ -525,6 +526,10 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun needsUpdateBlock() = show("needs-update-block", entry = unplayableLessonEntry(), block = true)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w390dp-h844dp-xhdpi")
+    fun phonePractice() = show("notebook", entry = replay("activity", PracticeFixtures.ohmsLaw.jsonObject))
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

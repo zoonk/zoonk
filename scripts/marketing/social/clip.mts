@@ -11,7 +11,7 @@ import { type Beat, type Timeline, type Track, looksAt } from "./clip-motion.mts
 import { STORY } from "./lesson-steps.mts";
 import { type Lang } from "./pieces.mts";
 import { SCENES } from "./scenes.mts";
-import { type Format, kit, sheet, title } from "./sheet.mts";
+import { FORMATS, type Format, kit, sheet, title } from "./sheet.mts";
 import { pixels } from "./stills.mts";
 
 const run = promisify(execFile);
@@ -206,7 +206,7 @@ function draw(lang: Lang, format: Format, source: string) {
     }),
   ].join("");
 
-  return sheet({ body, format, ground, lang });
+  return sheet({ body, canvas: FORMATS[format], ground, lang });
 }
 
 async function encode(frames: string, file: string) {
@@ -243,7 +243,7 @@ async function saveCut({
   async function work(_: unknown, first: number) {
     const page = await browser.newPage({
       deviceScaleFactor: format === "16x9" ? FULL_HD : 1,
-      viewport: pixels(format),
+      viewport: pixels(FORMATS[format]),
     });
 
     await page.setContent(html);

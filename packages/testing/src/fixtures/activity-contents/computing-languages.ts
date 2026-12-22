@@ -132,6 +132,100 @@ export const computingLanguagesActivities = {
     prompt: "Write the pattern.",
     template: "patternTester",
   },
+  shortWriting: {
+    check: {
+      explanation: "A name tells the team who should act. A verb tells that person what to do.",
+      kind: "explore",
+    },
+    fields: {
+      parts: [
+        {
+          id: "message",
+          label: "Team message",
+          original: "Anyone free?",
+          sample: "Sam, could you send me the price list?",
+        },
+      ],
+      situation: "Sam has the price list you need for a customer.",
+    },
+    practice: {
+      bridge: {
+        text: "You need a file from a colleague. Write a message that makes it clear who can help. There are many ways to ask.",
+        title: "Let’s ask the team.",
+      },
+      hints: [
+        { text: "Write a new message in the box." },
+        { text: "Whose name could you start with?" },
+      ],
+    },
+    prompt: "Rewrite the request.",
+    template: "shortWriting",
+  },
+  sketch: {
+    check: {
+      explanation:
+        "No exemplo, um retângulo forma o corpo da caneca, um oval mostra a abertura e uma curva ligada ao corpo faz a alça.",
+      kind: "explore",
+    },
+    fields: {
+      comparison: "Compare as etiquetas.",
+      construction: {
+        alt: "Retângulo com um oval no alto e uma curva na lateral direita.",
+        prompt:
+          "A simple line drawing of a tall mug on white, seen slightly from above. An upright rectangle with a horizontal oval replacing its top edge and a C-shaped curve attached to the right side. No decoration.",
+      },
+      criteria: [
+        { revision: "Use um retângulo para o corpo.", strength: "O corpo lembra um retângulo." },
+        {
+          revision: "Desenhe um oval no alto para mostrar a abertura.",
+          strength: "Um oval mostra a abertura no alto.",
+        },
+        {
+          revision: "Ligue as duas pontas da curva da alça ao corpo.",
+          strength: "A curva da alça toca o corpo nas duas pontas.",
+        },
+      ],
+      reference: {
+        alt: "Caneca branca com flores e alça à direita, vista um pouco de cima.",
+        prompt:
+          "A single tall straight-sided white mug seen slightly from above, with small flowers, an oval opening and a curved handle on the right.",
+      },
+    },
+    practice: {
+      bridge: {
+        text: "Na etiqueta da mudança, as flores de Nayara viraram um borrão. Vamos desenhar a caneca com poucas linhas.",
+        title: "Uma caneca na etiqueta",
+      },
+      hints: [
+        { text: "Comece pela maior forma da caneca." },
+        { text: "Onde as pontas da alça encostam?" },
+      ],
+    },
+    prompt: "Desenhe a caneca com poucas linhas.",
+    template: "sketch",
+  },
+  speak: {
+    check: {
+      explanation: "A pergunta final convida o grupo a decidir quando testar a ideia.",
+      kind: "explore",
+    },
+    fields: {
+      sample: "Sugiro uma caixa com etiqueta, para achar tudo. Testamos hoje?",
+      situation: "As canetas e fichas da biblioteca vivem sumindo.",
+    },
+    practice: {
+      bridge: {
+        text: "Os materiais da biblioteca somem. Grave uma sugestão para os voluntários e ouça como ficou.",
+        title: "Uma sugestão para o grupo",
+      },
+      hints: [
+        { text: "Toque em Gravar e fale com os voluntários." },
+        { text: "O que o grupo pode fazer no próximo encontro?" },
+      ],
+    },
+    prompt: "Faça uma sugestão ao grupo.",
+    template: "speak",
+  },
   sqlPlayground: {
     check: explained(
       "WHERE keeps the rows that pass both tests, in Asia and over 200 million: India, China and Indonesia.",

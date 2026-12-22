@@ -1,12 +1,14 @@
 "use client";
 
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
+import { type SketchUpload } from "@zoonk/core/library/activities/sketch-contract";
 import {
   GUEST_MAX_UPLOAD_BYTES,
   type GuestMaterialBound,
 } from "@zoonk/core/library/sources/guest-material-bounds";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import {
+  MAX_SKETCH_PHOTO_BYTES,
   MAX_SOURCE_UPLOAD_BYTES,
   isSourceUploadContentType,
 } from "@zoonk/core/library/sources/source-limits";
@@ -138,6 +140,7 @@ export function attachGoalLink({
 
 /** The same private, single PUT as the native clients. The SDK's uploadPresigned discards non-2xx bodies. */
 async function putFile({
+  material,
   file,
   pathname,
   response,
@@ -145,6 +148,7 @@ async function putFile({
   file: File;
   pathname: string;
   response: Response;
+  material: boolean;
 }) {
   const body: unknown = await response.json();
   const payload = isJsonObject(body) ? body.presignedUrlPayload : null;
@@ -190,6 +194,10 @@ async function putFile({
     return uploaded.ok;
   }
 
+  if (!material) {
+    return false;
+  }
+
   // A lost connection or Blob outage still gets the SDK's retries. Reusing the signed
   // pathname keeps the same allowance claim, even on the learner's last upload.
   const { uploadPresigned } = await import("@vercel/blob/client");
@@ -201,6 +209,31 @@ async function putFile({
   });
 
   return blob.pathname === pathname;
+}
+
+function signUpload(pathname: string, sketch?: SketchUpload) {
+  return postFromBrowser({
+    body: {
+      payload: { clientPayload: null, multipart: false, pathname, sketch },
+      type: "blob.generate-presigned-url",
+    },
+    path: UPLOAD_TOKENS_PATH,
+  });
+}
+
+export async function uploadSketch({ file, ...sketch }: SketchUpload & { file: File }) {
+  const { data: session } = await readBrowserSession();
+
+  if (!session || file.type !== "image/jpeg" || file.size > MAX_SKETCH_PHOTO_BYTES) {
+    return null;
+  }
+
+  const pathname = `sources/${session.user.id}/sketch-${crypto.randomUUID()}.jpg`;
+  const response = await signUpload(pathname, sketch);
+
+  return response?.ok && (await putFile({ file, material: false, pathname, response }))
+    ? pathname
+    : null;
 }
 
 export async function attachGoalFile({
@@ -232,19 +265,15 @@ export async function attachGoalFile({
 
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
-  const response = await postFromBrowser({
-    body: {
-      payload: { clientPayload: null, multipart: false, pathname },
-      type: "blob.generate-presigned-url",
-    },
-    path: UPLOAD_TOKENS_PATH,
-  });
+  const response = await signUpload(pathname);
 
   if (!response?.ok) {
     return response ? toOutcome({ response, title: file.name }) : { status: "failed" };
   }
 
-  const { data: uploaded } = await safeAsync(() => putFile({ file, pathname, response }));
+  const { data: uploaded } = await safeAsync(() =>
+    putFile({ file, material: true, pathname, response }),
+  );
 
   if (!uploaded) {
     return { status: "failed" };

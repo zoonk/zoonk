@@ -84,6 +84,10 @@ async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage>
 
 /** A drawing that can't be used says why, so the next one is drawn without that flaw. */
 export async function drawImage(input: DrawImageInput): Promise<DrawnImage | { flaw: string }> {
+  if (input.scene.kind === "standardSymbol") {
+    return { flaw: "Standard symbols require approved art" };
+  }
+
   const { data: drawn, error } = await safeAsync(() => drawScene(input));
 
   if (error && !(error instanceof DiagramFlawError)) {

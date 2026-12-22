@@ -37,10 +37,7 @@ const profileQuestionViewSchema = z
       .object({
         picks: z
           .array(z.string())
-          .meta({
-            description:
-              "Saved option, status, condition, need or address form ids; noSoundEffects represents disabled sounds",
-          }),
+          .meta({ description: "Saved option, status, condition or address form ids" }),
         studies: z
           .array(
             z.object({
@@ -54,7 +51,7 @@ const profileQuestionViewSchema = z
           .meta({ description: "Saved studies; empty for other questions" }),
         text: z
           .string()
-          .meta({ description: "Saved favorites, job, condition note or support note" }),
+          .meta({ description: "Saved favorites, job, condition note or learning preference" }),
       })
       .meta({
         description:

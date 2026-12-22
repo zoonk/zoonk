@@ -1,4 +1,7 @@
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import {
+  type GradedStepAnswer,
+  gradeStepAnswer,
+} from "@zoonk/core/lesson-player/grade-step-answer";
 import { getScreenPicture } from "@zoonk/core/lesson-player/picture-policy";
 import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
 import {
@@ -7,11 +10,18 @@ import {
 } from "@zoonk/core/library/activities/activity-expected";
 import {
   activityContentSchema,
-  exploreActivitySchema,
   getActivityTemplate,
   isExploreTemplate,
+  showAssignment,
 } from "@zoonk/core/library/activities/activity-templates";
 import { getBaseMapView } from "@zoonk/core/library/activities/base-maps/base-map-view";
+import { exploreActivitySchema } from "@zoonk/core/library/activities/explore-activity-schema";
+import {
+  sceneLabels,
+  sceneResult,
+  sceneSolution,
+  sceneView,
+} from "@zoonk/core/library/activities/templates/scene";
 import { missedActivity } from "@zoonk/player/preview/activity-answers";
 import {
   activityContentFixtures,
@@ -23,6 +33,10 @@ export const ACTIVITY_FIXTURES_FILE = new URL(
   "../../core/lesson/src/testFixtures/resources/activity-fixtures.json",
   import.meta.url,
 );
+
+function missedResult({ correctAnswer, feedback, readings }: GradedStepAnswer) {
+  return { correctAnswer, feedback, ...(readings?.kind === "setup" && { readings }) };
+}
 
 /** Main's activity fixtures, as the API sends them: with core's expected end state, answer rules (rounding and minimum tolerance), value and screen picture, the miss main's board sweep checks and core's grade of it, a map activity's base map, and, for a template an explanation can explore, its explore's end state and picture. */
 export async function activityFixtures() {
@@ -66,7 +80,7 @@ export async function activityFixtures() {
           missed &&
           gradeStepAnswer({
             answer: { answer: missed, kind: "activity" },
-            language: "en",
+            language: content.template === "fillTable" ? "pt" : "en",
             step: {
               citation: null,
               content,
@@ -81,6 +95,11 @@ export async function activityFixtures() {
             },
           });
 
+        const scene =
+          content.template === "scene" ? { ...content.fields, labels: sceneLabels("pt") } : null;
+
+        const right = scene && sceneSolution(scene);
+
         const baseMap =
           content.template === "mapExplorer" ? await getBaseMapView(content.fields) : null;
 
@@ -88,7 +107,14 @@ export async function activityFixtures() {
           name,
           {
             baseMap,
-            content,
+            ...(scene && right && { readings: sceneResult(scene, right)?.readings, right }),
+            content: scene
+              ? {
+                  ...content,
+                  check: { explanation: " ", kind: "interaction" },
+                  fields: sceneView(scene),
+                }
+              : showAssignment(content, "pt"),
             expected: getActivityExpected(content),
             explore: explore && {
               content: explore,
@@ -98,10 +124,7 @@ export async function activityFixtures() {
             picture: getScreenPicture({ content, kind: "activity" }),
             ...rules,
             missed,
-            missedCheck: missedCheck && {
-              correctAnswer: missedCheck.correctAnswer,
-              feedback: missedCheck.feedback,
-            },
+            missedCheck: missedCheck && missedResult(missedCheck),
             value,
           },
         ] as const;
@@ -109,5 +132,7 @@ export async function activityFixtures() {
     ),
   );
 
-  return Object.fromEntries(entries);
+  return Object.fromEntries(
+    entries.filter(([, fixture]) => fixture.content.check.kind !== "explore"),
+  );
 }

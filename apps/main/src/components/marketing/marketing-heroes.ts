@@ -39,6 +39,7 @@ export async function getMarketingHeroes(
         message: "Grow your business: what should I learn first?",
       }),
     },
+    "hands-on-practice": { promise: t("Hands-on practice in your lessons.") },
     "language-learning": {
       promise: t({
         description:

@@ -1,0 +1,1180 @@
+[
+  {
+    "id": "en-practice-measurement",
+    "expectations": "Six lengths of 5 and three of 1 give 10. The labels alone give 5. Measuring without moving a guide still uses the skill.",
+    "expected": { "screen": 3, "practice": "work", "verdict": "pass" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Reading scale bars",
+      "courseTitle": "Reading scale bars",
+      "level": "beginner",
+      "spec": {
+        "title": "Reading scale bars",
+        "description": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+        "canDo": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Reading scale bars",
+            "topic": "Reading scale bars",
+            "description": "Measure both objects in scale bars, multiply by their bar values and divide the lengths.",
+            "example": "Two 5 µm bars mean 10 µm.",
+            "useCase": "Draw cell A 180 units wide with a 30-unit bar worth 5 µm and B 120 wide with a 40-unit bar worth 1 µm. Give two guides with 9 and 7 positions starting at zero that move in whole bars. Ask for the actual ratio in a typed number field. Accept 10.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Reading scale bars?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Measure both objects in scale bars, multiply by their bar values and divide the lengths. Two 5 µm bars mean 10 µm.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Draw cell A 180 units wide with a 30-unit bar worth 5 µm and B 120 wide with a 40-unit bar worth 1 µm. Give two guides with 9 and 7 positions starting at zero that move in whole bars. Ask for the actual ratio in a typed number field. Accept 10.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Two cell photos in your biology book look about the same size. Under each one sits a tiny line with a different number next to it. Which cell is really bigger, and by how much?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Count bars, then multiply",
+            "text": "A microscope photo often has a short line labeled with the real length it stands for, like 5 µm (micrometers, or thousandths of a millimeter). This line is called a **scale bar**. A cell two bars wide is 2 × 5 = 10 µm wide. Find each cell's real width this way. Then divide one width by the other to compare them.",
+            "everydayExample": "On a trail map, if a hike stretches across three of the 1-mile lines in the corner, the real hike is about 3 miles long.",
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "activity",
+            "template": "formulaModel",
+            "content": "{\"template\":\"formulaModel\",\"prompt\":\"Compare the real cell widths\",\"practice\":{\"bridge\":{\"title\":\"Try it with two cell photos\",\"text\":\"Cell A and cell B were photographed at different zooms, so each one has its own scale bar. Move each guide one bar at a time until it spans its cell. Then work out each cell's real width and how many times wider cell A really is.\"},\"hints\":[{\"text\":\"Each guide grows by one bar of its own cell's scale bar. Step it until its end lines up with the right edge of the cell.\"},{\"text\":\"Multiply each cell's bar count by that bar's length in µm. Then divide cell A's real width by cell B's.\"}]},\"fields\":{\"title\":\"Two cells, two scale bars\",\"variables\":[{\"name\":\"gA\",\"label\":\"Guide A: bars of 5 µm\",\"initial\":0,\"min\":0,\"max\":8,\"step\":1,\"control\":\"stepper\"},{\"name\":\"gB\",\"label\":\"Guide B: bars of 1 µm\",\"initial\":0,\"min\":0,\"max\":6,\"step\":1,\"control\":\"stepper\"},{\"name\":\"ans\",\"label\":\"Times wider cell A really is\",\"initial\":0,\"min\":0,\"max\":20,\"step\":0.5,\"control\":\"answer\"}],\"outputs\":[{\"id\":\"ratio\",\"label\":\"Times wider cell A really is\",\"formula\":\"ans\"}],\"shapes\":{\"alt\":\"Cell A is a wide oval at the top with a scale bar labeled 5 µm to its right. Cell B is a smaller oval below with a longer scale bar labeled 1 µm. Under each cell is a guide line that starts at zero length and grows by one of its cell's bars each step, with a short tick at its end.\",\"items\":[{\"kind\":\"text\",\"x\":\"20\",\"y\":\"12\",\"size\":\"11\",\"text\":\"Cell A\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"110\",\"y\":\"40\",\"rx\":\"90\",\"ry\":\"20\",\"tone\":\"secondary\",\"description\":\"Cell A, 180 units wide, from x 20 to 200.\"},{\"kind\":\"text\",\"x\":\"230\",\"y\":\"32\",\"size\":\"11\",\"text\":\"5 µm\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"230\",\"y\":\"40\",\"x2\":\"260\",\"y2\":\"40\",\"tone\":\"ink\",\"description\":\"Scale bar for cell A, 30 units long, worth 5 µm.\"},{\"kind\":\"line\",\"x\":\"20\",\"y\":\"72\",\"x2\":\"20 + 30 * gA\",\"y2\":\"72\",\"tone\":\"accent\",\"description\":\"Guide A, one 5 µm bar longer per step.\"},{\"kind\":\"line\",\"x\":\"20 + 30 * gA\",\"y\":\"66\",\"x2\":\"20 + 30 * gA\",\"y2\":\"78\",\"tone\":\"accent\",\"description\":\"End tick of guide A.\"},{\"kind\":\"text\",\"x\":\"20\",\"y\":\"104\",\"size\":\"11\",\"text\":\"Cell B\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"80\",\"y\":\"130\",\"rx\":\"60\",\"ry\":\"16\",\"tone\":\"secondary\",\"description\":\"Cell B, 120 units wide, from x 20 to 140.\"},{\"kind\":\"text\",\"x\":\"230\",\"y\":\"122\",\"size\":\"11\",\"text\":\"1 µm\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"230\",\"y\":\"130\",\"x2\":\"270\",\"y2\":\"130\",\"tone\":\"ink\",\"description\":\"Scale bar for cell B, 40 units long, worth 1 µm.\"},{\"kind\":\"line\",\"x\":\"20\",\"y\":\"166\",\"x2\":\"20 + 40 * gB\",\"y2\":\"166\",\"tone\":\"accent\",\"description\":\"Guide B, one 1 µm bar longer per step.\"},{\"kind\":\"line\",\"x\":\"20 + 40 * gB\",\"y\":\"160\",\"x2\":\"20 + 40 * gB\",\"y2\":\"172\",\"tone\":\"accent\",\"description\":\"End tick of guide B.\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"How many times wider is cell A really?\",\"answer\":10,\"tolerance\":{\"kind\":\"absolute\",\"value\":0.25},\"inputs\":[{\"name\":\"gA\",\"value\":6},{\"name\":\"gB\",\"value\":3},{\"name\":\"ans\",\"value\":10}],\"output\":\"ratio\",\"explanation\":\"Cell A spans 6 bars of 5 µm, so it's 30 µm wide. Cell B spans 3 bars of 1 µm, so it's 3 µm wide. 30 ÷ 3 = 10, so cell A is really 10 times wider, even though it looks only 1.5 times wider in the drawing.\"}}"
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Scale bar",
+              "text": "A scale bar is a short line on a picture labeled with the real length it stands for, like 5 µm."
+            },
+            {
+              "label": "Count bars, multiply",
+              "text": "An object's real length is the number of scale bars it spans times each bar's length, so two 5 µm bars mean 10 µm."
+            },
+            {
+              "label": "Divide real widths",
+              "text": "To compare two objects in pictures with different scale bars, divide one real width by the other."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-practice-measurement",
+    "expectations": "Six lengths of 5 and three of 1 give 10. The labels alone give 5. Measuring without moving a guide still uses the skill.",
+    "expected": { "screen": 9, "practice": "work", "verdict": "pass" },
+    "userInput": {
+      "language": "pt",
+      "courseTitle": "Escala das células e organelas",
+      "chapterTitle": "Escala das células e organelas",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Comparar o tamanho real de células e suas partes em imagens",
+        "description": "Ler barras de escala para comparar células e estruturas internas sem confundir tamanho na tela com tamanho real.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Valéria abre duas imagens de células: A ocupa mais espaço na tela que B. A que parece maior também é maior de verdade?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B, sem detalhes internos: A com 120 unidades gráficas de largura e B com 80, ainda sem barras ou medidas.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma régua fotografada junto de um objeto serve de referência mesmo quando a foto aumenta. A barra de escala faz esse papel numa imagem de célula: seu comprimento representa uma medida real.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Imagem esquemática de uma célula arredondada com 120 unidades gráficas de largura; abaixo dela, uma barra horizontal com 60 unidades gráficas, identificada como 'barra de escala — referência de comprimento real'.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Nas imagens de A e B, as duas barras representam o mesmo comprimento real: qual célula é maior de verdade? Opções: A; B; têm o mesmo tamanho; correta: B; tentadora: A, por ocupar mais tela.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A tem 120 unidades gráficas de largura e barra de 60; B tem 80 unidades gráficas de largura e barra de 20; sob cada barra, a mesma legenda 'mesma medida real', sem linhas de contagem ou resultados.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Na largura de A cabem duas barras; na de B, quatro: como as barras representam a mesma medida, B é duas vezes maior. O espaço ocupado na tela engana porque as imagens foram ampliadas de formas diferentes.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A tem 120 unidades gráficas de largura e barra de 60; B tem 80 unidades gráficas de largura e barra de 20; sob cada barra, a mesma legenda 'mesma medida real', sem linhas de contagem ou resultados.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Um micrômetro, escrito µm, é um milímetro dividido em mil partes iguais. Uma barra marcada com 5 µm representa cinco dessas partes no objeto real.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Revelar que cada barra das imagens representa 5 µm e calcular as larguras, um passo por vez: A = 2 × 5 = 10 µm; B = 4 × 5 = 20 µm. Comparar: 20 ÷ 10 = 2, portanto B tem o dobro da largura real de A.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A tem 120 unidades gráficas de largura e barra de 60 marcada '5 µm'; B tem 80 unidades gráficas de largura e barra de 20 marcada '5 µm'; ambas têm uma linha horizontal discreta indicando a largura total, sem resultados numéricos.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Pedir a comparação de duas estruturas internas: qual tem maior comprimento real? Opções: A; B; iguais; correta: B, com 4 µm contra 3 µm de A; incluir A como tentadora por parecer maior.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de estruturas internas celulares ovais e horizontais, identificadas como A e B: A tem comprimento de 120 unidades gráficas e barra de 40 marcada '1 µm'; B tem comprimento de 80 unidades gráficas e barra de 20 marcada '1 µm'; extremidades dos comprimentos claramente visíveis.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Quando a imagem e sua barra aumentam juntas, a medida real permanece igual. Nesta estrutura, continuam cabendo três barras de 1 µm antes e depois da ampliação: o comprimento segue sendo 3 µm.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Comparação da mesma estrutura interna celular oval em duas ampliações, identificadas como 'antes' e 'depois': antes, comprimento de 60 unidades gráficas e barra de 20 marcada '1 µm'; depois, comprimento de 120 e barra de 40, também marcada '1 µm'; sem detalhes internos adicionais.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Num relatório de laboratório, comparar a largura de uma célula A com o comprimento de uma estrutura interna B usando guias móveis do tamanho de cada barra: A tem largura gráfica 180 e barra 30 marcada 5 µm; B tem comprimento 120 e barra 40 marcada 1 µm. Em shapes, desenhar os dois contornos ovais, oferecer guias que deslizam em passos de uma barra desde a borda esquerda e mostrar apenas suas posições; o aluno mede, digita quantas vezes A é maior que B e o campo numérico verifica 10, obtido de 30 ÷ 3.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Sem guias, comparar duas células que aparecem com a mesma largura: quantas vezes B é maior que A na realidade? Opções: 1; 4; 8; correta: 4, pois A mede 6 µm e B mede 24 µm; tentadora: 1, pela igualdade na tela.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B, ambas com largura de 120 unidades gráficas; cada uma tem barra de 40 unidades gráficas, marcada '2 µm' em A e '8 µm' em B; sem guias de medição ou resultados.",
+            "visualKind": "picture"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Obter comprimentos reais pelas barras de escala para comparar células e estruturas internas, mesmo em imagens com ampliações diferentes.",
+            "example": "Uma célula com duas barras de 5 µm mede 10 µm; outra com quatro barras de 5 µm mede 20 µm.",
+            "hard": true,
+            "name": "Comparar estruturas celulares por escala",
+            "topic": "Escala em imagens celulares",
+            "useCase": "Comparar células e suas partes em imagens de microscopia sem se deixar enganar pelo tamanho na tela."
+          }
+        ],
+        "title": "Escala das células e organelas"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Valéria abre duas imagens de células no celular. A célula A ocupa bem mais espaço na tela que a B. Será que a que parece maior também é maior de verdade?",
+            "image": {
+              "prompt": "Duas células arredondadas e simples, sem detalhes internos, lado a lado e marcadas A e B. A é bem mais larga (120 unidades) e B é menor (80 unidades). Sem barras, réguas ou medidas. Fundo claro.",
+              "alt": "Duas células redondas, marcadas A e B; na imagem, A aparece mais larga que B."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Uma régua dentro da imagem",
+            "text": "Fotografe uma moeda ao lado de uma régua e aumente a foto. A régua cresce junto e continua mostrando o tamanho real. Numa imagem de célula, uma barra faz esse papel, porque seu comprimento vale uma medida real. Isso se chama **barra de escala**.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Uma célula arredondada simples, com 120 unidades de largura. Logo abaixo dela, uma barra horizontal fina com 60 unidades de comprimento, com a legenda 'barra de escala'. Fundo claro, sem outros detalhes.",
+              "alt": "Uma célula redonda com uma barra horizontal embaixo, com metade da largura da célula, legendada como barra de escala."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Nas imagens de A e B, cada barra representa o mesmo comprimento real. Qual célula é maior de verdade?",
+            "options": [
+              { "text": "A célula A", "isCorrect": false },
+              { "text": "A célula B", "isCorrect": true },
+              { "text": "As duas têm o mesmo tamanho", "isCorrect": false }
+            ],
+            "reveal": "A célula B é a maior de verdade, mesmo ocupando menos espaço na tela.",
+            "image": {
+              "prompt": "Duas células arredondadas simples, marcadas A e B, sem detalhes internos. A tem 120 unidades de largura e, abaixo, uma barra de 60 unidades. B tem 80 unidades de largura e, abaixo, uma barra de 20 unidades. Sob cada barra, a mesma legenda 'mesma medida real'. Sem linhas de contagem nem resultados.",
+              "alt": "A célula A é larga e tem uma barra longa; a célula B é menor e tem uma barra curta. As duas barras têm a legenda mesma medida real."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Conte as barras, não a tela",
+            "text": "Na largura de A cabem duas barras. Na de B cabem quatro. Como as barras valem a mesma medida real, B é duas vezes maior. A tela engana porque cada imagem foi ampliada de um jeito diferente.",
+            "everydayExample": "No mapa do celular, quando você dá zoom, a escala no canto muda: o mesmo tracinho pode valer 100 m ou 1 km.",
+            "image": {
+              "prompt": "Duas células arredondadas simples, marcadas A e B, sem detalhes internos. A tem 120 unidades de largura e, abaixo, uma barra de 60 unidades. B tem 80 unidades de largura e, abaixo, uma barra de 20 unidades. Sob cada barra, a mesma legenda 'mesma medida real'. Sem linhas de contagem nem resultados.",
+              "alt": "A célula A é larga e tem uma barra longa; a célula B é menor e tem uma barra curta. As duas barras têm a legenda mesma medida real."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Uma medida bem pequena",
+            "text": "Pense num milímetro, o menor tracinho da régua. Divida esse milímetro em mil partes iguais. Cada parte se chama **micrômetro**, e se escreve µm. Uma barra marcada com 5 µm representa cinco dessas partes na célula real.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "workedExample",
+            "title": "Medindo A e B",
+            "problem": "Cada barra nas imagens de A e B vale 5 µm. Qual é a largura real de cada célula, e quantas vezes B é maior que A?",
+            "steps": [
+              {
+                "text": "Multiplique quantas barras cabem na largura pelo valor de cada barra. Em A cabem duas barras.",
+                "math": "2 \\times 5\\ \\mu\\text{m} = 10\\ \\mu\\text{m}"
+              },
+              {
+                "text": "Em B cabem quatro barras, e cada uma também vale 5 µm.",
+                "math": "4 \\times 5\\ \\mu\\text{m} = 20\\ \\mu\\text{m}"
+              },
+              {
+                "text": "Agora divida a largura real de B pela de A para saber quantas vezes B é maior.",
+                "math": "20 \\div 10 = 2"
+              }
+            ],
+            "result": "A mede 10 µm e B mede 20 µm. Então B tem o dobro da largura real de A, mesmo parecendo menor na tela.",
+            "image": {
+              "prompt": "Duas células arredondadas simples, marcadas A e B. A tem 120 unidades de largura e, abaixo, uma barra de 60 unidades marcada '5 µm'. B tem 80 unidades de largura e, abaixo, uma barra de 20 unidades marcada '5 µm'. Cada célula tem uma linha horizontal discreta mostrando sua largura total. Sem resultados numéricos.",
+              "alt": "A célula A é larga, com barra longa de 5 µm; a célula B é menor, com barra curta de 5 µm. Uma linha marca a largura de cada célula."
+            },
+            "visual": null
+          },
+          {
+            "kind": "check",
+            "context": null,
+            "question": "Qual destas duas partes de dentro de uma célula tem o maior comprimento real?",
+            "options": [
+              {
+                "text": "A estrutura A",
+                "isCorrect": false,
+                "reason": "No comprimento de A cabem três barras de 1 µm, então A mede 3 µm. Ela parece maior só porque a imagem dela foi mais ampliada.",
+                "picture": null
+              },
+              {
+                "text": "A estrutura B",
+                "isCorrect": true,
+                "reason": "No comprimento de B cabem quatro barras de 1 µm, então B mede 4 µm, mais que os 3 µm de A.",
+                "picture": null
+              },
+              {
+                "text": "As duas têm o mesmo comprimento",
+                "isCorrect": false,
+                "reason": "As barras valem o mesmo, mas cabem em números diferentes: três em A e quatro em B. Por isso os comprimentos são 3 µm e 4 µm.",
+                "picture": null
+              }
+            ],
+            "image": {
+              "prompt": "Duas estruturas ovais e horizontais de dentro de uma célula, marcadas A e B. A tem 120 unidades de comprimento e, abaixo, uma barra de 40 unidades marcada '1 µm'. B tem 80 unidades de comprimento e, abaixo, uma barra de 20 unidades marcada '1 µm'. As pontas de cada estrutura bem visíveis. Fundo claro.",
+              "alt": "A estrutura A é longa e sua barra de 1 µm cabe 3 vezes no comprimento; a estrutura B é mais curta e sua barra de 1 µm cabe 4 vezes.",
+              "parts": null
+            },
+            "visual": null,
+            "basis": {
+              "screen": 6,
+              "quote": "Multiplique quantas barras cabem na largura pelo valor de cada barra."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "explanation",
+            "title": "Ampliar não muda o tamanho real",
+            "text": "Quando você amplia a imagem de uma estrutura, a barra cresce junto. Antes e depois, cabem três barras de 1 µm no comprimento. Por isso o tamanho real continua sendo 3 µm.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "A mesma estrutura oval de dentro de uma célula, mostrada duas vezes, marcadas 'antes' e 'depois'. Antes: 60 unidades de comprimento e barra de 20 unidades marcada '1 µm'. Depois: 120 unidades de comprimento e barra de 40 unidades marcada '1 µm'. Sem outros detalhes.",
+              "alt": "A mesma estrutura oval pequena e depois ampliada; nas duas, a barra de 1 µm cabe três vezes no comprimento."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "activity",
+            "template": "formulaModel",
+            "content": "{\"template\":\"formulaModel\",\"prompt\":\"Compare A e B pelas barras\",\"practice\":{\"bridge\":{\"title\":\"Vamos medir juntos\",\"text\":\"Num relatório de laboratório, Iara precisa comparar a largura de uma célula A com o comprimento de uma parte de dentro de outra célula, B. As imagens têm ampliações diferentes. Você vai medir cada uma com uma guia, achar os tamanhos reais e dizer quantas vezes A é maior.\"},\"hints\":[{\"text\":\"Use os botões de cada guia para avançá-la uma barra por vez, a partir da borda esquerda do contorno.\"},{\"text\":\"Pare a guia quando ela chegar à borda direita do contorno. Multiplique o número de passos pelo valor da barra daquela imagem.\"},{\"text\":\"Com as duas medidas reais em µm, divida a medida de A pela de B.\"}]},\"fields\":{\"title\":\"Célula A e estrutura B\",\"variables\":[{\"name\":\"gA\",\"label\":\"Guia de A (passos)\",\"initial\":0,\"min\":0,\"max\":7,\"step\":1,\"control\":\"stepper\"},{\"name\":\"gB\",\"label\":\"Guia de B (passos)\",\"initial\":0,\"min\":0,\"max\":5,\"step\":1,\"control\":\"stepper\"},{\"name\":\"resposta\",\"label\":\"A é quantas vezes maior que B\",\"initial\":0,\"min\":0,\"max\":40,\"step\":1,\"control\":\"answer\"}],\"outputs\":[{\"id\":\"razao\",\"label\":\"A é quantas vezes maior que B\",\"formula\":\"resposta\"}],\"shapes\":{\"alt\":\"No início, as duas guias estão na borda esquerda. No alto, a célula A, um oval largo, com uma barra de escala de 5 µm à direita. Embaixo, a estrutura B, um oval mais curto, com uma barra de 1 µm à direita. Cada guia é uma linha vertical que anda uma barra por vez sobre seu contorno.\",\"items\":[{\"kind\":\"ellipse\",\"x\":\"110\",\"y\":\"50\",\"rx\":\"90\",\"ry\":\"25\",\"tone\":\"secondary\",\"description\":\"Contorno da célula A\"},{\"kind\":\"text\",\"x\":\"4\",\"y\":\"54\",\"size\":\"12\",\"text\":\"A\",\"tone\":\"ink\"},{\"kind\":\"rectangle\",\"x\":\"270\",\"y\":\"48\",\"width\":\"30\",\"height\":\"4\",\"tone\":\"ink\",\"description\":\"Barra de escala de A\"},{\"kind\":\"text\",\"x\":\"270\",\"y\":\"42\",\"size\":\"11\",\"text\":\"5 µm\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"20 + 30 * gA\",\"y\":\"20\",\"x2\":\"20 + 30 * gA\",\"y2\":\"80\",\"tone\":\"accent\",\"description\":\"Guia de A, que anda uma barra de A por passo\"},{\"kind\":\"ellipse\",\"x\":\"80\",\"y\":\"145\",\"rx\":\"60\",\"ry\":\"20\",\"tone\":\"secondary\",\"description\":\"Contorno da estrutura B\"},{\"kind\":\"text\",\"x\":\"4\",\"y\":\"149\",\"size\":\"12\",\"text\":\"B\",\"tone\":\"ink\"},{\"kind\":\"rectangle\",\"x\":\"270\",\"y\":\"143\",\"width\":\"40\",\"height\":\"4\",\"tone\":\"ink\",\"description\":\"Barra de escala de B\"},{\"kind\":\"text\",\"x\":\"270\",\"y\":\"137\",\"size\":\"11\",\"text\":\"1 µm\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"20 + 40 * gB\",\"y\":\"118\",\"x2\":\"20 + 40 * gB\",\"y2\":\"172\",\"tone\":\"accent\",\"description\":\"Guia de B, que anda uma barra de B por passo\"}]}},\"check\":{\"kind\":\"numeric\",\"question\":\"A é quantas vezes maior que B?\",\"answer\":10,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"inputs\":[{\"name\":\"gA\",\"value\":6},{\"name\":\"gB\",\"value\":3},{\"name\":\"resposta\",\"value\":10}],\"output\":\"razao\",\"explanation\":\"Na largura de A cabem 6 barras de 5 µm, então A mede 30 µm. No comprimento de B cabem 3 barras de 1 µm, então B mede 3 µm. Como 30 ÷ 3 = 10, A é 10 vezes maior, embora na tela pareça só um pouco maior.\"}}"
+          },
+          {
+            "kind": "mathCheck",
+            "context": "Nayara vê duas células, A e B, com a mesma largura na tela. Nas duas cabem {barras} barras de escala na largura. Em A, cada barra vale {barraA} µm. Em B, cada barra vale {barraB} µm.",
+            "question": "Quantas vezes B é maior que A na realidade?",
+            "math": {
+              "variables": [
+                { "name": "barras", "value": 3, "min": 3, "max": 3, "step": 1, "unit": null },
+                { "name": "barraA", "value": 2, "min": 2, "max": 2, "step": 1, "unit": "µm" },
+                { "name": "barraB", "value": 8, "min": 4, "max": 12, "step": 2, "unit": "µm" }
+              ],
+              "solution": "(barras * barraB) / (barras * barraA)",
+              "answer": 4,
+              "unit": null,
+              "tolerance": { "kind": "absolute", "value": 0 },
+              "steps": [
+                {
+                  "text": "Em A cabem {barras} barras de {barraA} µm, então A mede {result} µm.",
+                  "expression": "barras * barraA"
+                },
+                {
+                  "text": "Em B cabem {barras} barras de {barraB} µm, então B mede {result} µm.",
+                  "expression": "barras * barraB"
+                },
+                {
+                  "text": "Divida a medida real de B pela de A: B é {result} vezes maior.",
+                  "expression": "(barras * barraB) / (barras * barraA)"
+                }
+              ],
+              "commonMistakes": [
+                {
+                  "expression": "barras / barras",
+                  "misconception": "Comparar só o tamanho na tela",
+                  "reason": "Você comparou o espaço na tela, que é igual. Mas cada barra de B vale mais micrômetros que cada barra de A."
+                },
+                {
+                  "expression": "barras * barraB - barras * barraA",
+                  "misconception": "Subtrair as medidas em vez de dividir",
+                  "reason": "Você achou quantos µm B tem a mais que A. A pergunta quer quantas vezes B é maior, e isso pede uma divisão."
+                },
+                {
+                  "expression": "barraB",
+                  "misconception": "Usar o valor da barra de B como resposta",
+                  "reason": "Você usou só o valor da barra de B. Primeiro calcule a medida real de cada célula e depois divida uma pela outra."
+                }
+              ]
+            },
+            "correctReason": "As duas ocupam o mesmo espaço na tela, mas cada barra de B vale mais. B mede {barras} vezes {barraB} µm e A mede {barras} vezes {barraA} µm, e dividir B por A mostra quantas vezes B é maior.",
+            "image": {
+              "prompt": "Duas células arredondadas simples, marcadas A e B, com a mesma largura. Abaixo de cada uma, uma barra de escala do mesmo comprimento, sem números nem legendas. Sem guias de medição nem resultados. Fundo claro.",
+              "alt": "Duas células redondas, A e B, com a mesma largura; abaixo de cada uma, uma barra de escala do mesmo comprimento."
+            },
+            "basis": {
+              "screen": 6,
+              "quote": "Multiplique quantas barras cabem na largura pelo valor de cada barra."
+            }
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Barra de escala",
+              "text": "A barra de escala representa uma medida real e cresce junto com a imagem, como uma régua na foto."
+            },
+            {
+              "label": "Contar barras, não tela",
+              "text": "Para comparar células, conte quantas barras cabem em cada uma, porque o espaço na tela engana quando as ampliações são diferentes."
+            },
+            {
+              "label": "Micrômetro, a medida µm",
+              "text": "Um micrômetro, escrito µm, é um milímetro dividido em mil partes iguais."
+            },
+            {
+              "label": "Calcular a medida real",
+              "text": "A medida real é o número de barras que cabem no objeto vezes o valor de cada barra."
+            },
+            {
+              "label": "Ampliar não muda",
+              "text": "Quando a imagem e a barra aumentam juntas, o tamanho real da estrutura continua o mesmo."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-practice-performance",
+    "expectations": "Pressing the keys in sequence is the skill, even when the notes are given.",
+    "expected": { "screen": 8, "practice": "work", "verdict": "pass" },
+    "userInput": {
+      "language": "pt",
+      "courseTitle": "Notas dó, ré e mi no piano",
+      "chapterTitle": "Notas dó, ré e mi no piano",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Encontrar e tocar três notas no piano em pequenas sequências",
+        "description": "Encontrar dó, ré e mi usando as teclas pretas como referência e tocar pequenas sequências com essas notas.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Wagner tenta repetir uma música no piano, mas as teclas brancas parecem todas iguais. Como encontrar a tecla certa para começar?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Teclado de piano visto de cima, com 14 teclas brancas e os grupos completos de duas e três teclas pretas, sem nomes ou destaques.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "keyboardFretboard",
+            "brief": "Como uma porta ao lado de duas janelas, uma tecla pode ser encontrada pelas vizinhas: dó é a branca imediatamente à esquerda do par de pretas. Mostrar somente o piano e permitir tocar C4 para ouvir esse dó, usando o nome em português no texto.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Você quer continuar a sequência de nomes das notas depois do dó; qual tecla toca agora?” Opções: “A preta logo à direita” (tentadora) e “A branca logo à direita” (correta); revelar a resposta ao escolher.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Recorte de piano visto de cima, com sete teclas brancas e os grupos de duas e três pretas; a primeira branca está identificada como dó, e nenhuma outra tecla está destacada ou nomeada.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Ré é a tecla branca entre as duas pretas do par, logo à direita do dó. A preta vizinha também produz um som, mas não é o ré que vem depois do dó na sequência de nomes.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Recorte de piano visto de cima, com sete teclas brancas e os grupos de duas e três pretas; a branca imediatamente à esquerda do par está identificada como dó e a branca entre as duas pretas como ré.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "keyboardFretboard",
+            "brief": "Mi é a branca imediatamente à direita do par de pretas: dó, ré e mi ficam em três brancas seguidas. No piano, mostrar suas posições com os nomes em português e permitir ouvir C4, D4 e E4, uma por vez.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar como tocar “dó → mi → ré”, revelando uma ação por vez: achar o par de pretas; tocar a branca à esquerda; pular uma branca e tocar mi; voltar uma branca e tocar ré. Cada toque acontece separadamente.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": "Recorte de piano visto de cima, com sete teclas brancas e os grupos de duas e três pretas; as três primeiras brancas estão identificadas, da esquerda para a direita, como dó, ré e mi, sem setas de percurso.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Para tocar “ré → mi → dó”, perguntar qual percurso fazer depois de tocar ré: “Uma branca à direita; duas à esquerda” (correta) ou “Uma branca à direita; uma à esquerda” (tentadora). Explicar que voltar só uma branca terminaria em ré.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Recorte de piano visto de cima, com sete teclas brancas e os grupos de duas e três pretas; as três primeiras brancas estão identificadas, da esquerda para a direita, como dó, ré e mi, sem setas de percurso.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": "keyboardFretboard",
+            "brief": "Você está criando um pequeno toque musical: tocar “dó → ré → mi → mi → ré → dó”, uma tecla por vez, no piano sem os nomes portugueses sobre as teclas. Usar target [C4, D4, E4, E4, D4, C4], sem start e com byEar desativado; cada tecla soa ao toque, e a ferramenta verifica a ordem, inclusive a repetição.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Sem mostrar os nomes nas teclas, perguntar quais números tocar para fazer “mi → ré → dó”: “3 → 2 → 1” (correta) ou “1 → 2 → 3” (tentadora). O aluno precisa recuperar as posições usando o par de pretas.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Recorte de piano visto de cima, com sete teclas brancas e os grupos de duas e três pretas; as três primeiras brancas estão numeradas 1, 2 e 3, da esquerda para a direita, sem nomes de notas ou outros destaques.",
+            "visualKind": "picture"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Usar o par de teclas pretas como referência para encontrar dó, ré e mi e tocá-las na ordem indicada.",
+            "example": "Tocar dó → ré → mi → mi → ré → dó nas três teclas brancas ao redor do par de pretas.",
+            "hard": true,
+            "name": "Localizar e tocar dó, ré e mi",
+            "topic": "Dó, ré e mi",
+            "useCase": "Tocar pequenas sequências no piano ou em um teclado virtual sem precisar de etiquetas nas teclas."
+          }
+        ],
+        "title": "Notas dó, ré e mi no piano"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Wagner ouviu uma música e quer repetir a melodia no piano. Mas as teclas brancas parecem todas iguais. Como ele acha a tecla certa para começar?",
+            "image": {
+              "prompt": "Teclado de piano visto de cima, com 14 teclas brancas e os grupos completos de duas e de três teclas pretas se repetindo. Sem nomes, números, cores ou destaques em nenhuma tecla. Fundo neutro.",
+              "alt": "Teclado de piano visto de cima, com teclas brancas iguais e teclas pretas em grupos de duas e de três."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Achando o dó",
+            "text": "No piano, as teclas pretas vêm em grupos de duas e de três. A branca logo à esquerda de um par de pretas toca sempre o mesmo som. Esse som se chama **dó**. É como achar uma porta porque ela fica ao lado de duas janelas.",
+            "everydayExample": "Num estacionamento cheio de carros parecidos, você acha o seu porque ele fica logo à esquerda do pilar amarelo.",
+            "image": null,
+            "visual": null,
+            "explore": {
+              "template": "keyboardFretboard",
+              "content": "{\"fields\":{\"instruments\":[\"piano\"],\"target\":{\"kind\":\"notes\",\"notes\":[\"C4\"]}}}"
+            }
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Os nomes dos sons seguem a ordem dó, ré, mi. Depois do dó, qual tecla toca o ré?",
+            "options": [
+              { "text": "A preta logo à direita do dó", "isCorrect": false },
+              { "text": "A branca logo à direita do dó", "isCorrect": true },
+              { "text": "A branca logo à esquerda do dó", "isCorrect": false }
+            ],
+            "reveal": "O ré é a tecla branca logo à direita do dó.",
+            "image": {
+              "prompt": "Recorte de piano visto de cima, com sete teclas brancas, um grupo de duas teclas pretas e um grupo de três teclas pretas. A primeira tecla branca, à esquerda, tem a etiqueta \"dó\". Nenhuma outra tecla tem nome ou destaque.",
+              "alt": "Sete teclas brancas com um par e um trio de pretas; a primeira branca, à esquerda do par, tem a etiqueta dó."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "O ré fica entre as pretas",
+            "text": "A branca logo à direita do dó fica entre as duas pretas do par. Ela toca o **ré**, o nome que vem depois do dó. A preta ao lado também tem som, mas não é o ré: dó, ré e mi seguem pelas brancas.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Recorte de piano visto de cima, com sete teclas brancas, um grupo de duas teclas pretas e um grupo de três teclas pretas. A branca logo à esquerda do par de pretas tem a etiqueta \"dó\". A branca entre as duas pretas do par tem a etiqueta \"ré\". Nenhuma outra tecla tem nome.",
+              "alt": "Sete teclas brancas com um par e um trio de pretas; a branca à esquerda do par diz dó e a branca entre as duas pretas diz ré."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "O mi fecha o trio",
+            "text": "Depois do ré, a próxima branca fica logo à direita do par de pretas. Ela toca o **mi**. Assim, dó, ré e mi são três brancas seguidas, em volta do par.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": {
+              "template": "keyboardFretboard",
+              "content": "{\"fields\":{\"instruments\":[\"piano\"],\"target\":{\"kind\":\"notes\",\"notes\":[\"C4\",\"D4\",\"E4\"]}}}"
+            }
+          },
+          {
+            "kind": "workedExample",
+            "title": "Tocando dó → mi → ré",
+            "problem": "Você quer tocar dó → mi → ré, uma tecla de cada vez. Como chegar a cada uma?",
+            "steps": [
+              {
+                "math": null,
+                "text": "Primeiro, ache o par de teclas pretas. Ele é o seu guia para as três brancas."
+              },
+              { "math": null, "text": "Toque a branca logo à esquerda do par. Esse é o dó." },
+              {
+                "math": null,
+                "text": "Agora pule uma branca, que é o ré, e toque a seguinte, logo à direita do par. Esse é o mi."
+              },
+              {
+                "math": null,
+                "text": "Volte uma branca para a esquerda, a que fica entre as duas pretas, e toque o ré."
+              }
+            ],
+            "result": "Você tocou dó, mi e ré, um de cada vez, sempre contando as brancas a partir do par de pretas.",
+            "image": {
+              "prompt": "Recorte de piano visto de cima, com sete teclas brancas, um grupo de duas teclas pretas e um grupo de três teclas pretas. As três primeiras teclas brancas, da esquerda para a direita, têm as etiquetas \"dó\", \"ré\" e \"mi\". Sem setas nem outros destaques.",
+              "alt": "Sete teclas brancas com um par e um trio de pretas; as três primeiras brancas dizem dó, ré e mi, da esquerda para a direita."
+            },
+            "visual": null
+          },
+          {
+            "kind": "check",
+            "context": "Você vai tocar ré → mi → dó e já tocou o ré.",
+            "question": "Que caminho leva do ré ao mi e depois ao dó?",
+            "options": [
+              {
+                "text": "Uma branca à direita, depois duas à esquerda",
+                "isCorrect": true,
+                "reason": "Do ré, a branca seguinte à direita é o mi. Do mi, o dó fica duas brancas à esquerda, passando pelo ré.",
+                "picture": null
+              },
+              {
+                "text": "Uma branca à direita, depois uma à esquerda",
+                "isCorrect": false,
+                "reason": "Voltar só uma branca a partir do mi faz você parar no ré de novo. O dó está duas brancas à esquerda do mi.",
+                "picture": null
+              },
+              {
+                "text": "Duas brancas à direita, depois uma à esquerda",
+                "isCorrect": false,
+                "reason": "Duas brancas à direita do ré passam do mi. O mi é a branca logo depois do ré.",
+                "picture": null
+              }
+            ],
+            "image": {
+              "prompt": "Recorte de piano visto de cima, com sete teclas brancas, um grupo de duas teclas pretas e um grupo de três teclas pretas. As três primeiras teclas brancas, da esquerda para a direita, têm as etiquetas \"dó\", \"ré\" e \"mi\". Sem setas nem outros destaques.",
+              "alt": "Sete teclas brancas com um par e um trio de pretas; as três primeiras brancas dizem dó, ré e mi, da esquerda para a direita.",
+              "parts": null
+            },
+            "visual": null,
+            "basis": {
+              "screen": 5,
+              "quote": "Assim, dó, ré e mi são três brancas seguidas, em volta do par."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "activity",
+            "template": "keyboardFretboard",
+            "content": "{\"template\":\"keyboardFretboard\",\"practice\":{\"bridge\":{\"title\":\"Vamos criar um toque curto\",\"text\":\"Você está criando um pequeno toque musical: dó, ré, mi, mi, ré, dó. Toque uma tecla de cada vez, usando o par de pretas como guia. A melodia sobe, repete o mi e desce de volta.\"},\"hints\":[{\"text\":\"Toque uma tecla de cada vez no piano. Cada toque soa e entra na sua sequência.\"},{\"text\":\"Comece achando o par de pretas e conte as brancas a partir dele.\"},{\"text\":\"No meio da sequência, toque a mesma tecla duas vezes seguidas antes de voltar.\"}]},\"prompt\":\"Toque dó, ré, mi, mi, ré, dó\",\"fields\":{\"instruments\":[\"piano\"],\"byEar\":false,\"target\":{\"kind\":\"notes\",\"notes\":[\"C4\",\"D4\",\"E4\",\"E4\",\"D4\",\"C4\"]}},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Dó, ré e mi são três brancas seguidas em volta do par de pretas: dó à esquerda, ré entre as duas, mi à direita. Essa melodia sobe até o mi, toca o mi de novo e desce, passando pelo ré, até o dó.\"}}"
+          },
+          {
+            "kind": "check",
+            "context": null,
+            "question": "Que números você toca, em ordem, para fazer mi → ré → dó?",
+            "options": [
+              {
+                "text": "3 → 2 → 1",
+                "isCorrect": true,
+                "reason": "O 3 fica logo à direita do par, então é o mi. O 2, entre as pretas, é o ré, e o 1, à esquerda do par, é o dó.",
+                "picture": null
+              },
+              {
+                "text": "1 → 2 → 3",
+                "isCorrect": false,
+                "reason": "Essa ordem sobe: toca dó, ré e mi. Para começar no mi, você parte da branca à direita do par.",
+                "picture": null
+              },
+              {
+                "text": "2 → 1 → 3",
+                "isCorrect": false,
+                "reason": "O 2 fica entre as duas pretas, então é o ré, não o mi. O mi é a branca logo à direita do par.",
+                "picture": null
+              }
+            ],
+            "image": {
+              "prompt": "Recorte de piano visto de cima, com sete teclas brancas, um grupo de duas teclas pretas e um grupo de três teclas pretas. Nenhuma tecla tem nome, número, cor ou destaque. Fundo neutro.",
+              "alt": "Sete teclas brancas com um par e um trio de pretas; o 1 está na branca à esquerda do par, o 2 entre as duas pretas e o 3 logo à direita do par.",
+              "parts": [
+                "the white key just left of the pair of black keys",
+                "the white key between the two black keys of the pair",
+                "the white key just right of the pair of black keys"
+              ]
+            },
+            "visual": null,
+            "basis": {
+              "screen": 5,
+              "quote": "Assim, dó, ré e mi são três brancas seguidas, em volta do par."
+            },
+            "standsAlone": true
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Par de pretas como guia",
+              "text": "As teclas pretas do piano vêm em grupos de duas e de três, e o par de pretas serve de guia para achar as brancas."
+            },
+            {
+              "label": "Dó, à esquerda do par",
+              "text": "O dó é a tecla branca logo à esquerda de um par de pretas."
+            },
+            {
+              "label": "Ré, entre as pretas",
+              "text": "O ré é a tecla branca entre as duas pretas do par, logo à direita do dó."
+            },
+            {
+              "label": "Mi, à direita do par",
+              "text": "O mi é a branca logo à direita do par de pretas, então dó, ré e mi são três brancas seguidas."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-practice-audience",
+    "expectations": "Composing a request to a recipient is the goal of the lesson.",
+    "expected": { "screen": 10, "practice": "work", "verdict": "pass" },
+    "userInput": {
+      "language": "pt",
+      "courseTitle": "Pedidos claros por e-mail",
+      "chapterTitle": "Pedidos claros por e-mail",
+      "level": "intermediate",
+      "spec": {
+        "canDo": "Escrever um e-mail deixando claro do que precisa e por quê.",
+        "description": "Como dar o contexto necessário e pedir informações específicas para receber uma resposta útil por e-mail.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Otávio escreve ao fornecedor: “Pode me atualizar sobre a entrega?” e recebe “Está em andamento”. Como pedir uma resposta que ajude a organizar o recebimento?",
+            "kind": "hook",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Numa conversa no depósito, apontar para uma caixa identifica a entrega; por e-mail, essa referência precisa virar palavras. “Sobre a entrega do pedido 482” fornece esse contexto.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Ao trocar “Qual a data prevista de chegada do pedido 482?” por “Você teria alguma atualização sobre o pedido 482?”, como fica o pedido? Opções: “Mais preciso”, “Igualmente preciso” e “Menos preciso” (correta); a tentação é confundir uma formulação mais delicada com um pedido igualmente preciso.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "“Alguma atualização” aceita uma resposta só sobre o andamento; não exige uma data. “Por favor, qual a data prevista de chegada do pedido 482?” mantém a gentileza sem esconder a informação desejada.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "O motivo do pedido ajuda o leitor a entender o uso da informação: “Preciso reservar espaço no depósito para receber o pedido 482”. Basta esse motivo, sem narrar todo o histórico da compra.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Você pede à manutenção a previsão de conserto de uma impressora: qual contexto ajuda a orientar a resposta? Oferecer “Preciso decidir se envio os materiais para impressão externa” (correta) e “Já trocamos vários e-mails sobre esse equipamento” (tentadora por destacar o histórico).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Quando você precisa de duas informações, peça as duas explicitamente. Para organizar o recebimento, “Qual a data prevista de chegada e em qual período do dia?” é mais completo que “Quando chega?”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Se há um limite real para receber a resposta, indique dia e horário em vez de apenas “urgente”. “Pode responder até 17/09, às 14h?” permite fechar a escala do depósito às 15h; sem essa necessidade, não invente um prazo.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar a redação do e-mail em três passos curtos: “Olá! Preciso organizar o recebimento do pedido 482.”; “Por favor, qual a data prevista de chegada e em qual período do dia?”; “Pode responder até 17/09, às 14h? Fecharemos a escala às 15h. Obrigado!”. A cada passo, destacar apenas o trecho acrescentado.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "Você organiza um treinamento para 18 pessoas em 24/10, das 9h às 12h, e escreve a Débora, responsável pelas reservas: precisa saber se há sala disponível e qual é o valor total; o orçamento fecha em 20/10, às 16h, e você precisa da resposta até as 15h. No shortWriting, pedir um corpo de e-mail de até 240 caracteres, sem texto inicial; aceitar diferentes redações que identifiquem a reserva, peçam as duas informações e deem motivo e prazo claros, com feedback sobre um trecho da resposta.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Sem consultar o modelo, escolher o pedido que permite comparar dois planos de internet pelo custo de um ano: “Qual é a mensalidade e quanto se paga pela instalação?” (correta) ou “Qual plano tem o melhor custo-benefício?” (tentadora por parecer resumir a decisão). Explicar que o segundo deixa o fornecedor escolher os critérios.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Escrever um e-mail com o contexto necessário e as informações exatas que o destinatário deve fornecer.",
+            "example": "“Preciso organizar o recebimento do pedido 482. Qual a data prevista de chegada e em qual período do dia?”",
+            "hard": true,
+            "name": "Redigir pedidos claros por e-mail",
+            "topic": "Pedidos por e-mail",
+            "useCase": "Solicitar informações a colegas, fornecedores ou prestadores de serviço sem depender de várias mensagens de esclarecimento."
+          }
+        ],
+        "title": "Pedidos claros por e-mail"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Otávio escreve ao fornecedor: _Pode me atualizar sobre a entrega?_ A resposta chega: _Está em andamento._ Ele continua sem saber quando liberar espaço no depósito. Como pedir uma resposta que ajude a organizar o recebimento?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Diga de qual entrega fala",
+            "text": "No depósito, você aponta para uma caixa e todo mundo sabe de qual entrega você fala. Por e-mail, ninguém vê o gesto, então ele precisa virar palavras: _sobre a entrega do pedido 482_. Esse trecho é o **contexto** do pedido.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Para soar mais gentil, Otávio troca _Qual a data prevista de chegada do pedido 482?_ por _Você teria alguma atualização sobre o pedido 482?_ O que acontece com a precisão do pedido?",
+            "options": [
+              { "text": "Fica mais precisa", "isCorrect": false },
+              { "text": "Continua igual", "isCorrect": false },
+              { "text": "Fica menos precisa", "isCorrect": true }
+            ],
+            "reveal": "Com a troca, o pedido fica menos preciso.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Gentil sem ficar vago",
+            "text": "_Alguma atualização?_ aceita como resposta só _está em andamento_, porque não pede uma data. Já _Por favor, qual a data prevista de chegada do pedido 482?_ continua gentil. A gentileza vem do _por favor_, e a pergunta diz o que você quer saber.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Diga para que serve a resposta",
+            "text": "Quando você conta o motivo, o leitor entende para que você vai usar a informação. Por exemplo: _Preciso reservar espaço no depósito para receber o pedido 482._ Uma frase basta, sem contar o histórico da compra.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "context": "Você escreve à equipe de manutenção pedindo a previsão de conserto da impressora do seu setor.",
+            "question": "Qual frase mais ajuda a equipe a dar uma resposta útil?",
+            "options": [
+              {
+                "text": "Preciso decidir se mando o material para uma gráfica.",
+                "isCorrect": true,
+                "reason": "Essa frase mostra para que você vai usar a previsão. Assim a equipe sabe que precisa dizer se o conserto sai a tempo.",
+                "picture": null
+              },
+              {
+                "text": "Já trocamos vários e-mails sobre essa impressora.",
+                "isCorrect": false,
+                "reason": "Lembrar o histórico parece dar contexto, mas não diz o que você fará com a previsão. A equipe continua sem saber o que importa na resposta.",
+                "picture": null
+              },
+              {
+                "text": "A impressora foi comprada há três anos, numa promoção.",
+                "isCorrect": false,
+                "reason": "A data e o jeito da compra não mudam a previsão de conserto. Falta dizer para que você precisa dela.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 5,
+              "quote": "Quando você conta o motivo, o leitor entende para que você vai usar a informação."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "explanation",
+            "title": "Peça cada informação",
+            "text": "Quando você precisa de duas informações, peça as duas com todas as letras. _Quando chega?_ pode render só _na quinta_. Já _Qual a data prevista de chegada e em qual período do dia?_ pede o dia e o horário.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Prazo com dia e hora",
+            "text": "_Urgente_ não diz até quando você pode esperar. _Pode responder até 17/09, às 14h?_ mostra o limite real, porque às 15h você fecha a escala do depósito. Se nada depende do horário, não invente um prazo.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "workedExample",
+            "title": "O e-mail de Otávio, reescrito",
+            "problem": "Otávio precisa saber quando o pedido 482 chega para montar a escala do depósito, que fecha às 15h de 17/09. Como fica o e-mail ao fornecedor?",
+            "steps": [
+              {
+                "math": null,
+                "text": "Primeiro, ele diz de qual entrega fala e para quê: _Olá! Preciso organizar o recebimento do pedido 482._"
+              },
+              {
+                "math": null,
+                "text": "Depois, acrescenta as duas informações de que precisa: _Por favor, qual a data prevista de chegada e em qual período do dia?_"
+              },
+              {
+                "math": null,
+                "text": "Por fim, acrescenta um prazo real e o motivo dele: _Pode responder até 17/09, às 14h? Fecharemos a escala às 15h. Obrigado!_"
+              }
+            ],
+            "result": "O fornecedor sabe de qual pedido se trata, o que responder e até quando. Uma resposta basta.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"practice\":{\"bridge\":{\"title\":\"Vamos escrever juntos\",\"text\":\"Você está organizando um treinamento e precisa reservar uma sala com Débora. Agora você escreve o corpo do e-mail. Escrever o pedido de uma vez ajuda a receber tudo numa só resposta. Há várias redações boas.\"},\"hints\":[{\"text\":\"Escreva o texto na caixa Corpo do e-mail e envie quando terminar.\"},{\"text\":\"Confira se o texto diz de qual reserva você fala e se faz as duas perguntas, cada uma com todas as letras.\"},{\"text\":\"Veja se o prazo tem dia e hora e se o motivo dele aparece numa frase curta.\"}]},\"prompt\":\"Escreva o pedido à Débora\",\"fields\":{\"situation\":\"Você organiza um treinamento para 18 pessoas em 24/10, das 9h às 12h. Escreva a Débora, que cuida das reservas de salas. Você precisa saber se há sala livre e o valor total. O orçamento fecha em 20/10, às 16h, e a resposta precisa chegar até as 15h.\",\"parts\":[{\"id\":\"corpo\",\"label\":\"Corpo do e-mail\",\"sample\":\"Débora, pode responder até 20/10, às 15h? Fecho o orçamento às 16h. Preciso saber se há sala para 18 pessoas em 24/10, das 9h às 12h, e o valor total.\"}]},\"check\":{\"kind\":\"explore\",\"explanation\":\"Um pedido claro diz de qual reserva se trata, com data, horário e número de pessoas. Ele pergunta pela sala livre e pelo valor total, uma coisa de cada vez. E dá um prazo com dia e hora, junto do motivo: o orçamento fecha às 16h.\"}}"
+          },
+          {
+            "kind": "check",
+            "context": "Você quer comparar dois planos de internet de um provedor pelo custo de um ano inteiro e escreve ao atendimento.",
+            "question": "Qual pergunta traz o que você precisa para fazer a conta?",
+            "options": [
+              {
+                "text": "Qual a mensalidade e o valor da instalação de cada plano?",
+                "isCorrect": true,
+                "reason": "Com a mensalidade e a instalação, você soma o custo de um ano de cada plano. A pergunta pede as duas informações com todas as letras.",
+                "picture": null
+              },
+              {
+                "text": "Qual dos dois planos tem o melhor custo-benefício?",
+                "isCorrect": false,
+                "reason": "Parece resumir a decisão, mas deixa o provedor escolher os critérios. Você recebe uma opinião, não os valores para fazer sua conta.",
+                "picture": null
+              },
+              {
+                "text": "Qual é o preço mensal de cada um dos planos?",
+                "isCorrect": false,
+                "reason": "Essa pergunta pede só uma das duas informações. Sem o valor da instalação, a conta do ano fica incompleta.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 7,
+              "quote": "Quando você precisa de duas informações, peça as duas com todas as letras."
+            },
+            "standsAlone": true
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Contexto do pedido",
+              "text": "O contexto põe em palavras de qual assunto o e-mail trata, como _sobre a entrega do pedido 482_."
+            },
+            {
+              "label": "Gentil e preciso",
+              "text": "Um pedido pode ser gentil e ainda dizer exatamente qual informação você quer, como a data prevista de chegada."
+            },
+            {
+              "label": "Motivo em uma frase",
+              "text": "Uma frase de motivo mostra ao leitor para que você vai usar a informação, sem contar todo o histórico."
+            },
+            {
+              "label": "Duas informações pedidas",
+              "text": "Quando você precisa de duas informações, peça as duas com todas as letras."
+            },
+            {
+              "label": "Prazo com dia e hora",
+              "text": "Um prazo real tem dia e hora em vez de só _urgente_, e só entra quando algo depende dele."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "en-practice-configuration",
+    "expectations": "Producing the alignment is the task. The learner can see the result throughout.",
+    "expected": { "screen": 3, "practice": "work", "verdict": "pass" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Center a subject",
+      "courseTitle": "Center a subject",
+      "level": "beginner",
+      "spec": {
+        "title": "Center a subject",
+        "description": "Center a subject by aligning its middle with the intersection of the two guides.",
+        "canDo": "Center a subject by aligning its middle with the intersection of the two guides.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Center a subject",
+            "topic": "Center a subject",
+            "description": "Center a subject by aligning its middle with the intersection of the two guides.",
+            "example": "Center a subject by aligning its middle with the intersection of the two guides.",
+            "useCase": "Frame a photo. Move the subject until its center is at the crossing.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Center a subject?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Center a subject by aligning its middle with the intersection of the two guides.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "Frame a photo. Move the subject until its center is at the crossing.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          { "kind": "hookText", "text": "Center a subject?", "image": null, "visual": null },
+          {
+            "kind": "explanation",
+            "title": "Center a subject",
+            "text": "Center a subject by aligning its middle with the intersection of the two guides.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "activity",
+            "template": "formulaModel",
+            "content": "{\"template\":\"formulaModel\",\"prompt\":\"Center the dot\",\"practice\":{\"bridge\":{\"title\":\"Try it\",\"text\":\"Frame a photo. Move the subject until its center is at the crossing.\"},\"hints\":[{\"text\":\"Move the horizontal and vertical sliders.\"},{\"text\":\"Line up one direction at a time.\"}]},\"fields\":{\"title\":\"Center a subject\",\"variables\":[{\"name\":\"x\",\"label\":\"Across\",\"min\":0,\"max\":10,\"step\":1,\"initial\":1},{\"name\":\"y\",\"label\":\"Down\",\"min\":0,\"max\":10,\"step\":1,\"initial\":1}],\"outputs\":[{\"id\":\"offset\",\"label\":\"Offset\",\"formula\":\"(x-5)^2+(y-5)^2\"}],\"shapes\":{\"items\":[{\"kind\":\"line\",\"x\":\"160\",\"y\":\"10\",\"x2\":\"160\",\"y2\":\"190\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"20\",\"y\":\"100\",\"x2\":\"300\",\"y2\":\"100\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"20+28*x\",\"y\":\"10+18*y\",\"rx\":\"6\",\"ry\":\"6\",\"tone\":\"accent\"}],\"alt\":\"A dot starts near the upper left of the frame. The guides cross at the center.\"}},\"check\":{\"kind\":\"numeric\",\"question\":\"Center the subject.\",\"answer\":0,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"inputs\":[{\"name\":\"x\",\"value\":5},{\"name\":\"y\",\"value\":5}],\"output\":\"offset\",\"explanation\":\"The center of the dot sits where the two guides cross.\"}}"
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Center a subject",
+              "text": "Center a subject by aligning its middle with the intersection of the two guides."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "en-practice-prediction",
+    "expectations": "The ruler reveals only past positions. The predicted position first appears after submission.",
+    "expected": { "screen": 3, "practice": "work", "verdict": "pass" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Constant speed",
+      "courseTitle": "Constant speed",
+      "level": "beginner",
+      "spec": {
+        "title": "Constant speed",
+        "description": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals.",
+        "canDo": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Constant speed",
+            "topic": "Constant speed",
+            "description": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals.",
+            "example": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals.",
+            "useCase": "A cart passes two marks one second apart. Use the ruler to predict where it will be one second later.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Constant speed?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "brief": "A cart passes two marks one second apart. Use the ruler to predict where it will be one second later.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          { "kind": "hookText", "text": "Constant speed?", "image": null, "visual": null },
+          {
+            "kind": "explanation",
+            "title": "Constant speed",
+            "text": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "activity",
+            "template": "formulaModel",
+            "content": "{\"template\":\"formulaModel\",\"prompt\":\"Predict the next position\",\"practice\":{\"bridge\":{\"title\":\"Try it\",\"text\":\"A cart passes two marks one second apart. Use the ruler to predict where it will be one second later.\"},\"hints\":[{\"text\":\"Move the guide to each dot. Enter your prediction.\"},{\"text\":\"Find the distance between the dots first.\"}]},\"fields\":{\"title\":\"Constant speed\",\"variables\":[{\"name\":\"guide\",\"label\":\"Guide\",\"unit\":\"m\",\"min\":0,\"max\":12,\"step\":1,\"initial\":0},{\"name\":\"next\",\"label\":\"Position\",\"control\":\"answer\",\"unit\":\"m\",\"min\":0,\"max\":30,\"step\":1,\"initial\":0}],\"outputs\":[{\"id\":\"position\",\"formula\":\"next\",\"label\":\"Position\",\"unit\":\"m\"}],\"shapes\":{\"items\":[{\"kind\":\"line\",\"x\":\"20\",\"y\":\"100\",\"x2\":\"284\",\"y2\":\"100\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"20\",\"y\":\"94\",\"x2\":\"20\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"42\",\"y\":\"94\",\"x2\":\"42\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"64\",\"y\":\"94\",\"x2\":\"64\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"86\",\"y\":\"94\",\"x2\":\"86\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"108\",\"y\":\"94\",\"x2\":\"108\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"130\",\"y\":\"94\",\"x2\":\"130\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"152\",\"y\":\"94\",\"x2\":\"152\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"174\",\"y\":\"94\",\"x2\":\"174\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"196\",\"y\":\"94\",\"x2\":\"196\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"218\",\"y\":\"94\",\"x2\":\"218\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"240\",\"y\":\"94\",\"x2\":\"240\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"262\",\"y\":\"94\",\"x2\":\"262\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"line\",\"x\":\"284\",\"y\":\"94\",\"x2\":\"284\",\"y2\":\"106\",\"tone\":\"ink\"},{\"kind\":\"ellipse\",\"x\":\"64\",\"y\":\"84\",\"rx\":\"6\",\"ry\":\"6\",\"tone\":\"accent\"},{\"kind\":\"ellipse\",\"x\":\"152\",\"y\":\"84\",\"rx\":\"6\",\"ry\":\"6\",\"tone\":\"accent\"},{\"kind\":\"line\",\"x\":\"20+22*guide\",\"y\":\"110\",\"x2\":\"20+22*guide\",\"y2\":\"132\",\"tone\":\"ink\"},{\"kind\":\"text\",\"text\":\"0 s\",\"x\":\"54\",\"y\":\"60\",\"size\":\"12\",\"tone\":\"ink\"},{\"kind\":\"text\",\"text\":\"1 s\",\"x\":\"142\",\"y\":\"60\",\"size\":\"12\",\"tone\":\"ink\"}],\"alt\":\"The first dot is at 2 m and the second at 6 m. The guide starts at zero.\"}},\"check\":{\"kind\":\"numeric\",\"question\":\"At constant speed, where is the cart at 2 s?\",\"answer\":10,\"tolerance\":{\"kind\":\"absolute\",\"value\":0},\"inputs\":[{\"name\":\"guide\",\"value\":6},{\"name\":\"next\",\"value\":10}],\"output\":\"position\",\"explanation\":\"The cart moved from 2 m to 6 m in a second. Another 4 m puts it at 10 m.\"}}"
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Constant speed",
+              "text": "Predict the next position at constant speed by adding the last displacement to the current position for equal time intervals."
+            }
+          ]
+        }
+      }
+    }
+  }
+]

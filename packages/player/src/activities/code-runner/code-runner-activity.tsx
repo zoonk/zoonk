@@ -6,13 +6,16 @@ import {
   WaitOverStatus,
   hasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
+import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { z } from "zod";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
 import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
 import { CodeRunnerInput } from "./code-runner-input";
@@ -22,22 +25,33 @@ import { type RunSource, useCodeRun } from "./use-code-run";
 import { useProgramInput } from "./use-program-input";
 import { useRunHintText } from "./use-run-hint-text";
 
+const editsSchema = z.record(z.string(), z.string());
+
 type CodeRunnerProps = ActivityRendererProps<"codeRunner">;
 
-/** A right answer opened again keeps only its output, so the program that prints it is the solution. */
-function baseProgram({
-  edited,
+function learnerProgram({
+  answer,
+  edits,
   fields,
   matches,
   phase,
 }: {
-  edited: boolean;
+  answer: CodeRunnerProps["answer"];
+  edits: Record<string, string>;
   fields: CodeRunnerProps["content"]["fields"];
   matches: boolean;
   phase: CodeRunnerProps["phase"];
 }): string {
-  const reopenedRight = phase === "checked" && matches && !edited;
-  return phase === "explore" || reopenedRight ? fields.solution : fields.starterCode;
+  if (phase === "checked" && answer?.kind === "output" && answer.source !== undefined) {
+    return answer.source;
+  }
+
+  const reopenedRight = phase === "checked" && matches && Object.keys(edits).length === 0;
+
+  return programWithEdits(
+    phase === "explore" || reopenedRight ? fields.solution : fields.starterCode,
+    edits,
+  );
 }
 
 /** A refused run's notice, which stays once the answer is checked. */
@@ -115,7 +129,6 @@ function ProgramAlternative({
 
 function ProgramControls({
   codeRun,
-  hint,
   isChecked,
   isExploring,
   onRun,
@@ -123,7 +136,7 @@ function ProgramControls({
   solution,
 }: Pick<
   React.ComponentProps<typeof SandboxRunBar>,
-  "hint" | "isExploring" | "onRun" | "onReset" | "solution"
+  "isExploring" | "onRun" | "onReset" | "solution"
 > & { codeRun: ReturnType<typeof useCodeRun>; isChecked: boolean }) {
   const { limit, run, isRunning } = codeRun;
 
@@ -131,7 +144,6 @@ function ProgramControls({
     <>
       <SandboxRunBar
         primary={!isExploring}
-        hint={hint}
         notice={
           limit && hasWayOn(limit) ? (
             <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />
@@ -154,13 +166,16 @@ function ProgramControls({
   );
 }
 
-export function CodeRunnerActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-}: CodeRunnerProps) {
+export function CodeRunnerActivity(props: CodeRunnerProps) {
+  if (props.preview) {
+    const { starterCode, language, fileName } = props.content.fields;
+    return <CodeListing code={starterCode} language={language} label={fileName ?? language} />;
+  }
+
+  return <Exercise {...props} />;
+}
+
+function Exercise({ answer, content, labelId, onAnswerChange, phase }: CodeRunnerProps) {
   const { fields } = content;
   const { language } = fields;
   const isChecked = phase === "checked";
@@ -169,7 +184,7 @@ export function CodeRunnerActivity({
   const revealed = answer?.kind === "revealed";
   const showsSolution = isChecked && revealed !== toggled;
   const expected = isExploring ? null : fields.expectedOutput;
-  const [edits, setEdits] = useState<Record<number, string>>({});
+  const [edits, setEdits] = usePracticeState<Record<number, string>>("edits", editsSchema, {});
   const programInput = useProgramInput({ input: fields.input, showsSolution });
   const { activityInput, lines: input } = programInput;
   const onOwnInput = programInput.isEdited && !isExploring;
@@ -187,8 +202,7 @@ export function CodeRunnerActivity({
   const shownRun = isStale || showsSolution ? null : run;
   const matches = answer?.kind === "output" && sameOutput(answer.output, fields.expectedOutput);
   const edited = Object.keys(edits).length > 0;
-  const base = baseProgram({ edited, fields, matches, phase });
-  const ownProgram = programWithEdits(base, edits);
+  const ownProgram = learnerProgram({ answer, edits, fields, matches, phase });
   const program = showsSolution ? fields.solution : ownProgram;
 
   const runtimeName = PROGRAM_LANGUAGES[language].name;
@@ -228,7 +242,7 @@ export function CodeRunnerActivity({
     const next = { ...edits, [lineNumber]: value };
     hints.change("edit");
     setEdits(next);
-    codeRun.edit({ code: programWithEdits(base, next), input });
+    codeRun.edit({ code: programWithEdits(ownProgram, next), input });
   }
 
   function reset() {
@@ -272,7 +286,6 @@ export function CodeRunnerActivity({
 
       <ProgramControls
         codeRun={codeRun}
-        hint={hints.button}
         isChecked={isChecked}
         isExploring={isExploring}
         onRun={handleRun}

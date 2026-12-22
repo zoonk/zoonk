@@ -1,15 +1,17 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.PracticeTurn
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
+import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
+enum class PrimaryLabel { Start, SeeResult, Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -19,6 +21,7 @@ data class PrimaryAction(
     val busy: Boolean = false,
     val enabled: Boolean = true,
     val reveals: Boolean = false,
+    val turn: PracticeTurn? = null,
 )
 
 /**
@@ -71,9 +74,31 @@ private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Completed || run is LessonRun.Refused) return null
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
+    if (bridge) return PrimaryAction(false, PrimaryLabel.Start)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
+
+    if (step.practice != null) {
+        val task = step.content as StepContent.Activity
+        val given = (answers[step.id] as? LessonAnswer.Activity)?.answer
+        val turn =
+            if (given.isRevealed) {
+                null
+            } else {
+                task.frame.renderer
+                    ?.practice
+                    ?.read
+                    ?.invoke(task, given)
+                    ?.turn
+            }
+        if (turn != null) return PrimaryAction(false, PrimaryLabel.SeeResult, enabled = !step.isRequiredPictureDrawing, turn = turn)
+        return PrimaryAction(
+            true,
+            if (step.exploration && !notebook) PrimaryLabel.SeeResult else PrimaryLabel.Check,
+            enabled = !step.isRequiredPictureDrawing && step.practiceReady(answers[step.id]),
+        )
+    }
 
     // A match board sends its last pair by itself, and a code runner its matching run: there's nothing to check by hand.
     if (step.checksItself) {
@@ -135,7 +160,41 @@ private fun LessonPlayerState.segment(index: Int): TaskSegment {
 }
 
 private fun LessonPlayerState.segments(): List<TaskSegment> =
-    queue.indices.map(::segment) + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })
+    queue.indices.flatMap { index ->
+        val id = queue[index]
+        val status = segment(index)
+        when {
+            steps[id]?.practice == null || queue.indexOf(id) != index -> {
+                listOf(status)
+            }
+
+            status == TaskSegment.Ahead -> {
+                List(3) { status }
+            }
+
+            status == TaskSegment.Current && bridge -> {
+                listOf(status, TaskSegment.Ahead, TaskSegment.Ahead)
+            }
+
+            status == TaskSegment.Current -> {
+                listOf(TaskSegment.Done, status, TaskSegment.Ahead)
+            }
+
+            else -> {
+                listOf(
+                    TaskSegment.Done,
+                    status,
+                    if (index == position &&
+                        phase != LessonPhase.Completed
+                    ) {
+                        TaskSegment.Current
+                    } else {
+                        TaskSegment.Done
+                    },
+                )
+            }
+        }
+    } + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })
 
 fun LessonPlayerState.screen(): LessonScreen {
     val step = if (phase == LessonPhase.Completed) null else currentStep
@@ -145,14 +204,16 @@ fun LessonPlayerState.screen(): LessonScreen {
     return LessonScreen(
         step = step,
         primary = step?.let(::primaryAction),
-        segments = segments(),
-        canExplainFirst = isPlaying && step != null && step.isQuestionStep && step.id !in answers && explanationsAfter().isNotEmpty(),
-        canGoBack = step != null && canGoBack,
+        segments = original?.segments() ?: segments(),
+        canExplainFirst =
+            isPlaying && step != null && step.practice == null && step.isQuestionStep && step.id !in answers &&
+                explanationsAfter().isNotEmpty(),
+        canGoBack = original != null || (step != null && canGoBack),
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && step.isReadStep)),
+                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
-        hyperdriveStreak = if (phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
+        hyperdriveStreak = if (original == null && phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },
         struggleOffer = struggleOffer(),
         showProgress = phase != LessonPhase.Completed,

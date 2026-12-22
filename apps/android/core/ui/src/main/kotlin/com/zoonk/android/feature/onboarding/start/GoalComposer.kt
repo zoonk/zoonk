@@ -207,7 +207,7 @@ private fun AttachItem(
 )
 
 /** A photo's own file in the cache, named as a camera names one, which the app's file provider lends the camera. */
-private fun cameraFile(context: android.content.Context): Uri {
+fun cameraFile(context: android.content.Context): Uri {
     // A file name, never shown as a date: the ISO time's digits, as "20261209_193015".
     val digits =
         LocalDateTime

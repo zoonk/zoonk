@@ -76,7 +76,6 @@
   "activities_geometry_molecule_removed": "27801b0266ae3d60ebbc0bd1a3e51fba130f2e47ffe302f6654f24216a0b779d",
   "activities_geometry_molecule_selected": "866b8e8290a39d35f7fe557cad2eb5f98d32824f43be612c5c33c9b80a73ac67",
   "activities_geometry_molecule_single_bond": "42a4d31867b726515d3bd73858919e4585ed4018946ae4c1c9342fb6ebc97303",
-  "activities_geometry_molecule_target": "2e2259ed9102ea0d29813d7d41c697e67a4f056e56cd83f62ea66556e0af6c3c",
   "activities_geometry_molecule_triple_bond": "676cce6584dbb2d5ba2b2c7449dd2ba9f316bb66562c0de9f14212aa9d7e7e61",
   "activities_geometry_molecule_undo": "b1764c9b686ccd48b5a401462ce3b26f47239d97435f8b9d982118565726a0fd",
   "activities_geometry_molecule_undone": "f2093d8979b5b5f7e201b21e1145fafa0b71ce1afe4346074dc6fae3567e0075",
@@ -135,8 +134,6 @@
     <string name="activities_geometry_board_straight_line">una linea retta</string>
     <string name="activities_geometry_board_full_turn">un giro completo</string>
     <string name="activities_geometry_board_area">Area</string>
-    <!-- The molecule to build, like "Target: CO₂". -->
-    <string name="activities_geometry_molecule_target">Obiettivo: %1$s</string>
     <string name="activities_geometry_molecule_built">Costruita: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>

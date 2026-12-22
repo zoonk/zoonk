@@ -22,7 +22,7 @@ function LessonLink({ course, kind, lesson }: ReadyLesson) {
   return (
     <li>
       <Link
-        className="st-try-row"
+        className="st-try-row st-card"
         href={getReadyLessonHref({ lessonId: lesson.id, origin: "/" })}
         prefetch="auto"
         rel="nofollow"
@@ -46,7 +46,7 @@ export async function HomeLessons() {
   }
 
   return (
-    <section aria-labelledby={TITLE_ID} className="st-try">
+    <section aria-labelledby={TITLE_ID} className="st-try st-wrap">
       <h2 className="st-try-title" id={TITLE_ID}>
         {t({
           description:

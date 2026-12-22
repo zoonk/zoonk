@@ -68,7 +68,7 @@ export async function getMarketingIndexTitles(locale: string) {
     features: t.markup({
       description:
         "The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.",
-      message: "Everything it takes to <em>finish</em> what you start.",
+      message: "Everything it takes to <em>finish what you start.</em>",
       values: { em: plain },
     }),
     solutions: t.markup({
@@ -101,6 +101,11 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t("Real situations, out loud"),
       name: t("Conversation practice"),
     },
+    "hands-on-practice": {
+      line: t("Try it in the lesson and see how you did"),
+      name: t("Hands-on practice"),
+      short: t("Try it in the lesson"),
+    },
     "mind-maps": { line: t("A whole lesson or chapter on one page"), name: t("Mind maps") },
     "mistake-review": {
       line: t("Every miss comes back until you get it right"),
@@ -127,12 +132,12 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       }),
     },
     "short-lessons": {
-      line: t("A few minutes, with something to do on every screen"),
+      line: t("A short explanation, then you try it yourself"),
       name: t("Short lessons"),
       short: t({
         description:
-          "Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.",
-        message: "Something to do on every screen",
+          "Short lessons' one line in the Features menu, where it must fit one line: the learner tries the skill just explained.",
+        message: "Practice by doing",
       }),
     },
     "skip-what-you-know": {

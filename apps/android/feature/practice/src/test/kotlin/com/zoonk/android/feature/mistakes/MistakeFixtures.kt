@@ -11,6 +11,7 @@ import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MistakeIdeasInput
+import com.zoonk.api.models.MistakePlaceInput
 import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeCompletion
@@ -65,7 +66,7 @@ internal fun unplayableLessonEntry(mistakeId: String = UNPLAYABLE_MISTAKE): Json
         ApiJson.parseToJsonElement(
             """
             {"id":"6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","kind":"activity","position":2,"skillId":null,"citation":null,
-             "image":null,"imagePending":false,"marks":null,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,
+             "image":null,"imagePending":false,"marks":null,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,"offersSolution":true,
              "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
              "fields":{"cells":[1,2,3]}}}
             """.trimIndent(),
@@ -121,6 +122,15 @@ internal class FakeMistakesApi(
     val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue).value }
     val ideas = mutableListOf<MistakeIdeasInput>()
     val finishes = mutableListOf<MistakePracticeFinishInput>()
+
+    val places = mutableListOf<MistakePlaceInput>()
+
+    override suspend fun place(
+        session: AuthenticatedSession,
+        input: MistakePlaceInput,
+    ) {
+        places += input
+    }
 
     override suspend fun practice(
         session: AuthenticatedSession,

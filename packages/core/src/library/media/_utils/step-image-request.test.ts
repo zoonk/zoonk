@@ -10,6 +10,21 @@ import {
   getStepImageRequest,
 } from "./step-image-request";
 
+describe("sketch pictures", () => {
+  it("draws the sketch reference against the question and checks its construction against the explanation", () => {
+    const content = activityContentFixtures.sketch;
+
+    expect(getOptionPictureRequests({ content, kind: "activity" })).toStrictEqual([
+      { ...content.fields.reference, optionId: "reference", screenText: content.prompt },
+      {
+        ...content.fields.construction,
+        optionId: "construction",
+        screenText: content.check.explanation,
+      },
+    ]);
+  });
+});
+
 const heart = activityContentFixtures.labeledDiagram;
 
 describe(getStepImageRequest, () => {

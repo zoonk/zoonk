@@ -18,14 +18,17 @@ const NO_CALLBACK_KEY = "unused: uploads are registered with POST /v1/uploads";
 async function createUploadToken(request: NextRequest) {
   const parsed = await readBody(request, uploadTokenRequestSchema);
 
-  const result = await createSourceUploadToken({ pathname: parsed.payload.pathname });
+  const result = await createSourceUploadToken({
+    pathname: parsed.payload.pathname,
+    sketch: parsed.payload.sketch,
+  });
 
   if (result.status === "unauthorized") {
     return errors.unauthorized();
   }
 
   if (result.status === "invalidPathname") {
-    return errors.badRequest("Uploads go in your own folder: sources/{userId}/");
+    return errors.badRequest("Invalid upload path or sketch attempt");
   }
 
   if (isRefusedUsage(result)) {

@@ -6,12 +6,16 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { ArrowDown, Eye } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { useCanvasQuestion } from "../_utils/canvas-question";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BeforeAfterState } from "./before-after-state";
+
+const isRevealedSchema = z.boolean();
 
 type BeforeAfterProps = ActivityRendererProps<"beforeAfter">;
 type State = BeforeAfterProps["content"]["fields"]["before"];
@@ -35,7 +39,7 @@ export function BeforeAfterActivity({ content, labelId, phase }: BeforeAfterProp
   const describe = useDescribeState();
   const spoken = useSpokenText();
   const { check, fields } = content;
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [isRevealed, setIsRevealed] = usePracticeState("isRevealed", isRevealedSchema, false);
   const afterRef = useRef<HTMLElement>(null);
   const isChecked = phase === "checked";
   const showsAfter = isRevealed || isChecked;

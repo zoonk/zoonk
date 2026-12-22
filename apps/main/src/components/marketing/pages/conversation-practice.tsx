@@ -1,10 +1,9 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { CenterHero, HeroGoal } from "../poster-hero";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getConversationPracticePage(): Promise<FeaturePageContent> {
@@ -19,77 +18,106 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
     description: t(
       "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free.",
     ),
-    example: goals["language-learning"],
-    headline: t.rich({
-      description:
-        "The Conversation practice page's headline: practice speaking a language out loud before the real conversation. <em> marks the highlighted word.",
-      message: "Say it out loud <em>first.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            { at: 0.32, side: "left", text: t("A situation you’ll be in") },
-            { at: 0.8, side: "left", text: t("Who you’ll talk to") },
-            { at: 0.32, side: "right", text: t("What you said") },
-            { at: 0.68, side: "right", text: t("A better way to say it") },
-          ]}
-        >
-          <Pair>
-            {[
-              <Plate
-                alt={t(
-                  "A practice call about renting a flat, with the landlord’s name and the situation.",
-                )}
-                key="call"
-                name="callHeroCall"
-              />,
-              <Plate
-                alt={t(
-                  "After the call: each mistake, with what you said and a better way to say it.",
-                )}
-                key="feedback"
-                name="callHeroFeedback"
-              />,
-            ]}
-          </Pair>
-        </Stage>
-      </>
+      <CenterHero
+        scene={
+          <Scene height={720} phone={540} width={1440}>
+            <Piece
+              eager
+              alt={t(
+                "A practice call about renting a flat, with the landlord’s name and the situation.",
+              )}
+              at={[150, 130, 370, -7]}
+              name="callIntro"
+              phone={null}
+            />
+            <Cast
+              eager
+              at={[180, 370, 290, -5]}
+              layer={4}
+              name="zu-wow"
+              phone={[-22, 120, 125, -8]}
+            />
+            <Piece
+              eager
+              alt={t("A practice call in progress: both sides of the conversation so far.")}
+              at={[525, 50, 390, 0]}
+              layer={3}
+              name="call"
+              phone={[98, 34, 270, 2]}
+            />
+            <Piece
+              eager
+              alt={t(
+                "After the call: each mistake, with what you said and a better way to say it.",
+              )}
+              at={[920, 180, 390, 7]}
+              layer={4}
+              name="callFeedback"
+              phone={[6, 340, 230, -6]}
+            />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The Conversation practice page's headline: practice speaking a language out loud before the real conversation. <em> marks the part on its own line.",
+          message: "Say it <em>out loud.</em>",
+          values: { em },
+        })}
+        lead={t("Practice the conversation here before you have the real one.")}
+        tone="mint"
+      >
+        <HeroGoal example={goals["language-learning"]} />
+      </CenterHero>
     ),
     ideas: [
       {
-        headline: t("Your exam’s speaking tasks too."),
-        label: t({
-          description: "The word beside an idea's number: language exams with a speaking part.",
-          message: "Exams",
+        headline: t.rich({
+          description:
+            "On the Conversation practice page: it covers the speaking part of language exams. <em> marks the part on its own line.",
+          message: "Your exam’s <em>speaking tasks too.</em>",
+          values: { em },
         }),
+        id: "exams",
         lead: t(
           "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion.",
         ),
         scene: (
-          <IdeaPlate
-            alt={t(
-              "A speaking task’s result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band.",
-            )}
-            name="callSpeakingTask"
-          />
+          <Scene height={780} phone={470}>
+            <Piece
+              alt={t(
+                "A speaking task’s result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band.",
+              )}
+              at={[20, 130, 480, -3]}
+              name="callTask"
+              phone={[18, 30, 336, -3]}
+            />
+            <Cast at={[410, 480, 260, 7]} layer={4} name="beep-happy" phone={[232, 305, 145, 7]} />
+          </Scene>
         ),
+        tone: "blue",
       },
       {
-        headline: t("Calls come with your lessons."),
-        label: t({
-          description: "The word beside an idea's number: practice calls placed in the study plan.",
-          message: "Your plan",
+        headline: t.rich({
+          description:
+            "On the Conversation practice page: practice calls are placed among the lessons. <em> marks the part on its own line.",
+          message: "Calls come <em>with your lessons.</em>",
+          values: { em },
         }),
+        id: "plan",
         lead: t("After a few lessons on a situation, a call puts them to use."),
         scene: (
-          <IdeaPlate
-            alt={t("Today’s language lessons, with a practice call after them.")}
-            name="callPlan"
-          />
+          <Scene height={820} phone={540}>
+            <Piece
+              alt={t("Today’s language lessons, with a practice call after them.")}
+              at={[20, 110, 440, -3]}
+              name="planCall"
+              phone={[14, 30, 312, -2]}
+            />
+            <Cast at={[420, 540, 220, 7]} layer={4} name="otto-happy" phone={[246, 410, 140, 7]} />
+          </Scene>
         ),
+        tone: "sky",
       },
     ],
     mood: "cheer",
@@ -108,13 +136,13 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
       },
       freeQuestion,
     ],
-    related: ["writing-feedback", "spaced-review", "certificates"],
+    related: ["writing-feedback", "spaced-review", "certificates", "personal-tutor"],
     statement: t.rich({
       description:
-        "The Conversation practice page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Conversation practice page's problem, then what we do. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>Speaking is the part most people never practice.</b> In a real conversation, you have a moment to answer, out loud. <b>Practice that moment here first.</b>",
-      values: { b },
+        "<back>In a real conversation, you have a moment to answer.</back> Practice that moment here first.",
+      values: { back },
     }),
     title: t("Conversation practice out loud, before the real one | Zoonk"),
   };

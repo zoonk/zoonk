@@ -5,13 +5,11 @@ import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { loadCapture } from "../still-capture.mts";
+import { DARK_PIECE_SURFACE, type Theme, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { pick } from "./capture-demos.mts";
-import { captureLayouts, spreadOnly } from "./capture-layouts.mts";
-
-const SCALE = 4;
+import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
 
 const samples = [
   ["goal.plan", 692],
@@ -163,6 +161,7 @@ export async function captureScenes({
   markets,
   only,
   layouts = false,
+  theme = "light",
 }: {
   base: string;
   browser: Browser;
@@ -171,11 +170,12 @@ export async function captureScenes({
   markets: StoreMarket[];
   only?: string[];
   layouts?: boolean;
+  theme?: Theme;
 }) {
   await mkdir(out, { recursive: true });
 
   const page = await browser.newPage({
-    colorScheme: "light",
+    colorScheme: theme,
     deviceScaleFactor: SCALE,
     hasTouch: true,
     isMobile: true,
@@ -211,6 +211,10 @@ export async function captureScenes({
 
       await page.locator("[data-store-scene] > *").first().waitFor({ state: "visible" });
       await settle(page);
+
+      if (theme === "dark") {
+        await page.addStyleTag({ content: DARK_PIECE_SURFACE });
+      }
 
       if (name === "lesson") {
         await page.waitForTimeout(950);

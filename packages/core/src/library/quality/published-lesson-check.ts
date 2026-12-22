@@ -1,5 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import { asRetrievalCheck } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
@@ -7,6 +8,7 @@ import {
   type GateResult,
   checkFixedLesson,
   fixVersionDraft,
+  practiceFallback,
   readLessonSources,
 } from "../lessons/_utils/checked-version";
 import { pickDraftWriter } from "../lessons/_utils/draft-writer";
@@ -27,7 +29,12 @@ import {
 } from "./_utils/published-versions";
 import { stageFixedVersion } from "./_utils/stage-fixed-version";
 import { toReviewedLesson } from "./lesson-code-checks";
-import { recordLessonQualityDecision } from "./lesson-quality-decision";
+import {
+  recordDraftChecks,
+  recordLessonQualityDecision,
+  recordPracticeLosses,
+  writtenPracticeLosses,
+} from "./lesson-quality-decision";
 import { runLessonQualityGate } from "./lesson-quality-gate";
 import { repairWrittenLesson } from "./lesson-repairs";
 import { wasFlagged } from "./lesson-review-problems";
@@ -61,6 +68,15 @@ export async function checkPublishedLesson({
   }
 
   const { gate, inputs } = loaded;
+
+  // A published fallback is already a check. An unrelated correction must preserve it.
+  const { screens } = gate.context.spec;
+
+  gate.context.spec.screens = screens.map((screen, index) =>
+    screen.activityTemplate && plan.lesson.screens[index]?.kind === "check"
+      ? asRetrievalCheck(screen)
+      : screen,
+  );
 
   const checked = await runLessonQualityGate({ ...gate, lesson: plan.lesson, review: true });
 
@@ -122,17 +138,21 @@ export async function fixPublishedDraft({
   first: GateResult;
   state: PublishedDraftState;
 }): Promise<PublishedFix> {
-  const version = await fixVersionDraft({ draft: state.version, first, gate: state.gate });
+  const version = await fixVersionDraft({
+    draft: state.version,
+    first,
+    gate: state.gate,
+    lessonId: state.context.lessonId,
+  });
+
   const lesson = state.version.lesson;
   const unchanged = isDeepStrictEqual(lesson, version.lesson);
 
-  if (state.live && unchanged) {
+  if (state.live && unchanged && !state.gate.fallbackScreens) {
     return { status: "passed" };
   }
 
-  const flaggedScreens = first.blocking
-    .filter((problem) => problem.source === "review")
-    .map((problem) => problem.screen);
+  const flaggedScreens = first.blocking.map((problem) => problem.screen);
 
   return {
     before: unchanged ? null : toReviewedLesson({ lesson, screens: first.screens }).screens,
@@ -162,22 +182,7 @@ export async function checkPublishedDraft({
   const writerRunId = state.writerRunId ?? state.version.provenanceByScreen[0]?.runId;
   const { lessonId } = state.context;
 
-  await Promise.all([
-    recordLessonQualityDecision({
-      blocking: checked.blocking.filter((problem) => problem.source === "code"),
-      lessonId,
-      minor: checked.minor,
-      phase: "codeCheck",
-      writerRunId,
-    }),
-    recordLessonQualityDecision({
-      blocking: checked.blocking.filter((problem) => problem.source === "review"),
-      lessonId,
-      phase: "firstReview",
-      reviewerRunId: checked.reviewerRunId,
-      writerRunId,
-    }),
-  ]);
+  await recordDraftChecks({ checked, lessonId, writerRunId });
 
   return checked.blocking.length > 0
     ? { first: checked, state, status: "needsFix" }
@@ -193,7 +198,8 @@ export async function recheckPublishedDraft({
   flaggedScreens,
   state,
 }: Omit<Extract<PublishedFix, { status: "fixed" }>, "status">): Promise<
-  Extract<PublishedDraftOutcome, { status: "checked" | "heldBack" }> | { status: "replaced" }
+  | Extract<PublishedDraftOutcome, { status: "checked" | "heldBack" | "needsFix" }>
+  | { status: "replaced" }
 > {
   if ((await readCurrentLessonVersion(state.context.lessonId)) !== state.replaces) {
     return { status: "replaced" };
@@ -202,7 +208,7 @@ export async function recheckPublishedDraft({
   const checked = await checkFixedLesson({
     fixed: state.version.lesson,
     gate: state.gate,
-    review: before !== null,
+    review: before === null ? "practice" : true,
   });
 
   const after = toReviewedLesson({
@@ -214,9 +220,20 @@ export async function recheckPublishedDraft({
     (problem) =>
       problem.source === "code" ||
       problem.screen === null ||
+      after[problem.screen]?.kind === "activity" ||
       !before ||
       !wasFlagged({ after, before, flaggedScreens, screen: problem.screen }),
   );
+
+  const fallback = practiceFallback({ attempted: flaggedScreens, blocking, gate: state.gate });
+
+  if (fallback) {
+    return {
+      first: { ...checked, blocking },
+      state: { ...state, gate: fallback },
+      status: "needsFix",
+    };
+  }
 
   return blocking.length > 0
     ? {
@@ -285,6 +302,12 @@ export async function redraftPublishedLesson({
     heldBackProblems: writer.heldBackProblems,
     model: writer.model,
     serviceTier: BACKGROUND_TIER,
+  });
+
+  await recordPracticeLosses({
+    lessonId: context.lessonId,
+    losses: writtenPracticeLosses({ lesson: draft.data, spec: inputs.spec, stage: "write" }),
+    runId: draft.provenance.runId,
   });
 
   return {

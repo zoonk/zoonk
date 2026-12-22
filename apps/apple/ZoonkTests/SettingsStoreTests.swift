@@ -418,6 +418,20 @@ final class SettingsStoreTests: XCTestCase {
     }
   }
 
+  func testEditingTheNewSentenceUsesItsSavedIDAndAFailedRemovalKeepsTheEdit() async {
+    let store = makeStore(api: SettingsAPIStub(deleteError: APIError.network))
+    await store.sayings.load()
+    let added = await store.addSaying("Use examples.")
+    XCTAssertTrue(added)
+    XCTAssertEqual(store.sayings.value?.map(\.id), ["saved"])
+
+    let edited = await store.editSaying(id: "saved", text: "Use examples from astronomy.")
+    XCTAssertTrue(edited)
+    let removed = await store.removeSaying(id: "saved")
+    XCTAssertFalse(removed)
+    XCTAssertEqual(store.sayings.value?.map(\.text), ["Use examples from astronomy."])
+  }
+
   private func makeStore(api: SettingsAPIStub) -> SettingsStore {
     SettingsStore(
       api: api, cache: AppCache(session: SessionStore.preview(account: .settingsTestFixture)))
@@ -425,6 +439,20 @@ final class SettingsStoreTests: XCTestCase {
 }
 
 private actor SettingsAPIStub: SettingsAPIClient {
+  func getSayings(token: String) async throws -> [LearnerSaying] { [] }
+
+  func addSaying(_ text: String, token: String) async throws -> LearnerSaying {
+    .init(createdAt: .now, goalId: nil, id: "saved", source: .settings, text: text)
+  }
+
+  func editSaying(id: String, text: String, token: String) async throws -> LearnerSaying {
+    .init(createdAt: .now, goalId: nil, id: id, source: .settings, text: text)
+  }
+
+  func removeSaying(id: String, token: String) async throws {
+    if let deleteError { throw deleteError }
+  }
+
   private(set) var updates: [PreferencesUpdate] = []
   private(set) var updateTokens: [String] = []
   private(set) var restoredFactIds: [String] = []

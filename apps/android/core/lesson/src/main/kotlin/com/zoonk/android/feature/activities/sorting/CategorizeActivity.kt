@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,10 +61,13 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.assignmentReasons
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerResult
@@ -73,6 +75,7 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.parseRichInline
@@ -101,12 +104,21 @@ val categorizeRenderer =
  */
 @Composable
 private fun CategorizeActivity(props: ActivityProps) {
-    val fields = (props.content as CategorizeContent).value.fields
+    val content = (props.content as CategorizeContent).value
+    val fields = content.fields
     val groups = fields.groups
     val items = remember(fields) { seededShuffle(fields.items, fields.items.joinToString(" ") { it.id }) }
     val ids = items.map { it.id }
-    var placements by rememberSaveable { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
-    var history by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val saved = restoredWork("state") { Sorting(props.answer.assignmentPairs.orEmpty(), emptyList()) }
+    var placements by rememberSaveable {
+        mutableStateOf(
+            saved.placements.filter { (id, group) ->
+                id in ids && groups.any { it.id == group }
+            },
+        )
+    }
+    var history by rememberSaveable { mutableStateOf(saved.history.filter { it in placements }.distinct()) }
+    ReportWork("state", Sorting(placements, history))
     var announcement by remember { mutableStateOf("") }
     val resources = LocalResources.current
     val expected = props.expected.assignmentPairs.takeIf { props.isChecked }
@@ -138,11 +150,15 @@ private fun CategorizeActivity(props: ActivityProps) {
             if (following != null) {
                 resources.getString(R.string.activities_sorting_is_in_next, name, groupName, cardNames.getValue(following.id))
             } else {
-                // Compose can't move TalkBack's focus to the status line, so the status is said after the card.
                 val placed = resources.getString(R.string.activities_sorting_is_in, name, groupName)
                 "$placed ${resources.getString(R.string.activities_sorting_all_sorted)}"
             }
-        if (following == null && (focus.inGroups || focus.onUndo)) focus.toStatusLine = true
+        if (following == null &&
+            (focus.inGroups || focus.onUndo)
+        ) {
+            focus.toRow =
+                groups.firstNotNullOf { target -> items.firstOrNull { next[it.id] == target.id }?.id }
+        }
         return true
     }
 
@@ -162,7 +178,7 @@ private fun CategorizeActivity(props: ActivityProps) {
         if (!editable) return
         place(placements + (item.id to group.id))
         announcement = resources.getString(R.string.activities_sorting_is_in, cardNames.getValue(item.id), groupNames.getValue(group.id))
-        focus.toMovedRow = item.id
+        focus.toRow = item.id
     }
 
     val sortByKey by rememberUpdatedState { index: Int -> groups.getOrNull(index)?.let(::sort) == true }
@@ -191,48 +207,41 @@ private fun CategorizeActivity(props: ActivityProps) {
     fun isOver(group: Group) = dragDrop.overId == group.id && group.id != liftedFrom
 
     ActivityDragDrop(dragDrop) {
-        ActivityCanvas {
-            val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
-            val statusStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
+        ActivityCanvas(gap = if (card != null && !props.isChecked) 6.dp else 12.dp) {
+            if (props.preview) {
+                CardInHand(items, items.first(), dragDrop, false)
+                return@ActivityCanvas
+            }
             if (card != null && !props.isChecked) {
                 val label = pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
-                if (sorted == 0) {
-                    Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = statusStyle)
-                } else {
-                    QuietDisclosure(label) {
-                        groups.forEach { group ->
-                            val placed = items.filter { placements[it.id] == group.id }
-                            if (placed.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    RichInlineText(group.label, style = MaterialTheme.typography.titleSmall)
-                                    placed.forEach { RichInlineText(it.text, style = MaterialTheme.typography.bodyMedium) }
+                ActivityCanvasHeader(
+                    readout = {
+                        UndoButton(
+                            shown = history.isNotEmpty(),
+                            enabled = editable,
+                            onClick = ::undo,
+                            modifier = Modifier.onFocusChanged { focus.onUndo = it.isFocused },
+                        )
+                    },
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (sorted == 0) {
+                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    } else {
+                        QuietDisclosure(label, leadingChevron = true) {
+                            groups.forEach { group ->
+                                val placed = items.filter { placements[it.id] == group.id }
+                                if (placed.isNotEmpty()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        RichInlineText(group.label, style = MaterialTheme.typography.titleSmall)
+                                        placed.forEach { RichInlineText(it.text, style = MaterialTheme.typography.bodyMedium) }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            } else {
-                // The count holds the room of the other one too, at its widest, so a check that takes more lines moves nothing.
-                Box {
-                    Text(
-                        if (right != null) {
-                            pluralStringResource(R.plurals.activities_sorting_sorted_count, items.size, items.size, items.size)
-                        } else {
-                            pluralStringResource(R.plurals.activities_sorting_right_count, items.size, items.size, items.size)
-                        },
-                        Modifier.reservesRoom(),
-                        style = statusStyle,
-                    )
-                    Text(
-                        if (right != null) {
-                            pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
-                        } else {
-                            pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
-                        },
-                        Modifier.focusRequester(focus.statusLine).focusable(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = statusStyle,
-                    )
                 }
             }
             if (card == null || props.isChecked) {
@@ -256,31 +265,24 @@ private fun CategorizeActivity(props: ActivityProps) {
                         } else {
                             val result = if (expected[item.id] == group.id) AnswerResult.Right else AnswerResult.Wrong
                             val correction = expected[item.id]?.takeIf { result == AnswerResult.Wrong }
-                            CheckedRow(item, cardNames.getValue(item.id), result, others, correction, groupNames[correction])
+                            CheckedRow(
+                                item,
+                                cardNames.getValue(item.id),
+                                result,
+                                others,
+                                correction,
+                                groupNames[correction],
+                                compact =
+                                    content.practice != null && props.showsDebrief,
+                            )
                         }
                     }
                 }
             } else {
                 CardInHand(items, card, dragDrop, editable)
-                ActivityCanvasHeader(
-                    readout = {
-                        UndoButton(
-                            shown = history.isNotEmpty(),
-                            enabled = editable,
-                            onClick = ::undo,
-                            modifier = Modifier.onFocusChanged { focus.onUndo = it.isFocused },
-                        )
-                    },
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.activities_sorting_which_group),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                val question = stringResource(R.string.activities_sorting_which_group)
                 Column(
-                    Modifier.onFocusChanged { focus.inGroups = it.hasFocus },
+                    Modifier.onFocusChanged { focus.inGroups = it.hasFocus }.semantics { contentDescription = question },
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     groups.forEachIndexed { index, group ->
@@ -305,20 +307,19 @@ private fun CategorizeActivity(props: ActivityProps) {
             }
         }
     }
-    ActivityAnnouncement(announcement)
+    val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
+    ActivityAnnouncement(
+        if (right == null) announcement else pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size),
+    )
 
-    LaunchedEffect(focus.toStatusLine) {
-        if (focus.toStatusLine) focus.statusLine.requestFocus()
-        focus.toStatusLine = false
-    }
-    LaunchedEffect(focus.toMovedRow) {
-        focus.toMovedRow?.let { focus.rows[it]?.requestFocus() }
-        focus.toMovedRow = null
+    LaunchedEffect(focus.toRow) {
+        focus.toRow?.let { focus.rows[it]?.requestFocus() }
+        focus.toRow = null
     }
 }
 
 /**
- * Where keyboard focus goes when what held it leaves the screen: from a group or Undo to the status line once
+ * Where keyboard focus goes when what held it leaves the screen: from a group or Undo to the first row once
  * every card is sorted, from Undo to the first group once nothing is left to take back, and to a moved card's row.
  */
 private class CategorizeFocus(
@@ -327,11 +328,9 @@ private class CategorizeFocus(
 ) {
     val groups = List(groupCount) { FocusRequester() }
     val rows = ids.associateWith { FocusRequester() }
-    val statusLine = FocusRequester()
     var inGroups = false
     var onUndo = false
-    var toStatusLine by mutableStateOf(false)
-    var toMovedRow by mutableStateOf<String?>(null)
+    var toRow by mutableStateOf<String?>(null)
 }
 
 /**
@@ -389,7 +388,7 @@ private fun UndoButton(
 }
 
 /**
- * A group to sort into: its label and rule, then the card sorted into it last. That row keeps its
+ * A group to sort into: its label, then the card sorted into it last. That row keeps its
  * room while the group is empty, so its first card moves nothing under the thumb.
  */
 @Composable
@@ -400,7 +399,6 @@ private fun GroupToSort(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         RichInlineText(group.label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-        RichInlineText(group.rule, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         Row(
             Modifier.padding(top = 8.dp).then(if (latest == null) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {}),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -416,7 +414,6 @@ private fun GroupToSort(
     }
 }
 
-/** A card already in a group, in one line as the card shows it: the full text shows once every card is sorted. */
 @Composable
 private fun PreviewChip(
     text: String,
@@ -443,7 +440,7 @@ private fun PreviewChip(
 }
 
 /**
- * A group once every card is sorted: its label and rule over its cards, no longer a button. A row
+ * A group once every card is sorted: its label over its cards, no longer a button. A row
  * dragged [over] it shows the picked look.
  */
 @Composable
@@ -459,8 +456,7 @@ private fun SortedGroup(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .then(if (over) Modifier.background(tone.container).border(tone.border, shape) else Modifier),
+            .then(if (over) Modifier.background(tone.container, shape).border(tone.border, shape) else Modifier),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         RichInlineText(
@@ -468,7 +464,6 @@ private fun SortedGroup(
             Modifier.semantics(mergeDescendants = true) { heading() },
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
         )
-        RichInlineText(group.rule, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         if (cards.isEmpty()) {
             Text(
                 stringResource(R.string.activities_sorting_no_cards),
@@ -477,14 +472,12 @@ private fun SortedGroup(
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
-            val listShape = RoundedCornerShape(ZoonkRadius.md)
             Column(
                 Modifier
-                    .padding(top = 12.dp)
+                    .padding(top = 10.dp)
+                    .bleed(ROW_INSET)
                     .fillMaxWidth()
-                    .clip(listShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, listShape),
+                    .clip(RoundedCornerShape(ZoonkRadius.md)),
             ) {
                 cards.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -554,6 +547,7 @@ private fun CheckedRow(
     others: List<Group>,
     correctGroup: String?,
     spokenGroup: String?,
+    compact: Boolean,
 ) {
     val right = result == AnswerResult.Right
     val description =
@@ -570,10 +564,11 @@ private fun CheckedRow(
             .clearAndSetSemantics { contentDescription = description },
         others = others,
         correction = correctGroup,
+        compact = compact,
     ) {
         RowMark(
             if (right) R.drawable.ic_check else R.drawable.ic_close,
-            if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+            if (right) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
         )
     }
 }
@@ -584,12 +579,17 @@ private fun CardRow(
     modifier: Modifier,
     others: List<Group>,
     correction: String? = null,
+    compact: Boolean = false,
     trailing: @Composable () -> Unit,
 ) {
     val nameStyle = MaterialTheme.typography.bodyMedium
     val firstLine = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier
+            .fillMaxWidth()
+            .heightIn(
+                min = if (compact) 0.dp else 48.dp,
+            ).padding(horizontal = ROW_INSET, vertical = if (compact) 6.dp else 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -600,10 +600,10 @@ private fun CardRow(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             RichInlineText(item.text, style = nameStyle)
-            if (others.isNotEmpty()) {
+            if (others.isNotEmpty() && (!compact || correction != null)) {
                 // The tallest possible correction holds the room before Check, including when a label wraps.
                 Box {
-                    val tint = MaterialTheme.colorScheme.tertiary
+                    val tint = MaterialTheme.colorScheme.onTertiaryContainer
                     others.forEach { group ->
                         Row(
                             if (group.id == correction) Modifier else Modifier.reservesRoom(),
@@ -650,7 +650,9 @@ private fun CategorizeExplain(checked: ActivityChecked) {
     val placements = checked.answer.assignmentPairs.orEmpty()
     ExplainLines {
         fields.items.filter { placements[it.id] != expected[it.id] }.forEach { item ->
-            ExplainLine(note = { RichInlineText(item.why, style = LocalTextStyle.current) }) {
+            ExplainLine(
+                note = { RichInlineText(checked.expected.assignmentReasons?.get(item.id) ?: item.why, style = LocalTextStyle.current) },
+            ) {
                 RichInlineText(
                     stringResource(
                         R.string.activities_sorting_belongs_in,
@@ -667,4 +669,11 @@ private fun CategorizeExplain(checked: ActivityChecked) {
     }
 }
 
+private val ROW_INSET = 12.dp
 private val ROW_MARK = 16.sp
+
+@kotlinx.serialization.Serializable
+private data class Sorting(
+    val placements: Map<String, String>,
+    val history: List<String>,
+)

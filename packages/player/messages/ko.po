@@ -114,11 +114,6 @@ msgctxt "8RsqoE"
 msgid "No guess yet"
 msgstr "아직 예상하지 않았어요"
 
-#: src/activities/_components/activity-model-sliders.tsx
-msgctxt "9uS9GA"
-msgid "{input}. {output}: {value}"
-msgstr "{input}. {output}: {value}"
-
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -144,6 +139,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "소리를 불러오지 못했어요. 그래도 모든 음표를 볼 수 있어요."
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label} 줄이기"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label} 늘리기"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -160,17 +165,24 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "이 줄은 연주하지 않음"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요."
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "힌트"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
+msgctxt "Uof99R"
+msgid "Show solution"
+msgstr "풀이 보기"
+
+#: src/activities/_sandbox/hint-surface.tsx
+#: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "해답"
@@ -224,9 +236,13 @@ msgid "Show working code"
 msgstr "작동하는 코드 보기"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+#: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -480,6 +496,8 @@ msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/activities/sketch/sketch-activity.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
@@ -533,6 +551,56 @@ msgstr "{times}분의 1로 줄어듦"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times}배로 늘어남"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "제한 없음"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "최대 {count}개"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "총 {days}일 중 {day}일째"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "‘{column}’ 한도"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "하루 진행하기"
+
+#: src/activities/board/board-columns.tsx
+#: src/activities/fill-table/table-cell.tsx
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "정답"
+
+#: src/activities/board/board-columns.tsx
+#: src/activities/fill-table/table-cell.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "틀림"
+
+#: src/activities/board/board-result.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {#일 동안 완료한 작업}}"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -639,11 +707,6 @@ msgid "Pick a cause, then pick what it led to."
 msgstr "원인을 고른 다음 그 결과를 고르세요."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "m4T6j3"
-msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "연결 고리 {count}/{total, plural, other {#개}}"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
 msgid "Causes and effects"
 msgstr "원인과 결과"
@@ -653,12 +716,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "시간순으로 나열한 원인과 결과: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "그 결과"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -667,7 +724,6 @@ msgid "Not a link in this story"
 msgstr "이 이야기에는 없는 연결 고리"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "놓친 연결 고리"
@@ -687,6 +743,11 @@ msgstr "내 연결 고리"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "{cause}에서 {effect}(으)로 이어지는 연결 고리 삭제하기"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "그 결과"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -720,6 +781,7 @@ msgstr "{count, plural, other {{lines}번 줄을 수정하세요}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "코드"
@@ -976,22 +1038,22 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "{number}번 칸, {row} 및 {column}:"
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "결과가 {what}인 칸: {count}/{total}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 정답"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 채움"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount}/{total}칸 · {recessive}: {recessiveCount}/{total}칸"
@@ -1093,10 +1155,10 @@ msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "풀이 과정의 {number}단계가 틀렸어요."
 
-#: src/activities/formula-model/formula-model-activity.tsx
-msgctxt "erkNmC"
-msgid "{output} at {input}: {value}"
-msgstr "{output}({input}일 때): {value}"
+#: src/activities/formula-model/activity-model-sliders.tsx
+msgctxt "9uS9GA"
+msgid "{input}. {output}: {value}"
+msgstr "{input}. {output}: {value}"
 
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "6IiaDB"
@@ -1130,6 +1192,7 @@ msgstr "현재"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
 msgstr "변경 전"
@@ -1143,11 +1206,6 @@ msgstr "처음 상태"
 msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "변경 전 {value}"
-
-#: src/activities/formula-model/formula-model-view.ts
-msgctxt "SyTAdx"
-msgid "{change} from the start"
-msgstr "처음보다 {change}"
 
 #: src/activities/geometry-board/board-corner.tsx
 msgctxt "TNTtw-"
@@ -1382,21 +1440,6 @@ msgid "Put {name} on spot {number}"
 msgstr "{name}을(를) {number}번 자리에 놓기"
 
 #: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "J7KJCP"
-msgid "Every spot has a name. Pick a spot to change it."
-msgstr "모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "uuB8t6"
-msgid "Pick a name for spot {number}, or drag it onto any spot."
-msgstr "{number}번 자리에 넣을 이름을 고르거나 원하는 자리로 끌어다 놓으세요."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "mRm4Dc"
-msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
-msgstr "{count, plural, other {도표에 들어갈 곳이 없는 이름이 #개 있어요.}}"
-
-#: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "bBwSdi"
 msgid "Names left over"
 msgstr "남은 이름"
@@ -1488,6 +1531,26 @@ msgstr "{map}에서 둘러볼 수 있는 장소 {count}곳: {places}."
 msgctxt "cvHifG"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "이 지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
+
+#: src/activities/map-explorer/map-explorer-activity.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "페이지를 불러오지 못했어요"
+
+#: src/activities/map-explorer/map-explorer-activity.tsx
+msgctxt "xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "인터넷 연결을 확인하고 다시 시도해 보세요."
+
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "내 답"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -1680,6 +1743,65 @@ msgctxt "yfivzh"
 msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "존 스노의 1854년 지도를 바탕으로 간략하게 그린 거리 지도예요."
 
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "c8fzrJ"
+msgid "Bottom center"
+msgstr "가운데 아래"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "KR6ZL3"
+msgid "Bottom left"
+msgstr "왼쪽 아래"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "ZOYrk7"
+msgid "Bottom right"
+msgstr "오른쪽 아래"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "QPmWTa"
+msgid "Center"
+msgstr "정중앙"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "S40SKM"
+msgid "Middle left"
+msgstr "왼쪽 가운데"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "2XenRq"
+msgid "Middle right"
+msgstr "오른쪽 가운데"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "XzC4p8"
+msgid "Top center"
+msgstr "가운데 위"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "UBZpAW"
+msgid "Top left"
+msgstr "왼쪽 위"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "Wcr1kq"
+msgid "Top right"
+msgstr "오른쪽 위"
+
+#. Legend entry: a passage the learner marked by mistake.
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/source-comparison/source-comparison-activity.tsx
+msgctxt "zR6-ei"
+msgid "Wrong mark"
+msgstr "잘못 표시한 부분"
+
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/source-comparison/source-comparison-activity.tsx
+msgctxt "3-2MvO"
+msgid "Missed"
+msgstr "놓친 부분"
+
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
 msgid "Cards to match"
@@ -1716,6 +1838,7 @@ msgid "Removed {atom}."
 msgstr "{atom}을(를) 제거했어요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "되돌렸어요."
@@ -1915,6 +2038,7 @@ msgid "The music couldn’t load. Check your connection and try again."
 msgstr "음악을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #: src/activities/notation-player/notation-player-activity.tsx
+#: src/activities/speak/speak-activity.tsx
 msgctxt "q_uwLT"
 msgid "Stop"
 msgstr "정지"
@@ -2411,6 +2535,8 @@ msgid "Start the beat"
 msgstr "박자 재생하기"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
@@ -2492,6 +2618,139 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "리듬은 총 {length}칸이고 {perBeat}칸마다 한 박자예요. 박자마다 나는 클릭 소리를 들으며 {hits}번 칸에서 탭하세요."
 
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "PTTmrC"
+msgid "{used} of {total} allocated"
+msgstr "전체 {total} 중 {used} 배분 완료"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "giB_R7"
+msgid "You’re {amount} over the total."
+msgstr "총액을 {amount} 초과했어요."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "3rHLKj"
+msgid "{amount} left to allocate."
+msgstr "아직 {amount} 남았어요."
+
+#: src/activities/sheet/sheet-activity.tsx
+#: src/activities/sheet/sheet-result.tsx
+msgctxt "0_RRxd"
+msgid "You’ve allocated the full amount."
+msgstr "전부 나눴어요."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "MJ2jZQ"
+msgid "Total"
+msgstr "합계"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "l17CED"
+msgid "Left to allocate"
+msgstr "남은 금액"
+
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/steps/typed-answer-step.tsx
+msgctxt "lZZnLn"
+msgid "In your own words"
+msgstr "내 말로 설명하기"
+
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "결과"
+
+#. Label on the dashed frame around the sentences of a lesson screen that give an example.
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/_components/marked-text.tsx
+msgctxt "xrCRnH"
+msgid "Example"
+msgstr "예시"
+
+#: src/activities/sketch/reopen-sketch.tsx
+msgctxt "4tdaRm"
+msgid "See result"
+msgstr "결과 보기"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+msgctxt "h6ernD"
+msgid "Review lesson"
+msgstr "레슨 복습"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-action-bar.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr "나중에"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "rhO6-u"
+msgid "Open practice"
+msgstr "연습 열기"
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "rC5pIk"
+msgid "Drawing pad"
+msgstr "그림판"
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "zj4fww"
+msgid "Drawing pad full. Undo a stroke to keep drawing."
+msgstr "그림판이 꽉 찼어요. 계속 그리려면 획 하나를 되돌려 보세요."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "yk-xpK"
+msgid "Your drawing"
+msgstr "내 그림"
+
+#: src/activities/sketch/sketch-activity.tsx
+#: src/activities/speak/speak-panes.tsx
+msgctxt "35lc6U"
+msgid "Example from the lesson"
+msgstr "레슨 예시"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "qXIV9W"
+msgid "Remove photo"
+msgstr "사진 삭제"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "Dh4rZI"
+msgid "Couldn’t add the photo. Try again or draw on the pad."
+msgstr "사진을 추가하지 못했어요. 다시 시도하거나 패드에 그려 보세요."
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "leu3Fa"
+msgid "Take photo"
+msgstr "사진 찍기"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "OVU--Q"
+msgid "Photo library"
+msgstr "사진 보관함"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+#: src/questions/tutor-markdown.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "ctmWxW"
+msgid "Adding photo…"
+msgstr "사진을 추가하고 있어요…"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "GIFFBZ"
+msgid "Add photo"
+msgstr "사진 추가"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2512,22 +2771,81 @@ msgctxt "8bxX7Z"
 msgid "What to mark"
 msgstr "표시할 부분"
 
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "놓친 부분"
-
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "잘못 표시한 부분"
-
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "4O8gKs"
 msgid "Two sources to compare: {first} and {second}."
 msgstr "비교할 두 자료: {first}, {second}."
+
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/steps/activity-step-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "직접 해 보기"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "cw1IEM"
+msgid "Microphone unavailable"
+msgstr "마이크를 사용할 수 없어요"
+
+#: src/activities/speak/speak-activity.tsx
+#: src/activities/speak/speak-panes.tsx
+msgctxt "2gN9tn"
+msgid "Transcribing…"
+msgstr "음성을 텍스트로 변환하고 있어요…"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "닫기"
+
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "시작"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "rnf3Ss"
+msgid "Record again"
+msgstr "다시 녹음하기"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "7Y6Yvq"
+msgid "Record"
+msgstr "녹음"
+
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "문제가 생겼어요. 다시 시도해 보세요."
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "7hx5EO"
+msgid "Your recording"
+msgstr "내 녹음"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "_DUim9"
+msgid "Lesson complete"
+msgstr "레슨 완료"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "jgONWf"
+msgid "Recording is unavailable right now."
+msgstr "지금은 녹음할 수 없어요."
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "qjF6bV"
+msgid "I didn’t hear anything"
+msgstr "아무 소리도 들리지 않았어요"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "yfsqVo"
+msgid "Feedback is unavailable right now."
+msgstr "지금은 피드백을 받을 수 없어요."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "I8aAH0"
@@ -2670,13 +2988,6 @@ msgid "Correct"
 msgstr "맞음"
 
 #: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "틀림"
-
-#: src/activities/timeline/timeline-event-card.tsx
 msgctxt "fTQI64"
 msgid "Your guess: {guess}"
 msgstr "내 예상: {guess}"
@@ -2808,14 +3119,6 @@ msgstr "{item}. {result}."
 msgctxt "fju8oS"
 msgid "Position {position}: {item}. Remove."
 msgstr "{position}번 위치: {item}. 삭제."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "내 답"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -2988,12 +3291,6 @@ msgctxt "ct0jk_"
 msgid "Drawing the picture…"
 msgstr "그림을 그리고 있어요…"
 
-#. Label on the dashed frame around the sentences of a lesson screen that give an example.
-#: src/lesson/_components/marked-text.tsx
-msgctxt "xrCRnH"
-msgid "Example"
-msgstr "예시"
-
 #. Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.
 #: src/lesson/_components/opening-map.tsx
 #: src/lesson/_components/orientation-strip.tsx
@@ -3017,12 +3314,6 @@ msgstr "틀린 문제는 계속 복습하고 다시 풀어 볼 수 있어요."
 msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "틀린 문제 연습"
-
-#. [start-button] Begins an activity, lesson, goal, or other learning flow.
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "시작"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -3219,11 +3510,6 @@ msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요."
 
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "정답"
-
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -3284,16 +3570,35 @@ msgctxt "s0oKCO"
 msgid "Listen again"
 msgstr "다시 들어 보세요"
 
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "yiuZKW"
+msgid "“{card}”"
+msgstr "“{card}”"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "페이지가 비어 있는 것 같아요."
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "그림이 잘 안 보여요. 더 선명한 사진을 사용해 보세요."
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
+
+#: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "다시 보내기"
+
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "답을 바꾼 다음 다시 확인해 보세요."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "결과"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx
@@ -3440,6 +3745,11 @@ msgctxt "gybrDm"
 msgid "Everyday example"
 msgstr "일상 예시"
 
+#: src/lesson/steps/figure-body.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "표"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -3462,11 +3772,6 @@ msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "다시 보내기"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"
@@ -3492,11 +3797,6 @@ msgstr "요약"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, other {이 레슨에서 기억할 핵심 #가지}}"
-
-#: src/lesson/steps/typed-answer-step.tsx
-msgctxt "lZZnLn"
-msgid "In your own words"
-msgstr "내 말로 설명하기"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"
@@ -3820,11 +4120,6 @@ msgctxt "nYCYdK"
 msgid "We couldn’t send this question. Try again."
 msgstr "이 질문을 보내지 못했어요. 다시 시도해 보세요."
 
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "문제가 생겼어요. 다시 시도해 보세요."
-
 #: src/questions/lesson-question-panel.tsx
 msgctxt "BIwI4b"
 msgid "Ask about your answer"
@@ -3986,6 +4281,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "내 질문"
 
+#: src/questions/teaching-drawing.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "그림을 그리고 있어요…"
+
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "6dIxDP"
 msgid "Yesterday"
@@ -4064,11 +4364,6 @@ msgid "This link opens a website outside Zoonk."
 msgstr "이 링크는 Zoonk 외부 웹사이트로 연결돼요."
 
 #: src/questions/tutor-markdown.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "취소"
-
-#: src/questions/tutor-markdown.tsx
 msgctxt "YtFTtA"
 msgid "Open link"
 msgstr "링크 열기"
@@ -4115,6 +4410,41 @@ msgstr "이걸 왜 공부하고 있나요?"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "추천 질문"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "도표"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "표"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "차트"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "타임라인"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "풀이 과정"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "내 레슨에 적용하기"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "8um09o"
+msgid "I couldn’t draw this example."
+msgstr "이 예시는 그림으로 보여 주지 못했어요."
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

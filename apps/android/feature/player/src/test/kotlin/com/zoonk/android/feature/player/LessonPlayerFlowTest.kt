@@ -31,8 +31,11 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.activities.PracticeFixtures
+import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.CompletionStatus
+import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.language.ReplyFixtures
@@ -78,6 +81,63 @@ class LessonPlayerFlowTest {
     ) = harness.play(steps, configure = configure)
 
     private fun tap(text: String) = rule.onNodeWithText(text).performClick()
+
+    @Test
+    fun reopensTheLastPracticeResultWithTheOriginalMiss() {
+        val id = "00000000-0000-4000-8000-000000000001"
+        val hit = LessonAnswer.Activity(controlAnswer(mapOf("R" to 12.0)))
+        play(listOf(ActivityFixtures.step(PracticeFixtures.ohmsLaw, id))) {
+            grade = { _, input ->
+                val retry = input.retryRound == 0L
+                val answer = ApiJson.encodeToString(input.answer)
+                runAnswers = "[" + runAnswerJson(id, isCorrect = false, answer = answer, resultCorrect = retry) + "]"
+                checkResult(retry)
+            }
+        }
+        rule.runOnIdle {
+            viewModel.dispatch(LessonAction.Continue)
+            viewModel.dispatch(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("R" to 20.0)))))
+            viewModel.check()
+        }
+        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+        rule.runOnIdle {
+            viewModel.dispatch(LessonAction.TryAgain)
+            viewModel.dispatch(LessonAction.SelectAnswer(id, hit))
+            viewModel.dispatch(LessonAction.GoBack)
+            viewModel.dispatch(LessonAction.TryAgain)
+            assertEquals(
+                hit,
+                viewModel.state.value
+                    ?.answers
+                    ?.get(id),
+            )
+            viewModel.check()
+        }
+        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+        assertEquals(listOf(id), viewModel.state.value?.queue)
+        harness.viewModel = openAgain()
+        rule.waitUntil { viewModel.state.value?.run is LessonRun.Started }
+        assertEquals(listOf(id), viewModel.state.value?.queue)
+        assertEquals(
+            hit,
+            viewModel.state.value
+                ?.answers
+                ?.get(id),
+        )
+        assertEquals(
+            true,
+            viewModel.state.value
+                ?.results
+                ?.get(id)
+                ?.isCorrect,
+        )
+        assertEquals(
+            false,
+            viewModel.state.value
+                ?.firstVerdicts
+                ?.get(id),
+        )
+    }
 
     @Test
     fun aPracticedLearnerReadsTheExplanationBeforeTheCheckEvenWhenTheRunSaysQuestionFirst() {

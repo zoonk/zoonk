@@ -4,10 +4,12 @@ import {
   type LessonScreenKind,
   type LessonSpec,
   type LessonSpecSkill,
+  asRetrievalCheck,
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
 import { type LessonVisualKind } from "./lesson-visuals";
+import { isSkillMismatch } from "./practice-gap";
 
 /** Skills are numbered from 1 in the order the lesson lists them. */
 type RawLessonScreen = {
@@ -22,6 +24,10 @@ type RawLessonScreen = {
 export type RawLessonSpec = {
   canDo: string;
   description: string;
+  drawingSkill?: boolean;
+  speakingSkill?: boolean;
+  writingSkill?: boolean;
+  practiceFit?: { action: string; limitation: string | null; template: string };
   screens: RawLessonScreen[];
   skills: LessonSpecSkill[];
   title: string;
@@ -152,6 +158,69 @@ function normalizeScreen({
   };
 }
 
+function practiceGap(raw: RawLessonSpec, screen: RawLessonScreen) {
+  if (screen.kind !== "application") {
+    return null;
+  }
+
+  if (raw.practiceFit?.limitation) {
+    const { action, limitation, template } = raw.practiceFit;
+    return { action, limitation, template };
+  }
+
+  if (
+    isSkillMismatch({
+      drawingSkill: raw.drawingSkill,
+      speakingSkill: raw.speakingSkill,
+      template: screen.activityTemplate,
+      writingSkill: raw.writingSkill,
+    })
+  ) {
+    return {
+      action: raw.practiceFit?.action ?? raw.canDo,
+      limitation: skillLimitation(screen.activityTemplate?.trim()),
+      template: screen.activityTemplate?.trim() ?? "",
+    };
+  }
+
+  return null;
+}
+
+function skillLimitation(template: string | undefined) {
+  if (template === "sketch") {
+    return "Drawing a diagram cannot replace doing the skill.";
+  }
+
+  if (template === "speak") {
+    return "Speaking about the skill cannot replace doing it.";
+  }
+
+  return "Writing an answer cannot replace doing the skill.";
+}
+
+function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonScreen {
+  if (
+    isSkillMismatch({
+      drawingSkill: raw.drawingSkill,
+      speakingSkill: raw.speakingSkill,
+      template: screen.activityTemplate,
+      writingSkill: raw.writingSkill,
+    })
+  ) {
+    return {
+      ...screen,
+      activityTemplate: null,
+      brief: raw.canDo,
+      visual: null,
+      visualKind: "none",
+    };
+  }
+
+  return screen.kind === "application" && raw.practiceFit?.limitation
+    ? { ...screen, activityTemplate: null }
+    : screen;
+}
+
 export function normalizeLessonSpec({
   exploreIds,
   raw,
@@ -159,11 +228,61 @@ export function normalizeLessonSpec({
 }: TemplateSets & { raw: RawLessonSpec }): LessonSpec {
   const skills = raw.skills.map((skill) => cleanSkill(skill));
 
-  const screens = raw.screens.map((screen) =>
-    normalizeScreen({ exploreIds, screen, skillCount: skills.length, templateIds }),
+  const normalized = raw.screens.map((screen) =>
+    normalizeScreen({
+      exploreIds,
+      screen: plannedScreen(raw, screen),
+      skillCount: skills.length,
+      templateIds,
+    }),
+  );
+
+  const practice = normalized.findLast(
+    (screen) => screen.kind === "application" && screen.activityTemplate,
+  );
+
+  const screens = normalized.map((screen) =>
+    practice && screen.kind === "application" && screen !== practice
+      ? asRetrievalCheck(screen)
+      : screen,
+  );
+
+  const practiceLosses = raw.screens.flatMap<NonNullable<LessonSpec["practiceLosses"]>[number]>(
+    (screen, index) => {
+      const fit = practiceGap(raw, screen);
+
+      if (fit) {
+        return [
+          {
+            ...fit,
+            reason: "missingTool",
+            screen: index,
+            skill:
+              screens[index]?.skills.flatMap((i) => skills[i]?.name ?? []).join(", ") || raw.canDo,
+            template: fit?.limitation ? fit.template : (screen.activityTemplate?.trim() ?? ""),
+          },
+        ];
+      }
+
+      const template = screen.activityTemplate?.trim();
+
+      if (!template || screen.kind === "explanation" || screens[index]?.activityTemplate) {
+        return [];
+      }
+
+      if (!templateIds.has(template)) {
+        return [{ reason: "unknownTemplate" as const, screen: index, template }];
+      }
+
+      const reason =
+        screen.kind === "application" ? ("extraApplication" as const) : ("wrongKind" as const);
+
+      return [{ reason, screen: index, template }];
+    },
   );
 
   return {
+    ...(practiceLosses.length > 0 && { practiceLosses }),
     canDo: toPlainLine(raw.canDo),
     description: toPlainLine(raw.description),
     estimatedMinutes: estimateLessonMinutes(screens.map((screen) => screen.kind)),

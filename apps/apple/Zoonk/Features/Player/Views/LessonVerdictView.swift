@@ -14,6 +14,9 @@ struct ShownVerdict: Equatable {
     if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
     } else if state.phase == .feedback, let result = state.currentResult {
+      if case .activity(let content) = step.content, content.practice != nil, !result.checked {
+        return nil
+      }
       self.init(step: step, answer: state.currentAnswer, result: result, fixing: false)
     } else {
       return nil
@@ -138,32 +141,13 @@ extension ShownVerdict {
       "First try", table: "Player",
       comment: "Label beside the fraction of pairs or steps correct before any corrections.")
     guard case .activity(let content) = step.content else { return nil }
-    return [ActivityRenderer.matchPairs.template, ActivityRenderer.stepSolver.template]
-      .contains(content.template) ? label : nil
+    return content.renderer?.firstTryCount != nil ? label : nil
   }
 
   var count: VerdictCount? {
     guard !fixing, let result, result.checked, !result.isCorrect else { return nil }
     if case .activity(let content) = step.content, case .activity(let answer) = answer {
-      if content.template == ActivityRenderer.matchPairs.template {
-        return MatchPairs.firstTryCount(content, answer: answer)
-      }
-      if content.template == ActivityRenderer.stepSolver.template,
-        let fields = try? content.fields(as: StepSolverFields.self),
-        let picks = answer.pairs, fields.steps.allSatisfy({ picks[$0.id] != nil })
-      {
-        let right = fields.steps.count { picks[$0.id] == $0.correct?.id }
-        let total = fields.steps.count
-        return total > 1 && right < total ? (right, total) : nil
-      }
-    }
-    if case .activity(let content) = step.content,
-      content.template == ActivityRenderer.timeline.template,
-      case .activity(let answer) = answer, answer.kind == "timeline" || answer.kind == "order",
-      let fields = try? content.fields(as: TimelineFields.self)
-    {
-      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
-      return (events.filter { $0.isRight == true }.count, events.count)
+      if let count = content.renderer?.firstTryCount { return count(content, answer) }
     }
     guard let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
@@ -245,13 +229,18 @@ extension ShownVerdict {
     // The lesson's reason explains its own reply; beside another right one it reads in Explain.
     if step.kind == .reply, result.isCorrect, result.correctAnswer != nil { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
-      content.template == ActivityRenderer.categorize.template,
-      let fields = try? content.fields(as: CategorizeFields.self),
-      case .assignment(let expected) = fields.expected, case .activity(let answer) = answer,
-      let pairs = answer.pairs,
-      let missed = fields.items.first(where: { pairs[$0.id] != expected[$0.id] })
+      case .activity(let answer) = answer,
+      let reason = content.renderer?.mistakeReason?(content, answer, result)
     {
-      return VerdictReason.of(missed.why, language: language)
+      if content.template == "labeledDiagram" || content.template == "categorize" {
+        return (reason, false)
+      }
+      return VerdictReason.of(reason, language: language)
+    }
+    if result.checked, case .activity(let content) = step.content,
+      content.template == "formulaModel", content.practice != nil
+    {
+      return (result.feedback, false)
     }
     return VerdictReason.of(rightReason ?? result.feedback, language: language)
   }
@@ -608,7 +597,8 @@ struct LessonExplainView: View {
       if case .activity(let answer) = shown.answer { answer } else { nil }
 
     return renderer.explain(
-      ActivityChecked(content: content, answer: answer, isCorrect: result.isCorrect, work: work))
+      ActivityChecked(
+        content: content, answer: answer, isCorrect: result.isCorrect, result: result, work: work))
   }
 
   @MainActor
@@ -616,8 +606,8 @@ struct LessonExplainView: View {
     switch shown.step.content {
     case .language(let exercise, _) where exercise.kind == .matchColumns:
       MatchColumnsMisses.view(exercise, work: work)
-    case .activity(let content) where content.template == ActivityRenderer.matchPairs.template:
-      MatchPairs.misses(content, answer: shown.answer)
+    case .activity(let content):
+      content.renderer?.misses?(content, shown.answer)
     default:
       nil
     }
@@ -741,6 +731,17 @@ struct LessonVerdict {
 }
 
 extension LessonVerdict {
+  static let correct = LessonVerdict(
+    title: LocalizedStringResource(
+      "Correct!", table: "Player"), tone: .right,
+    name: "correct")
+  static let almost = LessonVerdict(
+    title: LocalizedStringResource(
+      "Almost there", table: "Player",
+      comment: "[answer-verdict] Verdict on an answer that is almost right."
+    ),
+    tone: .almost, name: "almost")
+
   static let notQuite = LessonVerdict(
     title: LocalizedStringResource(
       "Not quite", table: "Player",
@@ -788,10 +789,7 @@ extension LessonVerdict {
 
     if result.isCorrect {
       return result.spelling == nil
-        ? LessonVerdict(
-          title: LocalizedStringResource(
-            "Correct!", table: "Player"), tone: .right,
-          name: "correct")
+        ? .correct
         : LessonVerdict(
           title: LocalizedStringResource(
             "Right, watch the spelling", table: "Player"),
@@ -799,12 +797,7 @@ extension LessonVerdict {
     }
 
     if let score = result.score, score > 0 {
-      return LessonVerdict(
-        title: LocalizedStringResource(
-          "Almost there", table: "Player",
-          comment: "[answer-verdict] Verdict on an answer that is almost right."
-        ),
-        tone: .almost, name: "almost")
+      return .almost
     }
 
     return .notQuite
@@ -815,5 +808,75 @@ extension LessonStep {
   var isLanguageStep: Bool {
     if case .language = content { return true }
     return false
+  }
+}
+
+struct PracticeAssessment {
+  let verdict: LessonVerdict
+  let points: [String]
+
+  init?(sketch: ActivityAnswer?) {
+    guard
+      let note = try? sketch?.value["assessment"]?.decode(
+        as: Components.Schemas.SketchAssessment.self)
+    else { return nil }
+    verdict = note.right ? .correct : .almost
+    switch note.subject {
+    case .drawing: points = note.points
+    case .blank: points = [String(localized: "The page looks blank.", table: "Player")]
+    case .unreadable, .unrecognized:
+      points = [
+        String(localized: "The drawing is hard to see. Try a clearer photo.", table: "Player")
+      ]
+    case .unrelated:
+      points = [
+        String(localized: "This doesn’t look like the drawing in the task.", table: "Player")
+      ]
+    }
+  }
+
+  @MainActor func band(
+    content: ActivityStepContent, arrives: Bool = true, next: @escaping () -> Void
+  ) -> BarBand {
+    BarBand(tone: verdict.tone, arrives: arrives) {
+      PracticeVerdictView(assessment: self, content: content, next: next)
+    }
+  }
+}
+
+private struct PracticeVerdictView: View {
+  let assessment: PracticeAssessment
+  let content: ActivityStepContent
+  let next: () -> Void
+  @State private var explaining = false
+
+  var body: some View {
+    VerdictBar(tone: assessment.verdict.tone) {
+      VerdictBarHeader(Text(assessment.verdict.title))
+      ForEach(assessment.points.indices, id: \.self) { index in
+        VerdictBarReason { Text(verbatim: assessment.points[index]) }
+      }
+      VerdictExplainRow { explaining = true }
+    }
+    .sheet(isPresented: $explaining) {
+      VerdictExplainSheet(close: { explaining = false }) {
+        LessonQuestionText(text: content.prompt)
+        ForEach(assessment.points.indices, id: \.self) { index in
+          Text(verbatim: assessment.points[index]).typeStyle(.reading)
+        }
+        if let explanation = content.check.explanation {
+          LessonRichText(explanation).typeStyle(.lessonText)
+        }
+      } bar: {
+        StepBackButton(label: Text("Previous screen", tableName: "Player")) { explaining = false }
+        Button {
+          explaining = false
+          next()
+        } label: {
+          Text("Continue", tableName: "Player")
+        }
+        .keyboardShortcut(.defaultAction).buttonStyle(.mainAction).barMainAction()
+      }
+    }
   }
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
 import { askForLessons } from "../lookahead/lessons-ask";
 import { type FollowUp } from "./follow-up-contract";
 import { getFirstLessonWrite } from "./owe-asked-lessons";
@@ -37,6 +38,8 @@ export async function oweGoalLessons({
   if (requirePlan && lessonsAskedAt === null) {
     return;
   }
+
+  await oweLessonFigures({ goalId, tx: db, userId });
 
   await oweFollowUps({
     db,

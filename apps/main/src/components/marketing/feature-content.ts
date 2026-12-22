@@ -8,6 +8,7 @@ import { getMarketingHeroes } from "./marketing-heroes";
 import { getCertificatesPage } from "./pages/certificates";
 import { getChallengesPage } from "./pages/challenges";
 import { getConversationPracticePage } from "./pages/conversation-practice";
+import { getHandsOnPracticePage } from "./pages/hands-on-practice";
 import { getMindMapsPage } from "./pages/mind-maps";
 import { getMistakeReviewPage } from "./pages/mistake-review";
 import { getMockExamsPage } from "./pages/mock-exams";
@@ -24,6 +25,7 @@ export const FEATURE_CONTENT: Readonly<Record<FeatureSlug, () => Promise<Feature
   certificates: getCertificatesPage,
   challenges: getChallengesPage,
   "conversation-practice": getConversationPracticePage,
+  "hands-on-practice": getHandsOnPracticePage,
   "mind-maps": getMindMapsPage,
   "mistake-review": getMistakeReviewPage,
   "mock-exams": getMockExamsPage,

@@ -1,10 +1,10 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { HeroGoal, SplitHero } from "../poster-hero";
+import { Clock } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
@@ -19,48 +19,65 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
     description: t(
       "Pick a time and Zoonk reminds you to study, with your next lesson ready to open. Start free.",
     ),
-    example: goals["exam-prep"],
-    headline: t.rich({
-      description:
-        "The Study reminders page's headline: a reminder to study at the time the visitor picks. <em> marks the highlighted word.",
-      message: "A nudge at <em>your</em> time.",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            { at: 0.66, side: "left", text: t("The time you pick") },
-            { at: 0.14, side: "right", text: t("On or off anytime") },
-          ]}
-          solo
-        >
-          <Plate
-            alt={t(
-              "Email reminders turned on, every day at 7:00 PM, with a button to change the time.",
-            )}
-            name="remindersHero"
-          />
-        </Stage>
-      </>
+      <SplitHero
+        scene={
+          <Scene height={860} phone={520}>
+            <Clock at={[120, 40, 570, 0]} phone={[45, 6, 300, 0]} />
+            <Piece
+              eager
+              alt={t(
+                "Email reminders turned on, every day at 7:00 PM, with a button to change the time.",
+              )}
+              at={[0, 560, 450, -4]}
+              layer={3}
+              name="reminders"
+              phone={[10, 262, 268, -4]}
+            />
+            <Cast
+              eager
+              at={[440, 470, 290, 6]}
+              layer={4}
+              name="zu-sleepy"
+              phone={[258, 290, 140, 6]}
+            />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The Study reminders page's headline: a reminder to study at the time the visitor picks. <em> marks the part on its own line.",
+          message: "A nudge <em>at your time.</em>",
+          values: { em },
+        })}
+        tone="sky"
+      >
+        <HeroGoal example={goals["exam-prep"]} />
+      </SplitHero>
     ),
     ideas: [
       {
-        headline: t("Straight back to your lesson."),
-        label: t({
-          description: "The word beside an idea's number: the reminder email itself.",
-          message: "One email",
+        headline: t.rich({
+          description:
+            "On the Study reminders page: the reminder email opens the next lesson. <em> marks the part on its own line.",
+          message: "Straight back <em>to your lesson.</em>",
+          values: { em },
         }),
+        id: "email",
         lead: t(
           "The email opens the lesson you’re on. On a day you’ve already studied, it doesn’t come.",
         ),
         scene: (
-          <IdeaPlate
-            alt={t("Today’s lessons in a study plan, the next one ready to open.")}
-            name="remindersToday"
-          />
+          <Scene height={820} phone={540}>
+            <Piece
+              alt={t("Today’s lessons in a study plan, the next one ready to open.")}
+              at={[10, 110, 440, 3]}
+              name="planSchool"
+              phone={[14, 30, 312, 2]}
+            />
+            <Cast at={[440, 430, 260, 7]} layer={4} name="zu-cheer" phone={[246, 410, 140, 7]} />
+          </Scene>
         ),
+        tone: "peach",
       },
     ],
     mood: "happy",
@@ -79,13 +96,13 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["study-plan", "spaced-review", "short-lessons"],
+    related: ["study-plan", "spaced-review", "short-lessons", "personal-tutor"],
     statement: t.rich({
       description:
-        "The Study reminders page's statement: the pain, then what a reminder does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Study reminders page's problem, then what a reminder does. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>The day fills up, and studying slips away.</b> It isn’t that you stopped wanting to learn. <b>A reminder at your time brings you back.</b>",
-      values: { b },
+        "<back>The day fills up, and studying slips away.</back> A reminder at your time brings you back.",
+      values: { back },
     }),
     title: t("Study reminders: an email at the time you pick | Zoonk"),
   };

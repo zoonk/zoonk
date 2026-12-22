@@ -8,6 +8,40 @@ import XCTest
 /// No goldens: people and agents look at them.
 @MainActor
 final class LessonPlotRenderTests: XCTestCase {
+  func testDrawnControls() async throws {
+    guard let path = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] else {
+      throw XCTSkip("Pass TEST_RUNNER_ZOONK_SHOTS=<folder> to write them")
+    }
+    let json = """
+      {"template":"formulaModel","prompt":"Measure the exposed strip",
+      "practice":{"bridge":{"title":"Measure","text":"Lift the cover."},"hints":[{"text":"Slide the guide."},{"text":"Count guide lengths."}]},
+      "fields":{"variables":[
+      {"name":"cover","label":"Cover","initial":0,"min":0,"max":1,"step":1,"choices":[{"label":"Lift","value":1},{"label":"Lower","value":0}]},
+      {"name":"guide","label":"Guide","initial":1,"min":1,"max":4,"step":1,"control":"stepper"},
+      {"name":"length","label":"Length","initial":0,"min":0,"max":10,"step":0.5,"unit":"cm","control":"answer"}],
+      "outputs":[{"id":"record","label":"Measurement","formula":"cover*length"},
+      {"id":"strip","label":"Strip","formula":"cover","states":[{"label":"Hidden","value":0},{"label":"Exposed","value":1}]}],
+      "shapes":{"alt":"A strip and a movable guide","items":[
+      {"kind":"rectangle","x":"40","y":"65","width":"100","height":"20","opacity":"cover","tone":"ink"},
+      {"kind":"line","x":"40*guide","x2":"40*guide+40","y":"100","y2":"100"},
+      {"kind":"text","x":"40","y":"150","size":"12","text":"1 cm"}]}},
+      "check":{"kind":"numeric","answer":2.5,"unit":"cm","output":"record","question":"How long?",
+      "inputs":[{"name":"cover","value":1},{"name":"length","value":2.5}],"tolerance":{"kind":"absolute","value":0},"explanation":"Two and a half guide lengths."}}
+      """
+    let content = try JSONDecoder().decode(ActivityStepContent.self, from: Data(json.utf8))
+    let context = ActivityCanvasContext(
+      template: content.template, payload: content.payload,
+      check: content.check, phase: .answering, answer: .controls(["cover": 1, "guide": 2]),
+      setAnswer: { _ in }, complete: { _ in })
+    let canvas = FormulaModelCanvas(context: context, fields: try context.fields())
+      .environment(ActivityWork()).padding(16).zoonkStyles()
+    let folder = URL(fileURLWithPath: path)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try await write(
+      canvas, width: 390, size: .large, dark: false,
+      to: folder.appending(path: "ios-drawn-controls.png"))
+  }
+
   func testWritesRenders() async throws {
     guard let path = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] else {
       throw XCTSkip("Pass TEST_RUNNER_ZOONK_SHOTS=<folder> to write them")
@@ -24,7 +58,8 @@ final class LessonPlotRenderTests: XCTestCase {
           for dark in [false, true] {
             let file = "ios-\(name)-\(Int(width))-\(dark ? "dark" : "light")-\(text).png"
             try await write(
-              visual, width: width, size: size, dark: dark, to: folder.appending(path: file))
+              LessonVisualView(visual: visual).padding(16), width: width, size: size, dark: dark,
+              to: folder.appending(path: file))
           }
         }
       }
@@ -32,12 +67,11 @@ final class LessonPlotRenderTests: XCTestCase {
   }
 
   private func write(
-    _ visual: LessonVisual, width: Double, size: DynamicTypeSize, dark: Bool, to file: URL
+    _ visual: some View, width: Double, size: DynamicTypeSize, dark: Bool, to file: URL
   ) async throws {
     let window = try show(
       VStack {
-        LessonVisualView(visual: visual)
-          .padding(16)
+        visual
           .environment(\.dynamicTypeSize, size)
         Spacer(minLength: 0)
       }

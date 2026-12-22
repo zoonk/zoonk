@@ -72,6 +72,8 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 
 Last, set `kind` from the scene you planned:
 
+- `standardSymbol` overrides all other choices when the request or scene includes a standardized sign, hazard pictogram or notation mark, even in the background. These must use approved artwork. The app will withhold the drawing.
+
 - `diagram`: the learner would be misled if a mark moved. They count it, measure it, read a position, a number or an angle off it, or follow where an arrow goes or what connects to what: grids, plotted points and lines, number lines, arrays, trees, networks, circuits, circles with their angles, shapes compared by size or alignment, solids cut by a plane, forces on an object, an instrument's strings and frets, lines of text that must come out exactly the same size. Code draws it exactly from flat shapes, so any thing in it is a plain silhouette.
 - `illustration`: the learner has to recognize how a real thing looks: anatomy (an organ, a tooth, a cell, a bone) with or without its parts labeled, an animal, a person, a place, food, a machine, an artwork, a tissue under a microscope, a medical scan, a poster's design. An illustrator paints it, and can't count or place things exactly.
 

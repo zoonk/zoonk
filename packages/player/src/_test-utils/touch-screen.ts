@@ -125,3 +125,13 @@ export async function tap(locator: Locator) {
 
   await commands.tap(centerOf(locator));
 }
+
+/** Two quick taps on the spot `locator` holds, the second landing on whatever took its place. */
+export async function doubleTap(locator: Locator) {
+  await expect.element(locator).toBeVisible();
+
+  const point = centerOf(locator);
+
+  await commands.tap(point);
+  await commands.tap(point);
+}

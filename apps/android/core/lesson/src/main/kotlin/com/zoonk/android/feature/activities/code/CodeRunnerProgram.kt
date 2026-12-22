@@ -5,7 +5,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.code.SPACE_CHARS
 import kotlinx.serialization.Serializable
 import java.util.Locale
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFieldsMistakesInner as CodeRunnerMistake
+import com.zoonk.api.models.TutorActivityCodeRunnerFieldsMistakesInner as CodeRunnerMistake
 
 private val TRAILING_LINE_SPACE = Regex("""[\t ]+(?=[\n\r  ]|\z)""")
 private val EDGE_SPACE = Regex("""^[$SPACE_CHARS]+|[$SPACE_CHARS]+\z""")

@@ -3,12 +3,11 @@
 import { Link } from "@/i18n/navigation";
 import { type getCourseStartHref } from "@/lib/public/public-hrefs";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
-type StartPosition = "floating" | "page" | "repeat";
-type MarkState = { isAbove: boolean; isOnScreen: boolean; repeat: boolean };
+type StartPosition = "floating" | "page";
+type MarkState = { isAbove: boolean; isOnScreen: boolean };
 type StartDestination = { href: ReturnType<typeof getCourseStartHref>; label: string };
 
 const marks = new Map<Element, MarkState>();
@@ -23,14 +22,9 @@ let position: StartPosition = "page";
 function readPosition(): StartPosition {
   const states = [...marks.values()];
 
-  if (
-    !states.some((state) => state.isAbove) ||
-    states.some((state) => state.isOnScreen && !state.repeat)
-  ) {
-    return "page";
-  }
-
-  return states.some((state) => state.isOnScreen) ? "repeat" : "floating";
+  return states.some((state) => state.isAbove) && !states.some((state) => state.isOnScreen)
+    ? "floating"
+    : "page";
 }
 
 function update() {
@@ -46,14 +40,11 @@ function getObserver(): IntersectionObserver {
   observer ??= new IntersectionObserver(
     (entries) => {
       entries.forEach(({ boundingClientRect, isIntersecting, target }) => {
-        const state = marks.get(target);
-
-        if (state) {
+        if (marks.has(target)) {
           marks.set(target, {
             // A control hidden for this reader has an empty box at the page's origin, which isn't "above".
             isAbove: boundingClientRect.height > 0 && boundingClientRect.bottom <= headerHeight,
             isOnScreen: isIntersecting,
-            repeat: state.repeat,
           });
         }
       });
@@ -88,9 +79,9 @@ export function observeStartHeader(header: HTMLElement) {
   };
 }
 
-function mark(element: Element, repeat: boolean): () => void {
+function mark(element: Element): () => void {
   // On screen until measured, so a floating start never shows over a control that just arrived.
-  marks.set(element, { isAbove: false, isOnScreen: true, repeat });
+  marks.set(element, { isAbove: false, isOnScreen: true });
   getObserver().observe(element);
   update();
 
@@ -154,13 +145,13 @@ export function FloatingStartLink({
  * Marks the element it sits in as a place the floating start button stays away from: one of the
  * page's own start controls, or the footer it would cover.
  */
-export function PageStartMark({ repeat = false }: { repeat?: boolean }) {
+export function PageStartMark() {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const target = ref.current?.closest("button, a") ?? ref.current?.parentElement;
-    return target ? mark(target, repeat) : undefined;
-  }, [repeat]);
+    return target ? mark(target) : undefined;
+  }, []);
 
   return <span hidden ref={ref} />;
 }
@@ -174,30 +165,6 @@ export function PageStartPassed() {
     <span aria-hidden="true" className="pointer-events-none fixed top-0 left-0 size-px">
       <PageStartMark />
     </span>
-  );
-}
-
-/** A second start link in the page takes the fill only while the goal box is out of view. */
-export function RepeatedStartLink({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className: string;
-}) {
-  const primary = useSyncExternalStore(
-    subscribe,
-    () => position === "repeat",
-    () => false,
-  );
-
-  const variant = primary ? "default" : "outline";
-
-  return (
-    <Link className={cn(buttonVariants({ size: "lg", variant }), className)} href="/start">
-      <PageStartMark repeat />
-      {children}
-    </Link>
   );
 }
 

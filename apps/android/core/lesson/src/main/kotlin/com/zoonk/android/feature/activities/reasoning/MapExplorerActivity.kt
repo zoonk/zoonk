@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,11 +55,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.maps.BaseMap
 import com.zoonk.android.feature.maps.BaseMapDrawing
 import com.zoonk.android.feature.maps.BaseMapLegendItem
@@ -69,13 +75,15 @@ import com.zoonk.android.feature.maps.MapPoint
 import com.zoonk.android.feature.maps.RegionTone
 import com.zoonk.android.feature.maps.drawBaseMap
 import com.zoonk.android.feature.maps.fitViewport
+import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityBaseMapPlacesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+import com.zoonk.api.models.TutorActivityMapExplorerFieldsPlacesInner
+import kotlinx.coroutines.launch
 import kotlin.math.floor
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapExplorerContent
 
@@ -83,10 +91,11 @@ val mapExplorerRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { MapExplorerActivity(it) },
-        showsData = { true },
+        explain = regionExplain,
+        practice = regionPractice,
     )
 
-private typealias Place = PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+private typealias Place = TutorActivityMapExplorerFieldsPlacesInner
 internal typealias ProjectedPlace = ActivityBaseMapPlacesInner
 
 @Composable
@@ -110,10 +119,21 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val references = mapLabelReferences(content)
     val maps = LocalBaseMaps.current
     val baseMap = props.baseMap
-    val map = remember(maps, baseMap?.baseMapId) { baseMap?.let { maps?.drawn(it.baseMapId) } }
+    val id = fields.baseMapId
+    val drawing = remember(maps, id) { maps?.drawing(id) }?.collectAsStateWithLifecycle()?.value
+    val map = drawing?.value
 
+    LaunchedEffect(maps, id) { if (drawing == LoadState.Idle) maps?.prepare(listOf(id)) }
+    fields.target?.let {
+        val scope = rememberCoroutineScope()
+        when {
+            map != null -> RegionPractice(props, id, it, map)
+            drawing == LoadState.Idle || drawing == LoadState.Loading -> CircularProgressIndicator()
+            else -> LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
+        }
+        return
+    }
     if (map == null || baseMap == null) {
-        if (maps != null && baseMap != null) LaunchedEffect(baseMap.baseMapId) { maps.prepare(listOf(baseMap.baseMapId)) }
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),
@@ -124,8 +144,8 @@ private fun MapExplorerActivity(props: ActivityProps) {
         return
     }
 
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var visited by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var selectedId by rememberWork("selectedId") { mutableStateOf<String?>(null) }
+    var visited by rememberWork("visited") { mutableStateOf(listOf<String>()) }
     val places = fields.places
     val name = baseMapName(fields.baseMapId)?.let { stringResource(it) }.orEmpty()
     val note = baseMapNote(fields.baseMapId)?.let { stringResource(it) }

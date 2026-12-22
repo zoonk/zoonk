@@ -17,7 +17,7 @@ const SKIPPED_ALL = [
   "What do you like to do?",
   "Which apps and tools do you use most?",
   "Do any of these apply to you?",
-  "What helps you learn?",
+  "How do you learn best?",
 ];
 
 async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {
@@ -193,12 +193,16 @@ test("picked conditions are saved with Something else's words, and the next scre
   await note.fill("Migraines");
   await next.click();
 
-  await reachProfileQuestion(page, "What helps you learn?");
+  await reachProfileQuestion(page, "How do you learn best?");
 
-  await expect(page.getByRole("checkbox", { name: /^Step by step/u })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Short answers/u })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toHaveCount(0);
-  await expect(page.getByRole("checkbox", { name: /^Examples first/u })).not.toBeChecked();
+  const howYouLearn = page.getByRole("textbox", { name: "How do you learn best?" });
+
+  await expect(howYouLearn).toHaveValue("");
+
+  await page.getByRole("button", { name: "Keep explanations short" }).click();
+
+  await expect(howYouLearn).toHaveValue("Keep explanations short");
+  await expect(page.getByRole("button", { name: "Keep explanations short" })).toHaveCount(0);
 
   // The next screen shows while the answer saves.
   await expect

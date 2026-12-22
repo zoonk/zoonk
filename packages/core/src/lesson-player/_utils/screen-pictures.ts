@@ -52,8 +52,17 @@ export function getOptionPictures({
 }): Record<string, PlayableStepImage> {
   const byOption = new Map(pictures.map((picture) => [picture.optionId, picture.mediaAsset]));
 
+  const requests = getOptionPictureRequests({ content, kind });
+
+  if (
+    kind === "check" &&
+    requests.some(({ optionId }) => byOption.get(optionId)?.kind !== "image")
+  ) {
+    return {};
+  }
+
   return Object.fromEntries(
-    getOptionPictureRequests({ content, kind }).flatMap((request) => {
+    requests.flatMap((request) => {
       const asset = byOption.get(request.optionId);
 
       return asset?.kind === "image"

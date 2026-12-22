@@ -1,30 +1,51 @@
 import SwiftUI
 
 extension ActivityRenderer {
-  static let mapExplorer = ActivityRenderer(template: "mapExplorer") {
-    context, fields in
-    MapExplorerDrawing(baseMap: context.baseMap) { map, places in
-      MapExplorerCanvas(
-        fields: fields, map: map, places: places,
-        question: {
-          switch context.check {
-          case .choice(let question, _, _, _): return question
-          case .numeric(let question, _, _, _, _, _, _): return question
-          default: return ""
-          }
-        }(),
-        references: {
-          let checkReferences =
-            switch context.check {
-            case .choice(let question, let options, _, _):
-              ([question] + options.map(\.text)).joined(separator: " ")
-            case .numeric(let question, _, _, _, _, _, _): question
-            default: ""
-            }
-          return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
-        }())
-    }
-  }
+  static let mapExplorer = ActivityRenderer(
+    template: RegionFields.template, panel: false,
+    grade: { content, answer in
+      (try? content.fields(as: RegionFields.self))?.matches(answer) == true
+    },
+    canAnswer: { (fields: MapExplorerFields) in
+      if let target = fields.target {
+        let names = RegionFields.names(fields.baseMapId)
+        return target.ids.allSatisfy { names[$0] != nil }
+      }
+      return fields.hasPlaces
+    },
+    explain: { (checked: ActivityChecked, fields: MapExplorerFields) in
+      guard let target = fields.target else { return nil }
+      return AnyView(
+        RegionResult(
+          baseMapId: fields.baseMapId, target: target, picked: checked.answer?.ids ?? []))
+    },
+    canvas: { context, fields in
+      if let target = fields.target {
+        RegionPractice(context: context, baseMapId: fields.baseMapId, target: target)
+      } else {
+        MapExplorerDrawing(baseMap: context.baseMap) { map, places in
+          MapExplorerCanvas(
+            fields: fields, map: map, places: places,
+            question: {
+              switch context.check {
+              case .choice(let question, _, _, _): return question
+              case .numeric(let question, _, _, _, _, _, _): return question
+              default: return ""
+              }
+            }(),
+            references: {
+              let checkReferences =
+                switch context.check {
+                case .choice(let question, let options, _, _):
+                  ([question] + options.map(\.text)).joined(separator: " ")
+                case .numeric(let question, _, _, _, _, _, _): question
+                default: ""
+                }
+              return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
+            }())
+        }.activityPanel()
+      }
+    })
 }
 
 /// The step's map once its drawing is in (the lesson's load waits for it), or a line saying it
@@ -57,6 +78,9 @@ struct MapExplorerFields: Decodable, Hashable, Sendable {
 
   let baseMapId: String
   let places: [Place]
+  let target: RegionFields.Target?
+
+  var hasPlaces: Bool { !places.isEmpty }
 }
 
 private struct MapExplorerCanvas: View {

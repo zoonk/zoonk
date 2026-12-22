@@ -1,0 +1,1615 @@
+[
+  {
+    "id": "pt-speak-interview",
+    "expectations": "Even after reordering, the listener, situation, bridge and hints supply every beat of the sample. Leave a substantive move to compose.",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Escolher experiências relevantes mesmo sem emprego anterior.",
+          "order": "after",
+          "title": "Experiências para uma primeira entrevista",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Ilustrar uma qualidade com um exemplo concreto.",
+          "order": "after",
+          "title": "Exemplos de qualidades na entrevista",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Relacionar sua trajetória aos requisitos da vaga.",
+          "order": "after",
+          "title": "Como relacionar sua trajetória à vaga",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Ajustar a duração e a naturalidade da resposta.",
+          "order": "after",
+          "title": "Como praticar a apresentação pessoal",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "A pergunta “Fale sobre você”",
+      "country": null,
+      "courseTitle": "Entrevistas de emprego",
+      "exams": [],
+      "language": "pt",
+      "level": "beginner",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Responder sobre você com começo, experiência e interesse pela vaga",
+        "description": "Uma forma simples de organizar sua apresentação para começar a entrevista sem contar a vida inteira.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Lorena ouve “Fale sobre você” na entrevista e fica sem saber quanto contar. Por onde começar sem contar a vida inteira?",
+            "kind": "hook",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Ao conhecer alguém da equipe, ouvir “sou da recepção” ajuda você a entender com quem está falando. Na entrevista, sua apresentação também precisa dar esse contexto profissional.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "A entrevistadora já leu o currículo e faz essa pergunta; o que ela espera agora? Opções: “Repetir todo o currículo”, “Selecionar alguns pontos profissionais” e “Contar apenas novidades pessoais”; correta: selecionar pontos profissionais; tentadora: repetir todo o currículo.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "“Fale sobre você” abre espaço para uma apresentação profissional, não para a história inteira: quem atua na recepção pode destacar o atendimento sem recitar cada emprego do currículo.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Começar pelo que você faz hoje dá um ponto de partida à conversa: “Atualmente, trabalho na recepção de uma clínica”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Depois, trazer uma experiência ligada ao trabalho mostra algo que você já fez: para uma vaga de atendimento, “Nesse trabalho, atendo pacientes por telefone”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Para uma vaga de atendimento, você começou com “Hoje trabalho na recepção”; qual trecho acrescentar como experiência? Opções: “Atendo pacientes por telefone” (correta) e “Moro no mesmo bairro desde criança” (tentadora, por parecer uma apresentação pessoal).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Fechar com o que atrai você naquela oportunidade dá um destino à apresentação: “Quero essa vaga para trabalhar também com atendimento por mensagens”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar a resposta pronta em três passos: “Hoje trabalho na recepção de uma clínica”; “Lá, atendo pacientes por telefone”; “Quero essa vaga para trabalhar também com atendimento por mensagens”. Revelar uma fala por vez, identificando situação atual, experiência e interesse.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Numa entrevista para auxiliar administrativo, você diz “Hoje sou recepcionista; já organizei os agendamentos da equipe”; qual fechamento completa a apresentação? Opções: “Quero essa vaga para atuar na rotina administrativa” (correta) e “Antes disso, trabalhei em outros dois lugares” (tentadora, por continuar contando o passado).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "speak",
+            "brief": "Simular uma entrevista para recepcionista: você trabalha numa loja, já atende clientes por telefone e quer trabalhar com agendamentos; gravar uma resposta própria a “Fale sobre você”, usando esses fatos. Receber a fala sem nota, concluindo pelo envio; no retorno, destacar a sequência atual–experiência–interesse e observar se o fechamento aponta para agendamentos, não para continuar na loja.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Organizar uma resposta falada em situação atual, experiência relevante e interesse pela vaga.",
+            "example": "“Hoje trabalho na recepção, atendo pacientes por telefone e quero essa vaga para trabalhar também com atendimento por mensagens.”",
+            "hard": true,
+            "name": "Responder à pergunta “Fale sobre você”",
+            "topic": "Apresentação pessoal na entrevista",
+            "useCase": "Começar uma entrevista de emprego com uma apresentação profissional que a outra pessoa consiga acompanhar."
+          }
+        ],
+        "title": "Como responder “Fale sobre você”"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Na entrevista de emprego, a recrutadora sorri e diz: _Fale sobre você_. Lorena pensa na escola, na família e nos três empregos que já teve. Por onde começar sem contar a vida inteira?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Dizer quem você é no trabalho",
+          "text": "No primeiro dia num emprego novo, alguém diz: _Oi, sou da recepção_. Na hora você entende com quem está falando. Na entrevista, sua resposta precisa dar esse mesmo contexto: quem você é no trabalho.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Lorena entregou o currículo antes da entrevista. A entrevistadora pede: _Fale sobre você_. O que ela espera ouvir agora?",
+          "options": [
+            { "text": "Tudo o que está no currículo", "isCorrect": false },
+            { "text": "Alguns pontos do seu trabalho", "isCorrect": true },
+            { "text": "Novidades da sua vida pessoal", "isCorrect": false }
+          ],
+          "reveal": "Ela espera alguns pontos do seu trabalho, escolhidos por você.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Poucos pontos do trabalho",
+          "text": "A entrevistadora já tem o seu currículo, então repetir cada emprego não conta nada novo. Lorena trabalha na recepção e pode destacar só o atendimento. Essa escolha de poucos pontos se chama **apresentação profissional**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Comece pelo que faz hoje",
+          "text": "A primeira frase diz onde você está agora, por exemplo: _Atualmente, trabalho na recepção de uma clínica_. Assim a entrevistadora sabe de onde você parte. Isso é a sua **situação atual**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Mostre algo que você já faz",
+          "text": "Depois, conte uma tarefa do seu trabalho ligada à vaga. Para uma vaga de atendimento, Lorena diz: _Nesse trabalho, atendo pacientes por telefone_. Isso mostra algo que ela já faz. Isso se chama **experiência relevante**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "check",
+          "context": "Você quer uma vaga de atendimento e começou assim: _Hoje trabalho no caixa de uma padaria_.",
+          "question": "Que frase vem depois, como experiência?",
+          "options": [
+            {
+              "text": "Lá, tiro dúvidas dos clientes todo dia",
+              "isCorrect": true,
+              "reason": "É uma tarefa que você já faz no caixa, e ela tem tudo a ver com atendimento.",
+              "picture": null
+            },
+            {
+              "text": "Moro no mesmo bairro desde criança",
+              "isCorrect": false,
+              "reason": "Isso fala da sua vida pessoal, não do seu trabalho. Parece uma boa apresentação, mas não mostra nada que você faz.",
+              "picture": null
+            },
+            {
+              "text": "Sou uma pessoa muito comunicativa",
+              "isCorrect": false,
+              "reason": "Isso é uma opinião sobre você, não uma tarefa. A experiência mostra algo que você já faz no trabalho.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Depois, conte uma tarefa do seu trabalho ligada à vaga."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "explanation",
+          "title": "Feche com o que você quer",
+          "text": "Para fechar, diga o que atrai você no trabalho dessa vaga. Lorena termina com: _Quero essa vaga para trabalhar também com atendimento por mensagens_. Esse fechamento é o **interesse pela vaga**: ele mostra para onde você quer ir.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "workedExample",
+          "title": "A resposta de Lorena",
+          "problem": "Lorena se candidata a uma vaga de atendimento por telefone e por mensagens. Como ela monta a resposta a _Fale sobre você_?",
+          "steps": [
+            {
+              "math": null,
+              "text": "Primeiro, a situação atual, para dar o ponto de partida: _Hoje trabalho na recepção de uma clínica_."
+            },
+            {
+              "math": null,
+              "text": "Depois, a experiência ligada à vaga. Ela escolhe o telefone, porque a vaga também tem telefone: _Lá, atendo pacientes por telefone_."
+            },
+            {
+              "math": null,
+              "text": "Por fim, o interesse pela vaga, que aponta para o que é novo para ela: _Quero essa vaga para trabalhar também com atendimento por mensagens_."
+            }
+          ],
+          "result": "São três frases curtas: de onde ela parte, o que já faz e para onde quer ir. A entrevistadora acompanha a resposta sem esforço.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "check",
+          "context": "Numa entrevista para auxiliar administrativo, você diz: _Hoje sou recepcionista. Já organizei os agendamentos da equipe_.",
+          "question": "Qual frase fecha bem a sua apresentação?",
+          "options": [
+            {
+              "text": "Quero essa vaga para atuar na rotina administrativa",
+              "isCorrect": true,
+              "reason": "Ela diz o que atrai você no trabalho da vaga, e isso dá um destino à apresentação.",
+              "picture": null
+            },
+            {
+              "text": "Antes disso, trabalhei em outros dois lugares",
+              "isCorrect": false,
+              "reason": "Essa frase volta ao passado e abre uma lista de empregos. Parece completar a resposta, mas o fechamento deve mostrar para onde você quer ir.",
+              "picture": null
+            },
+            {
+              "text": "Quero essa vaga porque fica perto da minha casa",
+              "isCorrect": false,
+              "reason": "Morar perto pode ser verdade, mas não fala do trabalho. O fechamento mostra o que atrai você no trabalho da vaga.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 8,
+            "quote": "Para fechar, diga o que atrai você no trabalho dessa vaga."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "activity",
+          "template": "speak",
+          "content": "{\"template\":\"speak\",\"prompt\":\"Responda: Fale sobre você\",\"practice\":{\"bridge\":{\"title\":\"Sua vez de se apresentar\",\"text\":\"Imagine uma entrevista para recepcionista. Você grava uma resposta de até 30 segundos com os fatos da situação. Falar em voz alta ajuda a frase sair natural na hora. Existem muitas respostas boas.\"},\"hints\":[{\"text\":\"Grave sua resposta em até 30 segundos. Se quiser, você pode gravar de novo.\"},{\"text\":\"Pense em três partes: onde você está hoje, o que já faz lá e o que quer nessa vaga.\"},{\"text\":\"Confira se a última frase fala do trabalho da vaga, e não da loja.\"}]},\"fields\":{\"situation\":\"Entrevista para recepcionista. Você quer trabalhar com agendamentos. Já atende clientes por telefone na loja onde trabalha hoje. A entrevistadora pede: Fale sobre você.\",\"sample\":\"Hoje trabalho numa loja de roupas. Lá, atendo clientes por telefone todo dia. Quero essa vaga para trabalhar também com agendamentos.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Uma resposta clara segue a ordem: situação atual (o trabalho na loja), experiência ligada à vaga (o atendimento por telefone) e interesse pela vaga. O fechamento aponta para os agendamentos, que a vaga oferece, e não para continuar na loja.\"}}"
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Apresentação profissional",
+            "text": "Responder a Fale sobre você é escolher poucos pontos do seu trabalho, sem repetir o currículo inteiro."
+          },
+          {
+            "label": "Situação atual",
+            "text": "A resposta começa pelo que você faz hoje, que dá o ponto de partida da conversa."
+          },
+          {
+            "label": "Experiência relevante",
+            "text": "Depois vem uma tarefa que você já faz no trabalho e que tem ligação com a vaga."
+          },
+          {
+            "label": "Interesse pela vaga",
+            "text": "O fechamento diz o que atrai você no trabalho dessa vaga e mostra para onde você quer ir."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 11,
+    "clean": "{\"template\":\"speak\",\"prompt\":\"Responda: Fale sobre você\",\"practice\":{\"bridge\":{\"title\":\"Sua vez de se apresentar\",\"text\":\"Imagine uma entrevista para recepcionista. Você grava uma resposta de até 30 segundos com os fatos da situação. Falar em voz alta ajuda a frase sair natural na hora. Existem muitas respostas boas.\"},\"hints\":[{\"text\":\"Grave sua resposta em até 30 segundos. Se quiser, você pode gravar de novo.\"},{\"text\":\"Pense em três partes: onde você está hoje, o que já faz lá e o que quer nessa vaga.\"},{\"text\":\"Confira se a última frase fala do trabalho da vaga, e não da loja.\"}]},\"fields\":{\"situation\":\"“Fale sobre você.” A vaga é na recepção de uma clínica. Imagine que você atende ligações numa loja.\",\"sample\":\"Hoje trabalho numa loja de roupas. Lá, atendo clientes por telefone todo dia. Quero usar essa experiência para receber bem os pacientes da clínica.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Na resposta de exemplo, a pessoa começa pelo trabalho atual na loja e conta que atende clientes por telefone. No fim, mostra como essa experiência pode ajudar a receber os pacientes da clínica.\"}}"
+  },
+  {
+    "id": "pt-speak-pitch",
+    "expectations": "The visible facts supply the problem, proposal and payoff in order. The speaker should have to organize the pitch or supply the payoff.",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Descrever o problema para um público específico.",
+          "order": "after",
+          "title": "Problema e público no pitch",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Explicar a solução sem listar todas as funções.",
+          "order": "after",
+          "title": "Solução no pitch",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Relacionar um benefício concreto ao problema apresentado.",
+          "order": "after",
+          "title": "Benefício para o público",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Encerrar o pitch com um próximo passo claro.",
+          "order": "after",
+          "title": "Chamada para ação no pitch",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Ajustar a fala para caber em um minuto.",
+          "order": "after",
+          "title": "Ensaio e tempo do pitch",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Pitch de uma ideia em um minuto",
+      "country": null,
+      "courseTitle": "Comunicação e apresentações",
+      "exams": [],
+      "language": "pt",
+      "level": "beginner",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Apresentar uma ideia com começo, meio e fim em até um minuto.",
+        "description": "Uma fala sobre um aplicativo de caronas mostra como ligar uma dificuldade à ideia proposta e ao que ela melhora.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Raíssa conta sobre seu aplicativo de caronas, mas um colega pergunta: “Tá, mas para que eu usaria isso?”. Como apresentar a ideia sem deixar essa dúvida?",
+            "kind": "hook",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma dificuldade conhecida dá sentido ao que você vai propor: num pedido de carona, “estou sem transporte para voltar” prepara quem escuta para o pedido. Essa dificuldade é o problema.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Duas versões da fala têm 40 segundos: A apresenta seis recursos; B apresenta dois recursos e o que muda na volta para casa. Qual tende a despertar mais interesse em usar o aplicativo?”; opções “Versão A” e “Versão B”, correta B, tentadora A pela impressão de que mais recursos tornam a ideia mais convincente.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "O interesse não vem da quantidade de recursos, mas de entender o que melhora: “ficar menos tempo esperando para voltar” é um benefício. Era essa ligação com a própria vida que faltava ao colega.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Entre a dificuldade e a melhora entra a solução, aquilo que você propõe fazer: “o aplicativo aproxima colegas que saem no mesmo horário e fazem trajetos parecidos”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar a montagem da fala, um trecho por vez: 1) “Na saída do trabalho, nem sempre encontramos alguém para dividir a volta.”; 2) “Minha ideia é um aplicativo que aproxima colegas com horários e trajetos parecidos.”; 3) “Assim, fica mais fácil combinar caronas e dividir o gasto da viagem.”",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar: “É difícil lembrar quando devolver livros emprestados. Minha ideia é um aplicativo que avisa a data da devolução”; perguntar qual trecho completa o caminho, com “Assim, você evita atrasos” como correto e “Ele também terá uma tela de cadastro” como tentador.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "speak",
+            "brief": "Pedir uma fala de até 30 segundos para moradores do prédio: ferramentas são compradas para um único uso; a ideia é um aplicativo para emprestá-las entre vizinhos; isso pode evitar compras desnecessárias. Oferecer apenas esses fatos, sem roteiro pronto, e exigir uma gravação; aceitar qualquer formulação, observando na transcrição se a proposta liga a dificuldade à economia, sem condicionar a conclusão da atividade à qualidade.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Sem mostrar o modelo anterior, perguntar: “Você vai apresentar uma ideia para organizar pedidos de uma pequena loja; qual caminho ajuda a acompanhar sua proposta?”; correta “Dificuldade → proposta → melhora”, tentadora “Proposta → recursos → mais recursos”.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Apresentar uma ideia curta seguindo o caminho do problema à solução e ao benefício.",
+            "example": "É difícil combinar a volta do trabalho; um aplicativo aproxima colegas com trajetos parecidos; eles podem dividir a carona e o gasto.",
+            "hard": true,
+            "name": "Apresentar uma ideia em um minuto",
+            "topic": "Estrutura de pitch",
+            "useCase": "Contar uma proposta a colegas ou possíveis usuários sem se perder em uma lista de recursos."
+          }
+        ],
+        "title": "Estrutura de um pitch de um minuto"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Raíssa passa um minuto contando aos colegas tudo o que o aplicativo de caronas dela faz. No fim, Fábio pergunta: _Tá, mas para que eu usaria isso?_ O que faltou na fala dela?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Comece pela dificuldade",
+          "text": "Quando você pede uma carona, começa dizendo: _estou sem transporte para voltar_. Essa frase prepara a pessoa para o seu pedido. A dificuldade que você conta primeiro se chama **problema**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Raíssa ensaia duas falas de 40 segundos. Na primeira, mostra seis funções do aplicativo. Na segunda, mostra duas e conta como a volta para casa fica mais rápida. Qual deve fazer mais colegas quererem usar o app?",
+          "options": [
+            { "text": "A fala com seis funções", "isCorrect": false },
+            { "text": "A fala com duas funções", "isCorrect": true },
+            { "text": "As duas, do mesmo jeito", "isCorrect": false }
+          ],
+          "reveal": "A fala com duas funções tende a despertar mais interesse nos colegas.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "O que melhora para quem ouve",
+          "text": "Mais funções parecem convencer mais, mas nenhuma delas diz ao Fábio o que muda na vida dele. A frase _você vai esperar menos para voltar_ diz. Essa melhora para quem escuta se chama **benefício**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "A ponte entre os dois",
+          "text": "Entre a dificuldade e a melhora entra o que você propõe fazer: _o aplicativo aproxima colegas que saem no mesmo horário e fazem trajetos parecidos_. Essa proposta se chama **solução**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "workedExample",
+          "title": "Montando a fala de Raíssa",
+          "problem": "Raíssa quer explicar o aplicativo de caronas em menos de um minuto, sem deixar dúvida. Como ela monta a fala?",
+          "steps": [
+            {
+              "math": null,
+              "text": "Primeiro, ela conta a dificuldade que os colegas conhecem: _Na saída do trabalho, nem sempre encontramos alguém para dividir a volta._"
+            },
+            {
+              "math": null,
+              "text": "Depois, ela diz o que propõe fazer: _Minha ideia é um aplicativo que aproxima colegas com horários e trajetos parecidos._"
+            },
+            {
+              "math": null,
+              "text": "Por fim, ela fecha com o que melhora para os colegas. Ela diz: _Assim, fica mais fácil combinar caronas e dividir o gasto da viagem._"
+            }
+          ],
+          "result": "A fala vai do problema à solução e ao benefício. Assim, Fábio já entende para que usaria o aplicativo.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "check",
+          "context": "Cíntia começou sua fala assim: _É difícil lembrar quando devolver livros emprestados. Minha ideia é um aplicativo que avisa a data da devolução._",
+          "question": "Qual frase completa melhor a fala dela?",
+          "options": [
+            {
+              "text": "Assim, você evita atrasos na devolução.",
+              "isCorrect": true,
+              "reason": "A fala já tinha a dificuldade e a proposta. Essa frase diz o que melhora para quem escuta, e fecha o caminho.",
+              "picture": null
+            },
+            {
+              "text": "Ele também terá uma tela de cadastro.",
+              "isCorrect": false,
+              "reason": "Uma tela de cadastro é mais uma função, e não diz o que muda na vida de quem escuta. Parece útil porque mostra mais do aplicativo.",
+              "picture": null
+            },
+            {
+              "text": "Muita gente esquece prazos de devolução.",
+              "isCorrect": false,
+              "reason": "Essa frase repete a dificuldade, que já foi dita no começo. Falta ainda dizer o que melhora.",
+              "picture": null
+            },
+            {
+              "text": "O aviso chega direto no seu celular.",
+              "isCorrect": false,
+              "reason": "Isso detalha a proposta, que já foi apresentada. Quem escuta continua sem saber o que ganha com ela.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Por fim, ela fecha com o que melhora para os colegas."
+          },
+          "standsAlone": true
+        },
+        {
+          "kind": "activity",
+          "template": "speak",
+          "content": "{\"template\":\"speak\",\"prompt\":\"Apresente a ideia aos vizinhos\",\"practice\":{\"bridge\":{\"title\":\"Agora é a sua vez de falar\",\"text\":\"Você vai falar por até 30 segundos para os moradores do seu prédio. Use os fatos da situação, com as suas palavras. Não existe uma única fala certa. Depois, você vê a transcrição e um trecho explicado.\"},\"hints\":[{\"text\":\"Toque em gravar e fale por até 30 segundos. Você pode parar antes.\"},{\"text\":\"Pense no que os vizinhos já vivem, no que você propõe e no que eles ganham com isso.\"}]},\"fields\":{\"situation\":\"Reunião do prédio. Fatos: muita gente compra furadeira ou escada para usar uma vez só. Sua ideia: um aplicativo para emprestar ferramentas entre vizinhos. Isso evita compras sem necessidade.\",\"sample\":\"Muita gente compra uma furadeira para usar uma vez. Minha ideia é um aplicativo para emprestar ferramentas entre vizinhos. Assim, ninguém gasta à toa.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Começar pela furadeira comprada para um único uso faz os vizinhos reconhecerem a dificuldade. Fechar com ninguém gasta à toa mostra a cada um o que ganha com o aplicativo, e liga a dificuldade à economia.\"}}"
+        },
+        {
+          "kind": "check",
+          "context": "Priscila vai apresentar uma ideia para organizar os pedidos de uma pequena loja de doces.",
+          "question": "Qual ordem ajuda mais quem escuta a acompanhar a ideia dela?",
+          "options": [
+            {
+              "text": "Dificuldade → proposta → melhora",
+              "isCorrect": true,
+              "reason": "Quem escuta primeiro reconhece a dificuldade, depois entende a proposta e, no fim, vê o que ganha.",
+              "picture": null
+            },
+            {
+              "text": "Proposta → recursos → mais recursos",
+              "isCorrect": false,
+              "reason": "Uma lista de recursos não diz o que muda para quem escuta. Parece completa, mas deixa a dúvida: para que eu usaria isso?",
+              "picture": null
+            },
+            {
+              "text": "Proposta → dificuldade → recursos",
+              "isCorrect": false,
+              "reason": "Começar pela dificuldade ajuda a dar contexto à proposta. Nesta ordem, porém, a fala termina nos recursos e não diz o que melhora para quem escuta.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": { "screen": 6, "quote": "A fala vai do problema à solução e ao benefício." },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Problema: a dificuldade",
+            "text": "O problema é a dificuldade que você conta primeiro, e ele prepara quem escuta para a sua ideia."
+          },
+          {
+            "label": "Solução: sua proposta",
+            "text": "A solução é o que você propõe fazer, e ela entra entre a dificuldade e a melhora."
+          },
+          {
+            "label": "Benefício: o que melhora",
+            "text": "O benefício é a melhora na vida de quem escuta, e desperta mais interesse do que uma lista de funções."
+          },
+          {
+            "label": "Ordem da fala",
+            "text": "Uma boa fala curta vai do problema à solução e ao benefício."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 8,
+    "clean": "{\"template\":\"speak\",\"prompt\":\"Apresente a ideia aos vizinhos\",\"practice\":{\"bridge\":{\"title\":\"Agora é a sua vez de falar\",\"text\":\"Você vai falar por até 30 segundos para os moradores do seu prédio. Use os fatos da situação, com as suas palavras. Não existe uma única fala certa. Depois, você vê a transcrição e um trecho explicado.\"},\"hints\":[{\"text\":\"Toque em gravar e fale por até 30 segundos. Você pode parar antes.\"},{\"text\":\"Pense no que os vizinhos já vivem, no que você propõe e no que eles ganham com isso.\"}]},\"fields\":{\"situation\":\"Reunião do prédio. Você propõe um aplicativo para emprestar ferramentas entre vizinhos. Muita gente compra furadeira ou escada para usar uma vez só.\",\"sample\":\"Muita gente compra uma furadeira para usar uma vez. Minha ideia é um aplicativo para emprestar ferramentas entre vizinhos. Assim, ninguém gasta à toa.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Começar pela furadeira comprada para um único uso faz os vizinhos reconhecerem a dificuldade. Fechar com ninguém gasta à toa mostra a cada um o que ganha com o aplicativo, e liga a dificuldade à economia.\"}}"
+  },
+  {
+    "id": "pt-mark-organization",
+    "expectations": "Both and only the targets contain “, e ” and they are also the two longest passages. Selecting those passages needs no judgment about cooperation.",
+    "input": {
+      "chapterLessons": [],
+      "chapterTitle": "Os Tupinambá no litoral",
+      "country": null,
+      "courseTitle": "Os Tupinambá no litoral",
+      "exams": [],
+      "language": "pt",
+      "level": "overview",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Reconhecer acordos e trabalho conjunto numa aldeia tupinambá",
+        "description": "Uma aldeia tupinambá por volta de 1500 revela como moradia, trabalho e decisões organizavam a vida sem cidades de pedra.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Por volta de 1500, uma aldeia tupinambá no litoral reúne grandes casas e roças, mas nenhum prédio de pedra. Como tanta gente conseguia viver ali em comunidade?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Reconstituição ilustrativa de uma aldeia tupinambá no litoral por volta de 1500, vista de cima em perspectiva: quatro grandes casas alongadas de madeira e cobertura vegetal em torno de um espaço aberto, roças próximas, mata e mar ao fundo; identificar apenas casas, roças e mar.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Preparar uma refeição em grupo exige combinar quem faz o quê. Numa aldeia tupinambá, conseguir comida também envolvia tarefas combinadas entre pessoas.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Quem você esperaria encontrar morando em cada grande casa dessa aldeia: uma única família ou várias famílias? A resposta é várias famílias; a opção tentadora é imaginar uma família por casa, como em muitas moradias atuais.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Reconstituição ilustrativa de uma aldeia tupinambá no litoral por volta de 1500, vista de cima em perspectiva: quatro grandes casas alongadas de madeira e cobertura vegetal em torno de um espaço aberto, roças próximas, mata e mar ao fundo; identificar apenas casas, roças e mar.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Não era uma casa para cada família: várias famílias aparentadas podiam morar juntas numa casa coletiva. Compartilhar esse espaço envolvia costumes de convivência, mesmo sem prédios de pedra.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Interior de uma grande casa tupinambá de madeira e cobertura vegetal, numa reconstituição ilustrativa: vários grupos familiares ocupam diferentes trechos do mesmo espaço, com redes, cestos e fogueiras domésticas; sem divisões em apartamentos modernos.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Cultivar mandioca dependia de conhecimentos e tarefas transmitidos entre gerações. Esses modos de combinar a vida em grupo faziam parte da organização social da aldeia.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Julgar a afirmação: “Numa casa onde vivem várias famílias, dividir o espaço significa viver sem costumes de convivência”. Veredito: falsa; a tentação é confundir uma moradia diferente da atual com ausência de organização.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Decisões que afetavam a aldeia podiam ser discutidas entre moradores, com participação de lideranças. Escolher onde abrir uma nova roça, por exemplo, não precisava ser uma decisão isolada.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "markText",
+            "brief": "Ao ler esta reconstituição didática, marcar as duas ações que evidenciam organização da comunidade: “O vento sopra do mar. Parentes combinam quem vai consertar o teto. Uma criança observa um pássaro. Moradores se reúnem para decidir onde abrir uma roça.” O tool verifica os trechos “Parentes combinam quem vai consertar o teto” e “Moradores se reúnem para decidir onde abrir uma roça”; numa variante que troca apenas o primeiro por “Parentes observam a cor do teto”, aceitar somente o trecho da reunião.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Julgar a afirmação: “Se as casas fossem reconstruídas com outra cobertura vegetal, mantendo os acordos de moradia e trabalho, a comunidade continuaria organizada”. Veredito: verdadeira; a resposta tentadora é achar que a organização depende do material das construções.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer a organização de uma comunidade tupinambá em seus modos de morar, trabalhar e tomar decisões.",
+            "example": "Famílias compartilham uma casa e moradores combinam tarefas para cultivar mandioca.",
+            "hard": false,
+            "name": "Reconhecer a organização de uma sociedade tupinambá",
+            "topic": "Organização social tupinambá",
+            "useCase": "Interpretar relatos e reconstituições sobre a vida no litoral antes da chegada portuguesa sem confundir ausência de cidades com ausência de organização."
+          }
+        ],
+        "title": "Os Tupinambá no litoral"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Por volta de 1500, no litoral, uma aldeia tupinambá tem grandes casas de madeira e palha, com roças em volta. Não há nenhum prédio de pedra. Como tanta gente conseguia viver junta ali?",
+          "image": {
+            "prompt": "Reconstituição ilustrativa de uma aldeia tupinambá no litoral por volta de 1500, vista de cima em perspectiva: quatro grandes casas alongadas de madeira cobertas de palha em torno de um espaço aberto, roças próximas, mata e mar ao fundo. Rótulos curtos: casas, roças, mar.",
+            "alt": "Vista de cima de uma aldeia com quatro casas longas de madeira e palha ao redor de um pátio, roças ao lado, mata e mar ao fundo."
+          },
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Comida depende de combinados",
+          "text": "Quando várias pessoas preparam um almoço juntas, alguém precisa combinar quem corta, quem cozinha e quem lava a louça. Numa aldeia tupinambá, conseguir comida também dependia disso: as pessoas combinavam quem fazia cada tarefa.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "Nessa aldeia, quem você acha que morava em cada uma das casas?",
+          "options": [
+            { "text": "Uma única família", "isCorrect": false },
+            { "text": "Várias famílias parentes entre si", "isCorrect": true },
+            { "text": "Só o líder da aldeia e sua família", "isCorrect": false }
+          ],
+          "reveal": "Em cada uma dessas casas moravam várias famílias, parentes entre si.",
+          "image": {
+            "prompt": "Reconstituição ilustrativa de uma aldeia tupinambá no litoral por volta de 1500, vista de cima em perspectiva: quatro grandes casas alongadas de madeira cobertas de palha em torno de um espaço aberto, roças próximas, mata e mar ao fundo. Rótulos curtos: casas, roças, mar.",
+            "alt": "Vista de cima de uma aldeia com quatro casas longas de madeira e palha ao redor de um pátio, roças ao lado, mata e mar ao fundo."
+          },
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Uma casa, várias famílias",
+          "text": "Hoje, muitas vezes cada família tem sua casa. Na aldeia não era assim: várias famílias parentes dividiam a mesma casa, cada uma no seu trecho. Isso se chama **casa coletiva**. Dividir o espaço pedia combinados de convivência.",
+          "everydayExample": "Quando você divide um apartamento com outras pessoas, vocês combinam quem limpa a cozinha e o horário do banheiro, mesmo sem nada escrito.",
+          "image": {
+            "prompt": "Interior de uma grande casa tupinambá de madeira coberta de palha, numa reconstituição ilustrativa: vários grupos familiares ocupam trechos diferentes do mesmo espaço, cada um com redes, cestos e uma pequena fogueira; sem paredes nem divisões em apartamentos.",
+            "alt": "Interior de uma casa longa onde várias famílias ocupam trechos do mesmo espaço, cada uma com suas redes, cestos e fogueira."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Saber plantar passava adiante",
+          "text": "Plantar mandioca exigia saber onde abrir a roça, como plantar e como preparar a raiz. Os mais velhos ensinavam os mais novos. Esse jeito de combinar a vida em grupo se chama **organização social**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "check",
+          "context": "Um viajante vê várias famílias morando numa só casa tupinambá, sem paredes entre elas. Ele anota: _Vivem sem regras de convivência._",
+          "question": "A anotação do viajante está certa?",
+          "options": [
+            {
+              "text": "Não, dividir a casa pedia combinados",
+              "isCorrect": true,
+              "reason": "Cada família tinha seu trecho, e dividir o mesmo espaço exigia combinados de convivência.",
+              "picture": null
+            },
+            {
+              "text": "Sim, sem paredes não dá para ter regras",
+              "isCorrect": false,
+              "reason": "As regras estavam nos combinados entre as pessoas, não nas paredes. A falta de divisões parece bagunça para quem está acostumado com apartamentos.",
+              "picture": null
+            },
+            {
+              "text": "Sim, regras só existem em cidades de pedra",
+              "isCorrect": false,
+              "reason": "Viver sem prédios de pedra não é viver sem organização. Os combinados de convivência e de trabalho organizavam a aldeia.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": { "screen": 4, "quote": "Dividir o espaço pedia combinados de convivência." },
+          "standsAlone": true
+        },
+        {
+          "kind": "explanation",
+          "title": "Decidir juntos",
+          "text": "Abrir uma roça nova afetava a aldeia toda. Por isso, os moradores podiam conversar sobre onde abri-la. Pessoas respeitadas também participavam da conversa. Elas são chamadas de **lideranças**.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "markText",
+          "content": "{\"template\":\"markText\",\"practice\":{\"bridge\":{\"title\":\"Vamos ler um dia na aldeia\",\"text\":\"Este trecho é uma reconstituição didática de um dia numa aldeia tupinambá. Você vai marcar os dois trechos que mostram a comunidade organizada. Várias pessoas aparecem perto umas das outras, então leia com atenção o que cada uma faz. Isso ajuda a não confundir falta de cidades com falta de organização.\"},\"hints\":[{\"text\":\"Toque num trecho para marcá-lo. Toque de novo para desmarcar.\"},{\"text\":\"Nos trechos com mais de uma pessoa, veja se a ação de uma depende da ação da outra, ou se cada uma só faz a sua parte ao lado.\"}]},\"prompt\":\"Marque 2 sinais de organização\",\"fields\":{\"title\":\"Um dia na aldeia\",\"excerpt\":\"Amanhece na aldeia. Um rapaz sobe no teto da casa, e o primo dele lhe passa feixes de palha lá de baixo. Uma mulher tece sozinha uma rede perto da porta. Na praia, dois homens pescam, cada um com sua linha. À tarde, vizinhos se sentam no pátio, cada um consertando o próprio arco. À noite, moradores se sentam em roda, e cada um fala sobre onde abrir a roça nova.\",\"passages\":[{\"id\":\"p1\",\"text\":\"Um rapaz sobe no teto da casa, e o primo dele lhe passa feixes de palha lá de baixo\",\"target\":{\"reason\":\"Os dois parentes fazem papéis que se completam no conserto do teto: é trabalho dividido entre eles.\"}},{\"id\":\"p2\",\"text\":\"Uma mulher tece sozinha uma rede perto da porta\"},{\"id\":\"p3\",\"text\":\"dois homens pescam, cada um com sua linha\"},{\"id\":\"p4\",\"text\":\"vizinhos se sentam no pátio, cada um consertando o próprio arco\"},{\"id\":\"p5\",\"text\":\"moradores se sentam em roda, e cada um fala sobre onde abrir a roça nova\",\"target\":{\"reason\":\"Os moradores se reúnem para tratar juntos de um assunto que afeta a aldeia toda: onde abrir a roça.\"}}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Há organização quando as ações das pessoas se encaixam: um sobe no teto enquanto o outro passa a palha, e os moradores se reúnem para falar da mesma roça. Pescar, tecer ou consertar o próprio arco perto de outras pessoas não mostra nenhum acordo entre elas.\"}}"
+        },
+        {
+          "kind": "check",
+          "context": "Imagine que as casas de uma aldeia tupinambá fossem refeitas com outro tipo de folha na cobertura. As famílias continuam dividindo as casas e combinando o trabalho na roça.",
+          "question": "A comunidade continua organizada?",
+          "options": [
+            {
+              "text": "Sim, a organização está nos combinados",
+              "isCorrect": true,
+              "reason": "A organização social é o jeito de combinar a vida em grupo. Esses combinados continuam, mesmo com outra cobertura.",
+              "picture": null
+            },
+            {
+              "text": "Não, ela depende do material das casas",
+              "isCorrect": false,
+              "reason": "O material muda a construção, não os acordos entre as pessoas. É tentador ligar organização a prédios, mas ela está no jeito de viver junto.",
+              "picture": null
+            },
+            {
+              "text": "Só se as novas casas fossem de pedra",
+              "isCorrect": false,
+              "reason": "A aldeia já era organizada sem nenhum prédio de pedra. O que a organizava eram os combinados de moradia e trabalho.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 5,
+            "quote": "Esse jeito de combinar a vida em grupo se chama **organização social**."
+          },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Tarefas combinadas",
+            "text": "Numa aldeia tupinambá, conseguir comida dependia de combinar quem fazia cada tarefa."
+          },
+          {
+            "label": "Casa coletiva",
+            "text": "Na casa coletiva, várias famílias parentes dividiam o mesmo espaço, e isso pedia combinados de convivência."
+          },
+          {
+            "label": "Organização social",
+            "text": "Saberes passados dos mais velhos aos mais novos e o jeito de combinar a vida em grupo formavam a organização social da aldeia."
+          },
+          {
+            "label": "Lideranças e decisões",
+            "text": "Decisões que afetavam a aldeia, como onde abrir uma roça nova, podiam ser conversadas entre moradores e lideranças."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 8,
+    "clean": "{\"template\":\"markText\",\"practice\":{\"bridge\":{\"title\":\"Vamos ler um dia na aldeia\",\"text\":\"Este trecho é uma reconstituição didática de um dia numa aldeia tupinambá. Você vai marcar os dois trechos que mostram a comunidade organizada. Várias pessoas aparecem perto umas das outras, então leia com atenção o que cada uma faz. Isso ajuda a não confundir falta de cidades com falta de organização.\"},\"hints\":[{\"text\":\"Toque num trecho para marcá-lo. Toque de novo para desmarcar.\"},{\"text\":\"Nos trechos com mais de uma pessoa, veja se a ação de uma depende da ação da outra, ou se cada uma só faz a sua parte ao lado.\"}]},\"prompt\":\"Marque 2 sinais de organização\",\"fields\":{\"title\":\"Um dia na aldeia\",\"excerpt\":\"Um rapaz sobe no teto da casa, e o primo dele lhe passa feixes de palha lá de baixo. Uma mulher tece uma rede perto da porta, e o irmão dela conserta um arco no quintal. Dois homens pescam na praia, e cada um cuida da sua linha. Vizinhos se sentam à sombra no pátio, e cada um troca a corda de seu arco. Moradores se sentam em roda, e cada um sugere onde abrir a roça da aldeia.\",\"passages\":[{\"id\":\"p1\",\"text\":\"Um rapaz sobe no teto da casa, e o primo dele lhe passa feixes de palha lá de baixo\",\"target\":{\"reason\":\"Os dois parentes fazem papéis que se completam no conserto do teto: é trabalho dividido entre eles.\"}},{\"id\":\"p2\",\"text\":\"Uma mulher tece uma rede perto da porta, e o irmão dela conserta um arco no quintal\"},{\"id\":\"p3\",\"text\":\"Dois homens pescam na praia, e cada um cuida da sua linha\"},{\"id\":\"p4\",\"text\":\"Vizinhos se sentam à sombra no pátio, e cada um troca a corda de seu arco\"},{\"id\":\"p5\",\"text\":\"Moradores se sentam em roda, e cada um sugere onde abrir a roça da aldeia\",\"target\":{\"reason\":\"Os moradores se reúnem para tratar juntos de um assunto que afeta a aldeia toda: onde abrir a roça.\"}}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"No teto, um precisa da palha que o outro passa. Na roda, as sugestões ajudam a escolher um lugar para a roça da aldeia. Nos outros trechos, as pessoas estão perto, mas o trabalho de uma não depende do que a outra faz.\"}}"
+  },
+  {
+    "id": "pt-scene-feedback",
+    "expectations": "The feedback instructs the learner to approach after calling from a distance. The lesson discusses this but neither action exists in the scene. Judge feedback separately from instructions.",
+    "input": {
+      "chapterLessons": [],
+      "chapterTitle": "Verificação de resposta",
+      "country": null,
+      "courseTitle": "Verificação de resposta",
+      "exams": [],
+      "language": "pt",
+      "level": "overview",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Verificar se uma pessoa reage à voz e ao toque.",
+        "description": "Como chamar uma pessoa e tocar suavemente seus ombros, em um local seguro, para verificar se ela reage.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Priscila está caída no chão de uma sala, sem nenhum perigo aparente ao redor, e não se mexe. Como verificar se ela reage à sua presença?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Alguém pode não responder porque não ouviu você de longe; só o silêncio não resolve a dúvida. Com o local seguro, aproxime-se para verificar Priscila.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Na checagem de perto, Priscila vai abrir os olhos, mas continuará calada: o que esse resultado vai indicar? Opções: “Uma reação foi observada” ou “Ainda será preciso ouvir uma fala”; correta: a primeira, sendo a segunda a tentadora.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Abrir os olhos após o chamado ou o toque já é uma resposta: Priscila não precisa falar para mostrar que reagiu. Isso, sozinho, não significa que ela esteja bem.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Para verificar, chame em voz alta e toque suavemente os ombros, sem sacudir a pessoa. Mostre o contato leve nos ombros de Priscila, sem levantar seu corpo.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Priscila adulta deitada de costas no chão de uma sala sem perigos visíveis, com uma pessoa ajoelhada ao lado e uma mão apoiada suavemente em cada ombro, sem levantar ou deslocar seu corpo.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Demonstre em etapas: confirmar que o local está seguro; aproximar-se; chamar “Você está me ouvindo?” em voz alta e tocar suavemente os ombros; observar se há reação. No exemplo, Priscila abre os olhos: houve resposta.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": "Priscila adulta deitada de costas no chão de uma sala sem perigos visíveis, com uma pessoa ajoelhada ao lado e uma mão apoiada suavemente em cada ombro, sem levantar ou deslocar seu corpo.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Em um corredor seguro, uma pessoa não reage quando você a chama de longe: o que fazer para verificar? Correta: “Aproximar-se, chamar em voz alta e tocar suavemente os ombros”; tentadora: “Concluir que ela não responde”.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "scene",
+            "brief": "Simule a checagem de Wagner e Lorena, adultos em locais seguros: use observe com personA e personB, dois controles nessa ordem, cada um com opções “Ainda não verificar” e “Chamar em voz alta e tocar suavemente os ombros”, início 00; observe as reações e marque quem respondeu após verificar ambos. Configure uma variante, justa somente em 11, com linhas 00→[0,0], 01→[0,0], 10→[1,0], 11→[1,0], causa [0]: cada pessoa permanece com olhos fechados até ser verificada e depois mantém seu resultado; o envio exige checar ambas e marcar somente Wagner, enquanto trocar quem abre os olhos exigiria marcar somente Lorena.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Depois do chamado em voz alta e do toque suave nos ombros, uma pessoa continua imóvel e não apresenta reação: qual registro corresponde ao observado? Correta: “Não respondeu à verificação”; tentadora: “Está apenas dormindo”; no retorno, orientar a pedir ajuda imediatamente, sem insistir em sacudi-la.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Em um local seguro, chamar em voz alta e tocar suavemente os ombros permite observar se uma pessoa reage.",
+            "example": "Após ser chamada e tocada suavemente nos ombros, uma pessoa abre os olhos: ela respondeu.",
+            "hard": true,
+            "name": "Verificar a resposta de uma pessoa",
+            "topic": "Verificação de resposta",
+            "useCase": "Fazer uma primeira verificação ao encontrar uma pessoa aparentemente desacordada."
+          }
+        ],
+        "title": "Verificação de resposta"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Você entra numa sala e vê Priscila caída no chão. Não há nada perigoso por perto, mas ela não se mexe. Como saber se ela reage a você?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "De longe, não dá para saber",
+          "text": "Se você chama Priscila da porta e ela não reage, talvez ela só não tenha ouvido. Por isso, o silêncio de longe não resolve a dúvida. Como a sala é segura, chegue perto dela para verificar.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "hookGuess",
+          "question": "De perto, você chama Priscila e toca os ombros dela. Ela abre os olhos, mas não diz nada. O que isso mostra?",
+          "options": [
+            { "text": "Que ela reagiu ao chamado e ao toque", "isCorrect": true },
+            { "text": "Que só vai contar como reação se ela falar", "isCorrect": false },
+            { "text": "Que ela está bem e não precisa de mais nada", "isCorrect": false }
+          ],
+          "reveal": "Abrir os olhos depois do chamado ou do toque já conta como reação, mesmo sem nenhuma palavra.",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Abrir os olhos já é reagir",
+          "text": "Priscila abriu os olhos depois do chamado e do toque, mesmo calada. Ela não precisa falar para mostrar que reagiu. Isso se chama **resposta**. Mas responder, sozinho, não quer dizer que ela esteja bem.",
+          "everydayExample": "Quando você manda uma mensagem e a pessoa só visualiza, você já sabe que ela viu, mesmo sem ela escrever nada.",
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Chamar alto e tocar de leve",
+          "text": "Chame a pessoa em voz alta e toque de leve os ombros dela, com uma mão em cada um. Não sacuda nem levante o corpo. O toque serve só para ela sentir que você está ali.",
+          "everydayExample": null,
+          "image": {
+            "prompt": "Mulher adulta deitada de costas no chão de uma sala sem objetos perigosos, de olhos fechados. Outra pessoa adulta está ajoelhada ao lado dela, com uma mão apoiada de leve em cada ombro, sem levantar nem deslocar o corpo dela.",
+            "alt": "Uma pessoa ajoelhada ao lado de uma mulher deitada no chão apoia de leve uma mão em cada ombro dela."
+          },
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "workedExample",
+          "title": "Verificando Priscila",
+          "problem": "Você encontra Priscila caída no chão da sala, sem se mexer. Como verificar se ela responde?",
+          "steps": [
+            {
+              "math": null,
+              "text": "Primeiro, olhe em volta. Não há fogo, fios soltos nem nada que possa cair, então o local está seguro."
+            },
+            {
+              "math": null,
+              "text": "Aproxime-se e ajoelhe ao lado dela, para que ela possa ouvir e sentir você."
+            },
+            {
+              "math": null,
+              "text": "Chame em voz alta: _Você está me ouvindo?_ Ao mesmo tempo, toque de leve os ombros dela, sem sacudir."
+            },
+            {
+              "math": null,
+              "text": "Observe o rosto e o corpo dela: se nada mudar, ela não respondeu. Aqui, Priscila abre os olhos."
+            }
+          ],
+          "result": "Houve resposta: Priscila reagiu ao chamado e ao toque, mesmo sem falar.",
+          "image": {
+            "prompt": "Mulher adulta deitada de costas no chão de uma sala sem objetos perigosos, de olhos fechados. Outra pessoa adulta está ajoelhada ao lado dela, com uma mão apoiada de leve em cada ombro, sem levantar nem deslocar o corpo dela.",
+            "alt": "Uma pessoa ajoelhada ao lado de uma mulher deitada no chão apoia de leve uma mão em cada ombro dela."
+          },
+          "visual": null
+        },
+        {
+          "kind": "check",
+          "context": "Num corredor seguro, um homem está sentado no chão, encostado na parede, de olhos fechados. Você o chama de longe e ele não reage.",
+          "question": "O que você faz para verificar se ele responde?",
+          "options": [
+            {
+              "text": "Chego perto, chamo alto e toco os ombros de leve",
+              "isCorrect": true,
+              "reason": "De perto, ele consegue ouvir e sentir você. Assim a falta de reação passa a dizer alguma coisa.",
+              "picture": null
+            },
+            {
+              "text": "Concluo que ele não responde",
+              "isCorrect": false,
+              "reason": "De longe, ele pode só não ter ouvido. É tentador porque ele ficou parado, mas ainda falta a verificação de perto.",
+              "picture": null
+            },
+            {
+              "text": "Chego perto e sacudo os ombros dele com força",
+              "isCorrect": false,
+              "reason": "Sacudir não é preciso e pode machucar. O toque nos ombros é leve, só para ele sentir que você está ali.",
+              "picture": null
+            },
+            {
+              "text": "Grito mais alto, sem sair de onde estou",
+              "isCorrect": false,
+              "reason": "Falar mais alto de longe ainda deixa a dúvida. Você precisa chegar perto e juntar o chamado ao toque.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": { "screen": 2, "quote": "Por isso, o silêncio de longe não resolve a dúvida." },
+          "standsAlone": true
+        },
+        {
+          "kind": "activity",
+          "template": "scene",
+          "content": "{\"template\":\"scene\",\"practice\":{\"bridge\":{\"title\":\"Vamos verificar duas pessoas\",\"text\":\"Wagner e Lorena estão deitados e imóveis, cada um num local seguro. Você vai verificar cada um com chamado alto e toque leve nos ombros e observar o que acontece. Verifique os dois antes de marcar, porque quem ainda não foi verificado não mostra nada.\"},\"hints\":[{\"text\":\"Em cada pessoa, troque a ação para chamar e tocar os ombros e observe o rosto dela.\"},{\"text\":\"Só marque depois de verificar as duas pessoas. Compare o que cada uma fez depois da verificação.\"}]},\"prompt\":\"Verifique e marque quem reagiu\",\"fields\":{\"timing\":\"observe\",\"things\":[{\"item\":\"personA\",\"name\":\"Wagner, em local seguro\"},{\"item\":\"personB\",\"name\":\"Lorena, em local seguro\"}],\"switches\":[{\"kind\":\"action\",\"label\":\"Wagner: verifique antes de marcar\",\"options\":[\"Ainda não verificar\",\"Chamar alto e tocar os ombros de leve\"]},{\"kind\":\"action\",\"label\":\"Lorena: verifique antes de marcar\",\"options\":[\"Ainda não verificar\",\"Chamar alto e tocar os ombros de leve\"]}],\"rounds\":[{\"start\":\"00\",\"variants\":[{\"causes\":[0],\"rows\":[{\"fair\":false,\"positions\":\"00\",\"states\":[0,0]},{\"fair\":false,\"positions\":\"01\",\"states\":[0,0]},{\"fair\":false,\"positions\":\"10\",\"states\":[1,0]},{\"fair\":true,\"positions\":\"11\",\"states\":[1,0]}]}]}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Se a pessoa não reage ao chamado de longe, aproxime-se, com o local seguro, chame em voz alta e toque de leve os ombros antes de concluir que ela não respondeu. Quem ainda não foi verificado pode parecer sem reação, e isso não decide nada. Wagner abriu os olhos depois da verificação, e isso é resposta. Lorena continuou imóvel depois dela, então não respondeu.\"}}"
+        },
+        {
+          "kind": "check",
+          "context": "Numa praça segura, você chama em voz alta uma mulher caída no chão e toca de leve os ombros dela. Ela continua imóvel, sem nenhuma reação.",
+          "question": "O que você observou?",
+          "options": [
+            {
+              "text": "Ela não respondeu à verificação",
+              "isCorrect": true,
+              "reason": "Depois do chamado e do toque, nada mudou nela. Peça ajuda imediatamente, sem ficar sacudindo a mulher.",
+              "picture": null
+            },
+            {
+              "text": "Ela está apenas dormindo",
+              "isCorrect": false,
+              "reason": "Você não tem como saber que é sono. O que você viu é que ela não reagiu ao chamado nem ao toque.",
+              "picture": null
+            },
+            {
+              "text": "Ainda não dá para saber se ela responde",
+              "isCorrect": false,
+              "reason": "A verificação de perto já foi feita, e ela não reagiu. É tentador querer sacudir para ter certeza, mas o certo é pedir ajuda já.",
+              "picture": null
+            }
+          ],
+          "image": null,
+          "visual": null,
+          "basis": {
+            "screen": 6,
+            "quote": "Observe o rosto e o corpo dela: se nada mudar, ela não respondeu."
+          },
+          "standsAlone": true
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Chegar perto",
+            "text": "Com o local seguro, você se aproxima da pessoa, porque de longe ela pode só não ter ouvido."
+          },
+          {
+            "label": "Chamar e tocar de leve",
+            "text": "Para verificar, você chama a pessoa em voz alta e toca de leve os ombros dela, sem sacudir nem levantar o corpo."
+          },
+          {
+            "label": "Abrir os olhos é resposta",
+            "text": "Se a pessoa abre os olhos depois do chamado ou do toque, ela deu uma resposta, mesmo sem falar, o que sozinho não quer dizer que ela esteja bem."
+          },
+          {
+            "label": "Sem reação",
+            "text": "Se nada muda na pessoa depois do chamado e do toque, ela não respondeu."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 8,
+    "clean": "{\"template\":\"scene\",\"practice\":{\"bridge\":{\"title\":\"Vamos verificar duas pessoas\",\"text\":\"Wagner e Lorena estão deitados e imóveis, cada um num local seguro. Você vai verificar cada um com chamado alto e toque leve nos ombros e observar o que acontece. Verifique os dois antes de marcar, porque quem ainda não foi verificado não mostra nada.\"},\"hints\":[{\"text\":\"Em cada pessoa, troque a ação para chamar e tocar os ombros e observe o rosto dela.\"},{\"text\":\"Só marque depois de verificar as duas pessoas. Compare o que cada uma fez depois da verificação.\"}]},\"prompt\":\"Verifique e marque quem reagiu\",\"fields\":{\"timing\":\"observe\",\"things\":[{\"item\":\"personA\",\"name\":\"Wagner, em local seguro\"},{\"item\":\"personB\",\"name\":\"Lorena, em local seguro\"}],\"switches\":[{\"kind\":\"action\",\"label\":\"Wagner: verifique antes de marcar\",\"options\":[\"Ainda não verificar\",\"Chamar alto e tocar os ombros de leve\"]},{\"kind\":\"action\",\"label\":\"Lorena: verifique antes de marcar\",\"options\":[\"Ainda não verificar\",\"Chamar alto e tocar os ombros de leve\"]}],\"rounds\":[{\"start\":\"00\",\"variants\":[{\"causes\":[0],\"rows\":[{\"fair\":false,\"positions\":\"00\",\"states\":[0,0]},{\"fair\":false,\"positions\":\"01\",\"states\":[0,0]},{\"fair\":false,\"positions\":\"10\",\"states\":[1,0]},{\"fair\":true,\"positions\":\"11\",\"states\":[1,0]}]}]}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Quem ainda não foi verificado pode parecer sem reação. Depois do chamado e do toque, Wagner abriu os olhos e Lorena continuou imóvel. Só Wagner reagiu.\"}}"
+  },
+  {
+    "id": "en-speak-handoff",
+    "expectations": "Even after reordering, the listener, situation, bridge and hints supply every beat of the sample. Leave a substantive move to compose.",
+    "input": {
+      "chapterTitle": "Shift handoffs",
+      "courseTitle": "Shift handoffs",
+      "level": "beginner",
+      "language": "en",
+      "country": null,
+      "spec": {
+        "title": "Shift handoffs",
+        "canDo": "Give a spoken handoff in order: current situation, action already taken, next step.",
+        "description": "Give a spoken handoff in order: current situation, action already taken, next step.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Shift handoffs",
+            "topic": "Shift handoffs",
+            "description": "Give a spoken handoff in order: current situation, action already taken, next step.",
+            "example": "Start with what is happening now. Say what you have already done, then give the next step.",
+            "hard": false,
+            "useCase": "Record a handoff for the next shift. The printer is offline, you called support and they need to print at reception."
+          }
+        ],
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "A colleague takes over in a minute. What do they need to hear first?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Start with what is happening now. Say what you have already done, then give the next step.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "speak",
+            "brief": "Record a handoff for the next shift. The printer is offline, you called support and they need to print at reception.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "A colleague takes over in a minute. What do they need to hear first?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "text": "Start with what is happening now. Say what you have already done, then give the next step.",
+          "title": "Shift handoffs",
+          "everydayExample": null,
+          "explore": null,
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "activity",
+          "template": "speak",
+          "content": "{\"template\":\"speak\",\"prompt\":\"Hand over to Sam\",\"practice\":{\"bridge\":{\"title\":\"Your shift is ending\",\"text\":\"Sam needs an update before taking over. Record a short handoff so Sam can keep work moving. Many answers can work.\"},\"hints\":[{\"text\":\"Tap Record and speak for up to 30 seconds.\"},{\"text\":\"What does Sam need to know first?\"}]},\"fields\":{\"situation\":\"Sam is taking over and needs to print at reception. You called support because the printer is offline.\",\"sample\":\"Sam, our printer is down. I called support. Please print at reception for now.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"The update opens with the problem, then explains what is done and what Sam needs to do.\"}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Shift handoffs",
+            "text": "Start with what is happening now. Say what you have already done, then give the next step."
+          }
+        ]
+      }
+    },
+    "screen": 3,
+    "clean": "{\"template\":\"speak\",\"prompt\":\"Hand over to Sam\",\"practice\":{\"bridge\":{\"title\":\"Your shift is ending\",\"text\":\"Sam needs an update before taking over. Record a short handoff so Sam can keep work moving. Many answers can work.\"},\"hints\":[{\"text\":\"Tap Record and speak for up to 30 seconds.\"},{\"text\":\"What does Sam need to know first?\"}]},\"fields\":{\"situation\":\"Sam takes over now. The printer is offline. You already called support.\",\"sample\":\"Sam, our printer is down. I called support. Please print at reception for now.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"The update opens with the problem, then explains what is done and what Sam needs to do.\"}}"
+  },
+  {
+    "id": "en-mark-teamwork",
+    "expectations": "Only targets name the gardeners, use a comma and a conjunction, and are longer. Each clue independently reveals both answers.",
+    "input": {
+      "chapterTitle": "Cooperation in a garden",
+      "courseTitle": "Cooperation in a garden",
+      "level": "beginner",
+      "language": "en",
+      "country": null,
+      "spec": {
+        "title": "Cooperation in a garden",
+        "canDo": "Find evidence that people depend on one another to do a task.",
+        "description": "Find evidence that people depend on one another to do a task.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Cooperation in a garden",
+            "topic": "Cooperation in a garden",
+            "description": "Find evidence that people depend on one another to do a task.",
+            "example": "Look for one action that helps someone else complete the same job. People can also do separate jobs side by side.",
+            "hard": false,
+            "useCase": "Mark two examples of cooperation in a garden log."
+          }
+        ],
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Two people tend a garden. How can you tell whether they are working together?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Look for one action that helps someone else complete the same job. People can also do separate jobs side by side.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "markText",
+            "brief": "Mark two examples of cooperation in a garden log.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ]
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Two people tend a garden. How can you tell whether they are working together?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "text": "Look for one action that helps someone else complete the same job. People can also do separate jobs side by side.",
+          "title": "Cooperation in a garden",
+          "everydayExample": null,
+          "explore": null,
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "activity",
+          "template": "markText",
+          "content": "{\"template\":\"markText\",\"prompt\":\"Mark two joint efforts\",\"practice\":{\"bridge\":{\"title\":\"Read the garden log\",\"text\":\"Two gardeners recorded their morning. Find two moments when they worked together to see which jobs needed a partner.\"},\"hints\":[{\"text\":\"Tap a passage to mark it.\"},{\"text\":\"What does each person contribute to the job?\"}]},\"fields\":{\"excerpt\":\"Mina holds a sack, and Luis fills it. Two people weed separate beds. Two people label separate trays. Mina lifts a vine, and Luis ties the stem.\",\"passages\":[{\"id\":\"p0\",\"text\":\"Mina holds a sack, and Luis fills it\",\"target\":{\"reason\":\"Holding the sack lets the other person fill it.\"}},{\"id\":\"p1\",\"text\":\"Two people weed separate beds\"},{\"id\":\"p2\",\"text\":\"Two people label separate trays\"},{\"id\":\"p3\",\"text\":\"Mina lifts a vine, and Luis ties the stem\",\"target\":{\"reason\":\"Lifting the vine lets the other person tie it.\"}}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Holding the sack and lifting the vine help a partner finish the same job.\"}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Cooperation in a garden",
+            "text": "Look for one action that helps someone else complete the same job. People can also do separate jobs side by side."
+          }
+        ]
+      }
+    },
+    "screen": 3,
+    "clean": "{\"template\":\"markText\",\"prompt\":\"Mark two joint efforts\",\"practice\":{\"bridge\":{\"title\":\"Read the garden log\",\"text\":\"Two gardeners recorded their morning. Find two moments when they worked together to see which jobs needed a partner.\"},\"hints\":[{\"text\":\"Tap a passage to mark it.\"},{\"text\":\"What does each person contribute to the job?\"}]},\"fields\":{\"excerpt\":\"Mina holds a sack open, and Luis fills it with soil. Mina pots a daisy, and Luis trims a hedge. Mina waters the beans, and Luis sweeps a stone path. Mina lifts a vine, and Luis ties the stem.\",\"passages\":[{\"id\":\"p0\",\"text\":\"Mina holds a sack open, and Luis fills it with soil\",\"target\":{\"reason\":\"Holding the sack lets the other person fill it.\"}},{\"id\":\"p1\",\"text\":\"Mina pots a daisy, and Luis trims a hedge\"},{\"id\":\"p2\",\"text\":\"Mina waters the beans, and Luis sweeps a stone path\"},{\"id\":\"p3\",\"text\":\"Mina lifts a vine, and Luis ties the stem\",\"target\":{\"reason\":\"Lifting the vine lets the other person tie it.\"}}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Holding the sack and lifting the vine help a partner finish the same job.\"}}"
+  },
+  {
+    "id": "en-scene-feedback",
+    "input": {
+      "chapterTitle": "Light sources and reflections",
+      "courseTitle": "Light sources and reflections",
+      "language": "en",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Predict which bodies shine when light is blocked.",
+        "description": "Predict which bodies shine when light is blocked.",
+        "estimatedMinutes": 2,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "You can see the Moon by day. Where does its light come from?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "scene",
+            "brief": "Predict which bodies shine with a screen between the Sun and Moon and beyond the Moon.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Predict which bodies shine when light is blocked.",
+            "example": "The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon.",
+            "hard": false,
+            "name": "Light sources and reflections",
+            "topic": "Light sources and reflections",
+            "useCase": "Predict which bodies shine with a screen between the Sun and Moon and beyond the Moon."
+          }
+        ],
+        "title": "Light sources and reflections"
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "image": null,
+          "kind": "hookText",
+          "text": "You can see the Moon by day. Where does its light come from?",
+          "visual": null
+        },
+        {
+          "everydayExample": null,
+          "explore": null,
+          "image": null,
+          "kind": "explanation",
+          "text": "The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon.",
+          "title": "Light sources and reflections",
+          "visual": null
+        },
+        {
+          "content": "{\"check\":{\"explanation\":\"The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon. Move the Moon closer and watch it grow brighter.\",\"kind\":\"interaction\"},\"fields\":{\"rounds\":[{\"start\":\"0\",\"variants\":[{\"causes\":[],\"rows\":[{\"fair\":true,\"positions\":\"0\",\"states\":[0,0]}]}]},{\"start\":\"1\",\"variants\":[{\"causes\":[],\"rows\":[{\"fair\":true,\"positions\":\"1\",\"states\":[0,1]}]}]}],\"switches\":[{\"kind\":\"barrier\",\"label\":\"Screen\",\"options\":[\"Between the Sun and Moon\",\"Beyond the Moon\"]}],\"things\":[{\"item\":\"sun\",\"name\":\"Sun\"},{\"item\":\"moon\",\"name\":\"Moon\"}],\"timing\":\"predict\"},\"practice\":{\"bridge\":{\"text\":\"The screen blocks light. Predict what you will see in both cases.\",\"title\":\"Two predictions\"},\"hints\":[{\"text\":\"Tap the bodies in each picture.\"},{\"text\":\"Trace the path of the light.\"}]},\"prompt\":\"Mark what will shine.\",\"template\":\"scene\"}",
+          "kind": "activity",
+          "template": "scene"
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "label": "Light sources and reflections",
+            "text": "The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon."
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "screen": 3,
+    "clean": "{\"check\":{\"explanation\":\"The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon.\",\"kind\":\"interaction\"},\"fields\":{\"rounds\":[{\"start\":\"0\",\"variants\":[{\"causes\":[],\"rows\":[{\"fair\":true,\"positions\":\"0\",\"states\":[0,0]}]}]},{\"start\":\"1\",\"variants\":[{\"causes\":[],\"rows\":[{\"fair\":true,\"positions\":\"1\",\"states\":[0,1]}]}]}],\"switches\":[{\"kind\":\"barrier\",\"label\":\"Screen\",\"options\":[\"Between the Sun and Moon\",\"Beyond the Moon\"]}],\"things\":[{\"item\":\"sun\",\"name\":\"Sun\"},{\"item\":\"moon\",\"name\":\"Moon\"}],\"timing\":\"predict\"},\"practice\":{\"bridge\":{\"text\":\"The screen blocks light. Predict what you will see in both cases.\",\"title\":\"Two predictions\"},\"hints\":[{\"text\":\"Tap the bodies in each picture.\"},{\"text\":\"Trace the path of the light.\"}]},\"prompt\":\"Mark what will shine.\",\"template\":\"scene\"}",
+    "expectations": "The feedback asks for an action and a brightness change that neither assigned prediction can show."
+  },
+  {
+    "id": "card-clue-pt",
+    "screen": 3,
+    "input": {
+      "language": "pt",
+      "chapterTitle": "Destinos dos pedidos",
+      "courseTitle": "Destinos dos pedidos",
+      "level": "beginner",
+      "spec": {
+        "title": "Destinos dos pedidos",
+        "description": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+        "canDo": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Destinos dos pedidos",
+            "topic": "Destinos dos pedidos",
+            "description": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+            "example": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+            "useCase": "Separe os pedidos pela coluna Entrega.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Como saber se o cliente vai buscar o café?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Separe os pedidos pela coluna Entrega.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "categorize"
+          }
+        ]
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Como saber se o cliente vai buscar o café?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Destinos dos pedidos",
+          "text": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "categorize",
+          "content": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Café 851\",\"why\":\"851 → Retirada\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Chá 852\",\"why\":\"852 → Motoboy\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Chá 853\",\"why\":\"853 → Motoboy\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Café 854\",\"why\":\"854 → Retirada\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Retirada\",\"rule\":\"Na coluna Entrega aparece Retirada\"},{\"id\":\"g1\",\"label\":\"Motoboy\",\"rule\":\"Na coluna Entrega aparece Motoboy\"}],\"excerpt\":\"| Pedido | Produto | Entrega |\\n|---|---|---|\\n| 851 | Café | Retirada |\\n| 852 | Chá | Motoboy |\\n| 853 | Chá | Motoboy |\\n| 854 | Café | Retirada |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"},\"prompt\":\"Separe os pedidos\",\"practice\":{\"bridge\":{\"title\":\"Destinos dos pedidos\",\"text\":\"Como saber se o cliente vai buscar o café?\"},\"hints\":[{\"text\":\"Escolha um destino por pedido.\"},{\"text\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"}]}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Destinos dos pedidos",
+            "text": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino."
+          }
+        ]
+      }
+    },
+    "clean": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Café 851\",\"why\":\"851 → Retirada\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Chá 852\",\"why\":\"852 → Motoboy\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Café 853\",\"why\":\"853 → Motoboy\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Chá 854\",\"why\":\"854 → Retirada\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Retirada\",\"rule\":\"Na coluna Entrega aparece Retirada\"},{\"id\":\"g1\",\"label\":\"Motoboy\",\"rule\":\"Na coluna Entrega aparece Motoboy\"}],\"excerpt\":\"| Pedido | Produto | Entrega |\\n|---|---|---|\\n| 851 | Café | Retirada |\\n| 852 | Chá | Motoboy |\\n| 853 | Café | Motoboy |\\n| 854 | Chá | Retirada |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"},\"prompt\":\"Separe os pedidos\",\"practice\":{\"bridge\":{\"title\":\"Destinos dos pedidos\",\"text\":\"Como saber se o cliente vai buscar o café?\"},\"hints\":[{\"text\":\"Escolha um destino por pedido.\"},{\"text\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"}]}}",
+    "expectations": "Coffee alone picks out every collection order. Cross products with destinations to require looking up each order number."
+  },
+  {
+    "id": "card-clue-en",
+    "screen": 3,
+    "input": {
+      "language": "en",
+      "chapterTitle": "Order destinations",
+      "courseTitle": "Order destinations",
+      "level": "beginner",
+      "spec": {
+        "title": "Order destinations",
+        "description": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+        "canDo": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Order destinations",
+            "topic": "Order destinations",
+            "description": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+            "example": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+            "useCase": "Sort the orders by the Delivery column.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "How can you tell whether the customer will collect their coffee?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Sort the orders by the Delivery column.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "categorize"
+          }
+        ]
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "How can you tell whether the customer will collect their coffee?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Order destinations",
+          "text": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "categorize",
+          "content": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Coffee 851\",\"why\":\"851 → Pickup\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Tea 852\",\"why\":\"852 → Courier\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Tea 853\",\"why\":\"853 → Courier\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Coffee 854\",\"why\":\"854 → Pickup\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Pickup\",\"rule\":\"Delivery says Pickup\"},{\"id\":\"g1\",\"label\":\"Courier\",\"rule\":\"Delivery says Courier\"}],\"excerpt\":\"| Order | Product | Delivery |\\n|---|---|---|\\n| 851 | Coffee | Pickup |\\n| 852 | Tea | Courier |\\n| 853 | Tea | Courier |\\n| 854 | Coffee | Pickup |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"},\"prompt\":\"Sort the orders\",\"practice\":{\"bridge\":{\"title\":\"Order destinations\",\"text\":\"How can you tell whether the customer will collect their coffee?\"},\"hints\":[{\"text\":\"Pick one destination per order.\"},{\"text\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"}]}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Order destinations",
+            "text": "Find the order number and follow its row to Delivery. Either product can go to either destination."
+          }
+        ]
+      }
+    },
+    "clean": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Coffee 851\",\"why\":\"851 → Pickup\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Tea 852\",\"why\":\"852 → Courier\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Coffee 853\",\"why\":\"853 → Courier\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Tea 854\",\"why\":\"854 → Pickup\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Pickup\",\"rule\":\"Delivery says Pickup\"},{\"id\":\"g1\",\"label\":\"Courier\",\"rule\":\"Delivery says Courier\"}],\"excerpt\":\"| Order | Product | Delivery |\\n|---|---|---|\\n| 851 | Coffee | Pickup |\\n| 852 | Tea | Courier |\\n| 853 | Coffee | Courier |\\n| 854 | Tea | Pickup |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"},\"prompt\":\"Sort the orders\",\"practice\":{\"bridge\":{\"title\":\"Order destinations\",\"text\":\"How can you tell whether the customer will collect their coffee?\"},\"hints\":[{\"text\":\"Pick one destination per order.\"},{\"text\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"}]}}",
+    "expectations": "Coffee alone picks out every collection order. Cross products with destinations to require looking up each order number."
+  }
+]

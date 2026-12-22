@@ -84,7 +84,10 @@ struct UnitCircleCanvas: View {
     self.context = context
     self.fields = fields
     let target = Self.target(context.check, fields: fields)
-    let start = fields.degrees(fields.startAngle)
+    let angle = context.answer?.positions?["angle"] ?? fields.startAngle
+    let start =
+      context.answer?.kind == "revealed"
+      ? target?.degrees ?? fields.degrees(angle) : fields.degrees(angle)
     let step = UnitCircleAngle.step(target.map { [start, $0.degrees] } ?? [start])
     _degrees = ActivityState(wrappedValue: UnitCircleAngle.snap(start, step: step), "degrees")
   }
@@ -138,7 +141,11 @@ struct UnitCircleCanvas: View {
   }
 
   private func valueText(_ value: Double?) -> String {
-    value.map { ActivityNumberFormat.format($0, digits: 2) }
+    value.map {
+      ActivityNumberFormat.format(
+        $0, digits: context.isPractice ? context.roundedAnswer?.places ?? 2 : 2,
+        rounding: .toNearestOrAwayFromZero)
+    }
       ?? String(
         localized: "undefined", table: "ActivitiesCharts")
   }
@@ -210,15 +217,11 @@ struct UnitCircleCanvas: View {
           .chartsAdjustable(
             label: Text(
               "Point on the circle", tableName: "ActivitiesCharts"),
-            value: "\(angleText(degrees)). \(valueList)", isEnabled: !isChecked
+            value: "\(angleText(degrees)). \(valueList)", isEnabled: !isChecked,
+            drag: { turn(to: angle(of: $0, center: center)) }
           ) { steps in
             turn(to: degrees + Double(steps) * (abs(steps) > 1 ? 45 / 10 : step))
           }
-          .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-              .onChanged { turn(to: angle(of: $0.location, center: center)) },
-            isEnabled: !isChecked
-          )
           .position(point)
       }
       .coordinateSpace(.named(ChartsPlot.space))
@@ -250,6 +253,11 @@ struct UnitCircleCanvas: View {
     degrees = next
 
     if let target {
+      if context.isPractice {
+        context.setAnswer(
+          .controls(["angle": fields.angleUnit == .degrees ? next : next * .pi / 180]))
+        return
+      }
       context.setAnswer(fields.value(target.output, degrees: next).map { .numeric($0) })
     }
   }

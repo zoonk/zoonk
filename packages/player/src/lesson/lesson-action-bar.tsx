@@ -7,10 +7,9 @@ import {
   usePlacedSound,
 } from "@zoonk/learn/_components/main-action-slot";
 import {
-  QuestionActions,
-  QuestionBack,
   QuestionDontKnow,
   QuestionMainAction,
+  QuestionSecondAction,
 } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
 import {
@@ -20,9 +19,9 @@ import {
 } from "@zoonk/learn/_components/verdict-explain";
 import { useSpokenDisputeNote } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
+import { SketchPhotoAction } from "../activities/sketch/sketch-photo-action";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
-import { TutorAskButton } from "../questions/tutor-dock";
 import { useIsRequiredPictureDrawing } from "./_components/lesson-pictures";
 import {
   LESSON_EXPLAIN_PRIMARY_ID,
@@ -42,6 +41,7 @@ import {
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
+import { LessonStepActions, PracticeActionBar } from "./lesson-step-actions";
 
 /** The bar's main action, from its button or the Enter key: it leaves Explain behind. */
 export function useRunPrimary(): () => void {
@@ -53,7 +53,9 @@ export function useRunPrimary(): () => void {
 
     setExplaining(false);
 
-    if (primary?.action === "check") {
+    if (primary?.action === "startPractice") {
+      actions.startPractice();
+    } else if (primary?.action === "check") {
       actions.check();
     } else if (primary?.action === "tryAgain") {
       actions.tryAgain();
@@ -92,11 +94,47 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
-/** A written answer can be given up; one that has its explanation ahead offers that first instead. */
-function DontKnow() {
+function sketchExercise(screen: ReturnType<typeof useLessonPlayer>["screen"]) {
+  const { step } = screen;
+
+  return step?.kind === "activity" &&
+    step.content.template === "sketch" &&
+    screen.practice?.view === "exercise" &&
+    !screen.notebook
+    ? step.id
+    : null;
+}
+
+function LessonSecondAction({ sheet }: { sheet: boolean }) {
+  const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
   const { showWritingAlternatives = true } = useLessonPlayerConfig();
   const { step } = screen;
+  const take = state.failedTake;
+
+  if (take && take.stepId === step?.id) {
+    return (
+      <QuestionSecondAction
+        onClick={(event) => pressKeepingFocus(event, () => actions.submitSpokenAnswer(take))}
+      >
+        {t("Try sending again")}
+      </QuestionSecondAction>
+    );
+  }
+
+  if (!sheet && !screen.notebook && screen.practice?.view === "debrief") {
+    return (
+      <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
+        {t("Try again")}
+      </QuestionSecondAction>
+    );
+  }
+
+  const sketch = sketchExercise(screen);
+
+  if (sketch) {
+    return <DeferSketch stepId={sketch} />;
+  }
 
   const offered =
     step?.kind === "typedAnswer" &&
@@ -134,6 +172,35 @@ function useLessonCheckNote(): React.ReactNode {
  * The bar's row, which is also the foot of Explain's sheet on a phone (`sheet`): there the way back
  * closes Explain, and every control keeps its place.
  */
+function DeferSketch({ stepId }: { stepId: string }) {
+  const { actions, state, screen } = useLessonPlayer();
+  const t = useExtracted();
+
+  const answer = state.answers[stepId];
+
+  return (
+    <>
+      <SketchPhotoAction
+        stepId={stepId}
+        key={stepId}
+        disabled={state.phase !== "playing"}
+        remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
+        choose={(photo) =>
+          actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
+        }
+      />
+      <QuestionSecondAction
+        disabled={state.phase !== "playing"}
+        onClick={() =>
+          screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId)
+        }
+      >
+        {t("Not now")}
+      </QuestionSecondAction>
+    </>
+  );
+}
+
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
   const { actions, screen } = useLessonPlayer();
   const explain = useVerdictExplain();
@@ -145,18 +212,11 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   }
 
   return (
-    <QuestionActions
-      ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}
-      back={
-        <QuestionBack
-          disabled={!explain.open && !screen.canGoBack}
-          data-lesson-back={sheet ? undefined : true}
-          onClick={(event) =>
-            explain.open ? explain.setOpen(false) : pressKeepingFocus(event, actions.goBack)
-          }
-        />
-      }
-      secondary={<DontKnow />}
+    <LessonStepActions
+      sheet={sheet}
+      backEnabled={explain.open || screen.canGoBack}
+      onBack={explain.open ? () => explain.setOpen(false) : actions.goBack}
+      secondary={<LessonSecondAction sheet={sheet} />}
     >
       <PromptAudio />
 
@@ -171,7 +231,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           onClick={(event) => pressKeepingFocus(event, press)}
         />
       </MainActionSlot>
-    </QuestionActions>
+    </LessonStepActions>
   );
 }
 
@@ -203,7 +263,8 @@ function AnswerOpenAgain() {
  * learner first confused, which Explain lists.
  */
 export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode }) {
-  const { state } = useLessonPlayer();
+  const { state, screen } = useLessonPlayer();
+  const press = useRunPrimary();
   const { lesson, track } = useLessonPlayerConfig();
   const { explaining, setExplaining } = useLessonInteraction();
   const primary = useLessonPrimary();
@@ -215,6 +276,24 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
 
   if (!primary) {
     return null;
+  }
+
+  const { step } = screen;
+
+  if (
+    state.phase === "feedback" &&
+    step?.kind === "activity" &&
+    step.content.template === "sketch"
+  ) {
+    return (
+      <PracticeActionBar
+        content={step.content}
+        readings={state.results[step.id]?.readings}
+        onContinue={press}
+      >
+        <LessonActions />
+      </PracticeActionBar>
+    );
   }
 
   const openExplain = (open: boolean) => {

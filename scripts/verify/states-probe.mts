@@ -167,11 +167,11 @@ export function markActions(scope: string): Action[] {
           element.dataset.zoonkAct = id;
         }
 
-        const menu = element.closest("[role=menu]");
+        const panel = element.closest("[role=menu], [data-slot=drawer-popup]");
 
-        const trigger = menu?.id
-          ? [...document.querySelectorAll("[aria-haspopup=menu]")].find((node) =>
-              node.getAttribute("aria-controls")?.split(/\s+/u).includes(menu.id),
+        const trigger = panel?.id
+          ? [...document.querySelectorAll("[aria-haspopup]")].find((node) =>
+              node.getAttribute("aria-controls")?.split(/\s+/u).includes(panel.id),
             )
           : null;
 
@@ -207,7 +207,7 @@ export function markActions(scope: string): Action[] {
  */
 export function snapshotLayout(slot = "step") {
   const WORDED = "button, [role=button], [role=tab], a[href]";
-  const { place } = globalThis.zoonkPage;
+  const { place, shownInLayout } = globalThis.zoonkPage;
   const all = [...document.body.querySelectorAll<HTMLElement>("*")];
   const positions = new Map(all.map((element) => [element, getComputedStyle(element).position]));
   const sticky = all.filter((element) => positions.get(element) === "sticky");
@@ -234,10 +234,8 @@ export function snapshotLayout(slot = "step") {
       .filter(
         (element) =>
           element instanceof HTMLElement &&
-          element.offsetWidth > 0 &&
-          element.offsetHeight > 0 &&
           !sticky.some((bar) => bar.contains(element)) &&
-          element.checkVisibility({ visibilityProperty: true }),
+          shownInLayout(element),
       )
       .map((element) => ({
         element,
@@ -268,7 +266,7 @@ export function compareLayout(
   const before = globalThis.zoonkLayout?.[from] ?? [];
   const target = document.querySelector(`[data-zoonk-act="${targetId}"]`);
 
-  const { place } = globalThis.zoonkPage;
+  const { place, shownInLayout } = globalThis.zoonkPage;
 
   function label(element: HTMLElement) {
     const text = globalThis.zoonkPage.label(element).slice(0, LABEL_LENGTH);
@@ -293,13 +291,7 @@ export function compareLayout(
 
   const now = new Map(
     before
-      .filter(
-        ({ element }) =>
-          element.isConnected &&
-          element.offsetWidth > 0 &&
-          element.offsetHeight > 0 &&
-          element.checkVisibility({ visibilityProperty: true }),
-      )
+      .filter(({ element }) => shownInLayout(element))
       .map(({ element }) => [element, place(element)]),
   );
 

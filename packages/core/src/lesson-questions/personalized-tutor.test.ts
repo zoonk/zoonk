@@ -22,16 +22,29 @@ vi.mock("@zoonk/ai/tasks/tutor/goal-tutor", async (original) => ({
   streamGoalTutorAnswer: vi.fn(),
 }));
 
-const NEEDS = ["stepByStep", "plainWords", "shorterDays"] as const;
-
 async function questionWithNeeds(task: "goal" | "lesson") {
   const fixture = await createLessonQuestionFixture();
 
-  await learningProfileFixture({
-    addressForm: "masculine",
-    learningNeeds: [...NEEDS],
-    memoryEnabled: false,
-    userId: fixture.user.id,
+  const [, other] = await Promise.all([
+    learningProfileFixture({
+      addressForm: "masculine",
+      memoryEnabled: false,
+      userId: fixture.user.id,
+    }),
+    goalFixture({ userId: fixture.user.id }),
+  ]);
+
+  await prisma.learnerSaying.createMany({
+    data: [
+      { source: "onboarding", text: "Explain things step by step.", userId: fixture.user.id },
+      { goalId: other.id, source: "buddy", text: "Use chess examples.", userId: fixture.user.id },
+      {
+        removedAt: new Date(),
+        source: "settings",
+        text: "Keep answers short.",
+        userId: fixture.user.id,
+      },
+    ],
   });
 
   await prisma.learnerCondition.createMany({
@@ -63,7 +76,7 @@ async function questionWithNeeds(task: "goal" | "lesson") {
 
 describe("personal tutor inputs", () => {
   it.each(["goal", "lesson"] as const)(
-    "passes needs, consented conditions and the address form to the %s task with memory off",
+    "passes sayings, consented conditions and the address form to the %s task with memory off",
     async (task) => {
       const { question } = await questionWithNeeds(task);
       const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
@@ -75,17 +88,45 @@ describe("personal tutor inputs", () => {
       startTutorAnswer(claimed.claim);
       const generate = task === "goal" ? streamGoalTutorAnswer : streamLessonQuestionAnswer;
 
-      const variants = ["stepByStep", "plainWords", "dyscalculia", "other"];
-
       expect(generate).toHaveBeenCalledWith(
         expect.objectContaining({
           addressForm: "masculine",
           learnerMemory: [],
-          learnerNeeds: { note: "I need time to read", variants },
+          learnerNeeds: {
+            note: "I need time to read",
+            sayings: ["Explain things step by step."],
+            variants: ["dyscalculia", "other"],
+          },
         }),
       );
     },
   );
+
+  it("follows the sayings of the goal the question was asked in, not the goal open now", async () => {
+    const { question, user } = await questionWithNeeds("goal");
+
+    const { goalId } = await prisma.lessonQuestion.findUniqueOrThrow({
+      where: { id: question.id },
+    });
+
+    const open = await goalFixture({ userId: user.id });
+
+    await Promise.all([
+      learningProfileFixture({ activeGoalId: open.id, userId: user.id }),
+      prisma.learnerSaying.createMany({
+        data: [
+          { goalId, source: "buddy", text: "Use cooking examples.", userId: user.id },
+          { goalId: open.id, source: "buddy", text: "Use football examples.", userId: user.id },
+        ],
+      }),
+    ]);
+
+    await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
+      claim: {
+        learnerNeeds: { sayings: ["Explain things step by step.", "Use cooking examples."] },
+      },
+    });
+  });
 
   it("reads background, context and sensitive support notes for a private answer", async () => {
     const { question, user } = await createLessonQuestionFixture();

@@ -4,8 +4,10 @@ import { type PlayableLibraryStep } from "../playable-lesson";
 import { type OnceGrade, gradeAnswerOnce } from "./grade-answer-once";
 import { asksModel, gradeLessonAnswer, isUnlistedReply } from "./grade-lesson-answer";
 import { type findPlayableStepRow } from "./lesson-rows";
+import { type PracticeAnswer } from "./practice-answers";
 import { loadSentReplies } from "./sent-replies";
 import { excuseUncheckedAnswer } from "./unchecked-answers";
+import { withWritingFeedback, writingGrade } from "./writing-feedback";
 
 /**
  * A written answer or a reply no listed answer matches is graded once per attempt, claiming one of
@@ -15,6 +17,7 @@ import { excuseUncheckedAnswer } from "./unchecked-answers";
 export async function gradeRunAnswer({
   answer,
   attemptId,
+  completed,
   durationMs,
   isRecorded,
   row,
@@ -25,6 +28,7 @@ export async function gradeRunAnswer({
 }: {
   answer: LessonStepAnswer;
   attemptId: string;
+  completed?: PracticeAnswer;
   durationMs: number;
   isRecorded: boolean;
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
@@ -42,6 +46,54 @@ export async function gradeRunAnswer({
       useModel: false,
       userId,
     });
+
+    if (completed?.sketchDetails && verdict?.readings?.kind === "sketch") {
+      return {
+        grade: {
+          answer,
+          durationMs,
+          verdict: { ...verdict, readings: { ...verdict.readings, ...completed.sketchDetails } },
+        },
+        status: "ready",
+      };
+    }
+
+    if (completed && verdict?.readings?.kind === "speak") {
+      return {
+        grade: {
+          answer,
+          durationMs,
+          verdict: withWritingFeedback(verdict, completed.writingFeedback),
+        },
+        status: "ready",
+      };
+    }
+
+    const withFeedback = writingGrade({
+      attemptId,
+      completed,
+      language: row.lesson.language,
+      row,
+      step,
+      userId,
+      verdict,
+    });
+
+    if (withFeedback) {
+      if (!completed) {
+        return gradeAnswerOnce({
+          admission: "assist",
+          answer,
+          attemptId,
+          durationMs,
+          grade: withFeedback,
+          stepId: step.id,
+          userId,
+        });
+      }
+
+      return { grade: { answer, durationMs, verdict: await withFeedback() }, status: "ready" };
+    }
 
     return verdict
       ? { grade: { answer, durationMs, verdict }, status: "ready" }

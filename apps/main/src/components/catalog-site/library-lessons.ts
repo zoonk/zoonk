@@ -1,0 +1,95 @@
+import "server-only";
+import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
+import { getLessonHref } from "@/lib/public/public-hrefs";
+import {
+  type PublicLibraryLesson,
+  getPublicLibraryLesson,
+} from "@zoonk/core/library/lessons/get-public-library-lesson";
+
+type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];
+type OutlineLesson = OutlineChapter["lessons"][number];
+
+/** A lesson's own first words, which are all a page draws of it: its opening screen, or its line. */
+export type LessonPicture = {
+  description: string | null;
+  screen: Extract<PublicLibraryLesson["firstScreen"], { kind: "choice" | "text" }> | null;
+};
+
+export type ShownLesson = {
+  href: ReturnType<typeof getLessonHref>;
+  id: string;
+  minutes: number;
+  number: number;
+  picture: LessonPicture;
+  title: string;
+};
+
+/** Up to this many of a list's lessons show how they open; the rest show their number. */
+const PICTURED = 6;
+
+function toPicture(lesson: PublicLibraryLesson | null): LessonPicture {
+  const screen = lesson?.firstScreen;
+
+  return {
+    description: lesson?.description ?? null,
+    screen: screen?.kind === "choice" || screen?.kind === "text" ? screen : null,
+  };
+}
+
+type Placement = { chapter: Pick<OutlineChapter, "slug">; lesson: OutlineLesson; number: number };
+
+/** A chapter's lessons, numbered in it. */
+export function placeLessons(chapter: OutlineChapter): Placement[] {
+  return chapter.lessons.map((lesson, index) => ({ chapter, lesson, number: index + 1 }));
+}
+
+export function readShownLessons({
+  params,
+  placements,
+}: {
+  params: { brandSlug: string; courseSlug: string };
+  placements: readonly Placement[];
+}): Promise<ShownLesson[]> {
+  return Promise.all(
+    placements.map(async ({ chapter, lesson, number }, index) => ({
+      href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
+      id: lesson.id,
+      minutes: lesson.estimatedMinutes,
+      number,
+      picture: toPicture(
+        index < PICTURED ? await getPublicLibraryLesson({ lessonId: lesson.id }) : null,
+      ),
+      title: lesson.title,
+    })),
+  );
+}
+
+/**
+ * The lesson a first screen shows: the first that opens with a question, else with words, else one
+ * that has a line. The rail under it gets that lesson back without what the first screen drew.
+ */
+export function pickSample(lessons: readonly ShownLesson[]): {
+  rail: ShownLesson[];
+  sample: ShownLesson | null;
+} {
+  const sample =
+    lessons.find((lesson) => lesson.picture.screen?.kind === "choice") ??
+    lessons.find((lesson) => lesson.picture.screen) ??
+    lessons.find((lesson) => lesson.picture.description) ??
+    null;
+
+  return {
+    rail: lessons.map((lesson) =>
+      lesson.id === sample?.id
+        ? {
+            ...lesson,
+            picture: {
+              description: lesson.picture.screen ? lesson.picture.description : null,
+              screen: null,
+            },
+          }
+        : lesson,
+    ),
+    sample,
+  };
+}

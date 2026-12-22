@@ -1,6 +1,6 @@
 ---
 name: zoonk-social-post
-description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagram), a launch thread, a carousel, post copy or post images, or to review or update one.
+description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagram), a launch thread, a carousel, post copy or post images, a profile's cover or bio, or to review or update one.
 ---
 
 # Social posts
@@ -9,12 +9,14 @@ A Zoonk post sounds like a person showing a friend something cool: what it is, w
 
 Read [voice](references/voice.md) before drafting and [platforms](references/platforms.md) before choosing lengths, sizes and link placement. Follow [copywriting](../copywriting/SKILL.md) for copy craft and run its [AI tells](../copywriting/references/ai-tells.md) self-check on every draft; this skill only adds what is Zoonk's own.
 
+A profile's cover, bio and other fields follow [profiles](references/profiles.md) instead of the workflow below.
+
 ## Workflow
 
 1. **Find the one thing.** Read what changed: the GitHub release notes, the pull requests behind a feature, and the code and catalogs they touch. Pick the one thing a post shows, from the learner's side: what they can now do, and the problem it solves. A release gets one lead post and a few follow-ups, one feature each; it never gets a changelog.
 2. **Check every claim against the code.** Labels exactly as the app shows them (the `.po` catalogs), numbers from `packages/core`, what needs Plus said plainly. When the code and a draft disagree, the code wins. Never write a feature, label or number the app doesn't have.
 3. **Pick the accounts.** Zoonk's accounts (English for the world, Portuguese for Brazil) and the owner's personal account. The personal one is first person and built only from things the owner has really said or done; when a draft needs a fact you don't have, ask the owner rather than invent one.
-4. **Draft each account and platform in both languages,** with the [voice](references/voice.md). Write the Portuguese as Portuguese, not a translation, with the terms the [Portuguese style guide](../../../packages/i18n/.eloqnt/styleguide.pt.md) uses. Take the example goal from what the app itself suggests in that language (`packages/learn/src/onboarding/entry/use-local-goal-example.ts`): Spanish or the SAT in English, the ENEM in Portuguese. It carries no date, since [no plan has one](../zoonk-design/references/marketing-pages.md).
+4. **Draft each account and platform in both languages,** with the [voice](references/voice.md). Write the Portuguese as Portuguese, not a translation, with the terms the [Portuguese style guide](../../../packages/i18n/.eloqnt/styleguide.pt.md) uses. Take the example goal from what the app itself suggests in that language (the goal box's example in `packages/learn/messages/<language>.po`): Spanish or the SAT in English, the ENEM in Portuguese. It carries no date, since [no plan has one](../zoonk-design/references/marketing-pages.md).
 5. **Choose the media.** The clip when the point is a change (a goal becoming a lesson and a plan); a picture when it's one idea or one answer; a numbers card when the point is a measured result (a faster build, a cheaper task). A launch's lead post gets a clip. Instagram gets the carousel, its second slide standing alone.
 6. **Make the media** as [pictures](references/pictures.md) says: post images, the carousel and the silent clip from the studio that draws the store screenshots, in one style. A detailed measured result is a [numbers card](../zoonk-video/references/numbers-cards.md), and a video with narration or music is a [film](../zoonk-video/SKILL.md).
 7. **Check.** Every claim against the code again; each post's first line said out loud on its own; lengths and link placement against [platforms](references/platforms.md); every image at full size and at 400 px wide, in both languages; alt text that says what the picture shows, including the words in it.
@@ -30,6 +32,7 @@ Finished assets live in the private `zoonk/marketing` repository, one folder per
   README.md                        what it announces, what to check before posting, the Zoonk commit the media was rendered from
   posts-en.md  posts-pt.md         every post per account and platform, its media under it; then what was posted, when, and how it did
   en/  pt/                         final images and clips: <post>-<16x9|4x5>.png, carousel-<n>-4x5.png, <name>-<16x9|4x5|9x16>.mp4
+profiles/                          what every profile says today: its fields and covers, for Zoonk's accounts and the owner's
 ```
 
 The media is drawn again from the Zoonk commit its README names, so a post the studio can't draw yet is added there first.

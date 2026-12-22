@@ -82,7 +82,7 @@ export async function findCompletionLesson({
       language: true,
       planItems: ownExplanationItems(userId),
       sentenceOrdersAttempts: true,
-      skills: { select: { skillId: true } },
+      skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }], select: { skillId: true } },
       steps: {
         ...query.steps,
         include: { mediaAsset: true },
@@ -135,7 +135,12 @@ export async function findOpenedVersion({
     ? await client.attempt.findFirst({
         orderBy: { answeredAt: "desc" },
         select: { step: { select: { version: true } } },
-        where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, step: { lessonId }, userId },
+        where: {
+          ...NOT_MISTAKE_PRACTICE,
+          answeredAt: { gte: since },
+          step: { lessonId, staged: false },
+          userId,
+        },
       })
     : null;
 
@@ -158,12 +163,16 @@ export async function findOpenedVersion({
  */
 export function findSittingVersion({
   client,
+  completions,
+  excusedStepIds = [],
   lessonId,
   places,
   since,
   userId,
 }: {
   client?: TransactionClient;
+  completions: readonly { stepId: string }[];
+  excusedStepIds?: readonly string[];
   lessonId: string;
   places: readonly LessonPlace[];
   since: Date;
@@ -173,7 +182,11 @@ export function findSittingVersion({
     client,
     lessonId,
     since,
-    stepIds: places.map((place) => place.stepId),
+    stepIds: [
+      ...excusedStepIds,
+      ...completions.map((item) => item.stepId),
+      ...places.map((place) => place.stepId),
+    ],
     userId,
   });
 }

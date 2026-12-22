@@ -60,6 +60,7 @@ class AppLinkTest {
             "/settings/privacy" to AppRoute.PrivacySettings,
             "/settings/reminders" to AppRoute.Reminders,
             "/settings/about-you" to AppRoute.AboutYou,
+            "/settings/how-you-learn" to AppRoute.HowYouLearn,
             "/settings/about-you/watch" to AppRoute.ProfileQuestionEdit("watch"),
             "/profile" to AppRoute.Profile,
             "/subscription" to AppRoute.Subscription,

@@ -103,6 +103,7 @@ export function RevealWhenShown({
     const panel = marker.current?.parentElement;
     let frame = 0;
     let isGone = false;
+    let observer: ResizeObserver | undefined;
 
     if (!panel) {
       return;
@@ -119,7 +120,8 @@ export function RevealWhenShown({
         if (fromTop) {
           scrollerOf(panel).scrollTo({ top: 0 });
         } else {
-          reveal(panel, keepWhole);
+          observer = new ResizeObserver(() => reveal(panel, keepWhole));
+          observer.observe(panel);
         }
       });
     });
@@ -127,6 +129,7 @@ export function RevealWhenShown({
     return () => {
       isGone = true;
       cancelAnimationFrame(frame);
+      observer?.disconnect();
 
       if (keepWhole) {
         panel.style.removeProperty("margin-bottom");

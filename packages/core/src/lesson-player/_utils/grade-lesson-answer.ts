@@ -14,7 +14,7 @@ import { type GradedStepAnswer, gradeStepAnswer } from "../grade-step-answer";
 import { type PlayableLanguageStep, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED } from "./check-results";
 
-export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected"> & {
+export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected" | "readings"> & {
   answerText: string | null;
   /** False means not checked, never an incorrect verdict; show the sample answer. */
   checked: boolean;
@@ -214,7 +214,7 @@ function gradeByCode(input: CodeGrade): LessonAnswerVerdict | null {
   return graded
     ? {
         ...graded,
-        checked: true,
+        checked: graded.checked ?? true,
         corrections: [],
         keyPoints: null,
         score: graded.score ?? null,

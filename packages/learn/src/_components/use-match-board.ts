@@ -124,6 +124,7 @@ export function useMatchBoard({
   leftCount,
   onChange,
   onComplete,
+  onProgress,
   reveal,
   rightCount,
   say,
@@ -136,6 +137,7 @@ export function useMatchBoard({
   keys?: boolean;
   leftCount: number;
   onChange?: (matches: number[] | null) => void;
+  onProgress?: (board: FinishedBoard) => void;
   onComplete?: (answer: MatchBoardAnswer) => void;
   reveal?: readonly number[] | null;
   rightCount: number;
@@ -163,6 +165,10 @@ export function useMatchBoard({
     const next = tapCard(board, { index, isPair, side, total });
     const line = moveLine(next.move, next.board);
     setBoard(next.board);
+
+    if (next.move.kind === "pair" || next.move.kind === "miss") {
+      onProgress?.({ misses: next.board.misses, pairs: next.board.pairs });
+    }
 
     if (line) {
       setSaid(line);

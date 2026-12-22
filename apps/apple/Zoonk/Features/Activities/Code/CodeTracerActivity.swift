@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let codeTracer = ActivityRenderer(
     template: "codeTracer", badge: .always(.stepThrough),
-    grade: ActivityExpectedAnswer.grader(CodeTracerFields.self) { .assignment($0.expectedPairs) },
+    expected: { .assignment($0.expectedPairs) },
     explain: { (checked: ActivityChecked, fields: CodeTracerFields) in
       checked.isCorrect
         ? nil
@@ -205,7 +205,7 @@ private struct CodeTracerCanvas: View {
 
     return VStack(alignment: .leading, spacing: 8) {
       LessonRichText(pause.question)
-        .typeStyle(.body.weight(.medium))
+        .activityCheckQuestion()
 
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8
@@ -215,7 +215,7 @@ private struct CodeTracerCanvas: View {
           let mark: ActivityTileMark =
             if isChecked {
               option.id == fields.rightOption(pause)?.id
-                ? .right : isSelected ? .wrong : .dimmed
+                ? .right : isSelected ? .wrong : .plain
             } else {
               isSelected ? .selected : .plain
             }

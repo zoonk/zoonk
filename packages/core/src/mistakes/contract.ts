@@ -3,7 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_EXAM_QUESTIONS } from "../exams/mocks/mock-structure";
 import { answerTimeZoneSchema, itemAnswerInputSchema } from "../learner/contract";
-import { lessonStepAnswerSchema } from "../lesson-player/contract";
+import { lessonStepAnswerSchema, lessonStepCheckInputSchema } from "../lesson-player/contract";
+import { practiceDraftSchema } from "../lesson-player/lesson-place-contract";
 import { studyAnswerInputSchema } from "../sessions/contract";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -69,6 +70,11 @@ export const mistakePracticeInputSchema = z
     mockId: uuidSchema()
       .optional()
       .meta({ description: "An owned finished mock. Its saved goal scopes the run." }),
+    resumePractice: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .optional()
+      .describe("Include the last submitted activity until its result is acknowledged"),
     skillId: uuidSchema()
       .optional()
       .meta({
@@ -82,10 +88,24 @@ export const mistakePracticeInputSchema = z
 export const mistakeIdeasInputSchema = z
   .object({ ...mistakePracticeInputSchema.shape })
   .strict()
-  .omit({ includeAllFormats: true })
+  .omit({ includeAllFormats: true, resumePractice: true })
   .extend({ mistakeId: uuidSchema(), roundId: uuidSchema() })
   .refine(hasOnePracticeScope, practiceScopeMessage)
   .meta({ id: "MistakeIdeasInput" });
+
+export const mistakePlaceInputSchema = z
+  .object({
+    ...mistakeIdeasInputSchema.shape,
+    draft: practiceDraftSchema
+      .nullable()
+      .describe(
+        "Unsubmitted work on the current notebook exercise, or null after continuing from its result",
+      ),
+  })
+  .strict()
+  .refine(hasOnePracticeScope, practiceScopeMessage)
+  .meta({ id: "MistakePlaceInput" });
+export type MistakePlaceInput = z.infer<typeof mistakePlaceInputSchema>;
 
 export const mistakePracticeProgressSchema = z
   .object({
@@ -159,7 +179,14 @@ export const mistakePracticeAnswerInputSchema = z
         ...mistakePracticeAnswerCommon.shape,
         answer: z.union([lessonStepAnswerSchema, z.object({ dontKnow: z.literal(true) }).strict()]),
         attemptId: uuidSchema(),
+        practiceRetry: z
+          .boolean()
+          .optional()
+          .describe(
+            "Replace the work on this round's open practice result without recording another answer.",
+          ),
         stepId: uuidSchema(),
+        usedHelp: lessonStepCheckInputSchema.shape.usedHelp,
       })
       .strict(),
   ])

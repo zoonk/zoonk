@@ -10,9 +10,11 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
+import com.zoonk.android.feature.player.LessonPlayerStore
 import com.zoonk.api.models.MemoryChangeReference
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChangeDecisionInput
 import java.util.UUID
 
 class TutorStore(
@@ -23,13 +25,36 @@ class TutorStore(
     val setRegion: suspend (goalId: UUID, region: String?) -> MutationResult<Unit>,
     val setContentCountry: suspend (goalId: UUID, country: String) -> MutationResult<Unit>,
     val setHomeCountry: suspend (CountryChoice) -> Boolean,
+    private val player: LessonPlayerStore? = null,
     val decidePlanChange: suspend (goalId: UUID, PlanChange, PathPlanChangeDecisionInput.Status) -> MutationResult<PlanChange>,
 ) {
     /** Before its first question a conversation reads as an empty thread, so a sent one can be added to it. */
     val threads: KeyedResources<TutorThreadKey, TutorThread> =
-        cache.keyed(Audience.SignedIn, setOf(DataDomain.UserSubscription)) { session, key ->
+        cache.keyed(Audience.SignedIn, setOf(DataDomain.UserSubscription, DataDomain.LearningProfile)) { session, key ->
             api.thread(key, cursor = null, session) ?: TutorThread.Empty
         }
+
+    suspend fun decideTeachingChange(
+        key: TutorThreadKey,
+        turn: TutorTurn,
+        input: TeachingChangeDecisionInput,
+    ) = cache.mutate(
+        invalidating = setOf(DataDomain.LearningProfile, DataDomain.LearnerModel),
+        replacing = { decision ->
+            val thread = threads[key]
+            val page = thread.state.value.value
+            val updated = page?.updating(turn.id) { it.copy(figure = decision.figure, teachingChange = decision.change) }
+            val lessonId =
+                when (key) {
+                    is TutorThreadKey.Lesson -> key.lessonId
+                    is TutorThreadKey.Step -> key.lessonId
+                    else -> null
+                }
+            val step = turn.stepId ?: (key as? TutorThreadKey.Step)?.stepId
+            val drawing = if (lessonId != null && step != null) player?.replacingDrawing(lessonId, step, decision) else null
+            listOfNotNull(updated?.let { thread.replacing(it) }, drawing)
+        },
+    ) { session -> api.decideTeachingChange(requireNotNull(turn.teachingChange).id, input, session) }
 
     /** Each goal's buddy conversations, by goal id; a guest's list is never read. */
     val conversations: KeyedResources<String, BuddyConversationList> =

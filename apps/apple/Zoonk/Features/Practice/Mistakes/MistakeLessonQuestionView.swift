@@ -20,7 +20,7 @@ struct MistakeLessonQuestionView: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.spokenAnswerRecording) private var recording
   @State private var state: LessonPlayerState
-  @State private var work = ActivityWork()
+  @State private var work: ActivityWork
   @State private var prompt = LessonPromptAudio()
   @State private var soundOwner = UUID().uuidString
   @State private var cantTalk = LessonTodayChoices.standard.isChosenToday(.cantTalk)
@@ -60,12 +60,25 @@ struct MistakeLessonQuestionView: View {
     self.answered = answered
     self.disputable = disputable
     self.next = next
-    _state = State(initialValue: LessonPlayerState(lessonId: replay.lessonId, steps: [replay.step]))
+    var opening = LessonPlayerState(lessonId: replay.lessonId, steps: [replay.step])
+    opening.startPractice(draft: entry.draft)
+    if let submitted = entry.submitted, let result = submitted.grade.lessonResult {
+      opening.select(.activity(submitted.answer), for: replay.step.id)
+      opening.showReplayResult(replay.step.id, result: result)
+      _grade = State(initialValue: submitted.grade)
+    }
+    _state = State(initialValue: opening)
+    let template: String? =
+      if case .activity(let content) = replay.step.content, content.practice != nil {
+        content.template
+      } else { nil }
+    _work = State(initialValue: ActivityWork(template: template, fields: entry.draft?.work ?? [:]))
   }
 
   private var context: LessonStepContext {
     LessonStepContext(
-      lessonId: replay.lessonId, answer: state.currentAnswer, result: state.currentResult,
+      lessonId: replay.lessonId, answer: state.currentAnswer,
+      result: state.currentResult,
       isLocked: state.phase != .playing, waitsForPicture: false,
       select: { state.select($0, for: replay.step.id) }, resolveSpoken: resolveSpoken,
       check: canCheck ? check : nil,
@@ -114,6 +127,7 @@ struct MistakeLessonQuestionView: View {
   private func goOn() {
     isExplaining = false
     dispute?.release()
+    if replay.step.practice != nil { practice.savePlace(nil, mistakeId: entry.mistakeId, run: run) }
     next()
   }
 
@@ -177,6 +191,13 @@ struct MistakeLessonQuestionView: View {
       content(.screen)
     } response: {
       content(.turn)
+      if grade == nil {
+        PracticeHints(state: state, next: { state.nextHint() }) {
+          state.usedHint(on: replay.step.id)
+          state.select(.activity(.solution), for: replay.step.id)
+          check()
+        }
+      }
 
       if case .spokenAnswer(let content, _) = replay.step.content,
         let heard = state.currentResult?.heard, dispute?.isDisputed != true
@@ -195,6 +216,12 @@ struct MistakeLessonQuestionView: View {
       actionRow
     }
     .environment(work)
+    .onChange(of: work.fields) { state.editPractice(work: work.fields) }
+    .onChange(of: state.drafts[replay.step.id]) { _, draft in
+      if let draft, state.phase == .playing {
+        practice.savePlace(draft, mistakeId: entry.mistakeId, run: run)
+      }
+    }
     .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
     .environment(recordInBar)
     .trackQuestionTime($shownAt)
@@ -239,7 +266,19 @@ struct MistakeLessonQuestionView: View {
 
   private var actionRow: some View {
     PracticeActionRow {
-      if grade == nil {
+      if grade?.answerId != nil, case .activity(let content) = replay.step.content,
+        content.practice != nil
+      {
+        PracticeRetryButton {
+          isExplaining = false
+          state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
+          work = ActivityWork(template: content.template, fields: [:])
+          grade = nil
+          attemptId = UUID().uuidString.lowercased()
+          sentDuration = nil
+          failures = 0
+        }
+      } else if grade == nil, replay.step.practice == nil {
         PracticeNotSureButton(
           drill: entry.drill,
           freeResponse: [.typedAnswer, .spokenAnswer, .fillBlank].contains(replay.step.kind)
@@ -260,7 +299,12 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
+      } else if let next = state.practiceAdvance {
+        PracticeMainButton(title: next.title) {
+          state.select(.activity(next.answer), for: replay.step.id)
+        }.practiceFocus(.check)
       } else if let record = recordInBar.button, !speechChecking {
+        recordInBar.resendButton
         record
           .practiceMainAction()
       } else {
@@ -311,6 +355,7 @@ struct MistakeLessonQuestionView: View {
         if busy { checking() } else if grade == nil { failed() }
       }
     )
+    .id(state.rounds[replay.step.id])
     .environment(\.lessonLanguage, replay.targetLanguage)
   }
 
@@ -353,7 +398,9 @@ struct MistakeLessonQuestionView: View {
         try await practice.api.answerLessonMistake(
           token: identity.bearerToken, mistakeId: entry.mistakeId, stepId: replay.step.id,
           answer: answer, durationMs: sentDuration ?? 0,
-          attemptId: attemptId, run: run)
+          attemptId: attemptId, run: run,
+          usedHelp: state.helped.contains(replay.step.id) ? true : nil,
+          practiceRetry: state.practicingAgain ? true : nil)
       })
     {
     case .done(let result):

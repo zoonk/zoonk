@@ -85,6 +85,7 @@ export async function exportCurrentUserData() {
     profileAnswers,
     conditions,
     learningProfile,
+    sayings,
   ] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       select: {
@@ -116,6 +117,7 @@ export async function exportCurrentUserData() {
     prisma.profileAnswer.findMany({ orderBy: { question: "asc" }, where: { userId } }),
     prisma.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
     readLearningProfile(userId),
+    prisma.learnerSaying.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
   const { emailVerified, ...accountFields } = account;
@@ -141,7 +143,6 @@ export async function exportCurrentUserData() {
     goals,
     language,
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
-    learningNeeds: learningProfile?.learningNeeds ?? [],
     memory,
     newsletter,
     profile,
@@ -152,6 +153,7 @@ export async function exportCurrentUserData() {
       version,
     })),
     progress: { daily: dailyProgress, learningEvents, totals: progress },
+    sayings,
     start,
     study,
     usage,

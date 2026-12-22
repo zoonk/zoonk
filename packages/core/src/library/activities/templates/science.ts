@@ -33,7 +33,7 @@ const processStepSchema = z
 export const processOrderTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Arrange the steps of a process in order, like photosynthesis, and learn why each needs the one before. Steps are written in their true order; the player shuffles them. Fills: the steps, an icon for each from the allowed Lucide names and why each step comes after the previous one.",
+    "Assemble a sequence from shuffled parts. Arrange workflow stages to show progression or rebuild a process from dependent steps. Give each piece a concrete situation. When stage names would give away the order, keep them for the feedback and put only the evidence on the pieces. Ask for the direction in the prompt. Only one order may work. Steps are written in their true order; the player shuffles them. Fills: the steps, an icon for each from the allowed Lucide names and why each step comes after the previous one.",
   expected: (fields) => ({ ids: fields.steps.map((step) => step.id), kind: "order" }),
   fields: z
     .object({
@@ -42,6 +42,10 @@ export const processOrderTemplate = defineActivityTemplate({
     .strict(),
   id: "processOrder",
   needsData: false,
+  presentation: {
+    exercise: "Shuffled pieces with text and icons.",
+    result: "Correct sequence and comparison with submitted order.",
+  },
   verify: (fields) =>
     fields.steps
       .slice(1)
@@ -117,6 +121,10 @@ export const moleculeBuilderTemplate = defineActivityTemplate({
   fields: moleculeFields,
   id: "moleculeBuilder",
   needsData: false,
+  presentation: {
+    exercise: "Formula and loose atoms to bond.",
+    result: "Bond completion and result.",
+  },
   value: (fields) => {
     const counts = parseMolecularFormula(fields.formula);
     return counts ? countBonds(counts) : null;

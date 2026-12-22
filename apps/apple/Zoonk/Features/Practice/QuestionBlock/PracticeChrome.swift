@@ -287,7 +287,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
         VStack(spacing: 0) {
           if band != nil, let note {
             noteLines(note)
-              .barNoteInBar()
+              .cappedBarNote()
               .barNoteBackdrop(overVerdict: true, hairline: hasMoreBelow)
           }
 
@@ -491,6 +491,19 @@ private struct PracticeFocusTag: ViewModifier {
     } else {
       content
     }
+  }
+}
+
+struct PracticeRetryButton: View {
+  private static let tryAgain = LocalizedStringResource(
+    "Try again", table: "Player",
+    comment: "Repeat a completed practice without changing the original answer")
+
+  let action: () -> Void
+
+  var body: some View {
+    PracticeSecondaryButton(title: Self.tryAgain, icon: nil, isTight: true, action: action)
+      .containerValue(\.isBarOwnLine, true)
   }
 }
 

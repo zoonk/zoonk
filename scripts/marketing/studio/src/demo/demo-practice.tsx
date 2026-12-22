@@ -6,6 +6,7 @@ import {
 } from "@zoonk/learn/feedback/content-feedback-provider";
 import { LevelResult } from "@zoonk/learn/language/level-test/level-test-results";
 import { MockReview } from "@zoonk/learn/mock/mock-review";
+import { OnboardingPage, OnboardingTask } from "@zoonk/learn/onboarding/onboarding-frame";
 import { TestOutRun } from "@zoonk/learn/questions/test-out-run";
 import {
   type DemoLevelStory,
@@ -22,22 +23,24 @@ const feedback: ContentFeedbackAdapters = {
 };
 
 /** The level test's result as it ends: the levels found and what the plan skips for them. */
-export function DemoLevel({ level }: { level: DemoLevelStory }) {
+export function DemoLevel({ back, level }: { back: string; level: DemoLevelStory }) {
   return (
-    <div>
-      <LevelResult
-        failed={false}
-        onDone={() => null}
-        onStartLesson={() => null}
-        onTestOut={() => null}
-        onUndo={unsaved}
-        onboarding={false}
-        pressed={null}
-        result={level.result}
-        targetLanguage={level.targetLanguage}
-        testOutLevel={null}
-      />
-    </div>
+    <OnboardingPage backHref={back}>
+      <OnboardingTask>
+        <LevelResult
+          failed={false}
+          onDone={() => null}
+          onStartLesson={() => null}
+          onTestOut={() => null}
+          onUndo={unsaved}
+          onboarding={false}
+          pressed={null}
+          result={level.result}
+          targetLanguage={level.targetLanguage}
+          testOutLevel={null}
+        />
+      </OnboardingTask>
+    </OnboardingPage>
   );
 }
 
@@ -58,11 +61,11 @@ export function DemoMockReview({ review }: { review: DemoReviewStory }) {
 }
 
 /** A test-out's result: the lessons of a part the learner already knew, skipped. */
-export function DemoTestOut({ testOut }: { testOut: DemoTestOutStory }) {
+export function DemoTestOut({ back, testOut }: { back: string; testOut: DemoTestOutStory }) {
   return (
     <div>
       <TestOutRun
-        closeHref="/"
+        closeHref={back}
         onAnswer={unsaved}
         onFinish={() => Promise.resolve(null)}
         onUndo={unsaved}

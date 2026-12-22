@@ -2,78 +2,47 @@ import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
-import { StartFreeNote } from "@/components/public/start-free-note";
 import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
-import {
-  type FeatureSlug,
-  type SolutionSlug,
-  getFeatureHref,
-  getSolutionHref,
-} from "@/lib/public/marketing-pages";
-import { type PlateName } from "@/lib/public/plate-stills";
+import { type FeatureSlug, type SolutionSlug, getSolutionHref } from "@/lib/public/marketing-pages";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/public/structured-data";
+import { SOLUTION_LOOKS } from "@/lib/public/tones";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { type ReactNode } from "react";
-import { Cell, type CellSpan, CellsSection } from "./feature-cells";
-import { GoalTree } from "./goal-tree";
-import { IdeaSection } from "./idea-section";
-import { INDEX_NOTE_ID, IndexHero } from "./index-hero";
+import { RelatedPosters } from "./feature-posters";
+import { type Idea, IdeaSection } from "./idea-section";
 import { getFeatureNames, getSolutionNames } from "./marketing-names";
 import { MarketingQuestions } from "./marketing-questions";
 import { type MarketingQuestion } from "./pages/shared-questions";
-import { Plate, Statement } from "./site-pieces";
 import "@/components/public/public-site.css";
-import "@/components/public/public-site-solutions.css";
-import "@/components/public/public-site-pages.css";
+import "@/components/public/public-solutions.css";
 
-/** One of a solution page's four ideas: its label, its headline, one sentence and the feature it leads to. */
-type SolutionIdea = {
-  feature: FeatureSlug;
-  headline: string;
-  label: string;
-  lead: string;
-  /** The scene beside the words: what the learner did, then what they got. */
-  scene: ReactNode;
-};
-
-/** A cell under "Also in your plan": a feature, its line and the real screen that shows it. */
-type SolutionCell = {
-  alt: string;
-  /** A card-like screen (a certificate, a setting) sits in the middle of a taller row's plate. */
-  center?: boolean;
-  feature: FeatureSlug;
-  plate: PlateName;
-  what: string;
-};
+/** One idea of a solution page, which leads to the feature that does it. */
+type SolutionIdea = Omit<Idea, "id" | "link"> & { feature: FeatureSlug };
 
 export type SolutionContent = {
-  /** A third of the row each for three cells, half for two. */
-  also: { cells: readonly SolutionCell[]; span: CellSpan };
+  /** The features under "Also in your plan". */
+  also: readonly FeatureSlug[];
+  /** The page's last line, over the closing goal box. */
+  closing: ReactNode;
   description: string;
-  examples: readonly [string, string, string, string];
-  ideas: readonly [SolutionIdea, SolutionIdea, SolutionIdea, SolutionIdea];
-  /** Zu's face on the closing band. */
+  /** The goal in the closing box. */
+  example: string;
+  /** The first screen: its words, its goal box and the product at work (`poster-hero.tsx`). */
+  hero: ReactNode;
+  ideas: readonly SolutionIdea[];
+  /** Zu's mood on the closing field. */
   mood: BuddyExpression;
-  /** The H1, with its one highlighted phrase in `<em>`. */
-  promise: ReactNode;
+  /** The paper field after the first screen: the problem in two sentences (`Say`), or the page's own. */
+  problem: ReactNode;
   questions: readonly MarketingQuestion[];
-  statement: ReactNode;
   /** The search result's and the browser tab's title, whole. */
   title: string;
 };
-
-const NUMBERS = ["01", "02", "03", "04"] as const;
-
-/** A headline's sentence that starts its own line on a laptop. */
-export const line = (chunks: ReactNode) => <span className="st-line">{chunks}</span>;
-
-/** A statement's ink sentences; the rest of it is faint. */
-export const ink = (chunks: ReactNode) => <b>{chunks}</b>;
 
 export async function getSolutionMetadata({
   content,
@@ -93,33 +62,6 @@ export async function getSolutionMetadata({
   };
 }
 
-async function AlsoInYourPlan({ also }: { also: SolutionContent["also"] }) {
-  const [t, features] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
-
-  return (
-    <CellsSection
-      id="also-title"
-      title={t({
-        description:
-          "Heading over a solution page's last features: more of what a study plan includes.",
-        message: "Also in your plan",
-      })}
-    >
-      {also.cells.map((cell) => (
-        <Cell
-          href={getFeatureHref(cell.feature)}
-          key={cell.feature}
-          name={features[cell.feature].name}
-          span={also.span}
-          what={cell.what}
-        >
-          <Plate alt={cell.alt} center={cell.center} name={cell.plate} />
-        </Cell>
-      ))}
-    </CellsSection>
-  );
-}
-
 export async function SolutionPage({
   content,
   slug,
@@ -134,51 +76,55 @@ export async function SolutionPage({
     getFeatureNames(),
   ]);
 
-  const name = names[slug].name;
-  const example = content.examples[0];
+  const { name } = names[slug];
+  const pathname = getSolutionHref(slug);
+  const { tone } = SOLUTION_LOOKS[slug];
 
   const jsonLd = [
     breadcrumbJsonLd([
       { name: t("Solutions"), url: getLocalizedUrl({ href: "/solutions", language: locale }) },
-      { name, url: getLocalizedUrl({ href: getSolutionHref(slug), language: locale }) },
+      { name, url: getLocalizedUrl({ href: pathname, language: locale }) },
     ]),
     faqJsonLd(content.questions),
   ];
 
   return (
     <PublicPage
-      closing={<SiteClosing example={example} mood={content.mood} />}
+      closing={
+        <SiteClosing
+          example={content.example}
+          mood={content.mood}
+          title={content.closing}
+          tone={tone}
+        />
+      }
       ownStart
-      pathname={getSolutionHref(slug)}
-      rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
+      pathname={pathname}
+      tone={tone}
     >
       <JsonLd items={jsonLd} />
       <PublicViewTracker contentId={slug} page="solution" />
 
-      <IndexHero example={example} name={name} title={content.promise}>
-        <GoalTree
-          examples={content.examples.map((words) => ({ id: words, words }))}
-          formId="goal"
-          label={t("Examples")}
-          note={<StartFreeNote />}
-          noteId={INDEX_NOTE_ID}
-        />
-      </IndexHero>
+      {content.hero}
+      {content.problem}
 
-      <Statement>{content.statement}</Statement>
-
-      {content.ideas.map((idea, index) => (
+      {content.ideas.map(({ feature, ...idea }, index) => (
         <IdeaSection
           flip={index % 2 === 1}
-          idea={{ ...idea, link: { name: features[idea.feature].name, slug: idea.feature } }}
-          key={idea.feature}
-          number={NUMBERS[index] ?? ""}
+          idea={{ ...idea, id: feature, link: { name: features[feature].name, slug: feature } }}
+          key={feature}
         />
       ))}
 
-      <AlsoInYourPlan also={content.also} />
-
       <MarketingQuestions questions={content.questions} />
+      <RelatedPosters
+        slugs={content.also}
+        title={t({
+          description:
+            "Heading over a solution page's last features: more of what a study plan includes.",
+          message: "Also in your plan",
+        })}
+      />
     </PublicPage>
   );
 }

@@ -3,13 +3,19 @@ package com.zoonk.android.feature.activities
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
+import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.ActivityRoundedAnswer
 
 /** [Explore] draws the canvas on an explanation screen: nothing to answer, and [ActivityProps.expected] is the solved end state when the template checks only that. */
@@ -47,13 +53,24 @@ data class ActivityProps(
     val takeNumberKeys: (((Int) -> Boolean)?) -> Unit = {},
     val roundedAnswer: ActivityRoundedAnswer? = null,
     val onComplete: (ActivityAnswer) -> Unit = onAnswerChange,
+    val step: com.zoonk.android.feature.player.model.LessonStep? = null,
+    val preview: Boolean = false,
+    val showsDebrief: Boolean = false,
     val stepId: String = "",
     val navigator: AppNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
+    val readings: ActivityReadings? = null,
 ) {
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore
 }
+
+enum class CanvasQuestion { Waiting, Editing, Ready }
+
+val LocalCanvasQuestion = staticCompositionLocalOf<MutableState<CanvasQuestion>?> { null }
+
+@Composable
+fun rememberCanvasQuestion(screen: Any) = remember(screen) { mutableStateOf(CanvasQuestion.Waiting) }
 
 data class ActivityBadge(
     @StringRes val label: Int,
@@ -86,16 +103,32 @@ class ActivityExplain(
     val content: @Composable (ActivityChecked) -> Unit,
 )
 
-/**
- * Main's `ActivityRenderer`: a template's canvas, its badge, whether its check comes before the
- * canvas, whether it shows its data's source, what a number key picks on its canvas (picking
- * the current answer again clears it), and what its check says in Explain ([explain]). The frame
- * draws everything else.
- */
 class ActivityRenderer(
     val badge: (ActivityStepContent) -> ActivityBadge?,
     val canvas: @Composable (ActivityProps) -> Unit,
-    val showsData: (ActivityStepContent) -> Boolean = { false },
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
     val explain: ActivityExplain? = null,
+    val practice: PracticeTool = PracticeTool(),
+    val numericQuestionAsTitle: (ActivityStepContent) -> Boolean = { false },
+)
+
+class PracticeTool(
+    val sandbox: Boolean = false,
+    val solution: ((ActivityStepContent) -> ActivityAnswer?)? = null,
+    val read: (StepContent.Activity, ActivityAnswer?) -> PracticeReading? = { _, _ -> null },
+    val retry: (ActivityStepContent, ActivityAnswer) -> ActivityAnswer? = { _, _ -> null },
+    val numeric: ((ActivityStepContent, Map<String, Double>, String?) -> Double?)? = null,
+    val title: @Composable (ActivityProps) -> String? = { null },
+    val feedback: (@Composable (ActivityProps, @Composable () -> Unit) -> Unit)? = null,
+)
+
+data class PracticeReading(
+    val ready: Boolean,
+    val distance: Double,
+    val turn: PracticeTurn? = null,
+)
+
+data class PracticeTurn(
+    @StringRes val label: Int,
+    val answer: ActivityAnswer,
 )

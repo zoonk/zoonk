@@ -6,6 +6,9 @@ import { type DemoReviewStory } from "../demo/demo-practice-story";
 
 const REMAINING_MS = 222_000;
 
+/** The Android app parses these as UUIDs and refuses anything else. */
+const ID = "00000000-0000-4000-8000-000000000e01";
+
 const population = {
   de: "Einwohner",
   en: "Population",
@@ -47,7 +50,7 @@ export function timed({ review, sections }: DemoReviewStory, locale?: SupportedL
       question,
       select: null,
       set: null,
-      skillId: "skill",
+      skillId: ID,
       unit: null,
       visual: null,
     }),
@@ -57,7 +60,7 @@ export function timed({ review, sections }: DemoReviewStory, locale?: SupportedL
 
   const mock: MockView = {
     adapt: null,
-    blockId: "demo",
+    blockId: ID,
     brainPower: 0,
     breakUntil: null,
     ceremony: null,
@@ -90,15 +93,15 @@ export function timed({ review, sections }: DemoReviewStory, locale?: SupportedL
     examName: null,
     examQuestions: questions.length,
     fullLength: false,
-    goalId: "demo",
+    goalId: ID,
     leftOut: [],
     minutes,
     missionMoment: null,
     mistakes: [],
-    mockId: "mock",
+    mockId: ID,
     number: 2,
     passMarks: null,
-    planItemId: "mock-item",
+    planItemId: ID,
     practiceAvailable: false,
     purpose: "planned",
     questions: questions.length,

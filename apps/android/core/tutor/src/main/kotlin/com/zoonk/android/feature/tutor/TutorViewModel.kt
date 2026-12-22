@@ -32,6 +32,9 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecisionInput
+import com.zoonk.api.models.TutorFigure
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +44,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Clock
 import java.util.UUID
 import kotlin.math.min
@@ -371,6 +375,73 @@ class TutorViewModel internal constructor(
         }
     }
 
+    internal suspend fun followFigure(
+        id: String,
+        figure: TutorFigure,
+    ) {
+        val session = sessions.current ?: return
+        withTimeoutOrNull(120_000L) {
+            while (session == sessions.current && turns?.find { it.id == id }?.figure == figure) {
+                delay(2_000)
+                val fresh =
+                    try {
+                        api.question(id, session)
+                    } catch (error: ApiException) {
+                        if (error.error == ApiError.Unauthorized) sessions.expire(session)
+                        continue
+                    }
+                if (sessions.current != session) return@withTimeoutOrNull
+                update(id) { old ->
+                    if (old.figure != figure || fresh.figure?.id != figure.id) {
+                        old
+                    } else {
+                        old.copy(
+                            figure = fresh.figure,
+                            teachingChange =
+                                old.teachingChange?.copy(
+                                    canApply =
+                                        fresh.teachingChange?.canApply == true,
+                                ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    internal fun decideTeachingChange(turn: TutorTurn) {
+        val change = turn.teachingChange ?: return
+        val id = change.id
+        if (id in state.value.decidingChanges || turns?.find { it.id == turn.id }?.teachingChange != change) return
+        val status =
+            when (change.status) {
+                TeachingChange.Status.APPLIED -> {
+                    TeachingChangeDecisionInput.Status.UNDONE
+                }
+
+                TeachingChange.Status.PROPOSED, TeachingChange.Status.UNDONE -> {
+                    if (!change.canApply) return
+                    TeachingChangeDecisionInput.Status.APPLIED
+                }
+
+                else -> {
+                    return
+                }
+            }
+        val started = visit.number
+        mutableState.update { it.copy(decidingChanges = it.decidingChanges + id, failedDecisions = it.failedDecisions - id) }
+        viewModelScope.launch {
+            val result = store.decideTeachingChange(scope.thread, turn, TeachingChangeDecisionInput(status))
+            mutableState.update {
+                val failed = result is MutationResult.Failed && visit.number == started
+                it.copy(
+                    decidingChanges = it.decidingChanges - id,
+                    failedDecisions = if (failed) it.failedDecisions + id else it.failedDecisions,
+                )
+            }
+        }
+    }
+
     fun decidePlanChange(
         change: PlanChange,
         status: PathPlanChangeDecisionInput.Status,
@@ -611,6 +682,17 @@ class TutorViewModel internal constructor(
                         text = event.answer
                         update(id) { it.copy(answer = text) }
                         mutableState.update { it.copy(streamed = it.streamed - id) }
+                    }
+
+                    is TutorAnswerEvent.Teaching -> {
+                        update(id) { it.copy(teachingChange = event.change) }
+                        if (event.change.status == TeachingChange.Status.APPLIED) {
+                            cache.invalidate(setOf(DataDomain.LearningProfile, DataDomain.LearnerModel), except = setOf(thread))
+                        }
+                    }
+
+                    is TutorAnswerEvent.Drawing -> {
+                        update(id) { it.copy(figure = event.figure) }
                     }
 
                     is TutorAnswerEvent.Proposed -> {

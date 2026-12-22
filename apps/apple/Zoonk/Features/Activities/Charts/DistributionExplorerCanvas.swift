@@ -25,7 +25,7 @@ struct DistributionExplorerFields: Decodable, Hashable, Sendable {
     }
   }
 
-  struct Interval: Decodable, Hashable, Sendable {
+  struct Interval: Codable, Hashable, Sendable {
     var from: Double
     var to: Double
   }
@@ -61,6 +61,19 @@ enum DistributionModel {
     _ range: DistributionExplorerFields.Interval
   ) -> Double {
     (cumulative(distribution, range.to) - cumulative(distribution, range.from)) * 100
+  }
+
+  static func percentText(_ value: Double, check: ActivityCheck?, places: Int?) -> String {
+    let digits: Int
+    if let places {
+      digits = places
+    } else if case .numeric(_, let answer, let tolerance, _, _, _, _) = check {
+      digits = exactFractionDigitsFor(expected: answer, tolerance: tolerance)
+    } else {
+      digits = 1
+    }
+    return ActivityNumberFormat.format(
+      value, unit: "%", digits: digits, rounding: .toNearestOrAwayFromZero)
   }
 
   static func farEnds(_ distribution: DistributionExplorerFields.Distribution)
@@ -158,7 +171,11 @@ struct DistributionExplorerCanvas: View {
   init(context: ActivityCanvasContext, fields: DistributionExplorerFields) {
     self.context = context
     self.fields = fields
-    _handles = ActivityState(wrappedValue: fields.handles, "handles")
+    var start = context.answer?.kind == "revealed" ? fields.target : fields.handles
+    if let values = context.answer?.positions, let from = values["from"], let to = values["to"] {
+      start = .init(from: from, to: to)
+    }
+    _handles = ActivityState(wrappedValue: start, "handles")
   }
 
   private var isChecked: Bool {
@@ -174,8 +191,9 @@ struct DistributionExplorerCanvas: View {
     DistributionModel.snapped(DistributionModel.domain(fields), step: step)
   }
 
-  private func percentText(_ value: Double) -> String {
-    ActivityNumberFormat.format(value, unit: "%", digits: 1)
+  private func percentText(_ value: Double, isTail: Bool = false) -> String {
+    DistributionModel.percentText(
+      value, check: context.check, places: isTail ? 2 : context.roundedAnswer?.places)
   }
 
   var body: some View {
@@ -304,7 +322,7 @@ struct DistributionExplorerCanvas: View {
   }
 
   private func tail(_ share: Double) -> some View {
-    Text(verbatim: percentText(share))
+    Text(verbatim: percentText(share, isTail: true))
       .typeStyle(.small.monospacedDigit())
       .foregroundStyle(.mutedForeground)
       .chartsLabelHalo()
@@ -331,19 +349,15 @@ struct DistributionExplorerCanvas: View {
           localized:
             "\(ActivityNumberFormat.format(value, unit: fields.unit)). \(percentText(between)) between the handles.",
           table: "ActivitiesCharts"),
-        isEnabled: !isChecked
+        isEnabled: !isChecked,
+        drag: { point in
+          if let raw: Double = proxy.value(atX: point.x - plot.minX) {
+            move(key, to: raw, range: range)
+          }
+        }
       ) { steps in
         move(key, to: value + Double(steps) * step, range: range)
       }
-      .gesture(
-        DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-          .onChanged { drag in
-            if let raw: Double = proxy.value(atX: drag.location.x - plot.minX) {
-              move(key, to: raw, range: range)
-            }
-          },
-        isEnabled: !isChecked
-      )
       .position(x: x, y: plot.maxY - (crowded ? 44 : 0))
   }
 
@@ -362,7 +376,10 @@ struct DistributionExplorerCanvas: View {
     handles = next
 
     if case .numeric = context.check {
-      context.setAnswer(.numeric(DistributionModel.percent(fields.distribution, next)))
+      context.setAnswer(
+        context.isPractice
+          ? .controls(["from": next.from, "to": next.to])
+          : .numeric(DistributionModel.percent(fields.distribution, next)))
     }
   }
 
@@ -383,7 +400,7 @@ struct DistributionExplorerCanvas: View {
 
     let shares = String(
       localized:
-        "\(percentText(between)) of values fall between \(ActivityNumberFormat.format(handles.from, unit: fields.unit)) and \(ActivityNumberFormat.format(handles.to, unit: fields.unit)), \(percentText(below)) below and \(percentText(above)) above.",
+        "\(percentText(between)) of values fall between \(ActivityNumberFormat.format(handles.from, unit: fields.unit)) and \(ActivityNumberFormat.format(handles.to, unit: fields.unit)), \(percentText(below, isTail: true)) below and \(percentText(above, isTail: true)) above.",
       table: "ActivitiesCharts")
 
     return [shape, shares].joinedSentences()

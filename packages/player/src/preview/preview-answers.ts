@@ -1,4 +1,5 @@
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
+import { showAssignment } from "@zoonk/core/library/activities/activity-templates";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { segmentArrangeWords } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type LessonPlayerAnswer, type PlayableLanguageStep } from "../lesson/lesson-player-types";
@@ -99,4 +100,8 @@ export function missedAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | nu
   }
 
   return null;
+}
+
+export function shownPreviewStep(step: PlayableLibraryStep) {
+  return step.kind === "activity" ? { ...step, content: showAssignment(step.content, "pt") } : step;
 }

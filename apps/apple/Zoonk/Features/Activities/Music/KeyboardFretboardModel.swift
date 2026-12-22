@@ -112,6 +112,15 @@ enum KeyboardFretboard {
     pitches.contains(pitch) ? pitches.filter { $0 != pitch } : (pitches + [pitch]).sorted()
   }
 
+  static func changesOneHalfStep(start: [Int], target: [Int]) -> Bool {
+    let removed = start.filter { !target.contains($0) }
+    let added = target.filter { !start.contains($0) }
+    guard removed.count == 1, added.count == 1 else { return false }
+
+    let distance = abs(removed[0] - added[0])
+    return distance == 1 || distance == MusicNotes.octave - 1
+  }
+
   static func answeringMarks(pressed: [Int], start: [Int]) -> [Int: NoteMarkKind] {
     var marks: [Int: NoteMarkKind] = [:]
 

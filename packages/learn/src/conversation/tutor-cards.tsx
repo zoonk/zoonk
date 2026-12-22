@@ -7,6 +7,8 @@ import { type ComponentProps, createContext } from "react";
 import { type DecideTutorPlanChange, type TutorPlanChange } from "./tutor-plan-change";
 import { type TutorToolActions, type TutorToolOfferCard } from "./tutor-tool-offer";
 
+export const TUTOR_CARD_WIDTH_CLASS = "w-full max-w-130";
+
 export const TutorActionVariant = createContext<"default" | "outline" | null>(null);
 
 const planChangeCard = createOnDemand(() => import("./tutor-plan-change"));

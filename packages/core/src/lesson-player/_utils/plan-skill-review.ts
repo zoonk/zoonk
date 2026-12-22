@@ -64,6 +64,23 @@ function toFirstAnswers(answers: readonly RunAnswer[]) {
   return [...new Map(screens.toReversed()).values()];
 }
 
+/** Direct retrieval still trains its skill. Never infer it from another answer after exploration or reveal. */
+export function fallbackSkillIds({
+  steps,
+  firstSkillId,
+  completedStepIds,
+  planSkillIds,
+}: {
+  steps: CompletionStep[];
+  firstSkillId: string | undefined;
+  completedStepIds: ReadonlySet<string>;
+  planSkillIds: readonly string[];
+}) {
+  const unscored = steps.filter((step) => step.explore || completedStepIds.has(step.id));
+  const excluded = new Set(unscored.map((step) => step.skillId ?? firstSkillId));
+  return planSkillIds.filter((id) => !excluded.has(id));
+}
+
 function getSkillsToReview({
   answers,
   planSkillIds,

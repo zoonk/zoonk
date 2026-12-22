@@ -139,7 +139,7 @@ private const val FUTURE_CANVAS_ID = "00000000-0000-4000-8000-000000000002"
 
 private val FUTURE_CANVAS =
     """
-    {"id":"$FUTURE_CANVAS_ID","position":1,"imagePending":false,"kind":"activity",
+    {"id":"$FUTURE_CANVAS_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
      "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
      "fields":{"cells":[1,2,3]}}}
     """.trimIndent()

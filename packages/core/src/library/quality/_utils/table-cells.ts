@@ -48,7 +48,7 @@ function describeCell(observation: DataObservation): string {
 }
 
 /** Each point is the one cell it names, never a cell found by its value. */
-export function readCell({
+export function readObservation({
   id,
   table,
   what,
@@ -56,7 +56,7 @@ export function readCell({
   id: string;
   table: ConfirmedDataTable;
   what: string;
-}): CellRead {
+}): { ok: true; observation: DataObservation } | { ok: false; problem: string } {
   const observation = table.observations.find((candidate) => candidate.id === id);
 
   if (!observation) {
@@ -72,6 +72,19 @@ export function readCell({
       problem: `${what} shows cell "${id}" (${describeCell(observation)}), which table "${table.id}" publishes as ${observation.status} ("${observation.printed}"): leave that point out, since a missing figure is never drawn as a number.`,
     };
   }
+
+  return { observation, ok: true };
+}
+
+export function readCell(input: Parameters<typeof readObservation>[0]): CellRead {
+  const result = readObservation(input);
+
+  if (!result.ok) {
+    return result;
+  }
+
+  const { observation } = result;
+  const { id, table, what } = input;
 
   if (observation.value === null) {
     return {

@@ -28,14 +28,39 @@ export function mergeLessonPlaces({
 }): LessonPlace | undefined {
   const ids = new Set(stepIds);
   const known = places.filter((place) => ids.has(place.stepId));
-  const reached = new Set(known.map((place) => place.stepId));
+  const round = Math.max(0, ...known.map((place) => place.round ?? 0));
+  const current = known.filter((place) => (place.round ?? 0) === round);
+  const reached = new Set(current.map((place) => place.stepId));
   const stepId = stepIds.findLast((id) => reached.has(id));
 
   if (!stepId) {
     return;
   }
 
+  const retry = known
+    .flatMap((place) => (place.retry && ids.has(place.retry.stepId) ? [place.retry] : []))
+    .toSorted((a, b) => b.revision - a.revision)[0];
+
+  const views = ["bridge", "exercise", "debrief"];
+
+  const here = current.filter((place) => place.stepId === stepId);
+
+  const view = here
+    .flatMap((place) => place.view ?? [])
+    .toSorted((a, b) => views.indexOf(b) - views.indexOf(a))[0];
+
+  const draft =
+    view === "exercise"
+      ? here
+          .flatMap((place) => (place.view === "exercise" && place.draft ? [place.draft] : []))
+          .toSorted((a, b) => b.revision - a.revision)[0]
+      : undefined;
+
   return {
+    ...(draft && { draft }),
+    ...(retry && { retry }),
+    ...((round || view) && { round }),
+    ...(view && { view }),
     atMap: known.some((place) => place.atMap),
     examples: byStep(
       known.flatMap((place) => place.examples),

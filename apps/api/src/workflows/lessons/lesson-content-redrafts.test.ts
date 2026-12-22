@@ -76,7 +76,7 @@ function writeSteps() {
 
 describe("lesson content redrafts", () => {
   beforeEach(() => {
-    vi.mocked(generateLessonSpec).mockResolvedValue(taskResult(recordedSpec));
+    vi.mocked(generateLessonSpec).mockResolvedValue({ ...taskResult(recordedSpec), trace: [] });
     vi.mocked(judgePicture).mockResolvedValue(true);
 
     vi.mocked(writeLessonDraft).mockImplementation(async (params) =>

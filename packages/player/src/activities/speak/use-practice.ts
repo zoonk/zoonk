@@ -1,0 +1,187 @@
+"use client";
+import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
+import { useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { fromServerCheck } from "../../lesson/_utils/lesson-results";
+import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { type PlayableLibraryLesson } from "../../lesson/lesson-player-types";
+import { type Speak, type Status, type Take } from "./speak-panes";
+
+export type Props = { stepId: string; content: Speak; reopened?: string; dismiss?: () => void };
+
+export function useDeferredPractice(lesson: PlayableLibraryLesson) {
+  const [reviewed, setReviewed] = useState(false);
+
+  return useMemo(() => {
+    const open = lesson.deferredPractice;
+
+    if (reviewed || !open) {
+      return;
+    }
+
+    const stepIndex = lesson.steps.findIndex((item) => item.id === open.stepId);
+    const step = lesson.steps[stepIndex];
+
+    if (
+      step?.kind === "activity" &&
+      (step.content.template === "speak" || step.content.template === "sketch")
+    ) {
+      return { dismiss: () => setReviewed(true), runId: open.runId, step, stepIndex };
+    }
+  }, [lesson, reviewed]);
+}
+
+export function usePractice({ stepId, reopened }: Props) {
+  const { adapters, practiceTakes } = useLessonPlayerConfig();
+  const { state, screen, actions } = useLessonPlayer();
+  const [status, setStatus] = useState<Status>("preparing");
+  const [take, setTake] = useState<Take | undefined>(() => practiceTakes?.get(stepId));
+  const [retry, setRetry] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [returned, setReturned] = useState<LessonStepCheckResult>();
+  const [hint, setHint] = useState(0);
+  const previous = reopened ? returned : state.results[stepId];
+  const result = retry ? undefined : previous;
+  const runId = reopened ?? (state.run.status === "started" ? state.run.runId : null);
+  const returning = Boolean(reopened && !opened);
+  const bridge = !reopened && !retry && screen.practice?.view === "bridge";
+
+  function settleAdmission(
+    admission: NonNullable<LessonStepCheckResult["practiceStatus"]>,
+    submitted: boolean,
+  ) {
+    setStatus(admission);
+
+    if (admission === "deferred" && !submitted && !reopened) {
+      if (retry) {
+        setRetry(false);
+      } else {
+        actions.skipSteps([stepId]);
+      }
+    }
+  }
+
+  async function send(
+    practiceAction: "prepare" | "record" | "defer",
+    clip?: Take,
+    signal?: AbortSignal,
+  ) {
+    if (!runId) {
+      return;
+    }
+
+    const outcome = await adapters
+      .checkStep({
+        answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
+        attemptId: clip?.id ?? crypto.randomUUID(),
+        durationMs: clip?.durationMs ?? 0,
+        practiceAction,
+        recording: clip ? new Uint8Array(await clip.audio.arrayBuffer()).toBase64() : undefined,
+        retryRound: retry ? 0 : undefined,
+        runId,
+        stepId,
+        usedHelp: hint > 0,
+      })
+      .catch(() => null);
+
+    if (signal?.aborted) {
+      return;
+    }
+
+    if (outcome?.status !== "checked") {
+      setStatus("failed");
+      return;
+    }
+
+    const checked = outcome.result;
+
+    if (checked.practiceStatus) {
+      settleAdmission(checked.practiceStatus, Boolean(clip));
+      return;
+    }
+
+    if (clip) {
+      practiceTakes?.set(stepId, clip);
+    }
+
+    if (reopened) {
+      setReturned(checked);
+    } else {
+      actions.acceptRecording?.(
+        stepId,
+        fromServerCheck({ answerText: null, result: checked }),
+        retry,
+      );
+    }
+
+    setRetry(false);
+    setStatus("ready");
+  }
+
+  const prepare = useEffectEvent(async (started: boolean, signal: AbortSignal) => {
+    if (!started) {
+      actions.retryStart();
+      return;
+    }
+
+    await send("prepare", undefined, signal);
+  });
+
+  const needsAdmission = !result;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    if (needsAdmission) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Admission updates the view only after the server responds.
+      void prepare(Boolean(runId), controller.signal);
+    }
+
+    return () => controller.abort();
+  }, [runId, needsAdmission]);
+
+  const recorder = useVoiceRecorder({
+    onRecorded: (recording) => {
+      const clip = { ...recording, id: crypto.randomUUID() };
+      setStatus("sending");
+      setTake(clip);
+      void send("record", clip);
+    },
+  });
+
+  const live = recorder.status === "recording";
+
+  const busy =
+    !result && (status === "preparing" || status === "sending" || recorder.status === "acquiring");
+
+  const unavailable = status === "deferred";
+  const silence = status === "noSpeech";
+  const failed = status === "failed";
+
+  const canDefer = !busy && !result && !live && !bridge && !returning && !unavailable;
+
+  return {
+    actions,
+    bridge,
+    busy,
+    canDefer,
+    failed,
+    hint,
+    live,
+    recorder,
+    result,
+    retry,
+    returning,
+    screen,
+    send,
+    setHint,
+    setOpened,
+    setRetry,
+    setStatus,
+    setTake,
+    silence,
+    status,
+    take,
+    unavailable,
+  };
+}

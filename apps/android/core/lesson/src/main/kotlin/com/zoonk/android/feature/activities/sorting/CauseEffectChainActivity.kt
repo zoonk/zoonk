@@ -46,7 +46,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -68,6 +67,7 @@ import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.linksAnswer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
@@ -79,11 +79,11 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCauseEffectChainFieldsNodesInner
+import com.zoonk.api.models.TutorActivityCauseEffectChainFieldsNodesInner
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCauseEffectChainValue as CauseEffectContent
 
-private typealias ChainNode = PlayableLibraryStepActivityContentCauseEffectChainFieldsNodesInner
+private typealias ChainNode = TutorActivityCauseEffectChainFieldsNodesInner
 
 val causeEffectChainRenderer =
     ActivityRenderer(
@@ -105,7 +105,7 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
     val isGuided = content.check is ChoiceCheck && !props.isExploring
     // The lesson's chain: when exploring, or when a checked screen's answer doesn't hold the learner's links (a choice check), as main's `startingLinks`.
     val isLessonChain = rememberSaveable { props.isExploring || (props.isChecked && props.answer.links == null) }
-    var links by rememberSaveable(stateSaver = LinksSaver) {
+    var links by rememberWork("learnerLinks", stateSaver = LinksSaver) {
         mutableStateOf(
             if (isLessonChain) {
                 truth
@@ -116,7 +116,7 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
             },
         )
     }
-    var causeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var causeId by rememberWork("causeId") { mutableStateOf<String?>(null) }
     var refusal by remember { mutableStateOf("") }
     var announcement by remember { mutableStateOf("") }
     val centers = remember { mutableStateMapOf<String, Float>() }
@@ -168,15 +168,6 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
 
     Box {
         ActivityCanvas {
-            if (!isLessonChain && !isGuided) {
-                Text(
-                    pluralStringResource(R.plurals.activities_sorting_links_count, truth.size, links.size, truth.size),
-                    Modifier.align(Alignment.End),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                )
-            }
-
             val listLabel = stringResource(R.string.activities_sorting_causes_and_effects)
             val arcs = arcColors()
             Column(
@@ -341,7 +332,8 @@ private fun LinkList(
                             tone != null -> Modifier.background(tone.container).border(tone.border, shape)
                             else -> Modifier.border(1.dp, colors.outlineVariant, shape)
                         },
-                    ).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = if (remove == RemoveRoom.None) 12.dp else 0.dp),
+                    ).padding(start = 12.dp, end = if (remove == RemoveRoom.None) 12.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val note =
@@ -351,7 +343,7 @@ private fun LinkList(
                         else -> null
                     }?.let { stringResource(it) }
                 Column(
-                    Modifier.weight(1f).semantics(mergeDescendants = true) {
+                    Modifier.weight(1f).padding(vertical = 8.dp).semantics(mergeDescendants = true) {
                         // Once checked, the mark says it; a reader still hears it.
                         if (remove == RemoveRoom.Held && note != null) stateDescription = note
                     },
@@ -443,15 +435,15 @@ private fun LinkLine(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(cause, style = style)
-        LineMarker(style) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(effect, style = style)
         }
-        Text(effect, style = style)
     }
 }
 
@@ -473,7 +465,6 @@ private fun StateIcon(state: LinkState) {
 private data class ArcColors(
     val made: Color,
     val correct: Color,
-    val incorrect: Color,
     val missed: Color,
 )
 
@@ -482,7 +473,6 @@ private fun arcColors() =
     ArcColors(
         made = MaterialTheme.colorScheme.onSurface,
         correct = MaterialTheme.colorScheme.tertiary,
-        incorrect = MaterialTheme.colorScheme.error,
         missed = MaterialTheme.colorScheme.tertiary.copy(alpha = MISSED_ALPHA),
     )
 
@@ -507,10 +497,10 @@ private fun DrawScope.drawArcs(
             when (state) {
                 LinkState.Made -> colors.made
                 LinkState.Correct -> colors.correct
-                LinkState.Incorrect -> colors.incorrect
+                LinkState.Incorrect -> return@forEach
                 LinkState.Missed -> colors.missed
             }
-        val dashed = state == LinkState.Incorrect || state == LinkState.Missed
+        val dashed = state == LinkState.Missed
         val stroke =
             Stroke(
                 width = ARC_WIDTH.dp.toPx(),

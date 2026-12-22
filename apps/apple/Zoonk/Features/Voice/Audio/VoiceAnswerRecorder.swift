@@ -30,17 +30,16 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     VStack(alignment: .leading) {
       if case .limit(let limit) = issue, !recorder.isRecording {
         LimitNotice(limit: limit)
-      } else if let failedTake, !checking {
-        Button {
-          grading = Task { await check(failedTake) }
-        } label: {
-          Text("Try sending again", tableName: "Voice")
-        }
       }
     }
     // Record stays when the microphone is off, so it works once the learner turns it on.
     .recordsInBar(bar, recorder: recorder, isChecking: checking, note: note) {
       Task { await record() }
+    }
+    .onChange(of: failedTake?.attemptId, initial: true) { _, _ in
+      bar?.resend = failedTake.map { take in
+        { grading = Task { await check(take) } }
+      }
     }
     .announcesStatus(announcement)
     .onChange(of: checking) { _, value in onCheckingChanged?(value) }

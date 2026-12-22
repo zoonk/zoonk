@@ -1,0 +1,13 @@
+# Catalog pages
+
+Explore courses, a subject's page and a course's, chapter's and lesson's pages are marketing pages in the look of [the public site](public-site.md), made to convince a visitor to start and to be found by search.
+
+- **Static for everyone.** The server renders the same page for every visitor, so it caches and costs nothing to crawl; what differs for a signed-in learner (the header's goal and account menus, "Continue your plan" on a course their plan follows) is swapped in the browser.
+- **The list is examples.** Explore courses says its courses are examples of what a plan can be and sends anyone whose subject is missing to the goal box, so nobody reads the catalog as all Zoonk teaches. A subject's page puts an example goal from that subject in its box.
+- **A compact outline.** In the Apple and Android apps a course's outline gives each chapter one row (number, title, its lessons on one line as "The Sun · The Moon · Mars") that opens the chapter, whose page lists the lessons one per row; on the web the chapter's name opens its page and its lesson count unfolds the lessons as tight lines under it. A tall row per lesson made the outline several times longer and harder to scan.
+- **The crumbs are one line of plain steps** ("Courses / Exams"), never a chip inside them; a subject's tint label stays on the native course hero (`SubjectLabel`).
+- **A course has a color** from its subject (`course-tone.ts`), the same on its poster, its pages and its share card. Its art is drawn big, lying on a light field, or in a white tile on a deep one, since the art comes on white; a course without art takes its language's flag or its subject's object.
+- **A course's own pictures.** A course page's pictures come from that course's own lessons and plan; a scene with nothing real for that course has no picture.
+- **An exam leads with getting ready.** An exam course's headline is getting ready for the exam, never passing it, and its page shows no test date, countdown or invented score: we don't promise a result, and a plan has no deadline.
+- **A title stands alone unless a phrase fits everywhere.** A headline or the box builds a phrase around a course's title ("Learn {course}") only where that phrase is correct for that kind of course in every supported language; otherwise the title stands alone.
+- **Built to be found.** One H1 (the name, as in the title), metadata, canonical URLs and structured data; every chapter and lesson link once in the server HTML, a very long outline folding its later chapters behind one button without leaving them out. "Build my plan" links to the course's start page, whose own button creates the plan.

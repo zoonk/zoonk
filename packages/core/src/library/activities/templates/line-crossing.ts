@@ -108,6 +108,10 @@ export const lineCrossingTemplate = defineActivityTemplate({
   fields: lineCrossingFields,
   id: "lineCrossing",
   needsData: true,
+  presentation: {
+    exercise: "Original lines, change scenario and draggable lines.",
+    result: "Correct shift, crossing and feedback.",
+  },
   value: (fields, target) => {
     const point = crossingOf(shiftedLines(fields));
 

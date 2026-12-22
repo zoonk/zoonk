@@ -168,6 +168,7 @@ export function useCodeRun({
       onAnswerChange({
         kind: "output",
         output: result.output,
+        source: source.code,
         ...(result.runId && { runId: result.runId }),
       });
 

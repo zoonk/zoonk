@@ -104,7 +104,7 @@ fun rhythmAnswer(
 ): ActivityAnswer =
     RhythmAnswerValue(LessonStepAnswerActivityAnswerRhythm(LessonStepAnswerActivityAnswerRhythm.Kind.RHYTHM, tapTimesMs, deviceDelayMs))
 
-private val ActivityAnswer?.rhythm: LessonStepAnswerActivityAnswerRhythm? get() = (this as? RhythmAnswerValue)?.value
+internal val ActivityAnswer?.rhythm: LessonStepAnswerActivityAnswerRhythm? get() = (this as? RhythmAnswerValue)?.value
 
 private val ActivityExpected?.rhythmTapTimes: List<Double>? get() =
     (interaction as? ActivityExpectedAnswer.ActivityExpectedRhythmValue)
@@ -122,6 +122,10 @@ private fun RhythmTapperActivity(props: ActivityProps) {
             content.tempo.toInt(),
             content.toleranceMs.toInt(),
         )
+    if (props.preview) {
+        RhythmGrid(fields, null, null)
+        return
+    }
     val device = rememberDeviceDelay()
     val audio = rememberMusicAudio()
     val check = rememberSoundCheck(audio)

@@ -7,15 +7,21 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.perform
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
+import com.zoonk.android.feature.onboarding.PickedFile
+import com.zoonk.android.feature.onboarding.shrunkPhoto
+import com.zoonk.android.feature.onboarding.uploadPrivateFile
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.AnswerExplanationRequest
+import com.zoonk.api.models.AppliedFigure
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
@@ -28,7 +34,12 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonCompletionInput
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonStartInput
+import com.zoonk.api.models.SketchUpload
 import com.zoonk.api.models.SpokenAnswerGrade
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecision
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.decodeFromJsonElement
 import java.time.ZoneId
 import java.util.UUID
@@ -41,6 +52,12 @@ sealed interface LessonStart {
 
 /** The public API's lesson operations, as the player calls them. */
 interface LessonPlayerApi {
+    suspend fun uploadSketch(
+        session: AuthenticatedSession,
+        file: PickedFile,
+        sketch: SketchUpload,
+    ): String? = null
+
     suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,
@@ -138,6 +155,18 @@ class LiveLessonPlayerApi(
     private val api: ApiClients,
     private val maps: BaseMaps,
 ) : LessonPlayerApi {
+    override suspend fun uploadSketch(
+        session: AuthenticatedSession,
+        file: PickedFile,
+        sketch: SketchUpload,
+    ): String {
+        val path = "sources/${session.accountId}/sketch-${UUID.randomUUID()}.jpg"
+        val jpeg = withContext(Dispatchers.IO) { file.shrunkPhoto(sketch = true) }
+        require(jpeg.mimeType == "image/jpeg")
+        api.uploadPrivateFile(session, path, jpeg, sketch)
+        return path
+    }
+
     override suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,
@@ -296,6 +325,39 @@ class LessonPlayerStore(
         }
 
     fun lesson(id: String) = lessons[id]
+
+    fun replacingDrawing(
+        lessonId: String,
+        stepId: String,
+        decision: TeachingChangeDecision,
+    ): Replacement? {
+        val resource = lesson(lessonId)
+        val current = resource.state.value.value as? LessonLoad.Ready ?: return null
+        val lesson = current.lesson
+        val change = decision.change
+        val updated =
+            if (change.status == TeachingChange.Status.APPLIED) {
+                val figure = decision.figure?.content?.let { AppliedFigure(change.id, it, UUID.fromString(stepId)) }
+                lesson.copy(
+                    appliedFigures =
+                        listOfNotNull(figure) + lesson.appliedFigures.filter { it.stepId.toString() == stepId && it.changeId != change.id },
+                    pendingChangeId = change.id,
+                )
+            } else {
+                lesson.copy(
+                    appliedFigures = lesson.appliedFigures.filterNot { it.changeId == change.id },
+                    pendingChangeId =
+                        lesson.pendingChangeId?.takeUnless {
+                            it ==
+                                change.id
+                        },
+                )
+            }
+        return Replacement(resource) {
+            resource.replace(current.copy(lesson = updated))
+            if (change.status == TeachingChange.Status.UNDONE) resource.invalidate()
+        }
+    }
 
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */
     fun exampleLine(stepId: String) = exampleLines[stepId]

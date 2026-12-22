@@ -37,6 +37,14 @@ final class ChartsCanvasModelTests: XCTestCase {
     XCTAssertEqual(DistributionModel.snapped(domain, step: step), 45...155)
   }
 
+  func testDistributionShareWithAWholeNumberAnswer() {
+    let check = ActivityCheck.numeric(
+      question: "What percent?", answer: 50, tolerance: .init(kind: .absolute, value: 0.01),
+      unit: "%", explanation: "", inputs: nil, output: nil)
+    let share = DistributionModel.percent(.uniform(min: 0, max: 370), .init(from: 93, to: 277))
+    XCTAssertEqual(DistributionModel.percentText(share, check: check, places: nil), "49.73%")
+  }
+
   func testNumberLineStopsAndTicks() throws {
     let fields: NumberLineFields = try decode(
       """
@@ -65,15 +73,44 @@ final class ChartsCanvasModelTests: XCTestCase {
         sliders: ["angle": angle, "speed": 20], events: ["mirror": mirror])
     }
 
-    XCTAssertNil(view(60, 0).readouts()[0].note)
+    XCTAssertNil(view(45, 0).readouts()[0].note, "The slider's label already says what moved")
+    XCTAssertNil(view(90, 0).readouts()[0].note)
     XCTAssertNil(view(30, 1).delta)
-    XCTAssertNil(view(30, 1).readouts()[0].note)
+    XCTAssertNil(view(30, 1).readouts()[0].note, "The what-if left the reading where it was")
 
-    let farthest = try XCTUnwrap(view(45, 0).readouts()[0].note)
-    XCTAssertTrue(farthest.hasPrefix(ActivityNumberFormat.format(5.5, unit: "m", signed: true)))
+    let mirrored = try XCTUnwrap(view(15, 1).readouts()[0].note)
+    let unmirrored = 20 * 20 * sin(Double.pi / 6) / 9.81
+    XCTAssertTrue(mirrored.hasPrefix(ActivityNumberFormat.format(unmirrored, unit: "m")))
+  }
 
-    let straightUp = try XCTUnwrap(view(90, 0).readouts()[0].note)
-    XCTAssertTrue(straightUp.hasPrefix(ActivityNumberFormat.format(-35.3, unit: "m", signed: true)))
+  func testAWhatIfUsesTheShownReadingsForTheBeforeLineAndChange() throws {
+    func view(_ resistance: Double, volts: Int = 1) throws -> FormulaModelView {
+      let fields: FormulaModelFields = try decode(
+        """
+        {"events":[{"label":"Add a cell","name":"cell"}],
+         "outputs":[{"formula":"(6 + \(volts) * cell) / R","id":"current","label":"Current","unit":"A"}],
+         "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"R","step":2,"unit":"Ω"}]}
+        """)
+      return FormulaModelView(
+        fields: fields, axis: fields.variables[0], charted: fields.outputs[0],
+        sliders: ["R": resistance], events: ["cell": 1], places: 1)
+    }
+
+    let original = try view(18, volts: 3)
+    let first = try XCTUnwrap(original.readouts().first)
+    XCTAssertEqual(first.value, ActivityNumberFormat.format(0.5, unit: "A"))
+    XCTAssertEqual(first.note, "\(ActivityNumberFormat.format(0.3, unit: "A")) before")
+    XCTAssertEqual(original.delta?.amount, 0.2)
+
+    let changed = try view(12)
+    let readout = try XCTUnwrap(changed.readouts().first)
+    XCTAssertEqual(readout.value, ActivityNumberFormat.format(0.6, unit: "A"))
+    XCTAssertEqual(readout.note, "\(ActivityNumberFormat.format(0.5, unit: "A")) before")
+    XCTAssertEqual(changed.delta?.amount, 0.1)
+    XCTAssertEqual(changed.delta?.digits, 1)
+    let unchanged = try view(22)
+    XCTAssertNil(unchanged.delta)
+    XCTAssertNil(unchanged.readouts().first?.note)
   }
 
   func testPatternTableEndingsAndGrading() throws {

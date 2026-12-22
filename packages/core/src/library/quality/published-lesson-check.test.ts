@@ -170,6 +170,7 @@ async function publishLesson({
   ]);
 
   const draft = mockDraft(written);
+  const firstReviewer = mockReview();
   const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
   if (result.status !== "published") {
@@ -178,7 +179,8 @@ async function publishLesson({
 
   await completeLessonContent({ lessonId: lesson.id, workflowRunId });
 
-  return { draft, lesson, plan: result.check };
+  vi.mocked(checkLessonQuality).mockClear();
+  return { draft, firstReviewer, lesson, plan: result.check };
 }
 
 function listSteps(lessonId: string) {
@@ -205,6 +207,54 @@ describe(checkPublishedLesson, () => {
     const steps = await listSteps(lesson.id);
 
     expect(steps.every((step) => step.version === 1 && !step.staged)).toBe(true);
+  });
+
+  it("stages a checked replacement when a reviewed practice still fails after repair", async () => {
+    const { lesson, plan } = await publishLesson();
+    const original = writtenTemperatureLesson();
+    const check = original.screens[7];
+
+    if (check?.kind !== "check") {
+      throw new Error("The application must be a check");
+    }
+
+    mockReview([{ ...wrongRise, screen: 5 }]);
+
+    mockFix({
+      changedScreens: [5],
+      lesson: withScreen(original, 5, { content: "{}", kind: "activity", template: "numberLine" }),
+    });
+
+    mockReview();
+
+    mockFix({
+      changedScreens: [5],
+      lesson: withScreen(original, 5, {
+        ...check,
+        question: "Where does the dot stop after the rise?",
+      }),
+    });
+
+    mockReview();
+
+    await expect(
+      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
+    ).resolves.toMatchObject({ status: "republished" });
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps.filter((step) => step.position === 5)).toMatchObject([
+      { kind: "activity", staged: false },
+      { kind: "check", staged: true },
+    ]);
+
+    await expect(
+      prisma.lessonQualityDecision.findMany({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject([
+      { blocking: [{ screen: 5, stage: "repair", template: "numberLine" }] },
+    ]);
   });
 
   it("holds back a lesson-wide recheck finding when screens changed", async () => {
@@ -431,8 +481,8 @@ describe(checkPublishedLesson, () => {
   });
 
   it("leaves a version the reviewer passes as it is, reviewing it at flex", async () => {
-    const { draft, lesson, plan } = await publishLesson();
-    const reviewer = mockReview();
+    const { draft, firstReviewer, lesson, plan } = await publishLesson();
+    mockReview();
     mockReview();
 
     await expect(
@@ -454,7 +504,12 @@ describe(checkPublishedLesson, () => {
         where: { lessonId: lesson.id, phase: "firstReview" },
       }),
     ).resolves.toMatchObject([
-      { blocking: [], outcome: "passed", reviewerRunId: reviewer.runId, writerRunId: draft.runId },
+      {
+        blocking: [],
+        outcome: "passed",
+        reviewerRunId: firstReviewer.runId,
+        writerRunId: draft.runId,
+      },
     ]);
 
     const steps = await listSteps(lesson.id);
@@ -573,11 +628,12 @@ describe(checkPublishedLesson, () => {
 });
 
 describe(redraftPublishedLesson, () => {
-  it("skips the review of an unchanged fix of a redraft", async () => {
+  it("reviews a redrafted practice even when the fix made no changes", async () => {
     const { lesson, plan } = await publishLesson();
     mockDraft(writtenWrong());
     mockReview([wrongRise]);
     mockFix({ changedScreens: [], lesson: writtenWrong() });
+    mockReview();
 
     await expect(
       redraftPublishedLesson({
@@ -588,7 +644,7 @@ describe(redraftPublishedLesson, () => {
       }),
     ).resolves.toMatchObject({ status: "republished" });
 
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
   });
 
   it("replaces a version no fix put right with a fresh draft, told what held the first back", async () => {

@@ -15,6 +15,7 @@ import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
+import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.PlayableLibraryStep
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -41,6 +42,9 @@ object ActivityFixtures {
 
     fun content(name: String): ActivityStepContent =
         ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), entry(name).getValue("content"))
+
+    fun readings(name: String): ActivityReadings? =
+        entry(name)["readings"]?.let { ApiJson.decodeFromJsonElement(ActivityReadings.serializer(), it) }
 
     fun expected(name: String): ActivityExpected? =
         entry(name)["expected"]?.takeUnless { it is JsonNull }?.let { ApiJson.decodeFromJsonElement(ActivityExpected.serializer(), it) }
@@ -96,7 +100,7 @@ object ActivityFixtures {
             }
 
             null -> {
-                null
+                entry(name)["right"]?.let { ApiJson.decodeFromJsonElement(ActivityAnswer.serializer(), it) }
             }
         }
 
@@ -105,6 +109,11 @@ object ActivityFixtures {
         entry(name)["missed"]?.takeUnless { it is JsonNull }?.let { ApiJson.decodeFromJsonElement(ActivityAnswer.serializer(), it) }
 
     /** Core's grade of [missed], as the API answers its check: the right answer the bar writes, if any, and the reason it gives. */
+    fun missedReadings(name: String): ActivityReadings? =
+        entry(name)["missedCheck"]?.takeUnless { it is JsonNull }?.jsonObject?.get("readings")?.let {
+            ApiJson.decodeFromJsonElement(ActivityReadings.serializer(), it)
+        } ?: readings(name)
+
     fun missedCheck(name: String): Pair<String?, String?>? =
         entry(name)["missedCheck"]?.takeUnless { it is JsonNull }?.jsonObject?.let {
             it["correctAnswer"]?.jsonPrimitive?.contentOrNull to it["feedback"]?.jsonPrimitive?.contentOrNull
@@ -120,6 +129,7 @@ object ActivityFixtures {
         return sentStep(id, "activity", if (check == null) written else JsonObject(written + ("check" to check))) {
             put("picture", entry(name)["picture"] ?: JsonNull)
             put("baseMap", entry(name)["baseMap"] ?: JsonNull)
+            put("offersSolution", entry(name).getValue("offersSolution"))
             if (check == null) {
                 put("roundedAnswer", entry(name)["roundedAnswer"] ?: JsonNull)
                 put("minTolerance", entry(name)["minTolerance"] ?: JsonNull)
@@ -131,7 +141,11 @@ object ActivityFixtures {
         json: JsonElement,
         id: String,
         codeLanguage: JsonObject? = null,
-    ): LessonStep = sentStep(id, "activity", json) { codeLanguage?.let { put("codeLanguage", it) } }
+    ): LessonStep =
+        sentStep(id, "activity", json) {
+            put("offersSolution", true)
+            codeLanguage?.let { put("codeLanguage", it) }
+        }
 
     /** The fixtures whose template an explanation can explore. */
     val exploreNames: Set<String> get() =

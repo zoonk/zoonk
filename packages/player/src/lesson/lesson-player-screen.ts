@@ -1,15 +1,19 @@
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
+import { practiceReady } from "../activities/_utils/practice-controls";
+import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
+import { practicePlace } from "./_utils/lesson-place";
 import {
   getExplanationsAfter,
   getQuickCheckQueue,
   isQuestionStep,
   isReadStep,
+  isSolution,
 } from "./_utils/lesson-steps";
 import { type ExplainingStep, getStruggleOffer } from "./_utils/lesson-struggle";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
@@ -20,7 +24,7 @@ import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-play
  * `tryAgain`: a first miss the learner fixes themselves gives the answer back.
  */
 type LessonPrimaryAction = {
-  action: "check" | "continue" | "reveal" | "tryAgain";
+  action: "startPractice" | "check" | "continue" | "reveal" | "tryAgain";
   busy: boolean;
   disabled: boolean;
   label: QuestionAction;
@@ -32,6 +36,9 @@ export type LessonScreen = {
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
+  notebook?: boolean;
+  practicingAgain?: boolean;
+  practice: ReturnType<typeof practicePlace>;
   primary: LessonPrimaryAction | null;
   progress: { current: number; total: number };
   segments: TaskSegment[];
@@ -81,6 +88,10 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
 
 /** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
 function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
+  if (step.kind === "activity" && step.content.check.kind === "explore") {
+    return "seeResult";
+  }
+
   if (step.kind === "reply") {
     return "send";
   }
@@ -99,6 +110,12 @@ const CONTINUE: LessonPrimaryAction = {
 };
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
+  if (practicePlace(state, step)?.view === "bridge") {
+    return { action: "startPractice", busy: false, disabled: false, label: "start" };
+  }
+
+  const answer = state.answers[step.id];
+
   if (isReadStep(step)) {
     return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
   }
@@ -115,7 +132,12 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
   return {
     action: "check",
     busy: false,
-    disabled: !isAnswerReady(state.answers[step.id]),
+    disabled:
+      !isAnswerReady(answer) ||
+      (step.kind === "activity" &&
+        step.content.practice !== undefined &&
+        answer?.kind === "activity" &&
+        !practiceReady(step.content, answer.answer)),
     label: getCheckLabel(step),
   };
 }
@@ -191,7 +213,7 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
   const shown = isFirstCopy ? (state.firstAttempts[stepId]?.result ?? result) : result;
   const verdict = isFirstCopy ? state.firstVerdicts[stepId] : result?.isCorrect;
 
-  if (verdict === undefined) {
+  if (verdict === undefined || shown?.checked === false) {
     return "done";
   }
 
@@ -228,6 +250,41 @@ function getSegments(state: LessonPlayerState): TaskSegment[] {
   });
 
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
+}
+
+export function getHeaderSegments(
+  state: LessonPlayerState,
+  segments: TaskSegment[],
+): TaskSegment[] {
+  return segments.flatMap((segment, index): TaskSegment | TaskSegment[] => {
+    const id = state.queue[index];
+    const step = id && state.steps[id];
+
+    if (segment === "wrong" && id && isSolution(showAttemptAt(state, index).answers[id])) {
+      return "done";
+    }
+
+    if (
+      !step ||
+      step.kind !== "activity" ||
+      !step.content.practice ||
+      state.queue.indexOf(step.id) !== index
+    ) {
+      return segment;
+    }
+
+    if (segment === "ahead") {
+      return ["ahead", "ahead", "ahead"];
+    }
+
+    if (segment === "current") {
+      return practicePlace(state, step)?.view === "bridge"
+        ? ["current", "ahead", "ahead"]
+        : ["done", "current", "ahead"];
+    }
+
+    return ["done", segment, index === state.position && !isAtEnd(state) ? "current" : "done"];
+  });
 }
 
 function getProgress(segments: TaskSegment[]): LessonScreen["progress"] {
@@ -272,7 +329,7 @@ export function getLessonScreen(state: LessonPlayerState): LessonScreen {
   return {
     canExplainFirst:
       isPlaying &&
-      Boolean(step && isQuestionStep(step)) &&
+      Boolean(step && isQuestionStep(step) && !practicePlace(state, step)) &&
       !state.answers[step?.id ?? ""] &&
       getExplanationsAfter(state).length > 0,
     ...getScreenActions(state, step),
@@ -283,7 +340,8 @@ export function getLessonScreen(state: LessonPlayerState): LessonScreen {
       getQuickCheckQueue(state).length > 0,
     hyperdriveStreak:
       state.phase === "feedback" && step ? getHyperdriveStreak({ state, stepId: step.id }) : null,
-    progress: getProgress(segments),
+    practice: step ? practicePlace(state, step) : undefined,
+    progress: getProgress(getHeaderSegments(state, segments)),
     quickCheck: state.quickCheck ? { current: state.position, total: state.queue.length } : null,
     secondTry: !state.quickCheck && step !== null && state.queue.indexOf(step.id) < state.position,
     segments,

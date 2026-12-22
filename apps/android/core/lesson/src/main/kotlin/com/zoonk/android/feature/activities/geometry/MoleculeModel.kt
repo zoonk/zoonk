@@ -6,6 +6,7 @@ import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerMolecule
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerMoleculeAtomsInner
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerMoleculeBondsInner
+import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -14,17 +15,20 @@ import kotlin.math.max
 import kotlin.math.sin
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerMoleculeValue as MoleculeAnswerValue
 
+@Serializable
 internal data class BuildAtom(
     val element: String,
     val id: String,
 )
 
+@Serializable
 internal data class BuildBond(
     val from: String,
     val order: Int,
     val to: String,
 )
 
+@Serializable
 internal data class MoleculeBuild(
     val atoms: List<BuildAtom> = emptyList(),
     val bonds: List<BuildBond> = emptyList(),

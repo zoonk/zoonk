@@ -2,13 +2,13 @@
 <!-- eloqnt-fingerprints-v1
 {
   "goal_box_label": "36cb59b064dc962064b8be88d931adecfa165edfb84123554940e52a5dbcd6d0",
-  "goal_box_placeholder": "a51ed3f490e62e5fe6e9b53b936493de1176f757a8491eb758c00114ebbf0f5f",
+  "goal_box_placeholder": "81a404e5cbf7f3b33c8be30ead8ae1ca584a611c5028fa3570d3931c515bd749",
   "goal_box_submit": "3bf465ba243ca2f8f2bfbe813f49967f0676e0b32fb5a89b904a064970a4d9f8"
 }
 -->
 <resources>
     <string name="goal_box_label">Chcę</string>
-    <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
-    <string name="goal_box_placeholder">zdać maturę, mówić w języku: %1$s…</string>
+    <!-- The empty goal box's example after “I want to”: an exam, then a language. Each language shows its own learners' example here, not a translation: the main exam its students take, and English as the language to speak. In Brazilian Portuguese “passar no Enem, falar inglês…”. -->
+    <string name="goal_box_placeholder">przygotować się do matury, mówić po angielsku…</string>
     <string name="goal_box_submit">Ułóż mi plan</string>
 </resources>

@@ -2,6 +2,7 @@ import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
 import { getMarketingPlace } from "@/lib/public/marketing-place";
+import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
 import { FloatingStartLink } from "./page-start";
 import { PublicBarAccount, PublicBarStart } from "./public-bar-learner";
@@ -28,11 +29,13 @@ export function PublicHeader({
   menus = true,
   ownStart,
   pathname,
+  tone,
 }: {
   hideStart?: boolean;
   menus?: boolean;
   ownStart?: boolean;
   pathname?: string;
+  tone?: Tone;
 }) {
   const place = getMarketingPlace(pathname);
 
@@ -48,6 +51,7 @@ export function PublicHeader({
       }
       nav={<MarketingNav menus={menus} {...place} />}
       start={<PublicBarStart visitor={<SiteHomeLink />} />}
+      tone={tone}
     />
   );
 }

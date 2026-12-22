@@ -5,10 +5,22 @@ import Foundation
 public struct ActivityStepContent: Codable, Hashable, Sendable {
   public let template: String
   public let prompt: String
+  public struct Practice: Codable, Hashable, Sendable {
+    public struct Bridge: Codable, Hashable, Sendable {
+      public let title, text: String
+    }
+    public struct Hint: Codable, Hashable, Sendable {
+      public let text: String
+    }
+    public let bridge: Bridge
+    public let hints: [Hint]
+  }
+  public let practice: Practice?
   public let check: ActivityCheck
   public let data: ActivityData?
   public let payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
+  public internal(set) var offersSolution = false
   public internal(set) var minTolerance: ActivityCheck.Tolerance?
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var roundedAnswer: ActivityRoundedAnswer?
@@ -18,13 +30,14 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public internal(set) var codeLanguage: CodeLanguageDescriptor?
 
   private enum CodingKeys: String, CodingKey {
-    case check, data, prompt, template
+    case check, practice, data, prompt, template
   }
 
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     template = try container.decode(String.self, forKey: .template)
     prompt = try container.decode(String.self, forKey: .prompt)
+    practice = try container.decodeIfPresent(Practice.self, forKey: .practice)
     check = try container.decode(ActivityCheck.self, forKey: .check)
     data = try container.decodeIfPresent(ActivityData.self, forKey: .data)
     payload = try JSONValue(from: decoder)
@@ -126,6 +139,11 @@ public enum ActivityCheck: Codable, Hashable, Sendable {
     question: String, answer: Double, tolerance: Tolerance, unit: String?, explanation: String,
     inputs: [Input]?, output: String?)
   case interaction(explanation: String)
+  case explore(explanation: String)
+
+  public var isExplore: Bool {
+    if case .explore = self { true } else { false }
+  }
 
   private enum CodingKeys: String, CodingKey {
     case answer, explanation, inputs, kind, options, output, question, tolerance, unit
@@ -150,8 +168,13 @@ public enum ActivityCheck: Codable, Hashable, Sendable {
         explanation: try container.decode(String.self, forKey: .explanation),
         inputs: try container.decodeIfPresent([Input].self, forKey: .inputs),
         output: try container.decodeIfPresent(String.self, forKey: .output))
-    default:
+    case "explore":
+      self = .explore(explanation: try container.decode(String.self, forKey: .explanation))
+    case "interaction":
       self = .interaction(explanation: try container.decode(String.self, forKey: .explanation))
+    default:
+      throw DecodingError.dataCorruptedError(
+        forKey: .kind, in: container, debugDescription: "Unsupported activity check")
     }
   }
 
@@ -175,6 +198,9 @@ public enum ActivityCheck: Codable, Hashable, Sendable {
       try container.encode(explanation, forKey: .explanation)
       try container.encodeIfPresent(inputs, forKey: .inputs)
       try container.encodeIfPresent(output, forKey: .output)
+    case .explore(let explanation):
+      try container.encode("explore", forKey: .kind)
+      try container.encode(explanation, forKey: .explanation)
     case .interaction(let explanation):
       try container.encode("interaction", forKey: .kind)
       try container.encode(explanation, forKey: .explanation)
@@ -184,7 +210,9 @@ public enum ActivityCheck: Codable, Hashable, Sendable {
   public var explanation: String? {
     switch self {
     case .choice: nil
-    case .numeric(_, _, _, _, let explanation, _, _), .interaction(let explanation): explanation
+    case .numeric(_, _, _, _, let explanation, _, _), .interaction(let explanation),
+      .explore(let explanation):
+      explanation
     }
   }
 }

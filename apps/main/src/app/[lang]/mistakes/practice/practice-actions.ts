@@ -23,7 +23,11 @@ export async function loadMistakePracticeAction(input: unknown): Promise<Practic
     return null;
   }
 
-  const result = await getMistakePractice({ ...parsed.data, includeAllFormats: true });
+  const result = await getMistakePractice({
+    ...parsed.data,
+    includeAllFormats: true,
+    resumePractice: true,
+  });
 
   if (result.status !== "ready") {
     return null;

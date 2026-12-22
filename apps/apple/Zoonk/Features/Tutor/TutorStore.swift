@@ -7,11 +7,16 @@ final class TutorStore {
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let saves: LearnerSaves
+  private let onDecision: TutorConversation.OnDecision?
   @ObservationIgnored private let moments: MissionMomentInbox?
   @ObservationIgnored private var conversations: [String: TutorConversation] = [:]
   @ObservationIgnored private var owner: AuthenticatedSession?
 
-  init(api: any TutorAPIClient, cache: AppCache, moments: MissionMomentInbox? = nil) {
+  init(
+    api: any TutorAPIClient, cache: AppCache, moments: MissionMomentInbox? = nil,
+    onDecision: TutorConversation.OnDecision? = nil
+  ) {
+    self.onDecision = onDecision
     self.api = api
     self.cache = cache
     self.moments = moments
@@ -52,7 +57,9 @@ final class TutorStore {
       return conversation
     }
 
-    let conversation = TutorConversation(scope: scope, isNew: isNew, api: api, cache: cache)
+    let conversation = TutorConversation(
+      scope: scope, isNew: isNew, api: api, cache: cache,
+      onDecision: onDecision)
     conversations[scope.conversationKey] = conversation
     return conversation
   }
@@ -62,6 +69,10 @@ final class TutorStore {
 @Observable
 final class TutorConversation {
   let thread: Resource<TutorThreadPage>
+  typealias OnDecision =
+    @MainActor (Components.Schemas.TeachingChangeDecision, _ lessonId: String, _ stepId: String) ->
+    Void
+  private let onDecision: OnDecision?
 
   var draft = ""
   /// The question on its way to the server, shown as sent until its saved turn takes its place.
@@ -90,7 +101,11 @@ final class TutorConversation {
   var now: () -> Date = { .now }
   private var unresolved: (question: String, suggestion: String?, id: String)?
 
-  init(scope: TutorScope, isNew: Bool = false, api: any TutorAPIClient, cache: AppCache) {
+  init(
+    scope: TutorScope, isNew: Bool = false, api: any TutorAPIClient, cache: AppCache,
+    onDecision: OnDecision? = nil
+  ) {
+    self.onDecision = onDecision
     self.scope = scope
     self.api = api
     self.cache = cache
@@ -99,7 +114,9 @@ final class TutorConversation {
     let opening = ConversationOpening(isNew: isNew)
     self.opening = opening
 
-    thread = cache.resource(audience: .signedIn, domains: [.userSubscription]) { session in
+    let domains: Set<DataDomain> =
+      scope.lessonId == nil ? [.userSubscription] : [.userSubscription, .buddyConversations]
+    thread = cache.resource(audience: .signedIn, domains: domains) { session in
       guard let session else {
         return nil
       }
@@ -296,6 +313,70 @@ final class TutorConversation {
     }
   }
 
+  var drawingIDs: [String] {
+    turns.compactMap { $0.figure?.status == .drawing ? $0.id : nil }
+  }
+
+  func followDrawings() async {
+    guard let session = cache.session.authenticatedSession else { return }
+    let deadline = ContinuousClock.now + .seconds(120)
+    while !drawingIDs.isEmpty, ContinuousClock.now < deadline {
+      do { try await Task.sleep(for: .seconds(2)) } catch { return }
+      for id in drawingIDs {
+        guard !Task.isCancelled, cache.session.authenticatedSession == session else { return }
+        await refreshDrawing(id, session: session)
+      }
+    }
+  }
+
+  func refreshDrawing(_ id: String, session: AuthenticatedSession) async {
+    do {
+      let read = try await api.question(id: id, token: session.bearerToken)
+      guard !Task.isCancelled, cache.session.authenticatedSession == session,
+        let figure = read.figure, figure.status != .drawing,
+        let current = thread.value?.turns.first(where: { $0.id == id }),
+        current.figure?.id == figure.id, current.figure?.status == .drawing
+      else { return }
+      update(id) {
+        $0.figure = figure
+        if let change = read.teachingChange { $0.teachingChange?.canApply = change.canApply }
+      }
+    } catch APIError.unauthorized {
+      await cache.session.expire(session)
+    } catch {
+      return
+    }
+  }
+
+  func decideTeachingChange(_ changeID: String, in turnID: String, status: TeachingDecision) async
+    -> Bool
+  {
+    let result = await saves.save { [self] in
+      guard let turn = thread.value?.turns.first(where: { $0.id == turnID }),
+        turn.teachingChange?.id == changeID
+      else { return MutationResult<Void>.obsolete }
+      let result = await cache.mutate(invalidating: [.learningProfile]) { identity in
+        try await api.decideTeachingChange(
+          id: changeID, status: status, token: identity.bearerToken)
+      }
+      switch result {
+      case .done(let answer):
+        update(turnID) {
+          $0.teachingChange = answer.change
+          $0.figure = answer.figure?.value1
+        }
+        if let lessonId = scope.lessonId, case .id(let stepId) = turn.step {
+          onDecision?(answer, lessonId, stepId)
+        }
+        return .done(())
+      case .obsolete: return .obsolete
+      case .failed(let error): return .failed(error)
+      }
+    }
+    if case .failed = result { return false }
+    return true
+  }
+
   func undoMemory(of turnID: String) async {
     guard let changes = memoryChanges[turnID], memoryUndos[turnID]?.canUndo ?? true else {
       return
@@ -461,6 +542,11 @@ final class TutorConversation {
           update(id) { $0.planChange = change }
         case .planChangesReplaced(let ids):
           markReplaced(ids)
+        case .teachingChange(let change):
+          update(id) { $0.teachingChange = change }
+          if change.status == .applied { cache.invalidate([.learningProfile]) }
+        case .figure(let figure):
+          update(id) { $0.figure = figure }
         case .toolOffer(let offer):
           update(id) { $0.toolOffer = offer }
         case .memory(let changes):

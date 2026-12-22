@@ -9,7 +9,8 @@ import {
   skipSteps,
   startQuickCheck,
 } from "./_utils/lesson-flow";
-import { rememberPlace } from "./_utils/lesson-place";
+import { markHelped, rememberPlace, rememberRetry } from "./_utils/lesson-place";
+import { replacePracticeResult } from "./_utils/lesson-results";
 import { isReadStep } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
@@ -155,6 +156,8 @@ function recordVerdict(state: LessonPlayerState, action: ActionOf<"checkResolved
 
 const SERVER_ACTION_TYPES = [
   "allSaved",
+  "practiceDeferred",
+  "practiceRetried",
   "completionFailed",
   "completionRetried",
   "completionSaved",
@@ -176,6 +179,12 @@ function isServerAction(action: LessonPlayerAction): action is ServerAction {
 
 function reduceServerAction(state: LessonPlayerState, action: ServerAction): LessonPlayerState {
   switch (action.type) {
+    case "practiceDeferred":
+      return state.phase === "checking"
+        ? skipSteps({ ...state, phase: "playing" }, [action.stepId])
+        : state;
+    case "practiceRetried":
+      return replacePracticeResult(rememberRetry(state, action), action);
     case "runStarting":
       return { ...state, run: { status: "starting" } };
     case "runStarted":
@@ -211,6 +220,7 @@ const LEARNER_WORK = new Set<LessonPlayerAction["type"]>([
   "explainFirst",
   "hintShown",
   "knowThis",
+  "practiceStarted",
   "selectAnswer",
   "skipRestored",
   "skipSpeaking",
@@ -241,11 +251,16 @@ function markActedOn({
 
 function reduceLearnerAction(
   state: LessonPlayerState,
-  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" }>,
+  action: Exclude<
+    LessonPlayerAction,
+    ServerAction | { type: "engaged" | "practiceEdited" | "retryEdited" }
+  >,
 ): LessonPlayerState {
   switch (action.type) {
     case "selectAnswer":
       return selectAnswer(state, action);
+    case "practiceStarted":
+      return { ...state, stepStartedAt: Date.now() };
     case "continue":
       return dropLeftTake(state, continueFrom(state));
     case "skipWriting":
@@ -261,9 +276,7 @@ function reduceLearnerAction(
     case "explainFirst":
       return explainFirst(state);
     case "hintShown":
-      return state.helped.includes(action.stepId)
-        ? state
-        : { ...state, helped: [...state.helped, action.stepId] };
+      return markHelped(state, action.stepId, action.shown);
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":
@@ -293,6 +306,19 @@ export function lessonPlayerReducer(
     return reduceServerAction(state, action);
   }
 
+  if (action.type === "retryEdited") {
+    return rememberRetry(state, action);
+  }
+
+  if (action.type === "practiceEdited") {
+    if (state.phase !== "playing" || getCurrentStep(state)?.id !== action.stepId) {
+      return state;
+    }
+
+    const changed = markActedOn({ action, next: { ...state, engaged: true }, state });
+    return rememberPlace(state, changed, false, action);
+  }
+
   if (action.type === "engaged") {
     return state.engaged ? state : { ...state, engaged: true };
   }
@@ -312,5 +338,5 @@ export function lessonPlayerReducer(
 
   return action.type === "navigate" && action.direction === "prev"
     ? changed
-    : rememberPlace(state, changed);
+    : rememberPlace(state, changed, action.type === "practiceStarted");
 }

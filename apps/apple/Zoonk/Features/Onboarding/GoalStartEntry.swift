@@ -373,56 +373,11 @@ struct GoalEntrySections: View {
   }
 
   /// The empty goal box's example, as a local learner would put it.
-  static var placeholder: LocalizedStringResource {
-    let language = LocalExample.language
-
-    return switch LocalExample.exam {
-    case .abitur:
-      LocalizedStringResource(
-        "pass the Abitur, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .bac:
-      LocalizedStringResource(
-        "pass the bac, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .enem:
-      LocalizedStringResource(
-        "pass the ENEM, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .exani:
-      LocalizedStringResource(
-        "pass the EXANI-II, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .kyotsu:
-      LocalizedStringResource(
-        "do well on the Common Test, speak \(language)…", table: "Onboarding",
-        comment:
-          "Example goal in the empty goal box: Japan's Common Test for University Admissions, 共通テスト; the language is one the learner could speak"
-      )
-    case .matura:
-      LocalizedStringResource(
-        "pass the matura, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .maturita:
-      LocalizedStringResource(
-        "pass the maturità, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .sat:
-      LocalizedStringResource(
-        "pass the SAT, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    case .suneung:
-      LocalizedStringResource(
-        "do well on the CSAT, speak \(language)…", table: "Onboarding",
-        comment:
-          "Example goal in the empty goal box: South Korea's college entrance exam, 수능; the language is one the learner could speak"
-      )
-    case .yks:
-      LocalizedStringResource(
-        "do well on the YKS, speak \(language)…", table: "Onboarding",
-        comment: "Example goal in the empty goal box; the language is one the learner could speak")
-    }
-  }
+  static let placeholder = LocalizedStringResource(
+    "get ready for the SAT, speak Spanish…", table: "Onboarding",
+    comment:
+      "The empty goal box's example after “I want to”: an exam, then a language. Each language shows its own learners' example here, not a translation: the main exam its students take, and English as the language to speak. In Brazilian Portuguese “passar no Enem, falar inglês…”."
+  )
 }
 
 /// The start page's examples under "Try a lesson": an exam, a language, a subject and a quick
@@ -433,11 +388,19 @@ struct GoalExamples: View {
 
   var body: some View {
     Section {
-      example(Self.exam, symbol: "graduationcap")
       example(
         String(
-          localized: "Speak \(LocalExample.language) for a job interview", table: "Onboarding",
-          comment: "Example goal on the start page; the language is one the learner could speak"),
+          localized: "Get ready for the SAT", table: "Onboarding",
+          comment:
+            "An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”."
+        ),
+        symbol: "graduationcap")
+      example(
+        String(
+          localized: "Speak Spanish for a job interview", table: "Onboarding",
+          comment:
+            "An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”."
+        ),
         symbol: "translate")
       example(
         String(
@@ -478,64 +441,5 @@ struct GoalExamples: View {
       .contentShape(.rect)
     }
     .tint(.primary)
-  }
-
-  private static var exam: String {
-    switch LocalExample.exam {
-    case .abitur:
-      String(localized: "Pass the Abitur", table: "Onboarding", comment: "Example goal: an exam")
-    case .bac:
-      String(localized: "Pass the bac", table: "Onboarding", comment: "Example goal: an exam")
-    case .enem:
-      String(localized: "Pass the ENEM", table: "Onboarding", comment: "Example goal: an exam")
-    case .exani:
-      String(localized: "Pass the EXANI-II", table: "Onboarding", comment: "Example goal: an exam")
-    case .kyotsu:
-      String(
-        localized: "Do well on the Common Test", table: "Onboarding",
-        comment:
-          "Example goal: Japan's Common Test for University Admissions, 共通テスト")
-    case .matura:
-      String(localized: "Pass the matura", table: "Onboarding", comment: "Example goal: an exam")
-    case .maturita:
-      String(
-        localized: "Pass the maturità", table: "Onboarding", comment: "Example goal: an exam")
-    case .sat:
-      String(localized: "Pass the SAT", table: "Onboarding", comment: "Example goal: an exam")
-    case .suneung:
-      String(
-        localized: "Do well on the CSAT", table: "Onboarding",
-        comment: "Example goal: South Korea's college entrance exam, 수능")
-    case .yks:
-      String(localized: "Do well on the YKS", table: "Onboarding", comment: "Example goal: an exam")
-    }
-  }
-}
-
-/// Mirrors main's `useLocalGoalExample`.
-private enum LocalExample {
-  enum Exam {
-    case abitur, bac, enem, exani, kyotsu, matura, maturita, sat, suneung, yks
-  }
-
-  static var exam: Exam {
-    switch Locale.current.language.languageCode?.identifier {
-    case "de": .abitur
-    case "es": .exani
-    case "fr": .bac
-    case "it": .maturita
-    case "ja": .kyotsu
-    case "ko": .suneung
-    case "pl": .matura
-    case "pt": .enem
-    case "tr": .yks
-    default: .sat
-    }
-  }
-
-  /// Named mid-sentence in its casing ("inglês", "Spanish").
-  static var language: String {
-    let spoken = Locale.current.language.languageCode?.identifier == "en" ? "es" : "en"
-    return Locale.current.localizedString(forLanguageCode: spoken) ?? spoken
   }
 }

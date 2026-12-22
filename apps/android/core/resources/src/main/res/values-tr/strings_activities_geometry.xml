@@ -76,7 +76,6 @@
   "activities_geometry_molecule_removed": "bd1a12baf1d862ad85bfa7a1620157e6c00185a995215a770d2a38605089b2b8",
   "activities_geometry_molecule_selected": "43b8af6a7260f5ff874a22d9b718a686a721a2ae499e94a7b8644d893395acc3",
   "activities_geometry_molecule_single_bond": "37b2bd9acafdec09594364ff80527c439664e31e3d5239affa33c1b5f4acad07",
-  "activities_geometry_molecule_target": "0157a0c6eff09029e8adcbdf652ab3cb069a6101e9e694c514361d135156746f",
   "activities_geometry_molecule_triple_bond": "ad088232b089e12b55180ca7f015f3e5b0a8130fee8d77e827cb95f3676a01db",
   "activities_geometry_molecule_undo": "c58354e845aa400bcc5ebf935142c7b1c706b9894ae5d8131546b684baf9a89f",
   "activities_geometry_molecule_undone": "593329fcada1adfb3a0061f7f3be1749494e08d02ac97837b7337549b68a7c91",
@@ -133,8 +132,6 @@
     <string name="activities_geometry_board_straight_line">düz bir çizgi</string>
     <string name="activities_geometry_board_full_turn">tam bir tur</string>
     <string name="activities_geometry_board_area">Alan</string>
-    <!-- The molecule to build, like "Target: CO₂". -->
-    <string name="activities_geometry_molecule_target">Hedef: %1$s</string>
     <string name="activities_geometry_molecule_built">Oluşturulan: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>

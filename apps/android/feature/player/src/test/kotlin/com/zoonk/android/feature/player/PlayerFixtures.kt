@@ -28,8 +28,8 @@ import com.zoonk.api.models.LessonMapIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLabeledDiagramFieldsPicture as OptionPicture
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
+import com.zoonk.api.models.TutorActivityLabeledDiagramFieldsPicture as OptionPicture
 
 /** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
 val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }

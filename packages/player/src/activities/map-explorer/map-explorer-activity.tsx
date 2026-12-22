@@ -4,23 +4,29 @@ import { getActivityBaseMap } from "@zoonk/core/library/activities/base-maps";
 import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
 import { projectPlace } from "@zoonk/core/library/activities/base-maps/base-map-projection";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
-import { useBaseMap } from "@zoonk/learn/maps/base-map-store";
+import { usePracticeMap } from "@zoonk/learn/maps/base-map-store";
 import { MAP_MAX_ASPECT, fitViewport } from "@zoonk/learn/maps/map-viewport";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BaseMapView, MapFrame, type MapPin } from "./base-map-view";
 import { spreadPins } from "./map-viewport";
+import { RegionPractice } from "./region-practice";
 import { useBaseMapLabels, useBaseMapName, useBaseMapNote } from "./use-base-map-words";
+
+const selectedIdSchema = z.string().nullable();
+const visitedSchema = z.array(z.string());
 
 type MapExplorerProps = ActivityRendererProps<"mapExplorer">;
 type Place = MapExplorerProps["content"]["fields"]["places"][number];
@@ -149,8 +155,13 @@ function MapCanvas({
 
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [visited, setVisited] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = usePracticeState<string | null>(
+    "selectedId",
+    selectedIdSchema,
+    null,
+  );
+
+  const [visited, setVisited] = usePracticeState<string[]>("visited", visitedSchema, []);
 
   const { crop, height, pins } = layoutPins({
     drawing,
@@ -236,8 +247,30 @@ function MapUnavailable({ labelId }: { labelId: string }) {
   );
 }
 
-export function MapExplorerActivity({ content, labelId }: MapExplorerProps) {
-  const drawing = useBaseMap(content.fields.baseMapId);
+export function MapExplorerActivity(props: MapExplorerProps) {
+  const { content, labelId } = props;
+  const { drawing, retry } = usePracticeMap(content.fields.baseMapId);
+  const t = useExtracted();
+
+  if (content.fields.target) {
+    if (!drawing) {
+      return (
+        <ActivityCanvas labelId={labelId}>
+          <div role="alert" className="flex flex-col items-start gap-2">
+            <p className="text-section">{t("This page didn’t load")}</p>
+            <p className="text-muted-foreground text-sm">
+              {t("Check your connection and try again.")}
+            </p>
+            <Button variant="outline" onClick={retry}>
+              {t("Try again")}
+            </Button>
+          </div>
+        </ActivityCanvas>
+      );
+    }
+
+    return <RegionPractice {...props} drawing={drawing} target={content.fields.target} />;
+  }
 
   return drawing ? (
     <MapCanvas content={content} drawing={drawing} labelId={labelId} />

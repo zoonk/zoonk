@@ -1,19 +1,12 @@
 "use client";
 
-import {
-  type ActivityStepContent,
-  showsActivityData,
-} from "@zoonk/core/library/activities/activity-templates";
+import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { DataNote } from "@zoonk/learn/_components/data-note";
 
-export function ActivityDataNote({
-  content,
-}: {
-  content: Pick<ActivityStepContent, "data" | "fields" | "template">;
-}) {
+export function ActivityDataNote({ content }: { content: Pick<ActivityStepContent, "data"> }) {
   const { data } = content;
 
-  if (!data || !showsActivityData(content)) {
+  if (!data) {
     return null;
   }
 

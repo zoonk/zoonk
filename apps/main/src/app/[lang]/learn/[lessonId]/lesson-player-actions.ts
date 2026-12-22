@@ -7,6 +7,7 @@ import { logRefusedInput } from "@/lib/refused-input";
 import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import { getLessonPictures } from "@zoonk/core/lesson-player/get-lesson-pictures";
+import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonCompletionOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
@@ -66,6 +67,17 @@ export async function completeLibraryLessonAction({
 }
 
 /** Read fresh: the API's workflow draws the pictures, and this app's cached lesson doesn't have them yet. */
+export async function getLessonFiguresAction(lessonId: string) {
+  const result = await getPlayableLibraryLesson({ lessonId });
+
+  if (result?.status !== "ready") {
+    return null;
+  }
+
+  const { appliedFigures, pendingChangeId } = result.lesson;
+  return { appliedFigures, pendingChangeId };
+}
+
 export async function getLessonPicturesAction(
   lessonId: string,
   stepIds?: unknown,

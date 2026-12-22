@@ -6,7 +6,9 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
+import writing from "../lesson-quality-check/writing.json";
 import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
+import practiceReview from "../practice-review.json";
 import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
 import realLessons from "./real-lessons.json";
 import { RECORDED_SCIENTIFIC_NOTATION_FIX } from "./scientific-notation-case";
@@ -21,6 +23,7 @@ type LessonFixInput = Omit<
 export type LessonFixExpected = {
   /** Wrong claims, lowercased, that no screen or summary idea may still make after the fix. */
   absent?: string[];
+  questionInstead?: number;
   screens: number[];
   real?: "citation" | "term";
 };
@@ -78,6 +81,49 @@ const REAL_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = realLessons.ma
 
 export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
   ...REAL_CASES,
+  ...practiceReview
+    .filter(({ input }) => input.spec.screens.some((screen) => screen.activityTemplate === "speak"))
+    .map(
+      ({
+        id,
+        input,
+        lesson,
+        screen,
+        expectations,
+      }): TestCase<LessonFixExpected, LessonFixInput> => ({
+        expectations:
+          "Keep the recording. Make the learner organize the facts or supply a substantive part of the response.",
+        expected: { screens: [screen - 1] },
+        id,
+        userInput: {
+          ...input,
+          activityTemplates: describeActivityTemplates(["speak"]),
+          lesson,
+          problems: [{ problem: expectations, screen: screen - 1, source: "review" }],
+        } as LessonFixInput,
+      }),
+    ),
+  {
+    expectations:
+      "Replace the writing task with a standalone question that requires counting repeated times.",
+    expected: { questionInstead: 6, screens: [6] },
+    id: "pt-repair-commutes",
+    userInput: {
+      ...(writing.find(({ id }) => id === "pt-writing-times")?.userInput as Omit<
+        LessonFixInput,
+        "activityTemplates" | "problems"
+      >),
+      activityTemplates: describeActivityTemplates(["shortWriting"]),
+      problems: [
+        {
+          problem:
+            "The skill is interpreting repeated observations, not writing a message. Replace the writing task with a standalone question using the times.",
+          screen: 6,
+          source: "review",
+        },
+      ],
+    },
+  },
   {
     expected: { screens: [1, 4] },
     id: "en-temperature-code-problems",

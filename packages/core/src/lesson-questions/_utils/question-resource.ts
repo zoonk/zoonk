@@ -14,6 +14,7 @@ import {
   type LessonQuestionResource,
   type LessonQuestionThreadResource,
 } from "../contract";
+import { toTeachingChangeView, toTutorFigureView } from "../figures/teaching-change-view";
 import { type TutorToolOffer, tutorToolOfferSchema } from "../tutor-tool-offer-contract";
 import { findAboutCheckedAnswer } from "./about-checked-answer";
 import { getStartGoalAccess } from "./start-goal-access";
@@ -25,6 +26,7 @@ export const lessonQuestionResourceQuery = {
     planChange: {
       include: { plan: { select: { goal: { select: changeGoalSelect }, version: true } } },
     },
+    teachingChange: { include: { figure: true } },
   },
   omit: lessonQuestionResourceOmit,
 } as const;
@@ -32,7 +34,12 @@ export const lessonQuestionResourceQuery = {
 export type LessonQuestionResourceSource = LessonQuestionGetPayload<{
   omit: typeof lessonQuestionResourceOmit;
 }> &
-  Partial<Pick<LessonQuestionGetPayload<typeof lessonQuestionResourceQuery>, "planChange">>;
+  Partial<
+    Pick<
+      LessonQuestionGetPayload<typeof lessonQuestionResourceQuery>,
+      "planChange" | "teachingChange"
+    >
+  >;
 
 type ThreadWithQuestions = LessonQuestionThreadGetPayload<{
   include: { questions: typeof lessonQuestionResourceQuery };
@@ -110,11 +117,13 @@ export async function toLessonQuestionResource(
   question: LessonQuestionResourceSource,
 ): Promise<LessonQuestionResource> {
   const { planChange } = question;
+  const figure = toTutorFigureView(question.teachingChange?.figure ?? null);
 
   return {
     answer: question.answer,
     context: getContextSummary(question),
     createdAt: question.createdAt.toISOString(),
+    figure,
     id: question.id,
     planChange: planChange
       ? toPlanChangeView({
@@ -125,6 +134,9 @@ export async function toLessonQuestionResource(
       : null,
     question: question.question,
     status: readAnswerStatus({ now: new Date(), question }),
+    teachingChange: question.teachingChange
+      ? toTeachingChangeView({ change: question.teachingChange, figure })
+      : null,
     toolOffer: await readToolOffer(question.toolOffer),
     updatedAt: question.updatedAt.toISOString(),
   };

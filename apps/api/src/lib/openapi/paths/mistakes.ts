@@ -1,5 +1,6 @@
 import {
   mistakeIdeasInputSchema,
+  mistakePlaceInputSchema,
   mistakePracticeAnswerInputSchema,
   mistakePracticeFinishInputSchema,
   mistakePracticeInputSchema,
@@ -57,6 +58,17 @@ export const mistakePaths = {
         ...authenticatedResourceErrors,
       },
       summary: "Record a lesson recap during mistake practice",
+    },
+  },
+  "/me/mistake-practice/place": {
+    post: {
+      operationId: "updateMistakePracticePlace",
+      requestBody: jsonBody(mistakePlaceInputSchema),
+      responses: {
+        "204": { description: "The practice place was received" },
+        ...authenticatedResourceErrors,
+      },
+      summary: "Save unfinished work or acknowledge a practice result",
     },
   },
   "/me/mistakes": {

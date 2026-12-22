@@ -2,13 +2,10 @@ import SwiftUI
 
 /// What an About you screen shows beyond its answer, from where it's opened.
 struct ProfileScreenContext {
-  /// What helps: rows were checked for the conditions just picked.
-  var prechecked = false
   /// Work: the job came from the goal's role.
   var jobFromEarlierAnswer = false
   /// Onboarding's Skip declines the question, so the screen has no row that declines it.
   var skipDeclines = false
-  var memoryEnabled = true
   /// Settings › About you, whose notes don't send the learner to Settings.
   var inSettings = false
 }
@@ -20,9 +17,6 @@ struct ProfileQuestionSections: View {
   let context: ProfileScreenContext
   @Binding var draft: ProfileDraft
 
-  @State private var opensNote = false
-  /// The note was just opened by its button, so its box takes focus as it appears, as main's does.
-  @State private var asksNote = false
   @FocusState private var noteFocused: Bool
   /// Something else was just picked, so its words, now required, take focus as its field appears.
   @State private var asksOther = false
@@ -223,69 +217,27 @@ struct ProfileQuestionSections: View {
   }
 
   @ViewBuilder private var learningSupport: some View {
+    let suggestion = String(
+      localized: "Keep explanations short", table: "AboutYou",
+      comment: "A suggestion the learner can add to their answer about how they learn best.")
+    let suggested = ProfileDraft.addingSentence(suggestion, to: draft.text)
+
     Section {
-      if context.prechecked {
-        Text(
-          "We checked what often helps with what you picked. Change anything you like.",
-          tableName: "AboutYou",
-          comment: "Over the rows checked for the conditions picked on the screen before"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
-
-      ForEach(view.options, id: \.id) { option in
-        ProfileRow(
-          label: Text(option.label), detail: option.description.map { Text($0) }, picks: .several,
-          isOn: draft.picks.contains(option.id)
-        ) {
-          draft.toggle(option.id)
-        }
-      }
-    }
-
-    if context.memoryEnabled {
-      Section {
-        if opensNote || !draft.text.isEmpty {
-          LabeledField(
-            label: Text(
-              "What helps you, in your words (optional)", tableName: "AboutYou",
-              comment: "Box for what helps the learner learn"),
-            prompt: Text(
-              "E.g., I understand diagrams better than text", tableName: "AboutYou",
-              comment: "Example of what helps someone learn"),
-            text: $draft.text, limit: MemoryFact.statementLimit, focus: $noteFocused
-          )
-          .onAppear {
-            if asksNote {
-              noteFocused = true
-              asksNote = false
-            }
-          }
-        } else {
+      LabeledField(
+        label: ProfileCopy.title(view.id), prompt: nil, text: $draft.text,
+        limit: ProfileDraft.sayingLimit, hideLabel: true, focus: $noteFocused
+      )
+      .onAppear { noteFocused = true }
+    } footer: {
+      if !draft.text.contains(suggestion), suggested.utf16.count <= ProfileDraft.sayingLimit {
+        TapChips {
           Button {
-            opensNote = true
-            asksNote = true
+            draft.text = suggested
           } label: {
-            Label {
-              Text(
-                "Something else that helps", tableName: "AboutYou",
-                comment: "Opens a box to say what helps in the learner's words")
-            } icon: {
-              Image(systemName: "plus")
-            }
+            Label(suggestion, systemImage: "plus")
           }
         }
-      } footer: {
-        if opensNote || !draft.text.isEmpty {
-          SectionFooter {
-            context.inSettings
-              ? Text("We’ll remember this. You can delete it anytime.", tableName: "AboutYou")
-              : Text(
-                "We’ll remember this. You can delete it anytime in Settings.",
-                tableName: "AboutYou", comment: "Under the box for what helps the learner learn")
-          }
-        }
+        .padding(.top, 8)
       }
     }
   }
@@ -432,7 +384,7 @@ enum ProfileCopy {
         "Do any of these apply to you?", tableName: "AboutYou",
         comment: "About you question about health conditions")
     case .learningSupport:
-      Text("What helps you learn?", tableName: "AboutYou", comment: "About you question")
+      Text("How do you learn best?", tableName: "AboutYou", comment: "About you question")
     }
   }
 
@@ -459,8 +411,7 @@ enum ProfileCopy {
           "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.",
           tableName: "AboutYou", comment: "Under the conditions question")
     case .learningSupport:
-      Text(
-        "Pick anything that helps.", tableName: "AboutYou", comment: "Under What helps you learn?")
+      nil
     }
   }
 
@@ -526,8 +477,6 @@ struct ProfileStep: View {
   let question: ProfileQuestionView
   let context: ProfileScreenContext
   let onAnswer: ([String: Any]) -> Void
-  /// The conditions Continue leaves for the screen after to check what helps.
-  let onPickConditions: ([String]) -> Void
   /// What Continue sent, for Back to reopen while it saves; Skip sends none.
   let onSent: (ProfileDraft?) -> Void
 
@@ -537,27 +486,18 @@ struct ProfileStep: View {
   init(
     question: ProfileQuestionView, context: ProfileScreenContext, draft: ProfileDraft,
     onAnswer: @escaping ([String: Any]) -> Void,
-    onPickConditions: @escaping ([String]) -> Void,
     onSent: @escaping (ProfileDraft?) -> Void
   ) {
     self.question = question
     self.context = context
     self.onAnswer = onAnswer
-    self.onPickConditions = onPickConditions
     self.onSent = onSent
     _draft = State(initialValue: draft)
-  }
-
-  private func keepConditions() {
-    if question.id == .conditions {
-      onPickConditions(draft.picks)
-    }
   }
 
   var body: some View {
     let hasAnswer = !draft.isEmpty && draft.isComplete
     let continueWithAnswer = {
-      keepConditions()
       onSent(draft)
       onAnswer(draft.input)
     }
@@ -578,10 +518,6 @@ struct ProfileStep: View {
         skipIcon: question.id == .addressForm ? .skip : nil,
         onContinue: continueWithAnswer
       ) {
-        if question.id == .conditions {
-          onPickConditions([])
-        }
-
         onSent(nil)
         onAnswer(draft.skipInput)
       }

@@ -20,8 +20,10 @@
   "settings_download": "b8ebdc2f5eb51a2d1ac2ee9b4cf79420c1ae7fcc27c86c1fd38c00aa81e66ab9",
   "settings_download_data": "04b322164c02912d4d5b2756fad56b4e81c0e648f4060c21996995e9ecb71984",
   "settings_download_failed": "dc764f71c72f7e634725cfa1cf2f17385fce30e3b4bb1a8d26bbfb805a009396",
+  "settings_edit_saying": "b48c2e166b3e12f74670cd43d0a1f5026dbfe104198393f1d4e78dda042cb31e",
   "settings_home_country": "e00f9ba1039fefcb171c5ab4024ce7a430cee5fc2b7067bbafd080d2be1ddad6",
   "settings_home_country_none": "bf1b6c1e0771b1772b563978503bfe6743ec232868b09a42740292340f8f867e",
+  "settings_how_you_learn": "62a1851dcf63f98cca0c7fc2b7b3790555d9d32ff589f30bc6b8bddfed68c6f0",
   "settings_licenses": "e67176f270e3c7a2202b7fd0f4e3abd2f0e5d68716bd9685452b89f1a1f56331",
   "settings_licenses_read": "6ff2e9e1c44b43d43dc87b6a0ce886127f2243a71d8c03b694fe26697f9e150f",
   "settings_licenses_website": "dd60760a564df5a2d31db75c27655e4310057561b43b90d11ff88da573fd80fe",
@@ -43,6 +45,7 @@
   "settings_reminders_off": "716a7543c539485c3ccb5af5623ad4339a55d21db72050cdc018037e3c4f79d9",
   "settings_save": "887b2f2035e6972e196f58a0fb9b2236a94228404dd5dade7340e78f0969e5ff",
   "settings_saved": "ec79e4298ac4a376125f4fdc3b9913f630f777a3fec4c34ceb91eb7806bfa4c3",
+  "settings_saying_example": "00d7e160fba2521ecdc272baf43b0f00c4de38fe57ca7273ecb7568f37d0596b",
   "settings_your_account": "370b7a13d4a8e5e90dbe4669a24f58c7ab69fb315cf63b503d039cbaa48f9be6",
   "settings_your_data": "87508afc0f81a6964119886dbed36ea867da23e56e2bd9fd74034a35b9546444"
 }
@@ -103,4 +106,7 @@
     <string name="settings_home_country_none">未設定</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s/%2$s</string>
+    <string name="settings_how_you_learn">学び方</string>
+    <string name="settings_edit_saying">編集</string>
+    <string name="settings_saying_example">サッカーの例を使って説明する</string>
 </resources>

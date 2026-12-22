@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import { openScreen } from "../still-capture.mts";
-import { captureLayouts } from "./capture-layouts.mts";
+import { SCALE, captureLayouts } from "./capture-layouts.mts";
 
 const examples = {
   duel: "duel",
@@ -40,7 +40,7 @@ export async function captureDemos({
       base,
       browser,
       locale,
-      scale: 4,
+      scale: SCALE,
       screen,
       size: { width: 360 },
       theme: "light",

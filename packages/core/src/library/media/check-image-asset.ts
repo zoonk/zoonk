@@ -227,6 +227,17 @@ export async function replaceImageAsset({
     });
 
     await tx.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) });
+
+    const changed = await tx.step.updateManyAndReturn({
+      data: { pictureRemovedAt: now },
+      select: { id: true },
+      where: { kind: "check", optionPictures: { some: { mediaAssetId: assetId } } },
+    });
+
+    await tx.stepOptionPicture.deleteMany({
+      where: { stepId: { in: changed.map((step) => step.id) } },
+    });
+
     await tx.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } });
     return current;
   });

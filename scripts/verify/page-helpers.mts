@@ -18,12 +18,23 @@ declare global {
     rgba: (color: string) => [number, number, number, number];
     /** Its rings (`ring-*`), as their spread outside it; 0 for an inset one. */
     rings: (element: Element) => number[];
+    shownInLayout: (element: HTMLElement) => boolean;
     shown: (element: Element) => boolean;
   };
 }
 
 export function installPageHelpers() {
   const CLIPS = new Set(["auto", "clip", "hidden", "scroll"]);
+
+  function shownInLayout(element: HTMLElement) {
+    return (
+      element.isConnected &&
+      element.offsetWidth > 0 &&
+      element.offsetHeight > 0 &&
+      getComputedStyle(element).clipPath !== "inset(50%)" &&
+      element.checkVisibility({ visibilityProperty: true })
+    );
+  }
 
   function shown(element: Element) {
     const box = element.getBoundingClientRect();
@@ -290,5 +301,5 @@ export function installPageHelpers() {
     };
   }
 
-  globalThis.zoonkPage = { ink, label, paints, pixels, place, rgba, rings, shown };
+  globalThis.zoonkPage = { ink, label, paints, pixels, place, rgba, rings, shown, shownInLayout };
 }

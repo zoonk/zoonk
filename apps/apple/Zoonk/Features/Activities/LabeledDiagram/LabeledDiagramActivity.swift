@@ -3,7 +3,11 @@ import SwiftUI
 extension ActivityRenderer {
   static let labeledDiagram = ActivityRenderer(
     template: "labeledDiagram",
-    grade: ActivityExpectedAnswer.grader(LabeledDiagramFields.self) { $0.expected },
+    mistakeReason: { content, answer, _ in
+      guard let fields = try? content.fields(as: LabeledDiagramFields.self) else { return nil }
+      return fields.mixUps(answer.pairs ?? [:]).first?.feedback ?? content.check.explanation
+    },
+    expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: LabeledDiagramFields) in
       let mixUps = fields.mixUps(checked.answer?.pairs ?? [:])
       return mixUps.isEmpty ? nil : AnyView(LabeledDiagramExplain(mixUps: mixUps))
@@ -109,19 +113,7 @@ private struct LabeledDiagramCanvas: View {
     let activeNumber = isChecked ? nil : activeKey
 
     return VStack(alignment: .leading, spacing: 16) {
-      // Checked, the hint keeps its room and the names left over stay, dimmed, so nothing rises.
-      VStack(alignment: .leading, spacing: 8) {
-        ActivityCaption(
-          activeNumber.map {
-            Text(
-              "Pick a name for spot \($0), or drag it onto any spot.", tableName: "Activities")
-          }
-            ?? Text(
-              "Every spot has a name. Pick a spot to change it.", tableName: "Activities")
-        )
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
-
+      if !unplaced.isEmpty {
         // Each name as wide as its words, so a long one stays on one line beside the others.
         FlowLayout {
           ForEach(unplaced, id: \.self) { name in
@@ -144,9 +136,24 @@ private struct LabeledDiagramCanvas: View {
         place(name, on: activeNumber)
       }
     } label: {
-      Text(name)
+      let chip = HStack(spacing: 6) {
+        Image(systemName: "line.3.horizontal")
+          .foregroundStyle(.mutedForeground)
+        Text(name)
+          .typeWeight(.medium)
+      }
+
+      // Checked, the handle goes and the chip keeps its width, so nothing moves.
+      if isChecked {
+        chip.hidden().overlay { Text(name).typeWeight(.medium) }
+      } else {
+        chip
+      }
     }
-    .buttonStyle(ActivityTileStyle(mark: isChecked ? .dimmed : .plain, cornerRadius: Radius.lg))
+    .buttonStyle(
+      ActivityTileStyle(
+        mark: isChecked || activeNumber == nil ? .dimmed : .plain, cornerRadius: Radius.lg)
+    )
     .disabled(isChecked)
     .draggable(ActivityDragItem(id: name))
     .accessibilityLabel(
@@ -171,28 +178,29 @@ private struct LabeledDiagramCanvas: View {
   private func slotRow(_ slot: (key: String, label: String)) -> some View {
     let placed = placements[slot.key]
     let isActive = !isChecked && activeKey == slot.key
-    let mark: ActivityTileMark =
-      isChecked ? (placed == slot.label ? .right : .wrong) : isActive ? .selected : .plain
+    let state: DiagramSpotState =
+      isChecked
+      ? (placed == slot.label ? .right : .wrong)
+      : isActive ? .active : placed == nil ? .empty : .filled
 
     return Button {
       select(slot.key)
     } label: {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Text(slot.key)
-          .typeStyle(.body.weight(.semibold).monospaced())
-          .frame(minWidth: 24)
+      HStack(spacing: 12) {
+        DiagramSpotNumber(number: slot.key, state: state)
 
-        VStack(alignment: .leading, spacing: 2) {
+        Group {
           if isChecked {
             // The name keeps its weight, so it wraps as it did before the check.
             let name = Text(placed ?? "—")
               .typeWeight(.medium)
-              .strikethrough(mark == .wrong)
+              .strikethrough(state == .wrong)
+              .foregroundStyle(state == .wrong ? Color.mutedForeground : Color(.foreground))
 
-            if mark == .wrong {
+            if state == .wrong {
               let correction = Text(slot.label)
                 .typeWeight(.semibold)
-                .foregroundStyle(Color(.foreground))
+                .foregroundStyle(.successText)
 
               // The right name beside the struck one, or on its own line under it where the two
               // don't fit on the spot's line: only then does the row grow.
@@ -213,21 +221,29 @@ private struct LabeledDiagramCanvas: View {
           } else if let placed {
             Text(placed)
               .typeWeight(.medium)
-          } else {
-            Group {
-              if isActive {
-                Text(
-                  "Pick a name", tableName: "Activities")
-              } else {
-                Text(verbatim: "")
-              }
-            }
+          } else if isActive {
+            Text(
+              "Pick a name", tableName: "Activities"
+            )
             .foregroundStyle(.mutedForeground)
           }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        if state == .right {
+          Image(systemName: "checkmark")
+            .fontWeight(.semibold)
+            .foregroundStyle(.successText)
+            .accessibilityHidden(true)
+        } else if state == .filled {
+          Image(systemName: "xmark")
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+        }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .buttonStyle(ActivityTileStyle(mark: mark))
+    .buttonStyle(DiagramSpotStyle(state: state))
     .disabled(isChecked)
     .overlay {
       if targetedKey == slot.key {
@@ -244,17 +260,15 @@ private struct LabeledDiagramCanvas: View {
     } isTargeted: { isTargeted in
       targetedKey = isTargeted ? slot.key : (targetedKey == slot.key ? nil : targetedKey)
     }
-    .accessibilityLabel(slotLabel(slot, placed: placed, mark: mark))
+    .accessibilityLabel(slotLabel(slot, placed: placed, isRight: placed == slot.label))
     .accessibilityAddTraits(isActive ? .isSelected : [])
   }
 
-  private func slotLabel(
-    _ slot: (key: String, label: String), placed: String?, mark: ActivityTileMark
-  )
+  private func slotLabel(_ slot: (key: String, label: String), placed: String?, isRight: Bool)
     -> Text
   {
     if isChecked {
-      return mark == .right
+      return isRight
         ? Text(
           "Spot \(slot.key): \(slot.label), right", tableName: "Activities",
           comment: "VoiceOver after the check: a spot the learner named right")
@@ -321,14 +335,102 @@ private struct LabeledDiagramCanvas: View {
   private var key: some View {
     VStack(alignment: .leading, spacing: 8) {
       ForEach(fields.slots, id: \.key) { slot in
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(slot.key)
-            .typeStyle(.body.weight(.semibold).monospaced())
-            .frame(minWidth: 24)
+        HStack(spacing: 12) {
+          DiagramSpotNumber(number: slot.key, state: .filled)
           Text(slot.label)
+            .typeWeight(.medium)
         }
-        .accessibilityElement(children: .combine)
+        .frame(minHeight: 32)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          Text(
+            "Spot \(slot.key): \(slot.label)", tableName: "Activities",
+            comment: "VoiceOver: a numbered spot and its name"))
       }
+    }
+  }
+}
+
+private enum DiagramSpotState {
+  case empty, active, filled, right, wrong
+}
+
+private struct DiagramSpotNumber: View {
+  @ScaledMetric(relativeTo: TypeStyle.note.relativeTo) private var diameter = 24.0
+
+  let number: String
+  let state: DiagramSpotState
+
+  var body: some View {
+    Text(verbatim: number)
+      .typeStyle(.note.weight(.semibold).monospacedDigit())
+      .foregroundStyle(foreground)
+      .frame(width: diameter, height: diameter)
+      .background(background, in: .circle)
+      .overlay {
+        switch state {
+        case .empty:
+          Circle().strokeBorder(Color(.foreground).opacity(0.7), lineWidth: 2)
+        case .active:
+          Circle().strokeBorder(Color.vizAccent.opacity(0.3), lineWidth: 4).padding(-4)
+        default:
+          EmptyView()
+        }
+      }
+      .scaleEffect(state == .active ? 1.1 : 1)
+      .accessibilityHidden(true)
+  }
+
+  private var background: Color {
+    switch state {
+    case .empty: Color(.background)
+    case .active: .vizAccent
+    case .filled: Color(.foreground)
+    case .right: .successText
+    case .wrong: .destructiveText
+    }
+  }
+
+  private var foreground: Color {
+    switch state {
+    case .empty: Color(.foreground)
+    default: Color(.background)
+    }
+  }
+}
+
+private struct DiagramSpotStyle: ButtonStyle {
+  let state: DiagramSpotState
+
+  @ViewBuilder
+  func makeBody(configuration: Configuration) -> some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+    let label = configuration.label
+      .typeStyle(.body)
+      .foregroundStyle(Color(.foreground))
+      .multilineTextAlignment(.leading)
+      // A tile's padding, so a correction that wraps grows the spot by exactly its line.
+      .padding(.horizontal, 12)
+      .padding(.vertical, 10)
+      .frame(minHeight: 44)
+      .contentShape(shape)
+
+    switch state {
+    case .empty:
+      label.overlay(
+        shape.strokeBorder(Color.input, style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+    case .active:
+      label
+        .background(Color.vizAccentSoft.opacity(0.4), in: shape)
+        .overlay(shape.strokeBorder(Color.vizAccent, lineWidth: 2))
+    case .filled:
+      label
+        .background(configuration.isPressed ? Color.muted : Color(.background), in: shape)
+        .overlay(shape.strokeBorder(Color.input, lineWidth: 1))
+    case .right:
+      label.answerSurface(.right)
+    case .wrong:
+      label.answerSurface(.wrong)
     }
   }
 }

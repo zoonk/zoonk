@@ -1,25 +1,28 @@
 import { z } from "zod";
-import { type ActivityTemplate } from "./define-activity-template";
+import { exploreActivitySchema } from "./explore-activity-schema";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
+import { boardTemplate } from "./templates/board";
 import { combinationGridTemplate } from "./templates/combination-grid";
 import {
   codeRunnerTemplate,
   codeTracerTemplate,
   sqlPlaygroundTemplate,
 } from "./templates/computing";
+import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
 import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
 import { guessRevealTemplate } from "./templates/guess-reveal";
 import {
   causeEffectChainTemplate,
-  mapExplorerTemplate,
   sourceComparisonTemplate,
   timelineTemplate,
 } from "./templates/history-society";
 import { labeledDiagramTemplate } from "./templates/labeled-diagram";
 import { patternTableTemplate } from "./templates/languages";
 import { lineCrossingTemplate } from "./templates/line-crossing";
+import { mapExplorerTemplate } from "./templates/map-explorer";
+import { markTextTemplate } from "./templates/mark-text";
 import {
   keyboardFretboardTemplate,
   notationPlayerTemplate,
@@ -39,10 +42,18 @@ import {
   findErrorTemplate,
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
+import { drawRepotting } from "./templates/repotting";
+import { sceneTemplate } from "./templates/scene";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+import { sheetTemplate } from "./templates/sheet";
+import { shortWritingTemplate } from "./templates/short-writing";
+import { sketchTemplate } from "./templates/sketch";
+import { speakTemplate } from "./templates/speak";
 
 export const activityTemplates = [
   formulaModelTemplate,
+  fillTableTemplate,
+  sceneTemplate,
   numberLineTemplate,
   areaModelTemplate,
   balanceTemplate,
@@ -67,6 +78,7 @@ export const activityTemplates = [
   mapExplorerTemplate,
   causeEffectChainTemplate,
   sourceComparisonTemplate,
+  markTextTemplate,
   categorizeTemplate,
   matchPairsTemplate,
   argumentBuilderTemplate,
@@ -75,79 +87,50 @@ export const activityTemplates = [
   notationPlayerTemplate,
   rhythmTapperTemplate,
   beforeAfterTemplate,
+  sheetTemplate,
+  shortWritingTemplate,
+  sketchTemplate,
+  speakTemplate,
+  boardTemplate,
 ] as const;
 
-export type ActivityTemplateId = (typeof activityTemplates)[number]["id"];
+export type ActivityTemplate = (typeof activityTemplates)[number];
+export type ActivityTemplateId = ActivityTemplate["id"];
 
-export const activityContentSchema = z.discriminatedUnion("template", [
-  formulaModelTemplate.content,
-  numberLineTemplate.content,
-  areaModelTemplate.content,
-  balanceTemplate.content,
-  stepSolverTemplate.content,
-  guessRevealTemplate.content,
-  geometryBoardTemplate.content,
-  unitCircleTemplate.content,
-  randomSimulationTemplate.content,
-  distributionExplorerTemplate.content,
-  chartReaderTemplate.content,
-  labeledDiagramTemplate.content,
-  processOrderTemplate.content,
-  moleculeBuilderTemplate.content,
-  combinationGridTemplate.content,
-  lineCrossingTemplate.content,
-  codeRunnerTemplate.content,
-  codeTracerTemplate.content,
-  sqlPlaygroundTemplate.content,
-  patternTesterTemplate.content,
-  patternTableTemplate.content,
-  timelineTemplate.content,
-  mapExplorerTemplate.content,
-  causeEffectChainTemplate.content,
-  sourceComparisonTemplate.content,
-  categorizeTemplate.content,
-  matchPairsTemplate.content,
-  argumentBuilderTemplate.content,
-  findErrorTemplate.content,
-  keyboardFretboardTemplate.content,
-  notationPlayerTemplate.content,
-  rhythmTapperTemplate.content,
-  beforeAfterTemplate.content,
-]);
+function nonempty<T>([first, ...rest]: T[]): [T, ...T[]] {
+  if (!first) {
+    throw new Error("An activity registry needs at least one schema");
+  }
 
+  return [first, ...rest];
+}
+
+export const activityContentSchema = z.discriminatedUnion(
+  "template",
+  nonempty(activityTemplates.map((template) => template.content)),
+);
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
+
+export function privateActivity(content: ActivityStepContent) {
+  return (
+    content.template === "scene" ||
+    content.template === "fillTable" ||
+    content.template === "categorize" ||
+    (content.template === "formulaModel" && Boolean(content.fields.setup))
+  );
+}
+
+export function offersSolution(content: ActivityStepContent) {
+  return (
+    content.check.kind !== "explore" &&
+    (content.template === "formulaModel" || !privateActivity(content))
+  );
+}
 
 export type ActivityContentFor<TId extends ActivityTemplateId> = Extract<
   ActivityStepContent,
   { template: TId }
 >;
-
-export const exploreActivitySchema = z.discriminatedUnion("template", [
-  formulaModelTemplate.explore,
-  numberLineTemplate.explore,
-  areaModelTemplate.explore,
-  balanceTemplate.explore,
-  geometryBoardTemplate.explore,
-  unitCircleTemplate.explore,
-  randomSimulationTemplate.explore,
-  distributionExplorerTemplate.explore,
-  chartReaderTemplate.explore,
-  labeledDiagramTemplate.explore,
-  processOrderTemplate.explore,
-  moleculeBuilderTemplate.explore,
-  combinationGridTemplate.explore,
-  lineCrossingTemplate.explore,
-  codeRunnerTemplate.explore,
-  codeTracerTemplate.explore,
-  sqlPlaygroundTemplate.explore,
-  patternTesterTemplate.explore,
-  timelineTemplate.explore,
-  mapExplorerTemplate.explore,
-  causeEffectChainTemplate.explore,
-  keyboardFretboardTemplate.explore,
-  notationPlayerTemplate.explore,
-  beforeAfterTemplate.explore,
-]);
 
 export type ExploreActivityContent = z.infer<typeof exploreActivitySchema>;
 
@@ -173,6 +156,56 @@ export function getActivityTemplate(id: string): ActivityTemplate | null {
   return templatesById.get(id) ?? null;
 }
 
-export function showsActivityData(content: { fields: unknown; template: string }): boolean {
-  return getActivityTemplate(content.template)?.showsData(content.fields) ?? false;
+export function showAssignment(
+  content: ActivityStepContent,
+  language: string,
+): ActivityStepContent {
+  if (
+    content.template === "formulaModel" &&
+    content.fields.setup &&
+    content.check.kind === "numeric"
+  ) {
+    return {
+      ...content,
+      check: {
+        answer: 0,
+        explanation: " ",
+        kind: "numeric",
+        question: content.check.question,
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        ...drawRepotting(content.fields),
+        outputs: [{ formula: "0", id: "position", label: " " }],
+      },
+    };
+  }
+
+  const hidden = { explanation: " ", kind: "interaction" as const };
+
+  if (content.template === "fillTable") {
+    const fields = visibleTable(content.fields, language);
+
+    if (!fields) {
+      throw new Error("Invalid published table");
+    }
+
+    return { ...content, check: hidden, fields };
+  }
+
+  if (content.template === "categorize") {
+    const { fields } = content;
+
+    return {
+      ...content,
+      check: hidden,
+      fields: {
+        ...fields,
+        groups: fields.groups.map(({ id, label }) => ({ id, label, rule: " " })),
+        items: fields.items.map(({ id, text }) => ({ groupId: " ", id, text, why: " " })),
+      },
+    };
+  }
+
+  return content;
 }

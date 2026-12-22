@@ -18,6 +18,7 @@ import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { markOpeningStarted } from "../../goals/_utils/ready-opening";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { oweLessonFigures } from "../../lesson-questions/figures/claim-figures";
 import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
 import { startLearningEvent } from "../../stats/record-learning-event";
 import { readPathOnboarding } from "../../view-models/onboarding/get-onboarding";
@@ -133,8 +134,10 @@ function markGoalStart({
  */
 async function claimStart({
   claim,
+  goalId,
   tx,
 }: {
+  goalId: string | null;
   claim: StartClaim;
   tx: TransactionClient;
 }): Promise<RefusedStart | { recorded: boolean }> {
@@ -149,7 +152,14 @@ async function claimStart({
     viewer: claim.viewer,
   });
 
-  return decision.status === "allowed" ? { recorded } : { refused: decision };
+  if (decision.status !== "allowed") {
+    return { refused: decision };
+  }
+
+  const drawings =
+    goalId && (await oweLessonFigures({ ...claim, goalId, tx, userId: claim.viewer.userId }));
+
+  return { recorded: recorded || Boolean(drawings && drawings.recorded) };
 }
 
 export async function reopenRunClock({
@@ -177,7 +187,7 @@ export async function reopenRunClock({
       return unchanged({ stale: true });
     }
 
-    const usage = await claimStart({ claim, tx });
+    const usage = await claimStart({ claim, goalId: current.goalId, tx });
 
     if ("refused" in usage) {
       return unchanged(usage);
@@ -275,7 +285,7 @@ async function openRun({
   return prisma.$transaction(async (tx) => {
     const planIds = await lockLearnerPlans(tx, { userIds: [userId] });
     await lockLearner(tx, { userId });
-    const usage = await claimStart({ claim, tx });
+    const usage = await claimStart({ claim, goalId, tx });
 
     if ("refused" in usage) {
       return usage;

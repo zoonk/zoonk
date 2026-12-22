@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let processOrder = ActivityRenderer(
     template: "processOrder",
-    grade: ActivityExpectedAnswer.grader(ProcessOrderFields.self) { .order($0.steps.map(\.id)) },
+    expected: { .order($0.steps.map(\.id)) },
     explain: { (checked: ActivityChecked, fields: ProcessOrderFields) in
       guard !checked.isCorrect || fields.steps.contains(where: { $0.why != nil }) else {
         return nil

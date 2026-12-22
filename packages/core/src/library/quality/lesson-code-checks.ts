@@ -46,7 +46,7 @@ type LessonCheckCode =
   | "optionPosition"
   | "placeholder"
   | "rawMath"
-  | "readingLevel"
+  | "longSentence"
   | "repeatedExample"
   | "repeatedQuestion"
   | "screenCount"
@@ -59,7 +59,7 @@ type LessonCheckCode =
 export type LessonCheckProblem = { code: LessonCheckCode; problem: string; screen: number | null };
 
 type ScreenCheckInput = {
-  allowActivityFallback: boolean;
+  fallbackScreens: readonly number[];
   index: number;
   language: string;
   level: CourseLevel;
@@ -72,7 +72,8 @@ type ScreenCheckInput = {
 type Problem = { code: LessonCheckCode; problem: string } | false;
 
 function getKindProblems({
-  allowActivityFallback,
+  fallbackScreens,
+  index,
   screen,
   specScreen,
   shortAnswers,
@@ -80,7 +81,10 @@ function getKindProblems({
   const kinds = getWrittenKinds({ ...specScreen, shortAnswers });
   const plannedActivity = isPlannedActivity(specScreen);
 
-  const fallback = allowActivityFallback && plannedActivity && screen.kind === "check";
+  const fallback =
+    plannedActivity &&
+    screen.kind === "check" &&
+    (fallbackScreens.includes(index) || Boolean(screen.practiceGap));
 
   return [
     !kinds.includes(screen.kind) &&
@@ -103,7 +107,6 @@ function hasShuffledOptions(screen: WrittenScreen): boolean {
 
 function getTextProblems({
   language,
-  level,
   numberLocale,
   screen,
 }: Pick<ScreenCheckInput, "language" | "level" | "numberLocale"> & {
@@ -135,10 +138,10 @@ function getTextProblems({
         code: "filler" as const,
         problem: `Uses filler ("${phrase}"); cut it and say the idea directly.`,
       })),
-      ...(prose ? findLongSentences({ level, text: removeMarkdownTables(words) }) : []).map(
+      ...(prose ? findLongSentences({ language, text: removeMarkdownTables(words) }) : []).map(
         (sentence) => ({
-          code: "readingLevel" as const,
-          problem: `This sentence is too long for a ${level} learner; split it: "${sentence}"`,
+          code: "longSentence" as const,
+          problem: `This sentence is too long to read at a glance; split it into two short ones: "${sentence}"`,
         }),
       ),
       ...findArithmeticErrors({ answers, locale: numberLocale, role, text: words }).map(
@@ -170,7 +173,12 @@ function checkScreen(input: ScreenCheckInput): {
   problems: LessonCheckProblem[];
 } {
   const allowImage = canHaveImage(input);
-  const converted = toStepContent(input.screen, { allowImage, language: input.language });
+
+  const converted = toStepContent(input.screen, {
+    allowImage,
+    language: input.language,
+    numberLocale: input.numberLocale,
+  });
 
   const contentProblems: Problem[] = converted.ok
     ? []
@@ -233,7 +241,7 @@ export function toReviewedLesson({
 }
 
 export function checkWrittenLesson({
-  allowActivityFallback = false,
+  fallbackScreens = [],
   chapterLessons,
   country = null,
   data = [],
@@ -245,7 +253,7 @@ export function checkWrittenLesson({
   spec,
   shortAnswers = false,
 }: {
-  allowActivityFallback?: boolean;
+  fallbackScreens?: readonly number[];
   chapterLessons?: Parameters<typeof findRepeatedExamples>[0]["chapterLessons"];
   country?: string | null;
   data?: DataTables;
@@ -258,7 +266,7 @@ export function checkWrittenLesson({
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
   const numberLocale = getContentFormattingLocale({ country, language });
-  const lessonInput = { allowActivityFallback, language, level, numberLocale, shortAnswers };
+  const lessonInput = { fallbackScreens, language, level, numberLocale, shortAnswers };
   const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
 
   const checked = drawn.screens.flatMap((screen, index) => {

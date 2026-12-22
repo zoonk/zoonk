@@ -1,4 +1,7 @@
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
+import { activityContentSchema } from "../../library/activities/activity-templates";
+import { gradeStepAnswer } from "../grade-step-answer";
 import { type PlayableLanguageStep } from "../playable-lesson";
 import { showStepOptions } from "./shown-step-options";
 
@@ -123,5 +126,57 @@ describe(showStepOptions, () => {
     expect(answers.every((answer) => answer.join(" ") === "おはようございます 田中さん、")).toBe(
       true,
     );
+  });
+
+  it("withholds sort keys and reasons until the placement has been checked", () => {
+    const content = activityContentSchema.parse(activityContentFixtures.categorize);
+
+    if (content.template !== "categorize") {
+      throw new Error("Expected a sort");
+    }
+
+    const step = {
+      citation: null,
+      content,
+      id: "sort",
+      image: null,
+      imagePending: false,
+      kind: "activity",
+      marks: null,
+      minTolerance: null,
+      offersSolution: false,
+      position: 0,
+      roundedAnswer: null,
+      skillId: null,
+    } as const;
+
+    const shown = showStepOptions({ lesson, seed: "sitting", step });
+    const { items, groups } = content.fields;
+
+    expect(shown).toMatchObject({
+      content: {
+        check: { explanation: " " },
+        fields: {
+          groups: groups.map(({ label }) => ({ label, rule: " " })),
+          items: items.map(({ text }) => ({ groupId: " ", text, why: " " })),
+        },
+      },
+    });
+
+    const pairs = Object.fromEntries(items.map((item) => [item.id, item.groupId]));
+
+    expect(
+      gradeStepAnswer({
+        answer: { answer: { kind: "assignment", pairs }, kind: "activity" },
+        language: "en",
+        step,
+      }),
+    ).toMatchObject({
+      expected: {
+        answer: { pairs },
+        reasons: Object.fromEntries(items.map((item) => [item.id, item.why])),
+      },
+      isCorrect: true,
+    });
   });
 });

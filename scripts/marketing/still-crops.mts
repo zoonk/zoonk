@@ -63,14 +63,37 @@ export function measureLines(page: Page): Promise<Line[]> {
  * bottom border with no side borders), a thin line drawn as a fill, and the top of anything drawn
  * as a box (a fill, a shadow, an outline). A cut stops above the first one under what it keeps, so
  * a plate never ends on a lone hairline or the top of a row it doesn't show.
+ *
+ * `drawnEnd` is where the last thing drawn inside `within` ends: its lowest line of text, picture,
+ * rule or box, without the room the screen keeps under it, such as a lesson's 24px.
  */
-export function measureMarks(page: Page): Promise<number[]> {
-  return page.evaluate(() => {
+export function measureMarks(
+  page: Page,
+  within?: string,
+): Promise<{ drawnEnd: number | null; marks: number[] }> {
+  return page.evaluate((selector) => {
     const content = document.querySelector("[data-slot=demo-content]");
+    const root = selector ? document.querySelector(selector) : null;
     const top = content?.getBoundingClientRect().top ?? 0;
     const clear = /^rgba\(.*,\s*0\)$|^transparent$/u;
 
-    return [...(content?.querySelectorAll("*") ?? [])].flatMap((node) => {
+    function textEnds(node: Element) {
+      const range = document.createRange();
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const ends: number[] = [];
+
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (text.textContent?.trim()) {
+          range.selectNodeContents(text);
+          const rects = [...range.getClientRects()].filter((rect) => rect.height > 0);
+          ends.push(...rects.map((rect) => rect.bottom - top));
+        }
+      }
+
+      return ends;
+    }
+
+    function measure(node: Element) {
       const rect = node.getBoundingClientRect();
       const style = getComputedStyle(node);
 
@@ -89,18 +112,34 @@ export function measureMarks(page: Page): Promise<number[]> {
         !clear.test(style.backgroundColor) ||
         style.boxShadow !== "none";
 
-      if (boxed) {
-        return [rect.top - top];
-      }
-
-      return [
+      const rules = [
         ...(ruled("Top") ? [rect.top - top] : []),
         ...(ruled("Bottom")
           ? [rect.bottom - Number(style.borderBottomWidth.replace("px", "")) - top]
           : []),
       ];
-    });
-  });
+
+      const marks = boxed ? [rect.top - top] : rules;
+
+      // A row's fill is often its pseudo-element, which has no box of its own to measure.
+      const filled = ["::before", "::after"].some((pseudo) => {
+        const fill = getComputedStyle(node, pseudo);
+        return fill.content !== "none" && !clear.test(fill.backgroundColor);
+      });
+
+      const drawn = marks.length > 0 || filled || node.matches("img, svg, canvas, video");
+
+      return [{ end: drawn && root?.contains(node) ? rect.bottom - top : null, marks }];
+    }
+
+    const pieces = [...(content?.querySelectorAll("*") ?? [])].flatMap((node) => measure(node));
+    const ends = [...(root ? textEnds(root) : []), ...pieces.flatMap((piece) => piece.end ?? [])];
+
+    return {
+      drawnEnd: ends.length > 0 ? Math.max(...ends) : null,
+      marks: pieces.flatMap((piece) => piece.marks),
+    };
+  }, within);
 }
 
 /** A cut moved up above the first divider or box that starts under the last thing it keeps. */

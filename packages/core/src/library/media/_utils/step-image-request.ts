@@ -179,6 +179,23 @@ export function getOptionPictureRequests({
   content: unknown;
   kind: StepKind;
 }): OptionPictureRequest[] {
+  if (kind === "activity") {
+    const parsed = safeParseStepContent("activity", content);
+
+    if (parsed.success && parsed.data.template === "sketch") {
+      const { fields, prompt, check } = parsed.data;
+
+      return [
+        { ...fields.reference, optionId: "reference", screenText: prompt },
+        {
+          ...fields.construction,
+          optionId: "construction",
+          screenText: check.kind === "explore" ? check.explanation : fields.comparison,
+        },
+      ];
+    }
+  }
+
   if (kind !== "check") {
     return [];
   }

@@ -18,6 +18,7 @@ import {
   updateLessonsShowingStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
+import { drawInOrder } from "./steps/draw-tutor-figure-steps";
 import { endFollowUpStep } from "./steps/follow-up-steps";
 import {
   finishProfileToolSuggestionsStep,
@@ -59,6 +60,11 @@ export type BackgroundTask = Exclude<
 
 export function getBackgroundTaskToken(task: BackgroundTask): string {
   const { key, kind, userId } = task;
+
+  if (kind === "drawTutorFigure") {
+    return `${kind}:${key}`;
+  }
+
   const subject = kind === "checkDailyInsight" ? (task.input.itemId ?? key) : key;
   return `${kind}:${userId}:${subject}`;
 }
@@ -133,6 +139,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return checkMistakePatternStep({ ...task.input, userId });
     case "rememberOnboarding":
       return rememberProposedMemory(await proposeOnboardingMemoryStep({ ...task.input, userId }));
+    case "drawTutorFigure":
+      return drawInOrder(task.input.figureIds, userId);
     case "suggestProfileTools":
       return suggestProfileTools(task);
     case "checkDailyInsight":

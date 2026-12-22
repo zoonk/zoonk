@@ -94,6 +94,8 @@ class LessonHelpTest {
         rule.onNode(hasSetTextAction()).assertTextContains("Clouds?")
         rule.unfoldBook(folds)
         rule.onNode(hasSetTextAction()).assertTextContains("Clouds?")
+        rule.closeBook(folds)
+        rule.onNode(hasSetTextAction()).assertTextContains("Clouds?")
         harness.tap("Give me another example")
         rule.waitForIdle()
         assertEquals(listOf("example"), api.asked.map { it.suggestion })

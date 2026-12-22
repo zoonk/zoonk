@@ -71,7 +71,10 @@ export function useLessonPlace({
             deviceStorage.remove(key);
           }
 
-          return outcome?.status === "updated" ? input.place : undefined;
+          return outcome?.status === "updated" ||
+            (!outcome && (input.place.draft || input.place.retry))
+            ? input.place
+            : undefined;
         });
 
       sending.current.set(value, posted);
@@ -107,6 +110,10 @@ export function useLessonPlace({
 
     // The learner can leave while Start is in flight. Save against the run it gives this visit.
     void started.then((run) => {
+      if ((place.draft || place.retry) && last.current !== place) {
+        return;
+      }
+
       if (!run || (learnerId && run.learnerId !== learnerId)) {
         last.current = undefined;
         return;

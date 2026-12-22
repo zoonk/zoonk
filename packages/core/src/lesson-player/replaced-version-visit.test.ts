@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -64,6 +65,42 @@ async function playedStepIds(lessonId: string) {
 }
 
 describe("a lesson replaced by its background fix while the learner plays it", () => {
+  it("reopens an ungraded practice submitted before the first place save", async () => {
+    const { lesson, steps } = await setupPlayableLesson({
+      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+    });
+
+    const lessonId = lesson.id;
+    const { runId } = await startRun(lessonId);
+    const stepId = stepOfKind(steps, "activity").id;
+
+    const answer = {
+      answer: {
+        inputs: [
+          { name: "leisure", value: 100 },
+          { name: "savings", value: 200 },
+        ],
+        kind: "inputs" as const,
+      },
+      kind: "activity" as const,
+    };
+
+    await expect(
+      checkLessonStep({ input: { answer, durationMs: 1000, runId, timeZone: TIME_ZONE }, stepId }),
+    ).resolves.toMatchObject({ result: { checked: false }, status: "checked" });
+
+    await republish({ language: lesson.language, lessonId, steps });
+
+    const saved = {
+      answer,
+      result: { checked: false, readings: { derived: [{ value: 1200 }] } },
+      stepId,
+    };
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ resume: [saved] });
+    await expect(startRun(lessonId)).resolves.toMatchObject({ answers: [saved], runId });
+  });
+
   it.each([{ guest: false }, { guest: true }])(
     "keeps the version, place and answers the learner started (guest: $guest)",
     async ({ guest }) => {

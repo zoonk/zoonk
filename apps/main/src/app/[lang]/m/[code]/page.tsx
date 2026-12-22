@@ -1,5 +1,5 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
+import { Field, Headline } from "@/components/marketing/poster-field";
 import { PublicPage } from "@/components/public/public-page";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { PublicMapView } from "@/components/tools/public-map-view";
@@ -7,7 +7,6 @@ import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getPathname } from "@/i18n/navigation";
 import { getSharedMindMap } from "@zoonk/core/mind-maps/public-mind-maps";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -34,10 +33,14 @@ async function NotShared() {
   const t = await getExtracted("mindMapMaker");
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
-      <h1 className="text-headline text-balance">{t("This map isn’t shared anymore")}</h1>
-      <MapMaker />
-    </div>
+    <Field first tone="peach">
+      <div className="st-wrap st-room">
+        <Headline as="h1">{t("This map isn’t shared anymore")}</Headline>
+        <div className="mt-10 max-w-xl">
+          <MapMaker />
+        </div>
+      </div>
+    </Field>
   );
 }
 
@@ -62,16 +65,24 @@ async function SharedMapBody({ params }: Props) {
   );
 }
 
+function SharedMapSkeleton() {
+  return (
+    <Field aria-busy="true" first tone="peach">
+      <div className="st-wrap st-shared-map">
+        <Skeleton className="st-shared-map-picture aspect-square" />
+      </div>
+    </Field>
+  );
+}
+
 export default function SharedMapPage(props: Props) {
   return (
-    <PublicPage phoneStart>
+    <PublicPage phoneStart tone="peach">
       <ClientMessagesProvider scope="learn">
         <MainLearnProvider>
-          <div className={cn(PUBLIC_CONTAINER_CLASS, "pt-4 pb-20 sm:pt-8 lg:pt-12")}>
-            <Suspense fallback={<Skeleton className="aspect-square w-full max-w-2xl rounded-xl" />}>
-              <SharedMapBody {...props} />
-            </Suspense>
-          </div>
+          <Suspense fallback={<SharedMapSkeleton />}>
+            <SharedMapBody {...props} />
+          </Suspense>
         </MainLearnProvider>
       </ClientMessagesProvider>
     </PublicPage>

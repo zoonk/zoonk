@@ -1,5 +1,4 @@
 "use client";
-
 import { MatchBoard } from "@zoonk/learn/_components/match-board";
 import { MatchEntry } from "@zoonk/learn/_components/match-entry";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
@@ -8,13 +7,23 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { CircleX } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { z } from "zod";
 import { NotQuite } from "../../components/not-quite";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { arrangeMatchColumns } from "./match-pairs-columns";
 import { boardFromAnswer, matchAnswer } from "./match-pairs-progress";
+
+const boardSchema = z
+  .object({
+    misses: z.array(z.object({ left: z.int(), right: z.int() })).optional(),
+    pairs: z.array(z.int()),
+  })
+  .optional();
 
 type MatchPairsProps = ActivityRendererProps<"matchPairs">;
 
@@ -53,13 +62,17 @@ export function MatchPairsActivity({
   const whyOf = ({ left: leftIndex, right: rightIndex }: MatchTry) =>
     right[rightIndex]?.why ?? left[leftIndex]?.why ?? null;
 
+  const [finished, onProgress] = usePracticeState("board", boardSchema, () =>
+    boardFromAnswer(columns, answer),
+  );
+
   const board = useMatchBoard({
     disabled: isChecked,
     explainMiss: (attempt) => {
       const why = whyOf(attempt);
       return why && spoken.inline(why);
     },
-    finished: boardFromAnswer(columns, answer),
+    finished,
     isPair: (attempt) => left[attempt.left]?.id === right[attempt.right]?.id,
     keys: interactionState !== "paused",
     leftCount: left.length,
@@ -67,6 +80,7 @@ export function MatchPairsActivity({
       checkWhenAnswered();
       onAnswerChange(matchAnswer(columns, misses));
     },
+    onProgress,
     reveal:
       isChecked && !answer
         ? left.map((card) => right.findIndex((other) => other.id === card.id))
@@ -75,6 +89,7 @@ export function MatchPairsActivity({
     say: (side, index) => spoken.inline(cardsOf(side)[index]?.text ?? ""),
   });
 
+  usePracticeProgress(board.paired, Boolean(board.missed));
   const missedWhy = !isChecked && board.missed && whyOf(board.missed);
 
   return (

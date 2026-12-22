@@ -86,14 +86,12 @@ import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.PASTE_AS_MATERIAL_LENGTH
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.pastedMaterial
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.forEditing
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
-import java.util.Locale
 
 /**
  * Main's paste rule on what a keyboard commits at once, such as its clipboard suggestion: a lone link or a long text
@@ -220,7 +218,7 @@ fun GoalBox(
                         decorator = { field ->
                             Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
                                 if (value.isEmpty()) {
-                                    val hint = placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale()))
+                                    val hint = placeholder ?: stringResource(R.string.goal_box_placeholder)
                                     ReadingText(
                                         AnnotatedString(hint),
                                         color = colors.onSurfaceVariant,
@@ -583,12 +581,6 @@ private fun ActionBeside(
             actionPlaceable.placeRelative(width - actionPlaceable.width, height - actionPlaceable.height)
         }
     }
-}
-
-/** Mid-sentence, so the name keeps the language's own casing ("inglês", "Spanish"). */
-fun spokenLanguage(locale: Locale): String {
-    val spoken = if (locale.language == "en") "es" else "en"
-    return Locale.forLanguageTag(spoken).getDisplayLanguage(locale)
 }
 
 /** How long a quick explanation takes to read, wherever one is offered. */

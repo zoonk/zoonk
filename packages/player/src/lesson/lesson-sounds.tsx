@@ -13,7 +13,11 @@ export function LessonSounds() {
   const stepId = screen.step?.id;
   const answer = stepId ? state.answers[stepId] : undefined;
   const revealed = isSolution(answer);
-  const isCorrect = stepId && !revealed ? state.results[stepId]?.isCorrect : undefined;
+
+  const isCorrect =
+    stepId && !revealed && !(screen.practice && !state.results[stepId]?.checked)
+      ? state.results[stepId]?.isCorrect
+      : undefined;
 
   useEffect(() => {
     preloadSounds(["select", "right", "miss", "done"]);

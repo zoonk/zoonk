@@ -54,8 +54,6 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -75,7 +73,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
@@ -389,14 +386,6 @@ internal class SolutionSwap(
     val onToggle: () -> Unit,
 )
 
-/**
- * Main's `SandboxRunBar`: Run, filled while the screen waits for its answer ([primary]) and outlined otherwise, then the hint's
- * seat ([hint]) and Start over as an icon, which holds its room from the start, disabled until there's something to undo
- * ([onReset]). Runs wait for the runtime, so Run works while it loads. A checked board keeps the bar it had, Try again
- * included, [isLocked], so the bar keeps its rows; [canRun] is whether Run may start apart from that. A run that didn't happen
- * through no fault of the program's puts Try again ([onRetry]) in Run's place, and a refused run's [notice] takes Run's place
- * and Start over's. Once [solution] is available, its toggle covers the bar in the same room.
- */
 @Composable
 internal fun SandboxRunBar(
     hasRun: Boolean,
@@ -408,87 +397,83 @@ internal fun SandboxRunBar(
     canRun: Boolean = true,
     onRetry: (() -> Unit)? = null,
     primary: Boolean = false,
-    hint: (@Composable () -> Unit)? = null,
     notice: (@Composable () -> Unit)? = null,
     solution: SolutionSwap? = null,
 ) {
     val swapped = solution?.available == true
     val startOver = stringResource(R.string.activities_code_start_over)
     Box {
-        RunRow(
-            modifier = if (swapped) Modifier.holdsRoomOnly() else Modifier,
-            mainFills = notice != null,
-            main = {
-                when {
-                    notice != null -> {
-                        Box { notice() }
-                    }
+        Row(
+            modifier = Modifier.fillMaxWidth().then(if (swapped) Modifier.holdsRoomOnly() else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            when {
+                notice != null -> {
+                    notice()
+                }
 
-                    onRetry != null -> {
-                        OutlinedButton(
-                            onClick = onRetry,
-                            enabled = !isLocked,
-                            leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                            size = ButtonSize.Large,
-                        ) {
-                            Text(stringResource(R.string.load_failed_try_again))
-                        }
-                    }
-
-                    else -> {
-                        val label: @Composable RowScope.() -> Unit = {
-                            Text(
-                                stringResource(
-                                    if (isExploring &&
-                                        hasRun
-                                    ) {
-                                        R.string.activities_code_run_again
-                                    } else {
-                                        R.string.activities_code_run
-                                    },
-                                ),
-                            )
-                        }
-                        val icon: @Composable () -> Unit = { ButtonIcon(R.drawable.ic_play_arrow) }
-                        if (primary && !isLocked) {
-                            Button(
-                                onClick = onRun,
-                                enabled = canRun,
-                                busy = isRunning,
-                                leadingIcon = icon,
-                                size = ButtonSize.Large,
-                                content = label,
-                            )
-                        } else {
-                            OutlinedButton(
-                                onClick = onRun,
-                                enabled = canRun && !isLocked,
-                                busy = isRunning,
-                                leadingIcon = icon,
-                                size = ButtonSize.Large,
-                                content = label,
-                            )
-                        }
+                onRetry != null -> {
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = onRetry,
+                        enabled = !isLocked,
+                        leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+                        size = ButtonSize.Large,
+                    ) {
+                        Text(stringResource(R.string.load_failed_try_again))
                     }
                 }
-            },
-            seat = hint,
-            startOver =
-                if (solution != null && notice == null) {
-                    {
-                        OutlinedIconButton(
-                            onClick = { onReset?.invoke() },
-                            modifier = Modifier.semantics { contentDescription = startOver },
-                            enabled = !isLocked && !isRunning && onReset != null,
-                            size = ButtonSize.Large,
-                        ) {
-                            ButtonIcon(R.drawable.ic_refresh)
-                        }
+
+                else -> {
+                    val label: @Composable RowScope.() -> Unit = {
+                        Text(
+                            stringResource(
+                                if (isExploring &&
+                                    hasRun
+                                ) {
+                                    R.string.activities_code_run_again
+                                } else {
+                                    R.string.activities_code_run
+                                },
+                            ),
+                        )
                     }
-                } else {
-                    null
-                },
-        )
+                    val icon: @Composable () -> Unit = { ButtonIcon(R.drawable.ic_play_arrow) }
+                    if (primary && !isLocked) {
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = onRun,
+                            enabled = canRun,
+                            busy = isRunning,
+                            leadingIcon = icon,
+                            size = ButtonSize.Large,
+                            content = label,
+                        )
+                    } else {
+                        OutlinedButton(
+                            modifier = Modifier.weight(1f),
+                            onClick = onRun,
+                            enabled = canRun && !isLocked,
+                            busy = isRunning,
+                            leadingIcon = icon,
+                            size = ButtonSize.Large,
+                            content = label,
+                        )
+                    }
+                }
+            }
+            if (solution != null && notice == null) {
+                OutlinedIconButton(
+                    onClick = { onReset?.invoke() },
+                    modifier = Modifier.semantics { contentDescription = startOver },
+                    enabled = !isLocked && !isRunning && onReset != null,
+                    size = ButtonSize.Large,
+                ) {
+                    ButtonIcon(R.drawable.ic_refresh)
+                }
+            }
+        }
         if (solution != null) {
             Box(if (swapped) Modifier else Modifier.holdsRoomOnly()) {
                 SolutionToggle(solution.showsSolution, solution.onToggle)
@@ -496,91 +481,6 @@ internal fun SandboxRunBar(
         }
     }
 }
-
-/**
- * The run bar's row: Run ([main]), the hint's [seat] and [startOver] side by side, Run and the seat sharing what's left as
- * equals unless a label needs more, and all of one height. When the row can't hold them whole, as at the largest text sizes,
- * the seat and Start over wrap under Run together, so no label breaks mid-word; [mainFills] gives [main] a row of its own.
- */
-@Composable
-private fun RunRow(
-    main: @Composable () -> Unit,
-    seat: (@Composable () -> Unit)?,
-    startOver: (@Composable () -> Unit)?,
-    mainFills: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Layout(
-        contents = listOf(main, seat ?: {}, startOver ?: {}),
-        modifier = modifier.fillMaxWidth(),
-    ) { (mains, seats, icons), constraints ->
-        val gap = RUN_ROW_GAP.roundToPx()
-        val width = constraints.maxWidth
-        val shared = (mains + seats).map { RunRowItem(it, it.maxIntrinsicWidth(Constraints.Infinity), shares = true) }
-        val fixed = icons.map { RunRowItem(it, it.maxIntrinsicWidth(Constraints.Infinity), shares = false) }
-        val items = shared + fixed
-        val oneRow = !mainFills && items.sumOf { it.natural } + gap * (items.size - 1) <= width
-        val rows = if (oneRow) listOf(items) else listOf(shared.take(1), shared.drop(1) + fixed).filter { it.isNotEmpty() }
-        var top = 0
-        val placed =
-            rows.map { row ->
-                val widths = runRowWidths(row, width - gap * (row.size - 1))
-                val height = row.indices.filter { row[it].shares }.maxOfOrNull { row[it].measurable.maxIntrinsicHeight(widths[it]) } ?: 0
-                val placeables =
-                    row.mapIndexed { index, item ->
-                        item.measurable.measure(
-                            if (item.shares) {
-                                Constraints.fixed(widths[index], height)
-                            } else {
-                                Constraints(maxWidth = widths[index], minHeight = height)
-                            },
-                        )
-                    }
-                val rowHeight = maxOf(height, placeables.maxOf { it.height })
-                (top to rowHeight to placeables).also { top += rowHeight + gap }
-            }
-        layout(width, (top - gap).coerceAtLeast(0)) {
-            placed.forEach { (place, placeables) ->
-                val (rowTop, rowHeight) = place
-                var x = 0
-                placeables.forEach { placeable ->
-                    placeable.placeRelative(x, rowTop + (rowHeight - placeable.height) / 2)
-                    x += placeable.width + gap
-                }
-            }
-        }
-    }
-}
-
-private class RunRowItem(
-    val measurable: Measurable,
-    val natural: Int,
-    val shares: Boolean,
-)
-
-/**
- * A row's widths in [room]: fixed items take their own, and the sharing ones split the rest equally, except that one whose
- * label needs more than its share takes what it needs first.
- */
-private fun runRowWidths(
-    row: List<RunRowItem>,
-    room: Int,
-): List<Int> {
-    val left = room - row.filterNot { it.shares }.sumOf { it.natural }
-    val sharing = row.filter { it.shares }
-    val wide = sharing.filter { it.natural * sharing.size > left }.toSet()
-    val rest = (left - wide.sumOf { it.natural }).coerceAtLeast(0)
-    val share = if (sharing.size > wide.size) rest / (sharing.size - wide.size) else 0
-    return row.map { item ->
-        when {
-            !item.shares -> minOf(item.natural, room)
-            item in wide -> minOf(item.natural, left)
-            else -> share
-        }
-    }
-}
-
-private val RUN_ROW_GAP = 8.dp
 
 /** The working code's toggle, holding the room of both its labels so switching never changes its height. */
 @Composable

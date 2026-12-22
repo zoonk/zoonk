@@ -16,6 +16,16 @@ sealed interface LessonAction {
         val answer: LessonAnswer?,
     ) : LessonAction
 
+    data class PracticeEdit(
+        val stepId: String,
+        val key: String,
+        val value: String,
+    ) : LessonAction
+
+    data class PracticeHint(
+        val stepId: String,
+    ) : LessonAction
+
     data object Continue : LessonAction
 
     data object GoBack : LessonAction
@@ -48,6 +58,10 @@ sealed interface LessonAction {
     data object TryAgain : LessonAction
 
     data object KnowThis : LessonAction
+
+    data class PracticeDeferred(
+        val stepId: String,
+    ) : LessonAction
 
     data class CheckStarted(
         val stepId: String,
@@ -129,12 +143,20 @@ fun reduce(
             state.selectAnswer(action)
         }
 
+        is LessonAction.PracticeEdit -> {
+            if (action.stepId == state.currentStep?.id) state.editPractice(action.key, action.value) else state
+        }
+
+        is LessonAction.PracticeHint -> {
+            state.showHint(action.stepId)
+        }
+
         LessonAction.Continue -> {
             state.continueFrom(now)
         }
 
         LessonAction.GoBack -> {
-            state.goBack(now)
+            if (state.original != null && state.phase == LessonPhase.Checking) state else state.original ?: state.goBack(now)
         }
 
         is LessonAction.DontKnow -> {
@@ -153,6 +175,14 @@ fun reduce(
             state.skipSteps(action.stepIds, now)
         }
 
+        is LessonAction.PracticeDeferred -> {
+            if (state.currentStep?.id != action.stepId) {
+                state
+            } else {
+                state.copy(phase = LessonPhase.Playing).skipSteps(listOf(action.stepId), now)
+            }
+        }
+
         LessonAction.ExplainFirst -> {
             state.explainFirst(now)
         }
@@ -162,7 +192,27 @@ fun reduce(
         }
 
         LessonAction.TryAgain -> {
-            state.copy(missedTry = null)
+            val step = state.currentStep
+            if (step?.practice != null && state.phase == LessonPhase.Feedback) {
+                val id = step.id
+                val saved = (state.localPlace ?: state.resumedPlace)?.retry
+                val draft = saved?.takeIf { it.stepId.toString() == id && it.round == state.practiceRound }?.draft
+                val retry = if (draft == null) step.retryAnswer(state.answers[id], state.results[id]?.expected) else null
+                state
+                    .copy(
+                        original = state.original ?: state,
+                        phase = LessonPhase.Playing,
+                        answers = if (retry == null) state.answers - id else state.answers + (id to retry),
+                        results = state.results - id,
+                        revealed = state.revealed - id,
+                        reviewing = true,
+                        practiceWork = emptyMap(),
+                        rounds = state.rounds + (id to state.round(id) + 1),
+                        checkFailed = false,
+                    ).restorePractice(draft)
+            } else {
+                state.copy(missedTry = null)
+            }
         }
 
         LessonAction.KnowThis -> {
@@ -227,6 +277,9 @@ fun reduce(
 /** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
     if (phase != LessonPhase.Playing) return this
+    if (currentStep?.practice != null) {
+        if (action.stepId != currentStep?.id || bridge || answers[action.stepId] == action.answer) return this
+    }
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
@@ -238,6 +291,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
     val step = currentStep ?: return this
 
     if (phase != LessonPhase.Playing) return this
+    if (bridge) return copy(startedPractices = startedPractices + step.id, stepStartedAt = now)
     if (step.isReadStep) return continueReading(now)
 
     return this
@@ -291,7 +345,8 @@ private fun LessonPlayerState.resumeFrom(
     if (available.queue.isEmpty()) return this
 
     val resumed = available.resume(answers, now, place).copy(run = run, unavailableStepIds = unavailable)
-    val changed = (this.answers.keys + resumed.answers.keys).filter { this.answers[it] != resumed.answers[it] }
+    val changed = (this.answers.keys + resumed.answers.keys).filterTo(mutableSetOf()) { this.answers[it] != resumed.answers[it] }
+    if (resumed.practiceWork != practiceWork) resumed.currentStep?.id?.let { changed.add(it) }
     val restarted = resumed.copy(rounds = resumed.rounds + changed.associateWith { round(it) + 1 })
     return if (restore != null) restarted.skipSkill(restore.skill, opening = true, now = now) else restarted
 }

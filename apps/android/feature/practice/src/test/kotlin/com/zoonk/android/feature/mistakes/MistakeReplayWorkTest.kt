@@ -49,7 +49,7 @@ class MistakeReplayWorkTest {
     ): JsonObject {
         val entry = fixture("mistake-practice-lesson-entry", "mistakeId" to id)
         val lesson = entry.getValue("lesson").jsonObject
-        val step = lesson.getValue("step").jsonObject
+        val step = lesson.getValue("step").jsonObject + ("offersSolution" to JsonPrimitive(true))
         val original = JsonObject(step + mapOf("id" to JsonPrimitive(id), "kind" to JsonPrimitive(kind), "content" to content))
         return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to original))))
     }

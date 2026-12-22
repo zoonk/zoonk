@@ -133,7 +133,6 @@ private struct ChanceSimulationView: View {
           }
         }
         .opacity(isRunning ? 1 : 0)
-        .accessibilityHidden(!isRunning)
 
         ViewThatFits(in: .horizontal) {
           HStack {
@@ -469,30 +468,16 @@ private struct SamplingSimulationView: View {
         .accessibilityHidden(true)
       }
 
-      VStack(alignment: .leading, spacing: 4) {
-        HStack {
-          Text(verbatim: sizeLabel).typeStyle(.body)
-          Spacer()
-          Text(verbatim: ActivityNumberFormat.format(Double(size))).typeStyle(
-            .body.weight(.medium).monospacedDigit())
-        }
-        .accessibilityHidden(true)
-
-        // Snapped here rather than with a step, which would draw an unlabeled tick under the track.
-        Slider(
-          value: Binding(
-            get: { Double(sizeIndex) },
-            set: { sizeIndex = Int($0.rounded()) }),
-          in: 0...Double(max(fields.sampleSizes.count - 1, 1))
-        ) {
-          Text(verbatim: sizeLabel)
-        }
-        .disabled(isChecked)
-        .accessibilityValue(
-          Text(
-            "\(ActivityNumberFormat.format(Double(size))). 95% of samples within \(marginText(margin)).",
-            tableName: "ActivitiesCharts", comment: "A sample size slider's spoken value"))
-
+      ChartsSlider(
+        label: sizeLabel, reading: ActivityNumberFormat.format(Double(size)),
+        value: Double(sizeIndex), range: 0...Double(max(fields.sampleSizes.count - 1, 1)), step: 1,
+        spokenValue: Text(
+          "\(ActivityNumberFormat.format(Double(size))). 95% of samples within \(marginText(margin)).",
+          tableName: "ActivitiesCharts", comment: "A sample size slider's spoken value"),
+        isLocked: isChecked
+      ) { next in
+        sizeIndex = Int(next)
+      } scale: {
         ChartsSliderScale(
           min: ActivityNumberFormat.format(Double(smallest)),
           max: ActivityNumberFormat.format(Double(fields.sampleSizes.last ?? smallest)))

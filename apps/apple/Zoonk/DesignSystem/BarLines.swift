@@ -16,8 +16,25 @@ struct BarLines<Content: View>: View {
 
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.barShowsOnlyMain) private var showsOnlyMain
 
   var body: some View {
+    if showsOnlyMain {
+      Group(subviews: content) { subviews in
+        let values = subviews.map(\.containerValues)
+        let main =
+          values.lastIndex(where: \.isBarMain)
+          ?? values.lastIndex { !$0.isBarWayBack && !$0.isBarReplay && !$0.isBarAsk }
+        if let main {
+          subviews[main].frame(maxWidth: .infinity)
+        }
+      }
+    } else {
+      lines
+    }
+  }
+
+  private var lines: some View {
     BarLinesLayout(
       spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter,
       quietLift: quietLift, scale: displayScale
@@ -34,8 +51,7 @@ struct BarLinesLayout: Layout {
     var isMain = false
     var isGlyph = false
     var isWayBack = false
-    /// A quiet action (`quietAction()`), which takes its own line over the main one on a narrow bar.
-    var isQuiet = false
+    var ownLine = false
   }
 
   var spacing: CGFloat
@@ -113,7 +129,8 @@ struct BarLinesLayout: Layout {
       return Slot(
         oneLine: subview.sizeThatFits(.unspecified).width,
         isMain: index == main, isGlyph: index != main && isGlyph(subview),
-        isWayBack: subview.containerValues.isBarWayBack, isQuiet: subview.containerValues.isBarQuiet
+        isWayBack: subview.containerValues.isBarWayBack,
+        ownLine: subview.containerValues.isBarQuiet || subview.containerValues.isBarOwnLine
       )
     }
 
@@ -160,7 +177,7 @@ struct BarLinesLayout: Layout {
     let stacksFooter = isFooter && !isWide && !hasWayBack
     let stacksEach = (stacks || stacksFooter) && !keepsIcons && !hasWayBack
     let splits =
-      !isWide && (slots.count > 2 || keepsIcons || slots.contains(where: \.isQuiet))
+      !isWide && (slots.count > 2 || keepsIcons || slots.contains(where: \.ownLine))
 
     let above =
       splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
@@ -230,6 +247,7 @@ extension View {
   /// The bar's main action, for a bar where glyphs such as the buddy's ask follow it (`BarLines`).
   func barMainAction() -> some View {
     layoutValue(key: BarMainActionKey.self, value: true)
+      .containerValue(\.isBarMain, true)
   }
 }
 
@@ -241,7 +259,14 @@ extension View {
   /// The buddy's ask, the bar's last item: never its main action, and alone at the bar's end.
   func barAsk() -> some View {
     layoutValue(key: BarAskKey.self, value: true)
+      .containerValue(\.isBarAsk, true)
   }
+}
+
+extension EnvironmentValues {
+  /// A bar over the keyboard while its buttons stack: only the main action, so the field being
+  /// typed in keeps its room. The rest comes back with the keyboard's going.
+  @Entry var barShowsOnlyMain = false
 }
 
 extension ContainerValues {
@@ -251,6 +276,10 @@ extension ContainerValues {
 
   /// A replay icon keeps its size in the same row as the main action.
   @Entry var isBarReplay = false
+
+  @Entry var isBarMain = false
+  @Entry var isBarAsk = false
+  @Entry var isBarOwnLine = false
 
   /// A quiet action (`quietAction()`), which draws no edge.
   @Entry var isBarQuiet = false

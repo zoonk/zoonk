@@ -28,8 +28,8 @@ export const scientificNotationLesson: SeedLesson = {
     {
       content: {
         text: t(
-          "Scientific notation writes a number as **a number from 1 to 10, times a power of ten**: $a \\times 10^n$.\n\nThe power $n$ counts how many places the decimal point jumps. Start from 150,000,000,000 and move the point 11 places to the left: you get 1.5. So it's $1.5 \\times 10^{11}$.",
-          "A notação científica escreve um número como **um número de 1 a 10, vezes uma potência de dez**: $a \\times 10^n$.\n\nA potência $n$ conta quantas casas a vírgula pula. Parta de 150.000.000.000 e ande com a vírgula 11 casas para a esquerda: você chega a 1,5. Então fica $1{,}5 \\times 10^{11}$.",
+          "Scientific notation writes a number as **a number from 1 up to but not including 10, times a power of ten**: $a \\times 10^n$.\n\nThe power $n$ counts how many places the decimal point jumps. Start from 150,000,000,000 and move the point 11 places to the left: you get 1.5. So it's $1.5 \\times 10^{11}$.",
+          "A notação científica escreve um número como **um número de 1 até menos de 10, vezes uma potência de dez**: $a \\times 10^n$.\n\nA potência $n$ conta quantas casas a vírgula pula. Parta de 150.000.000.000 e ande com a vírgula 11 casas para a esquerda: você chega a 1,5. Então fica $1{,}5 \\times 10^{11}$.",
         ),
         title: t("Count the jumps", "Conte os pulos"),
       },

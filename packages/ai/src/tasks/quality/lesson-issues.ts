@@ -9,7 +9,9 @@ export const lessonIssuesSchema = z.object({
 /* oxlint-enable eslint/sort-keys */
 
 /** `screen` is a 0-based index, or null for the whole lesson. */
-export type LessonQualityIssue = z.infer<typeof lessonIssuesSchema>["issues"][number];
+export type LessonQualityIssue = z.infer<typeof lessonIssuesSchema>["issues"][number] & {
+  practice?: "work" | "instructions" | "advice" | "grading";
+};
 
 /** Screen numbers are 1-based for the model; anything outside the lesson becomes lesson-wide. */
 export function toLessonIssue({

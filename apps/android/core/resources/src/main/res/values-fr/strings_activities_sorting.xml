@@ -11,21 +11,18 @@
   "activities_sorting_checked_group": "2e28cc0dae344e778e49eec99bf98c023843b02a030fc4cefd3d82d7bd754bb5",
   "activities_sorting_drag_steps": "ab38313518418eaa2e95c881def20a8daf0292f8b21e224ce09d66ad8e4b23dd",
   "activities_sorting_events_placed": "6191669cf68004cff0b3f301986f143294d399aaf752e7ddf53c36a7b674f7ca",
-  "activities_sorting_every_spot_named": "a5171697dd6bd7a7c9f8c6c4b056cb30e005840b154a121465dac3abc633d9b0",
   "activities_sorting_gap_between": "d2d74c38ecd04338a9975e5a238a8a856756ce50b4c64cab4c2d42ff5f7ddd52",
   "activities_sorting_how_they_connect": "fbd04b2a7208eb53c6aa5f462c17ca2f67a12d9c75116fc41b26a2280e81bba3",
   "activities_sorting_is_in": "0fe8f32fa207b13f15a7da27f1aeb43a6772e533525b319e90c6a4b967864395",
   "activities_sorting_is_in_next": "413d71c8577a84ae299deb932a462ad039cfa1dd7bf4dea845f1afea78df2980",
   "activities_sorting_led_to": "6f2ae9167809f43668993d066e8858872e92636cf46684128ec5aca318e2ffb4",
   "activities_sorting_linked": "90b6708705af1eea8501e6c619e9bdd162fabfba24a301af9219988db68faff1",
-  "activities_sorting_links_count": "330aaeecab9fec20b5fd31dcd48f43c74cb7982be53e2027645617bcd1e2e439",
   "activities_sorting_missed_link": "2172b0dff79516a630835c23aa9d198ac07953105bd228dc2c5407c16abaafd7",
   "activities_sorting_more_count": "79e0717426423621d0046dcfafaedc18da7113bd7493bcfafdb61e3445cf6918",
   "activities_sorting_move_to": "15581946bdc27992947aa54acc8f38b750f40075ac3a073b2fe2c2e4c0e70687",
   "activities_sorting_name_on_spot": "e05a2f506966a5caef361861bfba5c80786b36cbac0fe2828d142af5a06d9e31",
   "activities_sorting_name_taken_off": "ee2f0dccc282d0b3eb8acee3354e2c7c590d1bace4bef87a52fac572fdea08f3",
   "activities_sorting_names": "ffed8368815d040b11c7f791f83e63fcf712472ea23230ac3de39f9329fc635a",
-  "activities_sorting_names_dont_belong": "0fdfe27a10ec896221d26b86d25498531995e9b58f96be4f37ae3c5ccb069bfc",
   "activities_sorting_names_left_over": "2d698fb9ab5f208e0dab5a7f56b54a36f73551efa7bd8e99b94eb308d33704a9",
   "activities_sorting_no_cards": "8175d67e16195c5191b34fb4f367c6f9fbe891be6bb796d1fa56a6608b0e26e9",
   "activities_sorting_not_a_link": "4d64ee1f7528461075f6502388a7e783dbfb72ec8ca2013a358346403f4880a7",
@@ -47,7 +44,6 @@
   "activities_sorting_step_where_you_had_it": "c5c310e285e3f7f9bc405527372b410339e09628416ac46880788c961940a761",
   "activities_sorting_step_you_had_it_at": "91866ac2bd1407da9f2df7b4fc44304bdd0488b83bf6422723b638515d0c3df5",
   "activities_sorting_steps_in_your_order": "0aa66de15a702a280ee7e5c6cf78635e69a241633eb7ed1c836b66af9f1144f4",
-  "activities_sorting_tap_a_name": "568fc17b28c2a628cff5a6bea18614b1c5601b3f004c19b5de102c6b38fe1852",
   "activities_sorting_time_between": "ee6fc8a2d0b81d845fb3d23063df612d5a7cb13dcb09c9c9ffcb632ad39f5ff6",
   "activities_sorting_timeline_from": "4dde12ba893a553ce0483a2315247065dedc1eed0f021d0ca5ff2f71830c4347",
   "activities_sorting_took_back": "b37d6adc0d748fe183b98b16cc8151a0333786b8d1ce492b4da01fe1923d1c97",
@@ -110,12 +106,6 @@
     <string name="activities_sorting_step_you_had_it_at">Étape %1$d, tu l’avais mis à l’emplacement %2$d :</string>
     <string name="activities_sorting_cards_to_match">Cartes à associer</string>
     <string name="activities_sorting_pick_cause">Choisis une cause, puis sa conséquence.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d lien sur %2$d</item>
-        <item quantity="many">%1$d liens sur %2$d</item>
-        <item quantity="other">%1$d liens sur %2$d</item>
-    </plurals>
     <string name="activities_sorting_cause">Cause</string>
     <string name="activities_sorting_not_straight">Ici, %1$s n’a pas directement mené à %2$s. Essaie un autre lien.</string>
     <string name="activities_sorting_removed">Lien supprimé entre la cause « %1$s » et l’effet « %2$s ».</string>
@@ -162,17 +152,8 @@
     <string name="activities_sorting_timeline_from">Une frise chronologique de %1$s à %2$s.</string>
     <string name="activities_sorting_name_on_spot">%1$s à l’emplacement %2$s.</string>
     <string name="activities_sorting_name_taken_off">Tu as retiré %1$s.</string>
-    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">Choisis un nom pour l’emplacement %1$d, ou maintiens-le enfoncé et fais-le glisser sur n’importe quel emplacement.</string>
-    <string name="activities_sorting_every_spot_named">Chaque emplacement a un nom. Choisis-en un pour changer son nom.</string>
     <string name="activities_sorting_names">Noms</string>
     <string name="activities_sorting_names_left_over">Noms en trop</string>
-    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
-    <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d nom ne va pas sur le schéma.</item>
-        <item quantity="many">%1$d noms ne vont pas sur le schéma.</item>
-        <item quantity="other">%1$d noms ne vont pas sur le schéma.</item>
-    </plurals>
     <string name="activities_sorting_put_on_spot">Place %1$s à l’emplacement %2$d</string>
     <string name="activities_sorting_spots_to_label">Emplacements à nommer</string>
     <string name="activities_sorting_what_each_number_shows">Ce que représente chaque numéro</string>

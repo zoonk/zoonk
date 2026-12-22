@@ -69,6 +69,7 @@ private struct BlockBalance: View {
       ].hint
 
     BalanceScale(state: current, tilt: tilt, unknown: fields.unknown.symbol)
+      .practiceProgress(reached, failed: wrongMoves > 0)
       .animation(reduceMotion ? nil : .snappy, value: current)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(verbatim: description(sides)))
@@ -341,6 +342,7 @@ private struct SymbolicBalance: View {
 
   var body: some View {
     let steps = steps
+    let reached = min(max(self.reached, 0), steps.count)
     let startText =
       start.map { equationText($0, symbol: fields.variable) } ?? (
         fields.equation.left, fields.equation.right
@@ -348,6 +350,7 @@ private struct SymbolicBalance: View {
     let current = reached > 0 ? steps[reached - 1].equation : "\(startText.0) = \(startText.1)"
 
     Text(verbatim: current)
+      .practiceProgress(reached, failed: hint != nil)
       .typeStyle(.section.monospacedDigit())
       .frame(maxWidth: .infinity)
       .announcesStatus(current)

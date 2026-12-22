@@ -129,23 +129,24 @@ export async function waitForQuiet(page: Page, traffic: Traffic): Promise<boolea
   return false;
 }
 
-export async function openPage({
-  actions,
-  baseUrl,
-  browser,
-  scheme,
-  storageState,
-  throttle,
-  viewport,
-}: {
+type Screen = {
   actions: Map<string, string>;
   baseUrl?: string;
   browser: Browser;
   scheme: Scheme;
   storageState?: BrowserContextOptions["storageState"];
-  throttle: boolean;
   viewport: ViewportName;
-}) {
+};
+
+/** A page to look at, in any browser. */
+export async function openScreen({
+  actions,
+  baseUrl,
+  browser,
+  scheme,
+  storageState,
+  viewport,
+}: Screen) {
   const context = await browser.newContext({
     ...VIEWPORTS[viewport],
     baseURL: baseUrl,
@@ -170,6 +171,12 @@ export async function openPage({
   });
 
   const page = await context.newPage();
+  return { context, page, traffic: recordTraffic(page, actions) };
+}
+
+/** A page to measure, through Chromium's own session. */
+export async function openPage({ throttle, ...screen }: Screen & { throttle: boolean }) {
+  const { context, page, traffic } = await openScreen(screen);
   const cdp = await context.newCDPSession(page);
   // Thread time counts only the main thread's own work, so a busy machine barely moves it.
   await cdp.send("Performance.enable", { timeDomain: "threadTicks" });
@@ -180,7 +187,7 @@ export async function openPage({
     await cdp.send("Network.emulateNetworkConditions", THROTTLING.network);
   }
 
-  return { cdp, context, page, traffic: recordTraffic(page, actions) };
+  return { cdp, context, page, traffic };
 }
 
 export async function readMainThreadMs(cdp: CDPSession): Promise<number> {

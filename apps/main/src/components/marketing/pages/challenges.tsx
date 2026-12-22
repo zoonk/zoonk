@@ -1,25 +1,33 @@
-import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage, stagePicture } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Scene, back } from "../poster";
+import { Field, Headline, em } from "../poster-field";
+import { HeroGoal, SplitHero } from "../poster-hero";
+import { LessonTrack } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 
-const RIVAL_TOP = 57;
+async function TrackSection() {
+  const t = await getExtracted("marketing");
+
+  return (
+    <Field tone="sky">
+      <div className="st-wrap st-room-top">
+        <Headline>
+          {t.rich({
+            description:
+              "On the Challenges page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.",
+            message: "A few short lessons. <em>Then the duel.</em>",
+            values: { em },
+          })}
+        </Headline>
+        <LessonTrack />
+      </div>
+    </Field>
+  );
+}
 
 export async function getChallengesPage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion, locale] = await Promise.all([
-    getExtracted("marketing"),
-    getFreeQuestion(),
-    getAppLocale(),
-  ]);
-
-  const question = stagePicture({ locale, name: "duelHeroQuestion" });
-  const won = stagePicture({ locale, name: "duelHeroWon" });
-  const height = Math.max(question.height, won.height);
-  const rival = (height - question.height) / 2 + question.inset + RIVAL_TOP;
+  const [t, freeQuestion] = await Promise.all([getExtracted("marketing"), getFreeQuestion()]);
 
   const example = t({
     description:
@@ -29,73 +37,92 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
 
   return {
     closing: example,
+    closingTitle: t.rich({
+      description:
+        "The Challenges page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.",
+      message: "Ready <em>to play?</em>",
+      values: { em },
+    }),
     description: t(
       "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free.",
     ),
-    example,
-    headline: t.rich({
-      description:
-        "The Challenges page's headline: a rival, the Trickster, to beat along the way. <em> marks the highlighted phrase.",
-      message: "A rival <em>to beat.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            { at: rival / height, side: "left", text: t("You and your rival") },
-            { at: 0.4, side: "left", text: t("Questions on what you just learned") },
-            {
-              at: 0.5,
-              side: "right",
-              text: t({
-                description: "[label] Duel title shown beside the challenge preview.",
-                message: "Beat the Trickster",
-              }),
-            },
-            { at: 0.82, side: "right", text: t("Brain Power for the win") },
-          ]}
-        >
-          <Pair>
-            {[
-              <Plate
-                alt={t(
-                  "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers.",
-                )}
-                key="question"
-                name="duelHeroQuestion"
-              />,
-              <Plate
-                alt={t(
-                  "The challenge won: a stage of the plan complete, with its lessons, the Brain Power and the stage that comes next.",
-                )}
-                key="won"
-                name="duelHeroWon"
-              />,
-            ]}
-          </Pair>
-        </Stage>
-      </>
+      <SplitHero
+        lead={t("After a few lessons it turns up and asks about what you just learned.")}
+        scene={
+          <Scene height={960} phone={440}>
+            <Cast eager at={[-30, 130, 740, 3]} name="trickster-smug" phone={[5, 10, 380, 3]} />
+          </Scene>
+        }
+        size="giant"
+        title={t.rich({
+          description:
+            "The Challenges page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
+          message: "Beat the <em>Trickster.</em>",
+          values: { em },
+        })}
+        tone="violet"
+      >
+        <HeroGoal example={example} />
+      </SplitHero>
     ),
     ideas: [
+      { id: "track", section: <TrackSection /> },
       {
-        headline: t("At the end of each stage."),
-        label: t({
-          description: "The word beside an idea's number: where challenges come in a study plan.",
-          message: "Along the way",
+        headline: t.rich({
+          description:
+            "On the Challenges page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.",
+          message: "Get it right, <em>crack the shield.</em>",
+          values: { em },
         }),
+        id: "duel",
+        lead: t("Each right answer breaks a piece of it. A miss shows you what to look at again."),
+        scene: (
+          <Scene height={840} phone={560}>
+            <Piece
+              alt={t(
+                "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers.",
+              )}
+              at={[20, 90, 390, -4]}
+              name="duel"
+              phone={[14, 30, 290, -4]}
+            />
+            <Cast
+              at={[290, 340, 390, 5]}
+              layer={3}
+              name="trickster-defeated"
+              phone={[140, 250, 250, 5]}
+            />
+            <Cast at={[-50, 500, 260, -6]} layer={4} name="zu-think" phone={[-6, 330, 160, -6]} />
+          </Scene>
+        ),
+        tone: "violet",
+      },
+      {
+        headline: t.rich({
+          description:
+            "On the Challenges page: beating the rival completes that stage of the plan. <em> marks the part on its own line.",
+          message: "Win, and the <em>stage is yours.</em>",
+          values: { em },
+        }),
+        id: "win",
         lead: t(
-          "Your plan comes in short stages of about ten lessons. The Trickster waits at the end of each one and asks about its lessons.",
+          "Lose, and nothing is locked. Your plan goes on, and you can try again whenever you like.",
         ),
         scene: (
-          <IdeaPlate
-            alt={t(
-              "The last lessons of a stage in a plan about light, with the Trickster after them.",
-            )}
-            name="challengesPlan"
-          />
+          <Scene height={820} phone={540}>
+            <Piece
+              alt={t(
+                "The challenge won: a stage of the plan complete, with its lessons and the Brain Power it earned.",
+              )}
+              at={[80, 100, 440, 2]}
+              name="duelWon"
+              phone={[30, 30, 330, 2]}
+            />
+            <Cast at={[380, 490, 270, 8]} layer={4} name="zu-cheer" phone={[252, 425, 128, 8]} />
+          </Scene>
         ),
+        tone: "peach",
       },
     ],
     mood: "cheer",
@@ -119,13 +146,12 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["certificates", "spaced-review", "short-lessons"],
+    related: ["certificates", "short-lessons", "mock-exams", "spaced-review"],
     statement: t.rich({
       description:
-        "The Challenges page's statement: the pain, then what a challenge does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
-      message:
-        "<b>Reading it once feels like knowing it.</b> The day it counts is the worst time to find out it isn’t. <b>A rival finds out first.</b>",
-      values: { b },
+        "The Challenges page's problem, then what a challenge does. <back> marks the first sentence, drawn lighter.",
+      message: "<back>Reading it once feels like knowing it.</back> A rival finds out if you do.",
+      values: { back },
     }),
     title: t("Challenges: find out if you learned it | Zoonk"),
   };

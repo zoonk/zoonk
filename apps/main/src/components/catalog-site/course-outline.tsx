@@ -4,94 +4,68 @@ import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { listCourseLevels } from "@zoonk/core/library/courses/course-levels";
 import { type CourseFormat, type CourseLevel } from "@zoonk/db/enums";
-import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { type CourseTone } from "./course-tone";
 import { OutlineArrival } from "./outline-arrival";
 import { OutlineChapterHere, OutlineChapterNumber, OutlineLevelHere } from "./outline-here";
 import { OutlineMore } from "./outline-more";
 
 type Params = { brandSlug: string; courseSlug: string };
-type CellParams = Params & { courseId: string };
+type RowParams = Params & { courseId: string; tone: CourseTone };
 type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];
 
 /** A group longer than this shows its first chapters and folds the rest behind a button. */
 const LONG_GROUP = 15;
 const FIRST_CHAPTERS = 6;
 
-/** Groups of this many chapters (an exam's sections) take a column each. */
-const FOUR_COLUMNS = 4;
-
-/** The outline's section on a course page, which the tree and a chapter's page point at. */
+/** The outline's section on a course page, which a chapter's page points at. */
 export const COURSE_OUTLINE_ID = "outline";
 
-/** The id a chapter's place in the outline has, so its page and the tree can point at it. */
-export function getOutlineChapterId(number: number): string {
+/** The id a chapter's place in the outline has, so its page can point at it. */
+function getOutlineChapterId(number: number): string {
   return `chapter-${number}`;
 }
 
-function twoDigits(number: number): string {
-  return String(number).padStart(2, "0");
-}
-
 /**
- * One chapter: its number, its name (a link to its page) and every lesson (a link to each). On a
- * phone it's a row that opens, the first one open; on a laptop every list shows.
+ * One chapter: its number on the course's color, its name (a link to its page) and its lessons (a
+ * link to each), which fold under it; the first chapter's show.
  */
-async function ChapterCell({
+async function ChapterRow({
   chapter,
   number,
-  params: { courseId, ...params },
+  params: { courseId, tone, ...params },
 }: {
   chapter: OutlineChapter;
   number: number;
-  params: CellParams;
+  params: RowParams;
 }) {
   const t = await getExtracted();
-  const chapterHref = getChapterHref({ ...params, chapterSlug: chapter.slug });
 
-  const chapterNumber = (
-    <OutlineChapterNumber chapterId={chapter.id} courseId={courseId} number={twoDigits(number)} />
-  );
-
-  const here = <OutlineChapterHere chapterId={chapter.id} courseId={courseId} />;
-
-  // On a phone a press anywhere on the row opens it, so its chapter's page is the last line inside.
-  // A link can't sit in the row that opens, so a laptop's head, whose name is the link, is its own.
   return (
-    <details className="st-och" id={getOutlineChapterId(number)} open={number === 1}>
-      <summary className="st-och-head">
-        {chapterNumber}
-        <h3 className="st-och-heading">
-          <span className="st-och-title">
-            {chapter.title}
-            {here}
-          </span>
-        </h3>
-        <span className="st-och-count">
-          <span aria-hidden="true">{chapter.lessons.length}</span>
-          <span className="sr-only">
+    <div className="st-chapter" data-chapter id={getOutlineChapterId(number)}>
+      <OutlineChapterNumber
+        chapterId={chapter.id}
+        courseId={courseId}
+        number={String(number)}
+        tone={tone}
+      />
+      <h3 className="st-chapter-name">
+        <Link href={getChapterHref({ ...params, chapterSlug: chapter.slug })}>
+          {chapter.title}
+          <OutlineChapterHere chapterId={chapter.id} courseId={courseId} />
+        </Link>
+      </h3>
+
+      {chapter.lessons.length > 0 && (
+        <details open={number === 1}>
+          <summary>
             {t("{count, plural, one {# lesson} other {# lessons}}", {
               count: chapter.lessons.length,
             })}
-          </span>
-        </span>
-        <PlusIcon aria-hidden="true" className="st-och-plus" />
-        <MinusIcon aria-hidden="true" className="st-och-minus" />
-      </summary>
-
-      <div className="st-och-top">
-        {chapterNumber}
-        <h3 className="st-och-heading">
-          <Link className="st-och-title" href={chapterHref}>
-            {chapter.title}
-            {here}
-          </Link>
-        </h3>
-      </div>
-
-      <div className="st-och-body">
-        {chapter.lessons.length > 0 && (
-          <ol className="st-och-lessons">
+            <ChevronDownIcon aria-hidden="true" />
+          </summary>
+          <ol>
             {chapter.lessons.map((lesson) => (
               <li key={lesson.id}>
                 <Link
@@ -106,13 +80,9 @@ async function ChapterCell({
               </li>
             ))}
           </ol>
-        )}
-        <Link className="st-och-go" href={chapterHref}>
-          {t("Go to the chapter")}
-          <ChevronRightIcon aria-hidden="true" />
-        </Link>
-      </div>
-    </details>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -126,31 +96,31 @@ type OutlineGroup = {
   waiting: boolean;
 };
 
-async function ChapterCells({
+async function ChapterRows({
   chapters,
   params,
 }: {
   chapters: OutlineGroup["chapters"];
-  params: CellParams;
+  params: RowParams;
 }) {
   const t = await getExtracted();
 
-  const cells = chapters.map(({ chapter, number }) => (
-    <ChapterCell chapter={chapter} key={chapter.id} number={number} params={params} />
+  const rows = chapters.map(({ chapter, number }) => (
+    <ChapterRow chapter={chapter} key={chapter.id} number={number} params={params} />
   ));
 
   if (chapters.length <= LONG_GROUP) {
-    return cells;
+    return rows;
   }
 
   return (
     <OutlineMore
-      first={cells.slice(0, FIRST_CHAPTERS)}
+      first={rows.slice(0, FIRST_CHAPTERS)}
       label={t("{count, plural, one {Show # more chapter} other {Show # more chapters}}", {
         count: chapters.length - FIRST_CHAPTERS,
       })}
     >
-      {cells.slice(FIRST_CHAPTERS)}
+      {rows.slice(FIRST_CHAPTERS)}
     </OutlineMore>
   );
 }
@@ -206,39 +176,29 @@ async function getOutlineGroups({
   });
 }
 
-/**
- * Every chapter and lesson, on one screen at laptop width as the proof of what the course holds,
- * every name in the page's HTML for search. Groups get a hairline, a name and their size; four
- * chapters to a group (an exam's sections) take four columns.
- */
+/** Every chapter and lesson, in its groups, every name in the page's HTML for search. */
 export async function CourseOutline({
   areas,
-  courseId,
   format,
   outline,
-  params,
-}: {
+  ...params
+}: RowParams & {
   areas: ReadonlyMap<string, string> | null;
-  courseId: string;
   format: CourseFormat;
   outline: LibraryOutline;
-  params: Params;
 }) {
   const t = await getExtracted();
   const groups = await getOutlineGroups({ areas, format, outline });
 
-  const fourColumns =
-    groups.length > 1 && groups.every((group) => group.chapters.length === FOUR_COLUMNS);
-
   return (
-    <div className="st-outline" data-columns={fourColumns ? "4" : "3"}>
+    <div className="st-outline">
       {groups.map((group) => (
-        <div className="st-ogroup" key={group.key}>
+        <div key={group.key}>
           {group.label && (
-            <p className="st-ogroup-head">
+            <p className="st-outline-group">
               <b>
                 {group.label}
-                {group.level && <OutlineLevelHere courseId={courseId} level={group.level} />}
+                {group.level && <OutlineLevelHere courseId={params.courseId} level={group.level} />}
               </b>
               <span>
                 {group.waiting
@@ -254,11 +214,7 @@ export async function CourseOutline({
             </p>
           )}
 
-          {group.chapters.length > 0 && (
-            <div className="st-ogrid">
-              <ChapterCells chapters={group.chapters} params={{ ...params, courseId }} />
-            </div>
-          )}
+          <ChapterRows chapters={group.chapters} params={params} />
         </div>
       ))}
       <OutlineArrival />

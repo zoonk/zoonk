@@ -88,6 +88,16 @@ object KeyboardFretboard {
         pitch: Int,
     ): List<Int> = if (pitch in pitches) pitches - pitch else (pitches + pitch).sorted()
 
+    fun changesOneHalfStep(
+        start: List<Int>,
+        target: List<Int>,
+    ): Boolean {
+        val from = (start - target).singleOrNull() ?: return false
+        val to = (target - start).singleOrNull() ?: return false
+        val distance = kotlin.math.abs(from - to)
+        return distance == 1 || distance == MusicNotes.OCTAVE - 1
+    }
+
     fun answeringMarks(
         pressed: List<Int>,
         start: List<Int>,

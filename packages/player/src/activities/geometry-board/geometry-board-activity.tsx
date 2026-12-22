@@ -6,9 +6,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useId } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BoardDrawing } from "./board-drawing";
 import {
@@ -23,6 +25,17 @@ import { readBoard } from "./board-measure";
 import { createBoardScale } from "./board-scale";
 import { BoardSummary } from "./board-summary";
 import { useDescribeBoard } from "./use-describe-board";
+
+const pointsSchema = z.array(
+  z.object({
+    id: z.string(),
+    label: z.string().optional(),
+    movable: z.boolean(),
+    track: z.enum(["horizontal", "vertical"]).optional(),
+    x: z.number(),
+    y: z.number(),
+  }),
+);
 
 type GeometryBoardProps = ActivityRendererProps<"geometryBoard">;
 type Vector = { x: number; y: number };
@@ -39,7 +52,7 @@ export function GeometryBoardActivity({ content, labelId, phase }: GeometryBoard
   const descriptionId = useId();
   const { check, fields } = content;
   const start = fields.points;
-  const [points, setPoints] = useState<BoardPoint[]>(start);
+  const [points, setPoints] = usePracticeState<BoardPoint[]>("points", pointsSchema, start);
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
   const isChecked = phase === "checked";
   const hideTotal = hidesAskedTotal({ check, phase });

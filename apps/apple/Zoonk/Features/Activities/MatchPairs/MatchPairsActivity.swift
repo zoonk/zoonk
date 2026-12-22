@@ -2,7 +2,8 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let matchPairs = ActivityRenderer(
-    template: "matchPairs",
+    template: "matchPairs", checksEachPair: true, firstTryCount: MatchPairs.firstTryCount,
+    misses: MatchPairs.misses,
     grade: MatchPairs.grade
   ) { context, fields in
     MatchPairsCanvas(fields: fields, context: context)
@@ -41,14 +42,17 @@ private struct MatchPairsCanvas: View {
   let fields: MatchPairsFields
   let context: ActivityCanvasContext
 
-  @ActivityState private var progress: MatchPairs.Progress
+  @ActivityState private var board: MatchPairs.Board
+  private var progress: MatchPairs.Progress { board.progress(fields) }
   @ActivityState("picking") private var picking = MatchPicking()
   @ActivityState("missNote") private var missNote: MissNote? = nil
 
   init(fields: MatchPairsFields, context: ActivityCanvasContext) {
     self.fields = fields
     self.context = context
-    _progress = ActivityState(wrappedValue: MatchPairs.progress(from: context.answer), "progress")
+    _board = ActivityState(
+      wrappedValue: MatchPairs.Board(MatchPairs.progress(from: context.answer), fields: fields),
+      "board")
   }
 
   private var isChecked: Bool {
@@ -68,6 +72,7 @@ private struct MatchPairsCanvas: View {
       ) { ref in
         cardButton(ref, columns: columns)
       }
+      .practiceProgress(progress.matched.count, failed: !progress.misses.isEmpty)
       .matchBoardFeedback($picking, locked: progress.matched.count, isPlaying: !isChecked)
 
       if !isChecked, let missNote {
@@ -147,7 +152,7 @@ private struct MatchPairsCanvas: View {
 
     let (left, right) = (columns.left[attempt.left], columns.right[attempt.right])
     let next = MatchPairs.recordTry(progress, left: left, right: right)
-    progress = next
+    board = MatchPairs.Board(next, fields: fields)
 
     if let answer = MatchPairs.answer(pairIds: pairIds, progress: next) {
       context.complete(answer)
