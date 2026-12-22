@@ -18,7 +18,7 @@ import { studySessionError } from "./study-session-errors";
 type RefusedConversation =
   | Exclude<ConnectLanguageConversationResult, { status: "ready" }>
   | Exclude<Awaited<ReturnType<typeof redeemLiveCallSdp>>, { status: "ready" }>
-  | Exclude<Awaited<ReturnType<typeof endLanguageConversationConnection>>, { status: "closed" }>
+  | Exclude<Awaited<ReturnType<typeof endLanguageConversationConnection>>, { status: "ended" }>
   | Exclude<StartLanguageConversationResult, { status: "preparing" | "ready" }>;
 
 const CALL_LIMIT_MESSAGES = {
@@ -136,17 +136,10 @@ type LanguageRefusal =
   | "plusRequired"
   | "previousConnectionClosing"
   | "retryable"
-  | "takenOver"
   | "unauthorized";
 
 export function languageError(status: LanguageRefusal, notFoundMessage = "Resource not found") {
   switch (status) {
-    case "takenOver":
-      return createErrorResponse({
-        code: "CALL_TAKEN_OVER",
-        message: "This call was ended when another call started.",
-        status: httpStatus.conflict,
-      });
     case "callsPaused":
       return quietServerError(
         createErrorResponse({

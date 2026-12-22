@@ -6,7 +6,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
-import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -18,7 +17,10 @@ sealed interface GoogleIdToken {
 
     data object Canceled : GoogleIdToken
 
-    data object Failed : GoogleIdToken
+    /** [cause] names the failure for the report: an exception's class, never its message. */
+    data class Failed(
+        val cause: String,
+    ) : GoogleIdToken
 }
 
 /**
@@ -39,15 +41,13 @@ suspend fun requestGoogleIdToken(
         if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
             GoogleIdToken.Received(GoogleIdTokenCredential.createFrom(credential.data).idToken)
         } else {
-            GoogleIdToken.Failed
+            GoogleIdToken.Failed(credential.type)
         }
     } catch (e: GetCredentialCancellationException) {
         GoogleIdToken.Canceled
-    } catch (e: NoCredentialException) {
-        GoogleIdToken.Failed
     } catch (e: GetCredentialException) {
-        GoogleIdToken.Failed
+        GoogleIdToken.Failed(e.javaClass.simpleName)
     } catch (e: GoogleIdTokenParsingException) {
-        GoogleIdToken.Failed
+        GoogleIdToken.Failed(e.javaClass.simpleName)
     }
 }

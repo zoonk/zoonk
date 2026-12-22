@@ -12,7 +12,7 @@ struct RecordCue: View {
     case before
     case gettingReady
     case live
-    case checking
+    case hidden
   }
 
   private enum Source {
@@ -48,7 +48,8 @@ struct RecordCue: View {
       switch recorder?.status {
       case .acquiring: .gettingReady
       case .recording: .live
-      case .idle, .failedToStart, nil: isChecking ? .checking : .before
+      case .idle, .failedToStart, nil:
+        isChecking || recorder?.microphoneProblem != nil ? .hidden : .before
       }
     }
   }

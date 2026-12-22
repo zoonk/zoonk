@@ -50,8 +50,7 @@ internal val TodayModel.action: TodayMainAction?
             return next.offer?.takeUnless { it is NextLevel.Related }?.let(TodayMainAction::KeepGoing)
         }
         return when {
-            examOver == null -> null
-            examOver -> TodayMainAction.ExamOver
+            today.examOver -> TodayMainAction.ExamOver
             next is GoalNextView.Preparing && next.next == null -> TodayMainAction.Prepare.takeUnless { preparing }
             else -> next.next?.takeUnless { it.hold?.hasWayOn == false }?.let(TodayMainAction::Start)
         }

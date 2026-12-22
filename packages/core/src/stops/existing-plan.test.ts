@@ -50,7 +50,6 @@ async function earlierPlanFixture() {
   const session = await studySessionFixture({
     goalId: goal.id,
     localDate: PATH_TODAY,
-    startedAt: PATH_NOW,
     userId: goal.userId,
   });
 
@@ -438,7 +437,6 @@ describe("a practice an earlier release's set opened", () => {
     const session = await studySessionFixture({
       goalId: goal.id,
       localDate: PATH_TODAY,
-      startedAt: PATH_NOW,
       userId: goal.userId,
     });
 

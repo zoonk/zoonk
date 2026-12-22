@@ -250,12 +250,6 @@ describe("persona command", () => {
           const persona = await loadPersona(userId);
           const goal = getGoal(persona);
 
-          const newestStudy = Math.min(
-            ...persona.studySessions.flatMap((session) =>
-              session.startedAt ? [daysAgo(session.startedAt, goal.timeZone)] : [],
-            ),
-          );
-
           expect(daysAgo(goal.createdAt, goal.timeZone)).toBe(18 + 5);
 
           expect(listSessionDays(persona, goal.timeZone)).toStrictEqual([
@@ -263,7 +257,6 @@ describe("persona command", () => {
             ...listStudyDays(persona, goal.timeZone).filter((day) => day > 5),
           ]);
 
-          expect(newestStudy).toBe(5);
           expect(daysAgo(persona.progress?.lastActiveAt ?? new Date(), goal.timeZone)).toBe(5);
         }),
     );

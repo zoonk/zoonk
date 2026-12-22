@@ -236,6 +236,8 @@ const TEST_ONLY_VALUE_FLAGS = new Set([
   "-test-iterations",
   "-maximum-test-iterations",
   "-test-repetition-relaunch-enabled",
+  "-test-timeouts-enabled",
+  "-default-test-execution-time-allowance",
   "-parallel-testing-enabled",
 ]);
 

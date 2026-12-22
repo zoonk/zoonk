@@ -16,11 +16,11 @@ export type DroppedCall = {
     | "microphone"
     | "plusRequired"
     | null;
-  retry: "callAgain" | "microphone" | "takeover" | null;
+  retry: "callAgain" | "microphone" | null;
 };
 
 const BY_ERROR: Record<LiveCallError, DroppedCall> = {
-  callInProgress: { reason: "callInProgress", retry: "takeover" },
+  callInProgress: { reason: "callInProgress", retry: "callAgain" },
   // Paused for everyone: calling again now can't work.
   callsPaused: { reason: "callsPaused", retry: null },
   connect: { reason: null, retry: "callAgain" },

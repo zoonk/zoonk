@@ -270,7 +270,6 @@
   "plan_score_percent": "3c82f1db6b41fac5c93457f1d8ab5b61ad850ff1ebe837f605a6d7b638b357d2",
   "plan_score_percent_range": "2b35f4b116e68a40285d70996268755af2b80c5cf66a1760aaa6dba994b242d9",
   "plan_score_range": "ff14ce8f5b0765ea90618776915ac37d3a163ffaefef6eadec5d9e7d2e1908ba",
-  "plan_setup_lessons_later": "477f04822fddf0abf2132bbfee7fe518038e0b76d9b881a0600b0ea5cb58cc7b",
   "plan_share": "76813c60f5b1c4c3a1f516c9750004fa2c1d7f930aba9d45c04c8e9a3a06355f",
   "plan_sheet_done": "e5c746e878b67718d7aa0a8e4a06134ed9cacfcf5dded7d87a98993ccff460f4",
   "plan_short_mocks": "beb73ddaec114f5b0519f792941ccec701d20bc3e1a166cf3e03aba97f4e6c24",
@@ -286,8 +285,8 @@
   "plan_stage_spoken": "ad2446c69c7d96d8f73e011fbb25a264ecb43acbd966fa18057be57aeb9ba6ce",
   "plan_stages_range": "6ad0f84e260acd019544271e39b1c54ed812aa59c4ede96b613da11d557f640a",
   "plan_stays_as_it_is": "864b0c4b50fbf042d35e168d8f7795849190501871481835fede5eafb1e17aa0",
-  "plan_still_first_challenge": "e2ee1130038eeb6aec64cc41ea9f75704ddb2ef06a3bf2244f53c4beeef8c7b7",
   "plan_still_first_mock": "935df7c9b363fd494386e52f33f56b017a5a13cb3b2bdbba460f22b693998a09",
+  "plan_still_trickster": "937f561395cc720344da365e6cc645ec06a23d67c0ef2c368b3c24eb41d5b8fa",
   "plan_study_progress": "e2fa0e898631c38866f2a3fc4e674dd102576831427e301ca7fbda39bb556857",
   "plan_suggestion_more": "9675ad03079c2818ef913dbbc55f4c924014fb47c31b528545ecacbf03914cf3",
   "plan_test_result": "d8f3bf2fe1dce740ff426f7e08e77744e6c6c3d6131880629b2bbd162308b6ca",
@@ -346,8 +345,6 @@
     <string name="plan_continue">Weiter</string>
     <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
     <string name="plan_continue_setup">Einrichtung fortsetzen</string>
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
-    <string name="plan_setup_lessons_later">Deine Lektionen erscheinen hier, sobald dein Plan bereit ist.</string>
     <string name="plan_building_eyebrow">%1$s · Wir erstellen deinen Plan</string>
     <string name="plan_options">Planoptionen</string>
     <string name="plan_adjust_plan">Plan anpassen</string>
@@ -513,7 +510,7 @@
     <string name="plan_next_past_share">Erforderlich, um über %1$s Vorbereitung zu kommen</string>
     <string name="plan_next_review_every_topic">Jedes Thema einmal wiederholen</string>
     <string name="plan_still_first_mock">Absolviere deine erste Probeprüfung</string>
-    <string name="plan_still_first_challenge">Schließe deinen ersten Kampf gegen den Trickser ab</string>
+    <string name="plan_still_trickster">Den Trickser herausfordern</string>
     <string name="plan_change_changed">Dein Plan wurde angepasst.</string>
     <string name="plan_change_own_level_first">Für dein neues Level stehen diese Fähigkeiten an erster Stelle: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

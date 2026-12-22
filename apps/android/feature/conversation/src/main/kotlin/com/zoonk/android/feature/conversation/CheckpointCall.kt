@@ -133,7 +133,7 @@ private fun CheckpointIntro(
     exits: ConversationExits,
     blockSkip: StudyBlockSkipAction,
 ) {
-    val launcher = rememberCallLauncher(model.permission, call.intro) { microphone, _ -> model.call(microphone, call.intro) }
+    val launcher = rememberCallLauncher(model.permission, call.intro) { microphone -> model.call(microphone, call.intro) }
     CallIntro(
         conversation = call.intro,
         actions = {

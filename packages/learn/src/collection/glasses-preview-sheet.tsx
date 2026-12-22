@@ -16,15 +16,15 @@ import { SheetHeader } from "../_components/sheet-header";
 import { BuddyArt } from "../buddies/buddy-art";
 import { BuddyGlassesHowToEarn, BuddyGlassesName } from "../buddies/buddy-labels";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { COUNTED_GLASSES, useGlassesActionLabel } from "./collection-labels";
+import { useGlassesActionLabel } from "./collection-labels";
 import { type CollectionLinks, useCollectionOpen } from "./collection-open";
 
 /** The bar and its count alone: the line under the title already says what it counts. */
 function PairMeter({ pair }: { pair: CollectionGlasses }) {
   const t = useExtracted();
-  const { current, glasses, target } = pair;
+  const { current, target } = pair;
 
-  if (!COUNTED_GLASSES.has(glasses) || current === undefined || !target) {
+  if (current === undefined || !target) {
     return null;
   }
 
@@ -58,11 +58,11 @@ function PairStart({
 
   return "href" in door ? (
     <EnterLink href={door.href} size="lg">
-      {label(pair.glasses)}
+      {label(pair)}
     </EnterLink>
   ) : (
     <EnterButton busy={door.pending} onClick={door.open} size="lg" type="button">
-      {label(pair.glasses)}
+      {label(pair)}
     </EnterButton>
   );
 }

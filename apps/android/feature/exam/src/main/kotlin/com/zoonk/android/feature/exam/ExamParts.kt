@@ -97,26 +97,9 @@ internal fun ExamDateTag(exam: ExamView) {
     }
 }
 
-/** The exam page's moment: after the exam the result form below asks "How did it go?" itself. */
-internal val ExamView.moment: ExamMoment
-    get() =
-        ExamMoment(
-            checklist =
-                if (stage == ExamView.Stage.DAY_BEFORE || stage == ExamView.Stage.EXAM_DAY) {
-                    checklist.map { item -> ExamMoment.Checklist.entries.first { it.value == item.value } }
-                } else {
-                    emptyList()
-                },
-            // The date is under the page's title already.
-            day = null,
-            examName = examName,
-            mocksTaken = mocks.size.toLong(),
-            resultReported = true,
-            sessionsDone = sessionsDone,
-            stage = ExamMoment.Stage.entries.firstOrNull { it.value == stage.value } ?: ExamMoment.Stage.FINAL_STRETCH,
-            timeZone = timeZone,
-            tools = tools,
-        )
+/** What to bring, in the items Today's notice lists too. */
+internal val ExamView.dayChecklist: List<ExamMoment.Checklist>
+    get() = checklist.map { item -> ExamMoment.Checklist.entries.first { it.value == item.value } }
 
 internal val ExamView.takesResult: Boolean
     get() = stage == ExamView.Stage.EXAM_DAY || stage == ExamView.Stage.AFTER_EXAM

@@ -991,11 +991,7 @@ describe("a post-start level test", () => {
       lessonSkillFixture({ lessonId: mixedLesson.id, skillId: high.id }),
     ]);
 
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      startedAt: new Date(),
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
     const blocks = await Promise.all(
       (["active", "skipped"] as const).map((status, position) =>

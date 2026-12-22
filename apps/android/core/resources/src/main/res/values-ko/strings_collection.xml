@@ -10,6 +10,7 @@
   "collection_do_half_moon": "8efa3c450eccd8be7abab6162d0d9b59cd8b919acc6a1089ac95a7cb5fe09258",
   "collection_do_heart": "57a79dd0a4d31a8ae3741c3bfce262693f15aa91338d235d1482ef035b1d5b14",
   "collection_do_hexagon": "56a71b94ac058a78c5eb693de7516b7ee6fd76ad292277d7fd7b9a21568f2d90",
+  "collection_do_lessons": "a080356a1d0e55cafc27e8d6661e9449cc6f32fd9e3f1555864a2054af36a943",
   "collection_do_monocle": "a28a0bed4e28f58f8abc4d466047c847122811a2484b1f24f657b30d96827b30",
   "collection_do_retro": "c221284e6d974d87d31b7cac185b36a8838a16bd96118cf6f0a8340777c387b5",
   "collection_do_round": "88ef077b41a0d43de926fb1945b0d3a03c4cf214d1abacb2a96f5fded4500630",
@@ -66,6 +67,8 @@
     <string name="collection_do_star">챌린지 시작하기</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">트릭스터 이기기</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">레슨 계속하기</string>
     <string name="collection_do_cat_eye">오늘의 미션 하기</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">복습</string>

@@ -149,7 +149,7 @@ function GetLessons() {
 
 /** Pinned at the page's bottom on a phone and a computer; nothing to start leaves the page without it. */
 export function useTodayAction(): React.ReactNode {
-  const { examOver, preparing, today } = useTodayScreen();
+  const { preparing, today } = useTodayScreen();
   const { next } = today;
   const stop = getUpNext(next);
 
@@ -157,7 +157,7 @@ export function useTodayAction(): React.ReactNode {
     return next.offer && next.offer.kind !== "related" ? <KeepGoing offer={next.offer} /> : null;
   }
 
-  if (examOver) {
+  if (today.examOver) {
     return <TodayExamOver />;
   }
 

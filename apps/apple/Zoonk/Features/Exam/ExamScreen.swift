@@ -192,7 +192,11 @@ struct ExamList: View {
   @ViewBuilder
   private var moment: some View {
     ExamHero(exam: exam, change: dateChange)
-    ExamMomentSection(moment: exam.moment, checked: $checklist) {}
+
+    // The day before and on the day, the page is what to bring.
+    if exam.stage == .dayBefore || exam.stage == .examDay {
+      ExamChecklistSection(items: exam.checklist, tools: exam.tools, checked: $checklist)
+    }
 
     if exam.takesResult {
       ExamResultSection(exam: exam, form: $result, saving: resultSave)

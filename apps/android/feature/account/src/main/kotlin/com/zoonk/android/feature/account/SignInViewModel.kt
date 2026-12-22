@@ -14,6 +14,9 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.AppleCallback
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionStore
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
+import com.zoonk.android.data.SignInProvider
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.Visit
 import kotlinx.coroutines.CoroutineStart
@@ -165,9 +168,10 @@ class SignInViewModel(
                 work = null
             }
 
-            GoogleIdToken.Failed -> {
+            is GoogleIdToken.Failed -> {
                 work = null
                 failure = AccountFailure.SignIn
+                ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Google, token.cause)
             }
 
             is GoogleIdToken.Received -> {
@@ -207,9 +211,10 @@ class SignInViewModel(
         }
     }
 
-    fun failApple() {
+    fun failApple(cause: String) {
         work = null
         failure = AccountFailure.SignIn
+        ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Apple, cause)
     }
 
     /**
@@ -231,11 +236,14 @@ class SignInViewModel(
                         failure = AccountFailure.SignIn
                         return@launch
                     }
+                val error = callback.error
                 when {
-                    callback.error == APPLE_USER_CANCELED -> {}
+                    error == APPLE_USER_CANCELED -> {}
 
-                    callback.error != null -> {
+                    error != null -> {
                         failure = AccountFailure.SignIn
+                        val code = error.takeIf(APPLE_ERROR_CODE::matches) ?: "unrecognized"
+                        ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Apple, code)
                     }
 
                     result == SignInResult.Obsolete -> {
@@ -273,6 +281,9 @@ class SignInViewModel(
     companion object {
         const val CODE_LENGTH = 6
         private const val APPLE_USER_CANCELED = "user_cancelled_authorize"
+
+        /** Apple's error codes, such as `invalid_request`: anything else in the return link isn't Apple's and isn't sent. */
+        private val APPLE_ERROR_CODE = Regex("[a-z_]{1,64}")
     }
 }
 

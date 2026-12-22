@@ -1,125 +1,17 @@
 import { setTimeout } from "node:timers/promises";
-import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { test as base, expect } from "./fixtures";
+import { expect, test } from "./fixtures";
 import { createLanguageLearner } from "./language-learner";
 import { CHARACTER_REPLY, CHARACTER_RESUME, answerLiveCalls } from "./live-peer";
+import { openAs } from "./study-flow";
 
 type Learner = Awaited<ReturnType<typeof createLanguageLearner>>;
 
-type StateContext = { context: BrowserContext; userId: string };
-
-type StateCallResources = {
-  cleanup: () => Promise<void>;
-  contexts: StateContext[];
-  open: (learner: Learner) => Promise<Page>;
-};
-
-function assertCleanup(results: PromiseSettledResult<unknown>[]) {
-  const errors = results
-    .filter((result) => result.status === "rejected")
-    .map((result): unknown => result.reason);
-
-  if (errors.length > 0) {
-    throw new AggregateError(errors, "State call cleanup failed");
-  }
-}
-
-async function cleanupStateCalls({
-  request,
-  resource,
-}: {
-  request: APIRequestContext;
-  resource: StateContext;
-}) {
-  const restored = await Promise.allSettled([
-    restorePeerClosures({ request, userId: resource.userId }),
-  ]);
-
-  const connections = await prisma.liveCallConnection.findMany({
-    where: { state: { not: "ended" }, userId: resource.userId },
-  });
-
-  if (connections.length === 0) {
-    assertCleanup(restored);
-    return;
-  }
-
-  const api = process.env.NEXT_PUBLIC_API_URL;
-
-  if (!api || !["localhost", "127.0.0.1"].includes(new URL(api).hostname)) {
-    throw new Error("State call cleanup requires the lane-owned API origin.");
-  }
-
-  const ended = await Promise.allSettled(
-    connections.map(async (connection) => {
-      const response = await resource.context.request.post(
-        `${api}/v1/language-conversations/${connection.conversationId}/connections/${connection.id}/end`,
-        { data: {}, headers: { Origin: new URL(api).origin }, timeout: 15_000 },
-      );
-
-      expect(response.ok()).toBe(true);
-
-      await expect
-        .poll(() => prisma.liveCallConnection.findUnique({ where: { id: connection.id } }), {
-          timeout: 5000,
-        })
-        .toMatchObject({ state: "ended" });
-    }),
-  );
-
-  assertCleanup([...restored, ...ended]);
-}
-
-async function cleanupStateResources({
-  request,
-  resources,
-}: {
-  request: APIRequestContext;
-  resources: StateCallResources;
-}) {
-  const results = await Promise.allSettled(
-    resources.contexts.map((resource) => cleanupStateCalls({ request, resource })),
-  );
-
-  assertCleanup(results);
-}
-
-const test = base.extend<{ stateCallResources: StateCallResources }>({
-  stateCallResources: [
-    async ({ browser, request }, use) => {
-      const resources: StateCallResources = {
-        cleanup: () => cleanupStateResources({ request, resources }),
-        contexts: [],
-        open: async (learner) => {
-          const context = await browser.newContext({ storageState: learner.user.storageState });
-          resources.contexts.push({ context, userId: learner.user.id });
-          return context.newPage();
-        },
-      };
-
-      try {
-        await use(resources);
-      } finally {
-        try {
-          await resources.cleanup();
-        } finally {
-          const closed = await Promise.allSettled(
-            resources.contexts.map(({ context }) => context.close()),
-          );
-
-          assertCleanup(closed);
-        }
-      }
-    },
-    { timeout: 30_000 },
-  ],
-});
-
-function createCall({ learner }: { learner: Learner }) {
+function createCall(learner: Learner) {
   return prisma.languageConversation.create({
     data: {
       chapterId: learner.renting.id,
@@ -127,7 +19,7 @@ function createCall({ learner }: { learner: Learner }) {
       kind: "practice",
       language: "pt",
       level: "A2",
-      liveModel: "openai/gpt-live-1.1",
+      liveModel: "google/gemini-live-1",
       minutes: 1,
       scenario: RENTING_SCENARIO,
       targetLanguage: "en",
@@ -144,89 +36,61 @@ function connectionFor(conversationId: string) {
   });
 }
 
-async function closeBehavior({
-  request,
+/** What the provider says from now on when our server checks how this call stands. */
+async function answerChecks({
+  page,
   sessionId,
-  mode,
+  standing,
 }: {
-  request: APIRequestContext;
+  page: Page;
   sessionId: string | null;
-  mode: "confirm" | "hold" | "reject";
+  standing: "ended" | "error" | "held";
 }) {
   const bridge = process.env.LIVE_CALL_TEST_PROVIDER_URL;
 
-  if (!bridge || !sessionId) {
-    throw new Error("These call states require the lane-owned AI boundary bridge.");
-  }
-
-  const response = await request.post(`${bridge}/control/sessions/${sessionId}/behavior`, {
-    data: { closeMode: mode },
-    timeout: 5000,
+  const response = await page.request.post(`${bridge}/sessions/${sessionId}/control/standing`, {
+    data: { standing },
   });
 
   expect(response.ok()).toBe(true);
 }
 
-async function hangupRequested({
-  request,
-  sessionId,
-}: {
-  request: APIRequestContext;
-  sessionId: string | null;
-}) {
-  const bridge = process.env.LIVE_CALL_TEST_PROVIDER_URL;
-  const response = await request.get(`${bridge}/control/sessions`);
-  const sessions: unknown = await response.json();
-
-  return (
-    Array.isArray(sessions) &&
-    sessions.some(
-      (session: unknown) =>
-        isJsonObject(session) && session.id === sessionId && session.closeRequested === true,
-    )
-  );
-}
-
-async function restorePeerClosures({
-  request,
-  userId,
-}: {
-  request: APIRequestContext;
-  userId: string;
-}) {
-  const connections = await prisma.liveCallConnection.findMany({
-    where: { providerSessionId: { not: null }, state: { not: "ended" }, userId },
-  });
-
-  await Promise.all(
-    connections.map((connection) =>
-      closeBehavior({ mode: "confirm", request, sessionId: connection.providerSessionId }),
-    ),
-  );
+async function startCall({ conversationId, page }: { conversationId: string; page: Page }) {
+  await page.goto(`/conversation/${conversationId}`);
+  await page.getByRole("button", { name: "Call Linda" }).click();
+  await expectLive(page);
+  return connectionFor(conversationId);
 }
 
 async function expectLive(page: Page) {
   await expect(
-    page
-      .getByRole("log", { name: "Conversation" })
-      .getByText("Hi! Are you calling about the apartment?"),
+    page.getByRole("log", { name: "Conversation" }).getByText(RENTING_SCENARIO.openingLine),
   ).toBeVisible();
 }
 
-/** CallOffMessage and SavingCall are inside TaskFrame; Next's route announcer is outside it. */
-function callAlert(page: Page) {
-  return page.locator('[data-slot="task-frame-body"]').getByRole("alert");
+async function typeReply(page: Page, reply: string) {
+  await page.getByRole("textbox", { name: "Type your reply" }).fill(reply);
+  await page.getByRole("button", { exact: true, name: "Send" }).click();
+
+  await expect(
+    page.getByRole("log", { name: "Conversation" }).getByText(CHARACTER_REPLY),
+  ).toBeVisible();
 }
 
-type CallActions = {
-  complete: { connectionId: string; turns: unknown[] }[];
+const TYPED_EXCHANGE = [
+  { speaker: "character", text: RENTING_SCENARIO.openingLine },
+  { speaker: "learner", text: "Is it still free?" },
+  { speaker: "character", text: CHARACTER_REPLY },
+];
+
+type CallRequests = {
+  complete: { connectionId: string | null; turns: unknown }[];
   end: string[];
-  reserve: { takeover: boolean }[];
-  sdp: unknown[];
+  offers: number;
 };
 
-function observeActions({ page, conversationId }: { page: Page; conversationId: string }) {
-  const actions: CallActions = { complete: [], end: [], reserve: [], sdp: [] };
+function observeCall({ conversationId, page }: { conversationId: string; page: Page }) {
+  const requests: CallRequests = { complete: [], end: [], offers: 0 };
 
   page.on("request", (request) => {
     if (request.method() !== "POST") {
@@ -234,60 +98,43 @@ function observeActions({ page, conversationId }: { page: Page; conversationId: 
     }
 
     if (request.url().includes(`/conversation/${conversationId}/live-session/`)) {
-      const body: unknown = request.postDataJSON();
-      actions.sdp.push(body);
+      requests.offers += 1;
       return;
     }
 
-    if (!request.headers()["next-action"]) {
-      return;
-    }
+    const args: unknown = request.headers()["next-action"]
+      ? JSON.parse(request.postData() ?? "null")
+      : null;
 
-    const args: unknown = JSON.parse(request.postData() ?? "null");
-
-    if (!Array.isArray(args)) {
-      return;
-    }
-
-    const named: unknown = args[0];
-
-    if (isJsonObject(named) && getString(named, "conversationId") === conversationId) {
-      const input: unknown = named.input;
-
-      if (!isJsonObject(input)) {
-        return;
-      }
-
-      if (typeof input.takeover === "boolean") {
-        actions.reserve.push({ takeover: input.takeover });
-      }
-
-      return;
-    }
-
-    if (args[0] !== conversationId) {
+    if (!Array.isArray(args) || args[0] !== conversationId) {
       return;
     }
 
     const input: unknown = args[1];
 
     if (typeof input === "string") {
-      actions.end.push(input);
-      return;
+      requests.end.push(input);
     }
 
-    if (!isJsonObject(input)) {
-      return;
-    }
-
-    const connectionId = getString(input, "connectionId");
-
-    if (connectionId && Array.isArray(input.turns)) {
-      actions.complete.push({ connectionId, turns: input.turns });
+    // An objective check names the connection and its turns too, without the time spoken.
+    if (isJsonObject(input) && "spokenSeconds" in input) {
+      requests.complete.push({
+        connectionId: getString(input, "connectionId"),
+        turns: input.turns,
+      });
     }
   });
 
-  return actions;
+  return requests;
+}
+
+async function expectSaved(conversationId: string) {
+  // E2E blocks the review model, so it's retried a few times before the call saves without feedback.
+  await expect
+    .poll(() => prisma.languageConversation.findUnique({ where: { id: conversationId } }), {
+      timeout: 20_000,
+    })
+    .toMatchObject({ status: "completed" });
 }
 
 async function holdMicrophone(page: Page) {
@@ -402,313 +249,230 @@ async function leaveAndReturn({
   await expect(page).toHaveURL(url);
 }
 
-test.describe("Live call server states", () => {
+test.describe("Live call states", () => {
   test("a microphone allowed after Activity hide and return starts no call", async ({
-    stateCallResources: owned,
+    browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const page = await owned.open(learner);
+    const page = await openAs(browser, learner.user);
 
-    try {
-      await holdMicrophone(page);
-      await answerLiveCalls(page, "answers");
-      const url = await openUnitCall({ learner, page });
-      await page.getByRole("button", { name: "Call Linda" }).click();
+    await holdMicrophone(page);
+    await answerLiveCalls(page, "answers");
+    const url = await openUnitCall({ learner, page });
+    await page.getByRole("button", { name: "Call Linda" }).click();
 
-      await expect.poll(() => microphoneSnapshot(page)).toMatchObject({ pending: 1 });
+    await expect.poll(() => microphoneSnapshot(page)).toMatchObject({ pending: 1 });
 
-      const token = getString(await microphoneSnapshot(page), "token");
+    const token = getString(await microphoneSnapshot(page), "token");
 
-      expect(token).toBeTruthy();
+    expect(token).toBeTruthy();
 
-      await leaveAndReturn({ learner, page, url });
+    await leaveAndReturn({ learner, page, url });
 
-      await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
-      expect(getString(await microphoneSnapshot(page), "token")).toBe(token);
+    await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
+    expect(getString(await microphoneSnapshot(page), "token")).toBe(token);
 
-      await releaseMicrophone(page);
+    await releaseMicrophone(page);
 
-      await expect
-        .poll(() => microphoneSnapshot(page))
-        .toMatchObject({ pending: 0, tracks: ["ended"] });
+    await expect
+      .poll(() => microphoneSnapshot(page))
+      .toMatchObject({ pending: 0, tracks: ["ended"] });
 
-      await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
 
-      expect(await prisma.languageConversation.count({ where: { userId: learner.user.id } })).toBe(
-        0,
-      );
+    const where = { userId: learner.user.id };
 
-      expect(await prisma.liveCallConnection.count({ where: { userId: learner.user.id } })).toBe(0);
-    } finally {
-      await owned.cleanup();
-    }
+    expect(await prisma.languageConversation.count({ where })).toBe(0);
+    expect(await prisma.liveCallConnection.count({ where })).toBe(0);
+
+    await page.context().close();
   });
 
-  test("a reservation resolving after Activity return is ended by its own ID without SDP", async ({
-    stateCallResources: owned,
-    request,
+  test("a call held in another conversation refuses the new one until it ends, then Try again connects", async ({
+    browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const first = await createCall({ learner });
-    const firstTab = await owned.open(learner);
-    const page = await firstTab.context().newPage();
+    const [first, second] = await Promise.all([createCall(learner), createCall(learner)]);
+    const page = await openAs(browser, learner.user);
+    const newTab = await page.context().newPage();
 
-    try {
-      await answerLiveCalls(firstTab, "answers");
-      await firstTab.goto(`/conversation/${first.id}`);
-      await firstTab.getByRole("button", { name: "Call Linda" }).click();
-      await expectLive(firstTab);
-      const original = await connectionFor(first.id);
-      await closeBehavior({ mode: "hold", request, sessionId: original.providerSessionId });
-      await answerLiveCalls(page, "answers");
-      await openUnitCall({ learner, page });
-      await page.getByRole("button", { name: "Call Linda" }).click();
-      const takeover = page.getByRole("button", { name: "Start here" });
+    await Promise.all([answerLiveCalls(page, "answers"), answerLiveCalls(newTab, "answers")]);
+    const { id, providerSessionId } = await startCall({ conversationId: first.id, page });
+    await answerChecks({ page, sessionId: providerSessionId, standing: "held" });
 
-      await expect(takeover).toBeVisible();
+    await newTab.goto(`/conversation/${second.id}`);
+    await newTab.getByRole("button", { name: "Call Linda" }).click();
 
-      const url = page.url();
-      const callId = new URL(url).pathname.split("/").at(-1);
+    await expect(newTab.getByText("You’re in another call")).toBeVisible();
 
-      if (!callId) {
-        throw new Error("Missing call id");
-      }
+    await expect(
+      prisma.liveCallConnection.findMany({ where: { userId: learner.user.id } }),
+    ).resolves.toMatchObject([{ id, state: "live" }]);
 
-      const actions = observeActions({ conversationId: callId, page });
-      await takeover.click();
+    await answerChecks({ page, sessionId: providerSessionId, standing: "ended" });
+    await newTab.getByRole("button", { exact: true, name: "Try again" }).click();
 
-      await expect
-        .poll(() => hangupRequested({ request, sessionId: original.providerSessionId }))
-        .toBe(true);
+    await expectLive(newTab);
 
-      await leaveAndReturn({ learner, page, url });
-
-      await expect(callAlert(page)).toContainText("The call didn’t connect");
-
-      await closeBehavior({ mode: "confirm", request, sessionId: original.providerSessionId });
-
-      await expect
-        .poll(() => prisma.liveCallConnection.findFirst({ where: { conversationId: callId } }))
-        .toMatchObject({ providerSessionId: null, state: "ended" });
-
-      const cancelled = await connectionFor(callId);
-
-      expect(actions.end).toContain(cancelled.id);
-      expect(actions.sdp).toHaveLength(0);
-      expect(actions.complete).toHaveLength(0);
-      await expect(callAlert(page)).toContainText("The call didn’t connect");
-
-      await expect(
-        prisma.liveCallConnection.findUnique({ where: { id: original.id } }),
-      ).resolves.toMatchObject({ endReason: "takeover", state: "ended" });
-    } finally {
-      await owned.cleanup();
-    }
+    await page.context().close();
   });
 
-  test("an End OpenAI didn't confirm still saves the call, with its kept transcript, from its own connection", async ({
-    stateCallResources: owned,
-    request,
+  test("a call Gemini Live can't start goes on with GPT-Live, with nothing for the learner to do", async ({
+    browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall({ learner });
-    const page = await owned.open(learner);
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
 
-    try {
-      await answerLiveCalls(page, "answers");
-      const actions = observeActions({ conversationId: call.id, page });
-      await page.goto(`/conversation/${call.id}`);
-      await page.getByRole("button", { name: "Call Linda" }).click();
-      await expectLive(page);
-      const connection = await connectionFor(call.id);
-      await page.getByRole("textbox", { name: "Type your reply" }).fill("Please keep this reply.");
-      await page.getByRole("button", { exact: true, name: "Send" }).click();
+    await answerLiveCalls(page, "fallback");
+    const { id, liveModel } = await startCall({ conversationId: call.id, page });
 
-      await expect(
-        page.getByRole("log", { name: "Conversation" }).getByText("Please keep this reply."),
-      ).toBeVisible();
+    expect(liveModel).toMatch(/^openai\//u);
+    expect(requests.offers).toBe(1);
 
-      await closeBehavior({ mode: "reject", request, sessionId: connection.providerSessionId });
-      await page.getByRole("button", { exact: true, name: "End" }).click();
+    await typeReply(page, "Is it still free?");
+    await page.getByRole("button", { exact: true, name: "End" }).click();
 
-      await expect.poll(() => actions.complete.length).toBe(1);
-      expect(actions.end).toContain(connection.id);
+    await expectSaved(call.id);
 
-      await expect(
-        prisma.liveCallConnection.findUnique({ where: { id: connection.id } }),
-      ).resolves.toMatchObject({ endReason: "learner", endUnconfirmed: true, state: "ended" });
+    expect(requests.complete).toStrictEqual([{ connectionId: id, turns: TYPED_EXCHANGE }]);
 
-      expect(actions.complete[0]?.connectionId).toBe(connection.id);
+    await expect(connectionFor(call.id)).resolves.toMatchObject({
+      endReason: "learner",
+      state: "ended",
+    });
 
-      expect(actions.complete[0]?.turns).toEqual(
-        expect.arrayContaining([expect.objectContaining({ text: "Please keep this reply." })]),
-      );
-
-      // E2E blocks the review model, so it's retried a few times before the call saves without feedback.
-      await expect
-        .poll(() => prisma.languageConversation.findUnique({ where: { id: call.id } }), {
-          timeout: 20_000,
-        })
-        .toMatchObject({ status: "completed" });
-    } finally {
-      await owned.cleanup();
-    }
+    await page.context().close();
   });
 
-  test("calling again after a drop carries the call on: its turns stay, the character picks up and the save covers the whole call", async ({
-    stateCallResources: owned,
+  test("a call whose end the provider can't confirm still saves, with what was said", async ({
+    browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall({ learner });
-    const page = await owned.open(learner);
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
 
-    try {
-      const peer = await answerLiveCalls(page, "answers");
-      const actions = observeActions({ conversationId: call.id, page });
-      await page.goto(`/conversation/${call.id}`);
-      await page.getByRole("button", { name: "Call Linda" }).click();
-      await expectLive(page);
+    await answerLiveCalls(page, "answers");
+    const { id, providerSessionId } = await startCall({ conversationId: call.id, page });
+    await typeReply(page, "Is it still free?");
+    await answerChecks({ page, sessionId: providerSessionId, standing: "error" });
+    await page.getByRole("button", { exact: true, name: "End" }).click();
 
-      const transcript = page.getByRole("log", { name: "Conversation" });
-      await page.getByRole("textbox", { name: "Type your reply" }).fill("Is it still free?");
-      await page.getByRole("button", { exact: true, name: "Send" }).click();
+    await expectSaved(call.id);
 
-      await expect(transcript.getByText(CHARACTER_REPLY)).toBeVisible();
+    expect(requests.complete).toStrictEqual([{ connectionId: id, turns: TYPED_EXCHANGE }]);
+    await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
-      await peer.drop();
+    await page.context().close();
+  });
 
-      await expect(page.getByText("The call dropped")).toBeVisible();
+  test("calling straight back after a drop carries the call on while the provider still holds the old one, and the save covers the whole call", async ({
+    browser,
+  }) => {
+    const learner = await createLanguageLearner({ withSubscription: true });
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
 
-      await page.getByRole("button", { name: "Call again" }).click();
+    const peer = await answerLiveCalls(page, "answers");
+    const dropped = await startCall({ conversationId: call.id, page });
+    await typeReply(page, "Is it still free?");
+    await answerChecks({ page, sessionId: dropped.providerSessionId, standing: "held" });
+    await peer.drop();
 
-      await expect(transcript.getByText("Is it still free?")).toBeVisible();
-      await expect(transcript.getByText(CHARACTER_RESUME)).toBeVisible();
-      await expect(transcript.getByText("Hi! Are you calling about the apartment?")).toHaveCount(1);
+    await expect(page.getByText("The call dropped")).toBeVisible();
 
-      const earlierTurns = [
-        { speaker: "character", text: "Hi! Are you calling about the apartment?" },
-        { speaker: "learner", text: "Is it still free?" },
-        { speaker: "character", text: CHARACTER_REPLY },
-      ];
+    await page.getByRole("button", { name: "Call again" }).click();
 
-      expect(actions.sdp).toMatchObject([
-        { sessionConfig: { providerOptions: { zoonk: { turns: [] } } } },
-        { sessionConfig: { providerOptions: { zoonk: { turns: earlierTurns } } } },
+    const transcript = page.getByRole("log", { name: "Conversation" });
+
+    // The character resumes only when the call so far reached the provider.
+    await expect(transcript.getByText(CHARACTER_RESUME)).toBeVisible();
+    await expect(transcript.getByText(RENTING_SCENARIO.openingLine)).toHaveCount(1);
+
+    const reconnected = await connectionFor(call.id);
+
+    expect(reconnected.id).not.toBe(dropped.id);
+
+    await page.getByRole("button", { exact: true, name: "End" }).click();
+
+    await expect
+      .poll(() => requests.complete)
+      .toStrictEqual([
+        {
+          connectionId: reconnected.id,
+          turns: [...TYPED_EXCHANGE, { speaker: "character", text: CHARACTER_RESUME }],
+        },
       ]);
 
-      const reconnected = await connectionFor(call.id);
-
-      expect(reconnected.continuesCall).toBe(true);
-
-      await page.getByRole("button", { exact: true, name: "End" }).click();
-
-      await expect.poll(() => actions.complete.length).toBe(1);
-
-      expect(actions.complete[0]).toStrictEqual({
-        connectionId: reconnected.id,
-        turns: [...earlierTurns, { speaker: "character", text: CHARACTER_RESUME }],
-      });
-    } finally {
-      await owned.cleanup();
-    }
+    await page.context().close();
   });
 
   test("a reconnect that doesn't go live leaves the call dropped, and ending it saves the whole call under the latest connection", async ({
-    stateCallResources: owned,
+    browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall({ learner });
-    const page = await owned.open(learner);
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
 
-    try {
-      const peer = await answerLiveCalls(page, "answers");
-      const actions = observeActions({ conversationId: call.id, page });
-      await page.goto(`/conversation/${call.id}`);
-      await page.getByRole("button", { name: "Call Linda" }).click();
-      await expectLive(page);
+    const peer = await answerLiveCalls(page, "answers");
+    await startCall({ conversationId: call.id, page });
+    await typeReply(page, "Is it still free?");
+    await peer.drop();
+    const dropped = page.getByText("The call dropped");
 
-      await page.getByRole("textbox", { name: "Type your reply" }).fill("Is it still free?");
-      await page.getByRole("button", { exact: true, name: "Send" }).click();
+    await expect(dropped).toBeVisible();
 
-      await expect(
-        page.getByRole("log", { name: "Conversation" }).getByText(CHARACTER_REPLY),
-      ).toBeVisible();
+    // The first reconnect can't connect.
+    await page.route("**/live-session/**", (route) => route.fulfill({ status: 503 }));
+    await page.getByRole("button", { name: "Call again" }).click();
 
-      await peer.drop();
-      const dropped = page.getByText("The call dropped");
+    await expect(dropped).toBeVisible();
 
-      await expect(dropped).toBeVisible();
+    // The learner ends the call while the second still rings, its reservation still on its way:
+    // End ends the call, on what was said, not only the redial.
+    const held = { reservation: false };
 
-      // The first reconnect can't connect.
-      await page.route("**/live-session/**", (route) => route.fulfill({ status: 503 }));
-      await page.getByRole("button", { name: "Call again" }).click();
+    await page.route(`**/conversation/${call.id}`, async (route) => {
+      const args: unknown = JSON.parse(route.request().postData() ?? "null");
+      const reserving = Array.isArray(args) && getString(args[0], "conversationId") === call.id;
+      const hold = reserving && !held.reservation;
+      held.reservation ||= hold;
+      await (hold ? setTimeout(1500) : Promise.resolve());
+      await route.fallback();
+    });
 
-      await expect(dropped).toBeVisible();
+    await page.getByRole("button", { name: "Call again" }).click();
+    await page.getByRole("button", { exact: true, name: "End" }).click();
 
-      // The learner ends the call while the second still rings, its reservation still on its way:
-      // End ends the call, on what was said, not only the redial.
-      const held = { reservation: false };
+    await expectSaved(call.id);
 
-      await page.route(`**/conversation/${call.id}`, async (route) => {
-        const args: unknown = JSON.parse(route.request().postData() ?? "null");
-        const reserving = Array.isArray(args) && getString(args[0], "conversationId") === call.id;
-        const hold = reserving && !held.reservation;
-        held.reservation ||= hold;
-        await (hold ? setTimeout(1500) : Promise.resolve());
-        await route.fallback();
-      });
+    const latest = await connectionFor(call.id);
 
-      await page.getByRole("button", { name: "Call again" }).click();
-      await page.getByRole("button", { exact: true, name: "End" }).click();
+    await expect(page.getByText("Calling Linda…")).toBeHidden();
+    expect(requests.offers).toBe(2);
 
-      await expect
-        .poll(() => prisma.languageConversation.findUnique({ where: { id: call.id } }), {
-          timeout: 20_000,
-        })
-        .toMatchObject({ status: "completed" });
+    await expect(
+      prisma.liveCallConnection.count({ where: { conversationId: call.id } }),
+    ).resolves.toBe(3);
 
-      const latest = await connectionFor(call.id);
+    expect(requests.complete).toStrictEqual([{ connectionId: latest.id, turns: TYPED_EXCHANGE }]);
 
-      await expect(page.getByText("Calling Linda…")).toBeHidden();
-      expect(actions.reserve).toHaveLength(3);
-      expect(actions.sdp).toHaveLength(2);
-
-      await expect(
-        prisma.liveCallConnection.count({ where: { conversationId: call.id } }),
-      ).resolves.toBe(3);
-
-      expect(actions.complete).toStrictEqual([
-        {
-          connectionId: latest.id,
-          turns: [
-            { speaker: "character", text: "Hi! Are you calling about the apartment?" },
-            { speaker: "learner", text: "Is it still free?" },
-            { speaker: "character", text: CHARACTER_REPLY },
-          ],
-        },
-      ]);
-    } finally {
-      await owned.cleanup();
-    }
+    await page.context().close();
   });
 
-  test("hiding a live call hangs up once and saves the learner's reply", async ({
-    stateCallResources: owned,
-  }) => {
+  test("hiding a live call ends it and saves the learner's reply once", async ({ browser }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall({ learner });
-    const page = await owned.open(learner);
-    const actions = observeActions({ conversationId: call.id, page });
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
 
     await answerLiveCalls(page, "answers");
-    await page.goto(`/conversation/${call.id}`);
-    await page.getByRole("button", { name: "Call Linda" }).click();
-    await expectLive(page);
-    const connection = await connectionFor(call.id);
-    await page.getByRole("textbox", { name: "Type your reply" }).fill("Is it still free?");
-    await page.getByRole("button", { exact: true, name: "Send" }).click();
-
-    await expect(page.getByText(CHARACTER_REPLY)).toBeVisible();
+    const { id } = await startCall({ conversationId: call.id, page });
+    await typeReply(page, "Is it still free?");
 
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, value: true });
@@ -716,7 +480,7 @@ test.describe("Live call server states", () => {
     });
 
     await expect
-      .poll(() => prisma.liveCallConnection.findUnique({ where: { id: connection.id } }))
+      .poll(() => connectionFor(call.id))
       .toMatchObject({ endReason: "learner", state: "ended" });
 
     await page.evaluate(() => {
@@ -725,35 +489,27 @@ test.describe("Live call server states", () => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
 
-    await expect
-      .poll(() => actions.complete)
-      .toEqual([
-        expect.objectContaining({
-          connectionId: connection.id,
-          turns: expect.arrayContaining([expect.objectContaining({ text: "Is it still free?" })]),
-        }),
-      ]);
+    await expectSaved(call.id);
+
+    expect(requests.complete).toStrictEqual([{ connectionId: id, turns: TYPED_EXCHANGE }]);
+
+    await page.context().close();
   });
 
-  test("leaving while End is waiting still stops the call immediately", async ({
-    stateCallResources: owned,
-  }) => {
+  test("leaving while End is waiting still ends the call at once", async ({ browser }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall({ learner });
-    const page = await owned.open(learner);
-    const actions = observeActions({ conversationId: call.id, page });
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
+    const requests = observeCall({ conversationId: call.id, page });
 
     await answerLiveCalls(page, "answers");
-    await page.goto(`/conversation/${call.id}`);
-    await page.getByRole("button", { name: "Call Linda" }).click();
-    await expectLive(page);
-    const connection = await connectionFor(call.id);
+    const { id } = await startCall({ conversationId: call.id, page });
     const held = Promise.withResolvers<null>();
 
     await page.route(`**/conversation/${call.id}`, async (route) => {
       const args: unknown = JSON.parse(route.request().postData() ?? "null");
 
-      if (Array.isArray(args) && args[1] === connection.id) {
+      if (Array.isArray(args) && args[1] === id) {
         await held.promise;
       }
 
@@ -763,35 +519,32 @@ test.describe("Live call server states", () => {
     try {
       await page.getByRole("button", { exact: true, name: "End" }).click();
 
-      await expect.poll(() => actions.end).toContain(connection.id);
+      await expect.poll(() => requests.end).toContain(id);
 
       await page.evaluate(() => globalThis.dispatchEvent(new PageTransitionEvent("pagehide")));
 
       await expect
-        .poll(() => prisma.liveCallConnection.findUnique({ where: { id: connection.id } }))
+        .poll(() => connectionFor(call.id))
         .toMatchObject({ endReason: "learner", state: "ended" });
     } finally {
       held.resolve(null);
+      await page.context().close();
     }
   });
 
-  test("closing the tab mid-call ends its connection at once", async ({
-    stateCallResources: owned,
-  }) => {
+  test("closing the tab mid-call ends its connection at once", async ({ browser }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall({ learner });
-    const page = await owned.open(learner);
+    const call = await createCall(learner);
+    const page = await openAs(browser, learner.user);
 
     await answerLiveCalls(page, "answers");
-    await page.goto(`/conversation/${call.id}`);
-    await page.getByRole("button", { name: "Call Linda" }).click();
-    await expectLive(page);
-    const connection = await connectionFor(call.id);
-
+    await startCall({ conversationId: call.id, page });
     await page.close({ runBeforeUnload: true });
 
     await expect
-      .poll(() => prisma.liveCallConnection.findUnique({ where: { id: connection.id } }))
+      .poll(() => connectionFor(call.id))
       .toMatchObject({ endReason: "learner", state: "ended" });
+
+    await page.context().close();
   });
 });

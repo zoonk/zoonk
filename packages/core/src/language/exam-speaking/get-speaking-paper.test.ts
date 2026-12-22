@@ -1,4 +1,5 @@
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
+import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+import { isGptLiveAvailable } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -115,7 +116,8 @@ describe("the speaking paper read", () => {
     });
 
     mockSession(user.id);
-    vi.mocked(isLiveCallAvailable).mockReturnValue(available);
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(available);
+    vi.mocked(isGptLiveAvailable).mockReturnValue(available);
 
     const full = await getLanguageProgressView({ goalId: goal.id });
     const narrow = await getSpeakingPaper({ goalId: goal.id });

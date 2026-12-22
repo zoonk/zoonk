@@ -679,9 +679,9 @@ public final class SessionStore {
     }
   }
 
-  public func reportSignInFailure() {
+  public func reportSignInFailure(_ failure: AccountFailure = .signIn) {
     markInteractiveOperationStarted()
-    failure = .signIn
+    self.failure = failure
   }
 
   public func clearFailure() {

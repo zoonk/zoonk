@@ -217,7 +217,7 @@ private fun NextRow(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ListRow(
-            headline = { Text(glassesAction(pair.pair, buddyName)) },
+            headline = { Text(glassesAction(pair, buddyName)) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = {
                 when (door) {

@@ -75,6 +75,7 @@
     "./_components/status-region": "./src/_components/status-region.tsx",
     "./_components/step-card": "./src/_components/step-card.tsx",
     "./_components/step-dots": "./src/_components/step-dots.tsx",
+    "./_components/step-open-failed": "./src/_components/step-open-failed.tsx",
     "./_components/step-results": "./src/_components/step-results.ts",
     "./_components/stop-copy": "./src/_components/stop-copy.ts",
     "./_components/stop-row": "./src/_components/stop-row.tsx",
@@ -111,6 +112,7 @@
     "./_utils/use-page-visit": "./src/_utils/use-page-visit.ts",
     "./_utils/use-poll": "./src/_utils/use-poll.ts",
     "./_utils/use-press-guard": "./src/_utils/use-press-guard.ts",
+    "./_utils/use-report-shown-failure": "./src/_utils/use-report-shown-failure.ts",
     "./_utils/use-side-column": "./src/_utils/use-side-column.ts",
     "./_utils/verdict-reason": "./src/_utils/verdict-reason.ts",
     "./appearance/appearance-screen": "./src/appearance/appearance-screen.tsx",
@@ -374,7 +376,6 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.141",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
@@ -382,7 +383,6 @@
     "@zoonk/core": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
-    "ai": "catalog:",
     "katex": "catalog:",
     "react": "catalog:",
     "web-haptics": "0.0.6"

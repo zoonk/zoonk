@@ -28,7 +28,7 @@ struct TodayGoalView: View {
   @State private var sheet: TodaySheet?
   @State private var afterSheet: TodayAfterSheet?
   /// The notice Today opened with stays while the learner is here, so answering it shows what the
-  /// answer did; the next waits for the next visit. Today opens on its first settled read, not on
+  /// answer did; the next waits for the next visit or day. Today opens on its first settled read, not on
   /// the stored one shown while a newer read loads.
   @State private var shownNotice: TodayView.Notice?
   @State private var focusTestDismissal = VisitRequest<Bool>()
@@ -82,6 +82,10 @@ struct TodayGoalView: View {
         startVisit()
       }
     }
+    .onChange(of: view.week.today) {
+      shownNotice = settledNotice
+      countNotice()
+    }
     .onChange(of: settledNotice) {
       if shownNotice == nil {
         shownNotice = settledNotice
@@ -96,9 +100,8 @@ struct TodayGoalView: View {
     .modifier(LanguageTodayLoading(goal: view.goal))
     .environment(
       \.barHoldsMainAction,
-      asksAfterExam || TodayActions.hasMainAction(next: view.next)
+      view.examOver || TodayActions.hasMainAction(next: view.next)
     )
-    .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
       guard !isCovered, let lessonPlayer else { return }
       await withTaskGroup(of: Void.self) { group in
@@ -150,7 +153,7 @@ struct TodayGoalView: View {
   }
 
   private var header: some View {
-    TodayTitle(supporting: examLine)
+    TodayTitle(supporting: view.examOver ? examOverLine : examLine)
   }
 
   @ViewBuilder
@@ -219,7 +222,7 @@ struct TodayGoalView: View {
 
   @ViewBuilder
   private var actions: some View {
-    if asksAfterExam {
+    if view.examOver {
       ExamOverButtons(
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
@@ -229,7 +232,7 @@ struct TodayGoalView: View {
   }
 
   private var barNote: BarNote? {
-    if asksAfterExam {
+    if view.examOver {
       return examOver.request.outcome == true ? BarNote(SuggestionSaveError.message) : nil
     }
 
@@ -244,6 +247,13 @@ struct TodayGoalView: View {
     case .mission, .stop, nil:
       return SkipUndo.note(today: store, plans: plans, undo: undoSkip)
     }
+  }
+
+  /// After the exam, why the bar offers to keep studying or archive the goal.
+  private var examOverLine: Text {
+    Text(
+      "Your exam is over.", tableName: "Today",
+      comment: "Under Today's title once the exam's day passed, over the bar's two answers")
   }
 
   /// The exam's last 30 days, the one line Today's title ever has. Its eve and its day have a notice
@@ -269,17 +279,6 @@ struct TodayGoalView: View {
   /// A mock as the next stop is the tile above, so "Take a mock exam" doesn't say it twice.
   private var mockIsNext: Bool {
     view.next.upNext?.kind == .mock
-  }
-
-  private var isFinished: Bool {
-    if case .finished = view.next { true } else { false }
-  }
-
-  private var isAfterExam: Bool { view.exam?.stage == .afterExam }
-
-  private var asksAfterExam: Bool {
-    isAfterExam && !isFinished
-      && plans.plan(goalId: view.goal.id).value?.plan.keepsStudying == false
   }
 
   private var language: LanguageTodayView? {
@@ -361,7 +360,7 @@ struct TodayGoalView: View {
       if case .applied = examChoice?.latest { return false }
       return notice == .examChoice && view.examChoice != nil
     case .examMoment:
-      return notice == .exam && view.exam?.words != nil
+      return notice == .exam && view.exam != nil
     case .focusTest:
       return notice == .focusTest && focusTestDismissal.outcome != true && focusTestOffer != nil
     case .limit:

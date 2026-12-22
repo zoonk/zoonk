@@ -88,10 +88,7 @@ async function expectMissionDone({ dayId, userId }: { dayId: string; userId: str
     prisma.learningEvent.aggregate({ _sum: { brainPower: true }, where: { userId } }),
   ]);
 
-  expect(day).toMatchObject({
-    missions: { picks: [{ completedBy: expect.anything(), done: 1 }] },
-    startedAt: null,
-  });
+  expect(day).toMatchObject({ missions: { picks: [{ completedBy: expect.anything(), done: 1 }] } });
 
   expect(Number(progress?.totalBrainPower ?? 0)).toBe(events._sum.brainPower ?? 0);
 }
@@ -379,7 +376,6 @@ describe("missions completed outside a study block", () => {
           ],
           version: 1,
         },
-        startedAt: NOW,
         userId: user.id,
       });
 
@@ -423,7 +419,6 @@ describe("missions completed outside a study block", () => {
         goalId: goal.id,
         localDate: new Date(TODAY.getTime() + MS_PER_DAY),
         missions: { picks: [], version: 1 },
-        startedAt: new Date(),
         userId: user.id,
       });
 

@@ -75,10 +75,10 @@ class PracticeConversationTest {
         gate.complete(Unit)
         compose.waitForIdle()
         assertEquals(1, api.starts.size)
-        assertTrue(harness.client.connects.isEmpty())
+        assertEquals(0, harness.client.connects)
         compose.onNodeWithText(call).performClick()
         compose.waitForIdle()
-        assertEquals(1, harness.client.connects.size)
+        assertEquals(1, harness.client.connects)
     }
 
     @Test
@@ -112,7 +112,7 @@ class PracticeConversationTest {
         compose.onNodeWithText(call).performClick()
         compose.waitForIdle()
         assertEquals(1, api.starts.size)
-        assertTrue(harness.client.connects.isEmpty())
+        assertEquals(0, harness.client.connects)
         compose.onNodeWithText(api.stored.situation).assertExists()
     }
 
@@ -137,7 +137,7 @@ class PracticeConversationTest {
         assertEquals(saved.scenarioId, api.reads.last().scenarioId)
         api.reads.forEach { assertNull(it.situation) }
         assertTrue(api.starts.isEmpty())
-        assertTrue(harness.client.connects.isEmpty())
+        assertEquals(0, harness.client.connects)
         compose.onNodeWithText(call).assertExists()
     }
 
@@ -202,6 +202,6 @@ class PracticeConversationTest {
         compose.onNodeWithText(call).performClick()
         compose.waitForIdle()
         assertEquals(2, api.starts.size)
-        assertEquals(1, harness.client.connects.size)
+        assertEquals(1, harness.client.connects)
     }
 }
