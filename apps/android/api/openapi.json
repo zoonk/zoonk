@@ -48815,9 +48815,10 @@
                   "type": "string",
                   "enum": [
                     "hole",
-                    "key"
+                    "key",
+                    "half"
                   ],
-                  "description": "`hole` is round, `key` a small lever"
+                  "description": "`hole` is round, `key` a small lever. `half` is the lower half of the hole at the same place, drawn only while it's held: the finger rolls down and leaves the rest open"
                 },
                 "x": {
                   "type": "number"

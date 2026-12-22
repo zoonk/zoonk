@@ -98,8 +98,7 @@ export const woodwindInstruments: readonly WoodwindInstrument[] = [
     },
     holes: [
       { finger: "thumb", hand: "left", id: "octave", shape: "key", x: -1.2, y: 0 },
-      /** The first key's lower plate: the finger rolls onto it and leaves the small hole above open. */
-      { finger: "index", hand: "left", id: "half-hole", shape: "key", x: 1.2, y: 0.4 },
+      { finger: "index", hand: "left", id: "half-hole", shape: "half", x: 0, y: 0 },
       ...mainHoles,
     ],
     id: "oboe",
@@ -157,8 +156,7 @@ export const woodwindInstruments: readonly WoodwindInstrument[] = [
     },
     holes: [
       { finger: "thumb", hand: "left", id: "whisper", shape: "key", x: -1.4, y: 1.2 },
-      /** The lower half of the first hole: the finger rolls down and leaves the upper half open. */
-      { finger: "index", hand: "left", id: "half-hole", shape: "key", x: 1.2, y: 0.4 },
+      { finger: "index", hand: "left", id: "half-hole", shape: "half", x: 0, y: 0 },
       ...mainHoles,
       { finger: "little", hand: "left", id: "e-flat", shape: "key", x: 1.2, y: 2.8 },
     ],

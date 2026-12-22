@@ -4,7 +4,7 @@ import {
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { InstrumentDrawing } from "./drawing";
-import { DRAWING_WIDTH, HALF_HOLE } from "./drawing-size";
+import { DRAWING_WIDTH } from "./drawing-size";
 
 const LADDER = { gap: 30, height: 10, highest: 8, room: 60, short: 22, wide: 46 } as const;
 
@@ -195,8 +195,13 @@ export function HolesDrawing({
   holes: readonly InstrumentHole[];
   position: PositionOf<"holes">;
 }) {
-  const ownHoles = holes.filter((hole) => hole.id !== HALF_HOLE);
-  const xs = ownHoles.map((hole) => hole.x);
+  const wholeHoles = holes.filter((hole) => hole.shape !== "half");
+
+  const halfHoles = holes.filter(
+    (hole) => hole.shape === "half" && position.closed.includes(hole.id),
+  );
+
+  const xs = holes.map((hole) => hole.x);
   const ys = holes.map((hole) => hole.y);
   const side = Math.max(...xs.map((x) => Math.abs(x)), HOLE.tube) + HOLE.room;
   const top = Math.min(...ys) - HOLE.room;
@@ -215,7 +220,7 @@ export function HolesDrawing({
         y={0}
       />
 
-      {ownHoles.map((hole) => {
+      {wholeHoles.map((hole) => {
         const isClosed = position.closed.includes(hole.id);
 
         const style = isClosed
@@ -245,9 +250,9 @@ export function HolesDrawing({
         );
       })}
 
-      {position.closed.includes(HALF_HOLE) && (
-        <HalfHole radius={HOLE.inset * HOLE.unit} x={toX(0)} y={toY(0)} />
-      )}
+      {halfHoles.map((hole) => (
+        <HalfHole key={hole.id} radius={HOLE.inset * HOLE.unit} x={toX(hole.x)} y={toY(hole.y)} />
+      ))}
     </InstrumentDrawing>
   );
 }
