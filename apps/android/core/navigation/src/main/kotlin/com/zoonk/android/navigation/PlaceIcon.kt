@@ -38,6 +38,9 @@ enum class PlaceIcon(
     /** lucide Network, SF point.3.connected.trianglepath.dotted. */
     MindMaps(R.drawable.ic_lan, R.drawable.ic_lan_filled),
 
+    /** lucide Store, SF storefront. */
+    Brands(R.drawable.ic_storefront, R.drawable.ic_storefront_filled),
+
     /** lucide ChartNoAxesColumn, SF chart.bar. */
     Statistics(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
 

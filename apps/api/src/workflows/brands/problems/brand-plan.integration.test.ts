@@ -1,6 +1,7 @@
 import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
 import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
 import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
+import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
@@ -23,6 +24,8 @@ vi.mock("@zoonk/ai/tasks/brands/understand-brand-need", () => ({ understandBrand
 vi.mock("@zoonk/ai/tasks/brands/write-first-stop-practice", () => ({
   writeFirstStopPractice: vi.fn(),
 }));
+
+vi.mock("@zoonk/ai/tasks/brands/write-team-path", () => ({ writeTeamPath: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/explain/quick-explanation", () => ({ generateQuickExplanation: vi.fn() }));
 
@@ -90,6 +93,25 @@ function listPlanTitles(goalId: string) {
     .then((items) => items.map((item) => item.titleSnapshot));
 }
 
+async function writtenPath() {
+  return taskResult({
+    description: "Send reminders that work.",
+    lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
+      (title) => ({
+        canDo: title,
+        description: `${title}.`,
+        estimatedMinutes: 3,
+        skills: [`${title} ${crypto.randomUUID()}`],
+        title,
+      }),
+    ),
+    objectives: ["Get paid"],
+    skillKeys: [],
+    title: "Paid on time",
+    tools: [],
+  });
+}
+
 describe("a company's plan", () => {
   beforeEach(() => {
     vi.mocked(understandBrandNeed)
@@ -107,26 +129,8 @@ describe("a company's plan", () => {
         }),
       );
 
-    vi.mocked(answerBrandProblem)
-      .mockReset()
-      .mockImplementation(async () =>
-        taskResult({
-          description: "Send reminders that work.",
-          lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
-            (title) => ({
-              canDo: title,
-              description: `${title}.`,
-              estimatedMinutes: 3,
-              skills: [`${title} ${crypto.randomUUID()}`],
-              title,
-            }),
-          ),
-          objectives: ["Get paid"],
-          skillKeys: [],
-          title: "Paid on time",
-          tools: [],
-        }),
-      );
+    vi.mocked(answerBrandProblem).mockReset().mockImplementation(writtenPath);
+    vi.mocked(writeTeamPath).mockReset().mockImplementation(writtenPath);
 
     vi.mocked(generateQuickExplanation)
       .mockReset()

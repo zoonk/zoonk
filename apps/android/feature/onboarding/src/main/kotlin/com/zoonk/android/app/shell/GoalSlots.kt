@@ -27,7 +27,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.brands.BrandMark
+import com.zoonk.android.feature.brands.mark
+import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LetterMark
+import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphScale
@@ -66,8 +70,9 @@ internal fun GoalSlots(
                     letter = goal.displayName,
                     flag = goal.languageFlag,
                     label = goal.displayName,
-                    spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion),
+                    spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion, goal.company?.mark),
                     width = cell,
+                    company = goal.company?.mark,
                 )
             }
             GoalSlot(letter = waitingName, flag = null, label = waitingLabel, spoken = null, width = cell, dashed = true)
@@ -83,6 +88,7 @@ private fun GoalSlot(
     spoken: String?,
     width: Dp,
     dashed: Boolean = false,
+    company: BrandMark? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val emoji = flag?.let(::flagEmoji)
@@ -101,6 +107,10 @@ private fun GoalSlot(
     ) {
         Box(Modifier.size(SLOT_SIZE * scale).then(tile).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             when {
+                company != null -> {
+                    CompanyMark(company, size = companyMarkSize(32.dp))
+                }
+
                 emoji != null -> {
                     Text(emoji, style = MaterialTheme.typography.titleLarge)
                 }

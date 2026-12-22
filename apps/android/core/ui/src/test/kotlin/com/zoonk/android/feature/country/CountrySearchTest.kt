@@ -6,7 +6,7 @@ import org.junit.Test
 class CountrySearchTest {
     private val names = listOf("Estados Unidos", "Reino Unido", "Emirados Árabes Unidos", "Áustria", "Guiné-Bissau", "Uganda")
 
-    private fun search(query: String) = names.filter { matchesCountry(query, it) }
+    private fun search(query: String) = names.filter { matchesName(query, it) }
 
     @Test
     fun anyWordStartsAMatchWhateverItsCaseAndAccents() {

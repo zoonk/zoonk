@@ -22,7 +22,7 @@ export type MaterialPage = {
 };
 
 const SECTION_CHARACTERS = 2000;
-const LESSON_MATERIAL_CHARACTERS = 12_000;
+export const LESSON_MATERIAL_CHARACTERS = 12_000;
 const MIN_TERM_LENGTH = 4;
 const INDEX_LINE_CHARACTERS = 160;
 

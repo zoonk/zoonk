@@ -66,6 +66,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/brands/write-brand-culture": { writeBrandCulture: vi.fn() },
   "@zoonk/ai/tasks/brands/write-first-stop-practice": { writeFirstStopPractice: vi.fn() },
   "@zoonk/ai/tasks/brands/write-opening-path": { writeOpeningPath: vi.fn() },
+  "@zoonk/ai/tasks/brands/write-team-path": { writeTeamPath: vi.fn() },
   "@zoonk/ai/tasks/courses/course-details": { generateCourseDetails: vi.fn() },
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
   "@zoonk/ai/tasks/courses/course-intent": { classifyCourseIntent: vi.fn() },

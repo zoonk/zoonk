@@ -475,6 +475,12 @@ msgctxt "2WLaH7"
 msgid "Your page’s address"
 msgstr "Your page’s address"
 
+#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
+#: src/components/claim-form.tsx
+msgctxt "tEOsXk"
+msgid "Ask for another"
+msgstr "Ask for another"
+
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
 msgid "Your work email"
@@ -558,6 +564,18 @@ msgstr "Someone else has this address. Try another."
 msgctxt "aw3guc"
 msgid "This address can’t be used. Try another."
 msgstr "This address can’t be used. Try another."
+
+#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
+#: src/components/claim-words.ts
+msgctxt "zBHSD3"
+msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
+msgstr "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
+
+#. When too many codes were emailed to people at a company today, so only its website can show whose it is.
+#: src/components/claim-words.ts
+msgctxt "GNaJ4y"
+msgid "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
+msgstr "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
 
 #: src/components/claim-words.ts
 msgctxt "zc4far"

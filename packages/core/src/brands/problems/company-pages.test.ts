@@ -15,11 +15,13 @@ const TEAM = "Loaner bikes over 900 euros need two initials.";
 
 async function document({
   audience = "public",
+  isFile = false,
   organizationId,
   text,
   topic = "product",
 }: {
   audience?: BrandDocumentAudience;
+  isFile?: boolean;
   organizationId: string;
   text: string;
   topic?: BrandDocumentTopic;
@@ -28,6 +30,7 @@ async function document({
 
   const source = await sourceFixture({
     extractedText: text,
+    kind: isFile ? "upload" : "official",
     organizationId,
     title: text,
     url: `https://halden.example/caf%E9/${crypto.randomUUID()}`,
@@ -142,5 +145,20 @@ describe(pickAnswerPages, () => {
     });
 
     await expect(readFor(answer.course.id)).resolves.toStrictEqual([left.extractedText]);
+  });
+
+  it("reads a team's files whatever they're called, and no web page nothing picked", async () => {
+    const { organization } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const { course } = await companyCourseFixture({ organizationId, visibility: "private" });
+
+    await Promise.all([
+      document({ audience: "team", isFile: true, organizationId, text: TEAM }),
+      ...Array.from({ length: 14 }, (_, index) =>
+        document({ organizationId, text: `Rack page ${String(index)}` }),
+      ),
+    ]);
+
+    await expect(readFor(course.id)).resolves.toStrictEqual([TEAM]);
   });
 });

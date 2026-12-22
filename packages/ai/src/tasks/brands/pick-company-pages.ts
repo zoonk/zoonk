@@ -8,6 +8,7 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import promptTemplate from "./pick-company-pages.prompt.md";
 
+/** In its eval, the only one of three cheap models that took no page about something else, in about a second. */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
