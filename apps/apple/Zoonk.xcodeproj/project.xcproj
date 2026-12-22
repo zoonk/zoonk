@@ -144,17 +144,6 @@
           "shell": "/bin/sh",
           "script": "scripts/finish-string-extraction.sh",
         },
-        {
-          "kind": "script",
-          "name": "Upload Debug Symbols to Sentry",
-          "input-paths": [
-            "$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)",
-          ],
-          "run-on-every-build": true,
-          "scope": "install",
-          "shell": "/bin/sh",
-          "script": "scripts/upload-debug-symbols.sh",
-        },
       ],
       "package-product-members": [
         {

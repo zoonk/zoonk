@@ -25,6 +25,7 @@ Run commands from this directory:
 | `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.              |
 | `make build`         | Build the iPhone and iPad app in Debug configuration.               |
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
+| `make archive`       | Archive the store build, unsigned unless given a profile.           |
 | `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
 | `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test` (~seconds).  |
 | `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
@@ -125,9 +126,9 @@ To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaul
 
 Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as Android. Debug builds and tests don't report. When iOS kills the app, for a watchdog or its memory limit, Sentry's report of it gets the stack trace and Apple's reason from MetricKit when MetricKit's diagnostic arrives within 30 seconds of the next launch; one that comes later is its own event. MetricKit also reports CPU and disk overuse and slow launches. The app links Sentry's source-built `SentrySPM` product (`import SentrySwift`): the prebuilt `Sentry` binary is built with an older Xcode and can't receive iOS 27's memory diagnostics. Simulators get no MetricKit reports: on an iPhone, Xcode's Debug > Simulate MetricKit Payloads sends a sample.
 
-Archiving uploads the app's debug symbols, so crash reports show our code instead of memory addresses. Before your first archive, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login`. Archiving stops with an error until both are done.
+## Store builds
 
-Archiving also stops unless the app's API contract is the one production serves, the release its last successful Production Release deployed (and any release still deploying), since a build from a newer contract can't read production's answers. Archive from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the deploys with `gh`, so sign in with `gh auth login` first.
+[apps-build.yml](../../.github/workflows/apps-build.yml) archives the app for each stable release, uploads its debug symbols to Sentry, so crash reports show our code instead of memory addresses, and puts it in TestFlight. [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make archive ipa` with the release's version and build number and the store profile's UUID. `make archive CONFIGURATION=Release VERSION=2.14.0 BUILD=2014000` makes the same archive unsigned, to check that it builds.
 
 ## Usage analytics
 
