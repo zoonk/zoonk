@@ -67082,7 +67082,7 @@
           },
           "examOver": {
             "type": "boolean",
-            "description": "The exam's last day passed and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal"
+            "description": "The exam's last day passed with something left on the path, and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal"
           },
           "focusTest": {
             "nullable": true,

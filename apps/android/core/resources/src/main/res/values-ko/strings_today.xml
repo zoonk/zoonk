@@ -18,6 +18,7 @@
   "today_exam_choice_made": "edf140d08038156842b529682b0d22625a4e5ca26b3d2aa7c8dd834be549324a",
   "today_exam_in_days": "ec17fa6c010a336dc3dc6aa3c851207f510cb86f99fdf4a92038b32fb11b09b7",
   "today_exam_in_days_estimate": "b7acb650fc0a1b1ed064aec54e140c9d6192b20ce63082049331f865f3ec483a",
+  "today_exam_over": "737aee482d5071d32e5086c373e2d479fca3126faa939e9be87bd8742273a0ab",
   "today_finished_goal": "928616fa2be16f63ca901b38b08809ed7214ea8ebfdcedede92de05bd4aa62ec",
   "today_get_lessons": "2144bbd64c222e5fd77f534fa358287149c43a6b66d91a07410b3fa3b750f6f5",
   "today_insight_got_it": "c69bf8fd67f9360d254f49cfe81213b50c97b67f8f4a338b20e7992b47f9ce8a",
@@ -65,6 +66,8 @@
 -->
 <resources>
     <string name="today_title">오늘</string>
+    <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
+    <string name="today_exam_over">시험이 끝났어요. 계속 공부할까요, 이 목표를 보관할까요?</string>
     <plurals name="today_exam_in_days">
         <item quantity="other">%1$s까지 %2$d일</item>
     </plurals>

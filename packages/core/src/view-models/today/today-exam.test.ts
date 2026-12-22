@@ -6,7 +6,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { reportExamResult } from "../../exams/results/report-exam-result";
-import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
+import { pathGoalFixture, pick, settleItems } from "../../stops/_test-utils/path-goal";
 import { expectStudy, playLesson, startedStop } from "../../stops/_test-utils/play-stop";
 import { getToday } from "./get-today";
 
@@ -65,7 +65,7 @@ describe("Today around the exam", () => {
 
   it("shows what else needs the learner on the days the exam has no card", async () => {
     vi.setSystemTime(new Date("2026-10-28T12:00:00Z"));
-    const { changeSource, goal } = await examGoal();
+    const { changeSource, goal, items } = await examGoal();
     await changeSource();
 
     await expect(readToday(goal.id)).resolves.toMatchObject({
@@ -101,6 +101,10 @@ describe("Today around the exam", () => {
       examOver: true,
       notice: "sourceChange",
     });
+
+    await settleItems({ ids: items.map((item) => item.id) });
+
+    await expect(readToday(goal.id)).resolves.toMatchObject({ examOver: false });
   });
 
   it("counts each day something was finished for the goal, on the day it was finished", async () => {

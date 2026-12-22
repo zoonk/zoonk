@@ -190,6 +190,7 @@ async function readAdmittedToday({
       ...shown,
       dailyMissionsTomorrow,
       dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
+      examOver: notices.examOver && next.status !== "finished",
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
       lessonStatus,

@@ -18,6 +18,7 @@
   "today_exam_choice_made": "48a0c3ab110f0d80e7465f2e4924db17c57b06aded71144ed7b7fda475280762",
   "today_exam_in_days": "d351b553238f87c66eb1fedf0f3e30f4c8d5daf09bb7d14e8cafff88ec3f81f7",
   "today_exam_in_days_estimate": "812731a8c9cfe929826d787dea7a28a1eb8fdfb0fd1d753c03078fe12b4c1b98",
+  "today_exam_over": "06746be9e6d51e3dfdde51a2d759f47e8b713a2e3dbf430492dd16e26983022e",
   "today_finished_goal": "08dc5d52ba7f1b4258cec9d2b09c99380b0104d1c4ecc10aedb926f66b135635",
   "today_get_lessons": "e867f93c1bb7bd6376a91879bbc994b470d7de375822579f3ffd9337adb266a4",
   "today_insight_got_it": "f8bf593c11969c3510797129939c0351e1f5ca82177afde2466923b5c4989d0a",
@@ -65,6 +66,8 @@
 -->
 <resources>
     <string name="today_title">Dziś</string>
+    <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
+    <string name="today_exam_over">Egzamin już za tobą. Uczyć się dalej czy zarchiwizować ten cel?</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s za %2$d dzień</item>
         <item quantity="few">%1$s za %2$d dni</item>

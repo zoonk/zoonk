@@ -58,7 +58,7 @@ export const todayViewSchema = z.object({
     .boolean()
     .meta({
       description:
-        "The exam's last day passed and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal",
+        "The exam's last day passed with something left on the path, and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal",
     }),
   focusTest: todayFocusTestSchema
     .nullable()

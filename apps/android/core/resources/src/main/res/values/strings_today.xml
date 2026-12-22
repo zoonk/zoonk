@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="today_title">Today</string>
+    <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
+    <string name="today_exam_over">Your exam is over. Keep studying, or archive this goal?</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s in %2$d day</item>
         <item quantity="other">%1$s in %2$d days</item>
