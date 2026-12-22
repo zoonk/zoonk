@@ -283,8 +283,8 @@ describe("a problem brought to a company", () => {
         language: "en",
         organizationId,
         starterPosition: 0,
-        summary: "I want to run a calmer business",
-        title: "I want to run a calmer business",
+        summary: "Run a calmer business",
+        title: "Run a calmer business",
       },
     });
 

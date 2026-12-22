@@ -57,6 +57,12 @@ const checkPage: TaskCodeChecks<WriteBrandPageExpected> = ({ output, testCase })
     },
     { passed: !SAYS_WANT.test(page.example), problem: "The example says they want it again" },
     {
+      passed: page.problems.every(
+        (line) => !SAYS_WANT.test(line) && !line.toLowerCase().startsWith(label.toLowerCase()),
+      ),
+      problem: `A problem says they want it: ${page.problems.join(" | ")}`,
+    },
+    {
       passed: page.example.split(/\s+/u).length <= MAX_EXAMPLE_WORDS,
       problem: "The example is too long for the box",
     },
@@ -94,7 +100,7 @@ const CRITERIA = [
   },
   {
     expectations:
-      "Read the question, the box's `example` (shown with its label), the problems and the lessons as a customer. Notice an `example` that doesn't read as one natural sentence from its label on, a problem nobody would type, a question any company could ask, marketing words, and a lesson that explains how to shop, order or book instead of teaching something.",
+      "Read the question, the box's `example` (shown with its label, as the `problems` are under it), the problems and the lessons as a customer. Notice an `example` that doesn't read as one natural sentence from its label on, a problem nobody would type, a question any company could ask, marketing words, and a lesson that explains how to shop, order or book instead of teaching something.",
     id: "customersJob",
     label: "About the customer's job",
   },

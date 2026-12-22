@@ -52,7 +52,7 @@ const WORDS = {
   example: "glaze a bowl evenly",
   lessons: ["Why pots crack in the kiln"],
   name: "Fernwood Kilns",
-  problems: ["My pots crack in the kiln"],
+  problems: ["Stop my pots cracking in the kiln"],
   products: [
     {
       customersKnow: "",
