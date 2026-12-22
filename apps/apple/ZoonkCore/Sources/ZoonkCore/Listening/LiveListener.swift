@@ -77,8 +77,15 @@ private final class Worker: @unchecked Sendable {
   private let queue = DispatchQueue(label: "com.zoonk.instrument-listener", qos: .userInteractive)
   private let arrivals: any DispatchSourceUserDataAdd
   private let sound = SampleQueue()
+  private let changes = Mutex<[Change]>([])
   private var listener: InstrumentListener
   private var question = 0
+
+  private struct Change {
+    let position: Int
+    let question: Int
+    let apply: @Sendable (inout InstrumentListener) -> Void
+  }
 
   init(sampleRate: Double) {
     self.sampleRate = sampleRate
@@ -100,14 +107,10 @@ private final class Worker: @unchecked Sendable {
   }
 
   func change(question: Int, _ apply: @escaping @Sendable (inout InstrumentListener) -> Void) {
-    queue.async { [self] in
-      listen()
-      apply(&listener)
-      self.question = question
-      // So the pitch of the app's own note isn't read as the learner's once it listens again.
-      let reading = listener.reading
-      self.reading.withLock { $0 = reading }
+    changes.withLock {
+      $0.append(Change(position: sound.count, question: question, apply: apply))
     }
+    arrivals.add(data: 1)
   }
 
   func stop() {
@@ -115,14 +118,35 @@ private final class Worker: @unchecked Sendable {
   }
 
   private func listen() {
-    let events = listener.push(sound.readAll())
-    let reading = listener.reading
-    self.reading.withLock { $0 = reading }
+    while true {
+      // Read before looking for a change: one made later is placed at or after it.
+      let end = sound.count
+
+      guard let change = changes.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) else {
+        return hear(upTo: end)
+      }
+
+      hear(upTo: change.position)
+      change.apply(&listener)
+      question = change.question
+      // So the pitch of the app's own note isn't read as the learner's once it listens again.
+      publishReading()
+    }
+  }
+
+  private func hear(upTo position: Int) {
+    let events = listener.push(sound.read(upTo: position))
+    publishReading()
 
     if !events.isEmpty {
       DispatchQueue.main.async { [self, question] in
         MainActor.assumeIsolated { deliver?(events, question) }
       }
     }
+  }
+
+  private func publishReading() {
+    let latest = listener.reading
+    reading.withLock { $0 = latest }
   }
 }
