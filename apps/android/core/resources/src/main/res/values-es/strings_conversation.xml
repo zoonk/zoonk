@@ -91,7 +91,7 @@
   "conversation_goals_met": "1458db12176b95e20d90f723f72fd2b0eeb2a3b3b07553bdc32ae4d6ce2d3814",
   "conversation_help": "336bf6a36f9301e0f6395751d2bfc2c27606f19891b6a472d264250041b18344",
   "conversation_ielts_mock": "2fd80213b35bc3c5fdba4335c03a0d4683f0c677e00d5104d38140e2f99a5184",
-  "conversation_in_progress": "98aaf8ee40602955042c71104e6da1f2b5c9882d5a618ccb631525ac589b6efb",
+  "conversation_in_progress": "4ce06fea85f7acc437dd3d526ff065a10f8e1e73a5733fd51197f14a1acf6c44",
   "conversation_in_progress_title": "9c54ef927a3f924f4344b0e887e496224182374df9ddb911bf01aa4599416624",
   "conversation_intro_meta": "80756d8c20657163d88f6cda8fabadaf6dac74349d5e6f6e04bb592c08e65dbd",
   "conversation_keep_talking": "ecab4a340621cd902337588575e063c5ef977c72897adaf884ad68a478c3327e",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">A todos les pasa lo mismo en este momento. Vuelve a intentarlo más tarde.</string>
     <string name="conversation_in_progress_title">Estás en otra llamada</string>
-    <string name="conversation_in_progress">Esa llamada está abierta en otro dispositivo o en tu navegador. Si inicias esta, terminará sin comentarios.</string>
+    <string name="conversation_in_progress">Está abierta en otra pestaña o en otro dispositivo. Termínala ahí e inténtalo de nuevo.</string>
     <string name="conversation_dropped_title">Se cortó la llamada</string>
     <string name="conversation_dropped">Vuelve a llamar o termina la llamada para recibir comentarios sobre lo que dijiste.</string>
     <string name="conversation_end_call">Terminar la llamada</string>

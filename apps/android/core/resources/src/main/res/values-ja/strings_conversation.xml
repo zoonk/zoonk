@@ -91,7 +91,7 @@
   "conversation_goals_met": "a6ae761c5e0b80cd888b513a12256f8e6412c2b56c2bae9bf05a7b71649a6e2b",
   "conversation_help": "67e357e586c1ac46e4bd38e414794d6b975b92e19dbfabeb96783c05ef6b5f40",
   "conversation_ielts_mock": "cdea5ef41c807d54716c0c871e49918db5b6db185b09d839282ed4a3371a0793",
-  "conversation_in_progress": "2fceea69c0d6e938e2d57e293e4d24b92ea0dbe9a0e8cb4cca5a6a28cf59796e",
+  "conversation_in_progress": "bb8352c6e56dbe043a602a21fa86920d1643a362d4f6e7caff9a3f1c511a4b36",
   "conversation_in_progress_title": "0211dc2416ae935f8e4abb0f3ee63457a719c3d6ffd69ed2cc8c6cfd65f6e771",
   "conversation_intro_meta": "10caa70b9389d84a9d334f493c636c3ded0bfa0b31cde5360dea849fcb0e0df8",
   "conversation_keep_talking": "69e2296bc8937e6743b8526d6e1559155a7e0e35ce39dd0118f2734a3676c02e",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">現在、どなたも利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="conversation_in_progress_title">別の会話が進行中です</string>
-    <string name="conversation_in_progress">その会話練習は別のデバイスかブラウザで開いています。こちらを始めると、フィードバックなしで終了します。</string>
+    <string name="conversation_in_progress">別のタブまたは別の端末で開いています。そちらを終了してから、もう一度お試しください。</string>
     <string name="conversation_dropped_title">会話の接続が切れました</string>
     <string name="conversation_dropped">もう一度会話練習をするか、会話を終了して話した内容へのフィードバックを確認してください。</string>
     <string name="conversation_end_call">会話を終了する</string>

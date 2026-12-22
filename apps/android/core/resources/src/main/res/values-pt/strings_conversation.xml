@@ -91,7 +91,7 @@
   "conversation_goals_met": "e3133b922559caa731a75f50abe59ad7b9a51f3ec8cd1195536db9a803c776cd",
   "conversation_help": "af4e3e79017894e01e1aa387a80246cad4e90b11e0ae16b3f91566711ca304c0",
   "conversation_ielts_mock": "15a9e1b6b8d3b1c22cf6a57dd5ebee5dd312f8505305cc93f17cc7f49fda37b7",
-  "conversation_in_progress": "9bef4ff1b0d23f96f426b5fa504941e12e97a0f5bee354b12f32241049d37666",
+  "conversation_in_progress": "5a73e5a0453b32141fc5d87b43d615faa5d51d1d1aa3870851087b66bd29d5cd",
   "conversation_in_progress_title": "8542ba40959508450a84067e6742572f69585ec63dd15e8c6f59d6f93204f61a",
   "conversation_intro_meta": "06678d8850c6c84fe30e47196f0388f1ef685687aded030188815f6a74c6d678",
   "conversation_keep_talking": "1933b2357e4b6577f8dee86e30207c4f1f2c46c5e631849fd19374926aa9a17a",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Isso está acontecendo com todo mundo agora. Tente de novo mais tarde.</string>
     <string name="conversation_in_progress_title">Você está em outra conversa</string>
-    <string name="conversation_in_progress">Essa conversa está aberta em outro dispositivo ou no navegador. Se você começar esta, ela será encerrada sem feedback.</string>
+    <string name="conversation_in_progress">Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá e tente de novo.</string>
     <string name="conversation_dropped_title">A conversa caiu</string>
     <string name="conversation_dropped">Converse de novo ou encerre a conversa para receber feedback sobre o que você falou.</string>
     <string name="conversation_end_call">Encerrar conversa</string>

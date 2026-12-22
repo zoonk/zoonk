@@ -91,7 +91,7 @@
   "conversation_goals_met": "179ebcb3dad8c5c8c72a8d8ea8d2fedf93ebb342ec5fcfce57507834b5abf5c9",
   "conversation_help": "e0a7ef86d86b284f387de5e16a291579130f352924d4847f046ef83d5c202d8d",
   "conversation_ielts_mock": "f1c63c4c6b9b0060597711bc5345994301d7251cd7de5efbc436e36ca2aa8a8b",
-  "conversation_in_progress": "fe42f4b174d728bc244a17e5c5eaa707f6bfc68cbd30866a42d8e3c252f0a290",
+  "conversation_in_progress": "53d5c3709fab6b2bd27ab789927f9ddde5756cea897161fedf7774e0f75f8fcc",
   "conversation_in_progress_title": "472471f5e473ae81720691a25fbbad4d299b0846f8567756b3ca3d8932eb2867",
   "conversation_intro_meta": "38bd678fa0af1220121d6c5fa95872465e2d3617292c0ce085770005a7c69248",
   "conversation_keep_talking": "e24d8573688331336bdfbbe1c238a7be7cef8ea61758d37c238cedc882620cd0",
@@ -254,7 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Şu anda herkes için durum aynı. Daha sonra tekrar dene.</string>
     <string name="conversation_in_progress_title">Başka bir sohbettesin</string>
-    <string name="conversation_in_progress">Bu sohbet başka bir cihazda veya tarayıcında açık. Bunu başlatırsan önceki sohbet geri bildirim verilmeden sona erer.</string>
+    <string name="conversation_in_progress">Başka bir sekmede veya cihazda açık. Sohbeti orada bitir, sonra tekrar dene.</string>
     <string name="conversation_dropped_title">Sohbet bağlantısı kesildi</string>
     <string name="conversation_dropped">Tekrar bağlan veya söylediklerin hakkında geri bildirim almak için sohbeti bitir.</string>
     <string name="conversation_end_call">Sohbeti bitir</string>
