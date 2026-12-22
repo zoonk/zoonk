@@ -30,7 +30,14 @@ val listeningFixtures =
         .file("../../packages/player/src/listening/fixtures")
         .asFile
 
+// Every kind of instrument's set, as the API sends it.
+val playSets =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/play-sets.json")
+        .asFile
+
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.listeningFixtures", listeningFixtures)
+    fixturePath("zoonk.playSets", playSets)
     fixturePath("zoonk.runProgress", runProgress)
 }

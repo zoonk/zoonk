@@ -88,6 +88,7 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.play.playSet
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -290,6 +291,7 @@ fun LessonPlayer(
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
     val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
+    val playing = remember(exercise) { exercise?.playSet }
     val stepKeys = remember(viewModel) { StepKeys() }
     val actions =
         remember(viewModel) {
@@ -462,7 +464,7 @@ fun LessonPlayer(
     val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
-        spreads = state?.run !is LessonRun.Refused && turnShows,
+        spreads = state?.run !is LessonRun.Refused && turnShows && playing == null,
         singlePage = standalone,
         hasPassage = screen?.step?.hasPassage == true,
     ) {
@@ -518,6 +520,16 @@ fun LessonPlayer(
                     backEnabled = screen?.canGoBack == true,
                     ask = askButton,
                 ) { reviewed = true }
+            }
+            return@SpreadScreen
+        }
+        if (state != null && screen != null && exercise != null && playing != null && state.run !is LessonRun.Refused) {
+            key(exercise.id) {
+                PlayPractice(lesson, state, screen, exercise, playing, viewModel, exits::close, askButton) { items ->
+                    if (viewModel.hasUnsent) UnsavedAnswers()
+                    bookmark?.invoke()
+                    ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, items, isGenerated = false)
+                }
             }
             return@SpreadScreen
         }
@@ -781,7 +793,7 @@ private fun handleKey(
 }
 
 @Composable
-private fun Segments(
+internal fun Segments(
     segments: List<TaskSegment>,
     state: LessonPlayerState,
 ) {
@@ -1258,6 +1270,8 @@ private fun ScreenMenu(
     soundsEnabled: Boolean?,
     latinLetters: Boolean?,
     stepMenuItem: StepMenuItem?,
+    /** False where no AI wrote the screen, as an instrument's set. */
+    isGenerated: Boolean = true,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -1278,27 +1292,11 @@ private fun ScreenMenu(
     Box {
         MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.player_screen_options))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(R.string.player_ai_note),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                },
-                onClick = {},
-                enabled = false,
-                leadingIcon = {
-                    Icon(
-                        painterResource(R.drawable.ic_auto_awesome),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-            )
-            if (stepMenuItem != null || canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null ||
-                scriptSwitch != null
-            ) {
+            if (isGenerated) AiNote()
+            val hasItems =
+                stepMenuItem != null || canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null ||
+                    scriptSwitch != null
+            if (isGenerated && hasItems) {
                 HorizontalDivider()
             }
             stepMenuItem?.invoke { open = false }
@@ -1380,6 +1378,28 @@ private fun ScreenMenu(
     if (mapOpen && isDone && map != null) {
         LessonMapSheet(map, onDismiss = { mapOpen = false })
     }
+}
+
+@Composable
+private fun AiNote() {
+    DropdownMenuItem(
+        text = {
+            Text(
+                stringResource(R.string.player_ai_note),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        },
+        onClick = {},
+        enabled = false,
+        leadingIcon = {
+            Icon(
+                painterResource(R.drawable.ic_auto_awesome),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

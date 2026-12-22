@@ -62,7 +62,9 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
+import com.zoonk.android.feature.activities.play.PLAY
 import com.zoonk.android.feature.activities.play.playRenderer
+import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
@@ -159,7 +161,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "numberLine" to numberLineRenderer,
         "patternTable" to patternTableRenderer,
         "patternTester" to patternTesterRenderer,
-        "play" to playRenderer,
+        PLAY to playRenderer,
         "processOrder" to processOrderRenderer,
         "randomSimulation" to randomSimulationRenderer,
         "rhythmTapper" to rhythmTapperRenderer,
@@ -191,7 +193,7 @@ internal val ActivityFrame.renderer: ActivityRenderer?
 val StepContent.Activity.isPlayable: Boolean
     get() =
         frame.check is ChoiceCheckValue || frame.check is NumericCheckValue ||
-            frame.renderer != null
+            (frame.renderer != null && (frame.template != PLAY || score?.toPlaySet() != null))
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
