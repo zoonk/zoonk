@@ -31,6 +31,7 @@ export const codeRunPaths = {
         ),
       },
       summary: "Run code",
+      "x-events": "CodeRunEvent",
     },
   },
 };

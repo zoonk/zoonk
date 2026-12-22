@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calls, contractChanges, question, sourceWords } from "./store-contract.mts";
+import { calls, contractChanges, question, sourceWords } from "./contract-changes.mts";
 
 const stage = { enum: ["dayBefore", "examDay"], type: "string" };
 
@@ -65,7 +65,7 @@ function content(name: string) {
 }
 
 function contract(schemas: Record<string, unknown>, paths: Record<string, unknown> = {}) {
-  return JSON.stringify({
+  return {
     components: { schemas },
     info: { title: "Zoonk", version: "1" },
     openapi: "3.0.3",
@@ -83,13 +83,18 @@ function contract(schemas: Record<string, unknown>, paths: Record<string, unknow
       },
       ...paths,
     },
-  });
+  };
 }
 
-function changes(schemas: Record<string, unknown>, paths?: Record<string, unknown>) {
+function changes(
+  schemas: Record<string, unknown>,
+  paths?: Record<string, unknown>,
+  unknownValues?: string[],
+) {
   return contractChanges({
     current: contract({ ...released, ...schemas }, paths),
     released: contract(released),
+    unknownValues,
   });
 }
 
@@ -150,21 +155,23 @@ describe("An app in a store loses a screen or an action", () => {
       { Start: { ...released.Start, required: ["note"] } },
       "note",
     ],
-  ])("when %s", (_name, schemas, field) => {
-    const found = changes(schemas);
+  ])("when %s", async (_name, schemas, field) => {
+    const found = await changes(schemas);
 
     expect(found.map(({ text }) => text).join("\n")).toContain(field);
     expect(found.map((change) => question(change)).filter(Boolean)).toStrictEqual([]);
   });
 
-  it("when an operation it calls is gone, or succeeds with a status it doesn't know", () => {
-    const [gone] = changes({}, { "/today": {} });
+  it("when an operation it calls is gone, or succeeds with a status it doesn't know", async () => {
+    const [gone] = await changes({}, { "/today": {} });
     const today = { content: content("Today"), description: "Today" };
 
-    const status = changes(
+    const found = await changes(
       {},
       { "/today": { get: { operationId: "getToday", responses: { "200": today, "202": today } } } },
-    ).find(({ operation }) => operation === "GET");
+    );
+
+    const status = found.find(({ operation }) => operation === "GET");
 
     expect(gone).toMatchObject({ operationId: "getToday" });
     expect(status && question(status)).toBeNull();
@@ -194,8 +201,8 @@ describe("An app in a store keeps working", () => {
         },
       },
     ],
-  ])("when %s", (_name, schemas) => {
-    expect(changes(schemas)).toStrictEqual([]);
+  ])("when %s", async (_name, schemas) => {
+    await expect(changes(schemas)).resolves.toStrictEqual([]);
   });
 });
 
@@ -263,8 +270,117 @@ describe("Someone reads the release's code", () => {
       { Exam: { ...exam, properties: { ...exam.properties, place: undefined } } },
       "place removed",
     ],
-  ])("when %s", (_name, schemas, asked) => {
-    expect(changes(schemas).map((change) => question(change))).toStrictEqual([asked]);
+  ])("when %s", async (_name, schemas, asked) => {
+    const found = await changes(schemas);
+
+    expect(found.map((change) => question(change))).toStrictEqual([asked]);
+  });
+
+  it("only about the fields and unions the app wasn't shown to handle", async () => {
+    const schemas = {
+      Drawn: drawn,
+      Exam: {
+        ...exam,
+        properties: { ...exam.properties, stage: { ...stage, enum: [...stage.enum, "dayAfter"] } },
+      },
+      Today: {
+        ...released.Today,
+        properties: {
+          answer: { oneOf: [...answer.oneOf, { $ref: "#/components/schemas/Drawn" }] },
+          exam: moment,
+        },
+      },
+    };
+
+    const stageHandled = await changes(schemas, {}, ["Exam.stage"]);
+    const bothHandled = await changes(schemas, {}, ["Exam.stage", "Today.answer"]);
+
+    expect(stageHandled.map((change) => question(change))).toStrictEqual(["kind=drawn"]);
+    expect(bothHandled).toStrictEqual([]);
+  });
+});
+
+describe("An app in a store reads a stream or a push", () => {
+  const progress = {
+    additionalProperties: false,
+    properties: { step: { type: "string" }, title: { type: "string" } },
+    required: ["step"],
+    type: "object",
+  };
+
+  const push = {
+    additionalProperties: false,
+    properties: { goalId: { type: "string" }, type: { enum: ["study_reminder"], type: "string" } },
+    required: ["goalId", "type"],
+    type: "object",
+  };
+
+  const stream = {
+    "/events": {
+      get: {
+        operationId: "streamEvents",
+        responses: {
+          "200": {
+            content: { "text/event-stream": { schema: { type: "string" } } },
+            description: "Events",
+          },
+        },
+        "x-events": "Progress",
+      },
+    },
+  };
+
+  const before = contract({ ...released, Progress: progress, StudyReminderPush: push }, stream);
+
+  it.each([
+    [
+      "an event's required field is renamed",
+      { Progress: { ...progress, properties: { stage: { type: "string" } }, required: ["stage"] } },
+      "`step`",
+    ],
+    [
+      "an event's optional field is renamed",
+      { Progress: { ...progress, properties: { step: { type: "string" } } } },
+      "`title`",
+    ],
+    [
+      "a push loses a key",
+      {
+        StudyReminderPush: {
+          ...push,
+          properties: { type: push.properties.type },
+          required: ["type"],
+        },
+      },
+      "`goalId`",
+    ],
+  ])("and loses it when %s", async (_name, schemas, field) => {
+    const current = contract(
+      { ...released, Progress: progress, StudyReminderPush: push, ...schemas },
+      stream,
+    );
+
+    const found = await contractChanges({ current, released: before });
+
+    expect(found.map(({ text }) => text).join("\n")).toContain(field);
+    expect(found.every((change) => calls(new Set(), change))).toBe(true);
+  });
+
+  it("and keeps working when events gain a field, or a stream it never read documents its own", async () => {
+    const current = contract(
+      {
+        ...released,
+        Progress: { ...progress, properties: { ...progress.properties, at: { type: "integer" } } },
+        StudyReminderPush: push,
+      },
+      stream,
+    );
+
+    const { "x-events": _events, ...get } = stream["/events"].get;
+    const undocumented = contract(before.components.schemas, { "/events": { get } });
+
+    await expect(contractChanges({ current, released: before })).resolves.toStrictEqual([]);
+    await expect(contractChanges({ current, released: undocumented })).resolves.toStrictEqual([]);
   });
 });
 

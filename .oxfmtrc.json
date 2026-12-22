@@ -50,6 +50,7 @@
     "apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json",
     "apps/android/api/code-languages.json",
     "apps/android/api/openapi.json",
+    "apps/api/openapi.json",
     "packages/core/src/profile/questions/profile-native-fixtures.json",
     "packages/player/src/questions/tutor-math-native-fixtures.json",
     "packages/utils/src/math-spans-native-fixtures.json",

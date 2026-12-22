@@ -1,3 +1,4 @@
+import { needsUpdate } from "@/lib/client-update";
 import { API_URL } from "@zoonk/utils/url";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
@@ -58,5 +59,55 @@ describe(proxy, () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("tells an app older than the oldest supported one to update, even on a refusal", () => {
+    const old = { "Zoonk-Client": "ios/0.0.1" };
+
+    const served = proxy(new NextRequest(`${INTERNAL_API_ORIGIN}/v1/courses`, { headers: old }));
+
+    const refused = proxy(
+      new NextRequest(`${INTERNAL_API_ORIGIN}/v1/courses`, {
+        headers: { ...old, cookie: "better-auth.session_token=test", origin: FOREIGN_ORIGIN },
+        method: "POST",
+      }),
+    );
+
+    const web = proxy(new NextRequest(`${INTERNAL_API_ORIGIN}/v1/courses`));
+
+    expect(served.headers.get("x-middleware-next")).toBe("1");
+    expect(served.headers.get("zoonk-update")).toBe("required");
+    expect(refused.status).toBe(403);
+    expect(refused.headers.get("zoonk-update")).toBe("required");
+    expect(web.headers.has("zoonk-update")).toBe(false);
+  });
+});
+
+describe(needsUpdate, () => {
+  const builds = { android: { oldest: "2.13.0" }, ios: { oldest: "3.0.0" } };
+
+  it.each(["android/2.9.0", "android/2.12.9", "android/1.20.0", "ios/2.13.0"])(
+    "%s is too old",
+    (client) => {
+      expect(needsUpdate(client, builds)).toBe(true);
+    },
+  );
+
+  it.each([
+    "android/2.13.0",
+    "android/2.13.1",
+    "android/2.100.0",
+    "android/3.0.0",
+    "ios/3.0.0",
+    "android/2.9",
+    "android/2.9.0-debug",
+    "Android/2.9.0",
+    "windows/1.0.0",
+    "constructor/1.0.0",
+    "garbage",
+    "",
+    null,
+  ])("%s is left alone", (client) => {
+    expect(needsUpdate(client, builds)).toBe(false);
   });
 });

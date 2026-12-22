@@ -19,7 +19,8 @@ apps/apple/Zoonk/Resources/Localization/*.xcstrings linguist-generated=true
 # Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
 apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
 
-# Apple API contract exported by pnpm openapi:generate.
+# API contracts exported by pnpm openapi:generate.
+apps/api/openapi.json linguist-generated=true
 apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json linguist-generated=true
 
 # Xcode's generated workspace metadata. The project and shared schemes are source configuration.

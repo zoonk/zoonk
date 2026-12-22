@@ -70,6 +70,9 @@ jobs:
       # something CI didn't check.
       - name: Require successful CI for the tagged commit
         run: pnpm deploy:require-ci
+      # CI checked the builds the stores had when it ran; one may have been submitted since.
+      - name: Check that the apps in the stores can work with this release
+        run: node scripts/deploy/store-contract.mts --against HEAD
       - name: Load production database credentials
         run: pnpm deploy:database
       - name: Check every app runs one release and keep open tabs off older ones

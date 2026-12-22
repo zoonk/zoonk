@@ -46,7 +46,7 @@ function oldestVersionFirst(left: Attempt, right: Attempt): number {
  * or hasn't finished, may have moved some apps to its release. These are the releases production may
  * run: the last success and every attempt since. Empty before any release succeeded.
  */
-export function possibleProductionReleases(runs: ReleaseRun[]): Attempt[] {
+function possibleProductionReleases(runs: ReleaseRun[]): Attempt[] {
   const attempts = runs.flatMap((run) => toAttempt(run)).toSorted(newestAttemptFirst);
   const lastSuccess = attempts.findIndex(({ run }) => run.conclusion === "success");
   return lastSuccess === -1 ? [] : attempts.slice(0, lastSuccess + 1);
