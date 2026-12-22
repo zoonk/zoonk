@@ -21,6 +21,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.BlockStory
@@ -142,6 +143,26 @@ internal fun QuestionBlockContent(
             val block = state.value.block
             if (block.maps != null) {
                 MapReviewBlock(block, app, navigator, viewModel, mapReview, close, onLeave, finished)
+                return
+            }
+
+            val set =
+                remember(state.value.play) {
+                    state.value.play
+                        ?.score
+                        ?.toPlaySet()
+                }
+            val session = app.sessions.current
+            if (set != null && session != null) {
+                PlayBlock(viewModel.key, block, set, session, app, close) { completion ->
+                    if (finished !=
+                        null
+                    ) {
+                        finished(completion)
+                    } else {
+                        BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
+                    }
+                }
                 return
             }
 
