@@ -7,6 +7,7 @@ describe(getSetupProgress, () => {
       getSetupProgress({
         current: "level",
         history: [],
+        queue: { given: [] },
         view: { goal: { kind: "learn" }, steps: ["level", "work", "tools", "placement", "plan"] },
       }),
     ).toBeNull();
@@ -17,6 +18,7 @@ describe(getSetupProgress, () => {
       getSetupProgress({
         current: "level",
         history: [],
+        queue: { given: [] },
         view: { goal: { kind: "language" }, steps: ["level", "placement", "plan"] },
       }),
     ).toStrictEqual({ current: 0, total: 2 });
@@ -27,6 +29,7 @@ describe(getSetupProgress, () => {
       getSetupProgress({
         current: "tools",
         history: ["level", "work"],
+        queue: { given: [{ question: "level" }, { question: "work" }] },
         view: { steps: ["tools", "conditions", "plan"] },
       }),
     ).toStrictEqual({ current: 1, total: 3 });
@@ -36,12 +39,14 @@ describe(getSetupProgress, () => {
     const before = getSetupProgress({
       current: "examChoice",
       history: ["level"],
+      queue: { given: [{ question: "level" }] },
       view: { steps: ["examChoice", "plan"] },
     });
 
     const after = getSetupProgress({
       current: "target",
       history: ["level", "examChoice"],
+      queue: { given: [{ question: "level" }, { question: "examChoice" }] },
       view: { steps: ["target", "plan"] },
     });
 
@@ -54,8 +59,20 @@ describe(getSetupProgress, () => {
       getSetupProgress({
         current: "targetDate",
         history: ["target"],
+        queue: { given: [{ question: "target" }] },
         view: { steps: ["targetDate", "level", "plan"] },
       }),
     ).toStrictEqual({ current: 1, total: 3 });
+  });
+
+  it("leaves out a country settled before the learner opened setup, as the card does", () => {
+    expect(
+      getSetupProgress({
+        current: "level",
+        history: ["contentCountry"],
+        queue: { given: [] },
+        view: { goal: { kind: "learn" }, steps: ["level", "work", "plan"] },
+      }),
+    ).toBeNull();
   });
 });
