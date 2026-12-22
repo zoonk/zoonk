@@ -77,7 +77,7 @@ export async function findSources({
   serviceTier?: ServiceTier;
   topic: ResearchTopic;
   unreadable?: string[];
-}): Promise<{ board: string | null; documents: FoundSourceDocument[]; officialFound: boolean }> {
+}): Promise<{ board: string | null; documents: FoundSourceDocument[] }> {
   const data = await searchSources({ analytics, plan, serviceTier, topic, unreadable });
 
   const documents =
@@ -85,7 +85,7 @@ export async function findSources({
       ? selectCopies({ documents: data.documents, unreadable })
       : selectDocuments(data.documents);
 
-  return { board: data.board, documents, officialFound: data.officialFound };
+  return { board: data.board, documents };
 }
 
 /** Only the title and publisher are searched, never the file's content. */

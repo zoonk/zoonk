@@ -502,7 +502,7 @@ describe(saveExamBlueprint, () => {
     const checkedAt = "2026-01-10T00:00:00.000Z";
 
     const pastOf = (board: string) => ({
-      pastOptions: { board, checkedAt, edition: "2022", options: 5, source: pastSource },
+      pastOptions: { board, checkedAt, options: 5, source: { url: pastSource.url } },
       pastQuestions: {
         board,
         checkedAt,

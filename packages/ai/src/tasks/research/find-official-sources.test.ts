@@ -53,7 +53,7 @@ async function searchReadingPage({
       toolCallId: "1",
     });
 
-    const result = createGenerateTextResult({ board: "Board", documents, officialFound: true });
+    const result = createGenerateTextResult({ board: "Board", documents });
 
     const step = {
       ...result.finalStep,
@@ -92,9 +92,7 @@ describe(findOfficialSources, () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({ documents: [], officialFound: false }),
-    );
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ documents: [] }));
   });
 
   it("sends only the plan fields search reads, as the eval does", async () => {
@@ -138,7 +136,7 @@ describe(findOfficialSources, () => {
     expect(upload.data.board).toBeNull();
 
     vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({ board: " Cebraspe ", documents: [], officialFound: false }),
+      createGenerateTextResult({ board: " Cebraspe ", documents: [] }),
     );
 
     const exam = await findOfficialSources({ plan, readPage, topic: "exam" });
@@ -166,7 +164,6 @@ describe(findOfficialSources, () => {
             title: "Recurrent pregnancy loss: an update in 2022",
           },
         ],
-        officialFound: true,
       }),
       sources: [{ url: "https://www.eshre.eu/" }],
     } as never);
@@ -218,11 +215,7 @@ describe(findOfficialSources, () => {
     const pages = [1, 2, 3, 4, 5, 6, 7].map((index) => boardDocument("officialPage", index));
 
     vi.mocked(generateText).mockResolvedValue({
-      ...createGenerateTextResult({
-        board: "Board",
-        documents: [...parts, ...pages],
-        officialFound: true,
-      }),
+      ...createGenerateTextResult({ board: "Board", documents: [...parts, ...pages] }),
       sources: [{ url: "https://board.example.org/" }],
     } as never);
 

@@ -22,9 +22,8 @@ export const pastQuestionsSchema = z.object({
 export const pastOptionsSchema = z.object({
   board: z.string().nullable().optional(),
   checkedAt: z.iso.datetime(),
-  edition: z.string().nullable(),
   options: z.number().int().min(2).nullable(),
-  source: z.object({ title: z.string().nullable(), url: z.string() }).nullable(),
+  source: z.object({ url: z.string() }).nullable(),
 });
 
 const pastTopicSchema = z.object({

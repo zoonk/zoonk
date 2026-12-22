@@ -2614,11 +2614,10 @@ describe(recordChoiceOptions, () => {
 
     await recordChoiceOptions({
       board: "Inep",
-      edition: "2025",
       examBlueprintId: blueprint.id,
       now,
       options: 4,
-      source: { title: "Prova 2025", url: "https://example.test/prova-2025.pdf" },
+      source: { url: "https://example.test/prova-2025.pdf" },
     });
 
     const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });

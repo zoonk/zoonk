@@ -403,16 +403,11 @@ describe(freshnessWorkflow, () => {
     vi.mocked(findOfficialSources)
       .mockResolvedValueOnce({
         ...TASK,
-        data: { board: null, documents: [document], officialFound: true, searchCalls: 1 },
+        data: { board: null, documents: [document], searchCalls: 1 },
       })
       .mockResolvedValueOnce({
         ...TASK,
-        data: {
-          board: null,
-          documents: [{ ...document, url: mirrorUrl }],
-          officialFound: true,
-          searchCalls: 1,
-        },
+        data: { board: null, documents: [{ ...document, url: mirrorUrl }], searchCalls: 1 },
       });
 
     vi.mocked(fetch).mockImplementation(async (input) =>
@@ -784,7 +779,6 @@ describe(freshnessWorkflow, () => {
             url: nextUrl,
           },
         ],
-        officialFound: true,
         searchCalls: 1,
       },
     });
@@ -893,7 +887,6 @@ describe(freshnessWorkflow, () => {
             url: source.url ?? "",
           },
         ],
-        officialFound: true,
         searchCalls: 1,
       },
     });
