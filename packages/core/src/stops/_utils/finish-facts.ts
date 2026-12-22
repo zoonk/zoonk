@@ -13,6 +13,7 @@ import {
   toPathStage,
 } from "../../plans/path/path-stages";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { listPlayedLessons } from "../../playing/_utils/list-played-lessons";
 import { type StoryFacts } from "../../sessions/story-facts";
 import { type StopKind } from "../goal-next-contract";
 import { loadBlockTitle } from "./block-title";
@@ -253,13 +254,12 @@ async function toEndBeats({
 }
 
 /**
- * An app that can't play sets (the store's up to v2.13.0) goes on without them, so a lesson can end
- * the last of its block with nothing played there. What closes that block would only play its
- * lessons' sets again, so it's passed over too. Whether it was.
+ * What closes a block plays its lessons' sets again, so with none of them played it's passed over
+ * too. Whether it was.
  */
 async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promise<boolean> {
   const { closer } = place.block;
-  const played = closer?.key === place.stage.end?.key ? place.stage.items : place.block.lessons;
+  const replayed = closer?.key === place.stage.end?.key ? place.stage.items : place.block.lessons;
 
   const due =
     getPlanInstrument(facts) !== null &&
@@ -272,17 +272,12 @@ async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promis
     return false;
   }
 
-  const attempt = await tx.attempt.findFirst({
-    select: { id: true },
-    where: {
-      skill: {
-        lessons: { some: { lessonId: { in: played.flatMap((row) => row.lessonId ?? []) } } },
-      },
-      userId: goal.userId,
-    },
+  const played = await listPlayedLessons(tx, {
+    lessonIds: replayed.flatMap((row) => row.lessonId ?? []),
+    userId: goal.userId,
   });
 
-  if (attempt) {
+  if (played.size > 0) {
     return false;
   }
 

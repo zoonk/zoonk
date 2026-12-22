@@ -1,9 +1,11 @@
 import { prisma } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { listPathLessons, startInstrumentGoal } from "../goals/_test-utils/instrument-goal";
 import { startTestOut } from "../learner/test-out/start-test-out";
 import { partSkillKey } from "../library/instruments/play-contract";
@@ -66,6 +68,26 @@ async function playLessons({ goalId, heard }: { goalId: string; heard: readonly 
     // oxlint-disable-next-line no-await-in-loop -- A learner plays one lesson at a time.
     await playInstrumentLesson({ heard: share, lessonId: (nextKey ?? "").replace("lesson:", "") });
   }
+}
+
+/** Every lesson of the path finished, the last `played` of them with their sets played along. */
+async function passLessons({ goalId, played }: { goalId: string; played: number }) {
+  const items = await listPathLessons(goalId);
+  const lessons = items.flatMap((item) => (item.kind === "lesson" && item.lessonId) || []);
+  const last = lessons.pop() ?? "";
+  const { userId } = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+  await prisma.planItem.updateMany({
+    data: { completedAt: NOW, status: "done" },
+    where: { lessonId: { in: lessons }, plan: { goalId } },
+  });
+
+  const skills = await prisma.lessonSkill.findMany({
+    where: { lessonId: { in: lessons.slice(lessons.length - Math.max(0, played - 1)) } },
+  });
+
+  await Promise.all(skills.map(({ skillId }) => attemptFixture({ skillId, userId })));
+  await (played > 0 ? playInstrumentLesson({ lessonId: last }) : goPastInstrumentLesson(last));
 }
 
 async function startNextSet({ goalId, kind }: { goalId: string; kind: "practice" | "review" }) {
@@ -192,15 +214,10 @@ describe("an instrument from day to day", () => {
 
   it("certifies the whole path from its lessons, which no challenge follows", async () => {
     const { goalId, userId } = await startLearner();
-    const [first] = await listPathLessons(goalId);
-    const others = { id: { not: first?.id }, kind: "lesson", plan: { goalId } } as const;
-
-    await prisma.planItem.updateMany({ data: { completedAt: NOW, status: "done" }, where: others });
-
-    await playInstrumentLesson({ lessonId: first?.lessonId ?? "" });
+    await passLessons({ goalId, played: 13 });
 
     await expect(prisma.certificate.findMany({ where: { userId } })).resolves.toMatchObject([
-      { key: goalId, title: "Guitar" },
+      { details: { lessonsStudied: 13 }, key: goalId, title: "Guitar" },
     ]);
   });
 
@@ -272,6 +289,14 @@ describe("what no written question or picture can do for an instrument", () => {
 });
 
 describe("a build that can't play a set", () => {
+  it("earns no certificate for a course it went through with nothing played", async () => {
+    const { goalId, userId } = await startLearner();
+    await passLessons({ goalId, played: 0 });
+
+    await expect(claimCourseCertificate(goalId)).resolves.toStrictEqual({ status: "notFinished" });
+    await expect(prisma.certificate.count({ where: { userId } })).resolves.toBe(0);
+  });
+
   it("goes from a block's last lesson to the next block when none of its sets was played", async () => {
     const { goalId, userId } = await startLearner();
     const items = await listPathLessons(goalId);
