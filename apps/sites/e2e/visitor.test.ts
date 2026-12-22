@@ -139,6 +139,22 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
 });
 
+test("a page being made keeps asking whether it's ready", async ({ page }) => {
+  const company = await visitedCompany({
+    name: "Fern Lamps",
+    site: { claimedAt: null, state: "reading" },
+  });
+
+  const answer = page.waitForResponse((response) => response.url().endsWith("/page-progress"));
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  await expect(page.getByRole("heading", { name: "Making your page" })).toBeVisible();
+
+  const response = await answer;
+
+  expect(response.status()).toBe(200);
+});
+
 test("a claimed page is found at the company's own address, in the languages it offers", async ({
   baseURL,
   page,

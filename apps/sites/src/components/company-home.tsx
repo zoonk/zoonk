@@ -6,6 +6,7 @@ import { type FormulaModelContent } from "@zoonk/core/library/activities/activit
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { WantLabel } from "@zoonk/learn/company/want-label";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
@@ -66,10 +67,12 @@ async function ProductLinks({ products }: { products: readonly SiteProduct[] }) 
  * thing to play with, then what the company makes and what people learn to do with it.
  */
 export async function CompanyHome({ site }: { site: LiveSite }) {
+  const language = await getAppLocale();
+
   const [t, { jobs, news, page, products }, progress] = await Promise.all([
     getExtracted(),
     readSitePage(site),
-    getPageProgress(site),
+    getPageProgress({ language, site }),
   ]);
 
   return (
