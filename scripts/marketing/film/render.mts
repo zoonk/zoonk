@@ -11,7 +11,7 @@
  */
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
@@ -69,7 +69,7 @@ if (!Number.isInteger(perBeat)) {
 }
 
 const moment = (beat: number): Moment => ({
-  asset: (name) => pathToFileURL(join(assets, lang, `${name}.png`)).href,
+  asset: (name) => pathToFileURL(join(assets, lang, extname(name) ? name : `${name}.png`)).href,
   beat,
   lang,
   pick: (wide, tall) => (cut === "wide" ? wide : tall),

@@ -28,7 +28,7 @@ export type Camera = { rotate?: number; scale?: number; x?: number; y?: number }
 
 /** One moment of a shot. */
 export type Moment = {
-  /** A file the film's own captures made, such as `asset("plan")`. */
+  /** A file in the film's assets: a capture by its name, such as `plan`, or anything by its file name. */
   asset: (name: string) => string;
   /** Beats since the shot began. */
   beat: number;
