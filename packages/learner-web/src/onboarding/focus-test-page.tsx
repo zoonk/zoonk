@@ -1,0 +1,76 @@
+import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
+import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
+import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { lang } from "next/root-params";
+import { Suspense } from "react";
+import { JourneyPageBar } from "../components/learn/journey-page-bar";
+import { LearnNoGoal } from "../frame/learn-no-goal";
+import { redirect } from "../i18n/navigation";
+import { type RouteProps } from "../i18n/route-props";
+import { TEST_GOAL_PARAM, getChooseFocusHref } from "../lib/focus-test/focus-test-href";
+import { FocusTestClient } from "./focus-test-client";
+import { readInitialPlacement } from "./initial-placement";
+
+type Props = RouteProps;
+
+export async function getFocusTestMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { robots: { follow: false, index: false }, title: t("Focus test") };
+}
+
+async function FocusTestContent({ searchParams }: Props) {
+  const [locale, query] = await Promise.all([lang(), searchParams]);
+  const named = query[TEST_GOAL_PARAM];
+  const goal = Array.isArray(named) ? null : await getTestGoal(named);
+
+  if (!goal) {
+    const t = await getExtracted();
+
+    return (
+      <LearnNoGoal
+        bar={<JourneyPageBar root />}
+        description={t("Quick questions that find where your study time should go")}
+        next="/focus-test"
+        title={t("Focus test")}
+      />
+    );
+  }
+
+  // Only an exam goal has the test; any other chooses its focus on the plan.
+  if (goal.kind !== "exam") {
+    redirect({ href: getChooseFocusHref(goal.id), locale });
+    return null;
+  }
+
+  // The goal still being set up goes back to its plan's reveal, where the test was offered.
+  const backHref = named && query.from !== "plan" ? (`/start/${goal.id}` as const) : "/plan";
+
+  const initial = await readInitialPlacement(goal.id);
+
+  return (
+    <OnboardingPage backHref={backHref}>
+      <FocusTestClient
+        backHref={backHref}
+        goalId={goal.id}
+        initial={initial}
+        subject={goal.displayName}
+      />
+    </OnboardingPage>
+  );
+}
+
+export function FocusTestPage(props: Props) {
+  return (
+    <Suspense
+      fallback={
+        <OnboardingPage backHref="/plan">
+          <FocusTestSkeleton />
+        </OnboardingPage>
+      }
+    >
+      <FocusTestContent {...props} />
+    </Suspense>
+  );
+}

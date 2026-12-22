@@ -258,7 +258,7 @@
               {
                 "name": "next/navigation",
                 "importNames": ["notFound"],
-                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @/components/errors/not-found-page. Main keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
+                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @zoonk/learner-web/components/errors/not-found-page. An app keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
               }
             ]
           }
@@ -301,7 +301,7 @@
               {
                 "name": "next/navigation",
                 "importNames": ["notFound"],
-                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @/components/errors/not-found-page. Main keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
+                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @zoonk/learner-web/components/errors/not-found-page. An app keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
               }
             ]
           }
@@ -313,7 +313,7 @@
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
         "packages/learner-web/src/i18n/locale.ts",
-        "apps/main/src/components/errors/not-found-page.tsx",
+        "packages/learner-web/src/components/errors/not-found-page.tsx",
         "packages/core/src/analytics/sentry-browser-sdk.ts",
         "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
@@ -620,10 +620,10 @@
     },
     {
       "files": [
-        "apps/main/src/app/*/(app)/(onboarding)/**",
-        "apps/main/src/app/*/learn/**",
         "apps/main/src/app/*/plan-link/**",
-        "apps/main/src/components/public/course-start-*.tsx",
+        "packages/learner-web/src/components/course-start/**",
+        "packages/learner-web/src/lesson/**",
+        "packages/learner-web/src/onboarding/**",
         "packages/learn/src/focus-test/**",
         "packages/learn/src/language/level-test/**",
         "packages/learn/src/onboarding/**",

@@ -1,6 +1,5 @@
 "use client";
 
-import { USAGE_NOTICE_ATTRIBUTE } from "@/lib/usage-data/usage-notice-script";
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 import {
   isSharingUsageData,
@@ -19,6 +18,7 @@ import {
   rememberUsageDataChoice,
   subscribeToUsageData,
 } from "@zoonk/learner-web/lib/usage-data/usage-data-choice";
+import { USAGE_NOTICE_ATTRIBUTE } from "@zoonk/learner-web/lib/usage-data/usage-notice-script";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { afterFirstInput, hadFirstInput } from "@zoonk/utils/after-first-input";
 import {

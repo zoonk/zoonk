@@ -13,6 +13,8 @@ import {
   toOpeningDay,
   watchOpeningClock,
 } from "../_utils/opening-day";
+import { useOffersSubscription } from "../learn-context";
+import { useGateTitle } from "./gate-title";
 import {
   type FreeLessonsUsed,
   type HelpLimit,
@@ -26,8 +28,12 @@ export function isRollingCap(limit: HelpLimit | LessonLimit): limit is FreeLesso
   return "period" in limit && limit.period === "rolling30Days";
 }
 
-export function subscribingLifts(limit: NoticeLimit): boolean {
-  return limit.status === "limitReached" && limit.tier === "free" && !limit.ceiling;
+/** Whether subscribing would lift a limit, where the host offers it. */
+export function useSubscribingLifts(): (limit: NoticeLimit) => boolean {
+  const offered = useOffersSubscription();
+
+  return (limit) =>
+    offered && limit.status === "limitReached" && limit.tier === "free" && !limit.ceiling;
 }
 
 /** Also tells the screen when the tab is seen again (a computer that slept). */
@@ -168,6 +174,7 @@ export function useLines() {
 function useLineFor(mentionSubscription = true) {
   const dayLine = useDayLine();
   const { ready, subscribe, wait } = useLines();
+  const subscribingLifts = useSubscribingLifts();
 
   return (limit: HelpLimit, opensOn: OpeningDay | null): string | undefined => {
     if (limit.status !== "limitReached" || limit.tier === "guest" || limit.period === "total") {
@@ -233,6 +240,9 @@ function useLimitSentence() {
 export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
   const t = useExtracted();
   const dayLine = useDayLine();
+  const { wait } = useLines();
+  const offered = useOffersSubscription();
+  const gateTitle = useGateTitle();
   const known = useIsMounted();
 
   const opensOn = useOpeningDay(
@@ -251,7 +261,7 @@ export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
           "Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start.",
         message: "This chapter has more lessons than you get for free.",
       }),
-      title: t("This map needs a subscription"),
+      title: gateTitle(t("This map needs a subscription")),
     };
   }
 
@@ -260,27 +270,32 @@ export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
   }
 
   return {
-    line: dayLine(opensOn, {
-      onDate: (date) =>
-        t({
-          description:
-            "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
-          message: "You’ll have enough on {date}, or subscribe to create it now.",
-          values: { date },
-        }),
-      today: () =>
-        t({
-          description:
-            "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-          message: "You’ll have enough later today, or subscribe to create it now.",
-        }),
-      tomorrow: () =>
-        t({
-          description:
-            "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-          message: "You’ll have enough tomorrow, or subscribe to create it now.",
-        }),
-    }),
+    line: dayLine(
+      opensOn,
+      offered
+        ? {
+            onDate: (date) =>
+              t({
+                description:
+                  "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
+                message: "You’ll have enough on {date}, or subscribe to create it now.",
+                values: { date },
+              }),
+            today: () =>
+              t({
+                description:
+                  "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
+                message: "You’ll have enough later today, or subscribe to create it now.",
+              }),
+            tomorrow: () =>
+              t({
+                description:
+                  "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
+                message: "You’ll have enough tomorrow, or subscribe to create it now.",
+              }),
+          }
+        : wait,
+    ),
     provisional: !known,
     title: t("Not enough free lessons for this map yet"),
   };

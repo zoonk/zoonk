@@ -1,6 +1,6 @@
 import "@/app/utilities.css";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
+import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";

@@ -1,10 +1,11 @@
-import { MainFeedbackProvider } from "@/components/feedback/main-feedback-provider";
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
-import { MainSpeechProvider } from "@/components/speech/main-speech-provider";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
-import { RefreshStalePages } from "@/lib/http/refresh-stale-pages";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
+import { MainFeedbackProvider } from "@zoonk/learner-web/components/feedback/main-feedback-provider";
+import { MainSpeechProvider } from "@zoonk/learner-web/components/speech/main-speech-provider";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
+import { RenamedEntries } from "@zoonk/learner-web/onboarding/renamed-entries";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -21,7 +22,6 @@ import { type Metadata, type Viewport } from "next";
 import { lang } from "next/root-params";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
-import { RenamedEntries } from "./(app)/(onboarding)/start/renamed-entries";
 import { AccountDeletedToast } from "./account-deleted-toast";
 import { AppAnalytics } from "./app-analytics";
 import { AppCommandPalette } from "./app-command-palette";
