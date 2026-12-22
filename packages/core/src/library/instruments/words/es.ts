@@ -34,6 +34,7 @@ export const es: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Una mano curvada sobre el extremo de un arco",
             text: "Sostén el arco como a un pajarito. Suelta los hombros.",
             title: "Sostenlo con suavidad",
           },
@@ -93,6 +94,7 @@ export const es: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Una persona sopla en la boquilla, vista de lado",
             text: "Cierra los labios y sopla hasta que vibren. Luego haz lo mismo en la boquilla.",
             title: "Primero, haz vibrar los labios",
           },
@@ -146,6 +148,8 @@ export const es: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Una persona sentada con el instrumento sobre una pierna, una mano en el mástil y la otra sobre las cuerdas",
             text: "Siéntate con la espalda recta y acércalo al cuerpo. Suelta los hombros.",
             title: "Apóyalo en la pierna",
           },
@@ -193,6 +197,7 @@ export const es: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Una mano con los dedos curvos sobre las teclas",
             text: "Siéntate con la espalda recta y finge que sostienes una pelotita. Deja sueltas las muñecas.",
             title: "Curva los dedos",
           },
@@ -259,6 +264,7 @@ export const es: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Una persona canta de pie, erguida, con una mano en la parte baja del vientre",
             text: "Llena la barriga, con los hombros quietos. Nunca hace falta forzar.",
             title: "Postura alta, aire abajo",
           },
@@ -321,6 +327,7 @@ export const es: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Una persona toca con el instrumento en los labios y las dos manos en él",
             text: "Respira desde abajo y sopla con calma. Suave y parejo es mejor que fuerte.",
             title: "Un soplo suave y parejo",
           },

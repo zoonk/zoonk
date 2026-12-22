@@ -43,11 +43,12 @@ describe("a goal to play an instrument", () => {
     const { firstLesson, goal } = await startInstrumentGoal({ language: "pt" });
 
     const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { steps: true },
+      include: { steps: { include: { mediaAsset: true }, orderBy: { position: "asc" } } },
       where: { id: firstLesson?.id },
     });
 
     expect(firstLesson?.status).toBe("ready");
+    expect(lesson.steps[0]?.mediaAsset?.url).toBe("/instruments/guitar.webp");
     expect(lesson.language).toBe("pt");
     expect(lesson.steps.at(-1)?.content).toMatchObject({ template: "play" });
 

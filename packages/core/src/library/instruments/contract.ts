@@ -137,8 +137,11 @@ export type MethodLesson = {
 type ScreenWords = { text: string; title: string };
 
 export type LessonWords = {
-  /** How to sit, hold, breathe or bow, before anything is drawn. */
-  body: ScreenWords | null;
+  /**
+   * How to sit, hold, breathe or bow, before anything is played. `picture` says what its drawing
+   * shows, where the instrument has one.
+   */
+  body: (ScreenWords & { picture?: string }) | null;
   bridge: ScreenWords;
   canDo: string;
   /** Null when the lesson `shows` nothing. */

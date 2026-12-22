@@ -31,6 +31,7 @@ export const pt: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Uma mão curvada sobre a ponta de um arco",
             text: "Segure o arco como se fosse um passarinho. Solte os ombros.",
             title: "Segure com leveza",
           },
@@ -90,6 +91,7 @@ export const pt: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Uma pessoa soprando no bocal, vista de lado",
             text: "Feche os lábios e sopre até eles vibrarem. Depois faça o mesmo no bocal.",
             title: "Primeiro, vibre os lábios",
           },
@@ -143,6 +145,8 @@ export const pt: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Uma pessoa sentada com o instrumento sobre uma perna, uma mão no braço e a outra sobre as cordas",
             text: "Sente com as costas retas e encoste o instrumento no corpo. Solte os ombros.",
             title: "Apoie na perna",
           },
@@ -190,6 +194,7 @@ export const pt: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Uma mão com os dedos curvados sobre as teclas",
             text: "Sente com as costas retas e finja que segura uma bolinha. Deixe os pulsos soltos.",
             title: "Curve os dedos",
           },
@@ -256,6 +261,8 @@ export const pt: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Uma pessoa em pé, com a postura reta, cantando com uma mão na parte de baixo da barriga",
             text: "Encha a barriga, com os ombros parados. Nunca precisa forçar.",
             title: "Corpo ereto, ar embaixo",
           },
@@ -313,6 +320,7 @@ export const pt: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Uma pessoa tocando com o instrumento nos lábios e as duas mãos nele",
             text: "Respire fundo e baixo e sopre com calma. Suave e igual é melhor que forte.",
             title: "Um sopro leve e firme",
           },

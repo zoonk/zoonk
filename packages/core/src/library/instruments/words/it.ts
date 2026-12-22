@@ -34,6 +34,7 @@ export const it: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Una mano curva sull’estremità di un archetto",
             text: "Tieni l’archetto come un uccellino. Lascia andare le spalle.",
             title: "Tienilo con leggerezza",
           },
@@ -93,6 +94,7 @@ export const it: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Una persona soffia nel bocchino, vista di lato",
             text: "Chiudi le labbra e soffia finché vibrano. Poi fai lo stesso nel bocchino.",
             title: "Prima fai vibrare le labbra",
           },
@@ -146,6 +148,8 @@ export const it: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Una persona seduta con lo strumento su una gamba, una mano sul manico e l’altra sopra le corde",
             text: "Siediti con la schiena dritta e accosta lo strumento a te. Lascia andare le spalle.",
             title: "Appoggialo sulla gamba",
           },
@@ -193,6 +197,7 @@ export const it: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Una mano con le dita curve sui tasti",
             text: "Siediti con la schiena dritta e fai finta di tenere una pallina. Tieni i polsi sciolti.",
             title: "Curva le dita",
           },
@@ -259,6 +264,7 @@ export const it: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Una persona canta in piedi, ben dritta, con una mano sul basso ventre",
             text: "Riempi la pancia, con le spalle ferme. Non serve mai spingere.",
             title: "Schiena dritta, respiro basso",
           },
@@ -321,6 +327,7 @@ export const it: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Una persona suona con lo strumento alle labbra e tutte e due le mani sopra",
             text: "Respira con la pancia e soffia piano. Morbido e regolare è meglio che forte.",
             title: "Un soffio dolce e regolare",
           },

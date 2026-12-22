@@ -28,6 +28,7 @@ export const en: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "A hand curved over the end of a bow",
             text: "Hold the bow as you’d hold a small bird. Let your shoulders drop.",
             title: "Hold it lightly",
           },
@@ -87,6 +88,7 @@ export const en: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Someone blowing into the mouthpiece, seen from the side",
             text: "Close your lips and blow until they buzz. Then do the same into the mouthpiece.",
             title: "Buzz first",
           },
@@ -140,6 +142,8 @@ export const en: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Someone sitting with the instrument on one leg, one hand on its neck and the other over the strings",
             text: "Sit up and lean it gently against your body. Let your shoulders drop.",
             title: "Rest it on your leg",
           },
@@ -187,6 +191,7 @@ export const en: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "A hand with curved fingers on the keys",
             text: "Sit tall and pretend you’re holding a small ball. Keep your wrists loose.",
             title: "Curve your fingers",
           },
@@ -253,6 +258,7 @@ export const en: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Someone standing tall and singing, one hand low on the belly",
             text: "Let your belly fill up, shoulders still. You never need to push.",
             title: "Stand tall, breathe low",
           },
@@ -312,6 +318,7 @@ export const en: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Someone playing with the instrument at their lips and both hands on it",
             text: "Breathe in low and blow gently. Soft and even beats loud.",
             title: "A small, steady stream",
           },

@@ -14,6 +14,7 @@ import {
   type InstrumentLesson,
 } from "./instrument-course-content";
 import { type InstrumentId } from "./play-contract";
+import { savePictures } from "./save-pictures";
 import { saveRows, withSlugs } from "./save-rows";
 
 const LESSON_MINUTES = 5;
@@ -242,6 +243,11 @@ async function saveSteps(
 ) {
   const versions = new Map<string, number>();
 
+  const pictureIds = await savePictures(tx, {
+    pictures: lessons.flatMap(({ steps }) => steps.flatMap(({ picture }) => picture ?? [])),
+    provenance: provenanceOf({ instrument, version: "drawing" }),
+  });
+
   for (const lesson of lessons) {
     // oxlint-disable-next-line no-await-in-loop -- A transaction has one connection.
     versions.set(lesson.id, lesson.isNew ? 1 : await startLessonVersion(tx, lesson.id));
@@ -249,11 +255,12 @@ async function saveSteps(
 
   await tx.step.createMany({
     data: lessons.flatMap((lesson) =>
-      lesson.steps.map(({ content, kind }, position) => ({
+      lesson.steps.map(({ content, kind, picture }, position) => ({
         ...toStepData({
           content,
           contractVersion: STEP_CONTRACT_VERSION,
           kind,
+          mediaAssetId: picture && pictureIds.get(picture.url),
           position,
           provenance: provenanceOf({ instrument, version: lesson.version }),
           skillId: skillIds.get(lesson.key),

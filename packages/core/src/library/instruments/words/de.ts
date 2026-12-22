@@ -31,6 +31,7 @@ export const de: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Eine Hand liegt rund über dem Ende eines Bogens",
             text: "Halt den Bogen wie einen kleinen Vogel. Lass die Schultern sinken.",
             title: "Halt ihn ganz leicht",
           },
@@ -90,6 +91,7 @@ export const de: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Jemand bläst in das Mundstück, von der Seite gesehen",
             text: "Schließ die Lippen und blas, bis sie vibrieren. Dann mach dasselbe ins Mundstück.",
             title: "Erst summen die Lippen",
           },
@@ -143,6 +145,8 @@ export const de: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture:
+              "Jemand sitzt mit dem Instrument auf einem Bein, eine Hand am Hals und die andere über den Saiten",
             text: "Sitz aufrecht und lehn das Instrument sanft an dich. Lass die Schultern sinken.",
             title: "Leg es auf dein Bein",
           },
@@ -190,6 +194,7 @@ export const de: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Eine Hand mit runden Fingern auf den Tasten",
             text: "Sitz aufrecht, als hättest du einen kleinen Ball in der Hand. Halt die Handgelenke locker.",
             title: "Mach die Finger rund",
           },
@@ -262,6 +267,7 @@ export const de: LanguageWords = {
         },
         "first-notes": {
           body: {
+            picture: "Jemand steht aufrecht und singt, eine Hand unten am Bauch",
             text: "Lass den Bauch voll werden, die Schultern bleiben ruhig. Du musst nie drücken.",
             title: "Steh aufrecht, atme tief",
           },
@@ -324,6 +330,7 @@ export const de: LanguageWords = {
         },
         "first-sound": {
           body: {
+            picture: "Jemand spielt mit dem Instrument an den Lippen und beiden Händen daran",
             text: "Atme tief ein und blas sachte. Weich und gleichmäßig ist besser als laut.",
             title: "Ein sanfter, ruhiger Luftstrom",
           },
