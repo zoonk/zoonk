@@ -1,18 +1,20 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type BrandSite, prisma } from "@zoonk/db";
 import { isValidLocale } from "@zoonk/utils/locale";
+import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { getBrandActor } from "../_utils/brand-actor";
-import { expireDomain, finishRemoval } from "../domains/lifecycle";
+import { expireDomain, tryRemoval } from "../domains/lifecycle";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
+import { siteUrl } from "../sites/site-url";
+import { findSubscribedBrands } from "../sites/subscription";
 import { withTeamLocked } from "../team/lock-team";
+import { STAFF_VIEW_PARAM } from "./preview";
 import { startPages } from "./start-pages";
-
-const PAGE_SIZE = 50;
 
 const details = {
   claimProof: true,
@@ -34,38 +36,112 @@ const details = {
   state: true,
 } as const;
 
-export async function listBrandPages({ after, search }: { after?: string; search?: string } = {}) {
+/** Every company's page, the ones staff asked for last first. */
+export async function listBrandPages({
+  limit,
+  offset,
+  search,
+}: {
+  limit: number;
+  offset: number;
+  search?: string;
+}) {
   const staff = await getStaffSessionUser();
 
   if (staff.status !== "ready") {
     return staff;
   }
 
-  const pages = await prisma.brandSite.findMany({
-    orderBy: { id: "desc" },
-    select: { ...details, id: true, previewKey: true },
-    take: PAGE_SIZE,
-    where: {
-      id: after ? { lt: after } : undefined,
-      organization: search
-        ? {
-            OR: [
-              { domain: { contains: search.toLowerCase() } },
-              { slug: { contains: search.toLowerCase() } },
-              { name: { contains: search, mode: "insensitive" } },
-            ],
-          }
-        : undefined,
-    },
-  });
-
-  return {
-    pages: pages.map((page) => ({
-      ...page,
-      previewKey: page.claimedAt || page.removedAt ? null : page.previewKey,
-    })),
-    status: "ready" as const,
+  const where = {
+    organization: search
+      ? {
+          OR: [
+            { domain: { contains: search.toLowerCase() } },
+            { slug: { contains: search.toLowerCase() } },
+            { name: { contains: search, mode: "insensitive" as const } },
+          ],
+        }
+      : undefined,
   };
+
+  const [rows, total] = await Promise.all([
+    prisma.brandSite.findMany({
+      orderBy: [{ prospectedAt: { nulls: "last", sort: "desc" } }, { id: "desc" }],
+      select: {
+        claimedAt: true,
+        firstOpenedAt: true,
+        organization: { select: { domain: true, logo: true, name: true, slug: true } },
+        organizationId: true,
+        previewKey: true,
+        removedAt: true,
+        state: true,
+      },
+      skip: offset,
+      take: limit,
+      where,
+    }),
+    prisma.brandSite.count({ where }),
+  ]);
+
+  const subscribed = await findSubscribedBrands(rows.map((row) => row.organizationId));
+
+  const pages = rows.map(({ previewKey, ...row }) => ({
+    ...row,
+    link: linkTo({ ...row, previewKey }),
+    subscribed: subscribed.has(row.organizationId),
+  }));
+
+  return { pages, status: "ready" as const, total };
+}
+
+export type StaffBrandPage = Extract<
+  Awaited<ReturnType<typeof listBrandPages>>,
+  { pages: unknown }
+>["pages"][number];
+
+/** The address someone can open this page at: its private link until a company claims it. */
+function linkTo({
+  claimedAt,
+  organization,
+  previewKey,
+  removedAt,
+  state,
+}: {
+  claimedAt: Date | null;
+  organization: { slug: string };
+  previewKey: string;
+  removedAt: Date | null;
+  state: BrandSite["state"];
+}) {
+  if (removedAt || state === "refused" || state === "unreadable") {
+    return null;
+  }
+
+  const path = claimedAt ? "/" : `/open/${previewKey}`;
+  return siteUrl({ path, slug: organization.slug });
+}
+
+/** The same page for staff to look at, without counting as the company's first open. */
+export async function getStaffPageLink(organizationId: string) {
+  const staff = await getStaffSessionUser();
+
+  const row =
+    staff.status === "ready" && isUuid(organizationId)
+      ? await prisma.brandSite.findUnique({
+          include: { organization: { select: { slug: true } } },
+          where: { organizationId },
+        })
+      : null;
+
+  const link = row && linkTo(row);
+
+  if (!link) {
+    return null;
+  }
+
+  const url = new URL(link);
+  url.searchParams.set(STAFF_VIEW_PARAM, "");
+  return url.toString();
 }
 
 export async function getBrandPageSettings(organizationId?: string) {
@@ -202,7 +278,7 @@ export async function removeBrandPage({
 
   if (result.brandDomain) {
     expireDomain(result.brandDomain);
-    await finishRemoval(result.brandDomain.id);
+    await tryRemoval(result.brandDomain.id);
   }
 
   return { status: "removed" as const };

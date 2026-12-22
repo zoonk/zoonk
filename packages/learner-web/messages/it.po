@@ -6,6 +6,101 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#: src/brands/brand-row.tsx
+msgctxt "bW7B87"
+msgid "New"
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "DoRoGn"
+msgid "Follow {brand}?"
+msgstr ""
+
+#. Asked once, before someone first follows a company: what the company will see about them.
+#: src/brands/follow-button.tsx
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr ""
+
+#. The button that follows a brand.
+#: src/brands/follow-button.tsx
+msgctxt "ieGrWo"
+msgid "Follow"
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "8KW6U9"
+msgid "Following {brand}"
+msgstr ""
+
+#: src/brands/follow-button.tsx
+msgctxt "pzsUJc"
+msgid "Follow {brand}"
+msgstr ""
+
+#. On a button beside a brand the person already follows.
+#. Over the list of brands the person follows.
+#: src/brands/follow-button.tsx
+#: src/brands/following-client.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr ""
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/following-client.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr ""
+
+#: src/brands/following-client.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr ""
+
+#. Over the brands the person doesn't follow yet, under the ones they do.
+#: src/brands/following-client.tsx
+msgctxt "44oJPp"
+msgid "More to follow"
+msgstr ""
+
+#. Over the list of brands when the person follows none yet.
+#: src/brands/following-client.tsx
+msgctxt "v-bxqD"
+msgid "Brands to follow"
+msgstr ""
+
+#: src/brands/following-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr ""
+
+#: src/brands/following-page.tsx
+msgctxt "HArUHG"
+msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr ""
+
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
 msgctxt "FRwDt3"

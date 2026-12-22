@@ -9,8 +9,8 @@ export type Begun = Awaited<ReturnType<typeof beginClaimAction>>;
 
 /** What stopped a claim, said where the person can fix it. */
 export type Refusal =
-  | Exclude<Begun["status"], "proof" | "sent">
-  | Exclude<Awaited<ReturnType<typeof finishClaimAction>>["status"], "claimed">
+  | Exclude<Begun["status"], "proof" | "sent" | "yours">
+  | Exclude<Awaited<ReturnType<typeof finishClaimAction>>["status"], "claimed" | "disputed">
   | "failed";
 
 export function useRefusalText() {
@@ -36,13 +36,24 @@ export function useRefusalText() {
             "After someone says they've put our text on their website or domain, and we don't find it.",
           message: "We can’t see it yet. It can take a few minutes.",
         });
-      case "refused":
+      case "address":
         return t({
           description:
-            "When an email or a code doesn't prove that someone is from the company whose page they want.",
-          message: "That didn’t work. Use your own email at the company, or another way.",
+            "When someone types an address many people read, such as info@, to prove they're from a company.",
+          message: "Use your own email at the company, or another way.",
         });
-      case "disputed":
+      case "hasOwner":
+        return t({
+          description:
+            "When a company's page is already run by someone, so an email isn't enough to take it over.",
+          message: "Someone already runs this page. Use your website to show it’s yours.",
+        });
+      case "refused":
+        return t({
+          description: "When the code someone typed isn't the one we emailed them.",
+          message: "That code didn’t work. Send a new one.",
+        });
+      case "changed":
       case "failed":
         return t("Something went wrong. Try again in a moment.");
       default:

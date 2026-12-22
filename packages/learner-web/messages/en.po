@@ -6,6 +6,101 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#: src/brands/brand-row.tsx
+msgctxt "bW7B87"
+msgid "New"
+msgstr "New"
+
+#: src/brands/follow-button.tsx
+msgctxt "DoRoGn"
+msgid "Follow {brand}?"
+msgstr "Follow {brand}?"
+
+#. Asked once, before someone first follows a company: what the company will see about them.
+#: src/brands/follow-button.tsx
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand} sees your name and email."
+
+#: src/brands/follow-button.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancel"
+
+#. The button that follows a brand.
+#: src/brands/follow-button.tsx
+msgctxt "ieGrWo"
+msgid "Follow"
+msgstr "Follow"
+
+#: src/brands/follow-button.tsx
+msgctxt "8KW6U9"
+msgid "Following {brand}"
+msgstr "Following {brand}"
+
+#: src/brands/follow-button.tsx
+msgctxt "pzsUJc"
+msgid "Follow {brand}"
+msgstr "Follow {brand}"
+
+#. On a button beside a brand the person already follows.
+#. Over the list of brands the person follows.
+#: src/brands/follow-button.tsx
+#: src/brands/following-client.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "Following"
+
+#: src/brands/following-client.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr "Made by Zoonk"
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/following-client.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "“{query}” isn’t here yet."
+
+#: src/brands/following-client.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr "No brands here yet."
+
+#: src/brands/following-client.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "Start a goal"
+
+#: src/brands/following-client.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr "Search brands"
+
+#. Over the brands the person doesn't follow yet, under the ones they do.
+#: src/brands/following-client.tsx
+msgctxt "44oJPp"
+msgid "More to follow"
+msgstr "More to follow"
+
+#. Over the list of brands when the person follows none yet.
+#: src/brands/following-client.tsx
+msgctxt "v-bxqD"
+msgid "Brands to follow"
+msgstr "Brands to follow"
+
+#: src/brands/following-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "Brands"
+
+#: src/brands/following-page.tsx
+msgctxt "HArUHG"
+msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr "Follow the brands you use, and see what’s new to learn from them."
+
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
 msgctxt "FRwDt3"

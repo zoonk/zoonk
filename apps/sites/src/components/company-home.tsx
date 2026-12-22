@@ -70,7 +70,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
           <h1 className="text-headline text-center text-balance wrap-anywhere">
             {page?.question ?? site.name}
           </h1>
-          <ProblemStart companySlug={site.slug} example={page?.example ? `${page.example}…` : ""} />
+          <ProblemStart companySlug={site.slug} example={page?.example ?? ""} />
         </div>
 
         {page?.piece && <Piece {...page.piece} />}

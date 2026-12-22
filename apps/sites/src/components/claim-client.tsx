@@ -121,7 +121,13 @@ function useClaim({
         setStep({ id: data.id, kind: "code" });
       } else if (data?.status === "proof") {
         setStep({ kind: "proof", proof: data });
+      } else if (data?.status === "yours") {
+        globalThis.location.assign(data.url);
       } else {
+        if (data?.status === "hasOwner") {
+          setMethod("dns");
+        }
+
         setRefusal(data?.status ?? "failed");
       }
     });
@@ -180,11 +186,14 @@ function useClaim({
 export function ClaimClient({
   emailAllowed,
   hasAccount,
+  hasOwner,
   initial,
   website,
 }: {
   emailAllowed: boolean;
   hasAccount: boolean;
+  /** Whoever takes over a page someone already runs keeps its address. */
+  hasOwner: boolean;
   initial: { name: string; slug: string };
   website: string;
 }) {
@@ -216,14 +225,14 @@ export function ClaimClient({
         title={t({
           description:
             "Title when a second person proves a company's page is theirs, and it already has people or content. We decide by hand.",
-          message: "Someone from Zoonk will look at this",
+          message: "Someone else already runs this page",
         })}
       >
         <p className="text-muted-foreground text-base text-pretty">
           {t({
             description:
-              "Under “Someone from Zoonk will look at this”, when a company's page already has an owner.",
-            message: "This page already has an owner. We’ll email you once we’ve checked.",
+              "Under “Someone else already runs this page”, after a second person proved that it's theirs.",
+            message: "We’re checking whose it is. We’ll email you.",
           })}
         </p>
       </StepScreen>
@@ -291,6 +300,7 @@ export function ClaimClient({
         busy={busy}
         emailAllowed={emailAllowed}
         error={error}
+        hasOwner={hasOwner}
         method={method}
         name={claim.name}
         onMethod={claim.setMethod}

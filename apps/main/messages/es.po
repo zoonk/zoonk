@@ -241,6 +241,14 @@ msgid "Mind maps"
 msgstr "Mapas mentales"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/components/brands/brand-search.tsx
+#: src/components/brands/brands-page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr ""
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/logbook/page.tsx
 msgctxt "ca-yU-"
 msgid "Weekly summary"
@@ -1357,6 +1365,17 @@ msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "Aprende {course}: curso en línea"
 
+#. A search result's title for the page that lists brands.
+#: src/app/[lang]/(courses)/brands/page.tsx
+msgctxt "lSz0BT"
+msgid "Learn to use what you have, from who makes it"
+msgstr ""
+
+#: src/app/[lang]/(courses)/brands/page.tsx
+msgctxt "zd5WC5"
+msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
+msgstr ""
+
 #: src/app/[lang]/(courses)/courses/page.tsx
 msgctxt "eaiDoo"
 msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
@@ -1912,6 +1931,59 @@ msgstr "No pudimos iniciar sesión."
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Reintentar"
+
+#. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
+#: src/components/brands/brand-search.tsx
+msgctxt "uZ_MNg"
+msgid "I use"
+msgstr ""
+
+#. The gray example after “I use” in the search box on the page that lists brands.
+#: src/components/brands/brand-search.tsx
+msgctxt "KY22Yg"
+msgid "my camera, my booking app…"
+msgstr ""
+
+#. The button that searches the list of brands.
+#: src/components/brands/brand-search.tsx
+msgctxt "qbwJ1I"
+msgid "Find it"
+msgstr ""
+
+#: src/components/brands/brand-search.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr ""
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/components/brands/brand-search.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr ""
+
+#: src/components/brands/brand-search.tsx
+msgctxt "WO0oNx"
+msgid "Say what you want to do with it, and we’ll build your plan."
+msgstr ""
+
+#. Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.
+#: src/components/brands/brands-link.tsx
+msgctxt "u46V4i"
+msgid "Zoonk for brands"
+msgstr ""
+
+#. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
+#: src/components/brands/brands-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "ggjU2f"
+msgid "Learn it from <em>who makes it.</em>"
+msgstr ""
+
+#. At the end of the page that lists brands, to a company that makes a product. <em> marks the part on its own line.
+#: src/components/brands/brands-page.tsx
+msgctxt "mk4aIR"
+msgid "Make something? <em>Teach people to use it.</em>"
+msgstr ""
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3141,6 +3213,12 @@ msgstr "Soluciones"
 msgctxt "marketing.R85gsW"
 msgid "Courses"
 msgstr "Cursos"
+
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.jWfWEA"
+msgid "Brands"
+msgstr ""
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx

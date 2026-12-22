@@ -6,18 +6,22 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { siteHostTag } from "../sites/get-site";
+import { siteHostTag, siteTag } from "../sites/get-site";
 import { checkName, companyAddress, lockNames, reserveName } from "./address";
 import { startPages } from "./start-pages";
 
 const KEY_BYTES = 32;
-/** What making one page may cost, held before it starts. */
-export const PAGE_MICROS = 20_000;
+export const PAGE_MICROS = 40_000;
 const MAX_BATCH = 50;
 export type PageJob = { organizationId: string; language: string };
 type Admission =
   | { status: "invalid" | "limited" }
   | { status: "accepted"; slug: string; previewKey: string | null; job: PageJob | null };
+
+/** A judged site stays as judged; one we couldn't read, or whose writing broke, gets another try. */
+function canReadAgain(site: BrandSite) {
+  return site.state === "unreadable" && !site.siteKind && !site.removedAt;
+}
 
 function admitted(site: BrandSite, slug: string): Admission {
   if (site.removedAt || site.state === "refused" || site.state === "unreadable") {
@@ -60,18 +64,33 @@ async function requestPage({
       where: { domain },
     });
 
-    if (existing?.brandSite) {
-      return admitted(existing.brandSite, existing.slug);
+    const now = new Date();
+    const current = existing?.brandSite;
+    const readAgain = current && canReadAgain(current);
+
+    if (current && prospect && !current.prospectedAt) {
+      await tx.brandSite.update({ data: { prospectedAt: now }, where: { id: current.id } });
+    }
+
+    if (current && !readAgain) {
+      return admitted(current, existing.slug);
     }
 
     if (existing && existing.kind !== "brand") {
       return { status: "invalid" };
     }
 
-    const now = new Date();
-
     if (!prospect && !(await claimGuestSpend({ costMicros: PAGE_MICROS, now, transaction: tx }))) {
       return { status: "limited" };
+    }
+
+    if (readAgain) {
+      const site = await tx.brandSite.update({
+        data: { state: "reading" },
+        where: { id: current.id },
+      });
+
+      return admitted(site, existing.slug);
     }
 
     const company: Organization =
@@ -106,7 +125,10 @@ async function requestPage({
   });
 
   if (result.status === "accepted" && result.job) {
-    revalidateCourseContent([siteHostTag(`${result.slug}.zoonk.app`)]);
+    revalidateCourseContent([
+      siteHostTag(`${result.slug}.zoonk.app`),
+      siteTag(result.job.organizationId),
+    ]);
   }
 
   return result;
@@ -139,7 +161,10 @@ export async function requestProspectPages({
   }
 
   const pages = await Promise.all(
-    websites.map((website) => requestPage({ locale, prospect: true, website })),
+    websites.map(async (website) => ({
+      ...(await requestPage({ locale, prospect: true, website })),
+      website,
+    })),
   );
 
   await startPages(

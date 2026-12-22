@@ -82,14 +82,14 @@ msgstr ""
 
 #. Title when a second person proves a company's page is theirs, and it already has people or content. We decide by hand.
 #: src/components/claim-client.tsx
-msgctxt "27fUYj"
-msgid "Someone from Zoonk will look at this"
+msgctxt "gnCB4t"
+msgid "Someone else already runs this page"
 msgstr ""
 
-#. Under “Someone from Zoonk will look at this”, when a company's page already has an owner.
+#. Under “Someone else already runs this page”, after a second person proved that it's theirs.
 #: src/components/claim-client.tsx
-msgctxt "tsX4g9"
-msgid "This page already has an owner. We’ll email you once we’ve checked."
+msgctxt "IG22au"
+msgid "We’re checking whose it is. We’ll email you."
 msgstr ""
 
 #. Title over the boxes for a code. {email} is where we sent it.
@@ -218,10 +218,22 @@ msgctxt "C-qYl4"
 msgid "We can’t see it yet. It can take a few minutes."
 msgstr ""
 
-#. When an email or a code doesn't prove that someone is from the company whose page they want.
+#. When someone types an address many people read, such as info@, to prove they're from a company.
 #: src/components/claim-words.ts
-msgctxt "QOMK8q"
-msgid "That didn’t work. Use your own email at the company, or another way."
+msgctxt "U6OzjX"
+msgid "Use your own email at the company, or another way."
+msgstr ""
+
+#. When a company's page is already run by someone, so an email isn't enough to take it over.
+#: src/components/claim-words.ts
+msgctxt "2ZkVQp"
+msgid "Someone already runs this page. Use your website to show it’s yours."
+msgstr ""
+
+#. When the code someone typed isn't the one we emailed them.
+#: src/components/claim-words.ts
+msgctxt "60gbuH"
+msgid "That code didn’t work. Send a new one."
 msgstr ""
 
 #: src/components/claim-words.ts
@@ -274,21 +286,6 @@ msgstr ""
 #: src/components/describe-page.tsx
 msgctxt "VgIr19"
 msgid "We couldn’t make your page. Try again."
-msgstr ""
-
-#: src/components/follow-button.tsx
-msgctxt "ieGrWo"
-msgid "Follow"
-msgstr ""
-
-#: src/components/follow-button.tsx
-msgctxt "Ia5dVP"
-msgid "That didn’t save. Try again."
-msgstr ""
-
-#: src/components/follow-button.tsx
-msgctxt "cPIKU2"
-msgid "Following"
 msgstr ""
 
 #: src/components/page-arriving.tsx

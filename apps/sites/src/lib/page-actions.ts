@@ -2,6 +2,7 @@
 
 import { beginBrandClaim, finishBrandClaim } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
+import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -45,6 +46,13 @@ export async function describePageAction(input: unknown) {
   return { status: "accepted" as const };
 }
 
+/** Starts a page's writing again when its first start was lost; one still being written goes on. */
+export async function resumePageAction() {
+  if (!(await isBotGuest())) {
+    await resumeBrandPage();
+  }
+}
+
 const claimSchema = z.object({
   email: z.string().max(MAX_FIELD).optional(),
   method: z.enum(["dns", "email", "file", "tag"]),
@@ -61,7 +69,11 @@ export async function beginClaimAction(input: unknown) {
     return { status: "refused" as const };
   }
 
-  return beginBrandClaim({ ...parsed.data, organizationId: site.organizationId });
+  const result = await beginBrandClaim({ ...parsed.data, organizationId: site.organizationId });
+
+  return result.status === "yours"
+    ? { status: "yours" as const, url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }) }
+    : result;
 }
 
 const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
@@ -77,12 +89,16 @@ export async function finishClaimAction(input: unknown) {
 
   const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
 
-  if (result.status !== "claimed") {
-    return { status: result.status };
+  // Already finished, such as in another tab.
+  if (result.status === "yours") {
+    return {
+      status: "claimed" as const,
+      url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }),
+    };
   }
 
-  if (result.job) {
-    await startPages([result.job]);
+  if (result.status !== "claimed") {
+    return { status: result.status };
   }
 
   // A page with nothing on it yet goes on being made where its owner already is.

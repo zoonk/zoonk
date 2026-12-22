@@ -229,6 +229,60 @@ msgctxt "l22EVR"
 msgid "Open Zoonk"
 msgstr "Abrir o Zoonk"
 
+#. Button in an email to a company's owners. Opens the company's bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "ib1gde"
+msgid "Open billing"
+msgstr ""
+
+#. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "iVQVrF"
+msgid "This month is at {total} of your {limit} limit."
+msgstr ""
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "S7Eedn"
+msgid "{company} is close to its monthly limit"
+msgstr ""
+
+#. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "9eC0lz"
+msgid "You set a {limit} limit. Until next month, new lessons use each learner's own plan. Lessons already started keep going."
+msgstr ""
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "Tk7jdB"
+msgid "{company} reached its monthly limit"
+msgstr ""
+
+#. Email to a company's owners. {date} is a day, such as December 29.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "jvpXj3"
+msgid "Update your card by {date}. After that, new lessons will use each learner's own plan."
+msgstr ""
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "lSUa-J"
+msgid "{company}'s payment didn't go through"
+msgstr ""
+
+#. Email to a company's owners who set no monthly limit.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "TMhvUh"
+msgid "It's at {total} so far. You can set a monthly limit in Billing."
+msgstr ""
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "bWISxm"
+msgid "{company}'s bill is much higher than last month"
+msgstr ""
+
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "oqb51-"

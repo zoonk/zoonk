@@ -6,7 +6,7 @@ import { type Subscription, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { siteTag } from "../sites/get-site";
+import { sitePageTags } from "../sites/get-site";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
@@ -126,7 +126,7 @@ export async function saveCompanySubscription(
   });
 
   if (changed) {
-    revalidateCourseContent([siteTag(organizationId)]);
+    revalidateCourseContent(sitePageTags(organizationId));
   }
 
   return { organizationId, subscription };

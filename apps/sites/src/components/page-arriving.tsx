@@ -1,13 +1,17 @@
 "use client";
 
+import { resumePageAction } from "@/lib/page-actions";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
+import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const CHECK_MS = 1500;
+/** Longer than a page usually takes to start, so asking again finds only a start that was lost. */
+const RESUME_MS = 20_000;
 
 type Progress = "done" | "now" | "todo";
 
@@ -36,6 +40,11 @@ export function PageArriving({
     const timer = setInterval(() => router.refresh(), CHECK_MS);
     return () => clearInterval(timer);
   }, [router]);
+
+  useEffect(() => {
+    const timer = setInterval(() => void safeAsync(resumePageAction), RESUME_MS);
+    return () => clearInterval(timer);
+  }, []);
 
   const steps: { label: string; progress: Progress }[] = [
     { label: website, progress: siteRead ? "done" : "now" },

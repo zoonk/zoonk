@@ -32,7 +32,7 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
     searchParams,
   ]);
 
-  const canClaim = !site.claimed && ["needsProof", "ready", "unreadable"].includes(site.state);
+  const canClaim = ["needsProof", "ready", "unreadable"].includes(site.state);
 
   if (!canClaim || !site.website) {
     return redirect({ href: "/", locale: await getAppLocale() });
@@ -40,8 +40,9 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <ClaimClient
-      emailAllowed={site.state === "ready"}
+      emailAllowed={site.state === "ready" && !site.claimed}
       hasAccount={session !== null && !session.user.isAnonymous}
+      hasOwner={site.claimed}
       initial={{ name: readField(query.name) ?? "", slug: readField(query.slug) ?? site.slug }}
       website={site.website}
     />

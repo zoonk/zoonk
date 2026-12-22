@@ -96,6 +96,7 @@ export function ClaimForm({
   busy,
   emailAllowed,
   error,
+  hasOwner,
   method,
   name,
   onMethod,
@@ -109,6 +110,7 @@ export function ClaimForm({
   /** False for a website whose page waits for proof that only its site can give. */
   emailAllowed: boolean;
   error: React.ReactNode;
+  hasOwner: boolean;
   method: ClaimMethod;
   name: string;
   onMethod: (method: ClaimMethod) => void;
@@ -129,12 +131,14 @@ export function ClaimForm({
         onSubmit();
       }}
     >
-      <EndedField
-        end=".zoonk.app"
-        label={t("Your page’s address")}
-        onChange={onSlug}
-        value={slug}
-      />
+      {!hasOwner && (
+        <EndedField
+          end=".zoonk.app"
+          label={t("Your page’s address")}
+          onChange={onSlug}
+          value={slug}
+        />
+      )}
 
       {byEmail ? (
         <EndedField
