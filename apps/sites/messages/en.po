@@ -956,6 +956,13 @@ msgctxt "rWYmbM"
 msgid "People will be able to"
 msgstr "People will be able to"
 
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/page-preview.tsx
+#: src/components/describe-page.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr "Add a file or link"
+
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/docs/document-rows.tsx
@@ -1157,19 +1164,6 @@ msgid "{title} is already in your docs."
 msgstr "{title} is already in your docs."
 
 #: src/components/dashboard/docs/add-document.tsx
-msgctxt "bkiDXi"
-msgid "We can’t open that address. Check it and try again."
-msgstr "We can’t open that address. Check it and try again."
-
-#: src/components/dashboard/docs/add-document.tsx
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "qmok0Y"
-msgid "That didn’t go through. Try again."
-msgstr "That didn’t go through. Try again."
-
-#: src/components/dashboard/docs/add-document.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
 msgstr "Who is it for?"
@@ -1180,7 +1174,15 @@ msgid "Add document"
 msgstr "Add document"
 
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/pick-material.tsx
+#: src/components/dashboard/docs/use-add-document.ts
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr "That didn’t go through. Try again."
+
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/use-readable-files.ts
 msgctxt "M-FLul"
 msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
 msgstr "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
@@ -1346,6 +1348,11 @@ msgstr "Next"
 msgctxt "h_ftND"
 msgid "Choose a file"
 msgstr "Choose a file"
+
+#: src/components/dashboard/docs/use-add-document.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "We can’t open that address. Check it and try again."
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -1698,12 +1705,6 @@ msgstr "Start with the questions your support team already gets."
 msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "Add tickets"
-
-#: src/components/dashboard/page-preview.tsx
-#: src/components/describe-page.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Add a file or link"
 
 #: src/components/dashboard/page-preview.tsx
 msgctxt "UTU-oM"

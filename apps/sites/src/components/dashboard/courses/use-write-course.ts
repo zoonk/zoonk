@@ -14,8 +14,15 @@ export function useWriteCourse() {
   const router = useRouter();
   const [starting, startTransition] = useTransition();
 
-  function write(ask: CourseAsk) {
+  /** `prepare` says whether what the course is written from got here; it tells the person when not. */
+  function write(ask: CourseAsk, prepare?: () => Promise<boolean>) {
     startTransition(async () => {
+      const prepared = prepare ? await safeAsync(prepare) : { data: true };
+
+      if (!prepared.data) {
+        return;
+      }
+
       const { data } = await safeAsync(() => requestCourseAction(ask));
 
       if (data?.status === "ready") {
