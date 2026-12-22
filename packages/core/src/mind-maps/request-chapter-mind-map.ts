@@ -84,6 +84,7 @@ async function admitMindMap({
       const ledger = await openUsageLedgerInWrite({
         claims: chapterMapClaims({ chapterId, lessonIds }),
         now,
+        subject: { goalId: launch.analytics.goalId },
         transaction,
         viewer,
       });

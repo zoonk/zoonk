@@ -3,6 +3,7 @@ import {
   BarChart3Icon,
   BookOpenIcon,
   BrainCircuitIcon,
+  Building2Icon,
   CpuIcon,
   CreditCardIcon,
   FilePenLineIcon,
@@ -19,6 +20,7 @@ import {
   MessagesSquareIcon,
   MicIcon,
   MicOffIcon,
+  ScaleIcon,
   TargetIcon,
   TerminalIcon,
   TrophyIcon,
@@ -36,8 +38,8 @@ type AdminNavItem = {
 };
 
 /**
- * The sidebar, grouped by the job staff come to do: work a queue, help a learner, look at content,
- * check the numbers. One name per thing: every page, link and palette entry uses these labels.
+ * The sidebar, grouped by the job staff come to do: work a queue, make a company's page, help a
+ * learner, look at content, check the numbers. One name per thing: every page, link and palette entry uses these labels.
  */
 export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
   { items: [{ icon: HomeIcon, label: "Home", url: "/" }] },
@@ -73,8 +75,13 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
         queue: "accountDeletions",
         url: "/account-deletions",
       },
+      { icon: ScaleIcon, label: "Page disputes", queue: "pageDisputes", url: "/page-disputes" },
     ],
     label: "Inbox",
+  },
+  {
+    items: [{ icon: Building2Icon, label: "Company pages", url: "/companies" }],
+    label: "Companies",
   },
   {
     items: [

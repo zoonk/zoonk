@@ -88,7 +88,10 @@ async function claimCheck({ due, goal }: { due: Due; goal: Goal }): Promise<bool
 
     if (due.source !== null) {
       const viewer = await getEntitlementViewerFor(goal.userId, tx);
-      const usage = viewer ? await claimAssistInWrite({ transaction: tx, viewer }) : null;
+
+      const usage = viewer
+        ? await claimAssistInWrite({ subject: { goalId: goal.id }, transaction: tx, viewer })
+        : null;
 
       if (usage?.status !== "allowed") {
         return unchanged(false);

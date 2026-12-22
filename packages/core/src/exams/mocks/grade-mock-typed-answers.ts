@@ -97,6 +97,7 @@ export async function gradeMockTypedAnswer({
     claimId: getHashedUuid(`mock-typed:${mockId}:${itemId}`),
     item,
     practicedLanguage,
+    subject: { goalId: mock.goalId },
     text: answer && "text" in answer ? answer.text : "",
     userId,
   });

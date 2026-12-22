@@ -220,6 +220,7 @@ async function answerStoredLessonMistake({
               userId,
             }),
           stepId: lesson.step.id,
+          subject: {},
           userId,
         })
       : {

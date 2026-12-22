@@ -1,0 +1,131 @@
+import { randomUUID } from "node:crypto";
+import { type APIRequestContext, request } from "@playwright/test";
+import { brandProfileSchema } from "@zoonk/core/brands/directory/contract";
+import { prisma } from "@zoonk/db";
+import { expect, test } from "@zoonk/e2e/fixtures";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { brandFixture } from "@zoonk/testing/fixtures/products";
+import {
+  brandFollowSchema,
+  brandListSchema,
+  brandNewsItemSchema,
+  followedBrandListSchema,
+} from "../src/lib/openapi/schemas/brands";
+import { createAuthenticatedApiContext } from "./helpers/auth";
+import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
+const LANGUAGE = "language=en";
+
+async function subscribedCompany(name: string) {
+  const { organization } = await brandSiteFixture({ name });
+
+  await prisma.subscription.create({
+    data: { plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" },
+  });
+
+  return organization;
+}
+
+async function readFollowed(apiContext: APIRequestContext) {
+  return readBody({
+    response: await apiContext.get(`/v1/me/brands?${LANGUAGE}`),
+    schema: followedBrandListSchema,
+  });
+}
+
+test("anyone finds subscribed companies and brands Zoonk wrote about, never a private page", async () => {
+  const key = randomUUID();
+  const visitor = await request.newContext({ baseURL });
+
+  const [company, brand, preview] = await Promise.all([
+    subscribedCompany(`Harbor Kayaks ${key}`),
+    brandFixture({ name: `Alder Paper ${key}` }),
+    brandSiteFixture({ name: `Pond Lamps ${key}`, site: { claimedAt: null } }),
+  ]);
+
+  await courseFixture({ isPublished: true, language: "en", organizationId: brand.id });
+
+  const { data } = await readBody({
+    response: await visitor.get(`/v1/brands?${LANGUAGE}&query=${key}`),
+    schema: brandListSchema,
+  });
+
+  expect(data.map(({ id }) => id)).toEqual([company.id, brand.id]);
+
+  const profile = await readBody({
+    response: await visitor.get(`/v1/brands/${company.slug}?${LANGUAGE}`),
+    schema: brandProfileSchema,
+  });
+
+  expect(profile.question).toBe("What's slowing down your invoices?");
+
+  const [hidden, signedOut] = await Promise.all([
+    visitor.get(`/v1/brands/${preview.organization.slug}?${LANGUAGE}`),
+    visitor.put(`/v1/me/brands/${company.id}/follow`, { data: {} }),
+  ]);
+
+  expect(hidden.status()).toBe(404);
+  expect(signedOut.status()).toBe(401);
+
+  await visitor.dispose();
+});
+
+test("a first follow of a company waits for a yes, and unfollowing takes it back", async () => {
+  const [company, { apiContext, user }] = await Promise.all([
+    subscribedCompany(`Harbor Kayaks ${randomUUID()}`),
+    createAuthenticatedApiContext({ baseURL, prefix: "brand-follow" }),
+  ]);
+
+  const path = `/v1/me/brands/${company.id}/follow`;
+  const before = await readFollowed(apiContext);
+
+  expect(before.more.find(({ id }) => id === company.id)?.needsAgreement).toBe(true);
+
+  const refused = await apiContext.put(path, { data: {} });
+
+  expect(refused.status()).toBe(409);
+  expect(await refused.json()).toMatchObject({ error: { code: "AGREEMENT_NEEDED" } });
+
+  await readBody({
+    response: await apiContext.put(path, { data: { agreed: true } }),
+    schema: brandFollowSchema,
+  });
+
+  await prisma.brandPerson.updateMany({
+    data: { followedAt: new Date("2026-01-01") },
+    where: { organizationId: company.id, userId: user.id },
+  });
+
+  const course = await courseFixture({
+    isPublished: true,
+    language: "en",
+    organizationId: company.id,
+  });
+
+  const news = await readBody({
+    response: await apiContext.get(`/v1/me/brands/news?${LANGUAGE}`),
+    schema: brandNewsItemSchema,
+  });
+
+  expect(news.brand).toMatchObject({ id: company.id, isNew: true, news: { courseId: course.id } });
+
+  const seen = await apiContext.post(`/v1/me/brands/${company.id}/news-views`);
+
+  expect(seen.status()).toBe(204);
+
+  const after = await readFollowed(apiContext);
+
+  expect(after.following).toMatchObject([{ id: company.id, isNew: false }]);
+
+  await readBody({ response: await apiContext.delete(path), schema: brandFollowSchema });
+
+  const person = await prisma.brandPerson.findUniqueOrThrow({
+    where: { organizationUser: { organizationId: company.id, userId: user.id } },
+  });
+
+  expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null, followedAt: null });
+
+  await apiContext.dispose();
+});

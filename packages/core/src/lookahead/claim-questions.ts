@@ -15,7 +15,12 @@ const MAX_TOPICS_PER_RUN = 6;
 export type ClaimQuestionsRequest =
   | { status: "ready" }
   | {
-      analytics: { distinctId: string; goalId: string; platform: AnalyticsPlatform | null };
+      analytics: {
+        distinctId: string;
+        goalId: string;
+        holdId?: string;
+        platform: AnalyticsPlatform | null;
+      };
       skillIds: string[];
       status: "start";
     }
@@ -79,6 +84,7 @@ export async function requestClaimQuestionsFor({
   // Keyed by what it writes, so a retry or a second preparation of the same questions pays once.
   const decision = await claimUsageFor({
     kind: "assist",
+    subject: { goalId },
     targetId: getHashedUuid(`claim-questions:${goalId}:${missing.toSorted().join(",")}`),
     userId,
   });
@@ -91,5 +97,9 @@ export async function requestClaimQuestionsFor({
     return { decision, status: "refused" };
   }
 
-  return { analytics, skillIds: missing, status: "start" };
+  return {
+    analytics: { ...analytics, ...(decision.holdId && { holdId: decision.holdId }) },
+    skillIds: missing,
+    status: "start",
+  };
 }

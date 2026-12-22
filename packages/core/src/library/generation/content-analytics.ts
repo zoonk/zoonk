@@ -1,7 +1,7 @@
 import { type CurriculumAnalytics } from "../curriculum/curriculum-scope";
 
 /** Steps run in the workflow runtime's request, so they can't read the client that started the work. */
-export type ContentAnalytics = { distinctId?: string; goalId?: string };
+export type ContentAnalytics = { distinctId?: string; goalId?: string; holdId?: string };
 
 export function toContentAnalytics({
   analytics,
