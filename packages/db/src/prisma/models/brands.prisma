@@ -53,7 +53,7 @@ model BrandPage {
   language       String       @db.VarChar(10)
   question       String
   example        String
-  explorer       Json?        @map("activity")
+  explorer       Json?
   productLines   Json         @default("[]") @map("product_lines")
   /// Set by the company's own edit, which nothing Zoonk writes later replaces.
   editedAt       DateTime?    @map("edited_at")

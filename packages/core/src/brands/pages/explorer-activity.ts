@@ -1,6 +1,6 @@
 import { type BrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { type ExploreActivityContent } from "../activities/activity-templates";
-import { validateExploreActivity } from "../activities/validate-activity";
+import { type ExploreActivityContent } from "../../library/activities/activity-templates";
+import { validateExploreActivity } from "../../library/activities/validate-activity";
 
 const MIN_STOPS = 3;
 const MAX_STOPS = 4;

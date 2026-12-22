@@ -6,7 +6,7 @@ import {
   type WriteBrandPageParams,
   writeBrandPage,
 } from "@zoonk/ai/tasks/brands/write-brand-page";
-import { keepBrandPageClaims } from "@zoonk/core/library/brand-pages/brand-page-claims";
+import { keepBrandPageClaims } from "@zoonk/core/brands/pages/brand-page-claims";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { TEST_CASES } from "./test-cases";
 

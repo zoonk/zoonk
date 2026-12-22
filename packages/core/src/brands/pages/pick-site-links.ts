@@ -1,5 +1,5 @@
-import { type PageTags } from "../products/page-tags";
-import { isSamePage, toPath } from "../products/site-addresses";
+import { type PageTags } from "../../library/products/page-tags";
+import { isSamePage, toPath } from "../../library/products/site-addresses";
 
 /** Pages that say nothing about what a company offers, by a word of their address. */
 const ELSEWHERE =
