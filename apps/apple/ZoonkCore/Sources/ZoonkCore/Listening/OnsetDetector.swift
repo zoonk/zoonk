@@ -18,7 +18,11 @@ struct OnsetDetector {
       return Int((hz * Double(Frame.onsetWindow) / sampleRate).rounded())
     }
 
-    bands = zip(edges, edges.dropFirst()).map { from, to in from..<max(from + 1, to) }
+    // A headset's microphone can be too slow to hear the highest bands, which then stay silent.
+    let highest = Frame.onsetWindow / 2
+    bands = zip(edges, edges.dropFirst()).map { from, to in
+      min(from, highest)..<min(max(from + 1, to), highest)
+    }
     minGap = Int((OnsetLimits.minGapSeconds * sampleRate / Double(Frame.hop)).rounded(.up))
     sinceOnset = minGap
   }
@@ -57,7 +61,7 @@ struct OnsetDetector {
     let strengths = vForce.sqrt(fft.powers(of: vDSP.multiply(window, fade)))
 
     return bands.map { band in
-      log1p(OnsetLimits.loudness * strengths[band].reduce(0, +) / Double(band.count))
+      log1p(OnsetLimits.loudness * strengths[band].reduce(0, +) / Double(max(1, band.count)))
     }
   }
 

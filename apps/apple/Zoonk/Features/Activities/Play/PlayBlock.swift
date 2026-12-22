@@ -56,7 +56,10 @@ struct PlayBlock: View {
     .followsLeftHanded()
     .onAppear {
       let draft = PlayBlockDraft(blockID: detail.block.id)
-      set.onWork = { work, _ in draft.keep(work) }
+      set.onWork = { work, _ in
+        // A finished set stays kept while it's played again, until the new one is finished too.
+        if draft.work?.isPlayedOut(score) != true || work.isPlayedOut(score) { draft.keep(work) }
+      }
       set.onDone = { _ in shown = .result }
     }
     .onDisappear {

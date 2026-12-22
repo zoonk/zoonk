@@ -50,6 +50,21 @@ struct InstrumentListenerTests {
     }
   }
 
+  /// A Bluetooth headset's microphone, which has none of the highest bands.
+  @Test func hearsThroughASlowMicrophone() throws {
+    let rate = 16_000.0
+    var listener = InstrumentListener(sampleRate: rate)
+    listener.setTarget(.note(midi: 69))
+    let a4 = (0..<Int(rate)).map { index in
+      let time = Double(index) / rate
+      return Float((1...4).reduce(0) { $0 + sin(2 * .pi * 440 * Double($1) * time) / Double($1) })
+        * 0.2 * Float(exp(-2 * time))
+    }
+
+    let heard = notes(in: listener.push([Float](repeating: 0, count: Int(rate) / 4) + a4))
+    #expect(heard.first?.midi == 69)
+  }
+
   @Test func neverCreditsASoundTheAppIsMakingEvenWhileItRingsOn() throws {
     let piano = try Sound("piano-a3")
     var listener = InstrumentListener(sampleRate: piano.sampleRate)

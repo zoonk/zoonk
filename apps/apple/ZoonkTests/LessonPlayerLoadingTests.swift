@@ -1638,6 +1638,23 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNotEqual(opened.state?.currentStep?.id, "one")
   }
 
+  func testALinkCountsAMissTheServerAlreadyHasOnce() async throws {
+    let defaults = ownDefaults()
+    let transport = HeldAnswersTransport(runAnswers: "[]")
+    let first = try checksPlayer(defaults: defaults, transport: transport)
+    await first.load()
+    await transport.failChecks(on: ["one"])
+    first.select(.check(optionId: "wrong"))
+    await first.check()
+    let saved = try XCTUnwrap(first.held.first).runAnswer
+
+    let opened = try checksPlayer(
+      defaults: defaults, transport: transport, resume: [saved], activated: false)
+    await opened.load()
+
+    XCTAssertEqual(opened.state?.queue.last, "one", "one miss, so it comes back")
+  }
+
   /// The retry waits behind the miss to be sent, but not to be kept.
   func testAMissAndItsRetryAreBothKeptOnTheDeviceWhileSavesFail() async throws {
     let defaults = ownDefaults()
@@ -1982,11 +1999,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func checksPlayer(
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
     defaults: UserDefaults? = nil,
-    transport: HeldAnswersTransport, guestRuns: [String: String] = [:], activated: Bool = true
+    transport: HeldAnswersTransport, guestRuns: [String: String] = [:],
+    resume: [LessonRunAnswer] = [], activated: Bool = true
   ) throws -> LessonPlayerStore {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     var loaded = try checkLesson(steps, spoken: spoken)
     loaded.guestRuns = guestRuns
+    loaded.resume = resume
     let lesson = loaded
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
     return player(

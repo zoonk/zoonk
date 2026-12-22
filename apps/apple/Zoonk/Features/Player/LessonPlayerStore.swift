@@ -453,7 +453,13 @@ final class LessonPlayerStore {
     leaveOutDictation(&state)
     localPlace = nil
     // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
-    let unsent = activated ? [] : keptAnswers(lesson).map(\.runAnswer)
+    // One the server saved without its reply reaching this device is already in the lesson.
+    let unsent =
+      activated
+      ? []
+      : keptAnswers(lesson).map(\.runAnswer).filter { held in
+        !lesson.resume.contains { $0.stepId == held.stepId && $0.answer == held.answer }
+      }
     let known = (lesson.resume + unsent).filter { state.steps[$0.stepId] != nil }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(

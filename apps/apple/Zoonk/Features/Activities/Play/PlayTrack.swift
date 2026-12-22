@@ -280,6 +280,7 @@ struct StaffTrack: View {
     let part = moment.part
     let space = width < PlayTrackSize.wide ? 11.6 : 16.0
     let drawing = written.drawing(of: part, space: space)
+    let step = written.step
     let beats = part.sequence.beats
     let layout = PlayStripLayout(
       beats: beats, xs: (drawing.centers + [drawing.end]).map(Double.init))
@@ -300,7 +301,7 @@ struct StaffTrack: View {
         context.translateBy(x: 0, y: above)
 
         for item in drawing.items {
-          let state = item.element.flatMap { written.step[$0] }.map { states[$0] }
+          let state = item.element.flatMap { step[$0] }.map { states[$0] }
           let color = Self.ink(state)
 
           switch item.mark {
