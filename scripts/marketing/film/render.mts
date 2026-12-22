@@ -14,7 +14,7 @@ import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { chromium } from "@playwright/test";
+import { type Page, chromium } from "@playwright/test";
 import { z } from "zod";
 import { drawFrame, openStage } from "./page.mts";
 import { type Film, type Lang, type Moment, SIZES, type Shot } from "./stage.mts";
@@ -94,14 +94,26 @@ function named(shots: Shot[], name: string) {
   return index;
 }
 
-const browser = await chromium.launch({
-  args: [
-    "--allow-file-access-from-files",
-    "--force-color-profile=srgb",
-    // Without it, a busy Chrome hands over a 4K frame with tiles still missing, and no error.
-    "--run-all-compositor-stages-before-draw",
-  ],
-});
+/**
+ * Draws with a Chrome of its own. Several pages in one Chrome share its painting, and under load a 4K
+ * frame now and then came out with tiles missing and no error.
+ */
+async function onStage(scale: number, work: (page: Page) => Promise<void>) {
+  const browser = await chromium.launch({
+    args: [
+      "--allow-file-access-from-files",
+      "--force-color-profile=srgb",
+      // A frame is handed over only once all of it is painted.
+      "--run-all-compositor-stages-before-draw",
+    ],
+  });
+
+  try {
+    await work(await openStage(browser, cut, scale, film.paper));
+  } finally {
+    await browser.close();
+  }
+}
 
 async function saveStills(wanted: string[]) {
   const shots = [...film.shots, ...(film.stills ?? [])];
@@ -115,14 +127,14 @@ async function saveStills(wanted: string[]) {
   await mkdir(out, { recursive: true });
 
   await Promise.all(
-    Array.from({ length: Math.min(jobs.length, Number(values.workers)) }, async () => {
-      const page = await openStage(browser, cut, Number(values.scale ?? 1), film.paper);
-
-      for (let job = jobs.shift(); job?.shot; job = jobs.shift()) {
-        await drawFrame(page, job.shot.draw(moment(job.beat)));
-        await page.screenshot({ path: join(out, `${job.shot.name}-${job.beat}.png`) });
-      }
-    }),
+    Array.from({ length: Math.min(jobs.length, Number(values.workers)) }, () =>
+      onStage(Number(values.scale ?? 1), async (page) => {
+        for (let job = jobs.shift(); job?.shot; job = jobs.shift()) {
+          await drawFrame(page, job.shot.draw(moment(job.beat)));
+          await page.screenshot({ path: join(out, `${job.shot.name}-${job.beat}.png`) });
+        }
+      }),
+    ),
   );
 }
 
@@ -154,28 +166,23 @@ async function drawFrames(folder: string) {
   const share = Math.ceil(frames.length / workers);
 
   await Promise.all(
-    Array.from({ length: workers }, async (_, worker) => {
-      const page = await openStage(
-        browser,
-        cut,
-        values.draft ? DRAFT_SCALE : SCALES[cut],
-        film.paper,
-      );
+    Array.from({ length: workers }, (_, worker) =>
+      onStage(values.draft ? DRAFT_SCALE : SCALES[cut], async (page) => {
+        // Neighbors go to one page, so it only moves what the last frame already drew.
+        for (const [offset, { beat, shot }] of frames
+          .slice(worker * share, (worker + 1) * share)
+          .entries()) {
+          const name = String(worker * share + offset).padStart(FRAME_DIGITS, "0");
+          await drawFrame(page, shot.draw(moment(beat)));
 
-      // Neighbors go to one page, so it only moves what the last frame already drew.
-      for (const [offset, { beat, shot }] of frames
-        .slice(worker * share, (worker + 1) * share)
-        .entries()) {
-        const name = String(worker * share + offset).padStart(FRAME_DIGITS, "0");
-        await drawFrame(page, shot.draw(moment(beat)));
-
-        await page.screenshot({
-          path: join(folder, `${name}.jpg`),
-          quality: JPEG_QUALITY,
-          type: "jpeg",
-        });
-      }
-    }),
+          await page.screenshot({
+            path: join(folder, `${name}.jpg`),
+            quality: JPEG_QUALITY,
+            type: "jpeg",
+          });
+        }
+      }),
+    ),
   );
 }
 
@@ -208,24 +215,20 @@ async function encode(folder: string) {
 
 const started = Date.now();
 
-try {
-  if (values.still) {
-    await saveStills(values.still);
-  } else {
-    // The frames sit beside the film, where there's room for a 4K cut, and go once it's encoded.
-    const folder = await mkdtemp(`${out}.frames-`);
+if (values.still) {
+  await saveStills(values.still);
+} else {
+  // The frames sit beside the film, where there's room for a 4K cut, and go once it's encoded.
+  const folder = await mkdtemp(`${out}.frames-`);
 
-    try {
-      await drawFrames(folder);
-      await encode(folder);
-    } finally {
-      await rm(folder, { force: true, recursive: true });
-    }
-
-    await stat(out);
+  try {
+    await drawFrames(folder);
+    await encode(folder);
+  } finally {
+    await rm(folder, { force: true, recursive: true });
   }
-} finally {
-  await browser.close();
+
+  await stat(out);
 }
 
 process.stdout.write(`${out} · ${Math.round((Date.now() - started) / 1000)} s\n`);
