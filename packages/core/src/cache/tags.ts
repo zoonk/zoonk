@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 export const COURSE_LIST_CACHE_TAG = "catalog-courses";
+export const BRAND_LIST_CACHE_TAG = "brands";
 
 export function getCourseCacheTag(courseId: string): string {
   return `course:${courseId}`;

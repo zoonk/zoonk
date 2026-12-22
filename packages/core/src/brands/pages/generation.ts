@@ -13,7 +13,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { copyBrandLogo } from "../../library/products/product-media";
-import { siteTag } from "../sites/get-site";
+import { sitePageTags } from "../sites/get-site";
 import { keepBrandPageClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
 import { buildExplorerActivity } from "./explorer-activity";
@@ -107,7 +107,7 @@ export async function closePage({
     where: { organizationId, removedAt: null, runId, state: "reading" },
   });
 
-  revalidateCourseContent([siteTag(organizationId)]);
+  revalidateCourseContent(sitePageTags(organizationId));
 }
 
 export async function searchPage({ domain, runId }: { domain: string; runId: string }) {
@@ -258,7 +258,7 @@ export async function publishWords(input: Save) {
   });
 
   if (saved) {
-    revalidateCourseContent([siteTag(organizationId)]);
+    revalidateCourseContent(sitePageTags(organizationId));
   }
 
   return saved;
@@ -300,7 +300,7 @@ export async function checkPiece({
     },
   });
 
-  revalidateCourseContent([siteTag(organizationId)]);
+  revalidateCourseContent(sitePageTags(organizationId));
 }
 
 export async function saveIdentity({ site, organizationId, runId }: Reading) {
@@ -323,5 +323,5 @@ export async function saveIdentity({ site, organizationId, runId }: Reading) {
     await copyBrandLogo({ iconUrl: icon.url, organizationId });
   }
 
-  revalidateCourseContent([siteTag(organizationId)]);
+  revalidateCourseContent(sitePageTags(organizationId));
 }

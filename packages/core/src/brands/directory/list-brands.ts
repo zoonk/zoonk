@@ -3,7 +3,7 @@ import { getListedCourseWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
-import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
+import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { findSubscribedBrands } from "../sites/subscription";
 import { getPageLine } from "./_utils/page-line";
 import { type BrandSummary } from "./contract";
@@ -62,7 +62,7 @@ function getMatch(brand: { name: string; products: { name: string }[] }): string
 /** Every brand people can find: companies that subscribe first, then brands Zoonk wrote about. */
 export async function listBrands({ language }: { language: string }): Promise<ListedBrand[]> {
   "use cache";
-  cacheTag(COURSE_LIST_CACHE_TAG);
+  cacheTag(COURSE_LIST_CACHE_TAG, BRAND_LIST_CACHE_TAG);
 
   const [companies, zoonkBrands] = await Promise.all([
     findCompanies(language),
