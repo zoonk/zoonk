@@ -69,7 +69,7 @@ class LessonUnknownValuesTest {
                 false
             }
 
-            // The question stands without its canvas.
+            // Without its canvas the step asks for the update.
             is StepContent.Activity -> {
                 content.frame.hasSupportedCanvas
             }
