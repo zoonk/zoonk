@@ -11,9 +11,16 @@ struct DataNote: View {
     Group {
       if fileId != nil {
         if let fileName {
-          Text("From \(fileName)", tableName: "Player")
+          Text(
+            "From \(fileName)", tableName: "Player",
+            comment:
+              "Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
+          )
         } else {
-          Text("From your file", tableName: "Player")
+          Text(
+            "From your file", tableName: "Player",
+            comment:
+              "Under a chart of the person's own numbers, when their file has no name to show.")
         }
       } else if let source, let url {
         Text("Source: \(name(source, url: url))", tableName: "Player")
