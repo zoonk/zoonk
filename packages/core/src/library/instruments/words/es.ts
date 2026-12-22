@@ -213,6 +213,10 @@ export const es: LanguageWords = {
             text: "Siéntate con la espalda recta y finge que sostienes una pelotita. Deja sueltas las muñecas.",
             title: "Curva los dedos",
           },
+          newThing: {
+            text: "Los números son tus dedos, contados desde el pulgar.",
+            title: "Tres notas",
+          },
         },
         "four-chords": {
           newThing: {

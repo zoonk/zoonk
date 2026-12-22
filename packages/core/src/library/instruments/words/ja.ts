@@ -189,6 +189,7 @@ export const ja: LanguageWords = {
             text: "背すじを伸ばして、小さなボールを持つつもりで。手首は柔らかくします。",
             title: "指を丸めます",
           },
+          newThing: { text: "数字は、親指から数えた指の番号です。", title: "三つの音" },
         },
         "four-chords": {
           newThing: {

@@ -182,6 +182,7 @@ export const ko: LanguageWords = {
             text: "허리를 펴고 작은 공을 쥔 듯이 하세요. 손목은 부드럽게 두세요.",
             title: "손가락을 둥글게",
           },
+          newThing: { text: "숫자는 엄지부터 센 손가락 번호예요.", title: "세 음" },
         },
         "four-chords": {
           newThing: { text: "이제 수백 곡의 코드를 갖게 돼요.", title: "네 코드의 마지막" },

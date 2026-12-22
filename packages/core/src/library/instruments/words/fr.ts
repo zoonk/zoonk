@@ -216,6 +216,10 @@ export const fr: LanguageWords = {
             text: "Assieds-toi le dos droit, comme si tu tenais une petite balle. Garde les poignets souples.",
             title: "Arrondis les doigts",
           },
+          newThing: {
+            text: "Les numéros sont tes doigts, comptés à partir du pouce.",
+            title: "Trois notes",
+          },
         },
         "four-chords": {
           newThing: {

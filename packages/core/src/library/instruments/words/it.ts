@@ -213,6 +213,7 @@ export const it: LanguageWords = {
             text: "Siediti con la schiena dritta e fai finta di tenere una pallina. Tieni i polsi sciolti.",
             title: "Curva le dita",
           },
+          newThing: { text: "I numeri sono le tue dita, contate dal pollice.", title: "Tre note" },
         },
         "four-chords": {
           newThing: {

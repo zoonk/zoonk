@@ -210,6 +210,10 @@ export const pt: LanguageWords = {
             text: "Sente com as costas retas e finja que segura uma bolinha. Deixe os pulsos soltos.",
             title: "Curve os dedos",
           },
+          newThing: {
+            text: "Os números são seus dedos, contados a partir do polegar.",
+            title: "Três notas",
+          },
         },
         "four-chords": {
           newThing: {

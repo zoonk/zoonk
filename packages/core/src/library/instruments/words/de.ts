@@ -210,6 +210,10 @@ export const de: LanguageWords = {
             text: "Sitz aufrecht, als hättest du einen kleinen Ball in der Hand. Halt die Handgelenke locker.",
             title: "Mach die Finger rund",
           },
+          newThing: {
+            text: "Die Zahlen sind deine Finger, ab dem Daumen gezählt.",
+            title: "Drei Töne",
+          },
         },
         "four-chords": {
           newThing: {

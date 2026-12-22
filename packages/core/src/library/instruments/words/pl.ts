@@ -213,6 +213,7 @@ export const pl: LanguageWords = {
             text: "Usiądź prosto, jakby w dłoni leżała mała piłka. Nadgarstki niech będą luźne.",
             title: "Zaokrąglij palce",
           },
+          newThing: { text: "Liczby to twoje palce, licząc od kciuka.", title: "Trzy dźwięki" },
         },
         "four-chords": {
           newThing: { text: "Z nim masz akordy do setek piosenek.", title: "Ostatni z czwórki" },

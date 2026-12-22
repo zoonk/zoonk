@@ -207,6 +207,10 @@ export const en: LanguageWords = {
             text: "Sit tall and pretend you’re holding a small ball. Keep your wrists loose.",
             title: "Curve your fingers",
           },
+          newThing: {
+            text: "The numbers are your fingers, counted from the thumb.",
+            title: "Three notes",
+          },
         },
         "four-chords": {
           newThing: {
