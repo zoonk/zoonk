@@ -62,10 +62,10 @@ internal fun UpdateGate(
     val before = rememberSaveable(saver = Saver<Boolean, Boolean>(save = { !isAtRest() }, restore = { it })) { false }
 
     // As the first frame is composed, not after it, so the app never flashes before the screen.
-    remember(app) { app.updates.opened(isAtRest = !before && isAtRest()) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { app.updates.opened(isAtRest()) }
+    val updates = remember(app) { app.updates.apply { opened(isAtRest = !before && isAtRest()) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { updates.opened(isAtRest()) }
 
-    val isCovered by app.updates.isShown.collectAsStateWithLifecycle()
+    val isCovered by updates.isShown.collectAsStateWithLifecycle()
 
     // Covered, the app answers no back press, so back leaves it.
     CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(enabled = !isCovered)) {
