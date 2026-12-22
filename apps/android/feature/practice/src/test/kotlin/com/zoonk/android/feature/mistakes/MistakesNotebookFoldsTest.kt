@@ -18,7 +18,6 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalMistakePattern
 import com.zoonk.api.models.MistakeList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -63,7 +62,7 @@ class MistakesNotebookFoldsTest {
     private val page: MistakeList =
         ApiJson.decodeFromString(
             MistakeList.serializer(),
-            """{"availability":{"resume":false,"ready":3},"counts":{"unavailable":0,"byCause":{"gap":0,"guess":0,"misread":0,"time":0,"trap":3,"unsorted":0},
+            """{"rules":[],"availability":{"resume":false,"ready":3},"counts":{"unavailable":0,"byCause":{"gap":0,"guess":0,"misread":0,"time":0,"trap":3,"unsorted":0},
             "fixed":0,"open":3},"data":[${mistake(1, 1, "First question")},${mistake(2, 1, "Second question")},
             ${mistake(3, 2, "Third question")}],"pagination":{"hasMore":false,"nextCursor":null},"trueFalseLabels":"trueFalse"}""",
         )
@@ -84,11 +83,6 @@ class MistakesNotebookFoldsTest {
                 requestedLessons += mistakeId
                 return withContext(NonCancellable) { openedLesson.await() }
             }
-
-            override suspend fun pattern(
-                session: AuthenticatedSession,
-                goalId: UUID,
-            ): GoalMistakePattern = ApiJson.decodeFromString(GoalMistakePattern.serializer(), """{"pattern":null}""")
         }
 
     @Test

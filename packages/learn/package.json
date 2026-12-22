@@ -182,7 +182,6 @@
     "./language/grammar-tip/grammar-tip-steps": "./src/language/grammar-tip/grammar-tip-steps.tsx",
     "./language/level-test/level-test-flow": "./src/language/level-test/level-test-flow.tsx",
     "./language/level-test/level-test-results": "./src/language/level-test/level-test-results.tsx",
-    "./language/pattern/language-pattern-screen": "./src/language/pattern/language-pattern-screen.tsx",
     "./language/pronunciation/pronunciation-review-screen": "./src/language/pronunciation/pronunciation-review-screen.tsx",
     "./language/pronunciation/pronunciation-round-end": "./src/language/pronunciation/pronunciation-round-end.tsx",
     "./language/today/language-today-section": "./src/language/today/language-today-section.tsx",

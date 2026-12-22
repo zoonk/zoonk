@@ -1,4 +1,4 @@
-package com.zoonk.android.feature.pattern
+package com.zoonk.android.feature.language
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

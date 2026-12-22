@@ -12,7 +12,6 @@ const lessonKindLabelsByText: Partial<Record<string, string>> = {
   library: "Library lesson",
   mapReview: "Mind map review",
   mistakePractice: "Mistake practice",
-  patternDrill: "Pattern drill",
   placement: "Placement questions",
   practice: "Practice",
   pronunciationReview: "Pronunciation review",

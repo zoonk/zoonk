@@ -17,9 +17,6 @@
   "language_level_goal": "67dc46da55cac5427e9532cd0af0e3e424195e171e71f1f9b450750a50d9c46b",
   "language_level_up": "f70ad1f4bc441c128b314958114357453e9860b3e5317d1552f76952ca60101d",
   "language_levels_move": "eeb6510f689bbbe2831212b4a5e7ce43b8aad09ee641dccbdc71bf7933d9181b",
-  "language_pattern_noticed": "51a35d866f4338b99c3dfd3c3d38b4b2caacc2ed0262403ab5a1111c5d49bc84",
-  "language_pattern_typos": "068d3bcc738ab189dbaee4596510d7f53a86a65d6c80e820de46bbc4884f5e6f",
-  "language_pattern_typos_description": "212618524b8f4956af523f661cd58080eef018308a4563982600fd290922d910",
   "language_practice_estimates": "c574aba1bb3d66d640b7d98d40e5e2025c10bd00f9bd2149f61bbb23f809309b",
   "language_reading_script": "d3516662987c370dc70237d71f9da27ee3661304084568a95bcadf467ffbb19a",
   "language_say_again": "51542f113d7b5d06f5939cf0f9ba4315e89e1e0bc127d340edb3a4019e11ff62",
@@ -90,9 +87,6 @@
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Pas encore</string>
     <string name="language_lesson_level">Niveau de leçon</string>
-    <string name="language_pattern_noticed">On a repéré une erreur récurrente</string>
-    <string name="language_pattern_typos">De simples fautes de frappe</string>
-    <string name="language_pattern_typos_description">Tes erreurs récentes étaient des fautes de frappe, pas une règle à apprendre.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
         <item quantity="one">Redis %d mot</item>

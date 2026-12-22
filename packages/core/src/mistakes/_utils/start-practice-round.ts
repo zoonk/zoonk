@@ -4,6 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type MistakePracticeInput } from "../contract";
 import { getMistakePractice } from "../get-mistake-practice";
+import { getIdeasId } from "../mistake-drills";
 import { practiceScopeKey, roundSteps } from "./practice-round";
 
 export async function startPracticeRound({
@@ -55,7 +56,7 @@ export async function startPracticeRound({
     return false;
   }
 
-  const lessonId = entry.ideasFirst ? entry.drill.lesson?.id : null;
+  const lessonId = entry.ideasFirst && entry.drill.lesson ? getIdeasId(entry.drill.lesson) : null;
   const localDate = getDateInTimeZone({ date: new Date(), timeZone });
 
   return writeLearnerChange({ userId }, async (tx) => {

@@ -89,7 +89,7 @@ extension StudyDestination {
         session.blockId.map { .questionBlock(blockID: $0, sessionID: session.sessionId) } ?? .today
     case .StudyBlockOpeningMistakesPractice(let practice):
       self = .mistakesPractice(blockID: practice.blockId)
-    case .StudyBlockOpeningChanged, .StudyBlockOpeningPattern, .StudyBlockOpeningToday,
+    case .StudyBlockOpeningChanged, .StudyBlockOpeningToday,
       .StudyBlockOpeningUnknown, .StudyBlockOpeningUnwrittenLesson:
       self = .today
     }

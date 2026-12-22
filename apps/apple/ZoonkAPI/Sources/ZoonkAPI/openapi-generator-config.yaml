@@ -113,7 +113,6 @@ filter:
     - deleteOwnMindMap
     - deleteSaying
     - dismissGoalUploadRequest
-    - dismissMistakePattern
     - disputeSpokenTake
     - endLanguageConversationConnection
     - endMockBreak
@@ -158,7 +157,6 @@ filter:
     - getGoalChapter
     - getGoalGeneration
     - getGoalMap
-    - getGoalMistakePattern
     - getGoalNext
     - getGoalPlacement
     - getGoalPlan
@@ -182,7 +180,6 @@ filter:
     - getLibraryLessonProgress
     - getLibraryLessonReadiness
     - getLibraryMindMap
-    - getMistakePattern
     - getMock
     - getMockQuestionThread
     - getMockWriting
@@ -239,7 +236,6 @@ filter:
     - saveLibraryMindMap
     - shareMindMap
     - shareSpokenTakeRecording
-    - practiceMistakePattern
     - prepareCall
     - prepareGoalNext
     - previewPlanChange

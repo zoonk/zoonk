@@ -17,7 +17,6 @@ type BlockCopyInput = Pick<
   | "hasWritingDraft"
   | "kind"
   | "mistakesOnly"
-  | "patternId"
   | "questions"
   | "reinforcement"
   | "returning"
@@ -91,15 +90,6 @@ export function useBlockTitle() {
     if (block.screen === "mistakesPractice") {
       return t("{count, plural, one {Fix # mistake} other {Fix # mistakes}}", {
         count: block.questions,
-      });
-    }
-
-    if (block.patternId && block.title) {
-      return t({
-        description:
-          'A study step that drills one rule the learner keeps getting wrong, titled like the day\'s other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der".',
-        message: "Practice: {pattern}",
-        values: { pattern: block.title },
       });
     }
 

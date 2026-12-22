@@ -139,7 +139,6 @@ model Goal {
   memoryInsights             MemoryInsight[]         @ignore
   learnerCallScenarios       LearnerCallScenario[]
   languageConversations      LanguageConversation[]
-  mistakePatterns            MistakePattern[]
   mockExams                  MockExam[]
   examResult                 ExamResult?
   evaluationRuns             EvaluationRun[]

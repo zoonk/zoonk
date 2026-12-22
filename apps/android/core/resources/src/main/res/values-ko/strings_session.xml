@@ -7,7 +7,6 @@
   "session_block_new_lesson": "012b8afe3e4a820f645bcb0a1ebab3593ffeda29900cfb7ffba72a9256259e8e",
   "session_block_practice": "b97901a6e8fdaca33b4d504289b3e8c02778ad6294fa19cb65a79572e5942e18",
   "session_block_practice_mistakes": "39fb8deac9f6d72514ca750630c57498c745c4196e28844245e9495a1c76de58",
-  "session_block_practice_pattern": "4cea09cbc32b40a751d3fa348021c2e3bff78ec6fbdbd312df5b5a627fef09c2",
   "session_block_practice_subject": "5c29f3325dbd41c3ae887f815d062fb5deca23bd2966914f0bc3f27afaec4eac",
   "session_block_questions": "0e3f533089380d7645f55c6065e4702c5d760e070c5b83b21133a5bfcfc48ad0",
   "session_block_rematch": "c04e54d8410d7e10fcd1fd427d2db969a52b710e578fd5945a90bc9d31a2f0ef",
@@ -59,8 +58,6 @@
     <plurals name="session_block_fix_mistakes">
         <item quantity="other">실수 %d개 고치기</item>
     </plurals>
-    <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
-    <string name="session_block_practice_pattern">%1$s 연습</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="other">문제 %d개</item>

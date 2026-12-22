@@ -138,12 +138,6 @@ struct MistakePracticeGrade: Equatable {
   }
 }
 
-struct NoticedPattern: Equatable, Sendable {
-  let id: String
-  let isTypos: Bool
-  let title: String
-}
-
 struct CheckpointLoad: Equatable {
   var checkpoint: Components.Schemas.Checkpoint
   var questions: [PracticeQuestion]
@@ -405,43 +399,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func pattern(token: String, patternId: String) async throws -> Components.Schemas.MistakePattern {
-    try await clients.perform(token: token) { client in
-      switch try await client.getMistakePattern(path: .init(patternId: patternId)) {
-      case .ok(let response): return try response.body.json
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound, .unprocessableContent: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func practicePattern(token: String, patternId: String, answers: [String], requestId: String)
-    async throws
-    -> Components.Schemas.MistakePatternPracticeResult
-  {
-    try await clients.perform(token: token) { client in
-      switch try await client.practiceMistakePattern(
-        path: .init(patternId: patternId),
-        body: .json(.init(answers: answers, requestId: requestId, timeZone: timeZone)))
-      {
-      case .ok(let response): return try response.body.json
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func dismissPattern(token: String, patternId: String) async throws {
-    try await clients.perform(token: token) { client in
-      switch try await client.dismissMistakePattern(path: .init(patternId: patternId)) {
-      case .noContent: return
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   /// Opens the learner's test-out of `scope`, or goes on with their open one. For a chapter it
   /// counts as AI help, so it can be refused.
   func startTestOut(token: String, goalId: String, scope: TestOutScope) async throws
@@ -614,20 +571,6 @@ struct PracticeAPI: Sendable {
     guard let generationId else { return }
 
     try await clients.waitUntilWritten(id: generationId, token: token)
-  }
-
-  func notebookPattern(token: String, goalId: String) async throws -> NoticedPattern? {
-    try await clients.perform(token: token) { client in
-      switch try await client.getGoalMistakePattern(path: .init(goalId: goalId)) {
-      case .ok(let response):
-        return try response.body.json.pattern.map {
-          NoticedPattern(id: $0.id, isTypos: $0.kind == .typos, title: $0.title)
-        }
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
   }
 
 }

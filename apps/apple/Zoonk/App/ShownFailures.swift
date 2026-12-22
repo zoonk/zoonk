@@ -45,7 +45,7 @@ enum FailureScreen: String, Sendable {
   case m, map
   case
     mindMaps = "mind-maps"
-  case mistakes, mock, pattern, patterns
+  case mistakes, mock, patterns
   case placementTest = "placement-test"
   case
     plan
@@ -156,7 +156,6 @@ extension AppRoute {
     case .session, .questionBlock: .session
     case .collection: .collection
     case .lesson: .learn
-    case .pattern: .pattern
     case .testOut: .testOut
     case .focusTest: .focusTest
     case .placementTest: .placementTest

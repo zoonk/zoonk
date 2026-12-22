@@ -92,7 +92,7 @@ class AppLinkTest {
             "/mistakes/practice?skill=skill-1" to AppRoute.MistakePractice("skill-1"),
             "/mistakes/practice?blockId=block-1" to AppRoute.MistakePractice(blockId = "block-1"),
             "/mistakes/practice?mockId=mock-1" to AppRoute.MistakePractice(mockId = "mock-1"),
-            "/pattern/pattern-1" to AppRoute.Pattern("pattern-1"),
+            "/pattern/pattern-1" to AppRoute.Mistakes,
             "/test-out/test-out-1" to AppRoute.TestOut(testOutId = "test-out-1"),
             "/test-out/test-out-1?session=session-1" to AppRoute.TestOut(testOutId = "test-out-1", sessionId = "session-1"),
             "/focus-test" to AppRoute.FocusTest(),

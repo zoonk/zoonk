@@ -16,13 +16,7 @@ extension PracticeDrill.Kind {
 extension PracticeDrill {
   var line: LocalizedStringResource? {
     switch kind {
-    case .reteach:
-      isIdeaFirst
-        ? LocalizedStringResource(
-          "The idea first, then put it to use.", table: "Practice",
-          comment: "How a content-gap drill goes, when it shows the lesson's ideas first.")
-        : nil
-    case .readCarefully, .retry:
+    case .readCarefully, .reteach, .retry:
       nil
     case .spotTheTrap:
       LocalizedStringResource(
@@ -67,21 +61,28 @@ struct LessonLinkButton: View {
 }
 
 struct DrillIdeaView: View {
-  let drill: PracticeDrill
   let lesson: PracticeDrill.Lesson
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
-      VStack(alignment: .leading, spacing: 6) {
-        Text(lesson.title)
-          .typeStyle(.section)
-          .accessibilityAddTraits(.isHeader)
-          .practiceFocus(.idea)
-        if let line = drill.line {
-          Text(line).foregroundStyle(.mutedForeground)
-        }
-      }
+      Text(lesson.title)
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
+        .practiceFocus(.idea)
 
+      DrillLessonIdeas(lesson: lesson)
+    }
+  }
+}
+
+private struct DrillLessonIdeas: View {
+  let lesson: PracticeDrill.Lesson
+
+  var body: some View {
+    if let rule = lesson.rule {
+      ForEach(lesson.ideas, id: \.self) { LessonTextBlocks($0) }
+      RuleContrast(contrast: rule.contrast)
+    } else {
       LessonSummaryIdeas(ideas: lesson.ideas)
     }
   }
@@ -131,7 +132,7 @@ struct MistakeAnswerNotes: View {
     if drill.isIdeaFirst, let lesson = drill.lesson {
       VStack(alignment: .leading, spacing: 8) {
         Text(lesson.title).typeStyle(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
-        LessonSummaryIdeas(ideas: lesson.ideas)
+        DrillLessonIdeas(lesson: lesson)
       }
     }
   }

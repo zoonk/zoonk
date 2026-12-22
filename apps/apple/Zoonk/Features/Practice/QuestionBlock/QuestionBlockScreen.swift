@@ -203,7 +203,7 @@ struct QuestionBlockView: View {
       }
 
       if let drill = run.drill, run.drillStage == .idea, let lesson = drill.lesson {
-        DrillIdeaView(drill: drill, lesson: lesson)
+        DrillIdeaView(lesson: lesson)
       } else {
         if let drill = run.drill, !drill.isIdeaFirst, run.isFirstOfDrill {
           DrillNoteView(drill: drill)

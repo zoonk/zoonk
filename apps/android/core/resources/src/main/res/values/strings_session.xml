@@ -19,8 +19,6 @@
         <item quantity="one">Fix %d mistake</item>
         <item quantity="other">Fix %d mistakes</item>
     </plurals>
-    <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
-    <string name="session_block_practice_pattern">Practice: %1$s</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d question</item>

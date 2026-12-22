@@ -15359,65 +15359,6 @@
         }
       }
     },
-    "Just typos" : {
-      "comment" : "Recent mistakes were slips",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur Tippfehler"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo errores al teclear"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De simples fautes de frappe"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo errori di battitura"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "入力ミスだけ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오타만 있었어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tylko literówki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só erros de digitação"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sadece yazım hataları"
-          }
-        }
-      }
-    },
     "Keep going" : {
       "comment" : "Starts a finished goal's next level, or raises a language goal's aim",
       "localizations" : {
@@ -27813,65 +27754,6 @@
         }
       }
     },
-    "We noticed a pattern" : {
-      "comment" : "A rule the learner keeps getting wrong, noticed in the unit's mistakes",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uns ist ein Muster aufgefallen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notamos un patrón"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On a repéré une erreur récurrente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbiamo notato un errore ricorrente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ミスの傾向が見つかりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실수 패턴을 발견했어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zauważyliśmy powtarzający się błąd"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente percebeu um padrão"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrarlayan bir hata fark ettik"
-          }
-        }
-      }
-    },
     "We’ll make a new plan for %@. Finished lessons stay done." : {
       "comment" : "Body of the question before a goal's plan is rebuilt for another country; the argument is a country's name, such as Portugal",
       "localizations" : {
@@ -31762,64 +31644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlerlemen"
-          }
-        }
-      }
-    },
-    "Your recent mistakes were typos, not a rule to learn." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine letzten Fehler waren Tippfehler, keine Regel zum Lernen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus errores recientes fueron de tecleo, no una regla que aprender."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes erreurs récentes étaient des fautes de frappe, pas une règle à apprendre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I tuoi errori recenti erano di battitura, non una regola da imparare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近のミスは入力ミスで、覚えるべきルールではありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근 실수는 오타였어요. 새로 배울 규칙은 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje ostatnie błędy to literówki, a nie reguła do nauczenia."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seus erros recentes foram de digitação, não uma regra para aprender."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son hataların yazım hatasıydı, öğrenilecek bir kural değil."
           }
         }
       }

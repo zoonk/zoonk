@@ -198,9 +198,21 @@ struct PracticeDrill: Hashable, Sendable, Decodable {
     case noGuessing, readCarefully, reteach, retry, spotTheTrap
   }
 
+  struct Contrast: Hashable, Sendable, Decodable {
+    let example: String
+    let label: String
+  }
+
+  /// A rule several of the learner's mistakes share, taught in place of the lesson's own ideas.
+  struct Rule: Hashable, Sendable, Decodable {
+    let contrast: [Contrast]
+    let id: String
+  }
+
   struct Lesson: Hashable, Sendable, Decodable {
     let id: String
     let ideas: [String]
+    var rule: Rule?
     let title: String
   }
 

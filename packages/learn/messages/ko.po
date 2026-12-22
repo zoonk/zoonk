@@ -318,7 +318,6 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/focus-test/focus-test-screens.tsx
 #: src/journey/journey-planless.tsx
 #: src/language/conversation/call-result-steps.tsx
-#: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-result-actions.tsx
@@ -2772,7 +2771,6 @@ msgid "Every question is answered."
 msgstr "모든 문제에 답했어요."
 
 #: src/checkpoints/checkpoint-duel-view.tsx
-#: src/language/pattern/language-pattern-screen.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block-header.tsx
 msgctxt "4hxgCC"
@@ -4053,7 +4051,6 @@ msgstr "오답 하나당 정답 점수의 {share}만큼 감점돼요"
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/missions/onboarding-missions-sheet.tsx
@@ -6365,7 +6362,6 @@ msgstr "잘못된 문장"
 
 #. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
 #: src/language/grammar-tip/grammar-tip-steps.tsx
-#: src/language/pattern/pattern-intro.tsx
 msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "올바른 문장"
@@ -6514,72 +6510,6 @@ msgctxt "pM9oxM"
 msgid "We couldn’t hear any words. Try again."
 msgstr "말소리가 들리지 않았어요. 다시 시도해 보세요."
 
-#: src/language/pattern/language-pattern-screen.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "실수 패턴"
-
-#: src/language/pattern/language-pattern-screen.tsx
-msgctxt "ZZjlNy"
-msgid "See the rule"
-msgstr "규칙 보기"
-
-#: src/language/pattern/language-pattern-screen.tsx
-msgctxt "uhjTvw"
-msgid "The rule"
-msgstr "규칙"
-
-#: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-verdict.tsx
-#: src/session/question-block/question-feedback.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "답안 피드백"
-
-#: src/language/pattern/pattern-drill.tsx
-msgctxt "LnPoI4"
-msgid "You’ve got this rule."
-msgstr "이 규칙을 잘 익혔어요."
-
-#: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-msgctxt "TvGh65"
-msgid "Practice done"
-msgstr "연습 완료"
-
-#. [spoken-lead-in] A screen reader introduction to the learner’s original sentence.
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "patternYouSaid"
-msgid "You said"
-msgstr "이렇게 말했어요"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "PcukE0"
-msgid "Where you slipped"
-msgstr "실수한 부분"
-
-#. A small badge beside a mistake pattern's title: how many times it came up, such as “2×”.
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "7rbKgQ"
-msgid "{count, number}×"
-msgstr "{count, number}회"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "SSEH4H"
-msgid "{count, plural, one {It came up once in your recent answers.} other {It came up # times in your recent answers.}}"
-msgstr "{count, plural, =1 {최근 답변에서 한 번 나왔어요.} other {최근 답변에서 #번 나왔어요.}}"
-
-#: src/language/pattern/pattern-intro.tsx
-#: src/language/today/language-today-section.tsx
-msgctxt "u4V62g"
-msgid "Just typos"
-msgstr "오타만 있었어요"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "9JDZZy"
-msgid "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice."
-msgstr "최근 실수는 규칙을 몰라서가 아니라 오타 때문이었어요. 따로 연습할 내용은 없어요."
-
 #: src/language/progress/can-do-list.tsx
 msgctxt "EJSVsO"
 msgid "Skills"
@@ -6697,9 +6627,20 @@ msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
 #: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "TvGh65"
+msgid "Practice done"
+msgstr "연습 완료"
+
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "uyl5ga"
 msgid "Continue studying"
 msgstr "학습 계속하기"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+#: src/session/question-block/question-feedback.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "답안 피드백"
 
 #: src/language/pronunciation/pronunciation-verdict.tsx
 msgctxt "kA_8QW"
@@ -6720,16 +6661,6 @@ msgstr "느리게"
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "소리 내어 말할 문장"
-
-#: src/language/today/language-today-section.tsx
-msgctxt "VR3SAU"
-msgid "We noticed a pattern"
-msgstr "실수 패턴을 발견했어요"
-
-#: src/language/today/language-today-section.tsx
-msgctxt "XPSm_J"
-msgid "Your recent mistakes were typos, not a rule to learn."
-msgstr "최근 실수는 오타였어요. 새로 배울 규칙은 없어요."
 
 #: src/language/today/language-today-section.tsx
 msgctxt "mEBzEG"
@@ -12488,12 +12419,6 @@ msgstr "새 레슨"
 msgctxt "GYx283"
 msgid "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
 msgstr "{count, plural, other {실수 #개 고치기}}"
-
-#. A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der".
-#: src/session/use-block-copy.ts
-msgctxt "HECBTo"
-msgid "Practice: {pattern}"
-msgstr "{pattern} 연습"
 
 #. A block practising one subject the learner chose. {subject} names it, like "Percentages".
 #: src/session/use-block-copy.ts

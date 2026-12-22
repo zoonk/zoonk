@@ -37,7 +37,6 @@ enum AppRoute: Hashable, Identifiable {
     firstAnswer: String? = nil, tried: TriedLesson? = nil, goalId: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
-  case pattern(patternId: String)
   case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
   case focusTest(goalId: String?, startsTest: Bool = false)

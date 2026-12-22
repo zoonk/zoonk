@@ -7,7 +7,6 @@
   "session_block_new_lesson": "58856249e2f03d803085ca9a23d02f3f05e4b72185dc2edb18e5b9b5a9580f9a",
   "session_block_practice": "a89e2ed969584e0bf299e50039b9854a06c692f7ef7c98ee05aefad884303300",
   "session_block_practice_mistakes": "6524d90127d8cada2fb7c902691a7d971884b4552e52f746181f5103d2878bb7",
-  "session_block_practice_pattern": "64adbfe00c70fbc5ef82a2866f97288263fe0d3fcf15a53fbe3f42e42362bb81",
   "session_block_practice_subject": "19b3ea8e889c556d6cdf1f3d1b723cd2ed1f66cd37381385d0613481a711331d",
   "session_block_questions": "5e6e40a7b318dbddd4629890da4baa6ecfdbe565509edb62acd2a5ab711a3169",
   "session_block_rematch": "d186ec0e0805bf56fc3a3f06a3c6d8f43351f436188ed05ff2ecb5eec9b7df20",
@@ -60,8 +59,6 @@
         <item quantity="one">%d yanlışını düzelt</item>
         <item quantity="other">%d yanlışını düzelt</item>
     </plurals>
-    <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
-    <string name="session_block_practice_pattern">Alıştırma: %1$s</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d soru</item>

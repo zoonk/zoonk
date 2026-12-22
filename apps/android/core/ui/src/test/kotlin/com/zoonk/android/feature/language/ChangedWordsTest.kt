@@ -1,4 +1,4 @@
-package com.zoonk.android.feature.pattern
+package com.zoonk.android.feature.language
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

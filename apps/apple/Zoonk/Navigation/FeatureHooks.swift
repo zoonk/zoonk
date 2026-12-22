@@ -9,8 +9,6 @@ extension PracticeHooks {
           router.open(.lesson(lessonId: lessonId))
         case .mistakePractice(let scope):
           router.open(.mistakePractice(scope))
-        case .pattern(let patternId):
-          router.open(.pattern(patternId: patternId))
         case .checkpoint(let blockId, let sessionId):
           router.open(.checkpoint(blockId: blockId, sessionId: sessionId))
         case .challenge(let planItemId, let sessionId, let blockId):

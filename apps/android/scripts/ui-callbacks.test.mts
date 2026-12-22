@@ -83,8 +83,6 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own state change.",
   "feature/practice MistakePracticeViewModel.updateRun(change)":
     "Private: the view model's own state change.",
-  "feature/practice PatternViewModel.change(transform)":
-    "Private: the view model's own state change.",
   "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
   "feature/today UploadRequestViewModel.update(change)":

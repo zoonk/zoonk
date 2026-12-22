@@ -151,7 +151,7 @@ async function resolvePracticeAnswer({
 
 type LessonMistakeAnswer = {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
-  mistake: Mistake;
+  mistake: Mistake & { ruleId?: string };
   replay: Extract<MistakeReplay, { kind: "lesson" }>;
   userId: string;
   attemptId: string;

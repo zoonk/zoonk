@@ -7,7 +7,6 @@
   "session_block_new_lesson": "26aa493c6b88e1fecf6dc4627cedcd8d4dbb6d15f541e97d430728f29c6ede06",
   "session_block_practice": "77d6bb94feb0b6714c62ae17455475624b71023fa791644732b0dbf0e270a1b9",
   "session_block_practice_mistakes": "08d74da5f25a12a80654a0cc71c37a16e02945ed4bd90d202cfc0036db0c0dea",
-  "session_block_practice_pattern": "76a1580248e339edcb22211cbdeef77ca3f070e15286a38c79feaeb70a7cb650",
   "session_block_practice_subject": "5ec87517342623cdc2cdf13496654f3680bc725feb51a57c248a79198fc0895f",
   "session_block_questions": "fc51249ac76a3ab09ec7680f68facf9f50fc68117d61e8189912ea3638079bba",
   "session_block_rematch": "e48e26bc4c21ee12252e182e66a478f031c088f21453891f6360f7f60c5ddf11",
@@ -61,8 +60,6 @@
         <item quantity="many">Corriger %d erreurs</item>
         <item quantity="other">Corriger %d erreurs</item>
     </plurals>
-    <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
-    <string name="session_block_practice_pattern">Entraînement : %1$s</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d question</item>

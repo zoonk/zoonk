@@ -12,7 +12,6 @@ struct MistakesScreen: View {
   var body: some View {
     let open = practice.mistakes(goalId: goalId, status: .open)
     let fixed = practice.mistakes(goalId: goalId, status: .fixed)
-    let pattern = goalId.map { practice.pattern(goalId: $0) }
     let hasUnavailable = (open.value?.counts.unavailable ?? 0) > 0 || status == .unavailable
 
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
@@ -46,13 +45,7 @@ struct MistakesScreen: View {
             selection: selection, includesFixed: !isBeside, includesUnavailable: hasUnavailable)
         }
 
-        if selection == .open {
-          patternSection(pattern)
-        }
-
-        MistakeListSections(
-          resource: shown, goalId: goalId, status: selection,
-          showsEmpty: selection != .open || pattern?.value == nil)
+        MistakeListSections(resource: shown, goalId: goalId, status: selection)
       }
       .loads(selection == .open ? [open] : [open, shown])
     }
@@ -82,7 +75,6 @@ struct MistakesScreen: View {
       String(
         localized: "Mistakes notebook", table: "Practice")
     )
-    .modifier(LoadsPattern(pattern: pattern))
     .environment(lesson)
     .onVisitEnd { lesson.leave() }
   }
@@ -149,15 +141,6 @@ struct MistakesScreen: View {
     case (true, nil):
       Text(
         "Fixed", tableName: "Practice", comment: "[notebook-tab] Notebook list of fixed mistakes.")
-    }
-  }
-
-  @ViewBuilder
-  private func patternSection(_ pattern: Resource<NoticedPattern>?) -> some View {
-    if let noticed = pattern?.value {
-      Section {
-        PatternRow(pattern: noticed) { hooks.navigate(.pattern(patternId: noticed.id)) }
-      }
     }
   }
 }
@@ -282,7 +265,6 @@ private struct MistakeListSections: View {
   let resource: Resource<Components.Schemas.MistakeList>
   let goalId: String?
   let status: MistakeListStatus
-  var showsEmpty = true
 
   var body: some View {
     if let list = resource.value {
@@ -299,7 +281,7 @@ private struct MistakeListSections: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
         }
-      } else if list.data.isEmpty, showsEmpty {
+      } else if list.data.isEmpty {
         Section {
           if status == .unavailable {
             Text(emptyText).foregroundStyle(.mutedForeground)
@@ -309,8 +291,17 @@ private struct MistakeListSections: View {
         }
       }
 
-      ForEach(groups(list.data), id: \.key) { group in
+      ForEach(groups(list), id: \.key) { group in
         Section {
+          if let rule = group.rule {
+            VStack(alignment: .leading, spacing: 12) {
+              LessonTextBlocks(rule.rule)
+              RuleContrast(
+                contrast: rule.contrast.map { .init(example: $0.example, label: $0.label) })
+            }
+            .padding(.vertical, 6)
+          }
+
           ForEach(Array(group.mistakes.enumerated()), id: \.element.id) { position, mistake in
             MistakeEntryView(
               mistake: mistake, labels: labels,
@@ -365,14 +356,26 @@ private struct MistakeListSections: View {
     }
   }
 
-  private struct SkillGroup {
+  private struct MistakeGroup {
     let key: String
     let name: String
     let mistakes: [Components.Schemas.Mistake]
+    var rule: Components.Schemas.MistakeRule?
+  }
+
+  /// The rules several mistakes share, each over them, then the rest by skill.
+  private func groups(_ list: Components.Schemas.MistakeList) -> [MistakeGroup] {
+    let ruled = list.rules.map { rule in
+      MistakeGroup(
+        key: rule.id, name: rule.title,
+        mistakes: list.data.filter { rule.mistakeIds.contains($0.id) }, rule: rule)
+    }
+    let shared = Set(list.rules.flatMap(\.mistakeIds))
+    return ruled + skillGroups(list.data.filter { !shared.contains($0.id) })
   }
 
   /// Questions without a skill last.
-  private func groups(_ mistakes: [Components.Schemas.Mistake]) -> [SkillGroup] {
+  private func skillGroups(_ mistakes: [Components.Schemas.Mistake]) -> [MistakeGroup] {
     var order: [String] = []
     var bySkill: [String: [Components.Schemas.Mistake]] = [:]
 
@@ -384,13 +387,28 @@ private struct MistakeListSections: View {
 
     return order.map { key in
       let mistakes = bySkill[key] ?? []
-      return SkillGroup(
+      return MistakeGroup(
         key: key,
         name: mistakes.first?.skill?.name
           ?? String(
             localized: "Other questions", table: "Practice"),
         mistakes: mistakes)
     }
+  }
+
+  /// A rule whose mistakes span two pages is one group.
+  private static func joined(
+    _ shown: [Components.Schemas.MistakeRule], _ next: [Components.Schemas.MistakeRule]
+  ) -> [Components.Schemas.MistakeRule] {
+    var rules = shown
+    for rule in next {
+      if let index = rules.firstIndex(where: { $0.id == rule.id }) {
+        rules[index].mistakeIds += rule.mistakeIds
+      } else {
+        rules.append(rule)
+      }
+    }
+    return rules
   }
 
   /// Appends the next page, unless the list was read again while the page loaded.
@@ -414,6 +432,7 @@ private struct MistakeListSections: View {
     resource.update { current in
       var merged = next
       merged.data = current.data + next.data
+      merged.rules = MistakeListSections.joined(current.rules, next.rules)
       return merged
     }
   }
@@ -597,52 +616,5 @@ struct MistakeAnswerRow: View {
       action: nil
     )
     .accessibilityValue(Text("Your answer", tableName: "Practice"), isEnabled: !isRight)
-  }
-}
-
-private struct LoadsPattern: ViewModifier {
-  let pattern: Resource<NoticedPattern>?
-
-  func body(content: Content) -> some View {
-    if let pattern {
-      content.loads(pattern, refreshable: false)
-    } else {
-      content
-    }
-  }
-}
-
-private struct PatternRow: View {
-  let pattern: NoticedPattern
-  let open: () -> Void
-
-  var body: some View {
-    Button(action: open) {
-      Label {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(
-            pattern.isTypos
-              ? LocalizedStringResource(
-                "Just typos", table: "Practice")
-              : LocalizedStringResource(
-                "We noticed a pattern", table: "Practice")
-          )
-          .foregroundStyle(.primary)
-
-          Text(
-            pattern.isTypos
-              ? String(
-                localized: "Your recent mistakes were typos, not a rule to learn.",
-                table: "Practice")
-              : pattern.title
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-      } icon: {
-        Image(systemName: pattern.isTypos ? "keyboard" : "sparkles")
-          .foregroundStyle(pattern.isTypos ? Color.mutedForeground : Color.warning)
-      }
-    }
   }
 }

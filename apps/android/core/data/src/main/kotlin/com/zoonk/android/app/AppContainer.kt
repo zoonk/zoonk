@@ -126,8 +126,6 @@ import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.onboarding.FileHeldTexts
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.pattern.LivePatternApi
-import com.zoonk.android.feature.pattern.PatternStore
 import com.zoonk.android.feature.plan.LivePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.player.LessonPlayerStore
@@ -407,7 +405,6 @@ class AppContainer private constructor(
     val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
     val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache, sessions)
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api, missionMoments), cache, completedLessons)
-    val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
     val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, timeZone)

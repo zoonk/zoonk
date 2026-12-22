@@ -5244,7 +5244,7 @@
     },
     "/goals/{goalId}/mistake-pattern": {
       "get": {
-        "description": "The pattern the mistakes notebook offers beside a goal's mistakes: a language goal's pattern noticed in recent mistakes, not practiced or dismissed yet, or null for any other goal.",
+        "description": "Always null, kept for apps built from v2.13.0: `GET /v1/me/mistakes` names the rules several mistakes share (`rules`), and mistake practice asks their questions.",
         "operationId": "getGoalMistakePattern",
         "security": [
           {
@@ -6016,291 +6016,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LanguageUnit"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mistake-patterns/{patternId}": {
-      "get": {
-        "description": "A pattern noticed in the learner's recent language mistakes: the rule, the mistakes that show it and a three-minute drill, or the note that they were only typos.",
-        "operationId": "getMistakePattern",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get a mistake pattern",
-        "tags": [
-          "Language"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "patternId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Mistake pattern ID"
-            },
-            "required": true,
-            "description": "Mistake pattern ID"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The pattern",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MistakePattern"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mistake-patterns/{patternId}/dismissals": {
-      "post": {
-        "description": "Stops offering a pattern without practicing it: a rule pattern on Today and its unit, or the note on the unit and in the mistakes notebook that recent mistakes were only typos (Today never offers that note). Dismissing it again changes nothing.",
-        "operationId": "dismissMistakePattern",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Dismiss a mistake pattern",
-        "tags": [
-          "Language"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "patternId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Mistake pattern ID"
-            },
-            "required": true,
-            "description": "Mistake pattern ID"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Dismissed"
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mistake-patterns/{patternId}/practices": {
-      "post": {
-        "description": "Finishes the pattern's drill with the option chosen for each question: pays Brain Power like any practice and counts toward today.",
-        "operationId": "practiceMistakePattern",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Practice a mistake pattern",
-        "tags": [
-          "Language"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "patternId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Mistake pattern ID"
-            },
-            "required": true,
-            "description": "Mistake pattern ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MistakePatternPracticeInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The drill's result",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MistakePatternPracticeResult"
                 }
               }
             }
@@ -27831,35 +27546,6 @@
         },
         "additionalProperties": false
       },
-      "MistakePatternPracticeInput": {
-        "type": "object",
-        "properties": {
-          "answers": {
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 200
-            },
-            "description": "The option chosen for each drill question, in order"
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The drill's own id, made when it starts. Sending the same pattern's drill again with it (a retry) returns what it already counted instead of counting it twice."
-          },
-          "timeZone": {
-            "description": "The device's IANA time zone, used to determine the local study day",
-            "type": "string"
-          }
-        },
-        "required": [
-          "answers",
-          "requestId"
-        ],
-        "additionalProperties": false
-      },
       "CallPreparation": {
         "type": "object",
         "properties": {
@@ -36225,6 +35911,42 @@
                 },
                 "description": "The lesson's summary card, one idea each"
               },
+              "rule": {
+                "description": "Set when several of the learner's mistakes share a rule: `title` and `ideas` name and explain it instead of the lesson, and these are its forms side by side",
+                "type": "object",
+                "properties": {
+                  "contrast": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "example": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "example",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "The rule's forms side by side"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "contrast",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
               "title": {
                 "type": "string"
               }
@@ -42357,32 +42079,12 @@
         "type": "object",
         "properties": {
           "pattern": {
+            "type": "string",
             "nullable": true,
-            "description": "A language goal's pattern noticed in recent mistakes, not practiced or dismissed yet; open it with GET /v1/mistake-patterns/{patternId}. Null for any other goal",
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "pattern",
-                  "typos"
-                ]
-              },
-              "title": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "kind",
-              "title"
+            "enum": [
+              null
             ],
-            "additionalProperties": false
+            "description": "Always null: apps built from v2.13.0 read it."
           }
         },
         "required": [
@@ -42826,32 +42528,12 @@
             "description": "Open mistakes, newest first"
           },
           "pattern": {
+            "type": "string",
             "nullable": true,
-            "description": "A pattern noticed in this unit's mistakes in the last week, not practiced or dismissed yet",
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "pattern",
-                  "typos"
-                ]
-              },
-              "title": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "kind",
-              "title"
+            "enum": [
+              null
             ],
-            "additionalProperties": false
+            "description": "Always null: apps built from v2.13.0 read it."
           },
           "pronunciation": {
             "nullable": true,
@@ -43123,611 +42805,6 @@
           "quote"
         ],
         "additionalProperties": false
-      },
-      "MistakePattern": {
-        "type": "object",
-        "properties": {
-          "contrast": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "example": {
-                  "type": "string"
-                },
-                "label": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "example",
-                "label"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "drill": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "answer": {
-                  "type": "string"
-                },
-                "feedback": {
-                  "type": "string"
-                },
-                "options": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "sentence": {
-                  "type": "string"
-                },
-                "translation": {
-                  "default": "",
-                  "description": "The sentence, answered, in the learner's language, shown under it so they know what it says. Empty when they learn the language they read the app in, and for drills written before it.",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "answer",
-                "feedback",
-                "options",
-                "sentence",
-                "translation"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "examples": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "answer": {
-                  "type": "string"
-                },
-                "correctAnswer": {
-                  "type": "string"
-                },
-                "format": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "answer",
-                "correctAnswer",
-                "format"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "rule": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "pattern",
-              "typos"
-            ]
-          },
-          "occurrences": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "How many of the recent mistakes it read show it"
-          },
-          "practiced": {
-            "type": "boolean"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "contrast",
-          "drill",
-          "examples",
-          "rule",
-          "id",
-          "kind",
-          "occurrences",
-          "practiced",
-          "title"
-        ],
-        "additionalProperties": false
-      },
-      "MistakePatternPracticeResult": {
-        "type": "object",
-        "properties": {
-          "ceremony": {
-            "nullable": true,
-            "description": "The one milestone the learner hasn't been shown yet (a belt this work crossed, new glasses), until it's marked as shown; null when there's none",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Milestone"
-              }
-            ]
-          },
-          "certificates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OwnedCertificateFacts"
-            },
-            "description": "The learner's certificates whose award moment wasn't closed yet, oldest first, locked ones included; usually empty. POST /me/certificates/{code}/views closes each one's moment. Pictures of an unlocked one: GET /certificates/{code}"
-          },
-          "reached": {
-            "type": "object",
-            "properties": {
-              "energy": {
-                "nullable": true,
-                "description": "The tenth of Energy its answers reached going up (60, 80, 100)",
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "level": {
-                "nullable": true,
-                "description": "The belt level its Brain Power reached, the day's bonus included",
-                "type": "object",
-                "properties": {
-                  "brainPower": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991,
-                    "description": "Total Brain Power at this level crossing"
-                  },
-                  "color": {
-                    "type": "string",
-                    "enum": [
-                      "white",
-                      "yellow",
-                      "orange",
-                      "green",
-                      "blue",
-                      "purple",
-                      "brown",
-                      "red",
-                      "gray",
-                      "black"
-                    ]
-                  },
-                  "level": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "brainPower",
-                  "color",
-                  "level"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "energy",
-              "level"
-            ],
-            "additionalProperties": false,
-            "description": "The belt level and the tenth of Energy this work took the learner to, to celebrate on its result; nothing on a repeat, which celebrates none of it again"
-          },
-          "brainPower": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Brain Power earned by the activity."
-          },
-          "correct": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "missionMoment": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StudyMissionMoment"
-              }
-            ]
-          },
-          "onboardingMissions": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OnboardingMissions"
-              }
-            ]
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "ceremony",
-          "certificates",
-          "reached",
-          "brainPower",
-          "correct",
-          "missionMoment",
-          "onboardingMissions",
-          "total"
-        ],
-        "additionalProperties": false
-      },
-      "Milestone": {
-        "type": "object",
-        "properties": {
-          "beltStartBrainPower": {
-            "nullable": true,
-            "description": "For a belt, the Brain Power it starts at, which the learner reached to earn it; null for other milestones",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "earnedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "key": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "badge",
-              "belt",
-              "glasses",
-              "buddyStage"
-            ]
-          },
-          "shownAt": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "beltStartBrainPower",
-          "earnedAt",
-          "id",
-          "key",
-          "kind",
-          "shownAt"
-        ],
-        "additionalProperties": false
-      },
-      "OwnedCertificateFacts": {
-        "type": "object",
-        "properties": {
-          "canDo": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Language level: what the learner can do, in the certificate's words"
-          },
-          "category": {
-            "nullable": true,
-            "description": "Course: the course's first category, for its subject mark",
-            "type": "string",
-            "enum": [
-              "arts",
-              "business",
-              "communication",
-              "culture",
-              "economics",
-              "engineering",
-              "exams",
-              "geography",
-              "health",
-              "history",
-              "languages",
-              "law",
-              "math",
-              "science",
-              "society",
-              "tech"
-            ]
-          },
-          "code": {
-            "type": "string",
-            "description": "The public verification code, 12 characters, written in groups of four on the certificate (\"K7QF-2M9X-HD4P\")"
-          },
-          "completedOn": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "The learner-local day it was earned"
-          },
-          "courseId": {
-            "nullable": true,
-            "description": "Course: the course while it's public, for a link to its page",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "courseLevel": {
-            "nullable": true,
-            "description": "Course: the level it certifies, named with the title (\"Python · Beginner\"). Null for a plan certified whole, and for language levels",
-            "type": "string",
-            "enum": [
-              "overview",
-              "beginner",
-              "intermediate",
-              "advanced"
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "course",
-              "languageLevel"
-            ]
-          },
-          "language": {
-            "type": "string",
-            "description": "The locale the certificate's own words are in"
-          },
-          "lessonsStudied": {
-            "nullable": true,
-            "description": "Course and language level",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "lessonsTestedOut": {
-            "nullable": true,
-            "description": "Course: lessons passed by test",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "level": {
-            "nullable": true,
-            "description": "Language level: the level finished",
-            "type": "string",
-            "enum": [
-              "A1",
-              "A2",
-              "B1",
-              "B2",
-              "C1",
-              "C2"
-            ]
-          },
-          "minutes": {
-            "nullable": true,
-            "description": "Course and language level: about how long the studied lessons take, from the plan's estimates; null when unknown",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "recipientName": {
-            "nullable": true,
-            "description": "The learner's profile name, read live, so fixing it fixes every certificate; null when empty: ask for a name before they share, print or download",
-            "type": "string"
-          },
-          "targetLanguage": {
-            "nullable": true,
-            "description": "Language kinds: the language",
-            "type": "string"
-          },
-          "title": {
-            "nullable": true,
-            "description": "Course: its title, as written. Null for language kinds, named from the language",
-            "type": "string"
-          },
-          "topics": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Course: the chapters it covers in plan order, the level's for a level and every one for a plan"
-          },
-          "locked": {
-            "type": "boolean",
-            "description": "True when the learner earned it without Plus: it's locked, with no code, link, picture or share. It unlocks when they subscribe and stays unlocked after Plus ends"
-          },
-          "shownAt": {
-            "nullable": true,
-            "description": "When its award moment was closed (POST /me/certificates/{code}/views); null until then",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "canDo",
-          "category",
-          "code",
-          "completedOn",
-          "courseId",
-          "courseLevel",
-          "kind",
-          "language",
-          "lessonsStudied",
-          "lessonsTestedOut",
-          "level",
-          "minutes",
-          "recipientName",
-          "targetLanguage",
-          "title",
-          "topics",
-          "locked",
-          "shownAt"
-        ],
-        "additionalProperties": false,
-        "description": "One of the learner's own certificates"
-      },
-      "StudyMissionMoment": {
-        "type": "object",
-        "properties": {
-          "completed": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "review",
-                "somethingNew",
-                "finishChapter",
-                "challenge",
-                "mock",
-                "essay",
-                "practice",
-                "pronunciation",
-                "call",
-                "askBuddy",
-                "weakSpot",
-                "practiceMistakes"
-              ]
-            },
-            "description": "The day's missions this activity completed"
-          },
-          "missions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StudyMission"
-            },
-            "description": "The day's missions as they stand after the activity"
-          }
-        },
-        "required": [
-          "completed",
-          "missions"
-        ],
-        "additionalProperties": false,
-        "description": "What an activity outside the day's blocks (a notebook practice, a pattern drill, a pronunciation round, a call, a question to the buddy) did to the day's missions, for the end of its screen. Null when it completed none."
-      },
-      "StudyMission": {
-        "type": "object",
-        "properties": {
-          "detail": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StudyMissionDetail"
-              }
-            ]
-          },
-          "done": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "review",
-              "somethingNew",
-              "finishChapter",
-              "challenge",
-              "mock",
-              "essay",
-              "practice",
-              "pronunciation",
-              "call",
-              "askBuddy",
-              "weakSpot",
-              "practiceMistakes"
-            ]
-          },
-          "opens": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StudyMissionOpens"
-              }
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "done"
-            ]
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "done",
-          "kind",
-          "status",
-          "total"
-        ],
-        "additionalProperties": false,
-        "description": "An achievable mission for the learner's day, picked from their path and saved with the day's record when its first stop starts; until then each read picks it again. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters."
-      },
-      "StudyMissionDetail": {
-        "type": "object",
-        "properties": {
-          "areaTitle": {
-            "type": "string"
-          },
-          "chapterTitle": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "rematch": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "StudyMissionOpens": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensBlock"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensPronunciation"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensCall"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensBuddy"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensAreaPractice"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensMockChooser"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensMistakePractice"
-          },
-          {
-            "$ref": "#/components/schemas/StudyMissionOpensUnknown"
-          }
-        ],
-        "description": "Where the learner can complete the mission. Opening this target is an explicit learner action; reading missions never starts generation.",
-        "type": "object"
       },
       "CallPage": {
         "type": "object",
@@ -45234,6 +44311,218 @@
         ],
         "additionalProperties": false
       },
+      "Milestone": {
+        "type": "object",
+        "properties": {
+          "beltStartBrainPower": {
+            "nullable": true,
+            "description": "For a belt, the Brain Power it starts at, which the learner reached to earn it; null for other milestones",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "earnedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "badge",
+              "belt",
+              "glasses",
+              "buddyStage"
+            ]
+          },
+          "shownAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "beltStartBrainPower",
+          "earnedAt",
+          "id",
+          "key",
+          "kind",
+          "shownAt"
+        ],
+        "additionalProperties": false
+      },
+      "OwnedCertificateFacts": {
+        "type": "object",
+        "properties": {
+          "canDo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Language level: what the learner can do, in the certificate's words"
+          },
+          "category": {
+            "nullable": true,
+            "description": "Course: the course's first category, for its subject mark",
+            "type": "string",
+            "enum": [
+              "arts",
+              "business",
+              "communication",
+              "culture",
+              "economics",
+              "engineering",
+              "exams",
+              "geography",
+              "health",
+              "history",
+              "languages",
+              "law",
+              "math",
+              "science",
+              "society",
+              "tech"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "The public verification code, 12 characters, written in groups of four on the certificate (\"K7QF-2M9X-HD4P\")"
+          },
+          "completedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The learner-local day it was earned"
+          },
+          "courseId": {
+            "nullable": true,
+            "description": "Course: the course while it's public, for a link to its page",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "courseLevel": {
+            "nullable": true,
+            "description": "Course: the level it certifies, named with the title (\"Python · Beginner\"). Null for a plan certified whole, and for language levels",
+            "type": "string",
+            "enum": [
+              "overview",
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "course",
+              "languageLevel"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The locale the certificate's own words are in"
+          },
+          "lessonsStudied": {
+            "nullable": true,
+            "description": "Course and language level",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lessonsTestedOut": {
+            "nullable": true,
+            "description": "Course: lessons passed by test",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "level": {
+            "nullable": true,
+            "description": "Language level: the level finished",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "minutes": {
+            "nullable": true,
+            "description": "Course and language level: about how long the studied lessons take, from the plan's estimates; null when unknown",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "recipientName": {
+            "nullable": true,
+            "description": "The learner's profile name, read live, so fixing it fixes every certificate; null when empty: ask for a name before they share, print or download",
+            "type": "string"
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "description": "Language kinds: the language",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "description": "Course: its title, as written. Null for language kinds, named from the language",
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Course: the chapters it covers in plan order, the level's for a level and every one for a plan"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "True when the learner earned it without Plus: it's locked, with no code, link, picture or share. It unlocks when they subscribe and stays unlocked after Plus ends"
+          },
+          "shownAt": {
+            "nullable": true,
+            "description": "When its award moment was closed (POST /me/certificates/{code}/views); null until then",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "canDo",
+          "category",
+          "code",
+          "completedOn",
+          "courseId",
+          "courseLevel",
+          "kind",
+          "language",
+          "lessonsStudied",
+          "lessonsTestedOut",
+          "level",
+          "minutes",
+          "recipientName",
+          "targetLanguage",
+          "title",
+          "topics",
+          "locked",
+          "shownAt"
+        ],
+        "additionalProperties": false,
+        "description": "One of the learner's own certificates"
+      },
       "GoalStopKind": {
         "type": "string",
         "enum": [
@@ -45269,6 +44558,156 @@
           "status"
         ],
         "additionalProperties": false
+      },
+      "StudyMissionMoment": {
+        "type": "object",
+        "properties": {
+          "completed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "review",
+                "somethingNew",
+                "finishChapter",
+                "challenge",
+                "mock",
+                "essay",
+                "practice",
+                "pronunciation",
+                "call",
+                "askBuddy",
+                "weakSpot",
+                "practiceMistakes"
+              ]
+            },
+            "description": "The day's missions this activity completed"
+          },
+          "missions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyMission"
+            },
+            "description": "The day's missions as they stand after the activity"
+          }
+        },
+        "required": [
+          "completed",
+          "missions"
+        ],
+        "additionalProperties": false,
+        "description": "What an activity outside the day's blocks (a notebook practice, a pattern drill, a pronunciation round, a call, a question to the buddy) did to the day's missions, for the end of its screen. Null when it completed none."
+      },
+      "StudyMission": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyMissionDetail"
+              }
+            ]
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "somethingNew",
+              "finishChapter",
+              "challenge",
+              "mock",
+              "essay",
+              "practice",
+              "pronunciation",
+              "call",
+              "askBuddy",
+              "weakSpot",
+              "practiceMistakes"
+            ]
+          },
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyMissionOpens"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "done",
+          "kind",
+          "status",
+          "total"
+        ],
+        "additionalProperties": false,
+        "description": "An achievable mission for the learner's day, picked from their path and saved with the day's record when its first stop starts; until then each read picks it again. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters."
+      },
+      "StudyMissionDetail": {
+        "type": "object",
+        "properties": {
+          "areaTitle": {
+            "type": "string"
+          },
+          "chapterTitle": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rematch": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StudyMissionOpens": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensBlock"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensPronunciation"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensCall"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensBuddy"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensAreaPractice"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensMockChooser"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensMistakePractice"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensUnknown"
+          }
+        ],
+        "description": "Where the learner can complete the mission. Opening this target is an explicit learner action; reading missions never starts generation.",
+        "type": "object"
       },
       "StudyWeekBeat": {
         "type": "object",
@@ -52492,10 +51931,12 @@
             "description": "Written work that can navigate to the player before the combined start admits it"
           },
           "patternId": {
-            "nullable": true,
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "nullable": true,
+            "enum": [
+              null
+            ],
+            "description": "Always null: apps built from v2.13.0 read it."
           },
           "planItemId": {
             "nullable": true,
@@ -52545,10 +51986,9 @@
               "challenge",
               "essay",
               "mistakesPractice",
-              "pattern",
               "unknown"
             ],
-            "description": "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `pattern`: the existing pattern drill identified by patternId. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it"
+            "description": "Where a tap on the block opens it. `session`: the session screen, which plays questions and shows the wait of a lesson not written yet (or not picked yet). `lesson`: the lesson player, since its lesson is written. `challenge`: its own screen (a checkpoint or a mock), on its intro while it hasn't started. `essay`: the writing screen. `mistakesPractice`: mistake practice scoped to this block. `unknown`: a lesson block whose lesson this response didn't check (a block's questions read on their own): ask for its lesson's readiness (`GET /v1/library/lessons/{lessonId}/readiness`) before opening it"
           },
           "status": {
             "type": "string",
@@ -56669,9 +56109,6 @@
             "$ref": "#/components/schemas/StudyBlockOpeningMistakesPractice"
           },
           {
-            "$ref": "#/components/schemas/StudyBlockOpeningPattern"
-          },
-          {
             "$ref": "#/components/schemas/StudyBlockOpeningEssay"
           },
           {
@@ -56799,42 +56236,6 @@
         ],
         "additionalProperties": false,
         "description": "Open mistake practice scoped to this block"
-      },
-      "StudyBlockOpeningPattern": {
-        "type": "object",
-        "properties": {
-          "blockId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "pattern"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "patternId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "sessionId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The study session the block belongs to"
-          }
-        },
-        "required": [
-          "blockId",
-          "kind",
-          "patternId",
-          "sessionId"
-        ],
-        "additionalProperties": false,
-        "description": "Open the existing pattern drill"
       },
       "StudyBlockOpeningEssay": {
         "type": "object",
@@ -61497,7 +60898,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions"
+                "description": "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions, less the new questions it asks first on a rule they share"
               },
               "resume": {
                 "type": "boolean",
@@ -61590,6 +60991,13 @@
           "pagination": {
             "$ref": "#/components/schemas/Pagination"
           },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MistakeRule"
+            },
+            "description": "What several of these mistakes have in common, newest first, with the mistakes under each. Mistake practice teaches a rule and asks new questions on it before them"
+          },
           "trueFalseLabels": {
             "description": "How true-or-false answers read: the goal's exam's with `goalId`, `trueFalse` without one",
             "allOf": [
@@ -61604,6 +61012,7 @@
           "counts",
           "data",
           "pagination",
+          "rules",
           "trueFalseLabels"
         ],
         "additionalProperties": false
@@ -61713,6 +61122,60 @@
           "open",
           "fixed"
         ]
+      },
+      "MistakeRule": {
+        "type": "object",
+        "properties": {
+          "contrast": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "example": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "example",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The rule's forms side by side"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "mistakeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "The mistakes in this response that share it; none is under two rules"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contrast",
+          "id",
+          "mistakeIds",
+          "rule",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "What several language mistakes have in common: a rule the learner hasn't got yet, or that they were only typos"
       },
       "MistakeLesson": {
         "type": "object",
@@ -76114,6 +75577,85 @@
         ],
         "type": "object"
       },
+      "LanguageConversationResultFeedbackUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "call",
+              "speakingMock",
+              "examSpeaking",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "LanguageSpeakingMockFeedbackUnknown": {
+        "properties": {
+          "exam": {
+            "enum": [
+              "ielts",
+              "toefl",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "speakingMock"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "exam",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "SpeakingEstimateUnknown": {
+        "properties": {
+          "display": {
+            "enum": [
+              "band",
+              "letter",
+              "points",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "display"
+        ],
+        "type": "object"
+      },
+      "CompletedLanguageConversationResultFeedbackUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "call",
+              "speakingMock",
+              "examSpeaking",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "StudyMissionOpensBlock": {
         "type": "object",
         "properties": {
@@ -76255,85 +75797,6 @@
               "areaPractice",
               "mockChooser",
               "mistakePractice",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string",
-            "x-zoonk-unknown-tag": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
-      "LanguageConversationResultFeedbackUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "call",
-              "speakingMock",
-              "examSpeaking",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string",
-            "x-zoonk-unknown-tag": true
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
-      "LanguageSpeakingMockFeedbackUnknown": {
-        "properties": {
-          "exam": {
-            "enum": [
-              "ielts",
-              "toefl",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string",
-            "x-zoonk-unknown-tag": true
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "speakingMock"
-            ],
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "exam",
-          "kind"
-        ],
-        "type": "object"
-      },
-      "SpeakingEstimateUnknown": {
-        "properties": {
-          "display": {
-            "enum": [
-              "band",
-              "letter",
-              "points",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string",
-            "x-zoonk-unknown-tag": true
-          }
-        },
-        "required": [
-          "display"
-        ],
-        "type": "object"
-      },
-      "CompletedLanguageConversationResultFeedbackUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "call",
-              "speakingMock",
-              "examSpeaking",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -104277,7 +103740,6 @@
               "lesson",
               "unwrittenLesson",
               "mistakesPractice",
-              "pattern",
               "essay",
               "checkpoint",
               "mock",

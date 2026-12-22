@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  type LanguageTodayView,
-  type NoticedPattern,
-} from "@zoonk/core/view-models/language/language-view-contract";
-import { KeyboardIcon, MicIcon, SparkleIcon } from "lucide-react";
+import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
+import { MicIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import {
   ListRowContent,
@@ -26,27 +23,6 @@ import {
 } from "../../_components/suggestion";
 
 type Pronunciation = NonNullable<LanguageTodayView["pronunciation"]>;
-
-export function PatternRow({ href, pattern }: { href: string; pattern: NoticedPattern }) {
-  const t = useExtracted();
-  const isTypos = pattern.kind === "typos";
-
-  return (
-    <ListRowLink href={href}>
-      <ListRowLeading>
-        <ListRowIcon className={isTypos ? undefined : "text-warning"}>
-          {isTypos ? <KeyboardIcon /> : <SparkleIcon />}
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{isTypos ? t("Just typos") : t("We noticed a pattern")}</ListRowTitle>
-        <ListRowDescription>
-          {isTypos ? t("Your recent mistakes were typos, not a rule to learn.") : pattern.title}
-        </ListRowDescription>
-      </ListRowContent>
-    </ListRowLink>
-  );
-}
 
 export function PronunciationRow({
   href,

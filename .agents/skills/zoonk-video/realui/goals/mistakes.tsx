@@ -82,6 +82,7 @@ function notebook(lang: Lang): Notebook {
     counts: { byCause, fixed: 3, open: mistakes.length },
     hasMore: false,
     mistakes,
+    rules: [],
     status: "ready",
     trueFalseLabels: "trueFalse",
   };
@@ -101,15 +102,9 @@ export function Mistakes({ lang, q }: { lang: Lang; q: URLSearchParams }) {
     <AppFrame goal="exam" lang={lang} tab="today" topBar={false}>
       <MistakesNotebook
         filters={{ nextOffset: null, status: "open" }}
-        hrefs={{
-          lesson: "/learn",
-          notebook: "/mistakes",
-          pattern: "/pattern",
-          practice: "/mistakes/practice",
-        }}
+        hrefs={{ lesson: "/learn", notebook: "/mistakes", practice: "/mistakes/practice" }}
         notebook={notebook(lang)}
         openLesson={async () => false}
-        pattern={null}
       />
     </AppFrame>
   );

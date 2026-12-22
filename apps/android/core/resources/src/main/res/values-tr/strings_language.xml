@@ -17,9 +17,6 @@
   "language_level_goal": "9e261aadab0e4439091c1b7dfc4f65ede67a2719dd4b5e6c5c4680628cdde4c7",
   "language_level_up": "946237072a7b1948314c8c03000183e728b6dc59324c45ee7f883c7e32833bbf",
   "language_levels_move": "dabac4fe9c4f052d4aa9b07766733ab7d9ff246a544ccc28a6c716a928d1ce72",
-  "language_pattern_noticed": "ee055190afd8e2d14cfec8505e3134a77a761fe561a4f913f07bae8558a33ca7",
-  "language_pattern_typos": "ddf1af6effed1a8009f78c0aa5f69c07ede3465b9edb3a35e3236b56089a4389",
-  "language_pattern_typos_description": "11739653447a5ab9ec9ccab2a110afea3c111fdabbab228775bb1d4dca345920",
   "language_practice_estimates": "a64fce1a61ad92e77c76789340f9e4bf0a449031b80ba054b02ff5eb30481982",
   "language_reading_script": "b10a12599ad46a1f32158cce1972adfdc499fd9b4ec99af1c5a1519535fb31cc",
   "language_say_again": "320993a77f6cec9696102b214cdfcc0d73e6818ed2cf9ba31d3e84585c2a270a",
@@ -90,9 +87,6 @@
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Henüz değil</string>
     <string name="language_lesson_level">Ders seviyesi</string>
-    <string name="language_pattern_noticed">Tekrarlayan bir hata fark ettik</string>
-    <string name="language_pattern_typos">Sadece yazım hataları</string>
-    <string name="language_pattern_typos_description">Son hataların yazım hatasıydı, öğrenilecek bir kural değil.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
         <item quantity="one">%d kelimeyi tekrar söyle</item>

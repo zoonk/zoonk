@@ -8,7 +8,7 @@ import { MISTAKE_PRACTICE_EVENT } from "../../mistakes/_utils/practice-runs";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { addDays } from "../../plans/path/plan-date";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
-import { type BlockPayload, isRemedialPractice, readBlockPayload } from "../block-payload";
+import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type MissionPick } from "./catalog";
 
 type FinishedBlock = { kind: string; payload: BlockPayload };
@@ -135,7 +135,7 @@ function isPractice({ kind, payload }: FinishedBlock): boolean {
   const { checkpoint } = payload;
 
   return kind === "practice"
-    ? !isRemedialPractice(payload)
+    ? payload.mistakeIds.length === 0
     : checkpoint?.kind === "weekly" && !checkpoint.mock;
 }
 

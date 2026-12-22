@@ -118,7 +118,7 @@ enum AppLink: Equatable {
         .mistakePractice(
           MistakePracticeScope(
             skillId: value("skill"), blockId: value("blockId"), mockId: value("mockId"))))
-    case (2, "pattern", let patternId, _): return .route(.pattern(patternId: patternId))
+    case (2, "pattern", _, _): return .route(.mistakes)
     case (2, "test-out", let testOutId, _):
       return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):

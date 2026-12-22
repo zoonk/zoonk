@@ -1,4 +1,4 @@
-package com.zoonk.android.feature.pattern
+package com.zoonk.android.feature.language
 
 import java.text.BreakIterator
 

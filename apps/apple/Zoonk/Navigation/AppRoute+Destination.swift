@@ -146,8 +146,6 @@ extension AppRoute {
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
       MistakePracticeScreen(scope: scope)
-    case .pattern(let patternId):
-      PatternScreen(patternId: patternId)
     case .testOut(let opening):
       TestOutScreen(opening: opening)
     case .focusTest(let goalId, let startsTest):

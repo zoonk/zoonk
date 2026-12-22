@@ -17,9 +17,6 @@
   "language_level_goal": "434328ceb12f7b04c45ac57070d8f5e702b42cf591d79f3ee6fca31ec8fb0eb7",
   "language_level_up": "3a8e20364463611eae817eca2c4aeca5e9ad4a87d904012fe18dbff496c11ed4",
   "language_levels_move": "890a3e509b746a022c0652bd02034dac655689ecf5ba8221961356600ac483f6",
-  "language_pattern_noticed": "fb42b82ff5b10584d9497f7474db8e9eef37b8a0629f6c04fa90c0095254578d",
-  "language_pattern_typos": "23c26ae4b46a66acb53fa839e473d23bd6cc83a35a748efd849e93cdecab4c25",
-  "language_pattern_typos_description": "996ddb5db1945dbf08b5ab204025a98bbae0622359699c18b18ac992c0bc566b",
   "language_practice_estimates": "5435822ac733b8d92ed7e49b6e5571121ad636a8e6ede346ee9e196e2c1ee0c3",
   "language_reading_script": "54052448f32e47ba1201c060cae0ae84b4af4976763459e94cf7e5aa973d939a",
   "language_say_again": "66183783daf655bbf3a4ea62bd24eb7c2830e988f78bcf32e06259e115ab2835",
@@ -90,9 +87,6 @@
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Jeszcze nie</string>
     <string name="language_lesson_level">Poziom lekcji</string>
-    <string name="language_pattern_noticed">Zauważyliśmy powtarzający się błąd</string>
-    <string name="language_pattern_typos">Tylko literówki</string>
-    <string name="language_pattern_typos_description">Twoje ostatnie błędy to literówki, a nie reguła do nauczenia.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
         <item quantity="one">Powiedz jeszcze raz %d słowo</item>

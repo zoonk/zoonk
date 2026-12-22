@@ -41,7 +41,7 @@ export function unitView(lang: Lang, index = 0): Props["unit"] {
     grammarTips: [],
     lessons: [],
     mistakes: [],
-    pattern: { id: id(2), kind: "pattern", title: language.pattern.title },
+    pattern: null,
     pronunciation: { count: 1, words: [language.word.word] },
     summaries: [],
     unit: {
@@ -75,7 +75,6 @@ export function LanguageUnit({ lang, q }: { lang: Lang; q: URLSearchParams }) {
         hrefs={{
           back: "/plan",
           lesson: (lessonId: string) => `/learn/${lessonId}`,
-          pattern: (patternId: string) => `/pattern/${patternId}`,
           pronunciation: "/pronunciation",
           unit: (chapterId: string) => `/content/units/${chapterId}`,
         }}

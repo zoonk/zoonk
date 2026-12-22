@@ -1,7 +1,7 @@
 import "server-only";
 import { type Attempt } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { isJsonObject } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
 import { NOTHING_REACHED, type Reached } from "../../sessions/reached";
 import { type MistakePracticeAnswerInput } from "../contract";
@@ -62,7 +62,7 @@ export async function finishPracticeAnswer({
       input,
       userId: attempt.userId,
     }),
-    requiresLaterDay: isCorrect && !fixed,
+    requiresLaterDay: isCorrect && !fixed && !getString(attempt.answer, "practiceRuleId"),
   };
 }
 

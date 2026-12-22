@@ -68,8 +68,6 @@ val AppRoute.screen: String
 
             is AppRoute.Lesson -> "learn"
 
-            is AppRoute.Pattern -> "pattern"
-
             is AppRoute.TestOut -> "test-out"
 
             is AppRoute.FocusTest -> "focus-test"

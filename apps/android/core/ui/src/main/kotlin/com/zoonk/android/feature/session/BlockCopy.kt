@@ -100,10 +100,6 @@ fun blockTitle(block: StudyBlock): String {
             pluralStringResource(R.plurals.session_block_fix_mistakes, block.questions.toInt(), block.questions.toInt())
         }
 
-        block.screen == StudyBlock.Screen.PATTERN -> {
-            stringResource(R.string.session_block_practice_pattern, block.title.orEmpty())
-        }
-
         block.fullReview -> {
             stringResource(R.string.session_block_review)
         }

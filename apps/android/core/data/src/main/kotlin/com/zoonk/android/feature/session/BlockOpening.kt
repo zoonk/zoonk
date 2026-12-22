@@ -43,10 +43,6 @@ fun StudyBlockOpening.route(): AppRoute? =
             AppRoute.MistakePractice(blockId = value.blockId.toString(), sessionId = value.sessionId.toString())
         }
 
-        is StudyBlockOpening.StudyBlockOpeningPatternValue -> {
-            AppRoute.Pattern(value.patternId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
-        }
-
         is StudyBlockOpening.StudyBlockOpeningTodayValue -> {
             AppRoute.Today
         }

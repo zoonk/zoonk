@@ -2277,11 +2277,6 @@ msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Practicar errores"
 
-#: src/app/[lang]/pattern/[patternId]/page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "Error recurrente"
-
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "2p3fev"
 msgid "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}"

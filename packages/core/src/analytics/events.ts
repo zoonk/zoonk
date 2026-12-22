@@ -163,7 +163,6 @@ type LearningEvents = {
     target_language: string;
   };
   "Mistake Pattern Found": { pattern_kind: "pattern" | "typos"; target_language: string };
-  "Mistake Pattern Practiced": { correct: number; questions: number };
   "Review Completed": {
     days_after_due: number;
     days_since_last_review: number;

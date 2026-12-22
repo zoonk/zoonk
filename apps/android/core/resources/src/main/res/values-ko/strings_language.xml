@@ -17,9 +17,6 @@
   "language_level_goal": "45fe4b27a6163c8eb7418d5758e0d4dada7205efb37de94edbb72f78f2880171",
   "language_level_up": "672c80ca44e85a382dc5a1cf2e5f49b69f46fb57d9fc2cdf9a7649853ca02c17",
   "language_levels_move": "69e21cd17628a1fbc682cd0a7ed831589f62d1a1dd01f7c759302e38d23cabae",
-  "language_pattern_noticed": "261e97ac353e6b79aa1151ac85e9654767b7cfa0c0108378ae646a0d2fd8f214",
-  "language_pattern_typos": "7b1dea4069590381b982d69350ad6aff92ca41e940ac7cf677b299705312ae03",
-  "language_pattern_typos_description": "1ab8d6332bc73837a2d71f36de15c1705046f9aec919fa53af54d5658ea157e9",
   "language_practice_estimates": "830ba9947f608b06dee627b08d6f72ec44ceaad5f7384dc0c0572356adc53973",
   "language_reading_script": "b27cf20000545d40da9e3746320e8b15f8b036c0eb4d472e22195d9d98dd9eb7",
   "language_say_again": "e2f83bec3563132ebb674616db6ad3ba4103661a6828c81a2918bc68932cbd6c",
@@ -90,9 +87,6 @@
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">아직 못 해요</string>
     <string name="language_lesson_level">레슨 레벨</string>
-    <string name="language_pattern_noticed">실수 패턴을 발견했어요</string>
-    <string name="language_pattern_typos">오타만 있었어요</string>
-    <string name="language_pattern_typos_description">최근 실수는 오타였어요. 새로 배울 규칙은 없어요.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>

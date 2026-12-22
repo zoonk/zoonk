@@ -324,7 +324,7 @@ object AppLink {
                     }
 
                     "pattern" -> {
-                        AppRoute.Pattern(patternId = second)
+                        AppRoute.Mistakes
                     }
 
                     "test-out" -> {

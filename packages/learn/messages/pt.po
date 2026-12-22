@@ -318,7 +318,6 @@ msgstr "{days, plural, one {Falta cerca de # dia} other {Faltam cerca de # dias}
 #: src/focus-test/focus-test-screens.tsx
 #: src/journey/journey-planless.tsx
 #: src/language/conversation/call-result-steps.tsx
-#: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-result-actions.tsx
@@ -2772,7 +2771,6 @@ msgid "Every question is answered."
 msgstr "Todas as perguntas foram respondidas."
 
 #: src/checkpoints/checkpoint-duel-view.tsx
-#: src/language/pattern/language-pattern-screen.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block-header.tsx
 msgctxt "4hxgCC"
@@ -4053,7 +4051,6 @@ msgstr "Uma resposta errada desconta {share} do valor de uma certa"
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/missions/onboarding-missions-sheet.tsx
@@ -6365,7 +6362,6 @@ msgstr "Errado"
 
 #. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
 #: src/language/grammar-tip/grammar-tip-steps.tsx
-#: src/language/pattern/pattern-intro.tsx
 msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Versão correta"
@@ -6514,72 +6510,6 @@ msgctxt "pM9oxM"
 msgid "We couldn’t hear any words. Try again."
 msgstr "Não conseguimos ouvir nenhuma palavra. Tente de novo."
 
-#: src/language/pattern/language-pattern-screen.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "Padrão de erros"
-
-#: src/language/pattern/language-pattern-screen.tsx
-msgctxt "ZZjlNy"
-msgid "See the rule"
-msgstr "Ver a regra"
-
-#: src/language/pattern/language-pattern-screen.tsx
-msgctxt "uhjTvw"
-msgid "The rule"
-msgstr "A regra"
-
-#: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-verdict.tsx
-#: src/session/question-block/question-feedback.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Feedback da resposta"
-
-#: src/language/pattern/pattern-drill.tsx
-msgctxt "LnPoI4"
-msgid "You’ve got this rule."
-msgstr "Você aprendeu esta regra."
-
-#: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-msgctxt "TvGh65"
-msgid "Practice done"
-msgstr "Prática concluída"
-
-#. [spoken-lead-in] A screen reader introduction to the learner’s original sentence.
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "patternYouSaid"
-msgid "You said"
-msgstr "Você falou"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "PcukE0"
-msgid "Where you slipped"
-msgstr "Onde você se confundiu"
-
-#. A small badge beside a mistake pattern's title: how many times it came up, such as “2×”.
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "7rbKgQ"
-msgid "{count, number}×"
-msgstr "{count, number}×"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "SSEH4H"
-msgid "{count, plural, one {It came up once in your recent answers.} other {It came up # times in your recent answers.}}"
-msgstr "{count, plural, =1 {Isso apareceu uma vez nas suas respostas recentes.} one {Isso apareceu # vez nas suas respostas recentes.} other {Isso apareceu # vezes nas suas respostas recentes.}}"
-
-#: src/language/pattern/pattern-intro.tsx
-#: src/language/today/language-today-section.tsx
-msgctxt "u4V62g"
-msgid "Just typos"
-msgstr "Só erros de digitação"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "9JDZZy"
-msgid "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice."
-msgstr "Seus erros recentes foram só de digitação. Não tem nenhuma regra para aprender nem nada para praticar."
-
 #: src/language/progress/can-do-list.tsx
 msgctxt "EJSVsO"
 msgid "Skills"
@@ -6697,9 +6627,20 @@ msgid "Say it again"
 msgstr "Fale de novo"
 
 #: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "TvGh65"
+msgid "Practice done"
+msgstr "Prática concluída"
+
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "uyl5ga"
 msgid "Continue studying"
 msgstr "Continue estudando"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+#: src/session/question-block/question-feedback.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Feedback da resposta"
 
 #: src/language/pronunciation/pronunciation-verdict.tsx
 msgctxt "kA_8QW"
@@ -6720,16 +6661,6 @@ msgstr "Devagar"
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "A frase para falar"
-
-#: src/language/today/language-today-section.tsx
-msgctxt "VR3SAU"
-msgid "We noticed a pattern"
-msgstr "A gente percebeu um padrão"
-
-#: src/language/today/language-today-section.tsx
-msgctxt "XPSm_J"
-msgid "Your recent mistakes were typos, not a rule to learn."
-msgstr "Seus erros recentes foram de digitação, não uma regra para aprender."
 
 #: src/language/today/language-today-section.tsx
 msgctxt "mEBzEG"
@@ -12488,12 +12419,6 @@ msgstr "Nova aula"
 msgctxt "GYx283"
 msgid "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
 msgstr "{count, plural, =0 {Corrigir # erros} one {Corrigir # erro} other {Corrigir # erros}}"
-
-#. A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der".
-#: src/session/use-block-copy.ts
-msgctxt "HECBTo"
-msgid "Practice: {pattern}"
-msgstr "Prática: {pattern}"
 
 #. A block practising one subject the learner chose. {subject} names it, like "Percentages".
 #: src/session/use-block-copy.ts

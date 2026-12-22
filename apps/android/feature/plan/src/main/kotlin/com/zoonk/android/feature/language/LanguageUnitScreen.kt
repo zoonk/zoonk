@@ -109,7 +109,6 @@ import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LanguageUnit
 import com.zoonk.api.models.LanguageUnitLessonsInner
 import com.zoonk.api.models.LanguageUnitMistakesInner
-import com.zoonk.api.models.LanguageUnitPattern
 import com.zoonk.api.models.PathChapter
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -432,15 +431,6 @@ private fun UnitPractice(
                         leading = { KindDotLeading(LearnKind.Mistakes) },
                         count = unit.mistakes.size,
                     ) { UnitMistakes(unit.mistakes) }
-                }
-            }
-            unit.pattern?.let { pattern ->
-                add {
-                    PatternRow(
-                        typos = pattern.kind == LanguageUnitPattern.Kind.TYPOS,
-                        title = pattern.title,
-                        onOpen = { actions.open(AppRoute.Pattern(pattern.id.toString())) },
-                    )
                 }
             }
             unit.pronunciation?.let { due ->
