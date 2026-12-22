@@ -79,6 +79,7 @@ function loadMainCourses(where: { id?: string | { in: string[] }; productId?: st
       isPinned: false,
       product: { archivedAt: null },
       userId: null,
+      visibility: "public",
       ...where,
     },
   });

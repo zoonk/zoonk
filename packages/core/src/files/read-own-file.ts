@@ -5,6 +5,7 @@ import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
+import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
 import { getSession } from "../users/get-session";
 
@@ -19,6 +20,11 @@ type ServedOwnFile = Extract<OwnFile, { status: "notModified" | "ready" }>;
 /** Private files may be cached only by the browser, which must revalidate with the owner's session. */
 const OWN_FILE_CACHE_CONTROL = "private, no-cache";
 
+/** Theirs, or their company's team's while they're on it. */
+function privateRowsOf(userId: string) {
+  return { OR: [{ ownerId: userId }, { ownerId: null, ...teamRowsVisibleTo(userId) }] };
+}
+
 /**
  * A picture or a speech clip of the learner's. Guest signup moves ownership without moving files
  * out of the guest's folder.
@@ -26,7 +32,7 @@ const OWN_FILE_CACHE_CONTROL = "private, no-cache";
 async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: string }) {
   const picture = await prisma.mediaAsset.findFirst({
     select: { id: true },
-    where: { ownerId: userId, url: { endsWith: `/${escapeLike(pathname)}` } },
+    where: { ...privateRowsOf(userId), url: { endsWith: `/${escapeLike(pathname)}` } },
   });
 
   return picture !== null;
@@ -40,7 +46,7 @@ async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId
   const [chapterMap, map] = await Promise.all([
     prisma.chapterMindMap.findFirst({
       select: { id: true },
-      where: { OR: picture, chapter: { ownerId: userId } },
+      where: { OR: picture, chapter: privateRowsOf(userId) },
     }),
     prisma.mindMap.findFirst({ select: { id: true }, where: { OR: picture, ownerId: userId } }),
   ]);

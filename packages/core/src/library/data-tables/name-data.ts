@@ -7,6 +7,7 @@ import {
   hasPrivateSkills,
   toContentAnalytics,
 } from "../generation/content-analytics";
+import { type PrivateScope } from "../private-to";
 import { listDataTableLookups } from "./data-table-request";
 import { loadLessonDataInput } from "./lesson-data-input";
 
@@ -19,7 +20,7 @@ async function nameData({
 }: {
   analytics?: ContentAnalytics;
   prompt: NameDataParams;
-  scope: { ownerId: string | null };
+  scope: PrivateScope;
   wait?: CallWait;
   workflowRunId: string;
 }) {
