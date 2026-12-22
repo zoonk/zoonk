@@ -15,6 +15,7 @@ import {
 } from "../../_test-utils/brand-member";
 import { approveBrandAction } from "../approvals/brand-action-approval";
 import { getBrandHome } from "../numbers/get-brand-home";
+import { getBrandLanguages } from "../pages/get-brand-languages";
 import { getBrandProblem } from "../problems/get-brand-problem";
 import { listBrandProblems } from "../problems/list-brand-problems";
 import { getBrandDashboard } from "../sites/get-dashboard";
@@ -248,6 +249,7 @@ describe("what a company reads about its learners", () => {
         getBrandDashboard(inMine.organizationId),
         getBrandHome(inMine.organizationId),
         listBrandProblems(inMine),
+        getBrandLanguages(inMine.organizationId),
         listBrandPeople({ ...inMine, page: 2, view: "following" }),
         listBrandPeople(inMine),
       ]),
@@ -261,6 +263,7 @@ describe("what a company reads about its learners", () => {
       getBrandDashboard(inTheirs.organizationId),
       getBrandHome(inTheirs.organizationId),
       listBrandProblems(inTheirs),
+      getBrandLanguages(inTheirs.organizationId),
       listBrandPeople(inTheirs),
       openPeopleFile({ ...inTheirs, file: randomUUID() }),
       readById(inTheirs, ids),

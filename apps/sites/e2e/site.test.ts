@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { prisma } from "@zoonk/db";
+import { listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { type Account, CURRENT, ELSEWHERE, PERSONAL, siteAccount, siteToken } from "./site-account";
 import { expect, test } from "./test";
 
@@ -101,8 +102,8 @@ for (const custom of [false, true]) {
         await expect(page.locator("body")).not.toContainText(ELSEWHERE);
         await expect(page.locator("body")).not.toContainText(PERSONAL);
 
-        if (route === "plan") {
-          await expect(page.getByText(CURRENT, { exact: false }).first()).toBeVisible();
+        if (route === "today") {
+          await expect(page.getByRole("heading", { name: account.planTitle })).toBeVisible();
         }
       });
     });
@@ -126,6 +127,39 @@ for (const custom of [false, true]) {
       expect(bodies.join("")).not.toContain(ELSEWHERE);
       expect(bodies.join("")).not.toContain(PERSONAL);
     });
+  });
+}
+
+for (const { persona, state } of [
+  { persona: "exam", state: "mock-ready" },
+  { persona: "language", state: "call-result" },
+] as const) {
+  test(`draws every page of a company's ${persona} goal`, async ({ page, visitSite }) => {
+    // Every page of the app in one signed-in tab.
+    test.slow();
+
+    const { cookies, goalId, subdomain } = await personaAccount({ onSite: true, persona, state });
+    const [made, taught] = await Promise.all([listGoalIds(goalId), listTaughtIds(goalId)]);
+    const origin = await visitSite({ cookie: cookies, host: subdomain });
+
+    const ids = Object.fromEntries(
+      Object.entries({ ...taught, ...made }).map(([name, [first]]) => [name, first]),
+    );
+
+    const failures: string[] = [];
+    page.on("pageerror", (error) => failures.push(`${page.url()} ${error.message}`));
+
+    for (const route of routes) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- One tab, one page after another.
+      await page.goto(`${origin}/${fill(route, ids)}`);
+
+      // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
+      if (await page.getByText("This page didn’t load").count()) {
+        failures.push(`${route} drew its error`);
+      }
+    }
+
+    expect(failures).toStrictEqual([]);
   });
 }
 

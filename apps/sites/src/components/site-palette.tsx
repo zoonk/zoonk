@@ -1,5 +1,6 @@
 "use client";
 
+import { isDashboardPath } from "@/lib/dashboard-path";
 import { searchSiteAction } from "@/lib/page-actions";
 import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -245,6 +246,8 @@ function Palette({ companySlug }: { companySlug: string }) {
 }
 
 export function SitePalette({ companySlug }: { companySlug: string }) {
+  const pathname = usePathname();
+
   // Each page starts with the palette closed and empty.
-  return <Palette companySlug={companySlug} key={usePathname()} />;
+  return isDashboardPath(pathname) ? null : <Palette companySlug={companySlug} key={pathname} />;
 }

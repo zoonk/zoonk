@@ -2,8 +2,8 @@ import "server-only";
 import { type LearnerSkill, type Skill, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
-import { getSession } from "../users/get-session";
 import { type GoalSkillNode } from "./_utils/goal-skill-graph";
+import { getLearnerScope } from "./_utils/learner-scope";
 import { readGoalPlan } from "./_utils/read-goal-plan";
 import { type SkillStatus, toSkillStatus } from "./_utils/skill-status";
 import { type SkillListInput } from "./contract";
@@ -100,13 +100,18 @@ async function loadAllCards({ now, userId }: { now: Date; userId: string }) {
 export async function listCurrentUserSkills(input: SkillListInput): Promise<CurrentUserSkills> {
   "use cache: private";
 
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  // What someone knows from every goal is theirs alone, so a company's site asks about one.
+  if (learner.organizationId && !input.goalId) {
+    return { status: "notFound" };
+  }
+
+  const { userId } = learner;
   cacheTag(getLearnerModelCacheTag(userId));
 
   if (input.goalId) {

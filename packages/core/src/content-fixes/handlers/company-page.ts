@@ -2,26 +2,15 @@ import { DbNull, type TransactionClient, sql } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { buildExplorerActivity } from "../../brands/pages/explorer-activity";
+import { pageExplorerSchema } from "../../brands/pages/page-explorer-schema";
+import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
 import { sharedRowHandler } from "./shared-row";
 
-const MAX_QUESTION = 90;
-const MAX_LINE = 160;
-const MAX_LABEL = 60;
 const MAX_PRODUCTS = 50;
 
-const line = z.string().trim().min(1).max(MAX_LINE);
-const label = z.string().trim().min(1).max(MAX_LABEL);
-
-const explorerSchema = z.strictObject({
-  bars: z.array(z.strictObject({ label, levels: z.array(z.number()) })),
-  control: z.strictObject({ label, stops: z.array(label) }),
-  says: z.array(line),
-  start: z.int(),
-  subject: label,
-  title: line,
-});
+const line = z.string().trim().min(1).max(PAGE_LIMITS.line);
 
 const productLinesSchema = z
   .array(z.strictObject({ line, productId: idSchema }))
@@ -35,9 +24,9 @@ const pageFields = {
     description:
       'The gray words after the box\'s "I want to": the rest of that sentence, never the label',
   }),
-  explorer: explorerSchema.nullable(),
+  explorer: pageExplorerSchema.nullable(),
   productLines: productLinesSchema,
-  question: z.string().trim().min(1).max(MAX_QUESTION),
+  question: z.string().trim().min(1).max(PAGE_LIMITS.question),
 };
 
 async function pageProblem(

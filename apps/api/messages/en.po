@@ -6,6 +6,58 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/auth/[locale]/connect/connect-form.tsx
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr "Which company?"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "bvN7Ya"
+msgid "{tool} can read company data and suggest edits. Nothing changes without your approval."
+msgstr "{tool} can read company data and suggest edits. Nothing changes without your approval."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Connect"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "ecG_B5"
+msgid "Connect your AI tool"
+msgstr "Connect your AI tool"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "EXjBpj"
+msgid "Go back to your AI tool and connect again."
+msgstr "Go back to your AI tool and connect again."
+
+#: src/app/auth/[locale]/connect/page.tsx
+#: src/app/auth/[locale]/untrusted-origin/page.tsx
+msgctxt "-qGEan"
+msgid "That link didn’t work"
+msgstr "That link didn’t work"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "ZQo9mJ"
+msgid "You have no company page yet"
+msgstr "You have no company page yet"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "N5vmSf"
+msgid "Make one, or ask your company’s owner to invite you."
+msgstr "Make one, or ask your company’s owner to invite you."
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "Oz0NAD"
+msgid "Connect to {company}?"
+msgstr "Connect to {company}?"
+
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
@@ -190,11 +242,6 @@ msgstr "Create your profile"
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."
 msgstr "Go to Zoonk and log in again."
-
-#: src/app/auth/[locale]/untrusted-origin/page.tsx
-msgctxt "-qGEan"
-msgid "That link didn’t work"
-msgstr "That link didn’t work"
 
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"

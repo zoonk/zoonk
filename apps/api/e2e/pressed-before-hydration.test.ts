@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { holdScripts } from "@zoonk/e2e/hydration";
-import { cleanupVerifications, getOTPForEmail } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 
 test("an email sign-in pressed twice before hydration sends one code", async ({ page }) => {
   const email = `e2e-early-login-${randomUUID()}@zoonk.test`;

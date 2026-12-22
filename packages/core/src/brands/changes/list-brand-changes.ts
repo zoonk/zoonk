@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
@@ -96,7 +97,11 @@ export async function listBrandChanges({
   organizationId?: string;
   show: "history" | "waiting";
 }): Promise<BrandRefusal | { changes: BrandChangeRow[]; next: string | null; status: "ready" }> {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getBrandActor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_READ_SCOPE,
+  });
 
   if (actor.status !== "ready") {
     return actor;

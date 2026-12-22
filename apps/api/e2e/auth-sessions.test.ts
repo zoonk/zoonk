@@ -1,11 +1,12 @@
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
-import { cleanupVerifications, getOTPForEmail } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 
 const TEST_RUN_ID = uniqueTag();
 const SESSION_DAYS = 30;

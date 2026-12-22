@@ -1,3 +1,4 @@
+import { BRANDS_CLI_CLIENT_ID, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -21,7 +22,11 @@ describe(decideCliLogin, () => {
     const claimed = await claimAs(admin);
 
     await expect(
-      decideCliLogin({ decision: "approve", userCode: claimed.userCode.toLowerCase() }),
+      decideCliLogin({
+        decision: "approve",
+        shown: "staff",
+        userCode: claimed.userCode.toLowerCase(),
+      }),
     ).resolves.toStrictEqual({ status: "approved" });
 
     await expect(redeemCliLogin({ deviceCode: claimed.deviceCode })).resolves.toMatchObject({
@@ -34,7 +39,7 @@ describe(decideCliLogin, () => {
     const claimed = await claimAs(learner);
 
     await expect(
-      decideCliLogin({ decision: "approve", userCode: claimed.userCode }),
+      decideCliLogin({ decision: "approve", shown: "staff", userCode: claimed.userCode }),
     ).resolves.toStrictEqual({ status: "needsStaff" });
 
     await expect(redeemCliLogin({ deviceCode: claimed.deviceCode })).rejects.toMatchObject({
@@ -47,17 +52,44 @@ describe(decideCliLogin, () => {
     const claimed = await claimAs(learner, [STAFF_PROPOSE_SCOPE, "offline_access"]);
 
     await expect(
-      decideCliLogin({ decision: "approve", userCode: claimed.userCode }),
+      decideCliLogin({ decision: "approve", shown: "staff", userCode: claimed.userCode }),
     ).resolves.toStrictEqual({ status: "needsStaff" });
   });
 
-  it("lets anyone approve a login that doesn't ask for staff data", async () => {
-    const learner = await userFixture();
-    const claimed = await claimAs(learner, ["offline_access"]);
+  it("lets anyone approve our command line for companies, once the page says what it gets", async () => {
+    const owner = await userFixture();
+
+    const claimed = await claimedCliLoginFixture({
+      clientId: BRANDS_CLI_CLIENT_ID,
+      scopes: [BRAND_READ_SCOPE, "offline_access"],
+      user: owner,
+    });
+
+    vi.mocked(headers).mockResolvedValue(claimed.browser);
+    mockSession(owner.id);
+
+    const { userCode } = claimed;
 
     await expect(
-      decideCliLogin({ decision: "approve", userCode: claimed.userCode }),
+      decideCliLogin({ decision: "approve", shown: "staff", userCode }),
+    ).resolves.toStrictEqual({ access: "companies", status: "differs" });
+
+    await expect(
+      decideCliLogin({ decision: "approve", shown: "companies", userCode }),
     ).resolves.toStrictEqual({ status: "approved" });
+  });
+
+  it("never gives staff access from a page that described a company's", async () => {
+    const admin = await userFixture({ role: "admin" });
+    const claimed = await claimAs(admin);
+
+    await expect(
+      decideCliLogin({ decision: "approve", shown: "companies", userCode: claimed.userCode }),
+    ).resolves.toStrictEqual({ access: "staff", status: "differs" });
+
+    await expect(redeemCliLogin({ deviceCode: claimed.deviceCode })).rejects.toMatchObject({
+      body: { error: "authorization_pending" },
+    });
   });
 
   it("denies a login when asked", async () => {
@@ -65,7 +97,7 @@ describe(decideCliLogin, () => {
     const claimed = await claimAs(admin);
 
     await expect(
-      decideCliLogin({ decision: "deny", userCode: claimed.userCode }),
+      decideCliLogin({ decision: "deny", shown: "staff", userCode: claimed.userCode }),
     ).resolves.toStrictEqual({ status: "denied" });
 
     await expect(redeemCliLogin({ deviceCode: claimed.deviceCode })).rejects.toMatchObject({
@@ -83,7 +115,7 @@ describe(decideCliLogin, () => {
     mockSession(admin.id);
 
     await expect(
-      decideCliLogin({ decision: "approve", userCode: othersLogin.userCode }),
+      decideCliLogin({ decision: "approve", shown: "staff", userCode: othersLogin.userCode }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
@@ -95,7 +127,7 @@ describe(decideCliLogin, () => {
     mockSession(null);
 
     await expect(
-      decideCliLogin({ decision: "approve", userCode: "ABCD2345" }),
+      decideCliLogin({ decision: "approve", shown: "staff", userCode: "ABCD2345" }),
     ).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

@@ -8,6 +8,7 @@ msgstr ""
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-row.tsx
+#: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
 msgstr ""
@@ -100,6 +101,263 @@ msgstr ""
 #: src/brands/following-page.tsx
 msgctxt "HArUHG"
 msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "7PzPay"
+msgid "A picture for this couldn’t be drawn, so it can’t be published."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "GsBRWL"
+msgid "Languages"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr ""
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr ""
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "PxD4Pq"
+msgid "Apply link"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "BH_-Eb"
+msgid "Who can open it"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "JwVBr3"
+msgid "What people can do after it"
+msgstr ""
+
+#: src/brands/review-words.ts
+#: src/plan/chapter-page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "Ünite"
+
+#: src/brands/review-words.ts
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "onDfe_"
+msgid "Course"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "Q8Qw5B"
+msgid "Description"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "hDxONL"
+msgid "Activity on your page"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#. Where a document comes from, such as a website.
+#: src/brands/review-words.ts
+msgctxt "dM-p3_"
+msgid "From"
+msgstr ""
+
+#. Where a job is, such as a city.
+#: src/brands/review-words.ts
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "x_ZVlU"
+msgid "Product"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "kgOBET"
+msgid "Question"
+msgstr ""
+
+#. Whether a job is open or closed.
+#: src/brands/review-words.ts
+msgctxt "tzMNF3"
+msgid "Status"
+msgstr ""
+
+#. The team a job is in, such as Support.
+#: src/brands/review-words.ts
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "JkLHGw"
+msgid "Website"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "uJYdoS"
+msgid "Removed picture"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "52-AfM"
+msgid "This will be archived."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "Y4r51z"
+msgid "This is new."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "lVqoyY"
+msgid "This will be removed."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "1gXi-U"
+msgid "This comes back."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "PLUzwy"
+msgid "Changed"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "oh8Ngx"
+msgid "Practice question"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "UqonIK"
+msgid "Part of how this works also changes."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "pgShkF"
+msgid "Only your team"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "JfG49w"
+msgid "Open"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "WJxyk9"
+msgid "How you work"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "ohq57F"
+msgid "Help with your products"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "FjohA5"
+msgid "Words in this lesson"
 msgstr ""
 
 #: src/buddy/buddy-layout.tsx
@@ -477,11 +735,6 @@ msgstr "{topic} konusunu derinlemesine anlamak istiyorum"
 #: src/frame/company-links.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
-msgstr ""
-
-#: src/frame/company-links.tsx
-msgctxt "7NFfmz"
-msgid "Products"
 msgstr ""
 
 #: src/frame/company-links.tsx
@@ -866,11 +1119,6 @@ msgstr "Hedefinle başla"
 msgctxt "KS_o38"
 msgid "Mistake pattern"
 msgstr "Tekrarlayan hata"
-
-#: src/plan/chapter-page.tsx
-msgctxt "dOgCSN"
-msgid "Chapter"
-msgstr "Ünite"
 
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
