@@ -73,6 +73,7 @@ export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: Br
               canEdit={canEdit && !publishing}
               draft={drafts[screen.id] ?? NO_DRAFT}
               key={screen.id}
+              lessonId={lesson.id}
               onChange={(line, text) =>
                 setDrafts((current) => ({
                   ...current,
