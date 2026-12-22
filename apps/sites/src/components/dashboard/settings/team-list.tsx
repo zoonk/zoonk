@@ -145,7 +145,9 @@ export function TeamList({ canChange, invitations, members }: Omit<Team, "status
               <ListRowTitle>
                 {member.isYou ? t("{name} (you)", { name: member.name }) : member.name}
               </ListRowTitle>
-              <ListRowDescription className="wrap-anywhere">{member.email}</ListRowDescription>
+              {member.email !== member.name && (
+                <ListRowDescription className="wrap-anywhere">{member.email}</ListRowDescription>
+              )}
             </ListRowContent>
             <ListRowTrailing className="font-sans">{roles[member.role].name}</ListRowTrailing>
             {canChange && <MemberMenu member={member} />}

@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { getSession } from "../../users/get-session";
 import { getBrandActor } from "../_utils/brand-actor";
+import { getPersonName } from "../_utils/person-name";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { withTeamLocked } from "./lock-team";
@@ -21,7 +22,7 @@ async function findOpenInvitation(
       organization: {
         select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
       },
-      user: { select: { name: true } },
+      user: { select: { email: true, name: true } },
     },
     where: {
       email: email.toLowerCase(),
@@ -83,7 +84,7 @@ export async function getTeamInvitation(
   return {
     company: { color: brandSite?.color ?? null, logo, name },
     email,
-    inviter: invitation.user.name,
+    inviter: getPersonName(invitation.user),
     role,
     status: "ready",
   };
@@ -173,7 +174,10 @@ export async function getTeam(organizationId?: string) {
     })),
     members: members.flatMap(({ id, role, user, userId }) => {
       const held = readBrandRole(role);
-      return held ? [{ ...user, id, isYou: userId === actor.userId, role: held }] : [];
+
+      return held
+        ? [{ ...user, id, isYou: userId === actor.userId, name: getPersonName(user), role: held }]
+        : [];
     }),
     status: "ready" as const,
   };

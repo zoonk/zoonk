@@ -40,7 +40,7 @@ export async function listWords({
         draft.prompt AS words,
         draft.created_at AS "askedAt",
         person.user_id AS "userId",
-        account.name,
+        COALESCE(NULLIF(btrim(account.name), ''), account.email) AS name,
         account.image
       FROM onboarding_drafts draft
       JOIN brand_problems problem ON problem.id = draft.brand_problem_id

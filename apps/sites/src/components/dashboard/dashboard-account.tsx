@@ -39,7 +39,9 @@ function AccountMenu({
         <PersonAvatar person={person} size="default" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{person.name}</span>
-          <span className="text-muted-foreground text-xs wrap-anywhere">{person.email}</span>
+          {person.email !== person.name && (
+            <span className="text-muted-foreground text-xs wrap-anywhere">{person.email}</span>
+          )}
         </span>
       </div>
       <DropdownMenuSeparator />

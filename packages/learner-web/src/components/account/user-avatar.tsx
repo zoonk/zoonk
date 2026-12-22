@@ -8,7 +8,7 @@ import { useFrameLearner } from "../learner/learner-seed-provider";
 
 /** A guest has no name of their own (auth calls them "Anonymous"), so they get the plain person icon. */
 export function UserAvatar({ image, name }: { image?: string | null; name?: string | null }) {
-  const fallback = name?.[0] || <User size={16} />;
+  const fallback = name?.[0]?.toUpperCase() || <User size={16} />;
 
   return (
     <Avatar className="size-full cursor-pointer">
