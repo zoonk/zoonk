@@ -3,6 +3,7 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
+import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
@@ -23,6 +24,9 @@ import { AUTH_BASE_PATH } from "./src/lib/auth-base-path";
 process.env.WORKFLOW_DISCOVER_NODE_MODULES ??= "0";
 
 const isE2E = process.env.E2E_TESTING === "true";
+
+writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
+
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
 const AUTH_PAGE = "/auth/:page(login|otp|setup|untrusted-origin)";

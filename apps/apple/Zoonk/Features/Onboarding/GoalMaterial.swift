@@ -390,19 +390,44 @@ private struct MaterialChip: View {
         }
         .accessibilityHidden(true)
 
-      Text(item.title)
-        .lineLimit(1)
-        .accessibilityValue(status ?? Text(verbatim: ""), isEnabled: status != nil)
-
       if let bound = item.overBound {
-        Text(verbatim: "·")
-          .accessibilityHidden(true)
-        Self.boundWords(bound)
-          .fontWeight(.medium)
-          .fixedSize()
+        // What it's past goes beside the name while four marks' width of the name still fits, and
+        // under it once it doesn't, as at large text sizes.
+        ViewThatFits(in: .horizontal) {
+          refused(bound)
+          refused(bound, nameWidth: markSize * 4)
+
+          VStack(alignment: .leading, spacing: 0) {
+            title
+            Self.boundWords(bound)
+              .fontWeight(.medium)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      } else {
+        title
       }
     }
     .contentShape(.rect)
+  }
+
+  private var title: some View {
+    Text(item.title)
+      .lineLimit(1)
+      .accessibilityValue(status ?? Text(verbatim: ""), isEnabled: status != nil)
+  }
+
+  /// One line, which fits where `nameWidth` of the name does; the name still takes the room it has.
+  private func refused(_ bound: GuestMaterialBound, nameWidth: CGFloat? = nil) -> some View {
+    HStack(spacing: 6) {
+      title
+        .frame(idealWidth: nameWidth)
+      Text(verbatim: "·")
+        .accessibilityHidden(true)
+      Self.boundWords(bound)
+        .fontWeight(.medium)
+        .fixedSize()
+    }
   }
 
   /// Main's few words on a guest's material refused whole: what it's past.

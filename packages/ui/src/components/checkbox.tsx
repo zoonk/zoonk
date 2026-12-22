@@ -24,7 +24,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         data-slot="checkbox-indicator"
         keepMounted
       >
-        <CheckIcon />
+        <CheckIcon className="forced-colors:text-[HighlightText]" />
       </CheckboxPrimitive.Indicator>
       <BusySpinner iconClassName="size-3" />
     </CheckboxPrimitive.Root>

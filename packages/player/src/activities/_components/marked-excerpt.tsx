@@ -27,10 +27,10 @@ function passageState({
 const PASSAGE_CLASS: Record<PassageState, string> = {
   correct: "bg-success/15 text-foreground",
   incorrect: "bg-destructive/15 text-foreground",
-  marked: "bg-selected-tint text-foreground",
+  marked: "bg-selected-tint picked:forced-fill text-foreground",
   missed: "decoration-success-text underline decoration-2 decoration-dashed underline-offset-4",
   unmarked:
-    "decoration-viz-accent/60 hover:bg-accent underline decoration-dotted decoration-2 underline-offset-4",
+    "picked:forced-fill decoration-viz-accent/60 hover:bg-accent underline decoration-dotted decoration-2 underline-offset-4",
 };
 
 /** A mark on the phrase's last corner takes no room in the line, so a check never rewraps a source. */

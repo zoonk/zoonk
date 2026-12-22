@@ -130,8 +130,8 @@ function StringPicker({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "text-sm font-semibold",
-                  isChecked ? "text-foreground" : "text-muted-foreground/40",
+                  "rounded-xs text-sm font-semibold",
+                  isChecked ? "text-foreground forced-fill" : "text-muted-foreground/40",
                 )}
               >
                 <X aria-hidden="true" className="size-3.5" />
@@ -143,7 +143,9 @@ function StringPicker({
                 aria-hidden="true"
                 className={cn(
                   "size-3.5 rounded-full border-2",
-                  isChecked ? "border-foreground bg-foreground/10" : "border-muted-foreground/30",
+                  isChecked
+                    ? "border-foreground bg-foreground/10 forced-fill"
+                    : "border-muted-foreground/30 forced-colors:border-[CanvasText]",
                 )}
               />
             )}
