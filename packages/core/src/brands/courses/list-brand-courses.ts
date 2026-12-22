@@ -13,7 +13,10 @@ export type ListedCourse = {
   title: string;
 };
 
-/** Every course a company has and didn't archive, the most studied first. */
+/**
+ * Every course a company has and didn't archive, the most studied first. A plan written for one
+ * customer's own case is a course too, and is only theirs.
+ */
 export async function listBrandCourses({
   organizationId,
   page: askedPage,
@@ -57,6 +60,7 @@ export async function listBrandCourses({
     LEFT JOIN goals goal
       ON goal.primary_course_id = course.id AND goal.organization_id = course.organization_id
     WHERE course.organization_id = ${actor.organizationId}::uuid AND course.archived_at IS NULL
+      AND course.user_id IS NULL
     GROUP BY course.id
     ORDER BY people DESC, course.title, course.id
     LIMIT ${LIST_PAGE_SIZE} OFFSET ${getPageOffset(page)}
