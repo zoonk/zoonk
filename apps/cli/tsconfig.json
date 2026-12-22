@@ -5,5 +5,5 @@
     "verbatimModuleSyntax": true
   },
   "extends": "@zoonk/tsconfig/base.json",
-  "include": ["src", "vitest.config.mts"]
+  "include": ["scripts", "src", "vitest.config.mts"]
 }

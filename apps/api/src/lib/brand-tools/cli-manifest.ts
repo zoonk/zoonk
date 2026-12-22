@@ -1,6 +1,6 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
 import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
-import { z } from "zod";
+import { readInputFields } from "./input-fields";
 
 const OPTION_TYPES = ["boolean", "integer", "string"] as const;
 
@@ -10,32 +10,27 @@ function readType(type: unknown): OptionType | null {
   return OPTION_TYPES.find((known) => known === type) ?? null;
 }
 
-function toCommand({ command, description, input, method, path }: BrandCapability) {
-  const schema = z.toJSONSchema(input, { io: "input" });
+function toCommand({ command, description, input, method, path, summary }: BrandCapability) {
+  const fields = readInputFields(input);
 
-  const inputs = Object.entries(schema.properties ?? {}).flatMap(([name, property]) => {
-    const {
-      default: fallback,
-      description: about,
-      enum: choices,
-      type,
-    } = typeof property === "object" ? property : {};
+  const inputs = fields.flatMap(({ name, schema }) => {
+    const { default: fallback, description: about, enum: choices } = schema;
+    const type = readType(schema.type);
 
-    const known = readType(type);
-
-    return known
+    return type
       ? [
           {
             ...(about && { about }),
             ...(choices && { choices }),
             ...(fallback !== undefined && { fallback }),
             name,
-            type: known,
+            type,
           },
         ]
       : [];
   });
 
+  const isNested = inputs.length < fields.length;
   const named = inputs.filter(({ name }) => path.includes(`{${name}}`));
 
   return {
@@ -43,10 +38,11 @@ function toCommand({ command, description, input, method, path }: BrandCapabilit
     command,
     description,
     /** Its request is nested, so it comes from a file. */
-    file: inputs.length < Object.keys(schema.properties ?? {}).length,
+    file: isNested,
     method,
-    options: inputs.filter((option) => !named.includes(option)),
+    options: isNested ? [] : inputs.filter((option) => !named.includes(option)),
     path,
+    summary,
   };
 }
 

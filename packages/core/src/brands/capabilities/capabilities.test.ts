@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { type ContentFixUnit, prisma } from "@zoonk/db";
+import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -314,6 +315,281 @@ describe("every capability", () => {
         BRAND_CAPABILITIES.map(({ name, open }) => [name, open ? "ok" : "subscriptionNeeded"]),
       ),
     );
+  });
+});
+
+const TEAM_WORDS = "Our margins";
+
+/** What only the company's team sees: a course a customer's account also studies, a doc and changes. */
+async function teamScene(own: Scene, proposerId = own.owner.id) {
+  const { customer, organizationId } = own;
+
+  const { chapter, course, lessons } = await companyCourseFixture({
+    lessons: 1,
+    organizationId,
+    title: `${TEAM_WORDS} course`,
+  });
+
+  const lesson = lessons[0]?.lesson;
+
+  if (!lesson) {
+    throw new Error("Expected a lesson");
+  }
+
+  const kept = { title: `${TEAM_WORDS} ${randomUUID()}`, visibility: "private" as const };
+
+  const [document, goal] = await Promise.all([
+    prisma.brandDocument.create({
+      data: {
+        audience: "team",
+        organizationId,
+        origin: "site",
+        title: TEAM_WORDS,
+        url: `https://${randomUUID()}.example`,
+      },
+    }),
+    goalFixture({
+      displayName: TEAM_WORDS,
+      organizationId,
+      primaryCourseId: course.id,
+      title: TEAM_WORDS,
+      userId: customer.id,
+    }),
+    prisma.course.update({ data: kept, where: { id: course.id } }),
+    prisma.chapter.update({ data: kept, where: { id: chapter.id } }),
+    prisma.lesson.update({ data: kept, where: { id: lesson.id } }),
+  ]);
+
+  await learningEventFixture({
+    contentIds: { lessonId: lesson.id },
+    goalId: goal.id,
+    userId: customer.id,
+  });
+
+  const change = async (data: { changes?: object[]; unit: ContentFixUnit; unitId: string }) => {
+    const fix = await prisma.contentFix.create({
+      data: {
+        batchId: randomUUID(),
+        changes: [],
+        effects: [],
+        media: [],
+        organizationId,
+        proposerClientId: "dashboard",
+        proposerId,
+        reason: TEAM_WORDS,
+        ...data,
+      },
+    });
+
+    return fix.batchId;
+  };
+
+  const batchId = await change({ unit: "lesson", unitId: lesson.id });
+  const newDocument = randomUUID();
+
+  await change({
+    changes: [
+      {
+        id: newDocument,
+        model: "BrandDocument",
+        op: "create",
+        organizationId,
+        row: {
+          audience: "team",
+          origin: "site",
+          title: TEAM_WORDS,
+          topic: "product",
+          url: "https://margins.example/",
+        },
+      },
+    ],
+    unit: "brandDocument",
+    unitId: newDocument,
+  });
+
+  return { ...own, batchId, courseId: course.id, document, lessonId: lesson.id };
+}
+
+async function asMember({ organizationId }: Scene) {
+  const { user } = await brandMemberFixture({ organizationId, role: "member" });
+  await connectTool({ organizationId, user });
+  return user;
+}
+
+function letToolsSeeTeam({ organizationId, owner }: Scene, allowed: boolean) {
+  return approveOnZoonk({
+    action: { input: { allowed }, kind: "setToolsSeeTeam" },
+    organizationId,
+    owner,
+  });
+}
+
+describe("what only the company's team sees", () => {
+  it("is in no answer to a tool, by name, id or count, until an owner allows it", async () => {
+    const own = await scene();
+
+    const reads = BRAND_CAPABILITIES.filter(({ effect }) => effect === "read");
+
+    const read = async () => {
+      await asMember(own);
+
+      return Promise.all(
+        reads.map(async (capability) => ({
+          name: capability.name,
+          result: await runBrandCapability({ capability, input: requestFor(capability, own) }),
+        })),
+      );
+    };
+
+    const before = await read();
+    const team = await teamScene(own);
+    const hidden = await read();
+
+    expect(hidden).toStrictEqual(before);
+
+    await letToolsSeeTeam(own, true);
+    const shown = await read();
+
+    expect(
+      shown.filter(({ result }) => pathsTo(result, TEAM_WORDS).length > 0).map(({ name }) => name),
+    ).toStrictEqual([
+      "list_courses",
+      "list_documents",
+      "list_people",
+      "get_person",
+      "list_changes",
+    ]);
+
+    expect(collectJsonStrings(shown)).toContain(team.courseId);
+  });
+
+  it("answers like what doesn't exist when a tool names it", async () => {
+    const own = await scene();
+    const member = await asMember(own);
+    const team = await teamScene(own, member.id);
+
+    const named = BRAND_CAPABILITIES.flatMap((capability) => {
+      const input = requestFor(capability, team);
+      const usual = new Set(collectJsonStrings(requestFor(capability, own)));
+
+      return collectJsonStrings(input)
+        .filter((text) => isUuid(text) && !usual.has(text))
+        .map((id) => ({ capability, id, input }));
+    });
+
+    expect(named.map(({ capability }) => capability.name)).toStrictEqual([
+      "get_course",
+      "get_lesson",
+      "check_changes",
+      "propose_changes",
+      "get_changes",
+      "undo_changes",
+      "withdraw_changes",
+    ]);
+
+    const compare = () =>
+      Promise.all(
+        named.map(async ({ capability, id, input }) => {
+          const missing = randomUUID();
+          const invented: unknown = JSON.parse(JSON.stringify(input).replaceAll(id, missing));
+
+          const [real, made] = await Promise.all([
+            runBrandCapability({ capability, input }),
+            runBrandCapability({ capability, input: invented }),
+          ]);
+
+          return {
+            made: JSON.stringify(made).replaceAll(missing, "id"),
+            name: capability.name,
+            real: JSON.stringify(real).replaceAll(id, "id"),
+          };
+        }),
+      );
+
+    const answers = await compare();
+
+    expect(answers.filter(({ made, real }) => made !== real)).toStrictEqual([]);
+
+    await letToolsSeeTeam(own, true);
+    await connectTool({ organizationId: own.organizationId, user: member });
+    const allowed = await compare();
+
+    expect(allowed.filter(({ made, real }) => made === real)).toStrictEqual([]);
+  });
+
+  it("isn't added by a tool, nor told apart by an address it already reads", async () => {
+    const own = await scene();
+    const { document } = await teamScene(own);
+    await asMember(own);
+
+    const add = (audience: "public" | "team") =>
+      runBrandCapability({
+        capability: find("check_changes"),
+        input: {
+          fixes: [
+            {
+              changes: [
+                { create: { audience, title: "Help", url: document.url }, model: "BrandDocument" },
+              ],
+            },
+          ],
+          reason: "More help",
+        },
+      });
+
+    await expect(add("team")).resolves.toMatchObject({ status: "invalid" });
+    await expect(add("public")).resolves.toMatchObject({ status: "ok" });
+  });
+
+  it("never includes where a file of theirs is stored", async () => {
+    const own = await scene();
+    const stored = `private/${randomUUID()}/handbook.pdf`;
+
+    await prisma.brandDocument.create({
+      data: {
+        organizationId: own.organizationId,
+        origin: "upload",
+        title: "handbook.pdf",
+        url: stored,
+      },
+    });
+
+    await asMember(own);
+    const answer = await readData("list_documents");
+
+    expect(collectJsonStrings(answer)).toContain("handbook.pdf");
+    expect(pathsTo(answer, stored)).toStrictEqual([]);
+  });
+
+  it("is an owner's to allow, and to stop at once", async () => {
+    const own = await scene();
+    const { courseId } = await teamScene(own);
+
+    const { user } = await brandMemberFixture({
+      organizationId: own.organizationId,
+      role: "admin",
+    });
+
+    await signInAs(user);
+
+    await expect(
+      requestBrandAction({
+        action: { input: { allowed: true }, kind: "setToolsSeeTeam" },
+        organizationId: own.organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "forbidden" });
+
+    await letToolsSeeTeam(own, true);
+    await asMember(own);
+
+    await expect(readData("get_course", { courseId })).resolves.toMatchObject({ audience: "team" });
+
+    await letToolsSeeTeam(own, false);
+    await asMember(own);
+
+    await expect(
+      runBrandCapability({ capability: find("get_course"), input: { courseId } }),
+    ).resolves.toMatchObject({ status: "notFound" });
   });
 });
 

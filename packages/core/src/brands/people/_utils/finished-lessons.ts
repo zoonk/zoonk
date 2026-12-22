@@ -1,11 +1,14 @@
 import { prisma } from "@zoonk/db";
+import { lessonEventsSeenBySql } from "../../_utils/team-only";
 
 /** How many different lessons each person finished with the company, for those who let it see that. */
 export async function countFinishedLessons({
   organizationId,
+  seesTeam = true,
   userIds,
 }: {
   organizationId: string;
+  seesTeam?: boolean;
   userIds: readonly string[];
 }): Promise<Map<string, number>> {
   if (userIds.length === 0) {
@@ -26,6 +29,7 @@ export async function countFinishedLessons({
       AND goal.user_id = ANY(${userIds}::uuid[])
       AND event.kind = 'lesson'
       AND event.ended_at IS NOT NULL
+      ${lessonEventsSeenBySql({ seesTeam })}
     GROUP BY 1
   `;
 

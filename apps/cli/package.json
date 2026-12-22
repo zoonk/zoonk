@@ -1,17 +1,20 @@
 {
   "name": "@zoonk/cli",
+  "version": "1.0.0",
   "private": true,
   "bin": {
     "zoonk": "./src/main.ts"
   },
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.mts",
     "test": "vitest run",
     "typecheck": "tsrs --noEmit"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "@zoonk/tsconfig": "workspace:*",
+    "esbuild": "0.28.2",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

@@ -100,10 +100,12 @@ describe("the MCP server", () => {
     ).toStrictEqual(
       BRAND_CAPABILITIES.map(({ effect, name }) => ({
         changes: effect === "propose",
-        destroys: false,
+        destroys: name === "withdraw_changes",
         name,
       })),
     );
+
+    expect(tools.filter(({ inputSchema }) => inputSchema.type !== "object")).toStrictEqual([]);
 
     await expect(client.callTool({ arguments: {}, name: "get_company" })).resolves.toMatchObject({
       structuredContent: { id: site.organization.id, name: site.organization.name },
