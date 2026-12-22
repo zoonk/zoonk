@@ -27,6 +27,7 @@ final class InstrumentMicrophone {
   private final class Visit {
     let onEvents: @MainActor ([ListenerEvent]) -> Void
     let onEnded: @MainActor () -> Void
+    var changesSession = false
 
     init(
       onEvents: @escaping @MainActor ([ListenerEvent]) -> Void,
@@ -61,9 +62,12 @@ final class InstrumentMicrophone {
     }
 
     do {
+      visit.changesSession = true
       try await SharedAudioSession.activate(for: visit) { try Self.configure($0) }
 
       guard self.visit === visit else {
+        // It was closed before these settings took hold, so they're undone unless it's open again.
+        if self.visit == nil { Self.restoreSession() }
         SharedAudioSession.release(for: visit)
         return
       }
@@ -221,16 +225,18 @@ final class InstrumentMicrophone {
     listener = nil
     self.visit = nil
 
-    if let engine {
-      engine.stop()
-      self.engine = nil
-      let session = AVAudioSession.sharedInstance()
-      try? session.setMode(.default)
-      // The learner's headset is the microphone again for speaking.
-      try? session.setPreferredInput(nil)
-    }
+    engine?.stop()
+    engine = nil
 
+    if visit.changesSession { Self.restoreSession() }
     SharedAudioSession.release(for: visit)
+  }
+
+  private static func restoreSession() {
+    let session = AVAudioSession.sharedInstance()
+    try? session.setMode(.default)
+    // The learner's headset is the microphone again for speaking.
+    try? session.setPreferredInput(nil)
   }
 }
 
