@@ -72,7 +72,7 @@ const pairs: Shot[] = [
     beats: 5,
     name: "chord",
     pull: [0.8, 2],
-    rest: { tall: { scale: 3.3, x: -54, y: 800 }, wide: { scale: 3.05, x: 840, y: 40 } },
+    rest: { tall: { scale: 2.85, x: 27, y: 950 }, wide: { scale: 3.05, x: 816, y: 66 } },
     // The other two notes, from the one the shot opens on.
     rings: [
       { at: 0 },
@@ -87,7 +87,7 @@ const pairs: Shot[] = [
     table: "walnut",
     word: "chord",
     wordAt: 2,
-    wordFoot: 760,
+    wordFoot: 910,
   }),
   quarter,
   app({
