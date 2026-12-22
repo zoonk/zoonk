@@ -20,7 +20,10 @@ const productLinesSchema = z
   });
 
 const pageFields = {
-  example: line.meta({ description: "What someone might type, in their words" }),
+  example: line.meta({
+    description:
+      'The gray words after the box\'s "I want to": the rest of that sentence, never the label',
+  }),
   explorer: pageExplorerSchema.nullable(),
   productLines: productLinesSchema,
   question: z.string().trim().min(1).max(PAGE_LIMITS.question),
@@ -70,7 +73,7 @@ export const brandPageSet = sharedRowHandler({
   model: "BrandPage",
   named: ({ productLines }) => productLines,
   rules:
-    "One language's words on the company's page: the question it asks, an example answer, the thing to play with, and each product's one line in the page's order. Send a whole field.",
+    "One language's words on the company's page: the question it asks, the words that finish the box's “I want to”, the thing to play with, and each product's one line in the page's order. Send a whole field.",
   table: sql`brand_pages`,
   validate: (_row, next, { db }) => pageProblem(db, next),
   write: (tx, id, values, { now }) => {

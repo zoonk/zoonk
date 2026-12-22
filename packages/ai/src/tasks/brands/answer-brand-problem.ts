@@ -14,6 +14,11 @@ import { normalizeCourseOutline } from "../curriculum/_utils/normalize-course-ou
 import template from "./answer-brand-problem.prompt.md";
 import { type BrandAnswer, MAX_ANSWER_LESSONS, findBrandAnswerFlaws } from "./brand-answer-rules";
 
+/**
+ * On 10 needs in 5 languages (22 Dec 2026), Terra and Luna both passed every code check. Read side by
+ * side, Terra's lessons were the more concrete, and it answered in less than half of Luna's time for
+ * under a cent. No blind comparison has run yet.
+ */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;

@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/library/sources/guest-material-bounds";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import {
+  CSV_CONTENT_TYPE,
   MAX_SKETCH_PHOTO_BYTES,
   MAX_SOURCE_UPLOAD_BYTES,
   isSourceUploadContentType,
@@ -236,12 +237,20 @@ export async function uploadSketch({ file, ...sketch }: SketchUpload & { file: F
     : null;
 }
 
+/** A computer with Excel calls a CSV file an Excel one, which its bytes aren't. */
+function withCsvType(file: File): File {
+  return file.name.toLowerCase().endsWith(".csv") && file.type !== CSV_CONTENT_TYPE
+    ? new File([file], file.name, { type: CSV_CONTENT_TYPE })
+    : file;
+}
+
 export async function attachGoalFile({
-  file,
+  file: picked,
   goalId,
   guest = false,
   language,
 }: AttachGoal & { file: File; language: string }): Promise<AttachOutcome> {
+  const file = withCsvType(picked);
   const { data: result, error } = await safeAsync(() => readBrowserSession());
 
   if (error || result.error) {

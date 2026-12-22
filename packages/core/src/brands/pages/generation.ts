@@ -249,13 +249,7 @@ export async function publishWords(input: Save) {
     const productLines = await saveProducts(tx, input, source.id);
 
     const stored = await tx.brandPage.create({
-      data: {
-        ...key,
-        ...provenance,
-        example: page.problems[0] ?? "",
-        productLines,
-        question: page.question,
-      },
+      data: { ...key, ...provenance, example: page.example, productLines, question: page.question },
     });
 
     await tx.brandProblem.createMany({

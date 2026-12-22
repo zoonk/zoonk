@@ -27,7 +27,7 @@ async function createUpload(request: NextRequest) {
 
   if (result.status === "unsupported") {
     return errors.unprocessableEntity(
-      "This file can't be read. Try a PDF, image, Word, PowerPoint, text or Markdown file.",
+      "This file can't be read. Try a PDF, image, Word, PowerPoint, CSV, text or Markdown file.",
     );
   }
 

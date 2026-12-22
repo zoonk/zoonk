@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { shortenTable, toTableLines } from "./_utils/file-table";
 import { toCheckedChart, toCheckedFileLine } from "./file-numbers";
-import { shortenTable, toTableLines } from "./file-table";
 
 const csv = 'Hour,Visitors,Note\n8 am,900,"quiet, as usual"\n9 am,"12,600",sale\n10 am,8200,\n';
 const file = toTableLines(csv).join("\n");
