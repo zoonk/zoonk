@@ -175,16 +175,21 @@ final class PlaySessionTests: XCTestCase {
     XCTAssertFalse(set.played.parts[0].switched)
   }
 
-  func testTwoPassedInARowSwitchToPlayAlong() throws {
+  func testTwoPassedInARowArePlayedOnlyToTheEndOfThePart() throws {
     let set = OpenSet(try score("guitar"))
     set.hear(.miss, times: 12)
     XCTAssertTrue(set.session.isAlong)
+    XCTAssertTrue(set.ear.isPaused)
 
-    set.wait(120)
+    for _ in 0..<600 where set.session.work.part == 0 { set.wait(0.1) }
+    XCTAssertFalse(set.session.isAlong)
+    XCTAssertFalse(set.ear.isPaused)
+
+    set.hear(.right, times: Self.guitarSteps - Self.guitarNotes)
     XCTAssertEqual(set.session.stage, .done)
-    XCTAssertTrue(set.played.listened)
-    XCTAssertEqual(set.played.parts.map(\.switched), [true, true, true])
+    XCTAssertEqual(set.played.parts.map(\.switched), [true, false, false])
     XCTAssertEqual(set.played.parts[0].helped, 2)
+    XCTAssertEqual(set.played.parts.dropFirst().map(\.heard), [1, 1])
   }
 
   func testPlaysAlongWithoutAMicrophone() throws {
@@ -225,9 +230,10 @@ final class PlaySessionTests: XCTestCase {
     let set = OpenSet(try score("onTheBeat"))
     set.wait(3.5)
     set.hear(.start)
-    set.wait(0.375, midi: 64)
+    let first = Double(try XCTUnwrap(set.session.part.steps.first?.midis().first))
+    set.wait(0.375, midi: first)
     set.wait(0.375)
-    set.wait(1.5, midi: 65)
+    set.wait(1.5, midi: first + 1)
     XCTAssertEqual(set.session.marks.prefix(2), [.heard, .missed])
   }
 
@@ -237,7 +243,7 @@ final class PlaySessionTests: XCTestCase {
 
     for _ in 0..<200 where set.session.stage == .playing {
       set.wait(0.05)
-      let marked = set.session.stepStates.firstIndex(of: .now)
+      let marked = set.session.moment.states.firstIndex(of: .now)
       if let marked { XCTAssertEqual(marked, steps.shown(at: set.session.step)) }
     }
   }
@@ -248,6 +254,19 @@ final class PlaySessionTests: XCTestCase {
     set.session.pause()
     XCTAssertEqual(set.session.marks, [])
     XCTAssertEqual(set.session.step, 0)
+  }
+
+  /// A closed app never said it paused, so what it kept is cut midway.
+  func testATimedPartStartsOverWhenOpenedAgain() throws {
+    let score = try score("onTheBeat")
+    let set = OpenSet(score)
+    set.wait(6)
+    XCTAssertFalse(set.session.marks.isEmpty)
+
+    let opened = PlaySession(
+      score: score, work: set.session.work, speaker: Speaker(), now: { 0 })
+    XCTAssertEqual(opened.marks, [])
+    XCTAssertEqual(opened.step, 0)
   }
 
   func testTunesStringByString() throws {

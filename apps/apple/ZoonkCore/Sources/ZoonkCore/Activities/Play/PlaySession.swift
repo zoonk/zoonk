@@ -70,6 +70,8 @@ public final class PlaySession {
   @ObservationIgnored private weak var ear: (any PlayEar)?
   /// The learner is done with the tuner, in tune or not.
   @ObservationIgnored private let onTuned: () -> Void
+  /// Help plays this part along with the learner. The next one is listened to again.
+  private var isHelpedAlong = false
   @ObservationIgnored private var phase: (any PlayPhase)?
   @ObservationIgnored private var passedInRow = 0
   @ObservationIgnored private var lastHeard: (at: Double, sound: PlayStep.Sound)?
@@ -85,20 +87,24 @@ public final class PlaySession {
     self.speaker = speaker
     self.now = now
     self.onTuned = onTuned
-    step = work.marks[work.part].count
+    step = 0
+    rewind()
   }
 
   public var part: PlayScore.Part { score.parts[work.part] }
   public var marks: [PlayWork.Mark] { work.marks[work.part] }
-  public var isAlong: Bool { work.isAlong }
+  /// The app plays: to the end of the set, or only for a part that needed help.
+  public var isAlong: Bool { work.isAlong || isHelpedAlong }
 
   /// From the tap that starts it or goes on. With no `ear`, the app plays and the learner joins in.
   public func start(ear: (any PlayEar)?, tunes: Bool = false) {
     self.ear = ear
     passedInRow = 0
     lastHeard = nil
+    isHelpedAlong = false
     work.isAlong = ear == nil
     work.listened = work.listened || ear != nil
+    rewind()
 
     if ear != nil, tunes, strings != nil {
       tune()
@@ -111,18 +117,23 @@ public final class PlaySession {
   }
 
   public func pause() {
-    let kept = !isAlong && part.pace == .beat ? [] : marks
     settle()
     ear = nil
-    setMarks(kept)
-    step = kept.count
+    rewind()
     stage = .paused
   }
 
   public func playAlong() {
     ear = nil
+    isHelpedAlong = false
     work.isAlong = true
     goOn()
+  }
+
+  /// A part on the beat is played in one go, so one that stopped midway starts over.
+  private func rewind() {
+    if !isAlong, part.pace == .beat, marks.count < part.sequence.count { setMarks([]) }
+    step = marks.count
   }
 
   public func tune() {
@@ -139,7 +150,7 @@ public final class PlaySession {
 
   /// `events` are on the set's own clock, and `midi` is the steady pitch now, if any.
   public func hear(_ events: [ListenerEvent], midi: Double?) {
-    if ear != nil, !isSounding {
+    if ear != nil, !isSounding, !isAlong {
       phase?.hear(events, midi: midi, at: now())
     }
   }
@@ -206,16 +217,24 @@ public final class PlaySession {
     setMarks(marks + [outcome])
 
     if passedInRow >= score.limits.help.switchAfterPassed {
-      playAlong()
-    } else {
-      goOn()
+      isHelpedAlong = true
+      ear?.pause()
     }
+
+    goOn()
   }
 
   private func finishPart() {
     if work.part + 1 < score.parts.count {
       work.part += 1
       step = 0
+      passedInRow = 0
+
+      if isHelpedAlong {
+        isHelpedAlong = false
+        ear?.resume()
+      }
+
       goOn()
     } else {
       ear = nil
@@ -263,7 +282,8 @@ public final class PlaySession {
 
     if isSounding {
       isSounding = false
-      ear?.resume()
+      // While the app plays a part, the ear stays closed between its notes too.
+      if !isAlong { ear?.resume() }
     }
   }
 

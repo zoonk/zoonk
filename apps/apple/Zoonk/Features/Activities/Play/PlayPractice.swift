@@ -35,6 +35,7 @@ struct PlayPractice: View {
         PlaySetScreen(set: set)
       }
     }
+    .followsLeftHanded()
     .onAppear {
       store.isSpread = false
       set.onWork = keep
@@ -82,7 +83,7 @@ struct PlayPractice: View {
         Button {
           start(along: true)
         } label: {
-          Text(PlayWords.playAlong)
+          Text(PlayWords(score).playAlong)
         }
         .buttonStyle(.outline)
         Button {
@@ -116,7 +117,7 @@ struct PlayPractice: View {
     let isChecked = state.practiceView == .debrief
 
     return LessonPage(store: store) {
-      QuestionTitle(text: String(localized: listened ? PlayWords.played : PlayWords.playedAlong))
+      QuestionTitle(text: String(localized: PlayWords(score).done(listened: listened)))
       PlayedStrips(score: score, marks: kept.flatMap { $0.fits(score) ? $0.marks : nil })
 
       if isChecked, let explanation = content.check.explanation {

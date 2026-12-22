@@ -54,8 +54,7 @@ struct InstrumentPen {
     _ text: String, at point: CGPoint, size: Double, weight: Font.Weight = .medium,
     color: Color = ink, anchor: UnitPoint = .center
   ) {
-    let words = Text(verbatim: text)
-      .font(TypeStyle.drawn(size, weight, legibility: legibility))
+    let words = Text(note: text, points: size, weight: weight, legibility: legibility)
       .foregroundStyle(color)
     context.draw(words, at: point, anchor: anchor)
   }
@@ -92,7 +91,7 @@ struct InstrumentPen {
 /// Where the hands go, on the instrument itself. A singer's is the line they sing on, drawn by the
 /// set.
 struct InstrumentPosition: View {
-  @AppStorage(LeftHanded.key) private var isLeftHanded = false
+  @Environment(\.isLeftHanded) private var isLeftHanded
 
   let drawing: PlayDrawing
   let position: PlayPosition
@@ -131,7 +130,24 @@ struct InstrumentPosition: View {
   }
 }
 
-/// Kept on the device: which hand holds the neck.
-enum LeftHanded {
-  static let key = "leftHanded"
+extension EnvironmentValues {
+  /// The learner holds instruments the other way around.
+  @Entry fileprivate var isLeftHanded = false
+}
+
+extension View {
+  /// Draws every neck inside the way the learner holds it, as their profile says.
+  func followsLeftHanded() -> some View {
+    modifier(FollowsLeftHanded())
+  }
+}
+
+private struct FollowsLeftHanded: ViewModifier {
+  @Environment(SettingsStore.self) private var settings: SettingsStore?
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.isLeftHanded, settings?.preferences.value?.leftHanded ?? false)
+      .loads(settings.map { [$0.preferences] } ?? [], refreshable: false)
+  }
 }

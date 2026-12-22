@@ -79,7 +79,7 @@ final class WaitingPhase: PlayPhase {
 final class TimedPhase: PlayPhase {
   /// The microphone opens at least this long before the first note, however fast the count was.
   private static let opening = 0.06
-  /// The last note gets this long to be heard.
+  /// The learner's last note gets this long to be heard.
   private static let tail = 0.4
 
   private unowned let session: PlaySession
@@ -155,7 +155,8 @@ final class TimedPhase: PlayPhase {
   }
 
   func tick(_ now: Double) {
-    let isOver = now >= timeline.endsAt + (isAlong ? 0 : Self.tail)
+    // The app's own last note leaves the room before the next part is listened to.
+    let isOver = now >= timeline.endsAt + (isAlong ? PlaySession.ring : Self.tail)
     session.setMarks(before + marks(at: now, isOver: isOver))
 
     if isOver {

@@ -14,8 +14,7 @@ struct PlayStepName: View {
     let fits = size.width / (Double(max(2, name.count)) * Self.letter)
     let points = max(min(size.height, 176, fits), 1)
 
-    Text(verbatim: name)
-      .font(TypeStyle.drawn(points, .semibold, legibility: legibility))
+    Text(note: name, points: points, weight: .semibold, legibility: legibility)
       .lineLimit(1)
       .fixedSize()
       .frame(height: points)
@@ -32,6 +31,7 @@ struct PlayStage: View {
 
   var body: some View {
     let session = set.session
+    let moment = session.moment
     // A phone lying on its side.
     let isShort = windowHeight > 0 && windowHeight < 512
 
@@ -44,16 +44,16 @@ struct PlayStage: View {
           .lonePage()
       } else if isShort {
         HStack(spacing: 24) {
-          PlayStepStage(set: set, shows: .words)
-          PlayStepStage(set: set, shows: .drawing)
+          PlayStepStage(moment: moment, set: set, shows: .words)
+          PlayStepStage(moment: moment, set: set, shows: .drawing)
         }
       } else {
         PaneSplit(atHingeOnly: true) {
-          PlayStepStage(set: set, shows: .words)
+          PlayStepStage(moment: moment, set: set, shows: .words)
         } secondary: {
-          PlayStepStage(set: set, shows: .drawing)
+          PlayStepStage(moment: moment, set: set, shows: .drawing)
         } single: {
-          PlayStepStage(set: set, shows: .all)
+          PlayStepStage(moment: moment, set: set, shows: .all)
         }
       }
     }
@@ -61,7 +61,6 @@ struct PlayStage: View {
     .scenePadding(.horizontal)
     .frame(maxWidth: isShort ? .infinity : 896, maxHeight: .infinity)
     .frame(maxWidth: .infinity)
-    .accessibilityElement(children: .contain)
     .modifier(PlayAnnouncer(set: set))
   }
 }
@@ -79,16 +78,14 @@ extension PlayDrawing {
 private struct PlayStepStage: View {
   enum Pages { case all, words, drawing }
 
+  let moment: PlayMoment
   let set: PlaySet
   let shows: Pages
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    let session = set.session
-    let steps = session.part.sequence
-
-    if let shown = steps.shown(at: session.step), let position = steps[shown].position {
+    if let shown = moment.shown, let position = shown.position {
       GeometryReader { proxy in
         let size = proxy.size
         let gap = min(max(size.height * 0.04, 12), 32)
@@ -101,18 +98,18 @@ private struct PlayStepStage: View {
             if isBeside {
               HStack(spacing: gap) {
                 PlayStepName(
-                  name: steps[shown].name,
+                  name: shown.name,
                   size: CGSize(width: size.width * 0.45, height: nameSize.height)
                 )
                 .frame(maxWidth: .infinity)
-                drawing(position, of: steps)
+                drawing(position)
                   .frame(maxWidth: .infinity)
               }
               .frame(maxHeight: .infinity)
             } else {
               VStack(spacing: gap) {
-                PlayStepName(name: steps[shown].name, size: nameSize)
-                drawing(position, of: steps)
+                PlayStepName(name: shown.name, size: nameSize)
+                drawing(position)
               }
               .frame(maxHeight: .infinity)
             }
@@ -120,13 +117,13 @@ private struct PlayStepStage: View {
             strip(width: size.width)
           case .words:
             PlayStepName(
-              name: steps[shown].name,
+              name: shown.name,
               size: CGSize(width: size.width, height: size.height * 0.38)
             )
             .frame(maxHeight: .infinity)
             strip(width: size.width)
           case .drawing:
-            drawing(position, of: steps)
+            drawing(position)
               .frame(maxHeight: .infinity)
           }
         }
@@ -141,16 +138,16 @@ private struct PlayStepStage: View {
   }
 
   @ViewBuilder
-  private func drawing(_ position: PlayPosition, of steps: [PlayStep]) -> some View {
+  private func drawing(_ position: PlayPosition) -> some View {
     let drawing = set.score.instrument.drawing
 
     if drawing == .height {
       GeometryReader { proxy in
-        SungTrack(set: set, size: proxy.size)
+        SungTrack(moment: moment, pitch: { set.pitch }, size: proxy.size)
       }
     } else {
       InstrumentPosition(
-        drawing: drawing, position: position, positions: steps.compactMap(\.position),
+        drawing: drawing, position: position, positions: moment.steps.compactMap(\.position),
         hint: set.session.hint?.midi
       )
       .modifier(Pulsing(isOn: set.session.hint != nil && !reduceMotion))
@@ -159,17 +156,15 @@ private struct PlayStepStage: View {
 
   @ViewBuilder
   private func strip(width: Double) -> some View {
-    let session = set.session
-
-    switch (session.part.view, set.score.instrument.drawing) {
+    switch (moment.part.view, set.score.instrument.drawing) {
     case (_, .height):
       EmptyView()
     case (.tab, .frets(let strings)):
-      TabTrack(session: session, strings: strings.count, width: width)
-    case (.staff, _) where session.part.abc != nil:
-      StaffTrack(session: session, width: width)
+      TabTrack(moment: moment, strings: strings.count, width: width)
+    case (.staff, _) where moment.part.abc != nil:
+      StaffTrack(moment: moment, width: width)
     default:
-      BlockTrack(session: session, width: width)
+      BlockTrack(moment: moment, width: width)
     }
   }
 }
@@ -190,9 +185,12 @@ private struct Pulsing: ViewModifier {
   }
 }
 
-/// One string at a time: which way its sound must go, and how near it is.
+/// One string at a time: which to pluck, which way its sound must go, and how near it is.
 private struct TunerStage: View {
   private static let widest = 120.0
+  private static let line = LocalizedStringResource(
+    "Tune each string", table: "ActivitiesPlay",
+    comment: "Over the tuner, before playing an instrument with strings.")
 
   let tuning: PlayTuning
   let strings: [PlayDrawing.OpenString]
@@ -206,6 +204,10 @@ private struct TunerStage: View {
       let half = size.width / 2
 
       VStack(spacing: 24) {
+        Text(Self.line)
+          .typeStyle(.pageTitle)
+          .multilineTextAlignment(.center)
+
         HStack(spacing: 0) {
           PlayStepName(
             name: MusicLabels.display(strings[tuning.current].written),
@@ -239,6 +241,23 @@ private struct TunerStage: View {
         .fontWeight(.semibold)
         .foregroundStyle(tuning.isInTune ? .successText : Color(.foreground))
         .frame(width: size * 0.8, height: size * 0.8)
+    } else {
+      stringToPluck
+        .frame(width: size, height: size)
+    }
+  }
+
+  /// The strings as they lie on the neck, thinnest on top, the one to pluck standing out.
+  private var stringToPluck: some View {
+    VStack(spacing: 0) {
+      ForEach(strings.indices.reversed(), id: \.self) { index in
+        let isCurrent = index == tuning.current
+
+        Capsule()
+          .fill(Color(.foreground).opacity(isCurrent ? 1 : 0.25))
+          .frame(height: isCurrent ? 10 : 3)
+          .frame(maxHeight: .infinity)
+      }
     }
   }
 
@@ -271,7 +290,7 @@ private struct TunerStage: View {
 
   private var row: some View {
     HStack(spacing: 8) {
-      ForEach(strings.indices, id: \.self) { index in
+      ForEach(Array(strings.enumerated()), id: \.offset) { index, string in
         let isTuned = tuning.tuned[index]
         let isCurrent = index == tuning.current
 
@@ -279,7 +298,7 @@ private struct TunerStage: View {
           if isTuned {
             Image(systemName: "checkmark").imageScale(.small)
           } else {
-            Text(verbatim: MusicLabels.display(strings[index].written))
+            NoteName(name: MusicLabels.display(string.written))
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }
@@ -345,6 +364,8 @@ private struct PlayAnnouncer: ViewModifier {
     let words = words
 
     content
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(words)
       .onChange(of: words, initial: true) { _, words in
         guard !words.isEmpty, UIAccessibility.isVoiceOverRunning else { return }
         set.session.beginSpeaking(atMost: 1.5 + Double(words.count) * 0.09)

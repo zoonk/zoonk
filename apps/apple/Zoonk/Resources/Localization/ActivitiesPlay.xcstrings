@@ -137,6 +137,18 @@
     },
     "You played along" : {
       "comment" : "Over the notes of a set the app played while the learner joined in."
+    },
+    "Sing along" : {
+      "comment" : "The app plays the tune and the learner sings with it; nothing is listened to."
+    },
+    "Tune each string" : {
+      "comment" : "Over the tuner, before playing an instrument with strings."
+    },
+    "What you sang" : {
+      "comment" : "Over the notes the learner just sang."
+    },
+    "You sang along" : {
+      "comment" : "Over the notes of a set the app played while the learner sang with it."
     }
   },
   "version" : "1.0"

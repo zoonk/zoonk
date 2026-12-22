@@ -3,7 +3,7 @@ import SwiftUI
 /// What's played and what comes next, in order. It waits under the learner's hands, or runs under
 /// a line that marks now when the part keeps time.
 struct PlayTrack<Strip: View>: View {
-  let session: PlaySession
+  let moment: PlayMoment
   let layout: PlayStripLayout
   let width: Double
   /// Counts in over written music, whose clef sits where the count would run.
@@ -14,25 +14,25 @@ struct PlayTrack<Strip: View>: View {
 
   var body: some View {
     Group {
-      if let timeline = session.timeline {
+      if let timeline = moment.timeline {
         TimelineView(.animation) { _ in
           running(timeline, at: CACurrentMediaTime())
         }
       } else {
         PlayTrackPlace(
-          offset: layout.resting(step: session.step, in: width), content: strip
+          offset: layout.resting(step: moment.step, in: width), content: strip
         )
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: session.step)
-        .opacity(session.stage == .paused ? 0.5 : 1)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: moment.step)
+        .opacity(moment.stage == .paused ? 0.5 : 1)
       }
     }
-    .frame(width: width)
+    .frame(width: width, alignment: .leading)
     .frame(maxHeight: .infinity)
     .clipped()
     .environment(\.layoutDirection, .leftToRight)
     .accessibilityHidden(true)
     // The next part starts in its own place instead of sliding there.
-    .id(session.work.part)
+    .id(moment.partIndex)
   }
 
   private func running(_ timeline: PlayTimeline, at now: Double) -> some View {
@@ -63,6 +63,12 @@ struct PlayTrack<Strip: View>: View {
   }
 }
 
+/// A tablet stands further away than a phone, so its strip is larger.
+private enum PlayTrackSize {
+  static let wide = 640.0
+  static let larger = 1.4
+}
+
 /// Moves with its offset, so a strip that's drawn follows it as smoothly as one made of views.
 private struct PlayTrackPlace<Content: View>: View, @MainActor Animatable {
   var offset: Double
@@ -74,7 +80,9 @@ private struct PlayTrackPlace<Content: View>: View, @MainActor Animatable {
   }
 
   var body: some View {
+    // Only the strip's place moves: a step changes how it looks at once.
     content(offset)
+      .transaction { $0.animation = nil }
   }
 }
 
@@ -108,23 +116,26 @@ extension GraphicsContext {
 
 /// The coming steps by name, each as wide as it lasts.
 struct BlockTrack: View {
-  let session: PlaySession
+  let moment: PlayMoment
   let width: Double
 
-  @ScaledMetric(relativeTo: .title3) private var scale = 1.0
+  @ScaledMetric(relativeTo: .title3) private var textScale = 1.0
 
   var body: some View {
-    let steps = session.part.sequence
+    let isWide = width >= PlayTrackSize.wide
+    let scale = textScale * (isWide ? PlayTrackSize.larger : 1)
+    let steps = moment.steps
     let beats = steps.beats
     let shortest = steps.map(\.beats).min() ?? 1
     // The shortest step still fits its name, and a short part fills the row.
     let unit = max(
       60 * scale / shortest, min(128 * scale / shortest, width / max(beats.last ?? 1, 1)))
     let layout = PlayStripLayout(beats: beats, xs: beats.map { $0 * unit })
+    let chips = PlacedChip.all(of: moment, on: layout)
 
-    PlayTrack(session: session, layout: layout, width: width) { offset in
-      StepChips(names: steps.map(\.name), states: session.stepStates, xs: layout.xs)
-        .typeStyle(.section)
+    PlayTrack(moment: moment, layout: layout, width: width) { offset in
+      StepChips(chips: chips)
+        .typeStyle(isWide ? .pageTitle : .section)
         .padding(.vertical, 12)
         .offset(x: offset)
     }
@@ -132,22 +143,39 @@ struct BlockTrack: View {
   }
 }
 
+/// A chip with all it draws, never an index: the next part can have fewer steps, and SwiftUI may
+/// still update a view of the last one.
+private struct PlacedChip: Identifiable, Equatable {
+  let id: Int
+  let name: String
+  let state: PlayStepState
+  let x: Double
+  let width: Double
+  let midi: Int?
+
+  @MainActor
+  static func all(of moment: PlayMoment, on layout: PlayStripLayout) -> [PlacedChip] {
+    zip(moment.steps, moment.states).enumerated().compactMap { index, item in
+      let (step, state) = item
+      guard !step.isRest, state != .hidden else { return nil }
+      return PlacedChip(
+        id: index, name: step.name, state: state, x: layout.xs[index],
+        width: layout.xs[index + 1] - layout.xs[index], midi: step.midis().first)
+    }
+  }
+}
+
 private struct StepChips: View {
-  let names: [String]
-  let states: [PlayStepState]
-  let xs: [Double]
+  let chips: [PlacedChip]
 
   var body: some View {
     ZStack(alignment: .leading) {
-      ForEach(names.indices, id: \.self) { index in
-        if !names[index].isEmpty, states[index] != .hidden {
-          StepChip(name: names[index], state: states[index])
-            .frame(width: xs[index + 1] - xs[index] - 6)
-            .offset(x: xs[index] + 3)
-        }
+      ForEach(chips) { chip in
+        StepChip(name: chip.name, state: chip.state)
+          .frame(width: chip.width - 6)
+          .offset(x: chip.x + 3)
       }
     }
-    .frame(width: xs.last ?? 0, alignment: .leading)
     .frame(width: 0, alignment: .leading)
   }
 }
@@ -158,7 +186,7 @@ struct TabTrack: View {
   private static let markRoom = 24.0
   private static let inset = 20.0
 
-  let session: PlaySession
+  let moment: PlayMoment
   let strings: Int
   let width: Double
 
@@ -166,14 +194,14 @@ struct TabTrack: View {
   @ScaledMetric(relativeTo: .title3) private var textScale = 1.0
 
   var body: some View {
-    let part = session.part
+    let part = moment.part
     let steps = part.sequence
     let beats = steps.beats
-    let scale = min(textScale, 1.5) * (width >= 640 ? 1.3 : 1)
+    let scale = min(textScale, 1.5) * (width >= PlayTrackSize.wide ? PlayTrackSize.larger : 1)
     let row = 24 * scale
     let unit = 44 * scale / min(1, steps.map(\.beats).min() ?? 1)
     let layout = PlayStripLayout(beats: beats, xs: beats.map { $0 * unit })
-    let states = session.stepStates
+    let states = moment.states
     let first = Self.markRoom + 14 * scale
     let y = { (string: Int) in first + Double(strings - 1 - string) * row }
     let start = part.pickup.map { Double(part.beatsPerBar) - $0 } ?? 0
@@ -182,7 +210,7 @@ struct TabTrack: View {
         && (beats[$0] + start).truncatingRemainder(dividingBy: Double(part.beatsPerBar)) == 0
     }
 
-    PlayTrack(session: session, layout: layout, width: width, countsOver: true) { offset in
+    PlayTrack(moment: moment, layout: layout, width: width, countsOver: true) { offset in
       Canvas { context, size in
         let faint = GraphicsContext.Shading.color(Color(.foreground).opacity(0.2))
 
@@ -253,23 +281,23 @@ struct TabTrack: View {
 struct StaffTrack: View {
   private static let markRoom = 24.0
 
-  let session: PlaySession
+  let moment: PlayMoment
   let width: Double
 
   @State private var written = WrittenPart()
 
   var body: some View {
-    let part = session.part
-    let space = width < 640 ? 11.6 : 16.0
+    let part = moment.part
+    let space = width < PlayTrackSize.wide ? 11.6 : 16.0
     let drawing = written.drawing(of: part, space: space)
     let beats = part.sequence.beats
     let layout = PlayStripLayout(
       beats: beats, xs: (drawing.centers + [drawing.end]).map(Double.init))
-    let states = session.stepStates
+    let states = moment.states
     // The staff with a ledger line or two on each side.
     let above = Self.markRoom + space * 3.5
 
-    PlayTrack(session: session, layout: layout, width: width, countsOver: true) { offset in
+    PlayTrack(moment: moment, layout: layout, width: width, countsOver: true) { offset in
       Canvas { context, size in
         context.translateBy(x: offset, y: 0)
         let shown = CGRect(
@@ -343,14 +371,17 @@ struct SungTrack: View {
   /// Room above the highest note and under the lowest, to see how far off a voice is.
   private static let room = 3
 
-  let set: PlaySet
+  let moment: PlayMoment
+  /// The learner's steady pitch now.
+  let pitch: () -> Double?
   let size: CGSize
 
-  @ScaledMetric(relativeTo: .title3) private var scale = 1.0
+  @ScaledMetric(relativeTo: .title3) private var textScale = 1.0
 
   var body: some View {
-    let session = set.session
-    let steps = session.part.sequence
+    let isWide = size.width >= PlayTrackSize.wide
+    let scale = textScale * (isWide ? PlayTrackSize.larger : 1)
+    let steps = moment.steps
     let beats = steps.beats
     let unit = Self.shortest * scale / min(1, steps.map(\.beats).min() ?? 1)
     let layout = PlayStripLayout(beats: beats, xs: beats.map { $0 * unit })
@@ -361,36 +392,33 @@ struct SungTrack: View {
     let height = { (midi: Double) in
       min(max((highest - midi) / span, 0), 1) * size.height
     }
-    let states = session.stepStates
+    let chips = PlacedChip.all(of: moment, on: layout)
 
     ZStack(alignment: .topLeading) {
-      PlayTrack(session: session, layout: layout, width: size.width) { offset in
+      PlayTrack(moment: moment, layout: layout, width: size.width) { offset in
         ZStack(alignment: .topLeading) {
-          ForEach(steps.indices, id: \.self) { index in
-            if let midi = steps[index].midis().first, states[index] != .hidden {
-              StepChip(name: steps[index].name, state: states[index])
-                .typeStyle(.stepHeading.weight(.semibold))
-                .frame(width: layout.xs[index + 1] - layout.xs[index] - 4, height: 40 * scale)
-                .offset(x: layout.xs[index] + 2, y: height(Double(midi)) - 20 * scale)
-            }
+          ForEach(chips) { chip in
+            StepChip(name: chip.name, state: chip.state)
+              .typeStyle(isWide ? .pageTitle : .stepHeading.weight(.semibold))
+              .frame(width: chip.width - 4, height: 40 * scale)
+              .offset(x: chip.x + 2, y: height(Double(chip.midi ?? lowest)) - 20 * scale)
           }
         }
-        .frame(width: layout.width, height: size.height, alignment: .topLeading)
-        .frame(width: 0, alignment: .leading)
+        .frame(width: 0, height: size.height, alignment: .topLeading)
         .offset(x: offset)
       }
 
-      if session.stage == .playing, !session.isAlong, !session.isSounding {
-        let target = steps.indices.contains(session.step) ? steps[session.step].midis().first : nil
+      if moment.stage == .playing, !moment.isAlong, !moment.isSounding {
+        let target = steps.indices.contains(moment.step) ? steps[moment.step].midis().first : nil
         let x =
-          session.timeline == nil
-          ? layout.resting(step: session.step, in: size.width) + layout.xs[session.step]
+          moment.timeline == nil
+          ? layout.resting(step: moment.step, in: size.width) + layout.xs[moment.step]
             + Self.shortest * scale / 2
           : PlayStripLayout.line(in: size.width)
 
         TimelineView(.animation) { _ in
-          if let sung = set.pitch {
-            let own = sung - Double(session.work.transpose ?? 0)
+          if let sung = pitch() {
+            let own = sung - Double(moment.transpose)
             // Any octave counts, so a low voice meets the same line as a high one.
             let near = own - 12 * ((own - Double(target ?? lowest)) / 12).rounded()
             Circle()

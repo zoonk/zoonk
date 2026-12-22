@@ -34,7 +34,7 @@ private struct PlayExplore: View {
     MusicCanvas(audio: sound.audio) {
       if steps.indices.contains(picked), let position = steps[picked].position {
         HStack(spacing: 12) {
-          Text(verbatim: steps[picked].name)
+          NoteName(name: steps[picked].name)
             .typeStyle(.momentReadout)
             .accessibilityLabel(steps[picked].spokenName)
             .accessibilityValue(steps[picked].spokenPosition(on: score.instrument.drawing))
@@ -67,6 +67,7 @@ private struct PlayExplore: View {
         }
       }
     }
+    .followsLeftHanded()
     .onDisappear { sound.audio.close() }
   }
 
@@ -78,22 +79,23 @@ private struct PlayExplore: View {
     let lowest = heights.min() ?? 0
 
     return FlowLayout(spacing: 8, alignment: .bottom) {
-      ForEach(steps.indices, id: \.self) { index in
+      ForEach(Array(zip(steps, heights).enumerated()), id: \.offset) { index, item in
+        let (step, height) = item
         Button {
           picked = index
           hear(index)
         } label: {
           StepChip(
-            name: steps[index].name, state: index == picked ? .now : .ahead, fill: .boxBackground
+            name: step.name, state: index == picked ? .now : .ahead, fill: .boxBackground
           )
           .typeStyle(.stepHeading.weight(.semibold))
           .frame(width: chip, height: chip * 0.86)
           .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(steps[index].spokenName)
+        .accessibilityLabel(step.spokenName)
         .accessibilityAddTraits(index == picked ? .isSelected : [])
-        .padding(.bottom, Double(heights[index] - lowest) * 12)
+        .padding(.bottom, Double(height - lowest) * 12)
       }
     }
     .environment(\.layoutDirection, .leftToRight)

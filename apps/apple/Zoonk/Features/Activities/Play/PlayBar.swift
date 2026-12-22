@@ -17,18 +17,18 @@ private struct PlayBarActions: View {
     let session = set.session
 
     if session.stage == .paused || session.stage == .idle {
-      if !session.isAlong {
+      if !session.work.isAlong {
         Button {
           set.playAlong()
         } label: {
-          Text(PlayWords.playAlong)
+          Text(PlayWords(set.score).playAlong)
         }
         .buttonStyle(.outline)
         .disabled(set.isOpening)
       }
 
       BusyButton(isBusy: set.isOpening) {
-        set.start(along: session.isAlong)
+        set.start(along: session.work.isAlong)
       } label: {
         TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
       }
@@ -123,25 +123,53 @@ private struct PlayLevels: View {
   }
 }
 
-enum PlayWords {
-  static let playAlong = LocalizedStringResource(
-    "Play along", table: "ActivitiesPlay",
-    comment: "The app plays the tune and the learner plays with it; nothing is listened to.")
+/// What a set calls playing: a singer sings.
+struct PlayWords {
   static let again = LocalizedStringResource(
     "playAgain", defaultValue: "Again", table: "ActivitiesPlay",
     comment: "Button after playing a set of tunes: plays the whole set once more.")
-  static let played = LocalizedStringResource(
-    "What you played", table: "ActivitiesPlay",
-    comment: "Over the notes the learner just played on their instrument.")
-  static let playedAlong = LocalizedStringResource(
-    "You played along", table: "ActivitiesPlay",
-    comment: "Over the notes of a set the app played while the learner joined in.")
+
+  private let isSung: Bool
+
+  init(_ score: PlayScore) {
+    isSung = score.instrument.drawing == .height
+  }
+
+  var playAlong: LocalizedStringResource {
+    isSung
+      ? LocalizedStringResource(
+        "Sing along", table: "ActivitiesPlay",
+        comment: "The app plays the tune and the learner sings with it; nothing is listened to.")
+      : LocalizedStringResource(
+        "Play along", table: "ActivitiesPlay",
+        comment: "The app plays the tune and the learner plays with it; nothing is listened to.")
+  }
+
+  /// Over the set's notes once it's done.
+  func done(listened: Bool) -> LocalizedStringResource {
+    switch (isSung, listened) {
+    case (true, true):
+      LocalizedStringResource(
+        "What you sang", table: "ActivitiesPlay", comment: "Over the notes the learner just sang.")
+    case (true, false):
+      LocalizedStringResource(
+        "You sang along", table: "ActivitiesPlay",
+        comment: "Over the notes of a set the app played while the learner sang with it.")
+    case (false, true):
+      LocalizedStringResource(
+        "What you played", table: "ActivitiesPlay",
+        comment: "Over the notes the learner just played on their instrument.")
+    case (false, false):
+      LocalizedStringResource(
+        "You played along", table: "ActivitiesPlay",
+        comment: "Over the notes of a set the app played while the learner joined in.")
+    }
+  }
 }
 
 /// What a set adds to its screen's "…".
 struct PlayMenuItems: View {
-  @AppStorage(LeftHanded.key) private var isLeftHanded = false
-
+  @Environment(SettingsStore.self) private var settings: SettingsStore?
   let set: PlaySet
 
   var body: some View {
@@ -153,14 +181,20 @@ struct PlayMenuItems: View {
       }
     ) {
       Label {
-        Text(PlayWords.playAlong)
+        Text(PlayWords(set.score).playAlong)
       } icon: {
         Image(systemName: "mic.slash")
       }
     }
 
     if set.hasStrings {
-      Toggle(isOn: $isLeftHanded) {
+      Toggle(
+        isOn: Binding {
+          settings?.preferences.value?.leftHanded ?? false
+        } set: { next in
+          Task { await settings?.updatePreferences(.leftHanded(next)) }
+        }
+      ) {
         Label {
           Text(
             "Left-handed", tableName: "ActivitiesPlay",
@@ -216,7 +250,7 @@ struct PlaySetScreen: View {
         if set.session.stage.isRunning {
           set.pause()
         } else {
-          set.start(along: set.session.isAlong)
+          set.start(along: set.session.work.isAlong)
         }
       }
   }
@@ -237,7 +271,8 @@ struct PlayBridgePicture: View {
         if let first, let position = first.position {
           PlayStepName(name: first.name, size: CGSize(width: 130, height: 56))
           InstrumentPosition(drawing: score.instrument.drawing, position: position)
-            .frame(maxHeight: 180)
+            .frame(height: isTall ? 176 : nil)
+            .fixedSize(horizontal: false, vertical: !isTall)
         }
       }
       .padding(18)
@@ -251,12 +286,17 @@ struct PlayBridgePicture: View {
       }
     }
     .frame(maxWidth: 448)
+    .padding(.bottom, 4)
     .overlay(alignment: .bottom) {
       Rectangle().fill(.border).frame(height: 4)
     }
     .frame(maxWidth: .infinity)
     .padding(.top, 16)
     .accessibilityHidden(true)
+  }
+
+  private var isTall: Bool {
+    if case .holes = score.instrument.drawing { true } else { false }
   }
 
   private var waves: some View {

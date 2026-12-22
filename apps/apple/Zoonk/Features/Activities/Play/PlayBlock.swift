@@ -49,6 +49,7 @@ struct PlayBlock: View {
           Double(current) / Double(max(score.parts.count, 1)),
           format: .percent.precision(.fractionLength(0))))
     )
+    .followsLeftHanded()
     .onAppear {
       let draft = PlayBlockDraft(blockID: detail.block.id)
       set.onWork = { draft.keep($0) }
@@ -88,7 +89,7 @@ struct PlayBlock: View {
       PlayBridgePicture(score: score)
     } actions: {
       PracticeActionRow {
-        PracticeSecondaryButton(title: PlayWords.playAlong, icon: nil) { start(along: true) }
+        PracticeSecondaryButton(title: PlayWords(score).playAlong, icon: nil) { start(along: true) }
         PracticeMainButton(
           title: LocalizedStringResource(
             "Start", table: "Player", comment: "[start-button] Starts a practice")
@@ -108,7 +109,7 @@ struct PlayBlock: View {
         ? BarNote(LocalizedStringResource("Something went wrong. Try again.", table: "Player"))
         : nil
     ) {
-      Text(work.listened ? PlayWords.played : PlayWords.playedAlong)
+      Text(PlayWords(score).done(listened: work.listened))
         .typeStyle(.pageTitle)
         .accessibilityAddTraits(.isHeader)
       PlayedStrips(score: score, marks: work.marks)

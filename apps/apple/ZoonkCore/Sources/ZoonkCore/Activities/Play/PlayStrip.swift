@@ -8,17 +8,40 @@ public enum PlayStepState: Hashable, Sendable {
   case hidden
 }
 
+/// The part under way at one moment. Views draw from it instead of the session, which can be on
+/// the next part, with fewer steps, before all of them have caught up.
+public struct PlayMoment: Equatable, Sendable {
+  public let isAlong: Bool
+  public let isSounding: Bool
+  public let part: PlayScore.Part
+  public let partIndex: Int
+  public let stage: PlaySession.Stage
+  /// One per step. The one marked now is always the one shown large.
+  public let states: [PlayStepState]
+  public let step: Int
+  /// The part's steps in the order they're played.
+  public let steps: [PlayStep]
+  public let timeline: PlayTimeline?
+  public let transpose: Int
+
+  /// The step shown large; nil for a part of nothing but rests.
+  public var shown: PlayStep? { steps.shown(at: step).map { steps[$0] } }
+}
+
 extension PlaySession {
-  /// One state per step of the part. The one marked now is always the one shown large.
-  public var stepStates: [PlayStepState] {
+  public var moment: PlayMoment {
     let steps = part.sequence
     let shown = steps.shown(at: step)
-
-    return steps.indices.map { index in
+    let states = steps.indices.map { index -> PlayStepState in
       if let timeline, index < timeline.from { return .hidden }
       if marks.indices.contains(index) { return .played(marks[index]) }
       return index == shown ? .now : .ahead
     }
+
+    return PlayMoment(
+      isAlong: isAlong, isSounding: isSounding, part: part, partIndex: work.part, stage: stage,
+      states: states, step: step, steps: steps, timeline: timeline,
+      transpose: work.transpose ?? 0)
   }
 }
 

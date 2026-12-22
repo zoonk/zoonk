@@ -168,7 +168,7 @@ final class PlaySet {
     let isRunning = stage.isRunning
     UIApplication.shared.isIdleTimerDisabled = isRunning
 
-    if !isRunning || session.isAlong {
+    if !isRunning || session.work.isAlong {
       microphone.close()
     }
 
