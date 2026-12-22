@@ -69,21 +69,21 @@ async function teamCourse() {
   return { answer, organizationId, owner, teammate };
 }
 
-/** Someone partway through the first lesson who missed a question and asked about it. */
+/** Someone partway through the first lesson who missed a question, asked about it and practiced. */
 async function studied({
   lessonId,
   stepId,
   userId,
-}: {
-  lessonId: string;
-  stepId: string;
-  userId: string;
-}) {
-  const session = await studySessionFixture({ userId });
+}: Record<"lessonId" | "stepId" | "userId", string>) {
+  const { id: goalId } = await prisma.goal.findFirstOrThrow({ where: { userId } });
+  const session = await studySessionFixture({ goalId, userId });
+  const block = { payload: { title: SECRET }, sessionId: session.id };
 
   await Promise.all([
-    studySessionBlockFixture({ lessonId, payload: { title: SECRET }, sessionId: session.id }),
+    studySessionBlockFixture({ ...block, lessonId, position: 0 }),
+    studySessionBlockFixture({ ...block, position: 1 }),
     learningEventFixture({ contentIds: { lessonId }, titleSnapshot: SECRET, userId }),
+    learningEventFixture({ goalId, titleSnapshot: SECRET, userId }),
     prisma.mistake.create({ data: { snapshot: { question: SECRET }, stepId, userId } }),
     prisma.lessonQuestionThread.create({ data: { libraryLessonId: lessonId, userId } }),
   ]);
@@ -196,16 +196,16 @@ describe(startTeamCourse, () => {
     // The time and score of what they did stay; the team's words in it don't.
     await expect(readHistory(teammate.user.id)).resolves.toStrictEqual({
       mistakes: 0,
-      sessionTitles: [""],
+      sessionTitles: [null, null],
       threads: 0,
-      titles: [null],
+      titles: [null, null],
     });
 
     await expect(readHistory(owner.id)).resolves.toStrictEqual({
       mistakes: 1,
-      sessionTitles: [SECRET],
+      sessionTitles: [SECRET, SECRET],
       threads: 1,
-      titles: [SECRET],
+      titles: [SECRET, SECRET],
     });
 
     await signInAs(teammate.user);

@@ -9,39 +9,54 @@ type Leaving = { organizationId: string; userIds: readonly string[] };
 /**
  * A person's own history copies the question they missed, the lesson's title and what they asked
  * about its screens, so it reads the same after an edit. Those copies are still the team's words.
+ * Practice and reviews name no lesson, so the plan they were done in finds them.
  */
 async function forgetTeamWords(
   tx: TransactionClient,
-  { organizationId, userIds }: Leaving,
+  { goalIds, organizationId, userIds }: Leaving & { goalIds: string[] },
 ): Promise<void> {
   const userId = { in: [...userIds] };
   const item = { organizationId, teamOnly: true };
-  const lesson = { organizationId, ownerId: null, visibility: "private" } as const;
+  const own = { organizationId, ownerId: null, visibility: "private" } as const;
 
-  await tx.mistake.deleteMany({ where: { OR: [{ item }, { step: { lesson } }], userId } });
-
-  await tx.lessonQuestionThread.deleteMany({
-    where: { OR: [{ item }, { libraryLesson: lesson }, { chapter: lesson }], userId },
+  // oxlint-disable-next-line zoonk/visible-mistakes -- One still hidden, such as a mock's, holds the team's words too.
+  const mistakes = await tx.mistake.findMany({
+    select: { id: true },
+    where: { OR: [{ item }, { skill: own }, { step: { lesson: own } }], userId },
   });
 
-  await tx.$executeRaw`
-    UPDATE study_session_blocks block
-    SET payload = jsonb_set(block.payload, '{title}', '""')
-    FROM study_sessions session, library_lessons lesson
-    WHERE session.user_id = ANY(${userIds}::uuid[])
-      AND session.id = block.session_id AND lesson.id = block.lesson_id
-      AND lesson.organization_id = ${organizationId}::uuid AND lesson.owner_id IS NULL
-      AND lesson.visibility = 'private' AND block.payload ? 'title'
-  `;
+  // A lesson someone asked for about a mistake is written from it, and its skill has the mistake's id.
+  const mistakeId = { in: mistakes.map((mistake) => mistake.id) };
+
+  await tx.lesson.deleteMany({
+    where: { ownerId: userId, skills: { some: { skill: { id: mistakeId, ownerId: userId } } } },
+  });
+
+  await tx.skill.deleteMany({ where: { id: mistakeId, ownerId: userId } });
+  await tx.mistake.deleteMany({ where: { id: mistakeId } });
+
+  await tx.lessonQuestionThread.deleteMany({
+    where: { OR: [{ item }, { libraryLesson: own }, { chapter: own }], userId },
+  });
+
+  await tx.studySessionBlock.updateMany({
+    data: { canDo: null, payload: {} },
+    where: { OR: [{ lesson: own }, { session: { goalId: { in: goalIds } } }], session: { userId } },
+  });
 
   await tx.$executeRaw`
     UPDATE learning_events event
     SET title_snapshot = NULL
-    FROM library_lessons lesson
-    WHERE event.user_id = ANY(${userIds}::uuid[])
-      AND lesson.id::text = event.content_ids->>'lessonId'
-      AND lesson.organization_id = ${organizationId}::uuid AND lesson.owner_id IS NULL
-      AND lesson.visibility = 'private'
+    WHERE event.user_id = ANY(${userIds}::uuid[]) AND event.title_snapshot IS NOT NULL
+      AND (
+        event.goal_id = ANY(${goalIds}::uuid[])
+        OR EXISTS (
+          SELECT 1 FROM library_lessons lesson
+          WHERE lesson.id::text = event.content_ids->>'lessonId'
+            AND lesson.organization_id = ${organizationId}::uuid AND lesson.owner_id IS NULL
+            AND lesson.visibility = 'private'
+        )
+      )
   `;
 }
 
@@ -53,9 +68,13 @@ async function forgetTeamWords(
 export async function endTeamStudy(tx: TransactionClient, leaving: Leaving): Promise<void> {
   const { organizationId, userIds } = leaving;
 
-  await tx.goal.deleteMany({
+  const goals = await tx.goal.findMany({
+    select: { id: true },
     where: { organizationId, primaryCourse: TEAM_COURSE, userId: { in: [...userIds] } },
   });
 
-  await forgetTeamWords(tx, leaving);
+  const goalIds = goals.map((goal) => goal.id);
+
+  await forgetTeamWords(tx, { ...leaving, goalIds });
+  await tx.goal.deleteMany({ where: { id: { in: goalIds } } });
 }
