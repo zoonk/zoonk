@@ -1118,6 +1118,9 @@ importers:
       '@zoonk/e2e':
         specifier: workspace:*
         version: link:../../packages/e2e
+      '@zoonk/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@zoonk/testing':
         specifier: workspace:*
         version: link:../../packages/testing

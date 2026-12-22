@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Esta página não carregou"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Tentar de novo"
+
+#: src/app/[host]/[lang]/page.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr ""

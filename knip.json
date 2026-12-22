@@ -62,6 +62,10 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
+    "apps/sites": {
+      "entry": [".eloqnt/config.ts"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+    },
     "packages/i18n": {
       "entry": ["src/translations/{align,check-cli,extract-all,space-catalogs}.ts!"]
     },
