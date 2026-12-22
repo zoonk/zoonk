@@ -1,6 +1,10 @@
 import { getAllMessages } from "@/i18n/messages";
 import { SiteProvider } from "@/lib/site-provider";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
+import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
+import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
+import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { routing } from "@zoonk/learner-web/i18n/routing";
@@ -12,7 +16,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { host } from "next/root-params";
 import { Suspense } from "react";
-import "../../globals.css";
+import "../../base.css";
+import "../../site.css";
 
 export const ensureStatic = "shell";
 
@@ -62,6 +67,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
 
   return (
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
+      <head>
+        <SignedInHintScript />
+        <UsageNoticeScript />
+      </head>
       <body className="font-sans antialiased">
         <Toaster />
         <NextIntlClientProvider
@@ -73,6 +82,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
             <SiteFrame>{children}</SiteFrame>
           </Suspense>
         </NextIntlClientProvider>
+        <AuthChangeReload />
+        <Suspense fallback={null}>
+          <LearnerSummarySync />
+        </Suspense>
       </body>
     </html>
   );

@@ -4,7 +4,7 @@ import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { useRouter } from "../i18n/navigation";
 
 const OPEN_RETRY_MS = 2000;
-/** Main's read can trail the API's for a moment; past this, Start tries again rather than refreshing forever. */
+/** The app's read can trail the API's for a moment; past this, Start tries again rather than refreshing forever. */
 const OPEN_PATIENCE_MS = 20_000;
 
 /** The wait is measured until the lesson is ready; it opens once the learner moves on. */

@@ -206,7 +206,11 @@ const fixInclude = {
 } as const;
 
 function findFixes(where: { batchId: string } | { id: string }) {
-  return prisma.contentFix.findMany({ include: fixInclude, orderBy: { id: "asc" }, where });
+  return prisma.contentFix.findMany({
+    include: fixInclude,
+    orderBy: { id: "asc" },
+    where: { ...where, organizationId: null },
+  });
 }
 
 type FixRow = Awaited<ReturnType<typeof findFixes>>[number];

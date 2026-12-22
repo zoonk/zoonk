@@ -37,12 +37,15 @@ type RebuildWork = { audience?: GoalAudienceChoice; graphSaved: boolean } | "mis
 async function claimRebuild({
   covered,
   goalId,
+  organizationId,
   repair,
   transaction,
   viewer,
 }: {
   covered: boolean;
   goalId: string;
+  /** The company the goal started with, whose day a guest spends from. */
+  organizationId: string | null;
   repair: boolean;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
@@ -66,6 +69,7 @@ async function claimRebuild({
     const { decision } = await claimUsageInWrite({
       costMicros,
       kind: "assist",
+      subject: { goalId },
       targetId: randomUUID(),
       transaction,
       viewer,
@@ -78,12 +82,7 @@ async function claimRebuild({
 
   if (
     viewer.isGuest &&
-    !(await claimGuestSpend({
-      costMicros,
-      now,
-      organizationId: viewer.organizationId,
-      transaction,
-    }))
+    !(await claimGuestSpend({ costMicros, now, organizationId, transaction }))
   ) {
     return { status: "signUpRequired" };
   }
@@ -148,7 +147,7 @@ export async function admitGoalRebuild({
 
       const [goal, viewer] = await Promise.all([
         tx.goal.findUnique({
-          select: { planRevealedAt: true },
+          select: { organizationId: true, planRevealedAt: true },
           where: { id: goalId, kind: { not: "explain" }, userId },
         }),
         getEntitlementViewerFor(userId, tx),
@@ -162,6 +161,7 @@ export async function admitGoalRebuild({
         ? await claimRebuild({
             covered: goal.planRevealedAt === null,
             goalId,
+            organizationId: goal.organizationId,
             repair: isRepairRebuild(input),
             transaction: tx,
             viewer,

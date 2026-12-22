@@ -14,7 +14,7 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { ReadyLessons } from "../components/learn/ready-lessons";
 import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
@@ -282,7 +282,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 /** What's next in the goal, or the questions of a stop that's under way. */
 export function SessionPage({ searchParams }: Props) {
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <Suspense
         fallback={
           <SessionMain>
@@ -294,6 +294,6 @@ export function SessionPage({ searchParams }: Props) {
           <SessionContent searchParams={searchParams} />
         </StoryHostView>
       </Suspense>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }

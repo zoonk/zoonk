@@ -77,7 +77,7 @@ type SponsoredClaim = {
   viewer: EntitlementViewer;
 };
 
-export function findClaimSponsor({
+function findClaimSponsor({
   kind,
   now,
   subject,

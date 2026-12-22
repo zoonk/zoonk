@@ -165,7 +165,7 @@ async function loadAnswerPrompt(
     }),
     prisma.product.findMany({
       select: { id: true, name: true },
-      where: { id: { in: productIds } },
+      where: { archivedAt: null, id: { in: productIds } },
     }),
   ]);
 

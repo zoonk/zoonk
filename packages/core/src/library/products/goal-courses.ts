@@ -14,7 +14,7 @@ async function findKnownProductId(nameKey: string): Promise<string | null> {
   const products = await prisma.product.findMany({
     select: { id: true },
     take: 2,
-    where: whereProductNamed(nameKey),
+    where: { archivedAt: null, ...whereProductNamed(nameKey) },
   });
 
   const [only] = products;

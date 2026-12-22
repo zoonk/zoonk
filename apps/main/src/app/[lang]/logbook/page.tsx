@@ -4,7 +4,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { LogbookScreen, LogbookSkeleton } from "@zoonk/learn/week/logbook-screen";
 import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
-import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { type Metadata } from "next";
@@ -39,14 +39,14 @@ async function LogbookContent() {
   }
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <LogbookScreen
         hrefs={{ close: "/buddy", collection: "/collection", start: "/today" }}
         // A guest has no name of their own: their placeholder would read "What a week, Guest!".
         learnerName={(!session?.user.isAnonymous && session?.user.name.split(" ")[0]) || null}
         recap={result.recap}
       />
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

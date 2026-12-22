@@ -1,7 +1,9 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
+import { type FixScope } from "../_utils/fix-scope";
 import { type Json } from "../_utils/resolved-change";
+import { productNameProblem, productWebsiteProblem } from "./company-products";
 import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
@@ -32,14 +34,57 @@ function keyProblem({ name, row }: { name: Json | undefined; row: Record<string,
     : null;
 }
 
+async function companyProductProblem(
+  db: TransactionClient,
+  {
+    id,
+    next,
+    organizationId,
+    row,
+  }: { id: string; next: Record<string, Json>; organizationId: string; row: Record<string, Json> },
+) {
+  const [current, website] = [text.parse(row.website), text.parse(next.website)];
+
+  return (
+    (await productNameProblem(db, { id, name: text.parse(next.name), organizationId })) ??
+    (current === website
+      ? null
+      : await productWebsiteProblem(db, { current, organizationId, website }))
+  );
+}
+
+/** Research keeps finding a renamed product by the name its pages still use. */
+async function renamed(tx: TransactionClient, { id, name }: { id: string; name?: string }) {
+  if (!name) {
+    return {};
+  }
+
+  const product = await tx.product.findUniqueOrThrow({ where: { id } });
+  const normalizedName = toNameKey(name);
+
+  return normalizedName === product.normalizedName
+    ? {}
+    : {
+        aliases: [
+          ...new Set([
+            ...product.aliases.filter((alias) => alias !== normalizedName),
+            product.normalizedName,
+          ]),
+        ],
+        normalizedName,
+      };
+}
+
 const productFields = { description: text, name: text, website: z.url() };
 
 export const productSet = sharedRowHandler({
+  audience: "everyone",
   fields: productFields,
   load: async (db, id) => {
     const [row, courseIds] = await Promise.all([
       db.product.findUnique({
         select: {
+          archivedAt: true,
           description: true,
           name: true,
           normalizedName: true,
@@ -53,6 +98,7 @@ export const productSet = sharedRowHandler({
 
     return (
       row && {
+        problem: row.archivedAt ? "This product is archived. Restore it first." : undefined,
         roots: { courseIds },
         row: {
           description: row.description,
@@ -68,9 +114,18 @@ export const productSet = sharedRowHandler({
   rules:
     "A product research saved. name may change only its case, spaces and punctuation (research and learners find it by its key). Course titles made from it keep theirs (fix them with Course set); plans studying its courses re-plan at their next planning write.",
   table: sql`products`,
-  validate: (row, next) => keyProblem({ name: next.name, row }),
-  write: (tx, id, values) =>
-    tx.product.update({ data: z.object(productFields).partial().parse(values), where: { id } }),
+  validate: (row, next, { db, id, scope }) =>
+    scope.kind === "company"
+      ? companyProductProblem(db, { id, next, organizationId: scope.organizationId, row })
+      : keyProblem({ name: next.name, row }),
+  write: async (tx, id, values) => {
+    const data = z.object(productFields).partial().parse(values);
+
+    await tx.product.update({
+      data: { ...data, ...(await renamed(tx, { id, ...data })) },
+      where: { id },
+    });
+  },
 });
 
 const releaseFields = {
@@ -132,13 +187,36 @@ export const productReleaseSet = sharedRowHandler({
 
 const brandFields = { description: text, name: text, website: z.url() };
 
-/** Research writes a brand with its measured domain and no members; Better Auth owns every other row. */
+/**
+ * Staff change a brand research wrote, claimed or not; other organizations belong to an account. A
+ * company changes its own.
+ */
+function brandProblem(
+  scope: FixScope,
+  row: { brandSite: unknown; domain: string | null; kind: string },
+  members: number,
+): string | undefined {
+  const written = row.kind === "brand" && row.domain !== null;
+
+  return scope.kind === "company" || (written && (members === 0 || row.brandSite !== null))
+    ? undefined
+    : "Only a brand research wrote (one with a domain, and with a page if it has members) can be fixed; accounts own the rest.";
+}
+
 export const organizationSet = sharedRowHandler({
+  audience: "everyone",
   fields: brandFields,
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const [row, members, courses] = await Promise.all([
       db.organization.findUnique({
-        select: { description: true, domain: true, kind: true, name: true, website: true },
+        select: {
+          brandSite: { select: { id: true } },
+          description: true,
+          domain: true,
+          kind: true,
+          name: true,
+          website: true,
+        },
         where: { id },
       }),
       db.member.count({ where: { organizationId: id } }),
@@ -147,10 +225,7 @@ export const organizationSet = sharedRowHandler({
 
     return (
       row && {
-        problem:
-          row.kind === "brand" && row.domain !== null && members === 0
-            ? undefined
-            : "Only a brand research wrote (one with a domain and no members) can be fixed; accounts own the rest.",
+        problem: brandProblem(scope, row, members),
         roots: { courseIds: courses.map((course) => course.id) },
         row: { description: row.description, name: row.name, website: row.website },
         unit: { id, kind: "organization" },
@@ -159,7 +234,7 @@ export const organizationSet = sharedRowHandler({
   },
   model: "Organization",
   rules:
-    "A brand research wrote (it has a domain and no members). Its slug and domain stay, so course addresses keep working.",
+    "A brand research wrote: it has a domain, and a page if it has members. Its slug and domain stay, so course addresses keep working.",
   table: sql`organizations`,
   write: (tx, id, values) =>
     tx.organization.update({ data: z.object(brandFields).partial().parse(values), where: { id } }),

@@ -8,7 +8,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { getLearnerSession } from "../users/get-session";
 import { claimUsageInTransaction } from "./_utils/claim-usage-in-transaction";
 import { getEntitlementViewer } from "./_utils/entitlement-viewer";
-import { refundGuestSpend } from "./_utils/guest-spend-budget";
+import { findGuestHome, refundGuestSpend } from "./_utils/guest-spend-budget";
 import { lockUsageForViewer } from "./_utils/usage-lock";
 import { getUsagePeriodStarts } from "./_utils/usage-periods";
 import { type UsageDecision } from "./contract";
@@ -219,7 +219,7 @@ export async function releaseUpload(
       await refundGuestSpend({
         costMicros: hold.guestSpendMicros,
         now: hold.createdAt,
-        organizationId: session.site?.organizationId,
+        organizationId: session.site?.organizationId ?? (await findGuestHome(transaction, userId)),
         transaction,
       });
     }

@@ -262,7 +262,9 @@ export const stepSet = defineFixHandler({
     await syncStepCheckQuestion(tx, step);
     await deleteWrittenFromScreens(tx, [stored.id]);
   },
+  audience: "everyone",
   model: "Step",
+  named: ({ id }) => id,
   op: "set",
   planRoots: ({ checkItemId }) => ({ itemIds: checkItemId ? [checkItemId] : [] }),
   proposal: {

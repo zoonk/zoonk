@@ -46,6 +46,7 @@ async function subscribedCompany(days = LIVE_DAYS) {
   await handleCompanyEvent(companyEvent("checkout.session", subscription.id));
 
   const actor = {
+    clientId: "dashboard",
     organizationId,
     role: "owner",
     slug: organization.slug,
@@ -286,6 +287,7 @@ describe("a company's invoices", () => {
     const organizationId = organization.id;
 
     const actor = {
+      clientId: "dashboard",
       organizationId,
       role: "owner",
       slug: organization.slug,

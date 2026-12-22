@@ -3,7 +3,7 @@ import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { PublicMapView } from "@/components/tools/public-map-view";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getSharedMindMap } from "@zoonk/core/mind-maps/public-mind-maps";
-import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -79,11 +79,11 @@ export default function SharedMapPage(props: Props) {
   return (
     <PublicPage phoneStart tone="peach">
       <ClientMessagesProvider scope="learn">
-        <MainLearnProvider>
+        <LearnerProvider>
           <Suspense fallback={<SharedMapSkeleton />}>
             <SharedMapBody {...props} />
           </Suspense>
-        </MainLearnProvider>
+        </LearnerProvider>
       </ClientMessagesProvider>
     </PublicPage>
   );

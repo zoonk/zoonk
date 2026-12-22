@@ -40,6 +40,7 @@ import {
   lockFixPlans,
   lockFixRows,
 } from "../content-fixes/_utils/apply-content-fix";
+import { STAFF_SCOPE } from "../content-fixes/_utils/fix-scope";
 import { type StoredChange, contentFixChangesSchema } from "../content-fixes/contract";
 import { prepareProposedChange } from "../content-fixes/handlers/registry";
 import {
@@ -1989,11 +1990,11 @@ async function lessonEstimateFixCase(): Promise<WriterCase> {
     screen.kind === "workedExample" ? [screen, screen, screen] : [screen],
   );
 
-  const resolved = await prepareProposedChange(prisma, {
-    id: lesson.id,
-    model: "Lesson",
-    setPlan: { ...spec, screens },
-  });
+  const resolved = await prepareProposedChange(
+    prisma,
+    { id: lesson.id, model: "Lesson", setPlan: { ...spec, screens } },
+    STAFF_SCOPE,
+  );
 
   if (!resolved.ok) {
     throw new Error(resolved.problem);
@@ -2024,16 +2025,20 @@ async function lessonScreenItemFixCase(): Promise<WriterCase> {
 
   const { context, correctReason, math, question } = numeric;
 
-  const resolved = await prepareProposedChange(prisma, {
-    id: lesson.id,
-    model: "Lesson",
-    setScreens: {
-      screens: [
-        { kind: "check", numeric: { context, correctReason, math, question }, skillId: skill.id },
-      ],
-      version: 1,
+  const resolved = await prepareProposedChange(
+    prisma,
+    {
+      id: lesson.id,
+      model: "Lesson",
+      setScreens: {
+        screens: [
+          { kind: "check", numeric: { context, correctReason, math, question }, skillId: skill.id },
+        ],
+        version: 1,
+      },
     },
-  });
+    STAFF_SCOPE,
+  );
 
   if (!resolved.ok) {
     throw new Error(resolved.problem);
@@ -2242,7 +2247,7 @@ async function sharedFixCase(model: "Skill" | "ExamBlueprint" | "ItemSet"): Prom
     Skill: { id: skill.id, model: "Skill", set: { name: "Corrected skill" } },
   }[model];
 
-  const prepared = await prepareProposedChange(prisma, proposal);
+  const prepared = await prepareProposedChange(prisma, proposal, STAFF_SCOPE);
 
   if (!prepared.ok) {
     throw new Error(prepared.problem);
@@ -2309,7 +2314,7 @@ async function structureFixCase(
     setSkills: { id: lesson.id, model: "Lesson", setSkills: [other.id] },
   };
 
-  const resolved = await prepareProposedChange(prisma, proposals[operation]);
+  const resolved = await prepareProposedChange(prisma, proposals[operation], STAFF_SCOPE);
 
   if (!resolved.ok) {
     throw new Error(resolved.problem);
@@ -2345,13 +2350,17 @@ async function graphFixCase(): Promise<WriterCase> {
     },
   });
 
-  const resolved = await prepareProposedChange(prisma, {
-    id: row.id,
-    model: "ExamSkillGraph",
-    setGraph: {
-      graph: { ...graph, skills: graph.skills.map((entry) => ({ ...entry, lessons: 2 })) },
+  const resolved = await prepareProposedChange(
+    prisma,
+    {
+      id: row.id,
+      model: "ExamSkillGraph",
+      setGraph: {
+        graph: { ...graph, skills: graph.skills.map((entry) => ({ ...entry, lessons: 2 })) },
+      },
     },
-  });
+    STAFF_SCOPE,
+  );
 
   if (!resolved.ok) {
     throw new Error(resolved.problem);

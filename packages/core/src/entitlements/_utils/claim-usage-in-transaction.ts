@@ -7,7 +7,7 @@ import { admitSponsor, getCompanyCostMicros, toUsageHold } from "./admit-sponsor
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
-import { claimGuestSpend } from "./guest-spend-budget";
+import { claimGuestSpend, findGuestHome } from "./guest-spend-budget";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
@@ -120,13 +120,11 @@ function retriesPaidMessage(existing: UsageRecord | null, revision?: number) {
   );
 }
 
-/** Guests on a company's site, or in a goal started there, spend that company's day. */
+/** Guests on a company's site, or whose goal started there, spend that company's day. */
 async function findGuestSiteId({
-  subject,
   transaction,
   viewer,
 }: {
-  subject?: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<string | null> {
@@ -134,15 +132,7 @@ async function findGuestSiteId({
     return null;
   }
 
-  const goal =
-    subject?.goalId && !viewer.organizationId
-      ? await transaction.goal.findFirst({
-          select: { organizationId: true },
-          where: { id: subject.goalId, userId: viewer.userId },
-        })
-      : null;
-
-  return viewer.organizationId ?? goal?.organizationId ?? null;
+  return viewer.organizationId ?? findGuestHome(transaction, viewer.userId);
 }
 
 function estimateCost({
@@ -236,7 +226,7 @@ export async function claimUsageInTransaction({
     viewer,
   });
 
-  const siteId = await findGuestSiteId({ subject, transaction, viewer });
+  const siteId = await findGuestSiteId({ transaction, viewer });
 
   const costMicros =
     reservedCost ??

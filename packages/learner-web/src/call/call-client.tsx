@@ -6,7 +6,7 @@ import { CallPreview, type Preview } from "@zoonk/learn/language/conversation/ca
 import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
 import { useCallLeave } from "@zoonk/learn/language/conversation/use-call-leave";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { type TutorViewer } from "../components/learn/main-ask-tutor";
+import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { type ConversationClient } from "../conversation/conversation-client";
 import { useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";

@@ -28,5 +28,5 @@ export async function checkMemberChange({
 
   return owners.length === 1 && owners[0]?.id === memberId
     ? ({ problem: "lastOwner", status: "refused" } satisfies BrandActionRefusal)
-    : { ...member.user, role, status: "ready" as const };
+    : { ...member.user, role, status: "ready" as const, userId: member.userId };
 }

@@ -124,6 +124,20 @@ export async function refundGuestSpend({
   `);
 }
 
+/** A guest has one goal, so where it started is whose guest they are: a company's, or zoonk.com's. */
+export async function findGuestHome(
+  transaction: TransactionClient,
+  userId: string,
+): Promise<string | null> {
+  const goal = await transaction.goal.findFirst({
+    orderBy: { createdAt: "desc" },
+    select: { organizationId: true },
+    where: { userId },
+  });
+
+  return goal?.organizationId ?? null;
+}
+
 /**
  * For a call that a feature's own cap admits in the caller's transaction, such as a grade: a
  * guest's also takes from the day all guests share. False means the guest must sign up.
@@ -146,17 +160,10 @@ export async function claimGuestShare({
     return true;
   }
 
-  // A guest has one goal, so where it started is whose guest they are.
-  const goal = await transaction.goal.findFirst({
-    orderBy: { createdAt: "desc" },
-    select: { organizationId: true },
-    where: { userId },
-  });
-
   return claimGuestSpend({
     costMicros,
     now: new Date(),
-    organizationId: goal?.organizationId,
+    organizationId: await findGuestHome(transaction, userId),
     transaction,
   });
 }
