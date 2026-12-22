@@ -76,6 +76,8 @@ struct FocusTest: Decodable, Equatable, Sendable {
 
   struct Checkpoint: Decodable, Equatable, Sendable {
     let focus: Focus?
+    /// Answers given elsewhere left this goal's test nothing to ask.
+    let fromEarlierAnswers: Bool
     /// 0: subjects start from the basics for now.
     let lessonsSkipped: Int
   }

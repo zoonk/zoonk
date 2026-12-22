@@ -53818,7 +53818,7 @@
         "properties": {
           "checkpoint": {
             "nullable": true,
-            "description": "The result so far; null until the learner has a test answer",
+            "description": "The result so far; null until this goal's test has an answer or answers given elsewhere leave it nothing to ask",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTestCheckpoint"
@@ -53876,6 +53876,10 @@
               }
             ]
           },
+          "fromEarlierAnswers": {
+            "type": "boolean",
+            "description": "The learner never answered this goal's test: answers they gave elsewhere, such as for another exam, already settle every subject, so the test has nothing to ask"
+          },
           "lessonsSkipped": {
             "type": "integer",
             "minimum": 0,
@@ -53885,6 +53889,7 @@
         },
         "required": [
           "focus",
+          "fromEarlierAnswers",
           "lessonsSkipped"
         ],
         "additionalProperties": false

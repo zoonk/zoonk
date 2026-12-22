@@ -13,6 +13,7 @@
   "focustest_done": "825264726407a9584d03e7296c1468d83a148a46dd4aa924a42d78787e310347",
   "focustest_find_focus": "7e8fdf87bdc55f5334542bd0de9c238f2ed11bb97e3b2387b3e4d2f1f2404732",
   "focustest_find_start": "12ef0318ecc70339b95ec65b0bf0cf7b0440cfb5edf5afd1a674ce8cc03202a7",
+  "focustest_from_earlier_answers": "a9447132803610f0f06c605665aa5660814d14182ebb19ea1d73f228d539e849",
   "focustest_in_progress": "e29ee4cf02702e58a413e0ba0ee29b2ac3243a5db2755239a4e7979bd73faac9",
   "focustest_listening_not_checked": "9a2351edc8a4e9814aa2ef602d0e6ff78041d9003edaf6ddec133c00987563dc",
   "focustest_many_unknown": "5038315472c6a710a2acd9a556fe6c136fe309dba8c9d2c83e2493ba1b0008fc",
@@ -126,6 +127,8 @@
         <item quantity="many">Ton plan saute %d leçons que tu connais déjà</item>
         <item quantity="other">Ton plan saute %d leçons que tu connais déjà</item>
     </plurals>
+    <!-- Under the Focus test's result when the learner's answers for another exam left it nothing to ask. -->
+    <string name="focustest_from_earlier_answers">Nous avons utilisé tes réponses précédentes, tu n’as donc pas besoin de passer ce test.</string>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Ton plan commence par les bases</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->

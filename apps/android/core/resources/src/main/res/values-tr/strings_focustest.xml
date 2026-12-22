@@ -13,6 +13,7 @@
   "focustest_done": "4ebea856c4563cbe2f4515fa5149a90ebc40b2435d273a794e49c60bca473700",
   "focustest_find_focus": "6930e1d30f1c8369c434e3a3f69157700cb5c6d949d929014e092e00f6d754fc",
   "focustest_find_start": "4cc6a7b681fbce894da16553bcd34b61010786744c14c44f7cdde114a6076d4d",
+  "focustest_from_earlier_answers": "60543312598b2a5d3d156719f5b4a9551dec69b4091fb803fc94c878b6de5d88",
   "focustest_in_progress": "d877ba7505369722b7ff695da9150101d06ce1769fc760e20ee8171cb5d12a6f",
   "focustest_listening_not_checked": "c0f1d8bd4a7768e86ce7f9d76957a19ecc2e5f402995d178e7ae0f01dcc5fba8",
   "focustest_many_unknown": "f09becc5d39542ff0a2d24f286aab90b06be0ec42d4ea9fa67cf3918202bd368",
@@ -121,6 +122,8 @@
         <item quantity="one">Planın zaten bildiğin %d dersi atlıyor</item>
         <item quantity="other">Planın zaten bildiğin %d dersi atlıyor</item>
     </plurals>
+    <!-- Under the Focus test's result when the learner's answers for another exam left it nothing to ask. -->
+    <string name="focustest_from_earlier_answers">Önceki cevaplarını kullandık, bu testi yapmana gerek yok.</string>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Planın temelden başlıyor</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->

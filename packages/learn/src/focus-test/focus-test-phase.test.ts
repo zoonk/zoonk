@@ -56,7 +56,7 @@ function ready(
   };
 }
 
-const CHECKPOINT = { focus: null, lessonsSkipped: 3 };
+const CHECKPOINT = { focus: null, fromEarlierAnswers: false, lessonsSkipped: 3 };
 
 describe(toFocusTestPhase, () => {
   it("invites a learner who hasn't started, with the sitting it would open", () => {

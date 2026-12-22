@@ -767,7 +767,7 @@ describe("an exam goal's Focus test", () => {
     });
 
     await expect(answer({ goalId: goal.id, placement: started })).resolves.toMatchObject({
-      focusTest: { checkpoint: { lessonsSkipped: 0 }, sitting: { answered: 1 } },
+      focusTest: { checkpoint: { fromEarlierAnswers: false }, sitting: { answered: 1 } },
     });
   });
 

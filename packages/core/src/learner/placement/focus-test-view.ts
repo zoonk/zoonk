@@ -279,7 +279,11 @@ export function toFocusTestView({
 
   return {
     checkpoint: hasResult
-      ? { focus: toFocus({ colorFor, plan, rows, subjects }), lessonsSkipped }
+      ? {
+          focus: toFocus({ colorFor, plan, rows, subjects }),
+          fromEarlierAnswers: progress.answers === 0,
+          lessonsSkipped,
+        }
       : null,
     offer: offer && { minutes: offer.minutes, questions: offer.questions },
     sitting: toSitting({ asking, progress }),

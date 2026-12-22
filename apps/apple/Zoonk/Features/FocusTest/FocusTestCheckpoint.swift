@@ -103,8 +103,17 @@ struct FocusTestCheckpoint: View {
 
         if let decision {
           answerLead(decision)
+        } else if focusTest.checkpoint?.fromEarlierAnswers == true {
+          Text(
+            "We used your earlier answers, so you don’t need to take this test.",
+            tableName: "FocusTest",
+            comment:
+              "Under the Focus test's result when the learner's answers for another exam left it nothing to ask"
+          )
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          .listRowSeparator(.hidden)
         }
-
       }
 
       if !rows.isEmpty {

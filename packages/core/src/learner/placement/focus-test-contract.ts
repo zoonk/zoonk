@@ -123,6 +123,12 @@ const focusTestCheckpointSchema = z
     focus: focusTestFocusSchema
       .nullable()
       .meta({ description: "Where the plan should give more time. Null with one subject" }),
+    fromEarlierAnswers: z
+      .boolean()
+      .meta({
+        description:
+          "The learner never answered this goal's test: answers they gave elsewhere, such as for another exam, already settle every subject, so the test has nothing to ask",
+      }),
     lessonsSkipped: countSchema.meta({
       description:
         "The plan's lessons the answers so far skip; 0 when subjects start from the basics for now",
@@ -141,7 +147,10 @@ export const focusTestViewSchema = z
   .object({
     checkpoint: focusTestCheckpointSchema
       .nullable()
-      .meta({ description: "The result so far; null until the learner has a test answer" }),
+      .meta({
+        description:
+          "The result so far; null until this goal's test has an answer or answers given elsewhere leave it nothing to ask",
+      }),
     offer: focusTestOfferSchema
       .nullable()
       .meta({

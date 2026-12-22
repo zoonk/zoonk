@@ -13,6 +13,7 @@
   "focustest_done": "0f29e2d268d2960c2af85521a6d4fcd07ccac69ee5535f8a272aa4703756a80a",
   "focustest_find_focus": "addf167ba07dfc8a0927e003b3287d266fcefe4736b3d1f7bd5e962cc42a7dbb",
   "focustest_find_start": "bacd0b020a0e225518e6c20fe01ff14fff5e96d771522f5bb8eec4e82db24536",
+  "focustest_from_earlier_answers": "bba59daff2cfaba69acedac3ae61a1c9fe1b5fd835a1e4cd9a13e3a6bceb4140",
   "focustest_in_progress": "8c23b916bb5e118779da0ef541f2f61935b6633ac002fd07bc37b473bb7d0bbb",
   "focustest_listening_not_checked": "141257575709504bc32387f471dd00152c86459919137725cd3049d1f0dbbc79",
   "focustest_many_unknown": "37306a91038cc08e639cef8a1da2564b0bf220480b43a7b1f119c39e73cb5698",
@@ -126,6 +127,8 @@
         <item quantity="many">Il tuo piano salta %d lezioni su ciò che sai già</item>
         <item quantity="other">Il tuo piano salta %d lezioni su ciò che sai già</item>
     </plurals>
+    <!-- Under the Focus test's result when the learner's answers for another exam left it nothing to ask. -->
+    <string name="focustest_from_earlier_answers">Abbiamo usato le tue risposte precedenti, quindi non devi fare questo test.</string>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Il tuo piano parte dalle basi</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->

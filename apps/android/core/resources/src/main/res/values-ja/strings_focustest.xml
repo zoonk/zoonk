@@ -13,6 +13,7 @@
   "focustest_done": "3b2296a23999741bfb64e805ca5a95dc09dbc8618728b9a201995a8e3b68eccb",
   "focustest_find_focus": "b7f0560eeba4f27b346cf99f7e7d5afeb12892843b204807095d7e1cf49c91b9",
   "focustest_find_start": "cd3d593fe6d5d1d221cdc7461d68e4167ede2efefe330c98a1661ac849beec61",
+  "focustest_from_earlier_answers": "5876ef7d517ec464b95af5100a27d445f47e3148bb5b2d1607f1ec04abfd15c5",
   "focustest_in_progress": "ee2a6b9fa751dc24f5bb18b254df08bfc7c0750b494bf0b9812af8bed018d47e",
   "focustest_listening_not_checked": "43bb0a2cc06fb426f6a672850a802f68e81b381f92cb0cd134d2efa268d5fc0b",
   "focustest_many_unknown": "8717586a0a36afa1bde0a9e8907b971733625767a2de8eae97b6bdf47dbfd4ff",
@@ -116,6 +117,8 @@
     <plurals name="focustest_title_skips">
         <item quantity="other">学習計画では、もともと知っていた内容の%dレッスンをスキップします</item>
     </plurals>
+    <!-- Under the Focus test's result when the learner's answers for another exam left it nothing to ask. -->
+    <string name="focustest_from_earlier_answers">これまでの回答を使ったため、このテストを受ける必要はありません。</string>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">学習計画は基礎から始まります</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->

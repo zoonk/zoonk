@@ -13,6 +13,7 @@
   "focustest_done": "3be75df3aff4a89bc6b3a4941741c44cf46d2f4dbe300773c8c771ea7f486472",
   "focustest_find_focus": "5bd4993a873d94d3535c1ae97216dfe0e8d92c1a795b636e7fc35fcd534de4a2",
   "focustest_find_start": "1c7f70aee9c72a9b88ae55b81c016cb2ecd1e7fabef54753ceea4f55e64bc7e2",
+  "focustest_from_earlier_answers": "9d6da94a154f817d5d1d6136affed26868c2c7c42e226c66f1a181fc2665e333",
   "focustest_in_progress": "1f7f01706998dcdd93eac23bfaf8533c912667e4c737a4db30f15c78344d5882",
   "focustest_listening_not_checked": "2e1aaf94e9c7e7ea0cb3a10dc89a26e5489a10a56ba5f65341eb0389b3d6d189",
   "focustest_many_unknown": "7daa73f4010885feb8dd640242809df760845ddea34a12b39b72287926014dd8",
@@ -121,6 +122,8 @@
         <item quantity="one">Dein Plan überspringt %d Lektion, die du schon kennst</item>
         <item quantity="other">Dein Plan überspringt %d Lektionen, die du schon kennst</item>
     </plurals>
+    <!-- Under the Focus test's result when the learner's answers for another exam left it nothing to ask. -->
+    <string name="focustest_from_earlier_answers">Wir haben deine vorherigen Antworten verwendet, deshalb musst du diesen Test nicht machen.</string>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Dein Plan beginnt mit den Grundlagen</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->
