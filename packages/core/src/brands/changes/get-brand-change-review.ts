@@ -41,6 +41,8 @@ export type BrandChangeReview = {
   /** This person approved some that a crash left unapplied. */
   finishing: boolean;
   hasPasskey: boolean;
+  /** This person, or their AI, proposed it, so they can take it back. */
+  isYours: boolean;
   organizationId: string;
   proposer: { image: string | null; name: string } | null;
   reason: string;
@@ -49,6 +51,8 @@ export type BrandChangeReview = {
   /** Names what this review shows, so a passkey approves that and nothing newer. */
   reviewed: string;
   status: "ready";
+  /** Someone put back everything it changed. */
+  undone: boolean;
   /** The tool that proposed them, such as Claude; null for a person's own edit. */
   via: string | null;
   /** The changes that can be approved now. */
@@ -78,7 +82,10 @@ export async function getBrandChangeReview({
 }): Promise<BrandRefusal | BrandChangeReview> {
   const fixes = isUuid(batchId)
     ? await prisma.contentFix.findMany({
-        include: { proposer: { select: { image: true, name: true } } },
+        include: {
+          proposer: { select: { image: true, name: true } },
+          revertedBy: { select: { id: true }, where: { status: "applied" } },
+        },
         orderBy: { id: "asc" },
         where: { batchId, organizationId: { not: null } },
       })
@@ -140,6 +147,7 @@ export async function getBrandChangeReview({
     company: { color: company.brandSite?.color ?? null, logo: company.logo, name: company.name },
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
+    isYours: first.proposerId === actor.userId,
     limitReached: await isCompanyFull(organizationId),
     organizationId,
     proposer: first.proposer,
@@ -147,6 +155,7 @@ export async function getBrandChangeReview({
     returnTo: siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
     reviewed: digestReview(actor, waiting),
     status: "ready",
+    undone: fixes.every((fix) => fix.revertedBy.length > 0),
     via: client?.name ?? null,
     waitingIds: waiting.map((fix) => fix.id),
   };

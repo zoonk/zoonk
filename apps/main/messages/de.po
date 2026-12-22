@@ -1796,66 +1796,6 @@ msgid "Approve changes"
 msgstr ""
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "jBwbMK"
-msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "00zzPb"
-msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "FXibMW"
-msgid "Drawing the pictures"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "OwH0bb"
-msgid "{count, plural, one {Change published} other {# changes published}}"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "8UaGIX"
-msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "b3tz2A"
-msgid "Not everything was published"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "ryvaD4"
-msgid "Proposed by {name} via {tool}"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "sxDEJ5"
-msgid "Proposed by {name}"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "w7tf2z"
-msgid "Published"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "O5oLKi"
-msgid "Turned down"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "2Nr7N0"
-msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "J2RR_D"
-msgid "Taken back"
-msgstr ""
-
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr ""
