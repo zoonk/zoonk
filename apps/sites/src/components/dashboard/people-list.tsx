@@ -20,7 +20,7 @@ function PersonRow({ person }: { person: ListedPerson }) {
         <span className="truncate text-sm font-medium">{person.name}</span>
         <span className="text-muted-foreground truncate text-sm">{person.email}</span>
         <span className="text-muted-foreground hidden truncate text-sm lg:block">
-          {person.learning}
+          {person.learning && (person.learning.title ?? t("A personal plan"))}
         </span>
       </span>
       {person.lessons > 0 && (

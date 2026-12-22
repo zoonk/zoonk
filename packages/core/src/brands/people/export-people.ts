@@ -10,7 +10,14 @@ import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
 import { countFinishedLessons } from "./_utils/finished-lessons";
-import { namedPeople } from "./_utils/named-people";
+import {
+  PLAN_NAME_SELECT,
+  type PlanName,
+  namedPeople,
+  sharedGoals,
+  toPlanName,
+  toSharedAccount,
+} from "./_utils/named-people";
 
 const BATCH = 500;
 
@@ -62,7 +69,7 @@ export type ExportedPerson = {
   email: string;
   follows: boolean;
   joinedAt: Date;
-  learning: string | null;
+  learning: PlanName | null;
   lessons: number;
   name: string;
   username: string | null;
@@ -77,9 +84,9 @@ async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerso
             email: true,
             goals: {
               orderBy: { updatedAt: "desc" },
-              select: { displayName: true },
+              select: PLAN_NAME_SELECT,
               take: 1,
-              where: { organizationId },
+              where: sharedGoals(organizationId),
             },
             name: true,
             username: true,
@@ -103,15 +110,19 @@ async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerso
       userIds: rows.map((row) => row.userId),
     });
 
-    for (const { consentedAt, createdAt, followedAt, user, userId } of rows) {
+    for (const row of rows) {
+      const { consentedAt, createdAt, followAgreedAt, followedAt, user, userId } = row;
+      const { email, name, username } = toSharedAccount({ consentedAt, user });
+      const [goal] = user.goals;
+
       yield {
-        email: user.email,
+        email,
         follows: followedAt !== null,
-        joinedAt: consentedAt ?? createdAt,
-        learning: user.goals[0]?.displayName ?? null,
+        joinedAt: consentedAt ?? followAgreedAt ?? createdAt,
+        learning: goal ? toPlanName(goal) : null,
         lessons: lessons.get(userId) ?? 0,
-        name: user.name,
-        username: user.username,
+        name,
+        username,
       };
     }
 

@@ -1371,6 +1371,12 @@ msgid "Build my plan"
 msgstr "Build my plan"
 
 #: src/components/dashboard/people-list.tsx
+#: src/components/dashboard/person-learning.tsx
+msgctxt "4oqkt-"
+msgid "A personal plan"
+msgstr "A personal plan"
+
+#: src/components/dashboard/people-list.tsx
 #: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
@@ -1411,6 +1417,11 @@ msgstr "Asked"
 msgctxt "4E_YOa"
 msgid "Lessons done"
 msgstr "Lessons done"
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "rjSUY7"
+msgid "Follows you since"
+msgstr "Follows you since"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "-eH89J"

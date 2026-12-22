@@ -788,6 +788,35 @@ describe("who a company sees", () => {
     ).resolves.toMatchObject({ status: "notFound" });
   });
 
+  it("tells an AI tool a follower's name and email, and nothing of what they learn", async () => {
+    const own = await scene();
+    const { customer, organizationId } = own;
+
+    await prisma.brandPerson.update({
+      data: { consentedAt: null, followAgreedAt: new Date(), followedAt: new Date() },
+      where: { organizationUser: { organizationId, userId: customer.id } },
+    });
+
+    await connectTool({ organizationId, user: own.owner });
+
+    const [list, person] = await Promise.all([
+      readData("list_people"),
+      readData("get_person", { personId: customer.id }),
+    ]);
+
+    expect(list).toMatchObject({
+      people: [{ [CUSTOMER_TEXT_KEY]: { learning: null }, finishedLessons: 0, id: customer.id }],
+    });
+
+    expect(person).toMatchObject({
+      [CUSTOMER_TEXT_KEY]: { username: null },
+      finishedLessons: 0,
+      following: true,
+      learning: [],
+      wrote: [],
+    });
+  });
+
   it("never shows a course written for one person's own case", async () => {
     const own = await scene();
     const { organizationId } = own;

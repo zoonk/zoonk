@@ -26,6 +26,7 @@ import {
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { recordPlayedClips, wavClip } from "../_test-utils/speech-clips";
+import { verdict as answerFeedback, verdictRisen } from "../_test-utils/verdict-band";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { spokenAnswerStep, teachingStep } from "../preview/preview-steps";
@@ -80,11 +81,18 @@ function spokenTakes(dispute: SpokenTakeRequests["dispute"]) {
 }
 
 function verdict(word: string) {
-  return page.getByRole("region", { name: "Answer feedback" }).filter({ hasText: word });
+  return answerFeedback().filter({ hasText: word });
 }
 
 function iSaidItRight() {
   return page.getByRole("button", { name: "I said it right" });
+}
+
+async function pressISaidItRight() {
+  await expect.element(iSaidItRight()).toBeVisible();
+
+  await verdictRisen();
+  await iSaidItRight().click();
 }
 
 const FAILED_NOTE =
@@ -212,7 +220,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.poll(() => played.map(({ rate }) => rate)).toEqual([1, 0.7]);
 
     await replay.click();
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.element(replay).not.toBeInTheDocument();
 
@@ -299,12 +307,12 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     expect(barNote()).toBe("");
 
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.poll(barNote).toBe(FAILED_NOTE);
     await expect.element(iSaidItRight()).not.toHaveAttribute("aria-busy");
 
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.poll(barNote).toBe(COUNTED_NOTE);
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
@@ -335,7 +343,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.poll(barNote).toBe(FAILED_NOTE);
     await expect.element(iSaidItRight()).toBeVisible();
@@ -352,7 +360,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.poll(barNote).toBe(COUNTED_NOTE);
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
@@ -421,7 +429,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
@@ -456,7 +464,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(verdict("Saved")).not.toBeInTheDocument();
     expect(segments()).toStrictEqual(["wrong"]);
 
-    await iSaidItRight().click();
+    await pressISaidItRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     expect(finish).not.toHaveBeenCalled();
@@ -488,7 +496,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(verdict("Not quite")).toBeVisible();
     await expect.element(page.getByText("steel", { exact: true })).toBeVisible();
 
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.element(verdict("Not counted")).toBeVisible();
     await expect.element(page.getByText(/steel/u)).not.toBeInTheDocument();
@@ -517,7 +525,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     const result = page.getByRole("button", { name: "See result" });
 
@@ -548,7 +556,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     renderSayItAgain({ answer: answerTake, finish, spokenTakes: takes });
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
 
     await expect.element(iSaidItRight()).toHaveAttribute("aria-busy", "true");
 
@@ -586,7 +594,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     );
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
     await sayIt();
 
@@ -624,7 +632,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     renderLessonPlayer({ adapters, lesson });
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
     await sayIt();
 
@@ -657,7 +665,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     );
 
     await sayIt();
-    await iSaidItRight().click();
+    await pressISaidItRight();
     await page.getByRole("button", { name: /^Continue/u }).click();
     await sayIt();
 

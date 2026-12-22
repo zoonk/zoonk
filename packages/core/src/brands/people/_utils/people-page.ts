@@ -2,14 +2,23 @@ import { type BrandPersonWhereInput, prisma } from "@zoonk/db";
 import { LIST_PAGE_SIZE, getPageOffset } from "../../_utils/list-page";
 import { goalsSeenBy } from "../../_utils/team-only";
 import { countFinishedLessons } from "./finished-lessons";
-import { PEOPLE_VIEWS, type PeopleView, namedPeople } from "./named-people";
+import {
+  PEOPLE_VIEWS,
+  PLAN_NAME_SELECT,
+  type PeopleView,
+  type PlanName,
+  namedPeople,
+  sharedGoals,
+  toPlanName,
+  toSharedAccount,
+} from "./named-people";
 
 export type ListedPerson = {
   email: string;
   id: string;
   image: string | null;
   /** What they're learning now. */
-  learning: string | null;
+  learning: PlanName | null;
   lessons: number;
   name: string;
 };
@@ -23,7 +32,8 @@ export async function countUnnamed(organizationId: string): Promise<number> {
       WHERE organization_id = ${organizationId}::uuid AND followed_at IS NOT NULL
       EXCEPT
       SELECT user_id FROM brand_people
-      WHERE organization_id = ${organizationId}::uuid AND consented_at IS NOT NULL
+      WHERE organization_id = ${organizationId}::uuid
+        AND (consented_at IS NOT NULL OR (follow_agreed_at IS NOT NULL AND followed_at IS NOT NULL))
     ) unnamed
   `;
 
@@ -69,16 +79,20 @@ export async function listPeople({
           email: true,
           goals: {
             orderBy: { updatedAt: "desc" },
-            select: { displayName: true },
+            select: PLAN_NAME_SELECT,
             take: 1,
-            where: { organizationId, ...goalsSeenBy({ seesTeam }) },
+            where: { ...sharedGoals(organizationId), ...goalsSeenBy({ seesTeam }) },
           },
           image: true,
           name: true,
         },
       },
     },
-    orderBy: [{ consentedAt: "desc" }, { userId: "asc" }],
+    orderBy: [
+      { consentedAt: { nulls: "last", sort: "desc" } },
+      { followAgreedAt: { nulls: "last", sort: "desc" } },
+      { userId: "asc" },
+    ],
     skip: getPageOffset(page),
     take: LIST_PAGE_SIZE,
     where: foundPeople({ organizationId, search, view }),
@@ -90,12 +104,17 @@ export async function listPeople({
     userIds: rows.map((row) => row.userId),
   });
 
-  return rows.map(({ user, userId }) => ({
-    email: user.email,
-    id: userId,
-    image: user.image,
-    learning: user.goals[0]?.displayName ?? null,
-    lessons: lessons.get(userId) ?? 0,
-    name: user.name,
-  }));
+  return rows.map(({ consentedAt, user, userId }) => {
+    const { email, image, name } = toSharedAccount({ consentedAt, user });
+    const [goal] = user.goals;
+
+    return {
+      email,
+      id: userId,
+      image,
+      learning: goal ? toPlanName(goal) : null,
+      lessons: lessons.get(userId) ?? 0,
+      name,
+    };
+  });
 }
