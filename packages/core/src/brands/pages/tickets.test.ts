@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { importBrandTickets } from "./tickets";
@@ -74,6 +75,15 @@ describe("Ticket imports", () => {
     });
 
     await expect(send()).rejects.toThrow("Model unavailable");
+    await expect(send()).resolves.toStrictEqual({ status: "limited" });
+
+    await prisma.verification.updateMany({
+      data: { expiresAt: new Date(0) },
+      where: {
+        expiresAt: { lt: new Date(Date.now() + MS_PER_HOUR) },
+        identifier: `brand-tickets:${organizationId}`,
+      },
+    });
 
     await expect(send()).resolves.toMatchObject({
       grouped: [{ count: 1, title: "How do I export?" }],

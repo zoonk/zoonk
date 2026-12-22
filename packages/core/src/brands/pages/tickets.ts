@@ -1,9 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { groupBrandTickets } from "@zoonk/ai/tasks/brands/group-brand-tickets";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { safeAsync } from "@zoonk/utils/error";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
@@ -12,8 +11,8 @@ import { withTeamLocked } from "../team/lock-team";
 import { type Ticket, ticketSubjects } from "./ticket-subjects";
 
 const MATCH_LIMIT = 100;
-/** Holds the company's import while it's read. Only one that worked counts for the day. */
-const READING_MINUTES = 5;
+/** One that broke can be tried again after this long, and one that worked the next day. */
+const READING_MINUTES = 2;
 
 async function pageLanguage(tx: TransactionClient, { organizationId, userId }: BrandActor) {
   const site = await tx.brandSite.findUnique({
@@ -139,21 +138,13 @@ export async function importBrandTickets({
   const { importId, language, problems } = admission;
   const { organizationId } = actor;
 
-  const grouping = await safeAsync(() =>
-    groupBrandTickets({
-      analytics: { contentScope: "personal", distinctId: actor.userId },
-      existing: problems.map((problem) => problem.title),
-      language,
-      tickets: sample.tickets.map((ticket) => ticket.text),
-    }),
-  );
+  const { data, provenance } = await groupBrandTickets({
+    analytics: { contentScope: "personal", distinctId: actor.userId },
+    existing: problems.map((problem) => problem.title),
+    language,
+    tickets: sample.tickets.map((ticket) => ticket.text),
+  });
 
-  if (grouping.error) {
-    await prisma.verification.deleteMany({ where: { id: importId } });
-    throw grouping.error;
-  }
-
-  const { data, provenance } = grouping.data;
   const counts = countProblems({ groups: data.groups, problems, tickets: sample.tickets });
 
   return withTeamLocked(organizationId, async (tx) => {

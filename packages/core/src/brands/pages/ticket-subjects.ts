@@ -4,6 +4,9 @@ import { parse } from "csv-parse/sync";
 const MAX_BYTES = 5_000_000;
 const SAMPLE = 100;
 const MAX_LENGTH = 180;
+/** Read before cleaning, so one huge cell costs no more than any other. */
+const MAX_CELL = 500;
+const MAX_NAMES = 12;
 const DELIMITERS = [",", ";", "\t"];
 
 /** What help desks call the column, in the languages we support. */
@@ -32,7 +35,7 @@ const SUBJECT_COLUMNS = new Set([
 ]);
 
 const PERSON_COLUMN =
-  /(?:^|[ -])(?:name|requester|submitter|sender|from|customer|author|contact|nome|cliente|solicitante|nombre|kunde|absender|nom|client|expéditeur|mittente|imię|klient|nadawca|ad|müşteri|gönderen)(?:[ -]|$)|名|様|顧客|送信者|이름|고객|보낸/u;
+  /(?:^|[ -])(?:name|requester|submitter|reporter|sender|user|from|by|assignee|agent|customer|author|contact|nome|cliente|solicitante|nombre|kunde|absender|nom|client|expéditeur|mittente|imię|klient|nadawca|ad|müşteri|gönderen)(?:[ -]|$)|名|様|顧客|送信者|이름|고객|보낸/u;
 
 const CONTACT = /(?:https?:\/\/|www\.)\S+|\S*@\S*/giu;
 /** An order, invoice or phone number. "2FA" and "error 404" say what the problem is, so they stay. */
@@ -68,10 +71,14 @@ function clean(subject: string, names: readonly string[]): string {
 
 function readNames(row: readonly string[], columns: readonly number[]): string[] {
   const words = columns.flatMap(
-    (column) => row[column]?.normalize("NFKC").split(/[^\p{L}]+/u) ?? [],
+    (column) =>
+      row[column]
+        ?.slice(0, MAX_CELL)
+        .normalize("NFKC")
+        .split(/[^\p{L}]+/u) ?? [],
   );
 
-  return [...new Set(words)].filter((word) => word.length >= MIN_NAME_LENGTH);
+  return [...new Set(words)].filter((word) => word.length >= MIN_NAME_LENGTH).slice(0, MAX_NAMES);
 }
 
 /** A file separates its columns the way its first line does most. */
@@ -140,7 +147,7 @@ export function ticketSubjects(csv: string): { tickets: Ticket[]; total: number 
   const tickets = Array.from({ length: read }, (_, position) => {
     const row = found.rows[Math.round((position * (total - 1)) / Math.max(1, read - 1))] ?? [];
     const names = readNames(row, found.people);
-    return { names, text: clean(row[found.index] ?? "", names) };
+    return { names, text: clean((row[found.index] ?? "").slice(0, MAX_CELL), names) };
   }).filter((ticket) => /\p{L}/u.test(ticket.text));
 
   return tickets.length > 0 ? { tickets, total } : null;
