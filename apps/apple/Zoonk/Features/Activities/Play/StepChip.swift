@@ -9,6 +9,8 @@ struct StepChip: View {
   /// Help points at it.
   var isLit = false
 
+  @Environment(\.colorSchemeContrast) private var contrast
+
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
 
@@ -48,7 +50,7 @@ struct StepChip: View {
   }
 
   private var background: Color {
-    if isLit { return .warning }
+    if isLit { return InstrumentPen.light(contrast) }
 
     return switch state {
     case .played(.heard): .success.opacity(0.15)

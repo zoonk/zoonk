@@ -35,6 +35,7 @@ private struct InstrumentCanvas: View, @MainActor Animatable {
   var light: Double
   let draw: (inout InstrumentPen) -> Void
 
+  @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.legibilityWeight) private var legibility
 
   var animatableData: Double {
@@ -50,7 +51,8 @@ private struct InstrumentCanvas: View, @MainActor Animatable {
           let scale = (size.width - Self.overflow * 2) / width
           context.translateBy(x: Self.overflow, y: Self.overflow)
           context.scaleBy(x: scale, y: scale)
-          var pen = InstrumentPen(context: context, legibility: legibility, light: light)
+          var pen = InstrumentPen(
+            context: context, contrast: contrast, legibility: legibility, light: light)
           draw(&pen)
         }
         .padding(-Self.overflow)
@@ -64,6 +66,7 @@ struct InstrumentPen {
   static let lightRoom = 14.0
 
   var context: GraphicsContext
+  let contrast: ColorSchemeContrast
   let legibility: LegibilityWeight?
   /// How strong the light on a place is, as it pulses.
   let light: Double
@@ -112,9 +115,20 @@ struct InstrumentPen {
     }
   }
 
+  /// What help lights up a place with. The role darkens with more contrast, and the marks on it are
+  /// dark, so there it stays pale and has an outline.
+  static func light(_ contrast: ColorSchemeContrast) -> Color {
+    contrast == .increased ? Color(red: 1, green: 0.82, blue: 0.19) : .warning
+  }
+
   /// Lights up a place to play. Every light goes under every mark, so none covers another's.
   func light(_ place: Path) {
-    context.fill(place, with: .color(.warning.opacity(light)))
+    context.fill(place, with: .color(Self.light(contrast).opacity(light)))
+
+    if contrast == .increased {
+      context.stroke(
+        place, with: .color(Color(red: 0.59, green: 0.24, blue: 0).opacity(light)), lineWidth: 3)
+    }
   }
 
   func light(at point: CGPoint, radius: Double = markRadius, room: Double = lightRoom) {
