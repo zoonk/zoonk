@@ -9,6 +9,9 @@ export type BrandFirstStopExpected = {
   chart?: boolean;
 };
 
+const EXPECTATIONS =
+  "The person recognizes their own case in it, with only their own facts and numbers.";
+
 type Case = BrandFirstStopExpected & {
   at: BrandCompanyId;
   helps: readonly string[];
@@ -32,6 +35,7 @@ function toCase({
   const { language: main, products } = BRAND_COMPANIES[at];
 
   return {
+    expectations: EXPECTATIONS,
     expected,
     id,
     userInput: {

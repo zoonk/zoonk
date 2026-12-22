@@ -8,6 +8,7 @@ import {
   type LibraryIdentityVerdict,
   decideLibraryIdentity,
 } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { chunk } from "@zoonk/utils/chunk";
 import { normalizeString } from "@zoonk/utils/string";
 import { BRAND_COMPANIES, type BrandCompanyId } from "../_fixtures/brand-companies";
 import { WORDINGS } from "./wordings";
@@ -18,7 +19,10 @@ type MatchInput = {
   problems: { need: string; words: string }[];
 };
 
-type Asked = Pick<UnderstoodBrandNeed, "outcome" | "searchTerms" | "summary" | "title"> & {
+type Asked = Pick<
+  UnderstoodBrandNeed,
+  "outcome" | "sameAs" | "searchTerms" | "summary" | "title"
+> & {
   need: string;
   /** The first request of the problem it was counted under. */
   problem: number;
@@ -29,6 +33,8 @@ type Asked = Pick<UnderstoodBrandNeed, "outcome" | "searchTerms" | "summary" | "
 export type MatchOutput = { asked: Asked[] };
 
 const MAX_CANDIDATES = 5;
+const MAX_SCORE = 10;
+const MIN_SCORE = 1;
 const STEM_LENGTH = 5;
 
 function toStems(text: string): Set<string> {
@@ -51,41 +57,85 @@ function findCandidates({ asked, need }: { asked: readonly Asked[]; need: Unders
     .slice(0, MAX_CANDIDATES);
 }
 
-/** Everyone asks in turn, as people do, so each is matched with the problems asked before. */
+/** How many people bring something at the same moment: none sees what the others bring. */
+const AT_ONCE = 8;
+
+type Read = Awaited<ReturnType<typeof understandBrandNeed>>;
+
+async function findSame({
+  asked,
+  language,
+  need,
+}: {
+  asked: readonly Asked[];
+  language: string;
+  need: UnderstoodBrandNeed;
+}): Promise<{ problem: number | null; verdicts: Asked["verdicts"] }> {
+  const title = normalizeString(need.title);
+  const exact = asked.find((item) => title !== "" && normalizeString(item.title) === title);
+
+  if (exact || need.sameAs !== "") {
+    return { problem: exact?.problem ?? Number(need.sameAs.slice(1)), verdicts: [] };
+  }
+
+  const { match, verdicts } = await decideLibraryIdentity({
+    candidates: findCandidates({ asked, need }).map(({ index, item }) => ({
+      id: String(index),
+      item: { description: item.summary, title: item.title },
+    })),
+    subject: { item: { description: need.summary, title: need.title }, kind: "problem", language },
+  });
+
+  return { problem: match ? Number(match.id) : null, verdicts };
+}
+
+/** As production does it: each reading sees the problems asked before it, then the judge looks. */
 async function matchProblems({ at, language, model, problems }: MatchInput & { model?: string }) {
   const { company, products } = BRAND_COMPANIES[at];
-
-  const read = await Promise.all(
-    problems.map(({ words }) =>
-      understandBrandNeed({ company, file: null, language, model, products, words }),
-    ),
-  );
-
   const asked: Asked[] = [];
+  const read: Read[] = [];
 
-  for (const [index, { data }] of read.entries()) {
-    const { need = "", words = "" } = problems[index] ?? {};
-    const { outcome, searchTerms, summary, title } = data;
-    const own = { need, outcome, searchTerms, summary, title, words };
-
-    const same = asked.findIndex(
-      (item) => normalizeString(item.title) === normalizeString(title) && title !== "",
+  /* oxlint-disable no-await-in-loop -- People who come later are matched with the ones before. */
+  for (const group of chunk(problems, AT_ONCE)) {
+    const known = asked.flatMap((item, index) =>
+      item.problem === index && item.title !== "" ? [{ key: `N${index}`, title: item.title }] : [],
     );
 
-    const candidates = same === -1 ? findCandidates({ asked, need: data }) : [];
+    const readings = await Promise.all(
+      group.map(({ words }) =>
+        understandBrandNeed({
+          company,
+          file: null,
+          language,
+          model,
+          problems: known,
+          products,
+          words,
+        }),
+      ),
+    );
 
-    // oxlint-disable-next-line no-await-in-loop -- Each request is matched with the ones before it.
-    const { match, verdicts } = await decideLibraryIdentity({
-      candidates: candidates.map((candidate) => ({
-        id: String(candidate.index),
-        item: { description: candidate.item.summary, title: candidate.item.title },
-      })),
-      subject: { item: { description: summary, title }, kind: "problem", language },
-    });
+    read.push(...readings);
 
-    const problem = same === -1 ? Number(match?.id ?? index) : (asked[same]?.problem ?? same);
-    asked.push({ ...own, problem, verdicts });
+    for (const [index, { data }] of readings.entries()) {
+      const { need = "", words = "" } = group[index] ?? {};
+      const { outcome, sameAs, searchTerms, summary, title } = data;
+      const { problem, verdicts } = await findSame({ asked, language, need: data });
+
+      asked.push({
+        need,
+        outcome,
+        problem: problem ?? asked.length,
+        sameAs,
+        searchTerms,
+        summary,
+        title,
+        verdicts,
+        words,
+      });
+    }
   }
+  /* oxlint-enable no-await-in-loop */
 
   const [first] = read;
 
@@ -166,6 +216,11 @@ export const matchBrandProblemsTask: Task<MatchInput, MatchOutput> = {
     reason:
       "A duplicate splits a need's count and pays for its lessons twice; a wrong match gives someone lessons for another need",
     waits: "The person waits while their need is matched",
+  },
+  score: async ({ output, testCase }) => {
+    const { passed, problems, total } = await checkMatches({ output, testCase });
+    const score = MIN_SCORE + ((MAX_SCORE - MIN_SCORE) * passed) / total;
+    return { codeCheck: { passed, problems, total }, problems: [], score };
   },
   testCases: [
     toCase("bikes"),

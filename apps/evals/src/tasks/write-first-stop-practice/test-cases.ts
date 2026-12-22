@@ -1,8 +1,11 @@
 import { type TestCase } from "@/lib/types";
 import { type WriteFirstStopPracticeParams } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
 
+const EXPECTATIONS = "Every question has one right answer, found in the explanation.";
+
 export const TEST_CASES: TestCase<undefined, WriteFirstStopPracticeParams>[] = [
   {
+    expectations: EXPECTATIONS,
     id: "en-no-shows",
     userInput: {
       explanation: {
@@ -34,6 +37,7 @@ export const TEST_CASES: TestCase<undefined, WriteFirstStopPracticeParams>[] = [
     },
   },
   {
+    expectations: EXPECTATIONS,
     id: "pt-manteiga",
     userInput: {
       explanation: {

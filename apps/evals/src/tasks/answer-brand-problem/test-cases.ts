@@ -7,6 +7,9 @@ export type AnswerBrandProblemExpected = {
   absent?: string[];
 };
 
+const EXPECTATIONS =
+  "After the last lesson the customer has done what the need says, using only what the pages show.";
+
 type Case = AnswerBrandProblemExpected & {
   at: BrandCompanyId;
   helps: readonly string[];
@@ -28,6 +31,7 @@ function toCase({
   const { company, language: main, pages, products } = BRAND_COMPANIES[at];
 
   return {
+    expectations: EXPECTATIONS,
     expected: { absent },
     id,
     userInput: {

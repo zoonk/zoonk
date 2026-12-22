@@ -12,6 +12,9 @@ export type UnderstandBrandNeedExpected = {
   products?: string[];
 };
 
+const EXPECTATIONS =
+  "The person agrees that this is their need, and nothing only they wrote is shared.";
+
 type Case = UnderstandBrandNeedExpected & {
   at: BrandCompanyId;
   file?: string;
@@ -31,6 +34,7 @@ function toCase({
   const { company, language: main, products } = BRAND_COMPANIES[at];
 
   return {
+    expectations: EXPECTATIONS,
     expected,
     id,
     userInput: { company, file: file ?? null, language: language ?? main, products, words },
