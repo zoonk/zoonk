@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities.play
 
+import com.zoonk.android.feature.activities.listening.ListenTarget
 import com.zoonk.android.feature.activities.listening.ListenerEvent
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -89,7 +90,7 @@ internal class TimedPhase(
 
     init {
         val since = context.now
-        context.listenFor(steps[from].target(transpose))
+        listenTo(steps[from])
         context.update { it.copy(step = from, timeline = timeline) }
         timeline.clicks.forEach { context.sound.click(it - since) }
 
@@ -98,6 +99,12 @@ internal class TimedPhase(
         } else {
             context.soundUntil(min((timeline.clicks.lastOrNull() ?: since) + PlayContext.RING_MS, timeline.firstAt - OPEN_MS))
         }
+    }
+
+    /** A rest asks for nothing, so the chord before it can still get its answer. */
+    private fun listenTo(step: PlayStep) {
+        val target = step.target(transpose) ?: return
+        context.listenFor(if (target is ListenTarget.Chord) target.copy(inTime = true) else target)
     }
 
     private fun playAll(since: Double) {
@@ -118,7 +125,10 @@ internal class TimedPhase(
         for (each in events) {
             when (each.event.isMatch(context.limits)) {
                 null -> started += openAt(each.at)
-                true -> heard += now
+
+                // A chord's answer can come once the next one is already due.
+                true -> heard += if (each.event is ListenerEvent.Chord) openAt(each.at) else now
+
                 false -> Unit
             }
         }
@@ -138,7 +148,7 @@ internal class TimedPhase(
 
         if (openAt(at) != open) {
             open = openAt(at)
-            context.listenFor(steps[open].target(transpose))
+            listenTo(steps[open])
         }
 
         val step = timeline.stepAt(at, timeline.shows)
@@ -147,15 +157,17 @@ internal class TimedPhase(
 
     private fun openAt(at: Double) = timeline.stepAt(at, timeline.opens)
 
-    /** Up to the last step whose moment is over, or that was already heard. */
+    /** When a step can't be heard anymore. */
+    private fun closesAt(index: Int): Double {
+        val next = (if (isAlong) timeline.starts else timeline.opens).getOrElse(index + 1) { Double.POSITIVE_INFINITY }
+        return if (!isAlong && steps[index] is PlayStep.Chord) next + CHORD_VERDICT_MS else next
+    }
+
+    /** Up to the first step that isn't heard and still could be. */
     private fun marksAt(
         at: Double,
         isOver: Boolean,
-    ): List<PlayMark> {
-        val current = if (isAlong) timeline.stepAt(at, timeline.starts) else openAt(at)
-        val until = if (isOver || current in heard) current + 1 else current
-        return (from until until).map(::markOf)
-    }
+    ): List<PlayMark> = (from until steps.size).takeWhile { isOver || it in heard || at >= closesAt(it) }.map(::markOf)
 
     private fun markOf(index: Int): PlayMark =
         when {
@@ -171,6 +183,9 @@ internal class TimedPhase(
 
         /** The last note gets this long to be heard. */
         const val TAIL_MS = 400
+
+        /** A chord is judged this long after it's strummed, so it's not marked as missed sooner. */
+        const val CHORD_VERDICT_MS = 650
     }
 }
 

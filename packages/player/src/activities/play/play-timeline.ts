@@ -6,8 +6,6 @@ import { partSequence, stepBeats } from "./play-sequence";
 const READY_MS = 1500;
 const MIN_COUNT = 3;
 const LATE_SHARE = 3;
-/** A chord is judged this long after it's strummed, so its step can't give way sooner. */
-const CHORD_VERDICT_MS = 650;
 
 export type PlayTimeline = {
   beatMs: number;
@@ -52,18 +50,14 @@ export function createTimeline({
   const beforeMs = (index: number) =>
     index === from ? Infinity : (steps[index - 1]?.beats ?? 0) * beatMs;
 
-  function earlyOf(index: number): number {
-    return steps[index - 1]?.kind === "chord"
-      ? Math.max(0, Math.min(earlyMs, beforeMs(index) - CHORD_VERDICT_MS))
-      : Math.min(earlyMs, beforeMs(index) / LATE_SHARE);
-  }
-
   return {
     beatMs,
     clicks: Array.from({ length: count }, (_, click) => firstAt - lead + click * beatMs),
     endsAt: starts.at(-1) ?? firstAt,
     from,
-    opens: steps.map((_, index) => (starts[index] ?? 0) - earlyOf(index)),
+    opens: steps.map(
+      (_, index) => (starts[index] ?? 0) - Math.min(earlyMs, beforeMs(index) / LATE_SHARE),
+    ),
     shows: steps.map((_, index) => (starts[index] ?? 0) - Math.min(beatMs, beforeMs(index) / 2)),
     starts: starts.slice(0, -1),
   };
