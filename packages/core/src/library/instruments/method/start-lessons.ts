@@ -42,7 +42,12 @@ function oneByOne({ notes }: Instrument, write: PartWriter): LessonDraft[] {
         "second-note/change",
         write.notes("alone", `${three}:4`, { ...blocks, times: 3 }),
         write.notes("beside", `${two}:2 ${three}:2 | ${two}:2 ${three}:2`, { ...blocks, times: 2 }),
-        write.tune("phrase", "hot-cross-buns", { ...blocks, part: "first", place: write.home }),
+        write.tune("phrase", "hot-cross-buns", {
+          ...blocks,
+          part: "first",
+          place: write.home,
+          times: 2,
+        }),
       ],
       shows: ["alone"],
     },

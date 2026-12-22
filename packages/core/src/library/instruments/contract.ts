@@ -134,7 +134,7 @@ export type MethodLesson = {
   shows: readonly MethodPart[];
 };
 
-export type ScreenWords = { text: string; title: string };
+type ScreenWords = { text: string; title: string };
 
 export type LessonWords = {
   /** How to sit, hold, breathe or bow, before anything is drawn. */
