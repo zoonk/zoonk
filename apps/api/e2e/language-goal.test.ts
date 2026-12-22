@@ -404,7 +404,7 @@ test.describe("Language goal API", () => {
 
     const released = await apiContext.post(reopenedSetup.sessionUrl.replace(/\/sdp$/u, "/end"));
 
-    expect(released.status()).toBe(200);
+    expect(released.status()).toBe(204);
 
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 30, userId: user.id });
 
