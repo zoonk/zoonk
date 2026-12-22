@@ -69,6 +69,7 @@
     "./brands/sites/companies": "./src/brands/sites/companies.ts",
     "./brands/sites/consent": "./src/brands/sites/consent.ts",
     "./brands/sites/dashboard-link": "./src/brands/sites/dashboard-link.ts",
+    "./brands/sites/dashboard-paths": "./src/brands/sites/dashboard-paths.ts",
     "./brands/sites/get-site": "./src/brands/sites/get-site.ts",
     "./brands/sites/host": "./src/brands/sites/host.ts",
     "./brands/sites/request": "./src/brands/sites/request.ts",

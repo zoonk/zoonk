@@ -72,7 +72,11 @@ async function claimContext(input: Claim) {
 
   const row = await prisma.brandSite.findUnique({
     include: { organization: true },
-    where: { organizationId, removedAt: null, state: { in: ["ready", "needsProof"] } },
+    where: {
+      organizationId,
+      removedAt: null,
+      state: { in: ["ready", "needsProof", "unreadable"] },
+    },
   });
 
   const domain = row?.organization.domain;
@@ -85,7 +89,7 @@ async function claimContext(input: Claim) {
 
   if (
     method === "email" &&
-    (!email || !eligibleAddress({ domain, email }) || row.state === "needsProof")
+    (!email || !eligibleAddress({ domain, email }) || row.state !== "ready")
   ) {
     return null;
   }
@@ -271,7 +275,11 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     await tx.member.create({ data: { organizationId, role: "owner", userId } });
 
     await tx.brandSite.update({
-      data: { claimProof: method, claimedAt: new Date(), state: needsPage ? "reading" : "ready" },
+      data: {
+        claimProof: method,
+        claimedAt: new Date(),
+        state: needsPage ? "reading" : fresh.state,
+      },
       where: { organizationId },
     });
 

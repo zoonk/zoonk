@@ -69,7 +69,7 @@ describe("Making a company page", () => {
     await publishWords(first);
 
     await expect(getSitePage(first)).resolves.toMatchObject({
-      activity: null,
+      piece: null,
       question: first.page.question,
       starters: [{ title: first.page.problems[0] }],
     });

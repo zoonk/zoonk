@@ -92,9 +92,9 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     logo: row.logo,
     name: row.name,
     organizationId: row.id,
-    slug: row.slug,
     /** The website was read, while the page is still being written from it. */
     siteRead: Boolean(row.brandSite.siteKind),
+    slug: row.slug,
     state: row.brandSite.state,
     subscribed: Boolean(subscription),
     /** The company's own website, such as `acme.com`. */

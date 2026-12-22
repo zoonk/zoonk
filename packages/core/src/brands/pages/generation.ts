@@ -87,10 +87,10 @@ export async function beginPage(run: PageRun) {
     return null;
   }
 
-  // What someone told us about a site we couldn't read stands in for reading it again.
-  const described = await prisma.source.findFirst({
-    where: { identityKey: sourceKey(organizationId) },
-  });
+  // What the company's team told us stands in for a site we couldn't read.
+  const described = row.claimedAt
+    ? await prisma.source.findFirst({ where: { identityKey: sourceKey(organizationId) } })
+    : null;
 
   if (described?.extractedText) {
     return {
