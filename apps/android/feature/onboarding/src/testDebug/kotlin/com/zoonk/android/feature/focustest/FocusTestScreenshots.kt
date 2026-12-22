@@ -180,6 +180,19 @@ class FocusTestScreenshots(
     @Test
     fun resultFromBasics() = shoot("result-from-basics", closing(focus = null, lessonsSkipped = 0)) { seeResult() }
 
+    /** Answers given for another exam left the test nothing to ask. */
+    @Test
+    fun resultFromEarlierAnswers() =
+        shoot(
+            "result-from-earlier-answers",
+            FakeOnboardingApi().apply {
+                val checkpoint = focusCheckpointOf(lessonsSkipped = 0, fromEarlierAnswers = true)
+                placement =
+                    placementOf(status = "done", next = null, focusTest = focusTestOf(asked = 6, offer = null, checkpoint = checkpoint))
+            },
+            asked = true,
+        )
+
     @Test
     fun planResult() = shoot("plan-result", closing(focusOf(state = "current")), onPlan = true) { seeResult() }
 
