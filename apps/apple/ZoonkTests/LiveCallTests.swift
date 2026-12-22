@@ -145,6 +145,7 @@ final class LiveCallTests: XCTestCase {
 
     XCTAssertEqual(call.metLabels, ["Is it free?"])
     XCTAssertEqual(server.checkedTurns.last?.last?.text, "When can you come?")
+    server.answerCheck(.init(goodbye: false))
   }
 
   func testABlockedMicrophoneReservesNothingUntilTheLearnerTypesInstead() async {
