@@ -24,8 +24,8 @@ vi.mock("node:dns/promises", () => ({ resolveTxt: vi.fn() }));
 
 const html = (body: string) => new PageResponse(body, { headers: { "content-type": "text/html" } });
 
-async function setup(prefix = "elm") {
-  const slug = `${prefix}${randomUUID().replaceAll("-", "")}`;
+async function setup(prefix = "elm", rest = randomUUID().replaceAll("-", "")) {
+  const slug = prefix + rest;
   const domain = `${slug}.com`;
 
   const [one, two] = await Promise.all([
@@ -262,6 +262,28 @@ describe("Page claims", () => {
     await expect(
       listPageNames({ domain: `${page.slug}.org`, name: "Elm", organizationId, slug: typed.slug }),
     ).resolves.toStrictEqual([`${page.slug}-org`]);
+  });
+
+  it("moves a page someone only typed out of the way of the company whose name it looks like", async () => {
+    const [page, owner] = await Promise.all([setup(), userFixture()]);
+    // "open.ai", typed by anyone, against openai.com's own name.
+    const typed = await requestBrandPage({ locale: "en", website: `${page.slug.slice(0, -2)}.ai` });
+
+    const company = await setup(`${page.slug.slice(0, -2)}ai`, "");
+
+    if (typed.status !== "accepted" || !typed.previewKey) {
+      throw new Error("Missing page");
+    }
+
+    await expect(proveWebsite(company, owner)).resolves.toStrictEqual({
+      slug: company.slug,
+      status: "claimed",
+    });
+
+    const link = await findPrivatePage(typed.previewKey);
+
+    expect(link).toContain(`https://${typed.slug}-`);
+    expect(link).toContain(`/open/${typed.previewKey}`);
   });
 
   it("keeps a company's name from a free address under a hosting service", async () => {

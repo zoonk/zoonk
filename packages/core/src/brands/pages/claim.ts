@@ -7,7 +7,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
-import { checkName, isNameOfDomain, lockNames } from "./address";
+import { checkName, isNameOfDomain, lockNames, makeWay } from "./address";
 import { openClaimDispute } from "./claim-disputes";
 import { finishHandover, tellAboutClaim } from "./claim-news";
 import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
@@ -35,7 +35,7 @@ async function findNameProblem({ context, tx }: { context: Context; tx: Transact
     return "unrelated" as const;
   }
 
-  const name = await checkName({ organizationId: row.organizationId, slug, tx });
+  const name = await checkName({ organizationId: row.organizationId, proven: true, slug, tx });
   return name === "available" ? null : name;
 }
 
@@ -123,12 +123,12 @@ async function settleClaimed({
 
   if (row.organization.members.length > 0) {
     await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
-    return { former: null, job: null, slug, status: "claimed" as const };
+    return { former: null, job: null, moved: [], slug, status: "claimed" as const };
   }
 
   if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
-    return { former, job: null, slug, status: "claimed" as const };
+    return { former, job: null, moved: [], slug, status: "claimed" as const };
   }
 
   await openClaimDispute({ organizationId, proof: method, tx, userId });
@@ -177,6 +177,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
     }
 
     const needsPage = fresh.state === "needsProof";
+    const moved = await makeWay({ organizationId, slug, tx });
     await tx.organization.update({ data: { slug }, where: { id: organizationId } });
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
@@ -188,6 +189,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
     return {
       former,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
+      moved,
       slug,
       status: "claimed" as const,
     };
@@ -228,12 +230,13 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     return result;
   }
 
-  const { former, job, slug } = result;
+  const { former, job, moved, slug } = result;
 
   revalidateCourseContent([
     ...sitePageTags(organizationId),
     siteHostTag(`${slug}.zoonk.app`),
     siteHostTag(`${row.organization.slug}.zoonk.app`),
+    ...moved.flatMap((page) => [...sitePageTags(page.id), siteHostTag(`${page.slug}.zoonk.app`)]),
   ]);
 
   const news = {
