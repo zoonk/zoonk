@@ -51,6 +51,8 @@ export const auth = betterAuth({
     storage: "database",
   },
   socialProviders,
+  // The tests open companies' own addresses over HTTPS, while this build's own address is on localhost.
+  trustedOrigins: [...baseAuthConfig.trustedOrigins, "https://*.zoonk.app"],
 });
 
 /** Next's E2E alias replaces the package root with this module, so it mirrors the production export. */
