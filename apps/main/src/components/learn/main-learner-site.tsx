@@ -5,7 +5,7 @@ import {
   type LearnerSite,
   LearnerSiteProvider,
 } from "@zoonk/learner-web/components/learn/learner-site";
-import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import dynamic from "next/dynamic";
 
@@ -19,25 +19,25 @@ const MAIN_SITE: LearnerSite = {
   name: BRAND_NAME,
   notFoundSearch: NotFoundSearch,
   places: {
-    aboutYou: getMenu("aboutYou").url,
-    activity: getMenu("activity").url,
-    certificates: getMenu("certificates").url,
-    courses: getMenu("courses").url,
-    energy: getMenu("energy").url,
-    howYouLearn: getMenu("howYouLearn").url,
-    level: getMenu("level").url,
-    memory: getMenu("memory").url,
-    mindMaps: getMenu("mindMaps").url,
-    patterns: getMenu("patterns").url,
-    pricing: getMenu("pricing").url,
-    profile: getMenu("profile").url,
-    score: getMenu("score").url,
-    stats: getMenu("stats").url,
-    subscription: getMenu("subscription").url,
-    support: getMenu("support").url,
+    aboutYou: MENU_URLS.aboutYou,
+    activity: MENU_URLS.activity,
+    certificates: MENU_URLS.certificates,
+    courses: MENU_URLS.courses,
+    energy: MENU_URLS.energy,
+    howYouLearn: MENU_URLS.howYouLearn,
+    level: MENU_URLS.level,
+    memory: MENU_URLS.memory,
+    mindMaps: MENU_URLS.mindMaps,
+    patterns: MENU_URLS.patterns,
+    pricing: MENU_URLS.pricing,
+    profile: MENU_URLS.profile,
+    score: MENU_URLS.score,
+    stats: MENU_URLS.stats,
+    subscription: MENU_URLS.subscription,
+    support: MENU_URLS.support,
   },
   privacyHref: "/privacy",
-  upgradeHref: getMenu("subscription").url,
+  upgradeHref: MENU_URLS.subscription,
 };
 
 export function MainLearnerSite({ children }: { children: React.ReactNode }) {
