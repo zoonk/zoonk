@@ -1,6 +1,6 @@
 "use client";
 
-import { identifyPostHogUser } from "@/lib/posthog";
+import { identifyPostHogUser } from "@zoonk/learner-web/lib/posthog";
 import { useEffect } from "react";
 
 export function PostHogIdentify({

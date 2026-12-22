@@ -25,7 +25,7 @@ import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
 import { chapterSelection } from "../../plans/_utils/chapter-selection";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";
 import { loadGrammarTips, loadUnitMistakes, loadUnitWords } from "./_utils/unit-content";
@@ -143,7 +143,7 @@ export async function getLanguageUnitView({
 }): Promise<LanguageUnitViewResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -153,7 +153,7 @@ export async function getLanguageUnitView({
 
   const [chapter, activeGoal] = await Promise.all([
     isUuid(chapterId) ? findVisibleUnit({ chapterId, userId }) : null,
-    readActiveGoal(userId),
+    readActiveGoal(session),
   ]);
 
   if (!chapter) {

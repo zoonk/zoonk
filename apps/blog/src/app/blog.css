@@ -177,7 +177,7 @@
   }
 }
 
-/* A section's screens on a soft field: under each other on a phone, a row to scroll from `sm`. */
+/* A section's screens on a soft field: under each other on a phone, sharing one row from `sm`. */
 .blog-screens {
   --screen: min(72%, 15.5rem);
   display: flex;
@@ -187,11 +187,10 @@
   padding: 32px 16px;
   border-radius: 32px;
   background: var(--st-field);
-  outline: none;
 
   & > figure {
-    flex: none;
     width: var(--screen);
+    min-width: 0;
   }
 
   & figcaption {
@@ -205,27 +204,18 @@
     color: var(--st-ink);
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-
   @media (width >= 40rem) {
     flex-direction: row;
     align-items: flex-start;
-    justify-content: safe center;
-    gap: 28px;
-    padding: 40px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 40px;
-
-    & > figure {
-      scroll-snap-align: start;
-    }
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
   }
 
   @media (width >= 64rem) {
     --screen: 19rem;
+    gap: 28px;
+    padding: 40px;
 
     &:has(> :nth-child(3)) {
       --screen: 16.75rem;

@@ -180,6 +180,7 @@
 }
 
 .st-bar-form {
+  position: relative;
   min-height: 84px;
   display: flex;
   align-items: center;
@@ -192,10 +193,15 @@
     0 24px 60px #00103d38,
     0 2px 5px #0c1c5712;
 
-  &:has(:is(input, textarea):focus-visible) {
+  &:has(.st-bar-words :focus-visible) {
     box-shadow:
       0 24px 60px #00103d38,
       0 0 0 3px color-mix(in oklch, var(--st-accent) 28%, transparent);
+  }
+
+  /* Over the label's reach across the box, so each still takes its own press. */
+  & > :not(.st-bar-say) {
+    position: relative;
   }
 }
 
@@ -219,6 +225,14 @@
   font-weight: 600;
   white-space: nowrap;
   color: var(--st-ink);
+
+  /* The whole box reads as the field, so a press anywhere in it puts the cursor in the words. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    cursor: text;
+  }
 }
 
 /* What the visitor types, over the example; the caret is cobalt, drawn while the box waits. */
@@ -227,6 +241,8 @@
   flex: 1 1 14rem;
   min-width: 0;
   display: grid;
+  /* The room for the caret isn't the field: a press there goes to the label under it. */
+  pointer-events: none;
 
   & [data-slot="goal-example"],
   & :is(input, textarea) {
@@ -264,6 +280,7 @@
     padding-block: var(--st-field-pad);
     color: var(--st-ink);
     caret-color: var(--st-accent);
+    pointer-events: auto;
   }
 
   &::before {

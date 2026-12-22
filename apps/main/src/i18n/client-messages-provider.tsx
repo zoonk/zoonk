@@ -1,4 +1,4 @@
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { NextIntlClientProvider } from "next-intl";
 import { CharactersLeftWords } from "./characters-left-words";

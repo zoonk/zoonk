@@ -101,7 +101,7 @@ export function TracerInput({
             <li
               className={cn(
                 "flex items-center gap-1.5 rounded-md px-1.5",
-                isCurrent && "bg-viz-highlight-soft text-viz-highlight-text",
+                isCurrent && "bg-viz-highlight-soft text-viz-highlight-text forced-fill",
                 isDone && "text-muted-foreground",
               )}
               key={key}

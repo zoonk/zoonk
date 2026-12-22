@@ -19,26 +19,28 @@ enum UsageKind {
 /// id, so usage survives content changes. `seconds` is a live call's time: the most it may run when
 /// it connects, then how long it ran once it ends; 0 for every other use.
 model UsageRecord {
-  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId           String    @map("user_id") @db.Uuid
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind             UsageKind
-  targetId         String    @map("target_id") @db.Uuid
-  generated        Boolean   @default(false)
+  id                    String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind                  UsageKind
+  targetId              String    @map("target_id") @db.Uuid
+  generated             Boolean   @default(false)
   /// A started lesson, registered upload or saved result of a multi-step assist.
-  countedAt        DateTime? @map("counted_at")
+  countedAt             DateTime? @map("counted_at")
   /// No result. The attempt still counts toward spend, never toward the learner's allowance.
-  releasedAt       DateTime? @map("released_at")
+  releasedAt            DateTime? @map("released_at")
   /// An unregistered file holds an upload until its signed token expires.
-  expiresAt        DateTime? @map("expires_at")
+  expiresAt             DateTime? @map("expires_at")
   /// Signatures issued or in flight for the same file. A failed signing gives up only its own hold.
-  signings         Int?      @map("signings")
+  signings              Int?      @map("signings")
   /// Only the answer attempt that took a message may return it.
-  tutorRevision    Int?      @map("tutor_revision")
-  costMicros       Int       @default(0) @map("cost_micros")
-  guestSpendMicros Int?      @map("guest_spend_micros")
-  seconds          Int       @default(0)
-  createdAt        DateTime  @default(now()) @map("created_at")
+  tutorRevision         Int?      @map("tutor_revision")
+  costMicros            Int       @default(0) @map("cost_micros")
+  guestSpendMicros      Int?      @map("guest_spend_micros")
+  /// The company that paid, so the use never counts against the learner's own allowance. A plain id.
+  sponsorOrganizationId String?   @map("sponsor_organization_id") @db.Uuid
+  seconds               Int       @default(0)
+  createdAt             DateTime  @default(now()) @map("created_at")
 
   @@unique([userId, kind, targetId], name: "userUsageTarget")
   @@index([userId, createdAt])

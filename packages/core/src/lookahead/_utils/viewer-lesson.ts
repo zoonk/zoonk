@@ -14,7 +14,7 @@ export type ViewerLesson =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** Requires a learner or guest session; private lessons are visible only to their owner. */
+/** Requires a learner or guest session; private lessons are visible only to their owner or team. */
 export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> {
   const session = await getSession();
 
@@ -27,7 +27,14 @@ export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> 
   }
 
   const lesson = await prisma.lesson.findUnique({
-    select: { id: true, identityKey: true, ownerId: true, title: true, visibility: true },
+    select: {
+      id: true,
+      identityKey: true,
+      organizationId: true,
+      ownerId: true,
+      title: true,
+      visibility: true,
+    },
     where: { id: lessonId },
   });
 

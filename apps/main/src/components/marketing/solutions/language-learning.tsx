@@ -1,7 +1,7 @@
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
 import { getMorePlans } from "@/components/demo/demo-plans-story";
-import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Say, Scene, back } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";

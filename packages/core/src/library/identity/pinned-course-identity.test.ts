@@ -1,3 +1,4 @@
+import { type Course } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -10,6 +11,7 @@ import {
   mockSearchTerms,
   uniqueWord,
 } from "./_test-utils/identity-mocks";
+import { type IdentityCourse } from "./_utils/identity-requests";
 import { resolveLibraryIdentity } from "./resolve-library-identity";
 
 async function productCourses() {
@@ -21,15 +23,26 @@ async function productCourses() {
     courseFixture({ ...home, title: "Gadget" }),
     courseFixture({ ...home, isPinned: true, title: "Gadget 2" }),
     courseFixture({ ...home, isPinned: true, title: "Gadget 1" }),
-    courseFixture({ title: "Everyday tech" }),
+    courseFixture({ organizationId: brand.id, title: "Everyday tech" }),
   ]);
 
-  return { general, main, otherPinned, pinned };
+  const toIdentityCourse = ({ id, title }: Course) => ({
+    contentOwner: { organizationId: brand.id, teamOnly: false },
+    id,
+    title,
+  });
+
+  return {
+    general: toIdentityCourse(general),
+    main: toIdentityCourse(main),
+    otherPinned: toIdentityCourse(otherPinned),
+    pinned: toIdentityCourse(pinned),
+  };
 }
 
-function chapterRequest({ course, word }: { course: { id: string; title: string }; word: string }) {
+function chapterRequest({ course, word }: { course: IdentityCourse; word: string }) {
   return {
-    course: { id: course.id, title: course.title },
+    course,
     description: "Keep the device charged",
     kind: "chapter" as const,
     language: "en",
@@ -84,17 +97,11 @@ describe("chapter identity of pinned courses", () => {
   });
 });
 
-async function lessonRequest({
-  course,
-  word,
-}: {
-  course: { id: string; title: string };
-  word: string;
-}) {
+async function lessonRequest({ course, word }: { course: IdentityCourse; word: string }) {
   const skill = await skillFixture();
 
   return {
-    course: { id: course.id, title: course.title },
+    course,
     description: "Charge the battery without wearing it out",
     kind: "lesson" as const,
     language: "en",
@@ -133,7 +140,7 @@ describe("lesson identity of pinned courses", () => {
     expect(candidates).toStrictEqual([fromMain.id, fromGeneral.id].toSorted());
   });
 
-  it("offers a pinned course its own and general lessons, never its product's other courses'", async () => {
+  it("offers a pinned course its own and its company's other lessons, never its product's other courses'", async () => {
     const word = uniqueWord();
     const { general, main, otherPinned, pinned } = await productCourses();
 

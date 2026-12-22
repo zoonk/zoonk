@@ -10,7 +10,7 @@ import {
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { type PlanChangeView } from "../plan-view-contract";
 import { changeGoalSelect, toPlanChangeView } from "./plan-change-view";
 import { type PlanContext, loadPlanContext } from "./plan-context";
@@ -28,7 +28,7 @@ export async function findOwnedPlan({
   goalId: string;
   timeZone?: string | null;
 }): Promise<OwnedPlan> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -36,7 +36,8 @@ export async function findOwnedPlan({
 
   const context = await loadPlanAtToken(goalId, { timeZone });
 
-  return context?.goal.userId === session.user.id
+  return context?.goal.userId === session.user.id &&
+    (!session.site || context.goal.organizationId === session.site.organizationId)
     ? { context, status: "ready" }
     : { status: "notFound" };
 }

@@ -1,7 +1,7 @@
 import { GoalExampleLink, GoalForm } from "@/components/public/goal-form";
 import { StartFreeNote } from "@/components/public/start-free-note";
-import { getAppLocale } from "@/i18n/locale";
-import { getPathname } from "@/i18n/navigation";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getExtracted } from "next-intl/server";
 
 const HERO_FORM_ID = "goal";

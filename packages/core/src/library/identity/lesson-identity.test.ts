@@ -6,6 +6,7 @@ import {
 import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { getQuickLessonIdentityKey } from "../quick-lessons/quick-lesson-identity";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import {
@@ -21,7 +22,7 @@ async function lessonRequest() {
   const skill = await skillFixture();
 
   return {
-    course: { id: randomUUID(), title: "Everyday math" },
+    course: { contentOwner: LIBRARY_OWNER, id: randomUUID(), title: "Everyday math" },
     description: "Work out a price after a discount",
     kind: "lesson" as const,
     language: "en",

@@ -1,8 +1,8 @@
 "use client";
 
 import { GoalForm } from "@/components/public/goal-form";
-import { Link } from "@/i18n/navigation";
 import { AudienceName } from "@zoonk/learn/_components/audience-mark";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Input } from "@zoonk/ui/components/input";
 import { Headline } from "@zoonk/ui/components/poster-field";
 import { normalizeString } from "@zoonk/utils/string";

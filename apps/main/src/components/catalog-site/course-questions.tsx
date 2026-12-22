@@ -5,8 +5,8 @@ import {
 } from "@/components/marketing/pages/shared-questions";
 import { DISCLOSURE_LINK_CLASS } from "@/components/public/help-link";
 import { PublicQuestions } from "@/components/public/public-questions";
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@zoonk/ui/components/disclosure";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { cn } from "@zoonk/ui/lib/utils";

@@ -6,6 +6,7 @@ import "server-only";
 import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
+import { getContentOwner } from "../../_utils/content-organization";
 import {
   type WriterActivityTemplate,
   describeActivityTemplates,
@@ -13,6 +14,7 @@ import {
 import { getLessonAudience, getLessonCountry } from "../../content-country";
 import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
+import { companyBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
@@ -66,7 +68,7 @@ function matchSpecSkills({
 async function findLessonToWrite(lessonId: string) {
   return prisma.lesson.findUnique({
     include: {
-      homeChapter: { include: { homeCourse: true } },
+      homeChapter: { include: { homeCourse: { include: { organization: true } } } },
       skills: { include: { skill: true }, orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] },
     },
     omit: { summary: true },
@@ -109,6 +111,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
       loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
       loadUsedSituations({
+        bank: companyBank(getContentOwner(lesson)),
         includeMockReserve: true,
         lessonId: lesson.id,
         publicOnly: true,

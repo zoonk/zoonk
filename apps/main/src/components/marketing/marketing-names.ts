@@ -1,10 +1,10 @@
-import { getAppLocale } from "@/i18n/locale";
 import {
   type FeatureGroupId,
   type FeatureSlug,
   type SolutionSlug,
   type ToolSlug,
 } from "@/lib/public/marketing-pages";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
 /** `short` is a line short enough for the Features menu, where the index's line runs long. */

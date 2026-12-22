@@ -1,14 +1,14 @@
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { SOLUTION_SLUGS, type SolutionSlug, getSolutionHref } from "@/lib/public/marketing-pages";
 import { itemListJsonLd } from "@/lib/public/structured-data";
 import { SOLUTION_LOOKS } from "@/lib/public/tones";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";

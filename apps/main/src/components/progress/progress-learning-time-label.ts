@@ -1,4 +1,4 @@
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatDuration } from "@zoonk/utils/duration";
 
 export async function getProgressLearningTimeLabel({

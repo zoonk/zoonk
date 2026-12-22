@@ -1,7 +1,7 @@
 import "server-only";
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
-import { getAppLocale } from "@/i18n/locale";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
 /** What a character says, in the language the visitor would practice: Spanish, or English on the Spanish page. */

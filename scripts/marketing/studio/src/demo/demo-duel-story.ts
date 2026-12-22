@@ -1,5 +1,4 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { getPassMark } from "@zoonk/core/checkpoints/checkpoint-rules";
@@ -9,6 +8,7 @@ import {
   type StudyBlockCompletionView,
   studyBlockCompletionSchema,
 } from "@zoonk/core/sessions/completion-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getDuelQuestions } from "./demo-duel-questions";
 
 /**

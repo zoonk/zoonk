@@ -1,14 +1,14 @@
 "use client";
 
-import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import {
   getSecondaryStartControlClassName,
   getStartControlClassName,
 } from "@/components/public/public-start";
-import { Link, useRouter } from "@/i18n/navigation";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { type LearnerSummaryGoal } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { switchGoal } from "@zoonk/learner-web/frame/switch-goal";
+import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";

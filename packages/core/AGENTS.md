@@ -8,13 +8,13 @@
 - A plan is one saved path (`plans/path/`), closers included, and what's next is its first item to do: read it with `getGoalNext` and move on with `startStop`, `skipStop` and `prepareGoalNext`.
 - A staff write to production content or someone's account passes `approveStaffWrite` with every input that decides it.
 - Core holds no delivery: HTTP parsing, UI composition, routes, translations, metadata, web-only indexing and SEO reads (sitemaps), or workflow runtime adapters that call Node.js APIs from `"use step"` modules.
-- Import core capabilities through direct package subpath leaf exports. No facade or root barrel that imports every feature; client-only, workflow-safe, and server-only leaves must remain separate so unused dependencies stay outside each consumer's module graph.
+- Import core capabilities through direct package subpath leaf exports. No facade or root barrel; client-only, workflow-safe, and server-only leaves must remain separate so unused dependencies stay outside each consumer's module graph.
 - A field's description says what the value means and when it's set. It never tells a client what to say, show or word. A value a client receives is not a sentence it owes the learner: what a screen says is designed for that screen under [zoonk-design's Words](../../.agents/skills/zoonk-design/references/words.md). Web, iOS and Android match by making the same decisions and using the same words where words are shown. The API's `description-wording.unit.test.ts` checks every description its public document publishes.
 
 ## Reads, caching, and invalidation
 
 - How a read is cached (`"use cache"`, `"use cache: private"`), deduplicated within a request, kept fresh after a write and kept free of clocks and randomness: [caching and reads in core](../../.agents/guides/core-caching.md). Read it before adding or changing a read, a cache tag or a mutation's invalidation.
-- A page render, a prefetch or a read endpoint makes no write a crawler, link preview or prefetch could trigger, such as saving a rebuilt path, starting a goal's next stop or creating a call because a page opened; the learner's POST makes those. Writes a request needs are fine on a GET (Better Auth's session refresh, rate limits, sign-in callbacks, the Stripe checkout return).
+- A page render, a prefetch or a read endpoint makes no write a crawler, link preview or prefetch could trigger, such as saving a rebuilt path, starting a goal's next stop or creating a call because a page opened; the learner's POST makes those. Writes a request needs are fine on a GET (Better Auth's session refresh, rate limits, sign-in callbacks, the Stripe checkout return). Never wrap or re-route Better Auth for it.
 
 ## Admission
 
@@ -24,7 +24,7 @@
 
 ## Follow-ups and generation
 
-- AI work (a model call or a workflow that generates) starts only from a POST by a signed-in learner or a guest: never from a GET, a render (`after()` during one included), metadata, an OG image, a sitemap or a page load without a click. The one exception is system work only the platform can start, such as the daily sweeps that Vercel Schedules runs in a function with no public URL.
+- AI work (a model call or a workflow that generates) starts only from a POST by a signed-in learner or a guest: never from a GET, a render (`after()` during one included), metadata, an OG image, a sitemap or a page load without a click. The one exception is system work only the platform can start, such as the daily sweeps Vercel Schedules runs with no public URL.
 - Generation runs only inside an API workflow step (`apps/api/src/workflows`) that calls the core function doing it, one model call per step (counting the calls inside that function): never inline in a request, in `after()` or in a promise nobody awaits. The exception is an interactive call, whose output the learner is waiting for in that request, such as grading an answer or an essay, scoring pronunciation, explaining a mistake, one speech clip, or the tutor's streamed answer with the plan change or memory notes shown with it. It may save its output for reuse (an explanation, a clip); anything else it leads to is written by a workflow or owed as a follow-up.
 - Work a write owes (preparing a goal's next lessons, memory from a finished task, mistake causes, audio) is recorded where the write happens, in its transaction, with `oweFollowUps`, and an API workflow runs it. Apps never decide what to start after a write. `after()` keeps only analytics, refreshes without AI and an interactive stream's save.
 - A write calls `oweFollowUps` in the branch that actually changes the row (the first time a task finishes, not a repeat call that finds it finished), never returning a "start this next" result for apps. A workflow that makes the write starts its next run itself, from the step's result.

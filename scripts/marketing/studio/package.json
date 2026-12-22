@@ -17,6 +17,7 @@
   "dependencies": {
     "@zoonk/core": "workspace:*",
     "@zoonk/learn": "workspace:*",
+    "@zoonk/learner-web": "workspace:*",
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",

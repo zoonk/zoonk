@@ -14,7 +14,7 @@ import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer"
 import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
-import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { ownedRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
@@ -64,7 +64,7 @@ async function hasValidReferences({ goals, userId }: { goals: GoalDraft[]; userI
 
   const [blueprints, courses] = await Promise.all([
     prisma.examBlueprint.count({
-      where: { ...libraryRowsVisibleTo(userId), id: { in: blueprintIds } },
+      where: { ...ownedRowsVisibleTo(userId), id: { in: blueprintIds } },
     }),
     prisma.course.count({
       where: { OR: [{ visibility: "public" }, { userId }], id: { in: courseIds } },
@@ -226,6 +226,7 @@ async function saveGoals({
           id,
           input,
           keptReading,
+          organizationId: viewer.organizationId,
           select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
           sentSourceIds: index === 0 ? input.sourceIds : undefined,
           sourcePlanId,
@@ -294,7 +295,7 @@ async function saveGoals({
     ]);
   }
 
-  const activeGoalId = await findActiveGoalId(userId);
+  const activeGoalId = await findActiveGoalId(userId, undefined, prisma, viewer.organizationId);
 
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));

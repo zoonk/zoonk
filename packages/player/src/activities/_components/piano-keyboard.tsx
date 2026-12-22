@@ -82,7 +82,7 @@ export function PianoKeyboard({
     <SidewaysScroll className={className} label={label}>
       <div
         aria-hidden={isInteractive ? undefined : true}
-        className="relative flex h-36 w-full touch-manipulation select-none"
+        className="relative flex h-36 w-full touch-manipulation forced-color-adjust-none select-none"
         data-slot="piano-keyboard"
         style={{
           minWidth: `max(${whiteCount * TAP_WIDTH}px, ${whiteCount * NARROWEST_WHITE_KEY_REM}rem)`,
@@ -105,11 +105,11 @@ export function PianoKeyboard({
               })}
               className={cn(
                 "@container flex items-end justify-center pb-2 outline-none",
-                "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:ring-inset",
+                "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:ring-inset forced-colors:focus-visible:ring-[5px]",
                 isInteractive && !disabled && "cursor-pointer",
                 key.isBlack
-                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600"
-                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200",
+                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600 forced-colors:focus-visible:ring-white"
+                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200 forced-colors:border-neutral-900 forced-colors:focus-visible:ring-neutral-900",
                 isInteractive &&
                   !key.isBlack &&
                   "active:bg-neutral-100 motion-safe:transition-colors",
@@ -123,7 +123,7 @@ export function PianoKeyboard({
               {/* Keys keep their shade in dark mode, so a ring in the page's color sets a mark off a key of its shade. */}
               {mark && (
                 <NoteMark
-                  className={cn("ring-background ring-2", MARK_BOX_CLASS)}
+                  className={cn("ring-background ring-2 forced-colors:ring-2!", MARK_BOX_CLASS)}
                   kind={mark}
                   label={nameOf(key.midi)}
                 />

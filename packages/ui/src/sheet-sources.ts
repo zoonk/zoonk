@@ -3,7 +3,8 @@ import { basename, dirname, join, relative, sep } from "node:path";
 import { parseSync } from "oxc-parser";
 import { ResolverFactory } from "oxc-resolver";
 
-const CODE = /\.(?:[cm]?[jt]sx?)$/u;
+const MARKUP = "{*.{jsx,tsx,mdx},src/**/*.{jsx,tsx,mdx}}";
+const MDX_IMPORT = /^(?:import|export)\s[^"';]*?["'](?<path>[^"'\n]+)["'];?$/gmu;
 const SCANNED = /\.(?:[cm]?[jt]sx?|mdx)$/u;
 const SEGMENT_FILES = ["layout", "template", "loading", "error", "not-found"];
 const DOCUMENTS = ["page", "not-found", "global-not-found", "global-error"];
@@ -41,6 +42,12 @@ function findWarmedImports(node: unknown, warmed: boolean, found: Set<number>) {
 
 function readImports(file: string) {
   const text = readFileSync(file, "utf8");
+
+  if (file.endsWith(".mdx")) {
+    const always = [...text.matchAll(MDX_IMPORT)].flatMap((match) => match.groups?.path ?? []);
+    return { always, lazy: [] };
+  }
+
   const { module, program } = parseSync(file, text);
 
   const imported = module.staticImports
@@ -91,7 +98,7 @@ function createGraph(source: string) {
       return cached;
     }
 
-    const read = CODE.test(file) ? readImports(file) : { always: [], lazy: [] };
+    const read = SCANNED.test(file) ? readImports(file) : { always: [], lazy: [] };
     const files = (specifiers: string[]) => specifiers.flatMap((item) => resolve(file, item) ?? []);
 
     const imports = {
@@ -265,6 +272,53 @@ function readText(file: string) {
   }
 }
 
+function pathFrom({ file, to }: { file: string; to: string }) {
+  return relative(dirname(to), file).split(sep).join("/");
+}
+
+function sourceLine({ file, to }: { file: string; to: string }) {
+  return `@source "${pathFrom({ file, to })}";\n`;
+}
+
+/**
+ * `next typegen` loads the config as a build does but compiles no CSS, and lint runs it beside a
+ * running `next dev`, whose list has to stay. An unchanged list keeps its file, so `next dev`
+ * doesn't compile its CSS again.
+ */
+function writeList({ text, to }: { text: string; to: string }) {
+  if (!process.argv.includes("typegen") && readText(to) !== text) {
+    writeFileSync(to, text);
+  }
+}
+
+/**
+ * Writes `src/app/kit.sources.css`, the UI kit's part of the `@source` list of an app with one
+ * sheet: the kit files the app's own code imports, lazy imports too. With `everything` it is the
+ * whole kit, since `next dev` would miss a piece the app starts importing while it runs.
+ */
+export function writeKitSources({
+  app: folder,
+  everything = false,
+}: {
+  /** The app's root folder. */
+  app: string;
+  everything?: boolean;
+}) {
+  const app = realpathSync(folder);
+  const kit = realpathSync(import.meta.dirname);
+  const to = join(app, "src/app/kit.sources.css");
+  const { reach } = createGraph(join(app, "src"));
+  const markup = globSync(MARKUP, { cwd: app }).map((file) => join(app, file));
+
+  const sources = everything
+    ? [kit]
+    : [...reach(markup, { lazy: true })]
+        .filter((file) => SCANNED.test(file) && isInside(file, kit))
+        .toSorted();
+
+  writeList({ text: sources.map((file) => sourceLine({ file, to })).join(""), to });
+}
+
 /**
  * Writes `findSheetSources` as the `@source` list `sheet` imports, before the app's CSS is
  * compiled. With `everything` the list is all `full` scans (the sheet `scans` holds its sources).
@@ -282,18 +336,13 @@ export function writeSheetSources({
   sheet: string;
   to: string;
 }) {
-  const here = (file: string) => relative(dirname(to), file).split(sep).join("/");
   const found = findSheetSources(paths);
-  const sources = found.sources.map((file) => `@source "${here(file)}";\n`).join("");
+  const sources = found.sources.map((file) => sourceLine({ file, to })).join("");
 
   const text = everything
-    ? `@import "./${here(scans)}";\n`
+    ? `@import "./${pathFrom({ file: scans, to })}";\n`
     : `${sources}@source inline("${found.important.join(" ")}");\n`;
 
-  // An unchanged list keeps its file, so a running `next dev` doesn't compile its CSS again.
-  if (readText(to) !== text) {
-    writeFileSync(to, text);
-  }
-
+  writeList({ text, to });
   return found;
 }

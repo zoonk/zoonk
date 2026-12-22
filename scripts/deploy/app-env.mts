@@ -1,12 +1,15 @@
 import { createHmac } from "node:crypto";
-import { z } from "zod";
-import { vercel } from "./api.mts";
+import {
+  type CourseCacheAccess,
+  cacheEnvironment,
+  getPreviewCacheAccess,
+} from "./cache-environment.mts";
 import { PROJECTS, requiredEnv } from "./config.mts";
 
 export type Target = "preview" | "staging" | "production";
 export type Project = (typeof PROJECTS)[number];
 
-export type PreviewAccess = { brandPagesSecret: string; bypass: string | null; secret: string };
+export type PreviewAccess = { brandPagesSecret: string; cache: CourseCacheAccess };
 
 export function getProject(app: Project["app"]): Project {
   const project = PROJECTS.find((candidate) => candidate.app === app);
@@ -18,31 +21,12 @@ export function getProject(app: Project["app"]): Project {
   return project;
 }
 
-const protectionBypassSchema = z.object({
-  protectionBypass: z.record(z.string(), z.object({ scope: z.string() })).optional(),
-});
-
-function getPreviewSecret(use: string): string {
-  return createHmac("sha256", requiredEnv("DATABASE_URL")).update(use).digest("hex");
-}
-
-/**
- * The secrets come from the PR database's address, so a run still working on a superseded API
- * deployment reaches the newer main app. Production and staging keep the projects' own values.
- */
 export async function getPreviewAccess(): Promise<PreviewAccess> {
-  const { protectionBypass = {} } = protectionBypassSchema.parse(
-    await vercel({ path: `/v9/projects/${getProject("main").id}` }),
-  );
-
-  const bypass = Object.entries(protectionBypass).find(
-    ([, value]) => value.scope === "automation-bypass",
-  );
-
   return {
-    brandPagesSecret: getPreviewSecret("brand-pages-secret"),
-    bypass: bypass?.[0] ?? null,
-    secret: getPreviewSecret("app-cache-secret"),
+    brandPagesSecret: createHmac("sha256", requiredEnv("DATABASE_URL"))
+      .update("brand-pages-secret")
+      .digest("hex"),
+    cache: await getPreviewCacheAccess(),
   };
 }
 
@@ -57,14 +41,19 @@ function withVerifiedCertificate(databaseUrl: string): string {
   return url.toString();
 }
 
-export type AppUrls = { adminAppUrl: string; apiUrl: string; mainAppUrl: string };
+export type AppUrls = {
+  adminAppUrl: string;
+  apiUrl: string;
+  mainAppUrl: string;
+  sitesAppUrl: string;
+};
 
 /** A project without a database is a static site: it gets where the API is, and nothing it could read. */
 export function getAppEnv({
   access,
   project,
   target,
-  urls: { adminAppUrl, apiUrl, mainAppUrl },
+  urls: { adminAppUrl, apiUrl, mainAppUrl, sitesAppUrl },
 }: {
   access: PreviewAccess | null;
   project: Project;
@@ -93,9 +82,7 @@ export function getAppEnv({
     ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
-    ...(access ? { APP_CACHE_SECRET: access.secret } : {}),
-    ...(access?.bypass && project.app !== "main"
-      ? { MAIN_CACHE_BYPASS_SECRET: access.bypass }
-      : {}),
+    ...(project.app === "sites" ? {} : { SITES_APP_URL: sitesAppUrl }),
+    ...cacheEnvironment(access?.cache ?? null, project.app),
   };
 }

@@ -1,5 +1,4 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import {
   type TeachingChangeView,
@@ -7,6 +6,7 @@ import {
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ExampleTutorAnswers } from "@zoonk/player/questions/example-tutor";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { getFormattingLocale } from "@zoonk/utils/locale";

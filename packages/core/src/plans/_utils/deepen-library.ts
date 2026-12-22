@@ -1,6 +1,11 @@
 import "server-only";
 import { type LessonGetPayload, prisma, sql } from "@zoonk/db";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
+import {
+  COURSE_ORGANIZATION_SELECT,
+  getContentOrganizationId,
+  toLessonOwnedBySql,
+} from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { LESSON_DOCUMENT } from "../../library/identity/_utils/search-documents";
 import {
@@ -19,14 +24,23 @@ const lessonSelect = {
   homeChapter: {
     select: {
       homeCourse: {
-        select: { audience: true, country: true, id: true, isPinned: true, productId: true },
+        select: {
+          ...COURSE_ORGANIZATION_SELECT,
+          audience: true,
+          country: true,
+          id: true,
+          isPinned: true,
+          productId: true,
+        },
       },
+      organizationId: true,
     },
   },
   homeChapterId: true,
   id: true,
   language: true,
   level: true,
+  organizationId: true,
   skills: {
     select: { skill: { select: { audience: true, country: true, id: true, name: true } } },
   },
@@ -82,6 +96,7 @@ function matchesScope({
     candidate.country === (scope?.country ?? null);
 
   if (
+    getContentOrganizationId(row) !== getContentOrganizationId(anchor) ||
     row.language !== anchor.language ||
     row.targetLanguage !== anchor.targetLanguage ||
     (candidateHome && !fitsScope(candidateHome)) ||
@@ -168,6 +183,7 @@ export async function findDeepenLessons({
       AND l.level = ${anchor.level}::"CourseLevel"
       AND l.content_status = 'completed'
       AND l.set_aside_at IS NULL
+      AND ${toLessonOwnedBySql(getContentOrganizationId(anchor))}
       AND (l.visibility = 'public' OR l.owner_id = ${userId}::uuid)
       AND NOT (l.id = ANY(${skip}::uuid[]))`,
     search,

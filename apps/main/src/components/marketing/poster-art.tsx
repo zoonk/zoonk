@@ -1,9 +1,9 @@
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { type CastName } from "@/lib/public/cast";
 import { getPieceShots } from "@/lib/public/piece-shots";
 import { type PieceName } from "@/lib/public/pieces";
 import { type Art, type PropName, getArtSrc } from "@/lib/public/tones";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import {
   FIGURE_SIZE,
   Figure,

@@ -1,9 +1,9 @@
 import { FirstQuestion } from "@/components/catalog/first-question";
 import { PageStartMark } from "@/components/public/page-start";
 import { StartLessonButton } from "@/components/public/start-lesson-button";
-import { withOrigin } from "@/lib/public/public-hrefs";
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { withOrigin } from "@zoonk/learner-web/lib/lessons/lesson-origin";
 import { getExtracted } from "next-intl/server";
 
 type OpeningProps = { lessonId: string; origin: string; playerPath: string };

@@ -1,7 +1,12 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
+import {
+  LESSON_ORGANIZATION_SELECT,
+  getContentOrganizationId,
+} from "../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
+import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
 import { readMistakeReplay } from "./mistake-replay";
 
 export type MistakeLesson = { id: string; title: string };
@@ -42,6 +47,10 @@ function lessonPreference({
   return lesson.contentStatus === "completed" ? 1 : 2;
 }
 
+function toTeachingKey({ skillId, ...owner }: { organizationId: string | null; skillId: string }) {
+  return `${owner.organizationId ?? ""}:${skillId}`;
+}
+
 async function findNotebookTeachingLessons({
   skillIds,
   userId,
@@ -54,7 +63,11 @@ async function findNotebookTeachingLessons({
   }
 
   const rows = await prisma.lessonSkill.findMany({
-    include: { lesson: { select: { contentStatus: true, id: true, title: true } } },
+    include: {
+      lesson: {
+        select: { ...LESSON_ORGANIZATION_SELECT, contentStatus: true, id: true, title: true },
+      },
+    },
     orderBy: { createdAt: "asc" },
     where: {
       lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, setAsideAt: null },
@@ -87,8 +100,10 @@ async function findNotebookTeachingLessons({
   const bySkill = new Map<string, MistakeLesson>();
 
   for (const { lesson, skillId } of preferred) {
-    if (!bySkill.has(skillId)) {
-      bySkill.set(skillId, { id: lesson.id, title: lesson.title });
+    const key = toTeachingKey({ organizationId: getContentOrganizationId(lesson), skillId });
+
+    if (!bySkill.has(key)) {
+      bySkill.set(key, { id: lesson.id, title: lesson.title });
     }
   }
 
@@ -110,8 +125,9 @@ export async function findMistakeLessons({
 
   const lessonIds = [...new Set(places.flatMap((place) => place.lessonId ?? []))];
 
-  const [teaching, lessons] = await Promise.all([
+  const [teaching, owners, lessons] = await Promise.all([
     findNotebookTeachingLessons({ skillIds, userId }),
+    loadMistakeOwners({ mistakeIds: places.map((place) => place.id), userId }),
     lessonIds.length > 0
       ? prisma.lesson.findMany({
           select: { id: true, title: true },
@@ -129,10 +145,13 @@ export async function findMistakeLessons({
 
   return new Map(
     places.flatMap((mistake) => {
+      const { organizationId } = getMistakeOwner(owners, mistake.id);
+      const teaches = (skillId: string) => teaching.get(toTeachingKey({ organizationId, skillId }));
+
       const lesson =
         (mistake.lessonId && byId.get(mistake.lessonId)) ||
-        (mistake.skillId && teaching.get(mistake.skillId)) ||
-        teaching.get(mistake.id);
+        (mistake.skillId && teaches(mistake.skillId)) ||
+        teaches(mistake.id);
 
       return lesson ? [[mistake.id, lesson] as const] : [];
     }),

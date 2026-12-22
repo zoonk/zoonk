@@ -25,6 +25,41 @@
   }
 }
 
+/*
+ * Forced colors (Windows' contrast themes) paint every fill as the page, so a pick or a current item
+ * that only its fill shows needs another mark there, in the theme's selected color. `forced-fill` is
+ * for a short one (a tab, a chip, a tile, a pressed button), with room for a focus outline around it,
+ * and `forced-bar` for a list's row, at its start. `picked:` is every way a control says it's picked,
+ * a press or a page still on its way included.
+ */
+@custom-variant picked (&:is([aria-current=page], [aria-pressed=true], [aria-checked=true], [aria-selected=true], [data-held], :has(:checked, [data-held=checked], [data-link-pending])):not([data-held=unchecked], :has([data-held=unchecked])));
+
+@utility forced-fill {
+  @media (forced-colors: active) {
+    /* An id's weight, over the state's own hover and contrast styles. */
+    &:not(#_) {
+      outline-offset: 2px;
+      border-color: Highlight;
+      background-color: Highlight;
+      box-shadow: none;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    &:not(#_) * {
+      background-color: transparent;
+      color: inherit;
+    }
+  }
+}
+
+@utility forced-bar {
+  @media (forced-colors: active) {
+    border-inline-start: 4px solid Highlight;
+    border-radius: 0;
+  }
+}
+
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
     @slot;

@@ -2,7 +2,6 @@ import "server-only";
 import {
   AnyNull,
   type Attempt,
-  DbNull,
   type LearningEvent,
   type TransactionClient,
   prisma,
@@ -12,10 +11,7 @@ import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
-/** Runs older than the counted lesson-time limit must restart rather than resume. */
-const RUN_RESUME_WINDOW_MS = 1_800_000;
-
-const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
+export const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
 
 /** Capsule reviews name their lesson but don't complete a lesson run. */
 export const NOT_A_CAPSULE = {
@@ -34,12 +30,14 @@ export function getRunStudySessionId(run: Pick<LearningEvent, "contentIds">): st
 /** Returns null for another learner's run or a run of another lesson. */
 export async function findLessonRun({
   client = prisma,
+  organizationId,
   lessonId,
   runId,
   userId,
 }: {
   lessonId: string;
   runId: string;
+  organizationId?: string;
   userId: string;
   client?: TransactionClient;
 }): Promise<LearningEvent | null> {
@@ -47,7 +45,22 @@ export async function findLessonRun({
     where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
   });
 
-  return run && getRunLessonId(run) === lessonId ? run : null;
+  if (!run || getRunLessonId(run) !== lessonId) {
+    return null;
+  }
+
+  if (!organizationId) {
+    return run;
+  }
+
+  const goal =
+    run.goalId &&
+    (await client.goal.findFirst({
+      select: { id: true },
+      where: { id: run.goalId, organizationId, userId },
+    }));
+
+  return goal ? run : null;
 }
 
 /** Locks against completion; returns false once finished so late grades cannot record an answer. */
@@ -145,34 +158,6 @@ export function findOpenLessonRun({ lessonId, userId }: { lessonId: string; user
       contentIds: { equals: lessonId, path: ["lessonId"] },
       endedAt: null,
       kind: { in: [...LESSON_RUN_KINDS] },
-      userId,
-    },
-  });
-}
-
-function resumableSince(now: Date): Date {
-  return new Date(now.getTime() - RUN_RESUME_WINDOW_MS);
-}
-
-export function findResumableRun(
-  tx: TransactionClient,
-  {
-    askedRedoBlockId,
-    lessonId,
-    now,
-    userId,
-  }: { askedRedoBlockId: string | null; lessonId: string; now: Date; userId: string },
-) {
-  return tx.learningEvent.findFirst({
-    orderBy: { startedAt: "desc" },
-    where: {
-      AND: [
-        { contentIds: { equals: lessonId, path: ["lessonId"] } },
-        { contentIds: { equals: askedRedoBlockId ?? DbNull, path: ["askedRedoBlockId"] } },
-      ],
-      endedAt: null,
-      kind: { in: [...LESSON_RUN_KINDS] },
-      startedAt: { gte: resumableSince(now) },
       userId,
     },
   });

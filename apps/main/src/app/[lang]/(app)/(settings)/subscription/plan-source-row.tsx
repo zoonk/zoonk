@@ -1,4 +1,3 @@
-import { Link } from "@/i18n/navigation";
 import {
   LIST_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
@@ -8,6 +7,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { type SubscriptionProvider } from "@zoonk/utils/subscription";
 import { APPLE_SUBSCRIPTIONS_URL, GOOGLE_PLAY_SUBSCRIPTIONS_URL } from "@zoonk/utils/url";

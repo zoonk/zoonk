@@ -8,8 +8,9 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadPathItems } from "../plans/path/path-items";
 import { isPathFinished } from "../plans/path/path-stages";
-import { insertGoalWithPlan, setActiveGoal } from "./_utils/create-goal-records";
+import { insertGoalWithPlan } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
+import { setActiveGoal } from "./_utils/set-active-goal";
 import { trackGoalReached } from "./_utils/track-goal-reached";
 import { readCourseStart } from "./course-start-details";
 import { readBreadth } from "./goal-breadth";
@@ -79,7 +80,11 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
       if (started) {
         const opened =
           started.status === "active" &&
-          (await setActiveGoal(tx, { activeGoalId: started.id, userId }));
+          (await setActiveGoal(tx, {
+            activeGoalId: started.id,
+            organizationId: goal.organizationId,
+            userId,
+          }));
 
         const result: NextGoal = { completed: false, id: started.id, status: "existing" };
         return opened ? result : unchanged(result);
@@ -127,13 +132,19 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
         id: nextId,
         input: { timeZone: goal.timezone ?? undefined },
         keptReading: { breadth, subjectIsDiscipline: goal.subjectIsDiscipline },
+        organizationId: goal.organizationId,
         planShown: true,
         replacesGoal: goal,
         testedLanguage: null,
         userId,
       });
 
-      await setActiveGoal(tx, { activeGoalId: nextId, userId });
+      await setActiveGoal(tx, {
+        activeGoalId: nextId,
+        organizationId: goal.organizationId,
+        userId,
+      });
+
       return { completed: count > 0, id: nextId, status: "created" };
     },
   );
@@ -146,7 +157,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
 
   const [next, activeGoalId] = await Promise.all([
     prisma.goal.findUniqueOrThrow({ where: { id } }),
-    findActiveGoalId(userId),
+    findActiveGoalId(userId, undefined, prisma, goal.organizationId),
   ]);
 
   const [view] = await loadGoalViews({ activeGoalId, goals: [next] });

@@ -1,6 +1,5 @@
 import { type MorePlans } from "@/components/demo/demo-plans-story";
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
@@ -10,6 +9,7 @@ import todayFixtures from "@zoonk/core/fixtures/today.json";
 import { type GoalStop, goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
 /** A plan's next lessons, as the learner's Today shows them: done, next, after, then a practice. */

@@ -3,8 +3,8 @@ import {
   getMenuSolutions,
   getMenuTools,
 } from "@/components/marketing/marketing-menu-data";
-import { LegalLink, Link } from "@/i18n/navigation";
 import { subscribeToNewsletterAction } from "@/lib/newsletter-actions";
+import { LegalLink, Link } from "@zoonk/learner-web/i18n/navigation";
 import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { BLOG_URL } from "@zoonk/utils/url";

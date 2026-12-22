@@ -1,7 +1,7 @@
-import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
 import { getMarketingPlace } from "@/lib/public/marketing-place";
+import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { type Tone } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { FloatingStartLink } from "./page-start";

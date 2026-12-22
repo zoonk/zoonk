@@ -8,7 +8,7 @@ import {
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { type ProgressChange } from "../stats/credit-activity";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
@@ -227,8 +227,12 @@ export async function finishStudyBlockFor({
   sessionId,
   showsMapReview,
   userId,
-}: FinishStudyBlockInput & { userId: string }): Promise<FinishStudyBlockResult> {
-  const owned = await findStudyBlockFor({ blockId, sessionId, userId });
+  organizationId,
+}: FinishStudyBlockInput & {
+  userId: string;
+  organizationId?: string;
+}): Promise<FinishStudyBlockResult> {
+  const owned = await findStudyBlockFor({ blockId, organizationId, sessionId, userId });
 
   if (owned.status !== "ready") {
     return owned;
@@ -280,9 +284,13 @@ export async function finishStudyBlockFor({
 export async function finishStudyBlock(
   input: FinishStudyBlockInput,
 ): Promise<FinishStudyBlockResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   return session
-    ? finishStudyBlockFor({ ...input, userId: session.user.id })
+    ? finishStudyBlockFor({
+        ...input,
+        organizationId: session.site?.organizationId,
+        userId: session.user.id,
+      })
     : { status: "unauthorized" };
 }

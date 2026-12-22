@@ -56,6 +56,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   "brand-prices": "packages/brand-prices",
   brands: "apps/brands",
   learn: "packages/learn",
+  "learner-web": "packages/learner-web",
   main: "apps/main",
   player: "packages/player",
 };

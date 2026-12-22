@@ -7,6 +7,7 @@ import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { type PathItem } from "../../plans/path/path-items";
 import { readPracticeAmount } from "../../plans/path/study-choices";
@@ -82,7 +83,10 @@ async function loadQuestions({
     readBlueprint,
   });
 
+  const bank = await loadQuestionBank({ goal, graph: facts.graph });
+
   const items = await loadPracticeItems({
+    bank,
     closesBlock,
     difficultyBias: facts.settings.difficultyBias,
     everySkill,
@@ -100,7 +104,7 @@ async function loadQuestions({
     userId: goal.userId,
   });
 
-  return { items, listeningSkillIds, picks, structure };
+  return { bank, items, listeningSkillIds, picks, structure };
 }
 
 /**
@@ -117,7 +121,7 @@ export async function buildBlockPractice({
   readBlueprint,
   skillIds,
 }: PracticeInput & { skillIds: readonly string[] }): Promise<PracticeBlock | null> {
-  const { items, listeningSkillIds, picks, structure } = await loadQuestions({
+  const { bank, items, listeningSkillIds, picks, structure } = await loadQuestions({
     closesBlock: true,
     facts,
     goal,
@@ -135,6 +139,7 @@ export async function buildBlockPractice({
   const { timeZone, today } = facts;
 
   const [due] = await loadReviewCapsules({
+    bank,
     cap: 1,
     examBlueprintId: goal.examBlueprintId,
     field: getGoalField(goal.details),

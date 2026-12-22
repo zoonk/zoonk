@@ -1,6 +1,6 @@
-import { getMenu } from "@/lib/menu";
 import { getLearningActivity } from "@zoonk/core/progress/get-learning-activity";
 import { getSession } from "@zoonk/core/users/get-session";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";

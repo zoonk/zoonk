@@ -1,5 +1,5 @@
-import { mergeMessages } from "@/i18n/merge-messages";
 import { getAllMessages } from "@/i18n/messages";
+import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getFormattingLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getRequestConfig } from "next-intl/server";

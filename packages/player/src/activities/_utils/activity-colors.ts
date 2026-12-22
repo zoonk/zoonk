@@ -51,7 +51,7 @@ export const ACTIVITY_COLOR = {
     solid: "bg-success-text text-background",
     text: "text-success-text",
   },
-  working: { box: "border-viz-accent ring-viz-accent ring-1 ring-inset" },
+  working: { box: "border-viz-accent ring-viz-accent forced-fill ring-1 ring-inset" },
   wrong: {
     box: "border-destructive ring-destructive ring-1 ring-inset",
     soft: "bg-destructive/10",

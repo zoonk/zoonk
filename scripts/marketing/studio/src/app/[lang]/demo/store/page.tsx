@@ -1,5 +1,5 @@
 import { toFirstToday } from "@/components/demo/demo-plan-story";
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { getCallStory } from "../../../../demo/demo-call-story";

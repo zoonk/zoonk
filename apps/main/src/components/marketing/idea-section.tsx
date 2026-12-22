@@ -1,5 +1,5 @@
-import { Link } from "@/i18n/navigation";
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { ChevronRightIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode } from "react";

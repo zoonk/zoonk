@@ -1,16 +1,5 @@
 "use client";
 
-import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import {
-  carryUsageDataChoiceToAccount,
-  readBrowserUsageData,
-  readRequestCountry,
-  readUsageDataCookie,
-  rememberUsageDataChoice,
-  subscribeToUsageData,
-} from "@/lib/usage-data/usage-data-choice";
-import { USAGE_NOTICE_ATTRIBUTE } from "@/lib/usage-data/usage-notice-script";
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 import {
   isSharingUsageData,
@@ -19,6 +8,17 @@ import {
 } from "@zoonk/core/analytics/posthog-browser";
 import { RegisterSharedEventProperties } from "@zoonk/core/analytics/register-shared-properties";
 import { buildSharedEventProperties } from "@zoonk/core/analytics/shared-properties";
+import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
+import {
+  carryUsageDataChoiceToAccount,
+  readBrowserUsageData,
+  readRequestCountry,
+  readUsageDataCookie,
+  rememberUsageDataChoice,
+  subscribeToUsageData,
+} from "@zoonk/learner-web/lib/usage-data/usage-data-choice";
+import { USAGE_NOTICE_ATTRIBUTE } from "@zoonk/learner-web/lib/usage-data/usage-notice-script";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { afterFirstInput, hadFirstInput } from "@zoonk/utils/after-first-input";
 import {

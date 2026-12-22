@@ -1,5 +1,5 @@
 import { LINK_CLASS } from "@/lib/link-class";
-import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
+import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { RestoredClip } from "./content-fix-media";
 
 function RestoredPicture({ change }: { change: StoredChange }) {

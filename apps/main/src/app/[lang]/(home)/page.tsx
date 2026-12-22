@@ -1,5 +1,3 @@
-import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
-import { VisitorSummarySeed } from "@/components/learner/learner-summary-seed";
 import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PlaySection } from "@/components/marketing/home-play";
 import {
@@ -23,6 +21,8 @@ import { SiteClosing } from "@/components/public/site-closing";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
+import { VisitorSummarySeed } from "@zoonk/learner-web/components/learner/learner-summary-seed";
+import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";

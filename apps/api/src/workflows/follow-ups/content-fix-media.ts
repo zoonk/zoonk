@@ -1,4 +1,4 @@
-import { type ContentFixMediaNeed } from "@zoonk/core/staff/content-fixes/media-schema";
+import { type ContentFixMediaNeed } from "@zoonk/core/content-fixes/media-schema";
 import { discardUnshownFileStep } from "../_shared/media-check-steps";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";

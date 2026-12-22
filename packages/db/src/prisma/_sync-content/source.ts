@@ -50,10 +50,10 @@ async function readSkills(read: Reader) {
     skillIds,
   );
 
-  // Items made from a learner's private upload or for a private exam stay private with it.
+  // Items made from a learner's private upload, for a private exam or for a company's team stay private.
   const items = await read(
     `SELECT * FROM items
-      WHERE skill_id = ANY($1::uuid[])
+      WHERE skill_id = ANY($1::uuid[]) AND NOT team_only
         AND (source_id IS NULL OR source_id IN (SELECT id FROM sources WHERE ${PUBLIC_ROWS}))
         AND (exam_blueprint_id IS NULL
              OR exam_blueprint_id IN (SELECT id FROM exam_blueprints WHERE ${PUBLIC_ROWS}))

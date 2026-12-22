@@ -1,9 +1,5 @@
 "use client";
 
-import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
-import { useRouter } from "@/i18n/navigation";
-import { getFromBrowser } from "@/lib/api/browser-api";
-import { useOpenStop } from "@/lib/session/use-stop-taps";
 import {
   type CollectionOpens,
   type MilestoneWinsPage,
@@ -14,6 +10,10 @@ import {
   CollectionScreen,
   type CollectionView,
 } from "@zoonk/learn/collection/collection-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
+import { wearBuddyGlassesAction } from "@zoonk/learner-web/settings/appearance-actions";
 import { safeAsync } from "@zoonk/utils/error";
 
 function hrefOf(opens: Exclude<CollectionOpens, { kind: "stop" }>): string {

@@ -1,7 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { CourseClosing } from "@/components/catalog-site/course-bar";
-import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { Cast } from "@/components/marketing/poster-art";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PageStartPassed } from "@/components/public/page-start";
@@ -18,6 +15,8 @@ import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certi
 import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
 import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/certificate-page";
+import { CertificateClaimArrival } from "@zoonk/learner-web/components/learn/certificate-claim-arrival";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Scene } from "@zoonk/ui/components/poster";
 import { Field } from "@zoonk/ui/components/poster-field";
@@ -32,6 +31,7 @@ import { getBaseUrl } from "@zoonk/utils/origin";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense, cache } from "react";
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { CertificateNotFound } from "./certificate-not-found";
 import { CERTIFICATE_TOP_CLASS } from "./certificate-top";
 import { CertificateView } from "./certificate-view";

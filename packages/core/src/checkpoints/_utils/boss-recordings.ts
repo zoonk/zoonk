@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { type QuestionBank } from "../../library/items/question-bank";
 import { type SessionItem, parseSessionItem } from "../../sessions/_utils/session-items";
 import { type RecordingSet, pickWholeRecordingSets } from "../checkpoint-minutes";
 
@@ -15,17 +16,19 @@ function isDuelQuestion(item: SessionItem): boolean {
 
 /** Unheard recordings first, then least recently heard; null userId uses creation order without reading answers. */
 async function listRecordingSets({
+  bank,
   examBlueprintId,
   skillIds,
   tx = prisma,
   userId,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string | null;
 }): Promise<RecordingSet[]> {
-  const sets = await listItemSetsForSkills({ examBlueprintId, skillIds, tx, userId });
+  const sets = await listItemSetsForSkills({ bank, examBlueprintId, skillIds, tx, userId });
   const recordings = sets.filter((set) => set.kind === "audio");
 
   const rows = await tx.item.findMany({
@@ -48,17 +51,21 @@ async function listRecordingSets({
 
 /** Returns no items until whole voiced recordings can make a boss. */
 export async function loadBossRecordingItems({
+  bank,
   examBlueprintId,
   skillIds,
   tx,
   userId,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string;
 }): Promise<string[]> {
-  return pickWholeRecordingSets(await listRecordingSets({ examBlueprintId, skillIds, tx, userId }));
+  return pickWholeRecordingSets(
+    await listRecordingSets({ bank, examBlueprintId, skillIds, tx, userId }),
+  );
 }
 
 export function countBlockRecordings(itemIds: readonly string[]): Promise<number> {

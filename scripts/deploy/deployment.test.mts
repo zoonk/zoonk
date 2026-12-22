@@ -10,6 +10,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
@@ -109,7 +110,7 @@ describe(deploy, () => {
     }
   });
 
-  it("puts every production app live together, once all three builds are ready", async () => {
+  it("puts every production app live together, once all builds are ready", async () => {
     const events: string[] = [];
     const ready = new Set<string>();
 
@@ -231,6 +232,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-api-project/aliases": "zoonk-api-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
     });
   });
 
@@ -334,6 +336,10 @@ describe("preview course cache access", () => {
         return { slug: "zoonk" };
       }
 
+      if (call.url.pathname === "/v9/projects/sites-project") {
+        return { protectionBypass: { "sites-bypass": { scope: "automation-bypass" } } };
+      }
+
       if (call.url.pathname === "/v9/projects/main-project") {
         return {
           protectionBypass: {
@@ -353,7 +359,7 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin, brands] = PROJECTS.map(
+    const [api, main, admin, brands, sites] = PROJECTS.map(
       (project) => submissions.get(project.id)?.body.env,
     );
 
@@ -365,6 +371,10 @@ describe("preview course cache access", () => {
     expect(api).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(admin).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(main).not.toHaveProperty("MAIN_CACHE_BYPASS_SECRET");
+    expect(main).toHaveProperty("SITES_CACHE_BYPASS_SECRET", "sites-bypass");
+    expect(api).toHaveProperty("SITES_APP_URL", "https://zoonk-sites-pr-42-zoonk.vercel.app");
+    expect(sites).not.toHaveProperty("SITES_CACHE_BYPASS_SECRET");
+    expect(sites).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(main).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(admin).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
 

@@ -172,7 +172,29 @@ export async function findActiveGoalId(
   userId: string,
   knownProfile?: Pick<UserLearningProfile, "activeGoalId"> | null,
   db: TransactionClient = prisma,
+  organizationId?: string | null,
 ): Promise<string | null> {
+  if (organizationId) {
+    const current = await db.brandPerson.findUnique({
+      select: {
+        currentGoal: {
+          select: { id: true, kind: true, organizationId: true, status: true, userId: true },
+        },
+      },
+      where: { organizationUser: { organizationId, userId } },
+    });
+
+    const selected = current?.currentGoal;
+
+    if (selected && (selected.organizationId !== organizationId || selected.userId !== userId)) {
+      return null;
+    }
+
+    return selected && isListedGoal(selected)
+      ? selected.id
+      : fallbackGoalId(db, userId, organizationId);
+  }
+
   if (knownProfile !== undefined && !knownProfile?.activeGoalId) {
     return fallbackGoalId(db, userId);
   }

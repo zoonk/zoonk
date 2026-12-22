@@ -1,8 +1,11 @@
+import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { FAKE_API_URL } from "./e2e/fake-api-url";
+
+writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
 
 const isE2E = process.env.E2E_TESTING === "true";
 

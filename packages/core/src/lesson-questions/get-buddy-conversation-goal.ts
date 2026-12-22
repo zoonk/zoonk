@@ -3,13 +3,13 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getBuddyConversationsCacheTag } from "../cache/tags";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 
 /** Resolves a goal-less Buddy deep link to an owned conversation's goal. */
 export async function getBuddyConversationGoalId(conversationId: string): Promise<string | null> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session || !isUuid(conversationId)) {
     return null;
@@ -19,7 +19,13 @@ export async function getBuddyConversationGoalId(conversationId: string): Promis
 
   const thread = await prisma.lessonQuestionThread.findFirst({
     select: { goalId: true },
-    where: { goal: { userId }, id: conversationId, kind: "plan", questions: { some: {} }, userId },
+    where: {
+      goal: { organizationId: session.site?.organizationId, userId },
+      id: conversationId,
+      kind: "plan",
+      questions: { some: {} },
+      userId,
+    },
   });
 
   if (thread?.goalId) {

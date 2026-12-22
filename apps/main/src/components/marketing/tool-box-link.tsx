@@ -1,6 +1,6 @@
-import { Link } from "@/i18n/navigation";
 import { type getFeatureHref } from "@/lib/public/marketing-pages";
 import { TOOL_WORDS_PARAM } from "@/lib/public/public-hrefs";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 
 /** A tool's box as the door to it: the whole box opens the tool's page with its words already in the real box. */
 export function ToolBoxLink({

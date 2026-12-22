@@ -133,11 +133,11 @@ async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
     }
     case "item": {
       const item = await prisma.item.findUnique({
-        select: { skill: { select: { visibility: true } } },
+        select: { skill: { select: { visibility: true } }, teamOnly: true },
         where: { id: subject.item.id },
       });
 
-      return item?.skill.visibility === "private";
+      return item?.teamOnly === true || item?.skill.visibility === "private";
     }
     case "mock":
     case "subject":

@@ -1,12 +1,12 @@
-import { AuthGateScreen } from "@/components/auth-gate";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
-import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { getSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { LogbookScreen, LogbookSkeleton } from "@zoonk/learn/week/logbook-screen";
+import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

@@ -1,5 +1,5 @@
-import { getCourseHref } from "@/data/courses/course-href";
-import { getPathname } from "@/i18n/navigation";
+import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
 type IndexedCourse = { brandSlug: string; courseSlug: string; language: string };

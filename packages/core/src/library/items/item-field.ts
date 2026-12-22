@@ -1,6 +1,7 @@
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type WorkField, isWorkField } from "@zoonk/ai/tasks/items/work-fields";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { type QuestionBank, getBankFilter } from "./question-bank";
 
 const FIELD_PURPOSES = new Set(["careerChange", "work"]);
 
@@ -44,6 +45,7 @@ export function getGoalField(details: unknown): WorkField | null {
 }
 
 type ItemAudience = {
+  bank: QuestionBank;
   examBlueprintId?: string | null;
   field?: string | null;
   inSets?: boolean;
@@ -59,6 +61,7 @@ const IN_BANK = { retiredAt: null } as const;
 
 /** For a question already asked, which stays answerable once retired from the bank. */
 export function getAskedItemFilter({
+  bank,
   examBlueprintId = null,
   field = null,
   inSets = false,
@@ -90,6 +93,7 @@ export function getAskedItemFilter({
 
   return {
     AND: [
+      getBankFilter(bank),
       ...reserve,
       { OR: [{ field: null }, ...(field ? [{ field }] : []), ...kept] },
       {

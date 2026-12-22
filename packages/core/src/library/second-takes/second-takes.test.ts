@@ -8,6 +8,7 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -220,6 +221,30 @@ describe("second takes across skill merges", () => {
 });
 
 describe(ensureSecondTake, () => {
+  it("teaches a skill again from each company's own lesson, and the library's from the library's", async () => {
+    const [skill, user, brand] = await Promise.all([skillFixture(), userFixture(), brandFixture()]);
+
+    const contentOwner = { organizationId: brand.id, teamOnly: false };
+    const course = await courseFixture({ organizationId: brand.id });
+
+    const home = await libraryChapterFixture({ homeCourseId: course.id, organizationId: brand.id });
+
+    const lesson = await firstLesson({ homeChapterId: home.id, skillId: skill.id });
+
+    await prisma.lesson.update({ data: { organizationId: brand.id }, where: { id: lesson.id } });
+
+    await expect(ensureSecondTake({ skillId: skill.id, userId: user.id })).resolves.toBeNull();
+
+    const takeId = await ensureSecondTake({ contentOwner, skillId: skill.id, userId: user.id });
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: takeId! } }),
+    ).resolves.toMatchObject({
+      identityKey: getSecondTakeIdentityKey({ contentOwner, ownerId: null, skillId: skill.id }),
+      organizationId: brand.id,
+    });
+  });
+
   it("converges under concurrent asks and retries, and all learners see the one written lesson", async () => {
     const [first, other, skill] = await Promise.all([userFixture(), userFixture(), skillFixture()]);
     await firstLesson({ skillId: skill.id });

@@ -1,5 +1,5 @@
-import { getAppLocale } from "@/i18n/locale";
 import { type LearningActivityDay } from "@zoonk/core/progress/get-learning-activity";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
 import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";

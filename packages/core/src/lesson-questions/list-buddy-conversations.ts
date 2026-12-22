@@ -7,7 +7,7 @@ import { getBuddyConversationsCacheTag } from "../cache/tags";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readOwnedGoal } from "../learner/facts/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { type BuddyConversations, buddyConversationCursorSchema } from "./contract";
 
 const PAGE_SIZE = 30;
@@ -86,14 +86,14 @@ export async function listBuddyConversations({
 }): Promise<ListBuddyConversationsResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
   const userId = session.user.id;
-  const goal = isUuid(goalId) ? await readOwnedGoal(userId, goalId) : null;
+  const goal = isUuid(goalId) ? await readOwnedGoal(session, goalId) : null;
 
   if (!goal) {
     return { status: "notFound" };

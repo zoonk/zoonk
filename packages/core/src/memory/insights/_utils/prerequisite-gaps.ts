@@ -1,5 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
+import { type QuestionBank } from "../../../library/items/question-bank";
 import { loadSkillLessons } from "../../../plans/_utils/planner-lessons";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { type PlannerLesson } from "../../../plans/path/plan-units";
@@ -98,6 +100,7 @@ function toGap({
 }
 
 async function toChapterGaps({
+  bank,
   footprint,
   gaps,
   goal,
@@ -107,6 +110,7 @@ async function toChapterGaps({
   gaps: PrerequisiteGap[];
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "userId">;
   lessons: readonly PlannerLesson[];
+  bank: QuestionBank;
 }): Promise<PrerequisiteGap[]> {
   const chapterIds = new Map(
     gaps
@@ -128,6 +132,7 @@ async function toChapterGaps({
   });
 
   const chapterLessons = await loadSkillLessons({
+    bank,
     goal,
     skillIds: [
       ...new Set(
@@ -161,7 +166,7 @@ export async function loadPrerequisiteGaps({
   goalSkills,
   weakSkills,
 }: {
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language" | "userId">;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language" | "primaryCourseId" | "userId">;
   goalSkills: readonly ActivitySkill[];
   weakSkills: readonly ActivitySkill[];
 }): Promise<PrerequisiteGap[]> {
@@ -188,13 +193,17 @@ export async function loadPrerequisiteGaps({
     return [];
   }
 
+  const bank = await loadQuestionBank({ goal });
+
   const lessons = await loadSkillLessons({
+    bank,
     goal,
     skillIds: [...new Set(chains.flatMap((chain) => chain.skills.map((skill) => skill.id)))],
     userId: goal.userId,
   });
 
   const gaps = await toChapterGaps({
+    bank,
     footprint,
     gaps: chains.map((chain) => toGap({ footprint, lessons, ...chain })),
     goal,

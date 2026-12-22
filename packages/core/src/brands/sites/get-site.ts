@@ -1,0 +1,154 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { cacheLife, cacheTag } from "next/cache";
+import { headers } from "next/headers";
+import { checkBrandPreview } from "../pages/preview";
+import { siteAddress } from "./host";
+import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
+import { findBrandSubscription } from "./subscription";
+
+function siteHostTag(hostname: string) {
+  return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
+}
+
+function siteTag(organizationId: string) {
+  return `site:${organizationId}`;
+}
+
+async function lookup(hostname: string) {
+  const address = siteAddress(hostname);
+
+  if (!address || address.hostname !== hostname) {
+    return null;
+  }
+
+  const row = await prisma.organization.findFirst({
+    select: {
+      brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
+      brandSite: {
+        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
+      },
+      id: true,
+      logo: true,
+      name: true,
+      slug: true,
+    },
+    where: address.slug
+      ? { slug: address.slug }
+      : { brandDomain: { hostname, verifiedAt: { not: null } } },
+  });
+
+  return row;
+}
+
+type SiteRow = NonNullable<Awaited<ReturnType<typeof lookup>>>;
+
+async function activeSite(hostname: string, row: SiteRow | null) {
+  if (!row?.brandSite || row.brandSite.removedAt) {
+    return null;
+  }
+
+  const domain = row.brandDomain?.hostname === hostname ? row.brandDomain : null;
+
+  const subscription = await findBrandSubscription({ organizationId: row.id });
+
+  if (domain && (!domain.verifiedAt || !subscription)) {
+    return null;
+  }
+
+  const client =
+    domain?.verifiedAt && subscription
+      ? {
+          domainId: domain.id,
+          hostname,
+          organizationId: row.id,
+          subscriptionId: subscription.id,
+          verifiedAt: domain.verifiedAt,
+        }
+      : null;
+
+  return {
+    claimed: Boolean(row.brandSite.claimedAt),
+    client,
+    color: row.brandSite.color,
+    custom: Boolean(domain),
+    hostname,
+    languages: row.brandSite.languages,
+    logo: row.logo,
+    name: row.name,
+    organizationId: row.id,
+    slug: row.slug,
+    state: row.brandSite.state,
+    subscribed: Boolean(subscription),
+  };
+}
+
+type Site = Awaited<ReturnType<typeof activeSite>>;
+
+async function visible(site: Site, request?: Headers) {
+  if (!site || site.claimed) {
+    return site;
+  }
+
+  const prefix = `${PREVIEW_COOKIE}=`;
+
+  const previewKey =
+    request?.get(PREVIEW_HEADER) ??
+    request
+      ?.get("cookie")
+      ?.split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(prefix))
+      ?.slice(prefix.length);
+
+  return previewKey && !site.custom && (await checkBrandPreview({ previewKey, slug: site.slug }))
+    ? site
+    : null;
+}
+
+export async function findLiveSite(hostname: string, request?: Headers) {
+  return visible(await activeSite(hostname, await lookup(hostname)), request);
+}
+
+async function readSite(hostname: string) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteHostTag(hostname));
+  const row = await lookup(hostname);
+
+  if (row) {
+    cacheTag(siteTag(row.id));
+  }
+
+  return activeSite(hostname, row);
+}
+
+export async function getSite(authority: string, request?: Headers) {
+  const address = siteAddress(authority);
+  return address ? visible(await readSite(address.hostname), request) : null;
+}
+
+export async function getRequestSite() {
+  "use cache: private";
+  const request = await headers();
+  const host = requestSiteHost(request);
+  return host ? getSite(host, request) : null;
+}
+
+export async function getSitePage({
+  organizationId,
+  language,
+}: {
+  organizationId: string;
+  language: string;
+}) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(organizationId));
+
+  return prisma.brandPage.findUnique({
+    select: { example: true, question: true },
+    where: { organizationLanguage: { language, organizationId } },
+  });
+}

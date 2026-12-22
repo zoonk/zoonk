@@ -18,6 +18,7 @@ Each package's code imports only the ones listed before it; the one exception is
 - `core`: every business rule, permission check, read, write, admission and follow-up ([core](../../packages/core/AGENTS.md)). Apps call it; it never imports an app.
 - `learn`: the learner's screens (Today, Plan, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).
 - `player`: the lesson player that runs a lesson's screens ([README](../../packages/player/README.md)).
+- `learner-web`: what a Next.js app needs to serve `learn`'s and `player`'s screens: their route views, Server Actions, browser session, navigation and words. Main and `sites` mount them; each keeps its route files and says what's its own with `LearnerSiteProvider`.
 - `oxlint-plugin` and `tsconfig`: our lint rules and shared TypeScript settings ([plugin](../../packages/oxlint-plugin/AGENTS.md)).
 
 ## Apps
@@ -25,6 +26,7 @@ Each package's code imports only the ones listed before it; the one exception is
 Apps deliver: routes, HTTP, pages, translations and metadata. They never import each other. `main`, `api` and `playground` reach the database only through `core`, apart from Main's sitemaps (`zoonk/no-app-database`); `admin` and `evals` are internal tools that also query it directly.
 
 - `main`: the web app learners use ([main](../../apps/main/AGENTS.md)).
+- `sites`: every company's learning site, from one app: its proxy puts the request's host before the language (`[host]/[lang]`).
 - `api`: the public API the native apps call, plus every workflow that generates content ([api](../../apps/api/AGENTS.md)).
 - `apple` and `android`: the native apps, built on the API's contract ([Apple](../../apps/apple/AGENTS.md), [Android](../../apps/android/AGENTS.md)).
 - `admin`: the staff web app for production data ([admin](../../apps/admin/AGENTS.md)).

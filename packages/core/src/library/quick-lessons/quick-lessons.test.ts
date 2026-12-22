@@ -14,6 +14,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
+import { LIBRARY_BANK } from "../items/question-bank";
 import {
   QUICK_LESSON_MINUTES,
   getQuickLessonIdentityKey,
@@ -126,6 +127,7 @@ describe(ensureQuickLessons, () => {
     await ensureQuickLessons({ skillIds: [skill.id] });
 
     const lessons = await loadSkillLessons({
+      bank: LIBRARY_BANK,
       goal: { examBlueprintId: null, kind: "exam", language: "en" },
       skillIds: [skill.id],
       userId: user.id,

@@ -1,7 +1,7 @@
 import "server-only";
 import { type StaffJobItemStatus, type TransactionClient } from "@zoonk/db";
+import { MAX_BATCH_FIXES } from "../../content-fixes/batches";
 import { type LessonDraftKind } from "../../library/lessons/add-lesson-activities";
-import { MAX_BATCH_FIXES } from "../content-fixes/batches";
 import { readStaffJob } from "./staff-job";
 
 /** The staff job kind these lesson drafting jobs are. */

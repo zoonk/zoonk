@@ -6,8 +6,9 @@ import { trackOnboardingProgress } from "../analytics/track-onboarding-progress"
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
 import { getCardPlace } from "../goals/_utils/card-goal";
-import { insertGoalWithPlan, setActiveGoal } from "../goals/_utils/create-goal-records";
+import { insertGoalWithPlan } from "../goals/_utils/create-goal-records";
 import { loadGoalViews } from "../goals/_utils/goal-view";
+import { setActiveGoal } from "../goals/_utils/set-active-goal";
 import { type GoalView } from "../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { settleOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
@@ -53,12 +54,18 @@ async function replaceWithExamGoal({
     examName,
     id,
     input: { timeZone: goal.timezone ?? undefined },
+    organizationId: goal.organizationId,
     replacesGoal: goal,
     testedLanguage: null,
     userId: goal.userId,
   });
 
-  await setActiveGoal(tx, { activeGoalId: id, userId: goal.userId });
+  await setActiveGoal(tx, {
+    activeGoalId: id,
+    organizationId: goal.organizationId,
+    userId: goal.userId,
+  });
+
   await settleOnboardingMissions(tx, { userId: goal.userId });
   return id;
 }

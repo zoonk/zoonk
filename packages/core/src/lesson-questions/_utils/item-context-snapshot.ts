@@ -3,6 +3,7 @@ import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-c
 import { type Attempt, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
+import { itemsReadableBy } from "../../library/items/question-bank";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
   getAnsweredShowing,
@@ -171,6 +172,7 @@ export async function buildItemContextSnapshot({
     prisma.item.findFirst({
       include: { ...ITEM_SET_INCLUDE, skill: { select: { name: true } } },
       where: {
+        AND: itemsReadableBy(userId),
         id: itemId,
         skill: libraryRowsVisibleTo(userId),
         ...(context.blockId

@@ -178,7 +178,7 @@ async function finishLesson({ plan, user }: ItalianPlan, index: number, now = ne
   }
 
   await writeLearnerChange({ userId: user.id }, (tx) =>
-    completeLessonPlanItems(tx, { lessonId, now, userId: user.id }),
+    completeLessonPlanItems(tx, { lessonId, now, runOrganizationId: null, userId: user.id }),
   );
 }
 
@@ -704,6 +704,7 @@ describe("a skill's size through re-plans and merges", () => {
       completeLessonPlanItems(tx, {
         lessonId: next.lessonId ?? "",
         now: new Date(),
+        runOrganizationId: null,
         userId: fixture.user.id,
       }),
     );
@@ -812,7 +813,12 @@ async function shareLessons({ plan, skills }: ItalianPlan) {
 
 async function finishLessonId({ user }: ItalianPlan, lessonId: string) {
   await writeLearnerChange({ userId: user.id }, (tx) =>
-    completeLessonPlanItems(tx, { lessonId, now: new Date(), userId: user.id }),
+    completeLessonPlanItems(tx, {
+      lessonId,
+      now: new Date(),
+      runOrganizationId: null,
+      userId: user.id,
+    }),
   );
 }
 

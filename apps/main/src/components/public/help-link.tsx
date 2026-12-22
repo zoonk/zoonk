@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { type ReactNode } from "react";
 
 export const DISCLOSURE_LINK_CLASS = "text-foreground hit-area relative font-medium soft-link";

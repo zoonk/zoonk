@@ -1,9 +1,9 @@
 "use client";
 
-import { SectionNav } from "@/components/learn/section-nav";
-import { getMenu } from "@/lib/menu";
+import { SectionNav } from "@zoonk/learner-web/components/learn/section-nav";
+import { useStatsPages } from "@zoonk/learner-web/frame/stats-pages";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
-import { useStatsPages } from "./stats-pages";
 
 export function StatsNav() {
   const t = useExtracted();
