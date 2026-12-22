@@ -1,5 +1,5 @@
 import { type ChordCheck } from "./check-chord";
-import { createChordTracker } from "./chord-tracker";
+import { type AskedChord, createChordTracker } from "./chord-tracker";
 import { type InputLevel, createLevelMeter } from "./level-meter";
 import { FRAME, LEVEL, PITCH } from "./listening-constants";
 import { type HeardNote, createNoteTracker } from "./note-tracker";
@@ -7,7 +7,7 @@ import { createOnsetDetector } from "./onset-detector";
 import { createPitchDetector } from "./pitch-detector";
 
 export type ListenTarget =
-  | { kind: "chord"; pitchClasses: readonly number[] }
+  | ({ kind: "chord" } & AskedChord)
   | { kind: "note"; midi: number }
   /** Only when each sound starts: claps, taps, drums, strums. */
   | { kind: "rhythm" };
@@ -60,10 +60,12 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
       return [];
     }
 
-    const moment = { asked: target.pitchClasses, latest, now };
+    const moment = { latest, now };
 
     const chord =
-      startedAt === null ? chords.hop(moment) : chords.attack({ ...moment, at: startedAt });
+      startedAt === null
+        ? chords.hop(moment)
+        : chords.attack({ ...moment, asked: target, at: startedAt });
 
     return chord ? [{ ...chord, heardAt: now, kind: "chord" }] : [];
   }
@@ -75,11 +77,16 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
     level = readLevel(pending);
 
     const now = heard / sampleRate;
-    const isStart = findOnset(latest(FRAME.onsetWindow)) && level.isPlaying;
+
+    const isStart = findOnset({ isPlaying: level.isPlaying, window: latest(FRAME.onsetWindow) });
 
     if (isPaused) {
       return readNote(now);
     }
+
+    // The same chord strummed again over its own ring gets little louder.
+    const isStrum =
+      level.riseDb >= LEVEL.strikeRiseDb || (target?.kind === "chord" && target.inTime === true);
 
     const at = now - (FRAME.hop + FRAME.onsetWindow / 2) / sampleRate;
 
@@ -91,7 +98,7 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
     return [
       ...(isStart ? [{ at, kind: "start" as const }] : []),
       ...readNote(now),
-      ...readChord(now, isStart && level.riseDb >= LEVEL.strikeRiseDb ? at : null),
+      ...readChord(now, isStart && isStrum ? at : null),
     ];
   }
 
@@ -128,9 +135,14 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
       reset();
     },
 
+    /** Drops what still sounds, except in time, where a strum is judged by the chord asked when it began. */
     setTarget(next: ListenTarget | null) {
+      const keepsStrum = target?.kind === "chord" && next?.kind === "chord" && next.inTime;
       target = next;
-      reset();
+
+      if (!keepsStrum) {
+        reset();
+      }
     },
   };
 }

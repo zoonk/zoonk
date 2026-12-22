@@ -5,7 +5,16 @@ import { soundingNotes } from "./sounding-notes";
 
 type Moment = { latest: (count: number) => Float64Array; now: number };
 
-type Strum = { at: number; isDone: boolean; lastString: number; readings: number[][] };
+/** What a strum is judged against: `inTime` when the music goes on whether or not it was right. */
+export type AskedChord = { inTime?: boolean; pitchClasses: readonly number[] };
+
+type Strum = {
+  asked: AskedChord;
+  at: number;
+  isDone: boolean;
+  lastString: number;
+  readings: number[][];
+};
 
 function average(readings: readonly number[][]): number[] {
   return Array.from({ length: SEMITONES }, (_, note) => {
@@ -14,6 +23,7 @@ function average(readings: readonly number[][]): number[] {
   });
 }
 
+/** `at` is its last string: what brushes the strings just before a strum isn't when it was played. */
 export type HeardChord = ChordCheck & { at: number };
 
 /** Judges one strum at a time, once a slow strum's last string has had time to ring. */
@@ -28,37 +38,39 @@ export function createChordTracker(sampleRate: number) {
     strummed.readings.push(soundingNotes(bins));
   }
 
-  function judge(strummed: Strum, asked: readonly number[]): HeardChord | null {
-    const check = checkChord({ asked, notes: average(strummed.readings) });
+  function judge(strummed: Strum): HeardChord | null {
+    const { inTime, pitchClasses } = strummed.asked;
+    const check = checkChord({ asked: pitchClasses, inTime, notes: average(strummed.readings) });
     strummed.isDone = true;
-    return check.sounding.length < CHORD.minSounding ? null : { ...check, at: strummed.at };
+    return check.sounding.length < CHORD.minSounding ? null : { ...check, at: strummed.lastString };
   }
 
   /** The next strum came early: enough was heard to say yes, not to say no. */
-  function cutShort({ asked, ...moment }: Moment & { asked: readonly number[] }) {
+  function cutShort(moment: Moment) {
     if (!strum || strum.isDone || moment.now - strum.lastString < CHORD.shortestSeconds) {
       return null;
     }
 
     read({ ...moment, strummed: strum });
-    const heard = judge(strum, asked);
+    const heard = judge(strum);
     return heard?.isRight ? heard : null;
   }
 
   return {
-    attack({ at, ...moment }: Moment & { asked: readonly number[]; at: number }) {
+    attack({ asked, at, ...moment }: Moment & { asked: AskedChord; at: number }) {
       if (strum && !strum.isDone && at - strum.lastString < CHORD.strumGapSeconds) {
+        strum.asked = asked;
         strum.lastString = at;
         strum.readings = [];
         return null;
       }
 
       const heard = cutShort(moment);
-      strum = { at, isDone: false, lastString: at, readings: [] };
+      strum = { asked, at, isDone: false, lastString: at, readings: [] };
       return heard;
     },
 
-    hop({ asked, ...moment }: Moment & { asked: readonly number[] }): HeardChord | null {
+    hop(moment: Moment): HeardChord | null {
       hops += 1;
 
       if (!strum || strum.isDone || hops % CHORD.hopsPerReading !== 0) {
@@ -72,7 +84,7 @@ export function createChordTracker(sampleRate: number) {
       }
 
       read({ ...moment, strummed: strum });
-      return since < CHORD.decideSeconds ? null : judge(strum, asked);
+      return since < CHORD.decideSeconds ? null : judge(strum);
     },
 
     reset() {

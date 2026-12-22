@@ -3,6 +3,8 @@ package com.zoonk.android.feature.activities.listening
 sealed interface ListenTarget {
     data class Chord(
         val pitchClasses: List<Int>,
+        /** The music goes on whether or not it was right. */
+        val inTime: Boolean = false,
     ) : ListenTarget
 
     data class Note(
@@ -12,6 +14,10 @@ sealed interface ListenTarget {
     /** Only when each sound starts: claps, taps, drums, strums. */
     data object Rhythm : ListenTarget
 }
+
+/** In time, a strum is judged by the chord asked when it began, even once the next is asked. */
+internal fun ListenTarget?.keepsStrumOf(before: ListenTarget?): Boolean =
+    this is ListenTarget.Chord && inTime && before is ListenTarget.Chord
 
 /** [at] and heardAt count seconds of microphone input, so they don't drift with another clock. */
 sealed interface ListenerEvent {
@@ -66,9 +72,11 @@ class Listener(
     /** What sounds now, for a tuner or a meter. */
     val reading: ListenerReading get() = ListenerReading(level, notes.steadyPitch, heard.toDouble() / sampleRate)
 
+    /** Drops what still sounds, except a strum in time. */
     fun setTarget(next: ListenTarget?) {
+        val keepsStrum = next.keepsStrumOf(target)
         target = next
-        reset()
+        if (!keepsStrum) reset()
     }
 
     /** Stops judging while the app itself makes a sound. */
@@ -111,13 +119,15 @@ class Listener(
         level = meter.read(pending)
 
         val now = heard.toDouble() / sampleRate
-        val isStart = onsets.read(latest(Frame.ONSET_WINDOW)) && level.isPlaying
+        val isStart = onsets.read(latest(Frame.ONSET_WINDOW), level.isPlaying)
 
         if (isPaused) {
             readNote(now)?.let { events += it }
             return
         }
 
+        // The same chord strummed again over its own ring gets little louder.
+        val isStrum = level.riseDb >= Level.STRIKE_RISE_DB || (target as? ListenTarget.Chord)?.inTime == true
         val at = now - (Frame.HOP + Frame.ONSET_WINDOW / 2).toDouble() / sampleRate
 
         if (isStart) {
@@ -127,7 +137,7 @@ class Listener(
         }
 
         readNote(now)?.let { events += it }
-        readChord(now, at.takeIf { isStart && level.riseDb >= Level.STRIKE_RISE_DB })?.let { events += it }
+        readChord(now, at.takeIf { isStart && isStrum })?.let { events += it }
     }
 
     private fun readNote(now: Double): ListenerEvent? {
@@ -144,8 +154,8 @@ class Listener(
         now: Double,
         startedAt: Double?,
     ): ListenerEvent? {
-        val asked = (target as? ListenTarget.Chord)?.pitchClasses ?: return null
-        val chord = if (startedAt == null) chords.hop(asked, now) else chords.attack(asked, startedAt, now)
+        val asked = target as? ListenTarget.Chord ?: return null
+        val chord = if (startedAt == null) chords.hop(now) else chords.attack(asked, startedAt, now)
         return chord?.let { ListenerEvent.Chord(at = it.at, heardAt = now, check = it.check) }
     }
 }

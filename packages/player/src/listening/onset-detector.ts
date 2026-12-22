@@ -60,8 +60,11 @@ export function createOnsetDetector(sampleRate: number) {
     return sum / ONSET.bands;
   }
 
-  /** Called once per hop with the newest samples. True one hop after the rise peaks. */
-  return (window: Float64Array): boolean => {
+  /**
+   * Called once per hop with the newest samples. True one hop after the rise peaks. A rise too quiet
+   * to be playing, such as a hand brushing the strings, doesn't hide the strum right behind it.
+   */
+  return ({ isPlaying, window }: { isPlaying: boolean; window: Float64Array }): boolean => {
     const bands = readBands(window);
     const rise = riseOf(bands);
     past.push(bands);
@@ -77,7 +80,8 @@ export function createOnsetDetector(sampleRate: number) {
     const mean = rises.reduce((sum, value) => sum + value, 0) / rises.length;
     const isPeak = peak >= earlier && peak > rise;
 
-    const starts = isPeak && peak > ONSET.threshold + mean * ONSET.overMean && sinceOnset >= minGap;
+    const starts =
+      isPlaying && isPeak && peak > ONSET.threshold + mean * ONSET.overMean && sinceOnset >= minGap;
 
     if (starts) {
       sinceOnset = 0;

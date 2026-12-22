@@ -28,8 +28,14 @@ internal class OnsetDetector(
     private val minGap = ceil(Onset.MIN_GAP_SECONDS * sampleRate / Frame.HOP).toInt()
     private var sinceOnset = minGap
 
-    /** Called once per hop with the newest samples. True one hop after the rise peaks. */
-    fun read(window: DoubleArray): Boolean {
+    /**
+     * Called once per hop with the newest samples. True one hop after the rise peaks. A rise too quiet to be playing, such
+     * as a hand brushing the strings, doesn't hide the strum right behind it.
+     */
+    fun read(
+        window: DoubleArray,
+        isPlaying: Boolean,
+    ): Boolean {
         val bands = readBands(window)
         val rise = riseOf(bands)
         past.addLast(bands)
@@ -44,7 +50,8 @@ internal class OnsetDetector(
         val peak = rises.getOrElse(rises.size - 2) { 0.0 }
         val earlier = rises.getOrElse(rises.size - 3) { 0.0 }
         val isPeak = peak >= earlier && peak > rise
-        val starts = isPeak && peak > Onset.THRESHOLD + rises.average() * Onset.OVER_MEAN && sinceOnset >= minGap
+        val isLoud = isPlaying && peak > Onset.THRESHOLD + rises.average() * Onset.OVER_MEAN
+        val starts = isPeak && isLoud && sinceOnset >= minGap
 
         if (starts) sinceOnset = 0
         return starts
