@@ -44,7 +44,7 @@ describe("listening to an instrument", () => {
 
   it.each(expected.notes)("$sound asked for $asked", ({ asked, cents, sound, verdicts }) => {
     const answers = answersTo({ sound, target: { kind: "note", midi: asked } });
-    const [first] = answers.filter((event) => event.kind === "note");
+    const first = answers.find((event) => event.kind === "note");
 
     expect(answers.map((event) => verdict(event)).filter(Boolean)).toStrictEqual(verdicts);
     expect(Math.abs((first?.cents ?? 0) - cents)).toBeLessThanOrEqual(expected.withinCents);

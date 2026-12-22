@@ -32,7 +32,7 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
   let heard = 0;
   let isPaused = false;
   let lastStart = 0;
-  let level: InputLevel = { db: LEVEL.silenceDb, isClipped: false, isPlaying: false };
+  let level: InputLevel = { db: LEVEL.silenceDb, isClipped: false, isPlaying: false, riseDb: 0 };
   let target: ListenTarget | null = null;
 
   const latest = (count: number) => history.subarray(history.length - count);
@@ -50,7 +50,8 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
     }
 
     const pitch = level.isPlaying ? readPitch(latest(FRAME.pitchWindow)) : null;
-    const note = notes.read({ asked: target?.kind === "note" ? target.midi : null, pitch });
+    const asked = target?.kind === "note" && !isPaused ? target.midi : null;
+    const note = notes.read({ asked, db: level.db, pitch });
     return note ? [{ ...note, at: lastStart, heardAt: now, kind: "note" }] : [];
   }
 
@@ -77,7 +78,7 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
     const isStart = findOnset(latest(FRAME.onsetWindow)) && level.isPlaying;
 
     if (isPaused) {
-      return [];
+      return readNote(now);
     }
 
     const at = now - (FRAME.hop + FRAME.onsetWindow / 2) / sampleRate;
@@ -90,7 +91,7 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
     return [
       ...(isStart ? [{ at, kind: "start" as const }] : []),
       ...readNote(now),
-      ...readChord(now, isStart ? at : null),
+      ...readChord(now, isStart && level.riseDb >= LEVEL.strikeRiseDb ? at : null),
     ];
   }
 

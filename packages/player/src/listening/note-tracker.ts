@@ -1,7 +1,7 @@
-import { CENTS, NOTE, PITCH, SEMITONES } from "./listening-constants";
+import { CENTS, LEVEL, NOTE, PITCH, SEMITONES } from "./listening-constants";
 import { type Pitch } from "./pitch-detector";
 
-export type NoteMatch = "octave" | "other" | "right";
+type NoteMatch = "octave" | "other" | "right";
 
 export type HeardNote = {
   /** From the asked note when it was right, from the nearest note otherwise. */
@@ -32,20 +32,32 @@ function heardNote(midi: number, asked: number): HeardNote {
   return { cents: Math.round((midi - nearest) * CENTS), match, midi: nearest };
 }
 
+/** `rise` is how far it climbed back from its quietest since it was heard. */
+type Ringing = { midi: number; quietest: number; rise: number };
+
 /**
- * Follows one steady pitch at a time. A note counts only after a fresh start: an attack, a silence
- * or a move to another pitch, so a note still ringing from before is never judged.
+ * Follows one steady pitch at a time and judges it once. A note already heard counts again only when
+ * it's struck again, louder than it had faded to, so one still ringing is never a new answer.
  */
 export function createNoteTracker() {
   let steady: number[] = [];
   let gap = 0;
-  let isFresh = false;
+  let loudness: number = LEVEL.silenceDb;
+  let ringing: Ringing | null = null;
   let isJudged = false;
 
   function startNote() {
     steady = [];
-    isFresh = true;
     isJudged = false;
+  }
+
+  function hearLoudness(db: number) {
+    loudness += (db - loudness) * NOTE.loudnessShare;
+
+    if (ringing) {
+      ringing.quietest = Math.min(ringing.quietest, loudness);
+      ringing.rise = Math.max(ringing.rise, loudness - ringing.quietest);
+    }
   }
 
   function follow(midi: number) {
@@ -56,10 +68,34 @@ export function createNoteTracker() {
     steady.push(midi);
   }
 
+  function isStillRinging(midi: number): boolean {
+    return (
+      ringing !== null &&
+      Math.abs(ringing.midi - midi) <= NOTE.steadyWithin &&
+      ringing.rise < LEVEL.strikeRiseDb
+    );
+  }
+
+  function keepRinging() {
+    if (steady.length > 0) {
+      ringing = { midi: median(steady), quietest: loudness, rise: 0 };
+    }
+  }
+
   return {
     attack: startNote,
 
-    read({ asked, pitch }: { asked: number | null; pitch: Pitch | null }): HeardNote | null {
+    read({
+      asked,
+      db,
+      pitch,
+    }: {
+      asked: number | null;
+      db: number;
+      pitch: Pitch | null;
+    }): HeardNote | null {
+      hearLoudness(db);
+
       if (!pitch || pitch.clarity < PITCH.minClarity) {
         gap += 1;
 
@@ -73,26 +109,30 @@ export function createNoteTracker() {
       gap = 0;
       follow(pitch.midi);
 
-      if (asked === null || !isFresh || isJudged || steady.length < NOTE.rightReadings) {
+      if (asked === null || isJudged || steady.length < NOTE.rightReadings) {
         return null;
       }
 
-      const heard = heardNote(median(steady), asked);
+      const midi = median(steady);
+      const heard = heardNote(midi, asked);
 
       if (heard.match !== "right" && steady.length < NOTE.otherReadings) {
         return null;
       }
 
+      if (isStillRinging(midi)) {
+        return null;
+      }
+
       isJudged = true;
+      keepRinging();
       return heard;
     },
 
-    /** Forgets what sounds now, so only what starts from here counts. */
+    /** What sounds now belongs to the question before. */
     reset() {
-      steady = [];
-      gap = 0;
-      isFresh = false;
-      isJudged = false;
+      keepRinging();
+      startNote();
     },
 
     /** The pitch once it holds still, for a tuner; null while it moves or stops. */

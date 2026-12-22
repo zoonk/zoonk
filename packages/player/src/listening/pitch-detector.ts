@@ -4,7 +4,7 @@ import { A4_HZ, A4_MIDI, FRAME, PITCH, SEMITONES } from "./listening-constants";
 /** `clarity` is 1 for a perfectly periodic sound. */
 export type Pitch = { clarity: number; midi: number };
 
-export function hzToMidi(hz: number): number {
+function hzToMidi(hz: number): number {
   return A4_MIDI + SEMITONES * Math.log2(hz / A4_HZ);
 }
 

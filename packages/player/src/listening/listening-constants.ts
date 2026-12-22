@@ -20,8 +20,11 @@ export const LEVEL = {
   /** Sounds this far above the room are played on purpose; a fan or a road isn't. */
   overRoomDb: 5,
   quietDb: -62,
+  riseHops: 8,
   roomRiseDbPerSecond: 3,
   silenceDb: -120,
+  /** A new strum or note is at least this much louder than what still rings. */
+  strikeRiseDb: 5,
   /** Sounds this far below the last ones played are the room: a voice next door, a chair. */
   underLoudestDb: 30,
 } as const;
@@ -38,6 +41,7 @@ export const PITCH = {
 /** Counted in pitch readings, about 23 ms apart. */
 export const NOTE = {
   gapReadings: 3,
+  loudnessShare: 0.4,
   otherReadings: 12,
   rightReadings: 6,
   rightWithin: 0.5,
