@@ -9374,16 +9374,16 @@ msgctxt "M-fPW2"
 msgid "Instruments"
 msgstr "악기"
 
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "UKaff7"
+msgid "You can start with the basics of music today: reading notes, rhythm and training your ear."
+msgstr "오늘부터 악보 읽기, 리듬 익히기, 음을 듣고 구별하기 같은 음악 기초를 배울 수 있어요."
+
 #. {instrument} names the instrument the learner wants to play, like "drums".
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "DzH97q"
 msgid "We can’t teach {instrument} yet"
 msgstr "아직 {instrument}을(를) 가르쳐 드릴 수 없어요"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UKaff7"
-msgid "You can start with the basics of music today: reading notes, rhythm and training your ear."
-msgstr "오늘부터 악보 읽기, 리듬 익히기, 음을 듣고 구별하기 같은 음악 기초를 배울 수 있어요."
 
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "lMKRgM"

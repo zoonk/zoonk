@@ -153,7 +153,17 @@ export function InstrumentGoal({
   return (
     <OnboardingColumn
       bar={
-        <GoalActions error={error} signUpHref={signUpHref}>
+        <GoalActions
+          error={error}
+          note={
+            <p className="text-muted-foreground lg:text-end">
+              {t(
+                "You can start with the basics of music today: reading notes, rhythm and training your ear.",
+              )}
+            </p>
+          }
+          signUpHref={signUpHref}
+        >
           <OnboardingPrimaryButton busy={isStarting} onClick={onStartMusicianship}>
             {t({
               description: "[start-button] Button that starts a learning activity.",
@@ -178,11 +188,6 @@ export function InstrumentGoal({
             values: { instrument },
           })}
         </OnboardingTitle>
-        <OnboardingDescription>
-          {t(
-            "You can start with the basics of music today: reading notes, rhythm and training your ear.",
-          )}
-        </OnboardingDescription>
       </OnboardingHeading>
 
       <InstrumentPicks choices={instrumentChoices} disabled={isStarting} onPick={onPick} />

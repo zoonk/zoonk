@@ -58,14 +58,17 @@ export function GoalErrorAlert({
 export function GoalActions({
   children,
   error,
+  note,
   signUpHref,
 }: {
   children: React.ReactNode;
   error: GoalError | null;
+  /** What the main action starts, right above it. */
+  note?: React.ReactNode;
   signUpHref: string;
 }) {
   return (
-    <OnboardingActions>
+    <OnboardingActions note={error?.needsAccount ? undefined : note}>
       {error?.needsAccount ? <SignUpMainLink href={signUpHref} /> : children}
     </OnboardingActions>
   );
