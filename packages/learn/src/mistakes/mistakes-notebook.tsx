@@ -77,7 +77,7 @@ function groupMistakes({ mistakes, rules }: Pick<Notebook, "mistakes" | "rules">
 function GroupRule({ rule }: { rule: MistakeRule }) {
   return (
     <li className="lg:max-w-column flex flex-col gap-3 py-4 lg:pt-1" data-slot="mistakes-rule">
-      <p className="text-compact leading-relaxed">{rule.rule}</p>
+      <p className="text-reading leading-relaxed">{rule.rule}</p>
       <RuleContrast contrast={rule.contrast} />
     </li>
   );
