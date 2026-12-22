@@ -64,8 +64,12 @@ export async function getTeamSlug(): Promise<string> {
   return team.slug;
 }
 
-export function github(path: string): Promise<unknown> {
+export function github(
+  path: string,
+  write: { body?: unknown; method?: "POST" | "DELETE" } = {},
+): Promise<unknown> {
   return request({
+    ...write,
     token: requiredEnv("GH_TOKEN"),
     url: new URL(`/repos/${requiredEnv("GITHUB_REPOSITORY")}/${path}`, "https://api.github.com"),
   });
