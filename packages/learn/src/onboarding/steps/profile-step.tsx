@@ -18,7 +18,6 @@ import {
   useProfileQuestionTitle,
 } from "../../profile-questions/profile-question-copy";
 import { type FlowState } from "../_utils/answered-step";
-import { getProfileProgress } from "../_utils/setup-progress";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
@@ -109,7 +108,6 @@ type SentDrafts = Partial<Record<ProfileQuestionView["id"], ProfileDraft>>;
 
 export type ProfileStepState = {
   onSent: (question: ProfileQuestionView["id"], draft: ProfileDraft | null) => void;
-  progress: ReturnType<typeof getProfileProgress>;
   sent: SentDrafts;
 };
 
@@ -121,7 +119,6 @@ export function useProfileStepState(state: FlowState): ProfileStepState {
   return {
     onSent: (question, draft) =>
       setDrafts((current) => ({ ...current, [question]: draft ?? undefined })),
-    progress: getProfileProgress(state),
     sent: Object.fromEntries(Object.entries(drafts).filter(([question]) => given.has(question))),
   };
 }
@@ -130,7 +127,6 @@ export function ProfileStepScreen({
   onAnswer,
   onSent,
   pending,
-  progress,
   sent,
   step,
   view,
@@ -143,8 +139,7 @@ export function ProfileStepScreen({
   const question = view.profile.questions.find((item) => item.id === step);
 
   return (
-    question &&
-    progress && (
+    question && (
       <ProfileStep
         jobPrefill={getProfileJobPrefill(getString(view.goal.details, "role"))}
         memoryEnabled={view.profile.memoryEnabled}

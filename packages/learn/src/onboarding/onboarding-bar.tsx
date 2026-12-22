@@ -12,7 +12,7 @@ import { type OnboardingBar } from "./onboarding-host";
 
 export const BAR_MIDDLE_CLASS = "w-full";
 
-/** One display for the whole setup: the questions about the learner share one dash. */
+/** How far through the questions the learner was told about. */
 export function stepBarProgress(state: Parameters<typeof getSetupProgress>[0]) {
   const setup = getSetupProgress(state);
 
