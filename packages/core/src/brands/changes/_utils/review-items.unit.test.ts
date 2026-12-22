@@ -13,7 +13,6 @@ describe(toReviewItems, () => {
       op: "set",
     } as unknown as StoredChange;
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- A setting has no names to look up.
     expect(toReviewItems(change, NAMES as never)).toStrictEqual([{ kind: "unseen" }]);
   });
 });
