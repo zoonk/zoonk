@@ -89,7 +89,8 @@ struct KeysDrawing: View {
     for key in keys {
       let isWhite = Self.isWhite(key.midi)
       let keyWidth = isWhite ? width : width * 0.62
-      let y = (isWhite ? Self.whiteHeight : Self.blackHeight) - 30
+      // Clear of middle C's dot.
+      let y = isWhite ? Self.whiteHeight - 35 : Self.blackHeight - 30
       pen.finger(
         key.finger, at: CGPoint(x: x(key.midi, whites, width: width), y: y),
         radius: min(19, keyWidth / 2 - 2), isHinted: key.midi == hint,

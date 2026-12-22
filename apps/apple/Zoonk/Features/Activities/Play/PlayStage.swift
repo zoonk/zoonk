@@ -38,30 +38,45 @@ struct PlayStage: View {
     Group {
       if let tuning = session.tuning, let strings = session.score.instrument.drawing.strings {
         TunerStage(tuning: tuning, strings: strings)
+          .modifier(StageMargins(isShort: isShort))
           .lonePage()
       } else if session.stage == .humming {
         HumStage(share: session.hummed)
+          .modifier(StageMargins(isShort: isShort))
           .lonePage()
       } else if isShort {
         HStack(spacing: 24) {
           PlayStepStage(moment: moment, set: set, shows: .words)
           PlayStepStage(moment: moment, set: set, shows: .drawing)
         }
+        .modifier(StageMargins(isShort: isShort))
       } else {
         PaneSplit(atHingeOnly: true) {
           PlayStepStage(moment: moment, set: set, shows: .words)
+            .modifier(StageMargins())
         } secondary: {
           PlayStepStage(moment: moment, set: set, shows: .drawing)
+            .modifier(StageMargins())
         } single: {
           PlayStepStage(moment: moment, set: set, shows: .all)
+            .modifier(StageMargins())
         }
       }
     }
-    .padding(.vertical, isShort ? 8 : 20)
-    .scenePadding(.horizontal)
-    .frame(maxWidth: isShort ? .infinity : 896, maxHeight: .infinity)
-    .frame(maxWidth: .infinity)
     .modifier(PlayAnnouncer(set: set))
+  }
+}
+
+/// Inside each pane, since a split needs the whole width to find its two pages.
+private struct StageMargins: ViewModifier {
+  var isShort = false
+
+  func body(content: Content) -> some View {
+    content
+      .padding(.vertical, isShort ? 8 : 20)
+      .scenePadding(.horizontal)
+      .frame(maxWidth: isShort ? .infinity : 896, maxHeight: .infinity)
+      .frame(maxWidth: .infinity)
   }
 }
 
