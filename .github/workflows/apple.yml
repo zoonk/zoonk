@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - apps/apple/**
+      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - .github/workflows/apple.yml
       - .github/workflows/native-changes.yml
       - .github/actions/apple-last-build/**
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - apps/apple/**
+      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - .github/workflows/apple.yml
       - .github/workflows/native-changes.yml
       - .github/actions/apple-last-build/**

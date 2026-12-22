@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths: &paths
       - apps/android/**
+      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - .github/workflows/android.yml
       - .github/workflows/native-changes.yml
       - .github/actions/android-last-build/**
