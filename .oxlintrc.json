@@ -312,6 +312,7 @@
       "files": [
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
+        "apps/*/src/i18n/use-app-locale.ts",
         "packages/learner-web/src/i18n/locale.ts",
         "packages/learner-web/src/components/errors/not-found-page.tsx",
         "packages/core/src/analytics/sentry-browser-sdk.ts",
@@ -361,6 +362,7 @@
     },
     {
       "files": [
+        "apps/brands/src/components/home-*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
       ],
@@ -493,7 +495,12 @@
     },
     { "files": ["**/*.d.ts"], "rules": { "import/unambiguous": "off" } },
     {
-      "files": ["apps/main/**/*.tsx", "packages/learner-web/**/*.tsx", "apps/api/**/*.tsx"],
+      "files": [
+        "apps/main/**/*.tsx",
+        "packages/learner-web/**/*.tsx",
+        "apps/api/**/*.tsx",
+        "apps/brands/**/*.tsx"
+      ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
     {
@@ -503,6 +510,7 @@
     {
       "files": [
         "apps/api/src/**",
+        "apps/brands/src/**",
         "apps/main/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -516,6 +524,7 @@
     {
       "files": [
         "apps/api/src/**",
+        "apps/brands/src/**",
         "apps/main/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -531,6 +540,7 @@
     {
       "files": [
         "apps/api/src/**",
+        "apps/brands/src/**",
         "apps/main/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -568,6 +578,7 @@
     },
     {
       "files": [
+        "apps/brands/**",
         "apps/main/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -588,6 +599,7 @@
     },
     {
       "files": [
+        "apps/brands/src/**",
         "apps/main/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",

@@ -1,9 +1,11 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { Cast, Piece, Scene, back } from "../poster";
-import { em } from "../poster-field";
-import { CenterHero, HeroGoal } from "../poster-hero";
+import { HeroGoal } from "../hero-goal";
+import { Cast, Piece } from "../poster-art";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getConversationPracticePage(): Promise<FeaturePageContent> {

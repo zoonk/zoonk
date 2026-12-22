@@ -1,5 +1,5 @@
-import { Headline, em } from "@/components/marketing/poster-field";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
+import { Headline, em } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
 import { getPlanSummaries } from "./pricing-words";

@@ -220,7 +220,7 @@ export function scopedSheetProblems({
 
   for (const { text } of outOfOrder({ all, some: some.filter((item) => isClass(item)) })) {
     problems.push(
-      `${scopedName} generates "${text}", which ${fullName} doesn't, or generates later. Both take their theme from app/theme.css, so one's rules are some of the other's in the same order.`,
+      `${scopedName} generates "${text}", which ${fullName} doesn't, or generates later. Both take their theme from one theme.css, so one's rules are some of the other's in the same order.`,
     );
   }
 

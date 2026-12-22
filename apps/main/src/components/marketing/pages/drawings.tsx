@@ -1,7 +1,8 @@
+import { type Placed, placeStyle } from "@zoonk/ui/components/poster";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { CheckIcon, XIcon } from "lucide-react";
 import { type ReactNode } from "react";
-import { ArtImage, type Placed, placeStyle } from "../poster";
+import { ArtImage } from "../poster-art";
 
 /** A chat bubble as big as a headline's words. `at`'s width is the most it takes. */
 export function Bubble({
