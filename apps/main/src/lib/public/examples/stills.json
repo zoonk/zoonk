@@ -10694,47 +10694,47 @@
   "lesson-piano": {
     "de": {
       "dark": {
-        "w470": {
-          "height": 976,
-          "src": "/marketing/stills/lesson-piano/de-dark-w470-b56f97b2.webp",
-          "width": 940
-        },
         "w384": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/de-dark-w384-17dc8d7f.webp",
+          "src": "/marketing/stills/lesson-piano/de-dark-w384-591d2b10.webp",
           "width": 768
         },
         "w337": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/de-dark-w337-b07026fd.webp",
+          "src": "/marketing/stills/lesson-piano/de-dark-w337-6c163545.webp",
           "width": 674
         },
         "w624": {
           "height": 882,
-          "src": "/marketing/stills/lesson-piano/de-dark-w624-12404ea4.webp",
+          "src": "/marketing/stills/lesson-piano/de-dark-w624-5d42c9b5.webp",
           "width": 1248
+        },
+        "w470": {
+          "height": 976,
+          "src": "/marketing/stills/lesson-piano/de-dark-w470-09ceae86.webp",
+          "width": 940
         }
       },
       "light": {
-        "w470": {
-          "height": 976,
-          "src": "/marketing/stills/lesson-piano/de-light-w470-1fd8c6a0.webp",
-          "width": 940
-        },
         "w384": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/de-light-w384-04d01950.webp",
+          "src": "/marketing/stills/lesson-piano/de-light-w384-6bc6fefe.webp",
           "width": 768
         },
         "w337": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/de-light-w337-ef63a259.webp",
+          "src": "/marketing/stills/lesson-piano/de-light-w337-5256433c.webp",
           "width": 674
         },
         "w624": {
           "height": 882,
-          "src": "/marketing/stills/lesson-piano/de-light-w624-288f1343.webp",
+          "src": "/marketing/stills/lesson-piano/de-light-w624-8ee6c8b7.webp",
           "width": 1248
+        },
+        "w470": {
+          "height": 976,
+          "src": "/marketing/stills/lesson-piano/de-light-w470-1f50c304.webp",
+          "width": 940
         }
       }
     },
@@ -10926,90 +10926,90 @@
       "dark": {
         "w470": {
           "height": 936,
-          "src": "/marketing/stills/lesson-piano/ja-dark-w470-47920e9b.webp",
+          "src": "/marketing/stills/lesson-piano/ja-dark-w470-4ca3e643.webp",
           "width": 940
-        },
-        "w384": {
-          "height": 976,
-          "src": "/marketing/stills/lesson-piano/ja-dark-w384-87f3bdf6.webp",
-          "width": 768
         },
         "w337": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/ja-dark-w337-ff1983e9.webp",
+          "src": "/marketing/stills/lesson-piano/ja-dark-w337-c6cc2ffb.webp",
           "width": 674
+        },
+        "w384": {
+          "height": 976,
+          "src": "/marketing/stills/lesson-piano/ja-dark-w384-dde005ff.webp",
+          "width": 768
         },
         "w624": {
           "height": 882,
-          "src": "/marketing/stills/lesson-piano/ja-dark-w624-20a46fb3.webp",
+          "src": "/marketing/stills/lesson-piano/ja-dark-w624-56899726.webp",
           "width": 1248
         }
       },
       "light": {
         "w470": {
           "height": 936,
-          "src": "/marketing/stills/lesson-piano/ja-light-w470-02f51ba1.webp",
+          "src": "/marketing/stills/lesson-piano/ja-light-w470-d76e801f.webp",
           "width": 940
-        },
-        "w384": {
-          "height": 976,
-          "src": "/marketing/stills/lesson-piano/ja-light-w384-21e0e38f.webp",
-          "width": 768
         },
         "w337": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/ja-light-w337-037ae62d.webp",
+          "src": "/marketing/stills/lesson-piano/ja-light-w337-4842b1a3.webp",
           "width": 674
+        },
+        "w384": {
+          "height": 976,
+          "src": "/marketing/stills/lesson-piano/ja-light-w384-fde2842e.webp",
+          "width": 768
         },
         "w624": {
           "height": 882,
-          "src": "/marketing/stills/lesson-piano/ja-light-w624-b92f43c1.webp",
+          "src": "/marketing/stills/lesson-piano/ja-light-w624-4530419a.webp",
           "width": 1248
         }
       }
     },
     "ko": {
       "dark": {
-        "w470": {
-          "height": 882,
-          "src": "/marketing/stills/lesson-piano/ko-dark-w470-9451f2b3.webp",
-          "width": 940
-        },
         "w384": {
           "height": 936,
-          "src": "/marketing/stills/lesson-piano/ko-dark-w384-f86aeae9.webp",
+          "src": "/marketing/stills/lesson-piano/ko-dark-w384-a655f1b7.webp",
           "width": 768
         },
         "w337": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/ko-dark-w337-f8584361.webp",
+          "src": "/marketing/stills/lesson-piano/ko-dark-w337-526be335.webp",
           "width": 674
+        },
+        "w470": {
+          "height": 882,
+          "src": "/marketing/stills/lesson-piano/ko-dark-w470-ed7c10d4.webp",
+          "width": 940
         },
         "w624": {
           "height": 882,
-          "src": "/marketing/stills/lesson-piano/ko-dark-w624-157f0d72.webp",
+          "src": "/marketing/stills/lesson-piano/ko-dark-w624-b9e3710e.webp",
           "width": 1248
         }
       },
       "light": {
-        "w470": {
-          "height": 882,
-          "src": "/marketing/stills/lesson-piano/ko-light-w470-92772bd2.webp",
-          "width": 940
-        },
         "w384": {
           "height": 936,
-          "src": "/marketing/stills/lesson-piano/ko-light-w384-31a49483.webp",
+          "src": "/marketing/stills/lesson-piano/ko-light-w384-fa2c35d0.webp",
           "width": 768
         },
         "w337": {
           "height": 976,
-          "src": "/marketing/stills/lesson-piano/ko-light-w337-2d8a8653.webp",
+          "src": "/marketing/stills/lesson-piano/ko-light-w337-e0726acb.webp",
           "width": 674
+        },
+        "w470": {
+          "height": 882,
+          "src": "/marketing/stills/lesson-piano/ko-light-w470-380a3696.webp",
+          "width": 940
         },
         "w624": {
           "height": 882,
-          "src": "/marketing/stills/lesson-piano/ko-light-w624-4855bda1.webp",
+          "src": "/marketing/stills/lesson-piano/ko-light-w624-5984ec85.webp",
           "width": 1248
         }
       }
