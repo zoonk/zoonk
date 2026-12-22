@@ -51,8 +51,15 @@ final class PlaySet {
   /// The steady pitch now, for a singer's dot.
   var pitch: Double? { microphone.reading?.midi }
 
+  /// What's playing stops first: a set the app plays closes the microphone as it opens, and the
+  /// change of route would read as headphones pulled out.
   func start(along: Bool = false, again: Bool = false) {
+    if session.stage.isRunning {
+      session.pause()
+    }
+
     letGo()
+    sound.audio.close()
     isOpening = true
     isReported = false
     problem = nil
@@ -74,6 +81,10 @@ final class PlaySet {
         self.problem = problem
       }
 
+      if microphone.status == .listening {
+        ListenedOnDevice.keep()
+      }
+
       isOpening = false
       session.start(
         ear: microphone.status == .listening ? microphone : nil,
@@ -81,10 +92,6 @@ final class PlaySet {
       run()
     }
   }
-      if microphone.status == .listening {
-        ListenedOnDevice.keep()
-      }
-
 
   func pause() {
     if session.stage.isRunning {
@@ -236,14 +243,6 @@ final class InstrumentSound: PlaySpeaker {
   }
 }
 
-/// Strings hold through a day's practice, and drift by the next.
-enum TunedStrings {
-  private static let holds: TimeInterval = 12 * 60 * 60
-
-  private static func key(_ instrument: PlayScore.Instrument) -> String {
-    "tunedStrings:\(instrument.id)"
-  }
-
 /// Whether a set has listened here yet: until one has, its bridge says what the microphone is for.
 /// The system's own permission doesn't tell, since speaking exercises ask for it too.
 enum ListenedOnDevice {
@@ -253,6 +252,14 @@ enum ListenedOnDevice {
     UserDefaults.standard.set(true, forKey: key)
   }
 }
+
+/// Strings hold through a day's practice, and drift by the next.
+enum TunedStrings {
+  private static let holds: TimeInterval = 12 * 60 * 60
+
+  private static func key(_ instrument: PlayScore.Instrument) -> String {
+    "tunedStrings:\(instrument.id)"
+  }
 
   static func apply(to instrument: PlayScore.Instrument) -> Bool {
     switch instrument.drawing {
