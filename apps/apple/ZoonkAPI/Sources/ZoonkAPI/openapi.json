@@ -58981,6 +58981,10 @@
             "type": "boolean",
             "description": "False while the planner is building the plan"
           },
+          "shareable": {
+            "description": "False when the plan has no link to share, as with a course only a company's team may open: offer no way to share it. When it's missing, the plan can be shared",
+            "type": "boolean"
+          },
           "steering": {
             "type": "object",
             "properties": {

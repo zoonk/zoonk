@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { TEAM_COURSE } from "../../brands/team/_utils/end-team-study";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
@@ -44,6 +44,19 @@ export async function loadLinkedPlan({
     },
     where: { NOT: { goal: { primaryCourse: TEAM_COURSE } }, id: planId },
   });
+}
+
+/** Whether `loadLinkedPlan` finds this goal's plan, so nobody is offered a link that opens nothing. */
+export async function hasPlanLink({
+  organizationId,
+  primaryCourseId,
+}: Pick<Goal, "organizationId" | "primaryCourseId">): Promise<boolean> {
+  if (!organizationId || !primaryCourseId) {
+    return true;
+  }
+
+  const teamCourses = await prisma.course.count({ where: { ...TEAM_COURSE, id: primaryCourseId } });
+  return teamCourses === 0;
 }
 
 type LinkedPlan = NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;

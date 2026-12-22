@@ -1,11 +1,14 @@
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { approveOnZoonk, signInAs } from "../../_test-utils/brand-member";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { getPathLink } from "../../plans/get-plan-link";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
@@ -84,11 +87,29 @@ describe(startTeamCourse, () => {
       status: "existing",
     });
 
-    const { id: planId } = await prisma.plan.findFirstOrThrow({
+    const { goalId, id: planId } = await prisma.plan.findFirstOrThrow({
       where: { goal: { organizationId } },
     });
 
     await expect(getPathLink(planId)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getGoalPath(goalId)).resolves.toMatchObject({ plan: { shareable: false } });
+  });
+
+  it("leaves a customer of the same company a plan they can share", async () => {
+    const { answer, organization } = await brandSiteFixture();
+    const user = await userFixture();
+
+    const goal = await goalFixture({
+      organizationId: organization.id,
+      primaryCourseId: answer.course.id,
+      userId: user.id,
+    });
+
+    const plan = await planFixture({ goalId: goal.id });
+    await signInAs(user);
+
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({ status: "ready" });
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { shareable: true } });
   });
 
   it("shows the company what a teammate studies only once they agree to it, like anyone's", async () => {
