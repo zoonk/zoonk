@@ -1,5 +1,6 @@
 import { existsSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
+import { join } from "node:path";
 import { worktreeDatabasePrefix } from "../../packages/db/src/local-database-names.ts";
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { postgresEnvironment, query, run, sqlLiteral } from "./postgres.mts";
@@ -15,7 +16,8 @@ FROM pg_database WHERE datname ~ ${WORKTREE_DATABASES}
   AND shobj_description(oid, 'pg_database') IS JSON OBJECT`,
   });
 
-  return worktrees.split("\n").filter((path) => path && !existsSync(path));
+  // A removed worktree can leave a folder behind with a few files in it, but never its `.git`.
+  return worktrees.split("\n").filter((path) => path && !existsSync(join(path, ".git")));
 }
 
 /** Every worktree git still lists, removed folders included until git prunes them. */
@@ -78,11 +80,10 @@ export async function stopProcessesInRemovedDirectories(directories: string[]): 
 }
 
 /**
- * A removed worktree's databases go at once unless a setup marked them since. Any other goes after a
- * week in which no client connected to it; autovacuum moves the commit and row counts of databases
- * nobody uses, so those can't tell. A copy without the mark, such as one a Prisma command made
- * before setup could, is marked without a worktree once no registered worktree has its name, so
- * inactivity removes it too.
+ * A removed worktree's databases go at once unless a setup marked them since. A copy without the
+ * mark, such as one a Prisma command made before setup could, is marked without a worktree once no
+ * registered worktree has its name, and goes after a week in which no client connected to it:
+ * autovacuum moves the commit and row counts of databases nobody uses, so those can't tell.
  */
 export async function pruneDatabases({
   source,
@@ -105,43 +106,41 @@ export async function pruneDatabases({
   const script = String.raw`
 SELECT pg_try_advisory_lock(hashtext('zoonk-worktree-cleanup')) AS cleanup_lock \gset
 \if :cleanup_lock
-SELECT format('COMMENT ON DATABASE %I IS %L', datname,
-  jsonb_build_object('owner', 'zoonk-worktree-v1')::text)
-FROM pg_database
-WHERE datname ~ ${WORKTREE_DATABASES}
-  AND shobj_description(oid, 'pg_database') IS NULL
-  AND left(datname, 22) <> ALL(ARRAY[${registered.join(", ")}]::text[])
-\gexec
-
-CREATE TEMP VIEW zoonk_worktree_activity AS
-WITH databases AS (
-  SELECT d.datname, s.numbackends,
-    CASE WHEN shobj_description(d.oid, 'pg_database') IS JSON OBJECT
-      THEN shobj_description(d.oid, 'pg_database')::jsonb ELSE '{}'::jsonb END AS metadata,
-    md5(concat_ws(':', s.sessions, s.stats_reset)) AS fingerprint
+CREATE TEMP VIEW zoonk_worktree_databases AS
+SELECT * FROM (
+  SELECT d.datname, s.numbackends, md5(concat_ws(':', s.sessions, s.stats_reset)) AS fingerprint,
+    CASE WHEN shobj_description(d.oid, 'pg_database') IS NULL THEN '{"owner": "zoonk-worktree-v1"}'
+      WHEN shobj_description(d.oid, 'pg_database') IS JSON OBJECT
+      THEN shobj_description(d.oid, 'pg_database')::jsonb ELSE '{}' END AS metadata
   FROM pg_database d JOIN pg_stat_database s ON s.datid = d.oid
   WHERE d.datname ~ ${WORKTREE_DATABASES}
-)
-SELECT *, CASE WHEN metadata->>'observedAt' ~ '^[0-9]{13}$'
-  THEN (metadata->>'observedAt')::bigint END AS observed_at
-FROM databases WHERE metadata->>'owner' = 'zoonk-worktree-v1';
+) AS databases WHERE metadata->>'owner' = 'zoonk-worktree-v1';
+
+CREATE TEMP VIEW zoonk_unowned_databases AS
+SELECT datname, numbackends, fingerprint, metadata->>'fingerprint' IS NOT DISTINCT FROM fingerprint
+  AND numbackends = 0 AS unused, (metadata->>'observedAt')::bigint AS observed_at
+FROM zoonk_worktree_databases
+WHERE metadata->>'worktree' IS NULL
+  AND left(datname, 22) <> ALL(ARRAY[${registered.join(", ")}]::text[]);
 
 SELECT format('DROP DATABASE %I', datname)
-FROM zoonk_worktree_activity
-WHERE numbackends = 0 AND metadata->>'worktree' IS DISTINCT FROM ${sqlLiteral(worktree)}
-  AND ((metadata->>'worktree' = ANY(ARRAY[${removed.join(", ")}]::text[])
-      AND observed_at < ${listedAt})
-    OR (metadata->>'fingerprint' = fingerprint
-      AND observed_at < extract(epoch FROM clock_timestamp()) * 1000 - ${MS_PER_WEEK}))
-  AND pg_try_advisory_lock(hashtext('zoonk-worktree:' || coalesce(metadata->>'worktree', datname)))
+FROM zoonk_worktree_databases
+WHERE numbackends = 0
+  AND metadata->>'worktree' = ANY(ARRAY[${removed.join(", ")}]::text[])
+  AND (metadata->>'observedAt')::bigint < ${listedAt}
+  AND pg_try_advisory_lock(hashtext('zoonk-worktree:' || (metadata->>'worktree')))
+\gexec
+
+SELECT format('DROP DATABASE %I', datname)
+FROM zoonk_unowned_databases
+WHERE unused AND observed_at < extract(epoch FROM clock_timestamp()) * 1000 - ${MS_PER_WEEK}
 \gexec
 
 SELECT format('COMMENT ON DATABASE %I IS %L', datname,
-  (metadata || jsonb_build_object('fingerprint', fingerprint,
-    'observedAt', floor(extract(epoch FROM clock_timestamp()) * 1000)))::text)
-FROM zoonk_worktree_activity
-WHERE metadata->>'fingerprint' IS DISTINCT FROM fingerprint
-  OR numbackends > 0 OR metadata->>'worktree' = ${sqlLiteral(worktree)}
+  jsonb_build_object('owner', 'zoonk-worktree-v1', 'fingerprint', fingerprint,
+    'observedAt', floor(extract(epoch FROM clock_timestamp()) * 1000))::text)
+FROM zoonk_unowned_databases
+WHERE NOT unused
 \gexec
 \endif
 `;
