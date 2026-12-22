@@ -4,42 +4,42 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { usePageVisit } from "@zoonk/learn/_utils/use-page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useCallback, useState } from "react";
-import { type LessonPlayerAdapters } from "./lesson-player-types";
 
-export function useLessonSounds({
-  saveSounds,
-  soundsEnabled,
+/** A setting the learner turns on or off where they are. Without `save`, it holds for this page only. */
+export function useSavedSwitch({
+  initial,
+  save,
 }: {
-  saveSounds: LessonPlayerAdapters["saveSounds"];
-  soundsEnabled: boolean;
+  initial: boolean;
+  save?: (isOn: boolean) => Promise<boolean>;
 }) {
-  const [sounds, setSounds] = useState(soundsEnabled);
-  const [savingSounds, setSavingSounds] = useState(false);
+  const [isOn, setIsOn] = useState(initial);
+  const [isSaving, setIsSaving] = useState(false);
   const saveFailed = useChangeSaveFailed();
   const { isCurrent, visit } = usePageVisit();
 
-  const setSoundsEnabled = useCallback(
-    async (enabled: boolean) => {
-      setSounds(enabled);
+  const change = useCallback(
+    async (next: boolean) => {
+      setIsOn(next);
 
-      if (!saveSounds) {
+      if (!save) {
         return;
       }
 
-      setSavingSounds(true);
-      const { data: persisted } = await safeAsync(() => saveSounds(enabled));
-      setSavingSounds(false);
+      setIsSaving(true);
+      const { data: persisted } = await safeAsync(() => save(next));
+      setIsSaving(false);
 
       if (!persisted) {
-        setSounds(sounds);
+        setIsOn(isOn);
 
         if (isCurrent(visit)) {
           saveFailed();
         }
       }
     },
-    [isCurrent, saveFailed, saveSounds, sounds, visit],
+    [isCurrent, isOn, save, saveFailed, visit],
   );
 
-  return { savingSounds, setSoundsEnabled, sounds };
+  return { change, isOn, isSaving };
 }

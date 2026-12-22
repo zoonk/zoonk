@@ -29,7 +29,7 @@ const FRET_CLASS: Record<StepState, string> = {
 /** One line per string, the thinnest on top, and on it the fret to press: how guitar music is written. */
 export function TabTrack({
   part,
-  snapshot: { marks, part: index, stage, step, timeline },
+  snapshot,
   strings,
   width,
 }: {
@@ -46,7 +46,7 @@ export function TabTrack({
     return { beats, xs: beats.map((beat) => beat * unit) };
   }, [steps]);
 
-  const states = stepStates({ count: steps.length, marks: marks[index] ?? [], timeline });
+  const states = stepStates({ snapshot, steps });
   const rowOf = (string: number) => MARK_ROOM + PAD + (strings - 1 - string) * ROW;
   const height = rowOf(0) + PAD;
   const offset = part.pickup ? part.beatsPerBar - part.pickup : 0;
@@ -67,10 +67,10 @@ export function TabTrack({
       <Track
         className="h-full"
         countsOver
-        isPaused={stage === "paused"}
+        isPaused={snapshot.stage === "paused"}
         layout={layout}
-        step={step}
-        timeline={timeline}
+        step={snapshot.step}
+        timeline={snapshot.timeline}
         width={width}
       >
         {bars.map((beat) => (

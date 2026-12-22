@@ -17,6 +17,12 @@ export function partSequence({
   return Array.from({ length: times }, () => steps).flat();
 }
 
+/** The step to show for `from`: a rest shows the sound after it, for the hands to get there in time. */
+export function shownStepIndex(steps: readonly PlayScoreStep[], from: number): number {
+  const next = steps.findIndex((step, index) => index >= from && isSounded(step));
+  return next === -1 ? steps.findLastIndex((step) => isSounded(step)) : next;
+}
+
 /** The beat each step starts on, and the one the last ends on. */
 export function stepBeats(steps: readonly Pick<PlayScoreStep, "beats">[]): number[] {
   const starts = [0];

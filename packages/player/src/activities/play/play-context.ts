@@ -27,6 +27,8 @@ export type PlaySnapshot = PlayWork & {
   hummed: number;
   /** The app is making the sound, so it isn't listening. */
   isSounding: boolean;
+  /** Help turned Play along on for this part only: the next one is listened to again. */
+  listensNext: boolean;
   stage: PlayStage;
   /** The step shown large, counting repeats. */
   step: number;
@@ -65,6 +67,7 @@ export function createPlayContext({
     hint: null,
     hummed: 0,
     isSounding: false,
+    listensNext: false,
     stage: "idle",
     step: work.marks[work.part]?.length ?? 0,
     timeline: null,
@@ -85,8 +88,14 @@ export function createPlayContext({
     set({ isSounding: true });
   }
 
+  /** While the app plays a part for the learner, the ear stays closed between its notes too. */
   function hush() {
-    ear?.resume();
+    if (state.isAlong) {
+      ear?.pause();
+    } else {
+      ear?.resume();
+    }
+
     set({ isSounding: false });
   }
 

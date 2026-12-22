@@ -53,7 +53,8 @@ export function usePlaySet({
   const ear = useRef<InstrumentEar | null>(null);
   /** Counts starts, so a microphone that opens after the learner left is closed at once. */
   const starts = useRef(0);
-  const { isAlong, listened, marks, part, stage, transpose } = snapshot;
+  const { listened, marks, part, stage, transpose } = snapshot;
+  const isAlongToTheEnd = snapshot.isAlong && !snapshot.listensNext;
   const isRunning = useRunningSet({ onHide: pause, session, stage });
 
   function close() {
@@ -113,24 +114,31 @@ export function usePlaySet({
   const closeEar = useEffectEvent(close);
 
   useEffect(() => {
-    if (listened || isAlong) {
-      saveWork({ isAlong, listened, marks: marks.map((own) => [...own]), part, transpose });
+    if (listened || isAlongToTheEnd) {
+      saveWork({
+        isAlong: isAlongToTheEnd,
+        listened,
+        marks: marks.map((own) => [...own]),
+        part,
+        transpose,
+      });
     }
-  }, [isAlong, listened, marks, part, transpose]);
+  }, [isAlongToTheEnd, listened, marks, part, transpose]);
 
   useEffect(() => {
-    if (isAlong || stage === "done" || stage === "paused") {
+    if (isAlongToTheEnd || stage === "done" || stage === "paused") {
       closeEar();
     }
 
     if (stage === "done") {
       finish(session.read());
     }
-  }, [isAlong, session, stage]);
+  }, [isAlongToTheEnd, session, stage]);
 
   useEffect(() => () => letGo(), []);
 
   return {
+    isAlongToTheEnd,
     isOpening,
     pause,
     playAlong,

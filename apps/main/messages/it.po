@@ -775,11 +775,6 @@ msgid "Your plan starts at this chapter and follows the course from there."
 msgstr "Il tuo piano parte da questo capitolo e da lì segue il corso."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "Quanto ne sai già?"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Vkso7b"
 msgid "Your plan follows this course."
 msgstr "Il tuo piano segue questo corso."
@@ -2756,6 +2751,21 @@ msgstr "Parla ad alta voce con un personaggio prima di affrontare la conversazio
 msgctxt "marketing.9CFl8p"
 msgid "Can I practice speaking first?"
 msgstr "Posso esercitarmi a parlare prima?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.xnCP6m"
+msgid "No. Say how much you already know, and your plan starts there."
+msgstr "No. Di’ quanto sai già e il tuo piano parte da lì."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.JEprto"
+msgid "It listens on your device while you play and shows what it heard. Nothing is recorded."
+msgstr "Ascolta sul tuo dispositivo mentre suoni e mostra cosa ha sentito. Non viene registrato nulla."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.9KJT-e"
+msgid "How does it know what I’m playing?"
+msgstr "Come fa a sapere cosa sto suonando?"
 
 #: src/components/catalog-site/course-questions.tsx
 #: src/components/public/start-free-note.tsx

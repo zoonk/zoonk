@@ -8,10 +8,10 @@ import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity
 import { InstrumentPosition } from "../_components/instruments/instrument-position";
 import { usePositionWords } from "../_components/instruments/use-position-words";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { useLeftHanded } from "./left-handed";
 import { type SoundedStep, isSameStep, isSounded, stepMidis } from "./play-sequence";
 import { StepChip } from "./step-chip";
 import { useInstrumentSound } from "./use-instrument-sound";
-import { useLeftHanded } from "./use-left-handed";
 import { useSpokenStepName, useStepName } from "./use-step-name";
 
 const HEAR_MS = 1600;
@@ -23,7 +23,7 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
   const t = useExtracted();
   const { drawing, id } = score.instrument;
   const sound = useInstrumentSound(id);
-  const [isFlipped] = useLeftHanded();
+  const { isOn: isFlipped } = useLeftHanded();
   const [picked, setPicked] = useState(0);
 
   const sounded = score.parts.flatMap((part) => part.steps.filter((step) => isSounded(step)));

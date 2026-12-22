@@ -775,11 +775,6 @@ msgid "Your plan starts at this chapter and follows the course from there."
 msgstr "Dein Plan beginnt bei diesem Kapitel und folgt von dort aus dem Kurs."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "Wie viel weißt du schon?"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Vkso7b"
 msgid "Your plan follows this course."
 msgstr "Dein Plan folgt diesem Kurs."
@@ -2756,6 +2751,21 @@ msgstr "Übe das Gespräch laut mit einer Figur, bevor du es wirklich führst."
 msgctxt "marketing.9CFl8p"
 msgid "Can I practice speaking first?"
 msgstr "Kann ich vorher das Sprechen üben?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.xnCP6m"
+msgid "No. Say how much you already know, and your plan starts there."
+msgstr "Nein. Sag, wie viel du schon kannst, und dein Lernplan fängt dort an."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.JEprto"
+msgid "It listens on your device while you play and shows what it heard. Nothing is recorded."
+msgstr "Zoonk hört auf deinem Gerät zu, während du spielst, und zeigt, was zu hören war. Nichts wird aufgenommen."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.9KJT-e"
+msgid "How does it know what I’m playing?"
+msgstr "Woher weiß Zoonk, was ich spiele?"
 
 #: src/components/catalog-site/course-questions.tsx
 #: src/components/public/start-free-note.tsx
