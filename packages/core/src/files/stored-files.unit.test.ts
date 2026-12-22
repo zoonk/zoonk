@@ -22,7 +22,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "images/upload-image.ts": "a helper: its caller picks the access",
   "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
   "library/courses/course-icon.ts": "drawn for public courses only",
-  "library/icons/lesson-icon-library.ts": "a team's lesson never adds an icon",
+  "library/icons/lesson-icon-library.ts": "a private lesson never adds an icon",
   "library/listening/listening-audio-part.ts": "shared passages of a public exam",
   "library/listening/voice-listening-set.ts": "shared passages of a public exam",
   "library/media/_utils/save-image-asset.ts": "private when the lesson has a reader",

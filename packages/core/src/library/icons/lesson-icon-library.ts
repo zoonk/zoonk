@@ -11,7 +11,7 @@ import { type GenerationStatus, prisma, sql } from "@zoonk/db";
 import { uploadImage } from "../../images/upload-image";
 import { LESSON_ICON_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
-import { type PrivateTo } from "../private-to";
+import { type PrivateTo, getPrivateReaderId } from "../private-to";
 import { toIconFiles } from "./_utils/icon-files";
 
 export type IconRow = { id: string; name: string; status: GenerationStatus };
@@ -65,7 +65,8 @@ export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
  * the name without an icon, as a failed draw does: no run takes the claim over or waits for it.
  *
  * Every lesson shares the library, with each icon's name, words and drawing at a public address. A
- * team's lesson only takes from it: a name read from its screens could tell what the team works on.
+ * private lesson only takes from it: a name read from its screens could tell what its learner or
+ * team works on.
  */
 export async function claimLessonIcons({
   needs,
@@ -77,7 +78,7 @@ export async function claimLessonIcons({
   readers: PrivateTo;
   runId: string;
 }): Promise<IconClaim[]> {
-  if (!readers.teamId) {
+  if (!getPrivateReaderId(readers)) {
     await prisma.lessonIcon.createMany({
       data: needs.map((need) => ({
         description: need.description,
