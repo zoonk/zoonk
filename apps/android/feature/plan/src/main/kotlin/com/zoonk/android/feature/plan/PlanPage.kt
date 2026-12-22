@@ -71,6 +71,7 @@ import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
+import kotlin.math.min
 import kotlin.time.toJavaInstant
 
 class PlanLinks(
@@ -586,10 +587,12 @@ internal sealed interface Standing {
 
     data class Progress(
         val progress: GoalProgress,
-        val done: Long,
+        val studied: Long,
         val known: Long,
         val total: Long,
-    ) : Standing
+    ) : Standing {
+        val share: Double get() = if (total > 0) min(1.0, (studied + known).toDouble() / total) else 0.0
+    }
 
     data class Language(
         val progress: LanguageProgress,

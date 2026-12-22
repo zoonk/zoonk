@@ -895,12 +895,28 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     /// The practice tests preparation counts: `fullReviews` for a learner without mock exams,
     /// whose day calls them "Review".
     struct Parts: Decodable, Equatable, Sendable {
-      struct Mocks: Decodable, Equatable, Sendable {
-        let kind: String
-        let taken: Int?
+      struct Mastery: Decodable, Equatable, Sendable {
+        let answered: Int
+        let correct: Int
+        let value: Double?
       }
 
+      struct Mocks: Decodable, Equatable, Sendable {
+        let kind: String
+        let taken: Int
+      }
+
+      struct Retention: Decodable, Equatable, Sendable {
+        let value: Double?
+      }
+
+      let mastery: Mastery
       let mocks: Mocks
+      let retention: Retention
+    }
+
+    struct Skills: Decodable, Equatable, Sendable {
+      let fading: Int
     }
 
     let areas: [Area]
@@ -913,11 +929,17 @@ struct GoalStanding: Decodable, Equatable, Sendable {
 
     let components: Parts
     let estimatedScore: Estimate?
+    let skills: Skills
     let writtenProjection: WrittenProjection?
     let value: Double
   }
 
+  struct StillNeeded: Decodable, Equatable, Sendable {
+    let left: Int
+  }
+
   let preparation: Preparation?
+  let stillNeeded: StillNeeded
 }
 
 /// Read and shown in UTC, so the day never moves with the device's zone. Every day shown in words

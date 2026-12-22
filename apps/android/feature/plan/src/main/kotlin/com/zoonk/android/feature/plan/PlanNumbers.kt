@@ -49,7 +49,6 @@ import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.PreparationComponentsMocks
-import kotlin.math.min
 
 @Composable
 internal fun standingTitle(standing: Standing) =
@@ -127,14 +126,7 @@ internal fun PreparationDetails(
     val preparation = progress.preparation ?: return
     val forExam = standing is Standing.Preparation
     val locale = currentLocale()
-    val share =
-        if (lessons == null) {
-            preparation.value
-        } else if (lessons.total > 0) {
-            min(1.0, lessons.done.toDouble() / lessons.total)
-        } else {
-            0.0
-        }
+    val share = lessons?.share ?: preparation.value
     val projection = preparation.writtenProjection
     val scoreFirst =
         forExam &&
@@ -257,7 +249,10 @@ private fun PreparationParts(
 
     Column {
         if (lessons != null) {
-            DetailRow(stringResource(R.string.plan_lessons), count(lessons.done, lessons.total), mono = true)
+            DetailRow(stringResource(R.string.plan_lessons_studied), count(lessons.studied, lessons.total), mono = true)
+            if (lessons.known > 0) {
+                DetailRow(stringResource(R.string.plan_lessons_known), count(lessons.known, lessons.total), mono = true)
+            }
         } else {
             DetailRow(stringResource(R.string.plan_topics_studied), count(coverage.studiedSkills, coverage.totalSkills), mono = true)
         }
@@ -280,7 +275,7 @@ private fun PreparationParts(
                 PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
                     DetailRow(
                         stringResource(R.string.plan_mock_exams),
-                        pluralStringResource(R.plurals.plan_mocks_taken, taken, taken),
+                        formatNumber(taken.toDouble(), locale),
                         mono = true,
                     )
                 }
@@ -288,7 +283,7 @@ private fun PreparationParts(
                 PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
                     DetailRow(
                         stringResource(R.string.plan_weekly_challenges),
-                        pluralStringResource(R.plurals.plan_tests_taken, taken, taken),
+                        formatNumber(taken.toDouble(), locale),
                         mono = true,
                     )
                 }

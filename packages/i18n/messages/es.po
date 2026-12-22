@@ -151,6 +151,11 @@ msgctxt "0xaxwl"
 msgid "answered"
 msgstr "respondida"
 
+#. Over a missed idea's lesson, before its questions come back.
+msgctxt "19FYER"
+msgid "{count, plural, one {# question to redo} other {# questions to redo}}"
+msgstr "{count, plural, one {# pregunta por repetir} other {# preguntas por repetir}}"
+
 #. The brown belt's color, under it on the belt rack
 msgctxt "19KKKd"
 msgid "Brown"
@@ -2181,11 +2186,6 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "No se pudo mostrar esta partitura."
 
-#. [plan-test-count] Labels the count of weekly challenges taken on the plan.
-msgctxt "Zs5_1-"
-msgid "{count, plural, one {# taken} other {# taken}}"
-msgstr "{count, plural, one {# realizada} many {# realizadas} other {# realizadas}}"
-
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
 msgctxt "ZuKWtr"
@@ -3579,11 +3579,6 @@ msgstr "Verde"
 msgctxt "wwye0M"
 msgid "{arg1} and {arg2}: no bond."
 msgstr "{arg1} y {arg2}: sin enlace."
-
-#. What the goal's progress number is made of
-msgctxt "x-EYvJ"
-msgid "The share of your plan’s lessons you’ve studied or already knew."
-msgstr "La proporción de lecciones de tu plan que estudiaste o que ya conocías."
 
 #. The time study reminders go out
 #. The title of the clock that changes the reminder's time.

@@ -1,6 +1,41 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld topics, in your next reviews" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld topic, in your next reviews"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld topics, in your next reviews"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Face the Trickster" : {},
+    "Keep going with your lessons" : {},
+    "Lessons studied" : {},
+    "Lessons you already knew" : {},
+    "Next" : {
+      "comment" : "[next-steps-heading] A section heading over the next steps toward the learner's goal, such as \"Take your first mock exam\". Not a button."
+    },
+    "Remembered" : {},
+    "Review what you’re starting to forget" : {},
+    "Right answers" : {
+      "comment" : "[accuracy-rate] The share of answers that were correct."
+    },
+    "Trickster fights" : {},
     "“%@”" : {
       "comment" : "One topic title in a list of topics affected by a plan change"
     },
@@ -450,7 +485,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "Lessons studied or already known, of the plan's lessons",
+      "comment" : "A count against its total, such as lessons studied of the plan's lessons",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1369,7 +1404,7 @@
       "comment" : "The level of the lessons in the plan"
     },
     "Lessons" : {
-      "comment" : "Row of the plan's lessons done\nSection of a chapter's lessons"
+      "comment" : "Section of a chapter's lessons"
     },
     "Lessons at the usual difficulty from now on." : {
       "comment" : "Says the lessons are back at the usual difficulty"
@@ -1968,9 +2003,6 @@
     },
     "The exam’s likely date is %@." : {},
     "The official exam date is %@. Use it?" : {},
-    "The share of your plan’s lessons you’ve studied or already knew." : {
-      "comment" : "What the goal's progress number is made of"
-    },
     "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them." : {
       "comment" : "How the goal's progress number is worked out"
     },
