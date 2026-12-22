@@ -6,7 +6,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { WantLabel } from "@zoonk/learn/company/want-label";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { FormulaModelExplore } from "@zoonk/player/activities/formula-model-explore";
+import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getExtracted } from "next-intl/server";
 import { JobList } from "./job-list";

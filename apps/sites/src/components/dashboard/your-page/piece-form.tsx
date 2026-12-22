@@ -5,7 +5,7 @@ import { drawPieceAction } from "@/lib/dashboard/page-actions";
 import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
 import { MAX_BAR_LABEL, PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { FormulaModelExplore } from "@zoonk/player/activities/formula-model-explore";
+import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Slider,

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./activities/formula-model-explore": "./src/activities/formula-model/formula-model-explore.tsx",
+    "./activities/formula-model/formula-model-explore": "./src/activities/formula-model/formula-model-explore.tsx",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
