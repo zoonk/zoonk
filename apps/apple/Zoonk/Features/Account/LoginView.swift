@@ -132,6 +132,13 @@ struct AccountFailureMessage: View {
 
   static func message(for failure: AccountFailure) -> LocalizedStringResource {
     switch failure {
+    case .appleAccountRequired:
+      LocalizedStringResource(
+        "Sign in to your Apple Account in Settings first.",
+        table: "Account",
+        comment:
+          "Under the sign-in buttons after Sign in with Apple stopped because the device has no Apple Account"
+      )
     case .emailCodeDelivery:
       LocalizedStringResource(
         "We couldn’t send the code. Try again or email hello@zoonk.com.",
