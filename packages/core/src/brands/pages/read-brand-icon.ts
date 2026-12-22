@@ -1,6 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
-import { fetchDocument } from "../sources/fetch-document";
+import { fetchDocument } from "../../library/sources/fetch-document";
 import { readIconColor, readIconEdge } from "./brand-color";
 
 const ICON_DEADLINE_MS = 4000;

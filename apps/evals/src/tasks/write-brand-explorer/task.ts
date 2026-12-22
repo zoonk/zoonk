@@ -6,7 +6,7 @@ import {
   type WriteBrandExplorerParams,
   writeBrandExplorer,
 } from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { buildExplorerActivity } from "@zoonk/core/library/brand-pages/explorer-activity";
+import { buildExplorerActivity } from "@zoonk/core/brands/pages/explorer-activity";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { TEST_CASES } from "./test-cases";
 

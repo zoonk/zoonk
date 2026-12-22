@@ -1,6 +1,6 @@
 import { type BrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { describe, expect, it } from "vitest";
-import { drawShapes } from "../activities/templates/shapes";
+import { drawShapes } from "../../library/activities/templates/shapes";
 import { buildExplorerActivity } from "./explorer-activity";
 
 const KILN: BrandExplorer = {

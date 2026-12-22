@@ -1,12 +1,12 @@
 import "server-only";
 import { searchBrandSite } from "@zoonk/ai/tasks/brands/search-brand-site";
 import { safeAsync } from "@zoonk/utils/error";
-import { type PageTags } from "../products/page-tags";
-import { toRegistrableDomain } from "../products/registrable-domain";
-import { decodePage } from "../sources/decode-page";
-import { type FetchedDocument, fetchDocument } from "../sources/fetch-document";
-import { readPageLinks } from "../sources/read-page";
-import { type ResearchAnalytics } from "../sources/research-analytics";
+import { type PageTags } from "../../library/products/page-tags";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
+import { decodePage } from "../../library/sources/decode-page";
+import { type FetchedDocument, fetchDocument } from "../../library/sources/fetch-document";
+import { readPageLinks } from "../../library/sources/read-page";
+import { type ResearchAnalytics } from "../../library/sources/research-analytics";
 import { pickSiteLinks } from "./pick-site-links";
 
 const HOME_DEADLINE_MS = 6000;
@@ -70,7 +70,7 @@ async function toSitePage(document: FetchedDocument): Promise<SitePage | null> {
     return null;
   }
 
-  const { readPageTags } = await import("../products/page-tags");
+  const { readPageTags } = await import("../../library/products/page-tags");
 
   const html = decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true });
   const reading = await readPageLinks(document);
