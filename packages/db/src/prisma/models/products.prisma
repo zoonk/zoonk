@@ -27,6 +27,8 @@ model Product {
   /// The releases page's hash a reading failed on after its retries (the model refused the page or
   /// its output kept failing its checks), so checks skip that page until its hash changes.
   unreadableReleasesHash String?               @map("unreadable_releases_hash")
+  /// Its company took it out: nothing lists it, finds it or makes a course for it.
+  archivedAt             DateTime?             @map("archived_at")
   model                  String
   promptVersion          String                @map("prompt_version")
   runId                  String                @map("run_id")
