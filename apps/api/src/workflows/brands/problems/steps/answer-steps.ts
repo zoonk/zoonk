@@ -5,6 +5,7 @@ import {
   finishAnswerCourse,
   planAnswerChapter,
 } from "@zoonk/core/brands/problems/answer-course";
+import { pickAnswerPages } from "@zoonk/core/brands/problems/pick-answer-pages";
 import {
   findCultureTarget,
   listPlacedLessons,
@@ -34,6 +35,11 @@ export async function findCultureTargetStep(input: Parameters<typeof findCulture
 export async function listPlacedLessonsStep(input: Parameters<typeof listPlacedLessons>[0]) {
   "use step";
   return listPlacedLessons(input);
+}
+
+export async function pickAnswerPagesStep(input: Parameters<typeof pickAnswerPages>[0]) {
+  "use step";
+  return pickAnswerPages(input);
 }
 
 export async function writeAnswerStep(input: Parameters<typeof writeAnswer>[0]) {

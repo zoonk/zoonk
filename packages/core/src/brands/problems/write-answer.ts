@@ -58,9 +58,13 @@ export async function findCultureTarget(target: AnswerTarget): Promise<AnswerTar
  * Everything the answer's writer reads: the need in general words and what the company publishes,
  * never the words, name, file or numbers of whoever brought it.
  */
-async function loadAnswerPrompt(
-  target: AnswerTarget,
-): Promise<Pick<
+async function loadAnswerPrompt({
+  courseId,
+  target,
+}: {
+  courseId: string;
+  target: AnswerTarget;
+}): Promise<Pick<
   AnswerBrandProblemParams,
   "company" | "language" | "pages" | "problem" | "products"
 > | null> {
@@ -94,6 +98,7 @@ async function loadAnswerPrompt(
     company: organization.name,
     language: asked.language,
     pages: await loadAnswerPages({
+      courseId,
       forTeam: asked.teamId !== null,
       organizationId: asked.organizationId,
       productIds,
@@ -115,21 +120,23 @@ export type WrittenAnswer = { answer: BrandAnswer; provenance: LibraryProvenance
 /** Each kind has its own writer, and each reads only what the company published. */
 async function writeFor({
   asked,
+  courseId,
   options,
   target,
 }: {
   asked: Asked;
+  courseId: string;
   options: Pick<AnswerBrandProblemParams, "analytics" | "language" | "model">;
   target: AnswerTarget;
 }) {
   if (target.kind === "culture") {
-    const pages = await loadCulturePages(asked.organizationId);
+    const pages = await loadCulturePages({ courseId, organizationId: asked.organizationId });
     return writeBrandCulture({ ...options, company: asked.need.title, pages });
   }
 
   if (target.kind === "opening") {
     const [material, culture] = await Promise.all([
-      loadOpeningMaterial(target.id),
+      loadOpeningMaterial({ courseId, openingId: target.id }),
       listCultureLessons({ asked }),
     ]);
 
@@ -140,16 +147,18 @@ async function writeFor({
     });
   }
 
-  const prompt = await loadAnswerPrompt(target);
+  const prompt = await loadAnswerPrompt({ courseId, target });
   return prompt && answerBrandProblem({ ...prompt, ...options });
 }
 
 export async function writeAnswer({
   analytics,
+  courseId,
   target,
   workflowRunId,
 }: {
   analytics?: ContentAnalytics;
+  courseId: string;
   target: AnswerTarget;
   workflowRunId: string;
 }): Promise<WrittenAnswer | null> {
@@ -167,6 +176,6 @@ export async function writeAnswer({
     model: getScopeModel(scope),
   };
 
-  const written = await writeFor({ asked, options, target });
+  const written = await writeFor({ asked, courseId, options, target });
   return written && { answer: written.data, provenance: written.provenance };
 }

@@ -141,6 +141,7 @@
     "./brands/problems/get-brand-request": "./src/brands/problems/get-brand-request.ts",
     "./brands/problems/list-brand-problems": "./src/brands/problems/list-brand-problems.ts",
     "./brands/problems/list-merge-targets": "./src/brands/problems/list-merge-targets.ts",
+    "./brands/problems/pick-answer-pages": "./src/brands/problems/pick-answer-pages.ts",
     "./brands/problems/problem-request": "./src/brands/problems/problem-request.ts",
     "./brands/problems/request-course": "./src/brands/problems/request-course.ts",
     "./brands/problems/start-brand-plan": "./src/brands/problems/start-brand-plan.ts",
