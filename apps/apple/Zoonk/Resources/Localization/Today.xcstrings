@@ -127,9 +127,6 @@
     "Beat the Trickster" : {
       "comment" : "[label] Name of the mission to beat the Trickster."
     },
-    "BP" : {
-      "comment" : "Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives."
-    },
     "Bring back" : {
       "comment" : "Brings back a skipped mission step"
     },
@@ -193,7 +190,7 @@
       "comment" : "Onboarding mission: exams"
     },
     "Face the Trickster" : {
-      "comment" : "Onboarding mission step: a challenge, won or lost"
+      "comment" : "Onboarding mission step: a fight with the Trickster, won or lost"
     },
     "Finish “%@”" : {
       "comment" : "Mission: finish a chapter"
@@ -213,9 +210,7 @@
     "Get lessons" : {
       "comment" : "Asks for the next lessons, which aren't written yet"
     },
-    "Getting ready…" : {
-
-    },
+    "Getting ready…" : {},
     "Getting your next lessons ready…" : {
       "comment" : "On Today, while the lessons the learner studies next are being made ready"
     },
@@ -258,12 +253,8 @@
     "More" : {
       "comment" : "[other-options] Opens the missions' menu"
     },
-    "More options" : {
-
-    },
-    "More options for %@" : {
-
-    },
+    "More options" : {},
+    "More options for %@" : {},
     "Next" : {
       "comment" : "[schedule-label] The day's next block"
     },
@@ -330,11 +321,9 @@
     "Prepare for an exam" : {
       "comment" : "Onboarding mission step"
     },
-    "Quick explanation" : {
-
-    },
+    "Quick explanation" : {},
     "Rematch" : {
-      "comment" : "A second go at the Trickster, the character a stage's challenge is against"
+      "comment" : "A second go at the Trickster, the character a stage's fight is against"
     },
     "Rematch the Trickster" : {
       "comment" : "Mission: a rematch"
@@ -412,30 +401,19 @@
     "Skip every mission?" : {
       "comment" : "Asks before every onboarding mission left is skipped"
     },
-    "Skip this call" : {
-
-    },
-    "Skip this challenge" : {
-
-    },
-    "Skip this lesson" : {
-
-    },
+    "Skip this call" : {},
+    "Skip this lesson" : {},
     "Skip this mission" : {
       "comment" : "Skips one onboarding mission"
     },
-    "Skip this mock exam" : {
-
-    },
+    "Skip this mock exam" : {},
     "Skip this practice" : {
       "comment" : "A menu item that skips a set of practice questions."
     },
     "Skip this review" : {
       "comment" : "A menu item that skips a review of what the learner studied before."
     },
-    "Skip this test" : {
-
-    },
+    "Skip this test" : {},
     "Skip this writing" : {
       "comment" : "A menu item that skips a written answer to an exam-style question."
     },
@@ -469,9 +447,7 @@
     "Take the mock exam" : {
       "comment" : "Mission: a mock exam"
     },
-    "Take the test" : {
-
-    },
+    "Take the test" : {},
     "Thanks. We’re reading it now, and your plan will update in a few minutes." : {
       "comment" : "After the learner uploaded the document research asked for"
     },
@@ -482,7 +458,7 @@
       "comment" : "Today's suggestion of the Focus test, in one line"
     },
     "The Trickster" : {
-      "comment" : "A stage's challenge, named by the character it's against"
+      "comment" : "A stage's fight, named by the character it's against"
     },
     "This week" : {
       "comment" : "The week's header"
@@ -578,7 +554,8 @@
     },
     "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
       "comment" : "Why a class's material is asked for"
-    }
+    },
+    "Skip the Trickster" : {}
   },
   "version" : "1.0"
 }

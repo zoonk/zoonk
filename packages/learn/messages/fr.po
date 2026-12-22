@@ -1831,7 +1831,7 @@ msgstr "{count, plural, one {# paire de lunettes} other {# paires de lunettes}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, one {# combat remporté} other {# combats remportés}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -2414,12 +2414,12 @@ msgstr "Pour avoir terminé ce niveau en étudiant au moins la moitié de ses le
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "Pour avoir terminé toutes les leçons et tous les quiz de ce niveau."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "Pour avoir terminé toutes les leçons et tous les quiz de ce plan."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "Étudier au moins la moitié des leçons"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "Gagner tous les combats contre le Farceur"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "Revanche"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "Préparation du Farceur"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "Les questions ont été retirées"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "Tu n’avais encore répondu à aucune question, donc ce combat n’est pas noté. Tu ne perds rien."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "Corriger tes erreurs"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "Dernière phase"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "Afficher les victoires précédentes"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "Combats remportés"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -7491,7 +7492,7 @@ msgstr ", accéder à la prochaine leçon du chapitre"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr ", va voir le Farceur"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "Ta façon d’apprendre"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "Plus sur toi"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "Sauter cet appel"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "Sauter le Farceur"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

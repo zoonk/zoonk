@@ -1831,7 +1831,7 @@ msgstr "{count, plural, one {# par de óculos} other {# pares de óculos}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, one {# luta vencida} other {# lutas vencidas}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -1922,7 +1922,7 @@ msgstr "Vencer seu primeiro desafio"
 #: src/buddies/buddy-labels.tsx
 msgctxt "3Ri6aF"
 msgid "Finish your first Trickster fight"
-msgstr "Termine sua primeira luta contra o Pegadinha"
+msgstr "Concluir sua primeira luta contra o Pegadinha"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2062,7 +2062,7 @@ msgstr "Óculos de estrela!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "7_Ey3Z"
 msgid "For finishing your first Trickster fight."
-msgstr "Por terminar sua primeira luta contra o Pegadinha."
+msgstr "Por concluir sua primeira luta contra o Pegadinha."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2414,12 +2414,12 @@ msgstr "Por concluir este nível, estudando pelo menos metade das aulas."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "Por concluir todas as aulas e quizzes deste nível."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "Por concluir todas as aulas e quizzes deste plano de estudos."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "Estudar pelo menos metade das aulas"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "Vença todas as lutas contra o Pegadinha"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "Revanche"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "Preparando o Pegadinha"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "As perguntas foram removidas"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "Você ainda não respondeu nenhuma questão, então essa luta não vale pontos. Nada foi perdido."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "Corrigir erros"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "Última fase"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "Ver vitórias anteriores"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "Lutas vencidas"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -5011,7 +5012,7 @@ msgstr "Revisões de todos os tópicos"
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "cCkuyl"
 msgid "Trickster fights"
-msgstr "Duelos contra o Pegadinha"
+msgstr "Lutas contra o Pegadinha"
 
 #. [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7491,7 +7492,7 @@ msgstr ", vá para a próxima aula do capítulo"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr ", vá para o Pegadinha"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "Como você aprende"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "Mais sobre você"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "Pular esta conversa"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "Pular o Pegadinha"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

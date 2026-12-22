@@ -77,6 +77,8 @@
 - “Known before”: “Zaten biliyordun”; “Known” (progress legend): “Biliniyor”
 - “Preparation”: “Hazırlık”
 - “the Trickster”: “Hilebaz”
+- “fight” (against the Trickster): “karşılaşma”, not “savaş” or “mücadele”
+- “quiz” (what a certificate asks for): “kısa sınav”, not “test”
 - “Broken” / “Held” (shield): “Kırıldı” / “Dayandı”
 - “Stage” (the plan’s numbered part, “Stage 2”): “aşama” (“2. aşama”)
 - “Mock exam”, including speaking mocks: “deneme sınavı”, never just “deneme”, which is a try

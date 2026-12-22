@@ -64,7 +64,7 @@
       "comment" : "Search row to log in"
     },
     "Memory" : {
-      "comment" : "Search row for what Zoonk remembers"
+      "comment" : "A word people type to find About you in the search, never shown"
     },
     "Mock exam %@" : {
       "comment" : "A finished mock exam in search, by its number"

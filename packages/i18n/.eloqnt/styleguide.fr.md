@@ -52,6 +52,7 @@
 - “Known before”: “Déjà connus”; “Known” (progress legend): “Déjà acquis”
 - “Preparation”: “Préparation”
 - “the Trickster”: “le Farceur”
+- “fight” (against the Trickster): “combat”; “Fights won”: “Combats remportés”
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
 - “Stage” (the plan’s numbered part, “Stage 2”): “phase” (“Phase 2”), not “étape”
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”

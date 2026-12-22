@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "You didn’t say much, so this estimate is rough." : {
-
-    },
+    "You didn’t say much, so this estimate is rough." : {},
     "Allow the microphone in Settings, then press Record." : {
       "comment" : "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."
     },
@@ -56,15 +54,9 @@
         }
       }
     },
-    "%@ answers first." : {
-
-    },
-    "%@ is saying goodbye" : {
-
-    },
-    "%@ is talking" : {
-
-    },
+    "%@ answers first." : {},
+    "%@ is saying goodbye" : {},
+    "%@ is talking" : {},
     "%@ of %@" : {
       "localizations" : {
         "en" : {
@@ -88,9 +80,7 @@
     "%@ to prepare" : {
       "comment" : "Time the learner gets to prepare before answering a speaking exam task."
     },
-    "%@, as in the exam" : {
-
-    },
+    "%@, as in the exam" : {},
     "%lld hard words come back" : {
       "comment" : "Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.",
       "localizations" : {
@@ -141,33 +131,21 @@
     "A phrase you can use" : {
       "comment" : "Help's phrase during a call"
     },
-    "Accuracy" : {
-
-    },
+    "Accuracy" : {},
     "Act out a situation" : {
       "comment" : "What a speaking exam task asks"
     },
-    "All goals done. %@ will wrap up after your answer." : {
-
-    },
+    "All goals done. %@ will wrap up after your answer." : {},
     "Allow the microphone in Settings to talk with %@, or do this call by typing." : {
       "comment" : "[ios-permission] How to do a call with the microphone blocked"
     },
     "Allow the microphone in Settings." : {
       "comment" : "How to say a sentence when the microphone is off"
     },
-    "Almost time. %@ will say goodbye after your answer." : {
-
-    },
-    "An estimate from one short mock, not an official score." : {
-
-    },
-    "An estimate, not an official score." : {
-
-    },
-    "Answer %@ out loud." : {
-
-    },
+    "Almost time. %@ will say goodbye after your answer." : {},
+    "An estimate from one short mock, not an official score." : {},
+    "An estimate, not an official score." : {},
+    "Answer %@ out loud." : {},
     "Answer questions about yourself" : {
       "comment" : "What a speaking exam task asks"
     },
@@ -186,62 +164,34 @@
     "Ask for and give information" : {
       "comment" : "What a speaking exam task asks"
     },
-    "At %@" : {
-
-    },
-    "Back" : {
-
-    },
-    "Below %@" : {
-
-    },
-    "Better" : {
-
-    },
-    "Brain Power" : {
-
-    },
-    "By criterion" : {
-
-    },
+    "At %@" : {},
+    "Back" : {},
+    "Below %@" : {},
+    "Better" : {},
+    "Brain Power" : {},
+    "By criterion" : {},
     "Call %@" : {
       "comment" : "Starts a live call with the character"
     },
-    "Call again" : {
-
-    },
-    "Call again, or end the call to get feedback on what you said." : {
-
-    },
-    "Call ended" : {
-
-    },
+    "Call again" : {},
+    "Call again, or end the call to get feedback on what you said." : {},
+    "Call ended" : {},
     "Call time" : {
       "comment" : "[call-timer] VoiceOver: the call's clock"
     },
-    "Calling %@…" : {
-
-    },
-    "Calls are paused" : {
-
-    },
+    "Calling %@…" : {},
+    "Calls are paused" : {},
     "Calls in the language you’re learning, at your level." : {
       "comment" : "What speaking practice is, without a goal"
     },
-    "Clear, developed answers" : {
-
-    },
-    "Coherence" : {
-
-    },
+    "Clear, developed answers" : {},
+    "Coherence" : {},
     "Continue" : {
       "comment" : "Goes on to the next word\nLeaves a call’s result"
     },
-    "Continue studying" : {
-
-    },
+    "Continue studying" : {},
     "Conversation" : {
-      "comment" : "A practice call's title\nNames a call's screen until the call loads",
+      "comment" : "Names a call's screen until the call loads",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -278,33 +228,21 @@
     "Discuss news headlines" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Doing the task" : {
-
-    },
+    "Doing the task" : {},
     "Done" : {
       "comment" : "[button] Closes the finished round"
     },
     "End" : {
       "comment" : "Ends the current call"
     },
-    "Estimated band, from 0 to 9" : {
-
-    },
-    "Estimated band, from 1 to 6" : {
-
-    },
+    "Estimated band, from 0 to 9" : {},
+    "Estimated band, from 1 to 6" : {},
     "Examiner (AI)" : {
       "comment" : "Whom the AI plays in an exam task, in place of a human examiner"
     },
-    "Fluency" : {
-
-    },
-    "Fluency and coherence" : {
-
-    },
-    "Getting your call ready" : {
-
-    },
+    "Fluency" : {},
+    "Fluency and coherence" : {},
+    "Getting your call ready" : {},
     "Give a short presentation" : {
       "comment" : "What a speaking exam task asks"
     },
@@ -317,39 +255,27 @@
     "Give your view on survey results" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Grammar" : {
-
-    },
-    "Grammar and vocabulary" : {
-
-    },
+    "Grammar" : {},
+    "Grammar and vocabulary" : {},
     "Help" : {
       "comment" : "[call-hints] Shows phrases to use in the call"
     },
-    "IELTS speaking mock" : {
-
-    },
+    "IELTS speaking mock" : {},
     "Imagine the scene in a photo and talk about it" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Interaction" : {
-
-    },
+    "Interaction" : {},
     "Introduce yourself" : {
       "comment" : "What a speaking exam task asks"
     },
-    "It ended when you started another call." : {
-
-    },
+    "It ended when you started another call." : {},
     "It’s the same for everyone right now. Try again later." : {
       "comment" : "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
     },
     "Language" : {
       "comment" : "[speaking-criterion] A speaking criterion"
     },
-    "Last result" : {
-
-    },
+    "Last result" : {},
     "Last try: at %@ on %lld of %lld criteria" : {
       "localizations" : {
         "en" : {
@@ -360,9 +286,7 @@
         }
       }
     },
-    "Last try: below %@" : {
-
-    },
+    "Last try: below %@" : {},
     "Last try: near %@ on %lld of %lld criteria" : {
       "localizations" : {
         "en" : {
@@ -373,15 +297,9 @@
         }
       }
     },
-    "Last try: no estimate" : {
-
-    },
-    "Listen" : {
-
-    },
-    "Listen, then answer." : {
-
-    },
+    "Last try: no estimate" : {},
+    "Listen" : {},
+    "Listen, then answer." : {},
     "Listening…" : {
       "comment" : "Call status while Zoonk hears the learner speak."
     },
@@ -391,36 +309,20 @@
     "Microphone on" : {
       "comment" : "The learner unmuted themselves"
     },
-    "Mute" : {
-
-    },
-    "Muted" : {
-
-    },
-    "Near %@" : {
-
-    },
+    "Mute" : {},
+    "Muted" : {},
+    "Near %@" : {},
     "Negotiate in a casual conversation" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Next task" : {
-
-    },
-    "No words to say again today" : {
-
-    },
+    "Next task" : {},
+    "No words to say again today" : {},
     "Not counted" : {
       "comment" : "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score."
     },
-    "Not rated" : {
-
-    },
-    "Nothing to say again today." : {
-
-    },
-    "Official format" : {
-
-    },
+    "Not rated" : {},
+    "Nothing to say again today." : {},
+    "Official format" : {},
     "On these scales, %lld is the %@ level." : {
       "localizations" : {
         "en" : {
@@ -434,24 +336,16 @@
     "Open Settings" : {
       "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.\n[system-settings] Opens the app’s page in iOS Settings to manage microphone access."
     },
-    "Or type your reply" : {
-
-    },
-    "Organizing what you say" : {
-
-    },
+    "Or type your reply" : {},
+    "Organizing what you say" : {},
     "Other candidate (AI)" : {
       "comment" : "Whom the AI plays in an exam task, in place of a real candidate"
     },
     "Our team can listen to this recording and fix how we check speech." : {
       "comment" : "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer."
     },
-    "Overall impression" : {
-
-    },
-    "Pace and pronunciation" : {
-
-    },
+    "Overall impression" : {},
+    "Pace and pronunciation" : {},
     "Phrases you can use" : {
       "comment" : "Help's phrases during a call"
     },
@@ -461,72 +355,42 @@
     "Practice call" : {
       "comment" : "A practice call's title"
     },
-    "Practice done" : {
-
-    },
+    "Practice done" : {},
     "Preparation" : {
       "comment" : "[prep-timer] An exam task's preparation time"
     },
-    "Preparation time is over." : {
-
-    },
+    "Preparation time is over." : {},
     "Present a document" : {
       "comment" : "What a speaking exam task asks"
     },
     "Present a topic" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Pronunciation" : {
-
-    },
-    "Questions and answers" : {
-
-    },
-    "Range of language" : {
-
-    },
-    "Rated on %@." : {
-
-    },
-    "Rating your speaking on the exam’s criteria. It usually takes about half a minute." : {
-
-    },
-    "Reconnecting…" : {
-
-    },
+    "Pronunciation" : {},
+    "Questions and answers" : {},
+    "Range of language" : {},
+    "Rated on %@." : {},
+    "Rating your speaking on the exam’s criteria. It usually takes about half a minute." : {},
+    "Reconnecting…" : {},
     "Record" : {
       "comment" : "Starts a recording. Hints tell the learner to press it by this name."
     },
     "Recording sent" : {
       "comment" : "After the learner sent the recording of their spoken answer to our team."
     },
-    "Repeating sentences" : {
-
-    },
-    "Say it again" : {
-
-    },
+    "Repeating sentences" : {},
+    "Say it again" : {},
     "Say it when “Speak now” appears" : {
       "comment" : "Before recording. “Speak now” must match the cue shown when the microphone is on."
     },
     "Say the sentence after “Speak now”" : {
       "comment" : "Before recording a sentence. “Speak now” must match the cue shown when the microphone is on."
     },
-    "Screen options" : {
-
-    },
-    "Scroll to latest" : {
-
-    },
-    "See every criterion" : {
-
-    },
-    "See result" : {
-
-    },
-    "Send" : {
-
-    },
+    "Screen options" : {},
+    "Scroll to latest" : {},
+    "See every criterion" : {},
+    "See result" : {},
+    "Send" : {},
     "Send recording" : {
       "comment" : "Button that sends the recording of the learner's spoken answer to our team."
     },
@@ -540,9 +404,7 @@
         }
       }
     },
-    "Skip" : {
-
-    },
+    "Skip" : {},
     "Sounded right" : {
       "comment" : "Readout label for right words"
     },
@@ -552,42 +414,26 @@
     "Speaking" : {
       "comment" : "Title of an exam’s speaking paper, on the exam page, beside the paper’s name"
     },
-    "Speaking practice needs a subscription" : {
-
-    },
+    "Speaking practice needs a subscription" : {},
     "Start" : {
       "comment" : "[start-button] Starts an exam speaking task"
     },
-    "Start a new call to keep practicing." : {
-
-    },
-    "Start again" : {
-
-    },
+    "Start a new call to keep practicing." : {},
+    "Start again" : {},
     "Start here" : {
       "comment" : "Starts this call on this device and ends it in the other tab or device."
     },
-    "Start preparing" : {
-
-    },
-    "Still checking. This is taking longer than usual." : {
-
-    },
-    "Still rating your speaking. This is taking longer than usual." : {
-
-    },
-    "Still writing your feedback. This is taking longer than usual." : {
-
-    },
+    "Start preparing" : {},
+    "Still checking. This is taking longer than usual." : {},
+    "Still rating your speaking. This is taking longer than usual." : {},
+    "Still writing your feedback. This is taking longer than usual." : {},
     "Stop" : {
       "comment" : "Stops a recording. Hints tell the learner to press it by this name."
     },
     "Take part in a conversation" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Take your time." : {
-
-    },
+    "Take your time." : {},
     "Talk about a topic" : {
       "comment" : "What a speaking exam task asks"
     },
@@ -603,30 +449,16 @@
     "Talk with the examiner" : {
       "comment" : "What a speaking exam task asks"
     },
-    "That call is open in another tab or on another device. Starting this one ends it without feedback." : {
-
-    },
-    "The call didn’t connect" : {
-
-    },
+    "That call is open in another tab or on another device. Starting this one ends it without feedback." : {},
+    "The call didn’t connect" : {},
     "The call didn’t load" : {
       "comment" : "Loading a conversation failed"
     },
-    "The call didn’t start. Try again in a moment." : {
-
-    },
-    "The call dropped" : {
-
-    },
-    "The call is still closing. Try again in a moment." : {
-
-    },
-    "The examiner’s overall rating" : {
-
-    },
-    "The sentence to say" : {
-
-    },
+    "The call didn’t start. Try again in a moment." : {},
+    "The call dropped" : {},
+    "The call is still closing. Try again in a moment." : {},
+    "The examiner’s overall rating" : {},
+    "The sentence to say" : {},
     "The sentences didn’t load" : {
       "comment" : "Loading the pronunciation round failed"
     },
@@ -636,138 +468,65 @@
     "This answer already counted as a mistake." : {
       "comment" : "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake."
     },
-    "This call has ended" : {
-
-    },
-    "This call needs a subscription" : {
-
-    },
-    "This happens sometimes. Try again in a moment." : {
-
-    },
-    "This mock has no score" : {
-
-    },
-    "This takes about half a minute." : {
-
-    },
-    "This task has no estimate" : {
-
-    },
-    "Tip: %@" : {
-
-    },
-    "TOEFL speaking mock" : {
-
-    },
+    "This call has ended" : {},
+    "This call needs a subscription" : {},
+    "This happens sometimes. Try again in a moment." : {},
+    "This mock has no score" : {},
+    "This takes about half a minute." : {},
+    "This task has no estimate" : {},
+    "Tip: %@" : {},
+    "TOEFL speaking mock" : {},
     "Try again" : {
       "comment" : "Calls again\nLoads calls again\nRetries saving a call\nRetries saving the round\nSays the same word again\nStarts the same exam task again with a new card"
     },
-    "Try another mock" : {
-
-    },
-    "Try another one when you’re ready." : {
-
-    },
+    "Try another mock" : {},
+    "Try another one when you’re ready." : {},
     "Try sending again" : {
       "comment" : "Button that sends the learner's recording to our team again, after the first send failed."
     },
-    "Type instead" : {
-
-    },
-    "Type your reply" : {
-
-    },
-    "Type your reply below." : {
-
-    },
-    "Unit challenge" : {
-
-    },
-    "Unmute to answer out loud, or type your reply." : {
-
-    },
-    "Use of language" : {
-
-    },
-    "Vocabulary" : {
-
-    },
-    "We can’t use your microphone" : {
-
-    },
-    "We couldn’t hear any words. Try again." : {
-
-    },
-    "We couldn’t hear the whole sentence. Try again." : {
-
-    },
-    "We couldn’t save the call." : {
-
-    },
+    "Type instead" : {},
+    "Type your reply" : {},
+    "Type your reply below." : {},
+    "Unmute to answer out loud, or type your reply." : {},
+    "Use of language" : {},
+    "Vocabulary" : {},
+    "We can’t use your microphone" : {},
+    "We couldn’t hear any words. Try again." : {},
+    "We couldn’t hear the whole sentence. Try again." : {},
+    "We couldn’t save the call." : {},
     "We couldn’t save your answers." : {
       "comment" : "Finishing the round failed"
     },
     "We couldn’t take this answer back. Wait a moment and try “%@” again." : {
       "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label."
     },
-    "We heard “%@”" : {
-
-    },
-    "We may have missed the start. Say it again." : {
-
-    },
+    "We heard “%@”" : {},
+    "We may have missed the start. Say it again." : {},
     "Weigh up proposals and discuss them" : {
       "comment" : "What a speaking exam task asks"
     },
-    "What went well" : {
-
-    },
-    "With an examiner (AI)" : {
-
-    },
-    "With another candidate (AI)" : {
-
-    },
-    "Words that were hard to say come back here." : {
-
-    },
-    "Words to practice saying" : {
-
-    },
+    "What went well" : {},
+    "With an examiner (AI)" : {},
+    "With another candidate (AI)" : {},
+    "Words that were hard to say come back here." : {},
+    "Words to practice saying" : {},
     "Work on a task together" : {
       "comment" : "What a speaking exam task asks"
     },
-    "Work on this first" : {
-
-    },
-    "Writing your feedback…" : {
-
-    },
+    "Work on this first" : {},
+    "Writing your feedback…" : {},
     "You said" : {
       "comment" : "[correction-label] What the learner said in the call"
     },
-    "You typed all your answers, so we didn’t score fluency." : {
-
-    },
-    "You typed all your answers, so we didn’t score pronunciation." : {
-
-    },
+    "You typed all your answers, so we didn’t score fluency." : {},
+    "You typed all your answers, so we didn’t score pronunciation." : {},
     "You: %@" : {
       "comment" : "VoiceOver: the learner's words"
     },
-    "You’re in another call" : {
-
-    },
-    "Your microphone is off" : {
-
-    },
-    "Your plan goes on without it." : {
-
-    },
-    "Your turn" : {
-
-    },
+    "You’re in another call" : {},
+    "Your microphone is off" : {},
+    "Your plan goes on without it." : {},
+    "Your turn" : {},
     "%@ left" : {
       "comment" : "Remaining call time"
     },
@@ -824,9 +583,7 @@
     "Your task" : {
       "comment" : "The speaking task to do on this call"
     },
-    "Start call" : {
-
-    },
+    "Start call" : {},
     "What you’ll practice" : {
       "comment" : "Topics for a call"
     }

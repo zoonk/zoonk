@@ -138,9 +138,12 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
         question: t("What if I lose?"),
       },
       {
-        answer: t(
-          "Someone who’d like you to lose. You’ll meet them at the end of your first stage.",
-        ),
+        answer: t({
+          description:
+            "The answer to “Who is the Trickster?”, a character: refer to them as the language does by that name.",
+          message:
+            "Someone who’d like you to lose. You’ll meet them at the end of your first stage.",
+        }),
         id: "rival",
         question: t("Who is the Trickster?"),
       },

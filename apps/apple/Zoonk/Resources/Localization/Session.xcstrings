@@ -285,7 +285,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[practice-count] The number of practice or challenge questions outside an exam.",
+      "comment" : "[practice-count] The number of practice or challenge questions outside an exam.\n[practice-count] The number of practice or fight questions outside an exam.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -371,12 +371,6 @@
     },
     "Cat-eye glasses!" : {
       "comment" : "Glasses earned"
-    },
-    "Challenge" : {
-      "comment" : "A kind of study step"
-    },
-    "Challenge complete" : {
-      "comment" : "A challenge's end."
     },
     "Chapter finished" : {
       "comment" : "A story screen's title: the task finished a chapter."
@@ -657,10 +651,7 @@
       "comment" : "A writing task's end."
     },
     "Writing questions on what you studied" : {
-      "comment" : "The step of the wait while a challenge's questions are written"
-    },
-    "Writing your challenge" : {
-      "comment" : "Up next, while a challenge's questions are being written"
+      "comment" : "The step of the wait while a fight's questions are written"
     },
     "Writing your practice" : {
       "comment" : "Up next, while a practice's questions are being written"
@@ -691,6 +682,15 @@
     },
     "Couldn’t load the list." : {
       "comment" : "What the week added up to didn't load; its days still show"
+    },
+    "Getting the Trickster ready" : {
+      "comment" : "Up next, while the questions of a fight with the Trickster are being written"
+    },
+    "The Trickster" : {
+      "comment" : "A kind of study step"
+    },
+    "You beat the Trickster!" : {
+      "comment" : "A won Trickster duel."
     }
   },
   "version" : "1.0"

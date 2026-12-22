@@ -1831,7 +1831,7 @@ msgstr "{count, plural, one {# par de lentes} other {# pares de lentes}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, one {# combate ganado} many {# combates ganados} other {# combates ganados}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -1922,7 +1922,7 @@ msgstr "Gana tu primer desafío"
 #: src/buddies/buddy-labels.tsx
 msgctxt "3Ri6aF"
 msgid "Finish your first Trickster fight"
-msgstr "Termina tu primera pelea contra el Tramposo"
+msgstr "Completa tu primer combate contra el Tramposo"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2062,7 +2062,7 @@ msgstr "¡Lentes de estrella!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "7_Ey3Z"
 msgid "For finishing your first Trickster fight."
-msgstr "Por terminar tu primera pelea contra el Tramposo."
+msgstr "Por completar tu primer combate contra el Tramposo."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2414,12 +2414,12 @@ msgstr "Por completar este nivel estudiando al menos la mitad de sus lecciones."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "Por completar todas las lecciones y los cuestionarios de este nivel."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "Por completar todas las lecciones y los cuestionarios de este plan."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "Estudiar al menos la mitad de las lecciones"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "Gana todos los combates contra el Tramposo"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "Revancha"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "Preparando al Tramposo"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "Se eliminaron las preguntas"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "Aún no respondiste ninguna pregunta, así que este combate no cuenta para el puntaje. No perdiste nada."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "Practicar errores"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "Última fase"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "Mostrar victorias anteriores"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "Combates ganados"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -7491,7 +7492,7 @@ msgstr ", ir a la siguiente lección del capítulo"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr ", ve al Tramposo"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "Cómo aprendes"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "Más sobre ti"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "Saltar esta llamada"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "Saltarte al Tramposo"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

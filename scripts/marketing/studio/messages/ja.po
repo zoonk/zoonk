@@ -27,7 +27,7 @@ msgstr "ファイルから読み取った内容"
 #: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "c2z6MR"
 msgid "About you"
-msgstr ""
+msgstr "自分について"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx

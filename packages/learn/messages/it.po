@@ -1831,7 +1831,7 @@ msgstr "{count, plural, one {# paio di occhiali} other {# paia di occhiali}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, one {# sfida vinta} other {# sfide vinte}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -2414,12 +2414,12 @@ msgstr "Per aver completato questo livello studiando almeno metà delle lezioni.
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "Per aver completato tutte le lezioni e i quiz di questo livello."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "Per aver completato tutte le lezioni e i quiz di questo piano."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "Studia almeno metà delle lezioni"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "Vinci tutte le sfide contro il Briccone"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "Rivincita"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "Stiamo preparando il Briccone"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "Le domande sono state rimosse"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "Non hai ancora risposto a nessuna domanda, quindi questa sfida non viene valutata. Non hai perso nulla."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "Esercitati sugli errori"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "Ultima fase"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "Mostra le vittorie meno recenti"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "Sfide vinte"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -5011,7 +5012,7 @@ msgstr "Ripassi di tutti gli argomenti"
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "cCkuyl"
 msgid "Trickster fights"
-msgstr "Scontri con il Briccone"
+msgstr "Sfide contro il Briccone"
 
 #. [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7491,7 +7492,7 @@ msgstr ", vai alla prossima lezione del capitolo"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr ", vai dal Briccone"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "Come impari"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "Altro su di te"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "Salta questa conversazione"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "Salta il Briccone"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

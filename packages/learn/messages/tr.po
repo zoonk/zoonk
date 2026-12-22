@@ -1831,7 +1831,7 @@ msgstr "{count, plural, one {# gözlük çifti} other {# çift gözlük}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, one {# Hilebaz karşılaşması kazanıldı} other {# Hilebaz karşılaşması kazanıldı}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -1922,7 +1922,7 @@ msgstr "İlk meydan okumanı kazan"
 #: src/buddies/buddy-labels.tsx
 msgctxt "3Ri6aF"
 msgid "Finish your first Trickster fight"
-msgstr "İlk Hilebaz savaşını tamamla"
+msgstr "İlk Hilebaz karşılaşmanı tamamla"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2062,7 +2062,7 @@ msgstr "Yıldız şeklinde gözlük!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "7_Ey3Z"
 msgid "For finishing your first Trickster fight."
-msgstr "İlk Hilebaz savaşını tamamladığın için."
+msgstr "İlk Hilebaz karşılaşmanı tamamladığın için."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2414,12 +2414,12 @@ msgstr "Derslerinin en az yarısını çalışarak bu seviyeyi tamamladığın i
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "Bu seviyedeki tüm dersleri ve kısa sınavları tamamladığın için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "Bu plandaki tüm dersleri ve kısa sınavları tamamladığın için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "Derslerin en az yarısını çalış"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "Her Hilebaz karşılaşmasını kazan"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "Rövanş"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "Hilebaz’ı hazırlıyoruz"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "Sorular kaldırıldı"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "Henüz hiçbir soruyu cevaplamadın, bu yüzden bu karşılaşma puanlanmayacak. Bir şey kaybetmedin."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "Yanlışlarına çalış"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "Son aşama"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "Önceki galibiyetleri göster"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "Kazanılan karşılaşmalar"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -5011,7 +5012,7 @@ msgstr "Tüm konuların tekrarı"
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "cCkuyl"
 msgid "Trickster fights"
-msgstr "Hilebaz mücadeleleri"
+msgstr "Hilebaz karşılaşmaları"
 
 #. [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7491,7 +7492,7 @@ msgstr ", ünitenin sıradaki dersine git"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr ", Hilebaz’a git"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "Öğrenme şeklin"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "Seninle ilgili daha fazlası"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "Bu sohbeti atla"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "Hilebaz’ı atla"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

@@ -19,7 +19,7 @@
       }
     },
     "%lld saved" : {
-      "comment" : "About you row value: how many conditions are saved\nSettings row value: how many memories are saved",
+      "comment" : "About you row value: how many conditions are saved",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -153,7 +153,7 @@
       "comment" : "Under Skip all"
     },
     "Turn on Memory" : {
-      "comment" : "About you while memory is off: opens Memory to turn it on"
+      "comment" : "About you while memory is off: turns it on"
     },
     "We use this to pick examples you’ll care about." : {
       "comment" : "Under Do you work or study?"
@@ -212,9 +212,7 @@
     "You can still answer them anytime in Settings › About you." : {
       "comment" : "Under Don't ask me these again"
     },
-    "Your answers shape your examples and your buddy." : {
-
-    },
+    "Your answers shape your examples and your buddy." : {},
     "Your day" : {
       "comment" : "About you group: work, studies, tools"
     },

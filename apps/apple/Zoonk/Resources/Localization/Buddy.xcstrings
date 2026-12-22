@@ -4,29 +4,6 @@
     "%@’s Energy" : {
       "comment" : "The buddy's Energy; the argument is its name"
     },
-    "%lld challenge wins" : {
-      "comment" : "How many challenges the learner has won, read out on the collection's button.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld challenge win"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld challenge wins"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
       "comment" : "Progress toward a pair of glasses, under its meter",
       "localizations" : {
@@ -62,7 +39,7 @@
       }
     },
     "%lld wins" : {
-      "comment" : "A medal of the Challenge wins trophy not reached yet, with the wins it needs."
+      "comment" : "A medal of the Fights won trophy not reached yet, with the wins it needs."
     },
     "Adult" : {
       "comment" : "The buddy's grown stage"
@@ -83,7 +60,7 @@
       "comment" : "The buddy's first stage"
     },
     "Beat the Trickster" : {
-      "comment" : "[label] Collection button that opens the weekly Trickster duel."
+      "comment" : "[label] Collection button that opens the Trickster's next fight."
     },
     "Can I skip what I already know?" : {
       "comment" : "A question to the buddy, sent with one tap"
@@ -94,12 +71,6 @@
     "Cat-eye" : {
       "comment" : "A pair of the buddy's glasses"
     },
-    "Challenge" : {
-      "comment" : "A challenge win's row: a challenge"
-    },
-    "Challenge wins" : {
-      "comment" : "The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count."
-    },
     "Change %@" : {
       "comment" : "Opens changing the buddy; the argument is its name"
     },
@@ -107,7 +78,7 @@
       "comment" : "Opens choosing a buddy and its name"
     },
     "Collection" : {
-      "comment" : "The page with the buddy's glasses and the Challenge wins trophy, and the button and menu item that open it"
+      "comment" : "The page with the buddy's glasses and the Fights won trophy, and the button and menu item that open it"
     },
     "Comes with your buddy" : {
       "comment" : "How the round glasses are earned"
@@ -118,24 +89,14 @@
     "Conversations" : {
       "comment" : "The list of the learner's separate conversations with their buddy, and the button that opens it."
     },
-    "Couldn’t delete the conversation. Try again." : {
-
-    },
-    "Couldn’t load more conversations. Try again." : {
-
-    },
+    "Couldn’t delete the conversation. Try again." : {},
+    "Couldn’t load more conversations. Try again." : {},
     "Couldn’t load more wins. Try again." : {
-      "comment" : "Earlier challenge wins didn't load"
+      "comment" : "Earlier fights won didn't load"
     },
-    "Delete" : {
-
-    },
-    "Delete conversation" : {
-
-    },
-    "Delete this conversation?" : {
-
-    },
+    "Delete" : {},
+    "Delete conversation" : {},
+    "Delete this conversation?" : {},
     "Diamond" : {
       "comment" : "A pair of the buddy's glasses"
     },
@@ -172,9 +133,6 @@
     "Glasses" : {
       "comment" : "Opens the buddy's glasses\nTitle of the buddy's glasses"
     },
-    "Glasses for your buddy and a medal for every challenge you win." : {
-      "comment" : "What the collection page shows, under its title until someone logs in"
-    },
     "Goggles" : {
       "comment" : "A pair of the buddy's glasses"
     },
@@ -193,9 +151,6 @@
     "Hi! I’m %@, your AI study buddy. Tell me what you want to learn, and I’ll build your plan." : {
       "comment" : "The buddy's hello before the learner has a goal; the argument is its name"
     },
-    "Last challenge" : {
-      "comment" : "The plan's last and biggest challenge, a fight with the Trickster."
-    },
     "Monocle" : {
       "comment" : "A monocle the buddy can wear"
     },
@@ -205,9 +160,7 @@
     "New conversation" : {
       "comment" : "The first row of the conversations list: starts a conversation with no questions yet."
     },
-    "OK" : {
-
-    },
+    "OK" : {},
     "Open mind maps" : {
       "comment" : "Opens the mind maps page"
     },
@@ -239,7 +192,7 @@
       "comment" : "How the hexagon glasses are earned"
     },
     "Show earlier wins" : {
-      "comment" : "A button under the list of challenge wins that loads older wins."
+      "comment" : "A button under the list of fights won that loads older wins."
     },
     "Show more" : {
       "comment" : "A button under a list that loads more of its rows."
@@ -248,19 +201,13 @@
       "comment" : "Glasses with horizontal slats across the lenses (shutter shades)"
     },
     "Something went wrong. Try again." : {
-      "comment" : "A list on the buddy's pages, such as its conversations or the challenge wins, couldn't be read\nThe buddy conversations couldn't be read\nThe buddy's day couldn't be read\nThe collection couldn't be read"
+      "comment" : "A list on the buddy's pages, such as its conversations or the fight wins, couldn't be read\nThe buddy conversations couldn't be read\nThe buddy's day couldn't be read\nThe collection couldn't be read"
     },
     "Star" : {
       "comment" : "A pair of the buddy's glasses"
     },
     "Start a call" : {
       "comment" : "Opens a unit's call"
-    },
-    "Start the challenge" : {
-      "comment" : "Opens the plan's next challenge"
-    },
-    "Start the last challenge" : {
-      "comment" : "Opens the plan's last and biggest challenge"
     },
     "Study on 7 different days" : {
       "comment" : "How the cat-eye glasses are earned"
@@ -269,11 +216,9 @@
       "comment" : "Opens the mock chooser"
     },
     "The Trickster" : {
-      "comment" : "A challenge win's row: the weekly fight"
+      "comment" : "A win's row: a fight beaten"
     },
-    "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers." : {
-
-    },
+    "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers." : {},
     "Try again" : {
       "comment" : "Reads a list on the buddy's pages again"
     },
@@ -306,6 +251,18 @@
     },
     "Your goal" : {
       "comment" : "The goal field for VoiceOver"
+    },
+    "%lld fights won" : {
+      "comment" : "How many fights against the Trickster the learner has won, read out on the collection's button."
+    },
+    "Fights won" : {
+      "comment" : "The trophy for beating the Trickster: how many of those fights the learner has won, under its medal and count."
+    },
+    "Glasses for your buddy and a medal each time you beat the Trickster." : {
+      "comment" : "What the collection page shows, under its title until someone logs in"
+    },
+    "Last stage" : {
+      "comment" : "A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage."
     }
   },
   "version" : "1.0"

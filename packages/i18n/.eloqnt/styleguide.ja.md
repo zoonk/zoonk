@@ -81,6 +81,7 @@
 - “Known before”: “もともと知っていた”; “Known” (progress legend): “知っていた”
 - “Preparation”: “準備状況”
 - “the Trickster”: “トリックスター”
+- “fight” (against the Trickster): “対戦”, not “戦い”; a count of wins: “3勝”
 - “Broken” / “Held” (shield): “壊れた” / “耐えた”
 - “Stage” (the plan’s numbered part, “Stage 2”): “フェーズ” (“フェーズ2”)
 - “Mock exam”, including speaking mocks: “模試”

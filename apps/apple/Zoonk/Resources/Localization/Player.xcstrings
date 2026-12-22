@@ -216,12 +216,8 @@
         }
       }
     },
-    "Add photo" : {
-
-    },
-    "Adding photo…" : {
-
-    },
+    "Add photo" : {},
+    "Adding photo…" : {},
     "Again" : {
       "comment" : "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
     },
@@ -237,21 +233,13 @@
     "and" : {
       "comment" : "Screen reader words for logical conjunction in a formula."
     },
-    "Ask %@" : {
-
-    },
-    "Ask %@ about this screen" : {
-
-    },
+    "Ask %@" : {},
+    "Ask %@ about this screen" : {},
     "Ask something else" : {
       "comment" : "Opens the buddy to ask about the screen in the learner's own words"
     },
-    "Ask your buddy" : {
-
-    },
-    "Back" : {
-
-    },
+    "Ask your buddy" : {},
+    "Back" : {},
     "Back to chapter" : {
       "comment" : "Returns to the chapter from a completed lesson"
     },
@@ -261,9 +249,7 @@
     "because" : {
       "comment" : "Screen reader words for a reason in a formula."
     },
-    "Before and after" : {
-
-    },
+    "Before and after" : {},
     "Blank %lld" : {
       "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers."
     },
@@ -295,18 +281,12 @@
     "brace below %@" : {
       "comment" : "Screen reader words for a brace below a group in a formula."
     },
-    "Build my plan" : {
-
-    },
+    "Build my plan" : {},
     "ceiling of" : {
       "comment" : "Screen reader words for the opening ceiling bracket, rounding up in a formula."
     },
-    "Change your answer, then check it again." : {
-
-    },
-    "Check" : {
-
-    },
+    "Change your answer, then check it again." : {},
+    "Check" : {},
     "Check your connection and try again." : {
       "comment" : "Explains a failed save"
     },
@@ -316,30 +296,20 @@
     "Close lesson" : {
       "comment" : "Button that closes the lesson"
     },
-    "Continue" : {
-
-    },
+    "Continue" : {},
     "Correct" : {
       "comment" : "[word-status] VoiceOver: a checked word in its right place"
     },
-    "Correct answer" : {
-
-    },
+    "Correct answer" : {},
     "Correct version" : {
       "comment" : "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
     },
-    "Correct!" : {
-
-    },
-    "Couldn’t add the photo. Try again or draw on the pad." : {
-
-    },
+    "Correct!" : {},
+    "Couldn’t add the photo. Try again or draw on the pad." : {},
     "Couldn’t save" : {
       "comment" : "Title of an error saving a lesson setting"
     },
-    "Create a free account" : {
-
-    },
+    "Create a free account" : {},
     "cube root of %@" : {
       "comment" : "Screen reader words for a cube root: \"cube root of 8\"."
     },
@@ -349,60 +319,40 @@
     "Done" : {
       "comment" : "[button] Leaves the lesson after finishing it."
     },
-    "Drawing pad" : {
-
-    },
-    "Drawing pad full. Undo a stroke to keep drawing." : {
-
-    },
-    "Drawing the picture…" : {
-
-    },
+    "Drawing pad" : {},
+    "Drawing pad full. Undo a stroke to keep drawing." : {},
+    "Drawing the picture…" : {},
     "Drawing the pictures" : {
       "comment" : "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it."
     },
     "Each level sits inside the next one." : {
       "comment" : "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population."
     },
-    "Ear training" : {
-
-    },
+    "Ear training" : {},
     "Enlarge map" : {
       "comment" : "Opens a lesson's map full screen"
     },
     "Everyday example: %@" : {
       "comment" : "VoiceOver label of a lesson's example from daily life"
     },
-    "Everything you learned comes with you." : {
-
-    },
+    "Everything you learned comes with you." : {},
     "Example" : {
       "comment" : "Label on the dashed frame around the sentences of a lesson screen that give an example."
     },
-    "Example from the lesson" : {
-
-    },
-    "Example numbers, not real data" : {
-
-    },
+    "Example from the lesson" : {},
+    "Example numbers, not real data" : {},
     "exclusive or" : {
       "comment" : "Screen reader words for exclusive disjunction in a formula."
     },
     "Explain first" : {
       "comment" : "Button the learner taps to see the lesson's explanation before answering this question."
     },
-    "Explain my answer" : {
-
-    },
-    "Feedback is unavailable right now." : {
-
-    },
+    "Explain my answer" : {},
+    "Feedback is unavailable right now." : {},
     "Finish" : {
       "comment" : "[finish-button] Saves a lesson answered in an earlier sitting"
     },
-    "Finish to see how it went." : {
-
-    },
+    "Finish to see how it went." : {},
     "First try" : {
       "comment" : "Label beside the fraction of pairs or steps correct before any corrections."
     },
@@ -412,63 +362,31 @@
     "From the lesson" : {
       "comment" : "Heading of the panel that recaps the lesson, not a button."
     },
-    "From your material: %@" : {
-
-    },
-    "Getting it ready takes a few minutes." : {
-
-    },
-    "Getting your lesson ready" : {
-
-    },
-    "Good guess!" : {
-
-    },
-    "Here’s a good answer" : {
-
-    },
-    "Here’s the answer" : {
-
-    },
+    "From your material: %@" : {},
+    "Getting it ready takes a few minutes." : {},
+    "Getting your lesson ready" : {},
+    "Good guess!" : {},
+    "Here’s a good answer" : {},
+    "Here’s the answer" : {},
     "Here’s what it says:" : {
       "comment" : "Introduces the sentence when the listening clip fails"
     },
     "Highlighting the key ideas" : {
       "comment" : "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\"."
     },
-    "Hint" : {
-
-    },
-    "Horizontal axis: %@, from %@ to %@" : {
-
-    },
-    "How to say %@" : {
-
-    },
-    "I already know this" : {
-
-    },
-    "I can listen now" : {
-
-    },
-    "I can talk now" : {
-
-    },
-    "I can’t listen now" : {
-
-    },
-    "I can’t talk now" : {
-
-    },
+    "Hint" : {},
+    "Horizontal axis: %@, from %@ to %@" : {},
+    "How to say %@" : {},
+    "I already know this" : {},
+    "I can listen now" : {},
+    "I can talk now" : {},
+    "I can’t listen now" : {},
+    "I can’t talk now" : {},
     "I didn’t get this" : {
       "comment" : "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
     },
-    "I didn’t hear anything" : {
-
-    },
-    "I don’t know yet" : {
-
-    },
+    "I didn’t hear anything" : {},
+    "I don’t know yet" : {},
     "Idea %lld of %lld" : {
       "comment" : "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.",
       "localizations" : {
@@ -483,33 +401,21 @@
     "In practice" : {
       "comment" : "Introduction to a hands-on task"
     },
-    "In your own words" : {
-
-    },
-    "Incorrect" : {
-
-    },
-    "It keeps going if you leave." : {
-
-    },
+    "In your own words" : {},
+    "Incorrect" : {},
+    "It keeps going if you leave." : {},
     "Just a guess, it doesn’t count" : {
       "comment" : "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
     },
-    "Keep writing" : {
-
-    },
+    "Keep writing" : {},
     "Latin letters" : {
       "comment" : "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic"
     },
     "Learn something else" : {
       "comment" : "At the end of a lesson tried where a goal is typed: back to type a goal"
     },
-    "Leave" : {
-
-    },
-    "Leave for now?" : {
-
-    },
+    "Leave" : {},
+    "Leave for now?" : {},
     "Lesson" : {
       "comment" : "Names a lesson's screen until its title loads",
       "localizations" : {
@@ -521,18 +427,12 @@
         }
       }
     },
-    "Lesson complete" : {
-
-    },
+    "Lesson complete" : {},
     "Lesson map" : {
       "comment" : "A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map."
     },
-    "Lesson progress" : {
-
-    },
-    "Listen" : {
-
-    },
+    "Lesson progress" : {},
+    "Listen" : {},
     "Listen again" : {
       "comment" : "Hint on the first miss while arranging words by ear"
     },
@@ -547,27 +447,15 @@
         }
       }
     },
-    "Log in" : {
-
-    },
-    "Made with AI. It may contain mistakes." : {
-
-    },
-    "Match the pairs." : {
-
-    },
-    "Microphone unavailable" : {
-
-    },
+    "Log in" : {},
+    "Made with AI. It may contain mistakes." : {},
+    "Match the pairs." : {},
+    "Microphone unavailable" : {},
     "modulo" : {
       "comment" : "Screen reader words for a remainder operation in a formula."
     },
-    "Move a corner" : {
-
-    },
-    "Move a line" : {
-
-    },
+    "Move a corner" : {},
+    "Move a line" : {},
     "Move earlier" : {
       "comment" : "VoiceOver action that moves a placed word one place earlier"
     },
@@ -577,57 +465,31 @@
     "Next lesson" : {
       "comment" : "Opens the next lesson in the chapter"
     },
-    "Next step" : {
-
-    },
-    "No thanks" : {
-
-    },
+    "Next step" : {},
+    "No thanks" : {},
     "Not checked this time" : {
       "comment" : "Verdict when the learner's answer wasn't checked this time."
     },
-    "Not in your material" : {
-
-    },
-    "Not now" : {
-
-    },
+    "Not in your material" : {},
+    "Not now" : {},
     "Not quite" : {
       "comment" : "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong."
     },
-    "Not saved yet" : {
-
-    },
-    "Nothing left to answer" : {
-
-    },
-    "Open practice" : {
-
-    },
+    "Not saved yet" : {},
+    "Nothing left to answer" : {},
+    "Open practice" : {},
     "or" : {
       "comment" : "Screen reader words for logical disjunction in a formula."
     },
-    "Pause" : {
-
-    },
-    "Pause pronunciation" : {
-
-    },
+    "Pause" : {},
+    "Pause pronunciation" : {},
     "Pick words to build your answer" : {
       "comment" : "Hint in an empty answer made from word tiles"
     },
-    "Planning the lesson" : {
-
-    },
-    "Play again" : {
-
-    },
-    "Play pronunciation" : {
-
-    },
-    "Play slowly" : {
-
-    },
+    "Planning the lesson" : {},
+    "Play again" : {},
+    "Play pronunciation" : {},
+    "Play slowly" : {},
     "Position %lld: %@. Remove." : {
       "comment" : "A word the learner can remove from the sentence, read by VoiceOver.",
       "localizations" : {
@@ -639,18 +501,10 @@
         }
       }
     },
-    "Predict first" : {
-
-    },
-    "Prepare" : {
-
-    },
-    "Previous screen" : {
-
-    },
-    "Pronunciation tip:" : {
-
-    },
+    "Predict first" : {},
+    "Prepare" : {},
+    "Previous screen" : {},
+    "Pronunciation tip:" : {},
     "Quick check · %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -664,24 +518,12 @@
     "Ready to start now" : {
       "comment" : "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready."
     },
-    "Record" : {
-
-    },
-    "Record again" : {
-
-    },
-    "Recording is unavailable right now." : {
-
-    },
-    "Reference lines" : {
-
-    },
-    "Remove photo" : {
-
-    },
-    "Result" : {
-
-    },
+    "Record" : {},
+    "Record again" : {},
+    "Recording is unavailable right now." : {},
+    "Reference lines" : {},
+    "Remove photo" : {},
+    "Result" : {},
     "Review %lld ideas" : {
       "comment" : "Opens Today, where the ideas due for review are: ready while a lesson is written",
       "localizations" : {
@@ -705,24 +547,16 @@
         }
       }
     },
-    "Review lesson" : {
-
-    },
+    "Review lesson" : {},
     "right arrow" : {
       "comment" : "Screen reader words for a right-pointing arrow in a formula."
     },
-    "Right, watch the spelling" : {
-
-    },
+    "Right, watch the spelling" : {},
     "Saving your progress…" : {
       "comment" : "In place of a lesson's end title until the lesson is saved"
     },
-    "Screen options" : {
-
-    },
-    "See answer" : {
-
-    },
+    "Screen options" : {},
+    "See answer" : {},
     "See plan" : {
       "comment" : "Leaves lesson 1's end for the learner's plan"
     },
@@ -735,33 +569,19 @@
     "Show solution" : {
       "comment" : "Finish a practice without a score and show how it works"
     },
-    "Skip writing questions today" : {
-
-    },
-    "Slowly" : {
-
-    },
-    "Some answers aren’t saved yet. We’ll keep trying while this lesson is open." : {
-
-    },
-    "Something went wrong. Try again." : {
-
-    },
-    "Sounds" : {
-
-    },
+    "Skip writing questions today" : {},
+    "Slowly" : {},
+    "Some answers aren’t saved yet. We’ll keep trying while this lesson is open." : {},
+    "Something went wrong. Try again." : {},
+    "Sounds" : {},
     "sounds like %@" : {
       "comment" : "How a word to practice sounds, spelled for the learner"
     },
-    "Source: %@" : {
-
-    },
+    "Source: %@" : {},
     "Speaking is off for today." : {
       "comment" : "Shown after the learner chose \"I can't talk now\": the lesson's questions answered out loud are off until tomorrow. Word it like its twin \"Writing is off for today.\" (shown after \"Can't write now\"), naming the spoken questions the way that line names the written ones."
     },
-    "Spelled: %@" : {
-
-    },
+    "Spelled: %@" : {},
     "square root of %@" : {
       "comment" : "Screen reader words for a square root: \"square root of 2\"."
     },
@@ -771,111 +591,63 @@
     "Start" : {
       "comment" : "[start-button] Opens the learner's own lesson 1\n[start-button] Starts a lesson from its wait screen.\n[start-button] Starts a practice\n[start-button] Starts the lesson once it is ready."
     },
-    "Stated: %@" : {
-
-    },
-    "Step by step" : {
-
-    },
-    "Step through" : {
-
-    },
-    "Still checking. This is taking longer than usual." : {
-
-    },
-    "Stop" : {
-
-    },
+    "Stated: %@" : {},
+    "Step by step" : {},
+    "Step through" : {},
+    "Still checking. This is taking longer than usual." : {},
+    "Stop" : {},
     "sub %@" : {
       "comment" : "Screen reader words for an index, said after its base: \"x sub 1\"."
     },
-    "Summary" : {
-
-    },
-    "Take a short break" : {
-
-    },
-    "Taking your time? %@ can explain it another way." : {
-
-    },
-    "Taking your time? Your buddy can explain it another way." : {
-
-    },
-    "Tap along" : {
-
-    },
+    "Summary" : {},
+    "Take a short break" : {},
+    "Taking your time? %@ can explain it another way." : {},
+    "Taking your time? Your buddy can explain it another way." : {},
+    "Tap along" : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
     },
-    "The drawing is hard to see. Try a clearer photo." : {
-
-    },
-    "The page looks blank." : {
-
-    },
+    "The drawing is hard to see. Try a clearer photo." : {},
+    "The page looks blank." : {},
     "therefore" : {
       "comment" : "Screen reader words for a conclusion in a formula."
     },
     "They say: %@" : {
       "comment" : "VoiceOver: the other person's line in a conversation"
     },
-    "This device can’t record your voice." : {
-
-    },
-    "This doesn’t look like the drawing in the task." : {
-
-    },
-    "This is part of" : {
-
-    },
-    "This lesson isn’t available" : {
-
-    },
-    "This lesson isn’t ready yet" : {
-
-    },
+    "This device can’t record your voice." : {},
+    "This doesn’t look like the drawing in the task." : {},
+    "This is part of" : {},
+    "This lesson isn’t available" : {},
+    "This lesson isn’t ready yet" : {},
     "This one is tricky. %@ can explain it another way." : {
       "comment" : "Offer to ask the buddy after two misses"
     },
     "This one is tricky. Your buddy can explain it another way." : {
       "comment" : "Offer to ask the buddy after two misses"
     },
-    "This question comes back at the end of the lesson" : {
-
-    },
+    "This question comes back at the end of the lesson" : {},
     "This question was already checked a few times today, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."
     },
     "This question was updated after you started, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way."
     },
-    "This question was waiting for its picture. Answer it to finish the lesson." : {
-
-    },
+    "This question was waiting for its picture. Answer it to finish the lesson." : {},
     "This screen needs the latest Zoonk" : {
       "comment" : "A lesson screen this version of the app can't show, because it was added after the installed version came out."
     },
     "to the power of %@" : {
       "comment" : "Screen reader words for an exponent, said after its base: \"2 to the power of 10\"."
     },
-    "Transcribing…" : {
-
-    },
-    "Translate" : {
-
-    },
+    "Transcribing…" : {},
+    "Translate" : {},
     "Try again" : {
       "comment" : "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.\nRepeat a completed practice without changing the original answer"
     },
-    "Turn back on" : {
-
-    },
-    "Turn it" : {
-
-    },
-    "Undo" : {
-
-    },
+    "Turn back on" : {},
+    "Turn it" : {},
+    "Undo" : {},
     "unknown symbol" : {
       "comment" : "Screen reader words for an unsupported math command in a formula."
     },
@@ -885,111 +657,59 @@
     "Update the app to do it, or continue without it. It won’t count against you." : {
       "comment" : "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen."
     },
-    "Usage:" : {
-
-    },
+    "Usage:" : {},
     "vector %@" : {
       "comment" : "Screen reader words for a letter with an arrow over it, a vector: \"vector v\"."
     },
-    "Vertical axis: %@, from %@ to %@" : {
-
-    },
-    "Vocabulary" : {
-
-    },
-    "We couldn’t check your answer this time. Try again." : {
-
-    },
-    "We couldn’t explain it right now. Try again in a moment." : {
-
-    },
-    "We couldn’t get this lesson ready" : {
-
-    },
-    "We couldn’t open this lesson" : {
-
-    },
-    "What do you hear?" : {
-
-    },
-    "What we heard" : {
-
-    },
+    "Vertical axis: %@, from %@ to %@" : {},
+    "Vocabulary" : {},
+    "We couldn’t check your answer this time. Try again." : {},
+    "We couldn’t explain it right now. Try again in a moment." : {},
+    "We couldn’t get this lesson ready" : {},
+    "We couldn’t open this lesson" : {},
+    "What do you hear?" : {},
+    "What we heard" : {},
     "What you’ll learn in this lesson" : {
       "comment" : "Heading above the ideas on a lesson's opening screen."
     },
-    "Why that answer misses" : {
-
-    },
-    "Word bank" : {
-
-    },
-    "Worked example" : {
-
-    },
-    "Write your answer" : {
-
-    },
-    "Writing is off for today." : {
-
-    },
-    "Writing the lesson" : {
-
-    },
-    "Writing your challenge" : {
-
-    },
-    "Writing your lesson" : {
-
-    },
+    "Why that answer misses" : {},
+    "Word bank" : {},
+    "Worked example" : {},
+    "Write your answer" : {},
+    "Writing is off for today." : {},
+    "Writing the lesson" : {},
+    "Writing your lesson" : {},
     "Wrong" : {
       "comment" : "[spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix."
     },
-    "You already knew this" : {
-
-    },
-    "You can still review and practice your mistakes." : {
-
-    },
+    "You already knew this" : {},
+    "You can still review and practice your mistakes." : {},
     "You opened a lot of lessons quickly. This one opens on its own in %@." : {
       "comment" : "How long until the next lesson opens; the argument is a duration"
     },
     "You say: %@" : {
       "comment" : "[spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as \"They say:\". After a miss the line is the right reply, which the learner didn't say."
     },
-    "Your answer" : {
-
-    },
-    "Your answer hasn’t been checked, so it won’t be kept." : {
-
-    },
-    "Your answer here didn’t save. Answer it again to finish the lesson." : {
-
-    },
+    "Your answer" : {},
+    "Your answer hasn’t been checked, so it won’t be kept." : {},
+    "Your answer here didn’t save. Answer it again to finish the lesson." : {},
     "Your buddy explains this screen more simply" : {
       "comment" : "VoiceOver hint of the \"I didn't get this\" button under an explanation"
     },
-    "Your drawing" : {
-
-    },
+    "Your drawing" : {},
     "Your example: %@" : {
       "comment" : "VoiceOver label of the learner's personal example"
     },
     "Your guess counts" : {
       "comment" : "A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count."
     },
-    "Your lesson is ready" : {
-
-    },
+    "Your lesson is ready" : {},
     "Your lesson isn’t saved yet" : {
       "comment" : "Title at a lesson's end when saving it failed"
     },
-    "Your plan goes on without it." : {
-
-    },
-    "Your recording" : {
-
-    }
+    "Your plan goes on without it." : {},
+    "Your recording" : {},
+    "Getting the Trickster ready" : {}
   },
   "version" : "1.0"
 }

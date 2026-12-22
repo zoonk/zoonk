@@ -120,7 +120,7 @@
       "comment" : "Says one subject comes later in the plan"
     },
     "%@ complete" : {
-      "comment" : "A Plan suggestion's title once every lesson and challenge of a course level is done, such as \"Beginner complete\", before the plan's end"
+      "comment" : "A Plan suggestion's title once every lesson and Trickster fight of a course level is done, such as \"Beginner complete\", before the plan's end"
     },
     "%@ for now. Pick the day when you know it." : {
       "comment" : "A month the learner named stands until they pick the day; the argument is the month the learner named, like 'May 2027'"
@@ -894,18 +894,12 @@
     "Add exam date" : {
       "comment" : "Opens the exam date's sheet"
     },
-    "Add it back" : {
-
-    },
-    "Add to plan" : {
-
-    },
+    "Add it back" : {},
+    "Add to plan" : {},
     "Add to your plan: %@?" : {
       "comment" : "Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence."
     },
-    "Added to your plan" : {
-
-    },
+    "Added to your plan" : {},
     "Adjust plan" : {
       "comment" : "Opens the plan's settings to change them"
     },
@@ -944,36 +938,20 @@
         }
       }
     },
-    "Answer more mock exam questions across subjects to get an estimated score." : {
-
-    },
+    "Answer more mock exam questions across subjects to get an estimated score." : {},
     "Archive" : {
       "comment" : "Confirms archiving the goal"
     },
-    "Archive goal" : {
-
-    },
-    "Archive this goal?" : {
-
-    },
-    "Archived goals leave Today and the Plan. What you learned stays in your progress." : {
-
-    },
-    "Ask %@" : {
-
-    },
+    "Archive goal" : {},
+    "Archive this goal?" : {},
+    "Archived goals leave Today and the Plan. What you learned stays in your progress." : {},
+    "Ask %@" : {},
     "Asked a lot" : {
       "comment" : "A topic past exams asked often"
     },
-    "At the end of this chapter" : {
-
-    },
-    "At the end of this unit" : {
-
-    },
-    "At the end of your plan" : {
-
-    },
+    "At the end of this chapter" : {},
+    "At the end of this unit" : {},
+    "At the end of your plan" : {},
     "Back to the usual difficulty?" : {
       "comment" : "Asks to go back to lessons at the usual difficulty"
     },
@@ -986,9 +964,7 @@
     "Balanced" : {
       "comment" : "A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly."
     },
-    "Band %@" : {
-
-    },
+    "Band %@" : {},
     "Based on %lld reviews of every topic" : {
       "localizations" : {
         "en" : {
@@ -1033,9 +1009,7 @@
         }
       }
     },
-    "Based on your last mock exam" : {
-
-    },
+    "Based on your last mock exam" : {},
     "Bring %@ back to your lessons?" : {
       "comment" : "Asks to bring practice activities back to the lessons, such as Listening"
     },
@@ -1051,9 +1025,7 @@
     "Call length" : {
       "comment" : "Picks the practice call’s length"
     },
-    "Can’t say yet whether this reaches the %@ points needed" : {
-
-    },
+    "Can’t say yet whether this reaches the %@ points needed" : {},
     "Cancel" : {
       "comment" : "Cancels a change\nKeeps the goal's country as it is"
     },
@@ -1068,9 +1040,7 @@
         }
       }
     },
-    "Change my plan" : {
-
-    },
+    "Change my plan" : {},
     "Change your plan?" : {
       "comment" : "Title of a plan change that makes several changes at once"
     },
@@ -1197,7 +1167,7 @@
       "comment" : "Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others"
     },
     "Course complete" : {
-      "comment" : "A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead"
+      "comment" : "A Plan suggestion's title once every lesson and Trickster fight of the course is done, while the exam's practice tests are still ahead"
     },
     "coverageKnown" : {
       "comment" : "Legend of a progress bar's part: the lessons the learner already knew",
@@ -1235,21 +1205,15 @@
         }
       }
     },
-    "Day not set yet" : {
-
-    },
-    "Details" : {
-
-    },
+    "Day not set yet" : {},
+    "Details" : {},
     "Done" : {
       "comment" : "[completion-status] Spoken state of a lesson done"
     },
     "down since you started" : {
       "comment" : "VoiceOver after a falling estimate"
     },
-    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once." : {
-
-    },
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once." : {},
     "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam." : {
       "comment" : "How the exam preparation number is worked out"
     },
@@ -1268,9 +1232,7 @@
     "Estimated reading level: %@" : {
       "comment" : "What VoiceOver says for a skill's row; the argument is a CEFR level, such as B2"
     },
-    "Estimated score" : {
-
-    },
+    "Estimated score" : {},
     "Estimated speaking level: %@" : {
       "comment" : "What VoiceOver says for a skill's row; the argument is a CEFR level, such as B2"
     },
@@ -1301,12 +1263,8 @@
     "Exam day: about %@" : {
       "comment" : "Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”."
     },
-    "Exam strategy added to your plan." : {
-
-    },
-    "Exam strategy isn’t in your plan." : {
-
-    },
+    "Exam strategy added to your plan." : {},
+    "Exam strategy isn’t in your plan." : {},
     "Fading" : {
       "comment" : "A skill the learner is forgetting"
     },
@@ -1319,24 +1277,12 @@
     "For reference" : {
       "comment" : "Section of a chapter with its mind map and summaries, to look back at"
     },
-    "For your new level, these come first: %@." : {
-
-    },
-    "From full mock exams" : {
-
-    },
-    "From shorter mock exams" : {
-
-    },
-    "From your last %lld shorter mock exams" : {
-
-    },
-    "From your last shorter mock exam" : {
-
-    },
-    "From your material" : {
-
-    },
+    "For your new level, these come first: %@." : {},
+    "From full mock exams" : {},
+    "From shorter mock exams" : {},
+    "From your last %lld shorter mock exams" : {},
+    "From your last shorter mock exam" : {},
+    "From your material" : {},
     "Full mock exam: %@?" : {
       "comment" : "Asks to add a full mock exam on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
     },
@@ -1355,15 +1301,11 @@
     "Getting your lessons ready…" : {
       "comment" : "A topic's lessons being made ready"
     },
-    "Getting your new plan ready" : {
-
-    },
+    "Getting your new plan ready" : {},
     "Goal %@" : {
       "comment" : "The learner's goal, such as B1+"
     },
-    "Graded by level" : {
-
-    },
+    "Graded by level" : {},
     "Grammar tips" : {
       "comment" : "Section of a unit's grammar tips"
     },
@@ -1396,12 +1338,8 @@
     "In progress" : {
       "comment" : "A topic the learner has started\nSpoken on a phase the learner started that isn't where they are on the path"
     },
-    "In your plan" : {
-
-    },
-    "Includes %@" : {
-
-    },
+    "In your plan" : {},
+    "Includes %@" : {},
     "Keep going" : {
       "comment" : "Starts a finished goal's next level, or raises a language goal's aim"
     },
@@ -1414,9 +1352,7 @@
     "Keep studying after the exam?" : {
       "comment" : "Asks to keep studying what's left after the exam"
     },
-    "Keep studying this one until then." : {
-
-    },
+    "Keep studying this one until then." : {},
     "Language" : {
       "comment" : "[language-label] Setting: the language a goal learns"
     },
@@ -1453,15 +1389,11 @@
     "Lessons for professionals?" : {
       "comment" : "Asks whether the goal's next lessons should be written for people who work in its field, such as doctors"
     },
-    "Lessons to redo" : {
-
-    },
+    "Lessons to redo" : {},
     "Lessons use the field’s terms and cases" : {
       "comment" : "Under the choice of working in the goal's field"
     },
-    "Likely above the %@ points needed" : {
-
-    },
+    "Likely above the %@ points needed" : {},
     "Listening" : {
       "comment" : "A language skill\nPractice activity"
     },
@@ -1486,9 +1418,7 @@
     "Mind maps" : {
       "comment" : "Opens the goal's mind maps\nOpens the subject's mind maps"
     },
-    "Minimum to pass: %@" : {
-
-    },
+    "Minimum to pass: %@" : {},
     "Minimum to pass: %@ of %@" : {
       "localizations" : {
         "en" : {
@@ -1499,9 +1429,7 @@
         }
       }
     },
-    "Minimum to pass: %@ of the points" : {
-
-    },
+    "Minimum to pass: %@ of the points" : {},
     "Minimum: %@" : {
       "comment" : "Beside a written part's estimate: the least points it asks for to pass, like \"40\""
     },
@@ -1517,9 +1445,7 @@
     "Mock exams as usual." : {
       "comment" : "Says mock exams come up as often as usual"
     },
-    "Module options" : {
-
-    },
+    "Module options" : {},
     "Modules" : {
       "comment" : "Section of a plan's modules"
     },
@@ -1586,9 +1512,7 @@
     "Not in your plan · you took this subject out" : {
       "comment" : "Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out."
     },
-    "Not measured yet" : {
-
-    },
+    "Not measured yet" : {},
     "Not ready yet" : {
       "comment" : "[topic-status] A topic whose lessons aren't ready"
     },
@@ -1616,9 +1540,7 @@
         }
       }
     },
-    "Objective test" : {
-
-    },
+    "Objective test" : {},
     "Off" : {
       "comment" : "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams."
     },
@@ -1628,9 +1550,7 @@
     "One short lesson each" : {
       "comment" : "Prerequisite option: one short lesson"
     },
-    "Only %@" : {
-
-    },
+    "Only %@" : {},
     "Only the final weeks" : {
       "comment" : "Written practice cadence"
     },
@@ -1643,9 +1563,7 @@
     "Pass the test to skip the rest of this unit." : {
       "comment" : "What a language unit test changes before the learner starts it"
     },
-    "Pause goal" : {
-
-    },
+    "Pause goal" : {},
     "Pause your daily review until %@?" : {
       "comment" : "Asks to leave out the day's review through a day such as \"December 17\""
     },
@@ -1787,9 +1705,7 @@
     "Prerequisites: %@." : {
       "comment" : "Says how the plan studies its prerequisites; the argument lists the choices"
     },
-    "Presentation and structure" : {
-
-    },
+    "Presentation and structure" : {},
     "Questions" : {
       "comment" : "[count-label] Labels the number of questions in an exam or a mock exam."
     },
@@ -1814,9 +1730,7 @@
     "Resume" : {
       "comment" : "Resumes the paused goal"
     },
-    "Resume goal" : {
-
-    },
+    "Resume goal" : {},
     "Save" : {
       "comment" : "Saves the goal's date\nSaves the options picked for an exam's choice\nSaves the prerequisites' choices\nSaves the subjects to focus on"
     },
@@ -1855,9 +1769,7 @@
     "Set your exam date to %@?" : {
       "comment" : "Asks to set the exam's date; the argument is a day like \"May 5\""
     },
-    "Set your exam date to around %@?" : {
-
-    },
+    "Set your exam date to around %@?" : {},
     "Share the plan" : {
       "comment" : "Shares a link to the plan"
     },
@@ -1890,15 +1802,9 @@
     "Skipped" : {
       "comment" : "[lesson-count-label] Label of a subject's lessons the learner already knew"
     },
-    "Skipped · you already know it" : {
-
-    },
-    "Skipped · you already know the basics" : {
-
-    },
-    "Skipped · your choice" : {
-
-    },
+    "Skipped · you already know it" : {},
+    "Skipped · you already know the basics" : {},
+    "Skipped · your choice" : {},
     "Skipped %lld lessons you already know." : {
       "comment" : "One day's plan change: how many lessons the learner's answers took out of the plan",
       "localizations" : {
@@ -1925,9 +1831,7 @@
     "Solid" : {
       "comment" : "A skill learned well"
     },
-    "Sources" : {
-
-    },
+    "Sources" : {},
     "Speaking" : {
       "comment" : "A language skill\nPractice activity"
     },
@@ -2005,9 +1909,7 @@
     "Study %@ later?" : {
       "comment" : "Asks to study these subjects later in the plan"
     },
-    "Study exam strategy too?" : {
-
-    },
+    "Study exam strategy too?" : {},
     "Study progress" : {
       "comment" : "The study measure on an exam plan"
     },
@@ -2043,9 +1945,7 @@
     "Take %@ out of your plan?" : {
       "comment" : "Asks to leave these subjects out of the plan"
     },
-    "Take exam strategy out of your plan?" : {
-
-    },
+    "Take exam strategy out of your plan?" : {},
     "Take practice out of your plan until %@?" : {
       "comment" : "Asks to leave out the practice after lessons through a day, such as \"December 17\""
     },
@@ -2055,27 +1955,19 @@
     "That change doesn’t fit your plan." : {
       "comment" : "Says the API refused a plan change"
     },
-    "That didn’t go through. Try again in a moment." : {
-
-    },
+    "That didn’t go through. Try again in a moment." : {},
     "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved\nA plan suggestion's change or its Undo didn't save; trying again may work\nResuming the paused goal didn't save"
     },
     "That didn’t work. Try again in a moment." : {
       "comment" : "Says skipping the alphabet failed\nSays the practice didn't start\nSays the subject didn't come back into the plan"
     },
-    "That’s as many goals as you can study at once. Pause another goal to resume this one." : {
-
-    },
+    "That’s as many goals as you can study at once. Pause another goal to resume this one." : {},
     "The day is here" : {
       "comment" : "A goal whose target date is today"
     },
-    "The exam’s likely date is %@." : {
-
-    },
-    "The official exam date is %@. Use it?" : {
-
-    },
+    "The exam’s likely date is %@." : {},
+    "The official exam date is %@. Use it?" : {},
     "The share of your plan’s lessons you’ve studied or already knew." : {
       "comment" : "What the goal's progress number is made of"
     },
@@ -2232,9 +2124,7 @@
     "What your material covers" : {
       "comment" : "Opens a subject's topics, from the learner's own material"
     },
-    "What your topics build on. Choose how much to study." : {
-
-    },
+    "What your topics build on. Choose how much to study." : {},
     "When to practice writing" : {
       "comment" : "Setting: when the exam's written parts are practiced"
     },
@@ -2264,9 +2154,7 @@
     "Words in this unit" : {
       "comment" : "Folds a few of the words a unit teaches"
     },
-    "Write" : {
-
-    },
+    "Write" : {},
     "Writing" : {
       "comment" : "A language skill\nPractice activity"
     },
@@ -2307,15 +2195,9 @@
     "You took this subject out of your plan." : {
       "comment" : "Why a subject isn't in the plan: the learner skipped it"
     },
-    "You’ve reached your limit." : {
-
-    },
-    "Your answers" : {
-
-    },
-    "Your answers are graded by level. A points estimate isn’t available for this test yet." : {
-
-    },
+    "You’ve reached your limit." : {},
+    "Your answers" : {},
+    "Your answers are graded by level. A points estimate isn’t available for this test yet." : {},
     "Your daily review is back." : {
       "comment" : "Says the day's review comes again"
     },
@@ -2346,15 +2228,9 @@
     "Your mistakes" : {
       "comment" : "Section of a unit's mistakes"
     },
-    "Your new plan couldn’t be made" : {
-
-    },
-    "Your new plan is ready." : {
-
-    },
-    "Your new plan needs a free account" : {
-
-    },
+    "Your new plan couldn’t be made" : {},
+    "Your new plan is ready." : {},
+    "Your new plan needs a free account" : {},
     "Your next lessons will explain the field’s terms as they come up. Finished lessons stay done." : {
       "comment" : "What switching to lessons for someone new to the goal's field does"
     },
@@ -2394,15 +2270,9 @@
     "Your plan includes the ones you pick." : {
       "comment" : "Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options."
     },
-    "Your plan is as it was." : {
-
-    },
-    "Your plan now practices conversation most." : {
-
-    },
-    "Your plan now practices reading, listening, writing and speaking evenly." : {
-
-    },
+    "Your plan is as it was." : {},
+    "Your plan now practices conversation most." : {},
+    "Your plan now practices reading, listening, writing and speaking evenly." : {},
     "Your plan skips the basics of %@." : {
       "comment" : "Says the plan starts these subjects past their basics"
     },

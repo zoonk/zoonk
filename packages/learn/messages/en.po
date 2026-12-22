@@ -2790,6 +2790,7 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "The questions were removed"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."

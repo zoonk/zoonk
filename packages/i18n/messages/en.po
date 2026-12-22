@@ -26,11 +26,6 @@ msgctxt "-MRAvz"
 msgid "Report"
 msgstr "Report"
 
-#. A challenge's end.
-msgctxt "-RNgnH"
-msgid "Challenge complete"
-msgstr "Challenge complete"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -83,11 +78,6 @@ msgstr "more **later today**"
 msgctxt "047lOm"
 msgid "Mark: {arg1}"
 msgstr "Mark: {arg1}"
-
-#. What a Trickster duel asks, before its count is known.
-msgctxt "0EYoXf"
-msgid "Questions on what you just learned."
-msgstr "Questions on what you just learned."
 
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
@@ -253,7 +243,7 @@ msgctxt "2mygEi"
 msgid "Taking your time? Your buddy can explain it another way."
 msgstr "Taking your time? Your buddy can explain it another way."
 
-#. A medal of the Challenge wins trophy not reached yet, with the wins it needs.
+#. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
 msgstr "{arg1} wins"
@@ -383,11 +373,6 @@ msgstr "Spot {arg1}: {arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "Step {arg1}, where you had it: {arg2}"
-
-#. What a listening Trickster duel asks, before its count is known.
-msgctxt "50TSP9"
-msgid "Questions on recordings, played as in the exam."
-msgstr "Questions on recordings, played as in the exam."
 
 msgctxt "55T1tE"
 msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
@@ -528,11 +513,6 @@ msgstr "Your buddy explains this screen more simply"
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
 msgstr "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
-
-#. What the collection page shows, under its title until someone logs in
-msgctxt "72tujC"
-msgid "Glasses for your buddy and a medal for every challenge you win."
-msgstr "Glasses for your buddy and a medal for every challenge you win."
 
 #. Recovery guidance after StoreKit transaction verification fails
 #. Recovery guidance when Zoonk cannot accept a verified App Store purchase
@@ -742,6 +722,11 @@ msgstr "That call is open on another device or in your browser. Starting this on
 msgctxt "9v2fg3"
 msgid "Step {arg1}"
 msgstr "Step {arg1}"
+
+#. How many fights against the Trickster the learner has won, read out on the collection's button.
+msgctxt "9wjfnU"
+msgid "{arg1} fights won"
+msgstr "{arg1} fights won"
 
 #. Readout label for right words
 msgctxt "9xsEB4"
@@ -970,11 +955,6 @@ msgstr "Loading more lessons…"
 msgctxt "EhR2l5"
 msgid "Input, {arg1} of {arg2} lines read"
 msgstr "Input, {arg1} of {arg2} lines read"
-
-#. Title of a finished challenge's result, over its score.
-msgctxt "EkPvbC"
-msgid "Challenge done"
-msgstr "Challenge done"
 
 #. Title when no chapter has a map
 msgctxt "F1OvsA"
@@ -1658,11 +1638,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Skipped"
 
-#. The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.
-msgctxt "QYh7kn"
-msgid "Challenge wins"
-msgstr "Challenge wins"
-
 #. VoiceOver action that links this cause to an effect
 msgctxt "QecA4G"
 msgid "Led to {arg1}"
@@ -1720,11 +1695,6 @@ msgstr "Pause {arg1}"
 msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "Alphabet: {arg1}"
-
-#. Challenge requirement to earn a certificate
-msgctxt "Rhr6lK"
-msgid "Win the required challenges"
-msgstr "Win the required challenges"
 
 msgctxt "Rk1lxz"
 msgid "{count, plural, one {# skill} other {# skills}}"
@@ -1844,10 +1814,6 @@ msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "A timeline from {arg1} to {arg2}. {arg3}."
 
-msgctxt "TX7pk7"
-msgid "For finishing every lesson and challenge of this level."
-msgstr "For finishing every lesson and challenge of this level."
-
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1899,10 +1865,6 @@ msgstr "Corrected: {arg1}"
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk couldn’t connect. Check your connection and try again."
-
-msgctxt "UHd0_x"
-msgid "Getting your challenge ready"
-msgstr "Getting your challenge ready"
 
 #. A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, as in "7 answers, needs 10 to count".
 msgctxt "UP2tDz"
@@ -2305,19 +2267,10 @@ msgctxt "_x2Xcl"
 msgid "{arg1} to −{arg2}"
 msgstr "{arg1} to −{arg2}"
 
-#. Opens the plan's last and biggest challenge
-msgctxt "a-ZEsH"
-msgid "Start the last challenge"
-msgstr "Start the last challenge"
-
 #. Uses email OTP when Apple deletion reauthorization is unavailable
 msgctxt "a-ndEm"
 msgid "Use email instead"
 msgstr "Use email instead"
-
-msgctxt "a3eELf"
-msgid "Skip this challenge"
-msgstr "Skip this challenge"
 
 #. Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet.
 msgctxt "a8dbM5"
@@ -2381,11 +2334,6 @@ msgstr "Other candidate (AI)"
 msgctxt "af3t-w"
 msgid "{count, plural, one {You opened a lot of lessons quickly. This one opens on its own in {arg1} second.} other {You opened a lot of lessons quickly. This one opens on its own in {arg1} seconds.}}"
 msgstr "{count, plural, one {You opened a lot of lessons quickly. This one opens on its own in {arg1} second.} other {You opened a lot of lessons quickly. This one opens on its own in {arg1} seconds.}}"
-
-#. Opens the plan's next challenge
-msgctxt "aiD797"
-msgid "Start the challenge"
-msgstr "Start the challenge"
 
 #. The buddy, under the exam date question when the date saved has passed
 msgctxt "ajeQJ7"
@@ -2480,11 +2428,6 @@ msgstr "Couldn’t load this module"
 msgctxt "bt1C3N"
 msgid "Show translation"
 msgstr "Show translation"
-
-#. The plan's last and biggest challenge, a fight with the Trickster.
-msgctxt "bviHi0"
-msgid "Last challenge"
-msgstr "Last challenge"
 
 #. The Lessons tab before any lesson map
 msgctxt "bw1lBN"
@@ -2618,11 +2561,6 @@ msgstr "{count, plural, one {# idea} other {# ideas}}"
 msgctxt "dj01FB"
 msgid "Put on spot {arg1}"
 msgstr "Put on spot {arg1}"
-
-#. How many challenges the learner has won, read out on the collection's button.
-msgctxt "dqQgA-"
-msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
-msgstr "{count, plural, one {# challenge win} other {# challenge wins}}"
 
 #. What screen readers say for a row's Open, naming its chapter.
 msgctxt "dqUF6i"
@@ -2914,11 +2852,6 @@ msgctxt "ihMAbH"
 msgid "username"
 msgstr "username"
 
-#. What a listening Trickster duel asks; then how many right answers win it
-msgctxt "iuDDWf"
-msgid "{arg1} questions on recordings, played as in the exam. Get {arg2} right to win."
-msgstr "{arg1} questions on recordings, played as in the exam. Get {arg2} right to win."
-
 #. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
 msgctxt "j-5DYg"
 msgid "I just finished {arg1} on Zoonk: {count, plural, one {# lesson} other {# lessons}} and about {arg2} of study."
@@ -2970,13 +2903,6 @@ msgstr "{arg1} needs {arg2} and isn’t in this mock exam."
 msgctxt "k48Ibc"
 msgid "{arg1} led to {arg2}"
 msgstr "{arg1} led to {arg2}"
-
-#. A challenge win's row: a challenge
-#. Names a challenge's screen until it loads
-#. A kind of study step
-msgctxt "k7faaI"
-msgid "Challenge"
-msgstr "Challenge"
 
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
@@ -3139,11 +3065,6 @@ msgctxt "nmoygU"
 msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
 msgstr "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
 
-#. Up next, while a challenge's questions are being written
-msgctxt "nrcWcK"
-msgid "Writing your challenge"
-msgstr "Writing your challenge"
-
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk sends one reminder a day, if you haven’t studied yet."
@@ -3189,11 +3110,6 @@ msgstr "Close search"
 msgctxt "pJ5ocS"
 msgid "{count, plural, one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, one {# lesson skipped} other {# lessons skipped}}"
-
-#. What a set of questions asks.
-msgctxt "pPxB_q"
-msgid "Questions on what you studied."
-msgstr "Questions on what you studied."
 
 #. A plan change: topics came back after missed questions; their names
 msgctxt "pYMkF4"
@@ -3384,10 +3300,6 @@ msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Press Record and allow the microphone."
 
-msgctxt "tnV1iw"
-msgid "Unit challenge"
-msgstr "Unit challenge"
-
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.
 #. Read with mock_result_calibration_detail: "8 of 10 right".
@@ -3450,10 +3362,6 @@ msgstr "By continuing, you agree to the Zoonk {arg1} and {arg2}."
 msgctxt "uYxX8Y"
 msgid "{count, plural, one {{arg1} of {arg2} event placed} other {{arg1} of {arg2} events placed}}"
 msgstr "{count, plural, one {{arg1} of {arg2} event placed} other {{arg1} of {arg2} events placed}}"
-
-msgctxt "ubcq2e"
-msgid "For finishing every lesson and challenge of this plan."
-msgstr "For finishing every lesson and challenge of this plan."
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"
@@ -3632,11 +3540,6 @@ msgctxt "wjkQhp"
 msgid "Each one is a different exam, so I need yours to build your plan."
 msgstr "Each one is a different exam, so I need yours to build your plan."
 
-#. What a Trickster duel asks; then how many right answers win it
-msgctxt "wkaTuw"
-msgid "{arg1} questions on what you just learned. Get {arg2} right to win."
-msgstr "{arg1} questions on what you just learned. Get {arg2} right to win."
-
 #. Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day.
 msgctxt "wl0TkT"
 msgid "later today"
@@ -3805,11 +3708,6 @@ msgstr "get my first 10 customers"
 msgctxt "yUizJu"
 msgid "{count, plural, one {{arg1} right} other {{arg1} right}}"
 msgstr "{count, plural, one {{arg1} right} other {{arg1} right}}"
-
-#. Why a checkpoint without questions isn't scored.
-msgctxt "yhHW46"
-msgid "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost."
-msgstr "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost."
 
 msgctxt "yiQ_ER"
 msgid "Create an account to have a profile. Your plan and progress come with you."

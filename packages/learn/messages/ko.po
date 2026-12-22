@@ -1831,7 +1831,7 @@ msgstr "{count, plural, other {안경 #개}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, other {트릭스터 대결 승리 #회}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -1922,7 +1922,7 @@ msgstr "첫 챌린지에서 이기기"
 #: src/buddies/buddy-labels.tsx
 msgctxt "3Ri6aF"
 msgid "Finish your first Trickster fight"
-msgstr "첫 트릭스터 대결 완료하기"
+msgstr "첫 트릭스터 대결 끝내기"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2062,7 +2062,7 @@ msgstr "별 모양 안경!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "7_Ey3Z"
 msgid "For finishing your first Trickster fight."
-msgstr "첫 트릭스터 대결을 완료하면 받을 수 있어요."
+msgstr "첫 트릭스터 대결을 끝내면 받을 수 있어요."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2414,12 +2414,12 @@ msgstr "이 레벨의 레슨을 절반 이상 공부하고 레벨을 마쳤다�
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "이 레벨의 모든 레슨과 퀴즈를 완료하면 받을 수 있어요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "이 계획의 모든 레슨과 퀴즈를 완료하면 받을 수 있어요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "레슨의 절반 이상 학습하기"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "모든 트릭스터 대결에서 승리하기"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "재대결"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "트릭스터를 준비하고 있어요"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "문제가 삭제됐어요"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "아직 하나도 답하지 않아서 이번 결과는 점수에 반영되지 않아요. 잃는 것도 없어요."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "틀린 문제 연습"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "마지막 단계"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "이전 우승 기록 보기"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "승리한 대결"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -7491,7 +7492,7 @@ msgstr ", 챕터의 다음 레슨으로 이동하기"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr ", 트릭스터로 이동"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "학습 방식"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "그 밖의 내 정보"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "이 대화 건너뛰기"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "트릭스터 건너뛰기"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

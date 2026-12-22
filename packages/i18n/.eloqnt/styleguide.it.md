@@ -65,6 +65,7 @@
 - “Known before”: “Lo sapevi già”; “Known” (progress legend): “Già noto”
 - “Preparation”: “Preparazione”
 - “the Trickster”: “il Briccone”
+- “fight” (against the Trickster): “sfida”, not “scontro”; “Fights won”: “Sfide vinte”
 - “Broken” / “Held” (shield): “Rotto” / “Ha retto”
 - “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”)
 - “Mock exam”, including speaking mocks: “Simulazione”; standalone title: “Simulazione d’esame”

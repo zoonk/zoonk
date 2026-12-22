@@ -85,6 +85,7 @@
 - “Known before”: “이미 알던 것”; “Known” (progress legend): “아는 것”
 - “Preparation”: “준비도”
 - “the Trickster”: “트릭스터”
+- “fight” (against the Trickster): “대결”, not “전투”
 - “Broken” / “Held” (shield): “깨짐” / “버팀”
 - “Mock exam”, including speaking mocks: “모의고사”
 - “Fading” (needs review): “잊혀 가는 중”

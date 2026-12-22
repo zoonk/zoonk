@@ -558,7 +558,7 @@ msgstr "相棒が質問に答え、学習計画を調整します。"
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
-msgstr ""
+msgstr "相棒用のメガネと、トリックスターに勝つたびにもらえるメダル。"
 
 #: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
 msgctxt "dOgCSN"
@@ -1968,7 +1968,7 @@ msgstr "会話"
 #: src/app/[lang]/challenge/[planItemId]/page.tsx
 msgctxt "2yz8Wb"
 msgid "The Trickster"
-msgstr ""
+msgstr "トリックスター"
 
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
@@ -3479,7 +3479,7 @@ msgstr "練習中の会話：ここまでのやり取りが両方表示されて
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.HSywbA"
 msgid "A question from the Trickster."
-msgstr ""
+msgstr "トリックスターからの問題。"
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -3737,7 +3737,7 @@ msgstr "選んだ時間に届く学習リマインダー"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.m-1Sbl"
 msgid "A rival that asks about what you just learned."
-msgstr ""
+msgstr "学んだことについて問題を出すライバル。"
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.w2y-pJ"
@@ -3999,7 +3999,7 @@ msgstr "学びながら競い合うライバル"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.2yz8Wb"
 msgid "The Trickster"
-msgstr ""
+msgstr "トリックスター"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tSjqg4"
@@ -4883,9 +4883,9 @@ msgid "See what it remembers about you, change any of it, or turn memory off."
 msgstr "覚えていることを確認したり、変更したり、メモリをオフにしたりできます。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.zYAqmw"
-msgid "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on."
-msgstr "メモリをオンにすると、チューターは学習者の目標や、学びやすい方法、好きなことを覚えています。"
+msgctxt "marketing.ZmWCst"
+msgid "What the tutor remembers about a learner: what helps them learn, what they do and what they like to watch."
+msgstr "学習者の学びに役立つこと、普段していること、好きで見るものなど、専属チューターが学習者について覚えていることです。"
 
 #. On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4945,9 +4945,9 @@ msgid "Yes. Ask during a lesson, or open “{setting}” in settings and write w
 msgstr "はい。レッスン中に頼むか、設定で「{setting}」を開いて、役立つことを書いてください。たとえば「天文学の例を使う」などです。内容は編集したり削除したりできます。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.MtgfzO"
-msgid "How you learn"
-msgstr "学び方"
+msgctxt "marketing.c2z6MR"
+msgid "About you"
+msgstr "自分について"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.DPuGQm"
@@ -5303,7 +5303,7 @@ msgstr "学習計画は約10レッスンごとの短いフェーズに分かれ�
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Nx9Zcl"
 msgid "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped."
-msgstr ""
+msgstr "番号付きのフェーズに分かれた学習計画。最初のフェーズは完了し、2つ目はトピックと最後に待ち受けるトリックスターが表示され、次のフェーズはその先に続き、スキップされたレッスンも分かります。"
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5444,7 +5444,7 @@ msgstr "準備はいいですか？<em>勝負しましょう！</em>"
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.AkRbOe"
 msgid "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free."
-msgstr ""
+msgstr "学習計画の各フェーズの終わりに、トリックスターが完了したばかりのレッスンについて問題を出します。無料で始められます。"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.C6tEQJ"
@@ -5471,7 +5471,7 @@ msgstr "正解するたびに盾の一部が壊れます。間違えると、も
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.Q4nkTL"
 msgid "A question from the Trickster: what the double-slit experiment shows about light, with three answers."
-msgstr ""
+msgstr "トリックスターからの問題：二重スリット実験が光について示すこと。答えは3つ。"
 
 #. On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
 #: src/components/marketing/pages/trickster.tsx
@@ -5487,7 +5487,7 @@ msgstr "負けても、何もロックされません。学習計画はそのま
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.6inAjt"
 msgid "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned."
-msgstr ""
+msgstr "トリックスターに勝利。フェーズが完了し、レッスンと獲得した脳力が表示されています。"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.BT7wPC"
@@ -5497,27 +5497,28 @@ msgstr "学習計画の各フェーズの最後、対象となるレッスンを
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.H6ZloW"
 msgid "When does the Trickster turn up?"
-msgstr ""
+msgstr "トリックスターはいつ登場しますか？"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.hL-ZOK"
 msgid "Your plan goes on, and nothing is locked. Try again whenever you like."
-msgstr ""
+msgstr "学習計画はそのまま続き、ロックされるものはありません。いつでも再挑戦できます。"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.Rvb4YK"
 msgid "What if I lose?"
 msgstr "私が負けたらどうなりますか？"
 
+#. The answer to “Who is the Trickster?”, a character: refer to them as the language does by that name.
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.Aai-oZ"
 msgid "Someone who’d like you to lose. You’ll meet them at the end of your first stage."
-msgstr ""
+msgstr "負けることを望んでいる相手です。最初のフェーズの終わりに出会います。"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.zvN8N0"
 msgid "Who is the Trickster?"
-msgstr ""
+msgstr "トリックスターとは何ですか？"
 
 #. The Trickster page's problem, then what the Trickster does. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/trickster.tsx
@@ -5528,7 +5529,7 @@ msgstr "<back>一度読めば、わかった気になる。</back>本当にわ�
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.nfS3Ud"
 msgid "The Trickster: find out if you learned it | Zoonk"
-msgstr ""
+msgstr "トリックスター：学んだことを確かめよう | Zoonk"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Yl93i8"
@@ -5849,7 +5850,7 @@ msgstr "何が<em>気になりますか？</em>"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.gB5OPr"
 msgid "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and a rival to beat along the way. Start free."
-msgstr ""
+msgstr "知りたいことをZoonkに伝えると、数分で学べるレッスンやマインドマップ、途中で倒すライバルがそろったコースを一から作成できます。無料で始められます。"
 
 #. The Ask a question box's button.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5915,7 +5916,7 @@ msgstr "進みながら<em>ライバルに勝つ。</em>"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.HlAozU"
 msgid "Every ten lessons or so, a rival asks about what you’ve learned."
-msgstr ""
+msgstr "10レッスンに1回くらい、ライバルが学んだことについて質問してきます。"
 
 #. The Any subject page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -7215,13 +7216,13 @@ msgstr "学習したトピック"
 #: src/lib/certificates/certificate-view.ts
 msgctxt "vBwrDf"
 msgid "Awarded for finishing every lesson and quiz of this level on Zoonk."
-msgstr ""
+msgstr "Zoonkでこのレベルのすべてのレッスンとクイズを完了すると授与されます。"
 
 #. The fine print on a certificate for a learner's whole study plan in a course, which may cover only part of the course: the topics it lists.
 #: src/lib/certificates/certificate-view.ts
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
-msgstr ""
+msgstr "Zoonkで学習計画のすべてのレッスンとクイズを完了すると授与されます。"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

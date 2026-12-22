@@ -47,24 +47,14 @@
         }
       }
     },
-    "%@, completed on Zoonk" : {
-
-    },
-    "A record of completion on Zoonk, not academic credit." : {
-
-    },
+    "%@, completed on Zoonk" : {},
+    "A record of completion on Zoonk, not academic credit." : {},
     "about %@" : {
       "comment" : "A certificate's study time, the plan's estimate for the lessons studied, such as “about 41 hr”. Brazilian schools read it as the certificate's workload (carga horária)."
     },
-    "Add to LinkedIn" : {
-
-    },
-    "Add to your LinkedIn profile" : {
-
-    },
-    "Anyone with the link can see this certificate." : {
-
-    },
+    "Add to LinkedIn" : {},
+    "Add to your LinkedIn profile" : {},
+    "Anyone with the link can see this certificate." : {},
     "Can do" : {
       "comment" : "Heading over what a language certificate's learner can do"
     },
@@ -122,15 +112,7 @@
     "Finish a level or plan" : {
       "comment" : "A certificate covers a course level or a plan"
     },
-    "For finishing every lesson and challenge of this level." : {
-
-    },
-    "For finishing every lesson and challenge of this plan." : {
-
-    },
-    "For finishing this level, studying at least half of its lessons." : {
-
-    },
+    "For finishing this level, studying at least half of its lessons." : {},
     "I just completed level %@ in %@ on Zoonk." : {
       "localizations" : {
         "en" : {
@@ -207,9 +189,7 @@
         }
       }
     },
-    "I just finished %@ on Zoonk." : {
-
-    },
+    "I just finished %@ on Zoonk." : {},
     "Issue date" : {
       "comment" : "LinkedIn's field for when it was issued"
     },
@@ -232,18 +212,14 @@
         }
       }
     },
-    "Levels are aligned with the CEFR, the Common European Framework of Reference for Languages. This is not an official exam result." : {
-
-    },
+    "Levels are aligned with the CEFR, the Common European Framework of Reference for Languages. This is not an official exam result." : {},
     "Link" : {
       "comment" : "Labels a certificate's web address"
     },
     "Link copied" : {
       "comment" : "A certificate's link was copied"
     },
-    "LinkedIn opens its form to add a license or certification. Copy each field into it." : {
-
-    },
+    "LinkedIn opens its form to add a license or certification. Copy each field into it." : {},
     "linkedInCertificationName" : {
       "comment" : "[item-name] LinkedIn's field for the certificate's name, labeled as in LinkedIn's \"Add license or certification\" form",
       "extractionState" : "extracted_with_value",
@@ -259,12 +235,8 @@
     "Name" : {
       "comment" : "[recipient-full-name] Labels the learner's full name, as their certificates print it"
     },
-    "Name on your certificates" : {
-
-    },
-    "Names aren’t checked against an ID." : {
-
-    },
+    "Name on your certificates" : {},
+    "Names aren’t checked against an ID." : {},
     "No certificates yet" : {
       "comment" : "Heading above the requirements for a first certificate"
     },
@@ -280,9 +252,7 @@
     "Save" : {
       "comment" : "Saves the name on the certificates"
     },
-    "See full certificate" : {
-
-    },
+    "See full certificate" : {},
     "Share" : {
       "comment" : "Shares a certificate"
     },
@@ -292,26 +262,18 @@
     "Study time" : {
       "comment" : "[certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”."
     },
-    "That didn’t work. Try again in a moment." : {
-
-    },
+    "That didn’t work. Try again in a moment." : {},
     "Topics covered" : {
       "comment" : "Above the topics a finished course covered, on its certificate."
     },
-    "Verified certificate · issued by Zoonk" : {
-
-    },
-    "What this certificate means" : {
-
-    },
-    "Win the required challenges" : {
-      "comment" : "Challenge requirement to earn a certificate"
-    },
-    "Your full name" : {
-
-    },
-    "Your name, as it should appear" : {
-
+    "Verified certificate · issued by Zoonk" : {},
+    "What this certificate means" : {},
+    "Your full name" : {},
+    "Your name, as it should appear" : {},
+    "For finishing every lesson and quiz of this level." : {},
+    "For finishing every lesson and quiz of this plan." : {},
+    "Win every Trickster fight" : {
+      "comment" : "Fight requirement to earn a certificate"
     }
   },
   "version" : "1.0"

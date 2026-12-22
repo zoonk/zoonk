@@ -58,24 +58,14 @@
     "Change" : {
       "comment" : "Opens the buddy editor"
     },
-    "Change undone" : {
-
-    },
-    "Check your connection and try again." : {
-
-    },
-    "Choose your buddy" : {
-
-    },
+    "Change undone" : {},
+    "Check your connection and try again." : {},
+    "Choose your buddy" : {},
     "Couldn’t load this page" : {
       "comment" : "Title shown when a settings page couldn't load"
     },
-    "Couldn’t undo. It changed since." : {
-
-    },
-    "Couldn’t undo. Try again." : {
-
-    },
+    "Couldn’t undo. It changed since." : {},
+    "Couldn’t undo. Try again." : {},
     "Delete" : {
       "comment" : "Deletes one of the learner's own sentences, such as a remembered fact"
     },
@@ -100,9 +90,7 @@
     "From a call" : {
       "comment" : "Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor."
     },
-    "From a chat" : {
-
-    },
+    "From a chat" : {},
     "Goggles" : {
       "comment" : "What the buddy wears: goggles"
     },
@@ -116,26 +104,20 @@
       "comment" : "What the buddy wears: hexagon glasses"
     },
     "How you learn" : {
-      "comment" : "A page inside Settings with the learner's own sentences about how they learn."
+      "comment" : "The About you group with what helps the learner learn, how the app addresses them and the conditions lessons adapt to."
     },
     "Makes lessons and plans fit your life. When off, your notes stay here, unused." : {
       "comment" : "Under memory's switch: what it gives, and what turning it off does to the notes listed"
     },
-    "Memory updated: %@" : {
-
-    },
+    "Memory updated: %@" : {},
     "Noodle" : {
       "comment" : "Playful name of the brain-with-legs study buddy; each language has its own"
     },
     "Not set" : {
       "comment" : "Where the learner lives, when they haven't said"
     },
-    "Noticed from your activity" : {
-
-    },
-    "Options for “%@”" : {
-
-    },
+    "Noticed from your activity" : {},
+    "Options for “%@”" : {},
     "Otto" : {
       "comment" : "Name of the octopus study buddy"
     },
@@ -145,9 +127,7 @@
     "Remember things about you" : {
       "comment" : "Switch that turns memory on or off"
     },
-    "Removed from memory" : {
-
-    },
+    "Removed from memory" : {},
     "Retro glasses" : {
       "comment" : "What the buddy wears: retro glasses"
     },
@@ -157,12 +137,8 @@
     "Say it the way it’s true for you." : {
       "comment" : "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."
     },
-    "Share usage data" : {
-
-    },
-    "Shows us how you use Zoonk, so we can improve it" : {
-
-    },
+    "Share usage data" : {},
+    "Shows us how you use Zoonk, so we can improve it" : {},
     "Shutter glasses" : {
       "comment" : "What the buddy wears: shutter shades"
     },
@@ -172,27 +148,19 @@
     "Star glasses" : {
       "comment" : "What the buddy wears: star glasses"
     },
-    "That didn’t save. Try again." : {
-
-    },
+    "That didn’t save. Try again." : {},
     "Try again" : {
       "comment" : "Retries loading a settings page"
     },
     "Undo" : {
       "comment" : "Undoes a change to what Zoonk remembers about the learner"
     },
-    "We couldn’t prepare the download. Try again." : {
-
-    },
-    "What Zoonk remembers" : {
-
-    },
+    "We couldn’t prepare the download. Try again." : {},
+    "What Zoonk remembers" : {},
     "Where you live" : {
       "comment" : "Row with the country the learner lives in, which they tell us"
     },
-    "You told us" : {
-
-    },
+    "You told us" : {},
     "Young" : {
       "comment" : "The buddy's second growth stage"
     },

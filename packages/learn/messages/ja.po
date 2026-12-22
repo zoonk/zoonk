@@ -1831,7 +1831,7 @@ msgstr "{count, plural, other {メガネ#個}}"
 #: src/buddies/buddy-header.tsx
 msgctxt "DlSbME"
 msgid "{count, plural, one {# fight won} other {# fights won}}"
-msgstr ""
+msgstr "{count, plural, other {#勝}}"
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -1922,7 +1922,7 @@ msgstr "チャレンジで初めて勝つ"
 #: src/buddies/buddy-labels.tsx
 msgctxt "3Ri6aF"
 msgid "Finish your first Trickster fight"
-msgstr "初めてトリックスターとの戦いを終える"
+msgstr "初めてトリックスターと対戦する"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2062,7 +2062,7 @@ msgstr "星形のメガネ！"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "7_Ey3Z"
 msgid "For finishing your first Trickster fight."
-msgstr "初めてトリックスターとの戦いを終えた記念です。"
+msgstr "初めてトリックスターと対戦したことを記念して。"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2414,12 +2414,12 @@ msgstr "このレベルのレッスンを半分以上学習し、レベルを終
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr ""
+msgstr "このレベルのすべてのレッスンとクイズを完了した証明です。"
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr ""
+msgstr "この学習計画のすべてのレッスンとクイズを完了した証明です。"
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2579,7 +2579,7 @@ msgstr "レッスンの半分以上を学習する"
 #: src/certificates/certificates-screen.tsx
 msgctxt "1UigoB"
 msgid "Win every Trickster fight"
-msgstr ""
+msgstr "トリックスターとの対戦にすべて勝つ"
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2646,7 +2646,7 @@ msgstr "再戦"
 #: src/session/next-stop-steps.tsx
 msgctxt "MJBJZp"
 msgid "Getting the Trickster ready"
-msgstr ""
+msgstr "トリックスターを準備しています"
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2790,10 +2790,11 @@ msgctxt "JX-uL3"
 msgid "The questions were removed"
 msgstr "問題が削除されました"
 
+#. Every question of a fight was removed before the first answer: “this one” is the fight, not a question.
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "KAVIPT"
 msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
-msgstr ""
+msgstr "まだ問題に答えていなかったため、今回は採点されません。失ったものはありません。"
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3013,7 +3014,7 @@ msgstr "間違えたところの練習"
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"
-msgstr ""
+msgstr "最後のフェーズ"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3042,7 +3043,7 @@ msgstr "過去の勝利を表示"
 #: src/collection/use-challenge-wins-label.ts
 msgctxt "l0SEJ2"
 msgid "Fights won"
-msgstr ""
+msgstr "勝利数"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -7491,7 +7492,7 @@ msgstr "、章の次のレッスンに進む"
 #: src/missions/mission-copy.tsx
 msgctxt "O_FnTd"
 msgid ", go to the Trickster"
-msgstr ""
+msgstr "、トリックスターへ"
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -11201,7 +11202,7 @@ msgstr "学び方"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OM0Q3b"
 msgid "More about you"
-msgstr ""
+msgstr "その他"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -12354,7 +12355,7 @@ msgstr "この会話練習をスキップ"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "_RTL-z"
 msgid "Skip the Trickster"
-msgstr ""
+msgstr "トリックスターをスキップする"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"

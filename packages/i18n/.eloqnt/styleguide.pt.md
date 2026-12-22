@@ -73,6 +73,8 @@
 - “Known before”: “Você já sabia”; “Known” (progress legend): “Já sabia”
 - “Preparation”: “Preparo”
 - “the Trickster”: “o Pegadinha”
+- “fight” (against the Trickster): “luta”, not “duelo”
+- “quiz” (what a certificate asks for): “quiz”, plural “quizzes”, not “questionário”, which is a survey
 - “Broken” / “Held” (shield): “Quebrado” / “Resistiu”
 - “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”), as games number theirs, never “etapa” or “estágio”
 - “Step” the learner takes or follows (the next step, a solution’s or worked example’s steps, a run’s steps): “passo” (“Próximo passo”, “Passo 2”); “etapa” only for a stage of a process or a flow (“as etapas da fotossíntese”, “nas próximas etapas”)
