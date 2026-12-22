@@ -4,6 +4,7 @@ import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
 type Words = {
@@ -12,7 +13,7 @@ type Words = {
   /** Who or what it's about, under the question. */
   subject?: string;
   /** What follows from it, when the question doesn't say it all. */
-  after?: string;
+  after?: React.ReactNode;
   title: string;
 };
 
@@ -107,7 +108,24 @@ async function getWordsByKind(): Promise<WordsByKind> {
             title: t("Keep your subscription?"),
           }
         : {
-            after: t("You’ll pay on the next page."),
+            after: t.rich({
+              description:
+                "Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.",
+              message:
+                "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>.",
+              values: {
+                terms: (chunks) => (
+                  <a
+                    className="soft-link"
+                    href={getCompanyTermsUrl(locale)}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              },
+            }),
             title: t("Subscribe for {price} a month?", { price: price(monthlyCents) }),
           },
   };

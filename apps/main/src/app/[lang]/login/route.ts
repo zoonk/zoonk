@@ -1,6 +1,7 @@
 import {
   getBrowserOrigin,
   getUsageDataSharing,
+  readLoginError,
   startOneTimeTokenLogin,
 } from "@zoonk/core/auth/ott-login-route";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[lang
 
   return startOneTimeTokenLogin({
     callbackPath: `/auth/callback?next=${encodeURIComponent(nextPath)}`,
-    expired: searchParams.get("error") === "auth",
+    error: readLoginError(searchParams),
     locale,
     request,
     shareUsageData: getUsageDataSharing(request),

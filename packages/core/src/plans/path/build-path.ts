@@ -343,6 +343,8 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     ...teaching,
     lastStage: input.lastStage,
     oldPracticeOpen: input.oldPracticeOpen,
+    // Only a company's plan ends inside its course: it's one short path to one need.
+    oneStage: Boolean(input.graph.courseOutline?.endChapterId),
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
     startedItemIds: input.startedItemIds,
     studiedSkillIds: listStudiedSkills({

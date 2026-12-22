@@ -1,6 +1,7 @@
 "use client";
 
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import {
@@ -10,6 +11,7 @@ import {
   InputGroupText,
 } from "@zoonk/ui/components/input-group";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
+import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type WebMethod, useMethodNames } from "./claim-words";
@@ -91,6 +93,16 @@ function WebMethods({
   );
 }
 
+function linkToTerms(locale: string) {
+  return function TermsLink(chunks: React.ReactNode) {
+    return (
+      <a className="soft-link" href={getCompanyTermsUrl(locale)} rel="noopener" target="_blank">
+        {chunks}
+      </a>
+    );
+  };
+}
+
 /** The page's address, already filled in with the one we kept, and how the person shows it's theirs. */
 export function ClaimForm({
   busy,
@@ -121,6 +133,7 @@ export function ClaimForm({
   website: string;
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const byEmail = method === "email";
 
   return (
@@ -157,6 +170,14 @@ export function ClaimForm({
           {byEmail ? t("Send me a code") : t("Continue")}
         </EnterButton>
         {error}
+        <p className="text-muted-foreground text-center text-xs text-balance">
+          {t.rich({
+            description:
+              "Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.",
+            message: "By continuing, you agree to our <terms>terms for companies</terms>.",
+            values: { terms: linkToTerms(locale) },
+          })}
+        </p>
         {emailAllowed && (
           <Button
             className="mx-auto"

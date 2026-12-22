@@ -1082,7 +1082,7 @@ msgstr "첫 레슨을 만들고 있어요"
 #: src/onboarding/course-start-screen.tsx
 #: src/today/today-page.tsx
 #: src/today/today-setup.tsx
-#: src/today/unfinished-goal-notice.tsx
+#: src/today/unfinished-goal-link.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"

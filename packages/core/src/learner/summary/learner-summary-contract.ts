@@ -23,9 +23,25 @@ export type LearnerIdentity = {
 
 export type LearnerTier = "free" | "guest" | "plus";
 
+/** The company whose plan a goal is. */
+export type LearnerSummaryCompany = {
+  /** `#rrggbb`. */
+  color: string | null;
+  /**
+   * When the company pays for this goal's lessons again. Null unless its month's limit is what
+   * stopped it, so until then they're on the learner's own plan.
+   */
+  lessonsBackAt: number | null;
+  logo: string | null;
+  name: string;
+  slug: string;
+};
+
 export type LearnerSummaryGoal = GoalCountryFields &
   ReaderScriptView & {
     audience: GoalAudience | null;
+    /** Null for a goal of the learner's own, and once the company's page is taken down. */
+    company: LearnerSummaryCompany | null;
     displayName: string;
     /** Set only while the goal follows its course, so that course's page offers to continue it. */
     courseId: string | null;

@@ -1,17 +1,11 @@
 import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
 import { capitalizeFirst } from "@zoonk/utils/string";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import {
-  getAllowanceCacheTag,
-  getGoalsCacheTag,
-  getLearningProfileCacheTag,
-} from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
-import { setActiveGoal } from "../../goals/_utils/set-active-goal";
 import { getLearnerSession } from "../../users/get-session";
+import { findMissingConsent, makeCurrent } from "./_utils/company-start";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget } from "./_utils/request-view";
 import { type AnswerCourse, ensureAnswerCourse } from "./answer-course";
@@ -20,6 +14,7 @@ import { type AnswerTarget } from "./brand-request-contract";
 export type StartBrandPlanResult =
   | { goal: { id: string }; status: "created" | "existing"; userId: string }
   | RefusedUsage
+  | { brandSlug: string; status: "consentNeeded" }
   | { status: "nothingToPlan" | "notFound" | "unauthorized" };
 
 function toGoalDraft({
@@ -61,11 +56,14 @@ async function readPlanTitle({
 /**
  * Starts the plan of an understood request, on the company the person asked. The plan is exactly
  * the answer's chapter, which may still be being named. The same problem brought again opens the
- * plan already under way there; the person's goals at zoonk.com are never looked at or moved.
+ * plan already under way there.
  */
 export async function startBrandPlan({
+  agreed = false,
   requestId,
 }: {
+  /** They accept what the company sees. */
+  agreed?: boolean;
   requestId: string;
 }): Promise<StartBrandPlanResult> {
   const session = await getLearnerSession();
@@ -89,6 +87,12 @@ export async function startBrandPlan({
   }
 
   const { organizationId } = draft;
+  const brandSlug = await findMissingConsent({ agreed, organizationId, session });
+
+  if (brandSlug) {
+    return { brandSlug, status: "consentNeeded" };
+  }
+
   const userId = session.user.id;
   const viewer = await getEntitlementViewer();
 
@@ -117,21 +121,12 @@ export async function startBrandPlan({
   });
 
   if (decision.status === "existing") {
-    await prisma.$transaction((tx) =>
-      setActiveGoal(tx, { activeGoalId: decision.goalId, organizationId, userId }),
-    );
-
-    revalidateCacheTags([getGoalsCacheTag(userId)]);
+    await makeCurrent({ goalId: decision.goalId, organizationId, session });
     return { goal: { id: decision.goalId }, status: "existing", userId };
   }
 
   if (decision.status === "allowed") {
-    revalidateCacheTags([
-      getAllowanceCacheTag(userId),
-      getGoalsCacheTag(userId),
-      getLearningProfileCacheTag(userId),
-    ]);
-
+    await makeCurrent({ goalId, organizationId, session });
     return { goal: { id: goalId }, status: "created", userId };
   }
 

@@ -1,3 +1,4 @@
+import { Link } from "@/i18n/navigation";
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
@@ -24,7 +25,7 @@ export function SiteFooter() {
                 message: "Privacy",
               })}
             </a>
-            <a href={`${zoonk}/terms`}>{t("Terms")}</a>
+            <Link href="/terms">{t("Terms")}</Link>
             <SiteLanguages
               label={t({
                 description: "[language-label] Label for choosing the app language.",
