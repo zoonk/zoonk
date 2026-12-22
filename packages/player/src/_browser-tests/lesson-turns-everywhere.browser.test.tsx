@@ -51,7 +51,7 @@ function nextFrame() {
 
 async function swipeBack() {
   // Some screens load their code as they open.
-  await expect.poll(() => textOnScreen().length).toBeGreaterThan(0);
+  await expect.poll(() => textOnScreen().length, { timeout: 5000 }).toBeGreaterThan(0);
 
   for (const text of textOnScreen()) {
     swipeRightFrom(text);
