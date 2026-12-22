@@ -2168,10 +2168,13 @@ export function readAlignment({
 
   type Piece = ReturnType<typeof readPiece>;
 
-  /** Words under a poster scene's picture: a longer language's lines run where English had room. */
+  /**
+   * Words under a poster scene's picture: a longer language's lines run where English had room. A
+   * scene's empty box is a ring drawn around the words.
+   */
   function readCovered(): CaptureElement[] {
     const drawn = [...document.querySelectorAll<HTMLElement>("[data-slot=scene] > *")]
-      .filter((piece) => shown(piece))
+      .filter((piece) => shown(piece) && (piece.matches("img") || piece.childNodes.length > 0))
       .map((piece) => readPiece(piece));
 
     if (drawn.length === 0) {
