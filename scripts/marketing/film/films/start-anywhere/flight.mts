@@ -1,0 +1,97 @@
+/* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
+/** The one camera move, from the first dot to the last. */
+import { type Moment } from "../../stage.mts";
+import { type Key, clamp, lean, mix, ramp } from "../../start-anywhere/camera.mts";
+import { BEATS } from "./beats.mts";
+import { DOT, STOP, WINDOW, cutOf } from "./frame.mts";
+import { EDGE, STARS } from "./map.mts";
+import { along, stops } from "./path.mts";
+
+const linear = (part: number) => part;
+
+/** The camera follows the red line's head, a little ahead of it and never jerking. */
+function follow(now: Moment): Key[] {
+  const places = stops(now);
+  const [from, to] = [BEATS.path - 0.5, BEATS.path + 7];
+  const steps = Math.round((to - from) * 4);
+
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const at = from + index / 4;
+    const reach = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5];
+    const heads = reach.map((off) => along(places, clamp(at + off + 0.2 - BEATS.path, 0, 6)));
+    const near = ramp(at, BEATS.path + 4.4, BEATS.path + 6.6);
+
+    return {
+      at,
+      ease: linear,
+      spot: now.pick([960, 560], [mix(420, 540, near), mix(820, 760, near)] as const),
+      x: heads.reduce((sum, { x }) => sum + x, 0) / heads.length,
+      y: heads.reduce((sum, { y }) => sum + y, 0) / heads.length,
+      zoom: now.pick(0.0135, 0.0098) * mix(1, 1.18, near),
+    };
+  });
+}
+
+const cameras = new Map<string, Key[]>();
+
+export function camera(now: Moment): Key[] {
+  const { height, lang, pick, width } = now;
+  const cut = cutOf(now);
+  const known = cameras.get(cut + lang);
+
+  if (known) {
+    return known;
+  }
+
+  const heart = [width / 2, pick(height / 2, 740)] as const;
+  const first = { spot: [DOT[cut].x, DOT[cut].y] as const, ...STARS.first };
+  const lens = [WINDOW[cut].x, WINDOW[cut].y] as const;
+  const sky = pick(0.0047, 0.0042);
+  const last = stops(now).at(-1) ?? STARS.first;
+  const end = STOP[cut][lang];
+
+  const keys: Key[] = [
+    { ...first, at: 0, zoom: 1.24 },
+    { ...first, at: BEATS.out, ease: linear, zoom: 1.12 },
+    { ...STARS.first, at: BEATS.sky, ease: lean(1.9, 1.5), spot: heart, zoom: sky },
+    // It drifts while the line is read, so near stars slide over far ones.
+    {
+      at: BEATS.goal,
+      ease: linear,
+      spot: heart,
+      x: pick(15_000, 0),
+      y: pick(-3000, -14_000),
+      zoom: sky * 0.94,
+    },
+    ...follow(now),
+    {
+      at: BEATS.plan + 1.6,
+      spot: pick([992, 372], [186, 420]),
+      ...last,
+      zoom: pick(0.0038, 0.0036),
+    },
+    {
+      at: BEATS.start,
+      ease: linear,
+      spot: pick([992, 372], [186, 420]),
+      ...last,
+      zoom: pick(0.0039, 0.00368),
+    },
+    { ...STARS.first, at: 42.8, ease: lean(1.5, 2.2), spot: lens, zoom: 1 },
+    { ...STARS.first, at: BEATS.scale.close - 0.2, ease: linear, spot: lens, zoom: 1.05 },
+    { ...STARS.talk, at: 52.4, ease: lean(1.7, 2), spot: lens, zoom: 1 },
+    { ...STARS.talk, at: BEATS.talk.close - 0.2, ease: linear, spot: lens, zoom: 1.05 },
+    { ...STARS.exam, at: 62.4, ease: lean(1.7, 2), spot: lens, zoom: 1 },
+    { ...STARS.exam, at: BEATS.exam.close - 0.1, ease: linear, spot: lens, zoom: 1.04 },
+    {
+      ...STARS.first,
+      at: BEATS.end - 0.4,
+      ease: lean(1.5, 1.7),
+      spot: [end.x, end.y],
+      zoom: pick(19, 17) / EDGE,
+    },
+  ];
+
+  cameras.set(cut + lang, keys);
+  return keys;
+}

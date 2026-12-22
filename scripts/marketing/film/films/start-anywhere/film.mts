@@ -1,0 +1,81 @@
+/* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
+/** "Start anywhere": one camera move from a question to a sky of everything you could learn, and back into a lesson. */
+import { type Film, type Lang, type Moment, type Picture, type Shot } from "../../stage.mts";
+import { look, ramp } from "../../start-anywhere/camera.mts";
+import { dot, drawing, rim } from "../../start-anywhere/lens.mts";
+import { atlas } from "./atlas.mts";
+import { BEATS } from "./beats.mts";
+import { captions, ending, goal, lines, mark, plan } from "./cards.mts";
+import { camera } from "./flight.mts";
+import { lensAt, you } from "./learner.mts";
+
+/** How long the shutter stays open, in beats. */
+const SHUTTER = 0.055;
+
+const presses = (lang: Lang) => [
+  BEATS.build,
+  BEATS.start,
+  ...BEATS.scale.taps,
+  BEATS.scale.split,
+  ...BEATS.talk.taps[lang],
+  BEATS.exam.tap,
+  BEATS.end,
+  BEATS.end + 2,
+  BEATS.end + 4,
+];
+
+function draw(now: Moment): Picture {
+  const { beat, lang, pick } = now;
+  const keys = camera(now);
+  const view = look(now, keys, beat);
+  const { lens, lesson } = lensAt(now, view);
+  const finished = beat >= BEATS.end - 0.6;
+  // While the whole sky falls into it, the sky is the dot.
+  const hidden = beat > BEATS.exam.close + 0.9 && !finished;
+  const pulse = 1 + 0.1 * Math.sin((beat / 2) * Math.PI) * Number(beat < BEATS.out);
+  const size = (lesson ? pick(24, 25) : pick(17, 19)) * pulse;
+
+  const learner = [
+    lesson ? rim(now, lens, ramp(beat, lesson.right, lesson.right + 0.9)) : "",
+    hidden ? "" : dot(you(now, view, lens, lesson), beat, presses(lang), size),
+    finished ? mark(now) : "",
+  ];
+
+  return {
+    layers: [
+      drawing(now, "map", atlas(now, { before: look(now, keys, beat - SHUTTER), lens, view })),
+      ...lines(now, view),
+      ...goal(now),
+      ...plan(now),
+      ...(lens.open > 0 ? (lesson?.layers(now, lens) ?? []) : []),
+      ...captions(now),
+      ...ending(now),
+      drawing(now, "you", learner.join("")),
+    ],
+  };
+}
+
+/** Named stretches of the one move, so a cue or a draft can start from any of them. */
+const stretches = [
+  ["question", 0],
+  ["out", BEATS.out],
+  ["sky", BEATS.sky],
+  ["goal", BEATS.goal],
+  ["path", BEATS.path],
+  ["plan", 34],
+  ["dive", 40],
+  ["scale", 43],
+  ["talk", 52],
+  ["exam", 61],
+  ["back", 66],
+  ["end", BEATS.end],
+] as const;
+
+const shots: Shot[] = stretches.map(([name, start], index) => ({
+  beats: (stretches[index + 1]?.[1] ?? BEATS.total) - start,
+  draw: (now) => draw({ ...now, beat: start + now.beat }),
+  name,
+}));
+
+/** @lintignore The renderer imports the film it's asked for. */
+export const film: Film = { bpm: 120, fps: 60, shots };
