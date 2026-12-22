@@ -20,11 +20,12 @@ msgstr ""
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
-msgctxt "kzjD7o"
-msgid "{brand} sees your name and email."
+msgctxt "4L1ktz"
+msgid "{brand} sees your name and email. Adults only."
 msgstr ""
 
 #: src/brands/follow-button.tsx
+#: src/brands/shared-companies-section.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr ""
@@ -474,6 +475,33 @@ msgstr ""
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
+msgstr ""
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr ""
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr ""
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "E11diQ"
+msgid "Stop sharing with {brand}?"
+msgstr ""
+
+#. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
+#: src/brands/shared-companies-section.tsx
+msgctxt "22tIvE"
+msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
+msgstr ""
+
+#. Over the companies the person shares their details with, in Settings, Privacy.
+#: src/brands/shared-companies-section.tsx
+msgctxt "3IInif"
+msgid "Companies"
 msgstr ""
 
 #: src/buddy/buddy-layout.tsx

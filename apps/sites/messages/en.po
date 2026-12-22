@@ -27,6 +27,11 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Products"
 
+#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "Stop sharing with {brand}"
+
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -2043,6 +2048,12 @@ msgstr "Privacy"
 msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Terms"
+
+#. At the foot of a company's page: the page is only for adults.
+#: src/components/site-footer.tsx
+msgctxt "pbV587"
+msgid "Adults only"
+msgstr "Adults only"
 
 #: src/components/site-menu.tsx
 #: src/components/site-palette.tsx

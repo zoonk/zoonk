@@ -86,6 +86,7 @@
     "./_components/subject-label": "./src/_components/subject-label.tsx",
     "./_components/subscribe-gate": "./src/_components/subscribe-gate.tsx",
     "./_components/suggestion": "./src/_components/suggestion.tsx",
+    "./_components/suggestion-focus": "./src/_components/suggestion-focus.ts",
     "./_components/surface": "./src/_components/surface.tsx",
     "./_components/task-close": "./src/_components/task-close.tsx",
     "./_components/task-foot-height": "./src/_components/task-foot-height.tsx",
