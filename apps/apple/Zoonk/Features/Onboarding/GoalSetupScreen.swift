@@ -234,7 +234,8 @@ private struct GoalSteps: View {
         SetupReply(try await store.answer(answer, goalID: goalID, tailor: tailor))
       })
     planFacts = PlanFact.all(
-      of: view.goal, today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
+      of: view.goal, played: PlayedLevel(view.instrument?.value1),
+      today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
   }
 
   private var step: Components.Schemas.PathOnboardingStep {
@@ -410,7 +411,8 @@ private struct GoalSteps: View {
         .onboardingColumn()
       } else if showsOverview {
         GoalOverview(
-          name: view.goal.displayName, kind: GoalOverview.Kind(view.goal.kind.rawValue),
+          name: view.goal.displayName, instrument: view.instrument?.value1,
+          kind: GoalOverview.Kind(view.goal.kind.rawValue),
           guide: view.guide, busy: flow.answers.isWaiting ? overviewPress : nil,
           isDisabled: flow.answers.isWaiting, onPress: pressOverview)
       } else {

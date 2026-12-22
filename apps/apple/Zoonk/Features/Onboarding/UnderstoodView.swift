@@ -149,7 +149,11 @@ struct ReadDraftView: View {
             onPicked: { buddyPicked(understood: understood, guide: guide) }
           ) {
             GoalOverview(
-              name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),
+              name: goal.displayName ?? goal.title,
+              instrument: understood.goals[0].instrumentChoices.first {
+                $0.id == goal.instrument?.value1
+              },
+              kind: GoalOverview.Kind(goal.kind.rawValue),
               guide: guide, busy: creation.isCreating ? pressed : nil, isDisabled: isWaiting,
               error: creation.error,
               onPress: { press in
@@ -190,9 +194,16 @@ struct ReadDraftView: View {
       }
     case .PathGoalUnderstandingInstrument(let instrument):
       InstrumentOutcome(
-        goal: draft.prompt, instrument: instrument.instrument, isStarting: isWaiting,
-        error: creation.error
-      ) {
+        goal: draft.prompt, instrument: instrument.instrument,
+        choices: instrument.instrumentChoices, isStarting: isWaiting, error: creation.error
+      ) { picked in
+        create {
+          try await onboarding.createInstrument(draft: draft, instrument: picked)
+        } then: { goals in
+          onCreated(goals.first, .setup(tailor: false))
+          router.celebrate(goals.missions)
+        }
+      } onStartMusicianship: {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
         } then: { goals in
@@ -301,6 +312,7 @@ private struct UnderstoodCard: View {
   @State private var choosingFocus: VarietyChoice?
   @State private var choosingAim: VarietyChoice?
   @State private var choosingPurpose: VarietyChoice?
+  @State private var choosingInstrument: VarietyChoice?
   @State private var countryAsked: Set<Int> = []
   @State private var edit = RowEdit()
 
@@ -346,6 +358,8 @@ private struct UnderstoodCard: View {
                   choosingCountry = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .languageFocus {
                   choosingFocus = isEditing ? VarietyChoice(goal: index) : nil
+                } else if row.field == .instrument {
+                  choosingInstrument = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .purpose {
                   choosingPurpose = isEditing ? VarietyChoice(goal: index) : nil
                 } else if !row.aimChoices.isEmpty {
@@ -430,6 +444,15 @@ private struct UnderstoodCard: View {
           GoalPurpose.init(rawValue:))
       ) { picked in
         await save(field: .purpose, goal: choice.goal, value: picked.rawValue)
+      }
+      .zoonkSheet()
+    }
+    .sheet(item: $choosingInstrument) { choice in
+      InstrumentChoicesSheet(
+        choices: understood.goals[choice.goal].instrumentChoices,
+        current: rows(goal: choice.goal).first { $0.field == .instrument }?.instrument
+      ) { picked in
+        await save(field: .instrument, goal: choice.goal, value: picked.id.rawValue)
       }
       .zoonkSheet()
     }
@@ -878,6 +901,11 @@ private struct UnderstoodRowView: View {
           // Material that's all gone leaves only its note.
           if !row.value.isEmpty || !row.valueFacts.isEmpty {
             HStack(alignment: .firstTextBaseline) {
+              if let instrument = row.instrument {
+                InstrumentMark(instrument: instrument)
+                  .alignmentGuide(.firstTextBaseline) { $0[.bottom] - $0.height * 0.2 }
+              }
+
               Group {
                 if row.valueFacts.isEmpty { Text(row.value) } else { FactSegments(row.valueFacts) }
               }
@@ -1154,12 +1182,14 @@ private struct ExplainOutcome: View {
   }
 }
 
-/// Playing an instrument needs someone to hear you play, so it's a waitlist for now.
+/// One we don't teach yet: a waitlist, the ones to start instead, and the basics of music.
 private struct InstrumentOutcome: View {
   let goal: String
   let instrument: String
+  let choices: [InstrumentChoice]
   let isStarting: Bool
   let error: GoalError?
+  let onPick: (InstrumentChoice) -> Void
   let onStartMusicianship: () -> Void
 
   @Environment(OnboardingStore.self) private var onboarding
@@ -1173,7 +1203,7 @@ private struct InstrumentOutcome: View {
         .listRowSeparator(.hidden)
 
       OutcomeHeader(
-        systemImage: "guitars",
+        systemImage: "music.note",
         title: Text(
           "We can’t teach \(instrument) yet", tableName: "Onboarding",
           comment:
@@ -1182,6 +1212,12 @@ private struct InstrumentOutcome: View {
         description: Text(
           "You can start with the basics of music today: reading notes, rhythm and training your ear.",
           tableName: "Onboarding", comment: "Why playing an instrument is a waitlist for now"))
+
+      if !choices.isEmpty {
+        InstrumentPicks(choices: choices, pick: onPick)
+          .disabled(isStarting)
+          .listRowSeparator(.hidden)
+      }
 
       Section {
         switch waitlist {
