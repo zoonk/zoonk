@@ -17,6 +17,7 @@ import {
 import { homedir } from "node:os";
 import path from "node:path";
 import { openExclusiveLock, tryExclusiveLock } from "../../../scripts/dev/exclusive-lock.mts";
+import { projectContract } from "../../api/contract/project.mts";
 import {
   API_CLIENT_READY_FILE,
   type GenerateCallback,
@@ -40,7 +41,7 @@ function defaultPaths(rootDirectory = appleDirectory) {
 
   return {
     configPath: path.join(sourcesDirectory, "openapi-generator-config.yaml"),
-    documentPath: path.join(sourcesDirectory, "openapi.json"),
+    contractPath: path.resolve(rootDirectory, "../api/contract/openapi.json"),
     generatedDirectory: path.join(apiDirectory, "Generated"),
     generatorDirectory: path.join(rootDirectory, "ZoonkAPIGenerator"),
     stampPath: path.join(apiDirectory, ".generated-hash"),
@@ -49,6 +50,10 @@ function defaultPaths(rootDirectory = appleDirectory) {
 
 function hashBytes(bytes: Buffer): string {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+function readAppleContract(contractPath: string): Buffer {
+  return Buffer.from(projectContract(readFileSync(contractPath, "utf8"), "apple"));
 }
 
 function computeApiClientHash({
@@ -167,15 +172,15 @@ type EnsureApiClientResult = {
 };
 
 /**
- * Ensures `apps/apple/ZoonkAPI/Generated/*.swift` matches `openapi.json`,
+ * Ensures `apps/apple/ZoonkAPI/Generated/*.swift` matches the API contract,
  * `openapi-generator-config.yaml`, and `ZoonkAPIGenerator`, reusing a shared content-hash cache
  * across worktrees so fresh checkouts skip both building and running `swift-openapi-generator`.
  */
 export function ensureApiClient({
   cacheBaseDirectory = apiClientCacheDirectory,
   configPath = defaultPaths().configPath,
+  contractPath = defaultPaths().contractPath,
   deterministicTimes,
-  documentPath = defaultPaths().documentPath,
   environment = process.env,
   generate,
   generatedDirectory = defaultPaths().generatedDirectory,
@@ -186,8 +191,8 @@ export function ensureApiClient({
 }: {
   cacheBaseDirectory?: string;
   configPath?: string;
+  contractPath?: string;
   deterministicTimes?: boolean;
-  documentPath?: string;
   environment?: Record<string, string | undefined>;
   generate?: GenerateCallback;
   generatedDirectory?: string;
@@ -198,7 +203,7 @@ export function ensureApiClient({
 } = {}): EnsureApiClientResult {
   const buildVersion = xcodeBuild ?? readXcodeBuildVersion() ?? "unknown";
   const toolHash = computeToolHash({ generatorDirectory, xcodeBuild: buildVersion });
-  const documentBytes = readFileSync(documentPath);
+  const documentBytes = readAppleContract(contractPath);
   const configBytes = readFileSync(configPath);
   const inputHash = computeApiClientHash({ configBytes, documentBytes, toolHash });
   const useDeterministicTimes = deterministicTimes ?? Boolean(environment.CI);
@@ -271,7 +276,7 @@ export function syncCachedApiClient({
 
   const paths = defaultPaths(appleRoot);
 
-  if (!existsSync(paths.documentPath) || !existsSync(paths.configPath)) {
+  if (!existsSync(paths.contractPath) || !existsSync(paths.configPath)) {
     return false;
   }
 
@@ -282,7 +287,7 @@ export function syncCachedApiClient({
 
   const inputHash = computeApiClientHash({
     configBytes: readFileSync(paths.configPath),
-    documentBytes: readFileSync(paths.documentPath),
+    documentBytes: readAppleContract(paths.contractPath),
     toolHash,
   });
 

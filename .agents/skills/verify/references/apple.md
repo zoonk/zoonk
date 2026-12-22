@@ -70,4 +70,4 @@ For each screen or flow the change touches: requests on first open, on return an
 
 ## Generated API client
 
-The app imports the local `apps/apple/ZoonkAPI` package. Its generator inputs live in `apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json` and `openapi-generator-config.yaml`; regenerate the contract with `pnpm openapi:generate`. Include the package sources in Apple formatting checks.
+The app imports the local `apps/apple/ZoonkAPI` package. Its generator inputs are the API's contract, `apps/api/contract/openapi.json`, and `apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml`; regenerate the contract with `pnpm openapi:generate`. Include the package sources in Apple formatting checks.

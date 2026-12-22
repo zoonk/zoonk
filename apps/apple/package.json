@@ -3,17 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "i18n:lint": "eloqnt lint --strict",
     "i18n:sync": "node scripts/check-strings.mts --write",
-    "i18n": "translate-aligned --prepare i18n:sync",
     "palette": "node scripts/generate-palette.mts",
     "typecheck": "tsrs --noEmit"
   },
   "devDependencies": {
-    "@eloqnt/cli": "catalog:",
-    "@eloqnt/format-apple-xcstrings": "catalog:",
     "@types/node": "catalog:",
-    "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "typescript": "catalog:"
   }

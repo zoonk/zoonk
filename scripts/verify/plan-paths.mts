@@ -7,7 +7,7 @@ const TRANSLATED =
   /\bt\(|\buse(?:Extracted|Translations)\(|\bgetExtracted\(|\bString\(localized:|\bstringResource\(|\bR\.string\./u;
 
 const CATALOG = /(?:\/messages\/[\w-]+\.po|\.xcstrings|\/res\/values[\w-]*\/strings[\w-]*\.xml)$/u;
-const CONTRACT = /^apps\/api\/src\/(?:lib\/openapi\/|app\/.*\/route\.ts$)/u;
+const CONTRACT = /^apps\/api\/(?:contract\/|src\/lib\/openapi\/|src\/app\/.*\/route\.ts$)/u;
 
 export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] {
   const added = input.files.flatMap((file) =>
@@ -61,7 +61,7 @@ function e2eChecks(paths: string[]): PlannedCheck[] {
   });
 }
 
-/** A contract change reaches both apps through the clients `openapi:generate` writes. */
+/** A contract change reaches both apps through the clients their builds generate from it. */
 function nativeChecks(paths: string[]): PlannedCheck[] {
   const built = paths.filter((path) => !/\.mdx?$/u.test(path));
   const contract = paths.some((path) => CONTRACT.test(path));
@@ -123,9 +123,14 @@ function translationChecks(
     ...added.filter(({ text }) => TRANSLATED.test(text)).map(({ path }) => path),
   ]);
 
+  // The native apps' translations live in the shared package.
+  const owners = [...copy].map((path) =>
+    path.replace(/^apps\/(?:android|apple)\//u, "packages/i18n/"),
+  );
+
   return input.workspaces
     .filter((workspace) => workspace.scripts.includes("i18n:lint"))
-    .filter((workspace) => [...copy].some((path) => path.startsWith(`${workspace.dir}/`)))
+    .filter((workspace) => owners.some((path) => path.startsWith(`${workspace.dir}/`)))
     .map((workspace) =>
       check(
         `i18n:${workspace.name}`,

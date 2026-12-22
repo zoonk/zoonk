@@ -30,17 +30,11 @@
       "project": ["src/**/*.{ts,tsx}!"]
     },
     "apps/android": {
-      "entry": [
-        ".eloqnt/config.ts",
-        ".eloqnt/android-xml.ts",
-        "scripts/sandbox/sandbox-page.mts",
-        "scripts/with-emulator.mts"
-      ],
-      "project": [".eloqnt/**/*.ts", "scripts/**/*.mts", "!scripts/run-emulator.mts"]
+      "entry": ["scripts/sandbox/sandbox-page.mts", "scripts/with-emulator.mts"],
+      "project": ["scripts/**/*.mts", "!scripts/run-emulator.mts"]
     },
     "apps/apple": {
-      "entry": [".eloqnt/config.ts"],
-      "ignoreDependencies": ["@eloqnt/format-apple-xcstrings"],
+      "entry": ["scripts/add-translations.mts!"],
       "project": ["!scripts/run-simulator.mts"]
     },
     "apps/api": {
@@ -67,7 +61,11 @@
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
     "packages/i18n": {
-      "entry": ["src/translations/{align,check-cli,extract-all,space-catalogs}.ts!"]
+      "entry": [
+        ".eloqnt/config.ts",
+        "src/native/generate.ts!",
+        "src/translations/{align,check-cli,extract-cli,space-catalogs}.ts!"
+      ]
     },
     "packages/ai": {
       "entry": ["scripts/*.ts!"],

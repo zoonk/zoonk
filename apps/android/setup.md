@@ -97,15 +97,7 @@ The theme (`ui/theme`), shared pieces (`ui/components`), formatters (`ui/format`
 
 Where copy goes is in [AGENTS.md](AGENTS.md#localization-contract); Android resources are explicit, never extracted from Kotlin.
 
-```sh
-pnpm --filter android i18n        # Translate missing/changed copy and prune removed entries
-pnpm --filter android i18n:prune  # After deleting English strings, prune every locale offline
-pnpm --filter android i18n:lint   # Check translations and generated catalogs without writing
-```
-
-Root `pnpm i18n` includes Android. For targeted retranslation, add `--id navigation_today`. Translation uses the shared Codex CLI configuration; CI validates committed translations without model credentials.
-
-`i18n` first fills missing translations with existing translations of the same English from any catalog; Eloqnt translates the rest and owns target XML and fingerprint comments. Hand-edit a translation only as the reported last resort the [translation rules](../../.agents/guides/translations.md) allow. After checking it against the current English, run `pnpm --filter android i18n:accept --locale pt --id navigation_today` to re-fingerprint just those ids in those locales, then `pnpm --filter android i18n:lint`, which still fails every other stale translation. Supported locales live in [locale.ts](../../packages/utils/src/locale.ts). The [codec](scripts/i18n/tracked-android-xml.mts) and [Compose lint rule](lint-checks/src/main/kotlin/com/zoonk/lint/HardcodedComposeTextDetector.kt) define freshness and hardcoded-text checks. Custom composables should use the text parameter names recognized by that rule; dynamic/API text still needs human review.
+Translations live with every other app's, in gettext catalogs; the [translation rules](../../.agents/guides/translations.md) say how to add and fix one. `:core:resources` generates `values-<code>/` from them as it builds (`packages/i18n/src/native/generate.ts`, run with Node, so a fresh checkout needs `pnpm install` before Gradle). To read the generated files, run `./gradlew :core:resources:generateDebugTranslations` and look in the module's `build/generated/res`. Supported locales live in [locale.ts](../../packages/utils/src/locale.ts), and the [Compose lint rule](lint-checks/src/main/kotlin/com/zoonk/lint/HardcodedComposeTextDetector.kt) defines the hardcoded-text check. Custom composables should use the text parameter names recognized by that rule; dynamic/API text still needs human review.
 
 ## Releasing to Play
 
