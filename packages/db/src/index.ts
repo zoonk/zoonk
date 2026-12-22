@@ -34,6 +34,7 @@ export type {
   Attempt,
   BrandBillNoticeKind,
   BrandChargeKind,
+  BrandClaimProof,
   BrandDomain,
   BrandHold,
   BrandPage,
@@ -171,6 +172,7 @@ export {
 
 export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
 export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
+export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
 export type { CourseChapterWhereInput } from "./generated/prisma/models/CourseChapter";
@@ -188,6 +190,7 @@ export type { ProductWhereInput } from "./generated/prisma/models/Product";
 export type { SourceGetPayload } from "./generated/prisma/models/Source";
 export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
 export type { StepWhereInput } from "./generated/prisma/models/Step";
+export type { SubscriptionWhereInput } from "./generated/prisma/models/Subscription";
 
 // Historical mock writing charges remain in the ledger and still count toward actual spend.
 const { mockQuestions: _retiredMockQuestions, ...USAGE_KINDS } = StoredUsageKind;

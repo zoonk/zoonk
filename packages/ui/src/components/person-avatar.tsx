@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 
 type Person = { image?: string | null; name?: string | null };
 
@@ -16,20 +16,20 @@ function initialsOf(name: string | null | undefined): string {
 }
 
 /** A person's mark wherever they're listed or named: their photo, or their initials. */
-export function AdminUserAvatar({
+export function PersonAvatar({
   className,
   size = "sm",
-  user,
+  person,
 }: {
   className?: string;
   size?: "default" | "sm";
-  user: Person | null | undefined;
+  person: Person | null | undefined;
 }) {
   return (
     <Avatar aria-hidden="true" className={className} size={size}>
-      {user?.image ? <AvatarImage alt="" src={user.image} /> : null}
+      {person?.image ? <AvatarImage alt="" src={person.image} /> : null}
       <AvatarFallback className="text-2xs font-medium group-data-[size=default]/avatar:text-xs">
-        {initialsOf(user?.name)}
+        {initialsOf(person?.name)}
       </AvatarFallback>
     </Avatar>
   );

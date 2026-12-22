@@ -26,6 +26,7 @@ export type StaffWrite = {
     | "rewriteReviewFlag"
     | "setAnalyticsDisabled"
     | "setMissingAudio"
+    | "settleBrandClaim"
     | "unbanUser"
     | "unsubscribeNewsletter";
 } & Record<string, boolean | number | string | null | undefined>;

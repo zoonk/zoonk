@@ -85,8 +85,7 @@ export async function checkWebProof(input: { domain: string; method: string; tok
       target.protocol === "https:" &&
       !target.port &&
       [domain, `www.${domain}`].includes(target.hostname) &&
-      !target.search &&
-      target.pathname === new URL(name).pathname,
+      (method === "tag" || (!target.search && target.pathname === new URL(name).pathname)),
     deadlineMs: 6000,
     maxBytes: method === "file" ? FILE_BYTES : PAGE_BYTES,
   });

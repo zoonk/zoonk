@@ -1,4 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { getTodayBrandNews } from "@zoonk/core/brands/following/list-followed-brands";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
@@ -21,9 +22,11 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { BrandNews } from "../brands/brand-row";
 import { AuthGatePage } from "../components/auth-gate";
 import { LessonPlayerPreload } from "../explain/lazy-lesson-player";
 import { LearnNotFound } from "../frame/learn-not-found";
+import { getAppLocale } from "../i18n/locale";
 import { type RouteProps } from "../i18n/route-props";
 import { getMenu } from "../lib/menu";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
@@ -192,9 +195,10 @@ async function TodayContent({ searchParams }: Pick<RouteProps, "searchParams">) 
 
   const unfinishedGoal = getUnfinishedOnboardingDraft();
 
-  const [result, reminderGoal] = await Promise.all([
+  const [result, reminderGoal, brandNews] = await Promise.all([
     loadTodayScreen(),
     findReminderGoal(query.goal),
+    getAppLocale().then((language) => getTodayBrandNews({ language })),
   ]);
 
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
@@ -253,6 +257,7 @@ async function TodayContent({ searchParams }: Pick<RouteProps, "searchParams">) 
         <LazyTodayClient
           banner={reminder}
           data={result.data}
+          news={brandNews && <BrandNews brand={brandNews} />}
           key={today.goal.id}
           readAt={result.readAt}
           unfinishedGoal={unfinished}

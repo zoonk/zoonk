@@ -11,6 +11,7 @@
     "./auth-secret": "./src/auth-secret.ts",
     "./available-username": "./src/available-username.ts",
     "./brand-access-contract": "./src/brand-access-contract.ts",
+    "./brand-claim-emails": "./src/brand-claim-emails.ts",
     "./certificate-issuance": "./src/certificate-issuance.ts",
     "./cli-login-contract": "./src/cli-login-contract.ts",
     "./client": "./src/client.ts",
