@@ -10,7 +10,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import { type InstrumentEar, openInstrumentEar } from "./instrument-ear";
 import { keepListened } from "./microphone-note";
 import { createPlaySession } from "./play-session";
-import { type PlayWork, newPlayWork } from "./play-work";
+import { type PlayWork, countMarks, newPlayWork } from "./play-work";
 import { keepTuned, needsTuning } from "./tuned-on-device";
 import { useInstrumentSound } from "./use-instrument-sound";
 import { isRunningStage, useRunningSet } from "./use-running-set";
@@ -55,6 +55,12 @@ export function usePlaySet({
   /** Counts starts, so a microphone that opens after the learner left is closed at once. */
   const starts = useRef(0);
   const { listened, marks, part, stage, transpose } = snapshot;
+
+  // The lesson first opens from what the server holds, then from what this device kept and hadn't sent.
+  if (stage === "idle" && countMarks(work) > countMarks(snapshot)) {
+    setSession(openSession(work));
+  }
+
   const isAlongToTheEnd = snapshot.isAlong && !snapshot.listensNext;
   const isRunning = useRunningSet({ onHide: () => pause(), session, stage });
 

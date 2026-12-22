@@ -1,3 +1,4 @@
+import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -39,8 +40,11 @@ const oneNote = {
 
 const lesson = buildLesson([activityStep({ content: oneNote })]);
 
-function openSet(adapters = buildAdapters(lesson)) {
-  return renderLessonPlayer({ adapters, children: <LessonPlayerShell />, lesson });
+function openSet({
+  adapters = buildAdapters(lesson),
+  place,
+}: { adapters?: ReturnType<typeof buildAdapters>; place?: LessonPlaceInput["place"] } = {}) {
+  return renderLessonPlayer({ adapters, children: <LessonPlayerShell />, lesson, place });
 }
 
 /** A silent microphone, so nothing here depends on the machine's own. */
@@ -157,7 +161,7 @@ describe("a set on a real instrument", () => {
     const adapters = buildAdapters(lesson);
     const { checkStep } = adapters;
     const send = vi.fn(checkStep).mockRejectedValueOnce(new Error("offline"));
-    openSet({ ...adapters, checkStep: send });
+    openSet({ adapters: { ...adapters, checkStep: send } });
     await press("Start");
 
     await expect
@@ -170,5 +174,35 @@ describe("a set on a real instrument", () => {
 
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.lastCall?.[0].answer).toStrictEqual(send.mock.calls[0]?.[0].answer);
+  });
+
+  it("opens on what was played offline, which only this device holds", async () => {
+    vi.spyOn(navigator.mediaDevices, "getUserMedia").mockRejectedValue(
+      new DOMException("Refused", "NotAllowedError"),
+    );
+
+    const updateLessonPlace = vi.fn((_input: LessonPlaceInput) => Promise.resolve(null));
+    const checkStep = vi.fn(() => Promise.reject(new Error("offline")));
+
+    const offline = openSet({ adapters: buildAdapters(lesson, { checkStep, updateLessonPlace }) });
+
+    await press("Start");
+
+    await expect
+      .element(page.getByRole("button", { exact: true, name: "Try again" }), { timeout: 10_000 })
+      .toBeVisible();
+
+    offline.unmount();
+
+    const places = updateLessonPlace.mock.calls.map(([input]) => input.place);
+    openSet({
+      adapters: buildAdapters(lesson, {
+        updateLessonPlace: () => Promise.resolve({ status: "updated" }),
+      }),
+      place: places.find(({ view }) => view === "exercise"),
+    });
+
+    await expect.element(page.getByRole("heading", { name: "You played along" })).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Again" })).toBeEnabled();
   });
 });
