@@ -2,6 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { codeLanguageCatalog } from "@zoonk/core/library/activities/programs/program-languages";
+import { createBrandOpenAPIDocument } from "../src/lib/brand-tools/brand-openapi";
+import { createCliManifest } from "../src/lib/brand-tools/cli-manifest";
 import { createOpenAPIDocument } from "../src/lib/openapi/create-document";
 import { prepareNativeEnums } from "./native-enum-tags";
 
@@ -29,6 +31,18 @@ function serializeOpenAPIDocument(platform: keyof typeof OPENAPI_ARTIFACT_PATHS)
   return `${JSON.stringify(document, null, 2)}\n`;
 }
 
+/** The companies' API and what's made from it: their docs publish the document, and their CLI reads its commands. */
+const BRAND_ARTIFACTS = [
+  {
+    create: createBrandOpenAPIDocument,
+    path: resolve(import.meta.dirname, "../../brands/public/docs/openapi.json"),
+  },
+  {
+    create: createCliManifest,
+    path: resolve(import.meta.dirname, "../../cli/src/brand-commands.json"),
+  },
+];
+
 async function checkArtifact(path: string, expected: string) {
   const current = await readFile(path, "utf8").catch(() => null);
 
@@ -49,8 +63,16 @@ async function main() {
     ];
   });
 
+  const brandArtifacts = BRAND_ARTIFACTS.map(({ create, path }) => ({
+    content: `${JSON.stringify(create(), null, 2)}\n`,
+    path,
+  }));
+
   const save = process.argv.includes("--check") ? checkArtifact : writeFile;
-  await Promise.all(artifacts.map(({ content, path }) => save(path, content)));
+
+  await Promise.all(
+    [...artifacts, ...brandArtifacts].map(({ content, path }) => save(path, content)),
+  );
 }
 
 await main();

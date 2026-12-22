@@ -5,8 +5,9 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { countFinishedLessons } from "./_utils/finished-lessons";
 import { namedPeople } from "./_utils/named-people";
+import { type PersonLearning, listLearning } from "./_utils/person-learning";
 
-export type PersonLearning = { done: number; id: string; title: string; total: number };
+export type { PersonLearning } from "./_utils/person-learning";
 
 export type BrandPersonDetail = {
   email: string;
@@ -20,41 +21,6 @@ export type BrandPersonDetail = {
   /** The last thing they asked the company for, in their words. */
   wants: string | null;
 };
-
-/** How far they are in each thing they learn with the company, never what they know. */
-async function listLearning({
-  organizationId,
-  userId,
-}: {
-  organizationId: string;
-  userId: string;
-}): Promise<PersonLearning[]> {
-  const goals = await prisma.goal.findMany({
-    include: {
-      plan: {
-        include: {
-          items: {
-            select: { status: true },
-            where: { kind: "lesson", status: { not: "skipped" } },
-          },
-        },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
-    where: { organizationId, userId },
-  });
-
-  return goals.map(({ displayName, id, plan }) => {
-    const items = plan?.items ?? [];
-
-    return {
-      done: items.filter((item) => item.status !== "todo").length,
-      id,
-      title: displayName,
-      total: items.length,
-    };
-  });
-}
 
 /**
  * One person who accepted what the company sees. Anyone else, another company's people included, is
