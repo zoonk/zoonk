@@ -1626,6 +1626,11 @@ msgid "You keep it until {date}. After that, new lessons use each learner’s ow
 msgstr "You keep it until {date}. After that, new lessons use each learner’s own plan."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "KiHDv6"
+msgid "Keep subscription"
+msgstr "Keep subscription"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
 msgstr "Cancel your subscription?"
@@ -1651,9 +1656,9 @@ msgid "Next, you’ll add a record where you manage this domain."
 msgstr "Next, you’ll add a record where you manage this domain."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "08pI-O"
-msgid "Use {domain} for your page?"
-msgstr "Use {domain} for your page?"
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
+msgstr "Use this domain for your page?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "L1WmMM"
@@ -1661,19 +1666,24 @@ msgid "Links to it stop working. Your zoonk.app address stays."
 msgstr "Links to it stop working. Your zoonk.app address stays."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8AnV-O"
-msgid "Stop using {domain}?"
-msgstr "Stop using {domain}?"
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Stop using this domain?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "g8v2rA"
-msgid "The file has names and emails. You can download it for an hour."
-msgstr "The file has names and emails. You can download it for an hour."
+msgctxt "x_aeEl"
+msgid "You can download the file for an hour."
+msgstr "You can download the file for an hour."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8lCWlw"
-msgid "{count, plural, one {Download # person?} other {Download # people?}}"
-msgstr "{count, plural, one {Download # person?} other {Download # people?}}"
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, one {# person} other {# people}}"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "sSu6hm"
+msgid "Download names and emails?"
+msgstr "Download names and emails?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "O371c_"
