@@ -365,7 +365,17 @@ export const en: LanguageWords = {
     guitar: { aliases: ["acoustic guitar", "electric guitar", "classical guitar"], name: "Guitar" },
     mandolin: { aliases: [], name: "Mandolin" },
     oboe: { aliases: [], name: "Oboe" },
-    piano: { aliases: ["keyboard", "electric piano", "digital piano"], name: "Piano" },
+    piano: {
+      aliases: [
+        "keyboard",
+        "electric piano",
+        "digital piano",
+        "grand piano",
+        "upright piano",
+        "electronic keyboard",
+      ],
+      name: "Piano",
+    },
     piccolo: { aliases: ["piccolo flute"], name: "Piccolo" },
     sopranoSax: { aliases: ["soprano saxophone"], name: "Soprano sax" },
     tenorSax: { aliases: ["tenor saxophone"], name: "Tenor sax" },
@@ -375,7 +385,7 @@ export const en: LanguageWords = {
     ukulele: { aliases: ["uke", "ukelele"], name: "Ukulele" },
     viola: { aliases: [], name: "Viola" },
     violin: { aliases: ["fiddle"], name: "Violin" },
-    voice: { aliases: ["sing", "voice", "vocals"], name: "Singing" },
+    voice: { aliases: ["sing", "voice", "vocals", "vocal"], name: "Singing" },
   },
   lessons: {
     "amazing-grace": {

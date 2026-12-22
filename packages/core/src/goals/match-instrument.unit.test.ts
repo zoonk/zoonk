@@ -30,6 +30,27 @@ describe(matchInstrument, () => {
     );
   });
 
+  it("reads the bare word people type as the instrument most of them mean", () => {
+    const typed = [
+      ["de", "Flöte", "flute"],
+      ["en", "keyboard", "piano"],
+      ["es", "flauta", "flute"],
+      ["it", "flauto", "flute"],
+      ["pt", "contrabaixo", "bassGuitar"],
+      ["pt", "flauta", "flute"],
+      ["tr", "org", "piano"],
+    ] as const;
+
+    expect(typed.map(([language, text]) => matchInstrument({ language, text })?.id)).toStrictEqual(
+      typed.map((row) => row[2]),
+    );
+  });
+
+  it("knows a word names something else where the learner lives, whatever it is elsewhere", () => {
+    expect(matchInstrument({ language: "pt", text: "viola" })).toBeNull();
+    expect(matchInstrument({ language: "es", text: "viola" })?.id).toBe("viola");
+  });
+
   it("offers every instrument it teaches once", () => {
     const ids = listInstrumentChoices("en").map(({ id }) => id);
 

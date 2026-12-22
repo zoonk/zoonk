@@ -349,7 +349,7 @@ export const ja: LanguageWords = {
     ukulele: { aliases: [], name: "ウクレレ" },
     viola: { aliases: ["ビオラ"], name: "ヴィオラ" },
     violin: { aliases: ["ヴァイオリン"], name: "バイオリン" },
-    voice: { aliases: ["歌う", "ボーカル", "声楽", "ボイストレーニング"], name: "歌" },
+    voice: { aliases: ["歌う", "ボーカル", "声楽", "ボイストレーニング", "歌唱"], name: "歌" },
   },
   lessons: {
     "amazing-grace": {

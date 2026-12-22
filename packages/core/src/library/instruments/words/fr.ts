@@ -369,10 +369,10 @@ export const fr: LanguageWords = {
     altoSax: { aliases: ["sax alto", "sax", "saxo", "saxophone"], name: "Saxophone alto" },
     bassGuitar: { aliases: ["guitare basse", "basse électrique"], name: "Basse" },
     bassoon: { aliases: [], name: "Basson" },
-    cello: { aliases: [], name: "Violoncelle" },
+    cello: { aliases: ["cello"], name: "Violoncelle" },
     clarinet: { aliases: [], name: "Clarinette" },
     doubleBass: { aliases: [], name: "Contrebasse" },
-    flute: { aliases: ["traversière"], name: "Flûte traversière" },
+    flute: { aliases: ["traversière", "flûte"], name: "Flûte traversière" },
     frenchHorn: { aliases: ["cor", "cor français"], name: "Cor d’harmonie" },
     guitar: {
       aliases: ["guitare acoustique", "guitare électrique", "guitare classique", "guitare folk"],

@@ -369,7 +369,10 @@ export const it: LanguageWords = {
     cello: { aliases: ["cello"], name: "Violoncello" },
     clarinet: { aliases: [], name: "Clarinetto" },
     doubleBass: { aliases: [], name: "Contrabbasso" },
-    flute: { aliases: ["flauto traversiere", "flauto da concerto"], name: "Flauto traverso" },
+    flute: {
+      aliases: ["flauto traversiere", "flauto da concerto", "flauto"],
+      name: "Flauto traverso",
+    },
     frenchHorn: { aliases: ["corno"], name: "Corno francese" },
     guitar: {
       aliases: ["chitarra acustica", "chitarra elettrica", "chitarra classica"],

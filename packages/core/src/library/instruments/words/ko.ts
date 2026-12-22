@@ -322,7 +322,7 @@ export const ko: LanguageWords = {
     ukulele: { aliases: ["우크렐레"], name: "우쿨렐레" },
     viola: { aliases: [], name: "비올라" },
     violin: { aliases: [], name: "바이올린" },
-    voice: { aliases: ["노래하기", "보컬", "성악"], name: "노래" },
+    voice: { aliases: ["노래하기", "보컬", "성악", "노래 부르기"], name: "노래" },
   },
   lessons: {
     "amazing-grace": {

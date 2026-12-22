@@ -314,7 +314,7 @@ export const tr: LanguageWords = {
     },
     mandolin: { aliases: [], name: "Mandolin" },
     oboe: { aliases: [], name: "Obua" },
-    piano: { aliases: ["klavye", "dijital piyano"], name: "Piyano" },
+    piano: { aliases: ["klavye", "dijital piyano", "org", "elektronik org"], name: "Piyano" },
     piccolo: { aliases: ["pikolo"], name: "Pikolo flüt" },
     sopranoSax: { aliases: ["soprano saksofon"], name: "Soprano saksafon" },
     tenorSax: { aliases: ["tenor saksofon"], name: "Tenor saksafon" },

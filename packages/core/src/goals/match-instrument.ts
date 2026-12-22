@@ -29,13 +29,25 @@ const MOST_PLAYED: readonly InstrumentId[] = [
 
 const OFFERED = [...new Set([...MOST_PLAYED, ...instrumentIdSchema.options])];
 
+/** Another language's name for one of ours that people who use this language say for something else. */
+const MEANS_SOMETHING_ELSE: Partial<Record<SupportedLocale, readonly string[]>> = {
+  de: ["alto"],
+  en: ["alto"],
+  es: ["alto"],
+  it: ["alto"],
+  pt: ["alto", "viola"],
+};
+
 type TaughtInstrument = InstrumentChoice & {
   /** Its name and what people type for it, as `toKey` writes them. */
   keys: ReadonlySet<string>;
 };
 
+/** Turkish has a dotless i, whose capital is the letter every other language writes as "I". */
 function toKey(text: string): string {
-  return normalizeString(text.normalize("NFKC")).replaceAll(/[^\p{L}\p{M}\p{N}]/gu, "");
+  return normalizeString(text.normalize("NFKC"))
+    .replaceAll("ı", "i")
+    .replaceAll(/[^\p{L}\p{M}\p{N}]/gu, "");
 }
 
 function readTaught(locale: SupportedLocale): TaughtInstrument[] {
@@ -112,10 +124,9 @@ export function matchInstrument({
     listTaught(locale).flatMap(({ id, keys }) => (keys.has(named) ? [id] : []));
 
   const inOwn = namedIn(own);
+  const elsewhere = MEANS_SOMETHING_ELSE[own]?.includes(named) ? [] : SUPPORTED_LOCALES;
 
-  const found = new Set(
-    inOwn.length > 0 ? inOwn : SUPPORTED_LOCALES.flatMap((locale) => namedIn(locale)),
-  );
+  const found = new Set(inOwn.length > 0 ? inOwn : elsewhere.flatMap((locale) => namedIn(locale)));
 
   const [id] = found;
 
