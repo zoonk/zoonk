@@ -1,0 +1,112 @@
+/* A plan's card on a pricing page: straight, since people read it closely. */
+.st-plan {
+  position: relative;
+  z-index: 3;
+  padding: calc(40 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  @media (width < 64rem) {
+    padding: 28px 24px;
+    border-radius: 30px;
+  }
+}
+
+.st-pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+
+  & h2 {
+    font-size: max(26px, calc(36 * var(--u)));
+    line-height: 1.1;
+    font-weight: 730;
+    letter-spacing: -0.05em;
+
+    @media (width < 64rem) {
+      font-size: 34px;
+    }
+  }
+}
+
+.st-price {
+  --price: calc(110 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  column-gap: 14px;
+  margin-top: calc(24 * var(--u));
+
+  &[data-long] {
+    --price: calc(78 * var(--u));
+    flex-wrap: wrap;
+  }
+
+  @media (width < 64rem) {
+    --price: 84px;
+    margin-top: 20px;
+
+    &[data-long] {
+      --price: 60px;
+    }
+  }
+
+  & .st-price-amount {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--price) * 0.07);
+  }
+
+  & i {
+    margin-top: calc(var(--price) * 0.1);
+    font-style: normal;
+    font-size: calc(var(--price) * 0.28);
+    line-height: 1;
+    font-weight: 660;
+    letter-spacing: -0.04em;
+  }
+
+  & b {
+    font-size: var(--price);
+    line-height: 1;
+    font-weight: 730;
+    letter-spacing: -0.07em;
+  }
+
+  & .st-price-per {
+    padding-bottom: calc(var(--price) * 0.14);
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--st-muted);
+  }
+}
+
+.st-plan-inc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: calc(32 * var(--u));
+  font-size: max(16px, calc(18 * var(--u)));
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+
+  & svg {
+    color: var(--st-accent);
+    stroke-width: 2.75;
+  }
+
+  & > .st-psum {
+    font-weight: 660;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+    font-size: 17px;
+  }
+}

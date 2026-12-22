@@ -3,16 +3,12 @@ import {
   getFreeQuestion,
   getMockScoreQuestion,
 } from "@/components/marketing/pages/shared-questions";
-import { JsonLd } from "@/components/public/json-ld";
-import {
-  DISCLOSURE_ANSWER_CLASS,
-  DISCLOSURE_LINK_CLASS,
-  PublicDisclosure,
-} from "@/components/public/public-disclosure";
+import { DISCLOSURE_LINK_CLASS } from "@/components/public/help-link";
 import { PublicQuestions } from "@/components/public/public-questions";
-import { faqJsonLd } from "@/lib/public/structured-data";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@zoonk/ui/components/disclosure";
+import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
@@ -98,7 +94,7 @@ export async function CourseQuestions({ kind }: { kind: CourseKind }) {
 
       <PublicQuestions id="questions-title">
         {questions.map((item, index) => (
-          <PublicDisclosure key={item.id} open={index === 0} summary={item.question}>
+          <Disclosure key={item.id} open={index === 0} summary={item.question}>
             <p className={cn(DISCLOSURE_ANSWER_CLASS, "pr-9")}>
               {item.answer}
               {item.pricing && (
@@ -110,7 +106,7 @@ export async function CourseQuestions({ kind }: { kind: CourseKind }) {
                 </>
               )}
             </p>
-          </PublicDisclosure>
+          </Disclosure>
         ))}
       </PublicQuestions>
     </>

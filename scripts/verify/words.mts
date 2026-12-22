@@ -209,6 +209,7 @@ export function pageKind(app: string, path: string): PageKind {
   }
 
   return app === "blog" ||
+    app === "brands" ||
     (app === "playground" && /^\/design(?:[/?#]|$)/u.test(path)) ||
     (app === "main" && MARKETING_PATH.test(path))
     ? "marketing"

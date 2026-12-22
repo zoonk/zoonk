@@ -1,5 +1,6 @@
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
+import { type FixScope } from "../_utils/fix-scope";
 import {
   type FixUnit,
   type Json,
@@ -10,6 +11,7 @@ import {
 import { type ContentFixEffect } from "../contract";
 import {
   type FieldChange,
+  type FixAudience,
   type FixContext,
   type PlanRoots,
   defineFixHandler,
@@ -24,17 +26,20 @@ import {
 type Loaded = { row: Record<string, Json>; unit: FixUnit; problem?: string; roots?: PlanRoots };
 
 export function sharedRowHandler<Model extends string, Op extends string = "set">(spec: {
+  audience?: FixAudience;
   model: Model;
+  /** The ids the proposer chose inside `fields`, beside the row's own. */
+  named?: (values: Record<string, Json>) => unknown;
   op?: Op;
   table: Sql;
   fields: Record<string, z.ZodType>;
   rules: string;
   effects?: (unit: FixUnit) => ContentFixEffect[];
-  load: (db: TransactionClient, id: string) => Promise<Loaded | null>;
+  load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
   validate?: (
     row: Record<string, Json>,
     next: Record<string, Json>,
-    db: TransactionClient,
+    context: { db: TransactionClient; id: string; scope: FixScope },
   ) => string | null | Promise<string | null>;
   write: (
     tx: TransactionClient,
@@ -56,8 +61,9 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
   async function resolve(
     db: TransactionClient,
     proposed: { model: Model; id: string; set: Record<string, Json> },
+    scope: FixScope,
   ): Promise<Resolution<Stored>> {
-    const loaded = await spec.load(db, proposed.id);
+    const loaded = await spec.load(db, proposed.id, scope);
 
     if (!loaded) {
       return refuse(`No ${spec.model} with id ${proposed.id}.`);
@@ -74,7 +80,12 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
     }
 
     const values = z.record(z.string(), z.json()).parse(parsed.data);
-    const problem = await spec.validate?.(loaded.row, { ...loaded.row, ...values }, db);
+
+    const problem = await spec.validate?.(
+      loaded.row,
+      { ...loaded.row, ...values },
+      { db, id: proposed.id, scope },
+    );
 
     if (problem) {
       return refuse(problem);
@@ -109,7 +120,9 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
         context,
       );
     },
+    audience: spec.audience,
     model: spec.model,
+    named: ({ id, set }) => [id, spec.named?.(set)],
     op: operation,
     planRoots: (stored) => stored.roots,
     proposal: {
@@ -125,7 +138,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
         })),
     },
     resolve,
-    revert: (db, stored) => resolve(db, toRevertedSet(stored)),
+    revert: (db, stored, _context, scope) => resolve(db, toRevertedSet(stored), scope),
     stored: z.object({
       fields: z.array(fieldChangeSchema).min(1),
       id: idSchema,

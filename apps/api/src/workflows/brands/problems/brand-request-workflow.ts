@@ -6,6 +6,7 @@ import { getWorkflowMetadata } from "workflow";
 import { resolveIdentity } from "../../_shared/library-identity";
 import { repeatUntil } from "../../_shared/repeat-until";
 import { waitForMaterialReading } from "../../research/wait-for-material-reading";
+import { holdRequestWorkStep } from "../steps/hold-steps";
 import { startAnswer } from "./start-answer";
 import {
   completeRequestStep,
@@ -30,10 +31,12 @@ type BrandRequestResult = { requestId: string; status: "missing" | "understood" 
  */
 async function findProblem({
   draft,
+  holdId,
   reading,
   workflowRunId,
 }: {
   draft: RequestDraft;
+  holdId: string | null;
   reading: RequestReading;
   workflowRunId: string;
 }): Promise<string | null> {
@@ -52,7 +55,12 @@ async function findProblem({
     const latestId = await readLatestProblemStep(request);
 
     const resolution = await resolveIdentity({
-      analytics: { contentScope: "shared", distinctId: draft.userId, traceId: workflowRunId },
+      analytics: {
+        contentScope: "shared",
+        distinctId: draft.userId,
+        ...(holdId && { holdId }),
+        traceId: workflowRunId,
+      },
       request,
       searchTerms: reading.need.searchTerms,
     });
@@ -81,31 +89,36 @@ async function findProblem({
 
 async function understand({
   draft,
+  holdId,
   workflowRunId,
 }: {
   draft: RequestDraft;
+  holdId: string | null;
   workflowRunId: string;
 }): Promise<void> {
   if (draft.sourceIds.length > 0) {
     await waitForMaterialReading({ kind: "sources", sourceIds: draft.sourceIds });
   }
 
-  const reading = await readRequestStep(draft.id);
+  const reading = await readRequestStep(draft.id, holdId);
 
   if (!reading) {
     throw new Error("The company this request is for is gone.");
   }
 
-  const problemId = await findProblem({ draft, reading, workflowRunId });
+  const problemId = await findProblem({ draft, holdId, reading, workflowRunId });
   await completeRequestStep({ draftId: draft.id, problemId, reading, userId: draft.userId });
 }
 
 /** A head start: the plan the person is about to build starts it again when this one didn't. */
-async function startAnswerAhead(draft: RequestDraft): Promise<void> {
+async function startAnswerAhead(draft: RequestDraft, holdId: string | null): Promise<void> {
   const target = await findRequestAnswerStep(draft.id);
 
   if (target) {
-    await startAnswer({ analytics: { distinctId: draft.userId }, target });
+    await startAnswer({
+      analytics: { distinctId: draft.userId, ...(holdId && { holdId }) },
+      target,
+    });
   }
 }
 
@@ -128,9 +141,11 @@ export async function brandRequestWorkflow({
     return { requestId, status: "missing" };
   }
 
+  const holdId = await holdRequestWorkStep(requestId);
+
   try {
     if (draft.status !== "understood") {
-      await understand({ draft, workflowRunId });
+      await understand({ draft, holdId, workflowRunId });
     }
   } catch (error) {
     await failRequestStep({ draftId: requestId, userId: draft.userId });
@@ -153,6 +168,6 @@ export async function brandRequestWorkflow({
     { last: true },
   );
 
-  await startAnswerAhead(draft);
+  await startAnswerAhead(draft, holdId);
   return { requestId, status: "understood" };
 }

@@ -8,7 +8,7 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
-import { MainLearnProvider } from "../components/learn/main-learn-provider";
+import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
@@ -85,7 +85,7 @@ async function MockContent({ params, searchParams }: Props) {
   );
 
   return (
-    <MainLearnProvider>
+    <LearnerProvider>
       <DrawnMath content={mock}>
         <StoryHostView>
           <MockClient
@@ -97,7 +97,7 @@ async function MockContent({ params, searchParams }: Props) {
           />
         </StoryHostView>
       </DrawnMath>
-    </MainLearnProvider>
+    </LearnerProvider>
   );
 }
 

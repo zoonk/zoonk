@@ -6,7 +6,6 @@ import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-plan
 import {
   type GoalStatusControl,
   JourneyFocus,
-  type JourneyLinks,
   JourneyScreen,
   type JourneyStanding,
   type PlanEnd,
@@ -19,7 +18,7 @@ import { currentVisit } from "@zoonk/utils/page-visit";
 import { useState } from "react";
 import { claimCourseCertificateAction } from "../components/learn/certificate-actions";
 import { recordCertificateClaimArrival } from "../components/learn/certificate-claim-arrival";
-import { getCourseHref } from "../data/courses/course-href";
+import { useLearnerSite } from "../components/learn/learner-site";
 import { renameGoalAction, setGoalStatusAction } from "../frame/goal-status-action";
 import { LearnGoalMenu } from "../frame/learn-goal-menu";
 import { useRouter } from "../i18n/navigation";
@@ -33,6 +32,7 @@ import { answerHere, openingHere, stayingHere } from "../lib/session/tap-answer"
 import { useTopicOutlineActions } from "../lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "../lib/workflow/use-workflow-run";
 import { retryGenerationAction } from "../onboarding/onboarding-actions";
+import { type JourneyPlaces, getJourneyLinks } from "./journey-hrefs";
 import { usePlanActions } from "./use-plan-actions";
 
 function useGoalStatus({
@@ -119,34 +119,6 @@ export function JourneyBuildingClient({ goalId, goalStatus, goalTitle }: Planles
 }
 
 type JourneyScreenProps = React.ComponentProps<typeof JourneyScreen>;
-
-/**
- * The learner's places the Plan lists under "More" once each has something to show. Mind maps is
- * always listed: every learner can make maps of their own, whatever the goal.
- */
-type JourneyPlaces = { lessons: boolean };
-
-function getJourneyLinks({
-  goalId,
-  goalKind,
-  lessons,
-}: JourneyPlaces & { goalId: string; goalKind: JourneyScreenProps["goal"]["kind"] }): JourneyLinks {
-  return {
-    call: ({ blockId, sessionId }) => `/checkpoint/${blockId}?session=${sessionId}`,
-    challenge: (planItemId) => `/challenge/${planItemId}`,
-    chapter: (chapterId) =>
-      goalKind === "language" ? `/content/units/${chapterId}` : `/content/chapters/${chapterId}`,
-    course: getCourseHref,
-    exam: goalKind === "exam" ? "/exam" : null,
-    focusTest: getPlanFocusTestHref(goalId),
-    lessons: lessons ? "/lessons" : null,
-    levelTest: "/level-test",
-    mindMaps: "/mind-maps",
-    mocks: goalKind === "exam" ? "/mock/new" : null,
-    placementTest: "/placement-test",
-    subject: (key) => `/plan/${key}`,
-  };
-}
 
 function useArrivalChoice(goalId: string): string | null {
   return useBrowserValue(
@@ -294,6 +266,7 @@ export function JourneyClient({
   };
 
   const { rebuild } = props.goal;
+  const { places } = useLearnerSite();
 
   const retryThenRead = (onRetry: () => Promise<boolean>) => async () => {
     const here = currentVisit();
@@ -328,7 +301,12 @@ export function JourneyClient({
           rebuild: rebuild && { ...rebuild, onRetry: retryThenRead(rebuild.onRetry) },
         }}
         goalStatus={status}
-        links={getJourneyLinks({ goalId, goalKind: props.goal.kind, lessons })}
+        links={getJourneyLinks({
+          brands: places.brands ?? null,
+          goalId,
+          goalKind: props.goal.kind,
+          lessons,
+        })}
         openAdjust={arrival === "adjust"}
         openFocus={arrival === "choose"}
         refresh={refreshOnPlanChange}

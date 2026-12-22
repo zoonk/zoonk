@@ -1,6 +1,15 @@
 import { type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
+
+/** A team's question is its company's to change, never staff's or another learner's. */
+export function isPrivateQuestion(
+  scope: FixScope,
+  item: { skill: { ownerId: string | null; visibility: string }; teamOnly: boolean },
+): boolean {
+  return isPrivateTo(scope, item.skill) || (scope.kind === "staff" && item.teamOnly);
+}
 
 /**
  * A practice question a fix may change on its own. A set's questions share one passage, and a
@@ -8,13 +17,16 @@ import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
  */
 export async function loadBankItem(
   db: TransactionClient,
-  id: string,
-  { allowAskedCheck = false }: { allowAskedCheck?: boolean } = {},
+  {
+    allowAskedCheck = false,
+    id,
+    scope,
+  }: { allowAskedCheck?: boolean; id: string; scope: FixScope },
 ) {
   const item = await db.item.findUnique({
     include: {
       _count: { select: { steps: { where: CURRENT_STEPS } } },
-      skill: { select: { visibility: true } },
+      skill: { select: { ownerId: true, visibility: true } },
     },
     where: { id },
   });
@@ -23,7 +35,7 @@ export async function loadBankItem(
     return refuse(`No Item with id ${id}.`);
   }
 
-  if (item.teamOnly || item.skill.visibility === "private") {
+  if (isPrivateQuestion(scope, item)) {
     return refuse(PRIVATE_CONTENT);
   }
 

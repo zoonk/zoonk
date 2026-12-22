@@ -4,6 +4,7 @@ import { registerAiGenerationSink } from "@zoonk/ai/provenance/ai-generation-sin
 import { registerAuthEventSink } from "@zoonk/auth/auth-events";
 import { registerGuestLinkSink } from "@zoonk/auth/guests/guest-link-sink";
 import { registerOwedWorkStarter } from "@zoonk/auth/owed-work";
+import { registerCompanyEventHandler } from "@zoonk/auth/stripe/company-events";
 import {
   registerPlusGrantSink,
   registerSubscriptionChangeSink,
@@ -46,6 +47,11 @@ export function registerServerSinks(): void {
   registerPlusGrantSink(async (tx, userId) => {
     const { owePlusMocks } = await import("./subscriptions/owe-plus-mocks");
     await owePlusMocks(tx, userId);
+  });
+
+  registerCompanyEventHandler(async (event) => {
+    const { handleCompanyEvent } = await import("./brands/billing/handle-company-event");
+    await handleCompanyEvent(event);
   });
 
   registerSubscriptionChangeSink(async (change) => {

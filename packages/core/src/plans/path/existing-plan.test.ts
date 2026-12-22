@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { createGoalPath } from "../create-goal-plan";
 import { refreshGoalPath } from "../refresh-goal-path";
@@ -50,6 +51,8 @@ describe("a path projected from a plan saved before stages", () => {
         status: "proposed",
       },
     });
+
+    mockSession(userId);
 
     const { result: projection, writes } = await countDatabaseStatements(() =>
       readPathItems(userId, goalId),

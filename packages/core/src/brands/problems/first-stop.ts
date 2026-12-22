@@ -47,7 +47,10 @@ async function loadHelpingProducts(draft: { understanding: unknown }) {
 
   const products = await prisma.product.findMany({
     select: { id: true, name: true },
-    where: { id: { in: understood.products.map((product) => product.productId) } },
+    where: {
+      archivedAt: null,
+      id: { in: understood.products.map((product) => product.productId) },
+    },
   });
 
   const names = new Map(products.map(({ id, name }) => [id, name]));

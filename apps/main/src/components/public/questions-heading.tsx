@@ -1,6 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { renderHelpLink } from "./public-disclosure";
+import { renderHelpLink } from "./help-link";
 
 /** Every public page's questions block opens the same way: its title, then where to ask the rest. */
 export async function QuestionsHeading({

@@ -33,7 +33,7 @@ export async function postToApp<Outcome>({
       return null;
     }
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Main's own route answers with this shape.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The app's own route answers with this shape.
     return (await response.json()) as Outcome;
   });
 

@@ -65,10 +65,9 @@ export async function findUnreadReleasesPage(
       unreadableReleasesHash: true,
     },
     where: {
+      archivedAt: null,
       id: productId,
-      organization: {
-        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
-      },
+      organization: { OR: [{ brandSite: null }, { brandSite: { removedAt: null } }] },
     },
   });
 

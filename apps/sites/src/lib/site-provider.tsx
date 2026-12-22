@@ -9,8 +9,6 @@ import { BRAND_NAME } from "@zoonk/utils/brand";
 
 const ACCOUNT_SITE = "https://www.zoonk.com";
 
-const nothingToPreload = () => null;
-
 const SITE: LearnerSite = {
   homeHref: "/",
   logo: ZoonkLogo,
@@ -22,8 +20,6 @@ const SITE: LearnerSite = {
     stats: `${ACCOUNT_SITE}/stats`,
     support: `${ACCOUNT_SITE}/support`,
   },
-  preloadLessonPlayer: nothingToPreload,
-  preloadToday: nothingToPreload,
   privacyHref: `${ACCOUNT_SITE}/privacy`,
 };
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { chargeFinishedLesson } from "../../brands/billing/charges";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
   getGoalsCacheTag,
@@ -9,7 +10,6 @@ import {
   getUserProgressCacheTag,
 } from "../../cache/tags";
 import { finishExplanations } from "../../goals/_utils/finish-explanations";
-import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { oweLessonFigures } from "../../lesson-questions/figures/claim-figures";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
@@ -20,7 +20,7 @@ import {
   scheduleLessonCanDos,
 } from "../../sessions/_utils/plan-items";
 import { trackBlockCompleted } from "../../sessions/_utils/session-events";
-import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { creditActivity } from "../../stats/credit-activity";
 import { type FinishFacts, settleFinishedStop } from "../../stops/_utils/finish-facts";
@@ -40,6 +40,7 @@ import {
 import { type loadLessonAttempts, reviewLessonPlanSkills } from "./plan-skill-review";
 import { readGoalOrganizationId } from "./resumable-run";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
+import { markTeachingBoundary } from "./teaching-boundary";
 
 /** A lesson ends its stop in every goal that holds it; its story tells the goal it was studied in. */
 async function settleLessonStops(
@@ -67,69 +68,6 @@ async function settleLessonStops(
   }
 
   return finishes[0] ?? null;
-}
-
-type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;
-
-/** A lesson served another way teaches only the stuck skill it was chosen for. */
-function getTaughtSkillIds({
-  payload,
-  secondTakeSkillId,
-  teachingSkillIds,
-}: {
-  payload: BlockPayload | null;
-  secondTakeSkillId: string | null;
-  teachingSkillIds: readonly string[];
-}): readonly string[] {
-  if (secondTakeSkillId) {
-    return [secondTakeSkillId];
-  }
-
-  return payload?.returning === "anotherWay" ? payload.skillIds : teachingSkillIds;
-}
-
-/** Replays, second takes and lessons Today brings back move the evidence cutoff; another first finish sets only a missing one. */
-async function markTeachingBoundary({
-  block,
-  completedAt,
-  isReview,
-  secondTakeSkillId,
-  teachingSkillIds,
-  tx,
-  userId,
-}: {
-  block: RunBlock | null;
-  completedAt: Date;
-  isReview: boolean;
-  secondTakeSkillId: string | null;
-  teachingSkillIds: readonly string[];
-  tx: TransactionClient;
-  userId: string;
-}) {
-  const payload = block ? readBlockPayload(block) : null;
-  const refresh = isReview || Boolean(payload?.returning);
-  const skillIds = getTaughtSkillIds({ payload, secondTakeSkillId, teachingSkillIds });
-
-  if (skillIds.length === 0) {
-    return;
-  }
-
-  const survivor = await loadSkillSurvivors(skillIds, tx);
-  const skills = [...new Set(skillIds.map((skillId) => survivor(skillId)))];
-
-  await tx.learnerSkill.createMany({
-    data: skills.map((skillId) => ({ helpedAt: completedAt, skillId, userId })),
-    skipDuplicates: true,
-  });
-
-  await tx.learnerSkill.updateMany({
-    data: { helpedAt: completedAt },
-    where: {
-      OR: [{ helpedAt: null }, ...(refresh ? [{ helpedAt: { lt: completedAt } }] : [])],
-      skillId: { in: skills },
-      userId,
-    },
-  });
 }
 
 type FinishLessonRunInput = {
@@ -280,6 +218,13 @@ export async function finishLessonRun({
 
     // A finished block settles its onboarding steps with the block; a lesson outside one, here.
     const onboarding = blockDone ? null : await settleOnboardingMissions(tx, { userId });
+
+    await chargeFinishedLesson(tx, {
+      finishedAt: completedAt,
+      isReview,
+      lessonId,
+      run: currentRun,
+    });
 
     return {
       completedBlock: blockDone ? block : null,

@@ -21,20 +21,20 @@ const fixSelect = {
   unitId: true,
 } as const;
 
-/** Every fix waiting for a decision, then the latest decisions. */
+/** Every staff fix waiting for a decision, then the latest decisions. A company reviews its own. */
 export const listContentFixes = cacheAdminData(async () => {
   const [pending, decided] = await Promise.all([
     prisma.contentFix.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: fixSelect,
       take: MAX_PENDING,
-      where: { status: "proposed" },
+      where: { organizationId: null, status: "proposed" },
     }),
     prisma.contentFix.findMany({
       orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
       select: fixSelect,
       take: MAX_DECIDED,
-      where: { status: { not: "proposed" } },
+      where: { organizationId: null, status: { not: "proposed" } },
     }),
   ]);
 

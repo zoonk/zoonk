@@ -12,6 +12,7 @@ import { type RefusedUsage, type UsageDecision } from "../../entitlements/contra
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
+import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { type OpenBrandSite, findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
 import { toBrandRequestView } from "./_utils/request-view";
 import {
@@ -64,8 +65,8 @@ function findSuggestedProblem({
   problemId: string;
 }) {
   return prisma.brandProblem.findFirst({
-    include: { products: { orderBy: { position: "asc" } } },
-    where: { answerable: true, id: problemId, language, organizationId },
+    include: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
+    where: { ...ANSWERED_PROBLEM, id: problemId, language, organizationId },
   });
 }
 

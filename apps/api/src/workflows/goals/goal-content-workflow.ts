@@ -10,6 +10,7 @@ import { closeStepStream } from "../_shared/stream-status";
 import { settle } from "../_shared/workflow-report";
 import { writeGoalFirstStop } from "../brands/problems/first-stop-workflow";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
+import { findHoldStep } from "../brands/steps/hold-steps";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
@@ -279,7 +280,15 @@ async function loadInitialCurriculum({
   }
 
   const goalId = input.goalId;
-  const analytics = { distinctId: initial.goal.userId, goalId, platform: input.platform };
+  const holdId = await findHoldStep(goalId, "goal");
+
+  const analytics = {
+    distinctId: initial.goal.userId,
+    goalId,
+    ...(holdId && { holdId }),
+    platform: input.platform,
+  };
+
   const context = { analytics, workflowRunId };
   // Written while the plan's own lessons are still being named, since it waits for none of them.
   const firstStop = openWithFirstStop({ context, inputs: initial });

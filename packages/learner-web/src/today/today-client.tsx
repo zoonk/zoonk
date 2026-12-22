@@ -169,11 +169,13 @@ function toStopOpen({
 export function TodayClient({
   banner,
   data,
+  news,
   readAt,
   unfinishedGoal,
 }: {
   banner: React.ReactNode;
   data: TodayScreenData;
+  news: React.ReactNode;
   readAt: number;
   unfinishedGoal: React.ReactNode;
 }) {
@@ -273,6 +275,7 @@ export function TodayClient({
         examOver={data.examOver}
         lessons={data.lessons}
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
+        news={news}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
         readAt={readAt}
         speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}

@@ -23,7 +23,7 @@ const result = await runForegroundCommand({
   args: [
     "listen",
     "--events",
-    "checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted",
+    "checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.created,invoice.finalized,invoice.paid,invoice.payment_failed",
     "--forward-to",
     webhook.href,
   ],

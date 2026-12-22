@@ -1,3 +1,4 @@
+import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import { findRequestAnswer } from "@zoonk/core/brands/problems/get-brand-request";
 import {
   completeRequest,
@@ -25,9 +26,9 @@ export async function recordRequestRunStep(input: Parameters<typeof recordReques
   return await recordRequestRun(input);
 }
 
-export async function readRequestStep(draftId: string) {
+export async function readRequestStep(draftId: string, holdId: string | null) {
   "use step";
-  return readRequest(draftId);
+  return runUnderHold(holdId, () => readRequest(draftId));
 }
 
 export async function readLatestProblemStep(input: Parameters<typeof readLatestProblem>[0]) {

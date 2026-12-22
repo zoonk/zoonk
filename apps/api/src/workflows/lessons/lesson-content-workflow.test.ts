@@ -26,6 +26,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
+import {
+  companyLearner,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
@@ -111,6 +116,58 @@ describe(lessonContentWorkflow, () => {
       }
     },
   );
+
+  it("puts a company's lesson on its hold, and a rewrite nobody asked for on nobody's", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const { organizationId } = await payingCompany();
+
+    const lesson = await outlinedLesson({ organizationId });
+
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+    const analytics = { distinctId: user.id, goalId: goal.id };
+
+    await expect(lessonContentWorkflow({ analytics, lessonId: lesson.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const hold = await prisma.brandHold.findFirstOrThrow({ where: { organizationId } });
+    const held = expect.objectContaining({ holdId: hold.id });
+
+    const calls = [
+      ...vi.mocked(generateLessonSpec).mock.calls,
+      ...vi.mocked(judgePicture).mock.calls,
+      ...vi.mocked(writeLessonDraft).mock.calls,
+      ...vi.mocked(checkLessonQuality).mock.calls,
+    ];
+
+    expect(calls.map(([{ analytics: sent }]) => sent?.holdId)).toStrictEqual(
+      calls.map(() => hold.id),
+    );
+
+    expect(getStartMock()).toHaveBeenCalledWith(lessonMarksWorkflow, [
+      expect.objectContaining({ analytics: held }),
+    ]);
+
+    expect(getStartMock()).toHaveBeenCalledWith(lessonImagesWorkflow, [
+      expect.objectContaining({ analytics: held }),
+    ]);
+
+    expect(hold).toMatchObject({ lessonId: lesson.id, settledAt: expect.any(Date) });
+
+    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lesson.id } });
+    vi.mocked(generateLessonSpec).mockClear();
+    vi.mocked(writeLessonDraft).mockClear();
+    await lessonContentWorkflow({ lessonId: lesson.id });
+
+    expect(
+      vi.mocked(writeLessonDraft).mock.calls.flatMap(([input]) => input.analytics?.holdId ?? []),
+    ).toStrictEqual([]);
+  });
 
   it("checks a parent's stale placement manifest before taking any generation claim", async () => {
     const { goal, item, lesson } = await plannedLesson();
