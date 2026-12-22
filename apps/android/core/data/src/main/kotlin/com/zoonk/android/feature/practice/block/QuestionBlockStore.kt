@@ -16,6 +16,7 @@ import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckResult
@@ -141,7 +142,7 @@ class QuestionBlockStore(
     val blocks =
         cache.keyed<BlockKey, StudyBlockDetail>(Audience.SignedIn, setOf(DataDomain.UserSession)) { session, key ->
             session?.let {
-                api.block(it, key)
+                api.block(it, key).also { read -> requireAskable(read.questions, read.trueFalseLabels) }
             }
         }
 

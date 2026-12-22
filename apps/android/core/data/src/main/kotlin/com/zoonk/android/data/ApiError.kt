@@ -12,7 +12,15 @@ import retrofit2.Response
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class ApiError { Network, NotFound, Unauthorized, Unavailable }
+enum class ApiError {
+    Network,
+    NotFound,
+    Unauthorized,
+    Unavailable,
+
+    /** The answer needs a value this build doesn't know. */
+    UpdateNeeded,
+}
 
 /**
  * [code] is the API's error code (`RATE_LIMIT_EXCEEDED`) when it sent one, with its [details];

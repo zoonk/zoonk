@@ -270,7 +270,7 @@ suspend fun read(
 fun Today.toRead(): TodayRead.Day =
     TodayRead.Day(
         today = this,
-        next = next.toView() ?: throw ApiException(ApiError.Unavailable),
+        next = next.toView() ?: throw ApiException(ApiError.UpdateNeeded),
         missions = missions.mapNotNull(GoalMission::toDayMission),
         week = week,
     )

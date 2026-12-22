@@ -54,6 +54,7 @@
   "load_failed_description": "ff76852872ca28b6b75b42ef19e3c845be00e7ce5e069b70c449fa541f6383f0",
   "load_failed_title": "d2bd0785fa3dae46faf7efea6ed193d8885272361b6527338388636705b097e0",
   "load_failed_try_again": "ee4752d7b95fc1845d1b95fac736eaa8b60ffaea0b3c8ef80665d627a45c9323",
+  "load_failed_update": "9636073c514c42f3c7d42bd086223e1e81e3d74ca64aca64a72c1ef45471bc45",
   "navigation_back": "e38116a47026b664007414dac152ba7f61de9cfe97035f6a5d374e57d910fc3c",
   "navigation_buddy": "48aa10c09f3ddc7f0747d2d2a02651f38e344cc267b1621eae29fa92ad5b9d17",
   "navigation_courses": "7f9efac0ad9dd79bf1c0d93b3bc4213bb6a31e15dc234acdd08e841a44e97a37",
@@ -146,6 +147,8 @@
     <string name="load_failed_title">Bu sayfa yüklenemedi</string>
     <string name="load_failed_description">Bağlantını kontrol edip tekrar dene.</string>
     <string name="load_failed_try_again">Tekrar dene</string>
+    <!-- Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page. -->
+    <string name="load_failed_update">Bunu görmek için uygulamayı güncelle</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">Görüntüle</string>
     <string name="suggestion_save_failed">Kaydedilemedi. Tekrar dene.</string>
@@ -223,4 +226,5 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Karakter kalmadı</string>
+    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
 </resources>

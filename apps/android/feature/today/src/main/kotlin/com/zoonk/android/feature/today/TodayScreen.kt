@@ -242,7 +242,11 @@ private fun TodayRead(
         }
 
         is LoadState.Failed, LoadState.Empty -> {
-            LoadFailedMessage(onRetry = { scope.launch { app.today.today.refresh() } }, modifier = Modifier.padding(padding))
+            LoadFailedMessage(
+                onRetry = { scope.launch { app.today.today.refresh() } },
+                modifier = Modifier.padding(padding),
+                error = (shown as? LoadState.Failed)?.error,
+            )
         }
 
         is LoadState.Loaded -> {

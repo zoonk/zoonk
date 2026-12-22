@@ -238,7 +238,7 @@ private fun CheckpointRead(
             if (read.error == ApiError.NotFound) {
                 TaskNotFound(navigator)
             } else {
-                RunLoadFailed(navigator::closeTask, onRetry = { scope.launch { viewModel.checkpoint.refresh() } })
+                RunLoadFailed(navigator::closeTask, onRetry = { scope.launch { viewModel.checkpoint.refresh() } }, error = read.error)
             }
         }
 

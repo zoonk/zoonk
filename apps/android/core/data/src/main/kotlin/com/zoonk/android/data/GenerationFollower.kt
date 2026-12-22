@@ -180,11 +180,28 @@ class GenerationFollower(
                         return state.update { it.copy(ended = true) }
                     }
                     when (readStatus(id)) {
-                        Generation.Status.COMPLETED -> return state.update { it.copy(ended = true, status = GenerationRun.Status.Ready) }
-                        Generation.Status.FAILED -> return fail(GenerationFailure.Generation)
-                        Generation.Status.CANCELLED -> return fail(GenerationFailure.Generation, reported = false)
-                        Generation.Status.UNKNOWN_DEFAULT_OPEN_API, null -> return fail(GenerationFailure.Connection)
-                        Generation.Status.PENDING, Generation.Status.RUNNING -> delay(REOPEN_DELAY)
+                        Generation.Status.COMPLETED -> {
+                            return state.update { it.copy(ended = true, status = GenerationRun.Status.Ready) }
+                        }
+
+                        Generation.Status.FAILED -> {
+                            return fail(GenerationFailure.Generation)
+                        }
+
+                        Generation.Status.CANCELLED -> {
+                            return fail(GenerationFailure.Generation, reported = false)
+                        }
+
+                        null -> {
+                            return fail(GenerationFailure.Connection)
+                        }
+
+                        // A status this build doesn't know isn't a failure: the run's own events end the wait.
+                        Generation.Status.PENDING, Generation.Status.RUNNING, Generation.Status.UNKNOWN_DEFAULT_OPEN_API -> {
+                            delay(
+                                REOPEN_DELAY,
+                            )
+                        }
                     }
                 }
             }

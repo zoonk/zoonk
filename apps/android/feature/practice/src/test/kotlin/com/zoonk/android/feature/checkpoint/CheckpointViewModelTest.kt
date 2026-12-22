@@ -26,6 +26,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -84,6 +86,17 @@ class CheckpointViewModelTest {
     }
 
     private val CheckpointViewModel.state get() = requireNotNull(duel.value).state
+
+    @Test
+    fun aQuestionThisBuildCannotAskSaysToUpdateInsteadOfClosingTheApp() =
+        runTest(dispatcher) {
+            read = checkpoint(duelQuestion(Q1), JsonObject(duelQuestion(Q2) + ("format" to JsonPrimitive("aNewFormat"))))
+            val checkpoint = store().checkpoints[read.blockId]
+            checkpoint.load()
+            advanceUntilIdle()
+
+            assertEquals(LoadState.Failed(ApiError.UpdateNeeded), checkpoint.state.value)
+        }
 
     @Test
     fun aWonDuelAsksNoMoreAndFinishesOnce() =

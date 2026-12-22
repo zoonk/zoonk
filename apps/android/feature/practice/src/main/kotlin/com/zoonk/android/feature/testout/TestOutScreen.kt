@@ -230,7 +230,7 @@ private fun TestOutBody(
             if (read.error == ApiError.NotFound) {
                 TaskNotFound(navigator)
             } else {
-                RunLoadFailed(close, onRetry = { scope.launch { resource.refresh() } })
+                RunLoadFailed(close, onRetry = { scope.launch { resource.refresh() } }, error = read.error)
             }
         }
 

@@ -111,7 +111,7 @@ class MockRunnerViewModelTest {
             api.mock = runningMock(current = currentSection(questions = questions.joinToString(",")))
             val read = store().open(RUN_BLOCK)
             read.load()
-            assertEquals(LoadState.Failed(ApiError.Unavailable), read.state.value)
+            assertEquals(LoadState.Failed(ApiError.UpdateNeeded), read.state.value)
         }
 
     @Test

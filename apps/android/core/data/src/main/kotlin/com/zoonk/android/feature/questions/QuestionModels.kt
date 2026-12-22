@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.questions
 
+import com.zoonk.android.data.needsKnown
+import com.zoonk.android.data.recode
 import com.zoonk.android.ui.components.LessonVisual
+import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -59,6 +62,15 @@ data class Question(
     val answered: AnsweredMark? = null,
     val area: String? = null,
 )
+
+/** Every question of a run and the words its statements are answered with, or an update: a run can't go on past one it can't ask. */
+internal inline fun <reified T> requireAskable(
+    questions: List<T>,
+    words: TrueFalseLabels,
+) = needsKnown {
+    questions.forEach { it.recode<T, Question>() }
+    words.recode<TrueFalseLabels, TrueFalseWords>()
+}
 
 @Serializable
 enum class QuestionFormat {

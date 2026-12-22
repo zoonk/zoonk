@@ -177,7 +177,7 @@ internal fun QuestionBlockContent(
             if (state.error == ApiError.NotFound) {
                 TaskNotFound(navigator)
             } else {
-                RunLoadFailed(close, onRetry = viewModel::reread)
+                RunLoadFailed(close, onRetry = viewModel::reread, error = state.error)
             }
         }
 

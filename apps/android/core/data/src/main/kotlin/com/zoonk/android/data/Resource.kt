@@ -218,7 +218,7 @@ class Resource<T : Any> internal constructor(
                 revision++
             }
 
-            ApiError.Network, ApiError.Unavailable -> {
+            ApiError.Network, ApiError.Unavailable, ApiError.UpdateNeeded -> {
                 if (!stored.value.hasContent) {
                     stored.value = LoadState.Failed(error)
                     if (isShown) ShownFailures.report(ShownFailure.ContentNotLoaded, cause)

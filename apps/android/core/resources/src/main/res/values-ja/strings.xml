@@ -54,6 +54,7 @@
   "load_failed_description": "6bc84e598275583de274ed231df9e4490f2b76a741971930e26ab76967feae47",
   "load_failed_title": "e7430df9e2b2f4bb142c6f48cd89ad5442b3b01bf08d74573177948bcf5bb73a",
   "load_failed_try_again": "12fb80f3ad4c0a640f037cd6e2f67955c6258d9fbb4a47cf0aa8a6220bf35fe8",
+  "load_failed_update": "5a051802f53162ad58f5cca7d51624367b5ca31c6b329f2940f7dcee99ca551d",
   "navigation_back": "4ef063f96f17a5f68644b30a479547093d308f9bb80c9c4c147d7d02313c86ce",
   "navigation_buddy": "9265a1cf6e6893392b4ba8ea900a7304356ab4a808abae2999a23dcd90319b64",
   "navigation_courses": "4fd5cecf23153c8df0fb2c3f40c50824eeafaecef0152510aa2942eeeb57ca2b",
@@ -146,6 +147,8 @@
     <string name="load_failed_title">このページを読み込めませんでした</string>
     <string name="load_failed_description">インターネット接続を確認して、もう一度試してください。</string>
     <string name="load_failed_try_again">もう一度試す</string>
+    <!-- Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page. -->
+    <string name="load_failed_update">アプリを更新すると表示できます</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">見る</string>
     <string name="suggestion_save_failed">保存できませんでした。もう一度お試しください。</string>
@@ -221,4 +224,5 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">文字は残っていません</string>
+    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
 </resources>

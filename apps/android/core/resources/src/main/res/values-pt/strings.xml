@@ -54,6 +54,7 @@
   "load_failed_description": "1cf750d03ce6b1924aecc4d10f5adc9cb2fbf4e7a2dcb0e8c097744e45e8f0c5",
   "load_failed_title": "f176c70c4ddb946978413a90accf6c6272980eb51d5e4d5e6c428a7f6dd19bf5",
   "load_failed_try_again": "b2fb2fb6f246e570782d8e78c5d54a370ad40c10e896581b53ca646acaf96077",
+  "load_failed_update": "c84749c25a4d14e9da74060f9f09c579392a0b7bce08941275a1a8f88798968e",
   "navigation_back": "fc505d03120503d5e190f98ec4ce47fe4e3142c3f81b679073fa054882640c3d",
   "navigation_buddy": "48c77e4a79984d88a1220e09d2c97321f1bd38c479d976734b1f98012ea41319",
   "navigation_courses": "67712d7098ee3f11f6c26c56a2f3213e967d47208162be8610a6e8b772571152",
@@ -146,6 +147,8 @@
     <string name="load_failed_title">Esta página não carregou</string>
     <string name="load_failed_description">Confira sua conexão e tente de novo.</string>
     <string name="load_failed_try_again">Tentar de novo</string>
+    <!-- Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page. -->
+    <string name="load_failed_update">Atualize o app para ver isso</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">Ver</string>
     <string name="suggestion_save_failed">Não deu para salvar. Tente de novo.</string>
@@ -225,4 +228,5 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Não restam caracteres</string>
+    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.TitleBuddy
@@ -136,15 +137,30 @@ fun PageLoading(
     }
 }
 
-/** It can't tell a dropped connection from a failure on Zoonk's side, so it blames neither. */
+/**
+ * It can't tell a dropped connection from a failure on Zoonk's side, so it blames neither. A page that needs a newer build
+ * ([error]) says so and leads to the update instead, since trying again can't help.
+ */
 @Composable
 fun LoadFailedMessage(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     inBar: Boolean = true,
     description: String? = stringResource(R.string.load_failed_description),
+    error: ApiError? = null,
     actions: @Composable ColumnScope.() -> Unit = {},
 ) {
+    if (error == ApiError.UpdateNeeded) {
+        StatusMessage(
+            icon = R.drawable.ic_mobile_arrow_down,
+            title = stringResource(R.string.load_failed_update),
+            description = null,
+            modifier = modifier.loadFailed(),
+            fillsPage = inBar,
+        ) { LoadFailureUpdate(inBar) }
+        return
+    }
+
     StatusMessage(
         icon = R.drawable.ic_warning,
         title = stringResource(R.string.load_failed_title),

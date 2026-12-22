@@ -27,6 +27,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.SetPlace
@@ -234,8 +235,9 @@ fun RunLoading(onClose: () -> Unit) {
 fun RunLoadFailed(
     onClose: () -> Unit,
     onRetry: () -> Unit,
+    error: ApiError? = null,
 ) {
-    TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry = onRetry, modifier = Modifier.padding(padding)) }
+    TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry, Modifier.padding(padding), error = error) }
 }
 
 /** A recording set's place and task; its player comes with the listening milestone. */

@@ -154,7 +154,7 @@ fun LessonRouteScreen(
                 if (gone) {
                     LessonAccessScreen(LessonRefusal.NotFound, onRetry = {})
                 } else {
-                    LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
+                    LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, error = state.error)
                 }
             }
         }

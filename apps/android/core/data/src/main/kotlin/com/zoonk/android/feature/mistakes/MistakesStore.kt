@@ -7,14 +7,19 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.needsKnown
 import com.zoonk.android.data.perform
+import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.Drill
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.MistakeDrill
 import com.zoonk.api.models.MistakeIdeasInput
 import com.zoonk.api.models.MistakePlaceInput
 import com.zoonk.api.models.MistakePractice
@@ -173,7 +178,12 @@ class MistakesStore(
             Audience.SignedIn,
             setOf(DataDomain.LearnerModel),
         ) { session, key ->
-            session?.let { api.practice(it, key, timeZone()) }
+            session?.let {
+                api.practice(it, key, timeZone()).also { read ->
+                    requireAskable(read.practice.flatMap { entry -> entry.questions }, read.trueFalseLabels)
+                    needsKnown { read.practice.forEach { it.drill.recode<MistakeDrill, Drill>() } }
+                }
+            }
         }
 
     suspend fun place(

@@ -54,6 +54,7 @@
   "load_failed_description": "da1924863d37b5f5755fa8b9982108e17a8a9ae69e98b5b268b9114744c91812",
   "load_failed_title": "bc1cdc17308947c6cf69613191b7b316d2d47d62b2ab038e9abe29e16404d138",
   "load_failed_try_again": "fcf4e2a3446679a6aee46830a337f7c483876aab3a300142110336633923dca5",
+  "load_failed_update": "1e987d42c0e41e91b433d7d9b3c5d181a581a6b9930bb85e0753ec4d88fcdb8c",
   "navigation_back": "30284edc02fe4e1d5d4a19f9019a7b7d7f73f2837a834064626ecfd3c5f0ed7c",
   "navigation_buddy": "845354b26596c0b96604dd4c00bb010be10c1fd2648084cdf8f627f5421a3ef1",
   "navigation_courses": "1e78d3ebc339c5baa06054ad12d0116f3970d80fa8a0e1d28ce45887efa8acb5",
@@ -146,6 +147,8 @@
     <string name="load_failed_title">페이지를 불러오지 못했어요</string>
     <string name="load_failed_description">인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="load_failed_try_again">다시 시도</string>
+    <!-- Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page. -->
+    <string name="load_failed_update">이 내용을 보려면 앱을 업데이트하세요</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">보기</string>
     <string name="suggestion_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
@@ -221,4 +224,5 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">남은 글자 없음</string>
+    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
 </resources>

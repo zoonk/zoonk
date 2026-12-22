@@ -152,7 +152,7 @@ private fun PracticeRead(
             if (read.error == ApiError.NotFound) {
                 TaskNotFound(navigator)
             } else {
-                RunLoadFailed(onClose, onRetry = { scope.launch { viewModel.practice.refresh() } })
+                RunLoadFailed(onClose, onRetry = { scope.launch { viewModel.practice.refresh() } }, error = read.error)
             }
         }
 

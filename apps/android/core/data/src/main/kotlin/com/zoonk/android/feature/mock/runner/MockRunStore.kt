@@ -310,11 +310,11 @@ class MockRunStore(
         blockId: String,
     ): MockExam? = api.mock(session, blockId)?.let(::known)
 
-    /** A section this app can't draw is a failure to show, never a question drawn wrong. */
+    /** A section this app can't draw says to update it, never a question drawn wrong. */
     private fun known(mock: MockExam): MockExam {
         val current = mock.current
         if (current != null && encodeWithKnownEnums(MockExamCurrent.serializer(), current) == null) {
-            throw ApiException(ApiError.Unavailable)
+            throw ApiException(ApiError.UpdateNeeded)
         }
         return mock
     }

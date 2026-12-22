@@ -105,7 +105,7 @@ data class PlayableLesson(
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
     when (this) {
         is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseUnknownValue -> {
-            throw ApiException(ApiError.Unavailable)
+            throw ApiException(ApiError.UpdateNeeded)
         }
 
         is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseReadyValue -> {

@@ -1,6 +1,7 @@
 package com.zoonk.android.data
 
 import com.zoonk.api.ApiJson
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 
@@ -11,3 +12,11 @@ import kotlinx.serialization.json.encodeToJsonElement
  * mapping every copy.
  */
 inline fun <reified From, reified To> From.recode(): To = ApiJson.decodeFromJsonElement(ApiJson.encodeToJsonElement(this))
+
+/** [read] what a screen can't do without: a value this build doesn't know there is [ApiError.UpdateNeeded], not a failed request. */
+inline fun needsKnown(read: () -> Unit) =
+    try {
+        read()
+    } catch (e: SerializationException) {
+        throw ApiException(ApiError.UpdateNeeded, cause = e)
+    }

@@ -13,6 +13,7 @@ import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.practice.block.isStaleBlock
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.QuestionAnswer
 import com.zoonk.api.models.StudyAnswerFeedback
@@ -75,7 +76,7 @@ class CheckpointStore(
 ) {
     val checkpoints =
         cache.keyed<UUID, Checkpoint>(Audience.SignedIn, setOf(DataDomain.UserSession)) { session, blockId ->
-            session?.let { api.checkpoint(it, blockId) }
+            session?.let { api.checkpoint(it, blockId).also { read -> requireAskable(read.questions, read.trueFalseLabels) } }
         }
 
     suspend fun answer(
