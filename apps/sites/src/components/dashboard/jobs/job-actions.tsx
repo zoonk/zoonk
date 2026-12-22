@@ -1,6 +1,6 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -20,10 +20,11 @@ export function JobActions({ job }: { job: CompanyJobDetail }) {
           publish({
             message: job.isOpen ? t("The job is closed") : t("The job is open again"),
             save: () =>
-              publishChangeAction({
+              publishEditAction({
                 id: job.id,
                 model: "BrandOpening",
                 set: { status: job.isOpen ? "closed" : "open" },
+                was: { status: job.isOpen ? "open" : "closed" },
               }),
           })
         }

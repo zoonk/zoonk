@@ -7,19 +7,13 @@ import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { EditableLine } from "./editable-line";
 import { LessonWords } from "./lesson-words";
+import { type ScreenDraft, toLineKey } from "./use-line-drafts";
 
 const ROLE_CLASS: Record<EditableText["role"], string> = {
   answer: "",
   text: "",
   title: "text-section",
 };
-
-/** What a person wrote over a screen's lines, by the line's place. */
-export type ScreenDraft = Readonly<Record<string, string>>;
-
-export function toLineKey({ path }: Pick<EditableText, "path">): string {
-  return path.join("\n");
-}
 
 function AnswerMark({ correct }: { correct: boolean | null }) {
   const t = useExtracted();
@@ -49,6 +43,7 @@ export function ScreenCard({
   draft,
   language,
   lessonId,
+  onAsk,
   onChange,
   screen,
 }: {
@@ -56,6 +51,7 @@ export function ScreenCard({
   draft: ScreenDraft;
   language: string;
   lessonId: string;
+  onAsk: (line: EditableText) => (text: string) => boolean;
   onChange: (line: EditableText, text: string) => void;
   screen: LessonScreen;
 }) {
@@ -77,11 +73,16 @@ export function ScreenCard({
               draft={draft[key]}
               language={language}
               line={line}
+              onAsk={() => onAsk(line)}
               onChange={(text) => onChange(line, text)}
               place={{ lessonId, path: line.path, screenId: screen.id }}
             />
           ) : (
-            <LessonWords language={language} role={line.role} text={line.text} />
+            <LessonWords
+              language={language}
+              role={line.role}
+              text={draft[key]?.text.trim() || line.text}
+            />
           );
 
         return (

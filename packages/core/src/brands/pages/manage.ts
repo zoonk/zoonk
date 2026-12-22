@@ -126,12 +126,18 @@ export async function getStaffPageLink(organizationId: string) {
   return url.toString();
 }
 
-export async function setBrandLanguages({
+/**
+ * Offers the page in one more language, or in one less. The page's main language always stays. Only
+ * what the person switched is sent, so two admins never undo each other's.
+ */
+export async function setBrandLanguage({
+  language,
+  on,
   organizationId,
-  languages,
 }: {
+  language: string;
+  on: boolean;
   organizationId?: string;
-  languages: string[];
 }) {
   const actor = await getBrandActor({ organizationId, role: "admin" });
 
@@ -139,7 +145,7 @@ export async function setBrandLanguages({
     return actor;
   }
 
-  if (!languages.every((language) => isValidLocale(language))) {
+  if (!isValidLocale(language)) {
     return { status: "invalid" as const };
   }
 
@@ -157,13 +163,14 @@ export async function setBrandLanguages({
       },
     });
 
-    const primary = row?.languages[0];
+    const [primary, ...others] = row?.languages ?? [];
 
     if (!primary) {
       return { status: "notFound" as const };
     }
 
-    const enabled = [...new Set([primary, ...languages])];
+    const kept = others.filter((code) => code !== language);
+    const enabled = on && language !== primary ? [primary, ...kept, language] : [primary, ...kept];
 
     const pages = await tx.brandPage.findMany({
       select: { language: true },
@@ -173,8 +180,8 @@ export async function setBrandLanguages({
     await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId: id } });
 
     const jobs = enabled
-      .filter((language) => !pages.some((page) => page.language === language))
-      .map((language) => ({ language, organizationId: id }));
+      .filter((code) => !pages.some((page) => page.language === code))
+      .map((code) => ({ language: code, organizationId: id }));
 
     return { jobs, status: "saved" as const };
   });

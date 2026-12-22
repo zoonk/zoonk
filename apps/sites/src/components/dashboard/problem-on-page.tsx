@@ -1,6 +1,6 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
@@ -16,7 +16,12 @@ export function ProblemOnPageBar({ onPage, problemId }: { onPage: boolean; probl
     publish({
       message: onPage ? t("It’s off your page") : t("It’s on your page"),
       save: () =>
-        publishChangeAction({ id: problemId, model: "BrandProblem", set: { onPage: !onPage } }),
+        publishEditAction({
+          id: problemId,
+          model: "BrandProblem",
+          set: { onPage: !onPage },
+          was: { onPage },
+        }),
     });
 
   return (
