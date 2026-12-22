@@ -1,16 +1,6 @@
 package com.zoonk.android.app
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -18,29 +8,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
-import com.zoonk.android.R
+import com.zoonk.android.feature.buddy.BuddyTraits
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.section
-import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.characters.BuddyGlasses
+import com.zoonk.android.ui.characters.BuddyKind
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.Belt
 
 /**
  * The app, or the update screen in its place once this build is one Zoonk no longer supports and Play has a newer one
@@ -74,9 +59,14 @@ internal fun UpdateGate(
 
     if (isCovered) {
         val context = LocalContext.current
-        UpdateScreen(onUpdate = { openStoreListing(context) })
+        val buddy by app.savedBuddy.traits.collectAsStateWithLifecycle()
+        UpdateScreen(buddy.look(), onUpdate = { openStoreListing(context) })
     }
 }
+
+/** The learner's own buddy, or the one everyone starts with. */
+private fun BuddyTraits?.look(): BuddyLook =
+    this?.let { BuddyLook(BuddyKind.of(it.kind), BuddyGlasses.of(it.glasses), Belt.fromKey(it.belt) ?: Belt.White) } ?: BuddyLook()
 
 /** Setting up a goal and editing an answer are pages, not tasks, and leaving them midway loses their place. */
 private val AppNavigator.holdsWork: Boolean
@@ -88,23 +78,3 @@ private fun Modifier.shownUnless(isCovered: Boolean) =
         val placeable = measurable.measure(constraints)
         layout(placeable.width, placeable.height) { if (!isCovered) placeable.place(0, 0) }
     }
-
-/** Zoonk's mark and the one thing to do, on the page before an unfolded book's fold. */
-@Composable
-internal fun UpdateScreen(onUpdate: () -> Unit) {
-    Surface(Modifier.fillMaxSize()) {
-        BeforeFold(Modifier.fillMaxSize()) { beforeFold ->
-            Box(beforeFold.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                    Icon(
-                        painterResource(R.drawable.ic_stat_zoonk),
-                        contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.size(96.dp).semantics { heading() },
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Button(onClick = onUpdate, size = ButtonSize.Large) { Text(stringResource(R.string.app_update)) }
-                }
-            }
-        }
-    }
-}

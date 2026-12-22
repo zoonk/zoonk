@@ -138,7 +138,7 @@ Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sent
 
 ## Asking for an update
 
-Release builds send their version on every API request (`Zoonk-Client: ios/2.14.0`); Debug builds send none. When an answer says `Zoonk-Update: required`, the app asks the App Store whether this device can install a newer version and keeps both facts (`AppUpdate`). The next time the app opens or returns with nothing open, it shows `UpdateScreen`. TestFlight and Xcode builds never show it, since the App Store has no update for them. To see it, launch a Debug build with `-ZOONK_DEBUG_STORE_UPDATE 1` twice against an API that sends the header: the first opening hears it, the second shows the screen.
+Release builds send their version on every API request (`Zoonk-Client: ios/2.14.0`); Debug builds send none. When an answer says `Zoonk-Update: required`, the app asks the App Store whether this device can install a newer version and keeps both facts (`AppUpdate`). The next time the app opens or returns with nothing open, it shows `UpdateScreen`, with the buddy the app saved last. TestFlight and Xcode builds never show it, since the App Store has no update for them. To see it, launch a Debug build with `-ZOONK_DEBUG_STORE_UPDATE 1` twice against an API that sends the header: the first opening hears it, the second shows the screen.
 
 ## Usage analytics
 

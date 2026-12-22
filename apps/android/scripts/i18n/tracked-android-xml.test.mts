@@ -70,6 +70,16 @@ test("a completed write survives a new codec instance and preserves native resou
   assert.match(target, /%1\$s/u);
 });
 
+test("a headline's colored half stays in the string Android reads", () => {
+  const source = `<resources><string name="headline">Go, &lt;em&gt;learn.&lt;/em&gt;</string></resources>`;
+  const target = `<resources><string name="headline">Ve, &lt;em&gt;aprende.&lt;/em&gt;</string></resources>`;
+  const written = translatedXml({ source, target });
+
+  assert.match(written, />Ve, &lt;em&gt;aprende\.&lt;\/em&gt;</u);
+
+  assert.equal(readTranslations({ source, target: written })[0]?.message, "Ve, <em>aprende.</em>");
+});
+
 test("changing one source invalidates only that message", () => {
   const messages = readTranslations({ source: SOURCE.replace(">Home<", ">Your home<") });
   assert.equal(messages.find((message) => message.id === "title")?.message, "");

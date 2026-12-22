@@ -1,54 +1,86 @@
 import SwiftUI
 
-/// The whole window of a version that no longer works with the API: updating is the only way on.
+/// The whole window of a version that no longer works with the API: updating is the only way on. The
+/// learner's buddy stands on the button, on the public site's blue field.
 struct UpdateScreen: View {
-  @Environment(\.horizontalSizeClass) private var sizeClass
-  @ScaledMetric(relativeTo: .largeTitle) private var markSize = 96.0
+  let buddy: BuddyLook
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
 
   var body: some View {
-    if sizeClass == .regular {
-      // A wide window's bar would leave the button in a corner, far from the mark.
-      VStack(spacing: 40) {
-        mark
-        button
-          .controlSize(.large)
+    let title = UpdatePosterTitle(
+      String(
+        localized: "Update Zoonk, <em>keep learning.</em>", table: "Navigation",
+        comment:
+          "Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own."
+      ))
+
+    UpdateAppButton { update, isBusy, open in
+      GeometryReader { proxy in
+        let layout = layout(proxy, title: title, button: String(localized: update))
+
+        ZStack(alignment: .topLeading) {
+          headline(title, layout)
+
+          BuddyFigure(
+            look: buddy, height: layout.buddy.height * 120 / ink.height, expression: .happy,
+            reaction: ActReaction(act: .glance, delay: 0.6)
+          )
+          .position(x: layout.buddy.midX, y: layout.buddy.midY)
+
+          BusyButton(isBusy: isBusy, action: open) { Text(update) }
+            .buttonStyle(UpdatePosterButtonStyle(textSize: layout.buttonTextSize))
+            .frame(width: layout.button.width, height: layout.button.height)
+            .position(x: layout.button.midX, y: layout.button.midY)
+        }
+      }
+    }
+    .background { UpdatePosterField().ignoresSafeArea() }
+  }
+
+  private var ink: CGRect { BuddyArt(look: buddy, crop: .ink).viewBox }
+
+  private func headline(_ title: UpdatePosterTitle, _ layout: UpdatePosterLayout) -> some View {
+    let lines = title.lines(within: layout.title.width / layout.titleSize, width: titleWidth)
+
+    return VStack(alignment: layout.centersTitle ? .center : .leading, spacing: 0) {
+      ForEach(lines.indices, id: \.self) { index in
+        Text(lines[index].text)
+          .foregroundStyle(Color(lines[index].isAccent ? .posterAccent : .posterText))
+          .typeStyle(.poster(layout.titleSize))
           .fixedSize()
       }
-      .lonePage()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(Color(.background))
-    } else {
-      mark
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.background))
-        .bottomBar { button }
     }
+    // The layout already sized it for the learner's text size.
+    .dynamicTypeSize(.large)
+    .frame(
+      width: layout.title.width, height: layout.title.height,
+      alignment: layout.centersTitle ? .top : .topLeading
+    )
+    // One heading, however many lines it takes.
+    .accessibilityRepresentation { Text(title.spoken).accessibilityAddTraits(.isHeader) }
+    .position(x: layout.title.midX, y: layout.title.midY)
   }
 
-  private var mark: some View {
-    Image(.zoonkMark)
-      .resizable()
-      .scaledToFit()
-      .frame(width: min(markSize, 160))
-      .foregroundStyle(Color(.foreground))
-      .accessibilityLabel(
-        Text(
-          "Update Zoonk", tableName: "Navigation",
-          comment:
-            "Button that opens the app's store page, alone under Zoonk's logo on a screen shown when the installed version no longer works. Also that screen's spoken title."
-        )
-      )
-      .accessibilityRemoveTraits(.isImage)
-      .accessibilityAddTraits(.isHeader)
+  private func layout(_ proxy: GeometryProxy, title: UpdatePosterTitle, button: String)
+    -> UpdatePosterLayout
+  {
+    UpdatePosterLayout(
+      size: proxy.size, insets: proxy.safeAreaInsets, hinge: PaneSpace(proxy).hinge, title: title,
+      textScale: scale(.heroTitle), buttonTextScale: scale(.button),
+      buddy: ink.size, titleWidth: titleWidth,
+      buttonWidth: TypeStyle.posterButton(100).width(
+        of: button, dynamicTypeSize: .large, legibility: legibilityWeight) / 100)
   }
 
-  private var button: some View {
-    UpdateAppButton { _, isBusy, open in
-      BusyButton(isBusy: isBusy, action: open) {
-        Text("Update Zoonk", tableName: "Navigation")
-      }
-      .buttonStyle(.mainAction)
-    }
+  private func scale(_ role: TypeStyle) -> Double {
+    role.pointSize(dynamicTypeSize) / role.size
+  }
+
+  private func titleWidth(_ text: String) -> Double {
+    TypeStyle.poster(100).width(of: text, dynamicTypeSize: .large, legibility: legibilityWeight)
+      / 100
   }
 }
 
@@ -63,7 +95,10 @@ extension View {
 private struct UpdatesWhenNeeded: ViewModifier {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SessionStore.self) private var session
   @State private var wasAway = true
+  @State private var buddy: BuddyLook?
 
   let restoresTestOut: Bool
   let update: AppUpdate
@@ -76,7 +111,7 @@ private struct UpdatesWhenNeeded: ViewModifier {
       .opacity(router.showsUpdate ? 0 : 1)
       .accessibilityHidden(router.showsUpdate)
       .fullScreenCover(isPresented: $router.showsUpdate) {
-        UpdateScreen()
+        UpdateScreen(buddy: buddy ?? BuddyLook())
           .zoonkStyles()
       }
       .transaction(value: router.showsUpdate) { $0.disablesAnimations = true }
@@ -87,11 +122,22 @@ private struct UpdatesWhenNeeded: ViewModifier {
         } else if wasAway {
           wasAway = false
           router.isRestoringTestOut = restoresTestOut
+          rememberBuddy()
           router.showsUpdate = update.isDue(opening: router)
         }
       }
       .onChange(of: update.isNeeded) {
         if !update.isNeeded { router.showsUpdate = false }
       }
+  }
+
+  /// The learner's buddy as the app last saved it. Offline, a session that can't be checked names no
+  /// learner, so the buddy of the last opening stays.
+  private func rememberBuddy() {
+    guard buddy == nil || session.state != .unavailable else { return }
+    var look = learner.buddyTabLook
+    // The Energy it was saved with is from another day.
+    look.energy = nil
+    buddy = look
   }
 }

@@ -45,7 +45,7 @@ class UpdateGateTest {
     private lateinit var navigator: AppNavigator
     private var isAwaitingResult = false
 
-    private val button get() = compose.onNodeWithText(appString(R.string.app_update))
+    private val button get() = compose.onNodeWithText(appString(R.string.player_update_app))
 
     /** What the last answers left on the device. */
     private fun tooOld() {

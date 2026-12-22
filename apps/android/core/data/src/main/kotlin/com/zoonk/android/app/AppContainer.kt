@@ -58,6 +58,7 @@ import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.LiveBuddyApi
+import com.zoonk.android.feature.buddy.SavedBuddy
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.LiveCatalogApi
 import com.zoonk.android.feature.catalog.LiveReadyLessonApi
@@ -277,6 +278,13 @@ class AppContainer private constructor(
             cache = cache,
             scope = scope,
             isForeground = isForeground,
+        )
+    val savedBuddy =
+        SavedBuddy(
+            context.getSharedPreferences(SavedBuddy.FILE, Context.MODE_PRIVATE),
+            sessions.state,
+            learnerSummary.summary.state,
+            scope,
         )
     val learningProfile = LearningProfileStore(LiveLearningProfileApi(api), cache)
     val push = FirebasePush(context, scope)

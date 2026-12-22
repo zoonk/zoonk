@@ -3429,6 +3429,65 @@
         }
       }
     },
+    "Update Zoonk, <em>keep learning.</em>" : {
+      "comment" : "Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere Zoonk. <em>Lern weiter.</em>"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza Zoonk, <em>sigue aprendiendo.</em>"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mets Zoonk à jour. <em>Continue à apprendre.</em>"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Zoonk, <em>continua a imparare.</em>"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonkを更新して、<em>学びを続けましょう。</em>"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk를 업데이트하고, <em>계속 배워요.</em>"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj Zoonk. <em>Ucz się dalej.</em>"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o Zoonk. <em>Continue aprendendo.</em>"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk’ı güncelle, <em>öğrenmeye devam et.</em>"
+          }
+        }
+      }
+    },
     "We couldn’t start this goal. Try again." : {
       "comment" : "A goal waiting in the goal switcher didn't start",
       "localizations" : {
@@ -4083,9 +4142,6 @@
           }
         }
       }
-    },
-    "Update Zoonk" : {
-      "comment" : "Button that opens the app's store page, alone under Zoonk's logo on a screen shown when the installed version no longer works. Also that screen's spoken title."
     }
   },
   "version" : "1.0"
