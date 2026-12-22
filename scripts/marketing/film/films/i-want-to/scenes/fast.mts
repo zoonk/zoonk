@@ -23,12 +23,12 @@ export const fast = shot("fast", 4, (now) => {
     throw new Error("No goal to flash");
   }
 
-  const lines = goal.lines.split("\n");
+  const lines = goal.split("\n");
   const wide = fit(lines, 1640, 400);
 
   const rows = pick(
     lines.map((text, at) => ({ size: wide, text, y: 600 + at * wide * 0.93 })),
-    block(now, goal.lines, { most: 520, top: 490, width: 880 }),
+    block(now, goal, { most: 520, top: 490, width: 880 }),
   );
 
   const age = beat - (FAST[index] ?? 0);

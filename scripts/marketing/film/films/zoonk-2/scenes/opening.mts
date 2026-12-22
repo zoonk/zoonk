@@ -82,9 +82,9 @@ export const opening = shot("socrates", 8, (now) => {
       ...print(now, t.socrates, {
         color: "white",
         fit: pick(1010, 840),
+        gone: 4,
         id: "line",
         on: [0.5, 1, 1.5, 1.75],
-        out: { at: 4, to: [0, 0] },
         size: pick(178, 158),
         x: pick(96, 120),
         y: pick(130, 290),

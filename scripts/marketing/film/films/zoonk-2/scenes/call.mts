@@ -89,9 +89,9 @@ export const call = shot("call", 12, (now) => {
         : []),
       ...print(now, t.call, {
         fit: pick(820, 840),
+        gone: 8.5,
         id: "line",
         on: [0.5, 0.75, 1, 1.25],
-        out: { at: 8.5, to: [0, 0] },
         size: pick(142, 146),
         x: pick(92, 120),
         y: pick(60, 265),

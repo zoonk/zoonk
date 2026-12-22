@@ -118,9 +118,9 @@ export const plan = shot("plan", 8, (now) => {
       ),
       ...print(now, split(t.plan), {
         fit: pick(860, 840),
+        gone: 4,
         id: "line",
         on: [1, 1.5, 2, 2.25],
-        out: { at: 4, to: [0, 0] },
         size: pick(190, 180),
         x: pick(92, 120),
         y: pick(340, 280),

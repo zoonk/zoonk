@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
 import {
   COLORS,
@@ -14,6 +12,7 @@ import {
 } from "../../../cutouts/paper.mts";
 import { button, hand, question, socrates, talk } from "../../../cutouts/puppets.mts";
 import { print } from "../../../cutouts/words.mts";
+import { BOLT, BRAIN } from "../../../logo.mts";
 import { type Cut } from "../../../stage.mts";
 import { after, buttonSize, say, shot } from "./scene.mts";
 
@@ -135,17 +134,8 @@ export const any = shot("any", 8, (now) => {
   };
 });
 
-const icon = readFileSync(
-  join(import.meta.dirname, "../../../../../../apps/main/src/app/icon.svg"),
-  "utf8",
-);
-
-const [brain = "", bolt = ""] = [
-  ...icon.matchAll(/<path d="(?<path>[^"]+)" fill="#(?:171717|fff)"/gu),
-].map(({ groups }) => groups?.path ?? "");
-
 const mark = (size: number) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024"><path d="${brain}" fill="${COLORS.black}"/><path d="${bolt}" fill="${COLORS.yellow}"/></svg>`;
+  `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024"><path d="${BRAIN}" fill="${COLORS.black}"/><path d="${BOLT}" fill="${COLORS.yellow}"/></svg>`;
 
 export const go = shot("go", 8, (now) => {
   const { beat, pick } = now;

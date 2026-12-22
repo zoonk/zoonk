@@ -77,9 +77,9 @@ export const light = shot("light", 8, (now) => {
       ...print(now, t.light, {
         color: "white",
         fit: pick(960, 840),
+        gone: 4,
         id: "line",
         on: [0.5, 0.75, 1, 1.25, 1.5, 1.6, 1.75],
-        out: { at: 4, to: [0, 0] },
         size: pick(152, 150),
         x: pick(92, 120),
         y: pick(110, 270),
@@ -142,9 +142,9 @@ export const note = shot("note", 8, (now) => {
       ),
       ...print(now, t.happy, {
         fit: pick(1000, 840),
+        gone: 4,
         id: "line",
         on: [1],
-        out: { at: 4, to: [0, 0] },
         size: pick(290, 290),
         x: pick(80, 120),
         y: pick(90, 250),
@@ -220,9 +220,9 @@ export const ada = shot("ada", 8, (now) => {
       ...print(now, t.ada, {
         color: "white",
         fit: pick(950, 840),
+        gone: 5,
         id: "line",
         on: [0.25, 0.5, 0.75, 1, 1.25, 1.5],
-        out: { at: 5, to: [0, 0] },
         size: pick(132, 116),
         x: pick(890, 120),
         y: pick(70, 265),

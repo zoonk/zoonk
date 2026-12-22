@@ -1,15 +1,16 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
 import { type Layer, type Moment } from "../stage.mts";
-import { COLORS, type Color, type Move, pose } from "./paper.mts";
+import { COLORS, type Color, pose } from "./paper.mts";
 
 type Words = {
   color?: Color;
   /** The most the words may take across. */
   fit: number;
+  /** The beat they're gone. */
+  gone?: number;
   id: string;
   /** The beat each word lands on, or the first one's, with the rest a quarter beat apart. */
   on: readonly number[] | number;
-  out?: Move["out"];
   rotate?: number;
   size: number;
   x: number;
@@ -22,9 +23,9 @@ const PRINT = [1.16, 1.05, 0.98, 1];
 export function print(
   { beat }: Moment,
   text: string,
-  { color = "black", fit, id, on, out, rotate = 0, size, x, y }: Words,
+  { color = "black", fit, gone, id, on, rotate = 0, size, x, y }: Words,
 ): Layer[] {
-  if (out && beat >= out.at) {
+  if (gone !== undefined && beat >= gone) {
     return [];
   }
 

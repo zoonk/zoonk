@@ -1,8 +1,7 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels and beats. */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { along, box, ink, out, page, spring, words } from "../../../i-want-to/poster.mts";
 import { COLORS, bend, fit, set } from "../../../i-want-to/type.mts";
+import { BOLT, BRAIN } from "../../../logo.mts";
 import { cursor, say, shot } from "./shot.mts";
 
 /** The answer does what it says: each letter takes longer to arrive than the last. */
@@ -36,17 +35,8 @@ export const slower = shot("slower", 5, (now) => {
   return { layers: [page(now, "ink", letters.join(""))] };
 });
 
-const icon = readFileSync(
-  join(import.meta.dirname, "../../../../../../apps/main/src/app/icon.svg"),
-  "utf8",
-);
-
-const [brain = "", bolt = ""] = [
-  ...icon.matchAll(/<path d="(?<path>[^"]+)" fill="#(?:171717|fff)"/gu),
-].map(({ groups }) => groups?.path ?? "");
-
 const mark = (x: number, y: number, size: number) =>
-  `<g transform="translate(${x} ${y}) scale(${size / 1024})"><path d="${brain}" fill="${COLORS.ink}"/><path d="${bolt}" fill="${COLORS.cream}"/></g>`;
+  `<g transform="translate(${x} ${y}) scale(${size / 1024})"><path d="${BRAIN}" fill="${COLORS.ink}"/><path d="${BOLT}" fill="${COLORS.cream}"/></g>`;
 
 /** When the cursor starts typing each try, and when it changes its mind. */
 const TRIES = [

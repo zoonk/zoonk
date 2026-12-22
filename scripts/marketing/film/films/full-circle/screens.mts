@@ -13,6 +13,7 @@ import { type Lang, openPhone } from "../../../social/pieces.mts";
 import { loadCapture } from "../../../still-capture.mts";
 import { pick } from "../../../store/capture-demos.mts";
 import { settle } from "../../../store/capture-scenes.mts";
+import { addGoalButton } from "../../goal-button.mts";
 
 const WORKERS = 4;
 const WIDTH = 360;
@@ -253,19 +254,7 @@ async function captureGoal(browser: Browser, lang: Lang) {
       content: `body { padding-top: ${GOAL_PHONE.top}px } textarea { caret-animation: manual }`,
     });
 
-    // The studio shows the box without its button, which gets the box's own classes here.
-    await page.evaluate(
-      ({ look, words }) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = look;
-        button.classList.remove("w-full", "flex-1", "grow");
-        button.classList.add("shrink-0", "grow-0", "basis-auto", "rounded-md", "px-4");
-        button.textContent = words;
-        document.querySelector("[data-slot=goal-field]")?.lastElementChild?.append(button);
-      },
-      { look: classes, words: BUILD[lang] },
-    );
+    await addGoalButton(page, { look: classes, words: BUILD[lang] });
 
     const field = page.locator("[data-slot=goal-field] textarea").first();
 

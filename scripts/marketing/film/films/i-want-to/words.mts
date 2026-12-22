@@ -1,7 +1,5 @@
 import { type Lang } from "../../stage.mts";
 
-type Fast = { lines: string; wide?: string };
-
 type Words = {
   ask: string;
   askTall: string;
@@ -9,7 +7,7 @@ type Words = {
   career: string;
   exam: { ask: string; name: string };
   /** The goals that flash past, one every sixteenth note. */
-  fast: readonly Fast[];
+  fast: readonly string[];
   flip: { from: string; to: string };
   goal: string;
   hole: string;
@@ -38,18 +36,18 @@ export const WORDS: Record<Lang, Words> = {
     career: "switch\ncareers",
     exam: { ask: "ace the", name: "SAT" },
     fast: [
-      { lines: "learn\nSQL" },
-      { lines: "understand\nKant" },
-      { lines: "speak\nJapanese" },
-      { lines: "pass\nthe bar" },
-      { lines: "code in\nPython" },
-      { lines: "do\ncalculus" },
-      { lines: "read\nDante" },
-      { lines: "explain\ninflation" },
-      { lines: "learn\nanatomy" },
-      { lines: "master\nstatistics" },
-      { lines: "name\nstars" },
-      { lines: "design\napps" },
+      "learn\nSQL",
+      "understand\nKant",
+      "speak\nJapanese",
+      "pass\nthe bar",
+      "code in\nPython",
+      "do\ncalculus",
+      "read\nDante",
+      "explain\ninflation",
+      "learn\nanatomy",
+      "master\nstatistics",
+      "name\nstars",
+      "design\napps",
     ],
     flip: { from: "speak\nSpanish", to: "hablar\nespañol" },
     goal: "understand black holes",
@@ -70,18 +68,18 @@ export const WORDS: Record<Lang, Words> = {
     career: "mudar de\ncarreira",
     exam: { ask: "passar no", name: "Enem" },
     fast: [
-      { lines: "aprender\nSQL" },
-      { lines: "entender\nKant" },
-      { lines: "falar\njaponês" },
-      { lines: "passar\nna OAB" },
-      { lines: "programar\nem Python" },
-      { lines: "fazer\ncálculo" },
-      { lines: "ler\nMachado" },
-      { lines: "entender\na inflação" },
-      { lines: "trabalhar\ncom dados" },
-      { lines: "aprender\nestatística" },
-      { lines: "passar num\nconcurso" },
-      { lines: "ler um\nbalanço" },
+      "aprender\nSQL",
+      "entender\nKant",
+      "falar\njaponês",
+      "passar\nna OAB",
+      "programar\nem Python",
+      "fazer\ncálculo",
+      "ler\nMachado",
+      "entender\na inflação",
+      "trabalhar\ncom dados",
+      "aprender\nestatística",
+      "passar num\nconcurso",
+      "ler um\nbalanço",
     ],
     flip: { from: "falar\ninglês", to: "speak\nEnglish" },
     goal: "entender buracos negros",

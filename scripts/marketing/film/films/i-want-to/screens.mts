@@ -9,6 +9,7 @@ import { type Browser, type Page, chromium } from "@playwright/test";
 import { frame } from "../../../social/pieces.mts";
 import { loadCapture } from "../../../still-capture.mts";
 import { settle } from "../../../store/capture-scenes.mts";
+import { addGoalButton } from "../../goal-button.mts";
 import { type Lang } from "../../stage.mts";
 import { WORDS } from "./words.mts";
 
@@ -120,19 +121,7 @@ async function box(browser: Browser, lang: Lang, near: boolean) {
 
   await page.locator("[data-slot=goal-field] textarea").first().fill(WORDS[lang].goal);
 
-  await page.evaluate(
-    ({ classes, words }) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = classes;
-      button.classList.remove("w-full", "flex-1", "grow");
-      button.classList.add("shrink-0", "grow-0", "basis-auto", "rounded-md", "px-4");
-      button.textContent = words;
-      const controls = document.querySelector("[data-slot=goal-field]")?.lastElementChild;
-      controls?.append(button);
-    },
-    { classes: name, words: WORDS[lang].build },
-  );
+  await addGoalButton(page, { look: name, words: WORDS[lang].build });
 
   await blur(page);
   const clip = await frame(page, { show: slots("goal-field") });

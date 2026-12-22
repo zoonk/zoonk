@@ -1,8 +1,7 @@
+import { BOLT, BRAIN } from "../../logo.mts";
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
 /** What stands over the map: the goal, the plan and every line. */
 /** The box where a goal is typed, with the app's button under it, both over the map. */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { type Layer, type Moment } from "../../stage.mts";
 import { type View, project, ramp } from "../../start-anywhere/camera.mts";
 import { words } from "../../start-anywhere/lens.mts";
@@ -173,22 +172,13 @@ export function ending(now: Moment): Layer[] {
   ];
 }
 
-const icon = readFileSync(
-  join(import.meta.dirname, "../../../../../apps/main/src/app/icon.svg"),
-  "utf8",
-);
-
-const [brain = "", bolt = ""] = [
-  ...icon.matchAll(/<path d="(?<path>[^"]+)" fill="#(?:171717|fff)"/gu),
-].map(({ groups }) => groups?.path ?? "");
-
 /** The logo, next to the address. */
 export function mark(now: Moment) {
   const { beat, lang, pick } = now;
   const stop = STOP[cutOf(now)][lang];
   const size = pick(74, 78);
 
-  return `<g opacity="${ramp(beat, BEATS.end + 0.3, BEATS.end + 0.8)}" transform="translate(${now.width / 2 - pick(218, 232)} ${stop.y + pick(152, 172)}) scale(${size / 1024})"><path d="${brain}" fill="${INK}"/><path d="${bolt}" fill="${IVORY}"/></g>`;
+  return `<g opacity="${ramp(beat, BEATS.end + 0.3, BEATS.end + 0.8)}" transform="translate(${now.width / 2 - pick(218, 232)} ${stop.y + pick(152, 172)}) scale(${size / 1024})"><path d="${BRAIN}" fill="${INK}"/><path d="${BOLT}" fill="${IVORY}"/></g>`;
 }
 
 /** The first line, which shrinks with the page it's written on, and the line under the sky. */
