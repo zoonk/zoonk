@@ -81,6 +81,14 @@ export function createPlayContext({
 
   const marks = () => state.marks[state.part] ?? [];
 
+  const part = () => score.parts[state.part];
+
+  function setMarks(next: readonly PlayMark[]) {
+    if (next.length !== marks().length || next.some((mark, index) => mark !== marks()[index])) {
+      set({ marks: state.marks.with(state.part, [...next]) });
+    }
+  }
+
   /** Pauses the listener while the app sounds, so it never hears itself. */
   function soundUntil(until: number) {
     soundsUntil = until;
@@ -105,8 +113,15 @@ export function createPlayContext({
     listenFor: (target: Parameters<PlayEar["setTarget"]>[0]) => ear?.setTarget(target),
     marks,
     now,
-    part: () => score.parts[state.part],
+    part,
     read: () => state,
+
+    /** A part on the beat is played in one go, so one that stopped midway starts over. */
+    rewind() {
+      setMarks(!state.isAlong && part()?.pace === "beat" ? [] : marks());
+      set({ step: marks().length });
+    },
+
     score,
     set,
 
@@ -114,11 +129,7 @@ export function createPlayContext({
       ear = next;
     },
 
-    setMarks(next: readonly PlayMark[]) {
-      if (next.length !== marks().length || next.some((mark, index) => mark !== marks()[index])) {
-        set({ marks: state.marks.with(state.part, [...next]) });
-      }
-    },
+    setMarks,
 
     /** Clears what the last phase showed or sounded. */
     settle() {

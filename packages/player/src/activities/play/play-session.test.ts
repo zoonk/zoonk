@@ -343,6 +343,18 @@ describe("a part that keeps time", () => {
 
     expect(set.read()).toMatchObject({ marks: [[]], step: 0 });
   });
+
+  it("starts the part over when the page was reloaded halfway", () => {
+    const work: PlayWork = {
+      isAlong: false,
+      listened: true,
+      marks: [["missed", "missed"]],
+      part: 0,
+      transpose: null,
+    };
+
+    expect(openSet({ fields, work }).read()).toMatchObject({ marks: [[]], step: 0 });
+  });
 });
 
 describe("before the first note", () => {

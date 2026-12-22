@@ -53,12 +53,10 @@ export function createPlaySession({
   }
 
   function pause() {
-    const isTimed = !context.read().isAlong && context.part()?.pace === "beat";
-    const kept = isTimed ? [] : context.marks();
     stop();
     deafen();
-    context.setMarks(kept);
-    context.set({ stage: "paused", step: kept.length });
+    context.rewind();
+    context.set({ stage: "paused" });
   }
 
   function finishPart() {
@@ -171,6 +169,7 @@ export function createPlaySession({
       passedInRow = 0;
       const { listened, transpose } = context.read();
       context.set({ isAlong: !isListening, listened: listened || isListening, listensNext: false });
+      context.rewind();
 
       if (isListening && tunes && strings) {
         tune();
