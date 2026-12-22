@@ -1,13 +1,14 @@
 import "server-only";
 import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
+import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
+import { createdTitle } from "./_utils/created-title";
 import { type ReviewItem, toReviewItems } from "./_utils/review-items";
 import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
@@ -47,16 +48,6 @@ export type BrandChangeReview = {
   /** The changes that can be approved now. */
   waitingIds: string[];
 };
-
-function createdTitle(changes: readonly StoredChange[]): string | null {
-  const [change] = changes;
-
-  if (change?.op !== "create") {
-    return null;
-  }
-
-  return "name" in change.row ? change.row.name : change.row.title;
-}
 
 function mediaState(media: unknown): ReviewedChange["media"] {
   const results = new Set(readContentFixMedia(media).map(({ result }) => result));
