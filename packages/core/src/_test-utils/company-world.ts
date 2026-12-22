@@ -55,6 +55,14 @@ export async function companyWorld() {
     }),
     courseChapterFixture({ chapterId: chapter.id, courseId, position: 1 }),
     subscribe(organizationId),
+    prisma.brandPage.create({
+      data: {
+        example: "Meus clientes atrasam",
+        language: "pt",
+        organizationId,
+        question: "O que atrasa suas faturas?",
+      },
+    }),
   ]);
 
   await chapterLessonFixture({
@@ -102,7 +110,10 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
   const [organization, courses, products, documents, openings, items] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
       select: {
-        brandPages: { select: { example: true, productLines: true, question: true } },
+        brandPages: {
+          orderBy: { language: "asc" },
+          select: { example: true, productLines: true, question: true },
+        },
         brandSite: { select: { color: true, languages: true } },
         name: true,
       },

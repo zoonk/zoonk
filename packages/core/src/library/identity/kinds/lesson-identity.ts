@@ -11,6 +11,7 @@ import {
 } from "@zoonk/utils/identity-key";
 import {
   type ContentOwner,
+  LESSON_IN_USE_SQL,
   LESSON_ORGANIZATION_SELECT,
   LIBRARY_OWNER,
   getContentOrganizationId,
@@ -128,6 +129,7 @@ function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
     AND l.level = ${request.level}::"CourseLevel"
     AND ${toSharedRowsSql({ contentOwner, row: sql`l` })}
     AND ${toLessonOwnedBySql(contentOwner.organizationId)}
+    AND ${LESSON_IN_USE_SQL}
     AND l.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
     AND l.identity_key !~ ${QUICK_LESSON_KEY_SQL_PATTERN}
     AND l.identity_key !~ ${SECOND_TAKE_IDENTITY_PATTERN}

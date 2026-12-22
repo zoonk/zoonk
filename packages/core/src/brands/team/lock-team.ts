@@ -4,6 +4,17 @@ import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionRefusal } from "../approvals/define-brand-action";
 import { holdsRole, readBrandRole } from "./roles";
 
+/** Changes to a company that depend on what it has now run one at a time. */
+export function withTeamLocked<Result>(
+  organizationId: string,
+  run: (tx: TransactionClient) => Promise<Result>,
+): Promise<Result> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+    return run(tx);
+  });
+}
+
 /**
  * An owner's change to their company's team. Changes run one at a time and read again, inside the
  * lock, that the person is still an owner, so an owner removed a moment earlier changes nothing and
@@ -13,9 +24,7 @@ export function changeTeam<Result>(
   { organizationId, userId }: BrandActor,
   run: (tx: TransactionClient) => Promise<Result>,
 ): Promise<BrandActionRefusal | Result> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
-
+  return withTeamLocked(organizationId, async (tx) => {
     const member = await tx.member.findUnique({
       where: { organizationUser: { organizationId, userId } },
     });

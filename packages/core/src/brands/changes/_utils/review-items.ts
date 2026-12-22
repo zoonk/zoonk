@@ -1,20 +1,26 @@
 import "server-only";
-import { type ContentFixUnit, prisma } from "@zoonk/db";
-import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
-import { isUuid } from "@zoonk/utils/uuid";
+import { isDeepStrictEqual } from "node:util";
+import { isJsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
+import { createdItems } from "./created-items";
+import { type ReviewNames, type ReviewPicture } from "./review-names";
 import { type ReviewLine, changesLine, toReviewLines } from "./screen-lines";
 
 /** What a changed text is, for a screen to name in the reader's language. */
 export type ReviewPart =
   | "applyUrl"
+  | "audience"
+  | "canDo"
   | "color"
   | "description"
   | "example"
   | "explorer"
-  | "languages"
+  | "language"
   | "name"
+  | "origin"
   | "place"
+  | "product"
   | "question"
   | "status"
   | "team"
@@ -24,9 +30,16 @@ export type ReviewPart =
 
 export type ReviewItem =
   | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
-  | { after: string[]; before: string[]; kind: "list"; of: "chapters" | "lessons" | "products" }
+  | {
+      after: string[];
+      before: string[];
+      kind: "list";
+      of: "chapters" | "languages" | "lessons" | "products";
+    }
   | {
       change: "added" | "changed" | "removed";
+      /** Something changes that no line or picture shows, such as how an activity works. */
+      hasUnseen: boolean;
       kind: "screen";
       lines: ReviewLine[];
       picture: { after: ReviewPicture | null; before: ReviewPicture | null };
@@ -34,25 +47,26 @@ export type ReviewItem =
       position: number;
     }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
-  | { kind: "outline"; lessons: string[]; title: string };
-
-export type ReviewPicture = { alt: string | null; url: string };
-
-export type ReviewNames = {
-  pictures: ReadonlyMap<string, ReviewPicture>;
-  screens: ReadonlyMap<string, { mediaAssetId: string | null; position: number }>;
-  titles: ReadonlyMap<string, string>;
-};
+  | {
+      description: string | null;
+      kind: "outline";
+      lessons: { canDo: string | null; description: string; title: string }[];
+      title: string | null;
+    };
 
 const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "applyUrl",
+  "audience",
+  "canDo",
   "color",
   "description",
   "example",
   "explorer",
-  "languages",
+  "language",
   "name",
+  "origin",
   "place",
+  "product",
   "question",
   "status",
   "team",
@@ -71,6 +85,11 @@ function isPlain(value: unknown): value is string | null {
 
 function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem[] {
   const part = isPart(field) ? field : null;
+
+  if (field === "languages") {
+    const [was, is] = [z.array(z.string()).parse(before), z.array(z.string()).parse(after)];
+    return [{ after: is, before: was, kind: "list", of: "languages" }];
+  }
 
   if (isPlain(before) && isPlain(after)) {
     return [{ after, before, kind: "field", part }];
@@ -96,11 +115,13 @@ function screenItem({
 }): ReviewItem {
   const pictureOf = (id: string | null) => (id ? (names.pictures.get(id) ?? null) : null);
   const kept = before === null ? "added" : "changed";
+  const lines = toReviewLines({ after, before });
 
   return {
     change: after === null ? "removed" : kept,
+    hasUnseen: !isDeepStrictEqual(before, after) && !lines.some((line) => changesLine(line)),
     kind: "screen",
-    lines: toReviewLines({ after, before }),
+    lines,
     picture: { after: pictureOf(pictures.after), before: pictureOf(pictures.before) },
     position,
   };
@@ -154,8 +175,7 @@ function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewIte
     const stays =
       previous !== undefined &&
       previous.mediaAssetId === screen.mediaAssetId &&
-      item.kind === "screen" &&
-      !item.lines.some((line) => changesLine(line));
+      isDeepStrictEqual(previous.content, screen.content);
 
     return stays ? [] : [item];
   });
@@ -178,52 +198,12 @@ function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewIte
   ];
 }
 
-function outlineOf(chapter: unknown): ReviewItem[] {
-  if (!isJsonObject(chapter) || typeof chapter.title !== "string") {
-    return [];
-  }
-
-  const lessons = Array.isArray(chapter.lessons) ? chapter.lessons : [];
-
-  return [
-    {
-      kind: "outline",
-      lessons: lessons.flatMap((lesson) =>
-        isJsonObject(lesson) && typeof lesson.title === "string" ? [lesson.title] : [],
-      ),
-      title: chapter.title,
-    },
-  ];
-}
-
-const CREATED_FIELDS = ["description", "website", "url", "applyUrl", "place", "team"];
-
-function createdItems(row: unknown): ReviewItem[] {
-  if (!isJsonObject(row)) {
-    return [];
-  }
-
-  const fields = CREATED_FIELDS.flatMap((field) =>
-    typeof row[field] === "string"
-      ? toFieldItem(field === "url" ? "website" : field, null, row[field])
-      : [],
-  );
-
-  const chapters = Array.isArray(row.chapters) ? row.chapters : [row.lessons ? row : null];
-
-  return [
-    { change: "created", kind: "presence" },
-    ...fields,
-    ...chapters.flatMap((chapter) => outlineOf(chapter)),
-  ];
-}
-
 /** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Every other operation is a list of fields.
   switch (change.op) {
     case "create":
-      return createdItems(change.row);
+      return createdItems(change.row, names);
     case "archive":
       return [{ change: "archived", kind: "presence" }];
     case "restore":
@@ -250,6 +230,7 @@ export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewI
       return [
         {
           change: "changed",
+          hasUnseen: false,
           kind: "screen",
           lines: [],
           picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
@@ -287,61 +268,4 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       ? productLineItems(field.before, field.after, names)
       : toFieldItem(field.field, field.before, field.after);
   });
-}
-
-/** Every name and picture the changes refer to, read among the company's own rows only. */
-export async function loadReviewNames({
-  changes,
-  organizationId,
-  units,
-}: {
-  changes: readonly StoredChange[];
-  organizationId: string;
-  units: readonly { unit: ContentFixUnit; unitId: string }[];
-}): Promise<ReviewNames> {
-  const ids = [
-    ...new Set([
-      ...units.map(({ unitId }) => unitId),
-      ...collectJsonStrings(changes).filter((text) => isUuid(text)),
-    ]),
-  ];
-
-  const where = { id: { in: ids } };
-  const own = { ...where, organizationId };
-
-  const [courses, chapters, lessons, products, documents, openings, steps, pictures] =
-    await Promise.all([
-      prisma.course.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.lesson.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.product.findMany({ select: { id: true, name: true }, where: own }),
-      prisma.brandDocument.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
-      prisma.step.findMany({
-        select: { id: true, mediaAssetId: true, position: true },
-        where: { ...where, lesson: { organizationId } },
-      }),
-      prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
-    ]);
-
-  const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
-
-  const shown =
-    stepPictures.length > 0
-      ? await prisma.mediaAsset.findMany({
-          select: { alt: true, id: true, url: true },
-          where: { id: { in: stepPictures } },
-        })
-      : [];
-
-  return {
-    pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
-    screens: new Map(steps.map(({ id, ...step }) => [id, step])),
-    titles: new Map([
-      ...[...courses, ...chapters, ...lessons, ...documents, ...openings].map(
-        (row): [string, string] => [row.id, row.title],
-      ),
-      ...products.map((row): [string, string] => [row.id, row.name]),
-    ]),
-  };
 }

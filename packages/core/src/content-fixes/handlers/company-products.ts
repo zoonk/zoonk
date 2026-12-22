@@ -2,6 +2,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
 import { toNameKey, whereProductNamed } from "../../library/products/product-keys";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
 
@@ -30,6 +31,31 @@ export async function productNameProblem(
   return other.archivedAt
     ? `You archived a product called ${other.name}. Undo that instead of adding it again.`
     : `You already have a product called ${other.name}.`;
+}
+
+/**
+ * Research takes a product for the one a learner named when its site is that product's, so a
+ * company can point only at the domain it proved is its own, or the one research found it on.
+ */
+export async function productWebsiteProblem(
+  db: TransactionClient,
+  {
+    current,
+    organizationId,
+    website,
+  }: { current?: string; organizationId: string; website: string },
+): Promise<string | null> {
+  const { domain } = await db.organization.findUniqueOrThrow({
+    select: { domain: true },
+    where: { id: organizationId },
+  });
+
+  const own = [domain, current && toRegistrableDomain(current)].filter(Boolean);
+  const asked = toRegistrableDomain(website);
+
+  return asked && website.startsWith("https://") && own.includes(asked)
+    ? null
+    : `website must be an https page on ${own.join(" or ")}.`;
 }
 
 export const productArchive = archiveHandlers({
@@ -61,7 +87,10 @@ export const productCreate = createHandler({
   fields: productFields,
   model: "Product",
   prepare: async (db, { fields, organizationId }) => {
-    const problem = await productNameProblem(db, { name: fields.name, organizationId });
+    const problem =
+      (await productNameProblem(db, { name: fields.name, organizationId })) ??
+      (await productWebsiteProblem(db, { organizationId, website: fields.website }));
+
     return problem ? { problem } : { row: fields };
   },
   row: productFields,

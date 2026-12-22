@@ -70,7 +70,11 @@ function textOf(value: unknown): string | null {
 }
 
 function correctness(before: unknown, after: unknown): ReviewLine["correct"] {
-  const [was, is] = [entry(before, "isCorrect"), entry(after, "isCorrect")];
+  const key = [before, after].some((side) => entry(side, "isTrue") !== undefined)
+    ? "isTrue"
+    : "isCorrect";
+
+  const [was, is] = [entry(before, key), entry(after, key)];
 
   return typeof was === "boolean" || typeof is === "boolean"
     ? { after: is === true, before: was === true }
@@ -84,7 +88,9 @@ function roleOf(path: readonly string[]): ReviewLine["role"] {
     return "title";
   }
 
-  return path.some((part) => ANSWER_LISTS.has(part)) || (key === "text" && path.includes("options"))
+  return key === "statement" ||
+    path.some((part) => ANSWER_LISTS.has(part)) ||
+    (key === "text" && path.includes("options"))
     ? "answer"
     : "text";
 }

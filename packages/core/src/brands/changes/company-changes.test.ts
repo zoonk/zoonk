@@ -3,10 +3,11 @@ import { prisma } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { describe, expect, it } from "vitest";
-import { signInAs } from "../../_test-utils/brand-member";
+import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { COMPANY_CHANGES, companyChange } from "../../_test-utils/company-change-cases";
 import { companyWorld, readCompanyView } from "../../_test-utils/company-world";
 import { FIX_HANDLERS } from "../../content-fixes/handlers/registry";
+import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
 import { publishBrandChanges, undoBrandChanges } from "./publish-brand-changes";
 
@@ -17,6 +18,9 @@ function idsIn(value: unknown): string[] {
 function swapId(change: object, from: string, to: string): object {
   return JSON.parse(JSON.stringify(change).replaceAll(from, to)) as object;
 }
+
+/** The level a chapter sits at, which a company's course never shows. */
+const NOT_READ = ["beginner"];
 
 const operations = FIX_HANDLERS.filter(
   (handler) => handler.audience !== "staff" && handler.proposal,
@@ -74,6 +78,40 @@ describe.each(operations)("a company's %s", (operation) => {
   });
 });
 
+describe("what the approver reads", () => {
+  it.each(operations)("names everything a company's %s adds or changes", async (operation) => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+    const change = companyChange(operation, world);
+
+    const proposed = await proposeBrandChanges({
+      input: toInput(change),
+      organizationId: world.organizationId,
+    });
+
+    const review = await getBrandChangeReview({
+      batchId: "batchId" in proposed ? proposed.batchId : "",
+    });
+
+    if (review.status !== "ready") {
+      throw new Error(`Expected a review, got ${review.status}`);
+    }
+
+    const [shown] = review.changes;
+
+    expect(shown?.items).not.toStrictEqual([]);
+
+    const read = collectJsonStrings(shown).join("\n");
+    const known = new Set([...collectJsonStrings(world), ...NOT_READ]);
+
+    const unread = collectJsonStrings({ ...change, model: "" }).filter(
+      (text) => !isUuid(text) && !known.has(text) && !read.includes(text),
+    );
+
+    expect(unread).toStrictEqual([]);
+  });
+});
+
 describe(proposeBrandChanges, () => {
   it("has a case for every operation open to companies", () => {
     expect(Object.keys(COMPANY_CHANGES).toSorted()).toStrictEqual(operations.toSorted());
@@ -93,5 +131,37 @@ describe(proposeBrandChanges, () => {
     await expect(
       prisma.contentFix.count({ where: { organizationId: world.organizationId } }),
     ).resolves.toBe(0);
+  });
+
+  it("keeps a product on the company's own domain, so research never takes it for another's", async () => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+    const { organizationId, product } = world;
+
+    const published = await publishBrandChanges({
+      input: toInput({
+        id: product.id,
+        model: "Product",
+        set: { name: "Someone Else's Product", website: "https://someone-else.example/" },
+      }),
+      organizationId,
+    });
+
+    expect(published).toMatchObject({ status: "invalid" });
+  });
+
+  it("asks an admin for the company's name, color and languages", async () => {
+    const world = await companyWorld();
+    const { organizationId } = world;
+    const { user } = await brandMemberFixture({ organizationId, role: "member" });
+    await signInAs(user);
+
+    const answers = await Promise.all(
+      ["BrandSite set", "Organization set"].map((operation) =>
+        publishBrandChanges({ input: toInput(companyChange(operation, world)), organizationId }),
+      ),
+    );
+
+    expect(answers).toStrictEqual([{ status: "forbidden" }, { status: "forbidden" }]);
   });
 });

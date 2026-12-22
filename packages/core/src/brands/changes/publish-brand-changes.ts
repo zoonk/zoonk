@@ -4,17 +4,20 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
+import { contentFixChangesSchema } from "../../content-fixes/contract";
 import {
   type BrandActor,
   type BrandRefusal,
   DASHBOARD_CLIENT,
   getBrandEditor,
 } from "../_utils/brand-actor";
+import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
 import {
   type Submission,
   type SubmitRefusal,
   companyScope,
+  needsAdmin,
   readChanges,
   readUndo,
   submitChanges,
@@ -52,6 +55,12 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
 
   if (fixes.length === 0) {
     return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
+  }
+
+  const changes = fixes.flatMap((fix) => contentFixChangesSchema.parse(fix.changes));
+
+  if (needsAdmin(changes) && !holdsRole(actor.role, "admin")) {
+    return { status: "forbidden" };
   }
 
   if (fixes.some((fix) => fix.status === "proposed" && fix.mediaOwedAt)) {

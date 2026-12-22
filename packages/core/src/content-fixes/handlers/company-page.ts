@@ -129,6 +129,25 @@ export const brandSiteSet = sharedRowHandler({
   model: "BrandSite",
   rules: "The company's color and the languages its page is in.",
   table: sql`brand_sites`,
+  validate: async (row, next, { db, id }) => {
+    const languages = siteFields.languages.parse(next.languages);
+    const [main] = z.array(z.string()).parse(row.languages);
+
+    if (main !== undefined && languages[0] !== main) {
+      return `languages keeps ${main} first: the page was made in it.`;
+    }
+
+    const written = await db.brandPage.findMany({
+      select: { language: true },
+      where: { language: { in: languages }, organization: { brandSite: { id } } },
+    });
+
+    const missing = languages.find((code) => !written.some((page) => page.language === code));
+
+    return missing
+      ? `The page isn't written in ${missing} yet. Add the language in the dashboard first.`
+      : null;
+  },
   write: (tx, id, values) =>
     tx.brandSite.update({ data: z.object(siteFields).partial().parse(values), where: { id } }),
 });

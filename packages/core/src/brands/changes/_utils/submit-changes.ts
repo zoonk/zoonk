@@ -96,6 +96,13 @@ async function hasTooManyWaiting(
   return waiting.length >= MAX_WAITING_BATCHES;
 }
 
+/** The company's name, color and languages take an admin, as its settings do. */
+const ADMIN_MODELS: ReadonlySet<string> = new Set(["BrandSite", "Organization"]);
+
+export function needsAdmin(changes: readonly { model: string }[]): boolean {
+  return changes.some((change) => ADMIN_MODELS.has(change.model));
+}
+
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {
   const batch = await prepareBatch(proposals, companyScope(actor));
 

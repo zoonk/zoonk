@@ -138,11 +138,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     set: { name: "Papertrail" },
   }),
   "Product archive": ({ product }) => ({ archive: true, id: product.id, model: "Product" }),
-  "Product create": () => ({
+  "Product create": ({ organization }) => ({
     create: {
       description: "Turns a photo into an expense.",
       name: "Papertrail Receipts",
-      website: "https://papertrail.example/receipts",
+      website: `https://${organization.domain ?? ""}/receipts`,
     },
     model: "Product",
   }),

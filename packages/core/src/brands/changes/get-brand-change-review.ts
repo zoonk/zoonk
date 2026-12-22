@@ -8,10 +8,12 @@ import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/br
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
-import { type ReviewItem, loadReviewNames, toReviewItems } from "./_utils/review-items";
+import { type ReviewItem, toReviewItems } from "./_utils/review-items";
+import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
 
-export type { ReviewItem, ReviewPart, ReviewPicture } from "./_utils/review-items";
+export type { ReviewItem, ReviewPart } from "./_utils/review-items";
+export type { ReviewPicture } from "./_utils/review-names";
 export type { ReviewLine } from "./_utils/screen-lines";
 
 export type ReviewedChange = {

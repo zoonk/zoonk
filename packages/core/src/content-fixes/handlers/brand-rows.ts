@@ -3,7 +3,7 @@ import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Json } from "../_utils/resolved-change";
-import { productNameProblem } from "./company-products";
+import { productNameProblem, productWebsiteProblem } from "./company-products";
 import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
@@ -34,11 +34,23 @@ function keyProblem({ name, row }: { name: Json | undefined; row: Record<string,
     : null;
 }
 
-function renameProblem(
+async function companyProductProblem(
   db: TransactionClient,
-  { id, next, organizationId }: { id: string; next: Record<string, Json>; organizationId: string },
+  {
+    id,
+    next,
+    organizationId,
+    row,
+  }: { id: string; next: Record<string, Json>; organizationId: string; row: Record<string, Json> },
 ) {
-  return productNameProblem(db, { id, name: text.parse(next.name), organizationId });
+  const [current, website] = [text.parse(row.website), text.parse(next.website)];
+
+  return (
+    (await productNameProblem(db, { id, name: text.parse(next.name), organizationId })) ??
+    (current === website
+      ? null
+      : await productWebsiteProblem(db, { current, organizationId, website }))
+  );
 }
 
 /** Research keeps finding a renamed product by the name its pages still use. */
@@ -104,7 +116,7 @@ export const productSet = sharedRowHandler({
   table: sql`products`,
   validate: (row, next, { db, id, scope }) =>
     scope.kind === "company"
-      ? renameProblem(db, { id, next, organizationId: scope.organizationId })
+      ? companyProductProblem(db, { id, next, organizationId: scope.organizationId, row })
       : keyProblem({ name: next.name, row }),
   write: async (tx, id, values) => {
     const data = z.object(productFields).partial().parse(values);
