@@ -86,6 +86,7 @@ class TodayTicksWindowTest {
                 resultReported = false,
                 sessionsDone = 20,
                 stage = ExamMoment.Stage.EXAM_DAY,
+                timeZone = "America/Sao_Paulo",
                 tools = emptyList(),
             )
         open(todayResponse("mid-block").copy(notice = Today.Notice.EXAM, exam = moment))
