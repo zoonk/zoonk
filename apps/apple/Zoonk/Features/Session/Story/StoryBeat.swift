@@ -95,18 +95,21 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   }
 
   struct DuelOutcome: Decodable, Hashable, Sendable {
+    /// One this version doesn't know is neither a win nor a loss, so the beat is left out.
+    enum Outcome: String, Decodable, Sendable { case won, lost }
+
     let id: String
     let answered: Int
     let badgeId: String?
     let brainPower: Int
     let correct: Int
-    let outcome: String
+    let outcome: Outcome
     let passMark: Int
     let wins: Int?
     /// The stage this win completed.
     var completes: WonStage?
 
-    var won: Bool { outcome == "won" }
+    var won: Bool { outcome == .won }
   }
 
   struct Level: Decodable, Hashable, Sendable {
@@ -148,6 +151,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       id = try fields.decode(String.self, forKey: .id)
       completed = try fields.decode([String].self, forKey: .completed)
         .compactMap(StudyMission.Kind.init(rawValue:))
+      // Only missions this version doesn't know: a screen of them would be empty.
+      guard !completed.isEmpty else { throw UnsupportedAPIEnum() }
       offered = try fields.decode([Lossy<StudyMission>].self, forKey: .offered)
         .compactMap(\.value)
     }

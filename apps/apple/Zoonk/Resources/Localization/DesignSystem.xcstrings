@@ -2441,6 +2441,9 @@
           }
         }
       }
+    },
+    "Update the app to see this" : {
+      "comment" : "Title shown instead of a page the installed version of the app can't show, above a button that opens its store page."
     }
   },
   "version" : "1.0"

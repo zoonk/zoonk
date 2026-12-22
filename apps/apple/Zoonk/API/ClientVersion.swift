@@ -1,0 +1,65 @@
+import Foundation
+import HTTPTypes
+import OpenAPIRuntime
+
+/// Release builds say which version asks, on every request to the API, and the API's answers say
+/// when that version is no longer supported.
+struct ClientVersion: Sendable {
+  static let requestHeader = HTTPField.Name("Zoonk-Client")!
+  static let updateHeader = HTTPField.Name("Zoonk-Update")!
+
+  #if DEBUG
+    static let live = ClientVersion(name: nil, update: .shared)
+  #else
+    static let live = ClientVersion(name: "ios/\(AppVersion.current)", update: .shared)
+  #endif
+
+  let name: String?
+  let update: AppUpdate
+
+  func heard(_ answer: String?) {
+    update.heard(isRequired: answer == "required")
+  }
+
+  /// `data`'s request, when it goes to the API: files and audio load outside the generated client.
+  func send<Body>(
+    _ request: URLRequest, to apiURL: URL,
+    with load: (URLRequest) async throws -> (Body, URLResponse)
+  ) async throws -> (Body, URLResponse) {
+    guard let url = request.url, Self.isAPI(url, of: apiURL) else {
+      return try await load(request)
+    }
+
+    var request = request
+    if let name { request.setValue(name, forHTTPHeaderField: Self.requestHeader.rawName) }
+    let answer = try await load(request)
+
+    if let response = answer.1 as? HTTPURLResponse {
+      heard(response.value(forHTTPHeaderField: Self.updateHeader.rawName))
+    }
+
+    return answer
+  }
+
+  static func isAPI(_ url: URL, of apiURL: URL) -> Bool {
+    url.scheme == apiURL.scheme && url.host() == apiURL.host() && url.port == apiURL.port
+      && url.path().hasPrefix("/v1/")
+  }
+}
+
+/// Under every middleware, so an answer is heard whatever its status and before anything reads it.
+struct ClientVersionTransport: ClientTransport {
+  let transport: any ClientTransport
+  let client: ClientVersion
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    var request = request
+    if let name = client.name { request.headerFields[ClientVersion.requestHeader] = name }
+    let answer = try await transport.send(
+      request, body: body, baseURL: baseURL, operationID: operationID)
+    client.heard(answer.0.headerFields[ClientVersion.updateHeader])
+    return answer
+  }
+}

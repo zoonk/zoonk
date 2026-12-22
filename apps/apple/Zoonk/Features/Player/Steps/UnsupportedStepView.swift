@@ -24,7 +24,7 @@ struct UnsupportedStepMessage: View {
   }
 }
 
-/// Opens Zoonk's App Store page. `button` draws it in its bar's style with its label, whether it's
+/// Opens Zoonk's App Store page. `button` draws it in its bar's style with a label, whether it's
 /// still finding the page after a tap, and the action. The page is found while the button shows, so
 /// a tap that comes first waits for it, and the store never opens after the learner has moved on.
 struct UpdateAppButton<Content: View>: View {

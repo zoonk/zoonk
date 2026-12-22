@@ -280,7 +280,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
   /// An exam plan built before research read its notice: `reading` while the reveal waits for
   /// it, `usual` once the wait ended without it.
-  enum Notice: String, Decodable, Sendable {
+  enum Notice: String, OmittableAPIContent, Sendable {
     case reading
     case usual
   }
@@ -311,7 +311,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   /// The Plan's "Skipped" fold: a row per largest whole thing left out, a group opening to its
   /// lessons.
   struct Skipped: Decodable, Equatable, Sendable {
-    struct Row: Decodable, Equatable, Identifiable, Sendable {
+    struct Row: OmittableAPIContent, Equatable, Identifiable, Sendable {
       enum Kind: String, Decodable, Sendable {
         case basic, chapter, lesson, stage, subject
       }
@@ -786,7 +786,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
     var id: String { chapterId ?? skillId ?? "\(position)" }
   }
 
-  struct DisplayWeight: Decodable, Equatable, Sendable {
+  struct DisplayWeight: OmittableAPIContent, Equatable, Sendable {
     enum Basis: String, Decodable, Sendable {
       case assumed
       case stated

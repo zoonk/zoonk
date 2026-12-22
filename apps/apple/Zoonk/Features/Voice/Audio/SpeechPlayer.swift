@@ -388,7 +388,9 @@ struct VoiceFileCache: Sendable {
       request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
 
-    let (downloaded, response) = try await session.download(for: request)
+    let (downloaded, response) = try await ClientVersion.live.send(request, to: apiURL) {
+      try await session.download(for: $0)
+    }
 
     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
       try? FileManager.default.removeItem(at: downloaded)

@@ -8,6 +8,17 @@ typealias OnboardingDraftSource = Components.Schemas.OnboardingDraftSource
 typealias GoalOnboarding = Components.Schemas.PathOnboarding
 
 extension GoalOnboarding {
+  /// Without the questions added after this version: it has no screen for one, and an empty one would
+  /// hold the learner there. A required one stays unanswered, so the API still asks it where it's
+  /// known.
+  fileprivate var known: GoalOnboarding {
+    var known = self
+    known.decidesWhatFollows.removeAll { $0 == .unrecognized }
+    known.required.removeAll { $0 == .unrecognized }
+    known.steps.removeAll { $0 == .unrecognized }
+    return known
+  }
+
   /// The draft the goal came from, which joins the attempt's events to the goal's.
   var onboardingID: String? {
     struct Details: Decodable {
@@ -512,7 +523,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.known
     case .notFound:
       throw APIError.notFound
     case .unauthorized:
@@ -536,7 +547,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.known
     case .unprocessableContent:
       throw OnboardingError.refused
     case .unauthorized:

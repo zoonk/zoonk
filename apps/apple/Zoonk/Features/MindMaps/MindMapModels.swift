@@ -102,7 +102,7 @@ struct MindMapKey: Hashable, Sendable {
   let targetId: String
 }
 
-struct SavedMindMap: Decodable, Equatable, Sendable {
+struct SavedMindMap: OmittableAPIContent, Equatable, Sendable {
   /// False once it can't open here anymore: it's listed last, with Remove.
   let available: Bool
   /// The chapter it opens in; for a lesson, the first chapter of the goal that holds it.

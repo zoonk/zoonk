@@ -8,6 +8,8 @@ public protocol CachedResource: AnyObject, Sendable {
   /// How many reads failed with nothing to show instead, not counting an offline device's or a
   /// missing resource's.
   var failedReads: Int { get }
+  /// It couldn't be shown because the answer needs a newer version of the app.
+  var needsUpdate: Bool { get }
   func load() async
   func show() async
   func prepare() async
@@ -90,6 +92,10 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     }
 
     return value
+  }
+
+  public var needsUpdate: Bool {
+    if case .failed(.updateNeeded) = state { true } else { false }
   }
 
   /// The last read failed, whatever is still shown from before it.
@@ -340,10 +346,10 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
       revision += 1
     case .network where !storedState.hasContent:
       storedState = .failed(.network)
-    case .unavailable where !storedState.hasContent:
-      storedState = .failed(.unavailable)
+    case let error where !storedState.hasContent:
+      storedState = .failed(error)
       failedReads += 1
-    case .network, .unavailable:
+    case .network, .unavailable, .updateNeeded:
       break
     }
   }

@@ -4083,6 +4083,9 @@
           }
         }
       }
+    },
+    "Update Zoonk" : {
+      "comment" : "Button that opens the app's store page, alone under Zoonk's logo on a screen shown when the installed version no longer works. Also that screen's spoken title."
     }
   },
   "version" : "1.0"

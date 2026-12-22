@@ -61,7 +61,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
 
     do {
       self = try LessonStep(id: id, position: position, in: container)
-    } catch is DecodingError {
+    } catch is DecodingError, is UnsupportedAPIEnum {
       let skillId = (try? container.decodeIfPresent(String.self, forKey: .skillId)) ?? nil
       self = LessonStep(id: id, position: position, skillId: skillId, content: .unsupported)
     }
@@ -84,7 +84,9 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
 
     switch kind {
     case "hook":
-      content = .hook(try container.decode(HookContent.self, forKey: .content))
+      let hook = try container.decode(HookContent.self, forKey: .content)
+      if hook.variant == .guess { try Self.requireReadable(hook.visual) }
+      content = .hook(hook)
     case "explanation":
       var explanation = try container.decode(ExplanationContent.self, forKey: .content)
       explanation.explore?.baseMap = Self.baseMap(in: container)
@@ -93,9 +95,13 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     case "workedExample":
       content = .workedExample(try container.decode(WorkedExampleContent.self, forKey: .content))
     case "check":
-      content = .check(try container.decode(CheckContent.self, forKey: .content))
+      let check = try container.decode(CheckContent.self, forKey: .content)
+      try Self.requireReadable(check.visual)
+      content = .check(check)
     case "typedAnswer":
-      content = .typedAnswer(try container.decode(TypedAnswerContent.self, forKey: .content))
+      let typed = try container.decode(TypedAnswerContent.self, forKey: .content)
+      try Self.requireReadable(typed.visual)
+      content = .typedAnswer(typed)
     case "spokenAnswer":
       content = .spokenAnswer(
         try container.decode(SpokenAnswerContent.self, forKey: .content),
@@ -120,6 +126,12 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     default:
       content = .unsupported
     }
+  }
+
+  /// A question about a visual this version can't draw can't be answered, while a screen that only
+  /// explains goes on without it.
+  private static func requireReadable(_ visual: LessonVisual?) throws {
+    if visual == .unknown { throw UnsupportedAPIEnum() }
   }
 
   /// A map that doesn't decode shows as unavailable instead of failing the lesson.
@@ -378,12 +390,17 @@ public enum LessonVisual: Codable, Hashable, Sendable {
   public init(from decoder: any Decoder) throws {
     let kind = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .kind)
 
-    switch kind {
-    case "chart": self = .chart(try LessonChart(from: decoder))
-    case "map": self = .map(try LessonMapVisual(from: decoder))
-    case "plot": self = .plot(try LessonPlot(from: decoder))
-    case "timeline": self = .timeline(try LessonTimeline(from: decoder))
-    default: self = .unknown
+    do {
+      switch kind {
+      case "chart": self = .chart(try LessonChart(from: decoder))
+      case "map": self = .map(try LessonMapVisual(from: decoder))
+      case "plot": self = .plot(try LessonPlot(from: decoder))
+      case "timeline": self = .timeline(try LessonTimeline(from: decoder))
+      default: self = .unknown
+      }
+    } catch is UnsupportedAPIEnum {
+      // A kind it knows, drawn in a way it doesn't.
+      self = .unknown
     }
   }
 

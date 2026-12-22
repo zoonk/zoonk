@@ -5,6 +5,8 @@ public enum APIError: Error, Equatable, Sendable {
   case notFound
   case unauthorized
   case unavailable
+  /// The answer needs a value this version doesn't know.
+  case updateNeeded
 }
 
 /// A cancelled request stays a `CancellationError`, so it's never shown as a failure.
@@ -15,6 +17,10 @@ public func apiError(from error: Error) -> Error {
 
   if isRequestCancellation(error) {
     return CancellationError()
+  }
+
+  if error is UnsupportedAPIEnum {
+    return APIError.updateNeeded
   }
 
   return isNetworkError(error) ? APIError.network : APIError.unavailable
