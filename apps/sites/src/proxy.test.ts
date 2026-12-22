@@ -74,7 +74,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goal-understandings goals items language-conversations language-units lessons material-questions mocks onboarding pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );
