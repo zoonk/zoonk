@@ -408,10 +408,7 @@ export const ko: LanguageWords = {
       title: "나의 첫 코드",
     },
     "first-notes": {
-      bridge: {
-        text: "천천히 하세요. 소리가 들릴 때까지 기다려요.",
-        title: "화면을 잘 보이는 곳에 두세요",
-      },
+      bridge: { text: "천천히 하세요. Zoonk이 기다릴게요.", title: "화면을 잘 보이는 곳에 두세요" },
       canDo: "세 음과 곡의 첫머리 연주하기",
       newThing: { text: "음마다 자리가 있어요. 먼저 듣고 찾아보세요.", title: "세 음" },
       result: "이 세 음은 진짜 곡의 첫머리예요.",
@@ -419,10 +416,7 @@ export const ko: LanguageWords = {
       title: "나의 첫 음",
     },
     "first-sound": {
-      bridge: {
-        text: "천천히 하세요. 소리가 들릴 때까지 기다려요.",
-        title: "화면을 잘 보이는 곳에 두세요",
-      },
+      bridge: { text: "천천히 하세요. Zoonk이 기다릴게요.", title: "화면을 잘 보이는 곳에 두세요" },
       canDo: "길고 고른 소리 한 번 내기",
       newThing: { text: "한 번 들어 보세요. 바로 그 소리를 찾아가요.", title: "한 음" },
       result: "누구나 긴 소리 하나로 시작해요.",

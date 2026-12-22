@@ -508,7 +508,7 @@ export const de: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Lass dir Zeit. Zoonk wartet, bis du zu hören bist.",
+        text: "Lass dir Zeit. Zoonk wartet auf dich.",
         title: "Stell den Bildschirm so hin, dass du ihn siehst",
       },
       canDo: "Drei Töne und den Anfang einer Melodie spielen",
@@ -522,7 +522,7 @@ export const de: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Lass dir Zeit. Zoonk wartet, bis du zu hören bist.",
+        text: "Lass dir Zeit. Zoonk wartet auf dich.",
         title: "Stell den Bildschirm so hin, dass du ihn siehst",
       },
       canDo: "Einen langen, ruhigen Ton erzeugen",

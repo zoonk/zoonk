@@ -504,10 +504,7 @@ export const fr: LanguageWords = {
       title: "Ton premier accord",
     },
     "first-notes": {
-      bridge: {
-        text: "Prends ton temps. Zoonk attend de t’entendre.",
-        title: "Garde l’écran bien en vue",
-      },
+      bridge: { text: "Prends ton temps. Zoonk t’attend.", title: "Garde l’écran bien en vue" },
       canDo: "Jouer trois notes et le début d’un air",
       newThing: {
         text: "Chacune a sa place. Écoute d’abord, puis trouve-la.",
@@ -518,10 +515,7 @@ export const fr: LanguageWords = {
       title: "Tes premières notes",
     },
     "first-sound": {
-      bridge: {
-        text: "Prends ton temps. Zoonk attend de t’entendre.",
-        title: "Garde l’écran bien en vue",
-      },
+      bridge: { text: "Prends ton temps. Zoonk t’attend.", title: "Garde l’écran bien en vue" },
       canDo: "Faire un son long et régulier",
       newThing: { text: "Écoute-la une fois. C’est le son à chercher.", title: "Une note" },
       result: "On commence toujours par un seul son long.",

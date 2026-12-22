@@ -478,7 +478,7 @@ export const pl: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Nie spiesz się. Zoonk czeka, aż cię usłyszy.",
+        text: "Nie spiesz się. Zoonk na ciebie poczeka.",
         title: "Postaw ekran tak, żeby był dobrze widoczny",
       },
       canDo: "Zagrać trzy dźwięki i początek melodii",
@@ -492,7 +492,7 @@ export const pl: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Nie spiesz się. Zoonk czeka, aż cię usłyszy.",
+        text: "Nie spiesz się. Zoonk na ciebie poczeka.",
         title: "Postaw ekran tak, żeby był dobrze widoczny",
       },
       canDo: "Wydobyć jeden długi, równy dźwięk",

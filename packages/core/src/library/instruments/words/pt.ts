@@ -498,7 +498,7 @@ export const pt: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Vá com calma. O Zoonk espera até ouvir você.",
+        text: "Vá com calma. O Zoonk espera você.",
         title: "Deixe a tela onde você consiga ver",
       },
       canDo: "Tocar três notas e o começo de uma música",
@@ -512,7 +512,7 @@ export const pt: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Vá com calma. O Zoonk espera até ouvir você.",
+        text: "Vá com calma. O Zoonk espera você.",
         title: "Deixe a tela onde você consiga ver",
       },
       canDo: "Fazer um som longo e firme",

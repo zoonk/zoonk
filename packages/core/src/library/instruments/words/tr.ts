@@ -421,7 +421,7 @@ export const tr: LanguageWords = {
     },
     "first-notes": {
       bridge: {
-        text: "Acele etme. Zoonk seni duyana kadar bekler.",
+        text: "Acele etme. Zoonk seni bekler.",
         title: "Ekranı görebileceğin bir yere koy",
       },
       canDo: "Üç nota ve bir ezginin başını çalmak",
@@ -432,7 +432,7 @@ export const tr: LanguageWords = {
     },
     "first-sound": {
       bridge: {
-        text: "Acele etme. Zoonk seni duyana kadar bekler.",
+        text: "Acele etme. Zoonk seni bekler.",
         title: "Ekranı görebileceğin bir yere koy",
       },
       canDo: "Uzun ve dengeli bir ses çıkarmak",
