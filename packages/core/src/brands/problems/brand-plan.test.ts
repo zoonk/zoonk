@@ -567,6 +567,12 @@ describe("the plan it leads to", () => {
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
 
+    const [, second] = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      where: { plan: { goalId } },
+    });
+
+    expect(second?.kind).toBe("lesson");
     await expect(findFirstStop({ goalId })).resolves.toBeNull();
 
     await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
