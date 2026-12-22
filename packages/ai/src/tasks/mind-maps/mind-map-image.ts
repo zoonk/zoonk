@@ -13,11 +13,11 @@ import {
 import { type MindMapStructure } from "./mind-map-schema";
 
 /**
- * Muse Image 2.0 lettered every word right on 16 of 16 maps in the eight languages besides English
- * and Portuguese (21 Dec 2026, read by production's check), in 5.4 s on average at $0.01 each. GPT
- * Image 2.5 Flare, the default before, took 12 s at the same price and misspelled a Korean word in
- * one of its 15. Blind readers preferred Muse on the English and Portuguese maps 6 to 3 with 5 ties
- * and found no serious fault in either (comparison `mind-map-image/muse-image-2-0`).
+ * Muse Image 2.0 lettered every word right on 24 of 24 maps in our ten languages, read by
+ * production's check, in 5.4 s on average at $0.01 each (21 Dec 2026). GPT Image 2.5 Flare, the
+ * default before, took 12 s at the same price and misspelled a word on 3 of 27. Two rounds of blind
+ * readers split 10 to 7 for Muse with 9 ties and no serious fault held up on either side
+ * (comparisons `mind-map-image/muse-image-2-0` and `muse-image-2-0-second-read`).
  */
 const defaultModel = "meta/muse-image-2.0";
 
