@@ -92,7 +92,6 @@ fun setupWait(
 fun lessonOneSeconds(kind: PathGoal.Kind): Int =
     when (kind) {
         PathGoal.Kind.EXAM -> 240
-        PathGoal.Kind.LANGUAGE -> 60
         else -> 120
     }
 
