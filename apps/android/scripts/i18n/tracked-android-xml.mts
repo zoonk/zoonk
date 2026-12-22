@@ -33,6 +33,11 @@ function withTranslatorComments(xml: string, messages: ReturnType<typeof decodeX
   });
 }
 
+/** Android drops a tag it can't draw as it reads a string, so a headline's `<em>` is written as text, for the app to color. */
+function withEmphasisAsText(xml: string) {
+  return xml.replaceAll(/<(?<tag>\/?em)>/gu, "&lt;$<tag>&gt;");
+}
+
 function reportToStderr(report: string) {
   process.stderr.write(`${report}\n`);
 }
@@ -145,7 +150,7 @@ export function createTrackedAndroidXmlCodec({
         }
       }
 
-      const xml = completePluralCategories({ locale, xml: encodeWritable() });
+      const xml = withEmphasisAsText(completePluralCategories({ locale, xml: encodeWritable() }));
 
       function fingerprintEntry(target: (typeof messages)[number]): [string, string][] {
         const source = sourceMessagesById.get(target.id);
