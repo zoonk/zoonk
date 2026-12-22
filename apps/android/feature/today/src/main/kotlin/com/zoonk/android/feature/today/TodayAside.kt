@@ -10,6 +10,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,15 +32,18 @@ import com.zoonk.android.ui.scaffold.pageMargin
 internal class TodaySheets(
     val limit: MutableState<Boolean>,
     val missions: MutableState<Boolean>,
+    val onboardingMissions: MutableState<Boolean>,
     val week: MutableState<Boolean>,
 )
 
 @Composable
-internal fun rememberTodaySheets(): TodaySheets {
-    val limit = rememberSaveable { mutableStateOf(false) }
-    val missions = rememberSaveable { mutableStateOf(false) }
+internal fun rememberTodaySheets(model: TodayModel): TodaySheets {
+    // By whether its row shows, so one that went with its sheet open comes back closed.
+    val limit = key(model.allowance != null) { rememberSaveable { mutableStateOf(false) } }
+    val missions = key(model.read.missions.isNotEmpty()) { rememberSaveable { mutableStateOf(false) } }
+    val onboardingMissions = key(model.onboardingMissions != null) { rememberSaveable { mutableStateOf(false) } }
     val week = rememberSaveable { mutableStateOf(false) }
-    return remember(limit, missions, week) { TodaySheets(limit, missions, week) }
+    return remember(limit, missions, onboardingMissions, week) { TodaySheets(limit, missions, onboardingMissions, week) }
 }
 
 /** What the aside needs beyond the goal: values the screen reads, and where its rows lead. */

@@ -15,6 +15,7 @@ import com.zoonk.android.feature.exam.examMomentTitle
 import com.zoonk.android.feature.exam.examMomentWords
 import com.zoonk.android.feature.exam.hasWords
 import com.zoonk.android.feature.exam.icon
+import com.zoonk.android.feature.exam.rememberExamChecklist
 import com.zoonk.android.feature.language.LanguagePracticeNotice
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.ExamChoiceButtons
@@ -56,8 +57,13 @@ internal class TodayNoticeState(
     val navigate: (AppRoute) -> Unit,
     val language: LanguageToday? = null,
     val onboarding: OnboardingStore? = null,
-    /** The exam choice's ticked options, from above the panes. */
-    val examPicks: MutableState<List<String>>? = null,
+    val ticks: TodayNoticeTicks? = null,
+)
+
+/** What the learner ticked in a notice, kept above the panes: unfolding moves the notice to another one. */
+internal class TodayNoticeTicks(
+    val examChoice: MutableState<List<String>>,
+    val examChecklist: MutableState<Set<ExamMoment.Checklist>>,
 )
 
 /**
@@ -162,7 +168,7 @@ private fun ExamMomentNotice(
             Text(examDayText(it), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
         }
         words?.let { SuggestionDescription(it) }
-        ExamChecklist(moment.checklist, moment.tools)
+        ExamChecklist(moment.checklist, moment.tools, state.ticks?.examChecklist ?: rememberExamChecklist(moment.checklist))
         SuggestionActions {
             SuggestionMainAction(action, {
                 close()
@@ -234,7 +240,7 @@ private fun ExamChoiceNotice(
         SuggestionHeader(question)
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onSave = choose, picks = state.examPicks ?: rememberExamChoicePicks(choice)) { save, enabled ->
+            ExamChoicePicks(choice, saving, onSave = choose, picks = state.ticks?.examChoice ?: rememberExamChoicePicks(choice)) { save, enabled ->
                 SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
             }
         } else {

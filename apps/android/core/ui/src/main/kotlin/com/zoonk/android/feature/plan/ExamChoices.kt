@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -57,7 +58,10 @@ fun ExamChoicePicks(
 /** The options ticked and not saved yet, kept above the panes where unfolding moves [choice] to another one. */
 @Composable
 fun rememberExamChoicePicks(choice: ExamChoice?): MutableState<List<String>> =
-    rememberSaveable(choice?.group, choice?.options, choice?.subjects) { mutableStateOf(choice?.subjects.orEmpty()) }
+    // By its question: a restored value is read before its inputs are compared, so another question's would fill this one.
+    key(choice?.group) {
+        rememberSaveable(choice?.options, choice?.subjects) { mutableStateOf(choice?.subjects.orEmpty()) }
+    }
 
 /**
  * Main's `toggleExamOption`: [picked] after a tap on [option], in the notice's order. An option taken only in a fixed

@@ -10,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -20,6 +22,7 @@ import com.zoonk.android.feature.missions.DailyMissionsTomorrow
 import com.zoonk.android.feature.missions.MissionRows
 import com.zoonk.android.feature.missions.MissionsRow
 import com.zoonk.android.feature.missions.OnboardingMissionsRow
+import com.zoonk.android.feature.missions.OnboardingMissionsSheet
 import com.zoonk.android.feature.missions.over
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
@@ -67,14 +70,9 @@ internal fun TodayStatusRows(
         }
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
-            OnboardingMissionsRow(
-                onboarding,
-                aside.buddy,
-                aside.buddyName,
-                aside.missions,
-                Modifier.bleed(LIST_ITEM_INSET),
-                aside.sheets.missions,
-            )
+            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
+                aside.sheets.onboardingMissions.value = true
+            }
             HorizontalDivider()
         } else if (model.dailyMissionsTomorrow) {
             DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
@@ -115,14 +113,9 @@ private fun TodayStatusFull(
         model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) } }
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
-            OnboardingMissionsRow(
-                onboarding,
-                aside.buddy,
-                aside.buddyName,
-                aside.missions,
-                Modifier.bleed(LIST_ITEM_INSET),
-                aside.sheets.missions,
-            )
+            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
+                aside.sheets.onboardingMissions.value = true
+            }
         } else if (model.dailyMissionsTomorrow) {
             DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
         } else if (missions.isNotEmpty()) {
@@ -155,8 +148,20 @@ private fun TodayStatusFull(
     }
 }
 
+/** The onboarding missions' sheet, drawn once above the panes, so unfolding keeps the mission and the step being skipped in it. */
+@Composable
+internal fun TodayOnboardingMissionsSheet(
+    model: TodayModel,
+    aside: TodayAsideState,
+) {
+    var open by aside.sheets.onboardingMissions
+    val missions = model.onboardingMissions ?: return
+    val actions = aside.missions ?: return
+    if (open) OnboardingMissionsSheet(missions, aside.buddyName, actions, onDismiss = { open = false })
+}
+
 /** The onboarding missions while one is still open. */
-private val TodayModel.onboardingMissions: OnboardingMissions? get() = today.onboardingMissions?.takeUnless { it.over }
+internal val TodayModel.onboardingMissions: OnboardingMissions? get() = today.onboardingMissions?.takeUnless { it.over }
 
 /** The day the onboarding missions end, read from Today or from the write that ended them. */
 private val TodayModel.dailyMissionsTomorrow: Boolean get() = today.dailyMissionsTomorrow || today.onboardingMissions?.over == true

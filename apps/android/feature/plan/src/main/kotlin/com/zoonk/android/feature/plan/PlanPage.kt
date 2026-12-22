@@ -379,7 +379,8 @@ internal fun PlanContent(
     val adjustAudience = adjusts?.let { { it(PlanSection.Audience) } }
     // The app's page margin, which its bottom bar keeps too, so the bar's buttons line up with the page.
     val margin = pageMargin()
-    val examPicks = page.plan.examChoices.associate { choice -> choice.group to key(choice.group) { rememberExamChoicePicks(choice) } }
+    val standingOpened = rememberSaveable(page.goal.id) { mutableStateOf(false) }
+    val examPicks = key(page.goal.id) { page.plan.examChoices.associate { choice -> choice.group to rememberExamChoicePicks(choice) } }
     val suggestion =
         @Composable { layout: SuggestionLayout ->
             PlanSuggestionSlot(
@@ -478,6 +479,7 @@ internal fun PlanContent(
                                     page,
                                     standing,
                                     links,
+                                    standingOpened,
                                     onAudience = adjustAudience,
                                     onExamDate = onExamDate,
                                     suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
@@ -552,6 +554,7 @@ internal fun PlanContent(
                         page,
                         standing,
                         links,
+                        standingOpened,
                         onAudience = adjustAudience,
                         onExamDate = onExamDate,
                         suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
