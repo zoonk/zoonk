@@ -169,6 +169,7 @@ fun ZoonkApp(
     link: AppRoute? = null,
     onLinkOpened: () -> Unit = {},
     navigator: AppNavigator = rememberAppNavigator(),
+    isAwaitingResult: () -> Boolean = { false },
 ) {
     val access = app.learnerAccess.collectAsStateWithLifecycle()
     val summary by app.learnerSummary.summary.collectShown()
@@ -221,6 +222,7 @@ fun ZoonkApp(
         LocalTutorDrawing provides { drawing, id -> LessonFigure(drawing, id, navigator) },
         LocalSnackbarHostState provides snackbars,
         LocalSnackbarLayer provides remember { SnackbarLayer() },
+        LocalOpenWork provides remember { OpenWork() },
         LocalPrivatePictures provides pictures,
         LocalBaseMaps provides app.baseMaps,
         LocalUriHandler provides links,
@@ -230,19 +232,21 @@ fun ZoonkApp(
         LocalCodeLanguages provides app.codeLanguages,
         LocalStoryHost provides rememberStoryHost(app, navigator),
     ) {
-        AsksForRating(app.ratings, navigator)
+        UpdateGate(app, navigator, isAwaitingResult) {
+            AsksForRating(app, navigator)
 
-        val sendFeedback = rememberSendFeedback(app, "sidebar")
+            val sendFeedback = rememberSendFeedback(app, "sidebar")
 
-        SearchHost(app, navigator) {
-            AppShell(
-                navigator,
-                entryProvider,
-                sendFeedback::open,
-                summary = summary.value.takeIf { signedIn },
-                visitor = visitor,
-                snackbarHostState = snackbars,
-            )
+            SearchHost(app, navigator) {
+                AppShell(
+                    navigator,
+                    entryProvider,
+                    sendFeedback::open,
+                    summary = summary.value.takeIf { signedIn },
+                    visitor = visitor,
+                    snackbarHostState = snackbars,
+                )
+            }
         }
     }
 }

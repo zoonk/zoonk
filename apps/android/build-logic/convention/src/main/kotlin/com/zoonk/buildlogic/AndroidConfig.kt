@@ -85,6 +85,13 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 test.systemProperty("zoonk.drawOnly", drawOnly)
                 // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).
                 test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))
+                // The API's contract, from which `unknownValue` makes an answer holding a value newer than the build.
+                test.fixturePath(
+                    "zoonk.apiContract",
+                    isolated.rootProject.projectDirectory
+                        .file("api/openapi.json")
+                        .asFile,
+                )
                 // Core's base-map drawings, which `FixtureBaseMaps` reads as the API serves them.
                 test.fixturePath(
                     "zoonk.baseMaps",

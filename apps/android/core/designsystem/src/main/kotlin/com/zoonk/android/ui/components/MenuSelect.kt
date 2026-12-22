@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import com.zoonk.android.app.HoldsWork
 
 /** Main's `NativeSelect`: one of [options], the picked one showing in a field named [label], or [placeholder] while none is. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +39,7 @@ fun <T> MenuSelect(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
+    HoldsWork(expanded)
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it && enabled }, modifier = modifier) {
         val option = value?.let { optionLabel(it) }.orEmpty()
         val spoken = value?.let { optionDescription?.invoke(it) } ?: option

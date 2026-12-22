@@ -158,7 +158,7 @@ private fun CollectionPage(
     val worn = BuddyGlasses.of(collection.worn.value)
     val look = view.status.look().copy(glasses = worn)
     val name = buddyName(look.kind, view.status.buddy.name)
-    val pairs = collection.glasses.filter { it.glasses != CollectionGlasses.Glasses.UNKNOWN_DEFAULT_OPEN_API }
+    val pairs = collection.glasses.known()
     val next = pairs.firstOrNull { it.glasses.value == collection.next?.value && !it.owned }
     var previewing by rememberSaveable { mutableStateOf<String?>(null) }
     var trophyOpen by rememberSaveable { mutableStateOf(false) }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 
@@ -47,6 +48,7 @@ fun DropdownMenu(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    HoldsWork(expanded)
     val direction = LocalLayoutDirection.current
     val density = LocalDensity.current
     val posture = windowAdaptiveInfo().windowPosture

@@ -52,6 +52,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SignOutResult
@@ -134,6 +135,7 @@ internal fun SearchPanel(
     val sendFeedback = rememberSendFeedback(app, "command-palette")
 
     // Back, a tap outside a docked panel and an opened result all end a search the same way.
+    HoldsWork(expanded)
     LaunchedEffect(expanded) { if (!expanded) text.clearText() }
 
     val act: (SearchAction) -> Unit = { action ->

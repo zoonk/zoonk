@@ -30,6 +30,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -77,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.disabledEmphasis
@@ -127,6 +129,7 @@ fun OutlinedTextField(
     endAction: @Composable (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    HoldsTypedWords(state, enabled && !readOnly)
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val fitted =
@@ -256,6 +259,16 @@ fun OutlinedTextField(
             )
         }
     }
+}
+
+/** Words in a field the learner can still change are [HoldsWork], sent or not: only the field's screen knows, and leaving them alone is safe. */
+@Composable
+internal fun HoldsTypedWords(
+    state: TextFieldState,
+    isEditable: Boolean,
+) {
+    val hasWords by remember(state) { derivedStateOf { state.text.isNotBlank() } }
+    HoldsWork(isEditable && hasWords)
 }
 
 /**

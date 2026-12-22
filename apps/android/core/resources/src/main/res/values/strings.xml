@@ -50,6 +50,8 @@
     <string name="answer_tag_your_answer">Your answer</string>
     <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Your guess</string>
+    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
+    <string name="app_update">Update Zoonk</string>
     <string name="load_failed_title">This page didn’t load</string>
     <string name="load_failed_description">Check your connection and try again.</string>
     <string name="load_failed_try_again">Try again</string>

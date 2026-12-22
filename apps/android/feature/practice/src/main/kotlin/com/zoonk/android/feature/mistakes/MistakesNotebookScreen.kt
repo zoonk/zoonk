@@ -761,7 +761,7 @@ private fun MistakeEntry(
 }
 
 @Composable
-private fun causeLabel(cause: MistakeCause): String? {
+internal fun causeLabel(cause: MistakeCause): String? {
     return stringResource(
         when (cause) {
             MistakeCause.UNKNOWN_DEFAULT_OPEN_API -> return null

@@ -5,6 +5,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
+import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.api.ApiJson
 import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityBaseMap
@@ -180,16 +181,19 @@ private val StepContent.isKnown: Boolean
     get() =
         when (this) {
             is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
-            is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
+            is StepContent.Check -> content.knownBy(CheckStepContent.serializer()) && content.visual.isReadable
             is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
-            is StepContent.Guess -> content.knownBy(GuessHook.serializer())
+            is StepContent.Guess -> content.knownBy(GuessHook.serializer()) && content.visual.isReadable
             is StepContent.Fact -> content.knownBy(TextHook.serializer())
             is StepContent.SpokenAnswer -> content.knownBy(SpokenAnswerStepContent.serializer())
             is StepContent.Summary -> content.knownBy(SummaryStepContent.serializer())
-            is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer())
+            is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer()) && content.visual.isReadable
             is StepContent.WorkedExample -> content.knownBy(WorkedExampleStepContent.serializer())
             is StepContent.Language -> exercise.knownBy(LanguageExercise.serializer())
         }
+
+/** A question about a visual this build can't draw can't be answered, while what only explains goes on without its picture. */
+private val StepVisual?.isReadable: Boolean get() = this == null || recode<StepVisual, LessonVisual>() != LessonVisual.Unknown
 
 private fun <T> T.knownBy(serializer: SerializationStrategy<T>) = encodeWithKnownEnums(serializer, this) != null
 
@@ -215,6 +219,8 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
 
         is PlayableLibraryStep.PlayableLibraryStepActivityValue -> {
             with(value) {
+                // It decides which rounded answers count.
+                if (minTolerance?.knownBy(ActivityTolerance.serializer()) == false) return@with null
                 teaching(
                     id = id.toString(),
                     skillId = skillId?.toString(),
@@ -412,7 +418,7 @@ private fun teaching(
         optionPictures.orEmpty().mapValues { (_, picture) ->
             StepImage(picture.id.toString(), picture.url, picture.alt, picture.width, picture.height)
         },
-    citation = citation,
+    citation = citation?.takeIf { it.knownBy(StepCitation.serializer()) },
     picture = picture,
     position = position,
     marks = marks,
@@ -477,7 +483,9 @@ private fun exploredActivity(
     return ExploredActivity(
         content,
         activityFrame(content)?.takeIf { it.hasSupportedCanvas } ?: return null,
-        expected?.recode<PlayableLibraryStepExplanationExploreExpected, ActivityExpected>(),
+        expected
+            ?.takeIf { it.knownBy(PlayableLibraryStepExplanationExploreExpected.serializer()) }
+            ?.recode<PlayableLibraryStepExplanationExploreExpected, ActivityExpected>(),
         baseMap,
         codeLanguage,
     )
