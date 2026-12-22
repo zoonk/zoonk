@@ -76,9 +76,16 @@ fun ContinueToBrandSheet(
     val firstName = user.name.trim().substringBefore(' ')
 
     TitledSheet(
-        title = stringResource(R.string.brands_continue_to, company.name, firstName),
+        // An account made with an emailed code has no name yet.
+        title =
+            if (firstName.isEmpty()) {
+                stringResource(R.string.brands_continue_to_unnamed, company.name)
+            } else {
+                stringResource(R.string.brands_continue_to, company.name, firstName)
+            },
         onDismiss = onDismiss,
         mark = { CompanyMark(company, size = companyMarkSize(56.dp)) },
+        line = company.website,
         footer = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 companyPlanNote(stop)?.let { note -> Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { note() } }
@@ -96,8 +103,12 @@ fun ContinueToBrandSheet(
             Column(Modifier.bleed(LIST_ITEM_INSET)) {
                 // The learner's picture is wider than a symbol, so every row's words start after its width.
                 val markWidth = AVATAR_SIZE * glyphScale()
-                SeenRow(user.name, detail = user.username?.let { "@$it" }) { AccountAvatar(user, markWidth) }
-                ListDivider()
+                val username = user.username?.let { "@$it" }
+                val name = user.name.trim().ifEmpty { username }
+                if (name != null) {
+                    SeenRow(name, detail = username.takeIf { it != name }) { AccountAvatar(user, markWidth) }
+                    ListDivider()
+                }
                 SeenRow(user.email) { SeenIcon(R.drawable.ic_mail) }
                 ListDivider()
                 SeenRow(stringResource(R.string.brands_sees_asks, company.name)) { SeenIcon(R.drawable.ic_chat_bubble) }

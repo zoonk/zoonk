@@ -112,7 +112,6 @@ fun BrandsScreen(
             ?.more
             ?.firstOrNull { it.id == id }
             ?.mark
-            ?.name
     }
     BrandsPage(
         state = state,

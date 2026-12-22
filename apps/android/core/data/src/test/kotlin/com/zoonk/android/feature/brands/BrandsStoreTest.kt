@@ -131,11 +131,14 @@ private class FakeBrandsApi(
         session: AuthenticatedSession,
         language: String,
     ) = if (following) {
-        FollowedBrands(listOf(FollowedBrand(null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", false, null)), emptyList())
+        FollowedBrands(
+            listOf(FollowedBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", false, null)),
+            emptyList(),
+        )
     } else {
         FollowedBrands(
             emptyList(),
-            listOf(BrandToFollow(FollowableBrand(null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", true))),
+            listOf(BrandToFollow(FollowableBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", true))),
         )
     }
 

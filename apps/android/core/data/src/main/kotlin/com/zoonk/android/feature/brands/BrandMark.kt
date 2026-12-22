@@ -11,7 +11,7 @@ import com.zoonk.api.models.NamedOpeningCompany
 import com.zoonk.api.models.SharedCompany
 
 /**
- * What draws a brand beside its name: its own icon, or its initials on its [color] (`#rrggbb`). One Zoonk wrote about on its
+ * Who a brand is on a screen: its name beside its own icon, or its initials on its [color] (`#rrggbb`). One Zoonk wrote about on its
  * own ([ownPage] false) keeps quiet letters, so it never looks like the company's own mark.
  */
 data class BrandMark(
@@ -19,6 +19,8 @@ data class BrandMark(
     val logo: String? = null,
     val color: String? = null,
     val ownPage: Boolean = true,
+    /** The website the company proved is its own. It writes its own name, so this shows wherever someone decides to trust it. */
+    val website: String? = null,
 ) {
     /** What stands in for a logo it doesn't have, as main's `toInitials`. */
     fun initials(count: Int): String =
@@ -39,18 +41,18 @@ data class BrandMark(
 /** Every other kind, one this build doesn't know included, is drawn as Zoonk's own page. */
 val BrandKind.isCompany: Boolean get() = this == BrandKind.COMPANY
 
-val BrandSummary.mark get() = BrandMark(name, logo, color, kind.isCompany)
+val BrandSummary.mark get() = BrandMark(name, logo, color, kind.isCompany, domain)
 
-val BrandProfile.mark get() = BrandMark(name, logo, color, kind.isCompany)
+val BrandProfile.mark get() = BrandMark(name, logo, color, kind.isCompany, domain)
 
-val FollowedBrand.mark get() = BrandMark(name, logo, color, kind.isCompany)
+val FollowedBrand.mark get() = BrandMark(name, logo, color, kind.isCompany, domain)
 
-val FollowableBrand.mark get() = BrandMark(name, logo, color, kind.isCompany)
+val FollowableBrand.mark get() = BrandMark(name, logo, color, kind.isCompany, domain)
 
 val LearnerSummaryCompany.mark get() = BrandMark(name, logo, color)
 
-val BrandRequestCompany.mark get() = BrandMark(name, logo, color)
+val BrandRequestCompany.mark get() = BrandMark(name, logo, color, website = domain)
 
-val NamedOpeningCompany.mark get() = BrandMark(name, logo, color)
+val NamedOpeningCompany.mark get() = BrandMark(name, logo, color, website = domain)
 
 val SharedCompany.mark get() = BrandMark(name, logo, color)

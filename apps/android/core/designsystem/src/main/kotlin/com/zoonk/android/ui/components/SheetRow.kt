@@ -68,7 +68,7 @@ fun SheetRow(
 
 /**
  * Main's `DetailsDrawer`: a sheet under its [title], over the page; [footer] stays under what scrolls. [mark] stands over
- * the title, as a company's does when it asks something.
+ * the title and [line] under it, as a company's and its website do when it asks something.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +77,7 @@ fun TitledSheet(
     onDismiss: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
     mark: (@Composable () -> Unit)? = null,
+    line: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
@@ -87,7 +88,10 @@ fun TitledSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             mark?.let { Box(Modifier.padding(horizontal = SHEET_MARGIN)) { it() } }
-            WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.padding(horizontal = SHEET_MARGIN).semantics { heading() })
+            Column(Modifier.padding(horizontal = SHEET_MARGIN), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.semantics { heading() })
+                line?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
+            }
             Column(
                 Modifier
                     .weight(1f, fill = false)

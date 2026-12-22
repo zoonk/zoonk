@@ -2,6 +2,7 @@ package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -15,8 +16,10 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.FollowedBrand
 
@@ -52,13 +55,15 @@ fun BrandActionRow(
     action: @Composable () -> Unit,
 ) {
     val stacked = isLargeText()
+    // A row's footer starts after a symbol, and a brand's mark is wider.
+    val wordsStart = companyMarkSize() - rowMarkSize()
     ListRow(
         headline = { Text(brand.name) },
         onClick = onClick,
         leading = { CompanyMark(brand) },
         leadingIsGlyph = false,
         supporting = listRowDescription(line),
-        footer = action.takeIf { stacked },
+        footer = if (stacked) ({ Box(Modifier.padding(start = wordsStart)) { action() } }) else null,
         trailing = action.takeUnless { stacked },
         chevron = false,
     )

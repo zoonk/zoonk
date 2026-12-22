@@ -1,5 +1,8 @@
 package com.zoonk.android.feature.brands
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.serialization.saved
@@ -109,32 +113,39 @@ class FollowViewModel(
     }
 }
 
-/** Holds [follows]' visit on its screen, and asks before the first follow of the brand [nameOf] names. */
+/** Holds [follows]' visit on its screen, and asks before the first follow of the brand [brandOf] finds. */
 @Composable
 internal fun FollowVisit(
     follows: FollowViewModel,
     snackbars: AppSnackbars,
-    nameOf: (UUID) -> String?,
+    brandOf: (UUID) -> BrandMark?,
 ) {
     VisitOf(follows.visit)
     ActOn(follows.failed) { snackbars.show(R.string.brands_save_failed) }
     val id = follows.asking ?: return
-    val name = nameOf(id) ?: return
-    FollowAgreement(name, busy = id in follows.saving, onAgree = follows::agree, onDismiss = follows::dismiss)
+    val brand = brandOf(id) ?: return
+    FollowAgreement(brand, busy = id in follows.saving, onAgree = follows::agree, onDismiss = follows::dismiss)
 }
 
 /** Shown once per company, before the first follow: the only thing it changes is what they see. */
 @Composable
 internal fun FollowAgreement(
-    name: String,
+    brand: BrandMark,
     busy: Boolean,
     onAgree: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.brands_follow_question, name)) },
-        text = { Text(stringResource(R.string.brands_follow_agreement, name)) },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.brands_follow_question, brand.name))
+                brand.website?.let {
+                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        text = { Text(stringResource(R.string.brands_follow_agreement, brand.name)) },
         confirmButton = { TextButton(onClick = onAgree, busy = busy) { Text(stringResource(R.string.brands_follow)) } },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.brands_cancel)) } },
     )

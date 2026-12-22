@@ -99,7 +99,7 @@ private fun BrandProfileScreen(
         } else {
             null
         }
-    FollowVisit(follows, app.snackbars) { brand.name }
+    FollowVisit(follows, app.snackbars) { brand.mark }
 
     BrandPage(
         brand = brand,

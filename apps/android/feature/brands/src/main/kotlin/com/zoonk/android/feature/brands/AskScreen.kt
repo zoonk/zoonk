@@ -125,13 +125,13 @@ private fun Ask(
 
     val status = ask.status(request, run)
     if (ask.changing || status == BrandRequest.Status.UNCLEAR) {
-        val example by app.brands.profile[BrandInLanguage(request.company.slug, currentLocale().language)].collectShown()
+        val brand by app.brands.profile[BrandInLanguage(request.company.slug, currentLocale().language)].collectShown()
         AskPage(
             title = stringResource(if (ask.changing) R.string.brands_change_title else R.string.brands_unclear),
             company = request.company.mark,
             onClose = navigator::closeTask,
         ) {
-            CompanyBox(request.company.slug, example.value?.example.orEmpty(), app, navigator, sent = request) { sent ->
+            CompanyBox(request.company.slug, brand.value?.example.orEmpty(), app, navigator, sent = request) { sent ->
                 navigator.closeTask()
                 navigator.open(AppRoute.Ask(sent))
             }

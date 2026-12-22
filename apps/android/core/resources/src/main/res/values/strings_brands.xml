@@ -66,6 +66,8 @@
 
     <!-- Asked once, before someone first learns with a company. %1$s is the company's name, %2$s the person's first name. -->
     <string name="brands_continue_to">Continue to %1$s as %2$s</string>
+    <!-- The same question for an account with no name yet. %1$s is the company's name. -->
+    <string name="brands_continue_to_unnamed">Continue to %1$s</string>
     <!-- Over the list of what a company sees about someone who learns with it. %1$s is its name. -->
     <string name="brands_company_sees">What %1$s sees</string>
     <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->

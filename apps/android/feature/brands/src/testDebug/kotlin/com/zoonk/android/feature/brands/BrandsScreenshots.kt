@@ -138,7 +138,7 @@ class BrandsScreenshots {
             "brands-following" to { Brands(BrandRows(FOLLOWING, MORE.drop(1))) },
             "brands-visitor" to { Brands(BrandRows(more = MORE.map { it.copy(follow = null) })) },
             "brands-no-match" to { Brands(BrandRows(more = MORE), typed = "Kayaks") },
-            "follow-question" to { FollowAgreement("Halden Bikes", busy = false, onAgree = {}, onDismiss = {}) },
+            "follow-question" to { FollowAgreement(HALDEN.mark, busy = false, onAgree = {}, onDismiss = {}) },
             "profile" to { Page(HALDEN, JOBS) },
             "profile-photo" to { Page(HALDEN, JOBS, photo = true) },
             "profile-zoonk" to { Page(LUMEN, emptyList()) },
@@ -146,8 +146,8 @@ class BrandsScreenshots {
             "ask-understood" to { Asked("helps") },
             "ask-beyond" to { Asked("beyond") },
             "ask-failed" to { Asked("failed") },
-            "ask-continue" to
-                { ContinueToBrandSheet(HALDEN.mark, account(ANA).user.copy(name = "Maya Chen", username = "maya"), false, null, {}, {}) },
+            "ask-continue" to { Continue("Maya Chen", "maya") },
+            "ask-continue-unnamed" to { Continue(name = "", username = null) },
             "job" to { JobPage(MECHANIC, HALDEN.mark, plan(), {}, {}, {}) },
             "job-closed" to { JobPage(MECHANIC.copy(isOpen = false), HALDEN.mark, plan(), {}, {}, {}) },
             "job-closed-others" to
@@ -180,6 +180,12 @@ class BrandsScreenshots {
         val request = request(status)
         UnderstoodAsk(request, request.status, GenerationRun(), plan(), AskRestart({}, busy = false, error = null), {}, {}, {}, {}, {})
     }
+
+    @Composable
+    private fun Continue(
+        name: String,
+        username: String?,
+    ) = ContinueToBrandSheet(HALDEN.mark, account(ANA).user.copy(name = name, username = username), false, null, {}, {})
 
     @Composable
     private fun plan() = remember { CompanyPlanViewModel(SavedStateHandle()) { WriteOutcome.Failed } }
@@ -249,6 +255,7 @@ class BrandsScreenshots {
                 ).copy(
                     kind = kind,
                     color = "#0f766e",
+                    domain = "haldenbikes.example".takeIf { kind == BrandKind.COMPANY },
                     question = question,
                     example = example,
                     courses = listOf(BrandProfileCoursesInner(id(9), "fit-the-new-trail-rack", "Fit the new Trail rack")),
@@ -287,7 +294,7 @@ class BrandsScreenshots {
                 """[{"id":"${id(8)}","imageUrl":null,"line":"Shows when a chain is worn.","name":"Trail"},
                 {"id":"${id(9)}","imageUrl":null,"line":"Removes the last link without bending it.","name":"Chain tool"}]"""
             return ApiJson.decodeFromString(
-                """{"answer":null,"company":{"color":"#0f766e","logo":null,"name":"Halden Bikes","slug":"halden-bikes"},
+                """{"answer":null,"company":{"color":"#0f766e","domain":"haldenbikes.example","logo":null,"name":"Halden Bikes","slug":"halden-bikes"},
                 "fileLine":${if (status == "helps") "\"The chain is 0.8% longer than new.\"" else "null"},
                 "files":[{"id":"${id(5)}","kind":"photo"}],"generationId":null,"goalId":null,"id":"${id(4)}","language":"en",
                 "need":null,"products":${if (status == "helps") products else "[]"},"status":"$status","words":"stop my chain slipping on hills"}""",
