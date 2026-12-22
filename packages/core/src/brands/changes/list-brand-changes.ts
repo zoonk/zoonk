@@ -4,7 +4,12 @@ import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } fro
 import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
-import { type ChangedWords, readChangedWords } from "./_utils/changed-words";
+import {
+  type ChangeKind,
+  type ChangedWords,
+  readChangeKind,
+  readChangedWords,
+} from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
 import { loadReviewNames } from "./_utils/review-names";
 import { getBrandReviewUrl } from "./review-url";
@@ -22,6 +27,8 @@ export type BrandChangeRow = {
   firstWords: ChangedWords | null;
   id: string;
   isYours: boolean;
+  /** What happened to the thing itself; null for one that only changes words. */
+  kind: ChangeKind | null;
   proposer: { image: string | null; name: string } | null;
   reason: string;
   reviewUrl: string | null;
@@ -146,6 +153,7 @@ export async function listBrandChanges({
     }
 
     const isStaff = first.organizationId === null;
+    const stored = batch.flatMap((fix) => fix.changes);
 
     return [
       {
@@ -156,13 +164,10 @@ export async function listBrandChanges({
           unit: fix.unit,
         })),
         decider: isStaff ? null : (first.decider?.name ?? null),
-        firstWords:
-          readChangedWords(
-            batch.flatMap((fix) => fix.changes),
-            names,
-          )[0] ?? null,
+        firstWords: readChangedWords(stored, names)[0] ?? null,
         id,
         isYours: first.proposerId === actor.userId,
+        kind: readChangeKind(stored, names),
         proposer: isStaff ? null : first.proposer,
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
