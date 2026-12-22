@@ -5,21 +5,18 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { z } from "zod";
 import { type BrandActor } from "../../_utils/brand-actor";
-import {
-  BRAND_ACTIONS,
-  type BrandActionInput,
-  type BrandActionKind,
-  type BrandActionReview,
-} from "../brand-actions";
+import { BRAND_ACTIONS, type BrandActionKind, type BrandActionReview } from "../brand-actions";
 import { type BrandActionRefusal, type BrandActionResult } from "../define-brand-action";
 
+export const brandActionSchema = z.object({
+  input: z.unknown(),
+  kind: z.custom<BrandActionKind>(
+    (kind) => typeof kind === "string" && Object.hasOwn(BRAND_ACTIONS, kind),
+  ),
+});
+
 const requestSchema = z.object({
-  action: z.object({
-    input: z.unknown(),
-    kind: z.custom<BrandActionKind>(
-      (kind) => typeof kind === "string" && Object.hasOwn(BRAND_ACTIONS, kind),
-    ),
-  }),
+  action: brandActionSchema,
   /** The tool that prepared it; absent for a person's own press. */
   clientId: z.string().optional(),
   organizationId: z.string(),
@@ -42,9 +39,7 @@ type BoundAction = {
   run: (actor: BrandActor) => Promise<BrandActionResult>;
 };
 
-export function bindBrandAction(
-  action: BrandActionInput | StoredRequest["action"],
-): BoundAction | null {
+export function bindBrandAction(action: StoredRequest["action"]): BoundAction | null {
   return BRAND_ACTIONS[action.kind].bind(action.input);
 }
 
