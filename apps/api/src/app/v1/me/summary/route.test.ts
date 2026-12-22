@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../../../../../../../packages/core/src/_test-utils/mock-session";
 import { GET as getSummary } from "./route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 describe("GET /v1/me/summary", () => {
   afterEach(() => {

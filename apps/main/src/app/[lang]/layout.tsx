@@ -51,6 +51,8 @@ export const instant = {
         ["rsc", null],
         ["x-vercel-ip-country", null],
         ["x-vercel-ip-timezone", null],
+        // Every session read looks for it, and zoonk.com never has it.
+        ["x-zoonk-site", null],
       ],
       params: {
         attemptId: "sample",

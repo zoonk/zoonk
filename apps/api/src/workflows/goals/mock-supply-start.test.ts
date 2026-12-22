@@ -11,7 +11,7 @@ import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { mockSupplyWorkflow } from "./mock-questions-workflow";
 import { prepareSkillExamFormatItems } from "./steps/exam-format-items-step";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 // Replace the providers with the requested number of bank items, leaving planning and starts real.
 vi.mock("./steps/exam-format-items-step", () => ({ prepareSkillExamFormatItems: vi.fn() }));

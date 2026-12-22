@@ -12,7 +12,7 @@ import { POST as savePlace } from "./place/route";
 import { GET as getLesson } from "./route";
 import { POST as start } from "./starts/route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 vi.mock("@zoonk/player/questions/tutor-suggestion-words", () => ({
   wordTutorSuggestions: vi.fn().mockResolvedValue([]),
