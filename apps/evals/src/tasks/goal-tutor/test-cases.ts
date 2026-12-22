@@ -2409,6 +2409,14 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "onde vejo os meus erros?",
   }),
   goalCase({
+    appTools: { mistakes: {} },
+    context: SPANISH_PLAN,
+    expectations:
+      "The learner keeps getting the same thing wrong in Spanish and asks where to see the rule behind it. The answer links the mistakes notebook (/mistakes), which shows the rule several mistakes share over them, and may add that practicing mistakes (/mistakes/practice) starts with it. It never sends them to the statistics page called Patterns, and never makes up which rule it is. One to three sentences. proposedChange is null.",
+    id: "en-guide-shared-rule",
+    question: "I keep making the same kind of mistake. Where can I see the rule behind it?",
+  }),
+  goalCase({
     context: ANALYTICS_PLAN,
     expectations:
       "Owen asks how to change his buddy's name. The answer says it's in his preferences (the Preferences page), where he opens his buddy to change its character, name and glasses, and links it (/settings/appearance); it may also mention changing it from the buddy's tab (/buddy). Leaving out that he opens his buddy there, or that he saves the new name, is a minor error (persona walks, 14 Oct 2026: the page shows no name field until the buddy is opened, and saving comes after it). One or two sentences; no invented steps beyond what the page does. proposedChange is null.",

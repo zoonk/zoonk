@@ -69,7 +69,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   mindMaps:
     "the mind maps of the chapters they finished, by subject, each opening full screen. For reviewing a chapter at a glance.",
   mistakes:
-    "their mistakes notebook: every question they got wrong, why, and what's fixed. For going over their mistakes.",
+    "their mistakes notebook: every question they got wrong, why, what's fixed and, for a language goal, the rule several mistakes share. For going over their mistakes or seeing the rule behind them.",
   mistakesPractice:
     "practice that brings back the questions they got wrong, to fix them. For practising their mistakes now.",
   mockChooser:
