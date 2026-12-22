@@ -295,6 +295,46 @@ describe(loadQuestionBank, () => {
     },
   );
 
+  it("gives a question on a skill several owners teach to the team, then the main course, in any order", async () => {
+    const [paper, harbor, skill, user] = await Promise.all([
+      brandFixture(),
+      brandFixture(),
+      skillFixture(),
+      userFixture(),
+    ]);
+
+    const teach = (organizationId: string | null, visibility: "private" | "public") =>
+      companyCourseFixture({ organizationId, skillIds: [skill.id], visibility });
+
+    const [library, open, team] = await Promise.all([
+      teach(null, "public"),
+      teach(paper.id, "public"),
+      teach(harbor.id, "private"),
+    ]);
+
+    const ownersOf = async (courses: { course: { id: string } }[]) => {
+      const ids = courses.map(({ course }) => course.id);
+
+      const banks = await Promise.all(
+        [ids, ids.toReversed()].map((courseIds) =>
+          bankOf({
+            courseId: library.course.id,
+            skills: [{ courseIds, skillId: skill.id }],
+            userId: user.id,
+          }),
+        ),
+      );
+
+      return banks.map((bank) => getQuestionOwner(bank, skill.id));
+    };
+
+    const teamOwner = { organizationId: harbor.id, teamOnly: true };
+    const libraryOwner = { organizationId: null, teamOnly: false };
+
+    await expect(ownersOf([library, open, team])).resolves.toStrictEqual([teamOwner, teamOwner]);
+    await expect(ownersOf([open, library])).resolves.toStrictEqual([libraryOwner, libraryOwner]);
+  });
+
   it("reads what the previous release wrote in a company's course as the company's", async () => {
     const { fromLibrary, fromPaper, skill, user } = await sharedSkill();
     const [written] = fromPaper.lessons;

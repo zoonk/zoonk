@@ -78,6 +78,16 @@ function listOwners(owners: readonly ContentOwner[]): ContentOwner[] {
   );
 }
 
+/** A new question goes to a team before anyone else, then to the plan's main course, whatever the plan's order. */
+function byWriteOrder(main: ContentOwner) {
+  const isMain = (owner: ContentOwner) => owner.organizationId === main.organizationId;
+
+  return (a: ContentOwner, b: ContentOwner) =>
+    Number(b.teamOnly) - Number(a.teamOnly) ||
+    Number(isMain(b)) - Number(isMain(a)) ||
+    (a.organizationId ?? "").localeCompare(b.organizationId ?? "");
+}
+
 /** Internal: the plan must be the viewer's, or shared. */
 export async function readQuestionBank({
   graph,
@@ -118,7 +128,7 @@ export async function readQuestionBank({
   const owners = [...merged].flatMap(([survivorId, same]) => {
     const all = listOwners(
       same.flatMap((skill) => (skill.courseIds ?? []).map((courseId) => ownerOf(courseId))),
-    );
+    ).toSorted(byWriteOrder(owner));
 
     const ids = new Set([survivorId, ...same.map((skill) => skill.skillId)]);
     return isDeepStrictEqual(all, [owner]) ? [] : [...ids].map((id) => [id, all] as const);
