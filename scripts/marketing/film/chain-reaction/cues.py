@@ -50,9 +50,9 @@ def side(where, center, width=24.0):
     return np.cos((a + 1) * np.pi / 4), np.sin((a + 1) * np.pi / 4)
 
 
-def steady(source):
+def steady(source, begin=3.0, end=6.2):
     """The middle of a recording at one level: a ball filmed on its own passes the microphone and fades."""
-    middle = source[int(3 * RATE) : int(6.2 * RATE)]
+    middle = source[int(begin * RATE) : int(end * RATE)]
     size = int(0.12 * RATE)
     level = np.sqrt(np.convolve(np.pad(middle**2, size, "reflect"), np.ones(2 * size + 1) / (2 * size + 1), "valid"))
     middle = middle / (level + 1e-4)
@@ -88,17 +88,22 @@ def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
     return sound * left, sound * right
 
 
-def string(pitch):
-    """A felt hammer on a pair of strings."""
-    t = np.arange(int(3.2 * RATE)) / RATE
-    out = np.zeros_like(t)
-    for n in range(1, 11):
-        tone = pitch * n * np.sqrt(1 + 0.0004 * n * n)
-        for drift in (-0.35, 0.4):
-            out += np.sin(2 * np.pi * (tone + drift) * t) / n**1.7 * np.exp(-t * (0.9 + 0.55 * n) * (pitch / 330) ** 0.4)
-    knock = np.random.default_rng(3).normal(size=len(t)) * np.exp(-t * 220)
-    knock = np.convolve(knock, np.ones(24) / 24, "same")
-    return (out + knock * 0.9) * np.minimum(t / 0.002, 1)
+# Two recorded notes and the pitch each was really played at, in hertz.
+KEYS = (("piano-c4", 258.2), ("piano-c5", 523.2))
+
+
+def string(folder, pitch):
+    """A felt hammer on its strings: the nearer recorded note, played faster or slower to its pitch."""
+    name, was = min(KEYS, key=lambda note: abs(np.log(note[1] / pitch)))
+    note = load(folder / f"{name}.mp3")
+    note = note[max(0, int(np.argmax(np.abs(note) > np.abs(note).max() * 0.05)) - 200) :]
+    out = np.interp(np.arange(0, len(note) - 1, pitch / was), np.arange(len(note)), note)
+    # The room the notes ring in, since a single key was recorded dry.
+    size = int(1.6 * RATE)
+    tail = np.random.default_rng(4).normal(size=size) * np.exp(-np.arange(size) / (0.42 * RATE))
+    width = len(out) + size
+    ring = np.fft.irfft(np.fft.rfft(out, width) * np.fft.rfft(soften(tail, 3000), width), width)
+    return np.r_[out, np.zeros(size)] + ring / np.abs(ring).max() * np.abs(out).max() * 0.16
 
 
 def main(audio):
@@ -112,7 +117,11 @@ def main(audio):
     def made(beat, name, level, sound):
         add(beat + save(folder, name, *sound) / BEAT, f"fx/{name}", level)
 
-    rail, glass = soften(steady(load(folder / "roll.mp3")), 2600), soften(steady(load(folder / "glass2.mp3")), 3800)
+    rail = soften(steady(load(folder / "roll.mp3")), 2600)
+    # The ball in the funnel is the same steel on something hard, with glass answering under it.
+    raw, bowl = steady(load(folder / "roll.mp3")), steady(load(folder / "glass4.mp3"), 0.3, 3.8)
+    size = min(len(raw), len(bowl))
+    glass = soften(raw[:size] / np.abs(raw).std() + 0.7 * bowl[:size] / np.abs(bowl).std(), 4200)
     tick = soften(load(folder / "domino.mp3"), 4200)
 
     # Hits, where things touch.
@@ -120,37 +129,48 @@ def main(audio):
     made(0, "run-weight", -21, rolling(rail, lambda t: np.column_stack([t * 0, t * 0, run.weight(t) * 4]), 0.0, down))
     add(down / BEAT, "fx/stop", -4, -9)
     add(physics.PRESS, "fx/tap", -5)
-    add(physics.PRESS + 0.3, "app/mission", -9)
+    add(physics.PRESS + 0.3, "app/mission", -13)
     # The cradle settles back, a breath before it lets the ball go.
     add(physics.PRESS + 1.2, "fx/stop", -15, -6)
     add(physics.LOOSE - 0.1, "fx/latch", -9)
     made(physics.LOOSE, "run-first", -14, rolling(rail, run.ball_one, run.one.start, run.one.end))
 
+    # Seventy hits in two seconds blur into a buzz, so a real line of dominoes plays under a few clear ones.
     line = run.dominoes
-    size = int((line.hits[-1] - line.hits[0] + 0.6) * RATE)
-    left, right = np.zeros(size), np.zeros(size)
-    one = tick[int(np.argmax(np.abs(tick) > np.abs(tick).max() * 0.1)) :][: int(0.09 * RATE)]
-    one = one * np.linspace(1, 0, len(one))
+    fall = line.hits[-1] - line.hits[0]
+    falling = soften(steady(load(folder / "cascade.mp3"), 0.4, 2.8), 2800)
+    size = int((fall + 0.5) * RATE)
+    t = np.arange(size) / RATE
+    body = np.interp(np.arange(size) * 0.94 % (len(falling) - 2), np.arange(len(falling)), falling)
+    body *= np.clip(t / 0.35, 0.25, 1) * np.clip((fall + 0.06 - t) / 0.06, 0, 1) * 0.55
+    left, right = (body * s for s in side(np.interp(t + line.hits[0], line.hits, line.spots[:, 0]), 48))
+    one = tick[int(np.argmax(np.abs(tick) > np.abs(tick).max() * 0.1)) :][: int(0.12 * RATE)]
+    one = one / np.abs(one).max() * np.linspace(1, 0, len(one)) * np.abs(body).max() * 1.4
+    # Every third clack is a clear one, never twice at the same pitch, so the ear can follow the line.
     rng = np.random.default_rng(5)
-    for i, hit in enumerate(line.hits):
-        pace = 0.92 + 0.2 * i / len(line.hits) + rng.uniform(-0.05, 0.05)
-        clip = np.interp(np.arange(0, len(one) - 1, pace), np.arange(len(one)), one) * (1.5 if i in (0, len(line.hits) - 1) else rng.uniform(0.7, 1))
-        at = int((hit - line.hits[0]) * RATE)
-        a, b = side(line.spots[i, 0], 48)
-        left[at : at + len(clip)] += clip * a
-        right[at : at + len(clip)] += clip * b
+    for i in (*range(0, len(line.hits), 3), len(line.hits) - 1):
+        at = int((line.hits[i] - line.hits[0]) * RATE)
+        clack = np.interp(np.arange(0, len(one) - 1, rng.uniform(0.7, 1.05)), np.arange(len(one)), one)
+        clack *= 0.8 if i in (0, len(line.hits) - 1) else rng.uniform(0.3, 0.5)
+        clack = clack[: len(left) - at]
+        left[at : at + len(clack)] += clack
+        right[at : at + len(clack)] += clack
     made(physics.TOPPLE, "run-dominoes", -9, (left, right))
 
     made(run.two.start / BEAT, "run-second", -16, rolling(rail, run.ball_two, run.two.start, run.two.end))
-    made(run.funnel.enter / BEAT, "run-funnel", -15, rolling(glass, run.ball_two, run.funnel.enter, run.funnel.leave, 98.0, 0.25))
+    circling = rolling(glass, run.ball_two, run.funnel.enter, run.funnel.leave, 98.0, 0.6)
+    # Nearer the camera is louder, so every turn can be heard, quicker and quicker.
+    t = np.linspace(run.funnel.enter, run.funnel.leave, len(circling[0]))
+    near = 0.78 - 0.22 * np.sin(np.interp(t - run.funnel.enter, run.funnel.track[:, 0], run.funnel.track[:, 2]))
+    made(run.funnel.enter / BEAT, "run-funnel", -14, tuple(one * near for one in circling))
     add(run.funnel.leave / BEAT, "fx/drop", -12)
     made(run.three.start / BEAT, "run-third", -17, rolling(rail, run.ball_two, run.three.start, run.three.end))
     add(physics.PAN, "fx/pan", -6)
-    add(physics.PAN + 0.62, "app/right", -14)
+    add(physics.PAN + 0.8, "app/right", -19)
     add(physics.TRIP, "fx/latch", -10, 2)
     made(run.four.start / BEAT, "run-fourth", -17, rolling(rail, run.ball_three, run.four.start, run.four.end, quiet=((physics.TALK + 0.4) * BEAT, (physics.TALK + 6.6) * BEAT)))
     for i, step in enumerate((0, 4, 7, 12, 14, 16, 19, 24)):
-        sound = string(261.63 * 2 ** (step / 12))
+        sound = string(folder, 261.63 * 2 ** (step / 12))
         made(run.strike(i) / BEAT, f"string-{i}", -12, tuple(sound * s for s in side(np.array(run.keys[i]), 185.0)))
     t = np.arange(physics.NOTES * BEAT, physics.TALK * BEAT, 0.005)
     under = t[np.argmax(run.four.at(t)[:, 0] + physics.BALL > run.keys[-1] + 17.0)]
@@ -168,7 +188,7 @@ def main(audio):
     add(physics.BELL, "fx/bell", -4)
     # The hammers' own chord, low, under the last of the band.
     for i, step in enumerate((-12, 0, 7, 16)):
-        sound = string(261.63 * 2 ** (step / 12))
+        sound = string(folder, 261.63 * 2 ** (step / 12))
         made(physics.BELL + 12 + i * 0.06, f"close-{i}", -13, (sound, sound))
 
     # The track's dry clicks slip in under the funnel, its strings after the last hammer, its band when the gate opens.
