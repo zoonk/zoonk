@@ -94,6 +94,7 @@ async function loadAnswerPrompt(
     company: organization.name,
     language: asked.language,
     pages: await loadAnswerPages({
+      forTeam: asked.teamId !== null,
       organizationId: asked.organizationId,
       productIds,
       query: [
@@ -107,7 +108,7 @@ async function loadAnswerPrompt(
   };
 }
 
-type AnswerScope = Pick<CurriculumScope, "ownerId">;
+type AnswerScope = Pick<CurriculumScope, "ownerId" | "teamId">;
 
 export type WrittenAnswer = { answer: BrandAnswer; provenance: LibraryProvenance };
 
@@ -158,7 +159,7 @@ export async function writeAnswer({
     return null;
   }
 
-  const scope: AnswerScope = { ownerId: asked.ownerId };
+  const scope: AnswerScope = { ownerId: asked.ownerId, teamId: asked.teamId };
 
   const options = {
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),

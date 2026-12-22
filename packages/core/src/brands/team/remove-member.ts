@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { endConnections } from "../connections/_utils/end-connections";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
+import { endTeamStudy } from "./_utils/end-team-study";
 import { checkMemberChange } from "./check-member-change";
 import { changeTeam, withdrawInvitationsFrom } from "./lock-team";
 
@@ -28,6 +29,7 @@ export const removeMember = defineBrandAction({
       }
 
       await tx.member.delete({ where: { id: memberId } });
+      await endTeamStudy(tx, { organizationId });
       await endConnections(tx, { organizationId, userId: member.userId });
       await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });
       return { status: "done" };

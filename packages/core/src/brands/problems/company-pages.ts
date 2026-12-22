@@ -1,5 +1,6 @@
 import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
+import { libraryRowsFor } from "../../library/_utils/library-visibility";
 import { listProductPageIds } from "../../library/products/product-pages";
 import {
   type MaterialPage,
@@ -24,17 +25,20 @@ export type CompanyReading = {
   organizationId: string;
   productIds: readonly string[];
   /** The documents it reads, by who the company said they're for. */
-  uses: readonly PublicUse[];
+  uses: readonly DocumentUse[];
 };
 
+/** What everything written for anyone outside the team reads from: never `team`. */
 type PublicUse = Exclude<DocumentUse, "team">;
 
+/** A company's own people may read all it wrote. */
+const TEAM_USES = ["team", "product", "culture"] as const satisfies readonly DocumentUse[];
+
 /**
- * The pages a company publishes for these uses, its products' own among what helps customers, those
- * of `productIds` first. Never a team's documents or anyone's upload, so whatever is written from
- * them may be public.
+ * A company's pages for these uses, its products' own among what helps customers, those of
+ * `productIds` first. Without `team` every one is public, so what's written from them may be too.
  */
-async function loadPublicSources({ organizationId, productIds, uses }: CompanyReading) {
+async function loadCompanySources({ organizationId, productIds, uses }: CompanyReading) {
   const [helping, all] = await Promise.all([
     productIds.length > 0
       ? listProductPageIds({ id: { in: [...productIds] }, organizationId })
@@ -78,9 +82,9 @@ async function loadPublicSources({ organizationId, productIds, uses }: CompanyRe
           ],
         },
       ],
+      ...libraryRowsFor({ ownerId: null, teamId: uses.includes("team") ? organizationId : null }),
       extractedText: { not: null },
       replacedById: null,
-      visibility: "public",
     },
   });
 
@@ -110,11 +114,16 @@ export async function selectCompanyPages({
   query,
   ...reading
 }: CompanyReading & { maxCharacters: number; query: string }): Promise<MaterialPage[]> {
-  const sources = await loadPublicSources(reading);
+  const sources = await loadCompanySources(reading);
   return selectSourcePages({ maxCharacters, minShared: 0, pages: toMaterialPages(sources), query });
 }
 
-export async function loadAnswerPages(input: {
+export async function loadAnswerPages({
+  forTeam = false,
+  ...input
+}: {
+  /** The answer is for the company's own people. */
+  forTeam?: boolean;
   organizationId: string;
   productIds: readonly string[];
   query: string;
@@ -122,7 +131,7 @@ export async function loadAnswerPages(input: {
   const pages = await selectCompanyPages({
     ...input,
     maxCharacters: MAX_ANSWER_CHARACTERS,
-    uses: ["product"],
+    uses: forTeam ? TEAM_USES : ["product"],
   });
 
   return pages.length > 0 ? formatMaterialPages(pages) : "";
@@ -201,6 +210,14 @@ export async function findAnsweringCompany(courseId: string): Promise<CompanyRea
       productIds: problem.products.map((product) => product.productId),
       uses: ["product"],
     };
+  }
+
+  const teamCourse = await prisma.course.findFirst({
+    where: { id: courseId, organizationId: { not: null }, userId: null, visibility: "private" },
+  });
+
+  if (teamCourse?.organizationId) {
+    return { organizationId: teamCourse.organizationId, productIds: [], uses: TEAM_USES };
   }
 
   // Only a course the company owns, written as one of its own answers, reads its pages.

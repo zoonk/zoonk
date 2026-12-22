@@ -13,6 +13,8 @@ export type Asked = {
   ownerId: string | null;
   products: { line: string; productId: string }[];
   provenance: LibraryProvenance | null;
+  /** The company, when only its team reads the course. */
+  teamId: string | null;
 };
 
 /** What the company published about how it works, with something in it to read. */
@@ -45,6 +47,7 @@ async function readProblem(id: string, db: TransactionClient): Promise<Asked | n
       generatedAt && model && promptVersion && runId
         ? { generatedAt, model, promptVersion, runId }
         : null,
+    teamId: null,
   };
 }
 
@@ -64,6 +67,7 @@ async function readPersonalRequest(id: string, db: TransactionClient): Promise<A
         ownerId: draft.userId,
         products: understood.products,
         provenance: null,
+        teamId: null,
       }
     : null;
 }
@@ -93,6 +97,7 @@ async function readOpening(
       ownerId: null,
       products: [],
       provenance: null,
+      teamId: null,
     }
   );
 }
@@ -114,8 +119,34 @@ async function readCulture(
       ownerId: null,
       products: [],
       provenance: null,
+      teamId: null,
     }
   );
+}
+
+/** Its name is what the team asked for, kept on the course so no list of what customers ask has it. */
+async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked | null> {
+  const course = await db.course.findFirst({
+    where: {
+      archivedAt: null,
+      id,
+      organization: { brandSite: { removedAt: null } },
+      userId: null,
+      visibility: "private",
+    },
+  });
+
+  return course?.organizationId
+    ? {
+        language: course.language,
+        need: toNeed(course.title),
+        organizationId: course.organizationId,
+        ownerId: null,
+        products: [],
+        provenance: null,
+        teamId: course.organizationId,
+      }
+    : null;
 }
 
 /**
@@ -135,6 +166,8 @@ export function readAsked(
       return readProblem(target.id, db);
     case "request":
       return readPersonalRequest(target.id, db);
+    case "team":
+      return readTeamCourse(target.id, db);
     default:
       return target satisfies never;
   }
