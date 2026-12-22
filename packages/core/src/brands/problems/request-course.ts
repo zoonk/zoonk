@@ -6,6 +6,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
+import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { ensureAnswerCourse } from "./answer-course";
 import { MAX_COURSE_WORDS } from "./brand-request-contract";
 
@@ -100,7 +101,8 @@ export async function requestCourse({
     return { status: "limitReached" };
   }
 
-  const problemId = await findOrCreateProblem(parsed.data, editor.organizationId);
+  const askedId = await findOrCreateProblem(parsed.data, editor.organizationId);
+  const problemId = askedId && (await findAnsweringProblemId(askedId));
 
   if (!problemId) {
     return { status: "notFound" };

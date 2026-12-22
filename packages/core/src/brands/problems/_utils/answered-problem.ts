@@ -9,3 +9,8 @@ export const ANSWERED_PROBLEM = {
   OR: [{ products: { none: {} } }, { products: { some: OFFERED_PRODUCT } }],
   answerable: true,
 };
+
+/** One new people can pick: a problem merged into another leaves its place to that one, once answered. */
+export const LISTED_PROBLEM = {
+  AND: [ANSWERED_PROBLEM, { OR: [{ mergedIntoId: null }, { mergedInto: { answerable: false } }] }],
+};
