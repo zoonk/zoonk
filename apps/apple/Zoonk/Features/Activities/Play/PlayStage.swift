@@ -402,7 +402,7 @@ private struct PlayAnnouncer: ViewModifier {
     case .paused:
       return String(
         localized: "Paused", table: "ActivitiesPlay",
-        comment: "VoiceOver: the set stopped and waits for Continue.")
+        comment: "[playing] VoiceOver: the set stopped and waits for Continue.")
     case .humming:
       return String(localized: HumStage.line)
     case .tuning:
