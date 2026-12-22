@@ -1,7 +1,5 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getLearnerModelCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { playTemplate } from "../../library/activities/templates/play";
 import { type PlayFields, type PlayedSet } from "../../library/instruments/play-contract";
@@ -164,7 +162,6 @@ export async function finishPlayedSet(input: PlayedBlock): Promise<FinishStudyBl
       : null;
 
   if (first) {
-    revalidateCacheTags([getLearnerModelCacheTag(userId)]);
     trackBlockCompleted({ block, seconds: first.seconds, session });
   }
 
