@@ -2,13 +2,12 @@ import SwiftUI
 
 /// "Your preparation" / "Your progress": the number tapped, with its meter, and what it's made of.
 struct PlanStandingSheet: View {
-  @Environment(\.dismiss) private var dismiss
   @Environment(PlanStore.self) private var store
 
   let context: PlanContext
 
   var body: some View {
-    ZoonkList {
+    DetailsSheet(title: title) {
       if context.goal.kind == .exam,
         let preparation = store.standing(goalId: context.goal.id).value?.preparation
       {
@@ -78,9 +77,6 @@ struct PlanStandingSheet: View {
             tableName: "Plan", comment: "How the goal's progress number is worked out"))
       }
     }
-    .navigationTitle(title)
-    .toolbarTitleDisplayMode(.inline)
-    .sheetClose { dismiss() }
   }
 
   @ViewBuilder
