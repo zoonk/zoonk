@@ -193,6 +193,8 @@ function clipAudio(samples = CLIP_SAMPLES): Buffer {
   return Buffer.concat([header, Buffer.alloc(samples, 128)]);
 }
 
+const TURN_ENDS_MS = 2500;
+
 test.describe("Language calls", () => {
   test("a quiet learner is checked on, then the call says goodbye, hangs up and saves, and other pages still open by their link", async ({
     browser,
@@ -210,6 +212,8 @@ test.describe("Language calls", () => {
 
     await expect(transcript.getByText("Hi! Are you calling about the apartment?")).toBeVisible();
 
+    // A turn can end only once the character has been quiet for two seconds.
+    await page.clock.runFor(TURN_ENDS_MS);
     await page.clock.fastForward("00:30");
 
     await expect(transcript.getByText(CHARACTER_CHECK_IN)).toBeVisible();

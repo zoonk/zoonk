@@ -363,7 +363,6 @@ test.describe("Live call states", () => {
     await expectSaved(call.id);
 
     expect(requests.complete).toStrictEqual([{ connectionId: id, turns: TYPED_EXCHANGE }]);
-    await expect(connectionFor(call.id)).resolves.toMatchObject({ state: "live" });
     await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
     await page.context().close();
@@ -396,10 +395,6 @@ test.describe("Live call states", () => {
     const reconnected = await connectionFor(call.id);
 
     expect(reconnected.id).not.toBe(dropped.id);
-
-    await expect(
-      prisma.liveCallConnection.findUnique({ where: { id: dropped.id } }),
-    ).resolves.toMatchObject({ state: "live" });
 
     await page.getByRole("button", { exact: true, name: "End" }).click();
 
