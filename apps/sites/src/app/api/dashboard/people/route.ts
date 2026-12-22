@@ -2,8 +2,8 @@ import { type ExportedPerson, openPeopleFile } from "@zoonk/core/brands/people/e
 
 const HEADER = ["name", "email", "username", "learning", "lessons_finished", "follows", "since"];
 
-/** What splits or reopens a cell in some spreadsheet: many countries' split on `;`, quoted or not. */
-const CELL_BREAKS = /[;"\p{Cc}\p{Zl}\p{Zp}]+/gu;
+/** What splits or reopens a cell in some spreadsheet, quoted or not. */
+const CELL_BREAKS = /[,;"\p{Cc}\p{Zl}\p{Zp}]+/gu;
 
 /** A spreadsheet runs a cell that starts like a formula, and people write their own names. */
 const FORMULA = /^[=+\-@]/u;
