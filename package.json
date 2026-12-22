@@ -68,6 +68,7 @@
     "pr:status": "node scripts/pr/status.mts",
     "preview": "node scripts/deploy/request-preview.mts",
     "public:check": "node scripts/agents/public-text.mts",
+    "site-pictures:pull": "git lfs install --local && git -c lfs.url=https://github.com/zoonk/zoonk.git/info/lfs lfs pull --include apps/main/public/marketing/stills && ! grep -rqs git-lfs.github.com apps/main/public/marketing/stills",
     "sounds": "node scripts/sounds/render.mts",
     "staging": "gh workflow run staging.yml --ref main",
     "start": "node scripts/dev/start.mts --production",
