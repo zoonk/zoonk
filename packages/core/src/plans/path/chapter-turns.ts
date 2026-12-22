@@ -22,7 +22,10 @@ type Exam = {
   }[];
 };
 
-export type ChapterOrder = Exam | { kind: "learn" | "explain" | "language" };
+export type ChapterOrder =
+  | Exam
+  /** `plays`: an instrument's path, whose stages end with a piece to play instead of a fight. */
+  | { kind: "learn" | "explain" | "language"; plays?: boolean };
 
 export function chapterKey(item: Pick<ChapterLesson, "chapterId" | "skillId" | "key">) {
   if (item.chapterId) {

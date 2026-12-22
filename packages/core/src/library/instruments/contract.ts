@@ -134,7 +134,7 @@ export type MethodLesson = {
   shows: readonly MethodPart[];
 };
 
-export type ScreenWords = { text: string; title: string };
+type ScreenWords = { text: string; title: string };
 
 export type LessonWords = {
   /** How to sit, hold, breathe or bow, before anything is drawn. */
@@ -161,6 +161,9 @@ export type MethodWords = {
   tunes: Readonly<Record<TuneId, string>>;
 };
 
+/** The start of every identity below, so no other goal's writer reuses these rows. */
+export const INSTRUMENT_IDENTITY_PREFIX = "instrument:";
+
 /** The identity a path's shared rows are found by, in every language's course. */
 export function instrumentIdentityKey({
   instrument,
@@ -170,5 +173,5 @@ export function instrumentIdentityKey({
   /** A chapter's or lesson's key, or a skill's (`partSkillKey`). */
   key: string;
 }): string {
-  return `instrument:${instrument}:${key}`;
+  return `${INSTRUMENT_IDENTITY_PREFIX}${instrument}:${key}`;
 }

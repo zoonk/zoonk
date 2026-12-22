@@ -18,6 +18,7 @@ import { type StopKind } from "../goal-next-contract";
 import { loadBlockTitle } from "./block-title";
 import { type BlockPlace, findBlockPlace, findCurrentBlock, listBlockItems } from "./current-block";
 import { type PathFacts, loadPathFacts } from "./path-facts";
+import { getPlanInstrument } from "./plan-instrument";
 import { listSecondTakesOwed } from "./returning-lesson";
 import { settleHiddenPractices } from "./study-choice-writes";
 
@@ -189,6 +190,11 @@ export async function owePreparation(
 
 async function oweBlockEnd({ facts, goal, item, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
+
+  // Nobody writes a lesson another way or finds a pattern in what a device heard.
+  if (getPlanInstrument(facts)) {
+    return;
+  }
 
   const secondTakes = await listSecondTakesOwed({ client: tx, facts, now, userId: goal.userId });
 

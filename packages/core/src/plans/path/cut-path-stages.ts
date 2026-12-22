@@ -223,6 +223,7 @@ export function cutPathStages<Item extends ChapterLesson>({
   const fights = listSavedFights(saved);
   const taken = new Set(stages.map((stage) => stage.id));
   const last = lastBlocks(stages);
+  const endsInFight = order.kind === "exam" || (order.kind === "learn" && !order.plays);
   const result: { blocks: PathBlock<Item>[]; maxStage: number } = { blocks: [], maxStage: highest };
 
   for (const [index, { blocks, id }] of stages.entries()) {
@@ -234,7 +235,7 @@ export function cutPathStages<Item extends ChapterLesson>({
     for (const block of blocks) {
       const first = block.items[0];
       const unitEnd = first && last.get(chapterKey(first)) === block;
-      const fight = order.kind !== "language" && block === blocks.at(-1);
+      const fight = endsInFight && block === blocks.at(-1);
       const unitCloser = order.kind === "language" && unitEnd ? "checkpoint" : "practice";
       const kind = fight ? "boss" : unitCloser;
       const lessons = fight ? blocks.flatMap((own) => own.items) : block.items;

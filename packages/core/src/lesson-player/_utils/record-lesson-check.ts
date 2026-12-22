@@ -179,11 +179,16 @@ export async function recordCompletion({
   run,
   userId,
   verdict,
+  withFirstAnswer,
 }: Pick<
   Parameters<typeof recordCheck>[0],
   "attemptId" | "receivedAt" | "row" | "run" | "step" | "userId" | "verdict"
 > &
-  Pick<LessonStepCheckInput, "answer" | "retryRound">): Promise<LessonStepCheckOutcome> {
+  Pick<LessonStepCheckInput, "answer" | "retryRound"> &
+  Pick<
+    Parameters<typeof savePracticeAnswer>[0],
+    "withFirstAnswer"
+  >): Promise<LessonStepCheckOutcome> {
   const status = await savePracticeAnswer({
     lessonId: row.lessonId,
     reopened: Boolean(run.endedAt),
@@ -205,6 +210,7 @@ export async function recordCompletion({
         verdict.readings.feedback && { writingFeedback: verdict.readings.feedback }),
     },
     userId,
+    withFirstAnswer,
   });
 
   if (status === "closed" && needsPrivateCheck(step)) {

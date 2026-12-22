@@ -154,6 +154,35 @@ function findOriginal(answers: PracticeAnswer[], attempts: { id: string }[], rou
   return { id: original.id, previous: answers.findLast((item) => item.retryOf === original.id) };
 }
 
+async function writePracticeAnswer(
+  tx: TransactionClient,
+  {
+    answers,
+    contentIds,
+    retryOf,
+    run,
+    submission,
+  }: Pick<LearningEvent, "contentIds"> & {
+    answers: readonly PracticeAnswer[];
+    retryOf: string | undefined;
+    run: Pick<LearningEvent, "id">;
+    submission: PracticeAnswer;
+  },
+) {
+  const ids = isJsonObject(contentIds) ? contentIds : {};
+  const kept = answers.filter((item) => !retryOf || item.retryOf !== retryOf);
+
+  await tx.learningEvent.update({
+    data: {
+      contentIds: {
+        ...ids,
+        practiceAnswers: [...kept, retryOf ? { ...submission, retryOf } : submission],
+      },
+    },
+    where: { id: run.id },
+  });
+}
+
 export async function savePracticeAnswer({
   reopened = false,
   lessonId,
@@ -161,6 +190,7 @@ export async function savePracticeAnswer({
   submission,
   retryRound,
   userId,
+  withFirstAnswer,
 }: {
   reopened?: boolean;
   retryRound?: number;
@@ -168,8 +198,12 @@ export async function savePracticeAnswer({
   run: Pick<LearningEvent, "id" | "startedAt">;
   submission: PracticeAnswer;
   userId: string;
+  /** Writes that belong with the screen's first answer, in its transaction. Another round makes none. */
+  withFirstAnswer?: (tx: TransactionClient) => Promise<void>;
 }) {
-  const status = await writeLearnerChange({ userId }, async (tx) => {
+  const change = { planInputs: withFirstAnswer !== undefined, userId };
+
+  const status = await writeLearnerChange(change, async (tx) => {
     if (!reopened && !(await lockOpenRun(tx, run.id))) {
       return unchanged("runEnded");
     }
@@ -223,19 +257,17 @@ export async function savePracticeAnswer({
       await finishPractice(tx, { ...scope, run });
     }
 
-    const ids = isJsonObject(current.contentIds) ? current.contentIds : {};
-
-    const kept = answers.filter((item) => !retryOf || item.retryOf !== retryOf);
-
-    await tx.learningEvent.update({
-      data: {
-        contentIds: {
-          ...ids,
-          practiceAnswers: [...kept, retryOf ? { ...submission, retryOf } : submission],
-        },
-      },
-      where: { id: run.id },
+    await writePracticeAnswer(tx, {
+      answers,
+      contentIds: current.contentIds,
+      retryOf,
+      run,
+      submission,
     });
+
+    if (!retryOf) {
+      await withFirstAnswer?.(tx);
+    }
 
     return "saved" as const;
   });
