@@ -11,6 +11,7 @@ import { focusWhenLost, isFocusLost } from "../_utils/is-focus-lost";
 import { useSentenceSpace } from "../_utils/locale";
 import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 import { useOffline } from "../_utils/use-connection";
+import { useReportShownFailure } from "../_utils/use-report-shown-failure";
 import { useContentFeedback } from "../feedback/feedback-context";
 
 function ReportSaveProblem() {
@@ -83,11 +84,7 @@ export function AnswersSaveError({
 
   const offline = useOffline(onReconnect);
 
-  useEffect(() => {
-    if (navigator.onLine) {
-      reportShownFailure("answers that didn't go through");
-    }
-  }, []);
+  useReportShownFailure("answers that didn't go through");
 
   return (
     <div className="flex flex-col items-start gap-1">
@@ -136,11 +133,7 @@ export function ChangeSaveError({
 }) {
   const message = useChangeSaveErrorMessage();
 
-  useEffect(() => {
-    if (!expected) {
-      reportShownFailure("a failure line");
-    }
-  }, [expected]);
+  useReportShownFailure(expected ? null : "a failure line");
 
   return (
     <p className={cn("text-destructive-text text-sm", className)} role="alert">

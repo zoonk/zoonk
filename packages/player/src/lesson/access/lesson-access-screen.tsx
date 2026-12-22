@@ -9,6 +9,7 @@ import {
 } from "@zoonk/learn/_components/help-limit-notice";
 import { LessonAllowance } from "@zoonk/learn/_components/lesson-allowance";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { TitleBuddy } from "@zoonk/learn/today/today-at-rest";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, HourglassIcon, UserRoundPlusIcon } from "lucide-react";
@@ -200,24 +201,32 @@ function LimitReached({ refusal }: { refusal: LimitRefusal }) {
   );
 }
 
+function StartFailed() {
+  const t = useExtracted();
+  const { actions } = useLessonPlayer();
+
+  useReportShownFailure("a lesson that didn't open");
+
+  return (
+    <AccessLayout
+      actions={<EnterButton onClick={actions.retryStart}>{t("Try again")}</EnterButton>}
+      description={t("Nothing was lost. Try again in a moment.")}
+      icon={<CircleAlertIcon aria-hidden="true" />}
+      title={t("We couldn’t open this lesson")}
+    />
+  );
+}
+
 function Unavailable({
   refusal,
 }: {
   refusal: Extract<LessonRunRefusal, { reason: "failed" | "notFound" | "unauthorized" }>;
 }) {
   const t = useExtracted();
-  const { actions } = useLessonPlayer();
   const { linkComponent, routes } = useLessonPlayerConfig();
 
   if (refusal.reason === "failed") {
-    return (
-      <AccessLayout
-        actions={<EnterButton onClick={actions.retryStart}>{t("Try again")}</EnterButton>}
-        description={t("Nothing was lost. Try again in a moment.")}
-        icon={<CircleAlertIcon aria-hidden="true" />}
-        title={t("We couldn’t open this lesson")}
-      />
-    );
+    return <StartFailed />;
   }
 
   if (refusal.reason === "notFound") {

@@ -1183,7 +1183,7 @@ class LessonPlayerViewModel(
     /** Null when the session that opened the lesson isn't current anymore. */
     private suspend fun start(runId: String?): StartOutcome? {
         val result =
-            cache.request { session ->
+            cache.request(shows = ShownFailure.LessonNotOpened) { session ->
                 if (session != owner) return@request null
                 try {
                     val result = store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)
