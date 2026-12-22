@@ -18,7 +18,9 @@ import {
 
 /**
  * Low quality is enough for flat scenes, and medium costs several times more. It scored 8.56 on
- * the lesson-image eval against gpt-image-2's 8.04 (26 Sep 2026).
+ * the lesson-image eval against gpt-image-2's 8.04 (26 Sep 2026). Muse Image 2.0 draws in 5 s
+ * against 10 s at the same price, but blind readers preferred Flare 20 to 6 with 5 ties (comparison
+ * `lesson-image/muse-image-2-0`, 21 Dec 2026).
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";

@@ -7,7 +7,10 @@
  * 1.1 replaced GPT-Live-1, which shuts down on 1 June 2027 (comparison `gpt-live-1-1`, 2 Dec 2026),
  * for gains the eval can't see: transcribing the learner's speech and keeping one accent.
  * No backup on another provider yet: Gemini Live would need its own server-made session and a
- * second realtime client in each app.
+ * second realtime client in each app. On 12 calls with typed replies (21 Dec 2026), Gemini Live 1
+ * passed every code check, spoke first at 0.53 s p50 and cost about $0.03 a minute to GPT-Live's
+ * $0.05; Muse Realtime Voice 1.0 passed them all too, at 0.92 s and $0.02. Neither has been tried on
+ * a learner's voice, and Gemini Live Duplex 1 closes a call that sends it text.
  */
 export const LIVE_CONVERSATION_MODEL = "openai/gpt-live-1.1";
 
