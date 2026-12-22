@@ -1,6 +1,9 @@
 import { type PageTags } from "../../../library/products/page-tags";
 import { isSamePage, toPath } from "../../../library/products/site-addresses";
 
+/** A page about jobs is words and markup; a bigger answer is something else. */
+export const MAX_JOBS_PAGE_BYTES = 5_000_000;
+
 /** Services companies publish their jobs on, each posting under the company's own name. */
 const JOB_BOARDS = [
   "ashbyhq.com",
@@ -23,7 +26,7 @@ const JOB_WORD =
 const NOT_A_JOB =
   /\/(?:apply|application|benefits|culture|departments?|faq|life|locations?|privacy|teams?|search)\/?$/iu;
 
-function isJobBoard(url: string): boolean {
+export function isJobBoard(url: string): boolean {
   const { hostname } = new URL(url);
   return JOB_BOARDS.some((board) => hostname === board || hostname.endsWith(`.${board}`));
 }
