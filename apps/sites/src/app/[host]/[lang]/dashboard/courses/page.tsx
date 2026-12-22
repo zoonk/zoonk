@@ -42,10 +42,7 @@ export default async function CoursesPage({ searchParams }: Props) {
   return (
     <DashboardRootPage
       action={
-        <LearnLink
-          className={buttonVariants({ size: "bar", variant: "outline" })}
-          href="/dashboard/courses/new"
-        >
+        <LearnLink className={buttonVariants({ variant: "outline" })} href="/dashboard/courses/new">
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t("New course")}
         </LearnLink>

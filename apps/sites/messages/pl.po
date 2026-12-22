@@ -79,6 +79,7 @@ msgid "Older changes"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
@@ -364,13 +365,13 @@ msgstr ""
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
-msgstr "Nie udało się wczytać tej strony"
+msgstr ""
 
 #: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr "Spróbuj ponownie"
+msgstr ""
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/page.tsx
