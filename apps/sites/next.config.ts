@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
+    agentFeedback: true,
     agentUpgrade: false,
     authInterrupts: true,
     turbopackFileSystemCacheForBuild: true,
