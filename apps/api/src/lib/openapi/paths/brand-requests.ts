@@ -1,4 +1,5 @@
 import {
+  brandPlanInputSchema,
   brandRequestInputSchema,
   brandRequestViewSchema,
 } from "@zoonk/core/brands/problems/brand-request-contract";
@@ -15,7 +16,7 @@ import {
   tooManyRequestsResponse,
 } from "../schemas/responses";
 
-const brandPlanSchema = z
+export const brandPlanSchema = z
   .object({
     generationId: z
       .string()
@@ -60,14 +61,18 @@ export const brandRequestPaths = {
   "/brand-requests/{requestId}/goals": {
     post: {
       description:
-        "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company's page, so it never becomes the person's current goal at zoonk.com. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
+        "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company. Started on a company's own site it's current only there; started anywhere else it becomes the person's current goal. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
       operationId: "createBrandRequestGoal",
+      requestBody: jsonBody(brandPlanInputSchema, false),
       requestParams: { path: brandRequestPathParamsSchema },
       responses: {
         "200": jsonResponse(brandPlanSchema, "The plan already under way"),
         "201": jsonResponse(brandPlanSchema, "The plan it started"),
         ...authenticatedResourceErrors,
         "403": guestRefusalResponse,
+        "409": errorResponse(
+          "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
+        ),
         "422": errorResponse("The request isn't one the company can help with, so it has no plan"),
         "429": tooManyRequestsResponse,
       },

@@ -3,6 +3,7 @@ import { authorizeSite } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
+import { saveConsent } from "./_utils/save-consent";
 import { findLiveSite } from "./get-site";
 
 export async function getSiteConsent(hostname: string) {
@@ -50,7 +51,6 @@ export async function continueToSite({
   }
 
   const { site, user } = consent;
-  const organizationUser = { organizationId: site.organizationId, userId: user.id };
 
   if (
     confirmation &&
@@ -71,13 +71,7 @@ export async function continueToSite({
       return null;
     }
 
-    const consentedAt = new Date();
-
-    await prisma.brandPerson.upsert({
-      create: { ...organizationUser, consentedAt },
-      update: { consentedAt },
-      where: { organizationUser },
-    });
+    await saveConsent({ organizationId: site.organizationId, userId: user.id });
   }
 
   if (!oauth) {

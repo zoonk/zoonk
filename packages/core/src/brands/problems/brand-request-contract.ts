@@ -74,8 +74,26 @@ export const brandRequestInputSchema = z
 
 export type BrandRequestInput = z.infer<typeof brandRequestInputSchema>;
 
-/** What the course answers. An opening's course is planned, saved and pinned the same way. */
-export type AnswerTarget = { id: string; kind: "problem" | "request" };
+export const planAgreedSchema = z
+  .boolean()
+  .optional()
+  .meta({
+    description:
+      "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+  });
+
+export const brandPlanInputSchema = z
+  .object({ agreed: planAgreedSchema })
+  .strict()
+  .meta({ id: "BrandPlanInput" });
+
+/**
+ * What the course answers. A job's course and the company's one course on how it works (`culture`,
+ * by the company's id) are shared too, and written once in each language it offers.
+ */
+export type AnswerTarget =
+  | { id: string; kind: "culture" | "opening"; language: string }
+  | { id: string; kind: "problem" | "request" };
 
 export const brandRequestViewSchema = z
   .object({
@@ -86,6 +104,14 @@ export const brandRequestViewSchema = z
         description:
           "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
       }),
+    company: z
+      .object({
+        color: z.string().nullable(),
+        logo: z.string().nullable(),
+        name: z.string(),
+        slug: z.string(),
+      })
+      .meta({ description: "The company the request was brought to" }),
     fileLine: z
       .string()
       .nullable()

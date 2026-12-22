@@ -3,6 +3,7 @@ import { getCompanySite } from "@/lib/site";
 import { getCompanyPause } from "@zoonk/core/brands/billing/get-company-pause";
 import { Fact, FactList, StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
+import { LessonsBack } from "@zoonk/learner-web/company/lessons-back";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
@@ -32,12 +33,7 @@ async function Paused() {
     <StepScreen
       actions={<KeepGoingButton />}
       mark={<CompanyHomeLink />}
-      title={t({
-        description:
-          "Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.",
-        message: "{company}’s lessons are back on {date}",
-        values: { company: site.name, date },
-      })}
+      title={<LessonsBack company={site.name} date={date} />}
     >
       <FactList>
         <Fact

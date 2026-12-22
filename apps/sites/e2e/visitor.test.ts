@@ -17,13 +17,15 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
   await page.getByRole("button", { name: "Build my plan" }).click();
 
   // Their own words show while they're read.
+  await page.waitForURL("**/ask/*");
+
   await expect(page.getByText("Get paid sooner by my customers").first()).toBeVisible();
 
   await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
     timeout: RUN_TIMEOUT_MS,
   });
 
-  await expect(page.getByText(company.product.name)).toBeVisible();
+  await expect(page.getByRole("main").getByText(company.product.name)).toBeVisible();
 
   await page.reload();
 

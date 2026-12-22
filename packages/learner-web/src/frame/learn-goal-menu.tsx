@@ -132,7 +132,7 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       explanationHref="/explain"
       exploreHref={places.courses}
       goalRoom={goalRoom}
-      goals={toSwitcherGoals(goals)}
+      goals={toSwitcherGoals(goals).map((goal) => (company ? { ...goal, company: null } : goal))}
       hasAccount={!learner.summary.identity.isAnonymous}
       newGoalHref={company ? homeHref : "/start"}
       onSelect={switchGoal}

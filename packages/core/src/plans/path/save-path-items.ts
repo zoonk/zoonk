@@ -36,11 +36,9 @@ export async function savePathItems({
     );
 
     if (moving.size > 0) {
-      const offset =
-        Math.max(
-          ...context.items.map((item) => item.position),
-          ...path.map((item) => item.position),
-        ) + 1;
+      const taken = [...context.items, ...path].map((item) => item.position);
+      // Past every position in use, even for a lesson placed before the first one, at -1.
+      const offset = Math.max(...taken) - Math.min(...taken) + 1;
 
       await tx.planItem.updateMany({
         data: { position: { increment: offset } },

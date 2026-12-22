@@ -228,8 +228,8 @@ msgstr ""
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "kcbhp4"
-msgid "{company}’s lessons are back on {date}"
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
 msgstr ""
 
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
@@ -332,6 +332,12 @@ msgstr ""
 #: src/components/claim-form.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
+msgstr ""
+
+#. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
+#: src/components/claim-form.tsx
+msgctxt "EKUpgp"
+msgid "By continuing, you agree to our <terms>terms for companies</terms>."
 msgstr ""
 
 #: src/components/claim-form.tsx
@@ -649,6 +655,12 @@ msgctxt "0OqCZG"
 msgid "New order"
 msgstr ""
 
+#. A new version of a company's product.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "cto4CV"
+msgid "New release"
+msgstr ""
+
 #. Taken out of something.
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "KGzfLt"
@@ -659,6 +671,12 @@ msgstr ""
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "1PgX-Y"
 msgid "Brought back"
+msgstr ""
+
+#. A lesson that is written again.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "AxgRz5"
+msgid "New version"
 msgstr ""
 
 #: src/components/dashboard/changes/change-list.tsx

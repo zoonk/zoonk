@@ -15,6 +15,14 @@ export type Asked = {
   provenance: LibraryProvenance | null;
 };
 
+/** What the company published about how it works, with something in it to read. */
+export const CULTURE_DOCUMENT = {
+  archivedAt: null,
+  audience: "public",
+  sources: { some: { source: { extractedText: { not: null }, visibility: "public" } } },
+  topic: "culture",
+} as const;
+
 async function readProblem(id: string, db: TransactionClient): Promise<Asked | null> {
   const problem = await db.brandProblem.findFirst({
     include: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
@@ -60,6 +68,56 @@ async function readPersonalRequest(id: string, db: TransactionClient): Promise<A
     : null;
 }
 
+function toNeed(title: string) {
+  return { summary: title, title };
+}
+
+/** A company whose page is up, and only in a language it offers. */
+function publicCompany(language: string) {
+  return { brandSite: { claimedAt: { not: null }, languages: { has: language }, removedAt: null } };
+}
+
+async function readOpening(
+  { id, language }: { id: string; language: string },
+  db: TransactionClient,
+): Promise<Asked | null> {
+  const opening = await db.brandOpening.findFirst({
+    where: { id, organization: publicCompany(language) },
+  });
+
+  return (
+    opening && {
+      language,
+      need: toNeed(opening.title),
+      organizationId: opening.organizationId,
+      ownerId: null,
+      products: [],
+      provenance: null,
+    }
+  );
+}
+
+/** Null when the company published nothing about how it works, so a job's path has no such lessons. */
+async function readCulture(
+  { id, language }: { id: string; language: string },
+  db: TransactionClient,
+): Promise<Asked | null> {
+  const company = await db.organization.findFirst({
+    where: { ...publicCompany(language), brandDocuments: { some: CULTURE_DOCUMENT }, id },
+  });
+
+  return (
+    company && {
+      language,
+      need: toNeed(company.name),
+      organizationId: company.id,
+      ownerId: null,
+      products: [],
+      provenance: null,
+    }
+  );
+}
+
 /**
  * What a course answers, in the words everyone who needs it shares; null when nothing
  * asks it, or its company's page was taken down, so nothing new is written for it.
@@ -68,7 +126,16 @@ export function readAsked(
   target: AnswerTarget,
   db: TransactionClient = prisma,
 ): Promise<Asked | null> {
-  return target.kind === "problem"
-    ? readProblem(target.id, db)
-    : readPersonalRequest(target.id, db);
+  switch (target.kind) {
+    case "culture":
+      return readCulture(target, db);
+    case "opening":
+      return readOpening(target, db);
+    case "problem":
+      return readProblem(target.id, db);
+    case "request":
+      return readPersonalRequest(target.id, db);
+    default:
+      return target satisfies never;
+  }
 }

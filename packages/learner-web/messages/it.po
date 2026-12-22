@@ -1082,7 +1082,7 @@ msgstr "Preparazione della lezione 1"
 #: src/onboarding/course-start-screen.tsx
 #: src/today/today-page.tsx
 #: src/today/today-setup.tsx
-#: src/today/unfinished-goal-notice.tsx
+#: src/today/unfinished-goal-link.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continua"

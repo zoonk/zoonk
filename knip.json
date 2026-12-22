@@ -53,7 +53,7 @@
     "apps/blog": { "project": ["src/**/*.{ts,tsx,mdx}!"] },
     "apps/brands": {
       "entry": [".eloqnt/config.ts", "e2e/fake-api.mts"],
-      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.{ts,mts}"]
+      "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.{ts,mts}"]
     },
     "apps/evals": { "entry": ["scripts/*.{ts,mts}!"] },
     "apps/mailbox": { "project": ["src/**/*.{ts,tsx,css}!", "!src/server/**!"] },

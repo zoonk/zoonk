@@ -1,6 +1,7 @@
 "use client";
 
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RequestFacts, RequestProducts } from "@zoonk/learn/company/request-facts";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
@@ -9,11 +10,12 @@ import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait
 import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
 import { safeAsync } from "@zoonk/utils/error";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
-import { usePathname, useRouter } from "../i18n/navigation";
+import { getPathname, usePathname, useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { CompanyHomeLink } from "./company-home-link";
 import { readCompanyRequest, retryCompanyRequest, startCompanyPlan } from "./company-request";
@@ -21,9 +23,22 @@ import { ProblemStart } from "./problem-start";
 import { RequestActions } from "./request-actions";
 import { findSentRequest } from "./sent-request";
 
+type ConsentQuery = { host: string; next: string };
+
+/** Only zoonk.com asks here; a company's own site asks before anything else, so it has no such page. */
+function getConsentPath({ locale, ...query }: ConsentQuery & { locale: SupportedLocale }): string {
+  const page: { pathname: string; query: Record<string, string> } = {
+    pathname: "/continue",
+    query: { ...query, main: "1" },
+  };
+
+  return getPathname({ href: page, locale });
+}
+
 /** A request opened from its address, before anything of it is known. */
 const UNREAD_REQUEST: BrandRequestView = {
   answer: null,
+  company: { color: null, logo: null, name: "", slug: "" },
   fileLine: null,
   files: [],
   generationId: null,
@@ -160,6 +175,7 @@ export function RequestClient({
   const router = useRouter();
   const signUpHref = useSignUpHref();
   const startError = useStartError();
+  const locale = useAppLocale();
   const [request, setRequest] = useState(initialRequest);
   const [error, setError] = useState<GoalError | null>(null);
   const [changing, setChanging] = useState(false);
@@ -199,6 +215,12 @@ export function RequestClient({
 
       if (outcome.status === "started") {
         router.push("/today");
+        return;
+      }
+
+      if (outcome.status === "consentNeeded") {
+        const host = `${outcome.companySlug}.zoonk.app`;
+        globalThis.location.assign(getConsentPath({ host, locale, next: `/ask/${request.id}` }));
         return;
       }
 

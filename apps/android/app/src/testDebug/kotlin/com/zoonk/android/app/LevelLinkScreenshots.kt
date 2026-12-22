@@ -106,6 +106,7 @@ class LevelLinkScreenshots {
         val GOAL =
             LearnerSummaryGoal(
                 audience = null,
+                company = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

@@ -1,8 +1,10 @@
 import { STATE_COOKIE, signIn } from "@/lib/site-login";
-import { verifyOneTimeTokenCallback } from "@zoonk/core/auth/ott-callback";
+import { authFailure, verifyOneTimeTokenCallback } from "@zoonk/core/auth/ott-callback";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { completeSiteSignIn, getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import { safeAsync } from "@zoonk/utils/error";
 import { getString, parseJsonOrNull } from "@zoonk/utils/json";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -28,13 +30,17 @@ export async function GET(request: NextRequest) {
     !params.get("state") ||
     getString(state, "state") !== params.get("state")
   ) {
-    return new Response(null, { status: 400 });
+    return authFailure(request);
   }
 
-  const token = await completeSiteSignIn({ code, verifier });
+  const { data: token, error } = await safeAsync(() => completeSiteSignIn({ code, verifier }));
+
+  if (error) {
+    reportFailure("Finishing a sign-in failed", { error });
+  }
 
   if (!token) {
-    return new Response(null, { status: 401 });
+    return authFailure(request, error ? "failed" : "auth");
   }
 
   const next = getSafeAppRelativePath(getString(state, "next")) ?? "/today";

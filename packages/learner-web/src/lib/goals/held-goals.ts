@@ -5,9 +5,9 @@ import { type LearnerSummaryState } from "../learner/learner-snapshot";
 /** The goals that fill the learner's slots: those they follow now, without a quick explanation. */
 export function getHeldGoals(goals: LearnerSummaryGoal[]): SlotGoal[] {
   return goals.flatMap(
-    ({ displayName, id, kind, languageFlag, status, targetLanguage, targetRegion }) =>
+    ({ company, displayName, id, kind, languageFlag, status, targetLanguage, targetRegion }) =>
       status === "active" && kind !== "explain"
-        ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }]
+        ? [{ company, displayName, id, languageFlag, targetLanguage, targetRegion }]
         : [],
   );
 }

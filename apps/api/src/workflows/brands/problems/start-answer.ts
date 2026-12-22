@@ -1,13 +1,11 @@
-import { type AnswerTarget } from "@zoonk/core/brands/problems/brand-request-contract";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 import { startOnce, waitForRun } from "../../_shared/run-token";
-import { type AnswerProblemInput, answerProblemWorkflow } from "./answer-problem-workflow";
+import {
+  type AnswerProblemInput,
+  answerProblemWorkflow,
+  getAnswerToken,
+} from "./answer-problem-workflow";
 import { findGoalAnswerStep } from "./steps/answer-steps";
-
-/** One run a problem, whoever brings it and however many at once, so its lessons are named once. */
-function getAnswerToken({ id, kind }: AnswerTarget): string {
-  return `brand-answer:${kind}:${id}`;
-}
 
 export function startAnswer(input: AnswerProblemInput): Promise<string> {
   return startOnce(answerProblemWorkflow, [input], getAnswerToken(input.target));

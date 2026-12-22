@@ -15,6 +15,7 @@ import { loadCourseRelease } from "../../library/products/course-release";
 import { loadApprovedRewrites, openLessonRewrite, restoreEarlierLesson } from "./approved-rewrites";
 import { approveBrandChanges, rejectBrandChanges } from "./decide-brand-changes";
 import { getBrandChangeReview } from "./get-brand-change-review";
+import { listBrandChanges } from "./list-brand-changes";
 import { proposeCourseRelease, proposeLessonRewrites } from "./propose-lesson-rewrites";
 import { publishBrandChanges } from "./publish-brand-changes";
 
@@ -192,6 +193,11 @@ describe(proposeLessonRewrites, () => {
     });
 
     await expect(rewritesOwed(batchId)).resolves.toBe(1);
+    await expect(getBrandChangeReview({ batchId })).resolves.toMatchObject({ canUndo: false });
+
+    await expect(
+      listBrandChanges({ organizationId: world.organizationId, show: "history" }),
+    ).resolves.toMatchObject({ changes: [{ canUndo: false, kind: "rewrite" }] });
 
     await expect(loadApprovedRewrites(batchId)).resolves.toMatchObject({
       lessons: [{ lessonId: world.lessonId }],

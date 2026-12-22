@@ -5,11 +5,10 @@ import {
   NoticeCardDescription,
   NoticeCardTitle,
 } from "@zoonk/learn/_components/notice-card";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { PenLineIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { Link } from "../i18n/navigation";
-import { DRAFT_PARAM } from "../onboarding/start-params";
+import { UnfinishedGoalLink } from "./unfinished-goal-link";
 
 export type UnfinishedGoal = { draftId: string; prompt: string };
 
@@ -22,16 +21,11 @@ export async function UnfinishedGoalNotice({ goal }: { goal: UnfinishedGoal }) {
         <PenLineIcon aria-hidden="true" />
 
         <NoticeCardContent>
-          <NoticeCardTitle className="line-clamp-2">{goal.prompt}</NoticeCardTitle>
+          <NoticeCardTitle className="line-clamp-2">{capitalizeFirst(goal.prompt)}</NoticeCardTitle>
           <NoticeCardDescription>{t("You didn’t finish setting this up.")}</NoticeCardDescription>
 
           <NoticeCardActions>
-            <Link
-              className={buttonVariants({ size: "sm", variant: "outline" })}
-              href={`/start?${DRAFT_PARAM}=${goal.draftId}`}
-            >
-              {t("Continue")}
-            </Link>
+            <UnfinishedGoalLink draftId={goal.draftId} />
           </NoticeCardActions>
         </NoticeCardContent>
       </NoticeCard>
