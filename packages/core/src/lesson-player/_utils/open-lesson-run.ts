@@ -146,6 +146,7 @@ async function claimStart({
 
   const { decision, recorded } = await claimUsageInWrite({
     kind: "lessonStart",
+    subject: { goalId },
     targetId: claim.lessonId,
     transaction: tx,
     viewer: claim.viewer,

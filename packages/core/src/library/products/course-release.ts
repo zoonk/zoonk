@@ -74,7 +74,13 @@ function loadMainCourses(where: { id?: string | { in: string[] }; productId?: st
       },
       productReleaseId: true,
     },
-    where: { isPinned: false, productId: { not: null }, userId: null, ...where },
+    where: {
+      archivedAt: null,
+      isPinned: false,
+      product: { archivedAt: null },
+      userId: null,
+      ...where,
+    },
   });
 }
 

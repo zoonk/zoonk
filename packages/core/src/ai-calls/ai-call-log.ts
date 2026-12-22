@@ -3,6 +3,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { waitUntil } from "@vercel/functions";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { reportFailure } from "@zoonk/utils/logger";
+import { savePaidCall } from "./save-paid-call";
 import { type AiCallRow, toAiCallRow, writeAiCalls } from "./write-ai-calls";
 
 const MAX_BATCH = 200;
@@ -41,7 +42,14 @@ function queueCall(generation: AiGeneration): Promise<void> {
   return flush;
 }
 
+/** A company's call is saved before its caller goes on, and a failed save fails that caller. */
 export function logAiCall(generation: AiGeneration): Promise<void> | void {
+  const holdId = generation.context?.holdId;
+
+  if (holdId) {
+    return savePaidCall({ holdId, row: toAiCallRow(generation) });
+  }
+
   const flush = queueCall(generation);
 
   if (generation.pending) {

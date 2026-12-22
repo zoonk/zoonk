@@ -100,6 +100,20 @@ export function toLessonOwnedBySql(organizationId: string | null): Sql {
   )) IS NOT DISTINCT FROM ${organizationId}::uuid`;
 }
 
+/** A company's chapter `c` it hasn't archived, alone or with its course, so new content may use it. */
+export const CHAPTER_IN_USE_SQL = sql`(c.organization_id IS NULL OR EXISTS (
+    SELECT 1 FROM course_chapters placed JOIN courses course ON course.id = placed.course_id
+    WHERE placed.chapter_id = c.id AND course.archived_at IS NULL
+  ))`;
+
+/** The same for a lesson `l`. */
+export const LESSON_IN_USE_SQL = sql`(l.organization_id IS NULL OR EXISTS (
+    SELECT 1 FROM chapter_lessons placed
+    JOIN course_chapters shelf ON shelf.chapter_id = placed.chapter_id
+    JOIN courses course ON course.id = shelf.course_id
+    WHERE placed.lesson_id = l.id AND course.archived_at IS NULL
+  ))`;
+
 /** `getContentOrganizationId` of a chapter, compared for equality. */
 export function chaptersOwnedBy(organizationId: string | null) {
   return organizationId

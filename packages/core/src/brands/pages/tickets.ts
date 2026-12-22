@@ -6,9 +6,13 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
+import { holdCompanyWork } from "../billing/hold-company-work";
+import { settleHold } from "../billing/holds";
 import { hasPersonalDetails } from "../problems/_utils/personal-details";
 import { withTeamLocked } from "../team/lock-team";
 import { type Ticket, ticketSubjects } from "./ticket-subjects";
+
+const IMPORT_MICROS = 20_000;
 
 const MATCH_LIMIT = 100;
 /** One that broke can be tried again after this long, and one that worked the next day. */
@@ -138,12 +142,18 @@ export async function importBrandTickets({
   const { importId, language, problems } = admission;
   const { organizationId } = actor;
 
+  const holdId = await holdCompanyWork({
+    costMicros: IMPORT_MICROS,
+    id: `tickets:${randomUUID()}`,
+    organizationId,
+  });
+
   const { data, provenance } = await groupBrandTickets({
-    analytics: { contentScope: "personal", distinctId: actor.userId },
+    analytics: { contentScope: "personal", distinctId: actor.userId, ...(holdId && { holdId }) },
     existing: problems.map((problem) => problem.title),
     language,
     tickets: sample.tickets.map((ticket) => ticket.text),
-  });
+  }).finally(() => holdId && settleHold(holdId));
 
   const counts = countProblems({ groups: data.groups, problems, tickets: sample.tickets });
 

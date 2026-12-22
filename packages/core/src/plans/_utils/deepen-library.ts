@@ -3,6 +3,7 @@ import { type LessonGetPayload, prisma, sql } from "@zoonk/db";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
 import {
   COURSE_ORGANIZATION_SELECT,
+  LESSON_IN_USE_SQL,
   getContentOrganizationId,
   toLessonOwnedBySql,
 } from "../../library/_utils/content-organization";
@@ -184,6 +185,7 @@ export async function findDeepenLessons({
       AND l.content_status = 'completed'
       AND l.set_aside_at IS NULL
       AND ${toLessonOwnedBySql(getContentOrganizationId(anchor))}
+      AND ${LESSON_IN_USE_SQL}
       AND (l.visibility = 'public' OR l.owner_id = ${userId}::uuid)
       AND NOT (l.id = ANY(${skip}::uuid[]))`,
     search,

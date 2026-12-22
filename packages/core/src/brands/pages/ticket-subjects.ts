@@ -6,7 +6,6 @@ const SAMPLE = 100;
 const MAX_LENGTH = 180;
 /** Read before cleaning, so one huge cell costs no more than any other. */
 const MAX_CELL = 500;
-const MAX_PERSON_COLUMNS = 8;
 const DELIMITERS = [",", ";", "\t"];
 
 /** What help desks call the column, in the languages we support. */
@@ -41,6 +40,8 @@ const CONTACT = /(?:https?:\/\/|www\.)\S+|\S*@\S*/giu;
 /** An order, invoice or phone number. "2FA" and "error 404" say what the problem is, so they stay. */
 const LONG_NUMBER = /#\S*\p{N}\S*|\S*\p{N}(?:[^\s\p{N}]*\p{N}){3,}\S*/gu;
 const NO_WORD_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const WORD = /[\p{L}\p{M}]+/gu;
+const NOT_LETTERS = /[^\p{L}\p{M}]+/u;
 const MIN_NAME_LENGTH = 2;
 
 export type Ticket = {
@@ -49,33 +50,29 @@ export type Ticket = {
   text: string;
 };
 
-function withoutName(text: string, name: string): string {
-  const literal = name.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
+/** A name goes wherever it's a word of its own, or anywhere in a script that writes no spaces. */
+function withoutNames(text: string, names: readonly string[]): string {
+  const known = new Set(names.map((name) => name.toLowerCase()));
+  const words = text.replaceAll(WORD, (word) => (known.has(word.toLowerCase()) ? " " : word));
 
-  const pattern = NO_WORD_SPACES.test(name)
-    ? literal
-    : String.raw`(?<![\p{L}\p{N}])${literal}(?![\p{L}\p{N}])`;
-
-  return text.replaceAll(new RegExp(pattern, "giu"), " ");
+  return names
+    .filter((name) => NO_WORD_SPACES.test(name))
+    .reduce((rest, name) => rest.replaceAll(name, " "), words);
 }
 
 function clean(subject: string, names: readonly string[]): string {
-  const text = subject.normalize("NFKC").replaceAll(CONTACT, " ").replaceAll(LONG_NUMBER, " ");
+  const text = subject
+    .slice(0, MAX_CELL)
+    .normalize("NFKC")
+    .replaceAll(CONTACT, " ")
+    .replaceAll(LONG_NUMBER, " ");
 
-  return names
-    .reduce((rest, name) => withoutName(rest, name), text)
-    .replaceAll(/\s+/gu, " ")
-    .trim()
-    .slice(0, MAX_LENGTH);
+  return withoutNames(text, names).replaceAll(/\s+/gu, " ").trim().slice(0, MAX_LENGTH);
 }
 
 function readNames(row: readonly string[], columns: readonly number[]): string[] {
   const words = columns.flatMap(
-    (column) =>
-      row[column]
-        ?.slice(0, MAX_CELL)
-        .normalize("NFKC")
-        .split(/[^\p{L}]+/u) ?? [],
+    (column) => row[column]?.normalize("NFKC").split(NOT_LETTERS) ?? [],
   );
 
   return [...new Set(words)].filter((word) => word.length >= MIN_NAME_LENGTH);
@@ -118,11 +115,9 @@ function findSubjects(rows: string[][]) {
 
   return {
     index,
-    people: fields
-      .flatMap((field, position) =>
-        position !== index && PERSON_COLUMN.test(field) ? [position] : [],
-      )
-      .slice(0, MAX_PERSON_COLUMNS),
+    people: fields.flatMap((field, position) =>
+      position !== index && PERSON_COLUMN.test(field) ? [position] : [],
+    ),
     rows: rows.slice(1).filter((row) => row[index]),
   };
 }
@@ -149,7 +144,7 @@ export function ticketSubjects(csv: string): { tickets: Ticket[]; total: number 
   const tickets = Array.from({ length: read }, (_, position) => {
     const row = found.rows[Math.round((position * (total - 1)) / Math.max(1, read - 1))] ?? [];
     const names = readNames(row, found.people);
-    return { names, text: clean((row[found.index] ?? "").slice(0, MAX_CELL), names) };
+    return { names, text: clean(row[found.index] ?? "", names) };
   }).filter((ticket) => /\p{L}/u.test(ticket.text));
 
   return tickets.length > 0 ? { tickets, total } : null;

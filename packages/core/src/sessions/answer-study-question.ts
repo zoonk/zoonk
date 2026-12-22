@@ -124,6 +124,7 @@ async function gradeStudyAnswer({
   const verdict = await gradeTypedItemAnswer({
     item,
     practicedLanguage: session.goal?.targetLanguage ?? null,
+    subject: { goalId: session.goalId },
     text: answer.text,
     userId,
   });

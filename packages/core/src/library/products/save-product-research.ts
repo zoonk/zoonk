@@ -13,7 +13,7 @@ import {
   toProvenanceData,
 } from "../_utils/library-rows";
 import { currentProduct, isManaged, lockBrandProducts } from "./brand-lock";
-import { toNameKey } from "./product-keys";
+import { toNameKey, whereProductNamed } from "./product-keys";
 import {
   type ReleaseRow,
   type ResearchedRelease,
@@ -311,12 +311,11 @@ export async function saveProductResearch(
     await lockBrandProducts(tx, organization.id);
 
     if (await isManaged(tx, organization.id)) {
-      const product = await tx.product.findUnique({
+      const product = await tx.product.findFirst({
         where: {
-          organizationName: {
-            normalizedName: toNameKey(research.product.name),
-            organizationId: organization.id,
-          },
+          archivedAt: null,
+          organizationId: organization.id,
+          ...whereProductNamed(toNameKey(research.product.name)),
         },
       });
 
@@ -350,10 +349,9 @@ export async function saveProductReleases({
   return prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    if (await isManaged(tx, organizationId)) {
-      return currentProduct(tx, productId);
-    }
+    const { archivedAt } = await tx.product.findUniqueOrThrow({ where: { id: productId } });
 
-    return finishReleases({ productId, reading, tx });
+    // A company edits its products, never which releases came out, so those are still read for it.
+    return archivedAt ? currentProduct(tx, productId) : finishReleases({ productId, reading, tx });
   });
 }

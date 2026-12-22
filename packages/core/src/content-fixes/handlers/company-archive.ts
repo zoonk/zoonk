@@ -1,0 +1,126 @@
+import { type Sql, type TransactionClient } from "@zoonk/db";
+import { z } from "zod";
+import { type FixScope } from "../_utils/fix-scope";
+import { type FixUnit, type Resolution, refuse } from "../_utils/resolved-change";
+import { type FixContext, type PlanRoots, defineFixHandler, idSchema } from "./fix-handler";
+
+type ArchiveOp = "archive" | "restore";
+
+type Archived<Model extends string, Op extends ArchiveOp, State> = {
+  id: string;
+  model: Model;
+  op: Op;
+  /** What archiving takes away, so restoring puts back exactly that. */
+  state: State;
+};
+
+/**
+ * Takes a company's row out of everything that lists it, and its undo. The row, and what people did
+ * with it, stay.
+ */
+export function archiveHandlers<Model extends string, State>(spec: {
+  /** Null when there's no row; `problem` when it can't be archived now. */
+  load: (
+    db: TransactionClient,
+    id: string,
+    scope: FixScope,
+  ) => Promise<{ archived: boolean; problem?: string; state: State } | null>;
+  model: Model;
+  planRoots?: (id: string, state: State) => PlanRoots;
+  rules: string;
+  state: z.ZodType<State>;
+  table: Sql;
+  unit: (id: string) => FixUnit;
+  write: (
+    tx: TransactionClient,
+    change: { archived: boolean; id: string; state: State },
+    context: FixContext,
+  ) => Promise<unknown>;
+}) {
+  async function archive(
+    db: TransactionClient,
+    id: string,
+    scope: FixScope,
+  ): Promise<Resolution<Archived<Model, "archive", State>>> {
+    const row = await spec.load(db, id, scope);
+
+    if (!row || row.archived) {
+      return refuse(`This ${spec.model} is already archived.`);
+    }
+
+    return row.problem
+      ? refuse(row.problem)
+      : {
+          effects: [],
+          ok: true,
+          stored: { id, model: spec.model, op: "archive", state: row.state },
+          unit: spec.unit(id),
+        };
+  }
+
+  async function restore(
+    db: TransactionClient,
+    { id, state }: { id: string; state: State },
+    scope: FixScope,
+  ): Promise<Resolution<Archived<Model, "restore", State>>> {
+    const row = await spec.load(db, id, scope);
+
+    return row?.archived
+      ? {
+          effects: [],
+          ok: true,
+          stored: { id, model: spec.model, op: "restore", state },
+          unit: spec.unit(id),
+        }
+      : refuse(`This ${spec.model} isn't archived.`);
+  }
+
+  function handler<Op extends ArchiveOp>(op: Op) {
+    return {
+      async apply(
+        tx: TransactionClient,
+        { id, state }: Archived<Model, Op, State>,
+        context: FixContext,
+      ) {
+        await spec.write(tx, { archived: op === "archive", id, state }, context);
+      },
+      audience: "company" as const,
+      model: spec.model,
+      op,
+      planRoots: ({ id, state }: Archived<Model, Op, State>) => spec.planRoots?.(id, state) ?? {},
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Zod can't infer an object of generic parts.
+      stored: z.object({
+        id: idSchema,
+        model: z.literal(spec.model),
+        op: z.literal(op),
+        state: spec.state,
+      }) as unknown as z.ZodType<Archived<Model, Op, State>>,
+      table: spec.table,
+      targets: ({ id }: { id: string }) => [{ id, model: spec.model, part: "archived" }],
+    };
+  }
+
+  return {
+    archive: defineFixHandler({
+      ...handler("archive"),
+      proposal: {
+        rules: `{ model: "${spec.model}", id, archive: true }. ${spec.rules}`,
+        schema: z
+          .strictObject({ archive: z.literal(true), id: idSchema, model: z.literal(spec.model) })
+          .transform(({ id }) => ({ id: idSchema.parse(id) })),
+      },
+      resolve: (db, proposed, scope) => archive(db, proposed.id, scope),
+      revert: (db, stored, _context, scope) => restore(db, stored, scope),
+      toProposed: ({ id }) => ({ id }),
+    }),
+    restore: defineFixHandler({
+      ...handler("restore"),
+      named: ({ id }: { id: string; state: State }) => id,
+      resolve: (db, proposed: { id: string; state: State }, scope) => restore(db, proposed, scope),
+      revert: (db, stored, _context, scope) => archive(db, stored.id, scope),
+      toProposed: ({ id, state }) => ({ id, state }),
+    }),
+    /** What undoes creating a row. */
+    undoCreate: archive,
+  };
+}

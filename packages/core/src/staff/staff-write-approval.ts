@@ -1,7 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { storeSingleUseValue, takeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
 import { type StaffSessionRefusal, getStaffSessionUser } from "./_utils/staff-session";
 import { type StaffWriteHold } from "./staff-write-hold";
 
@@ -67,33 +66,14 @@ export async function approveStaffWrite({
     return staff;
   }
 
-  const identifier = identifierOf({ userId: staff.userId, write });
+  // Loaded only once a staff person writes: Admin's pages import this module for its reads.
+  const { passPasskeyGate } = await import("../approvals/passkey-gate");
 
-  const { createPasskeyApprovalOptions, verifyPasskeyApproval } =
-    await import("@zoonk/auth/passkeys/passkey-approval");
-
-  if (!approval) {
-    const options = await createPasskeyApprovalOptions(staff.userId);
-
-    if (!options) {
-      return { status: "needsPasskey" };
-    }
-
-    await storeSingleUseValue({ identifier, ttlMs: options.timeout, value: options.challenge });
-    return { options, status: "approvalNeeded" };
-  }
-
-  const expectedChallenge = await takeSingleUseValue(identifier);
-
-  if (!expectedChallenge) {
-    return { status: "approvalRefused" };
-  }
-
-  const verified = await verifyPasskeyApproval({
-    assertion: approval,
-    expectedChallenge,
+  const gate = await passPasskeyGate({
+    approval,
+    identifier: identifierOf({ userId: staff.userId, write }),
     userId: staff.userId,
   });
 
-  return verified ? staff : { status: "approvalRefused" };
+  return gate.status === "approved" ? staff : gate;
 }

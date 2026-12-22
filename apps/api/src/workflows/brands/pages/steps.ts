@@ -1,3 +1,4 @@
+import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import {
   assessPage,
   beginPage,
@@ -11,17 +12,20 @@ import {
 } from "@zoonk/core/brands/pages/generation";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 
-export async function assessPageStep(input: Parameters<typeof assessPage>[0]) {
+/** Null while nobody pays for the page, so it's Zoonk's. */
+type Held<Input> = Input & { holdId: string | null };
+
+export async function assessPageStep({ holdId, ...input }: Held<Parameters<typeof assessPage>[0]>) {
   "use step";
-  return collectCourseContentTags(() => assessPage(input));
+  return collectCourseContentTags(() => runUnderHold(holdId, () => assessPage(input)));
 }
 export async function beginPageStep(input: Parameters<typeof beginPage>[0]) {
   "use step";
   return collectCourseContentTags(() => beginPage(input));
 }
-export async function checkPieceStep(input: Parameters<typeof checkPiece>[0]) {
+export async function checkPieceStep({ holdId, ...input }: Held<Parameters<typeof checkPiece>[0]>) {
   "use step";
-  return collectCourseContentTags(() => checkPiece(input));
+  return collectCourseContentTags(() => runUnderHold(holdId, () => checkPiece(input)));
 }
 export async function closePageStep(input: Parameters<typeof closePage>[0]) {
   "use step";
@@ -35,15 +39,15 @@ export async function saveIdentityStep(input: Parameters<typeof saveIdentity>[0]
   "use step";
   return collectCourseContentTags(() => saveIdentity(input));
 }
-export async function searchPageStep(input: Parameters<typeof searchPage>[0]) {
+export async function searchPageStep({ holdId, ...input }: Held<Parameters<typeof searchPage>[0]>) {
   "use step";
-  return searchPage(input);
+  return runUnderHold(holdId, () => searchPage(input));
 }
-export async function writePageStep(input: Parameters<typeof writePage>[0]) {
+export async function writePageStep({ holdId, ...input }: Held<Parameters<typeof writePage>[0]>) {
   "use step";
-  return writePage(input);
+  return runUnderHold(holdId, () => writePage(input));
 }
-export async function writePieceStep(input: Parameters<typeof writePiece>[0]) {
+export async function writePieceStep({ holdId, ...input }: Held<Parameters<typeof writePiece>[0]>) {
   "use step";
-  return writePiece(input);
+  return runUnderHold(holdId, () => writePiece(input));
 }
