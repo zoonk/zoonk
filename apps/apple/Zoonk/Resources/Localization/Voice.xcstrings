@@ -9385,6 +9385,64 @@
         }
       }
     },
+    "It’s open in another tab or on another device. End it there, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es dort und versuch es dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está abierta en otra pestaña o en otro dispositivo. Termínala ahí e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le là-bas, puis réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È aperta in un’altra scheda o su un altro dispositivo. Chiudila lì, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のタブまたは別の端末で開いています。そちらを終了してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 탭이나 기기에서 열려 있어요. 거기서 대화를 끝낸 뒤 다시 시도해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jest otwarta w innej karcie lub na innym urządzeniu. Zakończ ją tam, a potem spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá e tente de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir sekmede veya cihazda açık. Sohbeti orada bitir, sonra tekrar dene."
+          }
+        }
+      }
+    },
     "The call didn’t connect" : {
       "localizations" : {
         "de" : {
@@ -13534,64 +13592,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neler çalışacaksın"
-          }
-        }
-      }
-    },
-    "It’s open in another tab or on another device. End it there, then try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es dort und versuch es dann noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Está abierta en otra pestaña o en otro dispositivo. Termínala ahí e inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le là-bas, puis réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "È aperta in un’altra scheda o su un altro dispositivo. Chiudila lì, poi riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別のタブまたは別の端末で開いています。そちらを終了してから、もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다른 탭이나 기기에서 열려 있어요. 거기서 대화를 끝낸 뒤 다시 시도해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jest otwarta w innej karcie lub na innym urządzeniu. Zakończ ją tam, a potem spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá e tente de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başka bir sekmede veya cihazda açık. Sohbeti orada bitir, sonra tekrar dene."
           }
         }
       }

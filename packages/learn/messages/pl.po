@@ -5690,7 +5690,7 @@ msgstr "Nie udało nam się zapisać rozmowy."
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "BTQnNo"
 msgid "It’s open in another tab or on another device. End it there, then try again."
-msgstr "Jest otwarta w innej karcie lub na innym urządzeniu. Zakończ ją tam, a potem spróbuj ponownie."
+msgstr "Jest otwarta w innej karcie lub na innym urządzeniu. Zakończ ją tam, a potem spróbuj ponownie."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
