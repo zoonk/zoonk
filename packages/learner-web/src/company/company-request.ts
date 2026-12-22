@@ -9,12 +9,12 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getFromBrowser } from "../lib/api/browser-api";
 import { ensureGuestSession } from "../lib/guest/ensure-guest-session";
 import {
-  type PlanOutcome,
   type RequestOutcome,
   retryCompanyRequestAction,
   sendCompanyRequestAction,
   startCompanyPlanAction,
 } from "./company-request-actions";
+import { type PlanOutcome } from "./plan-outcome";
 
 export type { RequestOutcome } from "./company-request-actions";
 

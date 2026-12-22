@@ -65,7 +65,5 @@ export default async function BrandPage({ params }: Props) {
     );
   }
 
-  return (
-    <BrandProfilePage brand={brand} />
-  );
+  return <BrandProfilePage brand={brand} />;
 }

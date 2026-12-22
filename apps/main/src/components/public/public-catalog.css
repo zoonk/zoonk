@@ -1225,6 +1225,15 @@
     letter-spacing: -0.02em;
   }
 
+  & small {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--st-muted);
+  }
+
   & svg {
     flex: none;
     width: 18px;

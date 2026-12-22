@@ -91,6 +91,8 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "checkUploadVisibility":
     case "readUpload":
       return followUp.input.sourceId;
+    case "readJobsPage":
+      return followUp.input.organizationId;
     case "readBrandDocument":
       return followUp.input.documentId;
     case "endWebPlusBesideStore":

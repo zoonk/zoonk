@@ -6,7 +6,7 @@ const REMOTE = "TELECOMMUTE";
 const MAX_TITLE = 160;
 const MAX_PLACE = 120;
 /** A long posting is about 10,000 characters. */
-const MAX_TEXT = 30_000;
+export const MAX_POSTING_TEXT = 30_000;
 /** Its markup comes with it, some of it escaped twice. */
 const MAX_MARKUP = 200_000;
 
@@ -81,8 +81,8 @@ function toWords(description: string): string {
   const words = readHtmlText({ html: description.slice(0, MAX_MARKUP), limit: MAX_MARKUP });
 
   return words.includes("</")
-    ? readHtmlText({ html: words, limit: MAX_TEXT })
-    : words.slice(0, MAX_TEXT);
+    ? readHtmlText({ html: words, limit: MAX_POSTING_TEXT })
+    : words.slice(0, MAX_POSTING_TEXT);
 }
 
 /**

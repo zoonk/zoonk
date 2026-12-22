@@ -13,6 +13,13 @@ export type AnswerBrandProblemParams = BrandPathOptions & {
 };
 
 /**
+ * On 10 needs in 5 languages (22 Dec 2026), Terra and Luna both passed every code check. Read side by
+ * side, Terra's lessons were the more concrete, and it answered in less than half of Luna's time for
+ * under a cent. No blind comparison has run yet.
+ */
+const CHAIN = ["openai/gpt-6.1-terra", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
+
+/**
  * Shared by everyone with the need: its input holds only the general problem and what the company
  * publishes.
  */
@@ -25,6 +32,7 @@ export function answerBrandProblem({
 }: AnswerBrandProblemParams) {
   return writeBrandPath({
     ...options,
+    chain: CHAIN,
     findFlaws: findBrandAnswerFlaws,
     input: {
       COMPANY: company,
