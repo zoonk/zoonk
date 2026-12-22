@@ -4,8 +4,6 @@ public enum ListenTarget: Equatable, Sendable {
   /// `inTime`: the music goes on whether or not it was right.
   case chord(pitchClasses: [Int], inTime: Bool = false)
   case note(midi: Int)
-  /// Only when each sound starts: claps, taps, drums, strums.
-  case rhythm
 }
 
 extension ListenTarget? {
@@ -135,7 +133,7 @@ public struct InstrumentListener {
     let asked: Int?
 
     switch target {
-    case .chord, .rhythm:
+    case .chord:
       return []
     case .note(let midi):
       asked = isPaused ? nil : midi

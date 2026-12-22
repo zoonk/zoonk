@@ -39,7 +39,7 @@ struct InstrumentListenerTests {
   @Test func timesEachStrum() throws {
     let expected = try Expected.load()
 
-    let starts = try answers(to: "guitar-g-then-d", asking: .rhythm).compactMap { event in
+    let starts = try answers(to: "guitar-g-then-d", asking: .note(midi: 57)).compactMap { event in
       if case .start(let at) = event { at } else { nil }
     }
 
