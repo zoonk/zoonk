@@ -390,7 +390,7 @@ describe("what a company pays for", () => {
   });
 
   it("absorbs what a started lesson costs past the limit", async () => {
-    const { organizationId } = await payingCompany({ limit: 49.6 });
+    const { organizationId } = await payingCompany({ limit: 49.8 });
     const lesson = await companyLesson({ organizationId, written: false });
     const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
 
@@ -405,7 +405,7 @@ describe("what a company pays for", () => {
 
     const period = await getBillPeriod(organizationId);
 
-    expect(period.settledMicros).toBe(600_000n);
+    expect(period.settledMicros).toBe(800_000n);
   });
 
   it("charges only calls that answered, each once, and never an unknown cost", async () => {
@@ -508,7 +508,7 @@ describe("what a company pays for", () => {
   });
 
   it("gives back what work that never ran still holds", async () => {
-    const { organizationId } = await payingCompany({ limit: 49.6 });
+    const { organizationId } = await payingCompany({ limit: 49.8 });
 
     const [dead, waiting] = await Promise.all([
       companyLesson({ organizationId, written: false }),

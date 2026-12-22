@@ -1,3 +1,4 @@
+import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_WEEK } from "@zoonk/utils/date";
 import { SUBSCRIPTION_CENTS } from "./company-plan";
 
@@ -6,10 +7,13 @@ export const MICROS_PER_DOLLAR = 1_000_000;
 
 export const SUBSCRIPTION_MICROS = BigInt(SUBSCRIPTION_CENTS * MICROS_PER_CENT);
 
-export const FINISHED_LESSON_MICROS = 100_000;
+export const FINISHED_LESSON_MICROS = BRAND_PRICES.finishedLesson * MICROS_PER_CENT;
 
-/** What writing one lesson with its pictures and audio is expected to add to the bill. */
-export const LESSON_HOLD_MICROS = 500_000;
+/** Set aside while one lesson is written, enough for one that needs a round of fixes. */
+export const LESSON_HOLD_MICROS = 800_000;
+
+/** What a new lesson takes from one person's day, or from a page's guests'. */
+export const LESSON_DAY_MICROS = 500_000;
 
 /** Room for one more person to start one new lesson. */
 export const NEW_LESSON_MICROS = BigInt(LESSON_HOLD_MICROS + FINISHED_LESSON_MICROS);

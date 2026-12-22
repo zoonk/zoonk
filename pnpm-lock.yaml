@@ -1443,6 +1443,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../auth
+      '@zoonk/brand-prices':
+        specifier: workspace:*
+        version: link:../brand-prices
       '@zoonk/db':
         specifier: workspace:*
         version: link:../db
