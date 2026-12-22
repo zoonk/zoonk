@@ -8,9 +8,7 @@ import {
   closeSync,
   lstatSync,
   mkdirSync,
-  readFileSync,
   realpathSync,
-  renameSync,
   rmSync,
   statfsSync,
 } from "node:fs";
@@ -38,8 +36,10 @@ import { run } from "./postgres.mts";
 import { removeOrphanedProveBases } from "./prove-bases.mts";
 import {
   IDLE_MS,
+  changedSince,
   findBuildOutputs,
-  lastChange,
+  moveBuildOutput,
+  outputOwner,
   readEntries,
   shouldSkipAutomaticSweep,
 } from "./sweep-outputs.mts";
@@ -48,8 +48,9 @@ export {
   AUTO_SWEEP_COOLDOWN_MS,
   IDLE_MS,
   LOW_DISK_FREE_BYTES,
+  changedSince,
   findBuildOutputs,
-  lastChange,
+  moveBuildOutput,
   shouldSkipAutomaticSweep,
 } from "./sweep-outputs.mts";
 
@@ -75,21 +76,6 @@ function realPath(target: string): string {
     return realpathSync(target);
   } catch {
     return target;
-  }
-}
-
-function gitActivity(worktree: string): number {
-  try {
-    const pointer = readFileSync(path.join(worktree, ".git"), "utf8").trim();
-    const gitDirectory = path.resolve(worktree, pointer.replace(/^gitdir: /u, ""));
-
-    return Math.max(
-      ...["index", "HEAD", path.join("logs", "HEAD")].map((file) =>
-        lastChange(path.join(gitDirectory, file), 0),
-      ),
-    );
-  } catch {
-    return Date.now();
   }
 }
 
@@ -129,13 +115,10 @@ function report(line: string): void {
   appendFileSync(logPath, stamped);
 }
 
-/**
- * Moves the folder into the trash, which the sweep empties once everything is moved, so a build that
- * starts meanwhile finds it either whole or gone, never half deleted.
- */
+/** The sweep empties the trash once everything is moved. */
 function moveToTrash(target: string): void {
   try {
-    renameSync(target, path.join(trashDirectory, randomUUID()));
+    moveBuildOutput({ output: target, to: path.join(trashDirectory, randomUUID()) });
     report(`Removed ${target}`);
   } catch (error) {
     report(`Kept ${target}: ${error instanceof Error ? error.message : String(error)}`);
@@ -154,7 +137,10 @@ function removeUnusedCacheEntries({
   remove: (target: string) => void;
 }): void {
   const isUnused = (directory: string) =>
-    now - lastChange(path.join(directory, readyFile), 0) >= UNUSED_SWIFT_PACKAGES_MS;
+    !changedSince({
+      since: now - UNUSED_SWIFT_PACKAGES_MS,
+      target: path.join(directory, readyFile),
+    });
 
   const unused = readEntries(baseDirectory)
     .filter((entry) => entry.isDirectory())
@@ -178,8 +164,8 @@ function removeUnusedCacheEntries({
 }
 
 /**
- * Deletes build output that tasks left behind and every build remakes: in worktrees nobody worked in
- * for `IDLE_MS`, in scratch and review folders, Swift packages no build used for a week, and
+ * Deletes build output that tasks left behind and every build remakes: in worktrees, scratch and review
+ * folders once nothing touched it for `IDLE_MS`, Swift packages no build used for a week, and
  * simulators' wallpaper snapshots. Never where a process is running. Also shuts down emulators
  * nobody has used for hours.
  */
@@ -188,26 +174,17 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
   const now = Date.now();
   const freeBefore = freeBytes();
   const worktrees = await listWorktrees();
-  const isIdle = (output: string) => now - lastChange(output) >= IDLE_MS;
+  const isIdle = (output: string) => !changedSince({ since: now - IDLE_MS, target: output });
 
   // The first worktree is the main checkout, which holds someone's own work.
   const idleWorktreeOutputs = worktrees
     .slice(1)
     .filter((worktree) => worktree !== repository)
-    .flatMap((worktree) => {
-      const activity = gitActivity(worktree);
-
-      if (now - activity < IDLE_MS) {
-        return [];
-      }
-
-      const outputs = findBuildOutputs({ inWorktree: true, root: worktree });
-      const changedAt = Math.max(activity, ...outputs.map((item) => lastChange(item)));
-
-      return now - changedAt >= IDLE_MS
-        ? outputs.map((output) => ({ output, owner: worktree }))
-        : [];
-    });
+    .flatMap((worktree) =>
+      findBuildOutputs({ inWorktree: true, root: worktree })
+        .filter((output) => isIdle(output))
+        .map((output) => ({ output, owner: outputOwner({ output, worktree }) })),
+    );
 
   const idleScratchOutputs = listScratchRoots().flatMap((root) =>
     findBuildOutputs({ inWorktree: false, root, skip: new Set(worktrees) })
