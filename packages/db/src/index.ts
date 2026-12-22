@@ -173,6 +173,10 @@ export {
 
 export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
 export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
+export type {
+  BrandDocumentOrderByWithRelationInput,
+  BrandDocumentWhereInput,
+} from "./generated/prisma/models/BrandDocument";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
 export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
