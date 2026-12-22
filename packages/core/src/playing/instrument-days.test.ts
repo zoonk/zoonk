@@ -132,6 +132,20 @@ describe("an instrument from day to day", () => {
     await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
   });
 
+  it("certifies the whole path from its lessons, which no challenge follows", async () => {
+    const { goalId, userId } = await startLearner();
+    const [first] = await listPathLessons(goalId);
+    const others = { id: { not: first?.id }, kind: "lesson", plan: { goalId } } as const;
+
+    await prisma.planItem.updateMany({ data: { completedAt: NOW, status: "done" }, where: others });
+
+    await playInstrumentLesson({ lessonId: first?.lessonId ?? "" });
+
+    await expect(prisma.certificate.findMany({ where: { userId } })).resolves.toMatchObject([
+      { key: goalId, title: "Guitar" },
+    ]);
+  });
+
   it("plays a chapter's lessons again as a set, on a tap of its Practice", async () => {
     const { goalId } = await startLearner();
     await playLessons({ goalId, heard: [1, 0.2] });

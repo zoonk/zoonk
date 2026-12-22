@@ -316,6 +316,7 @@ export async function loadCertificateUnits(
 
   const units = listCertificateUnits({
     goal,
+    hasFights: course?.format !== "instrument",
     heldKeys,
     items,
     levelChapters:

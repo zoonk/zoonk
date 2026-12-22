@@ -3,7 +3,7 @@
 import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { BellIcon, GuitarIcon, HandHeartIcon, LightbulbIcon } from "lucide-react";
+import { BellIcon, HandHeartIcon, LightbulbIcon, MusicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeSaveError } from "../../_components/save-error";
 import { useSentenceSpace } from "../../_utils/locale";
@@ -218,7 +218,7 @@ export function InstrumentGoal({
       <TypedGoal goal={goal} />
 
       <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
-        <GuitarIcon />
+        <MusicIcon />
       </span>
 
       <OnboardingHeading>
