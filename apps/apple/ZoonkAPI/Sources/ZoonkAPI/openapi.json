@@ -67910,6 +67910,11 @@
                 "nullable": true,
                 "type": "string"
               },
+              "domain": {
+                "nullable": true,
+                "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null while nobody has claimed its page.",
+                "type": "string"
+              },
               "logo": {
                 "nullable": true,
                 "type": "string"
@@ -67923,6 +67928,7 @@
             },
             "required": [
               "color",
+              "domain",
               "logo",
               "name",
               "slug"
