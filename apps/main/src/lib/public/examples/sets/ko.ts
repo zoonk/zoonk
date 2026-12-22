@@ -47,7 +47,7 @@ export const ko: ExampleSet = {
     anything: "양자역학 이해하기",
     business: "첫 고객 10명 만들기",
     language: "런던 생활을 위해 영어로 대화하기",
-    school: "선형대수 기말고사 통과하기",
+    school: "선형대수 시험 통과하기",
   },
   move: "london",
   topic: {

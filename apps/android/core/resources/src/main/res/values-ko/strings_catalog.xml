@@ -37,7 +37,7 @@
   "catalog_goal_example_history": "ed86181e618abe120582db7ea967173193a034994a66f343d17464cf6bd6957c",
   "catalog_goal_example_languages": "57672be13d8f27eb26239b5f873f4035d92b7e83522658962c457614688f7470",
   "catalog_goal_example_law": "1c59c7e6d2c406f49e9fa273f58f8338759d9f574cc976c97c366bff2b25bf35",
-  "catalog_goal_example_math": "0321ab900882c552bf166cabef9ac733e0b4af7faec3a9a54f79051dc955ec3c",
+  "catalog_goal_example_math": "e72906ac991e32b2b398d14d7b6aac8fb5da224f971e53df42ad94a4bf69c4b0",
   "catalog_goal_example_science": "63e2c7a318a6c2dc4e5028be8e59982d1b518aa5c0af50d6471b61e009331cee",
   "catalog_goal_example_society": "eb095a6c9f6e8a0749b9694ae69eeb28808ad29af58edfc597ecd1cb5bea9f3e",
   "catalog_goal_example_tech": "1720495a1756d7e3f96453d9dfe6122aa3d9afe80d0d5bc01148e92fc70a43c8",
@@ -141,7 +141,7 @@
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_law">계약이 작동하는 방식 이해하기</string>
     <!-- The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”. -->
-    <string name="catalog_goal_example_math">선형대수 기말고사 통과하기</string>
+    <string name="catalog_goal_example_math">선형대수 시험 통과하기</string>
     <!-- The goal box's example after “I want to” on the Science courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “entender física quântica”. -->
     <string name="catalog_goal_example_science">양자역학 이해하기</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->

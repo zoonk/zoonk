@@ -849,7 +849,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zostać analitykiem danych"
+            "value" : "pracować jako analityk danych"
           }
         },
         "pt" : {
@@ -2814,7 +2814,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ilk 10 müşterimi bulmak"
+            "value" : "ilk 10 müşterimi kazanmak"
           }
         }
       }
@@ -4329,7 +4329,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선형대수 기말고사 통과하기"
+            "value" : "선형대수 시험 통과하기"
           }
         },
         "pl" : {

@@ -26,7 +26,7 @@
   "catalog_for_professionals": "e0d9f656d0f63794f1921b344a49224d82b0aa56619a4176eb3215971e3ca79c",
   "catalog_go_to_chapter": "e9f4dbe9cbe98615196392b2859eaee01c5f76618913aa2ff8a0aa119ad6378b",
   "catalog_goal_example_arts": "7ef010feed82950ff7aaf136fc3687816766af3886fa888309e24cd773591395",
-  "catalog_goal_example_business": "8549c8d874b625b466a00fe34726a9498b43243d5efd052f9386e427a2779cd0",
+  "catalog_goal_example_business": "75bcbf83ae883e92f764c3624372af115a43b2db458a98efafc51b108d3f0aac",
   "catalog_goal_example_communication": "1a346dfc23419a9cec711787ca20f1a52cd5c614a74c52562e0293a6a7cc4211",
   "catalog_goal_example_culture": "23c74cdfaff6523a3b392d8a27fb85326809acd9c130b5d78cfe3851fc07e575",
   "catalog_goal_example_economics": "9e06d870d3c749d51f7b20ecf577b3931beee8c19a81b4f2d1ffadc810dae0ed",
@@ -119,7 +119,7 @@
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_arts">insan çizmeyi öğrenmek</string>
     <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->
-    <string name="catalog_goal_example_business">ilk 10 müşterimi bulmak</string>
+    <string name="catalog_goal_example_business">ilk 10 müşterimi kazanmak</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_communication">toplantılarda özgüvenle konuşmak</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
