@@ -1,4 +1,5 @@
 import { ClaimClient } from "@/components/claim-client";
+import { CLAIM_METHODS, type ClaimMethod } from "@/lib/claim-methods";
 import { getCompanySite } from "@/lib/site";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -25,6 +26,10 @@ function readField(value: string | string[] | undefined): string | null {
   return typeof value === "string" ? value : null;
 }
 
+function readMethod(value: string | string[] | undefined): ClaimMethod | null {
+  return CLAIM_METHODS.find((method) => method === value) ?? null;
+}
+
 async function Claim({ searchParams }: Pick<Props, "searchParams">) {
   const [site, session, query] = await Promise.all([
     getCompanySite(),
@@ -43,7 +48,11 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
       emailAllowed={site.state === "ready" && !site.claimed}
       hasAccount={session !== null && !session.user.isAnonymous}
       hasOwner={site.claimed}
-      initial={{ name: readField(query.name) ?? "", slug: readField(query.slug) ?? site.slug }}
+      initial={{
+        method: readMethod(query.method),
+        name: readField(query.name) ?? "",
+        slug: readField(query.slug) ?? site.slug,
+      }}
       website={site.website}
     />
   );

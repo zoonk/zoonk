@@ -2,6 +2,7 @@
 
 import { isDashboardPath } from "@/lib/dashboard-path";
 import { searchSiteAction } from "@/lib/page-actions";
+import { useHasPlan } from "@/lib/use-has-plan";
 import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useWantLabel } from "@zoonk/learn/company/want-label";
@@ -48,6 +49,7 @@ const NO_RESULTS: SiteSearchResults = { lessons: [], problems: [], products: [] 
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
   const t = useExtracted();
+  const hasPlan = useHasPlan();
   const signedIn = useLearnerSummary().status === "ready";
 
   if (!signedIn) {
@@ -55,8 +57,12 @@ function useOwnPages(): Item[] {
   }
 
   const pages = [
-    { label: t("Today"), menu: "today" },
-    { label: t("Plan"), menu: "journey" },
+    ...(hasPlan
+      ? ([
+          { label: t("Today"), menu: "today" },
+          { label: t("Plan"), menu: "journey" },
+        ] as const)
+      : []),
     { label: t("Mistakes notebook"), menu: "mistakes" },
     { label: t("Your lessons"), menu: "lessons" },
     { label: t("Settings"), menu: "settings" },

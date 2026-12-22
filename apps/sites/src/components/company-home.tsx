@@ -9,12 +9,14 @@ import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { ActivityExplore } from "@zoonk/player/activities/activity-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getExtracted } from "next-intl/server";
+import { JobList } from "./job-list";
 import { NewsList } from "./news-list";
 import { PieceSlot } from "./piece-slot";
 import { SitePageFrame } from "./site-page";
 import { StarterList } from "./starter-list";
 
 const PIECE_TITLE_ID = "company-piece-title";
+const HOME_JOBS = 3;
 const HOME_NEWS = 3;
 const HOME_PRODUCTS = 6;
 
@@ -25,7 +27,7 @@ function Piece({ activity, title }: { activity: ExploreActivityContent; title: s
       <h2 className="text-lg font-semibold tracking-tight text-balance" id={PIECE_TITLE_ID}>
         {title}
       </h2>
-      <ActivityExplore content={activity} labelId={PIECE_TITLE_ID} />
+      <ActivityExplore content={activity} labelId={PIECE_TITLE_ID} onServer />
     </section>
   );
 }
@@ -63,7 +65,10 @@ async function ProductLinks({ products }: { products: readonly SiteProduct[] }) 
  * thing to play with, then what the company makes and what people learn to do with it.
  */
 export async function CompanyHome({ site }: { site: LiveSite }) {
-  const [t, { news, page, products }] = await Promise.all([getExtracted(), readSitePage(site)]);
+  const [t, { jobs, news, page, products }] = await Promise.all([
+    getExtracted(),
+    readSitePage(site),
+  ]);
 
   return (
     <SitePageFrame site={site}>
@@ -89,6 +94,13 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
                 <WantLabel />
               </PageSectionTitle>
               <StarterList companySlug={site.slug} starters={page.starters} />
+            </PageSection>
+          )}
+
+          {jobs.length > 0 && (
+            <PageSection>
+              <PageSectionTitle className="text-base">{t("Jobs")}</PageSectionTitle>
+              <JobList jobs={jobs.slice(0, HOME_JOBS)} />
             </PageSection>
           )}
 

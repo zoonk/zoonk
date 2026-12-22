@@ -4,12 +4,9 @@ import { type EditableText, type LessonScreen } from "@zoonk/core/brands/courses
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-
-const MAX_TEXT = 5000;
-
-const FIELD_CLASS =
-  "-mx-2 -my-1 block w-[calc(100%+1rem)] resize-none rounded-lg px-2 py-1 field-sizing-content";
+import { useId } from "react";
+import { EditableLine } from "./editable-line";
+import { RichLine } from "./rich-line";
 
 const ROLE_CLASS: Record<EditableText["role"], string> = {
   answer: "",
@@ -22,19 +19,6 @@ export type ScreenDraft = Readonly<Record<string, string>>;
 
 export function toLineKey({ path }: Pick<EditableText, "path">): string {
   return path.join("\n");
-}
-
-/** Bold shows as bold; its marks come back only while the line is being edited. */
-function RichLine({ text }: { text: string }) {
-  // The group keeps what each pair of marks holds, so every other part is a bold one.
-  return text.split(/\*\*(?<bold>\S(?:.*?\S)?)\*\*/u).map((part, index) =>
-    index % 2 === 1 ? (
-      // oxlint-disable-next-line react/no-array-index-key -- a line's parts never reorder
-      <strong key={index}>{part}</strong>
-    ) : (
-      part
-    ),
-  );
 }
 
 function AnswerMark({ correct }: { correct: boolean | null }) {
@@ -54,57 +38,6 @@ function AnswerMark({ correct }: { correct: boolean | null }) {
   );
 }
 
-/** A line reads as it does in the lesson until someone picks it, then it's typed over in place. */
-function EditableLine({
-  draft,
-  onChange,
-  text,
-}: {
-  draft: string | undefined;
-  onChange: (text: string) => void;
-  text: string;
-}) {
-  const t = useExtracted();
-  const [open, setOpen] = useState(false);
-  const shown = draft ?? text;
-  const isChanged = draft !== undefined && draft !== text;
-
-  if (open) {
-    return (
-      <textarea
-        aria-label={t("New text")}
-        autoFocus
-        className={cn(FIELD_CLASS, "ring-ring bg-background ring-2 outline-none")}
-        maxLength={MAX_TEXT}
-        onBlur={() => setOpen(false)}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            onChange(text);
-            setOpen(false);
-          }
-        }}
-        rows={1}
-        value={shown}
-      />
-    );
-  }
-
-  return (
-    <button
-      className={cn(
-        FIELD_CLASS,
-        "hover:bg-muted focus-visible:ring-ring/50 cursor-text text-start font-[inherit] whitespace-pre-line outline-none focus-visible:ring-[3px]",
-        isChanged && "bg-selected-tint hover:bg-selected-tint",
-      )}
-      onClick={() => setOpen(true)}
-      type="button"
-    >
-      <RichLine text={shown.trim() || text} />
-    </button>
-  );
-}
-
 /** What a learner reads after picking that answer. */
 function isAboutAnswer({ path, role }: EditableText): boolean {
   return role === "text" && path.includes("options");
@@ -114,11 +47,13 @@ function isAboutAnswer({ path, role }: EditableText): boolean {
 export function ScreenCard({
   canEdit,
   draft,
+  lessonId,
   onChange,
   screen,
 }: {
   canEdit: boolean;
   draft: ScreenDraft;
+  lessonId: string;
   onChange: (line: EditableText, text: string) => void;
   screen: LessonScreen;
 }) {
@@ -138,6 +73,7 @@ export function ScreenCard({
             <EditableLine
               draft={draft[key]}
               onChange={(text) => onChange(line, text)}
+              place={{ lessonId, path: line.path, screenId: screen.id }}
               text={line.text}
             />
           ) : (
