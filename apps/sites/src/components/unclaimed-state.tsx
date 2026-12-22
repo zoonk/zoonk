@@ -1,9 +1,11 @@
+import { getPageProgress } from "@/lib/page-progress";
 import { toCompany } from "@/lib/site";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -100,6 +102,7 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
       return (
         <PageArriving
           mark={<CompanyMark className="size-20" {...toCompany(site)} />}
+          progress={await getPageProgress({ language: await getAppLocale(), site })}
           siteRead={site.siteRead}
           website={website}
         />
