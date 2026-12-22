@@ -516,7 +516,7 @@ class LiveCall(
         now()?.let { dispatch(CallEndingEvent.Checked(it, check.goodbye, snapshotAt, allMet)) }
     }
 
-    /** The model and our server never hang up a call, so a connection that went away is always a drop. */
+    /** The app hangs up before our server would, so a connection that went away is always a drop. */
     private fun lost(run: Int) {
         if (run != attempt || !mutableState.value.isOpen) return
         fail(if (phase == LiveCallPhase.Live) LiveCallFailure.Dropped else LiveCallFailure.Connect)
