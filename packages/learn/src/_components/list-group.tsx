@@ -48,8 +48,10 @@ export const LIST_ROW_CLASS = cn(
   "in-data-[list=panel]:px-4 in-data-[list=panel]:before:inset-0 in-data-[list=panel]:before:rounded-none",
 );
 
+/** Forced colors draw focus as an outline on the row, not its fill (`globals.css`), so it keeps clear of the words. */
 export const LIST_ROW_INTERACTIVE_CLASS = cn(
   LIST_ROW_CLASS,
+  "outline-offset-4 in-data-[list=panel]:-outline-offset-2",
   "hover:before:bg-muted/70 active:before:bg-muted held-pressed:before:bg-muted press focus-visible:before:ring-ring/50 outline-none select-none [--press-scale:0.99] focus-visible:before:ring-[3px] focus-visible:before:ring-inset",
 );
 

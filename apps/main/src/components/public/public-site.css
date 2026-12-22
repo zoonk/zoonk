@@ -620,6 +620,7 @@
   background: #fff;
   color: #fff;
   outline: none;
+  outline-offset: -2px;
   touch-action: manipulation;
 
   &[data-black] {
