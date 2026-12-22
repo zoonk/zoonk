@@ -6,9 +6,12 @@ import {
   brandRequestInputSchema,
   brandRequestViewSchema,
 } from "@zoonk/core/brands/problems/brand-request-contract";
+import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import { updateTag } from "next/cache";
 import { type LearnerApiResponse, postAsLearner } from "../lib/api/learner-api";
 import { readRefusedLimit } from "../lib/api/refused-limit";
 import { isBotGuest } from "../lib/bot/is-bot-guest";
@@ -126,6 +129,13 @@ export async function startCompanyPlanAction(requestId: string): Promise<PlanOut
   if (!response.ok) {
     const companySlug = readMissingConsent(response.json);
     return companySlug ? { companySlug, status: "consentNeeded" } : toRefusal(response);
+  }
+
+  // The API made the plan, so this app's copies of "no plan here yet" go now, preloaded pages too.
+  const session = await getLearnerSession();
+
+  if (session) {
+    updateTag(getGoalsCacheTag(session.user.id));
   }
 
   const goalId = getString(response.json, "goalId");
