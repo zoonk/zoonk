@@ -25,13 +25,15 @@ extension PlayStep {
   }
 
   func spokenPosition(on drawing: PlayDrawing) -> String {
-    position.map { PlayPositionWords(drawing: drawing).words(for: $0) } ?? ""
+    position.map { PlayPositionWords(drawing: drawing, written: written).words(for: $0) } ?? ""
   }
 }
 
 /// Where the hands go, in words: what a learner who can't see the drawing hears.
 struct PlayPositionWords {
   let drawing: PlayDrawing
+  /// The step's notes, spelled for its key: one per key pressed.
+  let written: [String]
 
   func words(for position: PlayPosition) -> String {
     switch position {
@@ -46,7 +48,7 @@ struct PlayPositionWords {
         ""
       }
     case .keys(let keys):
-      keys.map(key).joined(separator: ". ")
+      zip(keys, written).map(key).joined(separator: ". ")
     case .valves(let pressed, _):
       valves(pressed)
     case .slide(let position, _):
@@ -86,9 +88,15 @@ struct PlayPositionWords {
         comment: "VoiceOver: where a finger goes on a violin's neck; both are numbers.")
   }
 
-  private func key(_ key: PlayPosition.Key) -> String {
-    let note = MusicLabels.spoken(MusicNotes.midiToNote(key.midi))
-    let finger = key.finger.map(String.init) ?? ""
+  private func key(_ key: PlayPosition.Key, written: String) -> String {
+    guard let number = key.finger else {
+      return key.hand == .left
+        ? String(localized: "Left hand", table: "ActivitiesPlay")
+        : String(localized: "Right hand", table: "ActivitiesPlay")
+    }
+
+    let note = MusicLabels.spoken(written)
+    let finger = String(number)
 
     return key.hand == .left
       ? String(
