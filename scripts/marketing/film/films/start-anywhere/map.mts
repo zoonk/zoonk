@@ -13,7 +13,7 @@ const UNIT = 1000;
 
 /** Where the night ends. Beyond it is paper again. */
 export const EDGE = 720 * UNIT;
-export const PAGE_SIZE = 2600;
+const PAGE_SIZE = 2600;
 export const HOLE_SIZE = 11.5 * UNIT;
 
 export const at = (x: number, y: number): Place => ({ x: x * UNIT, y: y * UNIT });
@@ -183,7 +183,7 @@ const NEAR_TALL = [
 export function names(now: Moment, view: View, { quiet, shown }: { quiet: number; shown: number }) {
   const { beat, lang, pick } = now;
   const size = pick(30, 34);
-  const near = pick(NEAR_SPOTS, NEAR_TALL);
+  const near = pick<readonly (readonly [number, number])[]>(NEAR_SPOTS, NEAR_TALL);
   const drawn: string[] = [];
   const close = within(view.zoom, 0.62, 3) * quiet;
 
@@ -285,7 +285,7 @@ export function constellations(now: Moment, view: View) {
 
   return pick(FIGURES_AT.wide, FIGURES_AT.tall)
     .map(({ name, size, tilt, x, y }, index) => {
-      const from = BEATS.sky - 2.6 + index * 0.34;
+      const from = BEATS.sky - 2.2 + index * 0.42;
       const drawn = beat < BEATS.goal ? ramp(beat, from, from + 1.7) : 1;
       const spot = project(view, x * UNIT, (y + size * 1.02) * UNIT);
 

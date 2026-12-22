@@ -184,6 +184,30 @@ export function night(view: View, { edge, red }: { edge: number; red: number }) 
   return `<radialGradient id="night" gradientUnits="userSpaceOnUse" cx="${fix(view.width / 2)}" cy="${fix(view.height / 2)}" r="${fix(Math.max(view.width, view.height) * 0.72)}">${stops}</radialGradient><circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(size)}" fill="url(#night)"/><g style="mix-blend-mode:screen">${mist}</g>${red > 0 ? `<circle cx="${fix(x)}" cy="${fix(y)}" r="${fix(size)}" fill="${RED}" opacity="${red.toFixed(3)}"/>` : ""}`;
 }
 
+/** A shooting star: a head that crosses the frame in half a second, and the tail it leaves. */
+export function comet(
+  beat: number,
+  { at, from, to }: { at: number; from: readonly [number, number]; to: readonly [number, number] },
+) {
+  const part = (beat - at) / 1.1;
+
+  if (part <= 0 || part >= 1.5) {
+    return "";
+  }
+
+  const spot = (where: number) => {
+    const here = clamp(where);
+    return `${fix(mix(from[0], to[0], here))} ${fix(mix(from[1], to[1], here))}`;
+  };
+
+  const tail = [0.34, 0.22, 0.12, 0.05].map(
+    (long, index) =>
+      `<path d="M${spot(part - long)}L${spot(part)}" stroke-width="${1.2 + index}" opacity="${0.25 + index * 0.2}"/>`,
+  );
+
+  return `<g stroke="${CREAM}" stroke-linecap="round" opacity="${clamp((1.5 - part) * 2).toFixed(2)}">${tail.join("")}</g>`;
+}
+
 /** A constellation that draws itself, star by star. */
 export function figure(
   view: View,

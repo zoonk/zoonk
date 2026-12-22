@@ -100,7 +100,7 @@ export function plan(now: Moment): Layer[] {
       y: y + lift,
     },
     {
-      html: `<img src="${asset("plan")}">`,
+      html: `<div style="overflow:hidden;border-radius:${18 * size}px"><img src="${asset("plan")}"></div>`,
       id: "plan",
       opacity: shown,
       width: width - 12,

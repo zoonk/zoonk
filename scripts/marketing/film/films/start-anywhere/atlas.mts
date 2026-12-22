@@ -7,6 +7,7 @@ import {
   CREAM,
   INK,
   IVORY,
+  comet,
   glow,
   hole,
   label,
@@ -45,6 +46,16 @@ function goalStar(now: Moment, view: View, named: number) {
   })}`;
 }
 
+/** While the sky is read, something crosses it. */
+const comets = ({ beat, height, width }: Moment) =>
+  [
+    { at: 16.9, from: [0.98, 0.08], to: [0.6, 0.42] },
+    { at: 18.2, from: [0.3, 0.02], to: [0.03, 0.3] },
+    { at: 19, from: [0.9, 0.5], to: [0.62, 0.72] },
+  ].map(({ at, from: [left = 0, top = 0], to: [across = 0, down = 0] }) =>
+    comet(beat, { at, from: [left * width, top * height], to: [across * width, down * height] }),
+  );
+
 /** `before` is the view a moment earlier: what moved since then leaves a streak. */
 export function atlas(
   now: Moment,
@@ -79,6 +90,7 @@ export function atlas(
             unit: pick(1, 1.15),
             view,
           }),
+          ...comets(now),
           constellations(now, view),
           discs(view, shown * (1 - 0.62 * lens.open)),
           `<g opacity="${calm}">${path(now, view, { named })}</g>`,

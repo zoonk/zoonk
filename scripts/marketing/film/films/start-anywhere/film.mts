@@ -3,10 +3,12 @@
 import { type Film, type Lang, type Moment, type Picture, type Shot } from "../../stage.mts";
 import { look, ramp } from "../../start-anywhere/camera.mts";
 import { dot, drawing, rim } from "../../start-anywhere/lens.mts";
+import { INK } from "../../start-anywhere/sky.mts";
 import { atlas } from "./atlas.mts";
 import { BEATS } from "./beats.mts";
 import { captions, ending, goal, lines, mark, plan } from "./cards.mts";
 import { camera } from "./flight.mts";
+import { STOP, cutOf } from "./frame.mts";
 import { lensAt, you } from "./learner.mts";
 
 /** How long the shutter stays open, in beats. */
@@ -24,6 +26,21 @@ const presses = (lang: Lang) => [
   BEATS.end + 4,
 ];
 
+/** The last note's rings, crossing the paper from the full stop. */
+function echoes(now: Moment) {
+  const { beat, height, lang, width } = now;
+  const { x, y } = STOP[cutOf(now)][lang];
+
+  return [0, 2, 4, 6]
+    .map((at) => (beat - BEATS.end - at) / 5)
+    .filter((part) => part > 0 && part < 1)
+    .map(
+      (part) =>
+        `<circle cx="${x}" cy="${y}" r="${part * Math.hypot(width, height)}" fill="none" stroke="${INK}" stroke-width="2.5" opacity="${0.3 * (1 - part)}"/>`,
+    )
+    .join("");
+}
+
 function draw(now: Moment): Picture {
   const { beat, lang, pick } = now;
   const keys = camera(now);
@@ -39,6 +56,7 @@ function draw(now: Moment): Picture {
     lesson ? rim(now, lens, ramp(beat, lesson.right, lesson.right + 0.9)) : "",
     hidden ? "" : dot(you(now, view, lens, lesson), beat, presses(lang), size),
     finished ? mark(now) : "",
+    finished ? echoes(now) : "",
   ];
 
   return {

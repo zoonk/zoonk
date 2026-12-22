@@ -59,9 +59,9 @@ export function camera(now: Moment): Key[] {
       at: BEATS.goal,
       ease: linear,
       spot: heart,
-      x: pick(15_000, 0),
-      y: pick(-3000, -14_000),
-      zoom: sky * 0.94,
+      x: pick(30_000, 9000),
+      y: pick(-8000, -26_000),
+      zoom: sky * 0.9,
     },
     ...follow(now),
     {
