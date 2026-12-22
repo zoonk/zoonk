@@ -69,7 +69,7 @@ export function Scene({
   };
 
   return (
-    <div className="st-scene" style={style}>
+    <div className="st-scene" data-slot="scene" style={style}>
       {children}
     </div>
   );

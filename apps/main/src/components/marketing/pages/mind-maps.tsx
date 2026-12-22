@@ -27,8 +27,8 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
       <CenterHero
         behind={
           <Scene height={620} phone={0} width={1440}>
-            <Prop eager at={[60, 250, 200, -10]} name="music" phone={null} />
-            <Prop eager at={[1130, 250, 210, 14]} name="biology" phone={null} />
+            <Prop eager at={[60, 340, 200, -10]} name="music" phone={null} />
+            <Prop eager at={[1170, 340, 210, 14]} name="biology" phone={null} />
           </Scene>
         }
         scene={

@@ -119,6 +119,7 @@
   min-height: 40px;
   border-radius: 8px;
   outline: none;
+  white-space: nowrap;
 
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);

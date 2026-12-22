@@ -31,12 +31,16 @@ function LessonScene({ lesson }: { lesson: ShownLesson }) {
   );
 }
 
+/** A lesson's name runs to any length, so its card follows the words. */
+const AFTER_WORDS = [0, 0] as const;
+
 async function LessonPoster({ lesson, tone }: { lesson: ShownLesson; tone: CourseTone }) {
   return (
     <Poster
       height={500}
       href={lesson.href}
       note={await getTotalDurationLabel(lesson.minutes)}
+      room={AFTER_WORDS}
       size={lesson.title.length > LONG_NAME ? "goal" : "poster"}
       title={<TwoToneName name={lesson.title} />}
       tone={tone}

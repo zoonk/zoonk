@@ -70,17 +70,7 @@
   }
 }
 
-/* A poster's pieces start where its words end, so a title of any length keeps clear of them. */
 .blog-poster {
-  display: flex;
-  flex-direction: column;
-
-  & > .st-scene {
-    position: relative;
-    flex: 1;
-    inset: auto;
-  }
-
   & .st-headline[data-size="newest"] {
     --size: 68;
     max-width: calc(560 * var(--u));

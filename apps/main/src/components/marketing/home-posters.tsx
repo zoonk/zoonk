@@ -180,6 +180,7 @@ export async function PracticeSection() {
             height={860}
             href={getFeatureHref("mock-exams")}
             note={t("The real exam’s sections and clock")}
+            room={[240, 190]}
             size="section"
             span={6}
             title={t.rich({
@@ -199,6 +200,7 @@ export async function PracticeSection() {
             height={860}
             href={getFeatureHref("challenges")}
             note={t("A rival to beat every few lessons")}
+            room={[235, 180]}
             size="section"
             span={6}
             title={t.rich({

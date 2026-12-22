@@ -1,5 +1,3 @@
-import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
-import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {
@@ -8,46 +6,10 @@ import {
   getToolGroupName,
   getToolNames,
 } from "./marketing-names";
-import { Cast, Piece, Poster, PosterWall } from "./poster";
+import { Cast, Piece, PosterWall } from "./poster";
 import { Headline } from "./poster-field";
 import { MapPiece } from "./poster-map";
-
-/** A poster's width at 1440 for each span of the wall's twelve columns. */
-const SPAN_WIDTH = { 12: 1200, 4: 387, 5: 488, 7: 692, 8: 793 } as const;
-
-type WallSpan = keyof typeof SPAN_WIDTH;
-
-/** One feature on the wall: its name, its line and the product at work. */
-function WallPoster({
-  children,
-  height = 460,
-  name,
-  slug,
-  span,
-  tone,
-}: {
-  children: ReactNode;
-  height?: number;
-  name: { line: string; name: string; short?: string };
-  slug: FeatureSlug;
-  span: WallSpan;
-  tone: Exclude<Tone, "paper">;
-}) {
-  return (
-    <Poster
-      height={height}
-      href={getFeatureHref(slug)}
-      note={name.short ?? name.line}
-      size="goal"
-      span={span}
-      title={name.name}
-      tone={tone}
-      width={SPAN_WIDTH[span]}
-    >
-      {children}
-    </Poster>
-  );
-}
+import { WallPoster } from "./wall-poster";
 
 /** A group's one word, its line, and a poster for each of its features. */
 function WallGroup({
@@ -81,7 +43,13 @@ export async function PlanGroup() {
 
   return (
     <WallGroup id="plan" line={t("Know what to study today.")} word={groups.plan}>
-      <WallPoster name={names["study-plan"]} slug="study-plan" span={7} tone="blue">
+      <WallPoster
+        name={names["study-plan"]}
+        room={[250, 155]}
+        slug="study-plan"
+        span={7}
+        tone="blue"
+      >
         <Cast at={[170, 260, 210, -4]} layer={1} name="zu-happy" phone={null} />
         <Piece
           alt={t("Today’s lessons in an exam prep plan.")}
@@ -106,7 +74,13 @@ export async function PlanGroup() {
           phone={[25, 160, 300, 3]}
         />
       </WallPoster>
-      <WallPoster name={names["study-reminders"]} slug="study-reminders" span={7} tone="sky">
+      <WallPoster
+        name={names["study-reminders"]}
+        room={[160, 180]}
+        slug="study-reminders"
+        span={7}
+        tone="sky"
+      >
         <Piece
           alt={t("An email reminder set for the time you picked.")}
           at={[270, 170, 390, -3]}
@@ -128,7 +102,13 @@ export async function LearnGroup() {
 
   return (
     <WallGroup id="learn" line={t("Lessons you’ll actually finish.")} word={groups.learn}>
-      <WallPoster name={names["short-lessons"]} slug="short-lessons" span={7} tone="peach">
+      <WallPoster
+        name={names["short-lessons"]}
+        room={[240, 155]}
+        slug="short-lessons"
+        span={7}
+        tone="peach"
+      >
         <Piece at={[40, 250, 270, -6]} name="keys" phone={null} />
         <Piece
           alt={t("A lesson on the layers of Earth, with names to place on a diagram.")}
@@ -137,7 +117,13 @@ export async function LearnGroup() {
           phone={[30, 160, 290, 2]}
         />
       </WallPoster>
-      <WallPoster name={names["personal-tutor"]} slug="personal-tutor" span={5} tone="mint">
+      <WallPoster
+        name={names["personal-tutor"]}
+        room={[180, 205]}
+        slug="personal-tutor"
+        span={5}
+        tone="mint"
+      >
         <Cast at={[310, 170, 190, 8]} name="zu-kind" phone={[200, 110, 150, 8]} />
         <Piece
           alt={t("The personal tutor answering a question about the exercise on screen.")}
@@ -199,6 +185,7 @@ export async function PracticeGroup() {
       <WallPoster
         height={540}
         name={names["conversation-practice"]}
+        room={[230, 180]}
         slug="conversation-practice"
         span={7}
         tone="mint"
@@ -223,6 +210,7 @@ export async function PracticeGroup() {
       <WallPoster
         height={480}
         name={names["writing-feedback"]}
+        room={[175, 180]}
         slug="writing-feedback"
         span={4}
         tone="peach"
@@ -234,7 +222,14 @@ export async function PracticeGroup() {
           phone={[25, 190, 300, 3]}
         />
       </WallPoster>
-      <WallPoster height={360} name={names.certificates} slug="certificates" span={12} tone="sky">
+      <WallPoster
+        height={360}
+        name={names.certificates}
+        room={[360, 160]}
+        slug="certificates"
+        span={12}
+        tone="sky"
+      >
         <Cast at={[430, 140, 210, -4]} layer={4} name="zu-proud" phone={[95, 350, 160, -3]} />
         <Piece
           alt={t("A certificate of completion with the learner’s name.")}

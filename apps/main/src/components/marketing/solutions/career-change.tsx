@@ -87,6 +87,7 @@ function JobPoster({
   return (
     <Poster
       height={500}
+      room={[165, 185]}
       href={getGoalStartHref(goal)}
       prefetch={false}
       rel="nofollow"

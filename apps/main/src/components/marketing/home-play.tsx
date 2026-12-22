@@ -13,6 +13,10 @@ export async function PlaySection() {
   return (
     <Field tone="sky">
       <div className="st-wrap st-room-top">
+        {/* From the headline, so it stays clear of the line under it at any length. */}
+        <Scene height={0} phone={0} width={1440}>
+          <Cast at={[1040, 60, 250, 8]} name="zu-wow" phone={[240, -127, 140, 8]} />
+        </Scene>
         <Headline>
           {t.rich({
             description:
@@ -31,7 +35,6 @@ export async function PlaySection() {
         </p>
       </div>
       <Scene height={760} phone={860} width={1440}>
-        <Cast at={[1040, -190, 250, 8]} name="zu-wow" phone={[240, -330, 140, 8]} />
         <Play
           at={[120, 60, 660, -2]}
           phone={[16, 30, 358, -2]}

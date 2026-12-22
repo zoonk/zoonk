@@ -134,7 +134,7 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
               name="understoodMarketing"
               phone={[14, 30, 312, -2]}
             />
-            <Cast at={[420, 500, 225, 7]} layer={4} name="zu-happy" phone={[244, 435, 140, 7]} />
+            <Cast at={[420, 500, 225, 7]} layer={4} name="zu-happy" phone={[244, 395, 140, 7]} />
           </Scene>
         ),
         tone: "sky",

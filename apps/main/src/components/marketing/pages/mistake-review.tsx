@@ -108,7 +108,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
               name="mockReview"
               phone={[14, 30, 312, -2]}
             />
-            <Cast at={[400, 500, 230, 8]} layer={4} name="zu-think" phone={[244, 345, 140, 8]} />
+            <Cast at={[400, 500, 230, 8]} layer={4} name="zu-think" phone={[244, 320, 140, 8]} />
           </Scene>
         ),
         tone: "blue",

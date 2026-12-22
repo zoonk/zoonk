@@ -393,17 +393,7 @@
 }
 
 /* ================= lessons side by side ================= */
-/* A lesson's name runs to any length, so its card follows the words instead of a set height. */
 .st-lessons .st-poster {
-  display: flex;
-  flex-direction: column;
-
-  & > .st-scene {
-    position: relative;
-    flex: 1;
-    inset: auto;
-  }
-
   @media (width < 64rem) {
     height: calc(470 * var(--u));
 
@@ -505,6 +495,8 @@
 
   & > .st-poster {
     --poster-h: 440;
+    --room: 190;
+    --room-phone: 115;
     width: auto;
   }
 

@@ -257,6 +257,13 @@
     position: relative;
     z-index: 6;
     padding-block: calc(80 * var(--u));
+
+    /* What stands in the scene leans over its edge, so the line under a headline ends before it. */
+    & > .st-lead {
+      @media (width >= 64rem) {
+        max-width: min(34rem, calc(500 * var(--u)));
+      }
+    }
   }
 
   @media (width >= 64rem) {
@@ -491,10 +498,16 @@
 }
 
 /* ================= posters: cards that open a page ================= */
+/*
+ * Its scene starts at the card's top, past the `--room` its words may take, and moves down when a
+ * language needs more lines than that. Without a room it starts where the words end.
+ */
 .st-poster {
+  --words: var(--room, 0);
   position: relative;
   isolation: isolate;
-  display: block;
+  display: flex;
+  flex-direction: column;
   flex: none;
   overflow: hidden;
   width: calc(var(--poster-w) * var(--u));
@@ -504,10 +517,14 @@
   color: var(--st-ink);
   outline: none;
 
+  @media (width < 64rem) {
+    --words: var(--room-phone, 0);
+  }
+
   & > .st-scene {
-    position: absolute;
-    inset: 0;
+    flex: 1;
     height: auto;
+    margin-top: calc(-1 * var(--words) * var(--u));
     transition: transform 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 
@@ -533,7 +550,8 @@
 .st-poster-words {
   position: relative;
   z-index: 5;
-  padding: calc(28 * var(--u)) calc(28 * var(--u)) 0;
+  min-height: calc(var(--words) * var(--u));
+  padding: calc(28 * var(--u)) calc(28 * var(--u)) calc(min(var(--words), 16) * var(--u));
 }
 
 .st-poster-note {

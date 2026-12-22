@@ -164,6 +164,9 @@ export function ArtImage({ art }: { art: Art }) {
   );
 }
 
+/** The room a rail's poster keeps for its words, on a laptop and on a phone. */
+const WORDS_ROOM = [200, 190] as const;
+
 /** Half of a wall's twelve columns, which a poster takes when it names no span. */
 const WALL_HALF = 6;
 
@@ -194,6 +197,7 @@ export function Poster({
   note,
   prefetch,
   rel,
+  room = WORDS_ROOM,
   size = "poster",
   span,
   title,
@@ -206,6 +210,11 @@ export function Poster({
   note?: ReactNode;
   prefetch?: ComponentProps<typeof Link>["prefetch"];
   rel?: string;
+  /**
+   * How far down the words may run before the scene moves down for them, on a laptop and on a phone:
+   * where the first piece under them starts. At 0 the scene starts where the words end.
+   */
+  room?: readonly [laptop: number, phone: number];
   /** `goal` for a poster titled with a whole goal, `section` for one as big as a section. */
   size?: HeadlineSize;
   span?: number;
@@ -218,6 +227,8 @@ export function Poster({
     "--poster-h": String(height),
     "--poster-span": String(span ?? WALL_HALF),
     "--poster-w": String(width),
+    "--room": String(room[0]),
+    "--room-phone": String(room[1]),
   };
 
   return (

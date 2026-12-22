@@ -745,6 +745,13 @@
   }
 }
 
+/* Between the pieces on both sides, a longer language keeps its two lines at a smaller size. */
+.st-behind ~ .st-center-hero .st-headline:is(:lang(es), :lang(fr), :lang(it)) {
+  @media (width >= 64rem) {
+    --fit: 0.7;
+  }
+}
+
 .st-field:has(> .st-behind) {
   @media (width < 64rem) {
     display: flex;
