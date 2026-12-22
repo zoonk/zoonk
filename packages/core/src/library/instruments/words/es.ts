@@ -273,7 +273,6 @@ export const es: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "Cantar Cumpleaños feliz" },
-        "hot-cross-buns": { canDo: "Cantar una melodía corta de principio a fin" },
         "jingle-bells": { canDo: "Cantar el coro de Jingle Bells" },
         leaps: {
           body: {
@@ -287,6 +286,7 @@ export const es: LanguageWords = {
             title: "Respira entre frases",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Cantar una melodía corta de principio a fin" },
         "next-notes": { canDo: "Cantar el comienzo de Cumpleaños feliz" },
         "ode-in-time": { canDo: "Cantar una melodía entera a tiempo" },
         "ode-to-joy": { canDo: "Cantar el Himno a la alegría" },
@@ -559,17 +559,6 @@ export const es: LanguageWords = {
       skill: "Notas largas y silencios",
       title: "Sostén y descansa",
     },
-    "hot-cross-buns": {
-      bridge: { text: "La parte rápida del medio va primero, sola.", title: "De principio a fin" },
-      canDo: "Tocar una melodía corta de principio a fin",
-      newThing: {
-        text: "Es una canción inglesa antigua sobre panecillos calientes. Ya conoces todas sus notas.",
-        title: "Escúchala una vez",
-      },
-      result: "Una melodía entera, de la primera nota a la última.",
-      skill: "Primera melodía",
-      title: "Tu primera melodía",
-    },
     "jingle-bells": {
       bridge: {
         text: "La primera mitad vuelve con un final nuevo.",
@@ -636,6 +625,17 @@ export const es: LanguageWords = {
       result: "Las notas largas dejan respirar a la melodía.",
       skill: "Notas largas y cortas",
       title: "Notas largas y cortas",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "El final va primero, solo.", title: "De principio a fin" },
+      canDo: "Tocar una melodía corta de principio a fin",
+      newThing: {
+        text: "Quizá ya la has cantado alguna vez. Ya conoces todas sus notas.",
+        title: "Escúchala una vez",
+      },
+      result: "Una melodía entera, de la primera nota a la última.",
+      skill: "Primera melodía",
+      title: "Tu primera melodía",
     },
     "more-notes": {
       bridge: {
@@ -797,7 +797,7 @@ export const es: LanguageWords = {
     },
     "third-note": {
       bridge: {
-        text: "La última parte es el comienzo de una canción muy antigua.",
+        text: "La última parte es el comienzo de una canción que quizá conoces.",
         title: "Ahora forman una melodía",
       },
       canDo: "Tocar tres notas y el comienzo de una melodía",
@@ -835,7 +835,7 @@ export const es: LanguageWords = {
         text: "El tiempo sigue igual. Dos notas lo comparten.",
         title: "El doble de rápido",
       },
-      result: "Tu primera melodía ya tenía este ritmo.",
+      result: "Esa fue tu primera melodía, el doble de rápido.",
       skill: "Dos notas por tiempo",
       title: "Dos notas por tiempo",
     },
@@ -855,8 +855,8 @@ export const es: LanguageWords = {
     "amazing-grace": "Sublime gracia",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "Cumpleaños feliz",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Jingle Bells",
+    "mary-had-a-little-lamb": "María tenía un corderito",
     "ode-to-joy": "Himno a la alegría",
     twinkle: "Estrellita, ¿dónde estás?",
     "when-the-saints": "When the Saints Go Marching In",

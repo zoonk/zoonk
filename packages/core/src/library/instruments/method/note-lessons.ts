@@ -4,6 +4,7 @@ import { type LessonDraft } from "./build-method";
 import { type PartWriter, besideLine, twiceLine, walkLine } from "./write-parts";
 
 const FIRST_FIVE = 5;
+const QUICK_TEMPO = 50;
 
 export function leapsAndTunes({ notes }: Instrument, write: PartWriter): LessonDraft[] {
   return [
@@ -88,7 +89,13 @@ export function notesInTime(write: PartWriter): LessonDraft[] {
       play: [
         "hold-and-rest/gap",
         write.notes("pairs", "1 1:.5 1:.5 2 2:.5 2:.5 | 3 3:.5 3:.5 1:2", { beat: true, times: 2 }),
-        write.tune("tune", "hot-cross-buns", { beat: true, place: write.home, times: 2 }),
+        write.tune("tune", "mary-had-a-little-lamb", {
+          beat: true,
+          place: write.home,
+          tempo: QUICK_TEMPO,
+          times: 2,
+          twiceAsQuick: true,
+        }),
       ],
       shows: ["pairs"],
     },

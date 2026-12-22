@@ -223,7 +223,6 @@ export const ko: LanguageWords = {
           newThing: { text: "갈수록 조금씩 낮아져요. 먼저 듣고 따라 불러 보세요.", title: "세 음" },
         },
         "happy-birthday": { canDo: "‘생일 축하합니다’ 부르기" },
-        "hot-cross-buns": { canDo: "짧은 곡을 처음부터 끝까지 부르기" },
         "jingle-bells": { canDo: "‘징글벨’ 후렴 부르기" },
         leaps: {
           body: { text: "다음 음을 상상한 다음 그리로 가세요.", title: "부르기 전에 떠올리기" },
@@ -234,6 +233,7 @@ export const ko: LanguageWords = {
             title: "줄 사이에서 숨 쉬기",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "짧은 곡을 처음부터 끝까지 부르기" },
         "next-notes": { canDo: "‘생일 축하합니다’의 첫머리 부르기" },
         "ode-in-time": { canDo: "한 곡 전체를 박자에 맞춰 부르기" },
         "ode-to-joy": { canDo: "‘환희의 송가’ 부르기" },
@@ -452,17 +452,6 @@ export const ko: LanguageWords = {
       skill: "긴 음과 쉼표",
       title: "길게, 그리고 쉬기",
     },
-    "hot-cross-buns": {
-      bridge: { text: "가운데 빠른 부분을 먼저 따로 해 봐요.", title: "처음부터 끝까지" },
-      canDo: "짧은 곡을 처음부터 끝까지 연주하기",
-      newThing: {
-        text: "따뜻한 빵을 노래한 영국의 옛 노래예요. 음은 이미 다 알고 있어요.",
-        title: "한 번 들어 보세요",
-      },
-      result: "첫 음부터 끝 음까지, 온전한 한 곡이에요.",
-      skill: "첫 곡",
-      title: "나의 첫 곡",
-    },
     "jingle-bells": {
       bridge: { text: "앞부분이 새로운 끝과 함께 돌아와요.", title: "앞부분, 그리고 전체" },
       canDo: "‘징글벨’ 후렴 연주하기",
@@ -523,6 +512,17 @@ export const ko: LanguageWords = {
       result: "긴 음이 있어야 곡이 숨을 쉬어요.",
       skill: "긴 음과 짧은 음",
       title: "긴 음과 짧은 음",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "끝부분을 먼저 따로 해 봐요.", title: "처음부터 끝까지" },
+      canDo: "짧은 곡을 처음부터 끝까지 연주하기",
+      newThing: {
+        text: "불러 본 노래일지도 몰라요. 음은 이미 다 알고 있어요.",
+        title: "한 번 들어 보세요",
+      },
+      result: "첫 음부터 끝 음까지, 온전한 한 곡이에요.",
+      skill: "첫 곡",
+      title: "나의 첫 곡",
     },
     "more-notes": {
       bridge: {
@@ -653,7 +653,7 @@ export const ko: LanguageWords = {
       title: "세 번째 코드",
     },
     "third-note": {
-      bridge: { text: "마지막 부분은 아주 오래된 노래의 첫머리예요.", title: "이제 곡이 돼요" },
+      bridge: { text: "마지막 부분은 어쩌면 아는 노래의 첫머리예요.", title: "이제 곡이 돼요" },
       canDo: "세 음과 곡의 첫머리 연주하기",
       newThing: {
         text: "먼저 그 음만 찾아보세요. 그다음 앞의 두 음과 만나요.",
@@ -683,7 +683,7 @@ export const ko: LanguageWords = {
       bridge: { text: "“하나 그리고 둘 그리고” 하면서 가 보세요.", title: "머릿속으로 세세요" },
       canDo: "한 박에 두 음 넣기",
       newThing: { text: "박은 그대로예요. 두 음이 한 박을 나눠 가져요.", title: "두 배로 빠르게" },
-      result: "첫 곡에도 이미 이 리듬이 있었어요.",
+      result: "첫 곡이 두 배 빨라졌어요.",
       skill: "한 박에 두 음",
       title: "한 박에 두 음",
     },
@@ -700,8 +700,8 @@ export const ko: LanguageWords = {
     "amazing-grace": "어메이징 그레이스",
     "au-clair-de-la-lune": "달빛 아래에서",
     "happy-birthday": "생일 축하합니다",
-    "hot-cross-buns": "핫 크로스 번",
     "jingle-bells": "징글벨",
+    "mary-had-a-little-lamb": "비행기",
     "ode-to-joy": "환희의 송가",
     twinkle: "작은 별",
     "when-the-saints": "성자의 행진",

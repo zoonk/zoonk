@@ -4,11 +4,11 @@ import { line } from "./tune-steps";
 const tunes = [
   {
     beatsPerBar: 4,
-    first: line("3 2 1:2 | 3 2 1:2"),
-    id: "hot-cross-buns",
-    // The year is the rhyme's. The tune is traditional, and its own first printing isn't known.
-    origin: { by: null, year: 1798 },
-    second: line("1:.5 1:.5 1:.5 1:.5 2:.5 2:.5 2:.5 2:.5 | 3 2 1:2"),
+    first: line("3 2 1 2 | 3 3 3:2 | 2 2 2:2 | 3 3 3:2"),
+    id: "mary-had-a-little-lamb",
+    // As printed in Carmina Collegensia: today's version often goes up to 5 in its fourth bar.
+    origin: { by: null, year: 1876 },
+    second: line("3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1:4"),
   },
   {
     beatsPerBar: 4,

@@ -73,7 +73,7 @@ export function firstChords(instrument: ChordInstrument, write: PartWriter): Les
       play: [
         "fifth-note/walk",
         write.notes("each", "3 3 3:2 | 2 2 2:2 | 1 1 1:2", { place: leftHand, view: "blocks" }),
-        write.tune("tune", "hot-cross-buns", { place: leftHand, times: 2, view: "blocks" }),
+        write.tune("tune", "mary-had-a-little-lamb", { place: leftHand, view: "blocks" }),
       ],
       shows: ["each"],
     },

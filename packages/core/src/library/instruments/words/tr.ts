@@ -228,7 +228,6 @@ export const tr: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "İyi ki Doğdun’u söylemek" },
-        "hot-cross-buns": { canDo: "Kısa bir ezgiyi baştan sona söylemek" },
         "jingle-bells": { canDo: "Jingle Bells’in nakaratını söylemek" },
         leaps: {
           body: { text: "Sıradaki notayı hayal et, sonra ona git.", title: "Söylemeden önce duy" },
@@ -239,6 +238,7 @@ export const tr: LanguageWords = {
             title: "Dizeler arasında nefes al",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "Kısa bir ezgiyi baştan sona söylemek" },
         "next-notes": { canDo: "İyi ki Doğdun’un başını söylemek" },
         "ode-in-time": { canDo: "Bütün bir ezgiyi ritimde söylemek" },
         "ode-to-joy": { canDo: "Neşeye Övgü’yü söylemek" },
@@ -463,17 +463,6 @@ export const tr: LanguageWords = {
       skill: "Uzun notalar ve suslar",
       title: "Tut ve dinlen",
     },
-    "hot-cross-buns": {
-      bridge: { text: "Ortadaki hızlı yer önce tek başına gelir.", title: "Baştan sona" },
-      canDo: "Kısa bir ezgiyi baştan sona çalmak",
-      newThing: {
-        text: "Sıcak çörekler üzerine eski bir İngiliz şarkısı. Bütün notalarını zaten biliyorsun.",
-        title: "Bir kez dinle",
-      },
-      result: "İlk notadan sonuncuya koca bir ezgi.",
-      skill: "İlk ezgi",
-      title: "İlk ezgin",
-    },
     "jingle-bells": {
       bridge: { text: "İlk yarı yeni bir sonla geri gelir.", title: "Yarısı, sonra hepsi" },
       canDo: "Jingle Bells’in nakaratını çalmak",
@@ -528,6 +517,17 @@ export const tr: LanguageWords = {
       result: "Uzun notalar ezgiye nefes aldırır.",
       skill: "Uzun ve kısa notalar",
       title: "Uzun ve kısa notalar",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "Önce sonu gelir, tek başına.", title: "Baştan sona" },
+      canDo: "Kısa bir ezgiyi baştan sona çalmak",
+      newThing: {
+        text: "Belki bunu daha önce söyledin. Bütün notalarını zaten biliyorsun.",
+        title: "Bir kez dinle",
+      },
+      result: "İlk notadan sonuncuya koca bir ezgi.",
+      skill: "İlk ezgi",
+      title: "İlk ezgin",
     },
     "more-notes": {
       bridge: {
@@ -676,7 +676,10 @@ export const tr: LanguageWords = {
       title: "Üçüncü bir akor",
     },
     "third-note": {
-      bridge: { text: "Son bölüm çok eski bir şarkının başı.", title: "Şimdi ezgi oluyorlar" },
+      bridge: {
+        text: "Son bölüm, belki de bildiğin bir şarkının başı.",
+        title: "Şimdi ezgi oluyorlar",
+      },
       canDo: "Üç nota ve bir ezginin başını çalmak",
       newThing: {
         text: "Önce onu tek başına bul. Sonra öbür ikisine katılır.",
@@ -706,7 +709,7 @@ export const tr: LanguageWords = {
       bridge: { text: "İlerlerken “bir ve iki ve” demeyi dene.", title: "İçinden say" },
       canDo: "Bir vuruşa iki nota sığdırmak",
       newThing: { text: "Vuruş aynı kalır. İki nota onu paylaşır.", title: "İki kat hızlı" },
-      result: "İlk ezginde bu ritim zaten vardı.",
+      result: "Bu, ilk ezgindi, iki kat hızlı.",
       skill: "Vuruş başına iki nota",
       title: "Vuruş başına iki nota",
     },
@@ -723,8 +726,8 @@ export const tr: LanguageWords = {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",
     "happy-birthday": "İyi ki Doğdun",
-    "hot-cross-buns": "Hot Cross Buns",
     "jingle-bells": "Jingle Bells",
+    "mary-had-a-little-lamb": "Mary’nin Bir Kuzusu Var",
     "ode-to-joy": "Neşeye Övgü",
     twinkle: "Daha Dün Annemizin",
     "when-the-saints": "When the Saints Go Marching In",

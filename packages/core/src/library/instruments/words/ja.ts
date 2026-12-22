@@ -241,7 +241,6 @@ export const ja: LanguageWords = {
           },
         },
         "happy-birthday": { canDo: "「ハッピーバースデートゥーユー」を歌う" },
-        "hot-cross-buns": { canDo: "短い曲を最初から最後まで歌う" },
         "jingle-bells": { canDo: "「ジングルベル」のサビを歌う" },
         leaps: {
           body: {
@@ -255,6 +254,7 @@ export const ja: LanguageWords = {
             title: "フレーズの間で息を吸います",
           },
         },
+        "mary-had-a-little-lamb": { canDo: "短い曲を最初から最後まで歌う" },
         "next-notes": { canDo: "「ハッピーバースデートゥーユー」の出だしを歌う" },
         "ode-in-time": { canDo: "一曲を通して拍に合わせて歌う" },
         "ode-to-joy": { canDo: "「歓喜の歌」を歌う" },
@@ -491,17 +491,6 @@ export const ja: LanguageWords = {
       skill: "伸ばす音と休み",
       title: "伸ばして、休む",
     },
-    "hot-cross-buns": {
-      bridge: { text: "真ん中の速いところを、先にそこだけ練習します。", title: "最初から最後まで" },
-      canDo: "短い曲を最初から最後まで演奏する",
-      newThing: {
-        text: "温かいパンを歌った、イギリスの古い歌です。音はもう全部知っています。",
-        title: "一度聴いてみましょう",
-      },
-      result: "最初の音から最後の音まで、まるごと一曲です。",
-      skill: "はじめての曲",
-      title: "はじめての曲",
-    },
     "jingle-bells": {
       bridge: { text: "前半が、新しい終わり方で戻ってきます。", title: "前半、そして全部" },
       canDo: "「ジングルベル」のサビを演奏する",
@@ -556,6 +545,17 @@ export const ja: LanguageWords = {
       result: "長い音があると、曲が息をします。",
       skill: "長い音と短い音",
       title: "長い音と短い音",
+    },
+    "mary-had-a-little-lamb": {
+      bridge: { text: "終わりのところを、先にそこだけ練習します。", title: "最初から最後まで" },
+      canDo: "短い曲を最初から最後まで演奏する",
+      newThing: {
+        text: "歌ったことがあるかもしれません。音はもう全部知っています。",
+        title: "一度聴いてみましょう",
+      },
+      result: "最初の音から最後の音まで、まるごと一曲です。",
+      skill: "はじめての曲",
+      title: "はじめての曲",
     },
     "more-notes": {
       bridge: {
@@ -698,7 +698,10 @@ export const ja: LanguageWords = {
       title: "三つ目のコード",
     },
     "third-note": {
-      bridge: { text: "最後は、とても古い歌の出だしです。", title: "いよいよ曲になります" },
+      bridge: {
+        text: "最後は、聞いたことがあるかもしれない歌の出だしです。",
+        title: "いよいよ曲になります",
+      },
       canDo: "三つの音と曲の出だしを演奏する",
       newThing: {
         text: "まずその音だけを探します。それから前の二つと合わせます。",
@@ -728,7 +731,7 @@ export const ja: LanguageWords = {
       bridge: { text: "「いち、と、に、と」と数えながら進みます。", title: "頭の中で数えましょう" },
       canDo: "一拍に二つの音を入れる",
       newThing: { text: "拍は同じです。そこに二つの音が入ります。", title: "二倍の速さで" },
-      result: "最初の曲にも、このリズムがありました。",
+      result: "はじめての曲が、二倍の速さになりました。",
       skill: "一拍に二つの音",
       title: "一拍に二つの音",
     },
@@ -748,8 +751,8 @@ export const ja: LanguageWords = {
     "amazing-grace": "アメイジング・グレイス",
     "au-clair-de-la-lune": "月の光に",
     "happy-birthday": "ハッピーバースデートゥーユー",
-    "hot-cross-buns": "ホット・クロス・バンズ",
     "jingle-bells": "ジングルベル",
+    "mary-had-a-little-lamb": "メリーさんのひつじ",
     "ode-to-joy": "歓喜の歌",
     twinkle: "きらきら星",
     "when-the-saints": "聖者の行進",
