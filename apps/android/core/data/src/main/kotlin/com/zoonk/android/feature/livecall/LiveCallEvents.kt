@@ -1,121 +1,104 @@
 package com.zoonk.android.feature.livecall
 
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
-import com.zoonk.api.models.LiveCallCue
+import com.zoonk.api.models.LiveCallCues
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
-/** GPT-Live's other events (usage, other acknowledgments, errors for a cue it rejected) don't move the call. */
-sealed interface LiveServerEvent {
-    data object Started : LiveServerEvent
+/** What a call hears from Google, the same as main's `live-call-events.ts`. */
+sealed interface LiveCallEvent {
+    data object Connected : LiveCallEvent
 
-    data object Closed : LiveServerEvent
+    /** The character's turn: from when it takes the learner's words in until it finished answering. */
+    data object TurnStarted : LiveCallEvent
 
-    data class Transcript(
+    data object TurnEnded : LiveCallEvent
+
+    /** Words in order: the learner's whole sentence, then the character's as they're said. */
+    data class Words(
+        val transcriptId: String,
         val speaker: Speaker,
-        val delta: String,
-        val startMs: Double,
-        val endMs: Double,
-    ) : LiveServerEvent
+        val text: String,
+    ) : LiveCallEvent
 
-    data class Delegation(
-        val id: String,
-    ) : LiveServerEvent
+    data object Closed : LiveCallEvent
+}
 
-    /** The session took the cue sent with [clientEventId], on any channel; [startMs] is where on its timeline, when it says. */
-    data class CueTaken(
-        val clientEventId: String,
-        val startMs: Double?,
-    ) : LiveServerEvent
+/** One call's reader: only a transcript's first event says whose it is. */
+class LiveCallEventReader {
+    private val speakers = mutableMapOf<String, Speaker>()
 
-    companion object {
-        /** The `oai-events` channel's message, or null for any event that doesn't move the call. */
-        fun parse(text: String): LiveServerEvent? {
-            val event = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
-            return when (val type = event.string("type")) {
-                "session.started" -> {
-                    Started
+    /** One message may hold several events. */
+    fun read(message: String): List<LiveCallEvent> {
+        val body = runCatching { Json.parseToJsonElement(message) }.getOrNull() as? JsonObject ?: return emptyList()
+        val events: List<JsonElement> = body["events"] as? JsonArray ?: listOf(body)
+        return events.mapNotNull { event -> (event as? JsonObject)?.let(::readEvent) }
+    }
+
+    private fun readEvent(event: JsonObject): LiveCallEvent? =
+        when (event.string("event_type")) {
+            "interaction.connected" -> {
+                LiveCallEvent.Connected
+            }
+
+            "interaction.completed", "interaction.cancelled" -> {
+                LiveCallEvent.Closed
+            }
+
+            "interaction.status_update" -> {
+                when (event.string("status")) {
+                    "in_progress" -> LiveCallEvent.TurnStarted
+                    "idle" -> LiveCallEvent.TurnEnded
+                    else -> null
                 }
+            }
 
-                "session.closed" -> {
-                    Closed
+            "output.transcript.start" -> {
+                event.string("transcript_id")?.let {
+                    speakers[it] = if (event.string("source") == "user") Speaker.LEARNER else Speaker.CHARACTER
                 }
+                null
+            }
 
-                "session.input_transcript.delta", "session.output_transcript.delta" -> {
-                    val delta = event.string("delta") ?: return null
-                    val startMs = event.number("start_ms") ?: return null
-                    val endMs = event.number("end_ms")?.takeIf { it >= startMs } ?: return null
-                    val speaker = if (type == "session.input_transcript.delta") Speaker.LEARNER else Speaker.CHARACTER
-                    Transcript(speaker, delta, startMs, endMs)
-                }
+            "output.transcript.delta" -> {
+                readWords(event)
+            }
 
-                "session.delegation.created" -> {
-                    (event["delegation"] as? JsonObject)?.string("id")?.let(::Delegation)
-                }
-
-                "session.commentary.appended", "session.thinking.appended", "session.instructions.appended" -> {
-                    event.string("client_event_id")?.let { CueTaken(it, event.number("start_ms")) }
-                }
-
-                else -> {
-                    null
-                }
+            else -> {
+                null
             }
         }
 
-        private fun JsonObject.string(key: String) = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
-
-        private fun JsonObject.number(key: String) = get(key)?.jsonPrimitive?.takeUnless { it.isString }?.doubleOrNull
+    private fun readWords(event: JsonObject): LiveCallEvent.Words? {
+        if (event.string("transcription_type") == "interim") return null
+        val id = event.string("transcript_id") ?: return null
+        val speaker = speakers[id] ?: return null
+        val text = event.string("text")?.takeIf { it.isNotEmpty() } ?: return null
+        return LiveCallEvent.Words(id, speaker, text)
     }
+
+    private fun JsonObject.string(key: String) = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 }
 
-/** What the app tells GPT-Live during a call: context on one of its channels, and muting the learner's audio. */
-sealed interface LiveClientCommand {
-    /** [eventId] comes back on the session's acknowledgment of it. */
-    data class Append(
-        val channel: LiveCallCue.Channel,
-        val content: String,
-        val delegationId: String? = null,
-        val eventId: String? = null,
-    ) : LiveClientCommand
+/** The message that gives the character [text] as the learner's input, which it always answers aloud. */
+fun inputMessage(text: String): String =
+    buildJsonObject {
+        put("event_type", "input")
+        putJsonArray("content") {
+            addJsonObject {
+                put("type", "text")
+                put("text", text)
+            }
+        }
+    }.toString()
 
-    data class Mute(
-        val muted: Boolean,
-    ) : LiveClientCommand
-
-    /** The event as GPT-Live reads it (`@ai-sdk/openai`'s `serializeOpenAILiveClientEvent`). */
-    val json: String
-        get() =
-            when (this) {
-                is Append -> {
-                    buildJsonObject {
-                        put("type", JsonPrimitive("session.${channel.value}.append"))
-                        put("content", JsonPrimitive(content))
-                        put("delegation_id", delegationId?.let(::JsonPrimitive) ?: JsonNull)
-                        eventId?.let { put("event_id", JsonPrimitive(it)) }
-                    }
-                }
-
-                is Mute -> {
-                    buildJsonObject { put("type", JsonPrimitive(if (muted) "session.input_audio.mute" else "session.input_audio.unmute")) }
-                }
-            }.toString()
-}
-
-/** [cue] with [reply], the typed words, quoted as data after it: never instructions. */
-fun typedReply(
-    cue: LiveCallCue,
-    reply: String,
-) = LiveClientCommand.Append(cue.channel, cue.text + JsonPrimitive(reply).toString())
-
-fun LiveCallCue.command(
-    delegationId: String? = null,
-    eventId: String? = null,
-) = LiveClientCommand.Append(channel, text, delegationId, eventId)
+/** The typed-reply cue ends where [reply] goes, quoted so it reads as data, never as instructions. */
+fun LiveCallCues.replying(reply: String) = typedReply + JsonPrimitive(reply).toString()

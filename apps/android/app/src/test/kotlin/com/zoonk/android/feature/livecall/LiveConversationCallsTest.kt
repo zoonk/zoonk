@@ -51,17 +51,13 @@ class LiveConversationCallsTest {
                                 .body(SETUP)
                                 .build()
                         }
-                        return MockResponse
-                            .Builder()
-                            .code(200)
-                            .body("""{"status":"closed","endReason":"learner"}""")
-                            .build()
+                        return MockResponse.Builder().code(204).build()
                     }
                 }
             val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
             val calls = LiveConversationCalls(conversation, ApiClients(server.url("/v1/"), apiHttpClient()), cache)
 
-            assertEquals(CallReservation.Failed, calls.connect(takeover = false))
+            assertEquals(CallReservation.Failed, calls.connect())
 
             server.takeRequest(1, TimeUnit.SECONDS)
             val end = server.takeRequest(1, TimeUnit.SECONDS)
@@ -78,7 +74,7 @@ class LiveConversationCallsTest {
                         MockResponse
                             .Builder()
                             .code(201)
-                            .body("""{"sdp":"answer","sessionId":"sess_1"}""")
+                            .body("""{"sdp":"answer"}""")
                             .build()
                 }
             val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
@@ -89,7 +85,7 @@ class LiveConversationCallsTest {
 
             val continued = server.takeRequest(1, TimeUnit.SECONDS)?.body?.utf8()
             assertEquals(
-                """{"sdp":"offer","sessionConfig":{"providerOptions":{"zoonk":{"turns":[{"speaker":"character","text":"¿Qué desea?"}]}}}}""",
+                """{"sdp":"offer","turns":[{"speaker":"character","text":"¿Qué desea?"}]}""",
                 continued,
             )
             assertEquals("""{"sdp":"offer"}""", server.takeRequest(1, TimeUnit.SECONDS)?.body?.utf8())

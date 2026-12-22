@@ -152,10 +152,7 @@
   "conversation_start": "0b181a145246b047ea8a9009480749c5781256045de1b9999bd56be6a9965268",
   "conversation_start_failed": "e5d2c5078313383e75f8575f62a8d7cdaf9a9b3d965ed34f33772b6658976dc4",
   "conversation_start_preparing": "06daed1770416273515317d3cae894ab153b7d42ccd1cbb1a9899c968a003737",
-  "conversation_still_closing": "273752f549ceeb91137ce806a71ab1c8fabca7996a449cdf148f542bd413c14b",
-  "conversation_take_over": "66feaffff746b04a35dd09b4dd11226a421157e3073d9dec949a1635f1bc742d",
   "conversation_take_your_time": "02711d9eb7dad27e5e4e72a8f26c83dcfcd1e54991b2f26f0d33d5b85bdedfb5",
-  "conversation_taken_over": "41ed3612c3e2d9b8a8c9684da01a69e10ce2d86e6d7958fb9af2ce1d0f57e760",
   "conversation_talking": "4e22448f97e3c342fd0a1685b114bcf570689a4661e7d8228b029f911ed74661",
   "conversation_tip": "a817b9edc3601bbaf830d3d9d7827c34bdcc17c9d67cd87a9643d3601b22532b",
   "conversation_toefl_mock": "a86776e8532976537ec777d14660679538720d5d2d27988859221b3235df0f0b",
@@ -250,7 +247,6 @@
     <string name="conversation_no_calls_today">오늘은 더 이상 대화할 수 없어요</string>
     <string name="conversation_calls_need_account">대화하려면 무료 계정이 필요해요</string>
     <string name="conversation_ended_title">이 대화는 끝났어요</string>
-    <string name="conversation_taken_over">다른 대화를 시작해서 이 대화가 끝났어요.</string>
     <string name="conversation_ended">새 대화를 시작해서 계속 연습해 보세요.</string>
     <string name="conversation_paused_title">대화 기능이 일시 중지됐어요</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
@@ -259,8 +255,6 @@
     <string name="conversation_paused">지금은 모두 같은 상황이에요. 나중에 다시 시도해 보세요.</string>
     <string name="conversation_in_progress_title">다른 대화가 진행 중이에요</string>
     <string name="conversation_in_progress">다른 기기나 브라우저에서 대화가 진행 중이에요. 이 대화를 시작하면 피드백 없이 기존 대화가 끝나요.</string>
-    <!-- Starts this call on this device and ends it in the other tab or device. -->
-    <string name="conversation_take_over">여기서 시작하기</string>
     <string name="conversation_dropped_title">대화 연결이 끊겼어요</string>
     <string name="conversation_dropped">다시 연결하거나 대화를 끝내고 지금까지 말한 내용에 대한 피드백을 받아 보세요.</string>
     <string name="conversation_end_call">대화 끝내기</string>
@@ -272,7 +266,6 @@
     <string name="conversation_writing_feedback_slow">아직 피드백을 만들고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="conversation_rating">시험 기준에 따라 말하기를 평가하고 있어요. 보통 30초 정도 걸려요.</string>
     <string name="conversation_rating_slow">아직 말하기를 평가하고 있어요. 평소보다 오래 걸리고 있어요.</string>
-    <string name="conversation_still_closing">아직 대화를 마무리하고 있어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="conversation_save_failed">대화를 저장하지 못했어요.</string>
     <string name="conversation_brain_power">두뇌력</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.

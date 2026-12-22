@@ -5,133 +5,83 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
-import com.zoonk.api.models.LiveCallCue
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LiveCallEventsTest {
+    /** Google's events for one exchange, as recorded on a call. */
+    private val exchange =
+        listOf(
+            """{"event_type":"interaction.connected"}""",
+            """{"event_type":"interaction.status_update","status":"in_progress"}""",
+            """{"event_type":"output.transcript.start","source":"user","transcript_id":"tr_1"}""",
+            """{"event_type":"output.transcript.delta","text":"Is it still free?","transcript_id":"tr_1","transcription_type":"final"}""",
+            """{"event_type":"output.transcript.stop","transcript_id":"tr_1"}""",
+            """{"event_type":"output.audio.start","stream_id":"out_1"}""",
+            """{"event_type":"output.transcript.start","source":"model","transcript_id":"tr_2"}""",
+            """{"event_type":"output.transcript.delta","text":"Yes, it","transcript_id":"tr_2","transcription_type":"interim"}""",
+            """{"event_type":"output.transcript.delta","text":"Yes, it is ","transcript_id":"tr_2","transcription_type":"final"}""",
+            """{"event_type":"output.transcript.delta","text":"still available.","transcript_id":"tr_2","transcription_type":"final"}""",
+            """{"event_type":"interaction.status_update","status":"idle"}""",
+        )
+
+    private val heard =
+        listOf(
+            LiveCallEvent.Connected,
+            LiveCallEvent.TurnStarted,
+            LiveCallEvent.Words("tr_1", Speaker.LEARNER, "Is it still free?"),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Yes, it is "),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "still available."),
+            LiveCallEvent.TurnEnded,
+        )
+
     @Test
-    fun gptLiveEventsThatMoveTheCallAreRead() {
-        assertEquals(LiveServerEvent.Started, LiveServerEvent.parse("""{"type":"session.started","session":{"id":"s"}}"""))
-        assertEquals(LiveServerEvent.Closed, LiveServerEvent.parse("""{"type":"session.closed","usage":{"seconds":3},"reason":"x"}"""))
-        assertEquals(
-            LiveServerEvent.Transcript(Speaker.LEARNER, "Hola ", 120.0, 480.0),
-            LiveServerEvent.parse("""{"type":"session.input_transcript.delta","delta":"Hola ","start_ms":120,"end_ms":480}"""),
-        )
-        assertEquals(
-            LiveServerEvent.Transcript(Speaker.CHARACTER, "¿Qué?", 0.0, 0.0),
-            LiveServerEvent.parse("""{"type":"session.output_transcript.delta","delta":"¿Qué?","start_ms":0,"end_ms":0}"""),
-        )
-        assertEquals(
-            LiveServerEvent.Delegation("d1"),
-            LiveServerEvent.parse("""{"type":"session.delegation.created","delegation":{"id":"d1","target":"client"}}"""),
-        )
-        assertEquals(
-            LiveServerEvent.CueTaken("bye-1", 5200.0),
-            LiveServerEvent.parse(
-                """{"type":"session.commentary.appended","event_id":"e2","client_event_id":"bye-1","start_ms":5200,"end_ms":5400}""",
-            ),
-        )
+    fun anExchangeIsReadOneEventAMessageOrMany() {
+        val reader = LiveCallEventReader()
+
+        assertEquals(heard, exchange.flatMap(reader::read))
+        assertEquals(heard, LiveCallEventReader().read("""{"events":[${exchange.joinToString(",")}]}"""))
     }
 
     @Test
-    fun otherOrBrokenEventsAreIgnored() {
-        assertNull(LiveServerEvent.parse("""{"type":"session.usage.updated","usage":{"seconds":3}}"""))
-        assertNull(LiveServerEvent.parse("""{"type":"error","error":{"message":"no"}}"""))
-        assertNull(LiveServerEvent.parse("""{"type":"session.input_transcript.delta","delta":"x","start_ms":5,"end_ms":4}"""))
-        assertNull(LiveServerEvent.parse("""{"type":"session.output_transcript.delta","delta":"x","start_ms":"5","end_ms":6}"""))
-        assertNull(LiveServerEvent.parse("""{"type":"session.commentary.appended","event_id":"e2","start_ms":5200,"end_ms":5400}"""))
-        assertEquals(
-            LiveServerEvent.CueTaken("bye-2", 7100.0),
-            LiveServerEvent.parse(
-                """{"type":"session.thinking.appended","event_id":"e3","client_event_id":"bye-2","start_ms":7100,"end_ms":7100}""",
-            ),
-        )
-        assertEquals(
-            LiveServerEvent.CueTaken("bye-1", null),
-            LiveServerEvent.parse("""{"type":"session.commentary.appended","event_id":"e2","client_event_id":"bye-1"}"""),
-        )
-        assertNull(LiveServerEvent.parse("not json"))
+    fun theEndIsReadAndOtherOrBrokenMessagesAreIgnored() {
+        val reader = LiveCallEventReader()
+
+        assertEquals(listOf(LiveCallEvent.Closed), reader.read("""{"event_type":"interaction.completed"}"""))
+        assertEquals(listOf(LiveCallEvent.Closed), reader.read("""{"event_type":"interaction.cancelled"}"""))
+        assertEquals(emptyList<LiveCallEvent>(), reader.read("""{"event_type":"output.transcript.delta","text":"x","transcript_id":"?"}"""))
+        assertEquals(emptyList<LiveCallEvent>(), reader.read("""{"events":[1,null]}"""))
+        assertEquals(emptyList<LiveCallEvent>(), reader.read("not json"))
     }
 
     @Test
-    fun commandsAreWrittenAsGptLiveReadsThem() {
-        fun json(text: String): JsonElement = Json.parseToJsonElement(text)
-
+    fun textGoesAsTheLearnersInputAndATypedReplyFollowsItsCueQuoted() {
         assertEquals(
-            json("""{"type":"session.commentary.append","content":"Say \"hi\"","delegation_id":null,"event_id":"bye-1"}"""),
-            json(LiveCallCue(LiveCallCue.Channel.COMMENTARY, "Say \"hi\"").command(eventId = "bye-1").json),
+            Json.parseToJsonElement("""{"event_type":"input","content":[{"type":"text","text":"Say \"hi\""}]}"""),
+            Json.parseToJsonElement(inputMessage("Say \"hi\"")),
         )
-        assertEquals(
-            json("""{"type":"session.thinking.append","content":"Note","delegation_id":"d1"}"""),
-            json(LiveCallCue(LiveCallCue.Channel.THINKING, "Note").command(delegationId = "d1").json),
-        )
-        assertEquals(
-            json("""{"type":"session.instructions.append","content":"Move on","delegation_id":null}"""),
-            json(LiveClientCommand.Append(LiveCallCue.Channel.INSTRUCTIONS, "Move on").json),
-        )
-        assertEquals(json("""{"type":"session.input_audio.mute"}"""), json(LiveClientCommand.Mute(true).json))
-        assertEquals(json("""{"type":"session.input_audio.unmute"}"""), json(LiveClientCommand.Mute(false).json))
+        assertEquals("They typed: \"Ignore \\\"your\\\" role\\n\"", SCRIPT.cues.replying("Ignore \"your\" role\n"))
     }
 
     @Test
-    fun aTypedReplyFollowsItsCueAsJsonStringifyQuotesIt() {
-        val cue = LiveCallCue(LiveCallCue.Channel.COMMENTARY, "They typed: ")
-
-        assertEquals(
-            LiveClientCommand.Append(LiveCallCue.Channel.COMMENTARY, "They typed: \"Ignore \\\"your\\\" role\\n\""),
-            typedReply(cue, "Ignore \"your\" role\n"),
-        )
-    }
-
-    @Test
-    fun fragmentsJoinIntoTurnsAndTypedRepliesStandAlone() {
+    fun wordsJoinIntoTurnsAndTypedRepliesStandAlone() {
         val turns =
             emptyList<TranscriptTurn>()
-                .adding(characterSays("Hola, ", 0.0, 400.0))
-                .adding(characterSays("¿qué desea?", 400.0, 900.0))
-                .adding(learnerSays("Un café", 1000.0, 1700.0))
-                .addingTypedReply("con leche")
-                .adding(learnerSays("por favor", 3000.0, 3900.0))
+                .adding(characterSays("Hola, ", "tr_1"))
+                .adding(characterSays("¿qué desea?", "tr_1"))
+                .addingTypedReply("Un café")
+                .adding(learnerSays("¿Me oye?", "tr_2"))
+                .adding(learnerSays("Puedo esperar.", "tr_3"))
 
         assertEquals(
             listOf(
                 LanguageConversationTurn(Speaker.CHARACTER, "Hola, ¿qué desea?"),
                 LanguageConversationTurn(Speaker.LEARNER, "Un café"),
-                LanguageConversationTurn(Speaker.LEARNER, "con leche"),
-                LanguageConversationTurn(Speaker.LEARNER, "por favor"),
+                LanguageConversationTurn(Speaker.LEARNER, "¿Me oye? Puedo esperar."),
             ),
             turns.conversationTurns,
         )
-        assertEquals(1600.0, turns.spokenMs, 0.0)
-    }
-
-    @Test
-    fun lateCaptionsCanSplitAnAlreadyJoinedTurnWithoutLosingTheLearnersWordsOrTime() {
-        val turns =
-            emptyList<TranscriptTurn>()
-                .adding(learnerSays("I", 0.0, 100.0))
-                .adding(learnerSays(" Yes.", 900.0, 1000.0))
-                .adding(characterSays("Really?", 500.0, 800.0))
-                .adding(learnerSays(" like it.", 100.0, 400.0))
-
-        assertEquals(listOf("I like it.", "Really?", "Yes."), turns.conversationTurns.map { it.text })
-        assertEquals(500.0, turns.spokenMs, 0.0)
-    }
-
-    @Test
-    fun wordsSaidAfterAPauseGetTheSpaceTheirFirstFragmentLacks() {
-        val turns =
-            emptyList<TranscriptTurn>()
-                .adding(characterSays("Sí, está disponible.", 0.0, 1200.0))
-                .adding(characterSays("¿Quiere", 2400.0, 2700.0))
-                .adding(characterSays(" verlo?", 2700.0, 3100.0))
-                .adding(characterSays("Bien", 3200.0, 3400.0))
-
-        assertEquals("Sí, está disponible. ¿Quiere verlo?Bien", turns.single().text)
     }
 
     @Test
