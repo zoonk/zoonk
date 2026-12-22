@@ -4,9 +4,9 @@ import com.zoonk.api.models.LanguageConversationObjectiveCheck
 import com.zoonk.api.models.LanguageConversationSetup
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
-import com.zoonk.api.models.LiveCallCue
 import com.zoonk.api.models.LiveCallCues
 import com.zoonk.api.models.LiveCallScript
+import com.zoonk.api.models.LiveCallSdpResponse
 import com.zoonk.api.models.LiveCallTiming
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
@@ -14,18 +14,17 @@ import kotlin.time.Instant
 
 val CONNECTION: UUID = UUID.fromString("00000000-0000-4000-8000-000000000001")
 
-private fun commentary(text: String) = LiveCallCue(LiveCallCue.Channel.COMMENTARY, text)
+val ANSWER = LiveCallSdpResponse(protocol = LiveCallSdpResponse.Protocol.GEMINI_LIVE, sdp = "answer")
 
 /** The server's cues for a call, each named by what it asks, and its timings. */
 val SCRIPT =
     LiveCallScript(
         cues =
             LiveCallCues(
-                checkIn = commentary("Check in"),
-                goodbye = commentary("Say goodbye"),
-                noBackend = LiveCallCue(LiveCallCue.Channel.THINKING, "Nothing to look up"),
-                opening = commentary("Open the call"),
-                typedReply = commentary("They typed: "),
+                checkIn = "Check in",
+                goodbye = "Say goodbye",
+                opening = "Open the call",
+                typedReply = "They typed: ",
             ),
         timing =
             LiveCallTiming(
@@ -34,13 +33,12 @@ val SCRIPT =
                 checkInMs = 25_000,
                 goodbyeQuietMs = 3000,
                 goodbyeRetryMs = 8000,
-                openingRetryMs = 5000,
                 quietGoodbyeMs = 50_000,
                 quietHintMs = 12_000,
             ),
     )
 
-/** [talkSeconds] of talk, then the server hangs up [seconds] after the answer; [continuesCall] when the call dropped and was called again. */
+/** [talkSeconds] of talk, then the hard stop [seconds] after the answer; [continuesCall] when the call dropped and was called again. */
 fun setup(
     talkSeconds: Long = 300,
     seconds: Long = talkSeconds + 45,
@@ -55,35 +53,37 @@ fun setup(
     seconds = seconds,
     sessionUrl = "",
     talkSeconds = talkSeconds,
-    voice = "marin",
 )
 
 fun learnerSays(
     text: String,
-    startMs: Double,
-    endMs: Double,
-) = LiveServerEvent.Transcript(Speaker.LEARNER, text, startMs, endMs)
+    transcriptId: String = "learner",
+    startMs: Long? = null,
+) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text, startMs)
 
 fun characterSays(
     text: String,
-    startMs: Double = 0.0,
-    endMs: Double = 0.0,
-) = LiveServerEvent.Transcript(Speaker.CHARACTER, text, startMs, endMs)
+    transcriptId: String = "character",
+    startMs: Long? = null,
+) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text, startMs)
 
 class FakeTransport(
     val microphone: Boolean,
     private val signals: LiveCallSignals,
 ) : LiveCallTransport {
-    fun onEvent(event: LiveServerEvent) = signals.onEvent(event)
+    fun onEvent(event: LiveCallEvent) = signals.onEvent(event)
 
     fun onLost() = signals.onLost()
 
-    /** The learner's microphone hearing them for one sample. */
-    fun voice() = signals.onVoice()
+    /** One sample of the learner's microphone. */
+    fun sample(voiced: Boolean = true) = signals.onSample(voiced)
 
-    val sent = mutableListOf<LiveClientCommand>()
-    var answer: String? = null
-    var silenced = false
+    /** Every text the call sent, [instructed] ones included. */
+    val sent = mutableListOf<String>()
+    val instructed = mutableListOf<String>()
+    var answer: LiveCallSdpResponse? = null
+    var muted = false
+        private set
     var closed = false
 
     /** The channel closing with a lost connection: it takes nothing. */
@@ -91,41 +91,38 @@ class FakeTransport(
 
     override suspend fun makeOffer(): String = "offer"
 
-    override suspend fun accept(answer: String) {
+    override suspend fun accept(answer: LiveCallSdpResponse) {
         this.answer = answer
     }
 
-    override fun send(command: LiveClientCommand): Boolean {
+    override fun say(text: String): Boolean {
         if (refusing) return false
-        sent += command
+        sent += text
         return true
     }
 
-    override fun silence() {
-        silenced = true
+    override fun instruct(text: String): Boolean {
+        if (!say(text)) return false
+        instructed += text
+        return true
+    }
+
+    override fun setMuted(muted: Boolean) {
+        this.muted = muted
     }
 
     override fun close() {
         closed = true
     }
-
-    val appended get() = sent.filterIsInstance<LiveClientCommand.Append>()
-
-    /** What was said aloud, with the event id goodbyes carry. */
-    val commentary get() = appended.filter { it.channel == LiveCallCue.Channel.COMMENTARY }
-
-    val instructions get() = appended.filter { it.channel == LiveCallCue.Channel.INSTRUCTIONS }.map { it.content }
-
-    val thinking get() = appended.filter { it.channel == LiveCallCue.Channel.THINKING }
 }
 
 class FakeCallClient : LiveCallClient {
     var reservations = ArrayDeque<CallReservation>(listOf(CallReservation.Ready(setup())))
-    val connects = mutableListOf<Boolean>()
+    var connects = 0
+        private set
     val redeemed = mutableListOf<Pair<UUID, String>>()
     val offeredTurns = mutableListOf<List<LanguageConversationTurn>>()
     val ended = mutableListOf<UUID>()
-    var endAnswers = ArrayDeque<Boolean?>()
     val checks = mutableListOf<List<LanguageConversationTurn>>()
     val checkedConnections = mutableListOf<UUID>()
     var check: (
@@ -140,12 +137,9 @@ class FakeCallClient : LiveCallClient {
     /** Holds every objective check until completed. */
     var checkGate: CompletableDeferred<Unit>? = null
 
-    /** Holds every hangup until completed. */
-    var endGate: CompletableDeferred<Unit>? = null
-
-    override suspend fun connect(takeover: Boolean): CallReservation {
-        connects += takeover
-        connectGates[connects.size]?.await()
+    override suspend fun connect(): CallReservation {
+        connects += 1
+        connectGates[connects]?.await()
         return reservations.removeFirstOrNull() ?: CallReservation.Failed
     }
 
@@ -153,16 +147,14 @@ class FakeCallClient : LiveCallClient {
         connectionId: UUID,
         offer: String,
         turns: List<LanguageConversationTurn>,
-    ): String {
+    ): LiveCallSdpResponse {
         redeemed += connectionId to offer
         offeredTurns += turns
-        return "answer"
+        return ANSWER
     }
 
-    override suspend fun end(connectionId: UUID): Boolean? {
+    override suspend fun end(connectionId: UUID) {
         ended += connectionId
-        endGate?.await()
-        return if (endAnswers.isEmpty()) false else endAnswers.removeFirst()
     }
 
     override suspend fun checkObjectives(

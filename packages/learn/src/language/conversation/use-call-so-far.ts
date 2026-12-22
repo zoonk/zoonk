@@ -51,13 +51,14 @@ export function useCallSoFar({
   );
 
   const carry = useCallback(
-    ({ live, metLabels }: { live: boolean; metLabels: string[] }) =>
+    ({ live, metLabels, spokenMs }: { live: boolean; metLabels: string[]; spokenMs: number }) =>
       carryCallSoFar({
         before: before.current,
         connectionId: getConnectionId(),
         examCuesSent: examCuesSent.current,
         live,
         metLabels,
+        spokenMs,
         turns: turnsRef.current,
       }),
     [getConnectionId, turnsRef],

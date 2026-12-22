@@ -2,6 +2,7 @@
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { renameShownTask } from "@/lib/http/refresh-stale-pages";
 import { type CallOrigin, callHref } from "@/lib/language/call-href";
 import { runWhenIdle } from "@/lib/run-when-idle";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
@@ -183,7 +184,7 @@ export function CallClient({
             `/conversation/${conversation.id}`,
           );
 
-          globalThis.history.replaceState(null, "", `${path}?from=${from}`);
+          renameShownTask(`${path}?from=${from}`);
         }
 
         return { status: "ready" };

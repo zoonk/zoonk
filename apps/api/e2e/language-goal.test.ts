@@ -324,9 +324,7 @@ test.describe("Language goal API", () => {
 
     expect(await history()).toStrictEqual({ items: [], nextCursor: null });
 
-    const reserved = await apiContext.post(
-      `/v1/language-conversations/${conversationId}/connections`,
-    );
+    const reserved = await apiContext.post(`/v1/language-conversations/${conversationId}/calls`);
 
     expect(reserved.status()).toBe(201);
 
@@ -357,7 +355,7 @@ test.describe("Language goal API", () => {
     expect(await history()).toMatchObject({ items: [{ conversationId }] });
 
     const [reconnect, lateCheck] = await Promise.all([
-      apiContext.post(`/v1/language-conversations/${conversationId}/connections`),
+      apiContext.post(`/v1/language-conversations/${conversationId}/calls`),
       apiContext.post(checks, { data: { connectionId: setup.connectionId, turns } }),
     ]);
 
@@ -390,7 +388,7 @@ test.describe("Language goal API", () => {
       where: { id: oldCall },
     });
 
-    const reopened = await apiContext.post(`/v1/language-conversations/${oldCall}/connections`);
+    const reopened = await apiContext.post(`/v1/language-conversations/${oldCall}/calls`);
 
     expect(reopened.status()).toBe(201);
 
@@ -398,13 +396,13 @@ test.describe("Language goal API", () => {
 
     const released = await apiContext.post(reopenedSetup.sessionUrl.replace(/\/sdp$/u, "/end"));
 
-    expect(released.status()).toBe(200);
+    expect(released.status()).toBe(204);
 
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 30, userId: user.id });
 
     const nextCall = await start();
 
-    const whole = await apiContext.post(`/v1/language-conversations/${await start()}/connections`);
+    const whole = await apiContext.post(`/v1/language-conversations/${await start()}/calls`);
 
     expect(whole.status()).toBe(201);
 
@@ -414,7 +412,7 @@ test.describe("Language goal API", () => {
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
     ).resolves.toMatchObject({ heldSeconds: FREE_CALL_SECONDS });
 
-    const replacing = await apiContext.post(`/v1/language-conversations/${nextCall}/connections`);
+    const replacing = await apiContext.post(`/v1/language-conversations/${nextCall}/calls`);
 
     expect(replacing.status()).toBe(201);
 
@@ -423,7 +421,7 @@ test.describe("Language goal API", () => {
     ).resolves.toMatchObject({ costMicros: 0, state: "ended" });
 
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 90, userId: user.id });
-    const limited = await apiContext.post(`/v1/language-conversations/${nextCall}/connections`);
+    const limited = await apiContext.post(`/v1/language-conversations/${nextCall}/calls`);
 
     expect(limited.status()).toBe(429);
 

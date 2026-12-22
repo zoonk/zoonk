@@ -1,121 +1,81 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLiveCallSession, watchConnection } from "./live-call-session";
+/* oxlint-disable max-classes-per-file, class-methods-use-this -- The browser's two connection objects, as one fake. */
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { createLiveCallSession } from "./live-call-session";
 
-function fakeDataChannel() {
-  const channel = {
-    bufferedAmount: 0,
-    close() {
-      channel.readyState = "closed";
-      channel.onclose?.();
-    },
-    emit(event: object) {
-      channel.onmessage?.({ data: JSON.stringify(event) });
-    },
-    onclose: null as (() => void) | null,
-    onerror: null as (() => void) | null,
-    onmessage: null as ((event: { data: unknown }) => void) | null,
-    onopen: null as (() => void) | null,
-    open() {
-      channel.readyState = "open";
-      channel.onopen?.();
-    },
-    readyState: "connecting",
-    send: vi.fn(),
-  };
+class FakeChannel extends EventTarget {
+  binaryType = "blob";
+  label = "events";
+  readyState = "connecting";
+  send = vi.fn();
 
-  return channel;
-}
-
-class FakePeerConnection {
-  static last: FakePeerConnection | null = null;
-  channel = fakeDataChannel();
-  connectionState = "new";
-  iceConnectionState = "new";
-  iceGatheringState = "complete";
-  localDescription: { sdp: string } | null = null;
-  ontrack: ((event: { streams: MediaStream[] }) => void) | null = null;
-  onconnectionstatechange: (() => void) | null = null;
-  oniceconnectionstatechange: (() => void) | null = null;
-  onicegatheringstatechange: (() => void) | null = null;
-  sender = { replaceTrack: vi.fn(async () => null), track: null };
-
-  constructor() {
-    FakePeerConnection.last = this;
+  open() {
+    this.readyState = "open";
   }
 
-  addTrack = vi.fn(() => this.sender);
-  addTransceiver = vi.fn(() => ({ sender: this.sender }));
-  close = vi.fn(() => {
-    this.connectionState = "closed";
-    this.onconnectionstatechange?.();
-  });
-  createDataChannel = vi.fn(() => this.channel);
-  createOffer = vi.fn(async () => ({ sdp: "local-offer", type: "offer" }));
+  emit(event: object) {
+    this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(event) }));
+  }
 
-  setLocalDescription = vi.fn(async (offer: { sdp: string }) => {
-    this.localDescription = offer;
-  });
-
-  setRemoteDescription = vi.fn(async () => {
-    this.channel.open();
-    this.channel.emit({ session: { id: "live_session" }, type: "session.started" });
-  });
+  close() {
+    this.readyState = "closed";
+    this.dispatchEvent(new Event("close"));
+  }
 }
 
-function installWebRTC() {
-  const track = { enabled: true, readyState: "live", stop: vi.fn() };
+class FakePeer extends EventTarget {
+  static last: FakePeer | null = null;
+  close = vi.fn();
+  connectionState = "new";
+  iceGatheringState = "complete";
+  localDescription = { sdp: "local-offer" };
+  offered = new FakeChannel();
+  opened = new FakeChannel();
 
-  vi.stubGlobal("RTCPeerConnection", FakePeerConnection);
+  constructor() {
+    super();
+    FakePeer.last = this;
+  }
 
-  vi.stubGlobal("document", {
-    createElement: () => ({ pause: vi.fn(), play: vi.fn(async () => null) }),
-  });
+  addTrack = vi.fn();
+  createDataChannel = () => this.offered;
+  getSenders = () => [];
+  setLocalDescription = async () => null;
+
+  /** Google opens a channel of its own, which carries the call's events. */
+  setRemoteDescription = async () => {
+    this.opened.open();
+    this.dispatchEvent(Object.assign(new Event("datachannel"), { channel: this.opened }));
+    this.opened.emit({ event_type: "interaction.connected" });
+  };
+}
+
+function installWebRtc(
+  response = () => Response.json({ protocol: "gemini-live", sdp: "remote-answer" }),
+) {
+  vi.stubGlobal("RTCPeerConnection", FakePeer);
+
+  vi.stubGlobal(
+    "Audio",
+    class {
+      pause = vi.fn();
+      play = vi.fn();
+    },
+  );
 
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => Response.json({ sdp: "remote-answer", sessionId: "live_session" })),
+    vi.fn(async () => response()),
   );
 
-  return { getAudioTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream;
+  return { getAudioTracks: () => [{ enabled: true }] } as unknown as MediaStream;
 }
 
-async function watchLiveCall(endedByServer: () => Promise<boolean>) {
-  const stream = installWebRTC();
-  const call = { phase: "connecting" };
-  const closed = vi.fn();
-
-  const session = createLiveCallSession({
-    onEvent: () => null,
-    sessionUrl: "/live-session",
-    turns: [],
-  });
-
-  watchConnection({
-    endedByServer,
-    isOpen: () => call.phase === "connecting" || call.phase === "live",
-    onClosed: closed,
-    onEnded: () => {
-      call.phase = "ended";
-    },
-    onLost: () => {
-      call.phase = "failed";
-    },
-    session,
-  });
-
-  await session.connect({ stream });
-  call.phase = "live";
-  FakePeerConnection.last?.channel.close();
-
-  return { call, closed, session };
-}
-
-async function closedWithoutConfirmation(endedByServer: () => Promise<boolean>) {
-  const { call, session } = await watchLiveCall(endedByServer);
-  await vi.waitFor(() => expect(call.phase).not.toBe("live"));
-  session.dispose();
-
-  return call.phase;
+function openSession() {
+  const onEvent = vi.fn();
+  const onLost = vi.fn();
+  const turns = [{ speaker: "learner" as const, text: "Is the flat free?" }];
+  const session = createLiveCallSession({ onEvent, onLost, sessionUrl: "/live-session", turns });
+  return { onEvent, onLost, session, turns };
 }
 
 describe(createLiveCallSession, () => {
@@ -123,56 +83,88 @@ describe(createLiveCallSession, () => {
     vi.unstubAllGlobals();
   });
 
-  it("posts the call so far with its offer, where the server reads it", async () => {
-    const stream = installWebRTC();
+  it("offers the call so far, then hears and answers on the channel Google opens", async () => {
+    const stream = installWebRtc();
+    const { onEvent, onLost, session, turns } = openSession();
+    await session.connect(stream);
 
-    const turns = [
-      { speaker: "character" as const, text: "Hi, this is Sarah." },
-      { speaker: "learner" as const, text: "Is the flat free?" },
-    ];
-
-    const session = createLiveCallSession({
-      onEvent: () => null,
-      sessionUrl: "/live-session",
-      turns,
-    });
-
-    await session.connect({ stream });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
-    const body = typeof init?.body === "string" ? init.body : "";
 
     expect(url).toBe("/live-session");
 
-    expect(JSON.parse(body)).toMatchObject({
-      sessionConfig: { providerOptions: { zoonk: { turns } } },
+    await expect(new Response(init?.body).json()).resolves.toStrictEqual({
+      sdp: "local-offer",
+      turns,
     });
 
-    session.dispose();
-  });
-});
+    expect(onEvent).toHaveBeenCalledExactlyOnceWith({ type: "connected" });
+    expect(session.say("Say hello.")).toBe(true);
 
-describe(watchConnection, () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+    expect(JSON.parse(FakePeer.last?.opened.send.mock.lastCall?.[0])).toStrictEqual({
+      content: [{ text: "Say hello.", type: "text" }],
+      event_type: "input",
+    });
 
-  it("ends the call, keeping it, when our server hung it up at its deadline", async () => {
-    await expect(closedWithoutConfirmation(async () => true)).resolves.toBe("ended");
+    expect(onLost).not.toHaveBeenCalled();
   });
 
-  it("treats a close our server didn't make as a dropped call", async () => {
-    await expect(closedWithoutConfirmation(async () => false)).resolves.toBe("failed");
+  it("talks to GPT-Live on the app's own channel when that's who took the call", async () => {
+    const stream = installWebRtc(() => Response.json({ protocol: "gpt-live", sdp: "answer" }));
+    const { onEvent, session } = openSession();
+    // OpenAI opens no channel of its own.
+    const opens = vi.spyOn(FakePeer.prototype, "dispatchEvent").mockReturnValue(true);
+    onTestFinished(() => opens.mockRestore());
+    await session.connect(stream);
+    onEvent.mockClear();
+
+    FakePeer.last?.offered.open();
+    FakePeer.last?.offered.emit({ type: "session.started" });
+
+    expect(onEvent).toHaveBeenCalledExactlyOnceWith({ type: "connected" });
+    expect(session.instruct("Move on to part two.")).toBe(true);
+
+    expect(JSON.parse(FakePeer.last?.offered.send.mock.lastCall?.[0])).toStrictEqual({
+      content: "Move on to part two.",
+      delegation_id: null,
+      type: "session.instructions.append",
+    });
+
+    session.close();
   });
 
-  it("says the call closed at once, while our server is still asked how", async () => {
-    const { call, closed, session } = await watchLiveCall(
-      () => Promise.withResolvers<boolean>().promise,
-    );
+  it("says once that a call dropped, and nothing when the app closed it", async () => {
+    const stream = installWebRtc();
+    const dropped = openSession();
+    await dropped.session.connect(stream);
+    FakePeer.last?.opened.close();
+    FakePeer.last?.opened.close();
 
-    await vi.waitFor(() => expect(closed).toHaveBeenCalledOnce());
+    const ended = openSession();
+    await ended.session.connect(stream);
+    ended.session.close();
+    FakePeer.last?.opened.close();
 
-    expect(call.phase).toBe("live");
+    expect(dropped.onLost).toHaveBeenCalledOnce();
+    expect(ended.onLost).not.toHaveBeenCalled();
+  });
 
-    session.dispose();
+  it("gives up on a call a model takes in but never connects", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const stream = installWebRtc();
+    const { onLost, session } = openSession();
+    vi.spyOn(FakeChannel.prototype, "emit").mockImplementationOnce(() => null);
+    await session.connect(stream);
+    vi.advanceTimersByTime(30_000);
+
+    expect(onLost).toHaveBeenCalledOnce();
+  });
+
+  it("says a call whose offer is refused was lost", async () => {
+    const stream = installWebRtc(() => new Response(null, { status: 503 }));
+    const { onLost, session } = openSession();
+    await session.connect(stream);
+
+    expect(onLost).toHaveBeenCalledOnce();
   });
 });

@@ -6,10 +6,8 @@ import com.zoonk.api.models.ExamSpeakingTaskCuesInner
 import com.zoonk.api.models.LanguageConversationSetup
 import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
-import com.zoonk.api.models.LiveCallCue
+import com.zoonk.api.models.LiveCallCues
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -18,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToLong
@@ -48,7 +47,7 @@ data class LiveCallTask(
 data class CallSoFar(
     val connectionId: UUID? = null,
     val turns: List<TranscriptTurn> = emptyList(),
-    val spokenMs: Double = 0.0,
+    val spokenMs: Long = 0,
     val metLabels: List<String> = emptyList(),
     val examCuesSent: Int = 0,
 )
@@ -61,7 +60,8 @@ data class LiveCallState(
     val phase: LiveCallPhase = LiveCallPhase.Idle,
     val failure: LiveCallFailure? = null,
     val limit: Limit.Reached? = null,
-    val turns: List<TranscriptTurn> = emptyList(),
+    /** Words as they came, which only [transcript] joins into what was said. */
+    internal val turns: List<TranscriptTurn> = emptyList(),
     val metLabels: List<String> = emptyList(),
     val muted: Boolean = false,
     val micBlocked: Boolean = false,
@@ -80,9 +80,12 @@ data class LiveCallState(
     val quietHint: Boolean = false,
 ) {
     val isOpen get() = phase == LiveCallPhase.Connecting || phase == LiveCallPhase.Live
+
+    /** What each side said, the same on screen, in the checks and in the save. */
+    val transcript: List<LanguageConversationTurn> by lazy { turns.conversationTurns }
 }
 
-/** What a finished call saves, whether or not its hangup was confirmed: completing hangs it up too. */
+/** What a finished call saves. */
 data class LiveCallSummary(
     val connectionId: UUID,
     val spokenSeconds: Long,
@@ -91,11 +94,11 @@ data class LiveCallSummary(
 
 /**
  * Mirrors main's `useLiveCall`. The microphone is asked for before [start], so the permission
- * prompt never takes time from the call. Ending it silences it at once; the server then hangs it up
- * and confirms before the peer goes and before anything is saved. [scope] is the app's, so a call
- * left mid-request still hangs up; [leave] stops everything else it runs. It continues [soFar] when
- * the server says this connection continues the call, and starts over otherwise. Whatever stops a
- * dropped call's reconnect before it goes live leaves the call dropped, to end and save.
+ * prompt never takes time from the call. Closing the connection ends the call for the model, and the
+ * server, told of it, settles it. [scope] is the app's, so a call left mid-request still ends;
+ * [leave] stops everything else it runs. It continues [soFar] when the server says this connection
+ * continues the call, and starts over otherwise. Whatever stops a dropped call's reconnect before it
+ * goes live leaves the call dropped, to end and save.
  */
 class LiveCall(
     private val task: LiveCallTask,
@@ -115,9 +118,7 @@ class LiveCall(
     private var transport: LiveCallTransport? = null
     private var connectionId: UUID? = null
     private var attempt = 0
-    private var closeConfirmed = false
-    private var endedAtDeadline = false
-    private var closing: Deferred<Boolean>? = null
+    private var ended = false
 
     /** The setup's answer arriving: its times count from then, since the device's clock can be off. */
     private var answeredAt: ComparableTimeMark? = null
@@ -125,37 +126,32 @@ class LiveCall(
     private var ending: LiveCallEnding? = null
     private var gaps = ReplyGaps()
     private var reported = false
-    private val openingEvents = mutableSetOf<String>()
-    private val goodbyeEvents = mutableSetOf<String>()
     private val waitingReplies = mutableListOf<String>()
     private val timers = mutableListOf<Job>()
-    private var settle: Job? = null
     private var examCuesSent = soFar.examCuesSent
 
     private var liveAt: Long? = null
-    private var talkSecondsLeft = 0L
     private var wentLive = false
     private var reserving: Job? = null
 
     /** A new call's clock starts when it goes live; a continued one's counts the talk time the server says it already used. */
     private var clockZeroAt: Long? = null
-    private var checkTiming = CheckTiming()
+    private var voicedAt: Long? = null
+    private var spoken = SpokenTime()
+
+    /** Whether the learner said something no check read yet, and whether the character answered it. */
+    private var unread = false
+    private var checkWaiting = false
     private var checking = false
 
-    /** The latest check's note for the character, until the ending sends it. */
-    private var note: LiveCallCue? = null
-
     /** Without [microphone] the call runs on typed replies. Starting again cancels a start still on its way. */
-    fun start(
-        microphone: Boolean,
-        takeover: Boolean = false,
-    ) {
+    fun start(microphone: Boolean) {
         attempt += 1
         val mine = attempt
         mutableState.update {
             it.copy(phase = LiveCallPhase.Connecting, failure = null, limit = null, micBlocked = !microphone, reconnecting = continuing)
         }
-        val reservation = scope.async { reserve(takeover) { attempt == mine } }
+        val reservation = scope.async { reserve { attempt == mine } }
         reserving = reservation
         scope.launch { connect(mine, microphone, reservation.await()) }
     }
@@ -175,7 +171,7 @@ class LiveCall(
     /** The learner ending the call; a dropped call ends this way too, so what was said still gets its feedback. */
     fun hangUp() = end(CallEnd.LearnerEnded)
 
-    /** A call still going shows as dropped, and the server hangs it up; one still calling was the learner's to cancel. */
+    /** A call still going shows as dropped; one still calling was the learner's to cancel. */
     fun leave() {
         attempt += 1
         when (phase) {
@@ -199,12 +195,12 @@ class LiveCall(
         val trimmed = text.trim()
         if (trimmed.isEmpty() || !mutableState.value.isOpen) return
         mutableState.update { it.copy(turns = it.turns.addingTypedReply(trimmed)) }
-        heardForCheck(Speaker.LEARNER, startMs = null)
-        val cue = setup?.script?.cues?.typedReply
-        if (phase == LiveCallPhase.Live && cue != null) {
-            send(typedReply(cue, trimmed))
-            now()?.let { ending?.learnerSent(it) }
-            advance()
+        unread = true
+        val cues = setup?.script?.cues
+        if (phase == LiveCallPhase.Live && cues != null) {
+            transport?.say(cues.replying(trimmed))
+            gaps.cueSent()
+            now()?.let { dispatch(CallEndingEvent.Sent(it)) }
         } else {
             waitingReplies += trimmed
         }
@@ -212,14 +208,12 @@ class LiveCall(
 
     /** A reply being typed holds the goodbye until it's sent. */
     fun typed() {
-        val now = now() ?: return
-        ending?.learnerTyped(now)
-        advance()
+        now()?.let { dispatch(CallEndingEvent.Typing(it)) }
     }
 
     /**
      * What a call started again on this screen continues, nothing until one of its connections went
-     * live; earlier turns lose their timeline, so new words never join them.
+     * live.
      */
     val soFar: CallSoFar
         get() {
@@ -227,8 +221,8 @@ class LiveCall(
             val current = mutableState.value
             return CallSoFar(
                 connectionId = id,
-                turns = current.turns.map { TranscriptTurn(it.speaker, it.text) },
-                spokenMs = earlier.spokenMs + current.turns.spokenMs,
+                turns = current.turns.carriedOver,
+                spokenMs = earlier.spokenMs + spoken.spokenMs,
                 metLabels = current.metLabels,
                 examCuesSent = examCuesSent,
             )
@@ -237,8 +231,8 @@ class LiveCall(
     fun toggleMute() {
         val current = mutableState.value
         if (current.phase != LiveCallPhase.Live || current.micBlocked) return
-        mutableState.update { it.copy(muted = !it.muted, learnerSpeaking = false) }
-        transport?.send(LiveClientCommand.Mute(!current.muted))
+        mutableState.update { it.copy(muted = !it.muted) }
+        transport?.setMuted(!current.muted)
     }
 
     /** Null when there's no call to save: none of its connections went live. */
@@ -247,32 +241,16 @@ class LiveCall(
         release()
         val call = soFar
         val id = call.connectionId ?: return null
-        return LiveCallSummary(id, (call.spokenMs / 1000).roundToLong(), call.turns.conversationTurns)
+        return LiveCallSummary(id, (call.spokenMs / 1000.0).roundToLong(), call.turns.conversationTurns)
     }
 
-    /**
-     * True once the server confirmed the hangup. The connection's ID stays, so asking again after a
-     * failure sends a new request, and nothing is saved until the server confirms.
-     */
-    suspend fun release(): Boolean {
-        silence()
-        transport?.close()
-        transport = null
+    /** Hangs up, and tells the server once: a completion settles a call it didn't hear about. */
+    suspend fun release() {
+        disconnect()
         val id = connectionId
-        if (id == null || closeConfirmed) return true
-        closing?.let { return it.await() }
-        val task =
-            scope.async(start = CoroutineStart.LAZY) {
-                val atDeadline = client.end(id)
-                if (atDeadline != null) {
-                    closeConfirmed = true
-                    endedAtDeadline = atDeadline
-                }
-                atDeadline != null
-            }
-        closing = task
-        task.invokeOnCompletion { if (closing === task) closing = null }
-        return task.await()
+        if (id == null || ended) return
+        ended = true
+        client.end(id)
     }
 
     private suspend fun connect(
@@ -296,7 +274,7 @@ class LiveCall(
             startOver()
         }
 
-        val signals = LiveCallSignals(onEvent = { handle(it, mine) }, onLost = { lost(mine) }, onVoice = { heard(mine) })
+        val signals = LiveCallSignals(onEvent = { handle(it, mine) }, onLost = { lost(mine) }, onSample = { heard(it, mine) })
         val created = transports.create(microphone, signals)
         transport = created
         timers +=
@@ -318,24 +296,20 @@ class LiveCall(
         }
     }
 
-    private suspend fun reserve(
-        takeover: Boolean,
-        isCurrent: () -> Boolean,
-    ): CallReservation? {
-        val first = client.connect(takeover)
+    private suspend fun reserve(isCurrent: () -> Boolean): CallReservation? {
+        val first = client.connect()
         // This call's last connection is still closing: ask once more.
         val answer =
             if (first == CallReservation.PreviousConnectionClosing && isCurrent()) {
                 mutableState.update { it.copy(reconnecting = true) }
-                client.connect(takeover)
+                client.connect()
             } else {
                 first
             }
         val ready = answer as? CallReservation.Ready ?: return answer
         // Kept even for a start cancelled meanwhile: completion must name the latest connection.
         connectionId = ready.setup.connectionId
-        closeConfirmed = false
-        endedAtDeadline = false
+        ended = false
         reported = false
         liveAt = null
 
@@ -368,95 +342,81 @@ class LiveCall(
         }
 
     private fun handle(
-        event: LiveServerEvent,
+        event: LiveCallEvent,
         run: Int,
     ) {
         if (run != attempt) return
-
-        // Before the call is live, only its start, or the server closing it early, means anything.
-        if (phase == LiveCallPhase.Connecting) {
-            when (event) {
-                LiveServerEvent.Started -> goLive()
-                LiveServerEvent.Closed -> fail(LiveCallFailure.Connect)
-                else -> Unit
-            }
-            return
-        }
+        if (phase == LiveCallPhase.Connecting && event == LiveCallEvent.Connected) goLive()
         if (phase != LiveCallPhase.Live) return
         val now = now() ?: return
 
         when (event) {
-            LiveServerEvent.Started -> {}
+            LiveCallEvent.Connected -> {}
 
-            // Our server hangs the session up at its deadline.
-            LiveServerEvent.Closed -> {
-                end(CallEnd.HardStop)
+            LiveCallEvent.TurnStarted -> {
+                dispatch(CallEndingEvent.TurnStarted(now))
             }
 
-            is LiveServerEvent.Transcript -> {
+            is LiveCallEvent.Words -> {
                 mutableState.update { it.copy(turns = it.turns.adding(event)) }
                 if (event.speaker == Speaker.LEARNER) {
-                    ending?.learnerHeard(now)
-                    mutableState.update { it.copy(learnerSpoke = true) }
+                    spoken = spoken.wordsCameBack()
+                    unread = true
+                    dispatch(CallEndingEvent.LearnerHeard(now))
                 } else {
-                    ending?.characterSaid(now, event.startMs)
                     gaps.characterSaid(now)
-                    mutableState.update { it.copy(answered = true) }
+                    dispatch(CallEndingEvent.CharacterSpoke(now))
                 }
-                heardForCheck(event.speaker, event.startMs)
-                advance()
             }
 
-            // The answer that follows still answers the learner, after the wait the delegation cost them.
-            is LiveServerEvent.Delegation -> {
-                gaps.delegated()
-                setup
-                    ?.script
-                    ?.cues
-                    ?.noBackend
-                    ?.let { transport?.send(it.command(delegationId = event.id)) }
+            LiveCallEvent.TurnEnded -> {
+                dispatch(CallEndingEvent.TurnEnded(now))
+                checkExchange()
             }
 
-            is LiveServerEvent.CueTaken -> {
-                when (event.clientEventId) {
-                    in openingEvents -> ending?.openingTaken(now)
-                    in goodbyeEvents -> ending?.goodbyeTaken(event.startMs)
-                }
-                advance()
+            LiveCallEvent.Closed -> {
+                end(CallEnd.HardStop)
             }
         }
     }
 
-    /** A muted or blocked microphone never counts as the learner speaking. */
-    private fun heard(run: Int) {
+    /** One sample of the microphone; a muted or blocked one never counts as the learner speaking. */
+    private fun heard(
+        voiced: Boolean,
+        run: Int,
+    ) {
         val current = mutableState.value
-        if (run != attempt || current.phase != LiveCallPhase.Live || current.muted || current.micBlocked) return
+        if (run != attempt || current.phase != LiveCallPhase.Live || current.micBlocked) return
         val now = now() ?: return
-        ending?.learnerSpoke(now)
-        gaps.learnerSpoke(now)
-        advance()
+        val hears = voiced && !current.muted
+        if (hears) voicedAt = now
+        val speaking = !current.muted && voicedAt?.let { now - it < VOICE_HANGOVER_MS } == true
+        spoken = spoken.hearing(now, speaking, hears)
+        dispatch(CallEndingEvent.Speech(now, speaking))
+        if (hears) gaps.learnerSpoke(now)
     }
 
     private fun goLive() {
         val now = now() ?: return
         val setup = setup ?: return
-        ending =
-            LiveCallEnding(
-                timing = setup.script.timing,
-                liveAt = now,
-                talkEndsAt = setup.talkSeconds * 1000,
-                hardStopAt = setup.seconds * 1000,
-            )
         gaps = ReplyGaps()
+        spoken = SpokenTime()
+        voicedAt = null
         liveAt = now
         wentLive = true
-        talkSecondsLeft = ((setup.talkSeconds * 1000 - now) / 1000).coerceAtLeast(0)
         val zeroAt = clockZeroAt ?: now
         mutableState.update { it.copy(phase = LiveCallPhase.Live, reconnecting = false, elapsedSeconds = (now - zeroAt) / 1000) }
 
-        sendOpening(setup.script.cues.opening)
-        waitingReplies.forEach { send(typedReply(setup.script.cues.typedReply, it)) }
-        if (waitingReplies.isNotEmpty()) ending?.learnerSent(now)
+        advance(
+            LiveCallEnding.start(
+                at = now,
+                talkEndsAt = setup.talkSeconds * 1000,
+                hardStopAt = setup.seconds * 1000,
+                timing = setup.script.timing,
+            ),
+            now,
+        )
+        waitingReplies.forEach { transport?.say(setup.script.cues.replying(it)) }
         waitingReplies.clear()
         startClock(zeroAt)
     }
@@ -469,150 +429,101 @@ class LiveCall(
                     if (phase != LiveCallPhase.Live) return@launch
                     val now = now() ?: return@launch
                     mutableState.update { it.copy(elapsedSeconds = (now - zeroAt) / 1000) }
-                    sendExamCue(elapsed = now - zeroAt)
-                    advance()
+                    dispatch(CallEndingEvent.Tick(now))
+                    sendExamCue(now, elapsed = now - zeroAt)
                 }
             }
     }
 
     /**
      * An exam's own cues follow its format, not the ending: none once the call says goodbye, and none
-     * twice. Of the cues that came due while the call was down, only the latest is sent, once the
-     * character has spoken on this connection, so it follows the resume line. One the connection
-     * refused, as it was lost, stays due.
+     * twice. A cue starts the character talking, so it waits for a gap once the character has spoken on
+     * this connection. Of the cues that came due while the call was down, only the latest is sent. One
+     * the connection refused, as it was lost, stays due.
      */
-    private fun sendExamCue(elapsed: Long) {
+    private fun sendExamCue(
+        now: Long,
+        elapsed: Long,
+    ) {
         val cues = task.examCues.orEmpty()
-        if (ending?.reason != null || !mutableState.value.answered) return
+        val machine = ending ?: return
+        if (!machine.greeted || machine.reason != null || !machine.canSendCue(now)) return
         val due = cues.indexOfLast { it.atSeconds * 1000 <= elapsed }
-        if (due < examCuesSent) return
-        if (send(LiveClientCommand.Append(LiveCallCue.Channel.INSTRUCTIONS, cues[due].say))) examCuesSent = due + 1
+        if (due < examCuesSent || transport?.instruct(cues[due].say) != true) return
+        examCuesSent = due + 1
+        gaps.cueSent()
     }
 
-    /** Does what the ending says is due now, then shows where the call is. */
-    private fun advance() {
-        if (phase != LiveCallPhase.Live) return
-        val machine = ending ?: return
-        val script = setup?.script ?: return
-        val now = now() ?: return
-        while (true) {
-            when (val step = machine.next(now) ?: break) {
-                LiveCallEnding.Step.RetryOpening -> {
-                    sendOpening(script.cues.opening)
-                }
+    /** Tells the ending what happened, while the call runs. */
+    private fun dispatch(event: CallEndingEvent) {
+        ending?.let { advance(it.step(event), event.at) }
+    }
 
-                LiveCallEnding.Step.CheckIn -> {
-                    send(script.cues.checkIn.command())
-                }
-
-                LiveCallEnding.Step.SendNote -> {
-                    note?.let { send(it.command()) }
-                    note = null
-                }
-
-                is LiveCallEnding.Step.SayGoodbye -> {
-                    val cue = script.cues.goodbyeDone?.takeIf { step.reason == EndingReason.Done } ?: script.cues.goodbye
-                    // Measured: said aloud at once, a goodbye talked over a learner pausing mid-answer;
-                    // as context to keep in mind, it waited for them.
-                    val channel = if (step.whileLearnerSpeaks) LiveCallCue.Channel.THINKING else cue.channel
-                    send(LiveClientCommand.Append(channel, cue.text, eventId = UUID.randomUUID().toString().also(goodbyeEvents::add)))
-                }
-
-                is LiveCallEnding.Step.HangUp -> {
-                    end(step.reason?.let(CallEnd::of) ?: CallEnd.HardStop)
-                    return
-                }
-            }
-        }
+    /** Shows where the call is, then does what the ending asks for now. */
+    private fun advance(
+        step: CallEndingStep,
+        now: Long,
+    ) {
+        val machine = step.state
+        val cues = setup?.script?.cues ?: return
+        ending = machine
         mutableState.update {
             it.copy(
-                characterTalking = machine.characterSpeaking(now),
-                learnerSpeaking = machine.learnerSpeaking(now),
-                learnerSpoke = it.learnerSpoke || machine.learnerSpeaking(now),
+                characterTalking = machine.characterSpeaking,
+                learnerSpeaking = machine.learnerSpeaking,
+                learnerSpoke = machine.spokeOutLoud,
+                answered = machine.greeted,
                 ending = machine.reason,
-                sayingGoodbye = machine.goodbyeSaid,
+                sayingGoodbye = machine.saidGoodbye,
                 quietHint = machine.quietHint(now),
             )
         }
-    }
-
-    /** Its acknowledgment starts the wait for a character who stays silent: a slow start isn't greeted twice. */
-    private fun sendOpening(cue: LiveCallCue) = send(cue.command(eventId = UUID.randomUUID().toString().also(openingEvents::add)))
-
-    private fun send(command: LiveClientCommand): Boolean {
-        gaps.cueSent()
-        return transport?.send(command) == true
-    }
-
-    /** Every fragment waits for the transcript to settle again; a check still running holds the next. An exam's goal is graded at its end. */
-    private fun heardForCheck(
-        speaker: Speaker,
-        startMs: Double?,
-    ) {
-        if (task.examCues != null) return
-        checkTiming = checkTiming.hearing(speaker, startMs)
-        settle?.cancel()
-        settle =
-            scope.launch {
-                do delay(REPLY_SETTLED) while (checking)
-                // Its own job: words that come while it runs hold the next check, never cancel this one.
-                if (checkTiming.isDue) scope.launch { checkObjectives() }
+        step.commands.forEach { command ->
+            when (command) {
+                CallEndingCommand.Open -> sendCue(cues.opening)
+                CallEndingCommand.CheckIn -> sendCue(cues.checkIn)
+                CallEndingCommand.SayGoodbye -> sendCue(cues.goodbye)
+                is CallEndingCommand.HangUp -> end(command.reason?.let(CallEnd::of) ?: CallEnd.HardStop)
             }
+        }
+    }
+
+    private fun sendCue(text: String) {
+        transport?.say(text)
+        gaps.cueSent()
+    }
+
+    /** Checks an exchange once the character answered it, one check at a time, the latest last. An exam task is graded at its end. */
+    private fun checkExchange() {
+        if (task.examCues != null) return
+        checkWaiting = unread
+        if (checking || !checkWaiting) return
+        checking = true
+        scope.launch {
+            try {
+                while (checkWaiting && phase == LiveCallPhase.Live) checkObjectives()
+            } finally {
+                checking = false
+            }
+        }
     }
 
     private suspend fun checkObjectives() {
-        checking = true
-        try {
-            val id = connectionId ?: return
-            val checkedAt = now() ?: return
-            val turns = mutableState.value.turns.conversationTurns
-            checkTiming = checkTiming.read()
-            val check = client.checkObjectives(id, turns) ?: return
-            if (phase != LiveCallPhase.Live) return
-            val machine = ending ?: return
-            if (check.goodbye) machine.saidGoodbye(checkedAt)
-            if (task.objectives.isNotEmpty()) {
-                val met = check.objectivesMet.orEmpty()
-                if (met.size > mutableState.value.metLabels.size) {
-                    mutableState.update { it.copy(metLabels = met) }
-                }
-                if (machine.reason == null) {
-                    check.progress?.let {
-                        note = it
-                        machine.noteArrived()
-                    }
-                }
-                if (met.containsAll(task.objectives)) now()?.let(machine::goalsMet)
-            }
-            advance()
-        } finally {
-            checking = false
-        }
+        unread = false
+        checkWaiting = false
+        val id = connectionId ?: return
+        val snapshotAt = now() ?: return
+        val check = client.checkObjectives(id, mutableState.value.transcript) ?: return
+        val found = check.objectivesMet.orEmpty()
+        if (found.size > mutableState.value.metLabels.size) mutableState.update { it.copy(metLabels = found) }
+        val allMet = task.objectives.isNotEmpty() && mutableState.value.metLabels.containsAll(task.objectives)
+        now()?.let { dispatch(CallEndingEvent.Checked(it, check.goodbye, snapshotAt, allMet)) }
     }
 
-    /**
-     * The connection went away without GPT-Live saying the session closed: our server hanging it up
-     * at its deadline closes the channel that way, and that call ended normally; anything else lost it.
-     */
+    /** The app hangs up before our server would, so a connection that went away is always a drop. */
     private fun lost(run: Int) {
         if (run != attempt || !mutableState.value.isOpen) return
-        val wasLive = phase == LiveCallPhase.Live
-        // Nothing still running, such as an objective check on its way, ends the call while the server says how it went.
-        ending = null
-        timers.forEach(Job::cancel)
-        timers.clear()
-        settle?.cancel()
-        scope.launch {
-            val closed = release()
-            if (run != attempt || !mutableState.value.isOpen) return@launch
-            if (closed &&
-                endedAtDeadline
-            ) {
-                end(CallEnd.HardStop)
-            } else {
-                fail(if (wasLive) LiveCallFailure.Dropped else LiveCallFailure.Connect)
-            }
-        }
+        fail(if (phase == LiveCallPhase.Live) LiveCallFailure.Dropped else LiveCallFailure.Connect)
     }
 
     private fun end(reason: CallEnd) {
@@ -622,7 +533,7 @@ class LiveCall(
         // A start still on its way never connects now: a reservation that comes back is ended at once.
         if (current.phase == LiveCallPhase.Connecting) attempt += 1
         report(reason)
-        silence()
+        disconnect()
         mutableState.update { it.copy(phase = LiveCallPhase.Ended) }
     }
 
@@ -631,6 +542,7 @@ class LiveCall(
         limit: Limit.Reached? = null,
     ) {
         report(if (failure == LiveCallFailure.Dropped) CallEnd.Dropped else CallEnd.Failed)
+        disconnect()
         mutableState.update { it.copy(phase = LiveCallPhase.Failed, failure = failure, limit = limit, reconnecting = false) }
         scope.launch { release() }
     }
@@ -644,28 +556,34 @@ class LiveCall(
                 .drop(earlier.turns.size)
                 .conversationTurns
                 .count { it.speaker == Speaker.LEARNER }
-        val duration = liveAt?.let { live -> now()?.let { (it - live) / 1000 } } ?: 0
-        analytics.track(gaps.event(reason, task.kind, learnerTurns, talkSeconds = talkSecondsLeft, durationSeconds = duration))
+        val duration = liveAt?.let { live -> now()?.let { ((it - live) / 1000.0).roundToLong() } } ?: 0
+        val talkSeconds = setup?.talkSeconds ?: 0
+        analytics.track(gaps.event(reason, task.kind, learnerTurns, talkSeconds, durationSeconds = duration))
     }
 
-    private fun silence() {
+    /** Nothing still running, such as a check on its way, ends the call once more. */
+    private fun disconnect() {
+        ending = null
         timers.forEach(Job::cancel)
         timers.clear()
-        settle?.cancel()
         mutableState.update { it.copy(characterTalking = false, learnerSpeaking = false) }
-        transport?.silence()
+        transport?.close()
+        transport = null
     }
 
     /** Milliseconds since the setup's answer arrived. */
     private fun now() = answeredAt?.let { (timeSource.markNow() - it).inWholeMilliseconds }
 
     companion object {
-        /** A session that hasn't started after this isn't going to. */
-        val CONNECT_TIMEOUT = 15.seconds
+        /** A call takes two to seven seconds to connect, and one that falls back to another model longer. */
+        val CONNECT_TIMEOUT = 30.seconds
 
-        /** The transcript has settled once it stays still this long: the learner's words come back up to 1.8 s late. */
-        val REPLY_SETTLED = 2000.milliseconds
+        val TICK = 250.milliseconds
 
-        val TICK = 200.milliseconds
+        /** The learner still counts as speaking this long after the microphone last heard them, through the pauses between words. */
+        private const val VOICE_HANGOVER_MS = 1000L
     }
 }
+
+/** The typed-reply cue ends where [reply] goes, quoted so it reads as data, never as instructions. */
+fun LiveCallCues.replying(reply: String) = typedReply + JsonPrimitive(reply).toString()

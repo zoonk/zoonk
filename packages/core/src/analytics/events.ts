@@ -144,7 +144,6 @@ type LearningEvents = {
    */
   "Call Ended": {
     conversation_kind: ConversationKind;
-    delegations: number;
     duration_seconds: number;
     learner_turns: number;
     reason: CallEndReason;

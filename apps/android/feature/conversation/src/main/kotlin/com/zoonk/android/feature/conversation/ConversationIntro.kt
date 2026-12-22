@@ -113,7 +113,7 @@ internal fun CallStartActions(
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.titleSmall,
                 )
-                OutlinedButton(onClick = { launcher.start(false) }, modifier = Modifier.focusRequester(message)) {
+                OutlinedButton(onClick = launcher.start, modifier = Modifier.focusRequester(message)) {
                     Text(stringResource(R.string.conversation_try_again))
                 }
             } else {
@@ -136,7 +136,7 @@ internal fun CallStartActions(
         }
         StartCallButton(
             starting = starting,
-            onClick = { launcher.start(false) },
+            onClick = launcher.start,
             modifier = Modifier.barAction(),
             label = label ?: stringResource(R.string.conversation_start),
         )

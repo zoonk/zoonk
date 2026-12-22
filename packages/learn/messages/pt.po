@@ -4792,11 +4792,6 @@ msgid "Your path"
 msgstr "Sua trilha"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "Suas aulas vão aparecer aqui quando seu plano estiver pronto."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "Continuar configuração"
@@ -5582,11 +5577,6 @@ msgid "A short voice call with an AI character, about this unit."
 msgstr "Uma conversa curta por voz com um personagem de IA sobre esta unidade."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "ll0AMp"
-msgid "It ended when you started another call."
-msgstr "Ela terminou quando você começou outra conversa."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
 msgid "This happens sometimes. Try again in a moment."
 msgstr "Isso acontece às vezes. Tente de novo em instantes."
@@ -5617,19 +5607,14 @@ msgid "Writing your feedback…"
 msgstr "Criando seu feedback…"
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "uywYO7"
-msgid "The call is still closing. Try again in a moment."
-msgstr "A conversa ainda está sendo encerrada. Tente de novo em instantes."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "MwxQTf"
 msgid "We couldn’t save the call."
 msgstr "A gente não conseguiu salvar a conversa."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "M52hjU"
-msgid "That call is open in another tab or on another device. Starting this one ends it without feedback."
-msgstr "Essa conversa está aberta em outra aba ou em outro dispositivo. Se você começar esta, a outra termina sem feedback."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá primeiro."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
@@ -5656,12 +5641,6 @@ msgstr "Comece uma nova conversa para continuar praticando."
 msgctxt "ZXosfu"
 msgid "This call has ended"
 msgstr "Esta conversa terminou"
-
-#. Starts this call on this device and ends it in the other tab or device.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "callTakeover"
-msgid "Start here"
-msgstr "Começar aqui"
 
 #: src/language/conversation/call-reply.tsx
 msgctxt "pEugDB"

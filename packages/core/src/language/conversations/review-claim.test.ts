@@ -157,19 +157,6 @@ describe("a completed call's review", () => {
     ).resolves.toMatchObject({ state: "reserved" });
   });
 
-  it("[F5] refuses a completion of a call another call took over", async () => {
-    const call = await connectedCall();
-
-    await prisma.liveCallConnection.update({
-      data: { endReason: "takeover", state: "ended" },
-      where: { id: call.connectionId },
-    });
-
-    await expect(
-      claim({ ...call, userId: call.user.id })(`wrun_${randomUUID()}`),
-    ).resolves.toStrictEqual({ status: "takenOver" });
-  });
-
   it("[F4] keeps the claim for the run that made it on replay, and has any other run join it", async () => {
     const call = await connectedCall();
     const claimFor = claim({ ...call, userId: call.user.id });

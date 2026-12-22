@@ -24,7 +24,10 @@ const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/tasks/language/assess-pronunciation":
         "../../packages/e2e/src/pronunciation-grader.ts",
-      "@zoonk/ai/tasks/language/live-call-session": "../../packages/e2e/src/live-call-provider.ts",
+      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/language/transcribe-speech":
         "../../packages/e2e/src/pronunciation-grader.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",

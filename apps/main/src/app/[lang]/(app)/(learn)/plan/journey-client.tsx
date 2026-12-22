@@ -1,27 +1,18 @@
 "use client";
 
-import {
-  renameGoalAction,
-  setGoalStatusAction,
-} from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
-import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
 import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
-import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { callHref } from "@/lib/language/call-href";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { useTutorPlanDecision } from "@/lib/learn/use-tutor-plan-decision";
-import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
+import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
-import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-planless";
 import {
   type GoalStatusControl,
   JourneyFocus,
@@ -35,91 +26,8 @@ import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-a
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
 import { currentVisit } from "@zoonk/utils/page-visit";
-import { useState } from "react";
+import { useGoalStatus } from "./use-goal-status";
 import { usePlanActions } from "./use-plan-actions";
-
-function useGoalStatus({
-  goalId,
-  status,
-}: {
-  goalId: string;
-  status: GoalStatusControl["status"];
-}): GoalStatusControl {
-  const router = useRouter();
-  const [limited, setLimited] = useState(false);
-
-  return {
-    activeGoals: <LearnGoalMenu activeOnly />,
-    limited,
-    onRename: (displayName) => renameGoalAction(goalId, displayName),
-    onSetStatus: async (next) => {
-      const here = next === "archived" ? openingHere() : stayingHere();
-      const answered = await answerHere(setGoalStatusAction(goalId, next), here);
-
-      if (typeof answered === "string") {
-        return answered === "left" ? null : "failed";
-      }
-
-      const outcome = answered.answer;
-
-      if (next === "active") {
-        setLimited(outcome === "limitReached");
-      }
-
-      if (outcome === "saved" && next === "archived") {
-        router.push("/today");
-      } else if (outcome === "saved") {
-        router.refresh();
-      }
-
-      return outcome;
-    },
-    status,
-  };
-}
-
-type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
-
-export function JourneySetupClient({
-  goalId,
-  goalStatus,
-  goalTitle,
-  stage,
-}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
-  const status = useGoalStatus({ goalId, status: goalStatus });
-
-  return (
-    <JourneySetup
-      stage={stage}
-      continueHref={`/start/${goalId}`}
-      goalStatus={status}
-      goalTitle={goalTitle}
-    />
-  );
-}
-
-/** "Try again" starts the run only on the learner's tap. */
-export function JourneyBuildingClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
-  const router = useRouter();
-  const status = useGoalStatus({ goalId, status: goalStatus });
-
-  const run = useWorkflowRun({
-    generationId: null,
-    kind: "curriculum",
-    onReady: () => router.refresh(),
-    readGenerationId: () => readGoalGenerationId(goalId),
-    restart: () => retryGenerationAction(goalId),
-  });
-
-  return (
-    <JourneyBuilding
-      goalStatus={status}
-      goalTitle={goalTitle}
-      onRefresh={() => router.refresh()}
-      run={run}
-    />
-  );
-}
 
 type JourneyScreenProps = React.ComponentProps<typeof JourneyScreen>;
 

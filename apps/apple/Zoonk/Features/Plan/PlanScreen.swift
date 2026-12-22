@@ -5,6 +5,7 @@ struct PlanScreen: View {
     ShownGoalPage { goal in
       GoalPlanView(goal: goal)
     }
+    .hostsRevealStart()
     .barTitleAfterHero(
       String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
   }
@@ -15,6 +16,7 @@ private struct GoalPlanView: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var store
+  @Environment(\.revealStart) private var revealStart
 
   let goal: LearnerGoal
 
@@ -24,7 +26,7 @@ private struct GoalPlanView: View {
     let standing = store.standing(goalId: goal.id)
 
     Group {
-      if goal.isSettingUp {
+      if goal.isSettingUp || revealStart?.keepsReveal == true {
         PlanSetupLeft(goal: goal)
           .modifier(GoalOptionsToolbar(goal: goal))
       } else if goal.kind == .language {
@@ -117,12 +119,14 @@ func daysLeftText(_ days: Int, estimated: Bool) -> (shown: String, spoken: Strin
   )
 }
 
-/// Main's planless stages for a goal in setup: a test left halfway leads back to it, and otherwise
-/// the goal's name over the line its plan will fill, with the way back to setup. Never an error or
-/// a wait, whatever its build's lookup says. Paused, the bar resumes it.
+/// Main's planless stages for a goal in setup: a test left halfway leads back to it, a ready plan
+/// shows its reveal as Today does, and otherwise the goal's name over the line its plan will fill,
+/// with the way back to setup. Never an error or a wait, whatever its build's lookup says. Paused,
+/// the bar resumes it.
 private struct PlanSetupLeft: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(AppRouter.self) private var router
+  @Environment(\.revealStart) private var revealStart
 
   let goal: LearnerGoal
 
@@ -133,11 +137,22 @@ private struct PlanSetupLeft: View {
       if goal.status != .paused, let test = setup.value?.returningTest {
         testLeft(test)
           .lonePage()
+      } else if goal.status == .active, let view = setup.value, showsReveal(view) {
+        PlanStep(view: view, offersTailor: view.canTailor, pageTitle: Self.title)
       } else {
         inSetup
       }
     }
     .loads(setup, refreshable: false)
+  }
+
+  private static var title: LocalizedStringResource {
+    LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")
+  }
+
+  private func showsReveal(_ view: GoalOnboarding) -> Bool {
+    revealStart?.keepsReveal == true
+      || (view.planReadiness.ready && !view.planRevealed && view.required.isEmpty)
   }
 
   /// Main's `JourneyInSetup`.
@@ -160,8 +175,7 @@ private struct PlanSetupLeft: View {
   private var setupLine: some View {
     ZoonkList {
       Section {
-        PageHeader(
-          LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab"))
+        PageHeader(Self.title)
       }
       .sectionSpacing(0)
 
@@ -171,18 +185,9 @@ private struct PlanSetupLeft: View {
           ComingPlanLine()
             .frame(maxWidth: 384, alignment: .leading)
 
-          VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: goal.displayName)
-              .typeStyle(.section)
-              .accessibilityAddTraits(.isHeader)
-
-            Text(
-              "Your lessons show here once your plan is ready.", tableName: "Plan",
-              comment: "On the Plan of a goal still in setup, under the goal's name"
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-          }
+          Text(verbatim: goal.displayName)
+            .typeStyle(.section)
+            .accessibilityAddTraits(.isHeader)
         }
       }
       .listRowSeparator(.hidden)
