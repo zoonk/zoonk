@@ -70,20 +70,58 @@ function openToAny(schemas: Node, value: unknown): Node {
   };
 }
 
-/** `unknownValues` names a field (`Exam.stage`) or a union (`TutorToolOffer`). */
-function markUnknownValues(contract: Node, unknownValues: string[]) {
-  const schemas = schemasIn(contract);
+/** `value` with what's at `path` open to any value, or undefined when it has no such field. */
+function openAt(schemas: Node, value: unknown, path: string[]): Node | undefined {
+  if (path.length === 0) {
+    return openToAny(schemas, value);
+  }
 
-  for (const entry of unknownValues) {
-    const [name = "", key] = entry.split(".");
-    const schema = schemas[name];
+  const schema = resolvedIn(schemas, value);
+  const [key = "", ...rest] = path;
+  const { properties } = schema;
 
-    if (isNode(schema) && key === undefined) {
-      schemas[name] = openToAny(schemas, schema);
-    } else if (isNode(schema) && key && isNode(schema.properties) && schema.properties[key]) {
-      schema.properties[key] = openToAny(schemas, schema.properties[key]);
+  if (isNode(properties) && properties[key] !== undefined) {
+    const opened = openAt(schemas, properties[key], rest);
+    return opened && { ...schema, properties: { ...properties, [key]: opened } };
+  }
+
+  for (const inner of ["items", "additionalProperties"]) {
+    const opened = isNode(schema[inner]) ? openAt(schemas, schema[inner], path) : undefined;
+
+    if (opened) {
+      return { ...schema, [inner]: opened };
     }
   }
+
+  for (const list of ["allOf", "anyOf", "oneOf"]) {
+    const parts: unknown[] = Array.isArray(schema[list]) ? schema[list] : [];
+    const opened = parts.map((part) => openAt(schemas, part, path));
+
+    if (opened.some(Boolean)) {
+      return { ...schema, [list]: parts.map((part, index) => opened[index] ?? part) };
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * `unknownValues` names a union (`TutorToolOffer`) or a field, through any lists on the way (`Checkpoint.questions.format`).
+ * Returns the names the contract doesn't have.
+ */
+export function markUnknownValues(contract: Node, unknownValues: string[]): string[] {
+  const schemas = schemasIn(contract);
+
+  return unknownValues.filter((entry) => {
+    const [name = "", ...path] = entry.split(".");
+    const opened = isNode(schemas[name]) ? openAt(schemas, schemas[name], path) : undefined;
+
+    if (opened) {
+      schemas[name] = opened;
+    }
+
+    return !opened;
+  });
 }
 
 /** The operations of `contract` that stream events, with the schema of one. */

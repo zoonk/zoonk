@@ -1,5 +1,13 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { calls, contractChanges, question, sourceWords } from "./contract-changes.mts";
+import { z } from "zod";
+import {
+  calls,
+  contractChanges,
+  markUnknownValues,
+  question,
+  sourceWords,
+} from "./contract-changes.mts";
 
 const stage = { enum: ["dayBefore", "examDay"], type: "string" };
 
@@ -403,5 +411,66 @@ describe("An operation counts", () => {
     expect(calls(pieces, change)).toBe(true);
     expect(question(change)).toBe("operation removed");
     expect(calls(sourceWords("api.client().getMock(id)"), change)).toBe(false);
+  });
+});
+
+function checkpoint(formats: string[]) {
+  return {
+    Checkpoint: {
+      properties: {
+        questions: {
+          items: {
+            properties: {
+              format: { enum: formats, type: "string" },
+              grade: { enum: formats, type: "string" },
+            },
+            required: ["format", "grade"],
+            type: "object",
+          },
+          type: "array",
+        },
+      },
+      required: ["questions"],
+      type: "object",
+    },
+  };
+}
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(path, "utf8"));
+}
+
+describe("The fields an app handles any new value of", () => {
+  it("takes a new value of one nested in a list, and asks about the field beside it", async () => {
+    const paths = {
+      "/checkpoint": {
+        get: {
+          operationId: "getCheckpoint",
+          responses: {
+            200: {
+              content: {
+                "application/json": { schema: { $ref: "#/components/schemas/Checkpoint" } },
+              },
+              description: "OK",
+            },
+          },
+        },
+      },
+    };
+
+    const added = await contractChanges({
+      current: contract({ ...released, ...checkpoint(["choice", "drawing"]) }, paths),
+      released: contract({ ...released, ...checkpoint(["choice"]) }, paths),
+      unknownValues: ["Checkpoint.questions.format"],
+    });
+
+    expect(added.map((change) => question(change))).toStrictEqual(["grade=drawing"]);
+  });
+
+  it.each(["android"])("exist in the contract, for %s", (app) => {
+    const openapi = z.record(z.string(), z.unknown()).parse(readJson("apps/api/openapi.json"));
+    const fields = z.array(z.string()).parse(readJson(`apps/${app}/unknown-values.json`));
+
+    expect(markUnknownValues(openapi, fields)).toStrictEqual([]);
   });
 });
