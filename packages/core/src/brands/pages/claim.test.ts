@@ -266,7 +266,7 @@ describe("Page claims", () => {
 
   it("moves a page someone only typed out of the way of the company whose name it looks like", async () => {
     const [page, owner] = await Promise.all([setup(), userFixture()]);
-    // "open.ai", typed by anyone, against openai.com's own name.
+    // "ac.me", typed by anyone, against acme.com's own name.
     const typed = await requestBrandPage({ locale: "en", website: `${page.slug.slice(0, -2)}.ai` });
 
     const company = await setup(`${page.slug.slice(0, -2)}ai`, "");

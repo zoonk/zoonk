@@ -112,8 +112,8 @@ export async function checkName({
 }
 
 /**
- * Moves the pages whose typed name is, or looks like, one a company just proved: typing "open.ai"
- * must not keep "openai" from openai.com. Their private links follow them. Returns the pages moved.
+ * Moves the pages whose typed name is, or looks like, one a company just proved: typing "ac.me"
+ * must not keep "acme" from acme.com. Their private links follow them. Returns the pages moved.
  */
 export async function makeWay({
   organizationId,
