@@ -24,6 +24,7 @@ import {
   getRodsLesson,
   getSketchLesson,
   getSpeechLesson,
+  getStoryLesson,
 } from "./demo-hands-on";
 import { getBudgetLesson, getDiscountLesson } from "./demo-lesson-practice";
 import {
@@ -167,6 +168,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-sketch": async () => lessonStory(await getSketchLesson()),
   "lesson-speech": async () => lessonStory(await getSpeechLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
+  "lesson-story": async () => lessonStory(await getStoryLesson()),
   "lesson-try": async () => lessonStory(await getDiscountLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),
   "level-result": async () => ({ kind: "level", level: await getLevelStory() }),

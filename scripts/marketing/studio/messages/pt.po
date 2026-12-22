@@ -123,7 +123,7 @@ msgstr "Pratique <em>inglês</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.l3V8PG"
 msgid "Ask your <em>AI tutor</em>"
-msgstr "Pergunte ao seu <em>tutor de IA</em>"
+msgstr "Pergunte ao seu <em>professor com IA</em>"
 
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.JoN8Mn"
@@ -872,6 +872,55 @@ msgstr "Um oval sobre um retângulo, com uma alça curva à direita."
 msgctxt "marketing.YHVzrN"
 msgid "Both ends of the handle touch the mug."
 msgstr "As duas pontas da alça encostam na caneca."
+
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "Escrita criativa"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "Alguém lá fora sinalizava o meu nome."
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "Eu tinha descido para buscar mais óleo quando a janela ficou branca. {ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "Um faroleiro vê uma luz no mar, onde não deveria haver nenhum navio. Faça o leitor querer ler a próxima linha."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "Quem está fazendo sinais e como sabe o nome? O leitor precisa continuar lendo."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "Comece no meio da ação, não falando do tempo."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "Escreva as primeiras linhas da história."
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "Seu começo"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "A luz piscou duas vezes. Eu não via um navio havia onze anos."
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"

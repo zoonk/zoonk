@@ -9,6 +9,7 @@ import {
   getSolutionHref,
   isToolPage,
 } from "@/lib/public/marketing-pages";
+import { FEATURE_LOOKS, SOLUTION_LOOKS } from "@/lib/public/tones";
 import {
   getFeatureGroupNames,
   getFeatureNames,
@@ -17,57 +18,63 @@ import {
   getToolNames,
 } from "./marketing-names";
 
-export type MarketingSection = "features" | "pricing" | "solutions";
+export type MarketingSection = "courses" | "features" | "pricing" | "solutions";
 
-/** A group of feature rows: Tools first, then Plan, Learn and Practice, as the index orders them. */
-export type MenuGroup = {
-  id: string;
-  rows: { current: boolean; href: ReturnType<typeof getFeatureHref>; line: string; name: string }[];
-  title: string;
+/** A page in the menus: its name, its line, and the color and picture its poster has. */
+export type MenuItem = {
+  current: boolean;
+  href: ReturnType<typeof getFeatureHref> | ReturnType<typeof getSolutionHref>;
+  line: string;
+  look: (typeof FEATURE_LOOKS)[FeatureSlug];
+  name: string;
 };
 
-/** The Features menu's four groups, which the laptop panel, the phone sheet and the footer draw. */
-export async function getMenuGroups(current?: MarketingSlug): Promise<MenuGroup[]> {
-  const [features, groups, toolGroup, tools] = await Promise.all([
-    getFeatureNames(),
-    getFeatureGroupNames(),
-    getToolGroupName(),
-    getToolNames(),
-  ]);
+/** A group of features: Plan, Learn and Practice, as the index orders them. */
+export type MenuGroup = { id: string; rows: MenuItem[]; title: string };
 
-  return [
-    {
-      id: "tools",
-      rows: TOOL_SLUGS.map((slug) => ({
-        current: current === slug && isToolPage(slug),
-        href: getFeatureHref(slug),
-        line: tools[slug].line,
-        name: tools[slug].name,
-      })),
-      title: toolGroup,
-    },
-    ...FEATURE_GROUPS.map((group) => ({
-      id: group.id,
-      rows: group.slugs.map((slug: FeatureSlug) => ({
-        current: current === slug && !isToolPage(slug),
-        href: getFeatureHref(slug),
-        line: features[slug].short ?? features[slug].line,
-        name: features[slug].name,
-      })),
-      title: groups[group.id],
+/** The tools a visitor can use right away, by their tool names. */
+export async function getMenuTools(current?: MarketingSlug): Promise<MenuGroup> {
+  const [title, tools] = await Promise.all([getToolGroupName(), getToolNames()]);
+
+  return {
+    id: "tools",
+    rows: TOOL_SLUGS.map((slug) => ({
+      current: current === slug && isToolPage(slug),
+      href: getFeatureHref(slug),
+      line: tools[slug].line,
+      look: FEATURE_LOOKS[slug],
+      name: tools[slug].name,
     })),
-  ];
+    title,
+  };
+}
+
+/** The features' three groups, which the laptop panel, the phone sheet and the footer draw. */
+export async function getMenuGroups(current?: MarketingSlug): Promise<MenuGroup[]> {
+  const [features, groups] = await Promise.all([getFeatureNames(), getFeatureGroupNames()]);
+
+  return FEATURE_GROUPS.map((group) => ({
+    id: group.id,
+    rows: group.slugs.map((slug: FeatureSlug) => ({
+      current: current === slug && !isToolPage(slug),
+      href: getFeatureHref(slug),
+      line: features[slug].short ?? features[slug].line,
+      look: FEATURE_LOOKS[slug],
+      name: features[slug].name,
+    })),
+    title: groups[group.id],
+  }));
 }
 
 /** The six solutions, each with the example goal its page starts from. */
-export async function getMenuSolutions(current?: MarketingSlug) {
+export async function getMenuSolutions(current?: MarketingSlug): Promise<MenuItem[]> {
   const [names, goals] = await Promise.all([getSolutionNames(), getExampleGoals()]);
 
   return SOLUTION_SLUGS.map((slug) => ({
     current: current === slug,
-    goal: goals[slug],
     href: getSolutionHref(slug),
+    line: goals[slug],
+    look: SOLUTION_LOOKS[slug],
     name: names[slug].name,
-    slug,
   }));
 }

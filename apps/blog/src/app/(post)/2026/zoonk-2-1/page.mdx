@@ -1,8 +1,5 @@
-import { COVER_SIZES, Cover, CoverFrame } from "@/components/cover";
-import { StartCta } from "@/components/cta";
-import { PostMeta } from "@/components/post-meta";
+import { Picture } from "@/components/picture";
 import { Screen, Screens } from "@/components/screens";
-import { ThemeImage } from "@/components/theme-image";
 
 export const metadata = {
   description:
@@ -11,14 +8,6 @@ export const metadata = {
 };
 
 # Zoonk 2.1: lessons that click, calls that feel real
-
-<PostMeta date="2026-11-07" authorId="will" />
-
-<Cover
-  alt="Three Zoonk screens on a phone: a lesson about how an LED glows with its main point underlined, a practice call with a landlord in progress, and a certificate for finishing a quantum physics level."
-  darkSrc="/blog/2026/zoonk-2-1/cover-dark.webp"
-  src="/blog/2026/zoonk-2-1/cover.webp"
-/>
 
 On Monday we launched [Zoonk 2.0](/2026/zoonk-2), which turns your goal into a plan for every day. Zoonk 2.1 is about the time you spend on that plan. Lessons are easier to follow, practice calls feel like talking to a real person, and you get a certificate when you finish a level.
 
@@ -100,16 +89,11 @@ Finishing a level takes weeks of work, and your manager, your school or a recrui
 
 With Plus, you now get a certificate for each course level you finish and for each language level you reach, from A1 to C1. It has your name, what you studied and when you finished. Share it as a picture, add it to your LinkedIn profile, or send its link. Anyone who opens the link can check that it's real.
 
-<CoverFrame>
-  <ThemeImage
-    alt="A Zoonk certificate of completion for Lucas Pereira in Quantum physics from scratch, Overview level: six topics covered, 17 lessons studied, about 3 hours of study, completed November 7, 2026, with a link and a QR code to verify it."
-    className="object-cover"
-    darkSrc="/blog/2026/zoonk-2-1/certificate-dark.webp"
-    fill
-    sizes={COVER_SIZES}
-    src="/blog/2026/zoonk-2-1/certificate.webp"
-  />
-</CoverFrame>
+<Picture
+  alt="A Zoonk certificate of completion for Lucas Pereira in Quantum physics from scratch, Overview level: six topics covered, 17 lessons studied, about 3 hours of study, completed November 7, 2026, with a link and a QR code to verify it."
+  darkSrc="/blog/2026/zoonk-2-1/certificate-dark.webp"
+  src="/blog/2026/zoonk-2-1/certificate.webp"
+/>
 
 If you're on the free plan, you still earn your certificates as you go. They show up locked, and when you get Plus, the ones you've earned unlock with the date you finished them. They stay yours even if you cancel later.
 
@@ -158,5 +142,3 @@ The [release notes](https://github.com/zoonk/zoonk/releases/tag/v2.1) have every
 ---
 
 If something feels off, or Zoonk doesn't handle your goal well yet, write to us at [hello@zoonk.com](mailto:hello@zoonk.com).
-
-<StartCta />

@@ -25,6 +25,8 @@ zoonk-commit's "Show the change" says when and how.
                       or as WebM without it
   --viewports <list>  phone,laptop by default (${VIEWPORT_NAMES.join(", ")})
   --schemes <list>    light by default (light, dark)
+  --browser webkit    capture in Safari's engine, which every iPhone browser uses; its first run
+                      needs pnpm exec playwright install webkit
   --app <name>        the app to capture: main by default, or another such as api or admin
   --url <url>         the app's URL, this checkout's by default
   --out <dir>         tmp/pr-media by default`;
@@ -35,6 +37,7 @@ function readArguments() {
       allowPositionals: true,
       options: {
         app: { default: "main", type: "string" },
+        browser: { type: "string" },
         email: { type: "string" },
         help: { default: false, short: "h", type: "boolean" },
         out: { default: join(repository, "tmp/pr-media"), type: "string" },

@@ -7,7 +7,7 @@ import { logWarning } from "@zoonk/utils/logger";
 
 const ROOT_OPEN_GRAPH_IMAGE_PATH = "src/app/icon.svg";
 
-/** The only pictures a card reads from `public`: a subject's default chapter art. */
+/** The only course art a card reads from `public`: a subject's default chapter picture. */
 const CHAPTER_ART_PATH = "/catalog/chapters/";
 
 type CatalogImageSource =
@@ -73,7 +73,7 @@ async function getFirstRenderableImageSrc(sources: CatalogImageSource[]): Promis
 }
 
 /** `next/og` renders PNG data URLs reliably, but the catalog art is stored as WebP. */
-async function getPngDataUrl({ image }: { image: Buffer }): Promise<string | null> {
+export async function getPngDataUrl({ image }: { image: Buffer }): Promise<string | null> {
   const { data, error } = await optimizeImage({ format: "png", image, quality: 92 });
 
   if (error) {

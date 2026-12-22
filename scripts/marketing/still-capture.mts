@@ -1,5 +1,5 @@
 /**
- * Opening a demo screen at a plate's width and theme, and saving its capture under the content's
+ * Opening a demo screen at a piece's width and theme, and saving its capture under the content's
  * hash.
  */
 import { createHash } from "node:crypto";
@@ -7,7 +7,6 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { type PlateSpec } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 import { DEMO_SETTLE_MS, pressThrough } from "./demo-step.mts";
 
@@ -28,10 +27,10 @@ export type Theme = (typeof THEMES)[number];
 type StillFile = { height: number; src: string; width: number };
 
 /**
- * A plate is one step up from a dark page (the public site's `--st-surface`), so a dark plate
- * capture draws the screen on that surface, and no darker rectangle shows inside the ring.
+ * On a dark field a piece is one step up from the app's own dark page, so the capture draws the screen
+ * on that surface (`--st-surface` in `posters.css`).
  */
-const DARK_PLATE_SURFACE = ":root { --background: oklch(0.205 0.007 270); }";
+export const DARK_PIECE_SURFACE = ":root { --background: #15171f; }";
 
 const CAPTURE_IDLE_MS = 30_000;
 
@@ -101,7 +100,7 @@ export async function save({ image, name }: { image: Buffer; name: string }): Pr
   return { height, src: `/marketing/stills/${file}`, width };
 }
 
-export type Size = PlateSpec["laptop"];
+export type Size = { cut?: number; height?: number; width: number };
 
 const HTTP_CLIENT_ERROR = 400;
 const CAPTURE_ASSETS = new Set(["stylesheet", "image", "font"]);
@@ -141,7 +140,7 @@ export async function loadCapture(page: Page, url: string) {
   };
 }
 
-/** Opens a screen at its plate's width, drawn on the plate's surface when dark. */
+/** Opens a screen at its piece's width, drawn on the piece's surface when dark. */
 export async function openScreen({
   base,
   browser,
@@ -182,7 +181,7 @@ export async function openScreen({
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
 
   if (theme === "dark") {
-    await page.addStyleTag({ content: DARK_PLATE_SURFACE });
+    await page.addStyleTag({ content: DARK_PIECE_SURFACE });
   }
 
   await page.evaluate(() => document.fonts.ready);

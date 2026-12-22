@@ -20,6 +20,7 @@ const screens = [
   "lesson-sketch",
   "lesson-speech",
   "lesson-sql",
+  "lesson-story",
   "lesson-try",
   "lesson-worked",
   "level-result",

@@ -3,8 +3,7 @@ import { type SolutionSlug } from "@/lib/public/marketing-pages";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocaleExampleSet } from "./locale-example-sets";
 
-/** Takes the locale, so the home share card, which can't read root params, uses it too. */
-export function getLocaleExampleGoals(locale: SupportedLocale): Record<SolutionSlug, string> {
+function getLocaleExampleGoals(locale: SupportedLocale): Record<SolutionSlug, string> {
   const { career, exam, goals } = getLocaleExampleSet(locale);
 
   return {

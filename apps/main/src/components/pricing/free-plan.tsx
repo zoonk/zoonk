@@ -1,7 +1,8 @@
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { PageStartMark, RepeatedStartLink } from "@/components/public/page-start";
+import { PageStartMark } from "@/components/public/page-start";
 import { getAppLocale } from "@/i18n/locale";
+import { Link } from "@/i18n/navigation";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -28,7 +29,15 @@ export async function FreePlanAction({ viewerState }: { viewerState: PlusViewerS
   const t = await getExtracted();
 
   if (viewerState.status === "visitor") {
-    return <RepeatedStartLink className={PLUS_CTA_CLASS}>{t("Build my plan")}</RepeatedStartLink>;
+    return (
+      <Link
+        className={cn(buttonVariants({ size: "lg", variant: "outline" }), PLUS_CTA_CLASS)}
+        href="/start"
+      >
+        <PageStartMark />
+        {t("Build my plan")}
+      </Link>
+    );
   }
 
   if (viewerState.status === "guest") {

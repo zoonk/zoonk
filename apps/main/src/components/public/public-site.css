@@ -1,4 +1,6 @@
 @import "../../app/theme.css";
+@import "@zoonk/ui/styles/posters.css";
+@import "@zoonk/ui/styles/site-frame.css";
 @import "./public-site.sources.css";
 
 /*
@@ -11,306 +13,29 @@
 }
 
 /*
- * The public site: home, the indexes and every page in the public frame (`PublicPage`). Its own
- * tokens, scoped to the frame's root (`.st`), so the app's screens never change. Laptop from 64rem:
- * a 12-column grid of 1200px at most; under it one column. Values follow the approved design.
+ * What only Main's public pages have: the menus, a page's first screen and the home page's own pieces.
+ * The look and the frame they share with the blog are `posters.css` and `site-frame.css` in `@zoonk/ui`.
  */
 
-.st {
-  --st-paper: #fff;
-  --st-surface: #fff;
-  --st-band: oklch(0.17 0.006 270);
-  --st-band-edge: transparent;
-  --st-sheet: transparent;
-  --st-ink: oklch(0.17 0.006 270);
-  --st-muted: oklch(0.5 0.012 270);
-  /* Words of 24px and up only (a statement's middle, an example in the box): AA's 3:1 for large text. */
-  --st-faint: oklch(0.66 0.008 270);
-  --st-line: oklch(0.17 0.006 270 / 10%);
-  --st-line2: oklch(0.17 0.006 270 / 22%);
-  --st-route: color-mix(in oklch, var(--st-ink) 46%, var(--st-paper));
-  --st-lead: var(--st-line2);
-  --st-fill: oklch(0.965 0.002 270);
-  --st-fill2: oklch(0.925 0.003 270);
-  --st-accent: oklch(0.52 0.25 264);
-  --st-plate:
-    0 0 0 1px oklch(0.17 0.006 270 / 8%), 0 1px 2px oklch(0.17 0.006 270 / 4%),
-    0 12px 24px -12px oklch(0.17 0.006 270 / 8%), 0 32px 64px -32px oklch(0.17 0.006 270 / 12%);
-  --st-bar:
-    0 0 0 1px oklch(0.17 0.006 270 / 12%), 0 1px 1px oklch(0.17 0.006 270 / 5%),
-    0 4px 8px -4px oklch(0.17 0.006 270 / 8%), 0 12px 20px -12px oklch(0.17 0.006 270 / 12%),
-    0 24px 32px -28px oklch(0.17 0.006 270 / 22%);
-  --st-pop:
-    0 0 0 1px oklch(0.17 0.006 270 / 9%), 0 2px 4px oklch(0.17 0.006 270 / 4%),
-    0 16px 32px -8px oklch(0.17 0.006 270 / 12%), 0 48px 80px -32px oklch(0.17 0.006 270 / 18%);
-  --st-go-edge: inset 0 1px 0 oklch(1 0 0 / 14%);
-  --st-margin: 40px;
-  --st-header: 80px;
-  /*
-   * Where a centered block's lines start. Only the laptop layout centers them; in the one column
-   * under it, every block of text starts at the left margin, as a paragraph reads.
-   */
-  --st-align: start;
-  --st-align-flex: flex-start;
-
-  @media (width >= 64rem) {
-    --st-align: center;
-    --st-align-flex: center;
-  }
-
-  background: var(--st-paper);
-  color: var(--st-ink);
-  font-size: 16px;
-  line-height: 24px;
-  -webkit-font-smoothing: antialiased;
-  /* Japanese breaks a line between phrases, never inside a word; other languages are unaffected. */
-  word-break: auto-phrase;
-
-  @media (prefers-color-scheme: dark) {
-    --st-paper: oklch(0.165 0.006 270);
-    --st-surface: oklch(0.205 0.007 270);
-    --st-band: oklch(0.115 0.006 270);
-    --st-band-edge: oklch(1 0 0 / 9%);
-    --st-sheet: #fefefe;
-    --st-ink: oklch(0.96 0.003 270);
-    --st-muted: oklch(0.72 0.01 270);
-    --st-faint: oklch(0.52 0.01 270);
-    --st-line: oklch(1 0 0 / 10%);
-    --st-line2: oklch(1 0 0 / 24%);
-    --st-lead: oklch(0.6 0.01 270);
-    --st-fill: oklch(0.25 0.007 270);
-    --st-fill2: oklch(0.32 0.008 270);
-    --st-accent: oklch(0.7 0.18 264);
-    --st-plate:
-      0 0 0 1px oklch(1 0 0 / 9%), inset 0 1px 0 oklch(1 0 0 / 4%),
-      0 16px 32px -16px oklch(0 0 0 / 50%), 0 40px 64px -32px oklch(0 0 0 / 60%);
-    --st-bar:
-      0 0 0 1px oklch(1 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 5%),
-      0 12px 24px -12px oklch(0 0 0 / 60%), 0 32px 48px -28px oklch(0 0 0 / 70%);
-    --st-pop:
-      0 0 0 1px oklch(1 0 0 / 11%), inset 0 1px 0 oklch(1 0 0 / 5%),
-      0 24px 48px -12px oklch(0 0 0 / 70%), 0 48px 96px -32px oklch(0 0 0 / 70%);
-    --st-go-edge: inset 0 -1px 0 oklch(0 0 0 / 10%);
-  }
-
-  @media (width < 64rem) {
-    --st-margin: 20px;
-    --st-header: 56px;
-  }
-}
-
-/* ================= grid ================= */
-.st-wrap {
-  width: min(1200px, 100% - 2 * var(--st-margin));
-  margin-inline: auto;
-
-  @media (width < 64rem) {
-    width: min(640px, 100% - 2 * var(--st-margin));
-  }
-}
-
-.st-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-
-  @media (width < 64rem) {
-    display: block;
-  }
-}
-
-/* Headlines, leads and labels trimmed to cap height and baseline: a gap is ink to ink. */
-.st-trim {
-  text-box: trim-both cap alphabetic;
-}
-
-@supports not (text-box: trim-both cap alphabetic) {
-  .st-trim {
-    margin-block: calc(0.36em - 0.5lh);
-  }
-}
-
-/* ================= header ================= */
-.st-top {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--st-paper);
-  box-shadow: 0 1px 0 transparent;
-  transition: box-shadow 150ms ease-out;
-
-  &[data-scrolled] {
-    box-shadow: 0 1px 0 var(--st-line);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-.st-top-row {
-  height: var(--st-header);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-
-  @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
-.st-logo {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  margin: -8px;
-  padding: 8px;
-  border-radius: 12px;
-  color: var(--st-ink);
-  outline: none;
-
-  & svg {
-    width: 30px;
-    height: 30px;
-
-    @media (width < 64rem) {
-      width: 28px;
-      height: 28px;
-    }
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-nav {
-  display: flex;
-  gap: 40px;
-  color: var(--st-muted);
-
-  @media (width < 64rem) {
-    display: none;
-  }
-}
-
-.st-nav-word {
-  @apply hit-area;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  margin-inline: -4px;
-  padding-inline: 4px;
-  height: max(40px, var(--control-height));
-  border-radius: 8px;
-  outline: none;
-  transition: color 150ms ease-out;
-
-  &:hover,
-  &[aria-current="page"],
-  &[data-current] {
-    color: var(--st-ink);
-  }
-
-  &:focus-visible {
-    color: var(--st-ink);
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-/* While its menu is open the word turns ink. */
-.st-nav-word:has(+ :popover-open) {
-  color: var(--st-ink);
-}
-
-.st-acts {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  color: var(--st-ink);
-}
-
-.st-login {
-  @apply hit-area;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  border-radius: 8px;
-  outline: none;
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-top-start {
-  @apply hit-area;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 10px;
-  background: var(--st-ink);
-  color: var(--st-paper);
-  box-shadow: var(--st-go-edge);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.st-menu-button {
-  display: none;
-  width: 44px;
-  height: 44px;
-  margin: -10px;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--st-ink);
-  outline: none;
-
-  & svg {
-    width: 24px;
-    height: 24px;
-    stroke-width: 1.75;
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-
-  @media (width < 64rem) {
-    display: grid;
-  }
-}
-
-/* ================= menus: laptop panels ================= */
+/* ================= menus: laptop panels of small posters ================= */
 .st-panel {
   position: fixed;
-  inset: 72px auto auto 50%;
+  inset: 80px auto auto 50%;
   translate: -50% 0;
-  width: min(1248px, 100vw - 2 * var(--st-margin) + 48px);
+  width: min(1280px, 100vw - 2 * var(--st-margin));
   max-height: calc(100dvh - 96px);
   margin: 0;
-  padding: 28px 24px 0;
-  overflow: visible;
+  padding: 28px;
+  overflow-y: auto;
   border: 0;
-  border-radius: 24px;
+  border-radius: 32px;
   background: var(--st-surface);
   color: var(--st-ink);
   box-shadow: var(--st-pop);
   text-align: left;
 
   &::backdrop {
-    inset: var(--st-header) 0 0;
-    background: color-mix(in oklch, var(--st-paper) 76%, transparent);
+    background: transparent;
   }
 
   @media (width < 64rem) {
@@ -322,84 +47,174 @@
   display: none;
 }
 
-/* An open panel hangs from its word by the tree's hairline, from under the word to the panel. */
-.st-nav-word:has(+ :popover-open)::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 0.5px);
-  top: calc(50% + 11px);
-  width: 1px;
-  height: 21px;
-  background: var(--st-line2);
-}
-
-.st-mcols {
+.st-tiles {
   display: grid;
-  column-gap: 24px;
-
-  &[data-columns="4"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  &[data-columns="6"] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  gap: 12px;
 }
 
-.st-mcol-title {
-  margin-bottom: 8px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--st-muted);
+.st-menu-groups {
+  & > section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .st-tiles {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  /* On a small laptop the narrow tiles keep the name and the picture. */
+  @media (width < 80rem) {
+    & .st-tile {
+      padding-inline: 10px;
+
+      & b {
+        font-size: 14px;
+        letter-spacing: -0.035em;
+      }
+
+      & span {
+        display: none;
+      }
+    }
+  }
+
+  display: grid;
+  grid-template-columns: 2fr 3fr 3fr;
+  gap: 24px;
 }
 
-.st-mrow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 -12px;
-  padding: 10px 12px;
-  border-radius: 12px;
+.st-menu-title {
+  margin: 0 0 12px 4px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 660;
+  letter-spacing: -0.035em;
+}
+
+/* A feature or a solution as a small poster: its name, and its picture standing at the foot. */
+.st-tile {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  min-height: 148px;
+  padding: 14px 14px 68px;
+  border-radius: 20px;
+  background: var(--st-field);
+  color: var(--st-ink);
   outline: none;
 
   & b {
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 500;
-    letter-spacing: -0.012em;
+    display: block;
+    font-size: 15px;
+    line-height: 18px;
+    font-weight: 660;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   & span {
+    display: block;
+    margin-top: 4px;
     font-size: 13px;
-    line-height: 18px;
+    line-height: 17px;
     color: var(--st-muted);
+    text-wrap: pretty;
   }
 
-  &:hover,
-  &[aria-current="page"],
-  &:focus-visible {
-    background: var(--st-fill);
+  & img {
+    position: absolute;
+    z-index: -1;
+    right: 4px;
+    bottom: -10px;
+    width: 76px;
+    height: auto;
+    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 
-  &[data-solution] {
-    gap: 6px;
-    padding: 12px;
+  &[data-wide] {
+    grid-column: span 2;
+  }
+
+  &[data-tall] {
+    min-height: 220px;
+
+    & b {
+      font-size: 18px;
+      line-height: 22px;
+    }
 
     & span {
       font-size: 14px;
-      line-height: 20px;
-      text-wrap: balance;
+      line-height: 19px;
+    }
+
+    & img {
+      width: 104px;
+    }
+  }
+
+  &:hover img {
+    transform: translateY(-6px);
+  }
+
+  &[aria-current="page"],
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--st-surface-ring, #fff),
+      0 0 0 4px #144af2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & img {
+      transition: none;
     }
   }
 }
 
 .st-mfoot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  height: 56px;
-  margin-top: 16px;
-  border-top: 1px solid var(--st-line);
+  gap: 12px 28px;
+  margin-top: 20px;
+  padding: 0 4px;
+}
+
+.st-mfoot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.st-chip {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--st-fill);
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+  outline: none;
+
+  &:hover {
+    background: var(--st-fill2);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
 }
 
 .st-more {
@@ -410,7 +225,8 @@
   gap: 6px;
   font-size: 16px;
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   border-radius: 8px;
   outline: none;
 
@@ -418,7 +234,7 @@
     width: 16px;
     height: 16px;
     color: var(--st-accent);
-    stroke-width: 1.75;
+    stroke-width: 2.25;
   }
 
   &:focus-visible {
@@ -452,7 +268,7 @@
 
 .st-sheet-top {
   flex: none;
-  height: 56px;
+  height: var(--st-header);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -476,8 +292,8 @@
   justify-content: space-between;
   font-size: 24px;
   line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.045em;
   list-style: none;
   cursor: pointer;
   outline: none;
@@ -513,60 +329,50 @@
   }
 }
 
-.st-acc-b[data-rail] {
-  position: relative;
-  padding-left: 28px;
-}
-
-.st-rail-item {
-  position: relative;
+/* A page in the phone's menu: its small poster, its name and what it's for. */
+.st-sheet-row {
   display: flex;
-  flex-direction: column;
-  padding: 4px 0 12px;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding-block: 4px;
   outline: none;
 
-  & b {
-    font-size: 17px;
-    line-height: 24px;
-    font-weight: 500;
-    letter-spacing: -0.015em;
+  & > i {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--st-field);
+
+    & img {
+      position: absolute;
+      left: 6px;
+      top: 7px;
+      width: 36px;
+      height: auto;
+    }
   }
 
-  & span {
+  & b {
+    display: block;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  & span span {
+    display: block;
     font-size: 14px;
-    line-height: 20px;
+    line-height: 19px;
     color: var(--st-muted);
   }
 
-  & i {
-    font-style: normal;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: -28px;
-    top: 11px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-paper);
-    box-shadow: inset 0 0 0 1px var(--st-line2);
-  }
-
-  &:has(+ .st-rail-item)::after {
-    content: "";
-    position: absolute;
-    left: -25px;
-    top: 18px;
-    bottom: -11px;
-    width: 1px;
-    background: var(--st-line2);
-  }
-
-  &[aria-current="page"]::before {
-    background: var(--st-accent);
-    box-shadow: none;
+  &[aria-current="page"] b {
+    color: var(--st-accent);
   }
 
   &:focus-visible b {
@@ -574,30 +380,12 @@
   }
 }
 
-.st-acc-b[data-groups] {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 16px;
-  row-gap: 20px;
-
-  & .st-mcol-title {
-    margin-bottom: 2px;
-  }
-
-  & a:not(.st-more) {
-    display: block;
-    font-size: 15px;
-    line-height: 30px;
-    outline: none;
-
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
-  & .st-more {
-    grid-column: 1 / -1;
-  }
+.st-sheet-group {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--st-muted);
 }
 
 .st-acc-link {
@@ -606,8 +394,8 @@
   height: 64px;
   font-size: 24px;
   line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.045em;
   outline: none;
 
   &:focus-visible {
@@ -624,1787 +412,9 @@
   border-top: 1px solid var(--st-line);
 }
 
-/* ================= buttons ================= */
-.st-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 52px;
-  padding: 0 24px;
-  border-radius: 12px;
-  background: var(--st-ink);
-  color: var(--st-paper);
-  box-shadow: var(--st-go-edge);
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  outline: none;
-
-  &[data-ghost] {
-    background: var(--st-surface);
-    color: var(--st-ink);
-    box-shadow: inset 0 0 0 1px var(--st-line);
-  }
-
-  &:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--st-paper),
-      0 0 0 4px var(--st-accent);
-  }
-}
-
-/* ================= type ================= */
-.st-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-
-  &::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-accent);
-  }
-
-  @media (width < 64rem) {
-    font-size: 15px;
-  }
-}
-
-.st-display {
-  font-size: clamp(64px, 6.667vw, 96px);
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-weight: 600;
-  /* Lifts a short last word off a line of its own. A long one, or one the highlighted phrase holds there, stays: that headline is reworded. */
-  text-wrap: pretty;
-
-  /* The highlighted phrase never breaks, so it leads its own line as drawn. */
-  & em {
-    font-style: normal;
-    color: var(--st-accent);
-    white-space: nowrap;
-  }
-
-  @media (width < 64rem) {
-    font-size: 44px;
-    line-height: 46px;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
-    /* A long German compound breaks with a hyphen before it leaves the column; Japanese keeps its strict line starts. */
-    overflow-wrap: break-word;
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 4;
-    line-break: strict;
-
-    /* The highlighted phrase moves whole and breaks only when a line can't hold it; balanced lines keep a word from sitting alone above it. */
-    & em {
-      display: inline-block;
-      max-width: 100%;
-      white-space: normal;
-
-      &:lang(ja) {
-        display: inline;
-      }
-    }
-  }
-}
-
-.st-h2 {
-  font-size: clamp(44px, 3.889vw, 56px);
-  line-height: 1.0714;
-  letter-spacing: -0.042em;
-  font-weight: 600;
-  /* A section's heading has no highlighted phrase to keep whole, so its lines are balanced. */
-  text-wrap: balance;
-
-  @media (width < 64rem) {
-    font-size: 34px;
-    line-height: 38px;
-    letter-spacing: -0.038em;
-  }
-}
-
-.st-lead {
-  font-size: 20px;
-  line-height: 30px;
-  letter-spacing: -0.012em;
-  color: var(--st-muted);
-  text-wrap: balance;
-
-  @media (width < 64rem) {
-    font-size: 18px;
-    line-height: 27px;
-  }
-}
-
-.st-statement {
-  grid-column: 1 / span 10;
-  font-size: clamp(36px, 3.056vw, 44px);
-  line-height: 1.2273;
-  letter-spacing: -0.036em;
-  font-weight: 500;
-  color: var(--st-faint);
-  text-wrap: balance;
-
-  & b {
-    font-weight: 500;
-    color: var(--st-ink);
-  }
-
-  /* The first sentence gets its own line at laptop width, as a block: Chromium balances no line of a paragraph with a forced break. */
-  & b:first-child {
-    display: block;
-  }
-
-  @media (width < 64rem) {
-    font-size: 27px;
-    line-height: 35px;
-    letter-spacing: -0.03em;
-
-    & b:first-child {
-      display: inline;
-    }
-  }
-}
-
-.st-note {
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--st-muted);
-}
-
-/* ================= the bar: the goal box, and the tools' boxes ================= */
-.st-bar {
-  container-type: inline-size;
-  text-align: left;
-}
-
-.st-bar-form {
-  min-height: 96px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 32px;
-  border-radius: 24px;
-  background: var(--st-surface);
-  color: var(--st-ink);
-  box-shadow: var(--st-bar);
-
-  &:has(textarea:focus-visible) {
-    box-shadow:
-      var(--st-bar),
-      0 0 0 3px color-mix(in oklch, var(--st-accent) 28%, transparent);
-  }
-}
-
-.st-bar-say {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 0;
-  font-size: 32px;
-  line-height: 40px;
-  letter-spacing: -0.032em;
-}
-
-.st-bar-label {
-  flex: none;
-  padding: 0;
-  font-size: inherit;
-  line-height: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--st-ink);
-}
-
-/* What the visitor types, over the example; the caret is cobalt, drawn while the box waits. */
-.st-bar-words {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  margin-left: 17px;
-
-  & [data-slot="goal-example"],
-  & textarea {
-    padding: 0;
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
-  }
-
-  & [data-slot="goal-example"] {
-    color: var(--st-faint);
-    font-weight: 400;
-    text-wrap: balance;
-  }
-
-  /* As tall as a control where it's pressed, its words where they were: padding the margin takes back. */
-  & textarea {
-    --st-field-pad: max(0px, (var(--control-height) - 1lh) / 2);
-    min-height: calc(1lh + 2 * var(--st-field-pad));
-    max-height: calc(3lh + 2 * var(--st-field-pad));
-    margin-block: calc(-1 * var(--st-field-pad));
-    padding-block: var(--st-field-pad);
-    color: var(--st-ink);
-    caret-color: var(--st-accent);
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: -5px;
-    top: 0;
-    width: 2px;
-    height: 40px;
-    border-radius: 1px;
-    background: var(--st-accent);
-  }
-
-  &:has(textarea:focus, textarea:not(:placeholder-shown))::before {
-    display: none;
-  }
-}
-
-/*
- * Typed examples: each one hidden in the same cell holds the box at its longest one's height, and
- * the cobalt caret follows the letters instead of waiting at the start.
- */
-.st-typed {
-  display: grid;
-  text-wrap: wrap;
-  color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
-
-  & > * {
-    grid-area: 1 / 1;
-  }
-}
-
-.st-typed-room {
-  visibility: hidden;
-}
-
-.st-typed-caret {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 1lh;
-  vertical-align: top;
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: 0;
-    width: 2px;
-    height: 100%;
-    border-radius: 1px;
-    background: var(--st-accent);
-  }
-}
-
-.st-bar-words:has(.st-typed)::before,
-.st-bar-words:has(textarea:focus) .st-typed-caret {
-  display: none;
-}
-
-.st-bar-say[data-prompt] {
-  & [data-slot="goal-example"] {
-    display: none;
-  }
-
-  & textarea::placeholder {
-    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
-  }
-}
-
-.st-bar-go {
-  flex: none;
-  height: 72px;
-  gap: 14px;
-  padding: 0 20px 0 28px;
-  border-radius: 12px;
-  background: var(--st-ink);
-  color: var(--st-paper);
-  box-shadow: var(--st-go-edge);
-  font-size: 19px;
-  line-height: 24px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-
-  &:hover {
-    background: color-mix(in oklch, var(--st-ink) 88%, var(--st-paper));
-  }
-
-  & [data-slot="shortcut-kbd"] {
-    min-width: 24px;
-    height: 24px;
-    border: 0;
-    border-radius: 8px;
-    background: color-mix(in oklch, var(--st-paper) 16%, transparent);
-    color: var(--st-paper);
-    box-shadow: none;
-  }
-}
-
-/*
- * On Pricing a reader with a session has already started, so "Subscribe" is their filled action
- * and the goal box's button is outlined. The session hint is set before the first paint.
- */
-.st-pricing:where([data-signed-in] *) .st-bar-go {
-  --button-variant: outline;
-  border-color: color-mix(in oklch, var(--st-ink) 13%, transparent);
-  background: transparent;
-  color: var(--st-ink);
-  box-shadow: none;
-
-  &:hover {
-    background: color-mix(in oklch, var(--st-ink) 6%, transparent);
-  }
-
-  & [data-slot="shortcut-kbd"] {
-    background: color-mix(in oklch, var(--st-ink) 8%, transparent);
-    color: var(--st-ink);
-  }
-
-  @media (prefers-contrast: more) {
-    border-color: var(--st-ink);
-  }
-}
-
-.st-bar-go:focus-visible {
-  box-shadow: 0 0 0 2px var(--st-accent);
-}
-
-/*
- * A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. Under
- * 64rem the page's column stops at 640px, so a tablet's bar stacks like a phone's.
- */
-@container (width <= 640px) {
-  .st-bar-form {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding: 20px 12px 12px;
-    border-radius: 20px;
-  }
-
-  .st-bar-say {
-    flex-direction: column;
-    padding: 0 8px 12px;
-    font-size: 24px;
-    line-height: 32px;
-  }
-
-  .st-bar-say[data-prompt] {
-    flex-flow: row wrap;
-    column-gap: 6px;
-
-    & .st-bar-words {
-      flex-basis: min(7rem, 100%);
-    }
-  }
-
-  .st-bar-label {
-    white-space: normal;
-    text-wrap: balance;
-  }
-
-  .st-bar-words {
-    margin-left: 0;
-    padding-left: 5px;
-
-    &::before {
-      left: 0;
-      top: 1px;
-      height: 30px;
-    }
-  }
-
-  .st-bar-go {
-    height: 56px;
-    justify-content: center;
-    padding: 0 16px;
-    font-size: 17px;
-
-    & [data-slot="key-hint"] {
-      display: none;
-    }
-  }
-}
-
-/* ================= the tree: hairlines from the bar to what it reaches ================= */
-.st-tree {
-  --tree-n: 6;
-  --tree-gap: 24px;
-  --tree-col: calc((100% - (var(--tree-n) - 1) * var(--tree-gap)) / var(--tree-n));
-  --tree-edge: calc(var(--tree-col) / 2);
-  --tree-x: calc(var(--tree-on) * (var(--tree-col) + var(--tree-gap)) + var(--tree-col) / 2);
-  position: relative;
-}
-
-.st-tree-lines {
-  position: relative;
-  height: 104px;
-
-  @media (width < 64rem) {
-    display: none;
-  }
-}
-
-.st-tree-stem {
-  position: absolute;
-  left: calc(50% - 0.5px);
-  width: 1px;
-  background: var(--st-line2);
-
-  &[data-part="top"] {
-    top: 0;
-    height: var(--st-stem-top, 20px);
-  }
-
-  &[data-part="bottom"] {
-    top: 52px;
-    height: 20px;
-  }
-}
-
-/*
- * A note its reader doesn't get (`NoAccountStartNote`, `NoSessionNote`) leaves its room empty, so
- * the stem runs through it, from a signed-in browser's first frame.
- */
-:is(.st-tree, .st-branch, .st-onstem):has(
-  > .st-note
-    :is(
-      .invisible,
-      .hidden,
-      :where([data-signed-in]) :is(.signed-in\:invisible, .signed-in\:hidden)
-    )
-),
-.st-tool-hero
-  [data-slot="tool-note"]:has(
-    > .st-note:only-child:is(.hidden, :where([data-signed-in]) .signed-in\:hidden)
-  ) {
-  --st-stem-top: 52px;
-}
-
-/* The bus, with a 12px arc down to each end node. */
-.st-tree-bus {
-  position: absolute;
-  top: 72px;
-  left: calc(var(--tree-edge) - 0.5px);
-  right: calc(var(--tree-edge) - 0.5px);
-  height: 32px;
-  border: 1px solid var(--st-line2);
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-}
-
-.st-tree-drop {
-  position: absolute;
-  top: 73px;
-  height: 31px;
-  width: 1px;
-  background: var(--st-line2);
-}
-
-/* The route the words in the bar take: the stem, along the bus, down to the active node. */
-.st-tree[data-active] .st-tree-stem {
-  background: var(--st-route);
-}
-
-.st-tree-route {
-  position: absolute;
-  top: 72px;
-  height: 32px;
-  border-top: 1px solid var(--st-route);
-
-  &[data-side="right"] {
-    left: calc(50% - 0.5px);
-    right: calc(100% - var(--tree-x) - 0.5px);
-  }
-
-  &[data-side="left"] {
-    left: calc(var(--tree-x) - 0.5px);
-    right: calc(50% - 0.5px);
-  }
-
-  &[data-side="right"][data-end] {
-    border-right: 1px solid var(--st-route);
-    border-top-right-radius: 12px;
-  }
-
-  &[data-side="left"][data-end] {
-    border-left: 1px solid var(--st-route);
-    border-top-left-radius: 12px;
-  }
-}
-
-.st-tree-drop[data-on] {
-  background: var(--st-route);
-}
-
-.st-tree-note {
-  position: absolute;
-  top: 20px;
-  left: 0;
-  right: 0;
-  height: 32px;
-  line-height: 32px;
-  white-space: nowrap;
-  text-align: var(--st-align);
-
-  @media (width < 64rem) {
-    position: static;
-    height: auto;
-    margin-top: 16px;
-    line-height: 20px;
-    white-space: normal;
-  }
-}
-
-.st-tree-row {
-  display: grid;
-  grid-template-columns: repeat(var(--tree-n), minmax(0, 1fr));
-  column-gap: var(--tree-gap);
-  margin-top: 20px;
-  text-align: center;
-}
-
-.st-tree-t {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  outline: none;
-
-  /* The node: a 7px ring on its column's center, under the drop. */
-  &::before {
-    content: "";
-    position: absolute;
-    left: calc(50% - 3.5px);
-    top: -20px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-paper);
-    box-shadow: inset 0 0 0 1px var(--st-line2);
-  }
-
-  &[data-on]::before {
-    background: var(--st-accent);
-    box-shadow: none;
-  }
-
-  & .st-tree-kind {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--st-muted);
-  }
-
-  & .st-tree-words {
-    margin-top: 14px;
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-
-  &:is(button, a) {
-    cursor: pointer;
-    border-radius: 8px;
-  }
-
-  &:is(button, a):hover .st-tree-words {
-    text-decoration: underline;
-    text-decoration-color: var(--st-line2);
-    text-underline-offset: 4px;
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-goal-choice .st-tree-words,
-.st-said .st-goal-choice {
-  text-decoration: underline var(--st-route);
-  text-underline-offset: 4px;
-}
-
-.st-tree-t.st-goal-choice:hover .st-tree-words,
-.st-said .st-goal-choice:hover {
-  text-decoration-color: currentColor;
-}
-
-/* A node's words can be one trimmed line; its ring is the `::before`, so the reach is the `::after`. */
-@media (width >= 64rem) {
-  .st-tree-t:is(a, button)::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: max(100%, var(--control-height));
-    translate: 0 -50%;
-  }
-}
-
-/* Under 64rem the tree turns on its side: a rail down the left, a node per row. */
-@media (width < 64rem) {
-  .st-tree-row {
-    display: flow-root;
-    position: relative;
-    margin-top: 36px;
-    text-align: left;
-
-    &::before {
-      content: "";
-      position: absolute;
-      left: 3px;
-      top: 14px;
-      bottom: 36px;
-      width: 1px;
-      background: var(--st-line2);
-    }
-  }
-
-  .st-tree-t {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    width: 100%;
-    padding: 0 0 22px 28px;
-    text-align: left;
-
-    &:last-child {
-      padding-bottom: 0;
-    }
-
-    /* The last node keeps the room below its words that the others press on, and gives it back. */
-    &:is(a, button):last-child {
-      padding-bottom: 22px;
-      margin-bottom: -22px;
-    }
-
-    &::before {
-      left: 0;
-      top: 10px;
-    }
-
-    & .st-trim {
-      text-box: none;
-      margin-block: 0;
-    }
-
-    & .st-tree-kind {
-      margin-top: 2px;
-    }
-
-    & .st-tree-words {
-      margin-top: 0;
-      text-wrap: pretty;
-    }
-  }
-}
-
-/* ================= hero ================= */
-.st-hero {
-  padding-top: 64px;
-  text-align: var(--st-align);
-
-  & .st-display {
-    margin-top: 32px;
-  }
-
-  & .st-bar {
-    margin-top: 56px;
-  }
-
-  @media (width < 64rem) {
-    padding-top: 28px;
-
-    & .st-display {
-      margin-top: 24px;
-    }
-
-    & .st-bar {
-      margin-top: 32px;
-    }
-  }
-}
-
-.st-hero[data-home] {
-  padding-top: 120px;
-
-  & .st-display {
-    margin-top: 0;
-    font-size: clamp(76px, 7.778vw, 112px);
-  }
-
-  & .st-bar {
-    margin-top: 72px;
-  }
-
-  @media (width < 64rem) {
-    padding-top: 44px;
-
-    & .st-display {
-      font-size: 42px;
-      line-height: 44px;
-    }
-
-    & .st-bar {
-      margin-top: 36px;
-    }
-  }
-}
-
-.st-hero-note {
-  margin-top: 20px;
-
-  @media (width < 64rem) {
-    margin-top: 16px;
-  }
-}
-
-/* ================= lessons to try: three beside each other, or rows on a phone ================= */
-.st-try {
-  margin-top: 72px;
-  text-align: left;
-
-  @media (width < 64rem) {
-    margin-top: 40px;
-  }
-}
-
-.st-try-title {
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.st-try-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 24px;
-  margin-top: 12px;
-
-  @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 4px;
-  }
-}
-
-/* The kind sits on the course's line, so rows of two and three lines share one line of marks. */
-.st-try-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  min-height: 72px;
-  padding: 12px 0;
-  border-top: 1px solid var(--st-line);
-  outline: none;
-
-  &:hover b {
-    text-decoration: underline;
-    text-decoration-color: var(--st-line2);
-    text-underline-offset: 4px;
-  }
-
-  &:focus-visible {
-    border-radius: 8px;
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-
-  @media (width < 64rem) {
-    li:first-child > & {
-      border-top-color: transparent;
-    }
-  }
-}
-
-.st-try-kind {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  color: var(--st-muted);
-}
-
-.st-try-words {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--st-muted);
-  overflow-wrap: break-word;
-
-  & b {
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    color: var(--st-ink);
-  }
-}
-
-/* ================= sections ================= */
-.st-sec {
-  padding-top: 160px;
-
-  @media (width < 64rem) {
-    padding-top: 96px;
-  }
-}
-
-/* A chapter: text on five columns beside a scene on five, two empty between. */
-.st-chapter {
-  align-items: start;
-
-  & > .st-txt {
-    grid-column: 1 / span 5;
-    padding-top: 8px;
-  }
-
-  & > .st-scene {
-    grid-column: 8 / span 5;
-  }
-
-  &[data-flip] > .st-txt {
-    grid-column: 8 / span 5;
-  }
-
-  &[data-flip] > .st-scene {
-    grid-column: 1 / span 5;
-    grid-row: 1;
-  }
-
-  & .st-h2 {
-    margin-top: 36px;
-    text-wrap: balance;
-  }
-
-  & .st-lead {
-    margin-top: 36px;
-    max-width: 440px;
-  }
-
-  /*
-   * A headline runs a column past its text, into the empty columns beside the scene, as drawn; a
-   * flipped chapter's text ends at the page's edge. The measure shrinks with the type under 1440,
-   * so a headline breaks where it does there.
-   */
-  @media (width >= 64rem) {
-    & .st-h2 {
-      max-width: 8.68em;
-    }
-
-    &:not([data-flip]) .st-h2 {
-      width: calc((100% - 4 * 24px) / 5 * 6 + 5 * 24px);
-      max-width: 10.5em;
-    }
-  }
-
-  @media (width < 64rem) {
-    & > .st-txt {
-      padding-top: 0;
-    }
-
-    & > .st-scene {
-      margin-top: 48px;
-    }
-
-    & .st-h2,
-    & .st-lead {
-      margin-top: 28px;
-    }
-  }
-}
-
-.st-num {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 24px;
-
-  & i {
-    font: 400 13px/16px var(--font-mono);
-    font-style: normal;
-    color: var(--st-muted);
-
-    &::after {
-      content: "";
-      display: inline-block;
-      vertical-align: middle;
-      width: 32px;
-      height: 1px;
-      margin-left: 12px;
-      background: var(--st-line2);
-    }
-  }
-
-  & b {
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-}
-
-/* Feature rows: a feature's name and its line, joined by hairlines. */
-.st-links {
-  margin-top: 40px;
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: max-content;
-  overflow: clip;
-
-  /* The grid track measures the widest complete row. Only its empty end may extend past the list. */
-  & a {
-    min-width: 100cqw;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    align-content: center;
-    gap: 2px 16px;
-    min-height: 48px;
-    padding-block: 11px;
-    border-top: 1px solid var(--st-line);
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    outline: none;
-
-    &:last-child {
-      border-bottom: 1px solid var(--st-line);
-    }
-
-    & b {
-      max-width: 100cqw;
-      margin-inline-end: auto;
-    }
-
-    & span {
-      /* If the track is wider than the list, give every description its own full line. */
-      --excess: max(0px, 100% - 100cqw);
-      margin-inline-end: var(--excess);
-      min-width: calc(sign(var(--excess)) * 100cqw);
-      max-width: 100cqw;
-      color: var(--st-muted);
-      font-weight: 400;
-      text-wrap: pretty;
-    }
-
-    &:hover b,
-    &:focus-visible b {
-      text-decoration: underline;
-      text-decoration-color: var(--st-line2);
-      text-underline-offset: 4px;
-    }
-  }
-
-  @media (width < 64rem) {
-    margin-top: 32px;
-
-    & a span {
-      font-size: 15px;
-    }
-
-    &[data-stacked] {
-      grid-template-columns: 100%;
-    }
-
-    &[data-stacked] a {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: flex-start;
-      justify-content: center;
-      min-height: 72px;
-    }
-  }
-}
-
-/* A scene: plates read top to bottom, joined by a stem. */
-.st-scene {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.st-stem {
-  flex: none;
-  width: 1px;
-  height: 32px;
-  margin-left: 48px;
-  background: var(--st-line2);
-
-  /* Only the laptop's centered pieces hang a centered stem: one column starts every piece on its edge. */
-  @media (width >= 64rem) {
-    &[data-center] {
-      margin-left: calc(50% - 0.5px);
-    }
-  }
-
-  /*
-   * A map has no edge, and each language's drawing starts somewhere else on its page, so a stem
-   * from the column's start would end in the air over it. Only the laptop's centered stem reaches
-   * the map, at the title every map opens with; one column keeps the stem's room and draws none.
-   */
-  @media (width < 64rem) {
-    &:has(+ .st-map) {
-      visibility: hidden;
-    }
-  }
-}
-
-.st-said {
-  align-self: flex-start;
-  max-width: 100%;
-  padding: 16px 20px;
-  border-radius: 16px;
-  background: var(--st-surface);
-  box-shadow: var(--st-plate);
-  font-size: 18px;
-  line-height: 24px;
-  letter-spacing: -0.015em;
-
-  & span {
-    font-weight: 600;
-    margin-right: 6px;
-  }
-}
-
-/*
- * A plate: a real screen of the product, captured at the plate's width, in the ring and shadow.
- * The capture carries the screen's own 16px margin, so the plate adds 8px to make the design's 24.
- */
-.st-plate {
-  position: relative;
-  overflow: hidden;
-  padding: 8px;
-  border-radius: 20px;
-  background: var(--st-surface);
-  box-shadow: var(--st-plate);
-
-  & img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  /*
-   * A plate is never wider than its capture: a screen narrower than the column, such as the
-   * buddy's card, or a window between a large phone and a tablet, keeps the capture's width.
-   */
-  @media (width < 36rem) {
-    max-width: var(--st-plate-phone, none);
-  }
-
-  @media (36rem <= width < 64rem) {
-    max-width: var(--st-plate-tablet, none);
-  }
-}
-
-/* ================= cells: the index's features ================= */
-.st-group {
-  padding-top: 128px;
-
-  @media (width < 64rem) {
-    padding-top: 96px;
-  }
-}
-
-.st-ghead {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  align-items: end;
-  padding-bottom: 48px;
-
-  @media (width < 64rem) {
-    display: block;
-    padding-bottom: 0;
-  }
-}
-
-.st-gword {
-  grid-column: 1 / span 6;
-  font-size: clamp(56px, 5vw, 72px);
-  line-height: 1;
-  letter-spacing: -0.048em;
-  font-weight: 600;
-
-  @media (width < 64rem) {
-    font-size: 44px;
-    line-height: 46px;
-    letter-spacing: -0.045em;
-  }
-}
-
-.st-gline {
-  grid-column: 7 / span 6;
-  justify-self: end;
-  text-align: right;
-  font-size: 20px;
-  line-height: 30px;
-  letter-spacing: -0.012em;
-  color: var(--st-muted);
-
-  @media (width < 64rem) {
-    justify-self: start;
-    margin-top: 24px;
-    text-align: left;
-    font-size: 18px;
-    line-height: 27px;
-    text-wrap: balance;
-  }
-}
-
-.st-cells {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-
-  @media (width < 64rem) {
-    display: block;
-  }
-}
-
-.st-group .st-cells {
-  @media (width >= 64rem) {
-    margin-bottom: -64px;
-
-    & .st-cell {
-      margin-bottom: 64px;
-    }
-  }
-}
-
-.st-cell {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  min-width: 0;
-  grid-column: span 4;
-
-  &[data-span="quarter"] {
-    grid-column: span 3;
-  }
-
-  &[data-span="half"] {
-    grid-column: span 6;
-  }
-
-  @media (width < 64rem) {
-    display: flex;
-    flex-direction: column;
-    margin-top: 48px;
-  }
-}
-
-/* A feature's name has no highlighted phrase to keep whole, so its lines are balanced. */
-.st-cell h3 {
-  text-wrap: balance;
-}
-
-.st-cell-name {
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  outline: none;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 20px;
-  }
-
-  &:focus-visible::after {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-cell:hover .st-cell-name {
-  text-decoration: underline;
-  text-decoration-color: var(--st-line2);
-  text-underline-offset: 4px;
-}
-
-.st-cell-what {
-  margin-top: 14px;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--st-muted);
-  text-wrap: pretty;
-}
-
-/*
- * A plate ends with its picture. In a row, a shorter cell leaves the room under it to the page,
- * never a blank band inside its ring.
- */
-.st-cell .st-plate {
-  margin-top: 24px;
-
-  @media (width >= 64rem) {
-    align-self: start;
-  }
-}
-
-/* Two 266px captures need their full six columns. The neighboring illustration can shrink. */
-@media (width >= 64rem) {
-  .st-split-row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: 588px minmax(0, 1fr);
-    column-gap: 24px;
-
-    & > .st-cell[data-span="half"] {
-      grid-column: auto;
-    }
-  }
-}
-
-.st-split {
-  display: grid;
-  grid-template-columns: 1fr 0 1fr;
-  column-gap: 20px;
-  align-items: center;
-
-  & > i {
-    align-self: stretch;
-    min-width: 1px;
-    background: var(--st-line);
-  }
-
-  @media (width < 64rem) {
-    grid-template-columns: 1fr;
-    row-gap: 8px;
-
-    & > i {
-      height: 1px;
-    }
-  }
-}
-
-/* ================= solutions: six sentences on a rail ================= */
-.st-sols {
-  position: relative;
-
-  @media (width < 64rem) {
-    margin-top: 48px;
-  }
-}
-
-.st-sol {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  align-items: start;
-  padding: 80px 0;
-  border-top: 1px solid var(--st-line);
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: -32px;
-    top: -1px;
-    bottom: 0;
-    width: 1px;
-    background: var(--st-line2);
-  }
-
-  &:first-child {
-    border-top: 0;
-    padding-top: 24px;
-
-    &::before {
-      top: 0;
-    }
-  }
-
-  &:last-child {
-    padding-bottom: 0;
-
-    &::before {
-      bottom: auto;
-      height: 87px;
-    }
-  }
-
-  & > .st-txt {
-    grid-column: 1 / span 6;
-  }
-
-  & > .st-pic {
-    grid-column: 8 / span 5;
-  }
-
-  @media (width < 64rem) {
-    display: block;
-    padding: 56px 0 56px 28px;
-
-    &::before {
-      left: 3px;
-    }
-
-    &:first-child {
-      padding-top: 8px;
-    }
-
-    &:last-child::before {
-      height: 63px;
-    }
-
-    & > .st-pic {
-      margin-top: 40px;
-    }
-  }
-}
-
-.st-sol-name {
-  position: relative;
-  display: block;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: -35px;
-    top: 3px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-paper);
-    box-shadow: inset 0 0 0 1px var(--st-line2);
-  }
-
-  @media (width < 64rem) {
-    &::before {
-      left: -28px;
-    }
-  }
-}
-
-.st-sol[data-on] .st-sol-name::before {
-  background: var(--st-accent);
-  box-shadow: none;
-}
-
-.st-sol-goal {
-  margin-top: 40px;
-  font-size: clamp(40px, 3.333vw, 48px);
-  line-height: 1.125;
-  letter-spacing: -0.04em;
-  font-weight: 600;
-  text-wrap: balance;
-
-  & span {
-    color: var(--st-faint);
-  }
-
-  @media (width < 64rem) {
-    margin-top: 24px;
-    font-size: 32px;
-    line-height: 36px;
-  }
-}
-
-.st-sol .st-lead {
-  margin-top: 36px;
-  max-width: 500px;
-
-  @media (width < 64rem) {
-    margin-top: 24px;
-  }
-}
-
-.st-sol .st-more {
-  margin-top: 32px;
-}
-
-/*
- * The solutions hero: one branch from the bar to the rail. The stem breaks around the note, turns
- * left in one 12px arc, and turns down in another onto the rail (32px left of the column).
- */
-.st-branch {
-  position: relative;
-  height: 120px;
-
-  @media (width < 64rem) {
-    height: auto;
-
-    & .st-tree-stem,
-    & .st-branch-turn,
-    & .st-branch-arc {
-      display: none;
-    }
-  }
-}
-
-.st-branch-turn {
-  position: absolute;
-  top: 52px;
-  left: -20px;
-  right: calc(50% - 0.5px);
-  height: 24px;
-  border-right: 1px solid var(--st-line2);
-  border-bottom: 1px solid var(--st-line2);
-  border-bottom-right-radius: 12px;
-}
-
-.st-branch-arc {
-  position: absolute;
-  top: 75px;
-  bottom: 0;
-  left: -32px;
-  width: 12px;
-  border-top: 1px solid var(--st-line2);
-  border-left: 1px solid var(--st-line2);
-  border-top-left-radius: 12px;
-}
-
-/* ================= tabs and callouts, for the tool and feature pages ================= */
-.st-tabs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--st-fill);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--st-muted);
-
-  & > * {
-    display: flex;
-    align-items: center;
-    height: max(40px, var(--control-height));
-    padding: 0 16px;
-    border-radius: 10px;
-    white-space: nowrap;
-    outline: none;
-  }
-
-  & > [aria-selected="true"],
-  & > [aria-current="true"] {
-    background: var(--st-surface);
-    color: var(--st-ink);
-    box-shadow:
-      0 0 0 1px var(--st-line),
-      0 1px 2px oklch(0.17 0.006 270 / 8%);
-  }
-
-  & > :focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-callout {
-  position: absolute;
-  width: 156px;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-
-  &::before {
-    content: "";
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-accent);
-  }
-}
-
-.st-callout-line {
-  position: absolute;
-  height: 1px;
-  margin-top: -0.5px;
-  background: var(--st-lead);
-}
-
-/* ================= the ink band: the closing goal box and the footer ================= */
-.st-band {
-  --st-line: oklch(1 0 0 / 12%);
-  --st-muted: oklch(0.72 0.008 270);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-top: 160px;
-  background: var(--st-band);
-  box-shadow: 0 -1px 0 var(--st-band-edge);
-  color: #fff;
-
-  @media (width < 64rem) {
-    margin-top: 96px;
-  }
-}
-
-/* The goal box stays white on the band, so it is the brightest thing on the last screen. */
-.st-band .st-bar {
-  --st-ink: oklch(0.17 0.006 270);
-  --st-paper: #fff;
-  --st-surface: #fff;
-  --st-faint: oklch(0.66 0.008 270);
-  --st-accent: oklch(0.52 0.25 264);
-  --st-go-edge: inset 0 1px 0 oklch(1 0 0 / 14%);
-}
-
-.st-close {
-  padding: 144px 0 128px;
-  text-align: var(--st-align);
-
-  @media (width >= 64rem) {
-    & .st-display {
-      max-width: calc(100% - 256px);
-      margin-inline: auto;
-      text-wrap: balance;
-    }
-  }
-
-  & .st-note {
-    margin-top: 20px;
-  }
-
-  @media (width < 64rem) {
-    padding: 96px 0 80px;
-  }
-}
-
-.st-close-bar {
-  position: relative;
-  z-index: 0;
-  margin-top: 64px;
-
-  & .st-bar-form {
-    box-shadow: none;
-  }
-
-  /* The lesson canvas's dot grid, hung on the bar: a row of dots 12px off each of its edges. */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -216px calc(-1 * var(--st-margin) - 80px);
-    z-index: -2;
-    pointer-events: none;
-    background-image: radial-gradient(
-      circle at 12px 12px,
-      oklch(1 0 0 / 30%) 1px,
-      transparent 1.6px
-    );
-    background-size: 24px 24px;
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 20%, transparent 100%);
-  }
-
-  @media (width < 64rem) {
-    margin-top: 104px;
-
-    &::before {
-      inset: -216px calc(-1 * var(--st-margin));
-    }
-  }
-}
-
-/* Zu stands on the bar; only his soft ground shadow hides behind it. */
-.st-zu {
-  position: absolute;
-  right: 56px;
-  bottom: calc(100% - 3px);
-  z-index: -1;
-  height: 104px;
-  width: auto;
-
-  @media (width < 64rem) {
-    right: 32px;
-    bottom: calc(100% - 2px);
-    height: 72px;
-  }
-}
-
-.st-foot {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  padding: 64px 0;
-  border-top: 1px solid var(--st-line);
-  font-size: 14px;
-  line-height: 20px;
-
-  @media (width < 64rem) {
-    display: block;
-    columns: 2;
-    column-gap: 20px;
-    padding: 48px 0;
-  }
-}
-
-/* A closing can render nothing, such as a certificate page for its owner. */
-.st-band:not(:has(> .st-close)) .st-foot {
-  border-top: 0;
-}
-
-.st-foot-logo {
-  display: block;
-  grid-column: span 2;
-  color: #fff;
-
-  & svg {
-    width: 30px;
-    height: 30px;
-  }
-
-  @media (width < 64rem) {
-    column-span: all;
-    margin-bottom: 40px;
-
-    & svg {
-      width: 28px;
-      height: 28px;
-    }
-  }
-}
-
-.st-foot-col {
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  & > p {
-    margin-bottom: 4px;
-    font-weight: 500;
-  }
-
-  /* Under a finger each link's 44px reaches its neighbor's and no further. */
-  @media not (pointer: fine) {
-    gap: 24px;
-  }
-
-  & a {
-    @apply hit-area;
-    position: relative;
-    width: fit-content;
-    color: var(--st-muted);
-    border-radius: 4px;
-    outline: none;
-
-    &:hover,
-    &:focus-visible {
-      color: #fff;
-    }
-
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
-  @media (width < 64rem) {
-    break-inside: avoid;
-    margin-bottom: 40px;
-  }
-}
-
-.st-newsletter {
-  --background: var(--st-band);
-  --input: var(--st-line);
-  --ring: #fff;
-  --foreground: #fff;
-  --muted: var(--st-line);
-  --muted-foreground: var(--st-muted);
-  --destructive-text: var(--color-red-300);
-  grid-column: 1 / -1;
-  column-span: all;
-  margin-top: 48px;
-}
-
-.st-legal {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--st-line);
-  color: var(--st-muted);
-  font-size: 13px;
-  line-height: 20px;
-
-  & > nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 28px;
-  }
-
-  /* The footer's own links: the language menu that opens over them keeps its own colors. */
-  & > nav > :is(a, button) {
-    @apply hit-area;
-    position: relative;
-    border-radius: 4px;
-    outline: none;
-
-    &:hover,
-    &:focus-visible {
-      color: #fff;
-    }
-
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
-  @media (width < 64rem) {
-    column-span: all;
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: 20px;
-
-    & > nav {
-      gap: 12px 24px;
-    }
-  }
-
-  @media not (pointer: fine) {
-    & > nav {
-      row-gap: 24px;
-    }
-  }
-}
-
 /* ================= small pieces ================= */
-.st-logo {
-  --background: var(--st-paper);
-}
-
-.st-foot-logo {
-  --background: var(--st-band);
-}
-
-:where([data-signed-in]) .st-visitor-only {
+:where([data-signed-in]) .st-visitor-only,
+:where(html:not([data-signed-in])) .st-learner-only {
   display: none;
 }
 
@@ -2414,188 +424,786 @@
   box-shadow: inset 0 0 0 1px var(--st-line);
 }
 
-/* A real map: on the page in light, on its own white sheet in dark. */
-.st-map {
+/* ================= the lesson tools a visitor can play with on the home page ================= */
+.st-play {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + (var(--at-x) - var(--scene-w) / 2) * var(--u));
+  top: calc(var(--at-y) * var(--u));
+  width: calc(var(--at-w) * var(--u));
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--st-sheet);
+  border-radius: calc(28 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  transform: rotate(calc(var(--at-r) * 1deg));
 
-  & img {
-    display: block;
-    width: 100%;
-    height: auto;
+  @media (width < 64rem) {
+    left: calc(50% + (var(--phone-x) - var(--scene-w) / 2) * var(--u));
+    top: calc(var(--phone-y) * var(--u));
+    width: calc(var(--phone-w) * var(--u));
+    border-radius: calc(22 * var(--u));
+    transform: rotate(calc(var(--phone-r) * 1deg));
   }
 }
 
-/* A tool's box, small: the door into the tool. */
-.st-door {
-  display: block;
-  outline: none;
+.st-play-title {
+  padding: calc(20 * var(--u)) calc(24 * var(--u));
+  font-size: max(17px, calc(22 * var(--u)));
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
 
-  &.st-plate {
-    padding: 12px;
+.st-play-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--st-fill);
+  touch-action: pan-y;
+  user-select: none;
+
+  & text {
+    font-size: 19px;
+    font-weight: 650;
+    fill: var(--st-ink);
+    stroke: var(--st-fill);
+    stroke-width: 5;
+    paint-order: stroke;
+  }
+
+  & .st-play-axis {
+    font-size: 14px;
+    font-weight: 450;
+    fill: var(--st-muted);
+    stroke: none;
+  }
+
+  & .st-play-value {
+    fill: var(--st-accent);
+  }
+}
+
+.st-play-grid {
+  fill: none;
+  stroke: var(--st-line);
+}
+
+.st-play-shape {
+  fill: color-mix(in oklch, var(--st-ink) 5%, transparent);
+  stroke: var(--st-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+[data-corner] {
+  --corner: #00857a;
+
+  &[data-corner="1"] {
+    --corner: #b035b5;
+  }
+
+  &[data-corner="2"] {
+    --corner: #b96a10;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    --corner: #4fd1c1;
+
+    &[data-corner="1"] {
+      --corner: #e58ae9;
+    }
+
+    &[data-corner="2"] {
+      --corner: #f0ad5a;
+    }
+  }
+
+  & text {
+    fill: var(--corner);
+  }
+}
+
+.st-play-arc {
+  fill: color-mix(in oklch, var(--corner) 16%, transparent);
+  stroke: var(--corner);
+  stroke-width: 2.5;
+}
+
+.st-play-corner {
+  fill: var(--st-ink);
+}
+
+/* What a finger holds: larger than the corner it moves. */
+.st-play-halo {
+  fill: color-mix(in oklch, var(--st-ink) 13%, transparent);
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
   }
 
   &:focus-visible {
-    box-shadow:
-      var(--st-plate),
-      0 0 0 2px var(--st-accent);
+    stroke: var(--st-accent);
+    stroke-width: 3;
   }
 }
 
-/* Where the words would need a third line beside the button, the button takes a row of its own under them. */
-.st-door-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  min-height: 56px;
-  padding: 6px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--st-line);
+.st-play-curve {
+  background: var(--st-fill);
+  padding-bottom: calc(26 * var(--u));
 }
 
-/* A long language's line takes a second line inside the box instead of losing its example. */
-.st-door-say {
-  flex: 999 1 13em;
-  min-width: 0;
-  padding-inline-start: 8px;
-  font-size: 14px;
-  line-height: 18px;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
+.st-play-area {
+  fill: #ccfcf1;
 
+  @media (prefers-color-scheme: dark) {
+    fill: #0b4a45;
+  }
+}
+
+.st-play-line {
+  fill: none;
+  stroke: #00857a;
+  stroke-width: 4;
+}
+
+.st-play-guide {
+  fill: none;
+  stroke: #00857a;
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+.st-play-spot {
+  fill: var(--st-accent);
+  stroke: var(--st-fill);
+  stroke-width: 3;
+}
+
+.st-play-range {
+  display: block;
+  width: 82%;
+  height: 44px;
+  margin: -6px 5% 0 auto;
+  accent-color: var(--st-ink);
+  cursor: grab;
+}
+
+.st-play-keys {
+  --white: 10%;
+  position: relative;
+  height: calc(300 * var(--u));
+  background: #fff;
+
+  /* An octave on a phone, so every key is wide enough for a finger. */
   @media (width < 64rem) {
-    font-size: 13px;
+    --white: calc(100% / 7);
+    height: calc(200 * var(--u));
+  }
+}
+
+.st-play-key {
+  position: absolute;
+  top: 0;
+  left: calc(var(--key) * var(--white));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--white);
+  height: 100%;
+  padding-bottom: calc(16 * var(--u));
+  border: solid #dcdcd8;
+  border-width: 0 1px 1px;
+  background: #fff;
+  color: #fff;
+  outline: none;
+  touch-action: manipulation;
+
+  &[data-black] {
+    left: calc((var(--key) + 0.68) * var(--white));
+    width: calc(0.64 * var(--white));
+    height: 58%;
+    border: 0;
+    border-radius: 0 0 calc(9 * var(--u)) calc(9 * var(--u));
+    background: #15151a;
+
+    /* A finger's width, though the key is drawn narrower. */
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0 calc(-7 * var(--u));
+      }
+    }
   }
 
-  & b {
-    font-weight: 600;
+  &[data-high] {
+    @media (width < 64rem) {
+      display: none;
+    }
   }
 
   & span {
-    color: var(--st-muted);
+    display: grid;
+    place-items: center;
+    width: calc(34 * var(--u));
+    height: calc(34 * var(--u));
+    border-radius: 50%;
+    font-size: calc(15 * var(--u));
+    font-weight: 650;
+    visibility: hidden;
   }
-}
 
-.st-door-go {
-  display: flex;
-  flex: 1 0 auto;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--st-ink);
-  color: var(--st-paper);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
+  &[aria-pressed="true"] span {
+    visibility: visible;
+    background: #0a59b8;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 3px #144af2;
+  }
 
   @media (width < 64rem) {
-    font-size: 13px;
+    & span {
+      width: calc(26 * var(--u));
+      height: calc(26 * var(--u));
+      font-size: calc(12 * var(--u));
+    }
   }
 }
 
-/* The Features tree: each node a group, its features listed under it. */
-.st-tree-group {
-  margin-bottom: 14px;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  outline: none;
-}
+/* ================= a page's first screen ================= */
+.st-split {
+  min-height: calc(860 * var(--u) - var(--st-header));
 
-.st-tree-link {
-  font-size: 16px;
-  line-height: 30px;
-  letter-spacing: -0.008em;
-  color: var(--st-muted);
-  outline: none;
-
-  /* Under a finger the rows are 44px apart, so each one's reach ends where the next begins. */
-  @media not (pointer: fine) {
-    padding-block: 7px;
+  & .st-bar {
+    width: min(calc(580 * var(--u)), 100%);
   }
 
-  &:hover {
-    color: var(--st-ink);
+  @media (width < 64rem) {
+    min-height: calc(var(--hero-phone, 0) * var(--u) - var(--st-header));
+
+    & > .st-words {
+      padding-top: calc(28 * var(--u));
+    }
+
+    & .st-bar {
+      width: 100%;
+    }
   }
 }
 
-.st-tree-group,
-.st-tree-link {
+.st-start {
+  margin-top: calc(40 * var(--u));
+
+  & > .st-note {
+    margin-top: 16px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+  }
+}
+
+.st-center-hero {
+  z-index: 6;
+  min-height: calc(var(--hero-h, 0) * var(--u) - var(--st-header));
+  padding-top: calc(64 * var(--u));
+
+  @media (width >= 64rem) {
+    padding-bottom: calc(var(--hero-foot, 0) * var(--u));
+  }
+
+  @media (width < 64rem) {
+    min-height: 0;
+    padding-top: calc(28 * var(--u));
+  }
+}
+
+/* With no scene under them, the words keep clear of the next field's shoulders. */
+.st-center-hero:last-child {
+  @media (width < 64rem) {
+    padding-bottom: calc(var(--st-shoulder) + 24px);
+  }
+}
+
+/* What lies around a first screen's words, behind them. */
+.st-behind {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+
+  @media (width < 64rem) {
+    position: relative;
+    order: 1;
+    margin-top: calc(16 * var(--u));
+  }
+}
+
+/* Between the pieces on both sides, a longer language keeps its two lines at a smaller size. */
+.st-behind ~ .st-center-hero .st-headline:is(:lang(es), :lang(fr), :lang(it)) {
+  @media (width >= 64rem) {
+    --fit: 0.7;
+  }
+}
+
+.st-field:has(> .st-behind) {
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Goals that fill the box at a press. */
+.st-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+
+  .st-center & {
+    justify-content: center;
+  }
+}
+
+.st-choice {
   @apply hit-area;
   position: relative;
-  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--st-ink) 9%, transparent);
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+
+  &:hover,
+  &[data-on] {
+    background: color-mix(in oklch, var(--st-ink) 18%, transparent);
+  }
 
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
   }
+
+  @media not (pointer: fine) {
+    min-height: 44px;
+    border-radius: 22px;
+  }
 }
 
-@media (width < 64rem) {
-  .st-tree-row[data-groups] {
-    &::before {
-      display: none;
+/* ================= the home page ================= */
+.st-home-plan {
+  min-height: calc(500 * var(--u));
+
+  & .st-headline {
+    --size: 72;
+  }
+
+  /* On a phone the plan's card comes first, still hanging from the goal box's field. */
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column-reverse;
+
+    & > .st-scene {
+      width: 100vw;
     }
 
-    & .st-tree-t {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 16px;
-      padding-bottom: 28px;
-
-      &:not(:last-child)::after {
-        content: "";
-        position: absolute;
-        left: 3px;
-        top: 17px;
-        bottom: -10px;
-        width: 1px;
-        background: var(--st-line2);
-      }
+    & > .st-words {
+      width: 100%;
+      padding-block: 0 calc(16 * var(--u));
     }
 
-    & .st-tree-group {
-      grid-column: 1 / -1;
-      margin: 0 0 6px;
-      font-size: 18px;
-      line-height: 24px;
-
-      @media not (pointer: fine) {
-        margin-bottom: 10px;
-      }
-    }
-
-    /* A long name wraps inside its column, a long German word with a hyphen; a one-line name keeps its 32px row. */
-    & .st-tree-link {
-      padding-block: 6px;
-      font-size: 15px;
-      line-height: 20px;
-
-      @media not (pointer: fine) {
-        padding-block: 12px;
-      }
-
-      overflow-wrap: break-word;
-      hyphens: auto;
-      hyphenate-limit-chars: 12 4 4;
+    & .st-headline {
+      --size: 44;
     }
   }
 }
 
-/* A tool's box over the map it made; a map alone. */
-.st-plate-tool,
-.st-plate-map {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
+.st-want {
+  display: block;
+  opacity: 0.66;
 }
 
-.st-plate-map .st-map {
-  width: min(100%, 480px);
+.st-rail-head {
+  padding-block: calc(80 * var(--u)) calc(28 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(56 * var(--u)) calc(18 * var(--u));
+  }
+}
+
+.st-rail-foot {
+  height: calc(90 * var(--u));
+}
+
+/* Real lessons a visitor can open now, as cards on the field. */
+.st-try {
+  padding-bottom: calc(150 * var(--u));
+
+  @media (width < 64rem) {
+    padding-bottom: calc(90 * var(--u));
+  }
+}
+
+.st-try-title {
+  font-size: calc(32 * var(--u));
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+
+  @media (width < 64rem) {
+    font-size: calc(26 * var(--u));
+  }
+}
+
+.st-try-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+  margin-top: calc(22 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.st-try-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  outline: none;
+
+  & b {
+    display: block;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 640;
+    letter-spacing: -0.025em;
+  }
+
+  & span span {
+    display: block;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--st-muted);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--st-accent);
+  }
+}
+
+.st-try-kind {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--st-accent);
+}
+
+/* A tool's box, drawn as the door to the tool. */
+.st-box-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(calc(580 * var(--u)), 100%);
+  margin-top: calc(36 * var(--u));
+  padding: 10px 10px 10px 24px;
+  border-radius: 24px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  outline: none;
+
+  & .st-button {
+    margin-inline-start: auto;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-top: 24px;
+    padding: 18px 10px 10px;
+  }
+}
+
+.st-box-link-words {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+  color: var(--st-muted);
+
+  & b {
+    font-weight: 640;
+    color: var(--st-ink);
+  }
+
+  @media (width < 64rem) {
+    padding-inline: 10px;
+  }
+}
+
+/* An idea's headline shares its row with a scene, so it's a step smaller than a section's own. */
+h2.st-idea-title {
+  --size: 74;
+
+  @media (width < 64rem) {
+    --size: 44;
+  }
+}
+
+.st-idea-link {
+  margin-top: 24px;
+}
+
+/* ================= questions ================= */
+.st-faq {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: start;
+  column-gap: 24px;
+
+  & .st-faq-help {
+    margin-top: 16px;
+
+    & a {
+      color: var(--st-ink);
+    }
+  }
+
+  @media (width < 64rem) {
+    display: block;
+
+    & .st-qs {
+      margin-top: 32px;
+    }
+  }
+}
+
+.st-qs {
+  border-top: 2px solid var(--st-line);
+
+  & > details {
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--st-line);
+
+    & > summary {
+      position: relative;
+      display: block;
+      padding: 26px 40px 26px 0;
+      border-radius: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 640;
+      letter-spacing: -0.032em;
+      color: var(--st-ink);
+      box-shadow: none;
+
+      & > [data-slot="line-marker"],
+      & > :last-child:not(:first-child) {
+        display: none;
+      }
+
+      /* A plus that loses its upright when open. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        right: 3px;
+        top: 50%;
+        width: 16px;
+        height: 2.5px;
+        margin-top: -1.25px;
+        border-radius: 2px;
+        background: var(--st-accent);
+      }
+
+      &::after {
+        transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+
+    &[open] > summary::after {
+      display: none;
+    }
+
+    & > div {
+      padding: 0 0 26px;
+    }
+
+    & > div p {
+      max-width: 38rem;
+      padding: 0;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--st-muted);
+      text-wrap: pretty;
+    }
+
+    & > div a {
+      color: var(--st-ink);
+    }
+
+    @media (width < 64rem) {
+      & > summary {
+        padding-block: 20px;
+        font-size: 19px;
+        line-height: 25px;
+      }
+
+      & > div p {
+        font-size: 16px;
+        line-height: 24px;
+      }
+    }
+  }
+}
+
+/* ================= pages opened from a link: a certificate, a map, a plan, and none at all ================= */
+.st-lost {
+  min-height: calc(760 * var(--u));
+}
+
+.st-lost-ways {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.st-certificate-top {
+  padding-top: calc(48 * var(--u));
+
+  @media (width < 64rem) {
+    padding-top: calc(16 * var(--u));
+  }
+}
+
+.st-certificate-back {
+  margin-bottom: 20px;
+  text-align: start;
+}
+
+.st-certificate {
+  position: relative;
+  padding-block: calc(56 * var(--u)) calc(150 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(36 * var(--u)) calc(110 * var(--u));
+  }
+}
+
+.st-certificate-sheet {
+  position: relative;
+  z-index: 3;
+  width: min(calc(760 * var(--u)), 100% - 2 * var(--st-margin));
   margin-inline: auto;
+  transform: rotate(-1.5deg);
+
+  @media (width < 64rem) {
+    width: min(calc(350 * var(--u)), 100% - 2 * var(--st-margin));
+  }
+}
+
+.st-certificate-cast {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: clip;
+}
+
+.st-certificate-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 64px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.st-shared-map {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: calc(64 * var(--u));
+  align-items: center;
+  padding-block: calc(32 * var(--u)) calc(140 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 12px calc(90 * var(--u));
+
+    & > .st-shared-map-words {
+      order: -1;
+    }
+  }
+}
+
+.st-shared-map-picture {
+  overflow: hidden;
+  padding: calc(14 * var(--u));
+  border-radius: calc(32 * var(--u));
+  background: #fff;
+  box-shadow: var(--st-lift);
+}
+
+.st-shared-map-more {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 64px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.st-shared-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 64px;
+  align-items: start;
+  padding-block: calc(48 * var(--u)) calc(140 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 16px calc(110 * var(--u));
+  }
+}
+
+.st-shared-plan-path {
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--st-surface);
+  box-shadow: var(--st-lift);
 }

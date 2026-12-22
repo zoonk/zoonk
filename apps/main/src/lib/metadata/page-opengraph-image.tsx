@@ -1,28 +1,26 @@
+import { getSubjectTone } from "@/components/catalog-site/course-tone";
 import "server-only";
 import { getMarketingHeroes } from "@/components/marketing/marketing-heroes";
-import {
-  getFeatureNames,
-  getMarketingIndexTitles,
-  getSolutionNames,
-} from "@/components/marketing/marketing-names";
-import { getPlanSummaries, getPricingName } from "@/components/pricing/pricing-words";
+import { getFeatureNames, getSolutionNames } from "@/components/marketing/marketing-names";
+import { getPricingHeadline } from "@/components/pricing/pricing-headline";
+import { getPlanSummaries } from "@/components/pricing/pricing-words";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
-import { getCatalogTitle, getCategoryTitles } from "@/lib/categories/category";
+import { getCategoryTitles } from "@/lib/categories/category";
 import {
-  FEATURE_GROUPS,
   MARKETING_PATHS,
   type MarketingSlug,
-  SOLUTION_SLUGS,
   isFeatureSlug,
   isSolutionSlug,
 } from "@/lib/public/marketing-pages";
+import { FEATURE_LOOKS, SOLUTION_LOOKS } from "@/lib/public/tones";
 import { COURSE_CATEGORIES, type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
-import { ArtTile, CoverImage, createShareCardImage } from "./catalog-opengraph-image";
+import { getExtracted } from "next-intl/server";
+import { ArtTile, CoverTile, createShareCardImage } from "./catalog-opengraph-image";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
-import { ShareCardIcon } from "./share-card-icon";
+import { ShareCardFigure, ShareCardGroup } from "./share-card-art";
 import { getRenderableImageSrc } from "./share-card-image-src";
-import { MarkList, getFeatureMark, getMark, getSolutionMark } from "./share-card-marks";
+import { keepEm, splitMarkedTitle, splitPromise } from "./share-card-title";
 
 /** Every public page with a card of its own, by its path: the card is served at `/share-card` + it. */
 export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
@@ -34,9 +32,6 @@ export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
 
 const PLAN_INSET = 44;
 const SUMMARY_SIZE = 24;
-
-/** Two of each group's features, in the order a learner meets them, as the features page lists them. */
-const LISTED_FEATURES = FEATURE_GROUPS.flatMap((group) => group.slugs.slice(0, 2));
 
 /**
  * Each subject's picture, read and converted while the module loads, as `shareCardFonts` are: Next
@@ -57,64 +52,64 @@ const SUBJECT_IMAGES = new Map(
   ),
 );
 
-/** The courses card shows the first subjects' pictures, as the catalog's first row does. */
-const CATALOG_PREVIEW = ["science", "languages", "math", "history"] as const;
+/** A page's picture stands at the foot of the card, a character on its own feet and an object tilted. */
+const FIGURE = { bottom: 24, right: 14, size: 500 };
+const PROP_TILT = 6;
 
 async function createMarketingCard({ locale, slug }: { locale: string; slug: MarketingSlug }) {
-  const heroes = await getMarketingHeroes(locale);
-  const { promise } = heroes[slug];
-  const mark = getMark(slug);
+  const [heroes, features, solutions] = await Promise.all([
+    getMarketingHeroes(locale),
+    getFeatureNames(locale),
+    getSolutionNames(locale),
+  ]);
+
+  const { art, tone } = isSolutionSlug(slug) ? SOLUTION_LOOKS[slug] : FEATURE_LOOKS[slug];
+  const { name } = isSolutionSlug(slug) ? solutions[slug] : features[slug];
 
   return createShareCardImage({
-    art: (
-      <ArtTile background={mark.tint}>
-        <ShareCardIcon color={mark.text} icon={mark.icon} size={196} strokeWidth={1.5} />
-      </ArtTile>
-    ),
+    art: <ShareCardFigure art={art} tilt={"prop" in art ? PROP_TILT : 0} {...FIGURE} />,
     language: locale,
-    title: promise,
+    title: splitPromise({ language: locale, name, promise: heroes[slug].promise }),
+    tone,
   });
 }
 
 async function createSolutionsCard(locale: string) {
-  const [{ solutions }, names] = await Promise.all([
-    getMarketingIndexTitles(locale),
-    getSolutionNames(locale),
-  ]);
-
-  const items = SOLUTION_SLUGS.map((slug) => ({
-    mark: getSolutionMark(slug),
-    name: names[slug].name,
-    slug,
-  }));
+  const t = await getExtracted({ locale, namespace: "marketing" });
 
   return createShareCardImage({
-    art: <MarkList items={items} language={locale} />,
+    art: <ShareCardGroup name="solutions" />,
     language: locale,
-    title: solutions,
+    title: splitMarkedTitle(
+      t.markup({
+        description:
+          "The Solutions page's headline: any goal begins with one sentence the visitor types. <em> marks the highlighted phrase.",
+        message: "Every goal starts with <em>one sentence.</em>",
+        values: { em: keepEm },
+      }),
+    ),
+    tone: "blue",
   });
 }
 
 async function createFeaturesCard(locale: string) {
-  const [{ features }, names] = await Promise.all([
-    getMarketingIndexTitles(locale),
-    getFeatureNames(locale),
-  ]);
-
-  const items = LISTED_FEATURES.map((slug) => ({
-    mark: getFeatureMark(slug),
-    name: names[slug].name,
-    slug,
-  }));
+  const t = await getExtracted({ locale, namespace: "marketing" });
 
   return createShareCardImage({
-    art: <MarkList items={items} language={locale} />,
+    art: <ShareCardGroup name="features" />,
     language: locale,
-    title: features,
+    title: splitMarkedTitle(
+      t.markup({
+        description:
+          "The Features page's headline: finish what you start. <em> marks the part on its own line.",
+        message: "Everything it takes to <em>finish what you start.</em>",
+        values: { em: keepEm },
+      }),
+    ),
+    tone: "sky",
   });
 }
 
-/** A summary breaks only between its parts, never inside "20 lessons". */
 /**
  * Each part of a summary on a line of its own, so it never breaks inside "20 lessons", and each
  * starts as a line does ("Every goal" / "Every lesson"), not as the middle of a sentence.
@@ -156,7 +151,7 @@ function PlanRow({ locale, name, summary }: { locale: string; name: string; summ
 }
 
 async function createPricingCard(locale: string) {
-  const [title, plans] = await Promise.all([getPricingName(locale), getPlanSummaries(locale)]);
+  const [title, plans] = await Promise.all([getPricingHeadline(locale), getPlanSummaries(locale)]);
 
   return createShareCardImage({
     art: (
@@ -178,27 +173,25 @@ async function createPricingCard(locale: string) {
     ),
     language: locale,
     title,
+    tone: "blue",
   });
 }
 
 async function createCatalogCard(locale: string) {
-  const title = await getCatalogTitle(locale);
-  const images = CATALOG_PREVIEW.map((category) => SUBJECT_IMAGES.get(category) ?? "");
+  const t = await getExtracted({ locale });
 
   return createShareCardImage({
-    art: (
-      <ArtTile>
-        <div style={{ display: "flex", flexWrap: "wrap", height: "100%", width: "100%" }}>
-          {images.map((src) => (
-            <div key={src} style={{ display: "flex", height: "50%", width: "50%" }}>
-              <CoverImage src={src} />
-            </div>
-          ))}
-        </div>
-      </ArtTile>
-    ),
+    art: <ShareCardGroup name="courses" />,
     language: locale,
-    title,
+    title: splitMarkedTitle(
+      t.markup({
+        description:
+          "Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.",
+        message: "A course for anything <em>you want to learn.</em>",
+        values: { em: keepEm },
+      }),
+    ),
+    tone: "peach",
   });
 }
 
@@ -212,13 +205,10 @@ async function createCategoryCard({
   const titles = await getCategoryTitles(locale);
 
   return createShareCardImage({
-    art: (
-      <ArtTile>
-        <CoverImage src={SUBJECT_IMAGES.get(category) ?? ""} />
-      </ArtTile>
-    ),
+    art: <CoverTile src={SUBJECT_IMAGES.get(category) ?? ""} />,
     language: locale,
-    title: titles[category] ?? "",
+    title: { lead: titles[category] ?? "" },
+    tone: getSubjectTone(category),
   });
 }
 

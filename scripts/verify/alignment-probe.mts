@@ -1767,7 +1767,10 @@ export function readAlignment({
         text: element.textContent?.trim() ?? "",
         ...(textRole(element) ? { textRole: textRole(element) } : {}),
         // A screen names its stage by its own slot (Up next's `next-stop`), so it's found by its title.
-        ...(element.closest("[data-align=center]:has([data-slot=stage-title])")
+        // A public page's headline, and the line under one that's centered, are a poster's words.
+        ...(element.closest(
+          "[data-align=center]:has([data-slot=stage-title]),[data-slot=headline],[data-slot=poster-words]",
+        )
           ? { stage: true as const }
           : {}),
       };
@@ -1834,7 +1837,7 @@ export function readAlignment({
     const selectors = `button,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea,[role=button],[data-slot=button],${composite}`;
 
     const ownSize =
-      "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch],:has(> [data-slot=avatar]:only-child)";
+      "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch],[data-slot=piano-key],:has(> [data-slot=avatar]:only-child)";
 
     const parents = new Map<Element | null, string>();
 
@@ -1903,7 +1906,7 @@ export function readAlignment({
         !(element instanceof HTMLElement) ||
         !present(element) ||
         element.closest(
-          "svg,[data-slot=horizontal-scroll],[data-slot=sideways-scroll],[data-slot=contribution-calendar-viewport]",
+          "svg,[data-slot=horizontal-scroll],[data-slot=sideways-scroll],[data-slot=poster-rail],[data-slot=contribution-calendar-viewport]",
         )
       ) {
         return [];
@@ -1913,7 +1916,9 @@ export function readAlignment({
       const overflow = style.overflowX;
       const across = element.scrollWidth - element.clientWidth;
 
-      if (!["auto", "scroll"].includes(overflow) || across <= 1) {
+      const fades = style.maskImage !== "" && style.maskImage !== "none";
+
+      if (!["auto", "scroll"].includes(overflow) || across <= 1 || fades) {
         return [];
       }
 
@@ -1997,11 +2002,10 @@ export function readAlignment({
     const box = child.getBoundingClientRect();
     const outer = clip.getBoundingClientRect();
 
-    // A public page's stage shows a screen of the product anchored to its top and cut at its
-    // bottom edge on purpose; words on the stage itself still count.
+    // A poster's pictures and rings run off its edge on purpose; its words and controls still count.
     if (
-      clip.matches("[data-slot=marketing-stage]") &&
-      (child.closest("[data-slot=product-frame]") || child.matches("img"))
+      child.closest("[data-slot=scene]") &&
+      (child.matches("img") || (child.matches("div") && child.childNodes.length === 0))
     ) {
       return true;
     }
@@ -2093,6 +2097,119 @@ export function readAlignment({
     });
   }
 
+  /** Where a box can show: its own room cut by every ancestor that clips it. */
+  function visibleRoom(element: Element) {
+    const room = { bottom: Infinity, left: -Infinity, right: Infinity, top: -Infinity };
+
+    for (let clip = element.parentElement; clip; clip = clip.parentElement) {
+      const style = getComputedStyle(clip);
+      const box = clip.getBoundingClientRect();
+
+      if (style.overflowX !== "visible") {
+        room.left = Math.max(room.left, box.left);
+        room.right = Math.min(room.right, box.right);
+      }
+
+      // The root's own overflow is the page's scroll, not a clip.
+      if (style.overflowY !== "visible" && !clip.matches("html,body")) {
+        room.top = Math.max(room.top, box.top);
+        room.bottom = Math.min(room.bottom, box.bottom);
+      }
+    }
+
+    return room;
+  }
+
+  /** A tilted piece of a scene as the box it was before its tilt, so its empty corners don't count. */
+  function readPiece(piece: HTMLElement) {
+    const box = piece.getBoundingClientRect();
+
+    const turned = /^matrix\((?<cos>[^,]+),(?<sin>[^,]+),/u.exec(getComputedStyle(piece).transform);
+
+    // oxlint-disable-next-line no-magic-numbers -- A cut-out figure's corners are empty.
+    const drawn = piece.matches("img") ? 0.64 : 1;
+
+    return {
+      cos: Number(turned?.groups?.cos ?? 1),
+      halfHeight: ((piece.offsetHeight || box.height) * drawn) / 2,
+      halfWidth: ((piece.offsetWidth || box.width) * drawn) / 2,
+      middle: [box.left + box.width / 2, box.top + box.height / 2] as const,
+      piece,
+      room: visibleRoom(piece),
+      sin: Number(turned?.groups?.sin ?? 0),
+    };
+  }
+
+  /** How far a line runs under a piece, sampled along its middle. */
+  function coveredWidth(line: DOMRect, { cos, halfHeight, halfWidth, middle, room, sin }: Piece) {
+    const step = 4;
+    const y = line.top + line.height / 2;
+    let covered = 0;
+
+    if (y < room.top || y > room.bottom) {
+      return 0;
+    }
+
+    for (let x = line.left; x <= line.right; x += step) {
+      const [across, down] = [x - middle[0], y - middle[1]];
+
+      if (
+        x >= room.left &&
+        x <= room.right &&
+        Math.abs(across * cos + down * sin) < halfWidth &&
+        Math.abs(down * cos - across * sin) < halfHeight
+      ) {
+        covered += step;
+      }
+    }
+
+    return covered;
+  }
+
+  type Piece = ReturnType<typeof readPiece>;
+
+  /**
+   * Words under a poster scene's picture: a longer language's lines run where English had room. A
+   * scene's empty box is a ring drawn around the words.
+   */
+  function readCovered(): CaptureElement[] {
+    const drawn = [...document.querySelectorAll<HTMLElement>("[data-slot=scene] > *")]
+      .filter((piece) => shown(piece) && (piece.matches("img") || piece.childNodes.length > 0))
+      .map((piece) => readPiece(piece));
+
+    if (drawn.length === 0) {
+      return [];
+    }
+
+    return [...document.querySelectorAll("body *")].flatMap((element, index) => {
+      const lines = directTextRects(element);
+
+      if (
+        lines.length === 0 ||
+        !present(element) ||
+        element.closest("[data-slot=scene],.sr-only")
+      ) {
+        return [];
+      }
+
+      const covered = Math.max(
+        ...lines.flatMap((line) => drawn.map((piece) => coveredWidth(line, piece))),
+      );
+
+      return covered > 0
+        ? [
+            {
+              ...pagePart(element, "cut", index),
+              id: `covered.${index}`,
+              overflow: [covered, 0] as [number, number],
+              reason: "a picture lies over the words",
+              text: name(element),
+            },
+          ]
+        : [];
+    });
+  }
+
   const all = [
     ...elements,
     ...actions,
@@ -2102,6 +2219,7 @@ export function readAlignment({
     ...readPageTexts(),
     ...readPageControls(),
     ...readCuts(),
+    ...readCovered(),
     ...readUnsignedScrollers(),
   ];
 

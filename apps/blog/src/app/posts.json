@@ -3,108 +3,209 @@
     "id": "2026/zoonk-2-12",
     "date": "2026-12-19",
     "title": "Zoonk 2.12: your first lesson comes first",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "blue",
+    "poster": ["Your first lesson", "comes first"],
+    "buddy": "cheer",
+    "screens": [
+      { "name": "start-overview", "from": 50, "to": 500 },
+      { "name": "chat-turn", "from": 0, "to": 400 }
+    ]
   },
   {
     "id": "2026/zoonk-2-11",
     "date": "2026-12-17",
     "title": "Zoonk 2.11: your plan in short stages",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "violet",
+    "poster": ["Your plan in", "short stages"],
+    "screens": [
+      { "name": "today", "from": 50, "to": 480 },
+      { "name": "trickster", "from": 180, "to": 640 }
+    ]
   },
   {
     "id": "2026/zoonk-2-10",
     "date": "2026-12-11",
     "title": "Zoonk 2.10: turn your notes into a mind map",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "peach",
+    "poster": ["Turn your notes", "into a mind map"],
+    "screens": [
+      { "name": "atom-map", "from": 270, "to": 625 },
+      { "name": "map-maker", "from": 85, "to": 440 }
+    ]
   },
   {
     "id": "2026/zoonk-2-9",
     "date": "2026-12-09",
     "title": "Zoonk 2.9: no deadlines, three lessons at a time",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "mint",
+    "poster": ["No deadlines,", "three lessons at a time"],
+    "buddy": "happy",
+    "screens": [
+      { "name": "set-done", "from": 310, "to": 610 },
+      { "name": "today-set", "from": 50, "to": 500 }
+    ]
   },
   {
     "id": "2026/zoonk-2-8",
     "date": "2026-12-07",
     "title": "Zoonk 2.8: plans built for talking, fairer speech grading, interactive maps",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "mint",
+    "poster": ["Plans built", "for talking"],
+    "screens": [
+      { "name": "plan-unit-calls", "from": 50, "to": 560 },
+      { "name": "thematic-map", "from": 40, "to": 440 }
+    ]
   },
   {
     "id": "2026/zoonk-2-7",
     "date": "2026-12-05",
     "title": "Zoonk 2.7: a simpler Zoonk, one thing on every screen",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "sky",
+    "poster": ["One thing on", "every screen"],
+    "screens": [
+      { "name": "up-next", "from": 170, "to": 490 },
+      { "name": "lesson-complete", "from": 250, "to": 620 }
+    ]
   },
   {
     "id": "2026/zoonk-2-6",
     "date": "2026-11-30",
     "title": "Zoonk 2.6: 32 code languages, weekly live calls, real exam points",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "violet",
+    "poster": ["32 code languages,", "weekly live calls"],
+    "buddy": "wow",
+    "screens": [
+      { "name": "code-java-output", "from": 65, "to": 650 },
+      { "name": "weekly-call", "from": 50, "to": 540 }
+    ]
   },
   {
     "id": "2026/zoonk-2-5",
     "date": "2026-11-28",
     "title": "Zoonk 2.5: hands-on lessons, weak spots first, photos of your notes",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "sky",
+    "poster": ["Hands-on lessons,", "weak spots first"],
+    "buddy": "happy",
+    "screens": [
+      { "name": "pattern-table", "from": 50, "to": 620 },
+      { "name": "photo-start", "from": 50, "to": 420 }
+    ]
   },
   {
     "id": "2026/zoonk-2-4",
     "date": "2026-11-23",
     "title": "Zoonk 2.4: written exams, full mocks, tests anytime",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "blue",
+    "poster": ["Written exams,", "full mocks"],
+    "buddy": "think",
+    "screens": [
+      { "name": "mock-result", "from": 50, "to": 480 },
+      { "name": "writing-result", "from": 50, "to": 480 }
+    ]
   },
   {
     "id": "2026/zoonk-2-3",
     "date": "2026-11-12",
     "title": "Zoonk 2.3: three free goals, your country, a second look",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "peach",
+    "poster": ["Three free goals,", "your country"],
+    "buddy": "kind",
+    "screens": [
+      { "name": "goal-switcher", "from": 0, "to": 400 },
+      { "name": "country-course", "from": 80, "to": 480 }
+    ]
   },
   {
     "id": "2026/zoonk-2-2",
     "date": "2026-11-10",
     "title": "Zoonk 2.2: start sooner, see every chapter, fix every mistake",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "violet",
+    "poster": ["Start sooner,", "fix every mistake"],
+    "screens": [
+      { "name": "plan-reveal", "from": 72, "to": 500 },
+      { "name": "mistake-question", "from": 50, "to": 500 }
+    ]
   },
   {
     "id": "2026/zoonk-2-1",
     "date": "2026-11-07",
     "title": "Zoonk 2.1: lessons that click, calls that feel real",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "mint",
+    "poster": ["Lessons that click,", "calls that feel real"],
+    "buddy": "happy",
+    "screens": [
+      { "name": "lesson-board", "from": 52, "to": 540 },
+      { "name": "call-live", "from": 0, "to": 560 }
+    ]
   },
   {
     "id": "2026/zoonk-2",
     "date": "2026-11-03",
     "title": "Zoonk 2.0: a daily plan for your goal",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "blue",
+    "poster": ["A daily plan", "for your goal"],
+    "buddy": "cheer",
+    "screens": [
+      { "name": "today", "from": 140, "to": 560 },
+      { "name": "lesson-picture", "from": 60, "to": 640 }
+    ]
   },
   {
     "id": "2026/operating-system-for-education",
     "date": "2026-10-10",
     "title": "An open-source operating system for education",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "peach",
+    "poster": ["An open-source", "operating system for education"],
+    "coverAlt": "Illustration of people learning at home, in a classroom, at work, in a studio, in a shop and at a train station, all connected by paths of light to a shared library in the center."
   },
   {
     "id": "2026/education-is-broken",
     "date": "2026-07-08",
     "title": "Education is broken. AI won't fix it alone",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "violet",
+    "poster": ["Education is broken.", "AI won't fix it alone"],
+    "coverAlt": "Split illustration contrasting a dark, test-driven classroom with a bright project-based learning space, separated by a large mechanical barrier symbolizing the education system."
   },
   {
     "id": "2026/how-zoonk-lessons-work",
     "date": "2026-06-07",
     "title": "How Zoonk lessons work",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "sky",
+    "poster": ["How Zoonk", "lessons work"],
+    "buddy": "think"
   },
   {
     "id": "2026/learning-anything",
     "date": "2026-05-26",
     "title": "Learning anything with Zoonk",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "mint",
+    "poster": ["Learning anything", "with Zoonk"],
+    "buddy": "wow"
   },
   {
     "id": "2026/future-of-education",
     "date": "2026-04-06",
     "title": "My vision for the future of education",
-    "authorId": "will"
+    "authorId": "will",
+    "tone": "blue",
+    "poster": ["My vision for", "the future of education"],
+    "buddy": "proud"
   }
 ]

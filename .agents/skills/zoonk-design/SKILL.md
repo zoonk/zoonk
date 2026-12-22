@@ -61,7 +61,7 @@ A screen tells the learner one thing, and its words are what's left once its [sk
 
 ## Marketing pages
 
-The landing page, the catalog, public course, chapter and lesson pages, pricing, shared links and the blog are read by visitors deciding whether to try Zoonk, so the Words budget doesn't apply: write and judge them by [marketing pages](references/marketing-pages.md), and draw every one but the blog in [the public site](references/public-site.md)'s system, never the app's.
+The landing page, the catalog, public course, chapter and lesson pages, pricing, shared links and the blog are read by visitors deciding whether to try Zoonk, so the Words budget doesn't apply: write and judge them by [marketing pages](references/marketing-pages.md), and draw them, the blog included, in [the public site](references/public-site.md)'s own system, never the app's.
 
 ## Zoonk's learning experience
 

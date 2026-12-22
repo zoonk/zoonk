@@ -1,0 +1,663 @@
+/*
+ * What every public page has around its posters, on Main's public site and the blog: the header, the
+ * goal box, the question a page ends on and the footer. The look itself is `posters.css`.
+ */
+
+/* ================= header ================= */
+.st-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  color: var(--st-ink);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &[data-scrolled] {
+    background: var(--st-paper);
+    box-shadow: 0 1px 0 var(--st-line);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.st-top-row {
+  height: var(--st-header);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 560;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.st-logo {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin: -8px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--st-ink);
+  outline: none;
+
+  & svg {
+    width: 30px;
+    height: 30px;
+
+    @media (width < 64rem) {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-nav {
+  display: flex;
+  gap: 40px;
+  color: var(--st-ink);
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+.st-nav-word {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-inline: -4px;
+  padding-inline: 4px;
+  height: max(40px, var(--control-height));
+  border-radius: 8px;
+  outline: none;
+  transition: color 150ms ease-out;
+
+  &:hover,
+  &[aria-current="page"],
+  &[data-current] {
+    color: var(--st-accent);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* While its menu is open the word takes the accent. */
+.st-nav-word:has(+ :popover-open) {
+  color: var(--st-accent);
+}
+
+.st-acts {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--st-ink);
+}
+
+.st-login {
+  @apply hit-area;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  outline: none;
+  white-space: nowrap;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-top-start {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--st-go);
+  color: var(--st-go-ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.st-menu-button {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin: -10px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--st-ink);
+  outline: none;
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.75;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    display: grid;
+  }
+}
+
+/* ================= the bar: the goal box, and the tools' boxes ================= */
+.st-bar {
+  container-type: inline-size;
+  position: relative;
+  z-index: 6;
+  width: min(calc(780 * var(--u)), 100%);
+  text-align: left;
+
+  @media (width < 64rem) {
+    width: 100%;
+  }
+}
+
+.st-bar-form {
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 28px;
+  border-radius: 24px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow:
+    0 24px 60px #00103d38,
+    0 2px 5px #0c1c5712;
+
+  &:has(textarea:focus-visible) {
+    box-shadow:
+      0 24px 60px #00103d38,
+      0 0 0 3px color-mix(in oklch, var(--st-accent) 28%, transparent);
+  }
+}
+
+.st-bar-say {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 12px;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+}
+
+.st-bar-label {
+  flex: none;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--st-ink);
+}
+
+/* What the visitor types, over the example; the caret is cobalt, drawn while the box waits. */
+.st-bar-words {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 0;
+  display: grid;
+
+  & [data-slot="goal-example"],
+  & textarea {
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
+  & [data-slot="goal-example"] {
+    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  /* As tall as a control where it's pressed, its words where they were: padding the margin takes back. */
+  & textarea {
+    --st-field-pad: max(0px, (var(--control-height) - 1lh) / 2);
+    min-height: calc(1lh + 2 * var(--st-field-pad));
+    max-height: calc(3lh + 2 * var(--st-field-pad));
+    margin-block: calc(-1 * var(--st-field-pad));
+    padding-block: var(--st-field-pad);
+    color: var(--st-ink);
+    caret-color: var(--st-accent);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 0;
+    width: 2px;
+    height: 32px;
+    border-radius: 1px;
+    background: var(--st-accent);
+  }
+
+  &:has(textarea:focus, textarea:not(:placeholder-shown))::before {
+    display: none;
+  }
+}
+
+/*
+ * Typed examples: each one hidden in the same cell holds the box at its longest one's height, and
+ * the cobalt caret follows the letters instead of waiting at the start.
+ */
+.st-typed {
+  display: grid;
+  text-wrap: wrap;
+  color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.st-typed-room {
+  visibility: hidden;
+}
+
+.st-typed-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1lh;
+  vertical-align: top;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--st-accent);
+  }
+}
+
+.st-bar-words:has(.st-typed)::before,
+.st-bar-words:has(textarea:focus) .st-typed-caret {
+  display: none;
+}
+
+.st-bar-say[data-prompt] {
+  /* With goals to pick under it, the empty box needs room only for its cursor. */
+  & .st-bar-words {
+    flex-basis: 4rem;
+  }
+
+  & [data-slot="goal-example"] {
+    display: none;
+  }
+
+  & textarea::placeholder {
+    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+  }
+}
+
+.st-bar-go {
+  flex: none;
+  height: 60px;
+  gap: 14px;
+  padding: 0 18px 0 24px;
+  border-radius: 12px;
+  background: var(--st-go);
+  color: var(--st-go-ink);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+
+  &:hover {
+    background: color-mix(in oklch, var(--st-go) 86%, var(--st-go-ink));
+  }
+
+  & [data-slot="shortcut-kbd"] {
+    min-width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--st-go-ink) 18%, transparent);
+    color: var(--st-go-ink);
+    box-shadow: none;
+  }
+}
+
+/*
+ * On Pricing a reader with a session has already started, so "Subscribe" is their filled action
+ * and the goal box's button is outlined. The session hint is set before the first paint.
+ */
+.st-pricing:where([data-signed-in] *) .st-bar-go {
+  --button-variant: outline;
+  border-color: color-mix(in oklch, var(--st-ink) 13%, transparent);
+  background: transparent;
+  color: var(--st-ink);
+  box-shadow: none;
+
+  &:hover {
+    background: color-mix(in oklch, var(--st-ink) 6%, transparent);
+  }
+
+  & [data-slot="shortcut-kbd"] {
+    background: color-mix(in oklch, var(--st-ink) 8%, transparent);
+    color: var(--st-ink);
+  }
+
+  @media (prefers-contrast: more) {
+    border-color: var(--st-ink);
+  }
+}
+
+.st-bar-go:focus-visible {
+  box-shadow: 0 0 0 2px var(--st-accent);
+}
+
+/*
+ * A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. Under
+ * 64rem the page's column stops at 640px, so a tablet's bar stacks like a phone's.
+ */
+@container (width <= 540px) {
+  .st-bar-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 20px 12px 12px;
+    border-radius: 20px;
+  }
+
+  .st-bar-say {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    padding: 0 8px 12px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .st-bar-say[data-prompt] {
+    flex-flow: row wrap;
+    column-gap: 6px;
+
+    & .st-bar-words {
+      flex: 1 1 min(7rem, 100%);
+    }
+  }
+
+  .st-bar-label {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .st-bar-words {
+    flex: none;
+    padding-left: 5px;
+
+    &::before {
+      left: 0;
+      top: 0;
+      height: 28px;
+    }
+  }
+
+  .st-bar-go {
+    height: 56px;
+    justify-content: center;
+    padding: 0 16px;
+    font-size: 17px;
+
+    & [data-slot="key-hint"] {
+      display: none;
+    }
+  }
+}
+
+/* ================= the end of a page: the question again, then the footer ================= */
+.st-close {
+  padding-block: calc(140 * var(--u)) calc(150 * var(--u));
+  text-align: center;
+
+  & .st-bar {
+    margin-inline: auto;
+  }
+
+  & .st-note {
+    margin-top: 18px;
+  }
+
+  @media (width < 64rem) {
+    padding-block: calc(96 * var(--u)) calc(110 * var(--u));
+  }
+}
+
+.st-close-bar {
+  position: relative;
+  z-index: 0;
+  width: min(calc(780 * var(--u)), 100%);
+  margin: calc(150 * var(--u)) auto 0;
+
+  @media (width < 64rem) {
+    width: 100%;
+    margin-top: calc(110 * var(--u));
+  }
+}
+
+/* Zu stands on the box; only his soft ground shadow hides behind it. */
+.st-zu {
+  position: absolute;
+  right: calc(110 * var(--u));
+  bottom: calc(100% - 3px);
+  z-index: -1;
+  height: calc(150 * var(--u));
+  width: auto;
+
+  @media (width < 64rem) {
+    right: calc(28 * var(--u));
+    height: calc(84 * var(--u));
+  }
+}
+
+.st-band {
+  --st-line: oklch(1 0 0 / 14%);
+  --st-muted: #b9c1dc;
+  --st-band: #0b1026;
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--st-shoulder));
+  border-radius: var(--st-shoulder) var(--st-shoulder) 0 0;
+  background: var(--st-band);
+  color: #fff;
+
+  @media (prefers-color-scheme: dark) {
+    --st-band: #06070d;
+  }
+}
+
+.st-foot {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  padding: 88px 0 56px;
+  font-size: 14px;
+  line-height: 20px;
+
+  @media (width < 64rem) {
+    display: block;
+    columns: 2;
+    column-gap: 20px;
+    padding: 64px 0 40px;
+  }
+}
+
+.st-foot-logo {
+  display: block;
+  grid-column: span 2;
+  color: #fff;
+
+  & svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  @media (width < 64rem) {
+    column-span: all;
+    margin-bottom: 40px;
+
+    & svg {
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+.st-foot-col {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  & > p {
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+
+  /* Under a finger each link's 44px reaches its neighbor's and no further. */
+  @media not (pointer: fine) {
+    gap: 24px;
+  }
+
+  & a {
+    @apply hit-area;
+    position: relative;
+    width: fit-content;
+    color: var(--st-muted);
+    border-radius: 4px;
+    outline: none;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  @media (width < 64rem) {
+    break-inside: avoid;
+    margin-bottom: 40px;
+  }
+}
+
+.st-newsletter {
+  --background: var(--st-band);
+  --input: var(--st-line);
+  --ring: #fff;
+  --foreground: #fff;
+  --muted: var(--st-line);
+  --muted-foreground: var(--st-muted);
+  --destructive-text: var(--color-red-300);
+  grid-column: 1 / -1;
+  column-span: all;
+  margin-top: 48px;
+}
+
+.st-legal {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--st-line);
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 20px;
+
+  & > nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+  }
+
+  /* The footer's own links: the language menu that opens over them keeps its own colors. */
+  & > nav > :is(a, button) {
+    @apply hit-area;
+    position: relative;
+    border-radius: 4px;
+    outline: none;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  @media (width < 64rem) {
+    column-span: all;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 20px;
+
+    & > nav {
+      gap: 12px 24px;
+    }
+  }
+
+  @media not (pointer: fine) {
+    & > nav {
+      row-gap: 24px;
+    }
+  }
+}
+
+/* ================= the logo's own background, on each field ================= */
+.st-logo {
+  --background: var(--st-solid, var(--st-paper));
+}
+
+.st-top[data-scrolled] .st-logo,
+.st-sheet .st-logo {
+  --background: var(--st-paper);
+}
+
+.st-foot-logo {
+  --background: var(--st-band);
+}

@@ -68,7 +68,7 @@ export async function getMarketingIndexTitles(locale: string) {
     features: t.markup({
       description:
         "The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.",
-      message: "Everything it takes to <em>finish</em> what you start.",
+      message: "Everything it takes to <em>finish what you start.</em>",
       values: { em: plain },
     }),
     solutions: t.markup({

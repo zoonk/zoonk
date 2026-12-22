@@ -1,25 +1,29 @@
 import { CatalogHero, type Crumb } from "@/components/catalog-site/catalog-hero";
-import { CatalogTree, type CatalogTreeNode } from "@/components/catalog-site/catalog-tree";
-import { CourseBar, CourseClosing } from "@/components/catalog-site/course-bar";
-import { CourseFacts, CourseFit, CourseTitle } from "@/components/catalog-site/course-intro";
-import { type CourseKind, getCourseKind } from "@/components/catalog-site/course-kind";
-import { COURSE_OUTLINE_ID } from "@/components/catalog-site/course-outline";
-import {
-  CourseOutlineSection,
-  hasOutlineSection,
-} from "@/components/catalog-site/course-outline-section";
+import { CourseClosing, CourseStart } from "@/components/catalog-site/course-bar";
+import { CourseFacts, CourseFit, ExamTitle } from "@/components/catalog-site/course-intro";
+import { getCourseKind } from "@/components/catalog-site/course-kind";
+import { CourseOutlineSection } from "@/components/catalog-site/course-outline-section";
 import { CourseQuestions } from "@/components/catalog-site/course-questions";
-import { CourseScenes, CourseStatement } from "@/components/catalog-site/course-scenes";
+import { CourseScene } from "@/components/catalog-site/course-scene";
+import { CourseKindSection } from "@/components/catalog-site/course-scenes";
+import { getCourseTone } from "@/components/catalog-site/course-tone";
+import { LessonRail } from "@/components/catalog-site/lesson-rail";
+import {
+  pickSample,
+  placeLessons,
+  readShownLessons,
+} from "@/components/catalog-site/library-lessons";
+import { em } from "@/components/marketing/poster-field";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { StartFreeNote } from "@/components/public/start-free-note";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
+import { getCourseHref } from "@/data/courses/course-href";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getCourseUrl } from "@/lib/public/public-canonical";
-import { getLessonHref } from "@/lib/public/public-hrefs";
-import { getLevelLabels, getTotalDurationLabel } from "@/lib/public/public-labels";
+import { getLevelLabels } from "@/lib/public/public-labels";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/public/structured-data";
 import { getExamChapterAreas } from "@zoonk/core/catalog/course-plan-example";
 import {
@@ -35,85 +39,9 @@ import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
 
 type Params = { brandSlug: string; courseSlug: string };
-type Course = LibraryCourseRoute["course"];
-type Outline = LibraryCourseRoute["outline"];
 
-const TREE_LESSONS = 3;
-
-/** A course name this short (German, React) takes the larger headline. */
-const LARGE_TITLE_LENGTH = 12;
-const NOTE_ID = "course-note";
-
-/**
- * What hangs from the box: the first lessons, each a link, and the whole outline; for a course
- * whose lessons don't exist yet, what happens after the press; for an exam, its own sections.
- */
-async function getTreeNodes({
-  areas,
-  course,
-  kind,
-  outline,
-  params,
-}: {
-  areas: ReadonlyMap<string, string> | null;
-  course: Course;
-  kind: CourseKind;
-  outline: Outline;
-  params: Params;
-}): Promise<CatalogTreeNode[]> {
-  const tMarketing = await getExtracted("marketing");
-  const chapters = outline.levels.flatMap((band) => band.chapters);
-
-  const whole: CatalogTreeNode = {
-    anchor: COURSE_OUTLINE_ID,
-    id: "outline",
-    ...(kind === "new" && { kind: tMarketing("Before you start") }),
-    words: kind === "new" ? tMarketing("See what it covers") : tMarketing("See the whole course"),
-  };
-
-  if (kind === "new") {
-    return [
-      { id: "questions", kind: tMarketing("First"), words: tMarketing("A few quick questions") },
-      { id: "plan", kind: tMarketing("Then"), words: tMarketing("Your plan, at your level") },
-      { id: "lesson", kind: tMarketing("Then"), words: tMarketing("Your first lesson") },
-      ...(hasOutlineSection({ course, kind }) ? [whole] : []),
-    ];
-  }
-
-  const sections = areas ? [...new Set(areas.values())] : [];
-
-  if (sections.length > 1) {
-    return [
-      ...sections
-        .slice(0, TREE_LESSONS)
-        .map((area, index) => ({
-          anchor: COURSE_OUTLINE_ID,
-          id: area,
-          kind: tMarketing("Part {number}", { number: String(index + 1) }),
-          words: area,
-        })),
-      whole,
-    ];
-  }
-
-  const lessons = chapters
-    .flatMap((chapter) => chapter.lessons.map((lesson) => ({ chapter, lesson })))
-    .slice(0, TREE_LESSONS);
-
-  const nodes = await Promise.all(
-    lessons.map(async ({ chapter, lesson }, index) => ({
-      href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
-      id: lesson.id,
-      kind: tMarketing("Lesson {number} · {duration}", {
-        duration: await getTotalDurationLabel(lesson.estimatedMinutes),
-        number: String(index + 1),
-      }),
-      words: lesson.title,
-    })),
-  );
-
-  return [...nodes, whole];
-}
+/** The lessons a visitor sees as posters, the course's first. */
+const FIRST_LESSONS = 6;
 
 export async function LibraryCoursePage({
   locale,
@@ -129,17 +57,26 @@ export async function LibraryCoursePage({
   const isOtherLanguage = getContentLocale(course.language) !== locale;
   const kind = getCourseKind({ format: course.format, outline });
   const subject = getSubject(course.categories);
+  const tone = getCourseTone({ subject, title: course.title });
   const landingPage = parseCourseLandingPageContent(course.landingPage);
 
-  const [t, tMarketing, levelLabels, subjectNames, areas] = await Promise.all([
+  const [t, tMarketing, levelLabels, subjectNames, areas, firstLessons] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
     getLevelLabels({ audience: course.audience }),
     getCategoryNames(),
     getExamChapterAreas(course),
+    readShownLessons({
+      params,
+      placements: outline.levels
+        .flatMap((band) => band.chapters)
+        .flatMap((chapter) => placeLessons(chapter))
+        .slice(0, FIRST_LESSONS)
+        .map((placement, index) => ({ ...placement, number: index + 1 })),
+    }),
   ]);
 
-  const nodes = await getTreeNodes({ areas, course, kind, outline, params });
+  const { rail, sample } = pickSample(firstLessons);
   const subjectName = subject === "general" ? null : subjectNames[subject];
   const coursesUrl = getLocalizedUrl({ href: "/courses", language: locale });
 
@@ -156,11 +93,18 @@ export async function LibraryCoursePage({
         <CourseClosing
           course={course}
           mood={kind === "exam" ? "proud" : "cheer"}
-          question={tMarketing("Start at your level.")}
+          question={tMarketing.rich({
+            description:
+              "A course page's last line, over the button that starts the course. <em> marks the part on its own line.",
+            message: "Start at <em>your level.</em>",
+            values: { em },
+          })}
+          tone={tone}
         />
       }
       ownStart
-      rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
+      pathname={getCourseHref(params)}
+      tone={tone}
     >
       <>
         <PublicViewTracker contentId={course.id} page="course" />
@@ -189,55 +133,46 @@ export async function LibraryCoursePage({
           ]}
         />
 
-        {isOtherLanguage && (
-          <div className="st-wrap st-edition">
-            <EditionNotice courseId={course.id} locale={locale} />
-          </div>
-        )}
-
         <CatalogHero
           crumbs={crumbs}
           detail={
             outline.release && <CourseReleaseLabel release={outline.release} title={course.title} />
           }
           id={`course-title-${course.id}`}
-          large={course.format !== "exam" && course.title.length <= LARGE_TITLE_LENGTH}
           lead={getCoursePromise(course)}
-          name={course.format !== "exam"}
-          title={<CourseTitle course={course} />}
+          name={course.title}
+          notice={isOtherLanguage && <EditionNotice courseId={course.id} locale={locale} />}
+          scene={<CourseScene cast="zu-wow" course={course} lesson={sample} subject={subject} />}
+          title={course.format === "exam" && <ExamTitle name={course.title} />}
+          tone={tone}
         >
           <CourseFacts course={course} outline={outline} />
-          <CourseBar
-            course={course}
-            words={tMarketing("A plan of short lessons, starting at your level")}
-          />
-          <CatalogTree
-            active={0}
-            label={kind === "new" ? tMarketing("What happens next") : t("Lessons")}
-            nodes={nodes}
-            note={<StartFreeNote />}
-            noteId={NOTE_ID}
-          />
+          <CourseStart courseId={course.id} />
+          <p className="st-note st-cstart-note">
+            <StartFreeNote />
+          </p>
         </CatalogHero>
 
-        <CourseFit course={course} />
-        <CourseStatement kind={kind} />
-        <CourseScenes
-          courseId={course.id}
+        <LessonRail
+          label={t("Lessons")}
+          lessons={rail}
+          title={tMarketing.rich({
+            description:
+              "On a course's page, over its first lessons: a few minutes after starting, the learner is already doing something. <em> marks the part on its own line.",
+            message: "Three minutes in, <em>you’re doing it.</em>",
+            values: { em },
+          })}
+        />
+        <CourseKindSection kind={kind} />
+        <CourseFit course={course} kind={kind} />
+        <CourseOutlineSection
+          areas={areas}
+          course={course}
           kind={kind}
-          locale={locale}
           outline={outline}
           params={params}
+          tone={tone}
         />
-        {hasOutlineSection({ course, kind }) && (
-          <CourseOutlineSection
-            areas={areas}
-            course={course}
-            kind={kind}
-            outline={outline}
-            params={params}
-          />
-        )}
         <CourseQuestions kind={kind} />
       </>
     </PublicPage>

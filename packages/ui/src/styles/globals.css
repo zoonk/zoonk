@@ -3,7 +3,6 @@
 @import "./theme.css";
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-@import "./ink-band.css";
 @import "./math.css";
 
 /* What `scroll-fade` and `shimmer` animate, and `shimmer`'s still version. They sit here, since every sheet that generates classes imports `theme.css` and would repeat them. */

@@ -12,6 +12,7 @@ import { type Steps, type VideoFormat, captureSide, hasFfmpeg, visitPaths } from
 
 export type CaptureOptions = {
   app: string;
+  browser?: string;
   email?: string;
   paths: string[];
   schemes: string;
@@ -82,7 +83,7 @@ export async function captureFrom({
       })
     : undefined;
 
-  const browser = await launchCaptureBrowser();
+  const browser = await launchCaptureBrowser(options.browser === "webkit" ? "webkit" : "chromium");
 
   const captured = await captureSide({
     app,

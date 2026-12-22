@@ -1,142 +1,224 @@
-import { GoalExampleLink } from "@/components/public/goal-form";
-import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { type PlateName } from "@/lib/public/plate-stills";
+import { getSolutionHref } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
-import { ExampleTabs } from "../example-tabs";
-import { FEATURE_FORM_ID, type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Stage, stagePicture } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { getFeatureNames, getSolutionNames } from "../marketing-names";
-import { Plate, Said } from "../site-pieces";
+import { type FeaturePageContent } from "../feature-page";
+import { getFeatureNames } from "../marketing-names";
+import { Cast, GoalWords, Piece, Poster, PosterWall, Prop, Scene, back } from "../poster";
+import { Field, Headline, em } from "../poster-field";
+import { HeroGoal, SplitHero } from "../poster-hero";
 import { getFreeQuestion } from "./shared-questions";
 
-const EXAMPLES = [
-  { plate: "planExam", slug: "exam-prep" },
-  { plate: "planLanguage", slug: "language-learning" },
-  { plate: "planCareer", slug: "career-change" },
-] as const satisfies readonly { plate: PlateName; slug: string }[];
+async function describePlan(goal: string) {
+  const t = await getExtracted("marketing");
+
+  return t({
+    description:
+      "Describes a picture of the app for screen readers: today's lessons in a study plan.",
+    message:
+      "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after.",
+    values: { goal },
+  });
+}
+
+async function TodayScene({ goal }: { goal: string }) {
+  return (
+    <Scene height={900} phone={646}>
+      <Cast at={[-30, 40, 270, -9]} layer={1} name="zu-happy" phone={[4, 0, 150, -8]} />
+      <Piece
+        alt={await describePlan(goal)}
+        at={[60, 190, 540, 3]}
+        eager
+        layer={3}
+        name="planExam"
+        phone={[24, 122, 342, 2]}
+      />
+    </Scene>
+  );
+}
+
+/** Three goals and the plan each one gets. */
+async function GoalPlans() {
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+
+  return (
+    <Field tone="sky">
+      <div className="st-wrap st-room">
+        <Headline>
+          {t.rich({
+            description:
+              "On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.",
+            message: "Your goal, <em>your plan.</em>",
+            values: { em },
+          })}
+        </Headline>
+        <div className="st-goal-plans">
+          <PosterWall>
+            <Poster
+              href={getSolutionHref("language-learning")}
+              size="goal"
+              span={4}
+              title={<GoalWords goal={goals["language-learning"]} />}
+              tone="mint"
+              width={387}
+            >
+              <Piece
+                alt={await describePlan(goals["language-learning"])}
+                at={[32, 235, 323, -3]}
+                name="planLanguage"
+                phone={[25, 195, 300, -3]}
+              />
+            </Poster>
+            <Poster
+              href={getSolutionHref("career-change")}
+              size="goal"
+              span={4}
+              title={<GoalWords goal={goals["career-change"]} />}
+              tone="violet"
+              width={387}
+            >
+              <Piece
+                alt={await describePlan(goals["career-change"])}
+                at={[32, 235, 323, 2]}
+                name="planCareer"
+                phone={[25, 195, 300, 2]}
+              />
+            </Poster>
+            <Poster
+              href={getSolutionHref("grow-your-business")}
+              size="goal"
+              span={4}
+              title={<GoalWords goal={goals["grow-your-business"]} />}
+              tone="peach"
+              width={387}
+            >
+              <Piece
+                alt={await describePlan(goals["grow-your-business"])}
+                at={[32, 235, 323, -2]}
+                name="planBusiness"
+                phone={[25, 195, 300, -2]}
+              />
+            </Poster>
+          </PosterWall>
+        </div>
+      </div>
+    </Field>
+  );
+}
 
 export async function getStudyPlanPage(): Promise<FeaturePageContent> {
-  const [t, goals, solutions, names, freeQuestion, locale] = await Promise.all([
+  const [t, goals, names, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getSolutionNames(),
     getFeatureNames(),
     getFreeQuestion(),
-    getAppLocale(),
   ]);
-
-  function notesFor(name: PlateName) {
-    const { height, inset, planRows: rows } = stagePicture({ locale, name });
-
-    if (!rows) {
-      throw new Error(`Missing study plan row positions for ${locale}/${name}`);
-    }
-
-    const at = (y: number) => (inset + y) / height;
-
-    return [
-      { at: at(rows.lesson), side: "left", text: t("The next lesson, ready to start") },
-      { at: at(rows.review), side: "right", text: t("A review mixed in") },
-      { at: at(rows.practice), side: "left", text: t("Practice on what you learned") },
-      { at: at(rows.following), side: "right", text: t("What comes after") },
-    ] as const;
-  }
 
   return {
     closing: goals["career-change"],
     description: t(
       "Tell Zoonk your goal. It builds a study plan that puts everything in order and gives you a few short lessons at a time, with reviews built in. Start free.",
     ),
-    example: goals["exam-prep"],
-    headline: t.rich({
-      description:
-        "The Study plan page's headline. <em> marks the highlighted word, drawn in the accent color.",
-      message: "Know what to study <em>today.</em>",
-      values: { em },
-    }),
     hero: (
-      <ExampleTabs
-        label={t("Example goals")}
-        tabs={EXAMPLES.map(({ slug }) => ({ id: slug, name: solutions[slug].name }))}
+      <SplitHero
+        scene={<TodayScene goal={goals["exam-prep"]} />}
+        title={t.rich({
+          description: "The Study plan page's headline. <em> marks the part on its own line.",
+          message: "Know what to <em>study today.</em>",
+          values: { em },
+        })}
+        tone="blue"
       >
-        {EXAMPLES.map(({ plate, slug }) => (
-          <div key={slug}>
-            <div className="st-asked">
-              <Said
-                lead={t("I want to")}
-                words={
-                  <GoalExampleLink
-                    className="st-goal-choice hit-area relative"
-                    formId={FEATURE_FORM_ID}
-                    words={goals[slug]}
-                  />
-                }
-              />
-            </div>
-            <Stage notes={notesFor(plate)} solo>
-              <Plate
-                alt={t({
-                  description:
-                    "Describes a picture of the app for screen readers: today's lessons in a study plan.",
-                  message:
-                    "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after.",
-                  values: { goal: goals[slug] },
-                })}
-                name={plate}
-              />
-            </Stage>
-          </div>
-        ))}
-      </ExampleTabs>
+        <HeroGoal
+          choices={[goals["language-learning"], goals["career-change"], goals["learn-anything"]]}
+          example={goals["exam-prep"]}
+        />
+      </SplitHero>
     ),
     ideas: [
+      { id: "goals", section: <GoalPlans /> },
       {
-        headline: t("See how far you’ve come."),
-        label: t({
+        headline: t.rich({
           description:
-            "The word beside an idea's number on the Study plan page: the whole plan, as numbered stages.",
-          message: "Your path",
+            "On the Study plan page, over the whole plan as numbered stages. <em> marks the part on its own line.",
+          message: "See how far <em>you’ve come.</em>",
+          values: { em },
         }),
+        id: "path",
         lead: t(
           "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back.",
         ),
         scene: (
-          <IdeaPlate
-            alt={t(
-              "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped.",
-            )}
-            name="planPath"
-          />
+          <Scene height={820} phone={540}>
+            <Piece
+              alt={t(
+                "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped.",
+              )}
+              at={[10, 110, 440, -3]}
+              name="planPath"
+              phone={[14, 30, 312, -2]}
+            />
+            <Prop
+              at={[440, 470, 260, 8]}
+              layer={4}
+              name="quantum-physics"
+              phone={[240, 405, 145, 8]}
+            />
+          </Scene>
         ),
+        tone: "peach",
       },
       {
-        headline: t("Skip what you already know."),
-        label: names["skip-what-you-know"].name,
+        headline: t.rich({
+          description:
+            "On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.",
+          message: "Skip what <em>you already know.</em>",
+          values: { em },
+        }),
+        id: "skip",
         lead: t("A short test finds what you know, and your plan skips those lessons."),
         link: { name: names["skip-what-you-know"].name, slug: "skip-what-you-know" },
         scene: (
-          <IdeaPlate
-            alt={t("A test passed, and the lessons it lets the plan skip.")}
-            name="planTestOut"
-          />
+          <Scene height={740} phone={420}>
+            <Piece
+              alt={t("A test passed, and the lessons it lets the plan skip.")}
+              at={[50, 150, 500, 4]}
+              name="testOut"
+              phone={[20, 40, 350, 4]}
+            />
+            <Cast at={[330, 400, 270, 7]} layer={4} name="zu-cheer" phone={[222, 225, 160, 7]} />
+          </Scene>
         ),
+        tone: "mint",
       },
       {
-        headline: t("Or build it from your own material."),
-        label: names["your-own-material"].name,
+        headline: t.rich({
+          description:
+            "On the Study plan page: a plan can follow the learner's own files. <em> marks the part on its own line.",
+          message: "Or build it from <em>your own material.</em>",
+          values: { em },
+        }),
+        id: "material",
         lead: t("Attach your notes, a syllabus or a PDF, and your plan follows it."),
         link: { name: names["your-own-material"].name, slug: "your-own-material" },
         scene: (
-          <IdeaPlate
-            alt={t(
-              "What we understood from a learner’s math class notes, before their plan is made.",
-            )}
-            name="planNotes"
-          />
+          <Scene height={840} phone={550}>
+            <Piece
+              alt={t(
+                "What we understood from a learner’s math class notes, before their plan is made.",
+              )}
+              at={[10, 100, 430, -3]}
+              name="understoodNotes"
+              phone={[14, 30, 312, -2]}
+            />
+            <Prop
+              at={[430, 500, 260, 8]}
+              layer={4}
+              name="creative-writing"
+              phone={[238, 440, 145, 8]}
+            />
+          </Scene>
         ),
+        tone: "violet",
       },
     ],
     mood: "happy",
@@ -157,13 +239,12 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["short-lessons", "spaced-review", "study-reminders"],
+    related: ["short-lessons", "spaced-review", "study-reminders", "challenges"],
     statement: t.rich({
       description:
-        "The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
-      message:
-        "<b>A big goal doesn’t tell you where to start.</b> Each day you’d have to work out what comes next and what to go over again. <b>Your plan does.</b>",
-      values: { b },
+        "The Study plan page's problem, then what the plan does. <back> marks the first sentence, drawn lighter.",
+      message: "<back>A big goal doesn’t tell you where to start.</back> Your plan does.",
+      values: { back },
     }),
     title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),
   };

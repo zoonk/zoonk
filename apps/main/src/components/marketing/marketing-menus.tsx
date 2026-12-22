@@ -1,36 +1,72 @@
 import { Link } from "@/i18n/navigation";
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {
   type MarketingSection,
   type MenuGroup,
+  type MenuItem,
   getMenuGroups,
   getMenuSolutions,
+  getMenuTools,
 } from "./marketing-menu-data";
+import { ArtImage } from "./poster";
 
 const SOLUTIONS_MENU_ID = "solutions-menu";
 const FEATURES_MENU_ID = "features-menu";
 
-/** A column of the Features panel: its group's name, then each feature and its line. */
+/** The columns each group's tiles take, so the three fill the panel's width in two rows. */
+const GROUP_COLUMNS: Readonly<Record<string, number>> = { learn: 3, plan: 2, practice: 3 };
+
+const SOLUTION_TILES: CSSPropertiesWithVariables = { "--tiles": "6" };
+
+/** A page as a small poster: its name, what it's for, and its picture standing at the foot. */
+function MenuTile({
+  item,
+  tall = false,
+  wide = false,
+}: {
+  item: MenuItem;
+  tall?: boolean;
+  wide?: boolean;
+}) {
+  return (
+    <Link
+      aria-current={item.current ? "page" : undefined}
+      className="st-tile"
+      data-tall={tall || undefined}
+      data-tone={item.look.tone}
+      data-wide={wide || undefined}
+      href={item.href}
+    >
+      <b>{item.name}</b>
+      <span>{item.line}</span>
+      <ArtImage art={item.look.art} />
+    </Link>
+  );
+}
+
+/** A group of the Features panel. One that would leave a gap in its last row opens with a wide tile. */
 function PanelGroup({ group }: { group: MenuGroup }) {
+  const columns = GROUP_COLUMNS[group.id] ?? 3;
+  const style: CSSPropertiesWithVariables = { "--tiles": String(columns) };
+
   return (
     <section aria-labelledby={`menu-group-${group.id}`}>
-      <h2 className="st-mcol-title" id={`menu-group-${group.id}`}>
+      <h2 className="st-menu-title" id={`menu-group-${group.id}`}>
         {group.title}
       </h2>
-      {group.rows.map((row) => (
-        <Link
-          aria-current={row.current ? "page" : undefined}
-          className="st-mrow"
-          href={row.href}
-          key={row.href}
-        >
-          <b>{row.name}</b>
-          <span>{row.line}</span>
-        </Link>
-      ))}
+      <div className="st-tiles" style={style}>
+        {group.rows.map((row, index) => (
+          <MenuTile
+            item={row}
+            key={row.href}
+            wide={index === 0 && group.rows.length % columns !== 0}
+          />
+        ))}
+      </div>
     </section>
   );
 }
@@ -61,16 +97,15 @@ function MenuWord({
 function MenuPanel({
   all,
   allHref,
-  also,
   children,
+  foot,
   id,
   label,
 }: {
   all: string;
   allHref: "/features" | "/solutions";
-  /** A second way out at the panel's foot, beside the first. */
-  also?: { href: "/courses"; label: string };
   children: ReactNode;
+  foot?: ReactNode;
   id: string;
   label: string;
 }) {
@@ -82,20 +117,15 @@ function MenuPanel({
           {all}
           <ChevronRightIcon aria-hidden="true" />
         </Link>
-        {also && (
-          <Link className="st-more" href={also.href}>
-            {also.label}
-            <ChevronRightIcon aria-hidden="true" />
-          </Link>
-        )}
+        {foot}
       </div>
     </div>
   );
 }
 
 /**
- * The laptop's menus: Solutions and Features open panels (the browser's popover gives Escape, a
- * press outside and focus return), Pricing is a link. Every row is in the HTML, so search engines
+ * The laptop's menus: Solutions and Features open panels of small posters (the browser's popover
+ * gives Escape, a press outside and focus return), Courses and Pricing are links. Every row is in the HTML, so search engines
  * and a visitor without scripts reach each page. The 404 has `menus={false}`: the root layout
  * sends it with every page for client navigations, so its rows would ride on every page.
  */
@@ -120,6 +150,9 @@ export async function MarketingNav({
         <Link className="st-nav-word" href="/features">
           {t("Features")}
         </Link>
+        <Link className="st-nav-word" href="/courses">
+          {t("Courses")}
+        </Link>
         <Link className="st-nav-word" href="/pricing">
           {t("Pricing")}
         </Link>
@@ -127,9 +160,10 @@ export async function MarketingNav({
     );
   }
 
-  const [groups, solutions] = await Promise.all([
+  const [groups, solutions, tools] = await Promise.all([
     getMenuGroups(current),
     getMenuSolutions(current),
+    getMenuTools(current),
   ]);
 
   return (
@@ -141,23 +175,13 @@ export async function MarketingNav({
         <MenuPanel
           all={t("All solutions")}
           allHref="/solutions"
-          also={{ href: "/courses", label: t("All courses") }}
           id={SOLUTIONS_MENU_ID}
           key={`solutions-${pageKey}`}
           label={t("Solutions")}
         >
-          <div className="st-mcols" data-columns="6">
+          <div className="st-tiles" style={SOLUTION_TILES}>
             {solutions.map((item) => (
-              <Link
-                aria-current={item.current ? "page" : undefined}
-                className="st-mrow"
-                data-solution
-                href={item.href}
-                key={item.slug}
-              >
-                <b>{item.name}</b>
-                <span>{item.goal}</span>
-              </Link>
+              <MenuTile item={item} key={item.href} tall />
             ))}
           </div>
         </MenuPanel>
@@ -170,17 +194,39 @@ export async function MarketingNav({
         <MenuPanel
           all={t("All features")}
           allHref="/features"
+          foot={
+            <div aria-label={tools.title} className="st-mfoot-tools" role="group">
+              {tools.rows.map((row) => (
+                <Link
+                  aria-current={row.current ? "page" : undefined}
+                  className="st-chip"
+                  href={row.href}
+                  key={row.href}
+                >
+                  {row.name}
+                </Link>
+              ))}
+            </div>
+          }
           id={FEATURES_MENU_ID}
           key={`features-${pageKey}`}
           label={t("Features")}
         >
-          <div className="st-mcols" data-columns="4">
+          <div className="st-menu-groups">
             {groups.map((group) => (
               <PanelGroup group={group} key={group.id} />
             ))}
           </div>
         </MenuPanel>
       </span>
+
+      <Link
+        aria-current={section === "courses" ? "page" : undefined}
+        className="st-nav-word"
+        href="/courses"
+      >
+        {t("Courses")}
+      </Link>
 
       <Link
         aria-current={section === "pricing" ? "page" : undefined}

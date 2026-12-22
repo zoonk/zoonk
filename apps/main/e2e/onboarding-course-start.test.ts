@@ -223,7 +223,7 @@ test.describe("Starting a course from its page", () => {
 
     const hero = page.getByRole("region", { name: course.title });
 
-    await expect(hero.getByText("A plan of short lessons, starting at your level")).toBeVisible();
+    await expect(hero.getByRole("heading", { name: course.title })).toBeVisible();
     await expect(hero.getByText("Start free, no account needed.")).toBeHidden();
     await expect(hero.getByText(goal.title)).toHaveCount(0);
 

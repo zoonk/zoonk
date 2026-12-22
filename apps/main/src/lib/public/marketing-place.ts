@@ -1,10 +1,17 @@
 import { type MarketingSlug, isFeatureSlug, isSolutionSlug } from "./marketing-pages";
 
-type MarketingPlace = { current?: MarketingSlug; section?: "features" | "pricing" | "solutions" };
+type MarketingPlace = {
+  current?: MarketingSlug;
+  section?: "courses" | "features" | "pricing" | "solutions";
+};
 
 export function getMarketingPlace(pathname?: string): MarketingPlace {
   if (pathname === "/pricing") {
     return { section: "pricing" };
+  }
+
+  if (pathname?.startsWith("/courses") || pathname?.startsWith("/b/")) {
+    return { section: "courses" };
   }
 
   const [, section, slug = ""] = pathname?.split("/") ?? [];

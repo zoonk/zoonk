@@ -122,6 +122,7 @@
     "./buddies/use-buddy-name": "./src/buddies/use-buddy-name.ts",
     "./certificates/certificate-details": "./src/certificates/certificate-details.tsx",
     "./certificates/certificate-drawing": "./src/certificates/certificate-drawing.tsx",
+    "./certificates/certificate-labels": "./src/certificates/certificate-labels.ts",
     "./certificates/certificate-meaning": "./src/certificates/certificate-meaning.tsx",
     "./certificates/certificate-page": "./src/certificates/certificate-page.tsx",
     "./certificates/certificates-screen": "./src/certificates/certificates-screen.tsx",
