@@ -1,27 +1,38 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { lockPlanSourceWrite } from "../../../library/_utils/plan-input-write";
+import { forgetCopiedWords } from "./forget-copied-words";
 
 /** A course only a company's team may study. */
 export const TEAM_COURSE = { userId: null, visibility: "private" } as const;
+
+function ownedByTeam(organizationId: string) {
+  return { organizationId, ownerId: null, visibility: "private" } as const;
+}
 
 type Leaving = { organizationId: string; userIds: readonly string[] };
 
 type Followed = { lessonIds: string[]; mistakeIds: string[] };
 
 /**
- * A lesson someone asked for about a mistake is written from it, for them alone, and its skill has
- * the mistake's id. A mistake made in that lesson can have one too, so this goes on to the last.
+ * A lesson written for one person from what the team taught them is theirs alone: one that goes
+ * deeper teaches the team's skill, and one about a mistake has a skill with the mistake's id. A
+ * mistake made in either can have one too, so this goes on to the last.
  */
 async function followMistakes(
   tx: TransactionClient,
-  { lessonIds, mistakeIds, userIds }: Followed & Pick<Leaving, "userIds">,
+  { lessonIds, mistakeIds, organizationId, userIds }: Followed & Leaving,
 ): Promise<Followed> {
   const userId = { in: [...userIds] };
 
   const lessons = await tx.lesson.findMany({
     select: { id: true },
-    where: { ownerId: userId, skills: { some: { skillId: { in: mistakeIds } } } },
+    where: {
+      ownerId: userId,
+      skills: {
+        some: { OR: [{ skillId: { in: mistakeIds } }, { skill: ownedByTeam(organizationId) }] },
+      },
+    },
   });
 
   const written = lessons.map((lesson) => lesson.id);
@@ -43,6 +54,7 @@ async function followMistakes(
     : followMistakes(tx, {
         ...found,
         mistakeIds: [...mistakeIds, ...next.map((mistake) => mistake.id)],
+        organizationId,
         userIds,
       });
 }
@@ -50,7 +62,6 @@ async function followMistakes(
 /**
  * A person's own history copies the question they missed, the lesson's title and what they asked
  * about its screens, so it reads the same after an edit. Those copies are still the team's words.
- * Practice and reviews name no lesson, so the plan they were done in finds them.
  */
 async function forgetTeamWords(
   tx: TransactionClient,
@@ -58,7 +69,7 @@ async function forgetTeamWords(
 ): Promise<void> {
   const userId = { in: [...userIds] };
   const item = { organizationId, teamOnly: true };
-  const own = { organizationId, ownerId: null, visibility: "private" } as const;
+  const own = ownedByTeam(organizationId);
 
   // oxlint-disable-next-line zoonk/visible-mistakes -- One still hidden, such as a mock's, holds the team's words too.
   const missed = await tx.mistake.findMany({
@@ -69,6 +80,7 @@ async function forgetTeamWords(
   const { lessonIds, mistakeIds } = await followMistakes(tx, {
     lessonIds: [],
     mistakeIds: missed.map((mistake) => mistake.id),
+    organizationId,
     userIds,
   });
 
@@ -77,41 +89,30 @@ async function forgetTeamWords(
     await lockPlanSourceWrite(tx, { lessonIds, skillIds: mistakeIds });
   }
 
-  await tx.lessonQuestionThread.deleteMany({
-    where: {
-      OR: [
-        { item },
-        { libraryLesson: own },
-        { chapter: own },
-        { libraryLessonId: { in: lessonIds } },
-      ],
-      userId,
-    },
+  const threads = {
+    OR: [
+      { item },
+      { libraryLesson: own },
+      { chapter: own },
+      { libraryLessonId: { in: lessonIds } },
+      { goalId: { in: goalIds } },
+    ],
+    userId,
+  };
+
+  await forgetCopiedWords(tx, {
+    goalIds,
+    lessonIds,
+    mistakeIds,
+    organizationId,
+    questions: { OR: [{ thread: threads }, { goalId: { in: goalIds }, thread: { userId } }] },
+    userIds,
   });
 
+  await tx.lessonQuestionThread.deleteMany({ where: threads });
   await tx.mistake.deleteMany({ where: { id: { in: mistakeIds } } });
   await tx.lesson.deleteMany({ where: { id: { in: lessonIds } } });
   await tx.skill.deleteMany({ where: { id: { in: mistakeIds }, ownerId: userId } });
-
-  await tx.studySessionBlock.updateMany({
-    data: { canDo: null, payload: {} },
-    where: { OR: [{ lesson: own }, { session: { goalId: { in: goalIds } } }], session: { userId } },
-  });
-
-  await tx.$executeRaw`
-    UPDATE learning_events event
-    SET title_snapshot = NULL
-    WHERE event.user_id = ANY(${userIds}::uuid[]) AND event.title_snapshot IS NOT NULL
-      AND (
-        event.goal_id = ANY(${goalIds}::uuid[])
-        OR EXISTS (
-          SELECT 1 FROM library_lessons lesson
-          WHERE lesson.id::text = event.content_ids->>'lessonId'
-            AND lesson.organization_id = ${organizationId}::uuid AND lesson.owner_id IS NULL
-            AND lesson.visibility = 'private'
-        )
-      )
-  `;
 }
 
 /**

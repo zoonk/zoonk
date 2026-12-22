@@ -12,6 +12,12 @@ export const FINISHED_LESSON_MICROS = BRAND_PRICES.finishedLesson * MICROS_PER_C
 /** Set aside while one lesson is written, enough for one that needs a round of fixes. */
 export const LESSON_HOLD_MICROS = 800_000;
 
+/**
+ * What one person can start in a day on a company's bill: plans, and lessons not written yet. A
+ * company has no limit unless it sets one, so one account can't run its bill up.
+ */
+export const PERSON_DAY_STARTS = { goal: 3, lesson: 10 } as const;
+
 /** What a new lesson takes from one person's day, or from a page's guests'. */
 export const LESSON_DAY_MICROS = 500_000;
 

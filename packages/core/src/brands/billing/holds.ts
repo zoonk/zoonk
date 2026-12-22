@@ -1,6 +1,7 @@
 import "server-only";
 import { type BrandHold, type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
-import { HOLD_LIFE_MS, type HoldWork, toWorkKey } from "./_utils/bill-amounts";
+import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
 import { getRoom, openPeriod, readLimit } from "./_utils/period";
@@ -76,8 +77,46 @@ type HoldInput = {
   userId?: string | null;
 };
 
-/** `full`: the company's limit has no room. `unpaid`: it has no open bill to put the work on. */
-export type PlacedHolds = { ids: string[]; status: "held" } | { status: "full" | "unpaid" };
+/**
+ * `full`: the company's limit has no room. `personFull`: this person started all they can today on
+ * its bill. `unpaid`: it has no open bill to put the work on.
+ */
+export type PlacedHolds =
+  | { ids: string[]; status: "held" }
+  | { status: "full" | "personFull" | "unpaid" };
+
+/** Under the bill's lock, so starts at once can't pass it together. */
+async function isPersonFull(
+  tx: TransactionClient,
+  {
+    fresh,
+    now,
+    organizationId,
+    userId,
+  }: Pick<HoldInput, "now" | "organizationId"> & { fresh: readonly HoldAsk[]; userId: string },
+): Promise<boolean> {
+  const works = (["goal", "lesson"] as const).filter((work) =>
+    fresh.some((ask) => ask.work === work),
+  );
+
+  const full = await Promise.all(
+    works.map(async (work) => {
+      const started = await tx.brandHold.count({
+        where: {
+          createdAt: { gte: getUsagePeriodStarts(now).day },
+          organizationId,
+          userId,
+          workKey: { startsWith: toWorkKey(work, "") },
+        },
+      });
+
+      const asked = fresh.filter((ask) => ask.work === work).length;
+      return started + asked > PERSON_DAY_STARTS[work];
+    }),
+  );
+
+  return full.includes(true);
+}
 
 /**
  * Holds money for work about to start, all or none, in the write that admits it. A repeat gets the
@@ -110,6 +149,10 @@ export async function placeHolds(
 
   if (fresh.length === 0) {
     return { ids: keys.flatMap((key) => idByKey.get(key) ?? []), status: "held" };
+  }
+
+  if (userId && (await isPersonFull(tx, { fresh, now, organizationId, userId }))) {
+    return { status: "personFull" };
   }
 
   const opened = await openPeriod(tx, { now, organizationId });

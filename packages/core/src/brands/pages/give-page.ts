@@ -59,7 +59,13 @@ async function hideTeam(
   return id;
 }
 
-/** Everything a handover does to the team that had the page. A new thing a team can have goes here. */
+/**
+ * Everything a handover does to the team that had the page. A new thing a team can have goes here.
+ *
+ * Meant to stay with the page, for whoever runs it next: its public courses and products, documents
+ * for customers with their files, job openings, what people asked for with how many asked, and
+ * everyone's plans.
+ */
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
   const { organizationId } = handover;
 
@@ -81,17 +87,64 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });
 
   // Kept for `returnToTeam`.
+  await putAgreementsAway(tx, { hiddenId, organizationId });
   const tags = await moveTeamContent(tx, { ...move, hides: true });
 
   return { domain, emails: team.map(({ user }) => user.email), hiddenId, planEnded, tags };
 }
 
+type Kept = { hiddenId: string; organizationId: string };
+
+/** People agreed with the team they knew, so the next one counts them and names nobody. */
+async function putAgreementsAway(
+  tx: TransactionClient,
+  { hiddenId, organizationId }: Kept,
+): Promise<void> {
+  await tx.$executeRaw`
+    INSERT INTO brand_handover_agreements
+      (handover_id, user_id, consented_at, followed_at, follow_agreed_at, news_seen_at)
+    SELECT handover.id, person.user_id, person.consented_at, person.followed_at,
+      person.follow_agreed_at, person.news_seen_at
+    FROM brand_people person JOIN brand_handovers handover ON handover.hidden_id = ${hiddenId}::uuid
+    WHERE person.organization_id = ${organizationId}::uuid
+      AND COALESCE(person.consented_at, person.followed_at, person.follow_agreed_at) IS NOT NULL
+  `;
+
+  await tx.brandPerson.updateMany({
+    data: { consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null },
+    where: { organizationId },
+  });
+}
+
+async function bringAgreementsBack(
+  tx: TransactionClient,
+  { hiddenId, organizationId }: Kept,
+): Promise<void> {
+  await tx.$executeRaw`
+    INSERT INTO brand_people
+      (organization_id, user_id, consented_at, followed_at, follow_agreed_at, news_seen_at)
+    SELECT ${organizationId}::uuid, kept.user_id, kept.consented_at, kept.followed_at,
+      kept.follow_agreed_at, kept.news_seen_at
+    FROM brand_handover_agreements kept JOIN brand_handovers handover ON handover.id = kept.handover_id
+    WHERE handover.hidden_id = ${hiddenId}::uuid
+    ON CONFLICT (organization_id, user_id) DO UPDATE SET
+      consented_at = EXCLUDED.consented_at,
+      followed_at = EXCLUDED.followed_at,
+      follow_agreed_at = EXCLUDED.follow_agreed_at,
+      news_seen_at = EXCLUDED.news_seen_at,
+      updated_at = now()
+  `;
+
+  await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
+}
+
 /** After `giveBrandPage` gave the page back to the team `hiddenId` was made for. */
 export async function returnToTeam(
   tx: TransactionClient,
-  { hiddenId, organizationId }: { hiddenId: string; organizationId: string },
+  { hiddenId, organizationId }: Kept,
 ): Promise<string[]> {
   await tx.brandHandover.update({ data: { undoneAt: new Date() }, where: { hiddenId } });
+  await bringAgreementsBack(tx, { hiddenId, organizationId });
   return moveTeamContent(tx, { from: hiddenId, hides: false, to: organizationId });
 }
 
@@ -99,6 +152,7 @@ export async function returnToTeam(
 export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
   const deleted = await deleteTeamContent(tx, hiddenId);
   await tx.brandHandoverPerson.deleteMany({ where: { handover: { hiddenId } } });
+  await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
   await tx.brandHandover.update({ data: { sweptAt: new Date() }, where: { hiddenId } });
   return deleted;
 }
