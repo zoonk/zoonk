@@ -4,12 +4,13 @@ import { useAppLocale } from "@/i18n/use-app-locale";
 import { makePageAction } from "@/lib/make-page-action";
 import { parseWebsiteAddress } from "@/lib/website-address";
 import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
-type Answer = "failed" | "invalid" | "opening" | null;
+type Answer = "failed" | "invalid" | null;
 
 /** The page's one action: a company's website, sent to be made into its page, which then opens. */
 export function WebsiteBox({ id }: { id: string }) {
@@ -18,9 +19,9 @@ export function WebsiteBox({ id }: { id: string }) {
   const field = useRef<HTMLInputElement>(null);
   const noteId = `${id}-note`;
   const [website, setWebsite] = useState("");
-  const [visit, setVisit] = useState(0);
+  const { leave, leaving } = useLeavePage();
 
-  const [answer, send, sending] = useActionState(
+  const [problem, send, sending] = useActionState(
     async (_previous: Answer, form: FormData): Promise<Answer> => {
       const address = parseWebsiteAddress(parseFormField(form, "website") ?? "");
 
@@ -32,8 +33,8 @@ export function WebsiteBox({ id }: { id: string }) {
       const { data } = await safeAsync(() => makePageAction({ locale, website: address }));
 
       if (data?.status === "ready") {
-        globalThis.location.assign(data.url);
-        return "opening";
+        leave(data.url);
+        return null;
       }
 
       field.current?.focus();
@@ -41,20 +42,6 @@ export function WebsiteBox({ id }: { id: string }) {
     },
     null,
   );
-
-  // Back from the made page restores this one as it was left, its button still busy.
-  useEffect(() => {
-    const startOver = (event: PageTransitionEvent) => {
-      if (event.persisted) {
-        setVisit((current) => current + 1);
-      }
-    };
-
-    globalThis.addEventListener("pageshow", startOver);
-    return () => globalThis.removeEventListener("pageshow", startOver);
-  }, []);
-
-  const problem = answer === "failed" || answer === "invalid" ? answer : null;
 
   return (
     <div className="st-start">
@@ -84,7 +71,7 @@ export function WebsiteBox({ id }: { id: string }) {
           spellCheck={false}
           value={website}
         />
-        <SiteBarSubmit busy={sending || answer === "opening"} key={visit}>
+        <SiteBarSubmit busy={sending || leaving}>
           {t({
             description:
               "The button that makes a company's learning page from its website. The page can be seen before paying.",
