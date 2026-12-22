@@ -265,6 +265,7 @@ export async function startGoalUnderstanding(
   }
 
   const uploads = await findOwnSources({
+    organizationId,
     origin: "upload",
     sourceIds: input.sourceIds ?? [],
     userId: session.user.id,

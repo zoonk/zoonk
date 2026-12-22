@@ -17,7 +17,7 @@ import { toSharedContext } from "../curriculum/shared-graph-prompt";
 import { courseFollowersFilter } from "../products/course-release";
 import { readsProductPage } from "../products/product-pages";
 import { linkGoalSources } from "../sources/link-goal-sources";
-import { followSourceRedirects } from "../sources/own-sources";
+import { followSourceRedirects, giveSources } from "../sources/own-sources";
 import { examStructureSchema } from "./blueprint-contract";
 import { readTestedLanguage } from "./blueprint-language";
 import { isOtherCountryExam } from "./exam-country";
@@ -219,7 +219,10 @@ export async function linkGoalToResearchSources({
   goalId: string;
   sourceIds: string[];
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
+  const goal = await prisma.goal.findUnique({
+    select: { organizationId: true, userId: true },
+    where: { id: goalId },
+  });
 
   if (!goal) {
     return;
@@ -245,7 +248,15 @@ export async function linkGoalToResearchSources({
       userId: goal.userId,
     });
 
-    return kept.count + linked === 0 ? unchanged(null) : null;
+    const given = goal.organizationId
+      ? await giveSources(tx, {
+          organizationId: goal.organizationId,
+          sourceIds: current,
+          userId: goal.userId,
+        })
+      : 0;
+
+    return kept.count + linked + given === 0 ? unchanged(null) : null;
   });
 }
 

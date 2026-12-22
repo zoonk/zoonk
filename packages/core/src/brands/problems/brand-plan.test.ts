@@ -91,7 +91,8 @@ async function ask({
   return started.request.id;
 }
 
-async function tableOf(userId: string) {
+/** A file they attached on the company's own page. */
+async function tableOf({ organizationId, userId }: { organizationId: string; userId: string }) {
   const source = await sourceFixture({
     extractedText: SALES,
     kind: "upload",
@@ -101,7 +102,8 @@ async function tableOf(userId: string) {
     visibility: "private",
   });
 
-  await learnerSourceFixture({ sourceId: source.id, userId });
+  await learnerSourceFixture({ organizationIds: [organizationId], sourceId: source.id, userId });
+
   return source.id;
 }
 
@@ -110,7 +112,7 @@ async function planned({ lessons = 4 }: { lessons?: number } = {}) {
   mockNeed();
   mockAnswer(lessons);
 
-  const sourceId = await tableOf(user.id);
+  const sourceId = await tableOf({ organizationId: brand.organizationId, userId: user.id });
   const requestId = await ask({ ...brand, sourceIds: [sourceId], user });
   const problemId = await readRequestInSteps(requestId);
 
@@ -442,7 +444,11 @@ describe("a problem brought to a company", () => {
     mockNeed({ title: "Handle 48,213 visitors" });
     mockAnswer(4);
 
-    const requestId = await ask({ ...brand, sourceIds: [await tableOf(user.id)], user });
+    const requestId = await ask({
+      ...brand,
+      sourceIds: [await tableOf({ organizationId: brand.organizationId, userId: user.id })],
+      user,
+    });
 
     await expect(readRequestInSteps(requestId)).resolves.toBeNull();
 
@@ -511,7 +517,7 @@ describe("a problem brought to a company", () => {
 
   it("keeps its files for whoever corrects it, and stops once the page is taken down", async () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
-    const sourceId = await tableOf(user.id);
+    const sourceId = await tableOf({ organizationId: brand.organizationId, userId: user.id });
     mockNeed();
     const requestId = await ask({ ...brand, sourceIds: [sourceId], user });
     const problemId = await readRequestInSteps(requestId);

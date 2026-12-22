@@ -3,17 +3,22 @@ import { prisma, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
+import { findCountedGoals } from "../../lesson-player/_utils/lesson-runs";
 
+type FinishedBy = { organizationId?: string | null; userId: string };
+
+/** With a company, what was finished in the learner's goals with it. */
 async function findFinishedLessonIds({
   lessonIds,
+  organizationId,
   userId,
-}: {
-  lessonIds?: readonly string[];
-  userId: string;
-}): Promise<Set<string>> {
+}: FinishedBy & { lessonIds?: readonly string[] }): Promise<Set<string>> {
   if (lessonIds?.length === 0) {
     return new Set();
   }
+
+  const goalIds = await findCountedGoals(prisma, { organizationId, userId });
+  const counted = goalIds ? sql`AND goal_id = ANY(${goalIds}::uuid[])` : sql``;
 
   /** Containment uses the JSONB index while allowing other snapshot ids on the same event. */
   const requestedLessons = lessonIds
@@ -27,13 +32,17 @@ async function findFinishedLessonIds({
       AND kind IN ('lesson', 'review')
       AND ended_at IS NOT NULL
       AND content_ids->>'lessonId' IS NOT NULL
+      ${counted}
       ${requestedLessons}`;
 
   return new Set(rows.map((row) => row.lessonId));
 }
 
-export function listFinishedLessonIds(userId: string): Promise<Set<string>> {
-  return findFinishedLessonIds({ userId });
+export function listFinishedLessonIds({
+  organizationId,
+  userId,
+}: FinishedBy): Promise<Set<string>> {
+  return findFinishedLessonIds({ organizationId, userId });
 }
 
 export async function loadViewerFinishedLessons(
@@ -48,7 +57,7 @@ export async function loadViewerFinishedLessons(
   cacheTag(getUserProgressCacheTag(learner.userId));
 
   return {
-    finishedLessonIds: await findFinishedLessonIds({ lessonIds, userId: learner.userId }),
+    finishedLessonIds: await findFinishedLessonIds({ ...learner, lessonIds }),
     signedIn: true,
   };
 }

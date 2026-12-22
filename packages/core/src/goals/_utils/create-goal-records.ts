@@ -6,8 +6,6 @@ import { type UsageDecision } from "../../entitlements/contract";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
-import { linkGoalSources } from "../../library/sources/link-goal-sources";
-import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
@@ -22,6 +20,7 @@ import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
+import { linkMaterial } from "./link-material";
 import { newPathSettings } from "./new-plan-settings";
 import { findPayingCompany } from "./paying-company";
 import { resolveReadyOpening } from "./ready-opening";
@@ -158,7 +157,7 @@ export async function insertGoalRecords(
 
   const opening = planShown
     ? null
-    : await resolveReadyOpening(tx, { ...start, hasMaterial, productId: null });
+    : await resolveReadyOpening(tx, { ...start, hasMaterial, organizationId, productId: null });
 
   await tx.goal.create({
     data: {
@@ -213,16 +212,6 @@ async function pauseGoal(
   }
 
   return Boolean(goal);
-}
-
-/** What resolves is linked: material that no longer names one of the learner's uploads is left out. */
-async function linkMaterial(
-  tx: TransactionClient,
-  { goalId, sourceIds, userId }: { goalId: string; sourceIds: readonly string[]; userId: string },
-): Promise<void> {
-  const uploads = await findOwnSources({ db: tx, origin: "upload", sourceIds, userId });
-
-  await linkGoalSources(tx, { goalId, origin: "upload", sourceIds: uploads.resolved, userId });
 }
 
 type CreateGoalResult =
@@ -335,7 +324,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         sourcePlanId,
       });
 
-      await linkMaterial(transaction, { goalId: id, sourceIds, userId });
+      await linkMaterial(transaction, { goalId: id, organizationId, sourceIds, userId });
 
       await startStudyGoal(transaction, { goalId: id, input, kind: draft.kind, userId });
 

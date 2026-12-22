@@ -3,7 +3,9 @@ import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer
 import { matchTypedAnswer, normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { runMetered } from "../../entitlements/run-metered";
+import { toLearnerScope } from "../../learner/_utils/learner-scope";
 import { getLearnerSession } from "../../users/get-session";
+import { stepOpensHere } from "../_utils/opens-here";
 import { getOpenAnswerContext } from "./_utils/open-answer-context";
 import {
   type AnswerExplanationTarget,
@@ -38,9 +40,10 @@ export async function explainAnswer({
     return { status: "invalid" };
   }
 
-  const context = await getOpenAnswerContext({ target, userId: session.user.id });
+  const learner = toLearnerScope(session);
+  const context = await getOpenAnswerContext({ target, userId: learner.userId });
 
-  if (!context) {
+  if (!context || ("stepId" in target && !(await stepOpensHere(learner, target.stepId)))) {
     return { status: "notFound" };
   }
 

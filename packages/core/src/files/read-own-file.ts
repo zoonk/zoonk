@@ -7,6 +7,8 @@ import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { teamRowsVisibleTo } from "../library/_utils/content-organization";
+import { opensHere } from "../library/_utils/opens-here";
+import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
 
 export type OwnFile =
@@ -40,6 +42,50 @@ async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
   });
 
   return picture !== null;
+}
+
+/** On a company's site, only a picture of a lesson or a question that opens there. */
+async function isPictureHere({ pathname, ...learner }: FileRequest & { organizationId: string }) {
+  const picture = await prisma.mediaAsset.findFirst({
+    select: {
+      items: { select: { organizationId: true } },
+      stepOptions: { select: { step: { select: { lessonId: true } } } },
+      steps: { select: { lessonId: true } },
+    },
+    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
+  });
+
+  if (!picture) {
+    return false;
+  }
+
+  if (picture.items.some((item) => item.organizationId === learner.organizationId)) {
+    return true;
+  }
+
+  const shown = [...picture.steps, ...picture.stepOptions.map(({ step }) => step)];
+
+  const opens = await Promise.all(
+    [...new Set(shown.map(({ lessonId }) => lessonId))].map((id) =>
+      opensHere(learner, { id, kind: "lesson" }),
+    ),
+  );
+
+  return opens.includes(true);
+}
+
+/** A file they gave this company's page. */
+async function isUploadHere({ organizationId, pathname, userId }: FileRequest) {
+  const upload = await prisma.source.findFirst({
+    select: { id: true },
+    where: {
+      blobUrl: { endsWith: `/${escapeLike(pathname)}` },
+      learnerSources: { some: { ...givenTo(organizationId), userId } },
+      ownerId: userId,
+    },
+  });
+
+  return upload !== null;
 }
 
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
@@ -81,6 +127,15 @@ async function ownsKeptRecording({ pathname, userId }: { pathname: string; userI
  * opens for the account a guest signed up with, from the guest's folder.
  */
 async function canReadFile(request: FileRequest) {
+  const { organizationId } = request;
+
+  // The rest of their folders was made on zoonk.com or with another company.
+  if (organizationId) {
+    return isPrivateAudioPath(request.pathname)
+      ? ownsMediaAsset(request)
+      : (await isUploadHere(request)) || isPictureHere({ ...request, organizationId });
+  }
+
   if (isPrivateAudioPath(request.pathname)) {
     return (await ownsMediaAsset(request)) || ownsKeptRecording(request);
   }

@@ -9,7 +9,9 @@ import { prisma } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
+import { toLearnerScope } from "../../../learner/_utils/learner-scope";
 import { getLearnerSession } from "../../../users/get-session";
+import { opensHere } from "../../_utils/opens-here";
 import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type ActivityStepContent } from "../activity-templates";
@@ -200,7 +202,7 @@ export async function hintActivityStep({
     where: { id: stepId, kind: "activity", ...stepsPlayableBy(userId) },
   });
 
-  if (!step) {
+  if (!step || !(await opensHere(toLearnerScope(session), { id: step.lessonId, kind: "lesson" }))) {
     return { status: "notFound" };
   }
 

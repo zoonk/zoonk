@@ -2,8 +2,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import "server-only";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
-import { getLearnerSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
 import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
@@ -46,29 +46,24 @@ export async function checkLessonStep({
 }): Promise<LessonStepCheckOutcome> {
   // Capture arrival before authentication or grading can reorder concurrent answers.
   const receivedAt = new Date();
-  const session = await getLearnerSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const { organizationId, userId } = learner;
   const row = isUuid(stepId) && (await findPlayableStepRow({ stepId, userId }));
 
   const run =
     row &&
-    (await findLessonRun({
-      lessonId: row.lessonId,
-      organizationId: session.site?.organizationId,
-      runId: input.runId,
-      userId,
-    }));
+    (await findLessonRun({ lessonId: row.lessonId, organizationId, runId: input.runId, userId }));
 
   if (!row || !run) {
     return { status: "notFound" };
   }
 
-  const outcome = await checkRunStep({ input, receivedAt, row, run, userId });
+  const outcome = await checkRunStep({ input, organizationId, receivedAt, row, run, userId });
 
   // A typed answer's corrections quote the learner's words as they wrote them.
   return outcome.status === "checked"
@@ -86,6 +81,7 @@ export async function checkLessonStep({
 
 type Submission = {
   input: LessonStepCheckInput;
+  organizationId?: string;
   receivedAt: Date;
   row: PlayableStepRow;
   run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
@@ -143,7 +139,7 @@ function isUnscoredActivity(step: PlayableLibraryStep, isRecorded: boolean, chec
 }
 
 async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutcome> {
-  const { input, receivedAt, row, run, userId } = submission;
+  const { input, organizationId, receivedAt, row, run, userId } = submission;
   const loaded = await loadSubmission(submission);
 
   if ("status" in loaded) {
@@ -165,6 +161,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     completed: loaded.completed,
     durationMs: input.durationMs,
     isRecorded,
+    organizationId,
     row,
     run,
     savedIsCorrect: saved?.isCorrect,
@@ -207,6 +204,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     return recordCompletion({
       answer: ready.answer,
       attemptId,
+      organizationId,
       receivedAt,
       retryRound,
       row,
@@ -224,6 +222,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   return recordCheck({
     attemptId,
     input: { ...input, answer: ready.answer, durationMs: ready.durationMs },
+    organizationId,
     receivedAt,
     row,
     run,
@@ -337,7 +336,7 @@ async function loadSubmission(submission: Submission) {
 }
 
 async function shouldRecord(
-  { input, row, run, userId }: Submission,
+  { input, organizationId, row, run, userId }: Submission,
   attemptId: string,
   saved: unknown,
   reopened: boolean,
@@ -356,6 +355,7 @@ async function shouldRecord(
     (await findClosingAnswer({
       attemptId,
       lessonId: row.lessonId,
+      organizationId,
       stepId: row.id,
       until: run.startedAt,
       userId,

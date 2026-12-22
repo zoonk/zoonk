@@ -1,0 +1,135 @@
+import { randomUUID } from "node:crypto";
+import { authorizeSite, siteLoginState } from "@zoonk/auth/site-login";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { headers } from "next/headers";
+import { describe, expect, it, vi } from "vitest";
+import { auth } from "../../../../auth/src/testing";
+import { findLiveSite } from "./get-site";
+import { SITE_COOKIE } from "./request";
+import { completeSiteSignIn, siteGuest } from "./sign-in";
+
+vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
+vi.unmock("../../users/get-session");
+
+async function companyWithDomain() {
+  const { organization } = await brandSiteFixture();
+  const organizationId = organization.id;
+  const hostname = `learn.${randomUUID()}.example`;
+
+  await Promise.all([
+    prisma.brandDomain.create({
+      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() },
+    }),
+    prisma.subscription.create({
+      data: {
+        periodStart: new Date(),
+        plan: "brand",
+        provider: "stripe",
+        referenceId: organizationId,
+        status: "active",
+      },
+    }),
+  ]);
+
+  const site = await findLiveSite(hostname);
+
+  if (!site?.client) {
+    throw new Error("Expected a live site on the company's own address");
+  }
+
+  return { client: site.client, hostname, organizationId };
+}
+
+async function signUp() {
+  const { headers: sent, response } = await auth.api.signUpEmail({
+    body: { email: `${randomUUID()}@example.test`, name: "Ana", password: randomUUID() },
+    returnHeaders: true,
+  });
+
+  const cookie = sent
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+
+  return { headers: new Headers({ cookie }), userId: response.user.id };
+}
+
+/** A code from the sign-in provider itself, as anyone who knew the site's client could get. */
+async function askProvider({
+  client,
+  person,
+}: {
+  client: Awaited<ReturnType<typeof companyWithDomain>>["client"];
+  person: Awaited<ReturnType<typeof signUp>>;
+}) {
+  const { challenge, state, verifier } = siteLoginState();
+  const code = await authorizeSite({ challenge, headers: person.headers, site: client, state });
+
+  if (!code) {
+    throw new Error("Expected an authorization code");
+  }
+
+  return { code, verifier };
+}
+
+function visit(hostname: string, token?: string) {
+  vi.mocked(headers).mockResolvedValue(
+    new Headers({ host: hostname, ...(token && { cookie: `${SITE_COOKIE}=${token}` }) }),
+  );
+}
+
+describe("Signing in on a company's own address", () => {
+  it("makes no login from the provider's own page, only once they agreed on ours", async () => {
+    const [{ client, hostname, organizationId }, person] = await Promise.all([
+      companyWithDomain(),
+      signUp(),
+    ]);
+
+    const { userId } = person;
+    visit(hostname);
+
+    await expect(completeSiteSignIn(await askProvider({ client, person }))).resolves.toBeNull();
+
+    await expect(prisma.oauthAccessToken.count({ where: { userId } })).resolves.toBe(0);
+
+    await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+
+    await expect(completeSiteSignIn(await askProvider({ client, person }))).resolves.toStrictEqual(
+      expect.any(String),
+    );
+  });
+
+  it("brings over only what a guest did with that company", async () => {
+    const [{ client, hostname, organizationId }, person] = await Promise.all([
+      companyWithDomain(),
+      signUp(),
+    ]);
+
+    const { userId } = person;
+
+    await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+
+    visit(hostname);
+    const guest = await siteGuest();
+
+    if (!guest) {
+      throw new Error("Expected a guest");
+    }
+
+    // The guest's only key opens this one company, so nothing of theirs can come from anywhere else.
+    await expect(
+      auth.api.getSession({ headers: new Headers({ authorization: `Bearer ${guest.token}` }) }),
+    ).resolves.toBeNull();
+
+    const plan = await goalFixture({ organizationId, userId: guest.user.id });
+
+    visit(hostname, guest.token);
+    await completeSiteSignIn(await askProvider({ client, person }));
+
+    await expect(prisma.goal.findMany({ where: { userId } })).resolves.toMatchObject([
+      { id: plan.id, organizationId },
+    ]);
+  });
+});

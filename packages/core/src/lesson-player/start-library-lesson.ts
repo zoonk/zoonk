@@ -8,6 +8,8 @@ import {
   getReaderScript,
   loadReadingScripts,
 } from "../language/reading-script/_utils/reader-script";
+import { type LearnerScope, toLearnerScope } from "../learner/_utils/learner-scope";
+import { opensHere } from "../library/_utils/opens-here";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getLearnerSession } from "../users/get-session";
@@ -19,6 +21,7 @@ import {
   findStartableLesson,
 } from "./_utils/lesson-rows";
 import {
+  findCountedGoals,
   findLessonRun,
   getRunStudySessionId,
   hasFinishedLessonBefore,
@@ -43,15 +46,16 @@ export type LibraryLessonStartOutcome =
   | { status: "setupRequired" };
 
 async function loadRunProgress({
+  learner,
   lessonId,
   run,
-  userId,
 }: {
+  learner: LearnerScope;
   lessonId: string;
   run: LearningEvent;
-  userId: string;
 }) {
-  const runs = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
+  const { userId } = learner;
+  const runs = await loadProgressRuns({ ...learner, lessonId, until: run.startedAt });
   const since = runs[0]?.startedAt ?? run.startedAt;
   const completions = practiceAnswers(runs);
   const places = readPlaces(runs, run);
@@ -117,19 +121,24 @@ async function loadRunProgress({
 
 async function readRun({
   clockId,
+  learner,
   lessonId,
   run,
-  userId,
 }: {
+  clockId: string | null;
+  learner: LearnerScope;
   lessonId: string;
   run: LearningEvent;
-  userId: string;
-  clockId: string | null;
 }): Promise<LibraryLessonRun | null> {
+  const { organizationId, userId } = learner;
+  const goalIds = await findCountedGoals(prisma, learner);
+
   const [progress, replay, saved] = await Promise.all([
-    loadRunProgress({ lessonId, run, userId }),
-    hasFinishedLessonBefore(prisma, { lessonId, runId: run.id, userId }),
-    prisma.savedLesson.count({ where: { lessonId, userId } }),
+    loadRunProgress({ learner, lessonId, run }),
+    hasFinishedLessonBefore(prisma, { lessonId, organizationId, runId: run.id, userId }),
+    prisma.savedLesson.count({
+      where: { lessonId, userId, ...(goalIds && { goalId: { in: goalIds } }) },
+    }),
   ]);
 
   return progress
@@ -225,9 +234,10 @@ export async function startLibraryLesson({
   }
 
   const now = new Date();
+  const learner = toLearnerScope(session);
   const lesson = await findStartableLesson({ lessonId, userId });
 
-  if (!lesson) {
+  if (!lesson || !(await opensHere(learner, { id: lesson.id, kind: "lesson" }))) {
     return { status: "notFound" };
   }
 
@@ -285,7 +295,7 @@ export async function startLibraryLesson({
     });
   }
 
-  const started = await readRun({ clockId, lessonId: lesson.id, run, userId });
+  const started = await readRun({ clockId, learner, lessonId: lesson.id, run });
   return started ? { run: started, status: "started" } : { status: "notFound" };
 }
 
@@ -312,7 +322,7 @@ async function resumeLessonRun({
 
   const run =
     "run" in reopened && !reopened.run.endedAt
-      ? await readRun({ ...reopened, lessonId, userId })
+      ? await readRun({ ...reopened, learner: { organizationId, userId }, lessonId })
       : null;
 
   return run ? { run, status: "started" } : { status: "notFound" };

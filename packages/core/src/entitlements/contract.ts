@@ -49,6 +49,9 @@ export function isRefusedUsage<TResult extends { status: string }>(
   return REFUSED_USAGE_STATUSES.has(result.status);
 }
 
+/** A limit shows from this many uses left, before the learner runs out. */
+export const ALLOWANCE_SHOWS_FROM = 3;
+
 type AllowanceItemBase = {
   dailyLimit: number | null;
   /** Above this many uses a day, new uses are spaced out instead of blocked. */

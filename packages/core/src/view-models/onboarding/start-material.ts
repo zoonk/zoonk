@@ -4,7 +4,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
-import { getLearnerSession } from "../../users/get-session";
+import { getSession } from "../../users/get-session";
 import { readDraftSources } from "./_utils/draft-material";
 import { type StartMaterial, type StartMaterialInput } from "./onboarding-contract";
 
@@ -12,8 +12,9 @@ type SaveResult =
   | { material: StartMaterial; status: "saved" }
   | { status: "conflict" | "materialUnavailable" | "unauthorized" };
 
+/** zoonk.com's own start box: a company's site has its own box and never reads or fills this one. */
 export async function getStartMaterial(): Promise<StartMaterial | null> {
-  const session = await getLearnerSession();
+  const session = await getSession();
 
   if (!session || session.user.isAnonymous) {
     return null;
@@ -21,12 +22,18 @@ export async function getStartMaterial(): Promise<StartMaterial | null> {
 
   const userId = session.user.id;
   const profile = await readLearningProfile(userId);
-  const { sources } = await readDraftSources({ sourceIds: profile?.startSourceIds ?? [], userId });
+
+  const { sources } = await readDraftSources({
+    organizationId: null,
+    sourceIds: profile?.startSourceIds ?? [],
+    userId,
+  });
+
   return { revision: profile?.startRevision ?? null, sources };
 }
 
 export async function saveStartMaterial(input: StartMaterialInput): Promise<SaveResult> {
-  const session = await getLearnerSession();
+  const session = await getSession();
 
   if (!session || session.user.isAnonymous) {
     return { status: "unauthorized" };
@@ -42,7 +49,7 @@ export async function saveStartMaterial(input: StartMaterialInput): Promise<Save
     }
 
     const { materialMissing, sources } = await readDraftSources(
-      { sourceIds: input.sourceIds, userId },
+      { organizationId: null, sourceIds: input.sourceIds, userId },
       tx,
     );
 

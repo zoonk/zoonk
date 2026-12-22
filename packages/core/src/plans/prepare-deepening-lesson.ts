@@ -31,6 +31,7 @@ async function findOrCreateLesson({
     anchor,
     excluded: context.items.flatMap((item) => item.lessonId ?? []),
     objective: entry.objective,
+    organizationId: context.goal.organizationId,
     skillId: skill.skillId,
     skillName: skill.name,
     userId,

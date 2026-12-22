@@ -136,6 +136,7 @@ export async function findDeepenLessons({
   count = DEFAULT_READY_LESSONS,
   excluded,
   objective,
+  organizationId,
   skillId,
   skillName,
   userId,
@@ -144,11 +145,12 @@ export async function findDeepenLessons({
   count?: number;
   excluded: readonly string[];
   objective: string;
+  organizationId: string | null;
   skillId: string;
   skillName: string;
   userId: string;
 }): Promise<DeepenLesson[]> {
-  const finished = await listFinishedLessonIds(userId);
+  const finished = await listFinishedLessonIds({ organizationId, userId });
   const excludedIds = [...new Set([anchor.id, ...excluded, ...finished])];
 
   const eligible = {

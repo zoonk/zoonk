@@ -56,7 +56,7 @@ export async function getPlanEditLesson({
 
   const [anchor, finished] = await Promise.all([
     loadDeepenAnchor({ lessonId, userId }),
-    listFinishedLessonIds(userId),
+    listFinishedLessonIds(context.goal),
   ]);
 
   if (!anchor) {
@@ -103,6 +103,7 @@ export async function prepareDeepening({
     count,
     excluded,
     objective,
+    organizationId: context.goal.organizationId,
     skillId: skill.skillId,
     skillName: skill.name,
     userId: context.goal.userId,

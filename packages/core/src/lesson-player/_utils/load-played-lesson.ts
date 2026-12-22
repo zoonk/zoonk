@@ -8,19 +8,28 @@ import { readUncheckedStepIds } from "./unchecked-answers";
 /** Skipped writing, unchecked answers, screens the app couldn't show and the learner's place identify the opened version when no recorded answer does. */
 export async function loadPlayedLesson({
   lessonId,
+  organizationId,
   run,
   skippedWritingStepIds: inputSkippedWritingStepIds,
   unplayableStepIds = [],
   userId,
 }: {
   lessonId: string;
+  organizationId?: string;
   run: LearningEvent;
   skippedWritingStepIds?: string[];
   unplayableStepIds?: string[];
   userId: string;
 }) {
   const skippedWritingStepIds = [...new Set(inputSkippedWritingStepIds)];
-  const progress = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
+
+  const progress = await loadProgressRuns({
+    lessonId,
+    organizationId,
+    until: run.startedAt,
+    userId,
+  });
+
   const sittings = progress.length > 0 ? progress : [run];
   const uncheckedStepIds = readUncheckedStepIds(sittings);
 

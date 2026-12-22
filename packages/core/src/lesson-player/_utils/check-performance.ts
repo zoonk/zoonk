@@ -31,7 +31,7 @@ const heard = z.object({ feedback: writingFeedbackSchema.nullable(), transcript:
 
 type Submission = Pick<
   Parameters<typeof recordCompletion>[0],
-  "run" | "row" | "userId" | "attemptId" | "receivedAt"
+  "attemptId" | "organizationId" | "receivedAt" | "row" | "run" | "userId"
 > & { input: LessonStepCheckInput; step: PlayableLibraryStep; isRecorded: boolean };
 
 function pending(practiceStatus: LessonStepCheckResult["practiceStatus"]): LessonStepCheckOutcome {
@@ -113,7 +113,15 @@ function invalidAction({ input, step }: Submission) {
   );
 }
 
-async function validAttempt({ input, step, run, isRecorded, row, userId }: Submission) {
+async function validAttempt({
+  input,
+  isRecorded,
+  organizationId,
+  row,
+  run,
+  step,
+  userId,
+}: Submission) {
   if (run.endedAt) {
     return true;
   }
@@ -126,7 +134,13 @@ async function validAttempt({ input, step, run, isRecorded, row, userId }: Submi
     return false;
   }
 
-  const runs = await loadProgressRuns({ lessonId: row.lessonId, until: run.startedAt, userId });
+  const runs = await loadProgressRuns({
+    lessonId: row.lessonId,
+    organizationId,
+    until: run.startedAt,
+    userId,
+  });
+
   return practiceAnswers(runs).some((item) => item.stepId === step.id && !item.retryOf);
 }
 

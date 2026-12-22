@@ -10,6 +10,7 @@ import { celebrateProgress } from "../milestones/celebrate-progress";
 import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
 import { trackActivityMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
+import { toSiteResult } from "../sessions/_utils/site-results";
 import { type MissionMomentView } from "../sessions/completion-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { finishStudyBlockFor } from "../sessions/finish-study-block";
@@ -317,7 +318,15 @@ async function runFinishMistakePractice(
 ): Promise<FinishMistakePracticeResult> {
   const learner = await getLearnerScope();
 
-  return learner ? settleMistakePractice({ input, ...learner }) : { status: "unauthorized" };
+  if (!learner) {
+    return { status: "unauthorized" };
+  }
+
+  const settled = await settleMistakePractice({ input, ...learner });
+
+  return settled.status === "ready"
+    ? { ...settled, result: toSiteResult(learner, settled.result) }
+    : settled;
 }
 
 function validScope(

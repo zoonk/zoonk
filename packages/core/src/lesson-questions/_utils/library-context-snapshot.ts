@@ -231,7 +231,7 @@ export async function buildLibraryQuestionContextSnapshot({
       stepIds: getContextStepIds(context).filter((id) => isUuid(id)),
       userId,
     }),
-    findLastLessonFinish({ lessonId: lesson.id, userId }),
+    findLastLessonFinish({ ...learner, lessonId: lesson.id }),
   ]);
 
   const row = await findPlayableLessonRow({ lessonId: lesson.id, userId, version });
@@ -254,7 +254,7 @@ export async function buildLibraryQuestionContextSnapshot({
     shown && needsPrivateCheck(shown) ? loaded.find((step) => step.id === shown.id) : null;
 
   const recorded = full
-    ? await findPrivateCheck({ finishedAt, lessonId: lesson.id, stepId: full.id, userId })
+    ? await findPrivateCheck({ finishedAt, learner, lessonId: lesson.id, stepId: full.id })
     : null;
 
   const activeStep =

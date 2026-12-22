@@ -90,13 +90,15 @@ async function moveLearnerSources({ guestUserId, transaction, userId }: GuestLin
       WHERE user_id = ${guestUserId}::uuid
       RETURNING *
     )
-    INSERT INTO learner_sources (id, user_id, source_id, origin, created_at)
-    SELECT id, ${userId}::uuid, source_id, origin, created_at
+    INSERT INTO learner_sources (id, user_id, source_id, origin, organization_ids, created_at)
+    SELECT id, ${userId}::uuid, source_id, origin, organization_ids, created_at
     FROM guest_rows
     ORDER BY source_id
     ON CONFLICT (user_id, source_id) DO UPDATE
-    SET origin = EXCLUDED.origin
-    WHERE EXCLUDED.origin = 'upload' AND learner_sources.origin <> 'upload'
+    SET origin = CASE WHEN EXCLUDED.origin = 'upload' THEN EXCLUDED.origin ELSE learner_sources.origin END,
+      organization_ids = ARRAY(
+        SELECT DISTINCT unnest(learner_sources.organization_ids || EXCLUDED.organization_ids)
+      )
   `;
 }
 

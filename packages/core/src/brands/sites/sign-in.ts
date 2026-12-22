@@ -9,7 +9,7 @@ import {
 import { headers } from "next/headers";
 import { findLiveSite } from "./get-site";
 import { requestSiteHost } from "./request";
-import { siteToken } from "./site-auth";
+import { hasSiteConsent, siteToken } from "./site-auth";
 
 export async function getSignInSite() {
   const request = await headers();
@@ -38,6 +38,13 @@ export async function completeSiteSignIn({ code, verifier }: { code: string; ver
   ]);
 
   if (!account || account.user.isAnonymous) {
+    return null;
+  }
+
+  // The sign-in provider would hand out a code to anyone who knows the site's client: only a yes on
+  // our own page makes it a login.
+  if (!(await hasSiteConsent({ ...account, site, subscribed: site.subscribed }))) {
+    await revokeSiteToken({ site: client, token });
     return null;
   }
 

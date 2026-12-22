@@ -32,7 +32,7 @@ export async function lookUpLesson({
       },
       where: { kind: "lesson", lessonId: { not: null }, plan: { goalId: goal.id } },
     }),
-    listFinishedLessonIds(goal.userId),
+    listFinishedLessonIds(goal),
   ]);
 
   const wanted = normalizeString(query);

@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   companyLearner,
@@ -21,7 +22,7 @@ async function visit({ consented, limit }: { consented?: boolean; limit?: number
   const { user } = await companyLearner({ consented, lessonIds: [lesson.id], organizationId });
   mockSiteSession({ organizationId, userId: user.id });
 
-  return { subscription };
+  return { subscription, userId: user.id };
 }
 
 describe(getCompanyPause, () => {
@@ -29,13 +30,15 @@ describe(getCompanyPause, () => {
 
   afterEach(() => vi.unstubAllEnvs());
 
-  it("says when the company pays again, and what the person's own plan has until then", async () => {
-    const { subscription } = await visit({ limit: 49.35 });
+  it("says when the company pays again, and what the person's own plan has once little is left", async () => {
+    const { subscription, userId } = await visit({ limit: 49.35 });
+    const backAt = subscription.periodEnd;
 
-    await expect(getCompanyPause()).resolves.toStrictEqual({
-      backAt: subscription.periodEnd,
-      lessonsLeft: FREE_LESSON_LIMIT,
-    });
+    await expect(getCompanyPause()).resolves.toStrictEqual({ backAt, lessonsLeft: null });
+
+    await usageRecordsFixture({ count: FREE_LESSON_LIMIT - 2, userId });
+
+    await expect(getCompanyPause()).resolves.toStrictEqual({ backAt, lessonsLeft: 2 });
   });
 
   it("promises no return when the company's plan ends with the month", async () => {
