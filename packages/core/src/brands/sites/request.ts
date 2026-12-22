@@ -3,7 +3,9 @@ import { getAuthSecret } from "@zoonk/auth/auth-secret";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { hostnameOf, isPlatformHost, siteAddress } from "./host";
 
-export const SITE_HEADER = "x-zoonk-site";
+export const PREVIEW_HEADER = "x-zoonk-site-preview";
+export const PREVIEW_COOKIE = "zoonk-site-preview";
+const SITE_HEADER = "x-zoonk-site";
 const PROOF_HEADER = "x-zoonk-site-proof";
 export const SITE_COOKIE = "__Host-zoonk-site";
 

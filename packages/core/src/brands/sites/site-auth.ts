@@ -20,7 +20,7 @@ export function siteToken(request: Headers) {
 }
 
 export async function siteIdentity({ host, request }: { host: string; request: Headers }) {
-  const resolved = await findLiveSite(host);
+  const resolved = await findLiveSite(host, request);
 
   if (!resolved) {
     return null;
