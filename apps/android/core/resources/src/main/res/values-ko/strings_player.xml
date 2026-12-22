@@ -28,7 +28,6 @@
   "player_cant_listen_now": "092b089db0f814c84aca4c1d4e86423c4db790f99568cfa86d4580a6b37b7afd",
   "player_cant_talk_now": "d52305a9923dd5b743510982d16cbcfdf4a0d8309cb91f758db38fd596109fef",
   "player_cant_write_now": "905f8bdad337fbbaf8d8f45c9d1f286c317f45c1b973f0e9fa780f290d347a15",
-  "player_challenge_complete": "c1bede4765b500a7d1708c0afbfc6d693b682b34ab281a3f033e30cf908c2353",
   "player_citation_from_material": "d96ebc28cb1a9302c7cac48a5768120fe01a499cee08e7ce33e651b9c3b39e34",
   "player_citation_not_in_material": "fab9784325bca754b4f352062babb82149b465b4b5f69053dd15770933062cf8",
   "player_close_return": "85c804ccb83ac4a9f72f878ca7923eb1e5a966df9832a990d850d1884ced3a7c",
@@ -310,7 +309,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">%1$s처럼 들려요</string>
     <string name="player_listen">듣기</string>
     <string name="player_slowly">느리게</string>
-    <string name="player_challenge_complete">챌린지 완료</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">완료</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

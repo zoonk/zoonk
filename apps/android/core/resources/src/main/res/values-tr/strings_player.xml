@@ -28,7 +28,6 @@
   "player_cant_listen_now": "86febd9bcb0c6cc6d7a126fbf6b011ce2b39443cb23bc2c55ce3ec88ae179e11",
   "player_cant_talk_now": "0cdea54989f1f5325cf8d15a991d5b41b5183df2c312dd969274e7831ab4dc2d",
   "player_cant_write_now": "2e6dee1ed5b5d4cdb97b3f165744b812907361a0a6a41fc09bdba0340c5106de",
-  "player_challenge_complete": "313e01869eb50008d96c53d2f02db62aaf86337d487c9d910b937875dae0ce77",
   "player_citation_from_material": "31933b12a8351fe754c1f03d5294b40730eb52b7b001d0b3fa79fee7904c47d1",
   "player_citation_not_in_material": "a8c2e84b928347b2d858aa26bbdc4ab152499babcb78ced8fa190da690996ec3",
   "player_close_return": "4322c0167f8bd8cab8ea887ac9bb43ff365fcc533b70d33de1a2a253c55b4afc",
@@ -313,7 +312,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">%1$s gibi okunur</string>
     <string name="player_listen">Dinle</string>
     <string name="player_slowly">Yavaş dinle</string>
-    <string name="player_challenge_complete">Meydan okuma tamamlandı</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Tamam</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

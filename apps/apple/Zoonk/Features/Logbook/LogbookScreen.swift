@@ -232,7 +232,7 @@ private struct WeeklySummary: View {
           String(
             localized: "\(recap.week.questions) questions", table: "Session",
             comment:
-              "[practice-count] The number of practice or challenge questions outside an exam."
+              "[practice-count] The number of practice or fight questions outside an exam."
           ))
 
         if recap.comparison.minutes <= 0, recap.comparison.questions > 0 {

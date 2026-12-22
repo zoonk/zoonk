@@ -11,7 +11,6 @@ import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
 import { focusTimingSchema } from "../player/contracts/completion-duration";
 import { longTaskSchema, mockIdentitySchema, returningLessonSchema } from "./block-identity";
-import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
 import { missionSchema } from "./mission-contract";
@@ -80,7 +79,6 @@ const checkpointSchema = z.object({
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
   unitCall: unitCallBlockSchema.optional(),
-  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   written: z.literal(true).optional(),
 });
 

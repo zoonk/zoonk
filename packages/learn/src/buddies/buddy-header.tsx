@@ -50,8 +50,8 @@ function BuddyCollectionDoor({
     trophy &&
       t({
         description:
-          "How many challenges the learner has won, read out on the collection's button.",
-        message: "{count, plural, one {# challenge win} other {# challenge wins}}",
+          "How many fights against the Trickster the learner has won, read out on the collection's button.",
+        message: "{count, plural, one {# fight won} other {# fights won}}",
         values: { count: trophy.count },
       }),
   ];

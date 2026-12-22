@@ -15,7 +15,7 @@ async function TrackSection() {
         <Headline>
           {t.rich({
             description:
-              "On the Challenges page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.",
+              "On the Trickster page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.",
             message: "A few short lessons. <em>Then the duel.</em>",
             values: { em },
           })}
@@ -26,12 +26,12 @@ async function TrackSection() {
   );
 }
 
-export async function getChallengesPage(): Promise<FeaturePageContent> {
+export async function getTricksterPage(): Promise<FeaturePageContent> {
   const [t, freeQuestion] = await Promise.all([getExtracted("marketing"), getFreeQuestion()]);
 
   const example = t({
     description:
-      "The goal box's example on the Challenges page, after “I want to”: the plan its pictures come from, about light.",
+      "The goal box's example on the Trickster page, after “I want to”: the plan its pictures come from, about light.",
     message: "understand how light works",
   });
 
@@ -39,12 +39,12 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
     closing: example,
     closingTitle: t.rich({
       description:
-        "The Challenges page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.",
+        "The Trickster page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.",
       message: "Ready <em>to play?</em>",
       values: { em },
     }),
     description: t(
-      "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free.",
+      "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free.",
     ),
     hero: (
       <SplitHero
@@ -57,7 +57,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         size="giant"
         title={t.rich({
           description:
-            "The Challenges page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
+            "The Trickster page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
           message: "Beat the <em>Trickster.</em>",
           values: { em },
         })}
@@ -71,7 +71,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
       {
         headline: t.rich({
           description:
-            "On the Challenges page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.",
+            "On the Trickster page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.",
           message: "Get it right, <em>crack the shield.</em>",
           values: { em },
         }),
@@ -81,7 +81,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
           <Scene height={840} phone={560}>
             <Piece
               alt={t(
-                "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers.",
+                "A question from the Trickster: what the double-slit experiment shows about light, with three answers.",
               )}
               at={[20, 90, 390, -4]}
               name="duel"
@@ -101,7 +101,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
       {
         headline: t.rich({
           description:
-            "On the Challenges page: beating the rival completes that stage of the plan. <em> marks the part on its own line.",
+            "On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.",
           message: "Win, and the <em>stage is yours.</em>",
           values: { em },
         }),
@@ -113,7 +113,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
           <Scene height={820} phone={540}>
             <Piece
               alt={t(
-                "The challenge won: a stage of the plan complete, with its lessons and the Brain Power it earned.",
+                "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned.",
               )}
               at={[80, 100, 440, 2]}
               name="duelWon"
@@ -130,29 +130,29 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
       {
         answer: t("At the end of each stage of your plan, after the lessons it asks about."),
         id: "when",
-        question: t("When is there a challenge?"),
+        question: t("When does the Trickster turn up?"),
       },
       {
-        answer: t(
-          "Your plan goes on, and nothing is locked. Take the challenge again whenever you like.",
-        ),
+        answer: t("Your plan goes on, and nothing is locked. Try again whenever you like."),
         id: "lose",
         question: t("What if I lose?"),
       },
       {
-        answer: t("Someone who’d like you to lose. You’ll meet them in your first challenge."),
+        answer: t(
+          "Someone who’d like you to lose. You’ll meet them at the end of your first stage.",
+        ),
         id: "rival",
-        question: t("Who is the rival?"),
+        question: t("Who is the Trickster?"),
       },
       freeQuestion,
     ],
     related: ["certificates", "short-lessons", "mock-exams", "spaced-review"],
     statement: t.rich({
       description:
-        "The Challenges page's problem, then what a challenge does. <back> marks the first sentence, drawn lighter.",
+        "The Trickster page's problem, then what the Trickster does. <back> marks the first sentence, drawn lighter.",
       message: "<back>Reading it once feels like knowing it.</back> A rival finds out if you do.",
       values: { back },
     }),
-    title: t("Challenges: find out if you learned it | Zoonk"),
+    title: t("The Trickster: find out if you learned it | Zoonk"),
   };
 }

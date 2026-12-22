@@ -387,14 +387,14 @@ struct PlanSuggestionSection: View {
       return Text(
         "\(String(localized: level.localizedTitle)) complete", tableName: "Plan",
         comment:
-          "A Plan suggestion's title once every lesson and challenge of a course level is done, such as \"Beginner complete\", before the plan's end"
+          "A Plan suggestion's title once every lesson and Trickster fight of a course level is done, such as \"Beginner complete\", before the plan's end"
       )
     }
 
     return Text(
       "Course complete", tableName: "Plan",
       comment:
-        "A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead"
+        "A Plan suggestion's title once every lesson and Trickster fight of the course is done, while the exam's practice tests are still ahead"
     )
   }
 

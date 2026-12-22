@@ -9,7 +9,6 @@
   "missions_blocked_language": "0a3f37113697dd403b7ce8b0d9a8b99462f99545ffeec0d2222612a531ad4915",
   "missions_blocked_not_yet": "1924f558663f5730230cc83a3fcedafe88e108001f81ceef7c11915a165cd40e",
   "missions_brain_power": "0b2bb7d9b7d987735ad02209c546b4a5b1214e94b5ee60b27d851ebe090dd939",
-  "missions_brain_power_short": "4e92ffed8cde7ea023329ec6598d43e2ff39c0705f3feeec6dcc888620e80a48",
   "missions_bring_back": "5988bb0aec3b8db3ec8fd88e9606ecf2e7f7de8f71b36dbb98303626c7ad022f",
   "missions_bring_mission_back": "43842e4c277f2853ccf663c3f2c343c3089462372489e53d1bb50739afc9bd19",
   "missions_call": "1916b887811b38277f4f20063d0ca9d09fcfd4e607e3b08801347d78b38b312f",
@@ -40,7 +39,6 @@
   "missions_open_practice": "9a61d3cbbbd44e11976b83f00a6ba5541ed7a04be85202ff276bc90eae8a26ce",
   "missions_open_pronunciation": "75810c5137dc697dc2b21c294ed9dba83a534c5778227d989efef6236eee75d8",
   "missions_open_review": "030df6d8f54a1c609378cc1e5ea08a9c05540fd92ae6518fe70b0f599ac75783",
-  "missions_points": "b1a7bdf731c4ef84dcc795f9d36033a15dae5c0f9835fa9eaa8273b8afc04d5a",
   "missions_practice": "ad5e97e9252b0db0d8b33ad69cd6b2ee14671e3bdcbe2e36fcb2dc6cfb5223d7",
   "missions_practice_area": "64522b76f9be5ae577ce81ab0a6c148fabfaeb3775d007156163260190effc77",
   "missions_pronunciation": "66ecac6e5a41f6f2d8e8aaa19ee54df7372ab7cdcff9745d328517c1f0bf4045",
@@ -83,10 +81,6 @@
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
     <string name="missions_done_of">%1$s sur %2$s</string>
     <string name="missions_brain_power">Puissance Mentale</string>
-    <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
-    <string name="missions_brain_power_short">PM</string>
-    <!-- %1$s is a formatted number of Brain Power points: "+50". -->
-    <string name="missions_points">+%1$s</string>
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Réviser</string>
     <string name="missions_something_new">Faire une nouvelle leçon</string>

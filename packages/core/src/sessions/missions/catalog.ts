@@ -5,7 +5,6 @@ export const MISSION_KINDS = [
   "somethingNew",
   "finishChapter",
   "challenge",
-  "weeklyChallenge",
   "mock",
   "essay",
   "practice",

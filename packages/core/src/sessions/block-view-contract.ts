@@ -9,7 +9,6 @@ import {
   returningLessonSchema,
 } from "./block-identity";
 import { unitCallBlockSchema } from "./block-payload";
-import { WEEKLY_ACTIVITIES } from "./brain-power";
 
 const idSchema = uuidSchema();
 
@@ -20,7 +19,6 @@ const checkpointDetails = {
   passMark: z.int().min(0),
   timeLimitMinutes: z.int().min(0).nullable(),
   unitCall: unitCallBlockSchema.optional(),
-  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
 };
 
 export const studyCheckpointSchema = z

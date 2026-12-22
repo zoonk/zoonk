@@ -167,7 +167,6 @@
   "conversation_type_reply_hint": "02d94fd4b847789566fb2fa411d77972946713c5f492970a43dbfe0a6cff0e4e",
   "conversation_typed_fluency": "156e770113ea4be9aee437e48634ccf904743ba2c9bb940f01ffef894b9b838b",
   "conversation_typed_note": "7ca4c0f2f7aae71846ed34f2e0b254c1675f7b443c3d6018c926775bfa4ca570",
-  "conversation_unit_challenge": "973920df818016fd91061c79943a7a9904b2c2bdb50bc211f87318ceab03579e",
   "conversation_weekly": "79b82ca78c3e72e7798d57b55f80969145661826e13b96e9d07fc74dee558617",
   "conversation_went_well": "35beee03e5a992bcb979f725f915281f0417f2fdfc39d9a6158153609c2f251b",
   "conversation_words_to_practice": "1bdec6944117584334217893082bd9d86e9ea5d62932e6a290a0fbb929137f73",
@@ -188,7 +187,6 @@
 -->
 <resources>
     <string name="conversation_practice_call">Übungsgespräch</string>
-    <string name="conversation_unit_challenge">Herausforderung zur Einheit</string>
     <string name="conversation_ielts_mock">IELTS-Probeprüfung: Sprechen</string>
     <string name="conversation_toefl_mock">TOEFL-Probeprüfung Sprechen</string>
     <string name="conversation_intro_meta">%1$s · Level %2$s</string>

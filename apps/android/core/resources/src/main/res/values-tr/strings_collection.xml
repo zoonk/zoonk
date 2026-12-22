@@ -10,12 +10,9 @@
   "collection_do_half_moon": "be8e3f3d5fc4b6ccfc7f8f61be35e15271de92933146be241de2f598a8437b9d",
   "collection_do_heart": "9e8ab368f1036a4acab8212c2c83049c641d72ce60e2b8d68b8893c8bc971508",
   "collection_do_hexagon": "a795469ef67a89d144d240ca9ceb4bcb42bfa14e4be87215e720685efb87057a",
-  "collection_do_monocle": "c8b3d31ac45d331179cb8300f683605c09f1ab78889f63c2cb2655415dcbd843",
   "collection_do_retro": "524ad256c28c0fbd57b253ea22adcdc5ec5c77212baded20c94a4697f69bcc6e",
   "collection_do_round": "dd60e3f81f4f13ba90c280a496825e02f70970bc49bb29fa6d925eae8e26c5d1",
   "collection_do_shutter": "e080be7f62810cb44343fbbe81c18e710dd737451880cb4ce6bd1418d5860af3",
-  "collection_do_star": "bd21ab2e71f445aee0ae8ec28c009c21a15234164c8dfee1c3f7c59a50b91c4f",
-  "collection_kind_boss": "a0e86cc508f82e9dddadd1fdfb74ff0ca779febb8b2b43de53eaf4a75d9a6a4c",
   "collection_kind_final_boss": "4ccb834659d591c830e0c700f14ffd3623cfb800522ed02abff11e1f1ea9c826",
   "collection_kind_trickster": "abc89007084dee661a11326eb4c2dacf8000acd5448343b089b3fede303e04bc",
   "collection_more_wins_failed": "027175c4481a3f0ea3e9630cd72fb62e4cca2eef650c553d7a0d61c402a19cad",
@@ -54,7 +51,6 @@
         <item quantity="other">%1$s meydan okuması galibiyetleri</item>
     </plurals>
     <string name="collection_kind_trickster">Hilebaz</string>
-    <string name="collection_kind_boss">Meydan okuma</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
     <string name="collection_kind_final_boss">Son meydan okuma</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
@@ -65,14 +61,11 @@
     <string name="collection_open_failed">Bu adımı açamadık. Tekrar dene.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s / %2$s</string>
-    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
-    <string name="collection_do_star">Meydan okumayı başlat</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Hilebaz’ı yen</string>
     <string name="collection_do_cat_eye">Bugünkü görevleri yap</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Tekrar</string>
-    <string name="collection_do_monocle">Son meydan okumayı başlat</string>
     <!-- %1$s is the buddy's name. -->
     <string name="collection_do_diamond">%1$s ile bir soru konuş</string>
     <string name="collection_do_heart">Sohbet başlat</string>

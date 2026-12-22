@@ -58,7 +58,7 @@ function TrophyLadder({ count }: { count: number }) {
                     ? undefined
                     : t({
                         description:
-                          "A medal of the Challenge wins trophy not reached yet, with the wins it needs.",
+                          "A medal of the Fights won trophy not reached yet, with the wins it needs.",
                         message: "{count, plural, one {# win} other {# wins}}",
                         values: { count: at },
                       })
@@ -117,7 +117,7 @@ function WinRows({ list }: { list: ChallengeWinList }) {
           )}
           <Button busy={list.more.busy} onClick={list.more.show} size="sm" variant="outline">
             {t({
-              description: "A button under the list of challenge wins that loads older wins.",
+              description: "A button under the list of fights won that loads older wins.",
               message: "Show earlier wins",
             })}
           </Button>

@@ -9,7 +9,6 @@
   "missions_blocked_language": "bc7231f3aa463aaa345fe843b22e0666fe388235f5638ad2b7eeef5becf13ce3",
   "missions_blocked_not_yet": "25d2caf83393eb033834d99351faaff85a41ab627531bae9643a73b9900c656f",
   "missions_brain_power": "a52d954584632cefadbaf2ff28fb99e9b7088bcc6d821c32ed9b1b962be0afad",
-  "missions_brain_power_short": "5f0c8a3063526fb3fc96ee898154785e268f72b3ec1494964a9324e459828ef0",
   "missions_bring_back": "2f29cbf443d06908ccb4b9fd5091206bcf4af60d14c49e54c37fb672912954aa",
   "missions_bring_mission_back": "d82b89a563f86f6dbb730a2cf29fcef4ab9d97678aae40bfb0712fc259b4eebb",
   "missions_call": "c1b68cc43fc8e09d7b6c7a0714b21b37356cae201e9280e8287902481e769869",
@@ -40,7 +39,6 @@
   "missions_open_practice": "399c7c93583b80681e59ad8d255b02b1c5b08fed6b09a6bd3b86794aa344110e",
   "missions_open_pronunciation": "f5ce651d7683aa40ae3096d960c2ac86f8c7a7eba29c0838187d66f735390aee",
   "missions_open_review": "f6d1c23a3ea7da31675392c08c5a23855e0aa9bbe099c307e133d73f1e1ef40f",
-  "missions_points": "71309757ed1f522714ad0e2f7763f0803720051d11fed6bdd60428587cd00ee0",
   "missions_practice": "41282f6dfad7a0bf3aeb7d13e00358f1da73bdb6abd07e81935ded1de12fe7ea",
   "missions_practice_area": "7673fe8073e0b9c5fbd2b49ccd9f725612d2d81285aa7d51a35479724e415d3a",
   "missions_pronunciation": "d48f4b10fbe221ddf8042993a990c37bf1633df28be04e114363fc425f9a0e44",
@@ -83,10 +81,6 @@
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
     <string name="missions_done_of">%1$s/%2$s</string>
     <string name="missions_brain_power">두뇌력</string>
-    <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
-    <string name="missions_brain_power_short">두뇌력</string>
-    <!-- %1$s is a formatted number of Brain Power points: "+50". -->
-    <string name="missions_points">+%1$s</string>
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">복습하기</string>
     <string name="missions_something_new">새 레슨 하기</string>

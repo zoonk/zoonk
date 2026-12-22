@@ -28,7 +28,6 @@
   "player_cant_listen_now": "2d79512585eb6c9a96d030353ffe795b457bad9ce29d8a0cc016dd8d079652d1",
   "player_cant_talk_now": "9fb7288862ab5949fd51380f0b72839a411efe9806c525a954e957dc39572b27",
   "player_cant_write_now": "067579726077b4f46f493d361374aea07d3651e7e6ea34da7e746120875ecbf2",
-  "player_challenge_complete": "c53a247957492b9246ec426e2bc945e9168039e4592227003d3372d8dcb4f7b4",
   "player_citation_from_material": "8ff9808f94f8c4efe3bde9ce6c3d004e88d221d00276e02007bcfb195ffbb1b4",
   "player_citation_not_in_material": "501043330b22bc12f4c1cd9163378ee41b44cd750d2323743733f5bfd7135591",
   "player_close_return": "5d0164494fad8825a1173524b9ab98b22a1d0733fd006bb8d1a34658cdb1170a",
@@ -310,7 +309,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">%1$sに近い発音</string>
     <string name="player_listen">聞く</string>
     <string name="player_slowly">ゆっくり</string>
-    <string name="player_challenge_complete">チャレンジ完了</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">完了</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

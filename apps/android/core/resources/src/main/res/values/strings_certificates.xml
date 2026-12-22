@@ -10,7 +10,7 @@
     <string name="certificates_continue_learning">Continue learning</string>
     <string name="certificates_finish">Finish a level or plan</string>
     <string name="certificates_study">Study at least half the lessons</string>
-    <string name="certificates_challenges">Win the required challenges</string>
+    <string name="certificates_challenges">Win every Trickster fight</string>
     <string name="certificates_gate_title">Certificates need a subscription</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">View certificate</string>
@@ -83,8 +83,8 @@
     <string name="certificates_about_duration">about %1$s</string>
     <string name="certificates_meaning_title">What this certificate means</string>
     <string name="certificates_meaning_language">Zoonk issues this certificate when a learner finishes a level, studying at least half of its lessons.</string>
-    <string name="certificates_meaning_level">Zoonk issues this certificate when a learner finishes every chapter of a course’s level, studying each lesson or passing its test, and wins every challenge in it.</string>
-    <string name="certificates_meaning_plan">Zoonk issues this certificate when a learner finishes every lesson of a course’s plan, by studying it or passing its test, and wins every challenge in it.</string>
+    <string name="certificates_meaning_level">Zoonk issues this certificate when a learner finishes every chapter of a course’s level, studying each lesson or passing its test, and passes every quiz in it.</string>
+    <string name="certificates_meaning_plan">Zoonk issues this certificate when a learner finishes every lesson of a course’s plan, by studying it or passing its test, and passes every quiz in it.</string>
     <string name="certificates_meaning_record">It’s a record of completion on Zoonk, not academic credit.</string>
     <string name="certificates_meaning_cefr">Levels are aligned with the CEFR, the Common European Framework of Reference for Languages. This is not an official exam result.</string>
     <string name="certificates_meaning_name">The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs.</string>

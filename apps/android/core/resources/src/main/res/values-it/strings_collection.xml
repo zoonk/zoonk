@@ -10,12 +10,9 @@
   "collection_do_half_moon": "2e07e7e25377b93eb8241f099d27f8b6dbefff9cca9353fe9de80da25ccb30df",
   "collection_do_heart": "4f112a05bea1218c7f8fcf68fa03d50a1653b79839411a0b0143298de30984d7",
   "collection_do_hexagon": "a44d9b92d8bafb4b8b94b3ace458730d1114df38a6b990031c52edb3038f015f",
-  "collection_do_monocle": "bd1f5238941b7affddb1a6e77782db8002600d2d9c60d78abbac47b500e783bc",
   "collection_do_retro": "53b5aa1781ecf9d9d045bfb7f9ab6e8a64d557b85901f34da199f99f6fce69d7",
   "collection_do_round": "b59e5bfc747498403eb83c99bcd89974b0d706ac5a689f95acc861487c813ddf",
   "collection_do_shutter": "affe851d7344a44a27033be12f0276511b67f8deb040d10e37adba6a2be9e2db",
-  "collection_do_star": "e7776c175985a315552e889a2c49656928b312b5be8e3da247d76756f22a3907",
-  "collection_kind_boss": "774b20290de1491b5881e5249ef176b9aa8638f655f455dafec7654df68f8413",
   "collection_kind_final_boss": "257da747f26cebd7bef4db2591fcadc3e2b5c3e561d149b372dd0bed2c950f25",
   "collection_kind_trickster": "214ffde5a8a4d7b451e039d7299844c17b0aa4cd7849308184e2b0767a3bb039",
   "collection_more_wins_failed": "18971118050b65151dc59425c58c869ee1dc14a746cbbdcd23fbbf6699ada7bf",
@@ -57,7 +54,6 @@
         <item quantity="other">%1$s sfide vinte</item>
     </plurals>
     <string name="collection_kind_trickster">Il Briccone</string>
-    <string name="collection_kind_boss">Sfida</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
     <string name="collection_kind_final_boss">Ultima sfida</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
@@ -68,14 +64,11 @@
     <string name="collection_open_failed">Non siamo riusciti ad aprire questo passaggio. Riprova.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s su %2$s</string>
-    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
-    <string name="collection_do_star">Inizia la sfida</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Batti il Briccone</string>
     <string name="collection_do_cat_eye">Completa le missioni di oggi</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Ripassa</string>
-    <string name="collection_do_monocle">Inizia l’ultima sfida</string>
     <!-- %1$s is the buddy's name. -->
     <string name="collection_do_diamond">Fai una domanda a %1$s</string>
     <string name="collection_do_heart">Inizia una conversazione</string>

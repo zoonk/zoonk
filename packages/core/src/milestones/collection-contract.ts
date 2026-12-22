@@ -41,7 +41,7 @@ export const trophySchema = z
   })
   .meta({ id: "ChallengeWinsTrophy" });
 
-export const challengeWinKindSchema = z.enum(["weeklyTrickster", "boss", "finalBoss"]);
+export const challengeWinKindSchema = z.enum(["boss", "finalBoss"]);
 
 const challengeWinSchema = z
   .object({

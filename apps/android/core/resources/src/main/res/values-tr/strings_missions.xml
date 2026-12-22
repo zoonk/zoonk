@@ -9,7 +9,6 @@
   "missions_blocked_language": "17bfd3b3ce00f46360c1802b0127e90d7fe8b48f970d4be3286d55fd405c6d79",
   "missions_blocked_not_yet": "278765f4c8d584b81bc39cec505fb398cd4fa48fc148c383d5f46df184926886",
   "missions_brain_power": "004a8dc5df946b0d4c6e1091c4e8a845e801b06a41204b5c3829580c8f5368e8",
-  "missions_brain_power_short": "c717674d841f3bea2d6eed3ec628d721308e93c45b9b2349db58a3931d2129b5",
   "missions_bring_back": "d683d09857bddeb0352b017f1ad6a89bb6528c4f05bba784450713b1f3e68bde",
   "missions_bring_mission_back": "80e362cb9c6b95bfdda130f87863d60214a7eac06578ecea6376d4586444671a",
   "missions_call": "93dd78fd39fcbd203b93ed97f4d1abb3f3994f49f12f5c2a6de50d62ffdab09b",
@@ -40,7 +39,6 @@
   "missions_open_practice": "94fdd7c0cc0df86677b0624227fa2fa6e533be157a78edc08c010b664e954a3e",
   "missions_open_pronunciation": "245d243a0bab0ec2cb7cd002aafda6c44e4f3ad7ca1b01d811bcbb5308bdb786",
   "missions_open_review": "f8017256ef417c59f15daadf9e13fe0401eceeb37648abeb675af394583ad168",
-  "missions_points": "91d0bc23f458e824bc743432b18bf33b70a2bac231b70111f844ac73635b9a8b",
   "missions_practice": "ac94f179654e1c2606459e8e2c16528a5272d9eb8835bed727580c956b78dad5",
   "missions_practice_area": "78790b04cd672cec7dbea73d6757a1af99754ff5446731ed431e9ac0b99747b3",
   "missions_pronunciation": "cc7251d11c12a45742cffddc539bdf84bce8a3c473e3ac435d9ade2293b55b57",
@@ -83,10 +81,6 @@
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
     <string name="missions_done_of">%1$s / %2$s</string>
     <string name="missions_brain_power">Beyin Gücü</string>
-    <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
-    <string name="missions_brain_power_short">BG</string>
-    <!-- %1$s is a formatted number of Brain Power points: "+50". -->
-    <string name="missions_points">+%1$s</string>
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Tekrar yap</string>
     <string name="missions_something_new">Yeni bir ders bitir</string>

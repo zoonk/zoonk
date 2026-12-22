@@ -19,13 +19,10 @@ import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { type StudyAnswerResult } from "../sessions/contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { getPassMark } from "./checkpoint-rules";
+import { MIN_FIGHT_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getCheckpoint } from "./get-checkpoint";
 
-/** What an earlier release asked between two stages' fights. */
-const SHORT_FIGHT_QUESTIONS = 5;
-
-async function setup({ legacy = false }: { legacy?: boolean } = {}) {
+async function setup() {
   const user = await userFixture();
   const { goal, plan, skills } = await sessionGoalFixture({ userId: user.id });
   const skill = skills[0];
@@ -41,9 +38,9 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
       startedAt: SESSION_NOW,
       userId: user.id,
     }),
-    planItemFixture({ kind: "checkpoint", planId: plan.id }),
+    planItemFixture({ kind: "boss", planId: plan.id }),
     Promise.all(
-      Array.from({ length: SHORT_FIGHT_QUESTIONS }, () =>
+      Array.from({ length: MIN_FIGHT_QUESTIONS }, () =>
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
       ),
     ),
@@ -54,12 +51,11 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
     kind: "checkpoint",
     payload: toBlockPayload({
       checkpoint: {
-        kind: "weekly",
+        kind: "boss",
         mock: false,
         passMark: getPassMark(questions.length),
         rematch: false,
         timeLimitMinutes: null,
-        ...(legacy ? {} : { weeklyActivity: "trickster" as const }),
       },
       itemIds: questions.map(({ id }) => id),
       planItemId: item.id,
@@ -100,10 +96,10 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   const finish = (blockId: string) =>
     finishStudyBlock({ blockId, input: { timeZone: "UTC" }, sessionId: session.id });
 
-  return { answer, block, finish, item, questions, session, user };
+  return { answer, block, finish, questions, session, user };
 }
 
-describe("a short fight an earlier release started", () => {
+describe("a fight's answers", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
@@ -148,7 +144,7 @@ describe("a short fight an earlier release started", () => {
   });
 
   it("keeps the exact typed miss and never fills missing history with a different attempt", async () => {
-    const { block, questions, session, user } = await setup({ legacy: true });
+    const { block, questions, session, user } = await setup();
     const skillId = questions[0]?.skillId;
 
     if (!skillId) {
@@ -232,30 +228,5 @@ describe("a short fight an earlier release started", () => {
     ]);
 
     expect(review?.[1]).not.toHaveProperty("givenAnswer");
-  });
-
-  it("finishes a saved legacy quiz with its original completion bonus and story", async () => {
-    const { answer, block, finish, item } = await setup({ legacy: true });
-    await answer(block.id, [true, false, false]);
-
-    await expect(finish(block.id)).resolves.toMatchObject({ status: "unanswered" });
-
-    await answer(block.id, [true, false, false, false, false]);
-
-    await expect(finish(block.id)).resolves.toMatchObject({
-      completion: {
-        checkpoint: { passed: false, total: 5 },
-        story: {
-          beats: expect.arrayContaining([
-            expect.objectContaining({ brainPower: 302, kind: "done" }),
-          ]),
-        },
-      },
-      status: "ready",
-    });
-
-    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
-      status: "done",
-    });
   });
 });

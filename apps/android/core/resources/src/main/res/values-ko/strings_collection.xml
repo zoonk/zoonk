@@ -10,12 +10,9 @@
   "collection_do_half_moon": "8efa3c450eccd8be7abab6162d0d9b59cd8b919acc6a1089ac95a7cb5fe09258",
   "collection_do_heart": "57a79dd0a4d31a8ae3741c3bfce262693f15aa91338d235d1482ef035b1d5b14",
   "collection_do_hexagon": "56a71b94ac058a78c5eb693de7516b7ee6fd76ad292277d7fd7b9a21568f2d90",
-  "collection_do_monocle": "a28a0bed4e28f58f8abc4d466047c847122811a2484b1f24f657b30d96827b30",
   "collection_do_retro": "c221284e6d974d87d31b7cac185b36a8838a16bd96118cf6f0a8340777c387b5",
   "collection_do_round": "88ef077b41a0d43de926fb1945b0d3a03c4cf214d1abacb2a96f5fded4500630",
   "collection_do_shutter": "aa9fc7406fedcb7c360596bc33b1e0c7a00817c3245cf1b6f2082473a20b1a2a",
-  "collection_do_star": "13a0b2f9d8fda16c7ab7dd8b24784415d62768380479df5da8c45e96ef212c48",
-  "collection_kind_boss": "6fd51dcc7bc0ef8a7e20b2177e8221eb3eaadebe8272b50906d974667510124d",
   "collection_kind_final_boss": "1da1c2891171ad02c10a313171ae8c64d541df77fd81fcd1f2a11d845a00bbe0",
   "collection_kind_trickster": "13a7d8bdb60477311052c9e730b7a09b64faeff1bb65a36a729c8de4c003f374",
   "collection_more_wins_failed": "a1b721bfb08fc86a6f0e7234710d86dc95e73461b2b7735cf596ea83ef171534",
@@ -51,7 +48,6 @@
         <item quantity="other">챌린지 승리 %1$s회</item>
     </plurals>
     <string name="collection_kind_trickster">트릭스터</string>
-    <string name="collection_kind_boss">챌린지</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
     <string name="collection_kind_final_boss">마지막 챌린지</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
@@ -62,14 +58,11 @@
     <string name="collection_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s/%2$s</string>
-    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
-    <string name="collection_do_star">챌린지 시작하기</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">트릭스터 이기기</string>
     <string name="collection_do_cat_eye">오늘의 미션 하기</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">복습</string>
-    <string name="collection_do_monocle">마지막 챌린지 시작하기</string>
     <!-- %1$s is the buddy's name. -->
     <string name="collection_do_diamond">%1$s에게 질문하기</string>
     <string name="collection_do_heart">대화 시작하기</string>

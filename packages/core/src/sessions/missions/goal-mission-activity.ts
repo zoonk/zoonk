@@ -35,7 +35,6 @@ const BLOCK_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
   "review",
   "somethingNew",
   "weakSpot",
-  "weeklyChallenge",
 ]);
 
 const OUTSIDE_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
@@ -137,7 +136,7 @@ function isPractice({ kind, payload }: FinishedBlock): boolean {
 
   return kind === "practice"
     ? !isRemedialPractice(payload)
-    : checkpoint?.kind === "weekly" && !checkpoint.mock && !checkpoint.weeklyActivity;
+    : checkpoint?.kind === "weekly" && !checkpoint.mock;
 }
 
 function isAreaPractice({ anchor }: MissionPick, { kind, payload }: FinishedBlock): boolean {
@@ -163,7 +162,6 @@ export function countMissionDone({
     case "call":
       return activity.calls;
     case "challenge":
-    case "weeklyChallenge":
       return blocks.filter((block) => block.payload.milestoneReward?.bossWon).length;
     case "essay":
       return blocks.filter((block) => block.kind === "produce").length;

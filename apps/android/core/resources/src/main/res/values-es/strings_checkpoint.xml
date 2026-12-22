@@ -6,7 +6,6 @@
   "checkpoint_beat": "4ef9c959848bc2f0db0b82914d1ae236cbe45747dc8bfe05a8bf2fd1277c6bae",
   "checkpoint_blocked": "5846e91c8482121e572fcec94f2c16ca71ae97f0d7f36ff6568fc81b5a558c7a",
   "checkpoint_every_answered": "08b90f93272bdb911e4ce9560acc3a15b96cec63cbc574945eb83e17c53aab77",
-  "checkpoint_finishing": "d458633fa7da065e9d5638a8908ebb1ff3cccae59941a17673d8be168519f63a",
   "checkpoint_he_won": "92eaa7934f26dd991d4de312dbbca987a1d67a000ccf83d2f8ddfc1c2d1405db",
   "checkpoint_hit": "a4e63cfd91b78a2f71e4fed9242fdb44ae97cdf954049defca8ec420b30204c2",
   "checkpoint_later": "edbf9021b01db6bd9b6dd623c7cac457c2b6953ad007cef4dd155c031f41f334",
@@ -28,15 +27,12 @@
   "checkpoint_to_win": "d389da582e2672243ad545956d82157953039ef8702eb450241e71115c367038",
   "checkpoint_trickster": "182ebd2ba38bcb64330c4cba99ab872d60b957e3a1c75b0c2a08f46bdd0fa0df",
   "checkpoint_trickster_won": "873fd11717b6295ef7f4a9f3dfe8ed43d593efc468516b08d0a25361338402a1",
-  "checkpoint_weekly": "293a3ecad2122ccd51b6cf99d9f1e7f4eb925e68301a193e18994a549d877231",
-  "checkpoint_weekly_done": "47dfeed6a2acd4b3895604c92fecc530825d54c30427236b4326bf9a4c7c4318",
   "checkpoint_winning": "9efee69396e88ae304b7e96956c559a906b26616016ca8278d6e44fedc8a4b66",
   "checkpoint_you_won": "4f6dce229de3c1ff2355a228e73b7425976fb1f1bef6a65f4fb08940ea297c70"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="checkpoint_trickster">El Tramposo</string>
-    <string name="checkpoint_weekly">Desafío</string>
     <string name="checkpoint_every_answered">Respondiste todas las preguntas.</string>
     <string name="checkpoint_shield">El escudo del Tramposo</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -58,12 +54,10 @@
         <item quantity="other">%d aciertos para ganar</item>
     </plurals>
     <string name="checkpoint_winning">Al ganar</string>
-    <string name="checkpoint_finishing">Al terminar</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
     <string name="checkpoint_removed_title">Se eliminaron las preguntas</string>
     <string name="checkpoint_removed_detail">Aún no habías respondido ninguna, así que este desafío queda sin puntaje. No perdiste nada.</string>
-    <string name="checkpoint_weekly_done">Desafío completado</string>
     <string name="checkpoint_beat">¡Venciste al Tramposo!</string>
     <!-- Title after a quiz duel the learner didn't win against a character called the Trickster. -->
     <string name="checkpoint_trickster_won">El Tramposo ganó esta vez</string>

@@ -217,6 +217,7 @@ msgstr "새 목표 시작하기"
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
 #: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/checkpoint/[blockId]/page.tsx
 #: src/app/[lang]/session/page.tsx
 #: src/components/public/not-found-message.tsx
 msgctxt "zWgbGg"
@@ -558,9 +559,9 @@ msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "짝꿍이 질문에 답하고 계획을 조정해 줘요."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
-msgctxt "7Cr6_0"
-msgid "Glasses for your buddy and a medal for every challenge you win."
-msgstr "짝꿍에게 안경을 씌워 주고, 챌린지에서 이길 때마다 메달을 받아요."
+msgctxt "uK806n"
+msgid "Glasses for your buddy and a medal each time you beat the Trickster."
+msgstr ""
 
 #: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
 msgctxt "dOgCSN"
@@ -1985,10 +1986,9 @@ msgid "Conversation"
 msgstr "대화"
 
 #: src/app/[lang]/challenge/[planItemId]/page.tsx
-#: src/app/[lang]/checkpoint/[blockId]/page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "챌린지"
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr ""
 
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
@@ -3502,9 +3502,9 @@ msgstr "진행 중인 대화 연습: 지금까지 나눈 대화가 양쪽 모두
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.zbgelI"
-msgid "A challenge question against the Trickster."
-msgstr "트릭스터와 대결하는 챌린지 문제."
+msgctxt "marketing.HSywbA"
+msgid "A question from the Trickster."
+msgstr ""
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -3627,7 +3627,7 @@ msgctxt "marketing.XE5Dxa"
 msgid "A rival to beat every few lessons"
 msgstr "몇 레슨마다 나타나는 도전 상대"
 
-#. [poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#. [poster] A card that opens the Trickster page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
@@ -3670,11 +3670,6 @@ msgstr "커리어 전환: 무엇을 배워야 할까요?"
 msgctxt "marketing.L3HTxE"
 msgid "Certificates for each course and level you finish."
 msgstr "마친 코스와 레벨마다 받는 인증서"
-
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.4pLdTQ"
-msgid "Challenges along the way, against a rival."
-msgstr "가는 길에 라이벌과 함께하는 챌린지."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.ALkj8m"
@@ -3763,6 +3758,11 @@ msgstr "한 번에 몇 개의 레슨씩 공부하는 계획"
 msgctxt "marketing.d7vuv2"
 msgid "Study reminders at the time you pick."
 msgstr "원하는 시간에 받는 학습 알림."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.m-1Sbl"
+msgid "A rival that asks about what you just learned."
+msgstr ""
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.w2y-pJ"
@@ -3897,17 +3897,6 @@ msgid "Certificates"
 msgstr "인증서"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.evO1AY"
-msgid "A rival to beat along the way"
-msgstr "가는 길에 겨뤄 볼 라이벌"
-
-#. A page about the Trickster, a rival the learner fights at the end of each stage of a plan.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.___zLu"
-msgid "Challenges"
-msgstr "챌린지"
-
-#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.ubnQUt"
 msgid "Real situations, out loud"
 msgstr "실제 상황을 소리 내어 연습"
@@ -4027,6 +4016,17 @@ msgid "Study reminders"
 msgstr "학습 알림"
 
 #: src/components/marketing/marketing-names.ts
+msgctxt "marketing.evO1AY"
+msgid "A rival to beat along the way"
+msgstr "가는 길에 겨뤄 볼 라이벌"
+
+#. A page about the Trickster, a rival the learner fights at the end of each stage of a plan.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.2yz8Wb"
+msgid "The Trickster"
+msgstr ""
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tSjqg4"
 msgid "Your essay scored by the exam’s own criteria"
 msgstr "시험 기준에 따라 에세이 채점"
@@ -4058,7 +4058,7 @@ msgctxt "marketing.fz0z4c"
 msgid "Plan"
 msgstr "계획"
 
-#. [noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges).
+#. [noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, the Trickster).
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.featureGroupPractice"
 msgid "Practice"
@@ -4189,113 +4189,6 @@ msgstr "<back>몇 주 동안 노력했는데 보여 줄 게 없어요.</back> �
 msgctxt "marketing.Quq4lj"
 msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "마친 코스와 레벨마다 받는 인증서 | Zoonk"
-
-#. On the Challenges page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing._wEpZ_"
-msgid "A few short lessons. <em>Then the duel.</em>"
-msgstr "짧은 레슨 몇 개. <em>그다음은 결투예요.</em>"
-
-#. The goal box's example on the Challenges page, after “I want to”: the plan its pictures come from, about light.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.bOcY88"
-msgid "understand how light works"
-msgstr "빛이 작동하는 원리 이해하기"
-
-#. The Challenges page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.n_3sDU"
-msgid "Ready <em>to play?</em>"
-msgstr "준비됐나요? <em>한번 겨뤄 볼까요?</em>"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.Adi709"
-msgid "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free."
-msgstr "모든 Zoonk 계획에는 중간중간 도전이 있어요. 방금 끝낸 레슨에 대해 트릭스터와 문제를 풀어 보세요. 무료로 시작해 보세요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.C6tEQJ"
-msgid "After a few lessons it turns up and asks about what you just learned."
-msgstr "몇 레슨이 지나면 나타나 방금 배운 내용을 물어봐요."
-
-#. The Challenges page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.sgw0LQ"
-msgid "Beat the <em>Trickster.</em>"
-msgstr "<em>트릭스터를 이겨요.</em>"
-
-#. On the Challenges page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.cnS_IG"
-msgid "Get it right, <em>crack the shield.</em>"
-msgstr "정답을 맞히고 <em>방패를 깨뜨려요.</em>"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.OZpUJo"
-msgid "Each right answer breaks a piece of it. A miss shows you what to look at again."
-msgstr "정답을 맞힐 때마다 방패 조각이 하나씩 깨져요. 틀리면 다시 살펴볼 내용을 알려 줘요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.IMMca7"
-msgid "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers."
-msgstr "빛에 관한 이중 슬릿 실험의 의미를 묻는 세 가지 답이 있는 트릭스터와의 챌린지"
-
-#. On the Challenges page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.isuHbn"
-msgid "Win, and the <em>stage is yours.</em>"
-msgstr "이기면 <em>단계를 완료해요.</em>"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.WxksY-"
-msgid "Lose, and nothing is locked. Your plan goes on, and you can try again whenever you like."
-msgstr "져도 막히는 건 없어요. 계획은 계속 이어지고, 원할 때 언제든 다시 도전할 수 있어요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.uPQqgF"
-msgid "The challenge won: a stage of the plan complete, with its lessons and the Brain Power it earned."
-msgstr "도전에서 이겨 완료한 계획의 단계예요. 레슨과 획득한 두뇌력이 표시돼 있어요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.BT7wPC"
-msgid "At the end of each stage of your plan, after the lessons it asks about."
-msgstr "계획의 각 단계 끝에서, 트릭스터가 문제를 낸 레슨들을 마친 뒤예요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.71QuWk"
-msgid "When is there a challenge?"
-msgstr "제 계획에서 챌린지는 언제 나오나요?"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.5hABAd"
-msgid "Your plan goes on, and nothing is locked. Take the challenge again whenever you like."
-msgstr "계획은 계속 이어지고, 잠긴 항목은 없어요. 원할 때 언제든 다시 도전해 보세요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.Rvb4YK"
-msgid "What if I lose?"
-msgstr "내가 지면 어떻게 되나요?"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.eMlM9m"
-msgid "Someone who’d like you to lose. You’ll meet them in your first challenge."
-msgstr "당신이 지기를 바라는 사람이에요. 첫 챌린지에서 만나게 돼요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.dZ-ksf"
-msgid "Who is the rival?"
-msgstr "경쟁 상대는 누구인가요?"
-
-#. The Challenges page's problem, then what a challenge does. <back> marks the first sentence, drawn lighter.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.O5SX8B"
-msgid "<back>Reading it once feels like knowing it.</back> A rival finds out if you do."
-msgstr "<back>한 번 읽으면 다 아는 것 같아요.</back> 도전에서 정말 아는지 확인해요."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.tlAnam"
-msgid "Challenges: find out if you learned it | Zoonk"
-msgstr "챌린지로 학습한 내용을 확인해 보세요 | Zoonk"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.3NQ7JK"
@@ -5433,9 +5326,9 @@ msgid "Your plan comes in short stages of about ten lessons, so the end of the n
 msgstr "계획은 레슨 약 10개씩 짧은 단계로 나뉘어서 다음 단계 끝도 멀지 않아요. 잠긴 항목은 없고, 건너뛴 레슨은 다시 추가할 수 있도록 마지막에 기다리고 있어요."
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.u1xsoU"
-msgid "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped."
-msgstr "번호가 붙은 단계로 이루어진 계획: 첫 단계는 완료됐고, 두 번째 단계에는 주제와 마지막 도전이 열려 있으며, 다음 단계들과 건너뛴 레슨들이 보여요."
+msgctxt "marketing.Nx9Zcl"
+msgid "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped."
+msgstr ""
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5554,6 +5447,113 @@ msgstr "<back>하루가 바쁘다 보면 공부를 놓치기 쉬워요.</back> �
 msgctxt "marketing.aUW6BE"
 msgid "Study reminders: an email at the time you pick | Zoonk"
 msgstr "학습 알림: 원하는 시간에 받는 이메일 | Zoonk"
+
+#. On the Trickster page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing._wEpZ_"
+msgid "A few short lessons. <em>Then the duel.</em>"
+msgstr "짧은 레슨 몇 개. <em>그다음은 결투예요.</em>"
+
+#. The goal box's example on the Trickster page, after “I want to”: the plan its pictures come from, about light.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.bOcY88"
+msgid "understand how light works"
+msgstr "빛이 작동하는 원리 이해하기"
+
+#. The Trickster page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.n_3sDU"
+msgid "Ready <em>to play?</em>"
+msgstr "준비됐나요? <em>한번 겨뤄 볼까요?</em>"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.AkRbOe"
+msgid "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free."
+msgstr ""
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.C6tEQJ"
+msgid "After a few lessons it turns up and asks about what you just learned."
+msgstr "몇 레슨이 지나면 나타나 방금 배운 내용을 물어봐요."
+
+#. The Trickster page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.sgw0LQ"
+msgid "Beat the <em>Trickster.</em>"
+msgstr "<em>트릭스터를 이겨요.</em>"
+
+#. On the Trickster page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.cnS_IG"
+msgid "Get it right, <em>crack the shield.</em>"
+msgstr "정답을 맞히고 <em>방패를 깨뜨려요.</em>"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.OZpUJo"
+msgid "Each right answer breaks a piece of it. A miss shows you what to look at again."
+msgstr "정답을 맞힐 때마다 방패 조각이 하나씩 깨져요. 틀리면 다시 살펴볼 내용을 알려 줘요."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.Q4nkTL"
+msgid "A question from the Trickster: what the double-slit experiment shows about light, with three answers."
+msgstr ""
+
+#. On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.isuHbn"
+msgid "Win, and the <em>stage is yours.</em>"
+msgstr "이기면 <em>단계를 완료해요.</em>"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.WxksY-"
+msgid "Lose, and nothing is locked. Your plan goes on, and you can try again whenever you like."
+msgstr "져도 막히는 건 없어요. 계획은 계속 이어지고, 원할 때 언제든 다시 도전할 수 있어요."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.6inAjt"
+msgid "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned."
+msgstr ""
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.BT7wPC"
+msgid "At the end of each stage of your plan, after the lessons it asks about."
+msgstr "계획의 각 단계 끝에서, 트릭스터가 문제를 낸 레슨들을 마친 뒤예요."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.H6ZloW"
+msgid "When does the Trickster turn up?"
+msgstr ""
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.hL-ZOK"
+msgid "Your plan goes on, and nothing is locked. Try again whenever you like."
+msgstr ""
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.Rvb4YK"
+msgid "What if I lose?"
+msgstr "내가 지면 어떻게 되나요?"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.Aai-oZ"
+msgid "Someone who’d like you to lose. You’ll meet them at the end of your first stage."
+msgstr ""
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.zvN8N0"
+msgid "Who is the Trickster?"
+msgstr ""
+
+#. The Trickster page's problem, then what the Trickster does. <back> marks the first sentence, drawn lighter.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.O5SX8B"
+msgid "<back>Reading it once feels like knowing it.</back> A rival finds out if you do."
+msgstr "<back>한 번 읽으면 다 아는 것 같아요.</back> 도전에서 정말 아는지 확인해요."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.nfS3Ud"
+msgid "The Trickster: find out if you learned it | Zoonk"
+msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Yl93i8"
@@ -5872,9 +5872,9 @@ msgid "What do you <em>wonder about?</em>"
 msgstr "무엇이 <em>궁금하신가요?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.nOuw5v"
-msgid "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free."
-msgstr "궁금한 내용을 Zoonk에 알려 주세요. 몇 분이면 끝나는 레슨과 마인드맵, 챌린지로 처음부터 코스를 만들어 드려요. 무료로 시작해 보세요."
+msgctxt "marketing.gB5OPr"
+msgid "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and a rival to beat along the way. Start free."
+msgstr ""
 
 #. The Ask a question box's button.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5931,16 +5931,16 @@ msgctxt "marketing.ltbFIx"
 msgid "The personal tutor giving another example of light acting like a wave."
 msgstr "빛이 파동처럼 움직이는 또 다른 예를 설명하는 개인 튜터"
 
-#. On the Any subject page, over a challenge against a rival. <em> marks the part on its own line.
+#. On the Any subject page, over a question from the Trickster. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.afojoC"
 msgid "A rival to beat <em>along the way.</em>"
 msgstr "가는 길에 <em>이겨 볼 상대도 있어요.</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.a9mNqS"
-msgid "Every ten lessons or so, a rival challenges you on what you’ve learned."
-msgstr "레슨 10개마다 한 번쯤 트릭스터가 지금까지 배운 내용으로 도전해요."
+msgctxt "marketing.HlAozU"
+msgid "Every ten lessons or so, a rival asks about what you’ve learned."
+msgstr ""
 
 #. The Any subject page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -7238,15 +7238,15 @@ msgstr "학습한 주제"
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "anftNZ"
-msgid "Awarded for finishing every lesson and challenge of this level on Zoonk."
-msgstr "Zoonk에서 이 레벨의 모든 레슨과 챌린지를 마쳐 받은 인증서예요."
+msgctxt "vBwrDf"
+msgid "Awarded for finishing every lesson and quiz of this level on Zoonk."
+msgstr ""
 
 #. The fine print on a certificate for a learner's whole study plan in a course, which may cover only part of the course: the topics it lists.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "Sadn8K"
-msgid "Awarded for finishing every lesson and challenge of a study plan on Zoonk."
-msgstr "Zoonk에서 학습 계획의 모든 레슨과 챌린지를 마쳐 받은 인증서예요."
+msgctxt "0PhPb4"
+msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
+msgstr ""
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

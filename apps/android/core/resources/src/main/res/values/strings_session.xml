@@ -7,8 +7,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Call</string>
     <string name="session_block_mock_exam">Mock exam</string>
-    <!-- The name of a study step: the week's live voice call in the language being learned. -->
-    <string name="session_block_conversation">Conversation</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">What you already know</string>
     <string name="session_block_new_lesson">New lesson</string>

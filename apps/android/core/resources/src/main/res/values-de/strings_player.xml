@@ -28,7 +28,6 @@
   "player_cant_listen_now": "32315aa65e7ce730ff48a791d1140ebd8c92140dcfd15feff12c2511f50b939c",
   "player_cant_talk_now": "772a39c87fcb80ec90084eb2f09813359ac19a935b846c07087bc1d76a049080",
   "player_cant_write_now": "4127ce2f1cdbcc1d34a69024daa96d2d65e3fdb4dd39ea30ff94e1bc0b20f3bd",
-  "player_challenge_complete": "fc81627052784fb5ba34edee8f693dfb592c9a2f49598b1d1671c496924241c0",
   "player_citation_from_material": "c4484655781da691f0ed8b704aef00ca226f40de9338b136f2b479090486e097",
   "player_citation_not_in_material": "f644d7f727f398feda4311d6be35204160f498d0e56baca3318c0cf3f9f25cfe",
   "player_close_return": "505bec71bf20d85447993da17e36756a2beffbcc58d2cfd8739cb5eba1c98ae0",
@@ -313,7 +312,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">klingt wie %1$s</string>
     <string name="player_listen">Anhören</string>
     <string name="player_slowly">Langsam</string>
-    <string name="player_challenge_complete">Herausforderung abgeschlossen</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Fertig</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

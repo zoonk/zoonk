@@ -74,7 +74,7 @@ extension AppRoute {
         comment: "What speaking practice is, without a goal")
     case .collection:
       LocalizedStringResource(
-        "Glasses for your buddy and a medal for every challenge you win.", table: "Buddy",
+        "Glasses for your buddy and a medal each time you beat the Trickster.", table: "Buddy",
         comment: "What the collection page shows, under its title until someone logs in")
     default:
       nil

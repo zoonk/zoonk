@@ -167,7 +167,6 @@
   "conversation_type_reply_hint": "bc1d2c92df9c3b8e131f6904e8006f1c04036aec4488b6dc6fea6b9aeb80ac64",
   "conversation_typed_fluency": "18f10808c2013fc04d744294507deb0d75e90ffa6fcba13fbf390338c1fef4fa",
   "conversation_typed_note": "4f27f025c62c6e161560f8db2e68815ef69b6c680f0754dbbf080a47b132ad78",
-  "conversation_unit_challenge": "889d2e79db04e14cc9c4063976204e861394852250c0a72fe1649a62f72c6f46",
   "conversation_weekly": "fc4183f6c527046f1ba4cab8247d0614d08d30affe4fd20b3d47324cced94ef5",
   "conversation_went_well": "71db40f6e7605c67c570941b296548f7352b87615ed423657dd1fe748b778e3c",
   "conversation_words_to_practice": "54a71570048780c9cc80576ad8bd728fcdb72e9b046aa21f8c3ca34c11a66845",
@@ -188,7 +187,6 @@
 -->
 <resources>
     <string name="conversation_practice_call">会話練習</string>
-    <string name="conversation_unit_challenge">ユニットチャレンジ</string>
     <string name="conversation_ielts_mock">IELTSスピーキング模試</string>
     <string name="conversation_toefl_mock">TOEFLスピーキング模試</string>
     <string name="conversation_intro_meta">%1$s・レベル%2$s</string>

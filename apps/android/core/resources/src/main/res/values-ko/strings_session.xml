@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "session_block_call": "7d00940da9d0a472dca137d102f64b7b667e518cf769fac984dd45dfdeebb4e4",
-  "session_block_conversation": "c2bd007bff659ab0bcc787e3c14b6719588ec4e394dca9bfedc3e1b303fc7062",
   "session_block_fix_mistakes": "a46422a62b8640c889270554b5e02da63b7dc90876519ee0795fcfb383348365",
   "session_block_mock_exam": "15ed4b33b136261cfd0247f453b6dee198d5cb4129a6b4b0b3fe6c3bcbc81a43",
   "session_block_new_lesson": "012b8afe3e4a820f645bcb0a1ebab3593ffeda29900cfb7ffba72a9256259e8e",
@@ -49,8 +48,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">대화</string>
     <string name="session_block_mock_exam">모의고사</string>
-    <!-- The name of a study step: the week's live voice call in the language being learned. -->
-    <string name="session_block_conversation">대화</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">이미 아는 내용</string>
     <string name="session_block_new_lesson">새 레슨</string>

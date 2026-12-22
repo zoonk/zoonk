@@ -46,11 +46,12 @@ export const CATALOG_RULES = [
     text: /^(?:none of (?:these|the above)|nothing (?:to add|else))\.?$/iu,
   },
   {
-    id: "weeklyChallenge",
-    name: "The Trickster isn't a weekly challenge",
-    question: 'Name the Trickster or the task itself ("Conversation"), never "weekly challenge".',
+    id: "challenge",
+    name: "The Trickster isn't a challenge",
+    question:
+      'The fight that ends a stage is the Trickster\'s ("Beat the Trickster", "Fights won"), and anything else goes by what it is ("Call", "Mock exam"): never "challenge".',
     role: "design",
-    text: /\bweekly challenges?\b/iu,
+    text: /\bchallenges?\b/iu,
   },
   {
     allowedText: [

@@ -12,7 +12,7 @@ Today, Plan and the buddy; Settings and Statistics: `Page` > `PageHeader` with t
   - The reminder's ask is never on Today: it is the week's screen after the first finished lesson ([study loop](study-loop.md#a-tasks-end-is-a-story)). A learner or visitor without a goal gets the start form in Today's place.
 - **Plan** opens with "Adjust plan" and the goal's "…", then the goal's measure and meter (an exam's date beside it). The readout opens the measure's sheet. "Adjust plan" holds content choices and an exam's date. Its aside holds suggestions, tests and links to the plan's other pages.
   - Give every goal one path of numbered stages ending at the goal flag. Open the current stage on its chapters and what closes them. Mark the stage with a filled number tile and the chapter with a highlight and lesson cells. Fold finished runs where they sit, keep the next two unfinished stages visible and fold the rest behind their count when at least three would fold.
-  - An exam's Subjects follow the path and give access to every topic, so distant stages need only numbers and counts. Put [Skipped](plan-and-progress.md#the-path-stages-and-challenges) last.
+  - An exam's Subjects follow the path and give access to every topic, so distant stages need only numbers and counts. Put [Skipped](plan-and-progress.md#the-path-and-its-stages) last.
 
 ## Detail page
 

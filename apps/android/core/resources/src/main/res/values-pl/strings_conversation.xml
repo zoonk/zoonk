@@ -167,7 +167,6 @@
   "conversation_type_reply_hint": "7dc0c58d35d1ed1bdd333953fc20afdc01d20b13e89399496ae60617067bd41f",
   "conversation_typed_fluency": "099cfdc2c0b57b9217a9c5ebfecbcbb60d3d2ac780318396c262342c638638ec",
   "conversation_typed_note": "05dcc2638d23883d2920552ea809aef9e2e8f1c519301f96561339dd6324eec2",
-  "conversation_unit_challenge": "1434102458935ea38f486c7ab52ff7c113cf6dc9cf449ad03d811165211d8efe",
   "conversation_weekly": "44b49876efdf9330feb2cb4f14b194ebfcea59fc59a17b7cd2f325abed0880c1",
   "conversation_went_well": "56da984bc19fed21c326e9944074014a9dbb7b8ee335a83f018da3b16dc3b90e",
   "conversation_words_to_practice": "04be99f03f517566ce0f543daeaeadcf6626eca6d404cbe1d0ad281da4c65732",
@@ -188,7 +187,6 @@
 -->
 <resources>
     <string name="conversation_practice_call">Rozmowa treningowa</string>
-    <string name="conversation_unit_challenge">Wyzwanie działu</string>
     <string name="conversation_ielts_mock">Egzamin próbny IELTS z mówienia</string>
     <string name="conversation_toefl_mock">Egzamin próbny TOEFL: mówienie</string>
     <string name="conversation_intro_meta">%1$s · Poziom %2$s</string>

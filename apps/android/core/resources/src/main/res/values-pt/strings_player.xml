@@ -28,7 +28,6 @@
   "player_cant_listen_now": "3cecb335c191f6b85aa384975aad32d530dde8ad927f339351c22a24f352d42f",
   "player_cant_talk_now": "90c5a2daabac7f272d136026eb3d52c66c8788909f327d1467f5c9dadb9c7d7a",
   "player_cant_write_now": "db82438e5d9212024ac0f008993e71507a4f60fe35c34d89238b5f36e13414e5",
-  "player_challenge_complete": "563d85403269ea7c8af9c404f6120c4f996eb861bd205613a66daaf5d1ffc5ac",
   "player_citation_from_material": "155af4a17f17a6262bd03cab41687605e5442da8d323dedf0b4f3f207ddb79ea",
   "player_citation_not_in_material": "a2b0ff4a56a8b8a4b5eeecbcccb99f3f2c785830f32f1f4ba7e399e9914bb95f",
   "player_close_return": "a090eb14fc3f15439dff38a0e4063a376698ce59308cb2a7823d6baac3214fbb",
@@ -316,7 +315,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">soa como %1$s</string>
     <string name="player_listen">Ouvir</string>
     <string name="player_slowly">Devagar</string>
-    <string name="player_challenge_complete">Desafio concluído</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Concluir</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

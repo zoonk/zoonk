@@ -10,12 +10,9 @@
   "collection_do_half_moon": "84ad724b179da7e38fd5f201790d9ba4bfe528fc550061306d2301102d32b6a6",
   "collection_do_heart": "5667a4ff472b1e378ceba5fb0edb93d753e45652f77b03f06961a2acdaf9eaca",
   "collection_do_hexagon": "e5e5427a1e1da832e8c06751c581ac0737261e32c9ea303e9cfbd279133ad626",
-  "collection_do_monocle": "5cbd7c8d27e3b2969c45d72a979bd05cb905e47c5c1c149228b122eecf059776",
   "collection_do_retro": "8889544a6876d1338d8f335d2e9db5f145221c537cd19997e1c170b0e7938605",
   "collection_do_round": "d7c6e1878513df2e253552ddcba01fe68f47f987db9dae445eeff4f34d27c5a2",
   "collection_do_shutter": "6ddd621fbf17f315fdea2eddd1f1479a8630b2f3fa9e2d238cbaccbeb5bdf1c1",
-  "collection_do_star": "6c126953eb5349e2a09f6e96f888f84690932869bffb0a6afed1697280577553",
-  "collection_kind_boss": "5c0d104c18f59a5c5c1cf948e5fb126cd2e87ebcaa28901c52aa7d88f5b20be3",
   "collection_kind_final_boss": "c727096a531de4aa4d4e1b6e366d713c6ea7c7b25cd8154b23bc0335c28afbd5",
   "collection_kind_trickster": "5b5047e2bf0d0510af3d821d94fd8f258f7e4de5f88c00c42bb0e4d94667590b",
   "collection_more_wins_failed": "0d9255bb87ff50e8be682abc4f09e0e717d16685d054408d0392bd9425bd0fbf",
@@ -57,7 +54,6 @@
         <item quantity="other">%1$s desafíos ganados</item>
     </plurals>
     <string name="collection_kind_trickster">El Tramposo</string>
-    <string name="collection_kind_boss">Desafío</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
     <string name="collection_kind_final_boss">Último desafío</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
@@ -68,14 +64,11 @@
     <string name="collection_open_failed">No pudimos abrir este paso. Inténtalo de nuevo.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s de %2$s</string>
-    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
-    <string name="collection_do_star">Iniciar el desafío</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Vence al Tramposo</string>
     <string name="collection_do_cat_eye">Hacer las misiones de hoy</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Repaso</string>
-    <string name="collection_do_monocle">Iniciar el último desafío</string>
     <!-- %1$s is the buddy's name. -->
     <string name="collection_do_diamond">Hacerle una pregunta a %1$s</string>
     <string name="collection_do_heart">Iniciar una llamada</string>

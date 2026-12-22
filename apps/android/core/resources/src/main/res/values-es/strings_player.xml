@@ -28,7 +28,6 @@
   "player_cant_listen_now": "9e65b078d9f7891065d0597635958b82d14f2717f208e25c5e9f66d0f7de56b5",
   "player_cant_talk_now": "4a3503ce0946d6ba6c5dcf1d1357aef776caa6498b682489319ae174b4c6ae41",
   "player_cant_write_now": "30fbe219dfd22a87cf6193af7155dfab3aa7c1c9f7a443ff4d663f00d7147a15",
-  "player_challenge_complete": "a17fbc37f28562ae296cbee08b2343521672f866fecce349bbcd7275d7209ad5",
   "player_citation_from_material": "dd93d4005a210ecacfd2fb52329f2d6b7d85861a2a3789121ac7d4f9593ac5ad",
   "player_citation_not_in_material": "3ef4823a70593e25697dfdb659d00943545f1afba87958ed0eacdc10b05780b9",
   "player_close_return": "aa52db474be2384c311f27335d7b49f1858e3e3c5719cedb06e89986c299a98a",
@@ -316,7 +315,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">suena como %1$s</string>
     <string name="player_listen">Escuchar</string>
     <string name="player_slowly">Despacio</string>
-    <string name="player_challenge_complete">Desafío completado</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Listo</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

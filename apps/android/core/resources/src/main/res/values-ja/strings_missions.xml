@@ -9,7 +9,6 @@
   "missions_blocked_language": "64c590f42fabfb6618440e7a106cd97fe11bd9445c0a7f4019c96e103aca2325",
   "missions_blocked_not_yet": "d45041f1a8b98b572a4a8df1f5dbbc4143182fdda9941f09d003ec48f9cebfdd",
   "missions_brain_power": "593ef6bdccfb1af5d62dff51c7f18b8dea97c64c02b1828250829f8264a6061d",
-  "missions_brain_power_short": "04eb87327aad4d5d58fa5c1bf492230eeb4a27b0041a2d2e68808ee23f1ee77a",
   "missions_bring_back": "a8d8f70c19769019f8f51ac27075c84eec1c2b34d69b24211b0ef0918a467f62",
   "missions_bring_mission_back": "d52831f3764334049ea8d546214f578df37546308a979fc8afbff075f82c44e6",
   "missions_call": "4015918a4cfd6b27782cdb71595d772c6db192841f064e8c6476b27a94febe0a",
@@ -40,7 +39,6 @@
   "missions_open_practice": "baa72709919117c82269a7adb3e5d5d5b5f66c25ba0c5aca0907ba0dfb47b50c",
   "missions_open_pronunciation": "1393b41f4ba2c63eb630fc9a879448043cc6e462f3669840de46cff7e9b644e9",
   "missions_open_review": "51e94ca4d00bd92af39477e2bb8fa9b51a2169dad193dc3e36990f11b84eeb27",
-  "missions_points": "f918a0510982795cac966fcc68c9eaa122fe05e07c589f1dd24010b0e8741fe9",
   "missions_practice": "06c902decc555480c6764192e349219e7e4c97c01aeb499cda5157d034e85368",
   "missions_practice_area": "abc283186e5d1bac93b5950bbceefede30d7ca1d067ff2bf495e8a89e29bfbbf",
   "missions_pronunciation": "31f0c9d6f2746010bde665e1f8c004763078129752481ce499fa7571aabbaace",
@@ -83,10 +81,6 @@
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
     <string name="missions_done_of">%1$s/%2$s</string>
     <string name="missions_brain_power">脳力</string>
-    <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
-    <string name="missions_brain_power_short">脳力</string>
-    <!-- %1$s is a formatted number of Brain Power points: "+50". -->
-    <string name="missions_points">+%1$s</string>
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">復習</string>
     <string name="missions_something_new">新しいレッスンを受ける</string>

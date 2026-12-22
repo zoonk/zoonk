@@ -9,7 +9,6 @@
   "missions_blocked_language": "c2311980a576b16a242dda8e3f37cba9f87dee158a636b34544cc9a8660aa79a",
   "missions_blocked_not_yet": "6bda69fce8a5f3ae9356dff9c2b85b55400998548812401ade96e7f7b1428b0c",
   "missions_brain_power": "853cad5c7d2338220469f05582646cb68c5ed56dfc69fb0d63ea49a16b7bff7d",
-  "missions_brain_power_short": "32c29c9040c70d2e8deca3dc5d9d69c7955e9ce0f609205f969f7d5e9883e9ce",
   "missions_bring_back": "dd19c71eb5bf6f7d86c9f4ad70cd99c7eabb6398232bb06babd4f979db941ed7",
   "missions_bring_mission_back": "61791feb037fa9e06c7af4eb406c6712866b245a502a812adc130a6b66cae346",
   "missions_call": "71fa26cb7147f4245907f67c63ad3a0e0edee0bd7ea2df5cf82dff80a554b395",
@@ -40,7 +39,6 @@
   "missions_open_practice": "999ad816986cd3dab795ce911969921f8151fcd680b54c953e77af05df887d31",
   "missions_open_pronunciation": "89d7074db645c04fb46503e9fb660b9b71f89d0dc7cb320791f1f09f801e8502",
   "missions_open_review": "1b29ee9ce00e148e8198edc101af6a26851f6890039d0fa570a37854a5ad0b35",
-  "missions_points": "953534e4a573f5befad5c3bd0a12f3940f6835c8b3637bd75c8bd346a62e4f19",
   "missions_practice": "0b9ba7b50204e971c208cb98747f02a6e093e2bbd93c455fcbd3f494af3a65cf",
   "missions_practice_area": "e85c92330657192d16384414e85cd4d1ba6148370a5e558509c35235079ccfa0",
   "missions_pronunciation": "3d459f9f168f2fe4a8d757100a0f223e6922db2c4da283212bbbb80bce2c1174",
@@ -83,10 +81,6 @@
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
     <string name="missions_done_of">%1$s su %2$s</string>
     <string name="missions_brain_power">Potenza Mentale</string>
-    <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
-    <string name="missions_brain_power_short">PM</string>
-    <!-- %1$s is a formatted number of Brain Power points: "+50". -->
-    <string name="missions_points">+%1$s</string>
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Ripassa</string>
     <string name="missions_something_new">Fai una nuova lezione</string>

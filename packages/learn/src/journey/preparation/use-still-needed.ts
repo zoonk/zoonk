@@ -74,7 +74,7 @@ function useTestItem({
     label: {
       fullReviews: t("Review every topic once"),
       mockExams: t("Take your first mock exam"),
-      weeklyChallenges: t("Take on the Trickster"),
+      weeklyChallenges: t("Face the Trickster"),
     }[mocks.kind],
   };
 }

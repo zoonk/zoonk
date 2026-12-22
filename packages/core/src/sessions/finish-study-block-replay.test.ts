@@ -121,7 +121,7 @@ describe("finishing a block that already finished", () => {
       vi
         .mocked(trackServerEvent)
         .mock.calls.map(([sent]) => ({ name: sent.name, properties: sent.properties }))
-        .filter((sent) => sent.name === "Boss Finished" || sent.name === "Big Challenge Finished"),
+        .filter((sent) => sent.name === "Boss Finished"),
     ).toStrictEqual(event ? [event] : []);
 
     const paid = await readPaid(day);

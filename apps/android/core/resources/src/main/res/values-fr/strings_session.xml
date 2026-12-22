@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "session_block_call": "c27a7502f63e1c5c94d4d2242b32a50d5e4920c006ce0d8db230de5004715859",
-  "session_block_conversation": "cf932b3e57c5af6cd8b74291c9d1c5b2604abbe8ff56a6ae57b44ef1c59acbf3",
   "session_block_fix_mistakes": "c0b4884186c8db0c99b904d71be4bcd159a748407101c586bff14c9c22e949af",
   "session_block_mock_exam": "4962bab0134f3d6ca2cae0f40a407e57a1de0a020b29551f217ee1558be4ed51",
   "session_block_new_lesson": "26aa493c6b88e1fecf6dc4627cedcd8d4dbb6d15f541e97d430728f29c6ede06",
@@ -49,8 +48,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Appel</string>
     <string name="session_block_mock_exam">Examen blanc</string>
-    <!-- The name of a study step: the week's live voice call in the language being learned. -->
-    <string name="session_block_conversation">Conversation</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">Ce que tu sais déjà</string>
     <string name="session_block_new_lesson">Nouvelle leçon</string>

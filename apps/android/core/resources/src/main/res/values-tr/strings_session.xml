@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "session_block_call": "4b42cc87234c734491ce5db302371c242c03e70156efe6dee734701b0238df9d",
-  "session_block_conversation": "9a3e0ac519108737eed8f73506d952398c21d42fafb74a5cf7c2135f9c59f12c",
   "session_block_fix_mistakes": "f5ceac3c8fa3e753625058099fd5044807eed97df64fae420976eec73c313d56",
   "session_block_mock_exam": "b488d0a5eeebd53e67b9e93d0062260d474fee969ef8f40bef03343d462f9f46",
   "session_block_new_lesson": "58856249e2f03d803085ca9a23d02f3f05e4b72185dc2edb18e5b9b5a9580f9a",
@@ -49,8 +48,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Sohbet</string>
     <string name="session_block_mock_exam">Deneme sınavı</string>
-    <!-- The name of a study step: the week's live voice call in the language being learned. -->
-    <string name="session_block_conversation">Sohbet</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">Zaten bildiklerin</string>
     <string name="session_block_new_lesson">Yeni ders</string>

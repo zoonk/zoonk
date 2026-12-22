@@ -875,7 +875,7 @@ msgctxt "8PETCo"
 msgid "You first matched:"
 msgstr "Avevi abbinato:"
 
-#. How many answers the learner got right in a challenge.
+#. How many answers the learner got right in a fight with the Trickster.
 #: src/_components/moment-readouts.tsx
 msgctxt "42ufnf"
 msgid "{correct, plural, =0 {<number>#</number> right} one {<number>#</number> right} other {<number>#</number> right}}"
@@ -1187,6 +1187,7 @@ msgid "Review"
 msgstr "Ripasso"
 
 #: src/_components/stop-copy.ts
+#: src/session/use-kind-name.ts
 msgctxt "stepKinds.2yz8Wb"
 msgid "The Trickster"
 msgstr "Il Briccone"
@@ -1227,7 +1228,7 @@ msgctxt "stepKinds.jpMe3K"
 msgid "Test on every topic"
 msgstr "Test su tutti gli argomenti"
 
-#. [practice-count] The number of practice or challenge questions outside an exam.
+#. [practice-count] The number of practice or fight questions outside an exam.
 #: src/_components/stop-copy.ts
 msgctxt "practiceQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -1828,11 +1829,11 @@ msgctxt "L2Iv9q"
 msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
 msgstr "{count, plural, one {# paio di occhiali} other {# paia di occhiali}}"
 
-#. How many challenges the learner has won, read out on the collection's button.
+#. How many fights against the Trickster the learner has won, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
-msgctxt "D1qh8f"
-msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
-msgstr "{count, plural, one {# sfida vinta} other {# sfide vinte}}"
+msgctxt "DlSbME"
+msgid "{count, plural, one {# fight won} other {# fights won}}"
+msgstr ""
 
 #: src/buddies/buddy-header.tsx
 #: src/buddies/buddy-menu.tsx
@@ -2419,14 +2420,14 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "Per aver completato questo livello studiando almeno metà delle lezioni."
 
 #: src/certificates/certificate-meaning.tsx
-msgctxt "Fudciu"
-msgid "For finishing every lesson and challenge of this level."
-msgstr "Per aver completato tutte le lezioni e le sfide di questo livello."
+msgctxt "79vc9S"
+msgid "For finishing every lesson and quiz of this level."
+msgstr ""
 
 #: src/certificates/certificate-meaning.tsx
-msgctxt "R--mlV"
-msgid "For finishing every lesson and challenge of this plan."
-msgstr "Per aver completato tutte le lezioni e le sfide di questo piano."
+msgctxt "Lls1rn"
+msgid "For finishing every lesson and quiz of this plan."
+msgstr ""
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2584,9 +2585,9 @@ msgid "Study at least half the lessons"
 msgstr "Studia almeno metà delle lezioni"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "zFODFW"
-msgid "Win the required challenges"
-msgstr "Vinci le sfide richieste"
+msgctxt "1UigoB"
+msgid "Win every Trickster fight"
+msgstr ""
 
 #: src/certificates/certificates-screen.tsx
 #: src/lessons/lessons-screen.tsx
@@ -2599,23 +2600,19 @@ msgctxt "GyTxyv"
 msgid "No certificates yet"
 msgstr "Ancora nessun certificato"
 
-#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
-#. A week's live voice call in the language being learned, a lesson with no pass mark.
-#. The name of a study step: the week's live voice call in the language being learned.
-#: src/challenge/challenge-call-intro.tsx
-#: src/language-aim/language-focus-words.ts
-#: src/language/conversation/conversation-labels.ts
-#: src/language/conversation/conversation-live.tsx
-#: src/session/use-block-copy.ts
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "Conversazione"
-
 #. A call in the language the learner studies. "Get your point across" means make yourself understood.
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "PK57-W"
 msgid "A live call where you get your point across. Speak or type."
 msgstr "Una conversazione in tempo reale per farti capire. Parla o scrivi."
+
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
+#: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus-words.ts
+#: src/language/conversation/conversation-live.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "Conversazione"
 
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "ICm2Cx"
@@ -2645,7 +2642,6 @@ msgstr "Stiamo ancora avviando la sfida. Ci stiamo mettendo più tempo del solit
 
 #. The name of a study step: a second go at the Trickster's questions.
 #: src/challenge/challenge-footer.tsx
-#: src/challenge/challenge-intro-parts.tsx
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/use-checkpoint-outcome.ts
 #: src/session/use-block-copy.ts
@@ -2653,21 +2649,12 @@ msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "Rivincita"
 
-#: src/challenge/challenge-intro.tsx
-msgctxt "BQ46Pd"
-msgid "Questions on what you studied."
-msgstr "Domande su quello che hai studiato."
-
 #: src/challenge/challenge-screen.tsx
-msgctxt "FxoA1t"
-msgid "Getting your challenge ready"
-msgstr "Stiamo preparando la tua sfida"
-
-#: src/challenge/challenge-topics.tsx
-#: src/chapter/chapter-screen.tsx
-msgctxt "kc79d3"
-msgid "Topics"
-msgstr "Argomenti"
+#: src/generation/use-generation-copy.ts
+#: src/session/next-stop-steps.tsx
+msgctxt "MJBJZp"
+msgid "Getting the Trickster ready"
+msgstr ""
 
 #. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
@@ -2708,12 +2695,13 @@ msgstr "+{points}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-showdown.tsx
+#: src/session/story/story-done.tsx
 msgctxt "mBcCTM"
 msgid "You beat the Trickster!"
 msgstr "Hai battuto il Briccone!"
 
 #. [label] Title of a Trickster duel.
-#. [label] Collection button that opens the weekly Trickster duel.
+#. [label] Collection button that opens the Trickster's next fight.
 #: src/challenge/duel-intro.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
@@ -2768,6 +2756,11 @@ msgctxt "cZn6U5"
 msgid "Chapter summary"
 msgstr "Riepilogo del capitolo"
 
+#: src/chapter/chapter-screen.tsx
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr "Argomenti"
+
 #. [noun] Name of a practice section, phase, block, or study step.
 #: src/chapter/chapter-screen.tsx
 #: src/language/unit/language-unit-screen.tsx
@@ -2793,29 +2786,23 @@ msgctxt "4hxgCC"
 msgid "Question {current, number} of {total, number}"
 msgstr "Domanda {current, number} su {total, number}"
 
-#: src/checkpoints/checkpoint-empty.tsx
-msgctxt "JX-uL3"
-msgid "The questions were removed"
-msgstr "Le domande sono state rimosse"
-
-#: src/checkpoints/checkpoint-empty.tsx
-msgctxt "MDDZsQ"
-msgid "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost."
-msgstr "Non avevi ancora risposto a nessuna domanda, quindi questa sfida non ha un punteggio. Non hai perso nulla."
-
-#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/checkpoint-duel-view.tsx
+#: src/checkpoints/duel-aside.tsx
 #: src/collection/collection-labels.tsx
 #: src/session/use-block-copy.ts
 msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "Il Briccone"
 
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/collection/collection-labels.tsx
-#: src/session/use-block-copy.ts
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "Sfida"
+#: src/checkpoints/checkpoint-empty.tsx
+msgctxt "JX-uL3"
+msgid "The questions were removed"
+msgstr "Le domande sono state rimosse"
+
+#: src/checkpoints/checkpoint-empty.tsx
+msgctxt "KAVIPT"
+msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
+msgstr ""
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -2830,11 +2817,6 @@ msgctxt "Uq2vNC"
 msgid "The Trickster won"
 msgstr "Ha vinto il Briccone"
 
-#: src/checkpoints/checkpoint-result-view.tsx
-msgctxt "fPy6TJ"
-msgid "Challenge done"
-msgstr "Sfida completata"
-
 #: src/checkpoints/checkpoint-review.tsx
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mock/mock-review-row.tsx
@@ -2845,28 +2827,22 @@ msgctxt "xOcdty"
 msgid "Question options"
 msgstr "Opzioni della domanda"
 
-#: src/checkpoints/checkpoint-review.tsx
-msgctxt "2QIwwq"
-msgid "The answers"
-msgstr "Le risposte"
-
-#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.
+#. Button on a finished fight with the Trickster: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.
 #: src/checkpoints/checkpoint-review.tsx
 msgctxt "xVvJB7"
 msgid "See answers"
 msgstr "Vedi le risposte"
 
-#. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
+#: src/checkpoints/checkpoint-review.tsx
+msgctxt "2QIwwq"
+msgid "The answers"
+msgstr "Le risposte"
+
+#. Heading of a reward row: the Brain Power that beating the Trickster earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
 msgctxt "b4H0QH"
 msgid "Winning"
 msgstr "Vittoria"
-
-#. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
-#: src/checkpoints/duel-aside.tsx
-msgctxt "fX7dJB"
-msgid "Finishing"
-msgstr "Completamento"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "3pwNz8"
@@ -2989,11 +2965,6 @@ msgid "Indented {indent}: {code}"
 msgstr "Con rientro di {indent}: {code}"
 
 #: src/collection/collection-labels.tsx
-msgctxt "pffWht"
-msgid "Start the challenge"
-msgstr "Inizia la sfida"
-
-#: src/collection/collection-labels.tsx
 msgctxt "w319T5"
 msgid "Do today’s missions"
 msgstr "Completa le missioni di oggi"
@@ -3003,11 +2974,6 @@ msgstr "Completa le missioni di oggi"
 msgctxt "collection.R-J5ox"
 msgid "Review"
 msgstr "Ripassa"
-
-#: src/collection/collection-labels.tsx
-msgctxt "jtZkWA"
-msgid "Start the last challenge"
-msgstr "Inizia l’ultima sfida"
 
 #: src/collection/collection-labels.tsx
 #: src/missions/onboarding-mission-words.tsx
@@ -3052,11 +3018,11 @@ msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Esercitati sugli errori"
 
-#. The plan's last and biggest challenge, a fight with the Trickster.
+#. A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage.
 #: src/collection/collection-labels.tsx
-msgctxt "d3ByTU"
-msgid "Last challenge"
-msgstr "Ultima sfida"
+msgctxt "hNyPVD"
+msgid "Last stage"
+msgstr ""
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
@@ -3064,7 +3030,7 @@ msgctxt "auxq83"
 msgid "Preview {name}"
 msgstr "Anteprima {name}"
 
-#. A medal of the Challenge wins trophy not reached yet, with the wins it needs.
+#. A medal of the Fights won trophy not reached yet, with the wins it needs.
 #: src/collection/trophy-sheet.tsx
 msgctxt "Gjj99_"
 msgid "{count, plural, one {# win} other {# wins}}"
@@ -3075,17 +3041,17 @@ msgctxt "wxHbzu"
 msgid "Couldn’t load more wins. Try again."
 msgstr "Non è stato possibile caricare altre vittorie. Riprova."
 
-#. A button under the list of challenge wins that loads older wins.
+#. A button under the list of fights won that loads older wins.
 #: src/collection/trophy-sheet.tsx
 msgctxt "Gazg_1"
 msgid "Show earlier wins"
 msgstr "Mostra le vittorie meno recenti"
 
-#. The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.
+#. The trophy for beating the Trickster: how many of those fights the learner has won, under its medal and count.
 #: src/collection/use-challenge-wins-label.ts
-msgctxt "IYHV78"
-msgid "Challenge wins"
-msgstr "Sfide vinte"
+msgctxt "l0SEJ2"
+msgid "Fights won"
+msgstr ""
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -4681,12 +4647,6 @@ msgid "Writing about 5 short screens"
 msgstr "Stiamo preparando circa 5 brevi schermate"
 
 #: src/generation/use-generation-copy.ts
-#: src/session/next-stop-steps.tsx
-msgctxt "VLjmPG"
-msgid "Writing your challenge"
-msgstr "Stiamo preparando la tua sfida"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "Stiamo preparando le domande su ciò che hai studiato"
@@ -4759,13 +4719,13 @@ msgctxt "koWpue"
 msgid "View certificate"
 msgstr "Visualizza il certificato"
 
-#. A Plan suggestion's title once every lesson and challenge of a course level is done, such as “Beginner complete”, before the plan's end
+#. A Plan suggestion's title once every lesson and Trickster fight of a course level is done, such as “Beginner complete”, before the plan's end
 #: src/journey/course-certificate.tsx
 msgctxt "4S7nHA"
 msgid "{level} complete"
 msgstr "{level} completato"
 
-#. A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead
+#. A Plan suggestion's title once every lesson and Trickster fight of the course is done, while the exam's practice tests are still ahead
 #: src/journey/course-certificate.tsx
 msgctxt "dhP2hY"
 msgid "Course complete"
@@ -5138,8 +5098,9 @@ msgid "Take your first mock exam"
 msgstr "Fai la tua prima simulazione"
 
 #: src/journey/preparation/use-still-needed.ts
-msgctxt "9qOzm_"
-msgid "Take on the Trickster"
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "NjYD5A"
+msgid "Face the Trickster"
 msgstr "Affronta il Briccone"
 
 #: src/journey/preparation/written-projection.tsx
@@ -5792,11 +5753,6 @@ msgstr "Simulazione della prova orale IELTS"
 msgctxt "wswbRx"
 msgid "TOEFL speaking mock"
 msgstr "Simulazione della prova orale TOEFL"
-
-#: src/language/conversation/conversation-labels.ts
-msgctxt "WPHuGO"
-msgid "Unit challenge"
-msgstr "Sfida dell’unità"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "waQKY7"
@@ -7690,9 +7646,9 @@ msgid ", go to the chapter’s next lesson"
 msgstr ", vai alla prossima lezione del capitolo"
 
 #: src/missions/mission-copy.tsx
-msgctxt "X-Zfnk"
-msgid ", go to the challenge"
-msgstr ", vai alla sfida"
+msgctxt "O_FnTd"
+msgid ", go to the Trickster"
+msgstr ""
 
 #: src/missions/mission-copy.tsx
 msgctxt "l3VPos"
@@ -7783,11 +7739,6 @@ msgstr "Ripristina"
 msgctxt "COoWE7"
 msgid "Have a conversation"
 msgstr "Fai una conversazione di allenamento"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "NjYD5A"
-msgid "Face the Trickster"
-msgstr "Affronta il Briccone"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "RKI5Rt"
@@ -12427,11 +12378,6 @@ msgctxt "D91rwa"
 msgid "Writing complete"
 msgstr "Scrittura completata"
 
-#: src/session/story/story-done.tsx
-msgctxt "kFK6Dd"
-msgid "Challenge complete"
-msgstr "Sfida completata"
-
 #. Under a number: a swipe round's score, its right answers minus its wrong.
 #: src/session/story/story-done.tsx
 msgctxt "hBOujq"
@@ -12532,9 +12478,9 @@ msgid "Skip this call"
 msgstr "Salta questa conversazione"
 
 #: src/session/study-block-skip-menu.tsx
-msgctxt "hIQLJ1"
-msgid "Skip this challenge"
-msgstr "Salta questa sfida"
+msgctxt "_RTL-z"
+msgid "Skip the Trickster"
+msgstr ""
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "1XORUq"
@@ -12622,11 +12568,6 @@ msgstr "Esercizi"
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "Lezione"
-
-#: src/session/use-kind-name.ts
-msgctxt "stepKinds.9MidH4"
-msgid "Challenge"
-msgstr "Sfida"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.Z9Sg5E"

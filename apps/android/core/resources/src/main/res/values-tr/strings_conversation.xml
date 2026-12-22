@@ -167,7 +167,6 @@
   "conversation_type_reply_hint": "da16e558cef6817551b2a10979ddd8eacdeafbf39a1a7d92b6bb6b92b9fee570",
   "conversation_typed_fluency": "23e60ccd46f6cc111edf095ab1770757400effe5f95e2acfb7b53abb5fd8ef69",
   "conversation_typed_note": "51a792c635055eac1ee4ff0657b7b73098e98f7b931988e94860ca2af8bb8dca",
-  "conversation_unit_challenge": "be2f467de3625bf94a18fdacc7f157cd215504f41eb482dba0fc85dcdf322ea0",
   "conversation_weekly": "834654e755cc822708ac8c2009b9ece393c92e4ef62889e47da0d091cc51d8f7",
   "conversation_went_well": "af1de03cb819e336a868938dfefafe9c3025e9da82a98f0c22b8552058f06ccb",
   "conversation_words_to_practice": "c56b85ee253f1a8b2799369f32baf501db8a95159d505202b0d62c648afb02f1",
@@ -188,7 +187,6 @@
 -->
 <resources>
     <string name="conversation_practice_call">Sohbet pratiği</string>
-    <string name="conversation_unit_challenge">Ünite meydan okuması</string>
     <string name="conversation_ielts_mock">IELTS konuşma deneme sınavı</string>
     <string name="conversation_toefl_mock">TOEFL konuşma deneme sınavı</string>
     <string name="conversation_intro_meta">%1$s · Seviye %2$s</string>

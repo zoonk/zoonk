@@ -167,7 +167,6 @@
   "conversation_type_reply_hint": "d6d0cf05d534bdd550b0a0db31873cc5dc2818804b7a527879cbb61edede5038",
   "conversation_typed_fluency": "79d5c7da27baa0605c86203e23559aeeaa05e9b3a148b70131e87293ca420c2f",
   "conversation_typed_note": "8924632274e4637f9495688d0c803a5023e3daf7c24424ffa4c25c85d6120556",
-  "conversation_unit_challenge": "b4e814a1c40cae473cba65587634b8c00530f5688a0a8465b24559ec54221b41",
   "conversation_weekly": "7aff812e4abfc5bd2e53774003eb3a5a7dc33c9b7bcdd7b392726703ebacba57",
   "conversation_went_well": "9e6a9fe5bc75a7ca6abf189e645ff55e04980b27b4ec43744d7fa7369ab93f9d",
   "conversation_words_to_practice": "49c868e6c0be8ce7c5d4f238fa8b067092f777e0232e5ea17de6bbf64d93764f",
@@ -188,7 +187,6 @@
 -->
 <resources>
     <string name="conversation_practice_call">Appel d’entraînement</string>
-    <string name="conversation_unit_challenge">Défi de l’unité</string>
     <string name="conversation_ielts_mock">Examen blanc d’expression orale IELTS</string>
     <string name="conversation_toefl_mock">Examen blanc d’expression orale du TOEFL</string>
     <string name="conversation_intro_meta">%1$s · Niveau %2$s</string>

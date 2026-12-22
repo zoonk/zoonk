@@ -737,7 +737,7 @@ private struct ScoreReadout: View {
       } else {
         Text(
           "\(number) right", tableName: "Practice",
-          comment: "How many answers the learner got right in a challenge, shown large.")
+          comment: "How many answers the learner got right in a fight, shown large.")
       }
     }
     .typeStyle(.note.weight(.medium))

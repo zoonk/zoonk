@@ -89,16 +89,13 @@ describe("catalog wording checks", () => {
     );
   });
 
-  it("lists the retired name of the week's challenge on every platform", () => {
+  it("lists the retired name of the Trickster's fight on every platform", () => {
     assert.deepEqual(
       offenders([
-        { content: po([['msgid "Weekly challenge done"'], ['msgid "Weekly goal"']]), path: WEB },
-        android("strings_plan.xml", ["Finish your first weekly challenge", "Beat the Trickster"]),
+        { content: po([['msgid "Challenge done"'], ['msgid "Weekly goal"']]), path: WEB },
+        android("strings_plan.xml", ["Finish your first challenge", "Beat the Trickster"]),
       ]),
-      [
-        "weeklyChallenge Weekly challenge done",
-        "weeklyChallenge Finish your first weekly challenge",
-      ],
+      ["challenge Challenge done", "challenge Finish your first challenge"],
     );
   });
 

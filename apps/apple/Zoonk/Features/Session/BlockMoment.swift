@@ -22,14 +22,14 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   /// story.
   var onboardingMissions: OnboardingMissions? = nil
 
-  func storyBeats(taskKind: StoryBeat.TaskKind = .practice) -> [StoryBeat] {
+  func storyBeats() -> [StoryBeat] {
     if let story {
       return story.shownBeats.telling(onboardingMissions)
     }
 
     let done = StoryBeat.Done(
       id: "done:\(blockId)", brainPower: brainPower, correct: correct ?? 0, total: total ?? 0,
-      netScore: netScore, taskKind: taskKind)
+      netScore: netScore, taskKind: .practice)
 
     return [.done(done)]
       + StoryBeat.earned(

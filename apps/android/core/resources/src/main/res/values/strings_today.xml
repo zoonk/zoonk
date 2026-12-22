@@ -76,7 +76,7 @@
     <string name="today_resume">Resume</string>
     <string name="today_unfinished_setup">You didn’t finish setting this up.</string>
     <string name="study_block_skip_call">Skip this call</string>
-    <string name="study_block_skip_challenge">Skip this challenge</string>
+    <string name="study_block_skip_challenge">Skip the Trickster</string>
     <string name="study_block_skip_lesson">Skip this lesson</string>
     <string name="study_block_skip_mock">Skip this mock exam</string>
     <!-- A menu item that skips a set of practice questions. -->

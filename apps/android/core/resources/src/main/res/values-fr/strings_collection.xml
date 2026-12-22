@@ -10,12 +10,9 @@
   "collection_do_half_moon": "7cc6a4f8bc7031c6a7be29e79acaa5e8c4a28ce1176b62714d390899dfb03ec6",
   "collection_do_heart": "bc61676cd3ca0978dc3c6b0ba66f3738b949cc05d0d4786fe0624a188ce0fcbc",
   "collection_do_hexagon": "901091a8aee62641c281ad9a05d07f6882c10b42e35d71a6cf1064272daf54b0",
-  "collection_do_monocle": "91521abb9d7cce2e1bfeadb87ad9e8097c75eedef6d9f761eb720e16e32ed588",
   "collection_do_retro": "9cc542d7c878cbe49e6c38f7d61c9109ca3db9d29bc5b02a9c2a80d4a1a108b6",
   "collection_do_round": "40729ac43a62476354c0b4851e8115e6885e9815d020cae216ae1bd90a57b03f",
   "collection_do_shutter": "04aae688aa8aec23633a497772c64ffb8ea522379b8a1aa0ddb70ac578e08d4d",
-  "collection_do_star": "6ebb4ebb70034133b6fcb020655631b32658cde55fc99e963b8fbfc947bced95",
-  "collection_kind_boss": "442a59949fc204c9d80d1ce222dd5f2b51daad355c7f129a30669439790f806f",
   "collection_kind_final_boss": "0f088c84032aa083310d34b0df86650f39c2d8134010eb625541bb8b995c5c11",
   "collection_kind_trickster": "4787408abe8aee61c420b1510949b8c7f4e07bc75ea630b847c268ea6e1351cf",
   "collection_more_wins_failed": "baeeda7ffa26e98c505444d9f835977975d19669f6f36c1ed04dcbe02e2920c4",
@@ -57,7 +54,6 @@
         <item quantity="other">%1$s victoires au défi</item>
     </plurals>
     <string name="collection_kind_trickster">Le Farceur</string>
-    <string name="collection_kind_boss">Défi</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
     <string name="collection_kind_final_boss">Dernier défi</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
@@ -68,14 +64,11 @@
     <string name="collection_open_failed">Impossible d’ouvrir cette étape. Réessaie.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s sur %2$s</string>
-    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
-    <string name="collection_do_star">Commence le défi</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Battre le Farceur</string>
     <string name="collection_do_cat_eye">Fais les missions du jour</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Réviser</string>
-    <string name="collection_do_monocle">Commence le dernier défi</string>
     <!-- %1$s is the buddy's name. -->
     <string name="collection_do_diamond">Pose une question à %1$s</string>
     <string name="collection_do_heart">Lance un appel</string>

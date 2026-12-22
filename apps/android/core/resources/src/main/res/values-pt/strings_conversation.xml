@@ -167,7 +167,6 @@
   "conversation_type_reply_hint": "bd0c2ba0102ab4573c33cfa9554a599881b99a5666c0ec00af0f25d42d25208e",
   "conversation_typed_fluency": "3ac2cde833946a4c936c40f5ac883c50cfe316b58d811bf663dc6b33af74a767",
   "conversation_typed_note": "ff1519cb63776e21591035fea169fa56c0dc9b5d76a215a5bfbf046f07f5d35c",
-  "conversation_unit_challenge": "93c3a1e7e11733658f5a804caea52cb8fc35a1d7bd26445e39404b5a5d259942",
   "conversation_weekly": "bdcde826dbd684cae2973795b24beac2804d74170de3611b236737d6e9046b36",
   "conversation_went_well": "7124e3c03ee0dfa633258a5870c1df81974af11da9f0c84afddd9cbd82faac96",
   "conversation_words_to_practice": "733d717c436cf26b66e8defab6c4e7159ee6a82816a966ef45b541cff59ef08f",
@@ -188,7 +187,6 @@
 -->
 <resources>
     <string name="conversation_practice_call">Conversa de prática</string>
-    <string name="conversation_unit_challenge">Desafio da unidade</string>
     <string name="conversation_ielts_mock">Simulado de conversação do IELTS</string>
     <string name="conversation_toefl_mock">Simulado de conversação do TOEFL</string>
     <string name="conversation_intro_meta">%1$s · Nível %2$s</string>

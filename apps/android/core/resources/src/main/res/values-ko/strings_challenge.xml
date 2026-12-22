@@ -10,15 +10,12 @@
   "challenge_continue": "04c8ecb517b8af4543060ede133a168dbb0e38a17e1151392f93ec26749eb2bb",
   "challenge_mock_gate": "2eff569650928353cf683c5c154d05c59515250afade6d9f886a61d2fdc8ef45",
   "challenge_prize": "ac56a9f65c1ada5cd0ce55feed897ed5d1f1ea2c6176c18930f4b165675944d6",
-  "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
   "challenge_see_result": "2bbc8b02ff733fc35f1267a0ae3048eceb83d0df15ed7b908a734ffe8f0bcce1",
   "challenge_start": "ce14ec73fa20c26a1350ca33ab56ec8cdb554900d6207f51827a0d6a2fbcbfe4",
   "challenge_start_failed": "1e9e1932e87be7bd753fff04fa51757f39a2881725b5dab6fd404c14458561a8",
   "challenge_start_slow": "a549d3f1f569259be481bb393f0b5ce374670f2002e58c232025a675dae47e3e",
   "challenge_topics_asked": "21411311bab2d5a01a8236133bec79e7bdd25cab47f877559f8fd97690a26669",
-  "challenge_topics_weekly": "66dd853bb7254881aef4e0cb6eb8fb02f046dd78fbf72dae259eaa2c2c87c14b",
   "challenge_topics_will_ask": "9d039ca39934694eb95bb42badb684122785c672c68b2a0d3668598a9a51dbb7",
-  "challenge_weekly_detail": "b5039b189a9205193eb92bdad3f00e53de26794ac228f29740efe73c4af25fb7",
   "challenge_win_line": "cbe107957a590e860035252561c7bd872966ac20945444e34619100e1552ae11",
   "challenge_win_line_misses": "998e9124430d5822ef7c1b8f5dba6505dfbe9141044f9c46c06c4bfb53456a14",
   "challenge_win_line_recordings": "97373b1331ce12315193ceea704270bb67dd8c709b9e3d90cf4f9800465bfeec",
@@ -26,8 +23,7 @@
   "challenge_writing": "8fdd9c2f8d24a32033323abd62800091e79c6fa3de9fe80080bc283b5d21d997",
   "challenge_writing_practice": "4dfa2566d178228c23fa8ce97c22e3295c7b0c6f63a7d93d85c2ca6f80ea56f9",
   "challenge_writing_questions": "ffc156d100acde83edab17910b4a667ebed5bc79a0942d9ab8c1d6fd9eb4ae2a",
-  "challenge_writing_test": "564318b273a653f16a1c38e29d733ec8f0127d74d60d94d86faacd9c74c470f3",
-  "challenge_writing_title": "9ea91efe4abfd2efd4e806f930b1e771716048e09d974e9c777cdfc820756541"
+  "challenge_writing_test": "564318b273a653f16a1c38e29d733ec8f0127d74d60d94d86faacd9c74c470f3"
 }
 -->
 <resources>
@@ -35,14 +31,9 @@
     <string name="challenge_writing_practice">연습 문제를 만들고 있어요</string>
     <string name="challenge_writing_test">테스트를 만들고 있어요</string>
     <string name="challenge_writing_questions">공부한 내용으로 문제를 만들고 있어요</string>
-    <string name="challenge_writing_title">챌린지를 준비하고 있어요</string>
     <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">트릭스터 이기기</string>
-    <string name="challenge_weekly_detail">학습한 내용에 관한 문제.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
-    <plurals name="challenge_questions">
-        <item quantity="other">문제 %d개</item>
-    </plurals>
     <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
     <plurals name="challenge_win_line_right">
         <item quantity="other">%d문제를 맞히면 승리</item>
@@ -57,7 +48,6 @@
     <string name="challenge_win_line_recordings">%1$s, %2$s, 녹음 문제</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s 두뇌력</string>
-    <string name="challenge_topics_weekly">주제</string>
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">나왔던 주제</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->

@@ -20,7 +20,7 @@ private struct StudySkipButton: View {
     case .call:
       Text("Skip this call", tableName: "Today")
     case .trickster:
-      Text("Skip this challenge", tableName: "Today")
+      Text("Skip the Trickster", tableName: "Today")
     case .lesson:
       Text("Skip this lesson", tableName: "Today")
     case .mock:

@@ -35578,7 +35578,7 @@
               "weekly",
               "__unknown_api_value__"
             ],
-            "description": "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
+            "description": "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call); the name is kept from an older plan"
           },
           "locked": {
             "type": "boolean",
@@ -35697,16 +35697,6 @@
               ]
             },
             "description": "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics and for a language goal's call"
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "trickster",
-              "conversation",
-              "mockExam",
-              "__unknown_api_value__"
-            ],
-            "description": "Which `weekly` challenge it is: `trickster` for a short fight an older plan held, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a stage's fight, a language unit's call and older blocks"
           }
         },
         "required": [
@@ -35771,7 +35761,7 @@
           "brainPower",
           "glasses"
         ],
-        "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock, a language unit's call and an older plan's weekly quiz award Brain Power on completion"
+        "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock and a language unit's call award Brain Power on completion"
       },
       "ChallengeGeneration": {
         "type": "object",
@@ -35871,7 +35861,7 @@
               "weekly",
               "__unknown_api_value__"
             ],
-            "description": "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
+            "description": "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call); the name is kept from an older plan"
           },
           "mock": {
             "type": "boolean",
@@ -35881,11 +35871,11 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question."
+            "description": "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it."
           },
           "planItemId": {
             "nullable": true,
-            "description": "The plan item it plays: the fight that ends a stage or a language unit's call. Null for a mock and an older plan's weekly challenge",
+            "description": "The plan item it plays: the fight that ends a stage or a language unit's call. Null for a mock",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -36233,16 +36223,6 @@
           },
           "trueFalseLabels": {
             "$ref": "#/components/schemas/TrueFalseLabels"
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "trickster",
-              "conversation",
-              "mockExam",
-              "__unknown_api_value__"
-            ],
-            "description": "Which `weekly` challenge it is: `trickster` for a short fight an older plan held, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a stage's fight, a language unit's call and older blocks"
           }
         },
         "required": [
@@ -36809,13 +36789,6 @@
           },
           "title": {
             "type": "string"
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "conversation",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -37255,13 +37228,6 @@
           },
           "unitTitle": {
             "type": "string"
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "conversation",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -43554,7 +43520,6 @@
                 "somethingNew",
                 "finishChapter",
                 "challenge",
-                "weeklyChallenge",
                 "mock",
                 "essay",
                 "practice",
@@ -43604,7 +43569,6 @@
               "somethingNew",
               "finishChapter",
               "challenge",
-              "weeklyChallenge",
               "mock",
               "essay",
               "practice",
@@ -44183,13 +44147,6 @@
             "required": [
               "chapterId",
               "title"
-            ]
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "conversation",
-              "__unknown_api_value__"
             ]
           }
         },
@@ -44909,13 +44866,6 @@
             "required": [
               "chapterId",
               "title"
-            ]
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "conversation",
-              "__unknown_api_value__"
             ]
           },
           "ceremony": {
@@ -48984,15 +48934,6 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
-              },
-              "weeklyActivity": {
-                "type": "string",
-                "enum": [
-                  "trickster",
-                  "conversation",
-                  "mockExam",
-                  "__unknown_api_value__"
-                ]
               }
             },
             "required": [
@@ -49013,7 +48954,6 @@
                 "somethingNew",
                 "finishChapter",
                 "challenge",
-                "weeklyChallenge",
                 "mock",
                 "essay",
                 "practice",
@@ -58942,7 +58882,6 @@
               "somethingNew",
               "finishChapter",
               "challenge",
-              "weeklyChallenge",
               "mock",
               "essay",
               "practice",
@@ -59255,7 +59194,6 @@
             "nullable": true,
             "type": "string",
             "enum": [
-              "weeklyTrickster",
               "boss",
               "finalBoss",
               "__unknown_api_value__"
@@ -100805,7 +100743,6 @@
                 "somethingNew",
                 "finishChapter",
                 "challenge",
-                "weeklyChallenge",
                 "mock",
                 "essay",
                 "practice",
@@ -102046,15 +101983,6 @@
               "chapterId",
               "minutes"
             ]
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "trickster",
-              "conversation",
-              "mockExam",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -102127,15 +102055,6 @@
             "required": [
               "chapterId",
               "minutes"
-            ]
-          },
-          "weeklyActivity": {
-            "type": "string",
-            "enum": [
-              "trickster",
-              "conversation",
-              "mockExam",
-              "__unknown_api_value__"
             ]
           }
         },

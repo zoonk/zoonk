@@ -198,7 +198,6 @@ type MemoryEvents = {
 };
 
 type MechanicsEvents = {
-  "Big Challenge Finished": { correct: number; questions: number };
   "Boss Finished": { boss: "final" | "language" | "stage"; passed: boolean };
   "Capsule Opened": { days_since_sealed: number; lesson_id: string | null };
   "Ceremony Shown": { ceremony: "belt" | "buddy_stage" | "glasses" };
@@ -233,7 +232,6 @@ type MechanicsEvents = {
       | "stageWon"
       | "week";
   };
-  "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };
 
 type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { change_kind: string } };

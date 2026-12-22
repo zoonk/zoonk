@@ -10,12 +10,9 @@
   "collection_do_half_moon": "cf7e7124b3e8181fed02082179d773e6eae069867d54cb3e014bd1b9aa05089b",
   "collection_do_heart": "1442e7202e94b3cab041c3471ec310d216e83161505fa850dc0acf90080929fc",
   "collection_do_hexagon": "80111b6199794b4d621cf8e8592767352602540c3ebb5930bdce4cae29baae32",
-  "collection_do_monocle": "c2c2723ed0f441fa3a497cf4f8dd870fc7e256afc51d293aa11c950c7adce91e",
   "collection_do_retro": "9a54b6faac2306f9d5999fbbb9e907bd17495388b4339e136cf574563b569784",
   "collection_do_round": "c9c43f13eeb47b4ab5087b540c2f1afdf2b8e7b238518d6b940f4d34a37dfd9a",
   "collection_do_shutter": "88eaf016fe89785756141d73305c9dc9c772a910057315c1371f873864503b72",
-  "collection_do_star": "9a9841d9265eaffb39ccc6fe073b0646bba3c96c85d3c7bf4bb2cee8f38d4dd0",
-  "collection_kind_boss": "d1cc956dc3ade89f65b2187308f92c832bd7f5eae4f8e2038abec9b8cf6697e2",
   "collection_kind_final_boss": "20a224ee7580ee89962c4e7b677ac1e061a8c6a80ac4c804d7131439b8c1e275",
   "collection_kind_trickster": "6c2ee24ad8936a9e134acc0e56301af2b6ed4606b148c8974ac5f303bf90943b",
   "collection_more_wins_failed": "4705026730081befb8d608a0868621590e4eac96d75ddb2fbffba69d88803956",
@@ -60,7 +57,6 @@
         <item quantity="other">%1$s wygranej w wyzwaniu</item>
     </plurals>
     <string name="collection_kind_trickster">Spryciarz</string>
-    <string name="collection_kind_boss">Wyzwanie</string>
     <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
     <string name="collection_kind_final_boss">Ostatnie wyzwanie</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
@@ -71,14 +67,11 @@
     <string name="collection_open_failed">Nie udało się przejść do tego kroku. Spróbuj ponownie.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s z %2$s</string>
-    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
-    <string name="collection_do_star">Rozpocznij wyzwanie</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Pokonaj Spryciarza</string>
     <string name="collection_do_cat_eye">Wykonaj dzisiejsze misje</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Powtórka</string>
-    <string name="collection_do_monocle">Rozpocznij ostatnie wyzwanie</string>
     <!-- %1$s is the buddy's name. -->
     <string name="collection_do_diamond">Zadaj %1$s pytanie</string>
     <string name="collection_do_heart">Rozpocznij rozmowę</string>

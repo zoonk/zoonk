@@ -1,6 +1,6 @@
 # Tasks and steps
 
-A task is a full-screen flow where the learner does the work: a lesson, a session, a mock, a challenge, a test, a result. [The study loop](study-loop.md) has what a check, a verdict and a task's end look like; [onboarding](onboarding.md) has the flow that builds a plan.
+A task is a full-screen flow where the learner does the work: a lesson, a session, a mock, a fight, a test, a result. [The study loop](study-loop.md) has what a check, a verdict and a task's end look like; [onboarding](onboarding.md) has the flow that builds a plan.
 
 ## The frame
 
