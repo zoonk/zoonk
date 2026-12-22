@@ -360,6 +360,76 @@ msgctxt "FjohA5"
 msgid "Words in this lesson"
 msgstr ""
 
+#: src/brands/reviewed-changes.tsx
+msgctxt "GhFAjd"
+msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "jBwbMK"
+msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "00zzPb"
+msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "FXibMW"
+msgid "Drawing the pictures"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "OwH0bb"
+msgid "{count, plural, one {Change published} other {# changes published}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GF6m_f"
+msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "8UaGIX"
+msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "b3tz2A"
+msgid "Not everything was published"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "ryvaD4"
+msgid "Proposed by {name} via {tool}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "sxDEJ5"
+msgid "Proposed by {name}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "w7tf2z"
+msgid "Published"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "2Nr7N0"
+msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr ""
+
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
 msgctxt "FRwDt3"

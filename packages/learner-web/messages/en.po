@@ -360,6 +360,76 @@ msgctxt "FjohA5"
 msgid "Words in this lesson"
 msgstr "Words in this lesson"
 
+#: src/brands/reviewed-changes.tsx
+msgctxt "GhFAjd"
+msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
+msgstr "{count, plural, one {This change was undone} other {These changes were undone}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "jBwbMK"
+msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "00zzPb"
+msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
+msgstr "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "FXibMW"
+msgid "Drawing the pictures"
+msgstr "Drawing the pictures"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "OwH0bb"
+msgid "{count, plural, one {Change published} other {# changes published}}"
+msgstr "{count, plural, one {Change published} other {# changes published}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GF6m_f"
+msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
+msgstr "{count, plural, one {This change was taken back} other {These changes were taken back}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "8UaGIX"
+msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
+msgstr "{count, plural, one {This change was turned down} other {These changes were turned down}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "b3tz2A"
+msgid "Not everything was published"
+msgstr "Not everything was published"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "ryvaD4"
+msgid "Proposed by {name} via {tool}"
+msgstr "Proposed by {name} via {tool}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "sxDEJ5"
+msgid "Proposed by {name}"
+msgstr "Proposed by {name}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "w7tf2z"
+msgid "Published"
+msgstr "Published"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "Turned down"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "2Nr7N0"
+msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgstr "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "Taken back"
+
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
 msgctxt "FRwDt3"

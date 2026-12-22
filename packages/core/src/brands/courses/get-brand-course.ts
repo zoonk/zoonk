@@ -62,7 +62,12 @@ export async function getBrandCourse({
             orderBy: [{ level: "asc" }, { position: "asc" }],
           },
         },
-        where: { archivedAt: null, id: courseId, organizationId: reader.organizationId },
+        where: {
+          archivedAt: null,
+          id: courseId,
+          organizationId: reader.organizationId,
+          userId: null,
+        },
       })
     : null;
 

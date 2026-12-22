@@ -1,5 +1,6 @@
 "use client";
 
+import { publishPageAction } from "@/lib/dashboard/change-actions";
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import {
@@ -13,11 +14,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PagePreview } from "../page-preview";
+import { TextField } from "../text-field";
+import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
 import { LogoField } from "./logo-field";
 import { PageLanguages } from "./page-languages";
-import { TextField } from "./text-field";
-import { usePublishPage } from "./use-publish-page";
 
 type Words = { color: string | null; example: string; name: string; question: string };
 
@@ -43,7 +44,7 @@ export function PageForm({
   page: NonNullable<EditableBrandPage["page"]>;
 }) {
   const t = useExtracted();
-  const { publish, publishing } = usePublishPage();
+  const { publish, publishing } = usePublish();
   const [draft, setDraft] = useState<Partial<Words>>({});
 
   const saved: Words = {
@@ -67,7 +68,11 @@ export function PageForm({
           event.preventDefault();
 
           if (isChanged && isComplete) {
-            publish({ ...edits, language: page.language }, () => setDraft({}));
+            publish({
+              message: t("Your page is updated"),
+              onPublished: () => setDraft({}),
+              save: () => publishPageAction({ ...edits, language: page.language }),
+            });
           }
         }}
       >

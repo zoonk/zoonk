@@ -8,6 +8,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import "@/app/learner.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();

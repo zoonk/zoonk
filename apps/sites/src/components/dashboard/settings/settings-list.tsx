@@ -10,6 +10,7 @@ import {
   AppWindowIcon,
   BotIcon,
   CreditCardIcon,
+  HistoryIcon,
   LanguagesIcon,
   LinkIcon,
   type LucideIcon,
@@ -58,6 +59,7 @@ export function SettingsList({
       label: t({ description: "The people who manage a company's page.", message: "Team" }),
       value: String(members),
     },
+    { href: "/dashboard/changes", icon: HistoryIcon, label: t("Changes") },
     { href: "/dashboard/settings/ai-tools", icon: BotIcon, label: t("Your AI tools") },
     isOwner && { href: "/dashboard/settings/billing", icon: CreditCardIcon, label: t("Billing") },
   ].filter((row): row is Row => Boolean(row));
