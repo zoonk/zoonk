@@ -1051,9 +1051,6 @@
     "Bring back your daily review?" : {
       "comment" : "Asks to have the day's review again"
     },
-    "By subject" : {
-      "comment" : "Section of the preparation of each subject"
-    },
     "By the end of this unit" : {
       "comment" : "Section of what a unit teaches"
     },
@@ -2322,7 +2319,39 @@
     },
     "Your progress" : {
       "comment" : "How written answers move\nTitle of the goal progress sheet"
-    }
+    },
+    "%lld done" : {
+      "comment" : "[review-count] How many reviews of every topic the learner has done, beside the label \"Reviews of every topic\". The count is of reviews.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld done"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Needed to go past 75% preparation" : {
+      "comment" : "Under a next step toward an exam, such as \"Take your first mock exam\"."
+    },
+    "Review every topic once" : {},
+    "Reviews of every topic" : {},
+    "Study the topics that count most" : {},
+    "Take your first mock exam" : {},
+    "Topics studied" : {},
+    "Topics you already knew" : {}
   },
   "version" : "1.0"
 }
