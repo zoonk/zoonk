@@ -188,13 +188,15 @@ describe("Page claims", () => {
     await signInAs(owner);
     const claim = { method: "dns" as const, organizationId };
 
-    for (const slug of [famous, "admin", `${page.slug}-bank`, short.slice(1)]) {
+    for (const slug of [famous, "admin", `${page.slug}-bank`, short]) {
       // oxlint-disable-next-line no-await-in-loop -- Each name is asked for by the same person.
       await expect(beginBrandClaim({ ...claim, slug })).resolves.toStrictEqual({
         status: "unrelated",
       });
     }
 
+    // Its website says the company goes by the shorter name.
+    await prisma.organization.update({ data: { name: short }, where: { id: organizationId } });
     const proof = await beginBrandClaim({ ...claim, slug: page.slug });
 
     if (proof.status !== "proof") {

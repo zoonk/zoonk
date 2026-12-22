@@ -90,56 +90,50 @@ export async function checkName({
   return match.slug === slug ? "taken" : "lookalike";
 }
 
-function namesOf(domain: string) {
+type Named = { domain: string; name: string };
+
+/**
+ * The names a website gives its company's page. A shorter one counts only when it's what the company
+ * goes by: "getacme.com" is Acme's, and "theatre.com" isn't "atre".
+ */
+function namesOf({ domain, name }: Named) {
   const { domainWithoutSuffix } = parse(domain, { allowPrivateDomains: true });
   const label = domainWithoutSuffix ?? "";
   const short = label.replaceAll(DOMAIN_AFFIX, "");
+  const goesByShort = short.length >= MIN_NAME_LENGTH && flat(toSlug(name)) === flat(short);
 
-  return {
-    own: [label, label.replaceAll("-", ""), domain.replaceAll(".", "-")],
-    short: short.length >= MIN_NAME_LENGTH && short !== label ? short : null,
-  };
+  return { label, short: goesByShort ? short : label, whole: domain.replaceAll(".", "-") };
+}
+
+function flat(slug: string) {
+  return slug.replaceAll("-", "");
 }
 
 /**
  * Whether a name comes from the website its company proved, so nobody's page sits at an address
  * people read as someone else's. Staff give any other.
  */
-export function isNameOfDomain({ domain, slug }: { domain: string; slug: string }): boolean {
-  const { own, short } = namesOf(domain);
-  return [...own, short].includes(slug);
+export function isNameOfDomain({ slug, ...company }: Named & { slug: string }): boolean {
+  const { label, short, whole } = namesOf(company);
+  return [label, flat(label), short, whole].includes(slug);
 }
 
-/**
- * The addresses someone claiming a page picks from, the one we kept for it first. A shorter one is
- * offered only when it's the name the company goes by, since "theatre.com" isn't "atre".
- */
+/** The addresses someone claiming a page picks from, the one we kept for it first. */
 export async function listPageNames({
-  domain,
-  name,
   organizationId,
   slug,
-}: {
-  domain: string;
-  name: string;
-  organizationId: string;
-  slug: string;
-}): Promise<string[]> {
-  const { own, short } = namesOf(domain);
-  const [label = "", , whole = ""] = own;
-  const goesByShort = short !== null && toSlug(name).replaceAll("-", "") === short;
+  ...company
+}: Named & { organizationId: string; slug: string }): Promise<string[]> {
+  const { label, short } = namesOf(company);
 
-  const wanted = [...new Set([slug, label, goesByShort ? short : slug])];
-
-  const free = await Promise.all(
-    [...wanted, whole].map(async (option) => ({
+  const options = await Promise.all(
+    [...new Set([slug, label, short])].map(async (option) => ({
       isFree: (await checkName({ organizationId, slug: option, tx: prisma })) === "available",
       option,
     })),
   );
 
-  const names = free.filter(({ isFree }) => isFree).map(({ option }) => option);
-  return names.length > 1 ? names.filter((option) => option !== whole || option === slug) : names;
+  return options.filter(({ isFree }) => isFree).map(({ option }) => option);
 }
 
 export async function reserveName({ domain, tx }: { domain: string; tx: TransactionClient }) {

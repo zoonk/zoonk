@@ -26,7 +26,10 @@ async function findNameProblem({ context, tx }: { context: Context; tx: Transact
     return null;
   }
 
-  if (slug !== row.organization.slug && !isNameOfDomain({ domain, slug })) {
+  if (
+    slug !== row.organization.slug &&
+    !isNameOfDomain({ domain, name: row.organization.name, slug })
+  ) {
     return "unrelated" as const;
   }
 
