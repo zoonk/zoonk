@@ -1,6 +1,7 @@
 import { type BrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { type ExploreActivityContent } from "../../library/activities/activity-templates";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
+import { MAX_BAR_LABEL } from "./page-limits";
 
 const MIN_STOPS = 3;
 const MAX_STOPS = 4;
@@ -15,16 +16,19 @@ const BAR_HEIGHT = 44;
 const EDGE = 2;
 /** An empty bar keeps a sliver, so its place never looks missing. */
 const EMPTY_WIDTH = 4;
-/** What a 14-unit label fits across the drawing. */
-const MAX_BAR_LABEL = 38;
 
 const CONTROL = "stop";
 const NUMBERS = /\p{Nd}+/gu;
 const MONEY_OR_SHARE = /[%\p{Sc}]/u;
 
+/** What a person editing the piece can put right; `other` is what its form doesn't let them do. */
+export type ExplorerMistake = "figure" | "other" | "repeat" | "still";
+
+type ExplorerProblem = { mistake: ExplorerMistake; text: string };
+
 type ExplorerResult =
   | { content: ExploreActivityContent; ok: true }
-  | { ok: false; problems: string[] };
+  | { mistake: ExplorerMistake; ok: false; problems: string[] };
 
 function changesEnough(levels: readonly number[]): boolean {
   return Math.max(...levels) - Math.min(...levels) >= MIN_VISIBLE_CHANGE;
@@ -40,32 +44,42 @@ function hasRepeats(values: readonly string[]): boolean {
 }
 
 /** What the drawing can't show, or shouldn't: a figure here would read as the company's own. */
-function listExplorerProblems(explorer: BrandExplorer): string[] {
+function listExplorerProblems(explorer: BrandExplorer): ExplorerProblem[] {
   const { bars, control, says, start, subject, title } = explorer;
   const { stops } = control;
   const labels = bars.map((bar) => bar.label);
   const levels = bars.flatMap((bar) => bar.levels);
   const words = [title, subject, control.label, ...stops, ...labels, ...says];
 
-  return [
-    (stops.length < MIN_STOPS || stops.length > MAX_STOPS) &&
-      `The control needs ${MIN_STOPS} or ${MAX_STOPS} stops`,
-    says.length !== stops.length && "Every stop needs its sentence",
-    (bars.length === 0 || bars.length > MAX_BARS) && `Draw 1 to ${MAX_BARS} bars`,
-    bars.some((bar) => bar.levels.length !== stops.length) &&
-      "Every bar needs a level at every stop",
-    levels.some((level) => !(level >= 0 && level <= 100)) && "A level runs from 0 to 100",
-    !stops[start] && "It opens on one of its stops",
-    words.some((word) => word === "") && "Every label needs words",
-    (hasRepeats(stops) || hasRepeats(labels) || hasRepeats(says)) &&
-      "Every stop, bar and sentence reads differently",
-    !bars.some((bar) => changesEnough(bar.levels)) && "No bar visibly changes",
-    labels.some((label) => label.length > MAX_BAR_LABEL) && "A bar's label doesn't fit",
-    [title, ...labels, ...says].some((word) => MONEY_OR_SHARE.test(word)) &&
-      "No prices or percentages",
-    says.some((line, stop) => statesFigure(line, stops[stop] ?? "")) &&
-      "A sentence states a figure",
-  ].filter((problem) => problem !== false);
+  const mistakes = {
+    figure: [
+      [title, ...labels, ...says].some((word) => MONEY_OR_SHARE.test(word)) &&
+        "No prices or percentages",
+      says.some((line, stop) => statesFigure(line, stops[stop] ?? "")) &&
+        "A sentence states a figure",
+    ],
+    other: [
+      (stops.length < MIN_STOPS || stops.length > MAX_STOPS) &&
+        `The control needs ${MIN_STOPS} or ${MAX_STOPS} stops`,
+      says.length !== stops.length && "Every stop needs its sentence",
+      (bars.length === 0 || bars.length > MAX_BARS) && `Draw 1 to ${MAX_BARS} bars`,
+      bars.some((bar) => bar.levels.length !== stops.length) &&
+        "Every bar needs a level at every stop",
+      levels.some((level) => !(level >= 0 && level <= 100)) && "A level runs from 0 to 100",
+      !stops[start] && "It opens on one of its stops",
+      words.some((word) => word === "") && "Every label needs words",
+      labels.some((label) => label.length > MAX_BAR_LABEL) && "A bar's label doesn't fit",
+    ],
+    repeat: [
+      (hasRepeats(stops) || hasRepeats(labels) || hasRepeats(says)) &&
+        "Every stop, bar and sentence reads differently",
+    ],
+    still: [!bars.some((bar) => changesEnough(bar.levels)) && "No bar visibly changes"],
+  };
+
+  return (["other", "repeat", "figure", "still"] as const).flatMap((mistake) =>
+    mistakes[mistake].flatMap((text) => (text ? [{ mistake, text }] : [])),
+  );
 }
 
 /** A bar's length at each stop, as a formula of the control: straight lines between the stops. */
@@ -126,9 +140,10 @@ function drawBar(params: { count: number; index: number; label: string; levels: 
  */
 export function buildExplorerActivity(explorer: BrandExplorer): ExplorerResult {
   const problems = listExplorerProblems(explorer);
+  const [first] = problems;
 
-  if (problems.length > 0) {
-    return { ok: false, problems };
+  if (first) {
+    return { mistake: first.mistake, ok: false, problems: problems.map(({ text }) => text) };
   }
 
   const { bars, control, says, start, subject, title } = explorer;
@@ -164,5 +179,9 @@ export function buildExplorerActivity(explorer: BrandExplorer): ExplorerResult {
 
   return checked.ok
     ? checked
-    : { ok: false, problems: checked.issues.map((found) => `${found.path}: ${found.message}`) };
+    : {
+        mistake: "other",
+        ok: false,
+        problems: checked.issues.map((found) => `${found.path}: ${found.message}`),
+      };
 }
