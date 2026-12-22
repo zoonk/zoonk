@@ -59468,7 +59468,7 @@
             "description": "False while the planner is building the plan"
           },
           "shareable": {
-            "description": "False when the plan has no link to share, as with a course only a company's team may open: offer no way to share it. When it's missing, the plan can be shared",
+            "description": "Whether the plan has a link anyone can open. False for a course only a company's team may open; missing means true",
             "type": "boolean"
           },
           "steering": {
