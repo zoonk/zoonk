@@ -25,10 +25,6 @@ export function newPlayWork({ parts }: Pick<PlayScore, "parts">): PlayWork {
   return { isAlong: false, listened: false, marks: parts.map(() => []), part: 0, transpose: null };
 }
 
-export function countMarks({ marks }: PlayWork): number {
-  return marks.flat().length;
-}
-
 /** The set was played to its end, whether or not its answer was sent. */
 export function isPlayedOut({
   parts,
