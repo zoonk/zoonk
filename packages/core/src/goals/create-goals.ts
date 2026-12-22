@@ -34,7 +34,7 @@ import {
   type GoalView,
 } from "./goal-contract";
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
-import { startOnInstrumentCourse } from "./instrument-goal";
+import { readDraftInstrument, startOnInstrumentCourse } from "./instrument-goal";
 import { readGoalOpening } from "./read-goal-opening";
 
 type CreateOrigin = {
@@ -196,11 +196,10 @@ type StartedDraft = { courseStart?: CourseGoalOrigin; draft: GoalDraft };
 /** Before the learner's lock is taken: writing an instrument's course can take a moment. */
 async function startInstrumentDrafts(goals: readonly GoalDraft[]): Promise<StartedDraft[] | null> {
   const started = await Promise.all(
-    goals.map(async (draft) =>
-      draft.instrument
-        ? startOnInstrumentCourse({ ...draft, instrument: draft.instrument })
-        : { draft },
-    ),
+    goals.map(async (draft) => {
+      const instrument = readDraftInstrument(draft);
+      return instrument ? startOnInstrumentCourse({ ...draft, instrument }) : { draft };
+    }),
   );
 
   return started.every((goal) => goal !== null) ? started : null;

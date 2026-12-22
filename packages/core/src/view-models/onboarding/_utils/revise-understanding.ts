@@ -107,6 +107,7 @@ function reviseInstrument({
         ...goal,
         draft: {
           ...goal.draft,
+          details: { ...goal.draft.details, playsInstrument: choice.id, subject: choice.name },
           displayName: choice.name,
           instrument: choice.id,
           title: choice.name,

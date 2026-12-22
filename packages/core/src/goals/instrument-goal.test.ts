@@ -113,6 +113,25 @@ describe("a goal to play an instrument", () => {
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
+  it("starts the instrument's course from a card whose app sends back only the details", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const { instrument, ...known } = instrumentDraft("guitar");
+
+    const created = await createPathGoals({
+      goals: [{ ...known, details: { playsInstrument: instrument } }],
+      timeZone: "UTC",
+    });
+
+    const saved = await prisma.goal.findFirstOrThrow({
+      include: { primaryCourse: true },
+      where: { userId: user.id },
+    });
+
+    expect(created).toMatchObject({ firstLesson: { status: "ready" }, status: "created" });
+    expect(saved.primaryCourse?.instrument).toBe("guitar");
+  });
+
   it("publishes one course when two learners are the first at once, and one per language", async () => {
     const input = { instrument: "trumpet", language: "tr" } as const;
 
