@@ -1,13 +1,14 @@
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
+import { readHtmlText, readStructuredData } from "../../../library/products/page-tags";
 
-const STRUCTURED_DATA =
-  /<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json\b[^>]*>(?<json>[\s\S]*?)<\/script/giu;
-
-const TAG = /<[^>]*>/gu;
 const REMOTE = "TELECOMMUTE";
 const MAX_TITLE = 160;
 const MAX_PLACE = 120;
+/** A long posting is about 10,000 characters. */
+const MAX_TEXT = 30_000;
+/** Its markup comes with it, some of it escaped twice. */
+const MAX_MARKUP = 200_000;
 
 const text = z.string().trim().min(1);
 const named = z.union([text, z.object({ name: text }).transform(({ name }) => name)]);
@@ -75,14 +76,21 @@ function isPast({ day, now }: { day: string | undefined; now: Date }): boolean {
   return !Number.isNaN(time) && time < now.getTime();
 }
 
+/** Some sites escape the description's own markup, so its words are still tags after one reading. */
+function toWords(description: string): string {
+  const words = readHtmlText({ html: description.slice(0, MAX_MARKUP), limit: MAX_MARKUP });
+
+  return words.includes("</")
+    ? readHtmlText({ html: words, limit: MAX_TEXT })
+    : words.slice(0, MAX_TEXT);
+}
+
 /**
  * The job a page says it's about in its own structured data (schema.org's JobPosting), which most
  * job sites write for search engines. Null when it has none, or more than one, as a list page does.
  */
 export function readJobPosting({ html, now }: { html: string; now: Date }): JobPosting | null {
-  const declared = [...html.matchAll(STRUCTURED_DATA)].flatMap((match) =>
-    listDeclared(parseJsonOrNull(match.groups?.json ?? "")),
-  );
+  const declared = readStructuredData(html).flatMap((json) => listDeclared(parseJsonOrNull(json)));
 
   const postings = declared.flatMap((item) => {
     const read = postingSchema.safeParse(item);
@@ -102,7 +110,7 @@ export function readJobPosting({ html, now }: { html: string; now: Date }): JobP
     isExpired: isPast({ day: lastDay, now }),
     isRemote,
     place: toPlace({ isRemote, posting }),
-    text: posting.description.replaceAll(TAG, " ").replaceAll(/\s+/gu, " ").trim(),
+    text: toWords(posting.description),
     title: posting.title,
   };
 }

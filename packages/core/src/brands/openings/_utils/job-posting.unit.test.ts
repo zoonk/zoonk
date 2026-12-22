@@ -51,6 +51,24 @@ describe(readJobPosting, () => {
     });
   });
 
+  it("reads a description whose markup was escaped", () => {
+    const description = "&lt;p&gt;You answer riders.&lt;/p&gt;";
+    const read = readJobPosting({ html: page({ ...job, description }), now });
+
+    expect(read?.text).toBe("You answer riders.");
+  });
+
+  it("reads a page of unclosed tags in one pass", () => {
+    const html = '<script type="application/ld+json">'.repeat(20_000);
+    const description = "<".repeat(150_000);
+    const started = performance.now();
+
+    readJobPosting({ html, now });
+    readJobPosting({ html: page({ ...job, description }), now });
+
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it("finds no single job on a list, a page without one or broken data", () => {
     const pages = [
       page(job, job),
