@@ -47,6 +47,11 @@ export const namedOpeningSchema = z
   .object({
     company: z.object({
       color: z.string().nullable(),
+      domain: z
+        .string()
+        .meta({
+          description: "The website it proved is its own. Show it: a company writes its own name",
+        }),
       logo: z.string().nullable(),
       name: z.string(),
       slug: z.string(),

@@ -64,16 +64,21 @@ describe(findNamedOpening, () => {
   });
 
   it("believes a name only at an address that has it", async () => {
-    const [word, titles] = [`halden${randomUUID().slice(0, 8)}`, { support: "Support Engineer" }];
+    const word = `halden${randomUUID().slice(0, 8)}`;
+    const titles = { support: "Support Engineer" };
 
-    await Promise.all([
-      company({ domain: `jobs-${word}.com`, name: word, titles }),
-      company({ domain: `${word}x.com`, name: `${word}x Bikes`, titles }),
-    ]);
+    await Promise.all(
+      [`jobs-${word}.com`, `${word}.github.io`, "halden.com"].map((domain) =>
+        company({ domain, name: word, titles }),
+      ),
+    );
 
     await expect(find(word, "support engineer")).resolves.toBeNull();
 
-    await expect(find(`${word}x Bikes`, "support engineer")).resolves.toMatchObject({
+    await company({ domain: `${word}.com`, name: word, titles });
+
+    await expect(find(word, "support engineer")).resolves.toMatchObject({
+      company: { domain: `${word}.com` },
       opening: { slug: "support" },
     });
   });

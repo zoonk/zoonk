@@ -66941,6 +66941,10 @@
                 "nullable": true,
                 "type": "string"
               },
+              "domain": {
+                "type": "string",
+                "description": "The website it proved is its own. Show it: a company writes its own name"
+              },
               "logo": {
                 "nullable": true,
                 "type": "string"
@@ -66954,6 +66958,7 @@
             },
             "required": [
               "color",
+              "domain",
               "logo",
               "name",
               "slug"

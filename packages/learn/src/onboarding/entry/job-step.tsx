@@ -12,21 +12,23 @@ const JobStepContext = createContext<DrawJob | null>(null);
 export const JobStepProvider = JobStepContext.Provider;
 
 /**
- * Someone who names a job a company lists here is offered that job's own plan first. Changing it
- * brings back the goal as we understood it.
+ * Someone who names a job a company lists here is offered that job's own plan first. Fixing it, here
+ * or from the bar, brings back the goal as we understood it.
  */
 export function JobStep({
   children,
+  editing,
   goals,
 }: {
-  children: React.ReactNode;
+  children: (step: { changing: boolean }) => React.ReactNode;
+  editing: boolean;
   goals: readonly UnderstoodGoalView[];
 }) {
   const drawJob = use(JobStepContext);
   const [changing, setChanging] = useState(false);
   const [goal] = goals;
 
-  return drawJob && goal?.job && goals.length === 1 && !changing
+  return drawJob && goal?.job && goals.length === 1 && !changing && !editing
     ? drawJob({ job: goal.job, onChange: () => setChanging(true) })
-    : children;
+    : children({ changing });
 }

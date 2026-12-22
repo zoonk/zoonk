@@ -63,7 +63,10 @@ export function JobUnderstood({
               logo={company.logo}
               name={company.name}
             />
-            {company.name}
+            <span className="flex min-w-0 flex-col">
+              {company.name}
+              <span className="text-muted-foreground text-sm font-normal">{company.domain}</span>
+            </span>
           </span>
         </Fact>
       </FactList>

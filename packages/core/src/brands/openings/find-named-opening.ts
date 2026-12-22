@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { parse } from "tldts";
 import { type NamedOpening } from "./contract";
 import { getBrandOpening, listBrandOpenings } from "./get-openings";
 
@@ -23,12 +24,12 @@ function countExtraWords(one: string, other: string): number | null {
 
 /**
  * A company writes its own name, so only its proven address says it's really theirs: “Halden Bikes”
- * at haldenbikes.com or halden.com, never at jobs-halden.com.
+ * at haldenbikes.com, never at halden.com or on a platform anyone can host on, like github.io.
  */
 function isNameOfDomain({ domain, name }: { domain: string | null; name: string }): boolean {
-  const label = toWords(domain?.split(".")[0] ?? "").join("");
-  const words = toWords(name);
-  return words.some((_, index) => words.slice(0, index + 1).join("") === label);
+  const { domainWithoutSuffix, isPrivate } = parse(domain ?? "", { allowPrivateDomains: true });
+  const label = toWords(domainWithoutSuffix ?? "").join("");
+  return label !== "" && !isPrivate && toWords(name).join("") === label;
 }
 
 /** A name isn't unique either, so one two companies share points to neither. */
@@ -48,7 +49,8 @@ async function findCompany(name: string) {
   });
 
   const theirs = companies.filter((company) => isNameOfDomain(company));
-  return theirs.length === 1 ? theirs[0] : undefined;
+  const [company] = theirs;
+  return theirs.length === 1 && company?.domain ? { ...company, domain: company.domain } : null;
 }
 
 /**
@@ -70,7 +72,7 @@ export async function findNamedOpening({
     return null;
   }
 
-  const { brandSite, logo, name, slug } = company;
+  const { brandSite, domain, logo, name, slug } = company;
   const openings = (await listBrandOpenings(slug)) ?? [];
 
   const [closest] = openings
@@ -84,6 +86,6 @@ export async function findNamedOpening({
     closest && (await getBrandOpening({ brandSlug: slug, language, openingSlug: closest.slug }));
 
   return opening?.isOpen
-    ? { company: { color: brandSite?.color ?? null, logo, name, slug }, opening }
+    ? { company: { color: brandSite?.color ?? null, domain, logo, name, slug }, opening }
     : null;
 }

@@ -156,47 +156,49 @@ export function ReadDraft({
         );
 
       return (
-        <JobStep goals={card.goals}>
-          {choice && !editing ? (
-            <DraftStart
-              actions={actions}
-              buddy={buddy}
-              card={card}
-              draft={draft}
-              error={creation.error}
-              goalLimit={goalLimit}
-              hasAccount={hasAccount}
-              isCreating={creation.isCreating}
-              onStart={create}
-              signUpHref={routes.signUp}
-            />
-          ) : (
-            <UnderstoodScreen
-              draft={card}
-              editError={draftActions.limit}
-              error={creation.error}
-              goal={draft.prompt}
-              goalLimit={goalLimit}
-              hasAccount={hasAccount}
-              isCreating={creation.isCreating}
-              material={draft}
-              materialEditor={
-                hasAccount && (
-                  <EditMaterial
-                    attach={actions.attach}
-                    disabled={creation.isCreating}
-                    onSave={onReplace}
-                    sources={draft.sources}
-                  />
-                )
-              }
-              onConfirm={() => create()}
-              onDone={choice ? onCloseCard : undefined}
-              onRevise={draftActions.revise}
-              onRewrite={onRewrite}
-              signUpHref={routes.signUp}
-            />
-          )}
+        <JobStep editing={editing} goals={card.goals}>
+          {({ changing }) =>
+            choice && !editing && !changing ? (
+              <DraftStart
+                actions={actions}
+                buddy={buddy}
+                card={card}
+                draft={draft}
+                error={creation.error}
+                goalLimit={goalLimit}
+                hasAccount={hasAccount}
+                isCreating={creation.isCreating}
+                onStart={create}
+                signUpHref={routes.signUp}
+              />
+            ) : (
+              <UnderstoodScreen
+                draft={card}
+                editError={draftActions.limit}
+                error={creation.error}
+                goal={draft.prompt}
+                goalLimit={goalLimit}
+                hasAccount={hasAccount}
+                isCreating={creation.isCreating}
+                material={draft}
+                materialEditor={
+                  hasAccount && (
+                    <EditMaterial
+                      attach={actions.attach}
+                      disabled={creation.isCreating}
+                      onSave={onReplace}
+                      sources={draft.sources}
+                    />
+                  )
+                }
+                onConfirm={() => create()}
+                onDone={choice && !changing ? onCloseCard : undefined}
+                onRevise={draftActions.revise}
+                onRewrite={onRewrite}
+                signUpHref={routes.signUp}
+              />
+            )
+          }
         </JobStep>
       );
     }
