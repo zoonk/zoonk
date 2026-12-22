@@ -5,8 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 /** One request to a company while it's read, and what the learner does with the answer. */
+@OptIn(SavedStateHandleSaveableApi::class)
 class AskViewModel(
     private val requestId: String,
     private val store: BrandRequestsStore,
@@ -40,7 +42,7 @@ class AskViewModel(
     val error get() = refused.value
 
     /** The box is back with what was sent, to change it. */
-    var changing by handle.saved(key = "changing") { false }
+    var changing by handle.saveable(key = "changing") { mutableStateOf(false) }
         private set
 
     var isRestarting by mutableStateOf(false)

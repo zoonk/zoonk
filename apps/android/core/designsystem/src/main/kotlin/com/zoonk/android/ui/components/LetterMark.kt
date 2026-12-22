@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -34,6 +35,7 @@ fun LetterMark(
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Text(
             text = letter,
+            modifier = Modifier.clearAndSetSemantics {},
             color = color,
             fontSize = with(LocalDensity.current) { (size * share).toSp() },
             style = style.copy(lineHeight = TextUnit.Unspecified),

@@ -7,13 +7,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -35,11 +37,12 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /** Stopping a company from seeing the learner, which asks first since it also unfollows it. */
+@OptIn(SavedStateHandleSaveableApi::class)
 class SharedCompaniesViewModel(
     private val brands: BrandsStore,
     handle: SavedStateHandle,
 ) : ViewModel() {
-    private var asked by handle.saved<String?>(key = "stopsSharing") { null }
+    private var asked by handle.saveable(key = "stopsSharing") { mutableStateOf<String?>(null) }
 
     val visit = Visit(onEnd = { asked = null })
 
@@ -98,7 +101,7 @@ internal fun SharedCompanyList(
                 onClick = { onStop(company.id) },
                 modifier = Modifier.semantics { contentDescription = spoken },
                 size = ButtonSize.Small,
-            ) { Text(stringResource(R.string.settings_stop_sharing)) }
+            ) { Text(stringResource(R.string.settings_stop_sharing), Modifier.clearAndSetSemantics {}) }
         }
     }
 }

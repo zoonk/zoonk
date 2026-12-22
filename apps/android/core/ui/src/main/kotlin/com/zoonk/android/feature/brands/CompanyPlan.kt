@@ -9,8 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Visit
@@ -47,12 +48,13 @@ sealed interface CompanyPlanStop {
  * Starting a plan with a company, from what the learner brought to it or from one of its jobs: [request] asks for it, and
  * a company that sees who learns with it has the learner agree first, once.
  */
+@OptIn(SavedStateHandleSaveableApi::class)
 class CompanyPlanViewModel(
     handle: SavedStateHandle,
     private val request: suspend (agreed: Boolean) -> WriteOutcome<CompanyPlanStart>,
 ) : ViewModel() {
     /** The learner is asked to accept what the company sees. */
-    var asksConsent by handle.saved(key = "asksConsent") { false }
+    var asksConsent by handle.saveable(key = "asksConsent") { mutableStateOf(false) }
         private set
 
     val visit = Visit(onEnd = { asksConsent = false })

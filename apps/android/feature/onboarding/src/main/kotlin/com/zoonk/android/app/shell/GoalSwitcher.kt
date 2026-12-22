@@ -176,7 +176,10 @@ fun GoalSwitcher(
         }
     val description =
         selected?.let {
-            stringResource(R.string.goal_switcher_current_goal, goalSpokenName(it.displayName, it.targetLanguage, it.targetRegion))
+            stringResource(
+                R.string.goal_switcher_current_goal,
+                goalSpokenName(it.displayName, it.targetLanguage, it.targetRegion, it.company?.mark),
+            )
         } ?: stringResource(unselected)
 
     Box {
