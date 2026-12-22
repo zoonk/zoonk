@@ -444,7 +444,7 @@ export const ja: LanguageWords = {
     "first-notes": {
       bridge: {
         text: "ゆっくりで大丈夫です。音が聴こえるまで待ちます。",
-        title: "画面を見やすい場所に置きましょう",
+        title: "画面を見える場所に置いてください",
       },
       canDo: "三つの音と曲の出だしを演奏する",
       newThing: {
@@ -458,7 +458,7 @@ export const ja: LanguageWords = {
     "first-sound": {
       bridge: {
         text: "ゆっくりで大丈夫です。音が聴こえるまで待ちます。",
-        title: "画面を見やすい場所に置きましょう",
+        title: "画面を見える場所に置いてください",
       },
       canDo: "長く安定した音を一つ出す",
       newThing: { text: "一度聴いてみましょう。それが目指す音です。", title: "一つの音" },

@@ -489,7 +489,7 @@ export const en: LanguageWords = {
     "first-notes": {
       bridge: {
         text: "Take your time. Zoonk waits until it hears you.",
-        title: "Put the screen where you can see it",
+        title: "Keep the screen where you can see it",
       },
       canDo: "Play three notes and the start of a tune",
       newThing: {
@@ -503,7 +503,7 @@ export const en: LanguageWords = {
     "first-sound": {
       bridge: {
         text: "Take your time. Zoonk waits until it hears you.",
-        title: "Put the screen where you can see it",
+        title: "Keep the screen where you can see it",
       },
       canDo: "Make one long, steady sound",
       newThing: { text: "Listen to it once. That’s the sound to aim for.", title: "One note" },

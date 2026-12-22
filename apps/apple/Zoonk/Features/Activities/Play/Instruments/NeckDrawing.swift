@@ -20,6 +20,8 @@ struct NeckDrawing: View {
   }
 
   private static let barreWidth = 38.0
+  /// Stops short of the string's name.
+  private static let openLight = 25.0
 
   let strings: [PlayDrawing.OpenString]
   let hasFrets: Bool
@@ -104,8 +106,7 @@ struct NeckDrawing: View {
       }
 
       if press.fret == 0 {
-        pen.light(
-          at: CGPoint(x: layout.openX, y: y), radius: Self.openRing(isChord: isChord).radius)
+        pen.light(at: CGPoint(x: layout.openX, y: y), radius: Self.openLight, room: 0)
       } else if !barres.contains(where: { $0.finger == press.finger }) {
         pen.light(at: CGPoint(x: layout.x(press.fret), y: y))
       }

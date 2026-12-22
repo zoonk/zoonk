@@ -19,6 +19,8 @@ const CROSS = 6;
 const BARRE_WIDTH = 38;
 const LABEL_SIZE = 16;
 const HINT_ROOM = 7;
+/** Stops short of the string's name. */
+const OPEN_HINT_RADIUS = 25;
 
 function Board({ layout }: { layout: NeckLayout }) {
   const { bottom, firstFret, guides, hasFrets, nutX, top } = layout;
@@ -181,7 +183,7 @@ function NeckHint({
               />
             )}
             {press.fret === 0 && (
-              <HintGlow radius={(isChord ? OPEN.chord : OPEN.lone).radius} x={layout.openX} y={y} />
+              <circle className={HINT_CLASS} cx={layout.openX} cy={y} r={OPEN_HINT_RADIUS} />
             )}
             {press.fret > 0 && !isUnderBarre && <HintGlow x={layout.xOf(press.fret)} y={y} />}
           </g>
