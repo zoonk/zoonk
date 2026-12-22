@@ -146,7 +146,7 @@ function NavigationRoot({ ...props }: React.ComponentProps<"nav">) {
  * when tapped before the page hydrates) takes the mark at once.
  */
 const TAB_ITEM_CLASS =
-  "focus-visible:ring-ring/50 text-muted-foreground hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground has-data-link-pending:bg-muted has-data-link-pending:text-foreground data-held:bg-muted data-held:text-foreground press font-medium outline-none focus-visible:ring-[3px]";
+  "focus-visible:ring-ring/50 text-muted-foreground hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground has-data-link-pending:bg-muted has-data-link-pending:text-foreground data-held:bg-muted data-held:text-foreground picked:forced-fill press font-medium outline-none focus-visible:ring-[3px]";
 
 /**
  * Every item shares the bar's rows (room above, icon, title, room below), so the icons stay on one
@@ -168,7 +168,7 @@ const SIDE_TAB_ITEM_CLASS = cn(
 );
 
 const PENDING_NAVIGATION_CLASS =
-  "[&:has([data-link-pending])_[aria-current=page]]:bg-transparent [&:has([data-link-pending])_[aria-current=page]]:text-muted-foreground [&:has(a[data-held])_[aria-current=page]:not([data-held])]:bg-transparent [&:has(a[data-held])_[aria-current=page]:not([data-held])]:text-muted-foreground";
+  "[&:has([data-link-pending])_[aria-current=page]]:bg-transparent! [&:has([data-link-pending])_[aria-current=page]]:text-muted-foreground! [&:has(a[data-held])_[aria-current=page]:not([data-held])]:bg-transparent! [&:has(a[data-held])_[aria-current=page]:not([data-held])]:text-muted-foreground!";
 
 function SideTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { tab: LearnTab }) {
   const routes = useLearnRoutes();

@@ -1,4 +1,20 @@
-# Testing an instruction change
+# Writing and testing instructions
+
+What an instruction file holds, and how to check a change to one before you keep it. The root file's [two rules](../../AGENTS.md#maintaining-these-instructions) come first: a tool that catches the mistake beats a sentence, and a decision made in a task is recorded in the repository.
+
+## Writing one
+
+- **Say a rule once, plainly, with its reason.** Current models follow instructions closely, so capitals, "be careful" or "double-check" lines, scripted steps and required hand-offs make them over-apply a rule and spend turns on it. When an agent's work looks rushed, raise its reasoning effort ([models](models.md)) instead of adding emphasis.
+- **Keep only what the code can't show:** Zoonk-specific rules, product decisions and gotchas, never advice a strong model follows unprompted, history or the example that prompted a rule.
+- **One home per rule, one subject per file;** link instead of restating. The root file loads in every session and every subagent, so it holds only principles, rules every task needs and the index; a procedure or one area's rules go in the file the index points at. A skill's description says when to use it, and its `SKILL.md` holds only what every task that opens it needs.
+- Write for any contributor on any OS and harness: no personal names, paths or memory. Name the outcome and prefer the harness's tool for it when it has one, such as T3 Code's pull request, CI and device tools.
+- When you move a section, update what points at it (`git grep -n -e AGENTS.md -e .agents/`). `.agents/skills` is the source of truth, symlinked from `.claude/skills`; `pnpm agent-rules:check` holds sizes, links and symlinks.
+
+## When a new model generation becomes the default
+
+Re-test the rules written for the older one and drop what it no longer needs. Read the maker's guide for the model as claims to check here: measure what our own sessions do first (which checks they run and repeat, how much of these files they read, how many agents they start), since a habit a guide warns about may not show up here, and a rule added for it costs every task.
+
+## Testing a change
 
 A rule that reads well isn't evidence: run agents on the old and new text and compare what they make and what it cost them.
 

@@ -12,7 +12,10 @@ export function Meter({
   return (
     <Element
       aria-hidden="true"
-      className={cn("bg-surface-3 rounded-meter block h-1.5 overflow-hidden", className)}
+      className={cn(
+        "bg-surface-3 rounded-meter block h-1.5 overflow-hidden forced-color-adjust-none",
+        className,
+      )}
       data-slot="meter"
       {...props}
     />
@@ -63,7 +66,10 @@ export function MeterPart({
 }: React.HTMLAttributes<HTMLElement> & { as?: MeterElement; weight?: number }) {
   return (
     <Element
-      className={cn("bg-surface-3 rounded-meter block h-full min-w-1 basis-0", className)}
+      className={cn(
+        "bg-surface-3 rounded-meter block h-full min-w-1 basis-0 forced-color-adjust-none",
+        className,
+      )}
       data-slot="meter-part"
       style={{ ...style, flexGrow: Math.max(0, weight) }}
       {...props}
