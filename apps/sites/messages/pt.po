@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+#: src/components/company-home.tsx
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr ""
+
 #: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
