@@ -313,7 +313,7 @@ fun GoalSetupScreen(
                         previousAnswer = if (questionBack && !vm.answerPending) ({ vm.back() }) else null,
                         supportingPane = fold == null && (testing == null || bookFold == null),
                         foldAside = testing?.asking == null,
-                        aside = { view?.let { PlanSoFar(it.goal) } },
+                        aside = { view?.let { PlanSoFar(it.goal, it.instrument) } },
                         failure = setupFailure(vm, step, onReportAnswers),
                     ),
                 LocalStepPressGuard provides stepGuard,
@@ -421,7 +421,7 @@ private fun ColumnScope.SetupStep(
                 SetupContent {
                     val buddy = LocalOwnBuddy.current
                     val name = buddyName(BuddyKind.of(buddy?.kind?.value ?: BuddyKind.Zu.key), buddy?.name)
-                    GuideOverview(subject, view.guide, guideWhy(view.goal.kind.value, name))
+                    GuideOverview(subject, view.guide, guideWhy(view.goal.kind.value, name), view.instrument)
                     GuideActions(
                         view.guide,
                         busy = GuideChoice.LessonFirst.takeIf { vm.puttingOff },
@@ -583,7 +583,14 @@ private fun ColumnScope.QuestionStep(
             if (view.examSubjects.size > 1) {
                 SubjectsLevelStep(subject, view.examSubjects, openingKnownSubjects(given, details), pending, vm::answer)
             } else {
-                LevelStep(subject, openingLevel(given, view.goal), view.quickTestMinutes.toInt(), pending, vm::answer)
+                LevelStep(
+                    subject,
+                    openingLevel(given, view.goal),
+                    view.quickTestMinutes.toInt(),
+                    pending,
+                    vm::answer,
+                    view.instrument,
+                )
             }
         }
 

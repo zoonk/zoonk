@@ -822,6 +822,8 @@ private fun ColumnScope.DraftContent(
                 error = vm.creationError,
                 waitlist = vm.waitlist,
                 isJoining = vm.isJoining,
+                choices = understanding.value.instrumentChoices,
+                onPick = { vm.create(instrumentInput(draft, it, language), GoalOpens.Setup) },
                 onStartMusicianship = { vm.create(musicianshipInput(draft, instrument, title, subject, language), GoalOpens.Setup) },
                 onJoinWaitlist = { vm.joinWaitlist(instrument, language) },
                 onCreateAccount = actions.createAccount,
