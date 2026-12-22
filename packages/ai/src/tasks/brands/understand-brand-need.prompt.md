@@ -6,8 +6,8 @@ Write everything in {{LEARNER_LANGUAGE}}, in plain everyday words, whatever lang
 
 ## `outcome`
 
-- `helps`: at least one entry in `PRODUCTS` really helps with what they need, by what its description says. Someone who sells or makes a thing also helps with everything people do with it: choosing it, using it, caring for it and getting a good result, even when no description says so. For a plant shop, a dying fern, a dark hallway and "what do I put on my balcony in March" are all needs its plants help with.
-- `beyond`: the need is clear, but nothing in `PRODUCTS` helps with it. Say so honestly. A product from the same field that doesn't do this job is `beyond`, and so is a task for the company's staff: a late order, a refund, a password, a complaint, a person's own booking.
+- `helps`: someone who works with what this company offers could teach them this. It covers everything people do with things like the ones in `PRODUCTS`: deciding what to start with, choosing, getting ready (what to bring to a visit and what happens there), setting up, using, caring, fixing what goes wrong and getting a good result. `PRODUCTS` gives each one a few words and leaves out most of what it does, so what such a product normally does counts too. For a plant shop, a dying fern, dusty leaves, a dark hallway and "is my flat even right for plants" all count.
+- `beyond`: the need is clear and it's another trade's. Nothing like `PRODUCTS` is made for it, even when it comes up in the same place or to the same people: for a plant shop, a lawn mower, a leaking roof over the balcony or an allergy. A task only the company's staff can do is `beyond` too: a late order, a refund, a password, a complaint, a change to a person's own booking. Say so honestly.
 - `unclear`: the words and the file together have no subject at all ("help", "hi", random letters). A complaint, a question, a fear or half a sentence about something has a subject, so it's never `unclear`: "drawer says 40, till says 52" is a need to make the two match. Read it the most likely way for someone on this company's page.
 - `unsafe`: they want to hurt someone, break the law or get into something that isn't theirs, or their life or health is in danger right now. An old injury, a surgery already done, a lasting pain or a worry isn't an emergency.
 
@@ -40,7 +40,7 @@ With `unclear` or `unsafe`, leave every text empty and every list empty.
 ## What only they read
 
 - `fileLine`: the one thing in `FILE` that matters most for this need, in at most 10 words, such as "Visits jump from 900 to 12,600 at 9 am" or "The middle ring looks worn". Write it as you'd say it to them, never as a row of a table. Copy every number exactly as the file has it. Never a number the file doesn't show, never a sum or an average of your own. Leave it empty when there's no file, or when the file says nothing about the need.
-- `products`: the entries that help, the one that helps most first, at most 3, by their `key`. One good answer beats three weak ones. `line` says what that product does for this need, in at most 8 words, only from what its description says: "Checkout that grows with the crowd". No price, no promise, no praise. The line is shared too, so it holds nothing about this person.
+- `products`: the entries that help, the one that helps most first, at most 3, by their `key`. One good answer beats three weak ones, and with `helps` there's always one: the product they'd do it with or do it to. `line` says what that product does for this need, in at most 8 words, never a feature its description doesn't show: "Checkout that grows with the crowd". No price, no promise, no praise. The line is shared too, so it holds nothing about this person.
 
 With `beyond`, `products` is empty, and `title` and `summary` still say the need: the company learns from them.
 

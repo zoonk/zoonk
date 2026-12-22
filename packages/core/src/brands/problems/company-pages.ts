@@ -8,6 +8,8 @@ import {
   toMaterialPages,
 } from "../../library/sources/material-pages";
 import { type SourceTopic, toSourceTitle } from "../../library/sources/source-contract";
+import { CULTURE_DOCUMENT } from "./_utils/asked";
+import { getAnswerChapterKey } from "./answer-chapter";
 
 const MAX_COMPANY_SOURCES = 60;
 const MAX_ANSWER_CHARACTERS = 20_000;
@@ -114,6 +116,60 @@ export async function loadAnswerPages(input: {
   return pages.length > 0 ? formatMaterialPages(pages) : "";
 }
 
+const MAX_CULTURE_CHARACTERS = 20_000;
+const MAX_POSTING_CHARACTERS = 12_000;
+
+/** Answers with no problem behind them: a job, and how the company works. */
+const COMPANY_ANSWERS = ["culture", "opening"] as const;
+
+/** What the company published about how it works, and nothing about its products. */
+export async function loadCulturePages(organizationId: string): Promise<string> {
+  const sources = await prisma.source.findMany({
+    orderBy: { createdAt: "asc" },
+    take: MAX_COMPANY_SOURCES,
+    where: {
+      brandDocuments: { some: { document: { ...CULTURE_DOCUMENT, organizationId } } },
+      extractedText: { not: null },
+      replacedById: null,
+      visibility: "public",
+    },
+  });
+
+  return sources
+    .map((source) => `# ${source.title}\n${source.extractedText ?? ""}`)
+    .join("\n\n")
+    .slice(0, MAX_CULTURE_CHARACTERS);
+}
+
+/** What a job's writer reads: the posting's own text and everything the company makes. */
+export async function loadOpeningMaterial(openingId: string) {
+  const opening = await prisma.brandOpening.findUniqueOrThrow({
+    include: { organization: true, source: { select: { extractedText: true } } },
+    where: { id: openingId },
+  });
+
+  const { organizationId, title } = opening;
+
+  const products = await prisma.product.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { archivedAt: null, organizationId },
+  });
+
+  const posting = (opening.source?.extractedText ?? title).slice(0, MAX_POSTING_CHARACTERS);
+
+  return {
+    company: opening.organization.name,
+    pages: await loadAnswerPages({
+      organizationId,
+      productIds: products.map((product) => product.id),
+      query: `${title} ${posting}`,
+    }),
+    posting,
+    products: products.map(({ description, name }) => ({ line: description, name })),
+    title,
+  };
+}
+
 /** The company whose problem or person a course answers, and what helps; null for any other course. */
 export async function findAnsweringCompany(
   courseId: string,
@@ -131,6 +187,22 @@ export async function findAnsweringCompany(
       organizationId: problem.organizationId,
       productIds: problem.products.map((product) => product.productId),
     };
+  }
+
+  // Only a course the company owns, written as one of its own answers, reads its pages.
+  const answer = await prisma.chapter.findFirst({
+    select: { homeCourse: { select: { organizationId: true } } },
+    where: {
+      OR: COMPANY_ANSWERS.map((kind) => ({
+        identityKey: { startsWith: getAnswerChapterKey({ id: "", kind, language: "" }) },
+      })),
+      homeCourseId: courseId,
+      organizationId: { not: null },
+    },
+  });
+
+  if (answer?.homeCourse?.organizationId) {
+    return { organizationId: answer.homeCourse.organizationId, productIds: [] };
   }
 
   // A plan that's one person's alone has no problem; its goal still names the company.

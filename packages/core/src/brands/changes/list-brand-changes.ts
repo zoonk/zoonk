@@ -4,6 +4,7 @@ import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } fro
 import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
   type ChangedWords,
@@ -20,6 +21,8 @@ export type BrandChangeRow = {
   at: Date;
   /** Null for a change Zoonk's staff made to a wrong fact. */
   batchId: string | null;
+  /** Some of it is live and can go back to what it was. */
+  canUndo: boolean;
   /** Everything it changed, by name; null for the page or the company's own details. */
   changed: { title: string | null; unit: ContentFixUnit }[];
   decider: string | null;
@@ -159,6 +162,10 @@ export async function listBrandChanges({
       {
         at: first.decidedAt ?? first.createdAt,
         batchId: isStaff ? null : batchId,
+        canUndo:
+          !isStaff &&
+          canGoBack(stored) &&
+          batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,

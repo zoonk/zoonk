@@ -21,7 +21,7 @@ import { LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DaysLeft } from "../_components/days-left";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
+import { GoalCompanyName, GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type WaitingGoal, WaitingOption } from "./goal-menu-row";
 import { type GoalRoom } from "./goal-room";
 import { hasNothingToSwitch } from "./goal-switch-options";
@@ -68,6 +68,7 @@ function GoalOption({ goal }: { goal: SwitcherGoal }) {
         <span>
           {goal.displayName}
           <GoalCountryName goal={goal} />
+          <GoalCompanyName goal={goal} />
         </span>
         {line && (
           <span className="text-muted-foreground text-2xs font-mono tabular-nums">{line}</span>

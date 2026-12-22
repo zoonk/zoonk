@@ -24,7 +24,17 @@ export type RequestOutcome =
   | { sourceIds: string[]; status: "materialUnavailable" }
   | Refusal;
 
-export type PlanOutcome = Refusal | { goalId: string; status: "started" };
+export type PlanOutcome =
+  | Refusal
+  | { companySlug: string; status: "consentNeeded" }
+  | { goalId: string; status: "started" };
+
+/** The company whose notice the person hasn't accepted, when that's what stopped the plan. */
+function readMissingConsent(body: unknown): string | null {
+  const error = isJsonObject(body) ? body.error : null;
+  const details = isJsonObject(error) ? error.details : null;
+  return getString(error, "code") === "CONSENT_NEEDED" ? getString(details, "brandSlug") : null;
+}
 
 function readMissingMaterial(body: unknown): string[] | null {
   const error = isJsonObject(body) ? body.error : null;
@@ -114,7 +124,8 @@ export async function startCompanyPlanAction(requestId: string): Promise<PlanOut
   const response = await postAsLearner({ path: `/v1/brand-requests/${requestId}/goals` });
 
   if (!response.ok) {
-    return toRefusal(response);
+    const companySlug = readMissingConsent(response.json);
+    return companySlug ? { companySlug, status: "consentNeeded" } : toRefusal(response);
   }
 
   const goalId = getString(response.json, "goalId");

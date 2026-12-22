@@ -57,6 +57,7 @@ function getSubscriptionChanges(subscription: Subscription | null): Date[] {
 }
 
 export function getNextChangeAt({
+  companyReturns,
   deadlineTimeZones,
   localDate,
   now,
@@ -64,6 +65,8 @@ export function getNextChangeAt({
   subscription,
   timeZone,
 }: {
+  /** Epoch milliseconds when companies pay for lessons again. */
+  companyReturns: readonly number[];
   deadlineTimeZones: readonly string[];
   localDate: Date;
   now: Date;
@@ -90,8 +93,7 @@ export function getNextChangeAt({
     ...getSubscriptionChanges(subscription),
   ]
     .filter((date): date is Date => date !== null)
-    .map((date) => date.getTime())
-    .filter((time) => time > now.getTime());
+    .map((date) => date.getTime());
 
-  return Math.min(...times);
+  return Math.min(...[...times, ...companyReturns].filter((time) => time > now.getTime()));
 }

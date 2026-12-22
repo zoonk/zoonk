@@ -19,6 +19,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
       products: t("Products"),
     },
     moved: t({ description: "Beside an item whose place in a list changes.", message: "Moved" }),
+    newChapter: t("New chapter"),
     noLongerRight: t("No longer a right answer"),
     nowRight: t("Now a right answer"),
     parts: {
@@ -53,6 +54,9 @@ export async function getReviewWords(): Promise<ReviewWords> {
       removed: t("This will be removed."),
       restored: t("This comes back."),
     },
+    release: t({ description: "A new version of a company's product.", message: "New release" }),
+    replacesEdit: t("You edited this lesson. Your changes will be replaced."),
+    rewrites: t("Lessons to write again"),
     right: t("Right answer"),
     screens: { added: t("New"), changed: t("Changed"), removed: t("Removed") },
     units: {

@@ -54,7 +54,15 @@ export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
   }
 
   const local = readEnvironment(resolve(directory, `.env.${mode}.local`));
-  return withRunApi({ ...defaults, ...local, ...pairDatabaseUrls(local, defaults) });
+
+  return withRunApi({
+    // An app's own `.env` names its development address, which a build would bake in: as in CI, a
+    // server's address is the port it listens on.
+    ...(mode === "e2e" && { NEXT_PUBLIC_APP_DOMAIN: "" }),
+    ...defaults,
+    ...local,
+    ...pairDatabaseUrls(local, defaults),
+  });
 }
 
 export const TEST_RUN_DATABASE_MARKER = "_run_";

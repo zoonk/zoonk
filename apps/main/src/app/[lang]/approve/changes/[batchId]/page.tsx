@@ -28,9 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Review({ params }: Props) {
   const { batchId } = await params;
   const [review, session] = await Promise.all([getBrandChangeReview({ batchId }), getSession()]);
+  const locale = await getAppLocale();
 
   if (review.status === "unauthorized") {
-    const locale = await getAppLocale();
     redirect({ href: loginHref({ locale, next: `/approve/changes/${batchId}` }), locale });
   }
 
@@ -40,7 +40,7 @@ async function Review({ params }: Props) {
 
   const [t, title] = await Promise.all([getExtracted(), getReviewTitle(review)]);
 
-  const { canApprove, changes, company, finishing, hasPasskey, reason, returnTo } = review;
+  const { canApprove, company, finishing, hasPasskey, reason } = review;
 
   const content = (
     <>
@@ -48,7 +48,7 @@ async function Review({ params }: Props) {
         <ProposedBy {...review} />
         {reason && <p className="wrap-anywhere">{reason}</p>}
       </ApprovalHeading>
-      <ReviewedChanges changes={changes} />
+      <ReviewedChanges {...review} />
     </>
   );
 
@@ -56,7 +56,7 @@ async function Review({ params }: Props) {
     <AccountFrame className="max-w-134" person={session.user}>
       {canApprove && (review.waitingIds.length > 0 || finishing) ? (
         <ChangeDecision
-          cancelHref={returnTo}
+          cancelHref={review.returnTo}
           hasPasskey={hasPasskey}
           person={session.user}
           target={{
@@ -74,7 +74,7 @@ async function Review({ params }: Props) {
           {content}
           <PendingLink
             className={buttonVariants({ size: "lg", variant: "outline" })}
-            href={returnTo}
+            href={review.returnTo}
           >
             {t("Done")}
           </PendingLink>

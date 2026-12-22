@@ -31,10 +31,11 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # The companies' site (brands.zoonk.com)
 
-A company types its website here and gets its page. Two static pages, Home and Pricing, in every app language, English at the root. It has no database, no session and no `core`.
+A company types its website here and gets its page. Three static pages, Home, Pricing and Terms, in every app language, English at the root. It has no database, no session and no `core`.
 
 - **Drawn with the public site's kit** ([public site](../../.agents/skills/zoonk-design/references/public-site.md)). A piece both sites draw goes in `@zoonk/ui`; `brands.css` holds only what this site alone has.
 - **No real company appears** before it agrees to. The examples are the made-up ones in `src/lib/stand-ins.ts`.
+- **What a company agrees to** is `src/app/[lang]/terms/<code>.mdx`. Each sentence is true of the code, so a change to who sees people, what a tool reads, billing or canceling updates it and zoonk.com's privacy policy and terms.
 - **Prices and their words come from `@zoonk/brand-prices`.** Never write an amount in a page. "AI usage" is an estimate for a new lesson, always "about".
 - **The box sends the website to this app's own server** (`make-page-action.ts`), which checks BotID and asks the API's `POST /internal/brand-pages` (`{ website, locale }` → `{ url }`, 400 for a website it refuses) with `BRAND_PAGES_SECRET`. The browser opens the address that comes back.
 - **To try the box without the API,** run `BRAND_PAGES_SECRET=local node e2e/fake-api.mts` here, and `BRAND_PAGES_SECRET=local NEXT_PUBLIC_API_URL=http://localhost:4391 pnpm dev:direct` beside it. `down.example` fails and `refused.example` is refused.

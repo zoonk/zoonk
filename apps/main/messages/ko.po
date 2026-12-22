@@ -1735,9 +1735,10 @@ msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
 msgstr ""
 
+#. Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xmrv2_"
-msgid "You’ll pay on the next page."
+msgctxt "sREtPZ"
+msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx

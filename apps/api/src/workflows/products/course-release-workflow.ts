@@ -3,20 +3,17 @@ import { type CourseReleaseState } from "@zoonk/core/library/products/course-rel
 import { chunk } from "@zoonk/utils/chunk";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { start } from "workflow/api";
-import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
+import { startApprovedRewrites } from "../lessons/start-approved-rewrites";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { type ReleaseRun, moveCourse } from "./move-course";
 import {
-  advanceCourseReleaseStep,
   compareReleaseStep,
-  findWhatsNewChapterStep,
   loadCourseReleaseStep,
   loadReleaseComparisonStep,
-  outlineWhatsNewChapterStep,
+  proposeCourseReleaseStep,
   recordUncomparableReleaseStep,
   refreshReleasePagesStep,
-  saveWhatsNewChapterStep,
-  saveWhatsNewSkillsStep,
 } from "./steps/course-release-steps";
 
 /** The most lessons `flaggedContentWorkflow` prepares in one run. */
@@ -27,8 +24,6 @@ const REWRITE_WAIT = "30m";
 const MAX_REWRITE_WAITS = 12;
 
 type Behind = Extract<CourseReleaseState, { status: "behind" }>;
-
-type ReleaseRun = { courseId: string; workflowRunId: string };
 
 type Comparison = Awaited<ReturnType<typeof compareReleaseStep>>;
 
@@ -51,71 +46,6 @@ async function startRewrites(flagIds: readonly string[]): Promise<void> {
   const batches = chunk(flagIds, FLAGS_PER_REWRITE);
 
   await Promise.all(batches.map((batch) => start(flaggedContentWorkflow, [{ flagIds: batch }])));
-}
-
-/** When the model can't outline the chapter, the course moves without it. */
-async function writeWhatsNewChapter({
-  courseId,
-  provenance,
-  releaseId,
-  whatsNew,
-  workflowRunId,
-}: ReleaseRun & Parameters<typeof saveWhatsNewSkillsStep>[0]): Promise<void> {
-  const skills = await saveWhatsNewSkillsStep({ courseId, provenance, releaseId, whatsNew });
-
-  const outline = await outlineWhatsNewChapterStep({
-    courseId,
-    skills,
-    whatsNew,
-    workflowRunId,
-  }).catch((error: unknown) => {
-    if (isUnusableOutput(error)) {
-      return null;
-    }
-
-    throw error;
-  });
-
-  if (!outline) {
-    return;
-  }
-
-  await deliverCourseContent(
-    saveWhatsNewChapterStep({
-      chapter: outline.chapter,
-      courseId,
-      level: whatsNew.level,
-      provenance: outline.provenance,
-      releaseId,
-      skills,
-      workflowRunId,
-    }),
-  );
-}
-
-/**
- * Before the course moves, so a failure a later run can fix leaves it behind and the next run does
- * it again; that run keeps the chapter an earlier one saved instead of writing another.
- */
-async function addWhatsNew({
-  comparison,
-  courseId,
-  state,
-  workflowRunId,
-}: ReleaseRun & { comparison: Comparison; state: Behind }): Promise<void> {
-  const { provenance, whatsNew } = comparison;
-
-  if (!whatsNew) {
-    return;
-  }
-
-  const releaseId = state.toReleaseId;
-
-  if (await findWhatsNewChapterStep({ courseId, releaseId })) {
-    return;
-  }
-
-  await writeWhatsNewChapter({ courseId, provenance, releaseId, whatsNew, workflowRunId });
 }
 
 /**
@@ -149,11 +79,13 @@ async function compareRelease({
   );
 }
 
-/** `moved` when the course moved meanwhile. */
+/** `moved` when the course moved meanwhile, `awaitingApproval` when its company decides first. */
 async function applyRelease({
   state,
   ...run
-}: ReleaseRun & { state: Behind }): Promise<"advanced" | "moved" | "uncomparable"> {
+}: ReleaseRun & { state: Behind }): Promise<
+  "advanced" | "awaitingApproval" | "moved" | "uncomparable"
+> {
   await refreshReleasePagesStep(state.pageSourceIds);
 
   const comparison = await compareRelease({ ...run, state });
@@ -162,14 +94,20 @@ async function applyRelease({
     return comparison;
   }
 
-  // A course that taught no release has none to tell what's new against: it only gets its rewrites.
-  if (comparison && state.fromReleaseId) {
-    await addWhatsNew({ ...run, comparison, state });
+  if (comparison && state.asks) {
+    const asked = await proposeCourseReleaseStep({
+      ...state,
+      comparison,
+      courseId: run.courseId,
+      organizationId: state.asks,
+    });
+
+    if (asked.status === "proposed") {
+      return "awaitingApproval";
+    }
   }
 
-  const flagIds = await deliverCourseContent(
-    advanceCourseReleaseStep({ comparison, courseId: run.courseId, state }),
-  );
+  const flagIds = await moveCourse({ ...run, comparison, state });
 
   if (!flagIds) {
     return "moved";
@@ -183,7 +121,8 @@ async function applyRelease({
  * Moves a product's main course to its current release, one release at a time: one comparison of
  * the release notes with the course's lessons, a "What's new" chapter added to the course, then
  * the move itself, with the changed lessons rewritten in place. System work no learner waits on;
- * one run per course (`startCourseReleases`).
+ * one run per course (`startCourseReleases`). A subscribed company's course only moves once an
+ * admin approved it (`approvedRewritesWorkflow`).
  */
 export async function courseReleaseWorkflow({
   courseId,
@@ -200,13 +139,17 @@ export async function courseReleaseWorkflow({
       const applied = previous?.releasesApplied ?? 0;
       const state = await waitForRewrites(courseId);
 
+      if (state.status === "approved") {
+        await startApprovedRewrites(state.batchId);
+      }
+
       if (state.status !== "behind") {
         return { releasesApplied: applied, status: state.status };
       }
 
       const outcome = await applyRelease({ courseId, state, workflowRunId });
 
-      if (outcome === "uncomparable") {
+      if (outcome === "uncomparable" || outcome === "awaitingApproval") {
         return { releasesApplied: applied, status: outcome };
       }
 

@@ -146,6 +146,11 @@ msgid "Moved"
 msgstr ""
 
 #: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "y1w0x6"
 msgid "No longer a right answer"
 msgstr ""
@@ -290,6 +295,22 @@ msgctxt "1gXi-U"
 msgid "This comes back."
 msgstr ""
 
+#. A new version of a company's product.
+#: src/brands/review-words.ts
+msgctxt "cto4CV"
+msgid "New release"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "TzyASJ"
+msgid "You edited this lesson. Your changes will be replaced."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "rVVNoq"
+msgid "Lessons to write again"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "_g2zOj"
 msgid "Right answer"
@@ -361,13 +382,23 @@ msgid "Words in this lesson"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
-msgctxt "GhFAjd"
-msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
+msgctxt "S5z22-"
+msgid "Update your course to {release}?"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "C9MorO"
+msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
 msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GhFAjd"
+msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
@@ -378,6 +409,11 @@ msgstr ""
 #: src/brands/reviewed-changes.tsx
 msgctxt "FXibMW"
 msgid "Drawing the pictures"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "Epw0CD"
+msgid "Approved. The new lessons are on their way"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
@@ -411,6 +447,11 @@ msgid "Proposed by {name}"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
+msgctxt "2Nr7N0"
+msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
 msgctxt "w7tf2z"
 msgid "Published"
 msgstr ""
@@ -421,13 +462,18 @@ msgid "Turned down"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
-msgctxt "2Nr7N0"
-msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgctxt "J2RR_D"
+msgid "Taken back"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
-msgctxt "J2RR_D"
-msgid "Taken back"
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "NLI2h5"
+msgid "Your monthly limit is full, so they wait until there’s room."
 msgstr ""
 
 #: src/buddy/buddy-layout.tsx
