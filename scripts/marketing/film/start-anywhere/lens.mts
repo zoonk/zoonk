@@ -80,7 +80,7 @@ export function travel(beat: number, touches: readonly Touch[], quick = 0.8): Sp
     return from ?? { x: 0, y: 0 };
   }
 
-  const part = ramp(beat, Math.max(from.at + 0.08, to.at - quick), to.at);
+  const part = ramp(beat, Math.max(Math.min(from.at + 0.08, to.at - 0.02), to.at - quick), to.at);
   return { x: mix(from.x, to.x, part), y: mix(from.y, to.y, part) };
 }
 

@@ -4,6 +4,7 @@ import { type Lang, type Layer, type Moment } from "../../stage.mts";
 import { clamp, mix, ramp } from "../../start-anywhere/camera.mts";
 import { type Lens, type Spot, panel, piece } from "../../start-anywhere/lens.mts";
 import { BEATS } from "./beats.mts";
+import { DRAG, dragged } from "./triangle.mts";
 
 type Box = { height: number; width: number; x: number; y: number };
 type Put = Box & { id: string; name: string };
@@ -86,13 +87,28 @@ function verdict(
 const scale: Lesson = {
   ...BEATS.scale,
   layers(now, lens) {
-    const { beat, pick } = now;
+    const { beat, lang, pick } = now;
     const size = pick(...scale.size);
     const put = set(now, lens, size);
     const { split, taps } = BEATS.scale;
     const done = beat >= split;
     const step = done ? taps.length + 1 : passed(beat, taps);
-    const offered = beat >= (taps.at(-1) ?? 0) && !done;
+
+    const controls = () => {
+      // Once it's solved there's nothing left to press.
+      if (done) {
+        return [];
+      }
+
+      if (beat < (taps.at(-1) ?? 0)) {
+        return [
+          put.show({ height: 67, id: "keys", name: `keys-${step}`, width: 296, x: -148, y: 104 }),
+        ];
+      }
+
+      const [width, height] = { en: [279, 45] as const, pt: [296, 59] as const }[lang];
+      return [put.show({ height, id: "split", name: "split", width, x: width / -2, y: 112 })];
+    };
 
     return [
       put.back(APP),
@@ -106,20 +122,7 @@ const scale: Lesson = {
       }),
       put.block("scale-card", { height: 316, width: 328, x: -164, y: -126 }, CARD, 18),
       put.show({ height: 217, id: "scale", name: `scale-${step}`, width: 308, x: -154, y: -118 }),
-      ...(offered
-        ? [
-            put.show({
-              height: now.lang === "en" ? 45 : 59,
-              id: "split",
-              name: "split",
-              width: now.lang === "en" ? 279 : 296,
-              x: now.lang === "en" ? -139.5 : -148,
-              y: 112,
-            }),
-          ]
-        : [
-            put.show({ height: 67, id: "keys", name: `keys-${step}`, width: 296, x: -148, y: 104 }),
-          ]),
+      ...controls(),
     ];
   },
   rest: { x: 0, y: 186 },
@@ -130,7 +133,7 @@ const scale: Lesson = {
     return [
       ...BEATS.scale.taps.map((at, index) => ({ at, x: (keys[index] ?? 0) + 16, y: 164 })),
       { at: BEATS.scale.split, x: 104, y: 152 },
-      { at: BEATS.scale.right + 0.8, x: 0, y: 186 },
+      { at: BEATS.scale.right + 0.8, x: 0, y: 140 },
     ];
   },
 };
@@ -192,7 +195,7 @@ const talk: Lesson = {
         name: "talk-verdict",
         size,
         tall: lang === "en" ? 76 : 100,
-        top: TALK_TOP + (tall[1] ?? 0) - 5,
+        top: TALK_TOP + (tall[1] ?? 0) - 11,
       }),
     ];
   },
@@ -209,41 +212,57 @@ const talk: Lesson = {
   ],
 };
 
-const EXAM_TOP = { en: -196, pt: -214 } as const;
+/** The picture's own corner of the triangle, from the picture's top left, where the drag starts. */
+const CORNER = { x: 105, y: 63 };
+const BOARD = { x: -148, y: -166 };
 
 const exam: Lesson = {
   ...BEATS.exam,
   layers(now, lens) {
-    const { beat, lang, pick } = now;
+    const { beat, pick } = now;
     const size = pick(...exam.size);
     const put = set(now, lens, size);
-    const step = Number(beat >= BEATS.exam.tap) + Number(beat >= BEATS.exam.right);
-    const tall = { en: 287, pt: 314 }[lang];
+    const [from, to] = BEATS.exam.drag;
+    const step = Math.round(clamp((beat - from) / (to - from)) * DRAG.steps);
+    const name = beat >= BEATS.exam.right ? "right" : step;
 
     return [
       put.back(APP),
       put.show({
-        height: tall,
-        id: "exam",
-        name: `exam-${step}`,
-        width: 352,
-        x: -176,
-        y: EXAM_TOP[lang],
+        height: 54,
+        id: "exam-title",
+        name: "triangle-title",
+        width: 328,
+        x: -164,
+        y: -238,
       }),
+      put.block("exam-card", { height: 306, width: 328, x: -164, y: -172 }, CARD, 18),
+      put.show({ height: 254, id: "exam", name: `triangle-${name}`, width: 296, ...BOARD }),
+      put.show({ height: 33, id: "sum", name: `sum-${name}`, width: 296, x: -148, y: 92 }),
       ...verdict(now, lens, {
-        at: BEATS.exam.right,
-        name: "exam-verdict",
+        at: BEATS.exam.right + 0.25,
+        name: "triangle-verdict",
         size,
         tall: 76,
-        top: EXAM_TOP[lang] + tall + 8,
+        top: 146,
       }),
     ];
   },
-  rest: { x: 60, y: 128 },
-  size: [2.2, 1.9],
-  touches: (lang) => [
-    { at: BEATS.exam.tap, x: 60, y: EXAM_TOP[lang] + { en: 123, pt: 150 }[lang] },
-  ],
+  rest: { x: BOARD.x + CORNER.x, y: BOARD.y + CORNER.y },
+  size: [2.02, 1.78],
+  touches() {
+    const [from, to] = BEATS.exam.drag;
+
+    return Array.from({ length: DRAG.steps + 1 }, (_, index) => {
+      const { x, y } = dragged(index / DRAG.steps);
+
+      return {
+        at: mix(from, to, index / DRAG.steps),
+        x: BOARD.x + CORNER.x + x,
+        y: BOARD.y + CORNER.y + y,
+      };
+    });
+  },
 };
 
 export const LESSONS = { exam, scale, talk } as const;

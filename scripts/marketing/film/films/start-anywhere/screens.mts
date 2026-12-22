@@ -8,11 +8,14 @@ import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
 import { type Lang, frame, openPhone } from "../../../social/pieces.mts";
 import { pick } from "../../../store/capture-demos.mts";
-import { REPLY, STORY } from "./words.mts";
+import { DRAG, dragged } from "./triangle.mts";
+import { REPLY, STORY, TRIANGLE } from "./words.mts";
 
 const SETTLE_MS = 500;
 const VERDICT_MS = 1200;
+const QUICK_MS = 60;
 const TALL = 960;
+const SAMPLE_REASON = "When one corner opens up, the other two together close by just as much.";
 
 /** Left and right by turns: two bags off each side, then one weight. */
 const SCALE_TAPS = [0, 2, 0, 2, 1, 3];
@@ -36,6 +39,15 @@ function mark(node: Element, name: string) {
   if (node instanceof HTMLElement || node instanceof SVGElement) {
     node.dataset.film = name;
   }
+}
+
+/** Puts this film's own sample words where a screen's sample words are. */
+async function rewrite(page: Page, from: string, to: string) {
+  const words = page.getByText(from, { exact: true }).filter({ visible: true }).last();
+
+  await words.evaluate((node, text) => {
+    node.textContent = text;
+  }, to);
 }
 
 async function check(page: Page) {
@@ -68,13 +80,7 @@ const screens: Screen[] = [
       }[lang];
 
       for (const [index, text] of [title, ...lessons].entries()) {
-        await page
-          .getByText(sample[index] ?? "", { exact: true })
-          .filter({ visible: true })
-          .first()
-          .evaluate((node, words) => {
-            node.textContent = words;
-          }, text);
+        await rewrite(page, sample[index] ?? "", text);
       }
 
       await shoot("plan", { pad: 16, show: slots("stops-line", "first-set") });
@@ -139,17 +145,44 @@ const screens: Screen[] = [
     view: "lesson-dialogue",
   },
   {
-    async steps(page, shoot) {
-      const shown = { pad: 12, show: slots("question-title", "answer-option") };
-      await shoot("exam-0", shown);
-      await pick(page, "25%");
-      await page.waitForTimeout(SETTLE_MS);
-      await shoot("exam-1", shown);
+    async steps(page, shoot, lang) {
+      const { prompt, reason } = TRIANGLE[lang];
+      const canvas = page.locator("[data-slot=activity-canvas]");
+      const corner = canvas.getByRole("slider").nth(1);
+      const box = await corner.boundingBox();
+
+      if (!box) {
+        throw new Error("The triangle has no corner to drag");
+      }
+
+      await rewrite(page, "Move a corner and watch the angles.", prompt);
+      await canvas.locator("svg").first().evaluate(mark, "triangle");
+
+      const both = async (name: number | string) => {
+        await shoot(`triangle-${name}`, { show: "[data-film=triangle]" });
+        await shoot(`sum-${name}`, { show: slots("activity-readout") });
+      };
+
+      await shoot("triangle-title", { show: slots("question-title") });
+      const [left, top] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.move(left, top);
+      await page.mouse.down();
+
+      for (let step = 0; step <= DRAG.steps; step += 1) {
+        const { x, y } = dragged(step / DRAG.steps);
+        await page.mouse.move(left + x, top + y);
+        await page.waitForTimeout(QUICK_MS);
+        await both(step);
+      }
+
+      await page.mouse.up();
+      await page.locator("[data-slot=activity-numeric-check] input").first().fill("180");
       await check(page);
-      await shoot("exam-2", shown);
-      await shoot("exam-verdict", verdict);
+      await both("right");
+      await rewrite(page, SAMPLE_REASON, reason);
+      await shoot("triangle-verdict", verdict);
     },
-    view: "exam-question",
+    view: "store#move.geometryBoard",
   },
 ];
 

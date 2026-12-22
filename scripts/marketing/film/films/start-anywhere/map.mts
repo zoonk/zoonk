@@ -198,7 +198,7 @@ export function names(now: Moment, view: View, { quiet, shown }: { quiet: number
 
   for (const [index, text] of NEAR[lang].entries()) {
     const [x, y] = near[index] ?? [0, 0];
-    const here = beat < 20 ? ramp(beat, 3.6 + index * 0.32, 4.4 + index * 0.32) : 1;
+    const here = beat < BEATS.goal ? ramp(beat, 3 + index * 0.28, 3.8 + index * 0.28) : 1;
     write(text, { x, y }, close * here);
   }
 
@@ -264,10 +264,10 @@ const FIGURES_AT: Record<"tall" | "wide", readonly Drawn[]> = {
     { name: "saturn", size: 34, x: -38, y: -52 },
     { name: "atom", size: 36, x: 40, y: -64 },
     { name: "flask", size: 26, tilt: 0.15, x: 116, y: -78 },
-    { name: "bubble", size: 27, x: 72, y: 26 },
-    { name: "ship", size: 30, x: 166, y: -20 },
-    { name: "temple", size: 29, x: 112, y: 68 },
-    { name: "knight", size: 34, x: 182, y: 60 },
+    { name: "bubble", size: 26, x: 92, y: 20 },
+    { name: "ship", size: 30, x: 170, y: -24 },
+    { name: "temple", size: 29, x: 122, y: 72 },
+    { name: "knight", size: 32, x: 188, y: 62 },
   ],
 };
 
@@ -281,7 +281,8 @@ export function constellations(now: Moment, view: View) {
   }
 
   // Behind the path they step back, so the red is what's read.
-  const calm = 1 - 0.7 * ramp(beat, BEATS.goal, BEATS.goal + 2);
+  const calm =
+    1 - 0.7 * ramp(beat, BEATS.goal, BEATS.goal + 1) - 0.2 * ramp(beat, BEATS.path, BEATS.path + 1);
 
   return pick(FIGURES_AT.wide, FIGURES_AT.tall)
     .map(({ name, size, tilt, x, y }, index) => {

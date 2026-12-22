@@ -33,29 +33,41 @@ export const REPLY = {
   pt: ["to", "the", "Natural", "History", "Museum", "please"],
 } as const satisfies Record<Lang, readonly string[]>;
 
+/** The triangle's own sample words. */
+export const TRIANGLE = {
+  en: {
+    prompt: "Move a corner and watch the angles.",
+    reason: "When one corner opens up, the other two together close by just as much.",
+  },
+  pt: {
+    prompt: "Mova um vértice e observe os ângulos.",
+    reason: "Quando um ângulo abre, os outros dois juntos fecham na mesma medida.",
+  },
+} as const satisfies Record<Lang, { prompt: string; reason: string }>;
+
 /** Every line on the film. Portuguese is written, not translated: its last line plays on "ponto", the dot. */
 export const LINES = {
   en: {
     build: "Build my plan",
     end: { tall: "Start\nanywhere", wide: "Start anywhere" },
-    exam: "Ace\nthe SAT.",
+    exam: "Or ace\nthe SAT.",
     goal: "Where do you want to go?",
     plan: { tall: "Your plan,\nstep by step.", wide: "Your plan,\nstep by step." },
     question: { tall: "OK, but\nwhat is a\nvariable?", wide: "OK, but what is a variable?" },
-    scale: "Finally\nget algebra.",
+    scale: "First,\nmeet x.",
     sky: "Everything\nyou could learn.",
-    talk: "Speak\nSpanish.",
+    talk: "Or speak\nSpanish.",
   },
   pt: {
     build: "Montar meu plano",
     end: { tall: "Comece de\nqualquer ponto", wide: "Comece de\nqualquer ponto" },
-    exam: "Mande bem\nno Enem.",
+    exam: "Ou mande bem\nno Enem.",
     goal: "Aonde você quer chegar?",
     plan: { tall: "Seu plano,\npasso a passo.", wide: "Seu plano,\npasso a passo." },
     question: { tall: "Tá, mas o\nque é uma\nvariável?", wide: "Tá, mas o que é uma variável?" },
-    scale: "Enfim,\nentenda\nálgebra.",
+    scale: "Primeiro,\no tal do x.",
     sky: "Tudo o que você\npode aprender.",
-    talk: "Fale\ninglês.",
+    talk: "Ou fale\ninglês.",
   },
 } as const satisfies Record<Lang, Record<string, string | { tall: string; wide: string }>>;
 
@@ -78,7 +90,7 @@ export const NEAR = {
     "Gráficos",
     "Inequações",
     "Porcentagens",
-    "Inclinação",
+    "Inclinação da reta",
     "Médias",
   ],
 } as const;
@@ -172,7 +184,7 @@ export const SKY = {
 /** From a variable to a black hole, each stop needing the one before it. */
 export const PATH = {
   en: ["Variables", "Speed", "Forces", "Gravity", "Light", "Curved space", "Black holes"],
-  pt: ["Variáveis", "Velocidade", "Forças", "Gravidade", "Luz", "Espaço curvo", "Buracos negros"],
+  pt: ["Variáveis", "Velocidade", "Forças", "Gravidade", "Luz", "Espaço-tempo", "Buracos negros"],
 } as const;
 
 /** What sits around the lessons at the other two stars. */

@@ -49,9 +49,9 @@ function goalStar(now: Moment, view: View, named: number) {
 /** While the sky is read, something crosses it. */
 const comets = ({ beat, height, width }: Moment) =>
   [
-    { at: 16.9, from: [0.98, 0.08], to: [0.6, 0.42] },
-    { at: 18.2, from: [0.3, 0.02], to: [0.03, 0.3] },
-    { at: 19, from: [0.9, 0.5], to: [0.62, 0.72] },
+    { at: 14.9, from: [0.98, 0.08], to: [0.6, 0.42] },
+    { at: 16.2, from: [0.3, 0.02], to: [0.03, 0.3] },
+    { at: 17, from: [0.9, 0.5], to: [0.62, 0.72] },
   ].map(({ at, from: [left = 0, top = 0], to: [across = 0, down = 0] }) =>
     comet(beat, { at, from: [left * width, top * height], to: [across * width, down * height] }),
   );
@@ -65,7 +65,7 @@ export function atlas(
   const size = EDGE * view.zoom;
   const covers = size > Math.hypot(now.width, now.height) * 1.2;
   const red = beat > BEATS.exam.close ? 1 - smooth(clamp((size - 30) / 320)) : 0;
-  const shown = beat < BEATS.goal ? ramp(beat, 3.4, 9.5) : 1;
+  const shown = beat < BEATS.goal ? ramp(beat, 2.9, 8.2) : 1;
   const calm = 1 - 0.72 * lens.open;
   const middle = project(view, 0, 0);
   const named = 1 - ramp(beat, BEATS.plan - 0.2, BEATS.plan + 0.6) * pick(0, 1);
@@ -92,7 +92,7 @@ export function atlas(
           }),
           ...comets(now),
           constellations(now, view),
-          discs(view, shown * (1 - 0.62 * lens.open)),
+          discs(view, shown * (1 - 0.8 * lens.open)),
           `<g opacity="${calm}">${path(now, view, { named })}</g>`,
           goalStar(now, view, named),
           names(now, view, { quiet: 1 - lens.open, shown }),
