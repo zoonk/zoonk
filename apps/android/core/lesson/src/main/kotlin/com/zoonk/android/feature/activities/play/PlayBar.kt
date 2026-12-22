@@ -5,9 +5,9 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenuItem
@@ -105,7 +105,6 @@ fun PlayBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SoundState(model, snapshot)
-            Spacer(Modifier.weight(SPARE))
             if (snapshot.stage == PlayStage.Tuning) {
                 OutlinedButton(onClick = model::skipTuning) { Text(stringResource(R.string.activities_play_skip)) }
             }
@@ -136,12 +135,14 @@ private fun RowScope.SoundState(
 
     val isHeard = !snapshot.work.isAlong && !snapshot.isSounding
     Icon(painterResource(if (isHeard) R.drawable.ic_mic else R.drawable.ic_volume_up), contentDescription = null)
-    if (!snapshot.work.isAlong) {
-        LevelTrack(
-            MaterialTheme.colorScheme.onSurface,
-            levels = { if (isHeard) model.levels else emptyList() },
-            modifier = Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
-        )
+    Box(Modifier.weight(1f)) {
+        if (!snapshot.work.isAlong) {
+            LevelTrack(
+                MaterialTheme.colorScheme.onSurface,
+                levels = { if (isHeard) model.levels else emptyList() },
+                modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -162,7 +163,8 @@ fun PlayMenuItems(
 
     if (model.set.strings == null) return
 
-    SwitchItem(R.string.activities_play_left_handed, R.drawable.ic_flip, model.isLeftHanded) { model.flip(!model.isLeftHanded) }
+    val leftHanded = LocalLeftHanded.current
+    SwitchItem(R.string.activities_play_left_handed, R.drawable.ic_flip, leftHanded.isOn) { leftHanded.change(!leftHanded.isOn) }
 
     if (!isAlong && snapshot.stage == PlayStage.Playing) {
         DropdownMenuItem(
@@ -195,6 +197,3 @@ private fun SwitchItem(
         trailingIcon = { Switch(checked = isOn, onCheckedChange = null) },
     )
 }
-
-/** Takes the room the level leaves on a wide bar, and next to none on a phone's. */
-private const val SPARE = 0.0001f

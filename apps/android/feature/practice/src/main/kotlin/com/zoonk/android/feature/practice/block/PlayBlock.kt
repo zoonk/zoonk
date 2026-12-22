@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.feature.activities.play.LocalLeftHanded
 import com.zoonk.android.feature.activities.play.PlayBar
 import com.zoonk.android.feature.activities.play.PlayBridgePages
 import com.zoonk.android.feature.activities.play.PlayFrame
@@ -30,6 +32,7 @@ import com.zoonk.android.feature.activities.play.PlayWork
 import com.zoonk.android.feature.activities.play.PlayedPages
 import com.zoonk.android.feature.activities.play.fits
 import com.zoonk.android.feature.activities.play.partSegments
+import com.zoonk.android.feature.activities.play.rememberLeftHanded
 import com.zoonk.android.feature.activities.play.rememberPlaySet
 import com.zoonk.android.feature.activities.play.rememberPlayStart
 import com.zoonk.android.feature.activities.play.toPlayedSet
@@ -74,7 +77,13 @@ internal fun PlayBlock(
 
         else -> {
             val kept = opening
-            if (kept == null) RunLoading(onClose) else ResultScreen { PlayBlockSet(key, block, set, kept.kept, viewModel, done, onClose) }
+            if (kept == null) {
+                RunLoading(onClose)
+            } else {
+                CompositionLocalProvider(LocalLeftHanded provides rememberLeftHanded(app.learningProfile)) {
+                    ResultScreen { PlayBlockSet(key, block, set, kept.kept, viewModel, done, onClose) }
+                }
+            }
         }
     }
 }

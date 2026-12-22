@@ -291,9 +291,9 @@ class PlaySessionTest {
         set.wait(FIRST_BEAT - SECOND)
 
         set.strike()
-        set.wait(BEAT_MS / 2, midi = 64.0)
+        set.wait(BEAT_MS / 2, midi = 59.0)
         set.wait(BEAT_MS / 2)
-        set.wait(2 * BEAT_MS, midi = 61.0)
+        set.wait(2 * BEAT_MS, midi = 60.0)
 
         assertEquals(
             listOf(PlayMark.Heard, PlayMark.Missed),

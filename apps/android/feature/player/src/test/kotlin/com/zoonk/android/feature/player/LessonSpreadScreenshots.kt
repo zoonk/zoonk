@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.activities.play.PlaySets
 import com.zoonk.android.feature.player.language.alphabet
 import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.language.vocabulary
@@ -125,6 +126,17 @@ class LessonSpreadScreenshots {
     @Test
     @Config(qualifiers = BOOK)
     fun bookReadingWithPicture() = capture("book-reading-picture", picturedExplanation())
+
+    @Test
+    @Config(qualifiers = BOOK)
+    fun bookPlayBridge() = capture("book-play-bridge", PlaySets.step("guitar"))
+
+    @Test
+    @Config(qualifiers = BOOK)
+    fun bookPlaySet() =
+        capture("book-play-set", PlaySets.step("onTheBeat")) {
+            tap(appString(R.string.activities_play_along))
+        }
 
     @Test
     @Config(qualifiers = BOOK)

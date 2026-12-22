@@ -65,7 +65,7 @@ class PlaySetModelTest {
     private val microphone = Playing()
 
     private fun open(set: PlaySet): PlaySetModel {
-        PlayDevice(context).keepTuned(set.instrument)
+        TunedOnDevice(context).keepTuned(set.instrument)
         return PlaySetModel(context, set, work = null, SavedStateHandle())
     }
 

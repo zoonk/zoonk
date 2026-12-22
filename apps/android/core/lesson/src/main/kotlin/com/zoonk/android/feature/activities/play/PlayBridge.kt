@@ -84,7 +84,7 @@ fun PlayBridgePicture(
                     model.set.drawing,
                     first.position,
                     Modifier.weight(1f, fill = false),
-                    isFlipped = model.isLeftHanded,
+                    isFlipped = LocalLeftHanded.current.isOn,
                 )
             }
         }

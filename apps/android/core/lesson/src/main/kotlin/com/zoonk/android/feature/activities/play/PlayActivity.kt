@@ -87,7 +87,6 @@ internal fun NewThing(set: PlaySet) {
     val words = rememberPlayWords(set)
     val audio = rememberMusicAudio()
     val sound = remember(set, audio) { InstrumentSound(set, audio) }
-    val device = rememberPlayDevice()
 
     fun hear(index: Int) {
         picked = index
@@ -107,7 +106,7 @@ internal fun NewThing(set: PlaySet) {
                     step.position,
                     Modifier.widthIn(max = 512.dp),
                     positions = steps.map { it.position },
-                    isFlipped = device.isLeftHanded,
+                    isFlipped = LocalLeftHanded.current.isOn,
                 )
             }
         }

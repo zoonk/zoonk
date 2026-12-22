@@ -39,7 +39,7 @@ fun PlaySetView(
         when {
             tuning != null && strings != null -> TunerView(strings, tuning, words)
             snapshot.stage == PlayStage.Humming -> HumView { snapshot.hummed }
-            else -> StepView(model.set, snapshot, words, model.isLeftHanded, pitch = { model.pitch })
+            else -> StepView(model.set, snapshot, words, LocalLeftHanded.current.isOn, pitch = { model.pitch })
         }
         PlayAnnouncer(model.set, snapshot, words)
     }

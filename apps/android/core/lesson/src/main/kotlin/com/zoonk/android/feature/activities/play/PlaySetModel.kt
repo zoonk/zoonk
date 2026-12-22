@@ -32,7 +32,7 @@ class PlaySetModel(
     work: PlayWork?,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
-    private val device = PlayDevice(context)
+    private val tuned = TunedOnDevice(context)
     private val music = MusicAudio(context)
     private val listening = InstrumentListening(context, music)
     private val sound = InstrumentSound(set, music)
@@ -48,7 +48,6 @@ class PlaySetModel(
     private var session by mutableStateOf(open(work ?: PlayWork.start(set)))
 
     val snapshot: PlaySnapshot get() = session.snapshot
-    val isLeftHanded: Boolean get() = device.isLeftHanded
     val canListen: Boolean get() = listening.hasPermission
 
     /** Between Start and the microphone's first sound. */
@@ -84,7 +83,7 @@ class PlaySetModel(
     }
 
     private fun open(work: PlayWork) =
-        PlaySession(set, sound, work, now = { MusicClock.now() * MS }, onTuned = { device.keepTuned(set.instrument) })
+        PlaySession(set, sound, work, now = { MusicClock.now() * MS }, onTuned = { tuned.keepTuned(set.instrument) })
 
     /** Takes the work a lesson read back after this model was made, unless the learner already started. */
     fun restore(work: PlayWork) {
@@ -110,7 +109,7 @@ class PlaySetModel(
 
     private fun begin(ear: PlayEar?) {
         isOpening = false
-        session.start(ear, tunes = device.needsTuning(set.instrument))
+        session.start(ear, tunes = tuned.needsTuning(set.instrument))
         clock?.cancel()
         clock =
             viewModelScope.launch {
@@ -152,8 +151,6 @@ class PlaySetModel(
     fun tune() = session.tune()
 
     fun skipTuning() = session.skipTuning()
-
-    fun flip(isLeftHanded: Boolean) = device.keepLeftHanded(isLeftHanded)
 
     fun pause() {
         isOpening = false
