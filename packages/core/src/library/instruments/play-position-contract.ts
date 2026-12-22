@@ -116,7 +116,12 @@ const holeSchema = z.object({
   finger: z.enum(["thumb", "index", "middle", "ring", "little"]),
   hand: handSchema,
   id: z.string(),
-  shape: z.enum(["hole", "key"]).meta({ description: "`hole` is round, `key` a small lever" }),
+  shape: z
+    .enum(["hole", "key", "half"])
+    .meta({
+      description:
+        "`hole` is round, `key` a small lever. `half` is the lower half of the hole at the same place, drawn only while it's held: the finger rolls down and leaves the rest open",
+    }),
   x: z.number(),
   y: z
     .number()

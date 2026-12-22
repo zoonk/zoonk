@@ -500,6 +500,7 @@
     "./library/identity/text-search-query": "./src/library/identity/text-search-query.ts",
     "./library/identity/write-search-terms": "./src/library/identity/write-search-terms.ts",
     "./library/instruments/play-contract": "./src/library/instruments/play-contract.ts",
+    "./library/instruments/play-position-contract": "./src/library/instruments/play-position-contract.ts",
     "./library/instruments/play-score-contract": "./src/library/instruments/play-score-contract.ts",
     "./library/instruments/publish-instrument-course": "./src/library/instruments/publish-instrument-course.ts",
     "./library/instruments/score-play": "./src/library/instruments/score-play.ts",

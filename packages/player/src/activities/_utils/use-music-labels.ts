@@ -49,3 +49,36 @@ export function useChordName() {
     return names[quality];
   };
 }
+
+const CHORD_SUFFIX: Record<ChordQuality, string> = {
+  augmented: "aug",
+  diminished: "dim",
+  dominant7: "7",
+  major: "",
+  major7: "maj7",
+  minor: "m",
+  minor7: "m7",
+};
+
+const NAMES_NOTES_IN_WORDS = new Set(["de", "pl"]);
+
+/** "Em", as songbooks print it: chords go by letter even where notes are sung as syllables. */
+export function useChordSymbol() {
+  const locale = useAppLocale();
+  const letters = NAMES_NOTES_IN_WORDS.has(locale) ? locale : "en";
+
+  return (root: string, quality: ChordQuality): string =>
+    `${displayNoteName(root, letters)}${CHORD_SUFFIX[quality]}`;
+}
+
+const LETTER_LOCALES = new Set(["de", "en", "pl"]);
+
+/** What a singer sings: syllables in every language, since the key is the singer's own. */
+export function useSungName() {
+  const locale = useAppLocale();
+
+  return (note: string): string => {
+    const syllable = displayNoteName(note, LETTER_LOCALES.has(locale) ? "it" : locale);
+    return locale === "en" ? syllable.replace("Si", "Ti") : syllable;
+  };
+}

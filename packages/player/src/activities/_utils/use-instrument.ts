@@ -2,57 +2,9 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePlayerInteractionState } from "../../player-context";
-import { getActivityAudioContext, startActivityAudio } from "./activity-audio";
+import { startActivityAudio } from "./activity-audio";
+import { type InstrumentName, type Voice, getVoice } from "./instrument-voice";
 import { type SoundEvent } from "./sound-events";
-
-type InstrumentName = "guitar" | "piano";
-
-type Voice = {
-  start: (note: { duration?: number; note: number; stopId: string; time?: number }) => unknown;
-  stop: (target: { stopId: string }) => void;
-};
-
-const PIANO_VELOCITY = 76;
-const PIANO_LOWEST = 36;
-const PIANO_HIGHEST = 96;
-
-const PIANO_NOTES = Array.from(
-  { length: PIANO_HIGHEST - PIANO_LOWEST + 1 },
-  (_, index) => PIANO_LOWEST + index,
-);
-
-const loads = new Map<InstrumentName, Promise<Voice>>();
-
-async function loadVoice(name: InstrumentName): Promise<Voice> {
-  const { Soundfont: soundfont, SplendidGrandPiano: splendidGrandPiano } = await import("smplr");
-  const context = getActivityAudioContext();
-
-  const instrument =
-    name === "piano"
-      ? splendidGrandPiano(context, {
-          notesToLoad: { notes: PIANO_NOTES, velocityRange: [PIANO_VELOCITY, PIANO_VELOCITY] },
-          velocity: PIANO_VELOCITY,
-        })
-      : soundfont(context, { instrument: "acoustic_guitar_steel", kit: "FluidR3_GM" });
-
-  await instrument.ready;
-  return instrument;
-}
-
-function getVoice(name: InstrumentName): Promise<Voice> {
-  const existing = loads.get(name);
-
-  if (existing) {
-    return existing;
-  }
-
-  const load = loadVoice(name);
-  loads.set(name, load);
-
-  load.catch(() => loads.delete(name));
-
-  return load;
-}
 
 const DEFAULT_DURATION = 1.2;
 const SCHEDULE_AHEAD = 0.03;

@@ -4,6 +4,7 @@ import {
   defineActivityRenderer,
 } from "./_utils/define-activity-renderer";
 import { notationEngine } from "./notation-player/notation-engine";
+import { playScreen } from "./play/load-play-screen";
 
 export const musicRenderers: ActivityRendererMap<
   "keyboardFretboard" | "notationPlayer" | "play" | "rhythmTapper"
@@ -39,7 +40,15 @@ export const musicRenderers: ActivityRendererMap<
     template: "notationPlayer",
   }),
   play: defineActivityRenderer({
-    load: () => import("./play/play-activity").then((module) => module.PlayActivity),
+    load: async () => {
+      const [module] = await Promise.all([
+        import("./play/play-explore"),
+        playScreen.load(),
+        notationEngine.load(),
+      ]);
+
+      return module.PlayExplore;
+    },
     template: "play",
   }),
   rhythmTapper: defineActivityRenderer({
