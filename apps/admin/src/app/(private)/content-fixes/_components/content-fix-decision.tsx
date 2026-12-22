@@ -1,15 +1,13 @@
 "use client";
 
 import { useAdminActionState } from "@/lib/use-admin-action-state";
-import { signWithPasskey } from "@zoonk/auth/passkeys/passkey-browser";
+import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
+import { ReviewBar } from "@zoonk/review/review-bar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, ButtonSkeleton } from "@zoonk/ui/components/button";
 import { EnterButton, EnterLink, type EnterLinkHostProps } from "@zoonk/ui/components/enter-button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   type ApprovalOutcome,
@@ -44,43 +42,34 @@ const NOTICES: Record<ApprovalNotice, string> = {
   refused: "That passkey wasn't accepted, so nothing changed. Use one of your own passkeys.",
 };
 
-function toNotice(outcome: ApprovalOutcome): ApprovalNotice | null {
+const REFUSALS = {
+  approvalExpired: "expired",
+  assertionInvalid: "refused",
+  changed: "changed",
+  failed: "failed",
+  needsPasskey: "needsPasskey",
+} as const satisfies Record<string, ApprovalNotice>;
+
+function toNotice(
+  outcome: ApprovalOutcome | { status: "changed" | "failed" | "needsPasskey" },
+): ApprovalNotice | null {
   if (outcome.status === "decided") {
     return outcome.cacheNotified === false ? "cacheNotNotified" : null;
   }
 
-  if (outcome.status === "approvalExpired") {
-    return "expired";
-  }
-
-  return outcome.status === "assertionInvalid" ? "refused" : "failed";
+  return REFUSALS[outcome.status];
 }
 
 type Selection = { batchId: string; fixIds: string[] };
 
 /** Null when the page itself shows what happened: each fix applied, went stale or was decided. */
 async function approve(selection: Selection): Promise<ApprovalNotice | null> {
-  const started = await untilNavigation(startContentFixApprovalAction(selection));
+  const result = await decideWithPasskey({
+    decide: (assertion) => approveContentFixesAction({ assertion, batchId: selection.batchId }),
+    start: () => startContentFixApprovalAction(selection),
+  });
 
-  if (started === LEFT) {
-    return null;
-  }
-
-  if (started.status !== "ready") {
-    return started.status;
-  }
-
-  const assertion = await untilNavigation(signWithPasskey(started.options));
-
-  if (assertion === LEFT) {
-    return null;
-  }
-
-  if (!assertion) {
-    return "notSigned";
-  }
-
-  return toNotice(await approveContentFixesAction({ assertion, batchId: selection.batchId }));
+  return result === null || result === "notSigned" ? result : toNotice(result);
 }
 
 export const INITIAL_STATE = { error: null, submissionId: 0 };
@@ -90,41 +79,18 @@ function SettingsLink({ children, ...props }: EnterLinkHostProps) {
   return <a {...props}>{children}</a>;
 }
 
-/**
- * A phone's bar grows only its main action, which sits in a `<form className="contents">` here,
- * out of the bar's reach: these buttons fill their line themselves, and a secondary does when it
- * shares a line the main action left (`sharedLine`).
- */
-const FILL_LINE_CLASS = "max-lg:grow";
-
-function RejectButton({
-  children,
-  className,
-  size,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  size: "sm" | "xl";
-}) {
+function RejectButton({ children, size }: { children: React.ReactNode; size: "sm" | "xl" }) {
   const status = useFormStatus();
 
   return (
-    <Button busy={status.pending} className={className} size={size} type="submit" variant="outline">
+    <Button busy={status.pending} size={size} type="submit" variant="outline">
       {children}
     </Button>
   );
 }
 
 /** One fix: in the bar on its own page (`xl`), or on its row of a batch (`sm`). */
-export function RejectForm({
-  className,
-  fixId,
-  size = "xl",
-}: {
-  className?: string;
-  fixId: string;
-  size?: "sm" | "xl";
-}) {
+export function RejectForm({ fixId, size = "xl" }: { fixId: string; size?: "sm" | "xl" }) {
   const [, formAction] = useAdminActionState({
     action: rejectContentFixAction,
     initialState: INITIAL_STATE,
@@ -133,9 +99,7 @@ export function RejectForm({
   return (
     <form action={formAction} className="contents">
       <input name="fixId" type="hidden" value={fixId} />
-      <RejectButton className={className} size={size}>
-        Reject
-      </RejectButton>
+      <RejectButton size={size}>Reject</RejectButton>
     </form>
   );
 }
@@ -152,15 +116,7 @@ function rejectedNotice(rejected: number): string {
  * Rejects every fix of the batch still waiting for review; one that's approved, applied or stale
  * keeps where it stands. The count is a toast, since the bar leaves once nothing waits.
  */
-function RejectBatchForm({
-  batchId,
-  className,
-  label,
-}: {
-  batchId: string;
-  className?: string;
-  label: string;
-}) {
+function RejectBatchForm({ batchId, label }: { batchId: string; label: string }) {
   const [, formAction] = useAdminActionState({
     action: rejectContentFixBatchAction,
     initialState: { ...INITIAL_STATE, rejected: null },
@@ -174,9 +130,7 @@ function RejectBatchForm({
   return (
     <form action={formAction} className="contents">
       <input name="batchId" type="hidden" value={batchId} />
-      <RejectButton className={className} size="xl">
-        {label}
-      </RejectButton>
+      <RejectButton size="xl">{label}</RejectButton>
     </form>
   );
 }
@@ -184,56 +138,12 @@ function RejectBatchForm({
 type Reject = { batchId: string; label: string } | { fixId: string };
 
 /**
- * A batch's labels are long ("Approve all 3 with passkey"), so on a phone its approval takes a
- * line of its own and the other actions share the one above it, as do Finish applying and Reject
- * beside an approval. A single fix's Reject and approval fit one line.
+ * Rejects, then approves with a passkey (the way to add one, without a passkey). Approving applies
+ * only the fixes the approver read here: the challenge their passkey signs is stored on exactly
+ * `fixIds`, and it also finishes what they approved before. "Finish applying" finishes the
+ * `finishing` fixes the viewer approved that didn't apply, with no passkey and nothing else decided.
  */
-function phoneLines({
-  finishing,
-  fixIds,
-  reject,
-}: {
-  finishing: number;
-  fixIds: readonly string[];
-  reject?: Reject;
-}) {
-  const stacked = (reject && "label" in reject) || (finishing > 0 && fixIds.length > 0);
-
-  return {
-    approveClass: cn(FILL_LINE_CLASS, stacked && "max-lg:basis-full"),
-    sharedLine: stacked ? FILL_LINE_CLASS : undefined,
-  };
-}
-
-/** The bar's one line: a failure first, then why approving waits. */
-function barNote({
-  notice,
-  waiting,
-}: {
-  notice: keyof typeof NOTICES | null;
-  waiting?: React.ReactNode;
-}): React.ReactNode {
-  if (notice) {
-    return (
-      <p className="text-destructive-text" role="alert">
-        {NOTICES[notice]}
-      </p>
-    );
-  }
-
-  return waiting;
-}
-
-/**
- * The page's one decision, in the shared bottom bar: reject, then approve with a passkey (the way
- * to add one, without a passkey). Approving applies only the fixes the approver read here: the
- * challenge their passkey signs is stored on exactly `fixIds`, and it also finishes what they
- * approved before. "Finish applying" finishes the `finishing` fixes the viewer approved that didn't
- * apply, such as after a crash, with no passkey and nothing else decided: the bar's other action
- * beside an approval, its main action when nothing is left to approve. What an action couldn't do
- * shows in the bar's note.
- */
-export function ReviewBar({
+export function FixReviewBar({
   approveLabel,
   batchId,
   finishing = 0,
@@ -251,90 +161,43 @@ export function ReviewBar({
   /** Why approving can't start yet, such as media still being made; approving shows, unavailable. */
   waiting?: React.ReactNode;
 }) {
-  // The note speaks for the action pressed last, so an older one's message never hides it.
-  const [lastAction, setLastAction] = useState<"approve" | "finish">("approve");
+  const [lostPasskey, setLostPasskey] = useState(false);
+  const needsPasskey = !hasPasskey || lostPasskey;
 
-  const [approveNotice, approveAction, isApproving] = useActionState(async () => {
-    setLastAction("approve");
-    const { data, error } = await safeAsync(() => untilNavigation(approve({ batchId, fixIds })));
+  const run = async () => {
+    const notice = await approve({ batchId, fixIds });
+    setLostPasskey(notice === "needsPasskey");
+    return notice && NOTICES[notice];
+  };
 
-    if (data === LEFT) {
-      return null;
-    }
-
-    return error ? "failed" : data;
-  }, null);
-
-  const [finishNotice, finishAction, isFinishing] = useActionState(async () => {
-    setLastAction("finish");
-
-    const { data, error } = await safeAsync(() =>
-      untilNavigation(resumeContentFixesAction(batchId)),
-    );
-
-    if (data === LEFT) {
-      return null;
-    }
-
-    const notice = error || !data ? "failed" : toNotice(data);
-    return notice === "failed" ? "finishFailed" : notice;
-  }, null);
-
-  const notice = lastAction === "finish" ? finishNotice : approveNotice;
-  const needsPasskey = !hasPasskey || approveNotice === "needsPasskey";
-  const { approveClass, sharedLine } = phoneLines({ finishing, fixIds, reject });
+  const finish = async () => {
+    const notice = toNotice(await resumeContentFixesAction(batchId));
+    return notice && NOTICES[notice === "failed" ? "finishFailed" : notice];
+  };
 
   return (
-    <BottomBar note={barNote({ notice, waiting })}>
-      <BottomBarActions>
-        {reject && "fixId" in reject && <RejectForm className={sharedLine} fixId={reject.fixId} />}
-        {reject && "label" in reject && (
-          <RejectBatchForm batchId={reject.batchId} className={sharedLine} label={reject.label} />
-        )}
-
-        {finishing > 0 && fixIds.length > 0 && (
-          <form action={finishAction} className="contents">
-            <Button
-              busy={isFinishing}
-              className={sharedLine}
-              size="xl"
-              type="submit"
-              variant="outline"
-            >
-              Finish applying
-            </Button>
-          </form>
-        )}
-
-        {waiting ? (
-          <EnterButton className={approveClass} disabled enter="off" size="xl" type="button">
-            <ApproveWords approveLabel={approveLabel} shown={approveLabel} />
-          </EnterButton>
-        ) : null}
-
-        {!waiting && fixIds.length > 0 && needsPasskey && (
-          <EnterLink className={approveClass} href={settingsUrl} link={SettingsLink} size="xl">
+    <ReviewBar
+      approve={
+        waiting || fixIds.length > 0
+          ? { label: <ApproveWords approveLabel={approveLabel} shown={approveLabel} />, run }
+          : undefined
+      }
+      failed={NOTICES.failed}
+      finish={finishing > 0 ? { label: "Finish applying", run: finish } : undefined}
+      instead={
+        needsPasskey && !waiting ? (
+          <EnterLink href={settingsUrl} link={SettingsLink} size="xl">
             <ApproveWords approveLabel={approveLabel} shown={ADD_PASSKEY} />
           </EnterLink>
-        )}
-
-        {!waiting && fixIds.length > 0 && !needsPasskey && (
-          <form action={approveAction} className="contents">
-            <EnterButton busy={isApproving} className={approveClass} size="xl" type="submit">
-              <ApproveWords approveLabel={approveLabel} shown={approveLabel} />
-            </EnterButton>
-          </form>
-        )}
-
-        {finishing > 0 && fixIds.length === 0 && (
-          <form action={finishAction} className="contents">
-            <EnterButton busy={isFinishing} className={FILL_LINE_CLASS} size="xl" type="submit">
-              Finish applying
-            </EnterButton>
-          </form>
-        )}
-      </BottomBarActions>
-    </BottomBar>
+        ) : undefined
+      }
+      isStacked={reject && "label" in reject}
+      reject={
+        reject &&
+        ("label" in reject ? <RejectBatchForm {...reject} /> : <RejectForm fixId={reject.fixId} />)
+      }
+      waiting={waiting}
+    />
   );
 }
 
@@ -345,18 +208,16 @@ export function ReviewBar({
 export function ReviewBarSkeleton({ batch = false }: { batch?: boolean }) {
   const approveLabel = batch ? "Approve all with passkey" : "Approve with passkey";
 
-  const { approveClass, sharedLine } = phoneLines({ finishing: 0, fixIds: [], reject: undefined });
-
   return (
     <BottomBar aria-hidden="true">
       <BottomBarActions>
         {batch ? null : (
-          <ButtonSkeleton className={sharedLine} size="xl" variant="outline">
+          <ButtonSkeleton size="xl" variant="outline">
             Reject
           </ButtonSkeleton>
         )}
         {/* The approve control itself, busy until the page knows which words it shows. */}
-        <EnterButton busy className={approveClass} size="xl" tabIndex={-1} type="button">
+        <EnterButton busy className="max-lg:grow" size="xl" tabIndex={-1} type="button">
           <ApproveWords approveLabel={approveLabel} shown={approveLabel} />
         </EnterButton>
       </BottomBarActions>
