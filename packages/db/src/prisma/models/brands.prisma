@@ -431,24 +431,33 @@ model BrandGuestSpendDay {
   @@map("brand_guest_spend_days")
 }
 
+/// What guests' AI cost Zoonk that day on the pages of every company that doesn't pay, together.
+model BrandGuestSharedDay {
+  day         DateTime @id @db.Date
+  spentMicros Int      @default(0) @map("spent_micros")
+
+  @@map("brand_guest_shared_days")
+}
+
 /// A page that went to someone else. What the last team kept to itself, with their plan and bills,
 /// moved to a company nobody can open, so staff can bring it back for 30 days.
 model BrandHandover {
-  id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  hiddenId       String                @unique @map("hidden_id") @db.Uuid
-  hidden         Organization          @relation("hiddenCompany", fields: [hiddenId], references: [id], onDelete: Restrict)
-  organizationId String                @map("organization_id") @db.Uuid
-  organization   Organization          @relation("handovers", fields: [organizationId], references: [id], onDelete: Cascade)
+  id             String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  hiddenId       String                   @unique @map("hidden_id") @db.Uuid
+  hidden         Organization             @relation("hiddenCompany", fields: [hiddenId], references: [id], onDelete: Restrict)
+  organizationId String                   @map("organization_id") @db.Uuid
+  organization   Organization             @relation("handovers", fields: [organizationId], references: [id], onDelete: Cascade)
   /// The dispute staff settled with it, a plain id so it can be undone after whoever got the page
   /// deletes their account. Null when the page was free to take, or was given back.
-  disputeId      String?               @unique @map("dispute_id") @db.Uuid
+  disputeId      String?                  @unique @map("dispute_id") @db.Uuid
   /// How the last team had proved the page was theirs.
-  claimProof     BrandClaimProof?      @map("claim_proof")
-  undoneAt       DateTime?             @map("undone_at")
+  claimProof     BrandClaimProof?         @map("claim_proof")
+  undoneAt       DateTime?                @map("undone_at")
   /// When what was left there was deleted. The bills stay.
-  sweptAt        DateTime?             @map("swept_at")
-  createdAt      DateTime              @default(now()) @map("created_at")
+  sweptAt        DateTime?                @map("swept_at")
+  createdAt      DateTime                 @default(now()) @map("created_at")
   people         BrandHandoverPerson[]
+  agreements     BrandHandoverAgreement[]
 
   @@index([organizationId, createdAt])
   @@index([sweptAt, createdAt])
@@ -466,4 +475,20 @@ model BrandHandoverPerson {
   @@id([handoverId, userId])
   @@index([userId])
   @@map("brand_handover_people")
+}
+
+/// What someone agreed to with the last team, to bring back with it. The next one asks for itself.
+model BrandHandoverAgreement {
+  handoverId     String        @map("handover_id") @db.Uuid
+  handover       BrandHandover @relation(fields: [handoverId], references: [id], onDelete: Cascade)
+  userId         String        @map("user_id") @db.Uuid
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consentedAt    DateTime?     @map("consented_at")
+  followedAt     DateTime?     @map("followed_at")
+  followAgreedAt DateTime?     @map("follow_agreed_at")
+  newsSeenAt     DateTime?     @map("news_seen_at")
+
+  @@id([handoverId, userId])
+  @@index([userId])
+  @@map("brand_handover_agreements")
 }

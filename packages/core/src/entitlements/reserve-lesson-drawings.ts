@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { claimUsageInTransaction } from "./_utils/claim-usage-in-transaction";
 import { type EntitlementViewer } from "./_utils/entitlement-viewer";
-import { claimGuestSpend } from "./_utils/guest-spend-budget";
+import { claimGuestSpend, findGuestHome } from "./_utils/guest-spend-budget";
 import { countUsage } from "./_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros, getUsageRule } from "./limits";
 
@@ -55,7 +55,15 @@ export async function reserveLessonDrawings({
     return false;
   }
 
-  if (viewer.isGuest && !(await claimGuestSpend({ costMicros, now, transaction: tx }))) {
+  if (
+    viewer.isGuest &&
+    !(await claimGuestSpend({
+      costMicros,
+      now,
+      organizationId: viewer.organizationId ?? (await findGuestHome(tx, userId)),
+      transaction: tx,
+    }))
+  ) {
     return false;
   }
 

@@ -9,5 +9,7 @@ export async function useIsolatedBudgetDay(): Promise<void> {
   const offset = Math.floor(Math.random() * ISOLATED_DAYS);
   vi.setSystemTime(new Date(Date.UTC(FIRST_ISOLATED_YEAR, 0, 1 + offset, 12)));
 
-  await prisma.guestSpendDay.deleteMany({ where: { day: getUsagePeriodStarts(new Date()).day } });
+  const where = { day: getUsagePeriodStarts(new Date()).day };
+  await prisma.guestSpendDay.deleteMany({ where });
+  await prisma.brandGuestSharedDay.deleteMany({ where });
 }
