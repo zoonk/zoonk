@@ -87,7 +87,7 @@ describe("an instrument from day to day", () => {
 
     const next = await readNext(goalId);
 
-    expect(next.review).toMatchObject({ key: next.nextKey, status: "todo" });
+    expect(next.review).toMatchObject({ key: next.nextKey, questions: null, status: "todo" });
 
     const review = await startNextSet({ goalId, kind: "review" });
     const skills = review.fields.parts.map((part) => partSkillKey(part.key));
@@ -102,7 +102,10 @@ describe("an instrument from day to day", () => {
     const finished = await finishSet({ ...review, played: playedAll(review.fields) });
 
     expect(finished.status).toBe("ready");
-    await expect(readNext(goalId)).resolves.toMatchObject({ review: { status: "done" } });
+
+    await expect(readNext(goalId)).resolves.toMatchObject({
+      review: { questions: null, status: "done" },
+    });
   });
 
   it("closes a block with a set from its lessons and goes on to the next one", async () => {

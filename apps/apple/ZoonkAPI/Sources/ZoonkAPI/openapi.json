@@ -50600,7 +50600,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
+            "description": "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen: a stage's mistakes are chosen when it starts",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -50863,7 +50863,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
+            "description": "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen: a stage's mistakes are chosen when it starts",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
