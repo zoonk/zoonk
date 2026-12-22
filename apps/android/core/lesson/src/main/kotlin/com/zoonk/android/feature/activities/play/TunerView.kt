@@ -280,7 +280,11 @@ private fun Strings(
                             words.string(string),
                             Modifier.padding(horizontal = 4.dp),
                             color = ink,
-                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
+                            autoSize =
+                                TextAutoSize.StepBased(
+                                    minFontSize = 8.sp,
+                                    maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                                ),
                             style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             softWrap = false,
