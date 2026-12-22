@@ -37,8 +37,8 @@ struct BrandsScreen: View {
   private var visitor: some View {
     Group {
       switch store.list.state {
-      case .loaded(let brands):
-        BrandList(following: [], more: brands, follows: false)
+      case .loaded(let page):
+        BrandList(following: [], more: page.brands, follows: false)
       case .empty:
         NoBrands()
       case .failed:
@@ -63,7 +63,7 @@ private struct BrandList: View {
 
   var body: some View {
     let shownFollowing = following.filter { matches($0.brand) }
-    let shownMore = more.filter(matches)
+    let shownMore = more.filter(matches) + unlisted
 
     ZoonkList {
       if horizontalSizeClass != .compact {
@@ -92,7 +92,12 @@ private struct BrandList: View {
       if !shownMore.isEmpty {
         Section {
           ForEach(shownMore) { brand in
+            let endsPage = pages && brand.id == shownMore.last?.id
+
             MoreBrandRow(brand: brand, follows: follows)
+              .task(id: endsPage ? store.list.revision : nil) {
+                if endsPage { await store.loadMore() }
+              }
           }
         } header: {
           if follows {
@@ -101,12 +106,11 @@ private struct BrandList: View {
         }
       }
 
-      if shownFollowing.isEmpty, shownMore.isEmpty {
+      if let lookup, case .failed = lookup.state {
+        MoreFailure { await lookup.refresh() }
+      } else if shownFollowing.isEmpty, shownMore.isEmpty {
         if isSearching {
-          Section {
-            ProgressView()
-              .frame(maxWidth: .infinity)
-          }
+          MoreLoading()
         } else {
           NoMatch(
             line: Text(
@@ -115,16 +119,20 @@ private struct BrandList: View {
                 "Shown when no brand on the list matches what the person typed in its search. The value is what they typed."
             ))
         }
+      } else if pages, store.loadMoreFailed {
+        MoreFailure { await store.loadMore() }
+      } else if pages, store.isLoadingMore {
+        MoreLoading()
       }
     }
     .lonePage()
     .modifier(BrandsBar(query: $query, holdsField: horizontalSizeClass == .compact))
     .task(id: words) {
-      guard !words.isEmpty, (try? await Task.sleep(for: .milliseconds(250))) != nil else {
+      guard let lookup, (try? await Task.sleep(for: .milliseconds(250))) != nil else {
         return
       }
 
-      await store.search(words).load()
+      await lookup.load()
     }
   }
 
@@ -142,16 +150,64 @@ private struct BrandList: View {
     query.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
-  /// Names match as they're typed; what a product's name finds comes from the search.
+  private var lookup: Resource<[Brand]>? {
+    words.isEmpty ? nil : store.search(words)
+  }
+
+  /// The visitor's list comes a page at a time. A search reads its own.
+  private var pages: Bool {
+    !follows && words.isEmpty && store.list.value?.nextCursor != nil
+  }
+
+  /// Names match as they're typed; what a product's name finds comes from the lookup.
   private func matches(_ brand: Brand) -> Bool {
     words.isEmpty || brand.name.localizedStandardContains(words)
-      || store.search(words).value?.contains(brand.id) == true
+      || lookup?.value?.contains { $0.id == brand.id } == true
+  }
+
+  /// What the lookup found that this list hasn't loaded.
+  private var unlisted: [Brand] {
+    let listed = Set(following.map(\.id) + more.map(\.id))
+    return lookup?.value?.filter { !listed.contains($0.id) } ?? []
   }
 
   private var isSearching: Bool {
-    switch store.search(words).state {
+    switch lookup?.state {
     case .idle, .loading: true
-    case .loaded, .empty, .failed: false
+    case .loaded, .empty, .failed, nil: false
+    }
+  }
+}
+
+private struct MoreLoading: View {
+  var body: some View {
+    Section {
+      ProgressView()
+        .frame(maxWidth: .infinity)
+        .listRowSeparator(.hidden)
+    }
+  }
+}
+
+/// Under the rows that did load, which stay.
+private struct MoreFailure: View {
+  let retry: () async -> Void
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 8) {
+        FailureLine(message: LocalizedStringResource("Couldn’t load the list.", table: "Plan"))
+          .typeStyle(.note)
+
+        Button {
+          Task { await retry() }
+        } label: {
+          Text("Try again", tableName: "Brands")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+      .listRowSeparator(.hidden)
     }
   }
 }

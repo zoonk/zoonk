@@ -13,10 +13,14 @@ struct AskScreen: View {
 
   @State private var requestID: String?
   @State private var words: String
+  /// What was last sent with them.
+  @State private var files: [BrandRequest.File]
   /// The box's material, what was sent back in it to change.
   @State private var composer: MaterialComposer
   @State private var isChanging = false
   @State private var asksConsent = false
+  /// The first send ended without a request, so what was sent is back in the box.
+  @State private var isReturned = false
   /// Sending the words, reading them again or starting the plan: one at a time.
   @State private var work = VisitRequest<GoalError>()
 
@@ -27,9 +31,11 @@ struct AskScreen: View {
     case .request(let id):
       _requestID = State(initialValue: id)
       _words = State(initialValue: "")
+      _files = State(initialValue: [])
       _composer = State(initialValue: MaterialComposer(sent: []))
     case .send(_, let words, let files):
       _words = State(initialValue: words)
+      _files = State(initialValue: files)
       _composer = State(initialValue: MaterialComposer(sent: files))
     }
   }
@@ -88,10 +94,9 @@ struct AskScreen: View {
         }
       }
       .loads(resource, refreshable: false)
-    } else if case .send(_, let words, let files) = ask, work.outcome == nil {
+    } else if !isReturned || work.isRunning {
       reading(words: words, files: files)
     } else {
-      // It didn't go, so what was sent is back in the box.
       box(replacing: nil)
     }
   }
@@ -270,7 +275,7 @@ struct AskScreen: View {
     comment: "The name of a line with what a person wants to get done, on a company's page.")
 
   private func sendIfNew() {
-    guard requestID == nil, !work.isRunning, case .send(_, let words, let files) = ask
+    guard requestID == nil, !isReturned, !work.isRunning, case .send(_, let words, let files) = ask
     else { return }
     send(words, files: files, replacing: nil)
   }
@@ -286,6 +291,7 @@ struct AskScreen: View {
     guard let slug else { return }
 
     self.words = words
+    self.files = files
     work.run { [store] in
       do {
         let sent = try await store.send(
@@ -304,6 +310,8 @@ struct AskScreen: View {
       } catch {
         return .starting(error)
       }
+    } then: { _ in
+      isReturned = requestID == nil
     }
   }
 

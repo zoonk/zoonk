@@ -44,6 +44,18 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   }
 }
 
+/// The brands anyone can open, a page at a time.
+public struct BrandListPage: Equatable, Sendable {
+  public var brands: [Brand]
+  /// Nil on the last page.
+  public var nextCursor: String?
+
+  public init(brands: [Brand], nextCursor: String? = nil) {
+    self.brands = brands
+    self.nextCursor = nextCursor
+  }
+}
+
 /// A company's own color, as `#rrggbb`.
 public struct BrandColor: Equatable, Hashable, Sendable {
   public let red: Double

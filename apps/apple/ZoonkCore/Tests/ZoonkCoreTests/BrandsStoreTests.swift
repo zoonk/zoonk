@@ -55,6 +55,26 @@ final class BrandsStoreTests: XCTestCase {
     XCTAssertEqual(store.followed.value?.following.map(\.isNew), [false])
   }
 
+  func testABrandsPageThatFailsLeavesTheRowsShownAndCanBeTriedAgain() async {
+    let api = BrandsAPIStub()
+    let store = makeStore(api: api)
+    await store.list.load()
+    XCTAssertEqual(store.list.value?.brands.map(\.id), ["bikes"])
+
+    await api.setIsOffline(true)
+    await store.loadMore()
+
+    XCTAssertEqual(store.list.value?.brands.map(\.id), ["bikes"])
+    XCTAssertTrue(store.loadMoreFailed)
+
+    await api.setIsOffline(false)
+    await store.loadMore()
+
+    XCTAssertEqual(store.list.value?.brands.map(\.id), ["bikes", "paper"])
+    XCTAssertNil(store.list.value?.nextCursor)
+    XCTAssertFalse(store.loadMoreFailed)
+  }
+
   private func makeStore(api: BrandsAPIStub) -> BrandsStore {
     BrandsStore(
       api: api, language: "en", cache: AppCache(session: .preview(account: .brandsTestAccount)))
@@ -67,13 +87,24 @@ private actor BrandsAPIStub: BrandsAPIClient {
   }
 
   private var following: Set<Brand.ID>
+  private var isOffline = false
   private var seen: Set<Brand.ID> = []
 
   init(following: Set<Brand.ID> = []) {
     self.following = following
   }
 
-  func list(language: String, query: String?) async throws -> [Brand] { Self.brands }
+  func setIsOffline(_ isOffline: Bool) {
+    self.isOffline = isOffline
+  }
+
+  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage {
+    guard !isOffline else { throw APIError.network }
+
+    return cursor == nil
+      ? BrandListPage(brands: [Self.brands[0]], nextCursor: "2")
+      : BrandListPage(brands: Self.brands)
+  }
 
   func profile(slug: String, language: String) async throws -> BrandProfile {
     throw APIError.notFound

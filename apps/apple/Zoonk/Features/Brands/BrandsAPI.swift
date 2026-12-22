@@ -4,25 +4,19 @@ import Foundation
 struct BrandsAPI: BrandsAPIClient {
   let clients: APIClientFactory
 
-  func list(language: String, query: String?) async throws -> [Brand] {
+  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage {
     try await clients.perform(token: nil) { client in
-      var brands: [Brand] = []
-      var cursor: String?
-
-      repeat {
-        switch try await client.listBrands(
-          query: .init(language: language, cursor: cursor, limit: 100, query: query))
-        {
-        case .ok(let response):
-          let page = try response.body.json
-          brands += page.data.map(Brand.init)
-          cursor = page.pagination.hasMore ? page.pagination.nextCursor : nil
-        case .undocumented(statusCode: 404, _): return []
-        default: throw APIError.unavailable
-        }
-      } while cursor != nil
-
-      return brands
+      switch try await client.listBrands(
+        query: .init(language: language, cursor: cursor, limit: 100, query: query))
+      {
+      case .ok(let response):
+        let page = try response.body.json
+        return BrandListPage(
+          brands: page.data.map(Brand.init),
+          nextCursor: page.pagination.hasMore ? page.pagination.nextCursor : nil)
+      case .undocumented(statusCode: 404, _): return BrandListPage(brands: [])
+      default: throw APIError.unavailable
+      }
     }
   }
 
