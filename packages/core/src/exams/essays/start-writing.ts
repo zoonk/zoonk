@@ -15,7 +15,7 @@ import {
 } from "../../library/exams/words/learner-exam";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { listPracticeWritingTasks } from "./_utils/practice-writing-tasks";
 import { indexWritingTasks } from "./_utils/writing-task-positions";
 import {
@@ -124,7 +124,7 @@ export async function startWriting({
   blockId: string;
   previousAttemptId?: string;
 }) {
-  const actor = await getSession();
+  const actor = await getLearnerSession();
 
   if (!actor) {
     return { status: "unauthorized" as const };
@@ -143,7 +143,14 @@ export async function startWriting({
 
       const block = await tx.studySessionBlock.findFirst({
         include: { session: { select: { goalId: true } } },
-        where: { id: blockId, kind: "produce", session: { userId } },
+        where: {
+          id: blockId,
+          kind: "produce",
+          session: {
+            userId,
+            ...(actor.site && { goal: { organizationId: actor.site.organizationId } }),
+          },
+        },
       });
 
       if (!block || !block.session.goalId) {

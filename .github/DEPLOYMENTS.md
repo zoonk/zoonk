@@ -15,7 +15,7 @@ GitHub Actions owns every deployment. The Vercel projects keep the Git connectio
 | Publish a stable GitHub release  | Require successful CI for the tagged commit, migrate production once, and deploy all three production apps concurrently. Nothing in the release checks what CI didn't.                                                                                                                 |
 | Publish a prerelease             | No production deployment.                                                                                                                                                                                                                                                              |
 
-Production builds don't take their domains when they finish. Once all three are ready, the release promotes them together and waits until each domain serves its new build, so a build that fails leaves every app on the last release. Only a failure between the three promotions, such as a Vercel outage, can leave the apps on different releases; re-running the release fixes it. Production releases are serialized with GitHub's `queue: max`; up to 100 runs can wait without replacing one another.
+Production builds don't take their domains when they finish. Once all builds are ready, the release promotes them together and waits until each domain serves its new build, so a build that fails leaves every app on the last release. Only a failure between the three promotions, such as a Vercel outage, can leave the apps on different releases; re-running the release fixes it. Production releases are serialized with GitHub's `queue: max`; up to 100 runs can wait without replacing one another.
 
 Staging is on request, for trying `main` before a release: a push to `main` doesn't deploy it. `pnpm staging` starts the Staging workflow on `main`'s newest commit, which waits for that commit's CI like a release does and fails if CI failed. A new request cancels a running one along with the Vercel builds it started. Staging deploys only `main`, since its shared database must only receive migrations that reached `main`: a run started from another branch is skipped and leaves a running deploy alone.
 
@@ -39,11 +39,14 @@ The workflow resolves the two existing Neon branches and refuses to proceed if e
 
 PR branches are children of staging, named `preview/pr-<number>`, and are reused by later previews of the same PR. The official Neon create-branch action receives the database/role resolved from the staging parent. PR database credentials are passed to migrations and deployments within the same job.
 
+Set the repository variable `VERCEL_PROJECT_ID_SITES` to the ID of `zoonk-sites`. Sites serves the wildcard `*.zoonk.app` and verified company domains. The reserved host `sites.zoonk.app` receives cache invalidations. Set the same `APP_CACHE_SECRET` across apps in each environment. On a PR preview, open Sites with `?site=<slug>` to select a company.
+
 Each Vercel project has a custom environment named `staging` and its own domain:
 
 | App   | Staging           | Production        |
 | ----- | ----------------- | ----------------- |
 | API   | `api.zoonk.dev`   | `api.zoonk.com`   |
+| Sites | `sites.zoonk.dev` | `sites.zoonk.app` |
 | Main  | `main.zoonk.dev`  | `www.zoonk.com`   |
 | Admin | `admin.zoonk.dev` | `admin.zoonk.com` |
 
@@ -51,7 +54,7 @@ App settings and service credentials are scoped to the deployment environment. T
 
 ### Protected API requests
 
-Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin to call the API in the same environment. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
+Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites to call the API in the same environment. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
 
 Main's browser API calls use its same-origin `/v1` proxy when Vercel's built-in `NEXT_PUBLIC_VERCEL_ENV` is `preview`. Custom environments, including staging, also report `preview`; `NEXT_PUBLIC_VERCEL_TARGET_ENV` identifies their custom name. Vercel supplies these variables automatically with system environment variables exposed. The proxy preserves paths, queries, bodies, streams, and application bearer headers while adding platform authentication on the server. It removes ambient browser cookies and rejects unsafe requests from other origins. `/v1/auth` is excluded; central login and provider callbacks remain on the API host.
 

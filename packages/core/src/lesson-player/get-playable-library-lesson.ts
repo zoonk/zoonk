@@ -16,7 +16,7 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
-import { readActiveGoal } from "../learner/facts/learning-profile";
+import { readAdmittedActiveGoal } from "../learner/facts/learning-profile";
 import {
   readDeferredPractice,
   readLastLessonFinish,
@@ -26,7 +26,7 @@ import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
@@ -243,7 +243,7 @@ async function loadLessonSkippedActivities({
   }
 
   return loadSkippedActivities({
-    activeGoal: await readActiveGoal(userId),
+    activeGoal: await readAdmittedActiveGoal(userId),
     targetLanguage: lesson.targetLanguage,
     userId,
   });
@@ -263,7 +263,7 @@ export async function getPlayableLibraryLesson({
 
   const [cached, session] = await Promise.all([
     getLoadedPlayableLesson(lessonId.toLowerCase()),
-    getSession(),
+    getLearnerSession(),
   ]);
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {

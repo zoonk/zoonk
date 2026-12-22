@@ -1,14 +1,16 @@
-import { createHmac } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 import { z } from "zod";
 import { getTeamSlug, github, vercel, waitFor } from "./api.mts";
+import {
+  type CourseCacheAccess,
+  cacheEnvironment,
+  getPreviewCacheAccess,
+} from "./cache-environment.mts";
 import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
 type Target = "preview" | "staging" | "production";
 type Project = (typeof PROJECTS)[number];
-
-type CourseCacheAccess = { bypass: string | null; secret: string };
 
 function getProject(app: Project["app"]): Project {
   const project = PROJECTS.find((candidate) => candidate.app === app);
@@ -59,30 +61,6 @@ export async function removePreviewAliases(): Promise<void> {
       }),
     ),
   );
-}
-
-const protectionBypassSchema = z.object({
-  protectionBypass: z.record(z.string(), z.object({ scope: z.string() })).optional(),
-});
-
-/**
- * The secret comes from the PR database's address, so a run still working on a superseded API
- * deployment reaches the newer main app. Production and staging keep the projects' own values.
- */
-async function getPreviewCacheAccess(): Promise<CourseCacheAccess> {
-  const { protectionBypass = {} } = protectionBypassSchema.parse(
-    await vercel({ path: `/v9/projects/${getProject("main").id}` }),
-  );
-
-  const bypass = Object.entries(protectionBypass).find(
-    ([, value]) => value.scope === "automation-bypass",
-  );
-
-  const secret = createHmac("sha256", requiredEnv("DATABASE_URL"))
-    .update("app-cache-secret")
-    .digest("hex");
-
-  return { bypass: bypass?.[0] ?? null, secret };
 }
 
 /**
@@ -206,8 +184,10 @@ async function deployApp({
     ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
-    ...(cache ? { APP_CACHE_SECRET: cache.secret } : {}),
-    ...(cache?.bypass && project.app !== "main" ? { MAIN_CACHE_BYPASS_SECRET: cache.bypass } : {}),
+    ...(project.app === "sites"
+      ? {}
+      : { SITES_APP_URL: getAppUrl({ app: "sites", target, teamSlug }) }),
+    ...cacheEnvironment(cache, project.app),
   };
 
   const response = await vercel({

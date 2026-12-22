@@ -14,7 +14,7 @@ import {
   type LearnerExamBlueprint,
   toLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 
 const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint"];
 
@@ -45,7 +45,7 @@ export async function findOwnedChallenge({
   planItemId: string;
   timeZone?: string;
 }): Promise<OwnedChallengeResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -63,7 +63,11 @@ export async function findOwnedChallenge({
             },
           },
         },
-        where: { id: planItemId, kind: { in: CHALLENGE_KINDS }, plan: { goal: { userId } } },
+        where: {
+          id: planItemId,
+          kind: { in: CHALLENGE_KINDS },
+          plan: { goal: { organizationId: session.site?.organizationId, userId } },
+        },
       })
     : null;
 

@@ -4,7 +4,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { readDraftSources } from "./_utils/draft-material";
 import { type StartMaterial, type StartMaterialInput } from "./onboarding-contract";
 
@@ -13,7 +13,7 @@ type SaveResult =
   | { status: "conflict" | "materialUnavailable" | "unauthorized" };
 
 export async function getStartMaterial(): Promise<StartMaterial | null> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session || session.user.isAnonymous) {
     return null;
@@ -26,7 +26,7 @@ export async function getStartMaterial(): Promise<StartMaterial | null> {
 }
 
 export async function saveStartMaterial(input: StartMaterialInput): Promise<SaveResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session || session.user.isAnonymous) {
     return { status: "unauthorized" };

@@ -3,7 +3,7 @@ import { inLearnerScript } from "../language/reading-script/_utils/learner-scrip
 import "server-only";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
 import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
@@ -46,7 +46,7 @@ export async function checkLessonStep({
 }): Promise<LessonStepCheckOutcome> {
   // Capture arrival before authentication or grading can reorder concurrent answers.
   const receivedAt = new Date();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -54,7 +54,15 @@ export async function checkLessonStep({
 
   const userId = session.user.id;
   const row = isUuid(stepId) && (await findPlayableStepRow({ stepId, userId }));
-  const run = row && (await findLessonRun({ lessonId: row.lessonId, runId: input.runId, userId }));
+
+  const run =
+    row &&
+    (await findLessonRun({
+      lessonId: row.lessonId,
+      organizationId: session.site?.organizationId,
+      runId: input.runId,
+      userId,
+    }));
 
   if (!row || !run) {
     return { status: "notFound" };

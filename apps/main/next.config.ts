@@ -127,6 +127,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: mainCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
+  env: { ZOONK_APP: "main" },
   experimental: {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
