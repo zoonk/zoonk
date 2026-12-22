@@ -147,8 +147,8 @@ public final class BrandsStore {
       ?? news.value.map(\.brand).flatMap { $0.slug == slug ? $0 : nil }
   }
 
-  /// The brands `words` finds by a product's name too, which no list carries, or on a page of `list`
-  /// that hasn't loaded.
+  /// The brands `words` finds for someone without a session: `list` carries no product names, and
+  /// may not have loaded them all.
   public func search(_ words: String) -> Resource<[Brand]> {
     if let resource = searches[words] {
       return resource

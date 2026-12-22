@@ -65,7 +65,8 @@ struct BrandsAPI: BrandsAPIClient {
         return FollowedBrands(
           following: brands.following.map(FollowedBrand.init),
           more: brands.more.map {
-            FollowableBrand(brand: Brand($0), needsAgreement: $0.needsAgreement)
+            FollowableBrand(
+              brand: Brand($0), productNames: $0.productNames, needsAgreement: $0.needsAgreement)
           })
       case .undocumented(statusCode: 404, _): return FollowedBrands(following: [], more: [])
       case .unauthorized: throw APIError.unauthorized
@@ -191,7 +192,10 @@ extension Brand {
 
 extension FollowedBrand {
   fileprivate init(_ followed: Components.Schemas.FollowedBrand) {
-    self.init(brand: Brand(followed), news: followed.news?.value1.title, isNew: followed.isNew)
+    self.init(
+      brand: Brand(followed), productNames: followed.productNames,
+      news: followed.news.map { News(title: $0.value1.title, courseID: $0.value1.courseId) },
+      isNew: followed.isNew)
   }
 }
 

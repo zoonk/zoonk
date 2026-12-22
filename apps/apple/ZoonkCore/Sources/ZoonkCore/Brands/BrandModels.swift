@@ -89,16 +89,29 @@ public struct BrandColor: Equatable, Hashable, Sendable {
 }
 
 public struct FollowedBrand: Equatable, Identifiable, Sendable {
+  /// Its newest course or release.
+  public struct News: Equatable, Sendable {
+    public let title: String
+    /// The course that teaches it; nil for a release without one.
+    public let courseID: String?
+
+    public init(title: String, courseID: String?) {
+      self.title = title
+      self.courseID = courseID
+    }
+  }
+
   public let brand: Brand
-  /// The title of its newest course or release.
-  public let news: String?
+  public let productNames: [String]
+  public let news: News?
   /// `news` came out after the follow, and the person hasn't opened it.
   public internal(set) var isNew: Bool
 
   public var id: Brand.ID { brand.id }
 
-  public init(brand: Brand, news: String?, isNew: Bool) {
+  public init(brand: Brand, productNames: [String], news: News?, isNew: Bool) {
     self.brand = brand
+    self.productNames = productNames
     self.news = news
     self.isNew = isNew
   }
@@ -106,12 +119,14 @@ public struct FollowedBrand: Equatable, Identifiable, Sendable {
 
 public struct FollowableBrand: Equatable, Identifiable, Sendable {
   public let brand: Brand
+  public let productNames: [String]
   public internal(set) var follow: BrandFollow
 
   public var id: Brand.ID { brand.id }
 
-  public init(brand: Brand, needsAgreement: Bool) {
+  public init(brand: Brand, productNames: [String], needsAgreement: Bool) {
     self.brand = brand
+    self.productNames = productNames
     follow = BrandFollow(isFollowing: false, needsAgreement: needsAgreement)
   }
 }
@@ -141,6 +156,12 @@ public struct FollowedBrands: Equatable, Sendable {
   public var isEmpty: Bool { following.isEmpty && more.isEmpty }
 
   var brands: [Brand] { following.map(\.brand) + more.map(\.brand) }
+
+  /// What each brand makes, for a search to find it by.
+  public var productNames: [Brand.ID: [String]] {
+    let named = following.map { ($0.id, $0.productNames) } + more.map { ($0.id, $0.productNames) }
+    return Dictionary(named) { first, _ in first }
+  }
 
   func follow(of id: Brand.ID) -> BrandFollow? {
     following.contains { $0.id == id }

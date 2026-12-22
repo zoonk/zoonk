@@ -120,7 +120,7 @@ private actor BrandsAPIStub: BrandsAPIClient {
     FollowedBrands(
       following: Self.brands.filter { following.contains($0.id) }.map(followed),
       more: Self.brands.filter { !following.contains($0.id) }.map {
-        FollowableBrand(brand: $0, needsAgreement: false)
+        FollowableBrand(brand: $0, productNames: [], needsAgreement: false)
       })
   }
 
@@ -151,7 +151,9 @@ private actor BrandsAPIStub: BrandsAPIClient {
   }
 
   private func followed(_ brand: Brand) -> FollowedBrand {
-    FollowedBrand(brand: brand, news: "Fit the new rack", isNew: !seen.contains(brand.id))
+    FollowedBrand(
+      brand: brand, productNames: [], news: .init(title: "Fit the new rack", courseID: nil),
+      isNew: !seen.contains(brand.id))
   }
 }
 

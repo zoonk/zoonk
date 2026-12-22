@@ -22,7 +22,9 @@ struct BrandsScreen: View {
     Group {
       switch store.followed.state {
       case .loaded(let brands):
-        BrandList(following: brands.following, more: brands.more.map(\.brand), follows: true)
+        BrandList(
+          following: brands.following, more: brands.more.map(\.brand),
+          productNames: brands.productNames, follows: true)
       case .empty:
         NoBrands()
       case .failed(let error) where error != .unauthorized:
@@ -38,7 +40,7 @@ struct BrandsScreen: View {
     Group {
       switch store.list.state {
       case .loaded(let page):
-        BrandList(following: [], more: page.brands, follows: false)
+        BrandList(following: [], more: page.brands, productNames: [:], follows: false)
       case .empty:
         NoBrands()
       case .failed:
@@ -59,6 +61,8 @@ private struct BrandList: View {
 
   let following: [FollowedBrand]
   let more: [Brand]
+  let productNames: [Brand.ID: [String]]
+  /// Whose list this is: a learner's comes whole, a visitor's a page at a time.
   let follows: Bool
 
   var body: some View {
@@ -150,24 +154,25 @@ private struct BrandList: View {
     query.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
+  /// Only the server knows every brand a visitor could find.
   private var lookup: Resource<[Brand]>? {
-    words.isEmpty ? nil : store.search(words)
+    follows || words.isEmpty ? nil : store.search(words)
   }
 
-  /// The visitor's list comes a page at a time. A search reads its own.
   private var pages: Bool {
     !follows && words.isEmpty && store.list.value?.nextCursor != nil
   }
 
-  /// Names match as they're typed; what a product's name finds comes from the lookup.
   private func matches(_ brand: Brand) -> Bool {
-    words.isEmpty || brand.name.localizedStandardContains(words)
+    let names = [brand.name] + productNames[brand.id, default: []]
+
+    return words.isEmpty || names.contains { $0.localizedStandardContains(words) }
       || lookup?.value?.contains { $0.id == brand.id } == true
   }
 
-  /// What the lookup found that this list hasn't loaded.
+  /// What the lookup found on a page this list hasn't loaded.
   private var unlisted: [Brand] {
-    let listed = Set(following.map(\.id) + more.map(\.id))
+    let listed = Set(more.map(\.id))
     return lookup?.value?.filter { !listed.contains($0.id) } ?? []
   }
 
