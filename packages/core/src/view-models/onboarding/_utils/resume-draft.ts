@@ -1,11 +1,14 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { readBrandUnderstanding } from "../../../brands/problems/_utils/read-understanding";
 import { parseStoredUnderstanding } from "./onboarding-draft";
 
 export type ResumeDraft = { draftId: string; prompt: string };
 
 /** Abandoned drafts beyond the newest few aren't worth offering back. */
 const RECENT_DRAFTS = 5;
+/** Understood, and waiting for the learner to start the plan or say more. */
+const WAITING: ReadonlySet<string> = new Set(["goals", "helps", "unclear"]);
 
 /**
  * The learner's newest draft still waiting for an answer, offered back only while no goal is newer
@@ -32,8 +35,11 @@ export async function findResumeDraft(
 
   // An understood draft routed elsewhere, such as to an explanation, already has its answer.
   const open = drafts.find((draft) => {
-    const view = parseStoredUnderstanding(draft.understanding);
-    return draft.status !== "understood" || view?.status === "goals" || view?.status === "unclear";
+    const view = organizationId
+      ? readBrandUnderstanding(draft.understanding)
+      : parseStoredUnderstanding(draft.understanding);
+
+    return draft.status !== "understood" || (view && WAITING.has(view.status));
   });
 
   return open ? { draftId: open.id, prompt: open.prompt } : null;
