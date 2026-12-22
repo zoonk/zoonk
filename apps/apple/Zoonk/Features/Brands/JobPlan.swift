@@ -150,7 +150,7 @@ extension JobPlanStart {
           "Subscribe to prepare for this job.", table: "Brands",
           comment:
             "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe."
-        ), reports: nil)
+        ), tone: .status, reports: nil)
     case .error(let error):
       BarNote(error.message, reports: error.isFailure ? .change : nil)
     case .closed, nil:

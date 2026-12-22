@@ -18,7 +18,7 @@ struct FollowedBrandRow: View {
       ListRow(
         Text(verbatim: followed.brand.name),
         description: followed.news.map { Text(verbatim: $0) },
-        valuePart: .glyphs
+        stacksValue: false, valuePart: .glyphs
       ) {
         CompanyMark(followed.brand)
       } trailing: {

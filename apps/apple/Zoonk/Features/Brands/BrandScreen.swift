@@ -26,7 +26,7 @@ struct BrandScreen: View {
     }
     .loads(profile)
     .followVisit(visit)
-    .barTitleAfterHero(name ?? String(localized: AppTab.brands.title))
+    .barTitleAfterHero(name ?? "")
     .visitorLogIn()
   }
 }
@@ -55,6 +55,8 @@ private struct BrandPage: View {
                 .typeStyle(.rowTitle.weight(.semibold))
                 .foregroundStyle(Color(.foreground))
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // The list sizes the stacked row short at accessibility sizes and cuts the name.
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             FollowButton(brand: brand)

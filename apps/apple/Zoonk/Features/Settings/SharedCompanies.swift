@@ -41,6 +41,7 @@ struct SharedCompanies: View {
         stopTitle
       }
       .buttonStyle(.outline)
+      .controlSize(.small)
       .disabled(stopping.isRunning && stoppingID != company.id)
       .accessibilityLabel(
         Text(

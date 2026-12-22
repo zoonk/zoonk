@@ -36,6 +36,7 @@ struct CompanyLine: View {
       Text(verbatim: company.name)
         .typeStyle(.rowTitle.weight(.semibold))
         .foregroundStyle(Color(.foreground))
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 }

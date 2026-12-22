@@ -24,6 +24,7 @@ struct ContinueToBrandSheet: View {
         }
         .listRowSeparator(.hidden)
         .listBlock()
+        .rowInsets(.top, 32)
       }
 
       if let user = session.account?.user {
